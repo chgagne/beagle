@@ -23,14 +23,15 @@
  *  \brief  Source code of class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/17 21:05:42 $
+ *  $Revision: 1.16 $
+ *  $Date: 2002/11/15 04:12:23 $
  */
 
 #include <string>
 
 #include "beagle/EvaluationOp.hpp"
 #include "beagle/IOException.hpp"
+#include "beagle/PipedOutputStream.hpp"
 
 using namespace Beagle;
 
@@ -51,18 +52,22 @@ EvaluationOp::EvaluationOp(std::string inName) :
  */
 void EvaluationOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("hallsoffame.size")) {
+  if(ioSystem.getRegister().isRegistered("ec.hof.size")) {
     mHOFSize =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("hallsoffame.size"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.size"));
   } else {
     mHOFSize = new UInt(1);
+    std::string lLongDescript = "Number of individuals kept in each deme's hall-of-fame ";
+    lLongDescript += "(best individuals so far). Note that a hall-of-fame contains only ";
+    lLongDescript += "copies of the best individuals so far and is not used by the evolution ";
+    lLongDescript += "process.";
     Register::Description lDescription(
-      "Size of the hall-of-fame",
+      "Hall-of-fame size",
       "UInt",
       "1",
-      "Number of best-of-run individual keeped in each deme's hall-of-fame."
+      lLongDescript
     );
-    ioSystem.getRegister().addEntry("hallsoffame.size", mHOFSize, lDescription);
+    ioSystem.getRegister().addEntry("ec.hof.size", mHOFSize, lDescription);
   }
 }
 
@@ -90,4 +95,40 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
   if(mHOFSize != NULL) ioDeme.updateHallOfFame(mHOFSize->getWrappedValue());
 }
 
+
+/*!
+ *  \brief Test the fitness of a given individual.
+ *  \param inIndividual Handle to the individual to test.
+ *  \param ioSystem Handle to the system to use to test the individual.
+ *  \param inVerbose If true some detail about the test is given in the ioOS stream.
+ *  \param ioOS I/O stream containing the output of the evaluation (when verbose is true).
+ *
+ *  This method is provided to test some individuals after an evolution. Set inVerbose to true to
+ *  get details about the evaluation.
+ */
+Fitness::Handle EvaluationOp::test(Individual::Handle inIndividual, System::Handle ioSystem,
+                                   bool inVerbose, std::ostream& ioOS)
+{
+  if(inVerbose) {
+    ioOS << "Testing the following individual:" << std::endl;
+    PipedOutputStream lPipedOS(ioOS);
+    lPipedOS << *inIndividual << "\n";
+  }
+  Context::Alloc::Handle lContextAlloc =
+    castHandleT<Context::Alloc>(ioSystem->getContextAllocatorHandle());
+  Context::Handle lContext = castHandleT<Context>(lContextAlloc->allocate());
+  lContext->setSystemHandle(ioSystem);
+  lContext->setIndividualHandle(inIndividual);
+  if(inVerbose) {
+    ioOS << "Evaluating the new fitness of the individual..." << std::flush;
+  }
+  Fitness::Handle lFitness = evaluate(*inIndividual, *lContext);
+  if(inVerbose) {
+    ioOS << "done" << std::endl;
+    ioOS << "New fitness of the evaluated individual:" << std::endl << std::flush;
+    PipedOutputStream lPipedOS(ioOS);
+    lPipedOS << *lFitness << "\n";
+  }
+  return lFitness;
+}
 

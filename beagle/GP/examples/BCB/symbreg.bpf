@@ -1,8 +1,0 @@
-USEUNIT("..\symbreg\src\SymbRegMain.cpp");
-USEUNIT("..\symbreg\src\SymbRegEvalOp.cpp");
-USELIB("..\..\lib\beagle_GP.lib");
-USELIB("..\..\..\lib\beagle.lib");
-//---------------------------------------------------------------------------
-Ce fichier n'est utilisé que par le Gestionnaire de projet et doit être traité comme le fichier projet
-
-main

@@ -1,8 +1,0 @@
-USEUNIT("..\maxfct\src\MaxFctEvalOp.cpp");
-USELIB("..\..\lib\beagle_GA_debug.lib");
-USELIB("..\..\..\lib\beagle_debug.lib");
-USEUNIT("..\maxfct\src\MaxFctSSMain.cpp");
-//---------------------------------------------------------------------------
-Ce fichier n'est utilisé que par le Gestionnaire de projet et doit être traité comme le fichier projet
-
-main

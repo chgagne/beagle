@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::SwapMutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/07/04 19:24:26 $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/11/14 22:27:45 $
  */
 
 #ifndef Beagle_GP_SwapMutationOp_hpp
@@ -70,7 +70,6 @@ public:
   virtual void mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
 
 protected:
-  Float::Handle mGeneMutateProba;    //!< Genotype swap mutation probability.
   Float::Handle mDistributionProba;  //!< Swap mutation distribution probability.
   UInt::Handle  mNumberAttempts;     //!< Number of attempts to swap mutate an individual.
   Bool::Handle  mConstrainedTree;    //!< Flag that indicate if the trees are constrained.

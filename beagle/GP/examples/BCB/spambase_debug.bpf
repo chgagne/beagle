@@ -1,12 +1,0 @@
-USELIB("..\..\lib\beagle_GP_debug.lib");
-USELIB("..\..\..\lib\beagle_debug.lib");
-USEUNIT("..\spambase\src\SpambaseMain.cpp");
-USEUNIT("..\spambase\src\EqualTo.cpp");
-USEUNIT("..\spambase\src\IfThenElse.cpp");
-USEUNIT("..\spambase\src\LessThan.cpp");
-USEUNIT("..\spambase\src\SpambaseEvalOp.cpp");
-USEUNIT("..\spambase\src\EphemeralPercent.cpp");
-//---------------------------------------------------------------------------
-Ce fichier n'est utilisé que par le Gestionnaire de projet et doit être traité comme le fichier projet
-
-main

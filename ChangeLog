@@ -1,28 +1,83 @@
 Open BEAGLE Change Log
 
-1.0.0:                                                      (22/07/2002)
+1.0.1:                                                          (20/11/2002)
 
- - Modification of statistics classes                       (CG)
- - Modification of copy behavior of bags and bag allocators (CG and MP)
- - Several minor bug fixes                                  (CG)
- - Several minor comments revision                          (CG and MP)
- - Minor changes to compile with Borland C++ Builder        (CG)
+- Autoconf/automake/libtool compilation front-end                       (CG)
 
-0.16.2 (BETA):                                              (13/06/2002)
+  This enable the compilation on different Unix systems using the GNU build
+  tools. It eliminates the manual setting of pre-processing flags to compile
+  on a given target (configure script now sets these flags automatically).
+  The pre-processing flags name are changed to be compliant with autoconf.
+  The user doesn't need anymore to edit the infamous 'beagle.make' and
+  'beagle-debug.make' files.
 
- - Merge of mixed and uniform bags into unified bags        (CG and MP)
- - Several class name changes                               (CG and MP)
- - Several minor bug fixes                                  (CG)
- - The GP framework                                         (CG)
- - Tree GP test examples                                    (CG)
+- Support for MS Visual C++ .NET                                        (CG)
 
-0.16.1 (ALPHA):                                             (21/03/2002)
+  The framework now compiles under MS Visual C++ .NET. Some changes are
+  made to the code to allow it. Support for Borland C++ Builder is
+  abandoned. (Thanks to Mark Mikulec)
 
- - The makefiles structure                                  (CG)
- - The generic OO foundations                               (CG)
- - The generic EC framework                                 (CG)
- - The GA framework                                         (CG)
- - A simple GA test example                                 (CG)
+- Modification of the file structure                                    (CG)
+
+  The examples are moved into the folder 'examples' and are now independent
+  projects. The 'make' and 'BCB' folders are eliminated and different
+  autoconf/automake files are added. The folders 'MSVCPP' contains the
+  MS Visual C++ .NET specific project files.
+
+- Complete revision of parameter tags and descriptions             (CG + MP)
+
+  The parameter tags are changed to augment consistency and organization.
+  Some useless and confusing parameters are eliminated. The short and
+  long help about the parameters is completely revised. The '-EC'
+  command-line prefix is changed for '-OB'.
+
+- Code revision of the examples                                    (CG + MP)
+
+  The four examples code are revised for clarity and simplicity.
+
+- Bug correction in SteadyStateOp::operate                              (CG)
+
+  Correction of a bug in the steady-state operator when mating two
+  individuals for crossover. (Thanks to Jianjun Hu)
+
+- Bug correction in symbolic regression example                        (CG)
+
+  The symbolic regression evaluation operator "initialize" method
+  previously called the random number generator. This may cause problems as
+  the random number generator internal state value may be changed after
+  this call. This situation is now corrected by sampling the equation to
+  regress at the first call to the method "evaluate". (Thanks to Brad
+  Pillow)
+
+- Bug correction in MigrationOp::migrate.                                          (CG)
+
+  Correction of a bug that happen when determining whether migration happens
+  or not, given the migration interval. (Thanks to Mathieu Roy)
+
+
+1.0.0:                                                          (22/07/2002)
+
+ - Modification of statistics classes                                   (CG)
+ - Modification of copy behavior of bags and bag allocators        (CG + MP)
+ - Several minor bug fixes                                              (CG)
+ - Several minor comments revision                                 (CG + MP)
+ - Minor changes to compile with Borland C++ Builder                    (CG)
+
+0.16.2 (BETA):                                                  (13/06/2002)
+
+ - Merge of mixed and uniform bags into unified bags               (CG + MP)
+ - Several class name changes                                      (CG + MP)
+ - Several minor bug fixes                                              (CG)
+ - The GP framework                                                     (CG)
+ - Tree GP test examples                                                (CG)
+
+0.16.1 (ALPHA):                                                 (21/03/2002)
+
+ - The makefiles structure                                              (CG)
+ - The generic OO foundations                                           (CG)
+ - The generic EC framework                                             (CG)
+ - The GA framework                                                     (CG)
+ - A simple GA test example                                             (CG)
 
 
 

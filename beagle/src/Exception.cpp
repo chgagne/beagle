@@ -23,8 +23,8 @@
  *  \brief  Implementation of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/27 03:48:32 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/11/11 00:27:47 $
  */
 
 #include "beagle/Exception.hpp"
@@ -62,7 +62,7 @@ void Exception::terminate(std::ostream& ioES) throw()
   ioES << getExceptionName() << ":" << std::endl << std::flush;
   explain(ioES);
   ioES << std::endl << std::flush;
-  std::terminate();
+  abort();
 }
 
 /*!

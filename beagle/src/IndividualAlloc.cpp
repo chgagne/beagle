@@ -23,8 +23,8 @@
  *  \brief  Source code of class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/04 19:24:30 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/10/15 20:54:57 $
  */
 
 #include "beagle/IndividualAlloc.hpp"
@@ -62,14 +62,14 @@ IndividualAlloc::IndividualAlloc(Fitness::Alloc::Handle inFitnessAlloc,
  */
 Object* IndividualAlloc::allocate() const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   Individual* lIndividual =
     new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lIndividual;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   return new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -82,15 +82,15 @@ Object* IndividualAlloc::allocate() const
  */
 Object* IndividualAlloc::clone(const Object& inOrigObj) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
   Individual* lIndividual = new Individual(lOrigIndiv);
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lIndividual;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
   return new Individual(lOrigIndiv);
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -103,20 +103,20 @@ Object* IndividualAlloc::clone(const Object& inOrigObj) const
  */
 Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   Individual* lIndividual =
     new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   lIndividual->copyData(lOrigIndiv);
   return lIndividual;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   Individual* lIndividual =
     new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
   lIndividual->copyData(lOrigIndiv);
   return lIndividual;
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 

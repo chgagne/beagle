@@ -23,8 +23,8 @@
  *  \brief  Definition of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2002/07/17 21:05:37 $
+ *  $Revision: 1.19 $
+ *  $Date: 2002/11/02 16:44:20 $
  */
 
 #ifndef Beagle_GP_Primitive_hpp
@@ -36,6 +36,7 @@
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
 #include "beagle/Allocator.hpp"
+#include "beagle/AbstractAllocT.hpp"
 #include "beagle/Pointer.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/System.hpp"
@@ -58,7 +59,7 @@ class Primitive : public Object {
 public:
 
   //! GP::Primitive allocator type.
-  typedef AllocatorT<Primitive,Object::Alloc>
+  typedef AbstractAllocT<Primitive,Object::Alloc>
           Alloc;
   //! GP::Primitive handle type.
   typedef PointerT<Primitive,Object::Handle>
@@ -117,15 +118,6 @@ protected:
    *  \param inName Name of the primitive.
    */
   inline void setName(std::string inName)
-  {
-    mName = inName;
-  }
-
-  /*!
-   *  \brief Set the name of the primitive.
-   *  \param inName Name of the primitive.
-   */
-  inline void setName(const char* inName)
   {
     mName = inName;
   }

@@ -23,8 +23,8 @@
  *  \brief  Definition of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/17 21:05:41 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/10/15 20:54:56 $
  */
 
 #ifndef Beagle_ObjectException_hpp
@@ -91,7 +91,7 @@ public:
   /*!
    *  \brief Getting the RTTI type name of the object related to the exception.
    *  \return RTTI type name of the object related to the exception.
-   *  The RTTI name of the Object is determined only when the preprocessing flag Beagle_UseRTTI
+   *  The RTTI name of the Object is determined only when the preprocessing flag HAVE_RTTI
    *  is defined.
    */
   inline const std::string& getObjectTypeName() const throw()

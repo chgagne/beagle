@@ -23,8 +23,8 @@
  *  \brief  Definition of the class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/02 20:44:33 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/28 01:48:00 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -40,6 +40,7 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/IntegerVector.hpp"
+#include "beagle/Individual.hpp"
 
 
 namespace Beagle {

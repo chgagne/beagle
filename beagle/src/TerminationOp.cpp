@@ -23,24 +23,43 @@
  *  \brief  Source code of class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/27 03:48:36 $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/10/30 05:18:58 $
  */
 
 #include "beagle/ValidationException.hpp"
 #include "beagle/TerminationOp.hpp"
 #include "beagle/WriteMilestoneOp.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct a termination check operator.
+ *  \param inNextTermOp Handle to the next termination check operator.
  *  \param inName Name of the termination operator.
  */
-TerminationOp::TerminationOp(std::string inName) :
-  Operator(inName)
+TerminationOp::TerminationOp(TerminationOp::Handle inNextTermOp, std::string inName) :
+  Operator(inName),
+  mNextTermOp(inNextTermOp)
 { }
+
+
+/*!
+ *  \brief Initialize the termination operator.
+ */
+void TerminationOp::initialize(System& ioSystem)
+{
+  Operator::initialize(ioSystem);
+  if(mNextTermOp != NULL) {
+    Register& lRegister = ioSystem.getRegister();
+    if(lRegister.isOperatorRegistered(mNextTermOp->getName()) == false) {
+      lRegister.addOperator(mNextTermOp);
+      mNextTermOp->initialize(ioSystem);
+    }
+  }
+}
 
 
 /*!
@@ -50,6 +69,12 @@ TerminationOp::TerminationOp(std::string inName) :
  */
 void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
 {
-  if(terminate(ioDeme, ioContext)) ioContext.setContinueFlag(false);
+  if(terminate(ioDeme,ioContext)) {
+    ioContext.setContinueFlag(false);
+    return;
+  }
+  if((mNextTermOp!=NULL) && mNextTermOp->terminate(ioDeme,ioContext)) {
+    ioContext.setContinueFlag(false);
+  }
 }
 

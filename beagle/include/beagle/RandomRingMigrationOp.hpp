@@ -23,8 +23,8 @@
  *  \brief  Definition of the class RandomRingMigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/02 20:44:34 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/28 02:03:57 $
  */
 
 #ifndef Beagle_RandomRingMigrationOp_hpp
@@ -39,6 +39,7 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/MigrationOp.hpp"
 #include "beagle/Individual.hpp"
+#include "beagle/IndividualAlloc.hpp"
 
 namespace Beagle {
 

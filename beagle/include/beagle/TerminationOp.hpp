@@ -23,8 +23,8 @@
  *  \brief  Definition of the class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/07/02 20:44:36 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/30 05:25:32 $
  */
 
 #ifndef Beagle_TerminationOp_hpp
@@ -45,6 +45,10 @@ namespace Beagle {
 
 /*!
  *  \brief Check for termination criterion reached operator class.
+ *
+ *  The operator contained an handle to an other termination operator handle.
+ *  If the handle is non-null, the termination test for the other termination operator is done
+ *  and the evolution is stopped if necessary.
  */
 class TerminationOp : public Operator {
 
@@ -60,7 +64,8 @@ public:
   typedef ContainerT<TerminationOp,Operator::Bag>
           Bag;
 
-  explicit TerminationOp(std::string inName="TerminationOp");
+  explicit TerminationOp(Handle inNextTermOp=NULL,
+                         std::string inName="TerminationOp");
   virtual ~TerminationOp() { }
 
   /*!
@@ -71,8 +76,34 @@ public:
    */
   virtual bool terminate(const Deme& inDeme, const Context& inContext) = 0;
 
+  virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
+  /*!
+   *  \brief Get the next termination test operator.
+   *  \return Handle to the next termination operator. The handle is null if there is not other
+   *          termination operator.
+   */
+  inline Handle getNextTermOp() const
+  {
+    return mNextTermOp;
+  }
+
+  /*!
+   *  \brief Set the handle to the next termination handle.
+   *  \param inNextTermOp Handle to the next termination handle.
+   *
+   *  If the handle is non-null, the next termination operator handle is called when the
+   *  termination test is done.
+   */
+  inline void setNextTermOp(Handle inNextTermOp)
+  {
+    mNextTermOp = inNextTermOp;
+  }
+    
+protected:
+  Handle mNextTermOp;   //!< Handle to the next termination test.
+  
 };
 
 }

@@ -23,8 +23,8 @@
  *  \brief  Definition of the type MaxHitsTermOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/04 19:24:25 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/30 05:18:58 $
  */
 
 #ifndef Beagle_GP_MaxHitsTermOp_hpp
@@ -41,7 +41,6 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/TerminationOp.hpp"
-#include "beagle/MaxGenerationTermOp.hpp"
 #include "beagle/UInt.hpp"
 
 
@@ -49,26 +48,25 @@ namespace Beagle {
 namespace GP {
 
 /*!
- *  \brief Maximum number of hits and generation termination operator.
- *
- *  Stop the evolution at after a given number of generations, or when the number of hits
- *  reach the maximum value.
+ *  \brief Maximum number of hits termination operator.
  */
-class MaxHitsTermOp : public MaxGenerationTermOp {
+class MaxHitsTermOp : public TerminationOp {
 
 public:
 
   //! MaxHitsTermOp allocator type.
-  typedef AllocatorT<MaxHitsTermOp,MaxGenerationTermOp::Alloc>
+  typedef AllocatorT<MaxHitsTermOp,TerminationOp::Alloc>
           Alloc;
   //!< MaxHitsTermOp handle type.
-  typedef PointerT<MaxHitsTermOp,MaxGenerationTermOp::Handle>
+  typedef PointerT<MaxHitsTermOp,TerminationOp::Handle>
           Handle;
   //!< MaxHitsTermOp bag type.
-  typedef ContainerT<MaxHitsTermOp,MaxGenerationTermOp::Bag>
+  typedef ContainerT<MaxHitsTermOp,TerminationOp::Bag>
           Bag;
 
-  explicit MaxHitsTermOp(unsigned int inMaxHits=1, std::string  inName="MaxHitsTermOp");
+  explicit MaxHitsTermOp(unsigned int inMaxHits=1,
+                         TerminationOp::Handle inNextTermOp=NULL,
+                         std::string  inName="MaxHitsTermOp");
   virtual ~MaxHitsTermOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

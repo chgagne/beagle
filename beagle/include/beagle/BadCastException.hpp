@@ -23,8 +23,8 @@
  *  \brief  Definition of class BadCastException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2002/07/17 21:05:40 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/10/15 20:54:56 $
  */
 
 #ifndef Beagle_BadCastException_hpp
@@ -35,9 +35,9 @@
 #include "beagle/Object.hpp"
 #include "beagle/TargetedException.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif //  Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 
 /*!

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/03 20:50:53 $
+ *  $Revision: 1.11 $
+ *  $Date: 2002/10/28 01:31:16 $
  */
 
 #ifndef Beagle_Operator_hpp
@@ -44,12 +44,14 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/Context.hpp"
 
 
 namespace Beagle {
+
+// Forward declaration.
+class Deme;
+class Context;
+class System;
 
 /*!
  *  \brief Evolutionary operator abstract class.

@@ -1,93 +1,106 @@
-Open BEAGLE 1.0.0
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
+
+Open BEAGLE 1.0.1 installation instructions
 
 Copyright (C) 1999-2002
-by  Christian Gagné <cgagne@gel.ulaval.ca>
+by  Christian Gagne <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
-
-You need a recent ANSI/ISO 3 C++ compiler with a complete up-to-date STL
-and C++ library.
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
 
-CURRENTLY TESTED COMPILER / OS
+COMPILER STATUS
+===============
 
 |-----------------------------------------------------------------------------|
-| Compiler (OS)        | State  | Comments                                    |
-|----------------------|--------|---------------------------------------------|
-| gcc 3.1 (Mac OS X)   |   OK   | Use make environment beagle.make.gcc3       |
-| gcc 3.0 (Linux 2.4 ) |        | or beagle-debug.make.gcc3.                  |
-|----------------------|--------|---------------------------------------------|
-| gcc 2.96 (Linux 2.4) |   OK   | Use make environment beagle.make.gcc296 or  |
-|                      |        | beagle-debug.make.gcc296.                   |
-|----------------------|--------|---------------------------------------------|
-| gcc 2.95 (Mac OS X)  |        | Use make environment beagle.make.gcc295 or  |
-|                      |   OK   | beagle-debug.make.gcc295.                   |
-|                      |        | Need the addition of file sstream.          |
-|                      |        | See http://gcc.gnu.org/faq.html#2.95sstream |
-|----------------------|--------|---------------------------------------------|
-| egcs 1.1.2           |        | Use make environment beagle.make.egcs112 or |
-| (Linux 2,4)          |   OK   | beagle-debug.make.egcs112.                  |
-|                      |        | Need the addition of file sstream.          |
-|                      |        | See http://gcc.gnu.org/faq.html#2.95sstream |
-|----------------------|--------|---------------------------------------------|
-| Borland              |        | Use project files in directories BCB,       |
-| C++ Builder 5        |   OK   | beagle/GA/examples/BCB and                  |
-| (Windows 2000)       |        | beagle/GP/examples/BCB.                     |
-|----------------------|--------|---------------------------------------------|
-| MS Visual C++ 6      |        | MSVC++ poorly supports templates.           |
-| (Windows 2000)       | FAILED | Use an ANSI/ISO 3 compliant C++ compiler    |
-|                      |        | instead.                                    |
+| Compiler    | State  | Comments                                             |
+|-------------|--------|------------------------------------------------------|
+| gcc 3.x     |   OK   | Follow the installation instruction for Unix.        |
+| gcc 2.96    |        |                                                      |
+|-------------|--------|------------------------------------------------------|
+| gcc 2.95    |   OK   | Need the addition of file sstream.                   |
+| egcs 1.1.2  |        | See http://gcc.gnu.org/faq.html#2.95sstream          |
+|-------------|--------|------------------------------------------------------|
+| Borland C++ |   OK   | No supported anymore, but should still work.         |
+| Builder 5   |        |                                                      |
+|-------------|--------|------------------------------------------------------|
+|             |        | Copy file beagle/include/beagle/config.hpp.msvcpp as |
+| MS Visual   |   OK   | file beagle/include/beagle/config.hpp, then use the  |
+| C++ .NET    |        | solution files in folders MSVCPP to compile the libs |
+|             |        | and examples.                                        |
+|-------------|--------|------------------------------------------------------|
+| MS Visual   | FAILED | MS Visual C++ 6.0 template support is very poor. Use |
+| C++ 6.0     |        | MS Visual C++ .NET instead.                          |
 |-----------------------------------------------------------------------------|
 
 
-INSTRUCTIONS TO INSTALL THE DISTRIBUTION ON UNIX:
+INSTRUCTIONS TO BUILD THE DISTRIBUTION ON UNIX
+==============================================
 
-1. Untar/ungzip the library tarball into your local installation directory.
+To build Open BEAGLE on Unix, uncompress the distribution, open a shell,
+'cd' to the uncompressed distribution main directory, and type the
+following commands.
 
-2. Copy the appropriate makefile from the directory "makes" on the file
-   "beagle-debug.make" (or "beagle.make" if your are compiling in the
-   optimized mode).
+      ./configure
+      make clean
+      make
 
-3. Edit the file "beagle-debug.make" (or "beagle.make") by setting the
-   variable BEAGLE_PATH to your local installation path.
+This will configure and compile the libraries composing the framework.
+Optionally, you can install the framework by typing the following command.
 
-4. Compile the libraries with the command "make force" (or "make forcefast"
-   in the optimized mode) in your local installation directory.
+      make install
 
-The makefiles provided need GNU make, gcc, and perl.
+By default, the compiled libraries are installed in folder
+'/usr/local/lib', while the headers are installed in folder
+'/usr/local/include'. You can specify the installation folder by
+giving the option '--prefix=PATH' to the 'configure' script.
 
-A typical makefile to develop applications with Open BEAGLE is provided as
-file "makes/user_app.make".
+'configure' recognizes the following options to control how it operates.
+
+'--prefix=PATH'
+     Set the main installation folder (default: '/usr/local').
+
+'--disable-shared'
+     Disable the build of the shared framework libraries.
+
+'--disable-static'
+     Disable the build of the static framework libraries.
+
+'--enable-ndebug'
+     Enable the optimization of the code produced by the compiler and the
+     disabling of some useful, but not essential, debugging statements.
+     Use this flag to compile a version of the framework libraries that are
+     linked with EC applications that are fully debugged.
+
+'--cache-file=FILE'
+     Use and save the test results in file FILE instead of
+     './config.cache'.  Set FILE to '/dev/null' to disable caching, for
+     debugging 'configure'.
+
+'--help'
+     Print a summary of the options to 'configure', and exit.
+
+'--quiet'
+'--silent'
+'-q'
+     Do not print messages saying which checks are being made.  To
+     suppress all normal output, redirect it to '/dev/null' (any error
+     messages will still be shown).
+
+'--version'
+     Print the version of autoconf used to generate the 'configure'
+     script, and exit.
+
+'configure' also accepts some other, not widely useful, options.
 
 
-INSTRUCTIONS TO INSTALL THE DISTRIBUTION ON WINDOWS WITH BORLAND C++ BUILDER 5:
+INSTRUCTIONS TO BUILD THE DISTRIBUTION ON MS VISUAL C++ .NET
+============================================================
 
-Borland C++ Builder project files are given in the directory BCB for the
-beagle / GA / GP libraries. Project files to compile the examples is provided in
-directories beagle/GA/examples/BCB, and beagle/GP/examples/BCB.
-
-
-PREPROCESSING FLAGS
-
-There are few preprocessing flags that you can use to customize your builds.
-
-Beagle_NoDebug
-If set to 1, numerous bound checks and redundant debugging checks 
-will be ignored for efficiency concerns. It is adviced to set this flag 
-only when your application is well tested and known to be stable.
-
-Beagle_UseRTTI
-If set to 1, run-time type identification (RTTI) calls will be 
-enabled. Set this flag if your compiler supports RTTI.
-
-Beagle_UseSGISTL
-If set to 1, SGI STL specific features (such hash maps) will be 
-enabled.Set this flag if you are using the SGI STL.
-The SGI STL is included with gcc 2.95, gcc 2.96, and and egcs 1.1.2.
-
-Beagle_UseGCCEXT
-If set to 1, gcc extensions will be used. Set this flag, in conjunction
-of the flag _GNU_SOURCE, if you are using gcc.
-gcc 2.95 on Mac OS X and gcc 3 seems not to correctly support some
-documented extensions such as the macro "isfinite()".
+Go to folder 'beagle/include/beagle' and copy file 'config.hpp.msvcpp' 
+as file 'config.hpp' (in the same folder). Then open the solution file 
+'beagle.sln' in folder 'MSVCPP'. You can compile either a debug or a release 
+version of the libraries. Once the libraries are compiled, you can compile 
+the examples provided. To do so, go to the main folder of each example and 
+open the appropriate solution file (.sln) in folder 'MSVCPP'.
 

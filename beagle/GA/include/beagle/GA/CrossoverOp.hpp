@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/04 19:24:22 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/11/14 22:27:45 $
  */
 
 #ifndef Beagle_GA_CrossoverOp_hpp
@@ -64,9 +64,6 @@ public:
   virtual void initialize(System& ioSystem);
   virtual void mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
                     Beagle::Individual& ioIndiv2, Context& ioContext2);
-
-protected:
-  Float::Handle mGeneMatingProba;  //!< Genotype crossover probability.
 
 };
 

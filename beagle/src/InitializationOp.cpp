@@ -23,12 +23,15 @@
  *  \brief  Source code of class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/18 02:52:29 $
+ *  $Revision: 1.15 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include "beagle/InitializationOp.hpp"
 #include "beagle/Deme.hpp"
+#include "beagle/Context.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Individual.hpp"
 
 using namespace Beagle;
 
@@ -49,19 +52,22 @@ InitializationOp::InitializationOp(std::string inName) :
  */
 void InitializationOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("pop.size"));
+  if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
     mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip = "Size of the population (number of individuals in each deme). ";
-    lLongDescrip += "Format is S1/S2/.../Sn, where Si is the size of the ith deme.";
+    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
+    lLongDescrip += "deme.";
     Register::Description lDescription(
-      "Size of the population",
+      "Vivarium and demes sizes",
       "IntegerVector",
       "100",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("pop.size", mPopSize, lDescription);
+    ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
 }
 

@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class template IndividualAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/04 19:24:30 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/10/15 20:54:56 $
  */
 
 #ifndef Beagle_IndividualAllocT_hpp
@@ -132,13 +132,13 @@ Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::IndividualAllocT(
 template <class T, class BaseType, class GenotypeAllocType>
 Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::allocate() const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   T* lT = new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   return new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -151,15 +151,15 @@ template <class T, class BaseType, class GenotypeAllocType>
 Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -173,18 +173,18 @@ template <class T, class BaseType, class GenotypeAllocType>
 Beagle::Container* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::cloneData(
   const Beagle::Container& inOrigContainer) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   T* lT = new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   lT->copyData(lOrigT);
   return lT;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   T* lT = new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
   lT->copyData(lOrigT);
   return lT;
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::ReadMilestoneOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/17 21:05:39 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/11/12 19:29:47 $
  */
 
 #include <fstream>
@@ -65,7 +65,7 @@ void GP::ReadMilestoneOp::readMilestone(Beagle::Vivarium& outVivarium,
   PipedInputStream lPipedIFStream(lIFStream);
   try {
     lPipedIFStream.extractStartTag("Milestone");
-  } catch(IOException& inException) {
+  } catch(IOException&) {
     std::string lMessage = "The evolution milestone file given is an invalid! ";
     lMessage += "(Filename: \"";
     lMessage += inFilename;

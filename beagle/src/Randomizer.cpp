@@ -23,8 +23,8 @@
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/18 02:52:31 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include <cmath>
@@ -40,9 +40,7 @@ using namespace Beagle;
  */
 Randomizer::Randomizer() :
   mSeed(NULL),
-  mInitialized(false),
-  mGaussDual(0.0),
-  mGaussSet(false)
+  mState(NULL)
 { }
 
 
@@ -52,19 +50,37 @@ Randomizer::Randomizer() :
  */
 void Randomizer::initialize(System& ioSystem)
 {
- if(ioSystem.getRegister().isRegistered("randomizer.seed")) {
-    mSeed = castHandleT<Long>(ioSystem.getRegister().getEntry("randomizer.seed"));
+ if(ioSystem.getRegister().isRegistered("ec.rand.seed")) {
+    mSeed = castHandleT<Long>(ioSystem.getRegister().getEntry("ec.rand.seed"));
   } else {
     mSeed = new Long(0);
-    std::string lLongDescrip = "Randomizer seed to generate the random values. ";
-    lLongDescrip += "If the seed is zero, it will be assigned to the system time.";
+    std::string lLongDescrip = "Randomizer seed. A zero value means that ";
+    lLongDescrip += "the seed should be initialized using the current system time.";
     Register::Description lDescription(
       "Randomizer seed",
       "Long",
       "0",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("randomizer.seed", mSeed, lDescription);
+    ioSystem.getRegister().addEntry("ec.rand.seed", mSeed, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("ec.rand.state")) {
+    mState = castHandleT<Long>(ioSystem.getRegister().getEntry("ec.rand.state"));
+  } else {
+    mState = new Long(0);
+    std::string lLongDescrip = "Actual randomizer internal state. ";
+    lLongDescrip += "The state changes at every function call to the random number generator. ";
+    lLongDescrip += "This parameter is useful to get the correct randomizer state when an ";
+    lLongDescrip += "evolution is restarted from a milestone. The state must be set to 0 ";
+    lLongDescrip += "before starting a new evolution.";
+    Register::Description lDescription(
+      "Randomizer internal state",
+      "Long",
+      "0",
+      lLongDescrip
+    );
+    ioSystem.getRegister().addEntry("ec.rand.state", mState, lDescription);
   }
 }
 
@@ -77,21 +93,13 @@ void Randomizer::initialize(System& ioSystem)
 double Randomizer::rollGaussian(double inMu, double inSigma)
 {
   double lFact,lRSQ,lV1,lV2;
-
-  if(mGaussSet == false) {
-    do {
-      lV1 = 2.0 * rollUniform(0.0, 1.0) - 1.0;
-      lV2 = 2.0 * rollUniform(0.0, 1.0) - 1.0;
-      lRSQ = lV1*lV1 + lV2*lV2;
-    } while(lRSQ >= 1.0 || lRSQ == 0.0);
-    lFact = std::sqrt(-2.0 * std::log(lRSQ) / lRSQ);
-    mGaussDual = lV1*lFact;
-    mGaussSet = true;
-    return lV2*lFact*inSigma + inMu;
-  } else {
-    mGaussSet = false;
-    return mGaussDual*inSigma + inMu;
-  }
+  do {
+    lV1  = rollUniform(-1.0, 1.0);
+    lV2  = rollUniform(-1.0, 1.0);
+    lRSQ = (lV1*lV1) + (lV2*lV2);
+  } while(lRSQ >= 1.0 || lRSQ == 0.0);
+  lFact = sqrt(-2.0 * log(lRSQ) / lRSQ);
+  return lV2*lFact*inSigma + inMu;
 }
 
 

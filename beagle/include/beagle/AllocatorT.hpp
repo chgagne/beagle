@@ -23,8 +23,8 @@
  *  \brief  Definition of class template AllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/03 20:50:49 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/15 20:54:55 $
  */
 
 #ifndef Beagle_AllocatorT_hpp
@@ -84,13 +84,13 @@ public:
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   T* lT = new T;
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else //  Beagle_NoDebug == 0
+#else // NDEBUG
   return new T;
-#endif //  Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -103,15 +103,15 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOrigObj) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 

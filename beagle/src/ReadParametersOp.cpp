@@ -23,14 +23,17 @@
  *  \brief  Source code of class ReadParametersOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/18 02:52:31 $
+ *  $Revision: 1.16 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include <fstream>
 
 #include "beagle/ReadParametersOp.hpp"
 #include "beagle/IntegerVector.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Register.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -51,20 +54,22 @@ ReadParametersOp::ReadParametersOp(std::string inName) :
  */
 void ReadParametersOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("register.readinterval")) {
+  if(ioSystem.getRegister().isRegistered("rg.read.interval")) {
     mReadingInterval =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("register.readinterval"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("rg.read.interval"));
   } else {
     mReadingInterval = new UInt(0);
     std::string lLongDescrip = "Interval between each register read, in number of generations. ";
-    lLongDescrip += "When zero, the register is read one time, at the initialization.";
+    lLongDescrip += "The name of the register file is specified by parameter ";
+    lLongDescrip += "\"rg.read.filename\". When zero, the register is read only once, ";
+    lLongDescrip += "during initialization.";
     Register::Description lDescription(
       "Register reading interval",
       "UInt",
       "0",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("register.readinterval", mReadingInterval, lDescription);
+    ioSystem.getRegister().addEntry("rg.read.interval", mReadingInterval, lDescription);
   }
 }
 
@@ -81,7 +86,7 @@ void ReadParametersOp::operate(Deme& ioDeme, Context& ioContext)
   if((ioContext.getGeneration() % mReadingInterval->getWrappedValue()) != 0) return;
   if(ioContext.getDemeIndex() != 0) return;
   String::Handle lConfigFile =
-    castHandleT<String>(ioContext.getSystem().getRegister()["register.filename"]);
+    castHandleT<String>(ioContext.getSystem().getRegister()["rg.read.filename"]);
   if(lConfigFile->getWrappedValue().empty()) return;
   if(lConfigFile->getWrappedValue() == "") return;
   ioContext.getSystem().getRegister().readParametersFile(lConfigFile->getWrappedValue());

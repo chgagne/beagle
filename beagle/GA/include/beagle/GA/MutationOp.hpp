@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/04 19:24:22 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/11/14 22:27:45 $
  */
 
 #ifndef Beagle_GA_MutationOp_hpp
@@ -65,7 +65,6 @@ public:
   virtual void mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 
 protected:
-  Float::Handle mGeneMutateProba;  //!< Genotype mutation probability.
   Float::Handle mBitMutateProba;   //!< Single bit mutation probability.
 
 };

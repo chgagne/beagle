@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/04 19:24:24 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/10/30 21:43:25 $
  */
 
 #ifndef Beagle_GP_Individual_hpp
@@ -56,8 +56,11 @@ public:
   typedef ContainerT<GP::Individual,Beagle::Individual::Bag>
           Bag;
 
+           Individual();
+  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc);
   explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                      GP::Tree::Alloc::Handle inTreeAlloc=NULL, unsigned int inN=0);
+                      GP::Tree::Alloc::Handle inTreeAlloc,
+                      unsigned int inN=0);
   virtual ~Individual() { }
 
   /*!
@@ -112,8 +115,6 @@ public:
   virtual void read(InputStream& ioIS);
           void run(GP::Datum& outResult, GP::Context& ioContext);
   virtual void readWithContext(InputStream& ioIS, GP::Context& ioContext);
-
-  Individual();  // Prohibited constructor!
 
 };
 

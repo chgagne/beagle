@@ -23,8 +23,8 @@
  *  \brief  Source code of class Allocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/03 20:50:54 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/10/15 20:54:56 $
  */
 
 #include "beagle/config.hpp"
@@ -43,13 +43,13 @@ using namespace Beagle;
  */
 Beagle::Object* Beagle::Allocator::allocate() const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   Object* lObject = new Object;
   if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lObject;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   return new Object;
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -60,13 +60,13 @@ Beagle::Object* Beagle::Allocator::allocate() const
  */
 Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   Object* lObject = new Object(inOrigObj);
   if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lObject;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   return new Object(inOrigObj);
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 

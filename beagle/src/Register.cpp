@@ -23,8 +23,8 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/17 21:05:42 $
+ *  $Revision: 1.21 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include <cstdio>
@@ -99,8 +99,8 @@ void Register::FileDumper::read(InputStream& ioIS)
   lOFStream.close();
   std::cout << "A typical configuration file named \"" << getWrappedValue()
             << "\" has been created." << std::endl
-            << "Exiting..." << std::endl;
-  std::exit(0);
+            << "Exiting..." << std::endl << std::flush;
+  exit(0);
 }
 
 
@@ -184,6 +184,25 @@ void Register::addEntry(std::string inTag, Object::Handle inEntry,
 
 
 /*!
+ *  \brief Add an operator to the register.
+ *  \param inOperator Handle to the operator to add.
+ *  \throw ValidationException If the operator is already in the register.
+ */
+void Register::addOperator(Operator::Handle inOperator)
+{
+  std::map<std::string,Operator::Handle>::const_iterator lIterOp =
+    mOperatorMap.find(inOperator->getName());
+  if(lIterOp != mOperatorMap.end()) {
+    std::string lMessage = "The operator named \"";
+    lMessage += inOperator->getName();
+    lMessage += "\" is already registered!";
+    throw ValidationException(lMessage);
+  }
+  mOperatorMap[inOperator->getName()] = inOperator;  
+}
+
+
+/*!
  *  \brief Delete an entry of the register.
  *  \param inTag Tag of the entry.
  *  \return Smart pointer to the deleted object.
@@ -213,6 +232,27 @@ Object::Handle Register::deleteEntry(std::string inTag)
 
 
 /*!
+ *  \brief Delete a given operator from the register.
+ *  \param inOpName Name of the operator to delete.
+ *  \return An handle to the operator deleted from the register.
+ *  \throw ValidationException If no operator with the name given is registered.
+ */
+Operator::Handle Register::deleteOperator(std::string inOpName)
+{
+  std::map<std::string,Operator::Handle>::iterator lIterOp = mOperatorMap.find(inOpName);
+  if(lIterOp == mOperatorMap.end()) {
+    std::string lMessage = "The operator named \"";
+    lMessage += inOpName;
+    lMessage += "\" is not registered!";
+    throw ValidationException(lMessage);
+  }
+  Operator::Handle lOpTmp = lIterOp->second;
+  mOperatorMap.erase(lIterOp);
+  return lOpTmp; 
+}
+  
+
+/*!
  *  \brief Get the description of the given entry.
  *  \param inTag Tag name of the entry.
  *  \throw ValidationException If the tag is not registred.
@@ -226,7 +266,26 @@ const Register::Description& Register::getDescription(std::string inTag) const
     lMessage += "\"!";
     throw ValidationException(lMessage);
   }
-  else return lIterDescrip->second;
+  return lIterDescrip->second;
+}
+
+
+/*!
+ *  \brief Get a registered operator.
+ *  \param inOpName The name of the operator registered.
+ *  \return An handle to the registered operator
+ *  \throw ValidationException If the named operator is not registered.
+ */
+Operator::Handle Register::getOperator(std::string inOpName) const
+{
+  std::map<std::string,Operator::Handle>::const_iterator lIterOp = mOperatorMap.find(inOpName);
+  if(lIterOp == mOperatorMap.end()) {
+    std::string lMessage = "No operator named \"";
+    lMessage += inOpName;
+    lMessage += "\" found in the register!";
+    throw ValidationException(lMessage);
+  }
+  return lIterOp->second;
 }
 
 
@@ -255,38 +314,44 @@ char* Register::eraseArg(int inN, int& ioArgc, char** ioArgv) const
 void Register::initialize(System& ioSystem)
 {
   Description lUsageDescription(
-    "Show program usage",
+    "Print program usage",
     "",
     "",
-    "Show program EC-specific usage."
+    "Shows the Open BEAGLE specific command-line usage."
   );
   addDescription("usage", lUsageDescription);
 
   Description lHelpDescription(
-    "Show program help",
+    "Print detailed help",
     "",
     "",
-    "Show program EC-specific usage and detailed parameters descriptions."
+    "Shows the Open BEAGLE specific command-line usage and detailed parameter descriptions."
   );
   addDescription("help", lHelpDescription);
 
+  std::string lLongDescripFN = "The name of a configuration file containing ";
+  lLongDescripFN += "parameter values. A typical configuration file can be created with ";
+  lLongDescripFN += "parameter \"rg.dump.filename\".";
   Description lFileNameDescription(
-    "Register file name",
+    "Register filename",
     "String",
     "\"\"",
-    "Register file name, ignored when the value is \"\"."
+    lLongDescripFN
   );
-  addEntry("register.filename", mFileName, lFileNameDescription);
+  addEntry("rg.read.filename", mFileName, lFileNameDescription);
 
-  std::string lLongDescrip = "The file name in which the register should be dump. ";
-  lLongDescrip += "No dump done when the value is \"\".";
+  std::string lLongDescripDump = "Filename used to dump the register. ";
+  lLongDescripDump += "A register dump means that a configuration file is ";
+  lLongDescripDump += "written with all existing parameters and their ";
+  lLongDescripDump += "default values. No evolution is conducted on a register dump. ";
+  lLongDescripDump += "An empty string means no dump.";
   Description lFileDumperDescription(
-    "Register dumper file name",
+    "Register dump filename",
     "String",
     "\"\"",
-    lLongDescrip
+    lLongDescripDump
   );
-  addEntry("register.dump", mFileDumper, lFileDumperDescription);
+  addEntry("rg.dump.filename", mFileDumper, lFileDumperDescription);
 }
 
 
@@ -299,27 +364,31 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
 {
   for(int i=1; i<ioArgc; i++) {
     char lPrefix[4] = "???";
-    std::strncpy(lPrefix, ioArgv[i], 3);
+    strncpy(lPrefix, ioArgv[i], 3);
     std::string lPrefixStr = lPrefix;
-    if(lPrefixStr == "-EC") {
+    if((lPrefixStr == "-OB") || (lPrefixStr == "-EC")) {
+      if(lPrefixStr == "-EC") {
+        std::cout << "The prefix -EC for Open BEAGLE command-line directives is DEPRECATED.";
+        std::cout << std::endl << "Please use the prefix -OB instead." << std::endl << std::endl;
+      }
       char *lArg = eraseArg(i,ioArgc,ioArgv)+3;
       while(true) {
         std::string lTag(lArg);
 
-        char *lDelimiter = std::strchr(lArg, '=');
+        char *lDelimiter = strchr(lArg, '=');
         if(lDelimiter == NULL) {
           if(lTag == "usage") {
             showUsage(ioArgv, std::cout);
-            std::exit(0);
+            exit(0);
           }
           else if(lTag == "help") {
             showHelp(ioArgv, std::cout);
-            std::exit(0);
+            exit(0);
           }
           else {
             std::cerr << "Bad command-line format!" << std::endl;
             showUsage(ioArgv, std::cerr);
-            std::exit(1);
+            exit(1);
           }
         }
 
@@ -331,10 +400,10 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
           std::cerr << "Bad command-line format!" << std::endl
                     << "The parameter \"" << lTag << "\" is not registred." << std::endl;
           showUsage(ioArgv, std::cerr);
-          std::exit(1);
+          exit(1);
         }
 
-        char *lNext = std::strchr(lDelimiter+1,',');
+        char *lNext = strchr(lDelimiter+1,',');
         if(lNext!=NULL) *lNext = '\0';
         std::string lStringValue(lDelimiter+1);
         std::istringstream lISStream(lStringValue);
@@ -356,6 +425,19 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
       }
     }
   }
+}
+
+
+/*!
+ *  \brief To check whether a given operator is registered.
+ *  \param inOpName NAme of the operator to check.
+ *  \return True if the operator is registered, false if not.
+ */
+bool Register::isOperatorRegistered(std::string inOpName) const
+{
+  std::map<std::string, Operator::Handle>::const_iterator lIterOp = mOperatorMap.find(inOpName);
+  if(lIterOp == mOperatorMap.end()) return false;
+  return true;
 }
 
 
@@ -497,28 +579,27 @@ void Register::readParametersFile(std::string inFileName)
  */
 void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
 {
-  ioOs << "usage: " << ioArgv[0] << " [-ECparameter=value] ..." << std::endl
-       << "       " << ioArgv[0] << " [-ECparam1=value1,param2=value2, ... ,paramN=valueN] ..."
-       << std::endl << std::endl;
+  ioOs << "Open BEAGLE detailed help  (package: ";
+  ioOs << PACKAGE << ", version: " << VERSION << ")" << std::endl << std::endl;
+  ioOs << "usage: " << ioArgv[0] << " [-OBparameter=value] ..." << std::endl;
+  ioOs << "       " << ioArgv[0] << " [-OBparam1=value1,param2=value2, ... ,paramN=valueN] ...";
+  ioOs << std::endl << std::endl;
 
-  ioOs << "Supported parameters:" << std::endl;
+  ioOs << "Supported parameters:" << std::endl << std::endl;
   for(std::map<std::string,Description>::const_iterator lIter=mDescriptions.begin();
       lIter!=mDescriptions.end(); ++lIter) {
     ioOs << "  " << lIter->first;
-    unsigned int lCountSize = lIter->first.size() + 2;
-    Beagle_AssertM(lCountSize <= 46);
-    std::string lTmpStr1(46-lCountSize, ' ');
-    ioOs << lTmpStr1;
-    ioOs << lIter->second.mBrief << std::endl;
 
     if(lIter->second.mType.empty() == false) {
-      ioOs << "  <" << lIter->second.mType << ">";
-      lCountSize = lIter->second.mType.size() + 3;
+      unsigned int lCountSize = lIter->first.size()+2;
       Beagle_AssertM(lCountSize <= 46);
-      std::string lTmpStr2(46-lCountSize, ' ');
-      ioOs << lTmpStr2;
-      ioOs << "(default: " << lIter->second.mDefaultValue << ")" << std::endl;
+      std::string lTmpStr1(46-lCountSize, ' ');
+      ioOs << lTmpStr1;
+      ioOs << "<" << lIter->second.mType << "> (def: ";
+      ioOs << lIter->second.mDefaultValue << ")";
     }
+    ioOs << std::endl;
+
     std::string lDescription = lIter->second.mDescription;
     wrapString(lDescription, 74);
     std::string lBlank("    ");
@@ -526,7 +607,7 @@ void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
     for(unsigned int i=0; i<lDescription.size(); i++) {
       if(lDescription[i] == '\n') lDescription.insert(i+1, "    ");
     }
-    ioOs << lDescription << std::endl;
+    ioOs << lDescription << std::endl << std::endl;
   }
   ioOs << std::endl << std::flush;
 }
@@ -539,17 +620,17 @@ void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
  */
 void Register::showUsage(char** ioArgv, std::ostream& ioOs) const
 {
-  ioOs << "usage: " << ioArgv[0] << " [-ECparameter=value] ..." << std::endl
-       << "       " << ioArgv[0] << " [-ECparam1=value1,param2=value2, ... ,paramN=valueN] ..."
-       << std::endl << std::endl;
+  ioOs << "usage: " << ioArgv[0] << " [-OBparameter=value] ..." << std::endl;
+  ioOs << "       " << ioArgv[0] << " [-OBparam1=value1,param2=value2, ... ,paramN=valueN] ...";
+  ioOs << std::endl << std::endl;
 
   for(std::map<std::string,Description>::const_iterator lIter=mDescriptions.begin();
       lIter!=mDescriptions.end(); ++lIter) {
-    ioOs << " -EC" << lIter->first;
-    unsigned int lCountSize = lIter->first.size() + 4;
+    ioOs << " -OB" << lIter->first;
+    unsigned int lCountSize = lIter->first.size()+4;
     if(lIter->second.mType.empty() == false) {
       ioOs << "=<" << lIter->second.mType << ">";
-      lCountSize += lIter->second.mType.size() + 3;
+      lCountSize += lIter->second.mType.size()+3;
     }
     Beagle_AssertM(lCountSize <= 46);
     std::string lTmpStr3(46-lCountSize, ' ');
@@ -570,13 +651,12 @@ void Register::write(OutputStream& ioOS) const
   ioOS.insertStartTag("Register");
   ioOS.insertAttribute("size", uint2str(size()-1));
 
-  for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
-    if(lIter->first != "register.dump") {
-      ioOS.insertStartTag("Entry");
-      ioOS.insertAttribute("key", lIter->first);
-      lIter->second->write(ioOS);
-      ioOS.insertEndTag();
-    }
+  for(const_iterator lIter=begin(); lIter != end(); ++lIter) {
+    if(lIter->first == "rg.dump.filename") continue;
+    ioOS.insertStartTag("Entry");
+    ioOS.insertAttribute("key", lIter->first);
+    lIter->second->write(ioOS);
+    ioOS.insertEndTag();
   }
   ioOS.insertEndTag();
 }

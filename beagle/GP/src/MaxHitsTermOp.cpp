@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class MaxHitsTermOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/04 19:24:28 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include <cmath>
@@ -39,11 +39,14 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new MaxHitsTermOp termination operator.
+ *  \param inNextTermOp Handle to the next termination check operator.
  *  \param inMaxHits Number of hits required to stop the evolution.
  *  \param inName Name of the evaluation operator.
  */
-GP::MaxHitsTermOp::MaxHitsTermOp(unsigned int inMaxHits, std::string inName) :
-  MaxGenerationTermOp(inName),
+GP::MaxHitsTermOp::MaxHitsTermOp(unsigned int inMaxHits,
+                                 TerminationOp::Handle inNextTermOp,
+                                 std::string inName) :
+  TerminationOp(inNextTermOp,inName),
   mMaxHits(NULL),
   mMaxHitsDefault(inMaxHits)
 { }
@@ -55,20 +58,22 @@ GP::MaxHitsTermOp::MaxHitsTermOp(unsigned int inMaxHits, std::string inName) :
  */
 void GP::MaxHitsTermOp::initialize(Beagle::System& ioSystem)
 {
-  MaxGenerationTermOp::initialize(ioSystem);
+  TerminationOp::initialize(ioSystem);
 
-  if(ioSystem.getRegister().isRegistered("evol.maxhits")) {
-    mMaxHits = castHandleT<UInt>(ioSystem.getRegister()["evol.maxhits"]);
+  if(ioSystem.getRegister().isRegistered("gp.term.maxhits")) {
+    mMaxHits = castHandleT<UInt>(ioSystem.getRegister()["gp.term.maxhits"]);
   }
   else {
     mMaxHits = new UInt(mMaxHitsDefault);
+    std::string lLongDescrip = "Number of hits required in an individual ";
+    lLongDescrip += "in order for the evolution process to terminate.";
     Register::Description lDescription(
-      "Max. hits stop criteria",
+      "Max hits term criterion",
       "UInt",
       uint2str(mMaxHitsDefault),
-      "Number of hits of an individual of any of deme's hall-of-fame to stop the evolution."
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("evol.maxhits", mMaxHits, lDescription);
+    ioSystem.getRegister().addEntry("gp.term.maxhits", mMaxHits, lDescription);
   }
 }
 
@@ -81,10 +86,9 @@ void GP::MaxHitsTermOp::initialize(Beagle::System& ioSystem)
  */
 bool GP::MaxHitsTermOp::terminate(const Beagle::Deme& inDeme, const Beagle::Context& inContext)
 {
-  if(MaxGenerationTermOp::terminate(inDeme, inContext)) return true;
-  for(unsigned int i=0; i<inDeme.getHallOfFame().size(); i++) {
+  for(unsigned int i=0; i<inDeme.size(); i++) {
     const GP::KozaFitness::Handle lFitness =
-      castHandleT<const GP::KozaFitness>(inDeme.getHallOfFame()[i]->getFitness());
+      castHandleT<const GP::KozaFitness>(inDeme[i]->getFitness());
     if(*mMaxHits <= lFitness->getHits()) return true;
   }
   return false;

@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::AdfT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/17 21:05:36 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/15 20:54:53 $
  */
 
 #ifndef Beagle_GP_AdfT_hpp
@@ -44,9 +44,9 @@
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Datum.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 
 namespace Beagle {
@@ -120,13 +120,13 @@ Beagle::GP::AdfT<ReturnType,ArgsType>::AdfT(unsigned int lAdfIndex,
 template <class ReturnType, class ArgsType>
 std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getArgType(unsigned int inN) const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   Beagle_AssertM(inN < getNumberArguments());
   return typeid(ArgsType).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::AdfT");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 
@@ -138,12 +138,12 @@ std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getArgType(unsigned int inN) 
 template <class ReturnType, class ArgsType>
 std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getReturnType() const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   return typeid(ReturnType).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::AdfT");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 
@@ -156,7 +156,7 @@ template <class ReturnType, class ArgsType>
 void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult,
                                                     GP::Context& ioContext)
 {
-#if Beagle_NoDebug != 1
+#ifndef NDEBUG
   if(mAdfIndex >= ioContext.getSystem().getPrimitiveSuperSet().size()) {
    std::string lMessage = "The ADF \"";
    lMessage += getName();
@@ -177,7 +177,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
    lMessage += ") in the actual individual.";
    throw ValidationException(lMessage);
   }
-#endif // Beagle_NoDebug != 1
+#endif // NDEBUG
 
   // Keep actual arguments value in a buffer and set the arguments to the ADF values.
   GP::PrimitiveSet::Handle lAssocPrimitSet =
@@ -186,7 +186,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
   for(unsigned int i=0; i<lOldArgsValue.size(); i++) {
     std::string lArgName = mArgsPrefix + uint2str(i);
     Primitive::Handle lActualArg = lAssocPrimitSet->getPrimitiveByName(lArgName);
-#if Beagle_NoDebug != 1
+#ifndef NDEBUG
     if(!lActualArg) {
       std::string lMessage = "The argument named \"";
       lMessage += lArgName;
@@ -196,7 +196,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
       lMessage += " of the tree associated to the ADF.";
       throw ValidationException(lMessage);
     }
-#endif // Beagle_NoDebug != 1
+#endif // NDEBUG
     lActualArg->getValue(lOldArgsValue[i]);
     ArgsType lActualArgValue;
     getArgument(i, lActualArgValue, ioContext);

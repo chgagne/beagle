@@ -23,12 +23,14 @@
  *  \brief  Definition of the class System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/02 20:44:36 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/28 21:56:08 $
  */
 
 #ifndef Beagle_System_hpp
 #define Beagle_System_hpp
+
+#include <set>
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -161,9 +163,9 @@ public:
   }
 
 protected:
-  Allocator::Handle  mContextAllocator;  //!< Allocator of context.
-  Randomizer::Handle mRandomizer;        //!< Randomizer of the system.
-  Register::Handle   mRegister;          //!< Register of the system.
+  Allocator::Handle         mContextAllocator; //!< Allocator of context.
+  Randomizer::Handle        mRandomizer;       //!< Randomizer of the system.
+  Register::Handle          mRegister;         //!< Register of the system.
 
 };
 

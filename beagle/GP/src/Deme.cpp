@@ -23,16 +23,27 @@
  *  \brief  Source code of class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/17 21:05:38 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/30 21:43:25 $
  */
 
 #include "beagle/GP/Deme.hpp"
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
+#include "beagle/GP/KozaFitness.hpp"
 
 using namespace Beagle;
+
+
+/*!
+ *  \brief Contruct a deme.
+ *
+ *  Use a default GP::Individual allocator to initialize the population.
+ */
+GP::Deme::Deme() :
+  Beagle::Deme(new GP::Individual::Alloc(new GP::KozaFitness::Alloc, new GP::Tree::Alloc))
+{ }
 
 
 /*!

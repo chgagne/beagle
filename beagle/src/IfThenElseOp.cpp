@@ -23,13 +23,14 @@
  *  \brief  Source code of class IfThenElseOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/27 03:48:32 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/10/28 01:45:28 $
  */
 
 #include "beagle/IfThenElseOp.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Register.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -55,11 +56,18 @@ IfThenElseOp::IfThenElseOp(std::string    inConditionTag,
  */
 void IfThenElseOp::initialize(System& ioSystem)
 {
+  Register& lRegister = ioSystem.getRegister();
   for(unsigned int i=0; i<mPositiveOpSet.size(); i++) {
-    mPositiveOpSet[i]->initialize(ioSystem);
+    if(lRegister.isOperatorRegistered(mPositiveOpSet[i]->getName()) == false) {
+      lRegister.addOperator(mPositiveOpSet[i]);
+      mPositiveOpSet[i]->initialize(ioSystem);
+    }
   }
   for(unsigned int j=0; j<mNegativeOpSet.size(); j++) {
-    mNegativeOpSet[j]->initialize(ioSystem);
+    if(lRegister.isOperatorRegistered(mNegativeOpSet[j]->getName()) == false) {
+      lRegister.addOperator(mNegativeOpSet[j]);
+      mNegativeOpSet[j]->initialize(ioSystem);
+    }
   }
 }
 

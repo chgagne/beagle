@@ -23,8 +23,8 @@
  *  \brief  Definition of the class WriteMilestoneOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/02 20:44:37 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/28 04:16:43 $
  */
 
 #ifndef Beagle_WriteMilestoneOp_hpp
@@ -42,7 +42,8 @@
 #include "beagle/String.hpp"
 #include "beagle/Bool.hpp"
 #include "beagle/UInt.hpp"
-
+#include "beagle/Vivarium.hpp"
+#include "beagle/Context.hpp"
 
 namespace Beagle {
 

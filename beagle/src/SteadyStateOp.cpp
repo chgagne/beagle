@@ -23,13 +23,14 @@
  *  \brief  Source code of class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/16 19:44:46 $
+ *  $Revision: 1.16 $
+ *  $Date: 2002/11/12 19:29:48 $
  */
 
 #include "beagle/SteadyStateOp.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Register.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -55,27 +56,40 @@ SteadyStateOp::SteadyStateOp(EvaluationOp::Handle inEvaluationOp,
  */
 void SteadyStateOp::initialize(System& ioSystem)
 {
+  Register& lRegister = ioSystem.getRegister();
   for(unsigned int i=0; i<mCrossoverOpSet.size(); i++) {
-    mCrossoverOpSet[i]->initialize(ioSystem);
+    if(lRegister.isOperatorRegistered(mCrossoverOpSet[i]->getName()) == false) {
+      lRegister.addOperator(mCrossoverOpSet[i]);
+      mCrossoverOpSet[i]->initialize(ioSystem);
+    }
   }
   for(unsigned int j=0; j<mMutationOpSet.size(); j++) {
-    mMutationOpSet[j]->initialize(ioSystem);
+    if(lRegister.isOperatorRegistered(mMutationOpSet[j]->getName()) == false) {
+      lRegister.addOperator(mMutationOpSet[j]);
+      mMutationOpSet[j]->initialize(ioSystem);
+    }
   }
-  mSelectionOp->initialize(ioSystem);
-  mEvaluationOp->initialize(ioSystem);
+  if(lRegister.isOperatorRegistered(mSelectionOp->getName()) == false) {
+    lRegister.addOperator(mSelectionOp);
+    mSelectionOp->initialize(ioSystem);
+  }
+  if(lRegister.isOperatorRegistered(mEvaluationOp->getName()) == false) {
+    lRegister.addOperator(mEvaluationOp);
+    mEvaluationOp->initialize(ioSystem);
+  }
 
-  if(ioSystem.getRegister().isRegistered("steadystate.repro.proba")) {
+  if(ioSystem.getRegister().isRegistered("ec.ss.repro.proba")) {
     mReproductionProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry("steadystate.repro.proba"));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("ec.ss.repro.proba"));
   } else {
-    mReproductionProba = new Float(0.1);
+    mReproductionProba = new Float((float)0.1);
     Register::Description lDescription(
       "Steady-state reproduction proba.",
       "Float",
       "0.1",
       "Steady-state reproduction probability."
     );
-    ioSystem.getRegister().addEntry("steadystate.repro.proba", mReproductionProba, lDescription);
+    ioSystem.getRegister().addEntry("ec.ss.repro.proba", mReproductionProba, lDescription);
   }
 }
 
@@ -138,7 +152,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
   bool lFlagForTwoCrossover = false;
 
   for(unsigned int l=0; l<lNbIndivTreated; l++) {
-    float lDicedNumber = ioContext.getSystem().getRandomizer().rollUniform(0., 1.);
+    float lDicedNumber = (float)ioContext.getSystem().getRandomizer().rollUniform(0.0,1.0);
     unsigned int lChoosenOp = 0;
     for(; lChoosenOp<lOperatorsProba.size(); lChoosenOp++) {
       lDicedNumber -= lOperatorsProba[lChoosenOp];
@@ -149,7 +163,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
     if(lChoosenOp == 0) {
       unsigned int lChoosenIndiv = mSelectionOp->selectIndividual(ioDeme, ioContext);
       unsigned int lReplacedIndiv =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
+        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-1);
       ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv], *ioDeme[lChoosenIndiv]);
     }
 
@@ -165,12 +179,12 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
       while(lMatedIndividual1 == lMatedIndividual2)
         lMatedIndividual2 = mSelectionOp->selectIndividual(ioDeme, ioContext);
       unsigned int lReplacedIndiv1 =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
+        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-1);
       unsigned int lReplacedIndiv2 =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-2);
+        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-2);
       if(lReplacedIndiv2 >= lReplacedIndiv1) lReplacedIndiv2++;
       ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv1], *ioDeme[lMatedIndividual1]);
-      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv1], *ioDeme[lMatedIndividual2]);
+      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv2], *ioDeme[lMatedIndividual2]);
 
       ioContext.setIndividualIndex(lReplacedIndiv1);
       ioContext.setIndividualHandle(ioDeme[lReplacedIndiv1]);
@@ -188,7 +202,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
     else {
       unsigned int lMutatedIndividual = mSelectionOp->selectIndividual(ioDeme, ioContext);
       unsigned int lReplacedIndiv =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
+        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-1);
       ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv], *ioDeme[lMutatedIndividual]);
 
       ioContext.setIndividualIndex(lReplacedIndiv);

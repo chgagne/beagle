@@ -1,0 +1,7 @@
+#!/bin/sh
+set -x
+autoheader
+aclocal -I config
+automake --add-missing --copy
+autoconf
+

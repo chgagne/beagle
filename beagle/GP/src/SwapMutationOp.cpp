@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::SwapMutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/17 21:05:40 $
+ *  $Revision: 1.24 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include <algorithm>
@@ -48,7 +48,6 @@ using namespace Beagle;
  */
 GP::SwapMutationOp::SwapMutationOp(std::string inName) :
   Beagle::MutationOp(inName),
-  mGeneMutateProba(NULL),
   mDistributionProba(NULL),
   mNumberAttempts(NULL),
   mConstrainedTree(NULL)
@@ -61,78 +60,78 @@ GP::SwapMutationOp::SwapMutationOp(std::string inName) :
  */
 void GP::SwapMutationOp::initialize(Beagle::System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("gp.swapmut.proba")) {
+  Beagle::MutationOp::initialize(ioSystem);
+  if(ioSystem.getRegister().isRegistered("ec.mut.prob")) {
+    ioSystem.getRegister().deleteEntry("ec.mut.prob");
+  }
+
+  if(ioSystem.getRegister().isRegistered("gp.mutswap.indpb")) {
     mMutationProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry("gp.swapmut.proba"));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("gp.mutswap.indpb"));
   } else {
-    mMutationProba = new Float(0.05);
+    mMutationProba = new Float(float(0.05));
+    std::string lLongDescrip = "Swap mutation probability for an individual. ";
+    lLongDescrip += "Swap mutation consists in exchanging the primitive associated to a ";
+    lLongDescrip += "node by one having the same number of arguments.";
     Register::Description lProbaDescription(
       "Individual swap mutation proba.",
       "Float",
       "0.05",
-      "Single individual swap mutation probability for a generation."
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.swapmut.proba", mMutationProba, lProbaDescription);
+    ioSystem.getRegister().addEntry("gp.mutswap.indpb", mMutationProba, lProbaDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.swapmut.treeproba")) {
-    mGeneMutateProba = castHandleT<Float>(ioSystem.getRegister().getEntry("gp.swapmut.treeproba"));
-  } else {
-    mGeneMutateProba = new Float(1.0);
-    Register::Description lGeneDescription(
-      "Tree swap mutation probability",
-      "Float",
-      "1.0",
-      "Mutation probability of a GP tree during an individual swap mutation."
-    );
-    ioSystem.getRegister().addEntry("gp.swapmut.treeproba", mGeneMutateProba, lGeneDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("gp.swapmut.distribproba")) {
+  if(ioSystem.getRegister().isRegistered("gp.mutswap.distrpb")) {
     mDistributionProba = castHandleT<Float>(
-      ioSystem.getRegister().getEntry("gp.swapmut.distribproba"));
+      ioSystem.getRegister().getEntry("gp.mutswap.distrpb"));
   } else {
-    mDistributionProba = new Float(0.5);
+    mDistributionProba = new Float(float(0.5));
     std::string lLongDescrip =
       "Probability that a swap mutation point is a branch (node with sub-trees). ";
     lLongDescrip += "Value of 1.0 means that all swap mutation points are branches, ";
-    lLongDescrip += "value of 0.0 means that all swap mutation points are leaves.";
+    lLongDescrip += "and value of 0.0 means that all swap mutation points are leaves. ";
+    lLongDescrip += "Swap mutation consists in exchanging the primitive associated to a ";
+    lLongDescrip += "node by one having the same number of arguments.";
     Register::Description lDistributionDescription(
       "Swap mutation distribution proba.",
       "Float",
       "0.5",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.swapmut.distribproba",
+    ioSystem.getRegister().addEntry("gp.mutswap.distrpb",
                                     mDistributionProba, lDistributionDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.attempts")) {
-    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister().getEntry("gp.attempts"));
+  if(ioSystem.getRegister().isRegistered("gp.try")) {
+    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister().getEntry("gp.try"));
   } else {
-    mNumberAttempts = new UInt(50);
+    mNumberAttempts = new UInt(2);
+    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
+    lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
+    lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
     Register::Description lDescription(
-      "Number of modification attempts",
+      "Max number of attempts",
       "UInt",
-      "50",
-      "Number of attempts to modify a tree in a genetic operation before resigning."
+      "2",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
+    ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.constrained")) {
-    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister().getEntry("gp.constrained"));
+  if(ioSystem.getRegister().isRegistered("gp.stronglytyped")) {
+    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister().getEntry("gp.stronglytyped"));
   } else {
     mConstrainedTree = new Bool(false);
-    std::string lLongDescrip = "Flag indicates if topologicaly constrained trees are used. ";
-    lLongDescrip += "Set this flag true when using strongly-typed GP.";
+    std::string lLongDescrip = "Flag indicates whether topologically constrained trees are used. ";
+    lLongDescrip += "Set this flag to true when using strongly-typed GP.";
     Register::Description lDescription(
       "Constrained tree flag",
       "Bool",
       "false",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
+    ioSystem.getRegister().addEntry("gp.stronglytyped", mConstrainedTree, lDescription);
   }
 }
 
@@ -144,42 +143,50 @@ void GP::SwapMutationOp::initialize(Beagle::System& ioSystem)
  */
 void GP::SwapMutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
-  GP::Individual& lIndividual = castObjectT<GP::Individual&>(ioIndividual);
-  GP::Context& lContext = castObjectT<GP::Context&>(ioContext);
-  double lDistrProba = mDistributionProba->getWrappedValue();
+  GP::Individual& lIndividual  = castObjectT<GP::Individual&>(ioIndividual);
+  GP::Context& lContext        = castObjectT<GP::Context&>(ioContext);
+  double lDistrProba           = mDistributionProba->getWrappedValue();
   unsigned int lNumberAttempts = mNumberAttempts->getWrappedValue();
-  bool lConstrainedTree = mConstrainedTree->getWrappedValue();
+  bool lConstrainedTree        = mConstrainedTree->getWrappedValue();
+
+  unsigned int lNbNodes = 0;
+  for(unsigned int i=0; i<lIndividual.size(); i++) lNbNodes += lIndividual[i]->size();
+  if(lNbNodes == 0) return;
+  unsigned int lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lNbNodes-1);
+  unsigned int lChoosenTree = 0;
+  for(; (lChoosenTree+1)<lIndividual.size(); lChoosenTree++) {
+    if(lChoosenNode < lIndividual[lChoosenTree]->size()) break;
+    else lChoosenNode -= lIndividual[lChoosenTree]->size();
+  }
+  GP::Tree& lTree = *lIndividual[lChoosenTree];
+  if(lTree.size() == 0) return;
+     
   GP::Tree::Handle lOldTreeHandle = lContext.getGenotypeHandle();
   unsigned int lOldTreeIndex = lContext.getGenotypeIndex();
-  for(unsigned int i=0; i<lIndividual.size(); i++) {
-    if(lContext.getSystem().getRandomizer().rollUniform(0.,1.) >=
-       mGeneMutateProba->getWrappedValue()) continue;
-    GP::Tree& lTree = *lIndividual[i];
-    Beagle_AssertM(lTree.size() > 0);
-    unsigned int lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lTree.size()-1);
-    if(lTree.size() > 1) {
-      bool lTypeNode = (lContext.getSystem().getRandomizer().rollUniform(0., 1.) < lDistrProba);
-      while((lTree[lChoosenNode].mPrimitive->getNumberArguments() != 0) != lTypeNode) {
-        lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lTree.size()-1);
-      }
-    }
-    Primitive::Handle lOriginalPrimitive = lTree[lChoosenNode].mPrimitive;
-    PrimitiveSet& lPrimitiveSet = *lContext.getSystem().getPrimitiveSuperSet()[i];
-    unsigned int lNbArgsPrimit = lTree[lChoosenNode].mPrimitive->getNumberArguments();
-    if(lConstrainedTree) lTree.setContextToNode(lChoosenNode, lContext);
-    for(unsigned int lAttempt=0; lAttempt < lNumberAttempts; lAttempt++) {
-      Primitive::Handle lChoosenPrimitive =
-        lPrimitiveSet.selectPrimitiveWithKArguments(lNbArgsPrimit, lContext.getSystem());
-      lTree[lChoosenNode].mPrimitive = lChoosenPrimitive->giveReference(lContext);
-      if(lConstrainedTree) {
-        lContext.setGenotypeHandle(lIndividual[i]);
-        lContext.setGenotypeIndex(i);
-        if(lTree.validateSubTree(lChoosenNode, lContext)) break;
-        else lTree[lChoosenNode].mPrimitive = lOriginalPrimitive;
-      }
-      else break;
+  
+  if(lTree.size() > 1) {
+    bool lTypeNode = (lContext.getSystem().getRandomizer().rollUniform(0., 1.) < lDistrProba);
+    while((lTree[lChoosenNode].mPrimitive->getNumberArguments() != 0) != lTypeNode) {
+      lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lTree.size()-1);
     }
   }
+  Primitive::Handle lOriginalPrimitive = lTree[lChoosenNode].mPrimitive;
+  PrimitiveSet& lPrimitiveSet = *lContext.getSystem().getPrimitiveSuperSet()[lChoosenTree];
+  unsigned int lNbArgsPrimit = lTree[lChoosenNode].mPrimitive->getNumberArguments();
+  if(lConstrainedTree) lTree.setContextToNode(lChoosenNode, lContext);
+  for(unsigned int lAttempt=0; lAttempt < lNumberAttempts; lAttempt++) {
+    Primitive::Handle lChoosenPrimitive =
+      lPrimitiveSet.selectPrimitiveWithKArguments(lNbArgsPrimit, lContext.getSystem());
+    lTree[lChoosenNode].mPrimitive = lChoosenPrimitive->giveReference(lContext);
+    if(lConstrainedTree) {
+      lContext.setGenotypeHandle(lIndividual[lChoosenTree]);
+      lContext.setGenotypeIndex(lChoosenTree);
+      if(lTree.validateSubTree(lChoosenNode, lContext)) break;
+      else lTree[lChoosenNode].mPrimitive = lOriginalPrimitive;
+    }
+    else break;
+  }
+  
   lContext.setGenotypeHandle(lOldTreeHandle);
   lContext.setGenotypeIndex(lOldTreeIndex);
 }

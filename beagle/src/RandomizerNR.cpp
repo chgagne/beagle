@@ -23,8 +23,8 @@
  *  \brief  Source code of class RandomizerNR.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/18 02:52:31 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/11/12 19:29:47 $
  */
 
 #include <ctime>
@@ -39,20 +39,24 @@ using namespace Beagle;
  */
 RandomizerNR::RandomizerNR() :
   mIY(-1),
-  mIDUM(-1)
+  mIDUM(0)
 { }
 
 
 /*!
  *  \brief Initialize the randomizer state.
- *  \param inSeed Value of the seed. If equal to 0, set to timer value. Must be >= 0.
+ *  \param inState Value of the state. If 0, set to seed value (if seed 0, set to timer value).
  */
-void RandomizerNR::initRandomizer(long inSeed)
+void RandomizerNR::initRandomizer(long inState)
 {
-  Beagle_AssertM(inSeed >= 0);
+  Beagle_AssertM(mSeed->getWrappedValue() >= 0);
 
-  if(inSeed == 0) *mSeed = mIDUM = std::time(0);
-  else *mSeed = mIDUM = inSeed;
+  if(inState == 0) {
+    if(mSeed->getWrappedValue() == 0) mIDUM = *mSeed = (const long)time(0);
+    else mIDUM = *mSeed;
+  }
+  else mIDUM = inState;
+
   for(int j=Beagle_NTAB+7; j>=0; j--) {
     long lTemp = mIDUM / Beagle_IQ;
     mIDUM = Beagle_IA*(mIDUM - lTemp*Beagle_IQ) - Beagle_IR*lTemp;
@@ -60,9 +64,7 @@ void RandomizerNR::initRandomizer(long inSeed)
     if(j < Beagle_NTAB) mIV[j] = mIDUM;
   }
   mIY = mIV[0];
-  mGaussSet = false;
-
-  mInitialized = true;
+  *mState = mIDUM;
 }
 
 
@@ -77,6 +79,12 @@ void RandomizerNR::read(InputStream& ioIS)
   bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
   if(!lTypePresent) throw Beagle_IOExceptionM(ioIS,"Type of randomizer attribute is not present!");
   if(lTypeStr != "NR") throw Beagle_IOExceptionM(ioIS,"Type of randomizer is not NR!");
+  ioIS.extractStartTag("Seed");
+  ioIS >> *mSeed;
+  ioIS.extractEndTag();
+  ioIS.extractStartTag("State");
+  ioIS >> *mState;
+  ioIS.extractEndTag();
   ioIS.extractStartTag("IY");
   ioIS >> mIY;
   ioIS.extractEndTag();
@@ -104,15 +112,14 @@ void RandomizerNR::read(InputStream& ioIS)
 double RandomizerNR::rollUniform(double inLower, double inUpper)
 {
   Beagle_AssertM(inUpper > inLower);
-  if(mInitialized==false) initRandomizer(mSeed->getWrappedValue());
-
+  if((mState->getWrappedValue()==0) || (mState->getWrappedValue()!=mIDUM)) initRandomizer(*mState);
   double lTemp;
   long lK = mIDUM / Beagle_IQ;
   mIDUM = Beagle_IA*(mIDUM - lK*Beagle_IQ) - Beagle_IR*lK;
   if(mIDUM < 0) mIDUM += Beagle_IM;
   int lJ = (int)(mIY/Beagle_NDIV);
   mIY = mIV[lJ];
-  mIV[lJ] = mIDUM;
+  *mState = mIV[lJ] = mIDUM;
   if((lTemp = Beagle_AM*mIY) > Beagle_RNMX) return (Beagle_RNMX*(inUpper-inLower) + inLower);
   else return (lTemp*(inUpper-inLower) + inLower);
 }
@@ -128,6 +135,9 @@ void RandomizerNR::write(OutputStream& ioOS) const
   ioOS.insertAttribute("type","NR");
   ioOS.insertStartTag("Seed");
   ioOS << *mSeed;
+  ioOS.insertEndTag();
+  ioOS.insertStartTag("State");
+  ioOS << *mState;
   ioOS.insertEndTag();
   ioOS.insertStartTag("IY");
   ioOS << mIY;

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class IntegerVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/03 20:50:51 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/10/22 04:40:53 $
  */
 
 #ifndef Beagle_IntegerVector_hpp
@@ -43,7 +43,7 @@
 namespace Beagle {
 
 /*!
- *  \brief Population size parameter class.
+ *  \brief Unsigned integer vector class with a I/O format appropriate for a registred parameter.
  */
 class IntegerVector : public Object, public std::vector<unsigned int> {
 

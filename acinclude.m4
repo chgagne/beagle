@@ -1,0 +1,471 @@
+AC_DEFUN([OB_CXX_HAVE_ISFINITE],
+[AC_CACHE_CHECK(whether the compiler supports isfinite macro,
+ac_cv_cxx_have_isfinite,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#define _GNU_SOURCE
+                 #include <cmath>],
+                [double d=0; int n = isfinite(d);],
+                ac_cv_cxx_have_isfinite=yes,
+                ac_cv_cxx_have_isfinite=no)
+  AC_LANG_RESTORE
+])
+if test $ac_cv_cxx_have_isfinite = yes; then
+  AC_DEFINE(HAVE_ISFINITE,,[define if the macro isfinite exist])
+fi
+])
+
+AC_DEFUN([AC_CXX_HAVE_SSTREAM],
+[AC_CACHE_CHECK(whether the compiler has stringstream,
+ac_cv_cxx_have_sstream,
+[AC_REQUIRE([AC_CXX_NAMESPACES])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <sstream>
+#ifdef HAVE_NAMESPACES
+using namespace std;
+#endif],[stringstream message; message << "Hello"; return 0;],
+ ac_cv_cxx_have_sstream=yes, ac_cv_cxx_have_sstream=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_have_sstream" = yes; then
+  AC_DEFINE(HAVE_SSTREAM,,[define if the compiler has stringstream])
+fi
+])
+
+AC_DEFUN([AC_CXX_HAVE_HASH_SET],
+[AC_CACHE_CHECK(whether the compiler has hash_set,
+ac_cv_cxx_have_hash_set,
+[AC_REQUIRE([AC_CXX_NAMESPACES])
+  AC_LANG_SAVE
+  AC_LANG_CPLUSPLUS
+  AC_TRY_COMPILE([#include <hash_set>
+#ifdef HAVE_NAMESPACES
+using namespace std;
+#endif],[hash_set<int> t; return 0;],
+  ac_cv_cxx_have_hash_set=yes, ac_cv_cxx_have_hash_set=no)
+  AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_have_hash_set" = yes; then
+   AC_DEFINE(HAVE_HASH_SET,,[define if the compiler has hash_set])
+fi
+])
+
+AC_DEFUN([AC_CXX_HAVE_HASH_MAP],
+[AC_CACHE_CHECK(whether the compiler has hash_map,
+ac_cv_cxx_have_hash_map,
+[AC_REQUIRE([AC_CXX_NAMESPACES])
+  AC_LANG_SAVE
+  AC_LANG_CPLUSPLUS
+  AC_TRY_COMPILE([#include <hash_map>
+#ifdef HAVE_NAMESPACES
+using namespace std;
+#endif],[hash_map<int,int> t; return 0;],
+  ac_cv_cxx_have_hash_map=yes, ac_cv_cxx_have_hash_map=no)
+  AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_have_hash_map" = yes; then
+   AC_DEFINE(HAVE_HASH_MAP,,[define if the compiler has hash_map])
+fi
+])
+
+AC_DEFUN([AC_CXX_BOOL],
+[AC_CACHE_CHECK(whether the compiler recognizes bool as a built-in type,
+ac_cv_cxx_bool,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([
+int f(int  x){return 1;}
+int f(char x){return 1;}
+int f(bool x){return 1;}
+],[bool b = true; return f(b);],
+ ac_cv_cxx_bool=yes, ac_cv_cxx_bool=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_bool" = yes; then
+  AC_DEFINE(HAVE_BOOL,,[define if bool is a built-in type])
+fi
+])
+
+AC_DEFUN([AC_CXX_CONST_CAST],
+[AC_CACHE_CHECK(whether the compiler supports const_cast<>,
+ac_cv_cxx_const_cast,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE(,[int x = 0;const int& y = x;int& z = const_cast<int&>(y);return z;],
+ ac_cv_cxx_const_cast=yes, ac_cv_cxx_const_cast=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_const_cast" = yes; then
+  AC_DEFINE(HAVE_CONST_CAST,,[define if the compiler supports const_cast<>])
+fi
+])
+
+AC_DEFUN([AC_CXX_DEFAULT_TEMPLATE_PARAMETERS],
+[AC_CACHE_CHECK(whether the compiler supports default template parameters,
+ac_cv_cxx_default_template_parameters,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([
+template<class T = double, int N = 10> class A {public: int f() {return 0;}};
+],[A<float> a; return a.f();],
+ ac_cv_cxx_default_template_parameters=yes, ac_cv_cxx_default_template_parameters=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_default_template_parameters" = yes; then
+  AC_DEFINE(HAVE_DEFAULT_TEMPLATE_PARAMETERS,,
+            [define if the compiler supports default template parameters])
+fi
+])
+
+AC_DEFUN([AC_CXX_DYNAMIC_CAST],
+[AC_CACHE_CHECK(whether the compiler supports dynamic_cast<>,
+ac_cv_cxx_dynamic_cast,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <typeinfo>
+class Base { public : Base () {} virtual void f () = 0;};
+class Derived : public Base { public : Derived () {} virtual void f () {} };],[
+Derived d; Base& b=d; return dynamic_cast<Derived*>(&b) ? 0 : 1;],
+ ac_cv_cxx_dynamic_cast=yes, ac_cv_cxx_dynamic_cast=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_dynamic_cast" = yes; then
+  AC_DEFINE(HAVE_DYNAMIC_CAST,,[define if the compiler supports dynamic_cast<>])
+fi
+])
+
+AC_DEFUN([AC_CXX_EXCEPTIONS],
+[AC_CACHE_CHECK(whether the compiler supports exceptions,
+ac_cv_cxx_exceptions,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE(,[try { throw  1; } catch (int i) { return i; }],
+ ac_cv_cxx_exceptions=yes, ac_cv_cxx_exceptions=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_exceptions" = yes; then
+  AC_DEFINE(HAVE_EXCEPTIONS,,[define if the compiler supports exceptions])
+fi
+])
+
+AC_DEFUN([AC_CXX_EXPLICIT],
+[AC_CACHE_CHECK(whether the compiler supports the explicit keyword,
+ac_cv_cxx_explicit,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([class A{public:explicit A(double){}};],
+[double c = 5.0;A x(c);return 0;],
+ ac_cv_cxx_explicit=yes, ac_cv_cxx_explicit=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_explicit" = yes; then
+  AC_DEFINE(HAVE_EXPLICIT,,[define if the compiler supports the explicit keyword])
+fi
+])
+
+AC_DEFUN([AC_CXX_HAVE_NUMERIC_LIMITS],
+[AC_CACHE_CHECK(whether the compiler has numeric_limits<T>,
+ac_cv_cxx_have_numeric_limits,
+[AC_REQUIRE([AC_CXX_NAMESPACES])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <limits>
+#ifdef HAVE_NAMESPACES
+using namespace std;
+#endif],[double e = numeric_limits<double>::epsilon(); return 0;],
+ ac_cv_cxx_have_numeric_limits=yes, ac_cv_cxx_have_numeric_limits=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_have_numeric_limits" = yes; then
+  AC_DEFINE(HAVE_NUMERIC_LIMITS,,[define if the compiler has numeric_limits<T>])
+fi
+])
+
+AC_DEFUN([AC_CXX_HAVE_STD],
+[AC_CACHE_CHECK(whether the compiler supports ISO C++ standard library,
+ac_cv_cxx_have_std,
+[AC_REQUIRE([AC_CXX_NAMESPACES])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <iostream>
+#include <map>
+#include <iomanip>
+#include <cmath>
+#ifdef HAVE_NAMESPACES
+using namespace std;
+#endif],[return 0;],
+ ac_cv_cxx_have_std=yes, ac_cv_cxx_have_std=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_have_std" = yes; then
+  AC_DEFINE(HAVE_STD,,[define if the compiler supports ISO C++ standard library])
+fi
+])
+
+AC_DEFUN([AC_CXX_HAVE_STL],
+[AC_CACHE_CHECK(whether the compiler supports Standard Template Library,
+ac_cv_cxx_have_stl,
+[AC_REQUIRE([AC_CXX_NAMESPACES])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <list>
+#include <deque>
+#ifdef HAVE_NAMESPACES
+using namespace std;
+#endif],[list<int> x; x.push_back(5);
+list<int>::iterator iter = x.begin(); if (iter != x.end()) ++iter; return 0;],
+ ac_cv_cxx_have_stl=yes, ac_cv_cxx_have_stl=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_have_stl" = yes; then
+  AC_DEFINE(HAVE_STL,,[define if the compiler supports Standard Template Library])
+fi
+])
+
+AC_DEFUN([AC_CXX_NAMESPACES],
+[AC_CACHE_CHECK(whether the compiler implements namespaces,
+ac_cv_cxx_namespaces,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([namespace Outer { namespace Inner { int i = 0; }}],
+                [using namespace Outer::Inner; return i;],
+ ac_cv_cxx_namespaces=yes, ac_cv_cxx_namespaces=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_namespaces" = yes; then
+  AC_DEFINE(HAVE_NAMESPACES,,[define if the compiler implements namespaces])
+fi
+])
+
+AC_DEFUN([AC_CXX_NEW_FOR_SCOPING],
+[AC_CACHE_CHECK(whether the compiler accepts the new for scoping rules,
+ac_cv_cxx_new_for_scoping,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE(,[
+  int z = 0;
+  for (int i = 0; i < 10; ++i)
+    z = z + i;
+  for (int i = 0; i < 10; ++i)
+    z = z - i;
+  return z;],
+ ac_cv_cxx_new_for_scoping=yes, ac_cv_cxx_new_for_scoping=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_new_for_scoping" = yes; then
+  AC_DEFINE(HAVE_NEW_FOR_SCOPING,,[define if the compiler accepts the new for scoping rules])
+fi
+])
+
+AC_DEFUN([AC_CXX_REINTERPRET_CAST],
+[AC_CACHE_CHECK(whether the compiler supports reinterpret_cast<>,
+ac_cv_cxx_reinterpret_cast,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <typeinfo>
+class Base { public : Base () {} virtual void f () = 0;};
+class Derived : public Base { public : Derived () {} virtual void f () {} };
+class Unrelated { public : Unrelated () {} };
+int g (Unrelated&) { return 0; }],[
+Derived d;Base& b=d;Unrelated& e=reinterpret_cast<Unrelated&>(b);return g(e);],
+ ac_cv_cxx_reinterpret_cast=yes, ac_cv_cxx_reinterpret_cast=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_reinterpret_cast" = yes; then
+  AC_DEFINE(HAVE_REINTERPRET_CAST,,
+            [define if the compiler supports reinterpret_cast<>])
+fi
+])
+
+AC_DEFUN([AC_CXX_RTTI],
+[AC_CACHE_CHECK(whether the compiler supports Run-Time Type Identification,
+ac_cv_cxx_rtti,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <typeinfo>
+class Base { public :
+             Base () {}
+             virtual int f () { return 0; }
+           };
+class Derived : public Base { public :
+                              Derived () {}
+                              virtual int f () { return 1; }
+                            };
+],[Derived d;
+Base *ptr = &d;
+return typeid (*ptr) == typeid (Derived);
+],
+ ac_cv_cxx_rtti=yes, ac_cv_cxx_rtti=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_rtti" = yes; then
+  AC_DEFINE(HAVE_RTTI,,
+            [define if the compiler supports Run-Time Type Identification])
+fi
+])
+
+AC_DEFUN([AC_CXX_STATIC_CAST],
+[AC_CACHE_CHECK(whether the compiler supports static_cast<>,
+ac_cv_cxx_static_cast,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <typeinfo>
+class Base { public : Base () {} virtual void f () = 0; };
+class Derived : public Base { public : Derived () {} virtual void f () {} };
+int g (Derived&) { return 0; }],[
+Derived d; Base& b = d; Derived& s = static_cast<Derived&> (b); return g (s);],
+ ac_cv_cxx_static_cast=yes, ac_cv_cxx_static_cast=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_static_cast" = yes; then
+  AC_DEFINE(HAVE_STATIC_CAST,,
+            [define if the compiler supports static_cast<>])
+fi
+])
+
+AC_DEFUN([AC_CXX_TEMPLATES],
+[AC_CACHE_CHECK(whether the compiler supports basic templates,
+ac_cv_cxx_templates,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([template<class T> class A {public:A(){}};
+template<class T> void f(const A<T>& ){}],[
+A<double> d; A<int> i; f(d); f(i); return 0;],
+ ac_cv_cxx_templates=yes, ac_cv_cxx_templates=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_templates" = yes; then
+  AC_DEFINE(HAVE_TEMPLATES,,[define if the compiler supports basic templates])
+fi
+])
+
+AC_DEFUN([AC_CXX_TEMPLATE_SCOPED_ARGUMENT_MATCHING],
+[AC_CACHE_CHECK(whether the compiler supports function matching with argument types which are template scope-qualified,
+ac_cv_cxx_template_scoped_argument_matching,
+[AC_REQUIRE([AC_CXX_TYPENAME])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([
+#ifndef HAVE_TYPENAME
+ #define typename
+#endif
+template<class X> class A { public : typedef X W; };
+template<class Y> class B {};
+template<class Y> void operator+(B<Y> d1, typename Y::W d2) {}
+],[B<A<float> > z; z + 0.5f; return 0;],
+ ac_cv_cxx_template_scoped_argument_matching=yes, ac_cv_cxx_template_scoped_argument_matching=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_template_scoped_argument_matching" = yes; then
+  AC_DEFINE(HAVE_TEMPLATE_SCOPED_ARGUMENT_MATCHING,,
+            [define if the compiler supports function matching with argument types which are template scope-qualified])
+fi
+])
+
+AC_DEFUN([AC_CXX_TYPENAME],
+[AC_CACHE_CHECK(whether the compiler recognizes typename,
+ac_cv_cxx_typename,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([template<typename T>class X {public:X(){}};],
+[X<float> z; return 0;],
+ ac_cv_cxx_typename=yes, ac_cv_cxx_typename=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_typename" = yes; then
+  AC_DEFINE(HAVE_TYPENAME,,[define if the compiler recognizes typename])
+fi
+])
+
+AC_DEFUN([AC_CXX_TEMPLATE_QUALIFIED_BASE_CLASS],
+[AC_CACHE_CHECK(whether the compiler supports template-qualified base class specifiers,
+ac_cv_cxx_template_qualified_base_class,
+[AC_REQUIRE([AC_CXX_TYPENAME])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([
+#ifndef HAVE_TYPENAME
+ #define typename
+#endif
+class Base1 { public : int f () const { return 1; } };
+class Base2 { public : int f () const { return 0; } };
+template<class X> struct base_trait        { typedef Base1 base; };
+                  struct base_trait<float> { typedef Base2 base; };
+template<class T> class Weird : public base_trait<T>::base
+{ public :
+  typedef typename base_trait<T>::base base;
+  int g () const { return f (); }
+};],[ Weird<float> z; return z.g ();],
+ ac_cv_cxx_template_qualified_base_class=yes, ac_cv_cxx_template_qualified_base_class=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_template_qualified_base_class" = yes; then
+  AC_DEFINE(HAVE_TEMPLATE_QUALIFIED_BASE_CLASS,,
+            [define if the compiler supports template-qualified base class specifiers])
+fi
+])
+
+AC_DEFUN([AC_CXX_TEMPLATE_QUALIFIED_RETURN_TYPE],
+[AC_CACHE_CHECK(whether the compiler supports template-qualified return types,
+ac_cv_cxx_template_qualified_return_type,
+[AC_REQUIRE([AC_CXX_TYPENAME])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([
+#ifndef HAVE_TYPENAME
+ #define typename
+#endif
+template<class X, class Y> struct promote_trait             { typedef X T; };
+template<>                 struct promote_trait<int, float> { typedef float T; };
+template<class T> class A { public : A () {} };
+template<class X, class Y>
+A<typename promote_trait<X,Y>::T> operator+ (const A<X>&, const A<Y>&)
+{ return A<typename promote_trait<X,Y>::T>(); }
+],[A<int> x; A<float> y; A<float> z = x + y; return 0;],
+ ac_cv_cxx_template_qualified_return_type=yes, ac_cv_cxx_template_qualified_return_type=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_template_qualified_return_type" = yes; then
+  AC_DEFINE(HAVE_TEMPLATE_QUALIFIED_RETURN_TYPE,,
+            [define if the compiler supports template-qualified return types])
+fi
+])
+
+AC_DEFUN([AC_CXX_COMPLEX_MATH_IN_NAMESPACE_STD],
+[AC_CACHE_CHECK(whether complex math functions are in std::,
+ac_cv_cxx_complex_math_in_namespace_std,
+[AC_REQUIRE([AC_CXX_NAMESPACES])
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE([#include <complex>
+namespace S { using namespace std;
+              complex<float> pow(complex<float> x, complex<float> y)
+              { return std::pow(x,y); }
+            };
+],[using namespace S; complex<float> x = 1.0, y = 1.0; S::pow(x,y); return 0;],
+ ac_cv_cxx_complex_math_in_namespace_std=yes, ac_cv_cxx_complex_math_in_namespace_std=no)
+ AC_LANG_RESTORE
+])
+if test "$ac_cv_cxx_complex_math_in_namespace_std" = yes; then
+  AC_DEFINE(HAVE_COMPLEX_MATH_IN_NAMESPACE_STD,,
+            [define if complex math functions are in std::])
+fi
+])
+
+AC_DEFUN([AC_CXX_LONG_LONG],
+[AC_CACHE_CHECK(for long long int, ac_cv_cxx_long_long,
+[
+ AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_COMPILE(,[long long int i;],
+   ac_cv_cxx_long_long=yes,
+   ac_cv_cxx_long_long=no)
+   ])
+if test $ac_cv_cxx_long_long = yes; then
+  AC_DEFINE(HAVE_LONG_LONG,,[define if long long int type is supported])
+fi
+])
+
+
+

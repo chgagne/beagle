@@ -23,10 +23,11 @@
  *  \brief  Source code of class KozaFitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2002/07/21 19:42:50 $
+ *  $Revision: 1.20 $
+ *  $Date: 2002/11/12 19:29:47 $
  */
 
+#define _GNU_SOURCE
 #include <cmath>
 #include <algorithm>
 
@@ -117,8 +118,8 @@ GenerationStats::Handle GP::KozaFitness::calculateStats(const Beagle::Deme& inDe
   float lPow2SumStd = Beagle_Pow2M(lFirstIndivFitness->getStandardizedFitness());
   float lSumRaw     = lFirstIndivFitness->getRawFitness();
   float lPow2SumRaw = Beagle_Pow2M(lFirstIndivFitness->getRawFitness());
-  float lSumHit     = lFirstIndivFitness->getHits();
-  float lPow2SumHit = Beagle_Pow2M(lFirstIndivFitness->getHits());
+  float lSumHit     = float(lFirstIndivFitness->getHits());
+  float lPow2SumHit = Beagle_Pow2M(float(lFirstIndivFitness->getHits()));
   for(unsigned int i=1; i<lPop.size(); i++) {
     const GP::KozaFitness::Handle lIndivFitness =
       castHandleT<GP::KozaFitness>(lPop[i]->getFitness());
@@ -137,57 +138,57 @@ GenerationStats::Handle GP::KozaFitness::calculateStats(const Beagle::Deme& inDe
   MeasureStats::Measure lMeasureNrm;
   lMeasureNrm.mAverage  = lSumNrm / lPop.size();
   lMeasureNrm.mStdError = (lPow2SumNrm - (Beagle_Pow2M(lSumNrm) / lPop.size())) / (lPop.size() - 1);
-  lMeasureNrm.mStdError = std::sqrt(lMeasureNrm.mStdError);
+  lMeasureNrm.mStdError = sqrt(lMeasureNrm.mStdError);
   MeasureStats::Measure lMeasureAdj;
   lMeasureAdj.mAverage  = lSumAdj / lPop.size();
   lMeasureAdj.mStdError = (lPow2SumAdj - (Beagle_Pow2M(lSumAdj) / lPop.size())) / (lPop.size() - 1);
-  lMeasureAdj.mStdError = std::sqrt(lMeasureAdj.mStdError);
+  lMeasureAdj.mStdError = sqrt(lMeasureAdj.mStdError);
   MeasureStats::Measure lMeasureStd;
   lMeasureStd.mAverage  = lSumStd / lPop.size();
   lMeasureStd.mStdError = (lPow2SumStd - (Beagle_Pow2M(lSumStd) / lPop.size())) / (lPop.size() - 1);
-  lMeasureStd.mStdError = std::sqrt(lMeasureStd.mStdError);
+  lMeasureStd.mStdError = sqrt(lMeasureStd.mStdError);
   MeasureStats::Measure lMeasureRaw;
   lMeasureRaw.mAverage  = lSumRaw / lPop.size();
   lMeasureRaw.mStdError = (lPow2SumRaw - (Beagle_Pow2M(lSumRaw) / lPop.size())) / (lPop.size() - 1);
-  lMeasureRaw.mStdError = std::sqrt(lMeasureRaw.mStdError);
+  lMeasureRaw.mStdError = sqrt(lMeasureRaw.mStdError);
   MeasureStats::Measure lMeasureHit;
   lMeasureHit.mAverage  = lSumHit / lPop.size();
   lMeasureHit.mStdError = (lPow2SumHit - (Beagle_Pow2M(lSumHit) / lPop.size())) / (lPop.size() - 1);
-  lMeasureHit.mStdError = std::sqrt(lMeasureHit.mStdError);
+  lMeasureHit.mStdError = sqrt(lMeasureHit.mStdError);
   const GP::KozaFitness::Handle lMaxFit =
     castHandleT<GP::KozaFitness>(lPop[lPop.size() - 1]->getFitness());
   lMeasureNrm.mMaximum = lMaxFit->getNormalizedFitness();
   lMeasureAdj.mMaximum = lMaxFit->getAdjustedFitness();
   lMeasureStd.mMaximum = lMaxFit->getStandardizedFitness();
   lMeasureRaw.mMaximum = lMaxFit->getRawFitness();
-  lMeasureHit.mMaximum = lMaxFit->getHits();
+  lMeasureHit.mMaximum = float(lMaxFit->getHits());
   const GP::KozaFitness::Handle l3rdQrtFit = castHandleT<GP::KozaFitness>(
     lPop[(unsigned int)(0.75 * float(lPop.size())) - 1]->getFitness());
   lMeasureNrm.m3rdQrt = l3rdQrtFit->getNormalizedFitness();
   lMeasureAdj.m3rdQrt = l3rdQrtFit->getAdjustedFitness();
   lMeasureStd.m3rdQrt = l3rdQrtFit->getStandardizedFitness();
   lMeasureRaw.m3rdQrt = l3rdQrtFit->getRawFitness();
-  lMeasureHit.m3rdQrt = l3rdQrtFit->getHits();
+  lMeasureHit.m3rdQrt = float(l3rdQrtFit->getHits());
   const GP::KozaFitness::Handle lMedianFit = castHandleT<GP::KozaFitness>(
     lPop[(unsigned int)(0.5 * float(lPop.size())) - 1]->getFitness());
   lMeasureNrm.mMedian = lMedianFit->getNormalizedFitness();
   lMeasureAdj.mMedian = lMedianFit->getAdjustedFitness();
   lMeasureStd.mMedian = lMedianFit->getStandardizedFitness();
   lMeasureRaw.mMedian = lMedianFit->getRawFitness();
-  lMeasureHit.mMedian = lMedianFit->getHits();
+  lMeasureHit.mMedian = float(lMedianFit->getHits());
   const GP::KozaFitness::Handle l1stQrtFit = castHandleT<GP::KozaFitness>(
     lPop[(unsigned int)(0.25 * float(lPop.size())) - 1]->getFitness());
   lMeasureNrm.m1stQrt = l1stQrtFit->getNormalizedFitness();
   lMeasureAdj.m1stQrt = l1stQrtFit->getAdjustedFitness();
   lMeasureStd.m1stQrt = l1stQrtFit->getStandardizedFitness();
   lMeasureRaw.m1stQrt = l1stQrtFit->getRawFitness();
-  lMeasureHit.m1stQrt = l1stQrtFit->getHits();
+  lMeasureHit.m1stQrt = float(l1stQrtFit->getHits());
   const GP::KozaFitness::Handle lMinFit = castHandleT<GP::KozaFitness>(lPop[0]->getFitness());
   lMeasureNrm.mMinimum = lMinFit->getNormalizedFitness();
   lMeasureAdj.mMinimum = lMinFit->getAdjustedFitness();
   lMeasureStd.mMinimum = lMinFit->getStandardizedFitness();
   lMeasureRaw.mMinimum = lMinFit->getRawFitness();
-  lMeasureHit.mMinimum = lMinFit->getHits();
+  lMeasureHit.mMinimum = float(lMinFit->getHits());
 
   (*lGenStats)[0]->setMeasure(lMeasureNrm);
   (*lGenStats)[1]->setMeasure(lMeasureAdj);
@@ -269,7 +270,7 @@ void GP::KozaFitness::setFitness(float inNormalizedFitness,
                                  float inRawFitness,
                                  unsigned int inHits)
 {
-#if Beagle_UseGCCEXT == 1
+#ifdef HAVE_ISFINITE
   if(isfinite(inNormalizedFitness) && (inNormalizedFitness > 0.))
     mNormalizedFitness = inNormalizedFitness;
   else mNormalizedFitness = 0.;
@@ -283,7 +284,7 @@ void GP::KozaFitness::setFitness(float inNormalizedFitness,
     mRawFitness = inRawFitness;
   else mRawFitness = 0.;
   mHits = inHits;
-#else //Beagle_UseGCCEXT == 1
+#else // HAVE_ISFINITE
   if(inNormalizedFitness > 0.) mNormalizedFitness = inNormalizedFitness;
   else mNormalizedFitness = 0.;
   if(inAdjustedFitness > 0.) mAdjustedFitness = inAdjustedFitness;
@@ -293,7 +294,7 @@ void GP::KozaFitness::setFitness(float inNormalizedFitness,
   if(inRawFitness > 0.) mRawFitness = inRawFitness;
   else mRawFitness = 0.;
   mHits = inHits;
-#endif // Beagle_UseGCCEXT == 1
+#endif // HAVE_ISFINITE
   setValid();
 }
 

@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 7.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symbreg", "symbreg\symbreg.vcproj", "{57DABEA5-450D-4E37-AE33-942692581242}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "symbregss", "symbregss\symbregss.vcproj", "{6BD9D713-6D9D-4F84-AC32-BFE2C7470D40}"
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		ConfigName.0 = Debug
+		ConfigName.1 = Release
+	EndGlobalSection
+	GlobalSection(ProjectDependencies) = postSolution
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{57DABEA5-450D-4E37-AE33-942692581242}.Debug.ActiveCfg = Debug|Win32
+		{57DABEA5-450D-4E37-AE33-942692581242}.Debug.Build.0 = Debug|Win32
+		{57DABEA5-450D-4E37-AE33-942692581242}.Release.ActiveCfg = Release|Win32
+		{57DABEA5-450D-4E37-AE33-942692581242}.Release.Build.0 = Release|Win32
+		{6BD9D713-6D9D-4F84-AC32-BFE2C7470D40}.Debug.ActiveCfg = Debug|Win32
+		{6BD9D713-6D9D-4F84-AC32-BFE2C7470D40}.Debug.Build.0 = Debug|Win32
+		{6BD9D713-6D9D-4F84-AC32-BFE2C7470D40}.Release.ActiveCfg = Release|Win32
+		{6BD9D713-6D9D-4F84-AC32-BFE2C7470D40}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class ReadMilestoneOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/02 20:44:35 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/28 02:05:57 $
  */
 
 #ifndef Beagle_ReadMilestoneOp_hpp
@@ -40,7 +40,7 @@
 #include "beagle/Operator.hpp"
 #include "beagle/IntegerVector.hpp"
 #include "beagle/String.hpp"
-
+#include "beagle/Vivarium.hpp"
 
 namespace Beagle {
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class ReadMilestoneOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/18 02:52:31 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include <fstream>
@@ -33,6 +33,9 @@
 #include "beagle/WriteMilestoneOp.hpp"
 #include "beagle/PipedInputStream.hpp"
 #include "beagle/ValidationException.hpp"
+#include "beagle/Vivarium.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -53,20 +56,20 @@ ReadMilestoneOp::ReadMilestoneOp(std::string inName) :
  */
 void ReadMilestoneOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("milestone.restart")) {
+  if(ioSystem.getRegister().isRegistered("ms.restart.filename")) {
     mMilestoneName =
-      castHandleT<String>(ioSystem.getRegister().getEntry("milestone.restart"));
+      castHandleT<String>(ioSystem.getRegister().getEntry("ms.restart.filename"));
   } else {
     mMilestoneName = new String("");
-    std::string lMessage = "Name of the milestone file from which the evolution is restarted. ";
-    lMessage += "When \"\", no evolution is restarted.";
+    std::string lMessage = "Name of the milestone file from which the evolution should ";
+    lMessage += "be restarted. An empty string means no restart.";
     Register::Description lDescription(
-      "Restart milestone filename",
+      "Milestone restart filename",
       "String",
       "\"\"",
       lMessage
     );
-    ioSystem.getRegister().addEntry("milestone.restart", mMilestoneName, lDescription);
+    ioSystem.getRegister().addEntry("ms.restart.filename", mMilestoneName, lDescription);
   }
 }
 
@@ -103,7 +106,7 @@ void ReadMilestoneOp::readMilestone(Vivarium& outVivarium,
   PipedInputStream lPipedIFStream(lIFStream);
   try {
     lPipedIFStream.extractStartTag("Milestone");
-  } catch(IOException& inException) {
+  } catch(IOException&) {
     std::string lMessage = "The evolution milestone file given is an invalid! ";
     lMessage += "(Filename: \"";
     lMessage += inFilename;

@@ -23,25 +23,39 @@
  *  \brief  Source code of class GA::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/02 20:44:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/10/30 21:43:25 $
  */
 
 #include <algorithm>
 
 #include "beagle/GA/Individual.hpp"
 #include "beagle/GA/BitString.hpp"
+#include "beagle/SimpleFitness.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of GA individual prohibited!
+ *  \brief Contruct a GA individual.
+ *
+ *  Use a default SimpleFitness allocator to allocate the fitness and a
+ *  GA::BitString allocator to allocate the genotypes.
  */
-GA::Individual::Individual()
-{
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of GA::Individual!");
-}
+GA::Individual::Individual() :
+  Beagle::Individual(new SimpleFitness::Alloc, new GA::BitString::Alloc)
+{ }
+
+
+/*!
+ *  \brief Contruct a GA individual.
+ *  \param inFitnessAlloc Fitness allocator.
+ *
+ *  Use a default GA::BitString allocator to allocate the genotypes.
+ */
+GA::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc) :
+  Beagle::Individual(inFitnessAlloc, new GA::BitString::Alloc)
+{ }
 
 
 /*!

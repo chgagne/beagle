@@ -1,0 +1,21 @@
+Microsoft Visual Studio Solution File, Format Version 7.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "parity", "parity\parity.vcproj", "{29BA975C-FEE6-4BCC-A4D3-9ACC4634BB8E}"
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		ConfigName.0 = Debug
+		ConfigName.1 = Release
+	EndGlobalSection
+	GlobalSection(ProjectDependencies) = postSolution
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{29BA975C-FEE6-4BCC-A4D3-9ACC4634BB8E}.Debug.ActiveCfg = Debug|Win32
+		{29BA975C-FEE6-4BCC-A4D3-9ACC4634BB8E}.Debug.Build.0 = Debug|Win32
+		{29BA975C-FEE6-4BCC-A4D3-9ACC4634BB8E}.Release.ActiveCfg = Release|Win32
+		{29BA975C-FEE6-4BCC-A4D3-9ACC4634BB8E}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

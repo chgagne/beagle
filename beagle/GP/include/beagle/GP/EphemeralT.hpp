@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::EphemeralT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/17 21:05:36 $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/10/15 20:54:53 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -46,9 +46,9 @@
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Datum.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 
 namespace Beagle {
@@ -137,12 +137,12 @@ std::string Beagle::GP::EphemeralT<T>::getAttribute() const
 template <class T>
 std::string Beagle::GP::EphemeralT<T>::getReturnType() const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   return typeid(T).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::TokenT");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2002/07/17 21:05:38 $
+ *  $Revision: 1.22 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include <sstream>
@@ -159,58 +159,61 @@ void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
 {
   Beagle::InitializationOp::initialize(ioSystem);
 
-  if(ioSystem.getRegister().isRegistered("gp.init.maxtreedepth")) {
-    mMaxTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.maxtreedepth"]);
+  if(ioSystem.getRegister().isRegistered("gp.init.maxdepth")) {
+    mMaxTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.maxdepth"]);
   } else {
     mMaxTreeDepth = new UInt(5);
     Register::Description lDescription(
-      "Max. depth of new trees",
+      "Maximum initial tree depth",
       "UInt",
       "5",
-      "Maximum depth of the newly initialized trees."
+      "Maximum depth for newly initialized trees."
     );
-    ioSystem.getRegister().addEntry("gp.init.maxtreedepth", mMaxTreeDepth, lDescription);
+    ioSystem.getRegister().addEntry("gp.init.maxdepth", mMaxTreeDepth, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.init.mintreedepth")) {
-    mMinTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.mintreedepth"]);
+  if(ioSystem.getRegister().isRegistered("gp.init.mindepth")) {
+    mMinTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.mindepth"]);
   } else {
     mMinTreeDepth = new UInt(2);
     Register::Description lDescription(
-      "Min. depth of new trees",
+      "Minimum initial tree depth",
       "UInt",
       "2",
-      "Minimum depth of the newly initialized trees."
+      "Minimum depth for newly initialized trees."
     );
-    ioSystem.getRegister().addEntry("gp.init.mintreedepth", mMinTreeDepth, lDescription);
+    ioSystem.getRegister().addEntry("gp.init.mindepth", mMinTreeDepth, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.attempts")) {
-    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.attempts"]);
+  if(ioSystem.getRegister().isRegistered("gp.try")) {
+    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   } else {
-    mNumberAttempts = new UInt(50);
+    mNumberAttempts = new UInt(2);
+    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
+    lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
+    lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
     Register::Description lDescription(
-      "Number of modification attempts",
+      "Max number of attempts",
       "UInt",
-      "50",
-      "Number of attempts to modify a tree in a genetic operation before resigning."
+      "2",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
+    ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.constrained")) {
-    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
+  if(ioSystem.getRegister().isRegistered("gp.stronglytyped")) {
+    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.stronglytyped"]);
   } else {
     mConstrainedTree = new Bool(false);
-    std::string lLongDescrip = "Flag indicates if topologicaly constrained trees are used. ";
-    lLongDescrip += "Set this flag true when using strongly-typed GP.";
+    std::string lLongDescrip = "Flag indicates whether topologically constrained trees are used. ";
+    lLongDescrip += "Set this flag to true when using strongly-typed GP.";
     Register::Description lDescription(
       "Constrained tree flag",
       "Bool",
       "false",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
+    ioSystem.getRegister().addEntry("gp.stronglytyped", mConstrainedTree, lDescription);
   }
 }
 
@@ -223,14 +226,14 @@ void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
  */
 void GP::InitGrowOp::initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext)
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   if(*mMinTreeDepth > *mMaxTreeDepth) {
     std::string lMessage = "GP::InitGrowOp::initIndividual: Minimum tree depth is superior to the ";
     lMessage += "maximum tree depth. Could not initialize the individuals!";
     throw Beagle::ValidationException(lMessage);
   }
-#endif // Beagle_NoDebug == 0
-  Beagle_ValidateParameterM(mMinTreeDepth->getWrappedValue()>0,"gp.init.mintreedepth",">0");
+#endif // NDEBUG
+  Beagle_ValidateParameterM(mMinTreeDepth->getWrappedValue()>0,"gp.init.mindepth",">0");
 
   GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);
   GP::Context& lContext = castObjectT<GP::Context&>(ioContext);

@@ -23,8 +23,8 @@
  *  \brief  Source code of class Object.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/18 02:52:30 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/10/15 20:54:57 $
  */
 
 #include <sstream>
@@ -60,14 +60,14 @@ Object::Object(const Object& inOriginal) :
  */
 Object::~Object()
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   if(mRefCounter != 0) {
     std::string lMessage = "Reference counter of actual object is non-zero (value: ";
     lMessage += int2str(mRefCounter);
     lMessage += ")";
     throw Beagle_InternalExceptionM(lMessage);
   }
-#endif  // Beagle_NoDebug
+#endif // NDEBUG
 }
 
 

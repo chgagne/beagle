@@ -23,13 +23,14 @@
  *  \brief  Source code of class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/18 02:52:30 $
+ *  $Revision: 1.14 $
+ *  $Date: 2002/11/14 22:27:46 $
  */
 
 #include "beagle/MutationOp.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/ValidationException.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -50,18 +51,18 @@ MutationOp::MutationOp(std::string inName) :
  */
 void MutationOp::initialize(System& ioSystem)
 {
- if(ioSystem.getRegister().isRegistered("mutation.proba")) {
+ if(ioSystem.getRegister().isRegistered("ec.mut.prob")) {
     mMutationProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry("mutation.proba"));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("ec.mut.prob"));
   } else {
-    mMutationProba = new Float(0.1);
+    mMutationProba = new Float((float)0.1);
     Register::Description lDescription(
       "Individual mutation probability",
       "Float",
       "0.1",
-      "Single individual mutation probability for a generation."
+      "Mutation probability for a single individual."
     );
-    ioSystem.getRegister().addEntry("mutation.proba", mMutationProba, lDescription);
+    ioSystem.getRegister().addEntry("ec.mut.prob", mMutationProba, lDescription);
   }
 }
 
@@ -73,9 +74,6 @@ void MutationOp::initialize(System& ioSystem)
  */
 void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 {
-  Beagle_ValidateParameterM(mMutationProba->getWrappedValue() >= 0.0,
-                            "mutation.proba", "<0");
-
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
   for(unsigned int i=0; i<ioDeme.size(); i++) {

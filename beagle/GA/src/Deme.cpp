@@ -23,13 +23,26 @@
  *  \brief  Source code of class GA::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/07/02 20:44:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/10/30 21:43:25 $
  */
 
 #include "beagle/GA/Deme.hpp"
+#include "beagle/GA/Individual.hpp"
+#include "beagle/GA/BitString.hpp"
+#include "beagle/SimpleFitness.hpp"
 
 using namespace Beagle;
+
+
+/*!
+ *  \brief Contruct a deme.
+ *
+ *  Use a default GA::Individual alloc to allocate the population.
+ */
+GA::Deme::Deme() :
+  Beagle::Deme(new GA::Individual::Alloc(new SimpleFitness::Alloc, new GA::BitString::Alloc))
+{ }
 
 
 /*!

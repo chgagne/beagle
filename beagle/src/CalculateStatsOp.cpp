@@ -23,8 +23,8 @@
  *  \brief  Source code of class CalculateStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/27 03:48:31 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/28 01:24:20 $
  */
 
 
@@ -32,6 +32,7 @@
 #include "beagle/MeasureStats.hpp"
 #include "beagle/GenerationStats.hpp"
 #include "beagle/PopulationStats.hpp"
+#include "beagle/Deme.hpp"
 
 using namespace Beagle;
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/03 20:50:48 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/10/30 06:57:29 $
  */
 
 #ifndef Beagle_GA_InitializationOp_hpp
@@ -39,6 +39,7 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/InitializationOp.hpp"
+#include "beagle/Float.hpp"
 #include "beagle/GA/Individual.hpp"
 
 
@@ -71,7 +72,8 @@ public:
 
 protected:
   IntegerVector::Handle mBitStringSize;  //!< Individual bit string size.
-
+  Float::Handle         mBitOneProba;    //!< Probability that a bit is initalisez to one.
+  
 };
 
 }

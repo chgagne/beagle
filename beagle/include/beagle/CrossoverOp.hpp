@@ -23,8 +23,8 @@
  *  \brief  Definition of the class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/02 20:44:31 $
+ *  $Revision: 1.11 $
+ *  $Date: 2002/10/28 01:27:04 $
  */
 
 #ifndef Beagle_CrossoverOp_hpp
@@ -40,6 +40,9 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/Float.hpp"
+#include "beagle/Individual.hpp"
+#include "beagle/Deme.hpp"
+#include "beagle/Context.hpp"
 
 
 namespace Beagle {

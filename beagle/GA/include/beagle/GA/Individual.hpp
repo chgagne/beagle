@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/02 20:44:19 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/10/30 21:43:25 $
  */
 
 #ifndef Beagle_GA_Individual_hpp
@@ -57,8 +57,10 @@ public:
   typedef ContainerT<Beagle::GA::Individual,Beagle::Individual::Bag>
           Bag;
 
+           Individual();
+  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc);
   explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                      GA::BitString::Alloc::Handle inBitStringAlloc=NULL,
+                      GA::BitString::Alloc::Handle inBitStringAlloc,
                       unsigned int inN=0);
   virtual ~Individual() { }
 
@@ -110,8 +112,6 @@ public:
   {
     Beagle::Individual::setTypeAlloc(inTypeAlloc);
   }
-
-  Individual();  // Prohibited constructor!
 
 };
 

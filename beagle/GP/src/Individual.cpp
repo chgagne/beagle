@@ -23,24 +23,39 @@
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/17 21:05:38 $
+ *  $Revision: 1.11 $
+ *  $Date: 2002/10/30 21:43:25 $
  */
 
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/Context.hpp"
+#include "beagle/GP/KozaFitness.hpp"
+#include "beagle/GP/Tree.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of GA individual prohibited!
+ *  \brief Contruct a GP individual.
+ *
+ *  Use a GP::KoxaFitness to allocate the fitness
+ *  and a GP::Tree allocator to allocate the genotypes.
  */
-GP::Individual::Individual()
-{
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of GP::Individual!");
-}
+GP::Individual::Individual() :
+  Beagle::Individual(new GP::KozaFitness::Alloc, new GP::Tree::Alloc)
+{ }
+
+
+/*!
+ *  \brief Contruct a GP individual.
+ *  \param inFitnessAlloc Fitness allocator.
+ *
+ *  Use a GP::Tree allocator to allocate the genotypes.
+ */
+GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc) :
+  Beagle::Individual(inFitnessAlloc, new GP::Tree::Alloc)
+{ }
 
 
 /*!
@@ -48,7 +63,6 @@ GP::Individual::Individual()
  *  \param inFitnessAlloc Fitness allocator.
  *  \param inTreeAlloc Allocator of trees.
  *  \param inN Number of trees of the GP individual.
- *  \param inModel Trees to use as model to the GP individual ones.
  */
 GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
                            GP::Tree::Alloc::Handle inTreeAlloc,

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/17 21:05:35 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/11/14 22:27:45 $
  */
 
 #include <algorithm>
@@ -57,7 +57,13 @@ GA::BitString::BitString(unsigned int inSize, bool inModel) :
 void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys,
                            std::vector<double>& outVector) const
 {
-  #if Beagle_NoDebug != 1
+  #ifdef HAVE_LONG_LONG
+  typedef unsigned long long EndodingType;
+  #else // HAVE_LONG_LONG
+  typedef unsigned long EndodingType;
+  #endif // HAVE_LONG_LONG
+
+  #ifndef NDEBUG
   unsigned int lNbBits = 0;
   for(unsigned int i=0; i<inKeys.size(); i++) {
     if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
@@ -71,14 +77,14 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
       lMessage += ") !";
       throw ValidationException(lMessage);
     }
-    if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding > 8*sizeof(unsigned long))) {
+    if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding >= 8*sizeof(EndodingType))) {
       std::string lMessage = "In GA::BitString::decode(): ";
       lMessage += "The ";
       lMessage += uint2str(i+1);
       lMessage += "th encoding value (";
       lMessage += uint2str(inKeys[i].mEncoding);
       lMessage += ") is not in the valid interval (which is [1,";
-      lMessage += uint2str(8*sizeof(unsigned long));
+      lMessage += uint2str((8*sizeof(EndodingType))-1);
       lMessage += "]) !";
       throw ValidationException(lMessage);
     }
@@ -94,21 +100,22 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
     lMessage += ") !";
     throw ValidationException(lMessage);
   }
-  #endif // Beagle_NoDebug != 1
+  #endif // NDEBUG
 
   outVector.resize(inKeys.size());
   const_iterator lBit = begin();
   for(unsigned int j=0; j<inKeys.size(); j++) {
-    unsigned long lGene=0;
+    EndodingType lGene=0;
     for(unsigned int k=0; k<inKeys[j].mEncoding; ++k, ++lBit) {
       lGene <<= 1;
       lGene |= (*lBit) ? 1 : 0;
     }
-    unsigned long lDiv = 1;
+    EndodingType lDiv = ~0;
     lDiv <<= inKeys[j].mEncoding;
+    lDiv = ~lDiv;
+    double lTempVal = double(lGene) / double(lDiv);
     outVector[j] =
-      inKeys[j].mLowerBound +
-      (lGene * (inKeys[j].mUpperBound - inKeys[j].mLowerBound)) / ( lDiv - 1 );
+     inKeys[j].mLowerBound + (lTempVal * (inKeys[j].mUpperBound - inKeys[j].mLowerBound));
   }
 }
 

@@ -23,15 +23,15 @@
  *  \brief  Implementation of class PipedOutputStream.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/18 03:23:02 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/15 20:54:57 $
  */
 
 #include "beagle/PipedOutputStream.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 using namespace Beagle;
 

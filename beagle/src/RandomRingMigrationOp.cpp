@@ -23,11 +23,15 @@
  *  \brief  Source code of class RandomRingMigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/06 23:16:07 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/11/12 19:29:47 $
  */
 
 #include "beagle/RandomRingMigrationOp.hpp"
+#include "beagle/Individual.hpp"
+#include "beagle/Deme.hpp"
+#include "beagle/Context.hpp"
+#include "beagle/IndividualAlloc.hpp"
 
 using namespace Beagle;
 
@@ -52,7 +56,7 @@ void RandomRingMigrationOp::migrate(Deme& ioDeme, Context& ioContext, unsigned i
 
   // For the buffer part that is already initialized.
   for(unsigned int i=0; i<lMaxIndex; i++) {
-    std::swap(ioDeme[ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1)],
+    std::swap(ioDeme[ioContext.getSystem().getRandomizer().rollInteger(0,ioDeme.size()-1)],
               mMigrationBuffer[i]);
   }
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class ContainerAllocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/16 19:44:46 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/15 20:54:56 $
  */
 
 #include "beagle/ContainerAllocator.hpp"
@@ -50,13 +50,13 @@ ContainerAllocator::ContainerAllocator(Object::Alloc::Handle inContainerTypeAllo
  */
 Object* ContainerAllocator::allocate() const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lContainer;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   return new Container(mContainerTypeAlloc);
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -69,15 +69,15 @@ Object* ContainerAllocator::allocate() const
  */
 Object* ContainerAllocator::clone(const Object& inOrigObj) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
   Container* lContainer = new Container(lOrigContainer);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lContainer;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
   return new Container(lOrigContainer);
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 
@@ -90,16 +90,16 @@ Object* ContainerAllocator::clone(const Object& inOrigObj) const
  */
 Container* ContainerAllocator::cloneData(const Container& inOrigObj) const
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   lContainer->copyData(inOrigObj);
   return lContainer;
-#else // Beagle_NoDebug == 0
+#else // NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   lContainer->copyData(inOrigObj);
   return lContainer;
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 }
 
 

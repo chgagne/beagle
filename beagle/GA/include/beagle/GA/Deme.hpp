@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/02 20:44:19 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/30 21:43:25 $
  */
 
 #ifndef Beagle_GA_Deme_hpp
@@ -59,7 +59,8 @@ public:
   typedef ContainerT<Deme,Beagle::Deme::Bag>
           Bag;
 
-  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc=NULL, unsigned int inN=0);
+           Deme();
+  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN=0);
   explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
                 GenerationStats::Alloc::Handle inGenStatsAlloc);
   virtual ~Deme() { }

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::StandardMutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/04 19:24:26 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/11/14 22:27:45 $
  */
 
 #ifndef Beagle_GP_StandardMutationOp_hpp
@@ -79,7 +79,6 @@ protected:
                                unsigned int inMaxDepth,
                                GP::Context& ioContext) const;
 
-  Float::Handle mGeneMutateProba;       //!< Genotype standard mutation probability.
   UInt::Handle  mMaxRegenerationDepth;  //!< Maximum depth of regeneration during mutation.
   UInt::Handle  mMaxTreeDepth;          //!< Maximum allowed depth of trees.
   UInt::Handle  mNumberAttempts;        //!< Number of attempts in each initialization.

@@ -23,8 +23,8 @@
  *  \brief  Source code of class WriteMilestoneOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/18 02:52:31 $
+ *  $Revision: 1.18 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include <fstream>
@@ -56,25 +56,25 @@ WriteMilestoneOp::WriteMilestoneOp(std::string inName) :
  */
 void WriteMilestoneOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("milestone.prefix")) {
+  if(ioSystem.getRegister().isRegistered("ms.write.filename")) {
     mMilestonePrefix =
-      castHandleT<String>(ioSystem.getRegister().getEntry("milestone.prefix"));
+      castHandleT<String>(ioSystem.getRegister().getEntry("ms.write.filename"));
   } else {
-    mMilestonePrefix = new String("");
-    std::string lLongDescrip = "Prefix to the file containing the evolution milestones. ";
-    lLongDescrip += "When \"\", no milestone is written.";
+    mMilestonePrefix = new String("beagle");
+    std::string lLongDescrip = "Prefix used to name the evolution milestone files. ";
+    lLongDescrip += "An empty string means no milestone.";
     Register::Description lPrefixDescription(
-      "Milestone file prefix",
+      "Milestone filename prefix",
       "String",
-      "\"\"",
+      "\"beagle\"",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("milestone.prefix", mMilestonePrefix, lPrefixDescription);
+    ioSystem.getRegister().addEntry("ms.write.filename", mMilestonePrefix, lPrefixDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("milestone.interval")) {
+  if(ioSystem.getRegister().isRegistered("ms.write.interval")) {
     mWritingInterval =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("milestone.interval"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ms.write.interval"));
   } else {
     mWritingInterval = new UInt(0);
     std::string lLongDescrip = "Milestone saving interval (in number of generations). ";
@@ -85,56 +85,59 @@ void WriteMilestoneOp::initialize(System& ioSystem)
       "0",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("milestone.interval", mWritingInterval, lIntervalDescription);
+    ioSystem.getRegister().addEntry("ms.write.interval", mWritingInterval, lIntervalDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("milestone.perdeme")) {
+  if(ioSystem.getRegister().isRegistered("ms.write.perdeme")) {
     mPerDemeMilestone =
-      castHandleT<Bool>(ioSystem.getRegister().getEntry("milestone.perdeme"));
+      castHandleT<Bool>(ioSystem.getRegister().getEntry("ms.write.perdeme"));
   } else {
     mPerDemeMilestone = new Bool(false);
-    std::string lLongDescrip = "Flag that indicate if a milestone is written for each deme. ";
-    lLongDescrip += "If true, an evolution milestone is written for each deme. ";
-    lLongDescrip += "If false, one milestone is written per generation interval.";
+    std::string lLongDescrip = "If true, this flag indicates that separate milestones ";
+    lLongDescrip += "should be written after each demes processing. Otherwise milestones are ";
+    lLongDescrip += "written after the processing of a complete populations.";
     Register::Description lPerdemeDescription(
-      "Per deme saving flag",
+      "Milestone per deme saving flag",
       "Bool",
       "0",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("milestone.perdeme", mPerDemeMilestone, lPerdemeDescription);
+    ioSystem.getRegister().addEntry("ms.write.perdeme", mPerDemeMilestone, lPerdemeDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("milestone.overwrite")) {
+  if(ioSystem.getRegister().isRegistered("ms.write.over")) {
     mOverwriteMilestone =
-      castHandleT<Bool>(ioSystem.getRegister().getEntry("milestone.overwrite"));
+      castHandleT<Bool>(ioSystem.getRegister().getEntry("ms.write.over"));
   } else {
     mOverwriteMilestone = new Bool(true);
-    std::string lLongDescrip = "Flag indicate if the old milestones are over-written. ";
-    lLongDescrip += "If true, milestones are over-written, if false they are not.";
+    std::string lLongDescrip = "If true, this flag indicates that old milestones should ";
+    lLongDescrip += "be over-written. Otherwise, each milestone has a different suffix.";
     Register::Description lOverwriteDescription(
-      "Over-writing flag",
+      "Milestone over-writing flag",
       "Bool",
       "1",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("milestone.overwrite",
+    ioSystem.getRegister().addEntry("ms.write.over",
                                     mOverwriteMilestone, lOverwriteDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("pop.size"));
+  if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
     mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip = "Size of the population (number of individuals in each deme). ";
-    lLongDescrip += "Format is S1/S2/.../Sn, where Si is the size of the ith deme.";
+    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
+    lLongDescrip += "deme.";
     Register::Description lDescription(
-      "Size of the population",
+      "Vivarium and demes sizes",
       "IntegerVector",
       "100",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("pop.size", mPopSize, lDescription);
+    ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
 }
 
@@ -155,14 +158,14 @@ void WriteMilestoneOp::operate(Deme& ioDeme, Context& ioContext)
   }
   std::string lFilename = mMilestonePrefix->getWrappedValue();
   if(mPerDemeMilestone->getWrappedValue()) {
-    lFilename += ".d";
+    lFilename += "_d";
     lFilename += uint2str(ioContext.getDemeIndex());
   }
   if(mOverwriteMilestone->getWrappedValue() == false) {
-    lFilename += ".g";
+    lFilename += "_g";
     lFilename += uint2str(ioContext.getGeneration());
   }
-  lFilename += ".ms";
+  lFilename += ".obm";
   writeMilestone(ioContext.getVivarium(), ioContext, lFilename);
 }
 

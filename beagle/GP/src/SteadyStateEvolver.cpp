@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::SteadyStateEvolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/07/17 21:05:40 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/11/15 03:45:55 $
  */
 
 #include <string>
@@ -82,7 +82,7 @@ void GP::SteadyStateEvolver::build(Beagle::EvaluationOp::Handle inEvalOp,
 {
   ReadParametersOp::Handle       lReadParam        = new ReadParametersOp;
   IfThenElseOp::Handle           lIfRestart =
-    new IfThenElseOp("milestone.restart", new String);
+    new IfThenElseOp("ms.restart.filename", new String);
   GP::ReadMilestoneOp::Handle    lReadMS           = new GP::ReadMilestoneOp;
   GP::InitHalfOp::Handle         lInitGP           = new GP::InitHalfOp;
   CalculateStatsOp::Handle       lCalcStats        = new CalculateStatsOp;

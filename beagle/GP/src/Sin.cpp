@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::Sin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/17 21:05:39 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/11/02 16:44:20 $
  */
 
 #include <cmath>
@@ -32,9 +32,9 @@
 #include "beagle/GP/Sin.hpp"
 #include "beagle/Double.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 using namespace Beagle;
 
@@ -57,13 +57,13 @@ GP::Sin::Sin(std::string inName) :
  */
 std::string GP::Sin::getArgType(unsigned int inN) const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   Beagle_AssertM(inN < 1);
   return typeid(Double).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Sin");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 
@@ -74,12 +74,12 @@ std::string GP::Sin::getArgType(unsigned int inN) const
  */
 std::string Beagle::GP::Sin::getReturnType() const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   return typeid(Double).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Sin");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 
@@ -92,6 +92,6 @@ void GP::Sin::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
   Double& lResult = castObjectT<Double&>(outResult);
   get1stArgument(lResult, ioContext);
-  lResult = std::sin(lResult);
+  lResult = sin(lResult);
 }
 

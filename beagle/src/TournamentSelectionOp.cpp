@@ -23,12 +23,14 @@
  *  \brief  Source code of class TournamentSelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/03 20:50:56 $
+ *  $Revision: 1.14 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include "beagle/TournamentSelectionOp.hpp"
 #include "beagle/ValidationException.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -49,18 +51,18 @@ TournamentSelectionOp::TournamentSelectionOp(std::string inName) :
  */
 void TournamentSelectionOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("tournaments.size")) {
+  if(ioSystem.getRegister().isRegistered("ec.sel.tournsize")) {
     mNumberParticipants =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("tournaments.size"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.sel.tournsize"));
   } else {
     mNumberParticipants = new UInt(2);
     Register::Description lDescription(
-      "Size of tournaments",
+      "Selection tournaments size",
       "UInt",
       "2",
-      "Number of participants to each selection tournaments."
+      "Number of participants for tournament selection."
     );
-    ioSystem.getRegister().addEntry("tournaments.size", mNumberParticipants, lDescription);
+    ioSystem.getRegister().addEntry("ec.sel.tournsize", mNumberParticipants, lDescription);
   }
 }
 
@@ -74,13 +76,13 @@ void TournamentSelectionOp::initialize(System& ioSystem)
 unsigned int TournamentSelectionOp::selectIndividual(Deme& ioDeme, Context& ioContext)
 {
   Beagle_ValidateParameterM(mNumberParticipants->getWrappedValue() > 0,
-                            "tournaments,size", ">0");
+                            "ec.sel.tournsize", ">0");
 
   unsigned int lChoosenIndividual =
-    ioContext.getSystem().getRandomizer().rollInteger(0,ioDeme.size()-1);
+    ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioDeme.size())-1);
   for(unsigned int j=1; j<mNumberParticipants->getWrappedValue(); j++) {
     unsigned int lTriedIndividual =
-      ioContext.getSystem().getRandomizer().rollInteger(0,ioDeme.size()-1);
+      ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioDeme.size())-1);
     if(ioDeme[lChoosenIndividual]->isLess(*ioDeme[lTriedIndividual]))
       lChoosenIndividual = lTriedIndividual;
   }

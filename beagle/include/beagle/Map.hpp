@@ -23,8 +23,8 @@
  *  \brief  Definition of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/03 20:50:52 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/10/30 05:18:58 $
  */
 
 #ifndef Beagle_Map_hpp
@@ -40,54 +40,18 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
 
-#if Beagle_UseSGISTL == 1
-#include <hash_map>
-#else  // Beagle_UseSGISTL == 1
 #include <map>
-#endif // Beagle_UseSGISTL == 1
 
 
 namespace Beagle {
 
 
-#if Beagle_UseSGISTL == 1
-
-/*!
- *  \brief Hash function for std::string.
- */
-class HashString : public std::hash<const char*> {
-public:
-
-  HashString() { }
-
-  /*!
-   * \brief  std::string Hash function, implemented as call to std::hash<const char*> function.
-   * \param  inString String to hash.
-   * \return Hashed value.
-   */
-  inline size_t operator()(const std::string& inString) const
-  {
-    return std::hash<const char*>::operator()(inString.c_str());
-  }
-};
-
-#endif // Beagle_UseSGISTL == 1
-
-
 /*!
  *  \brief Associative container using a const char* as key accessors to the
- *          Object::Handle instances.
- *
- *  The Beagle::Map inherits from std::map<const char*,Object::Handle>, if the
- *  Beagle_UseSGISTL preprocessing flag is define to 0, or from
- *  std::hash_map<const char*,Object::Handle>, if the flag is defined to 1.
+ *         Object::Handle instances.
  */
 class Map : public Object,
-#if Beagle_UseSGISTL == 1
-            public std::hash_map<std::string,Object::Handle,HashString> {
-#else  // Beagle_UseSGISTL == 1
             public std::map<std::string,Object::Handle> {
-#endif // Beagle_UseSGISTL == 1
 
 public:
 

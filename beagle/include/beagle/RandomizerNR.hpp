@@ -23,8 +23,8 @@
  *  \brief  Definition of the class RandomizerNR.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/02 20:44:35 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/29 22:00:50 $
  */
 
 #ifndef Beagle_RandomizerNR_hpp
@@ -68,15 +68,15 @@ public:
            RandomizerNR();
   virtual ~RandomizerNR() { }
 
-  virtual void   initRandomizer(long inSeed);
+  virtual void   initRandomizer(long inState);
   virtual void   read(InputStream& ioIS);
-  virtual double rollUniform(double inLower = 0.0, double inUpper = 1.0);
+  virtual double rollUniform(double inLower=0.0, double inUpper=1.0);
   virtual void   write(OutputStream& ioOS) const;
 
 protected:
-  long mIV[Beagle_NTAB];   //!< Internal number generator values.
-  long mIY;                //!< Internal number generator value.
-  long mIDUM;              //!< Internal number generator value.
+  long mIV[Beagle_NTAB];  //!< Internal number generator values.
+  long mIY;               //!< Internal number generator value.
+  long mIDUM;             //!< Internal number generator value.
 
 };
 

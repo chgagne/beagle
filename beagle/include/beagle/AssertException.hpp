@@ -23,8 +23,8 @@
  *  \brief  Definition of class AssertException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/17 21:05:40 $
+ *  $Revision: 1.11 $
+ *  $Date: 2002/10/15 20:54:55 $
  */
 
 #ifndef Beagle_AssertException_hpp
@@ -42,12 +42,12 @@
  *  \param COND Condition to test, to assert.
  *  \throw Beagle::AssertException The condition is false.
  */
-#if Beagle_NoDebug != 1
+#ifndef NDEBUG
 #define Beagle_AssertM(COND) \
   if( !(COND) ) throw Beagle::AssertException("Assertion failed.",__FILE__,__LINE__)
-#else// Beagle_NoDebug != 1
+#else // NDEBUG
 #define Beagle_AssertM(COND)
-#endif // Beagle_NoDebug != 1
+#endif // NDEBUG
 
 
 /*!
@@ -56,12 +56,12 @@
  *  \param PTR Pointer to test.
  *  \throw Beagle::AssertException If the pointer is NULL.
  */
-#if Beagle_NoDebug != 1
+#ifndef NDEBUG
 #define Beagle_NonNullPointerAssertM(PTR) \
   if( !(PTR) ) throw Beagle::AssertException("Pointer asserted is NULL.",__FILE__,__LINE__)
-#else  // Beagle_NoDebug != 1
+#else  // NDEBUG
 #define Beagle_NonNullPointerAssertM(PTR)
-#endif // Beagle_NoDebug != 1
+#endif // NDEBUG
 
 
 /*!
@@ -72,7 +72,7 @@
  *  \param MAX   Maximal value accepted.
  *  \throw Beagle::AssertException If the value is out of bound.
  */
-#if Beagle_NoDebug != 1
+#ifndef NDEBUG
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX) \
   if( (VALUE) < (MIN) ) throw Beagle::AssertException( \
      "Out-of-bound assertion: Value is less than the minimum accepted.", \
@@ -80,9 +80,9 @@
   if( (VALUE) > (MAX) ) throw Beagle::AssertException( \
      "Out-of-bound assertion: Value is more than the maximum accepted.", \
      __FILE__,__LINE__)
-#else  // Beagle_NoDebug != 1
+#else  // NDEBUG
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX)
-#endif // Beagle_NoDebug != 1
+#endif // NDEBUG
 
 
 namespace Beagle {

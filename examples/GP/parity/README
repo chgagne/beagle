@@ -1,0 +1,86 @@
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
+
+Even 6-parity (parity): A GP example using ADFs with Open BEAGLE
+
+Copyright (C) 1999-2002
+by  Christian Gagne <cgagne@gel.ulaval.ca>
+and Marc Parizeau <parizeau@gel.ulaval.ca>
+
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
+
+
+Getting started
+===============
+
+  To find out the usage of program 'parity' (or 'parity-debug'),
+  execute it with command-line argument '-OBusage'. The detailed help can
+  also be obtained with argument '-OBhelp'.
+
+Objective
+=========
+
+  Find a program that produces the value of the Boolean even 6-parity given
+  six independent Boolean inputs.
+
+Terminal set
+============
+
+  IN0, IN1, IN2, IN3, IN4, and IN5, the inputs of the function.
+  0 and 1, two Boolean constants.
+
+Function set
+============
+
+  AND
+  OR
+  NOT
+  XOR    (to make the problem harder, don't use this one)
+
+Automatically defined functions
+===============================
+
+  Two ADFs used, each with two arguments inputs.
+
+Fitness cases
+=============
+
+  All the $2^6 = 64$ combinations of the six input Booleans.
+
+Hits
+====
+
+  Number of correct outputs obtained over the 64 fitness cases.
+
+Raw fitness
+===========
+
+  Ignored (always 0).
+
+Standardized fitness
+====================
+
+  Rate of correct outputs obtained over the 32 fitness cases where
+  the desired output was 0.
+
+Adjusted fitness
+================
+
+  Rate of correct outputs obtained over the 32 fitness cases where
+  the desired output was 1.
+
+Normalized fitness
+==================
+
+  Rate of correct outputs obtained over all the 64 fitness cases.
+
+Stopping criteria
+=================
+
+  When the best individual scores 64 hits or when the evolution reaches
+  the maximum number of generations.
+
+Reference
+=========
+
+  John R. Koza, "Genetic Programming II: Automatic Discovery of Reusable
+  Programs", MIT Press, 1994, pages 157-199.

@@ -23,15 +23,15 @@
  *  \brief  Implementation of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/07/18 02:52:30 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/10/15 20:54:57 $
  */
 
 #include "beagle/ObjectException.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 using namespace Beagle;
 
@@ -83,15 +83,15 @@ const char* ObjectException::getExceptionName() const throw()
 void ObjectException::setObjectState(const Object& inObject)
 {
   mObjectRefCounter = inObject.getRefCounter();
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   try {
     mObjectTypeName = typeid(inObject).name();
   } catch(...) {
     mObjectTypeName = "<Failed...>";
   }
-#else // Beagle_UseRTTI == 1
+#else // HAVE_RTTI
   mObjectTypeName = "<RTTI disable>";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
   try {
     mSerializedObject = inObject.serialize();
   } catch(...) {

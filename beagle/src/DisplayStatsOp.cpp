@@ -23,8 +23,8 @@
  *  \brief  Source code of class DisplayStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2002/07/17 21:05:42 $
+ *  $Revision: 1.18 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include <cmath>
@@ -168,7 +168,7 @@ void DisplayStatsOp::displayVivaStats(const Vivarium& inVivarium, std::ostream& 
 
     float lAverage  = lSumXi / lPopSize;
     float lVariance = lSumXiPow2 - (Beagle_Pow2M(lAverage*lPopSize) / lPopSize);
-    float lStdError = std::sqrt(lVariance / (lPopSize - 1));
+    float lStdError = sqrt(lVariance / (lPopSize - 1));
 
     if(lTag.size()<4) {
       std::string lBlank(4-lTag.size(),' ');
@@ -197,19 +197,22 @@ void DisplayStatsOp::displayVivaStats(const Vivarium& inVivarium, std::ostream& 
  */
 void DisplayStatsOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("pop.size"));
+  if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
     mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Size of the population (number of individuals in each deme). ");
-    lLongDescrip += "Format is S1/S2/.../Sn, where Si is the size of the ith deme.";
+    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
+    lLongDescrip += "deme.";
     Register::Description lDescription(
-      "Size of the population",
+      "Vivarium and demes sizes",
       "IntegerVector",
       "100",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("pop.size", mPopSize, lDescription);
+    ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
 }
 

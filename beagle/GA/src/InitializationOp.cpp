@@ -23,14 +23,16 @@
  *  \brief  Source code of class GA::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/07/17 21:05:35 $
+ *  $Revision: 1.19 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include <sstream>
 
 #include "beagle/ValidationException.hpp"
 #include "beagle/PipedOutputStream.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Context.hpp"
 #include "beagle/GA/InitializationOp.hpp"
 #include "beagle/GA/BitString.hpp"
 #include "beagle/GA/Individual.hpp"
@@ -47,7 +49,8 @@ using namespace Beagle;
 GA::InitializationOp::InitializationOp(IntegerVector inBitStringSize,
                                        std::string inName) :
   Beagle::InitializationOp(inName),
-  mBitStringSize(new IntegerVector(inBitStringSize))
+  mBitStringSize(new IntegerVector(inBitStringSize)),
+  mBitOneProba(NULL)
 { }
 
 
@@ -59,21 +62,41 @@ void GA::InitializationOp::initialize(System& ioSystem)
 {
   Beagle::InitializationOp::initialize(ioSystem);
 
-  if(ioSystem.getRegister().isRegistered("ga.init.bitstringsize")) {
-    mBitStringSize = castHandleT<IntegerVector>(ioSystem.getRegister()["ga.init.bitstringsize"]);
+  if(ioSystem.getRegister().isRegistered("ga.init.genosize")) {
+    mBitStringSize = castHandleT<IntegerVector>(ioSystem.getRegister()["ga.init.genosize"]);
   } else {
     std::string lDefaultValue;
     for(unsigned int i=0; i<mBitStringSize->size(); i++) {
       lDefaultValue += uint2str((*mBitStringSize)[i]);
       if(i != (mBitStringSize->size()-1)) lDefaultValue += "/";
     }
+    std::string lLongDescrip("Bit string size for individuals. The size of the ");
+    lLongDescrip += "IntegerVector is the number of bit strings composing the GA individuals, ";
+    lLongDescrip += "while each value of the vector is the number of bits composing each string. ";
+    lLongDescrip += "IntegerVector format is S1/S2/.../Sn, where Si is ith value.";
     Register::Description lDescription(
-      "Bit string size",
+      "Initial bit strings sizes",
       "IntegerVector",
       lDefaultValue,
-      "Individual bit strings size. Format is S1/S2/.../Sn, Si is ith bit string size."
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("ga.init.bitstringsize", mBitStringSize, lDescription);
+    ioSystem.getRegister().addEntry("ga.init.genosize", mBitStringSize, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("ga.init.bitpb")) {
+    mBitOneProba = castHandleT<Float>(ioSystem.getRegister()["ga.init.bitpb"]);
+  } else {
+    mBitOneProba = new Float(0.5);
+    std::string lLongDescrip = "Distribution probability of bit values. ";
+    lLongDescrip += "If the probability is 1.0, the bits values are all initialized to 1. ";
+    lLongDescrip += "If the probability is 0.0, the bits values are all initialized to 0.";
+    Register::Description lDescription(
+      "Initial bit distribution proba.",
+      "Float",
+      "0.5",
+      lLongDescrip
+    );
+    ioSystem.getRegister().addEntry("ga.init.bitpb", mBitOneProba, lDescription);
   }
 }
 
@@ -85,7 +108,7 @@ void GA::InitializationOp::initialize(System& ioSystem)
  */
 void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
-#if Beagle_NoDebug == 0
+#ifndef NDEBUG
   if(mBitStringSize->size() == 0) {
     std::string lMessage = "GA::InitializationOp::initIndividual: ";
     lMessage += "Size of the bit string size parameter is of size zero. ";
@@ -101,7 +124,7 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
       throw Beagle::ValidationException(lMessage);
     }
   }
-#endif // Beagle_NoDebug == 0
+#endif // NDEBUG
 
   GA::Individual& lIndividual = castObjectT<GA::Individual&>(outIndividual);
   lIndividual.resize(mBitStringSize->size());
@@ -109,7 +132,8 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
     BitString::Handle lActualBitString = lIndividual[i];
     lActualBitString->resize((*mBitStringSize)[i]);
     for(unsigned int j=0; j<lActualBitString->size(); j++) {
-      (*lActualBitString)[j] = (ioContext.getSystem().getRandomizer().rollUniform() < 0.5);
+      (*lActualBitString)[j] =
+        (ioContext.getSystem().getRandomizer().rollUniform() < mBitOneProba->getWrappedValue());
     }
   }
 }

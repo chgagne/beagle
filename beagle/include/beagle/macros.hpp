@@ -23,8 +23,8 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/16 19:44:46 $
+ *  $Revision: 1.14 $
+ *  $Date: 2002/11/12 19:29:30 $
  */
 
 
@@ -35,6 +35,25 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+
+#include <beagle/config.hpp>
+
+                  
+/*
+ *  Define a spare bool type if it is not define by the compiler.
+ */
+#ifndef HAVE_BOOL
+enum boolvals {false=0, true=1};
+typedef enum boolvals bool;
+#endif // HAVE_BOOL
+
+
+/*
+ *  Define an dumb explicit keyword if it is not define by the compiler.
+ */
+#ifndef HAVE_EXPLICIT
+#define explicit
+#endif // HAVE_EXPLICIT
 
 
 /*!
@@ -150,7 +169,7 @@ inline std::string dbl2str(double inDouble, unsigned int inWidth)
   lStringOS << inDouble << std::flush;
   std::string lString = lStringOS.str();
   if(lString.size() > inWidth) {
-    unsigned int lPosE = lString.find('e', 0);
+    std::string::size_type lPosE = lString.find('e', 0);
     if(lPosE < lString.size()) {
       std::string lStringE(lString, lPosE, lString.size());
       if(lStringE.size() < inWidth)
@@ -183,9 +202,9 @@ inline double str2dbl(const std::string& inString)
  */
 inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
 {
-  unsigned int lPos = 0;
+  std::string::size_type lPos = 0;
   while(lPos+inLineWidth < ioString.size()) {
-    unsigned int lFound = ioString.find_last_of(" \n\t",lPos+inLineWidth-1);
+    std::string::size_type lFound = ioString.find_last_of(" \n\t",lPos+inLineWidth-1);
     if(lFound < lPos) {
       ioString.insert(lPos+inLineWidth-1, "\n");
       lPos += inLineWidth;

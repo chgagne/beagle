@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::SubtractT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2002/07/17 21:05:37 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/10/15 20:54:53 $
  */
 
 #ifndef Beagle_GP_SubtractT_hpp
@@ -44,9 +44,9 @@
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Datum.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 
 namespace Beagle {
@@ -109,13 +109,13 @@ Beagle::GP::SubtractT<T>::SubtractT(std::string inName) :
 template <class T>
 std::string Beagle::GP::SubtractT<T>::getArgType(unsigned int inN) const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   Beagle_AssertM(inN < 2);
   return typeid(T).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::SubtractT");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 
@@ -127,12 +127,12 @@ std::string Beagle::GP::SubtractT<T>::getArgType(unsigned int inN) const
 template <class T>
 std::string Beagle::GP::SubtractT<T>::getReturnType() const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   return typeid(T).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::SubtractT");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 

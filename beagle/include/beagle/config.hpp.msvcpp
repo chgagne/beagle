@@ -1,0 +1,129 @@
+/* beagle/include/beagle/config.hpp.in.  Generated from configure.in by autoheader.  */
+
+/* define if bool is a built-in type */
+#define HAVE_BOOL
+
+/* define if the compiler supports const_cast<> */
+#define HAVE_CONST_CAST
+
+/* define if the compiler supports default template parameters */
+#define HAVE_DEFAULT_TEMPLATE_PARAMETERS
+
+/* Define to 1 if you have the <dlfcn.h> header file. */
+#undef HAVE_DLFCN_H
+
+/* define if the compiler supports dynamic_cast<> */
+#define HAVE_DYNAMIC_CAST
+
+/* define if the compiler supports exceptions */
+#define HAVE_EXCEPTIONS
+
+/* define if the compiler supports the explicit keyword */
+#define HAVE_EXPLICIT
+
+/* define if the compiler has hash_map */
+#undef HAVE_HASH_MAP
+
+/* define if the compiler has hash_set */
+#undef HAVE_HASH_SET
+
+/* Define to 1 if you have the <inttypes.h> header file. */
+#undef HAVE_INTTYPES_H
+
+/* define if the macro isfinite exist */
+#undef HAVE_ISFINITE
+
+/* define if long long int type is supported */
+#undef HAVE_LONG_LONG
+
+/* Define to 1 if you have the <memory.h> header file. */
+#undef HAVE_MEMORY_H
+
+/* define if the compiler implements namespaces */
+#define HAVE_NAMESPACES
+
+/* define if the compiler has numeric_limits<T> */
+#define HAVE_NUMERIC_LIMITS
+
+/* define if the compiler supports reinterpret_cast<> */
+#define HAVE_REINTERPRET_CAST
+
+/* define if the compiler supports Run-Time Type Identification */
+#define HAVE_RTTI
+
+/* define if the compiler has stringstream */
+#define HAVE_SSTREAM
+
+/* define if the compiler supports static_cast<> */
+#define HAVE_STATIC_CAST
+
+/* define if the compiler supports ISO C++ standard library */
+#define HAVE_STD
+
+/* Define to 1 if you have the <stdint.h> header file. */
+#undef HAVE_STDINT_H
+
+/* Define to 1 if you have the <stdlib.h> header file. */
+#define HAVE_STDLIB_H
+
+/* define if the compiler supports Standard Template Library */
+#define HAVE_STL
+
+/* Define to 1 if you have the <strings.h> header file. */
+#undef HAVE_STRINGS_H
+
+/* Define to 1 if you have the <string.h> header file. */
+#define HAVE_STRING_H
+
+/* Define to 1 if you have the <sys/stat.h> header file. */
+#undef HAVE_SYS_STAT_H
+
+/* Define to 1 if you have the <sys/types.h> header file. */
+#undef HAVE_SYS_TYPES_H
+
+/* define if the compiler supports basic templates */
+#define HAVE_TEMPLATES
+
+/* define if the compiler supports template-qualified base class specifiers */
+#define HAVE_TEMPLATE_QUALIFIED_BASE_CLASS
+
+/* define if the compiler supports template-qualified return types */
+#define HAVE_TEMPLATE_QUALIFIED_RETURN_TYPE
+
+/* define if the compiler supports function matching with argument types which
+   are template scope-qualified */
+#define HAVE_TEMPLATE_SCOPED_ARGUMENT_MATCHING
+
+/* define if the compiler recognizes typename */
+#define HAVE_TYPENAME
+
+/* Define to 1 if you have the <unistd.h> header file. */
+#undef HAVE_UNISTD_H
+
+/* define if debug code is disabled */
+#undef NDEBUG
+
+/* Name of package */
+#define PACKAGE "beagle-msvcpp"
+
+/* Define to the address where bug reports for this package should be sent. */
+#undef PACKAGE_BUGREPORT
+
+/* Define to the full name of this package. */
+#undef PACKAGE_NAME
+
+/* Define to the full name and version of this package. */
+#undef PACKAGE_STRING
+
+/* Define to the one symbol short name of this package. */
+#undef PACKAGE_TARNAME
+
+/* Define to the version of this package. */
+#undef PACKAGE_VERSION
+
+/* Define to 1 if you have the ANSI C header files. */
+#define STDC_HEADERS 1
+
+/* Version number of package */
+#define VERSION "1.0.1"
+

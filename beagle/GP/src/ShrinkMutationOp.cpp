@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::ShrinkMutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/17 21:05:39 $
+ *  $Revision: 1.21 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include <algorithm>
@@ -48,70 +48,68 @@ using namespace Beagle;
  */
 GP::ShrinkMutationOp::ShrinkMutationOp(std::string inName) :
   Beagle::MutationOp(inName),
-  mGeneMutateProba(NULL),
   mNumberAttempts(NULL),
   mConstrainedTree(NULL)
 { }
 
 
 /*!
- *  \brief Initialize the GP swap mutation operator.
+ *  \brief Initialize the GP shrink mutation operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::ShrinkMutationOp::initialize(Beagle::System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("gp.shrinkmut.proba")) {
-    mMutationProba = castHandleT<Float>(ioSystem.getRegister()["gp.shrinkmut.proba"]);
+  Beagle::MutationOp::initialize(ioSystem);
+  if(ioSystem.getRegister().isRegistered("ec.mut.prob")) {
+    ioSystem.getRegister().deleteEntry("ec.mut.prob");
+  }
+
+  if(ioSystem.getRegister().isRegistered("gp.mutshrink.indpb")) {
+    mMutationProba = castHandleT<Float>(ioSystem.getRegister()["gp.mutshrink.indpb"]);
   } else {
-    mMutationProba = new Float(0.05);
+    mMutationProba = new Float(float(0.05));
+    std::string lLongDescrip = "Shrink mutation probability for an individual. ";
+    lLongDescrip += "Shrink mutation consists in replacing a branch (a node with one ";
+    lLongDescrip += "or more arguments) with one of his child node. This erases ";
+    lLongDescrip += "the chosen node and the other child nodes.";
     Register::Description lProbaDescription(
       "Individual shrink mutation proba.",
       "Float",
       "0.05",
-      "Single individual shrink mutation probability for a generation."
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.shrinkmut.proba", mMutationProba, lProbaDescription);
+    ioSystem.getRegister().addEntry("gp.mutshrink.indpb", mMutationProba, lProbaDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.shrinkmut.treeproba")) {
-    mGeneMutateProba = castHandleT<Float>(ioSystem.getRegister()["gp.shrinkmut.treeproba"]);
+  if(ioSystem.getRegister().isRegistered("gp.try")) {
+    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   } else {
-    mGeneMutateProba = new Float(1.0);
-    Register::Description lGeneDescription(
-      "Tree shrink mutation proba.",
-      "Float",
-      "1.0",
-      "Mutation probability of a GP tree during an individual shrink mutation."
-    );
-    ioSystem.getRegister().addEntry("gp.shrinkmut.treeproba", mGeneMutateProba, lGeneDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("gp.attempts")) {
-    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.attempts"]);
-  } else {
-    mNumberAttempts = new UInt(50);
+    mNumberAttempts = new UInt(2);
+    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
+    lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
+    lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
     Register::Description lDescription(
-      "Number of modification attempts",
+      "Max number of attempts",
       "UInt",
-      "50",
-      "Number of attempts to modify a tree in a genetic operation before resigning."
+      "2",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
+    ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.constrained")) {
-    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
+  if(ioSystem.getRegister().isRegistered("gp.stronglytyped")) {
+    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.stronglytyped"]);
   } else {
     mConstrainedTree = new Bool(false);
-    std::string lLongDescription = "Flag indicates if topologicaly constrained trees are used. ";
-    lLongDescription += "Set this flag true when using strongly-typed GP.";
+    std::string lLongDescription = "Flag indicates whether topologically constrained trees are used. ";
+    lLongDescription += "Set this flag to true when using strongly-typed GP.";
     Register::Description lDescription(
       "Constrained tree flag",
       "Bool",
       "false",
       lLongDescription
     );
-    ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
+    ioSystem.getRegister().addEntry("gp.stronglytyped", mConstrainedTree, lDescription);
   }
 }
 
@@ -123,61 +121,72 @@ void GP::ShrinkMutationOp::initialize(Beagle::System& ioSystem)
  */
 void GP::ShrinkMutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
-  GP::Individual& lIndividual = castObjectT<GP::Individual&>(ioIndividual);
-  GP::Context& lContext = castObjectT<GP::Context&>(ioContext);
+  GP::Individual& lIndividual  = castObjectT<GP::Individual&>(ioIndividual);
+  GP::Context& lContext        = castObjectT<GP::Context&>(ioContext);
   unsigned int lNumberAttempts = mNumberAttempts->getWrappedValue();
-  bool lConstrainedTree = mConstrainedTree->getWrappedValue();
+  bool lConstrainedTree        = mConstrainedTree->getWrappedValue();
+
+  unsigned int lNbNodes = 0;
+  for(unsigned int i=0; i<lIndividual.size(); i++) lNbNodes += lIndividual[i]->size();
+  if(lNbNodes == 0) return;
+  unsigned int lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lNbNodes-1);
+  unsigned int lChoosenTree = 0;
+  for(; (lChoosenTree+1)<lIndividual.size(); lChoosenTree++) {
+    if(lChoosenNode < lIndividual[lChoosenTree]->size()) break;
+    else lChoosenNode -= lIndividual[lChoosenTree]->size();
+  }
+  GP::Tree::Handle lActualTree = lIndividual[lChoosenTree];
+  if(lActualTree->size() < 2) return;
+
   GP::Tree::Handle lOldTreeHandle = lContext.getGenotypeHandle();
   unsigned int lOldTreeIndex = lContext.getGenotypeIndex();
-  for(unsigned int i=0; i<lIndividual.size(); i++) {
-    if(lContext.getSystem().getRandomizer().rollUniform(0.,1.) >=
-       mGeneMutateProba->getWrappedValue()) continue;
-    GP::Tree::Handle lActualTree = lIndividual[i];
-    if(lActualTree->size() < 2) continue;
-    lIndividual[i] = castHandleT<GP::Tree>(lIndividual.getTypeAlloc()->allocate());
-    for(unsigned int lAttempt=0; lAttempt < lNumberAttempts; lAttempt++) {
-      unsigned int lChoosenNode =
-        lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
-      while((*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments() == 0) {
-        lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
-      }
-      lIndividual[i]->clear();
-      lIndividual[i]->insert(lIndividual[i]->end(),
-                             lActualTree->begin(),
-                             lActualTree->begin()+lChoosenNode);
-      unsigned int lChoosenArg =
-        lContext.getSystem().getRandomizer().rollInteger(0,
-          (*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments()-1);
-      unsigned int lChoosenArgIndex = lChoosenNode + 1;
-      for(unsigned int k=0; k<lChoosenArg; k++) {
-        lChoosenArgIndex += (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
-      }
-      unsigned int lChoosenArgSubTreeSize = (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
-      lIndividual[i]->insert(lIndividual[i]->end(),
-                             lActualTree->begin()+lChoosenArgIndex,
-                             lActualTree->begin()+lChoosenArgIndex+lChoosenArgSubTreeSize);
-      unsigned int lChoosenNodeSubTreeSize = (*lActualTree)[lChoosenNode].mSubTreeSize;
-      lIndividual[i]->insert(lIndividual[i]->end(),
-                             lActualTree->begin()+lChoosenNode+lChoosenNodeSubTreeSize,
-                             lActualTree->end());
-      lActualTree->setContextToNode(lChoosenNode, lContext);
-      unsigned int lDiffSize =
-        (*lActualTree)[lChoosenNode].mSubTreeSize - (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
-      for(unsigned int l=0; l<(lContext.getCallStackSize()-1); l++) {
-        (*lIndividual[i])[lContext.getCallStackElement(l)].mSubTreeSize -= lDiffSize;
-      }
-      if(lConstrainedTree) {
-        lContext.setGenotypeHandle(lIndividual[i]);
-        lContext.setGenotypeIndex(i);
-        if(lIndividual[i]->validateSubTree(lChoosenNode, lContext)) break;
-        else {
-          if(lAttempt == (lNumberAttempts-1)) lIndividual[i] = lActualTree;
-          continue;
-        }
-      }
-      else break;
+           
+  lIndividual[lChoosenTree] = castHandleT<GP::Tree>(lIndividual.getTypeAlloc()->allocate());
+  for(unsigned int lAttempt=0; lAttempt<lNumberAttempts; lAttempt++) {
+    while((*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments() == 0) {
+      lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
     }
+    lIndividual[lChoosenTree]->clear();
+    lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
+                                      lActualTree->begin(),
+                                      lActualTree->begin()+lChoosenNode);
+    unsigned int lChoosenArg =
+      lContext.getSystem().getRandomizer().rollInteger(0,
+        (*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments()-1);
+    unsigned int lChoosenArgIndex = lChoosenNode + 1;
+    for(unsigned int k=0; k<lChoosenArg; k++) {
+      lChoosenArgIndex += (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
+    }
+    unsigned int lChoosenArgSubTreeSize = (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
+    lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
+                                      lActualTree->begin()+lChoosenArgIndex,
+                                      lActualTree->begin()+lChoosenArgIndex+lChoosenArgSubTreeSize);
+    unsigned int lChoosenNodeSubTreeSize = (*lActualTree)[lChoosenNode].mSubTreeSize;
+    lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
+                                      lActualTree->begin()+lChoosenNode+lChoosenNodeSubTreeSize,
+                                      lActualTree->end());
+    lActualTree->setContextToNode(lChoosenNode, lContext);
+    unsigned int lDiffSize =
+      (*lActualTree)[lChoosenNode].mSubTreeSize - (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
+    for(unsigned int l=0; l<(lContext.getCallStackSize()-1); l++) {
+      (*lIndividual[lChoosenTree])[lContext.getCallStackElement(l)].mSubTreeSize -= lDiffSize;
+    }
+    if(lConstrainedTree) {
+      lContext.setGenotypeHandle(lIndividual[lChoosenTree]);
+      lContext.setGenotypeIndex(lChoosenTree);
+      if(lIndividual[lChoosenTree]->validateSubTree(lChoosenNode, lContext)) break;
+      else if(lAttempt == (lNumberAttempts-1)) {
+        lIndividual[lChoosenTree] = lActualTree;
+        break;
+      }
+      else {
+        lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
+        continue;
+      }
+    }
+    else break;
   }
+  
   lContext.setGenotypeHandle(lOldTreeHandle);
   lContext.setGenotypeIndex(lOldTreeIndex);
 }

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/03 20:50:53 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/10/29 22:00:50 $
  */
 
 #ifndef Beagle_Randomizer_hpp
@@ -38,6 +38,7 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Long.hpp"
+#include "beagle/ULong.hpp"
 
 
 namespace Beagle {
@@ -78,9 +79,9 @@ public:
 
   /*!
    *  \brief Initialize the randomizer state.
-   *  \param inSeed Value of the seed. If equal to 0, set to timer value. Must be >= 0.
+   *  \param inState Value of the state. If 0, set to seed value (if seed 0, set to timer value).
    */
-  virtual void initRandomizer(long inSeed) = 0;
+  virtual void initRandomizer(long inState) = 0;
 
   /*!
    *  \brief Generate a number following a uniform distribution in the interval [inLower,inUpper].
@@ -88,17 +89,15 @@ public:
    *  \param inUpper Upper bound of the uniform distribution.
    *  \return Random number generated.
    */
-  virtual double rollUniform(double inLower = 0.0, double inUpper = 1.0) = 0;
+  virtual double rollUniform(double inLower=0.0, double inUpper=1.0) = 0;
 
   virtual void   initialize(System& ioSystem);
-          double rollGaussian(double inMu = 0.0, double inSigma = 1.0);
+          double rollGaussian(double inMu=0.0, double inSigma=1.0);
           long   rollInteger(long inLower, long inUpper);
 
 protected:
-  Long::Handle mSeed;         //!< Seed of the random number generator.
-  bool         mInitialized;  //!< If the state of the randomizer is initialized.
-  double       mGaussDual;    //!< Dual value of the gaussian number generation.
-  bool         mGaussSet;     //!< Flag if the Gauss dual value is valid.
+  Long::Handle mSeed;   //!< Seed of the random number generator.
+  Long::Handle mState;  //!< Value of the state of the random number generator.
 
 };
 

@@ -23,10 +23,11 @@
  *  \brief  Source code of class SimpleFitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/07/21 20:23:26 $
+ *  $Revision: 1.17 $
+ *  $Date: 2002/11/12 19:29:47 $
  */
 
+#define _GNU_SOURCE
 #include <cmath>
 #include <algorithm>
 
@@ -73,14 +74,14 @@ GenerationStats::Handle SimpleFitness::calculateStats(const Deme& inDeme,
   Beagle_AssertM(inDeme.size() > 0);
 
   Individual::Bag lPop;
-  lPop.resize(inDeme.size());
+  lPop.resize((unsigned int)inDeme.size());
   for(unsigned int k=0; k<lPop.size(); k++) lPop[k] = inDeme[k];
   std::sort(lPop.begin(), lPop.end(), IsLessPointerPredicate());
 
   GenerationStats::Handle lGenStats = new GenerationStats(new MeasureStats::Alloc, 1);
   (*lGenStats)[0]->setTag("SFit");
   (*lGenStats)[0]->setGeneration(inContext.getGeneration());
-  (*lGenStats)[0]->setPopSize(inDeme.size());
+  (*lGenStats)[0]->setPopSize((unsigned int)inDeme.size());
 
   const SimpleFitness::Handle lFirstIndivFitness =
     castHandleT<SimpleFitness>(lPop[0]->getFitness());
@@ -96,19 +97,19 @@ GenerationStats::Handle SimpleFitness::calculateStats(const Deme& inDeme,
   MeasureStats::Measure lMeasure;
   lMeasure.mAverage  = lSum / lPop.size();
   lMeasure.mStdError = (lPow2Sum - (Beagle_Pow2M(lSum) / lPop.size())) / (lPop.size() - 1);
-  lMeasure.mStdError = std::sqrt(lMeasure.mStdError);
+  lMeasure.mStdError = sqrt(lMeasure.mStdError);
 
   const SimpleFitness::Handle lMaxFit =
-    castHandleT<SimpleFitness>(lPop[lPop.size() - 1]->getFitness());
+    castHandleT<SimpleFitness>(lPop[lPop.size()-1]->getFitness());
   lMeasure.mMaximum  = lMaxFit->getValue();
   const SimpleFitness::Handle l3rdQrtFit = castHandleT<SimpleFitness>(
-    lPop[(unsigned int)(0.75 * float(lPop.size())) - 1]->getFitness());
+    lPop[(unsigned int)(0.75*float(lPop.size()))-1]->getFitness());
   lMeasure.m3rdQrt   = l3rdQrtFit->getValue();
   const SimpleFitness::Handle lMedianFit = castHandleT<SimpleFitness>(
-    lPop[(unsigned int)(0.5 * float(lPop.size())) - 1]->getFitness());
+    lPop[(unsigned int)(0.5*float(lPop.size()))-1]->getFitness());
   lMeasure.mMedian   = lMedianFit->getValue();
   const SimpleFitness::Handle l1stQrtFit = castHandleT<SimpleFitness>(
-    lPop[(unsigned int)(0.25 * float(lPop.size())) - 1]->getFitness());
+    lPop[(unsigned int)(0.25*float(lPop.size()))-1]->getFitness());
   lMeasure.m1stQrt   = l1stQrtFit->getValue();
   const SimpleFitness::Handle lMinFit =
     castHandleT<SimpleFitness>(lPop[0]->getFitness());
@@ -166,13 +167,13 @@ void SimpleFitness::read(InputStream& ioIS)
  */
 void SimpleFitness::setValue(float inFitness)
 {
-#if Beagle_UseGCCEXT == 1
+#ifdef HAVE_ISFINITE
   if(isfinite(inFitness) && (inFitness > 0.)) mFitness = inFitness;
   else mFitness = 0.;
-#else // Beagle_UseGCCEXT == 1
+#else // HAVE_ISFINITE
   if(inFitness > 0.) mFitness = inFitness;
   else mFitness = 0.;
-#endif // Beagle_UseGCCEXT == 1
+#endif // HAVE_ISFINITE
   setValid();
 }
 

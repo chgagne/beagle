@@ -1,97 +1,87 @@
-/*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
- *
- *  This library is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public
- *  License as published by the Free Software Foundation; either
- *  version 2.1 of the License, or (at your option) any later version.
- *
- *  This library is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  Lesser General Public License for more details.
- *
- *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
- *
- */
+/* beagle/include/beagle/config.hpp.  Generated automatically by configure.  */
+/* beagle/include/beagle/config.hpp.in.  Generated automatically from configure.in by autoheader.  */
 
-/*!
- *  \file   beagle/config.hpp
- *  \brief  Contains all the customizable macros.
- *  \author Christian Gagne
- *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/27 03:48:30 $
- */
+/* Define if you have the ANSI C header files.  */
+/* #undef STDC_HEADERS */
 
-#ifndef Beagle_config_hpp
-#define Beagle_config_hpp
+/* Define if you have the <dlfcn.h> header file.  */
+#define HAVE_DLFCN_H 1
 
+/* Name of package */
+#define PACKAGE "beagle"
 
-// --------- Configuration of the environment (define the desired macros here). ----------
+/* Version number of package */
+#define VERSION "1.0.1"
 
-// #define Beagle_NoDebug   0
-// #define Beagle_UseRTTI   1
-// #define Beagle_UseSGISTL 1
+/* define if debug code is disabled */
+/* #undef NDEBUG */
 
-// --------------------- End of the configuration of the environment ---------------------
+/* define if bool is a built-in type */
+#define HAVE_BOOL 
 
+/* define if long long int type is supported */
+#define HAVE_LONG_LONG 
 
-/*!
- * Do not define this flag unless your application is renowned stable. Desactivate several bound
- *  checking, cast validation and internal state validity. By default, the macro is not set unless
- *  the "standard" macro NDEBUG is set.
- * \def   Beagle_NoDebug
- * \brief Preprocessing flag that desactivate several internal checking when defined.
- */
-#ifdef NDEBUG
+/* define if the macro isfinite exist */
+#define HAVE_ISFINITE 
 
-#ifndef Beagle_NoDebug
-#define Beagle_NoDebug 0
-#elif   Beagle_NoDebug != 0
-#if     Beagle_NoDebug != 1
-#define Beagle_NoDebug 1
-#endif  // Beagle_NoDebug != 1
-#endif  // Beagle_NoDebug
+/* define if the compiler supports basic templates */
+#define HAVE_TEMPLATES 
 
-#else  // NDEBUG
+/* define if the compiler recognizes typename */
+#define HAVE_TYPENAME 
 
-#ifndef Beagle_NoDebug
-#define Beagle_NoDebug 1
-#elif   (Beagle_NoDebug != 0) & (Beagle_NoDebug != 1)
-#define Beagle_NoDebug 1
-#endif  // Beagle_NoDebug
+/* define if the compiler supports function matching with argument types which are template scope-qualified */
+#define HAVE_TEMPLATE_SCOPED_ARGUMENT_MATCHING 
 
-#endif // NDEBUG
+/* define if the compiler supports default template parameters */
+#define HAVE_DEFAULT_TEMPLATE_PARAMETERS 
 
+/* define if the compiler supports template-qualified base class specifiers */
+#define HAVE_TEMPLATE_QUALIFIED_BASE_CLASS 
 
-/*!
- * Mainly to enable the use of dynamic_cast instead of static_cast in the templated
- *  castObjectT functions.
- * \def   Beagle_UseRTTI
- * \brief Preprocessing flag to activate RunTime Type Identification use in Beagle.
- */
-#ifndef Beagle_UseRTTI
-#define Beagle_UseRTTI 0
-#elif   (Beagle_UseRTTI != 0) & (Beagle_UseRTTI != 1)
-#define Beagle_UseRTTI 1
-#endif  // Beagle_UseRTTI
+/* define if the compiler supports template-qualified return types */
+#define HAVE_TEMPLATE_QUALIFIED_RETURN_TYPE 
 
+/* define if the compiler supports const_cast<> */
+#define HAVE_CONST_CAST 
 
-/*!
- * Mainly to enable the use of std::hash_map instead of std::map.
- * \def   Beagle_UseSGISTL
- * \brief Preprocessing flag to activate if you use the SGI STL.
- */
-#ifndef Beagle_UseSGISTL
-#define Beagle_UseSGISTL 0
-#elif   (Beagle_UseSGISTL != 0) & (Beagle_UseSGISTL != 1)
-#define Beagle_UseSGISTL 1
-#endif  // Beagle_UseSGISTL
+/* define if the compiler supports reinterpret_cast<> */
+#define HAVE_REINTERPRET_CAST 
 
+/* define if the compiler supports static_cast<> */
+#define HAVE_STATIC_CAST 
 
-#endif // Beagle_config_hpp
+/* define if the compiler supports dynamic_cast<> */
+#define HAVE_DYNAMIC_CAST 
+
+/* define if the compiler supports exceptions */
+#define HAVE_EXCEPTIONS 
+
+/* define if the compiler supports the explicit keyword */
+#define HAVE_EXPLICIT 
+
+/* define if the compiler implements namespaces */
+#define HAVE_NAMESPACES 
+
+/* define if the compiler supports Run-Time Type Identification */
+#define HAVE_RTTI 
+
+/* define if the compiler supports ISO C++ standard library */
+#define HAVE_STD 
+
+/* define if the compiler supports Standard Template Library */
+#define HAVE_STL 
+
+/* define if the compiler has numeric_limits<T> */
+/* #undef HAVE_NUMERIC_LIMITS */
+
+/* define if the compiler has stringstream */
+#define HAVE_SSTREAM 
+
+/* define if the compiler has hash_set */
+#define HAVE_HASH_SET 
+
+/* define if the compiler has hash_map */
+#define HAVE_HASH_MAP 
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/17 21:05:41 $
+ *  $Revision: 1.11 $
+ *  $Date: 2002/10/28 01:41:36 $
  */
 
 #ifndef Beagle_Register_hpp
@@ -38,6 +38,7 @@
 #include "beagle/Map.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/String.hpp"
+#include "beagle/Operator.hpp"
 
 
 namespace Beagle {
@@ -211,9 +212,13 @@ public:
   void               addEntry(std::string inTag,
                               Object::Handle inEntry,
                               const Description& inDescription);
+  void               addOperator(Operator::Handle inOperator);
   Object::Handle     deleteEntry(std::string inTag);
+  Operator::Handle   deleteOperator(std::string inOpName);
   const Description& getDescription(std::string inTag) const;
+  Operator::Handle   getOperator(std::string inOpName) const;
   virtual void       initialize(System& ioSystem);
+  bool               isOperatorRegistered(std::string inOpName) const;
   bool               isRegistered(std::string inTag) const;
   Object::Handle     modifyEntry(std::string inTag, Object::Handle inNewEntry);
   Description        modifyDescription(std::string inTag, const Description& inDescription);
@@ -229,9 +234,10 @@ protected:
   void  showHelp(char** ioArgv, std::ostream& ioOs=std::cerr) const;
   void  showUsage(char** ioArgv, std::ostream& ioOs=std::cerr) const;
 
-  std::map<std::string, Description>  mDescriptions;  //!< Parameters descriptions.
-  FileName::Handle                    mFileName;      //!< Register file name.
-  FileDumper::Handle                  mFileDumper;    //!< Register dumper file name.
+  std::map<std::string, Description>      mDescriptions;  //!< Parameters descriptions.
+  std::map<std::string, Operator::Handle> mOperatorMap;   //!< Operator map.
+  FileName::Handle                        mFileName;      //!< Register file name.
+  FileDumper::Handle                      mFileDumper;    //!< Register dumper file name.
 
 };
 

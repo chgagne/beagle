@@ -23,8 +23,8 @@
  *  \brief  Source code of class MaxGenerationTermOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/18 02:52:30 $
+ *  $Revision: 1.17 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include "beagle/MaxGenerationTermOp.hpp"
@@ -35,10 +35,12 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a termination check operator based on a maximum generation value.
+ *  \param inNextTermOp Handle to the next termination check operator.
  *  \param inName Name of the operator.
  */
-MaxGenerationTermOp::MaxGenerationTermOp(std::string inName) :
-  TerminationOp(inName),
+MaxGenerationTermOp::MaxGenerationTermOp(TerminationOp::Handle inNextTermOp,
+                                        std::string inName) :
+  TerminationOp(inNextTermOp,inName),
   mMaxGeneration(NULL),
   mPopSize(NULL)
 { }
@@ -50,35 +52,38 @@ MaxGenerationTermOp::MaxGenerationTermOp(std::string inName) :
  */
 void MaxGenerationTermOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("evol.maxgeneration")) {
+  if(ioSystem.getRegister().isRegistered("ec.term.maxgen")) {
     mMaxGeneration =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("evol.maxgeneration"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.term.maxgen"));
   } else {
     mMaxGeneration = new UInt(50);
-    std::string lLongDescrip = "Number of generations the evolution spans before termination. ";
-    lLongDescrip += "A zero value means that the evolution will not be interrupted.";
+    std::string lLongDescrip = "Maximum number of generations for the evolution. ";
+    lLongDescrip += "A zero value means that there is no generation limit.";
     Register::Description lDescription(
-      "Maximum generations of evolution",
+      "Max generation term criterion",
       "UInt",
       "50",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("evol.maxgeneration", mMaxGeneration, lDescription);
+    ioSystem.getRegister().addEntry("ec.term.maxgen", mMaxGeneration, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("pop.size"));
+  if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
     mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip = "Size of the population (number of individuals in each deme). ";
-    lLongDescrip += "Format is S1/S2/.../Sn, where Si is the size of the ith deme.";
+    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
+    lLongDescrip += "deme.";
     Register::Description lDescription(
-      "Size of the population",
+      "Vivarium and demes sizes",
       "IntegerVector",
       "100",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("pop.size", mPopSize, lDescription);
+    ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
 }
 

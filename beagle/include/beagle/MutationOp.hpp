@@ -23,8 +23,8 @@
  *  \brief  Definition of the class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/02 20:44:34 $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/10/28 01:52:05 $
  */
 
 #ifndef Beagle_MutationOp_hpp
@@ -43,7 +43,7 @@
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/Float.hpp"
-
+#include "beagle/Individual.hpp"
 
 namespace Beagle {
 

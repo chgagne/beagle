@@ -23,8 +23,8 @@
  *  \brief  Definition of class ValidationException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/18 02:52:29 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/10/15 20:54:56 $
  */
 
 #ifndef Beagle_ValidationException_hpp
@@ -46,13 +46,13 @@
  *  \param MESS String explaining the condition.
  *  \throw ValidationException When the condition is false.
  */
-#if Beagle_NoDebug != 1
+#ifndef NDEBUG
 #define Beagle_ValidateParameterM(COND,PARAM,MESS) \
   if( !(COND) ) throw Beagle::ValidationException( \
     std::string("The parameter ").append(PARAM).append(" is invalid (").append(MESS).append(")."))
-#else  // Beagle_NoDebug != 1
+#else  // NDEBUG
 #define Beagle_ValidateParameterM(COND,PARAM,MESS)
-#endif // Beagle_NoDebug != 1
+#endif // NDEBUG
 
 
 namespace Beagle {

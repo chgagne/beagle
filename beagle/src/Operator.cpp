@@ -23,13 +23,16 @@
  *  \brief  Source code of class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/18 02:52:30 $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/10/27 05:07:04 $
  */
 
 #include <string>
 
 #include "beagle/Operator.hpp"
+#include "beagle/Deme.hpp"
+#include "beagle/Context.hpp"
+#include "beagle/System.hpp"
 #include "beagle/IOException.hpp"
 
 using namespace Beagle;

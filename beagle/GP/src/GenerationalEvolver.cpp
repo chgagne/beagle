@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::GenerationalEvolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/04 19:24:27 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/11/15 03:45:55 $
  */
 
 #include <string>
@@ -80,8 +80,8 @@ void GP::GenerationalEvolver::build(Beagle::EvaluationOp::Handle inEvalOp,
                                     Beagle::TerminationOp::Handle inTermOp)
 {
   ReadParametersOp::Handle       lReadParam        = new ReadParametersOp;
-  IfThenElseOp::Handle           lIfRestart        = new IfThenElseOp("milestone.restart",
-                                                                      new String);
+  IfThenElseOp::Handle           lIfRestart        =
+    new IfThenElseOp("ms.restart.filename", new String);
   GP::ReadMilestoneOp::Handle    lReadMS           = new GP::ReadMilestoneOp;
   GP::InitHalfOp::Handle         lInitGP           = new GP::InitHalfOp;
   CalculateStatsOp::Handle       lCalcStats        = new CalculateStatsOp;

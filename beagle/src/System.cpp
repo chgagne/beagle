@@ -23,14 +23,15 @@
  *  \brief  Source code of class System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/27 03:48:36 $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/10/27 05:07:04 $
  */
 
 #include "beagle/System.hpp"
 #include "beagle/Context.hpp"
 #include "beagle/castObjectT.hpp"
 #include "beagle/RandomizerNR.hpp"
+#include "beagle/Operator.hpp"
 
 using namespace Beagle;
 
@@ -79,5 +80,6 @@ void System::initialize()
   mRegister->initialize(*this);
   mRandomizer->initialize(*this);
 }
+
 
 

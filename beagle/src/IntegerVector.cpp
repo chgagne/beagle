@@ -23,8 +23,8 @@
  *  \brief  Source code of class IntegerVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/03 20:50:55 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/11/01 05:54:15 $
  */
 
 #include <string>
@@ -55,8 +55,9 @@ bool IntegerVector::isEqual(const Object& inRightObj) const
 {
   const IntegerVector& lRightIntVect = castObjectT<const IntegerVector&>(inRightObj);
   if(size() != lRightIntVect.size()) return false;
-  return operator==(static_cast< std::vector<unsigned int> >(*this),
-                    static_cast< std::vector<unsigned int> >(lRightIntVect));
+  const std::vector<unsigned int>& lThisVector  = *this;
+  const std::vector<unsigned int>& lRightVector = lRightIntVect;
+  return (lThisVector == lRightVector);
 }
 
 
@@ -68,8 +69,9 @@ bool IntegerVector::isEqual(const Object& inRightObj) const
 bool IntegerVector::isLess(const Object& inRightObj) const
 {
   const IntegerVector& lRightIntVect = castObjectT<const IntegerVector&>(inRightObj);
-  return operator<(static_cast< std::vector<unsigned int> >(*this),
-                   static_cast< std::vector<unsigned int> >(lRightIntVect));
+  const std::vector<unsigned int>& lThisVector  = *this;
+  const std::vector<unsigned int>& lRightVector = lRightIntVect;
+  return (lThisVector < lRightVector);
 }
 
 

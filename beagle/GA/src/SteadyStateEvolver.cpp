@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::SteadyStateEvolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/07/02 20:44:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/11/15 03:45:55 $
  */
 
 #include <string>
@@ -85,7 +85,8 @@ void GA::SteadyStateEvolver::build(Beagle::EvaluationOp::Handle inEvalOp,
                                    const IntegerVector& inBitStringSize)
 {
   ReadParametersOp::Handle       lReadParam   = new ReadParametersOp;
-  IfThenElseOp::Handle           lIfRestart   = new IfThenElseOp("milestone.restart", new String);
+  IfThenElseOp::Handle           lIfRestart   =
+    new IfThenElseOp("ms.restart.filename", new String);
   ReadMilestoneOp::Handle        lReadMS      = new ReadMilestoneOp;
   GA::InitializationOp::Handle   lInitGA      = new GA::InitializationOp(inBitStringSize);
   CalculateStatsOp::Handle       lCalcStats   = new CalculateStatsOp;

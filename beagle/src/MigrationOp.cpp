@@ -23,12 +23,13 @@
  *  \brief  Source code of class MigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/18 02:52:30 $
+ *  $Revision: 1.16 $
+ *  $Date: 2002/11/20 17:19:47 $
  */
 
 #include "beagle/MigrationOp.hpp"
 #include "beagle/System.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -50,34 +51,34 @@ MigrationOp::MigrationOp(std::string inName) :
  */
 void MigrationOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("migration.interval")) {
+  if(ioSystem.getRegister().isRegistered("ec.mig.interval")) {
     mMigrationInterval =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("migration.interval"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.mig.interval"));
   } else {
     mMigrationInterval = new UInt(1);
-    std::string lLongDescrip = "Interval between each migrations, in number of generation. ";
-    lLongDescrip += "An interval of zero mean that there is no migrations.";
+    std::string lLongDescrip = "Interval between each migration, in number of generations. ";
+    lLongDescrip += "An interval of 0 disables migration.";
     Register::Description lIntervalDescrip(
-      "Interval of each migration",
+      "Interval between migrations",
       "UInt",
       "1",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("migration.interval", mMigrationInterval, lIntervalDescrip);
+    ioSystem.getRegister().addEntry("ec.mig.interval", mMigrationInterval, lIntervalDescrip);
   }
 
-  if(ioSystem.getRegister().isRegistered("migration.size")) {
+  if(ioSystem.getRegister().isRegistered("ec.mig.size")) {
     mNumberMigrants =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("migration.size"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.mig.size"));
   } else {
     mNumberMigrants = new UInt(5);
     Register::Description lSizeDescrip(
-      "Number of migrants",
+      "Size of each migration",
       "UInt",
       "5",
-      "Number of individual that migrate for each deme, for a given migration."
+      "Number of individuals migrating between each deme, at a each migration."
     );
-    ioSystem.getRegister().addEntry("migration.size", mNumberMigrants, lSizeDescrip);
+    ioSystem.getRegister().addEntry("ec.mig.size", mNumberMigrants, lSizeDescrip);
   }
 }
 
@@ -90,8 +91,8 @@ void MigrationOp::initialize(System& ioSystem)
 void MigrationOp::operate(Deme& ioDeme, Context& ioContext)
 {
   unsigned int lMigrationInterval = mMigrationInterval->getWrappedValue();
-  if(lMigrationInterval == 0) return;
-  if((lMigrationInterval % ioContext.getGeneration()) != 0) return;
+  if((lMigrationInterval == 0) || (ioContext.getGeneration() == 0)) return;
+  if((ioContext.getGeneration() % lMigrationInterval) != 0) return;
   migrate(ioDeme, ioContext, Beagle_MinM(mNumberMigrants->getWrappedValue(),ioDeme.size()));
 }
 

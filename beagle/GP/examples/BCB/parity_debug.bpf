@@ -1,8 +1,0 @@
-USELIB("..\..\lib\beagle_GP_debug.lib");
-USELIB("..\..\..\lib\beagle_debug.lib");
-USEUNIT("..\parity\src\ParityEvalOp.cpp");
-USEUNIT("..\parity\src\ParityMain.cpp");
-//---------------------------------------------------------------------------
-Ce fichier n'est utilisé que par le Gestionnaire de projet et doit être traité comme le fichier projet
-
-main

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::GenerationalEvolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/07/04 19:24:22 $
+ *  $Revision: 1.10 $
+ *  $Date: 2002/11/15 03:45:55 $
  */
 
 #include <string>
@@ -84,7 +84,8 @@ void GA::GenerationalEvolver::build(Beagle::EvaluationOp::Handle inEvalOp,
                                     const IntegerVector& inBitStringSize)
 {
   ReadParametersOp::Handle       lReadParam   = new ReadParametersOp;
-  IfThenElseOp::Handle           lIfRestart   = new IfThenElseOp("milestone.restart", new String);
+  IfThenElseOp::Handle           lIfRestart   =
+    new IfThenElseOp("ms.restart.filename", new String);
   ReadMilestoneOp::Handle        lReadMS      = new ReadMilestoneOp;
   GA::InitializationOp::Handle   lInitGA      = new GA::InitializationOp(inBitStringSize);
   CalculateStatsOp::Handle       lCalcStats   = new CalculateStatsOp;

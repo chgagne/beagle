@@ -23,8 +23,8 @@
  *  \brief  Definition of the class DisplayStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/17 19:07:45 $
+ *  $Revision: 1.12 $
+ *  $Date: 2002/10/28 01:31:16 $
  */
 
 #ifndef Beagle_DisplayStatsOp_hpp
@@ -41,6 +41,11 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/IntegerVector.hpp"
+#include "beagle/GenerationStats.hpp"
+#include "beagle/IntegerVector.hpp"
+#include "beagle/Vivarium.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Context.hpp"
 
 
 namespace Beagle {

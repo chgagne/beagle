@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2002/07/18 15:26:44 $
+ *  $Revision: 1.24 $
+ *  $Date: 2002/11/20 17:19:46 $
  */
 
 #include <algorithm>
@@ -57,87 +57,82 @@ GP::CrossoverOp::CrossoverOp(std::string inName) :
  */
 void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("gp.crossover.proba")) {
-    mMatingProba = castHandleT<Float>(ioSystem.getRegister()["gp.crossover.proba"]);
+  Beagle::CrossoverOp::initialize(ioSystem);
+  if(ioSystem.getRegister().isRegistered("ec.cx.prob")) {
+    ioSystem.getRegister().deleteEntry("ec.cx.prob");
+  }
+  
+  if(ioSystem.getRegister().isRegistered("gp.cx.indpb")) {
+    mMatingProba = castHandleT<Float>(ioSystem.getRegister()["gp.cx.indpb"]);
   } else {
-    mMatingProba = new Float(0.9);
+    mMatingProba = new Float(float(0.9));
     Register::Description lDescription(
       "Individual crossover probability",
       "Float",
       "0.9",
-      "Single individual crossover probability at each generation."
+      "Individual crossover probability at each generation."
     );
-    ioSystem.getRegister().addEntry("gp.crossover.proba", mMatingProba, lDescription);
+    ioSystem.getRegister().addEntry("gp.cx.indpb", mMatingProba, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.crossover.distribproba")) {
-    mDistributionProba = castHandleT<Float>(ioSystem.getRegister()["gp.crossover.distribproba"]);
+  if(ioSystem.getRegister().isRegistered("gp.cx.distrpb")) {
+    mDistributionProba = castHandleT<Float>(ioSystem.getRegister()["gp.cx.distrpb"]);
   } else {
-    mDistributionProba = new Float(0.9);
+    mDistributionProba = new Float(float(0.9));
     std::string lLongDescrip = "Probability that a crossover point is a branch ";
-    lLongDescrip += "(node with sub-trees). Value of 1.0 means that all crossovers ";
-    lLongDescrip += "points are branches, value of 0.0 means that all crossovers points are leaves.";
+    lLongDescrip += "(node with sub-trees). Value of 1.0 means that all crossover points are ";
+    lLongDescrip += "branches, and value of 0.0 means that all crossover points are leaves.";
     Register::Description lDescription(
       "Crossover distribution probability",
       "Float",
       "0.9",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.crossover.distribproba", mDistributionProba, lDescription);
+    ioSystem.getRegister().addEntry("gp.cx.distrpb", mDistributionProba, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.crossover.proba")) {
-    mMatingProba = castHandleT<Float>(ioSystem.getRegister()["gp.crossover.proba"]);
-  } else {
-    mMatingProba = new Float(0.9);
-    Register::Description lDescription(
-      "Individual crossover probability",
-      "Float",
-      "0.9",
-      "Single individual crossover probability at each generation."
-    );
-    ioSystem.getRegister().addEntry("gp.crossover.proba", mMatingProba, lDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("gp.maxtreedepth")) {
-    mMaxTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.maxtreedepth"]);
+  if(ioSystem.getRegister().isRegistered("gp.tree.maxdepth")) {
+    mMaxTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.tree.maxdepth"]);
   } else {
     mMaxTreeDepth = new UInt(17);
     Register::Description lDescription(
-      "Max. depth of trees",
+      "Maximum tree depth",
       "UInt",
       "17",
-      "Maximum allowed depth of the trees."
+      "Maximum allowed depth for the trees."
     );
-    ioSystem.getRegister().addEntry("gp.maxtreedepth", mMaxTreeDepth, lDescription);
+    ioSystem.getRegister().addEntry("gp.tree.maxdepth", mMaxTreeDepth, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.attempts")) {
-    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.attempts"]);
+  if(ioSystem.getRegister().isRegistered("gp.try")) {
+    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   } else {
-    mNumberAttempts = new UInt(50);
+    mNumberAttempts = new UInt(2);
+    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
+    lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
+    lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
     Register::Description lDescription(
-      "Number of modification attempts",
+      "Max number of attempts",
       "UInt",
-      "50",
-      "Number of attempts to modify a tree in a genetic operation before resigning."
+      "2",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
+    ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.constrained")) {
-    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
+  if(ioSystem.getRegister().isRegistered("gp.stronglytyped")) {
+    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.stronglytyped"]);
   } else {
     mConstrainedTree = new Bool(false);
-    std::string lLongDescrip = "Flag indicates if topologicaly constrained trees are used. ";
-    lLongDescrip += "Set this flag true when using strongly-typed GP.";
+    std::string lLongDescrip = "Flag indicates whether topologically constrained trees are used. ";
+    lLongDescrip += "Set this flag to true when using strongly-typed GP.";
     Register::Description lDescription(
       "Constrained tree flag",
       "Bool",
       "false",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
+    ioSystem.getRegister().addEntry("gp.stronglytyped", mConstrainedTree, lDescription);
   }
 }
 
@@ -155,7 +150,7 @@ void GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
   // Initial parameters checks
   Beagle_AssertM(ioIndiv1.size() > 0);
   Beagle_AssertM(ioIndiv1.size() == ioIndiv2.size());
-  Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue()>0,"gp.attempts",">0");
+  Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue()>0,"gp.try",">0");
 
   // Cast method arguments
   GP::Individual& lIndiv1   = castObjectT<GP::Individual&>(ioIndiv1);

@@ -23,16 +23,16 @@
  *  \brief  Source code of class GP::And.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/07/17 21:05:37 $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/10/15 20:54:54 $
  */
 
 #include "beagle/GP/And.hpp"
 #include "beagle/Bool.hpp"
 
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
 #include <typeinfo>
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 
 using namespace Beagle;
 
@@ -55,13 +55,13 @@ GP::And::And(std::string inName) :
  */
 std::string GP::And::getArgType(unsigned int inN) const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   Beagle_AssertM(inN < 2);
   return typeid(Bool).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::And");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 
@@ -72,12 +72,12 @@ std::string GP::And::getArgType(unsigned int inN) const
  */
 std::string Beagle::GP::And::getReturnType() const
 {
-#if Beagle_UseRTTI == 1
+#ifdef HAVE_RTTI
   return typeid(Bool).name();
-#else  // Beagle_UseRTTI == 1
+#else  // HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::And");
   return "";
-#endif // Beagle_UseRTTI == 1
+#endif // HAVE_RTTI
 }
 
 

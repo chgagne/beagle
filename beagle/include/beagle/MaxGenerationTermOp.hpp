@@ -23,8 +23,8 @@
  *  \brief  Definition of the class MaxGenerationTermOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/07/02 20:44:33 $
+ *  $Revision: 1.11 $
+ *  $Date: 2002/10/30 05:18:58 $
  */
 
 #ifndef Beagle_MaxGenerationTermOp_hpp
@@ -41,6 +41,8 @@
 #include "beagle/TerminationOp.hpp"
 #include "beagle/IntegerVector.hpp"
 #include "beagle/UInt.hpp"
+#include "beagle/Context.hpp"
+#include "beagle/System.hpp"
 
 
 namespace Beagle {
@@ -62,7 +64,8 @@ public:
   typedef ContainerT<MaxGenerationTermOp,TerminationOp::Bag>
           Bag;
 
-  explicit MaxGenerationTermOp(std::string inName="MaxGenerationTermOp");
+  explicit MaxGenerationTermOp(TerminationOp::Handle inNextTermOp=NULL,
+                               std::string inName="MaxGenerationTermOp");
   virtual ~MaxGenerationTermOp() { }
 
   virtual void initialize(System& ioSystem);

@@ -23,8 +23,8 @@
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2002/07/17 21:05:42 $
+ *  $Revision: 1.18 $
+ *  $Date: 2002/10/30 05:18:58 $
  */
 
 #include <set>
@@ -33,6 +33,7 @@
 #include "beagle/System.hpp"
 #include "beagle/castObjectT.hpp"
 #include "beagle/IntegerVector.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -116,21 +117,21 @@ Operator::Handle Evolver::getOperator(const std::string& inName)
 void Evolver::initialize(System::Handle ioSystem, int& ioArgc, char** ioArgv)
 {
   mSystemHandle = ioSystem;
-  mSystemHandle->initialize();
-  std::set<const Operator*> lInitializedOp;
+  ioSystem->initialize();
+  Register& lRegister = ioSystem->getRegister();
   for(unsigned int i=0; i<mBootStrapSet.size(); i++) {
-    if(lInitializedOp.find(mBootStrapSet[i].getPointer()) == lInitializedOp.end()) {
-      lInitializedOp.insert(mBootStrapSet[i].getPointer());
-      mBootStrapSet[i]->initialize(*mSystemHandle);
+    if(lRegister.isOperatorRegistered(mBootStrapSet[i]->getName()) == false) {
+      lRegister.addOperator(mBootStrapSet[i]);
+      mBootStrapSet[i]->initialize(*ioSystem);
     }
   }
   for(unsigned int j=0; j<mMainLoopSet.size(); j++) {
-    if(lInitializedOp.find(mMainLoopSet[j].getPointer()) == lInitializedOp.end()) {
-      lInitializedOp.insert(mMainLoopSet[j].getPointer());
-      mMainLoopSet[j]->initialize(*mSystemHandle);
+    if(lRegister.isOperatorRegistered(mMainLoopSet[j]->getName()) == false) {
+      lRegister.addOperator(mMainLoopSet[j]);
+      mMainLoopSet[j]->initialize(*ioSystem);
     }
   }
-  mSystemHandle->getRegister().parseCommandLine(ioArgc,ioArgv);
+  ioSystem->getRegister().parseCommandLine(ioArgc,ioArgv);
 }
 
 
@@ -151,7 +152,7 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
 
   // Set correctly the size of the vivarium.
   IntegerVector::Handle lPopSize =
-    castHandleT<IntegerVector>( mSystemHandle->getRegister()["pop.size"] );
+    castHandleT<IntegerVector>( mSystemHandle->getRegister()["ec.pop.size"] );
   ioVivarium->resize(lPopSize->size());
 
   while( lEvolContext->getContinueFlag() ) {

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/04 19:24:23 $
+ *  $Revision: 1.17 $
+ *  $Date: 2002/11/14 22:27:45 $
  */
 
 #include <algorithm>
@@ -34,6 +34,7 @@
 #include "beagle/GA/BitString.hpp"
 #include "beagle/GA/Individual.hpp"
 #include "beagle/ValidationException.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -44,7 +45,6 @@ using namespace Beagle;
  */
 GA::MutationOp::MutationOp(std::string inName) :
   Beagle::MutationOp(inName),
-  mGeneMutateProba(NULL),
   mBitMutateProba(NULL)
 { }
 
@@ -55,43 +55,35 @@ GA::MutationOp::MutationOp(std::string inName) :
  */
 void GA::MutationOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("ga.mutation.proba")) {
-    mMutationProba = castHandleT<Float>(ioSystem.getRegister()["ga.mutation.proba"]);
+  Beagle::MutationOp::initialize(ioSystem);
+  if(ioSystem.getRegister().isRegistered("ec.mut.prob")) {
+    ioSystem.getRegister().deleteEntry("ec.mut.prob");
+  }
+  
+  if(ioSystem.getRegister().isRegistered("ga.mut.indpb")) {
+    mMutationProba = castHandleT<Float>(ioSystem.getRegister()["ga.mut.indpb"]);
   } else {
-    mMutationProba = new Float(0.1);
+    mMutationProba = new Float(float(1.0));
     Register::Description lProbaDescription(
       "Individual mutation probability",
       "Float",
-      "0.1",
-      "Single individual mutation probability for a generation."
-    );
-    ioSystem.getRegister().addEntry("ga.mutation.proba", mMutationProba, lProbaDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("ga.mutation.bitstringproba")) {
-    mGeneMutateProba = castHandleT<Float>(ioSystem.getRegister()["ga.mutation.bitstringproba"]);
-  } else {
-    mGeneMutateProba = new Float(1.0);
-    Register::Description lGeneDescription(
-      "Bit string mutation probability",
-      "Float",
       "1.0",
-      "Mutation probability of a bit string during an individual mutation."
+      "Mutation probability for each GA individual."
     );
-    ioSystem.getRegister().addEntry("ga.mutation.bitstringproba",mGeneMutateProba,lGeneDescription);
+    ioSystem.getRegister().addEntry("ga.mut.indpb", mMutationProba, lProbaDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered("ga.mutation.bitproba")) {
-    mBitMutateProba = castHandleT<Float>(ioSystem.getRegister()["ga.mutation.bitproba"]);
+  if(ioSystem.getRegister().isRegistered("ga.mut.bitpb")) {
+    mBitMutateProba = castHandleT<Float>(ioSystem.getRegister()["ga.mut.bitpb"]);
   } else {
-    mBitMutateProba = new Float(0.1);
+    mBitMutateProba = new Float(float(0.01));
     Register::Description lBitDescription(
       "Bit mutation probability",
       "Float",
-      "0.1",
-      "Single bit negation probability when mutated."
+      "0.01",
+      "Mutation probability for each bit."
     );
-    ioSystem.getRegister().addEntry("ga.mutation.bitproba", mBitMutateProba, lBitDescription);
+    ioSystem.getRegister().addEntry("ga.mut.bitpb", mBitMutateProba, lBitDescription);
   }
 }
 
@@ -104,21 +96,13 @@ void GA::MutationOp::initialize(System& ioSystem)
 void GA::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
   GA::Individual& lIndividual = castObjectT<GA::Individual&>(ioIndividual);
-  Beagle_ValidateParameterM(mGeneMutateProba->getWrappedValue()>=0.0,
-    "ga.mutation.bitstringproba","<0");
-  Beagle_ValidateParameterM(mBitMutateProba->getWrappedValue()>=0.0,"ga.mutation.bitproba","<0");
+  Beagle_ValidateParameterM(mBitMutateProba->getWrappedValue()>=0.0,"ga.mut.bitpb","<0");
   for(unsigned int i=0; i<lIndividual.size(); i++) {
-    if(ioContext.getSystem().getRandomizer().rollUniform() <=
-       mGeneMutateProba->getWrappedValue()) {
-      GA::BitString::Handle lBS = lIndividual[i];
-      for(unsigned int j=0; j<lBS->size(); j++) {
-        if(ioContext.getSystem().getRandomizer().rollUniform() <=
-           mBitMutateProba->getWrappedValue()) {
-          (*lBS)[j] = !(*lBS)[j];
-        }
-      }
+    GA::BitString::Handle lBS = lIndividual[i];
+    for(unsigned int j=0; j<lBS->size(); j++) {
+      double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
+      if(lRolledPb <= mBitMutateProba->getWrappedValue()) (*lBS)[j] = !(*lBS)[j];
     }
   }
-
 }
 

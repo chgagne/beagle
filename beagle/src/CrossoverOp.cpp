@@ -23,10 +23,13 @@
  *  \brief  Source code of class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/07/17 21:05:41 $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/11/14 23:01:16 $
  */
 
+#include <vector>
+#include <algorithm>
+ 
 #include "beagle/CrossoverOp.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/ValidationException.hpp"
@@ -50,9 +53,9 @@ CrossoverOp::CrossoverOp(std::string inName) :
  */
 void CrossoverOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("crossover.proba")) {
+  if(ioSystem.getRegister().isRegistered("ec.cx.prob")) {
     mMatingProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry("crossover.proba"));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("ec.cx.prob"));
   } else {
     mMatingProba = new Float(0.5);
     Register::Description lDescription(
@@ -61,7 +64,7 @@ void CrossoverOp::initialize(System& ioSystem)
       "0.5",
       "Single individual crossover probability for a generation."
     );
-    ioSystem.getRegister().addEntry("crossover.proba", mMatingProba, lDescription);
+    ioSystem.getRegister().addEntry("ec.cx.prob", mMatingProba, lDescription);
   }
 }
 
@@ -73,19 +76,27 @@ void CrossoverOp::initialize(System& ioSystem)
  */
 void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 {
-  Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, "crossover.proba", "<0");
+  Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, "ec.cx.prob", "<0");
 
-  unsigned int lNumberMating = (unsigned int)(0.5 * mMatingProba->getWrappedValue() * ioDeme.size());
   Context::Handle lContext2 =
     castObjectT<Context*>(ioContext.getSystem().getContextAllocator().clone(ioContext));
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
-  for(unsigned int i=0; i<lNumberMating; i++) {
-    unsigned int lFirstMate  =
-      ioContext.getSystem().getRandomizer().rollInteger(0,ioDeme.size()-1);
-    unsigned int lSecondMate =
-      ioContext.getSystem().getRandomizer().rollInteger(0,ioDeme.size()-2);
-    if(lSecondMate >= lFirstMate) lSecondMate++;
+
+  std::vector<unsigned int> lMateVector;
+  for(unsigned int i=0; i<ioDeme.size(); i++) {
+    if(ioContext.getSystem().getRandomizer().rollUniform() <= mMatingProba->getWrappedValue()) {
+      lMateVector.push_back(i);
+    }
+  }
+
+  std::random_shuffle(lMateVector.begin(), lMateVector.end(),
+                      ioContext.getSystem().getRandomizer());
+  if((lMateVector.size() % 2) != 0) lMateVector.pop_back();
+               
+  for(unsigned int j=0; j<lMateVector.size(); j+=2) {
+    unsigned int lFirstMate  = lMateVector[j];
+    unsigned int lSecondMate = lMateVector[j+1];
     ioContext.setIndividualIndex(lFirstMate);
     ioContext.setIndividualHandle(ioDeme[lFirstMate]);
     lContext2->setIndividualIndex(lSecondMate);
@@ -94,6 +105,7 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
     if(ioDeme[lFirstMate]->getFitness() != NULL) ioDeme[lFirstMate]->getFitness()->setInvalid();
     if(ioDeme[lSecondMate]->getFitness() != NULL) ioDeme[lSecondMate]->getFitness()->setInvalid();
   }
+  
   ioContext.setIndividualIndex(lOldIndividualIndex);
   ioContext.setIndividualHandle(lOldIndividualHandle);
 }

@@ -1,0 +1,35 @@
+Microsoft Visual Studio Solution File, Format Version 7.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle", "beagle\beagle.vcproj", "{FA93E4CF-393C-4304-B4CB-909469B14762}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-GA", "beagle-GA\beagle-GA.vcproj", "{AF99FD7E-4FAD-4FB6-8B26-72B5F0A7EC45}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-GP", "beagle-GP\beagle-GP.vcproj", "{B3FC1A99-6273-43DB-BBBF-C3DA54A71E0B}"
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		ConfigName.0 = Debug
+		ConfigName.1 = Release
+	EndGlobalSection
+	GlobalSection(ProjectDependencies) = postSolution
+		{AF99FD7E-4FAD-4FB6-8B26-72B5F0A7EC45}.0 = {FA93E4CF-393C-4304-B4CB-909469B14762}
+		{B3FC1A99-6273-43DB-BBBF-C3DA54A71E0B}.0 = {FA93E4CF-393C-4304-B4CB-909469B14762}
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{FA93E4CF-393C-4304-B4CB-909469B14762}.Debug.ActiveCfg = Debug|Win32
+		{FA93E4CF-393C-4304-B4CB-909469B14762}.Debug.Build.0 = Debug|Win32
+		{FA93E4CF-393C-4304-B4CB-909469B14762}.Release.ActiveCfg = Release|Win32
+		{FA93E4CF-393C-4304-B4CB-909469B14762}.Release.Build.0 = Release|Win32
+		{AF99FD7E-4FAD-4FB6-8B26-72B5F0A7EC45}.Debug.ActiveCfg = Debug|Win32
+		{AF99FD7E-4FAD-4FB6-8B26-72B5F0A7EC45}.Debug.Build.0 = Debug|Win32
+		{AF99FD7E-4FAD-4FB6-8B26-72B5F0A7EC45}.Release.ActiveCfg = Release|Win32
+		{AF99FD7E-4FAD-4FB6-8B26-72B5F0A7EC45}.Release.Build.0 = Release|Win32
+		{B3FC1A99-6273-43DB-BBBF-C3DA54A71E0B}.Debug.ActiveCfg = Debug|Win32
+		{B3FC1A99-6273-43DB-BBBF-C3DA54A71E0B}.Debug.Build.0 = Debug|Win32
+		{B3FC1A99-6273-43DB-BBBF-C3DA54A71E0B}.Release.ActiveCfg = Release|Win32
+		{B3FC1A99-6273-43DB-BBBF-C3DA54A71E0B}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal
