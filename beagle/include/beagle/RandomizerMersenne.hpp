@@ -69,8 +69,8 @@
  *  \author Takuji Nishimura
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/09/18 15:55:22 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 #ifndef Beagle_RandomizerMersenne_hpp

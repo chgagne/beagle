@@ -29,8 +29,8 @@
  *  \brief  Source code of class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/09/18 15:55:24 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include "beagle/InitializationOp.hpp"
@@ -38,6 +38,7 @@
 #include "beagle/Context.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Individual.hpp"
+#include "beagle/XMLParser.hpp"
 
 using namespace Beagle;
 
@@ -75,6 +76,22 @@ void InitializationOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
+
+  if(ioSystem.getRegister().isRegistered("ec.init.seedsfile")) {
+    mSeedsFile =
+      castHandleT<String>(ioSystem.getRegister().getEntry("ec.init.seedsfile"));
+  } else {
+    mSeedsFile = new String("");
+    std::string lMessage = "Name of file to use for seeding the evolution ";
+    lMessage += "with crafted individual. An empty string means no seeding.";
+    Register::Description lDescription(
+      "Seeds individual filename",
+      "String",
+      "\"\"",
+      lMessage
+    );
+    ioSystem.getRegister().addEntry("ec.init.seedsfile", mSeedsFile, lDescription);
+  }
 }
 
 
@@ -98,12 +115,29 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
     "initialization", "Beagle::InitializationOp",
     std::string("Resizing the deme to ")+
     uint2str((*mPopSize)[ioContext.getDemeIndex()])+" individuals"
-  );
-    
+  );  
   ioDeme.resize((*mPopSize)[ioContext.getDemeIndex()]);
+
+  unsigned int lSeededIndividuals = 0;
+  if(mSeedsFile->getWrappedValue().empty() == false) {
+    Beagle_LogInfoM(
+      ioContext.getSystem().getLogger(),
+      "initialization", "Beagle::InitializationOp",
+      std::string("Reading seeds file \"")+mSeedsFile->getWrappedValue()+
+      std::string("\" to initialize the ")+uint2ordinal(ioContext.getDemeIndex()+1)+
+      std::string(" deme")
+    ); 
+    lSeededIndividuals = readSeeds(mSeedsFile->getWrappedValue(), ioDeme, ioContext);
+    Beagle_LogDetailedM(
+      ioContext.getSystem().getLogger(),
+      "initialization", "Beagle::InitializationOp",
+      uint2str(lSeededIndividuals)+std::string(" individuals read to seed the deme")
+    ); 
+  }
+  
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
-  for(unsigned int i=0; i<ioDeme.size(); i++) {
+  for(unsigned int i=lSeededIndividuals; i<ioDeme.size(); ++i) {
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "initialization", "Beagle::InitializationOp",
@@ -117,3 +151,82 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
   ioContext.setIndividualIndex(lOldIndividualIndex);
   ioContext.setIndividualHandle(lOldIndividualHandle);
 }
+
+
+/*!
+ *  \brief Read individuals from a given file to seed the evolution.
+ *  \param inFileName File name to read seeds individual from.
+ *  \param ioDeme Deme to initialize with seeds.
+ *  \param ioContext Evolutionary context.
+ *  \return Number of seeds read.
+ *
+ *  Seeds file format is quite simple: XML file with "Beagle" root tag, and then a
+ *  "Seeds" tag with in it the individuals representation to read. Here is a
+ *  seeds file example with one individual in it.
+ *  \verbatim
+    <?xml version="1.0" encoding="ISO-8859-1"?>
+    <Beagle>
+      <Seeds>
+        <Individual>
+          <Genotype type="bitstring">11111</Genotype>
+        </Individual>
+      </Seeds>
+    </Beagle>
+    \endverbatim
+ *  If there is less individuals in the seed file than the population size, the
+ *  remaining individuals are initialized as usual. If there is more individuals
+ *  than needed, the last individuals of the seeds file are ignored. If more than one
+ *  deme is used in the evolution, each deme will be seeded with the same seeds file.
+ * 
+ */
+unsigned int InitializationOp::readSeeds(std::string inFileName, Deme& ioDeme, Context& ioContext)
+{
+  std::ifstream lIFStream(inFileName.c_str());
+  XMLParser lParser;
+  try {
+    lParser.parse(lIFStream, inFileName.c_str());
+  } catch(IOException& inExcept) {
+    std::ostringstream lOSS;
+    lOSS << "The seeds file is invalid: " << inExcept.what();
+    throw Beagle_IOExceptionMessageM(lOSS.str());
+  }
+  
+  unsigned int lReadIndividuals=0;
+  unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
+  Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
+  for(XMLNode::Handle lNode=lParser.getRootNode(); lNode!=NULL; lNode=lNode->getNextSibling()) {
+    if((lNode->getType()==XMLNode::eTag) && (lNode->getTagName()=="Beagle")) {
+      for(XMLNode::Handle lChild=lNode->getFirstChild();
+          lChild!=NULL; lChild=lChild->getNextSibling()) {
+        if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Seeds")) {
+          for(XMLNode::Handle lChild2=lChild->getFirstChild();
+              lChild2!=NULL; lChild2=lChild2->getNextSibling()) {
+            if((lChild2->getType()==XMLNode::eTag) && (lChild2->getTagName()=="Individual")) {
+              if(lReadIndividuals >= ioDeme.size()) break;
+              Beagle_NonNullPointerAssertM(ioDeme[lReadIndividuals]);
+              ioContext.setIndividualIndex(lReadIndividuals);
+              ioContext.setIndividualHandle(ioDeme[lReadIndividuals]);
+              Beagle_LogVerboseM(
+                ioContext.getSystem().getLogger(),
+                "initialization", "Beagle::InitializationOp",
+                std::string("Reading the ")+uint2ordinal(lReadIndividuals+1)+
+                std::string(" individual from seeds file")
+              );
+              ioDeme[lReadIndividuals]->readWithContext(lChild2, ioContext);
+              Beagle_LogDebugM(
+                ioContext.getSystem().getLogger(),
+                "initialization", "Beagle::InitializationOp",
+                std::string("Read seeded individual: ")+ioDeme[lReadIndividuals]->serialize()
+              );
+              ++lReadIndividuals;
+            }
+          }
+        }
+      }
+    }
+  }
+  ioContext.setIndividualHandle(lOldIndivHandle);
+  ioContext.setIndividualIndex(lOldIndivIndex);
+  return lReadIndividuals;
+}
+

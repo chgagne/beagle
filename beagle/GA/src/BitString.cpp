@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.28 $
- *  $Date: 2003/09/23 17:14:49 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/12/09 21:37:45 $
  */
 
 #include <algorithm>
@@ -46,7 +46,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a bit string.
+ *  \brief Construct a GA bit string.
  *  \param inSize Size of the bit string.
  *  \param inModel Default values of the bits.
  */
@@ -63,7 +63,7 @@ GA::BitString::BitString(unsigned int inSize, bool inModel) :
 void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys,
                            std::vector<double>& outVector) const
 {
-  #ifndef BEAGLE_NDEBUG
+#ifndef BEAGLE_NDEBUG
   unsigned int lNbBits = 0;
   for(unsigned int i=0; i<inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
 
@@ -76,7 +76,7 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
     lMessage += ") !";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
-  #endif // BEAGLE_NDEBUG
+#endif // BEAGLE_NDEBUG
 
   convertBin2Dec(inKeys, (*this), outVector);
 }
@@ -90,7 +90,7 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
 void GA::BitString::decodeGray(const std::vector<GA::BitString::DecodingKey>& inKeys,
                                std::vector<double>& outVector) const
 {
-  #ifndef BEAGLE_NDEBUG
+#ifndef BEAGLE_NDEBUG
   unsigned int lNbBits = 0;
   for(unsigned int i=0; i<inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
 
@@ -103,7 +103,7 @@ void GA::BitString::decodeGray(const std::vector<GA::BitString::DecodingKey>& in
     lMessage += ") !";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
-  #endif // BEAGLE_NDEBUG
+#endif // BEAGLE_NDEBUG
 
   std::vector<bool> lBinBitString;
   convertGray2Bin(inKeys, (*this), lBinBitString);
@@ -121,13 +121,13 @@ void GA::BitString::convertBin2Dec(const std::vector<GA::BitString::DecodingKey>
                                    const std::vector<bool>& inBitString,
                                    std::vector<double>& outVector) const
 {
-  #ifdef BEAGLE_HAVE_LONG_LONG
+#ifdef BEAGLE_HAVE_LONG_LONG
   typedef unsigned long long EncodingType;
-  #else // BEAGLE_HAVE_LONG_LONG
+#else // BEAGLE_HAVE_LONG_LONG
   typedef unsigned long EncodingType;
-  #endif // BEAGLE_HAVE_LONG_LONG
+#endif // BEAGLE_HAVE_LONG_LONG
 
-  #ifndef BEAGLE_NDEBUG
+#ifndef BEAGLE_NDEBUG
   for(unsigned int i=0; i<inKeys.size(); i++) {
     if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
       std::string lMessage = "In GA::BitString::convertBin2Dec(): ";
@@ -152,7 +152,7 @@ void GA::BitString::convertBin2Dec(const std::vector<GA::BitString::DecodingKey>
       throw Beagle_RunTimeExceptionM(lMessage);
     }
   }
-  #endif // BEAGLE_NDEBUG
+#endif // BEAGLE_NDEBUG
 
   outVector.resize(inKeys.size());
   std::vector<bool>::const_iterator lBit = inBitString.begin();
@@ -270,6 +270,7 @@ void GA::BitString::write(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Genotype");
   ioStreamer.insertAttribute("type", "bitstring");
+  ioStreamer.insertAttribute("size", uint2str(size()));
   std::ostringstream lOSS;
   for(size_type i=0; i<size(); i++) lOSS << ((*this)[i] ? '1' : '0');
   ioStreamer.insertString(lOSS.str());

@@ -29,8 +29,8 @@
  *  \brief  Source code of class ContainerAllocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 #include "beagle/ContainerAllocator.hpp"

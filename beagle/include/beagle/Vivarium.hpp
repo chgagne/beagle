@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/09/18 15:55:22 $
+ *  $Revision: 1.6 $
+ *  $Date: 2003/12/09 19:54:40 $
  */
 
 /*!
@@ -96,9 +96,13 @@ public:
   typedef ContainerT<Vivarium,Deme::Bag::Bag>
           Bag;
 
-  explicit Vivarium(Stats::Alloc::Handle inStatsAlloc,
-                    Deme::Alloc::Handle inDemeAlloc=NULL,
+  explicit Vivarium(Deme::Alloc::Handle inDemeAlloc=NULL);
+  explicit Vivarium(Deme::Alloc::Handle inDemeAlloc,
+                    Stats::Alloc::Handle inStatsAlloc,
+                    HallOfFame::Alloc::Handle inHOFAlloc,
                     size_type inN=0);
+  explicit Vivarium(Genotype::Alloc::Handle inGenotypeAlloc);
+  explicit Vivarium(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFitnessAlloc);
            Vivarium(const Vivarium& inOrigVivarium);
   virtual ~Vivarium() { }
 
@@ -126,6 +130,24 @@ public:
   inline HallOfFame& getHallOfFame()
   {
     return *mHallOfFame;
+  }
+
+  /*!
+   *  \brief Get the hall-of-fame allocator.
+   *  \return Constant handle to the hall-of-fame allocator.
+   */
+  inline const HallOfFame::Alloc::Handle getHallOfFameAlloc() const
+  {
+    return mHOFAlloc;
+  }
+
+  /*!
+   *  \brief Get the hall-of-fame allocator.
+   *  \return Handle to the hall-of-fame allocator.
+   */
+  inline HallOfFame::Alloc::Handle getHallOfFameAlloc()
+  {
+    return mHOFAlloc;
   }
   
   /*!
@@ -165,8 +187,17 @@ public:
   }
 
   /*!
+   *  \brief Set the hall-of-fame allocator.
+   *  \param inHOFAlloc Hall-of-fame allocator to use.
+   */
+  inline void setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)
+  {
+    mHOFAlloc = inHOFAlloc;
+  }
+
+  /*!
    *  \brief Set the hall-of-fame.
-   *  \param inHallOfFame New hall-of-fame to use.
+   *  \param inHallOfFame Hall-of-fame to use.
    */
   inline void setHallOfFame(HallOfFame::Handle inHallOfFame)
   {
@@ -181,15 +212,24 @@ public:
   {
     mStatsAlloc = inStatsAlloc;
   }
-                  
-protected:
-  HallOfFame::Handle    mHallOfFame;      //!< Vivarium's hall-of-fame.
-  Stats::Alloc::Handle  mStatsAlloc;      //!< Statistics allocator.
-  Stats::Handle         mStats;           //!< Vivarium statistics.
 
-public:
-  Vivarium();                             // Prohibited constructor!
-  virtual void read(XMLNode::Handle&);    // Undefined for Vivarium!
+  /*!
+   *  \brief Set the statistics.
+   *  \param inStats Statistics.
+   */
+  inline void setStats(Stats::Handle inStats)
+  {
+    mStats = inStats;
+  }
+                                                      
+protected:
+  HallOfFame::Alloc::Handle  mHOFAlloc;     //!< Hall-of-fame allocator.
+  HallOfFame::Handle         mHallOfFame;   //!< Vivarium's hall-of-fame.
+  Stats::Alloc::Handle       mStatsAlloc;   //!< Statistics allocator.
+  Stats::Handle              mStats;        //!< Vivarium statistics.
+
+public:                            
+  virtual void read(XMLNode::Handle&);      // Undefined for Vivarium!
   
 };
 

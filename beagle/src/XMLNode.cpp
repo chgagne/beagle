@@ -29,8 +29,8 @@
  *  \brief  Source code of class XMLNode.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2003/09/24 15:38:14 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/07 14:31:58 $
  */
 
 #include <stdexcept>
@@ -56,6 +56,7 @@ XMLNode::XMLNode(XMLNode::Handle inChild, XMLNode::Handle inSibling) :
   mSibling(inSibling)
 { }
 
+
 /*!
  *  \brief Copy construct a XML node.
  *  \param inNode XML node to copy.
@@ -75,40 +76,13 @@ XMLNode::XMLNode(const XMLNode& inNode) :
  */
 XMLNode& XMLNode::operator=(const XMLNode& inNode)
 {
-   if(this == &inNode) return *this;
-   mType = inNode.mType;
-   mValue = inNode.mValue;
-   mAttributes = inNode.mAttributes;
-   mChild = ((inNode.mChild != NULL) ? (new XMLNode(inNode.mChild)) : NULL);
-   mSibling = ((inNode.mSibling != NULL) ? (new XMLNode(inNode.mSibling)) : NULL);
-   return *this;
-}
-
-
-/*!
- *  \brief Adds a child node to this node.
- *  \param inNode Child node to add.
- */
-void XMLNode::addChild(XMLNode::Handle inNode)
-{
-  if(mChild == NULL) mChild = inNode;
-  else {
-    XMLNode::Handle lChild;
-    for(lChild = mChild; (lChild->mSibling != NULL); lChild = lChild->mSibling);
-    lChild->mSibling = inNode;
-  }
-}
-
-
-/*!
- *  \brief Adds a sibling node to this node.
- *  \param inNode Sibling node to add.
- */
-void XMLNode::addSibling(XMLNode::Handle inNode)
-{
-  XMLNode::Handle lSibling;
-  for(lSibling = this; (lSibling->mSibling != NULL); lSibling = lSibling->mSibling);
-  lSibling->mSibling = inNode;
+  if(this == &inNode) return *this;
+  mType = inNode.mType;
+  mValue = inNode.mValue;
+  mAttributes = inNode.mAttributes;
+  mChild = ((inNode.mChild != NULL) ? (new XMLNode(inNode.mChild)) : NULL);
+  mSibling = ((inNode.mSibling != NULL) ? (new XMLNode(inNode.mSibling)) : NULL);
+  return *this;
 }
 
 
@@ -166,7 +140,14 @@ XMLNode::Handle XMLNode::parse(Tokenizer& inTokenizer)
     }
     else if(lNode->getType() == eTag) {
       XMLNode::Handle lChild;
-      while((lChild = parse(inTokenizer)) != NULL) lNode->addChild(lChild);
+      XMLNode::Handle lLastChild = NULL;
+      while((lChild = parse(inTokenizer)) != NULL) {
+        if(lLastChild == NULL) lLastChild = lNode->mChild = lChild;
+        else {
+          lLastChild->mSibling = lChild;
+          lLastChild = lChild;
+        }
+      }
       // test for valid end tag
       inTokenizer.setWhiteSpace("");
       inTokenizer.setSingleCharTokens(" \t\n\r>");

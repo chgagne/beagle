@@ -85,7 +85,7 @@ VERSION = @VERSION@
 am__include = @am__include@
 am__quote = @am__quote@
 install_sh = @install_sh@
-bin_PROGRAMS = spambase spambase-debug
+bin_PROGRAMS = spambase
 data_DATA = spambase.data
 EXTRA_DIST = spambase.cldist spambase.data spambase.info spambase.names
 
@@ -102,26 +102,11 @@ SpambaseEvalOp.cpp \
 SpambaseEvalOp.hpp \
 SpambaseMain.cpp
 
-
-spambase_debug_SOURCES = \
-EphemeralPercent.cpp \
-EphemeralPercent.hpp \
-EqualTo.cpp \
-EqualTo.hpp \
-IfThenElse.cpp \
-IfThenElse.hpp \
-LessThan.cpp \
-LessThan.hpp \
-SpambaseEvalOp.cpp \
-SpambaseEvalOp.hpp \
-SpambaseMain.cpp
-
-spambase_debug_LDFLAGS = -static
 subdir = spambase
 mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
 CONFIG_HEADER = config.hpp
 CONFIG_CLEAN_FILES =
-bin_PROGRAMS = spambase$(EXEEXT) spambase-debug$(EXEEXT)
+bin_PROGRAMS = spambase$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
 am_spambase_OBJECTS = EphemeralPercent.$(OBJEXT) EqualTo.$(OBJEXT) \
@@ -131,12 +116,6 @@ spambase_OBJECTS = $(am_spambase_OBJECTS)
 spambase_LDADD = $(LDADD)
 spambase_DEPENDENCIES =
 spambase_LDFLAGS =
-am_spambase_debug_OBJECTS = EphemeralPercent.$(OBJEXT) EqualTo.$(OBJEXT) \
-	IfThenElse.$(OBJEXT) LessThan.$(OBJEXT) \
-	SpambaseEvalOp.$(OBJEXT) SpambaseMain.$(OBJEXT)
-spambase_debug_OBJECTS = $(am_spambase_debug_OBJECTS)
-spambase_debug_LDADD = $(LDADD)
-spambase_debug_DEPENDENCIES =
 
 DEFS = @DEFS@
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I.
@@ -167,11 +146,11 @@ LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) \
 CCLD = $(CC)
 LINK = $(LIBTOOL) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(spambase_SOURCES) $(spambase_debug_SOURCES)
+DIST_SOURCES = $(spambase_SOURCES)
 DATA = $(data_DATA)
 
 DIST_COMMON = Makefile.am Makefile.in config.hpp.in
-SOURCES = $(spambase_SOURCES) $(spambase_debug_SOURCES)
+SOURCES = $(spambase_SOURCES)
 
 all: config.hpp
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -232,9 +211,6 @@ clean-binPROGRAMS:
 spambase$(EXEEXT): $(spambase_OBJECTS) $(spambase_DEPENDENCIES) 
 	@rm -f spambase$(EXEEXT)
 	$(CXXLINK) $(spambase_LDFLAGS) $(spambase_OBJECTS) $(spambase_LDADD) $(LIBS)
-spambase-debug$(EXEEXT): $(spambase_debug_OBJECTS) $(spambase_debug_DEPENDENCIES) 
-	@rm -f spambase-debug$(EXEEXT)
-	$(CXXLINK) $(spambase_debug_LDFLAGS) $(spambase_debug_OBJECTS) $(spambase_debug_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT) core *.core

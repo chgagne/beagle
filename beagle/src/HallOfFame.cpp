@@ -29,8 +29,8 @@
  *  \brief  Source code of class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/09/24 15:38:14 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/11/08 21:43:19 $
  */
 
 #include <algorithm>
@@ -463,6 +463,7 @@ void HallOfFame::write(XMLStreamer& ioStreamer) const
   std::vector<HallOfFame::Member> lTemp(mMembers.begin(), mMembers.end());
   std::sort(lTemp.begin(), lTemp.end(), std::greater<HallOfFame::Member>());
   ioStreamer.openTag("HallOfFame");
+  ioStreamer.insertAttribute("size", uint2str(lTemp.size()));
   for(unsigned int i=0; i<lTemp.size(); ++i) {
     ioStreamer.openTag("Member");
     ioStreamer.insertAttribute("generation", uint2str(lTemp[i].mGeneration));

@@ -29,8 +29,8 @@
  *  \brief  Definition of the class TermMaxGenOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2003/09/18 15:55:22 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/11/09 00:46:31 $
  */
 
 #ifndef Beagle_TermMaxGenOp_hpp
@@ -55,7 +55,7 @@ namespace Beagle {
 
 /*!
  *  \class TermMaxGenOp beagle/TermMaxGenOp.hpp "beagle/TermMaxGenOp.hpp"
- *  \brief Check for termination criterion reached operator class.
+ *  \brief Maximum generation termination criterion operator.
  *  \ingroup ECF
  *  \ingroup Op
  */
@@ -81,7 +81,6 @@ public:
 
 protected:
   UInt::Handle mMaxGeneration;     //!< Maximum number of generation of the evolution.
-  IntegerVector::Handle mPopSize;  //!< Population size for the evolution.
 
 };
 

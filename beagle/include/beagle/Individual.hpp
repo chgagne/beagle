@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/09/18 15:55:20 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/29 20:22:57 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -73,8 +73,9 @@ public:
   typedef ContainerT<Individual,Genotype::Bag::Bag>
           Bag;
 
-  explicit Individual(Fitness::Alloc::Handle  inFitnessAlloc,
-                      Genotype::Alloc::Handle inGenotypeAlloc=NULL,
+  explicit Individual(Genotype::Alloc::Handle inGenotypeAlloc=NULL);
+  explicit Individual(Genotype::Alloc::Handle inGenotypeAlloc,
+                      Fitness::Alloc::Handle inFitnessAlloc,
                       size_type inN=0);
            Individual(const Individual& inRightIndividual);
   virtual ~Individual() { }
@@ -147,8 +148,7 @@ protected:
   Fitness::Handle        mFitness;       //!< Fitness value of the current individual.
 
 public:
-  Individual();                          // Invalid constructor!
-  virtual void read(XMLNode::Handle& inNode);    // Undefined for Individual!
+  virtual void read(XMLNode::Handle& inNode);   // Undefined for Individual!
 
 };
 

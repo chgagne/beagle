@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::Cos.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/09/18 15:55:15 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:46 $
  */
 
 #ifndef Beagle_GP_Cos_hpp

@@ -29,8 +29,8 @@
  *  \brief  Source code of class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/09/23 17:14:49 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include <algorithm>
@@ -75,7 +75,7 @@ void MuCommaLambdaOp::initialize(System& ioSystem)
       "Elitism keep size",
       "UInt",
       "1",
-      "Number of individuals keep as is with elitism."
+      "Number of individuals keep as is with strong n-elitism."
     );
     ioSystem.getRegister().addEntry("ec.elite.keepsize", mElitismKeepSize, lDescription);
   }
@@ -83,13 +83,13 @@ void MuCommaLambdaOp::initialize(System& ioSystem)
   if(ioSystem.getRegister().isRegistered(mLMRatioName)) {
     mLMRatio = castHandleT<Float>(ioSystem.getRegister().getEntry(mLMRatioName));
   } else {
-    mLMRatio = new Float((float)3.0);
+    mLMRatio = new Float((float)7.0);
     Register::Description lDescription(
       "(Lambda / Mu) ratio",
       "Float",
-      "3.0",
+      "7.0",
       std::string("(Lambda / Mu) ratio, which mean how much bigger is the child population from ") +
-      std::string(" the parent population during a (Mu+Lambda) or (Mu,Lambda) replacement process.")
+      std::string("the parent population during a (Mu+Lambda) or (Mu,Lambda) replacement process.")
     );
     ioSystem.getRegister().addEntry(mLMRatioName, mLMRatio, lDescription);
   }

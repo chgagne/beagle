@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the symbolic regression problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/09/18 15:55:27 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/16 16:29:32 $
  */
 
 #define _USE_MATH_DEFINES
@@ -70,13 +70,13 @@ int main(int argc, char *argv[]) {
     //lSet->insert(new GP::Log);
     lSet->insert(new GP::TokenT<Double>("X"));
     //lSet->insert(new GP::TokenT<Double>("Pi", Double(M_PI)));
-    //lSet->insert(new GP::EphemeralDouble);
+    lSet->insert(new GP::EphemeralDouble);
     // 2: Build a system.
     GP::System::Handle lSystem = new GP::System(lSet);
     // 3: Build evaluation operator.
-    EvaluationOp::Handle lEvalOp = new SymbRegEvalOp;
+    SymbRegEvalOp::Handle lEvalOp = new SymbRegEvalOp;
     // 4: Build an evolver and a vivarium.
-    Evolver::Handle lEvolver = new GP::Evolver(lEvalOp);
+    GP::Evolver::Handle lEvolver = new GP::Evolver(lEvalOp);
     GP::Vivarium::Handle lVivarium = new GP::Vivarium;
     // 5: Initialize and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);

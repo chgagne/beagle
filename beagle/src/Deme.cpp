@@ -29,8 +29,8 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.39 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Revision: 1.6 $
+ *  $Date: 2003/12/09 19:54:41 $
  */
 
 #include <algorithm>
@@ -47,32 +47,70 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/ObjectException.hpp"
+#include "beagle/FitnessSimple.hpp"
+#include "beagle/Stats.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of deme prohibited!
+ *  \brief Construct a deme for an individual allocator.
+ *  \param inIndAlloc Handle to the allocator of individuals.
  */
-Deme::Deme()
+Deme::Deme(Individual::Alloc::Handle inIndAlloc) :
+   Individual::Bag(inIndAlloc),
+   mHOFAlloc(new HallOfFame::Alloc),
+   mHallOfFame(new HallOfFame(inIndAlloc)),
+   mStatsAlloc(new Stats::Alloc),
+   mStats(new Stats)
+{ }
+
+ 
+/*!
+ *  \brief Construct a deme for an individual allocator and a statistics allocator.
+ *  \param inIndAlloc Handle to the allocator of individuals.
+ *  \param inStatsAlloc Statistics allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
+ *  \param inN Size of deme.
+ */
+Deme::Deme(Individual::Alloc::Handle inIndAlloc,
+           Stats::Alloc::Handle inStatsAlloc,
+           HallOfFame::Alloc::Handle inHOFAlloc,
+           size_type inN) :
+   Individual::Bag(inIndAlloc, inN),
+   mHOFAlloc(inHOFAlloc),
+   mHallOfFame(castObjectT<HallOfFame*>(inHOFAlloc->allocate())),
+   mStatsAlloc(inStatsAlloc),
+   mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
 {
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of Deme!");
+  mHallOfFame->setIndivAlloc(inIndAlloc);
 }
+
+  
+/*!
+ *  \brief Construct a deme with a genotype allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
+ */
+Deme::Deme(Genotype::Alloc::Handle inGenotypeAlloc) :
+  Individual::Bag(new Individual::Alloc(inGenotypeAlloc, new FitnessSimple::Alloc)),
+  mHOFAlloc(new HallOfFame::Alloc),
+  mHallOfFame(new HallOfFame(new Individual::Alloc(inGenotypeAlloc, new FitnessSimple::Alloc))),
+  mStatsAlloc(new Stats::Alloc),
+  mStats(new Stats)
+{ }
 
 
 /*!
- *  \brief Construct a deme.
- *  \param inStatsAlloc Statistics allocator.
- *  \param inIndividualAlloc Handle to the allocator of individuals.
- *  \param inN Size of deme.
+ *  \brief Construct a deme with a genotype allocator and a fitness allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
+ *  \param inFitnessAlloc Fitness allocator.
  */
-Deme::Deme(Stats::Alloc::Handle inStatsAlloc,
-           Individual::Alloc::Handle inIndividualAlloc,
-           size_type inN) :
-   Individual::Bag(inIndividualAlloc,inN),
-   mHallOfFame(new HallOfFame(inIndividualAlloc)),
-   mStatsAlloc(inStatsAlloc),
-   mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
+Deme::Deme(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFitnessAlloc) :
+  Individual::Bag(new Individual::Alloc(inGenotypeAlloc, inFitnessAlloc)),
+  mHOFAlloc(new HallOfFame::Alloc),
+  mHallOfFame(new HallOfFame(new Individual::Alloc(inGenotypeAlloc, inFitnessAlloc))),
+  mStatsAlloc(new Stats::Alloc),
+  mStats(new Stats)
 { }
 
 
@@ -95,8 +133,8 @@ Deme& Deme::operator=(const Deme& inOriginalDeme)
 {
   if(this == &inOriginalDeme) return *this;
   Individual::Bag::operator=(inOriginalDeme);
-  if(inOriginalDeme.mHallOfFame == NULL) mHallOfFame = NULL;
-  else *mHallOfFame = *inOriginalDeme.mHallOfFame;
+  mHOFAlloc = inOriginalDeme.mHOFAlloc;
+  mHallOfFame = castObjectT<HallOfFame*>(mStatsAlloc->clone(*inOriginalDeme.mHallOfFame));
   mStatsAlloc = inOriginalDeme.mStatsAlloc;
   mStats = castObjectT<Stats*>(mStatsAlloc->clone(*inOriginalDeme.mStats));
   return *this;
@@ -216,6 +254,7 @@ void Deme::write(XMLStreamer& ioStreamer) const
 void Deme::writePopulation(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Population");
+  ioStreamer.insertAttribute("size", uint2str(size()));
   for(size_type i=0; i<size(); ++i) {
     Beagle_NonNullPointerAssertM((*this)[i]);
     (*this)[i]->write(ioStreamer);

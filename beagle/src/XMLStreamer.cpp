@@ -29,8 +29,8 @@
  *  \brief  Source code of class XMLStreamer.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.15 $
- *  $Date: 2003/09/24 15:38:14 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 

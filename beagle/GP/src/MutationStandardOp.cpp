@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.39 $
- *  $Date: 2003/09/18 15:55:18 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include <algorithm>
@@ -80,7 +80,7 @@ void GP::MutationStandardOp::initialize(Beagle::System& ioSystem)
     std::string lLongDescrip = "Standard mutation probability for an individual. ";
     lLongDescrip += "A standard mutation replaces a sub-tree with a randomly generated one.";
     Register::Description lProbaDescription(
-      "Individual std mutation proba.",
+      "Individual std mutation prob.",
       "Float",
       "0.05",
       lLongDescrip

@@ -12,8 +12,8 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 Getting started
 ===============
 
-  To find out the usage of program 'onemax' (or 'onemax-debug'),
-  execute it with command-line argument '-OBusage'. The detailed help can
+  Example is compiled in binary 'onemax'. Usage options is described by
+  executing it with command-line argument '-OBusage'. The detailed help can
   also be obtained with argument '-OBhelp'.
 
 Objective

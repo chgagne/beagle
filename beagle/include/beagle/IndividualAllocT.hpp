@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class template IndividualAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/09/18 15:55:20 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/12/09 19:54:40 $
  */
 
 #ifndef Beagle_IndividualAllocT_hpp
@@ -78,8 +78,9 @@ public:
   typedef ContainerT<IndividualAllocT<T,BaseType,GenotypeAllocType>,typename BaseType::Bag>
           Bag;
 
-  explicit IndividualAllocT(Fitness::Alloc::Handle inFitnessAlloc,
-                            typename GenotypeAllocType::Handle inGenotypeAlloc=NULL);
+  explicit IndividualAllocT(typename GenotypeAllocType::Handle inGenotypeAlloc=NULL);
+  explicit IndividualAllocT(typename GenotypeAllocType::Handle inGenotypeAlloc,
+                            Fitness::Alloc::Handle inFitnessAlloc);
   virtual ~IndividualAllocT() { }
 
   virtual Object*    allocate() const;
@@ -115,24 +116,32 @@ public:
     BaseType::mContainerTypeAlloc = inGenotypeAllocType;
   }
 
-protected:
-  IndividualAllocT() { }  //!< Prohibited constructor!
-
 };
 
 }
 
 
 /*!
- *  \brief Constructor of individual allocator.
+ *  \brief Constructor of individual allocator from a genotype allocator and a fitness allocator.
+ *  \param inGenotypeAlloc Type allocator given to the genotype allocated.
+ */
+template <class T, class BaseType, class GenotypeAllocType>
+Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::IndividualAllocT(
+  typename GenotypeAllocType::Handle inGenotypeAlloc) :
+  BaseType(inGenotypeAlloc)
+{ }
+
+
+/*!
+ *  \brief Constructor of individual allocator from a genotype allocator and a fitness allocator.
  *  \param inGenotypeAlloc Type allocator given to the genotype allocated.
  *  \param inFitnessAlloc Fitness type allocator.
  */
 template <class T, class BaseType, class GenotypeAllocType>
 Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::IndividualAllocT(
-  Beagle::Fitness::Alloc::Handle inFitnessAlloc,
-  typename GenotypeAllocType::Handle inGenotypeAlloc) :
-  BaseType(inFitnessAlloc,inGenotypeAlloc)
+  typename GenotypeAllocType::Handle inGenotypeAlloc,
+  Beagle::Fitness::Alloc::Handle inFitnessAlloc) :
+  BaseType(inGenotypeAlloc, inFitnessAlloc)
 { }
 
 
@@ -144,11 +153,13 @@ template <class T, class BaseType, class GenotypeAllocType>
 Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::allocate() const
 {
 #ifndef BEAGLE_NDEBUG
-  T* lT = new T(BaseType::mFitnessAlloc, castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc));
+  T* lT = new T(castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc), 
+                BaseType::mFitnessAlloc);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // BEAGLE_NDEBUG
-  return new T(BaseType::mFitnessAlloc, castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc));
+  return new T(castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc),
+               BaseType::mFitnessAlloc);
 #endif // BEAGLE_NDEBUG
 }
 
@@ -186,13 +197,15 @@ Beagle::Container* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::clone
 {
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(BaseType::mFitnessAlloc, castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc));
+  T* lT = new T(castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc),
+                BaseType::mFitnessAlloc);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   lT->copyData(lOrigT);
   return lT;
 #else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(BaseType::mFitnessAlloc, castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc));
+  T* lT = new T(castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc),
+                BaseType::mFitnessAlloc);
   lT->copyData(lOrigT);
   return lT;
 #endif // BEAGLE_NDEBUG

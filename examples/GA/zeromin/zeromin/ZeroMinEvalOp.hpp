@@ -30,7 +30,7 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  $Revision: 1.2 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Date: 2003/10/28 19:45:37 $
  */
 
 /*!
@@ -61,23 +61,23 @@
  *  \brief The individual evaluation class operator for the ZeroMin minimization problem.
  *  \ingroup ZeroMin
  */
-class ZeroMinEvalOp : public Beagle::GA::EvaluationOp {
+class ZeroMinEvalOp : public Beagle::EvaluationOp {
 
 public:
 
   //! ZeroMinEvalOp allocator type.
-  typedef Beagle::AllocatorT<ZeroMinEvalOp,Beagle::GA::EvaluationOp::Alloc>
+  typedef Beagle::AllocatorT<ZeroMinEvalOp,Beagle::EvaluationOp::Alloc>
           Alloc;
   //!< ZeroMinEvalOp handle type.
-  typedef Beagle::PointerT<ZeroMinEvalOp,Beagle::GA::EvaluationOp::Handle>
+  typedef Beagle::PointerT<ZeroMinEvalOp,Beagle::EvaluationOp::Handle>
           Handle;
   //!< ZeroMinEvalOp bag type.
-  typedef Beagle::ContainerT<ZeroMinEvalOp,Beagle::GA::EvaluationOp::Bag>
+  typedef Beagle::ContainerT<ZeroMinEvalOp,Beagle::EvaluationOp::Bag>
           Bag;
 
   explicit ZeroMinEvalOp(std::string inName="ZeroMinEvalOp");
 
-  virtual Beagle::Fitness::Handle evaluate(Beagle::GA::Individual& inIndividual,
+  virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context& ioContext);
 
 };

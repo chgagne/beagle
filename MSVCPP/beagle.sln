@@ -1,18 +1,32 @@
-Microsoft Visual Studio Solution File, Format Version 7.00
+Microsoft Visual Studio Solution File, Format Version 8.00
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle", "beagle\beagle.vcproj", "{EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-GA", "beagle-GA\beagle-GA.vcproj", "{FE66E3C2-C905-4BB9-908E-08B10CDCDE1F}"
+	ProjectSection(ProjectDependencies) = postProject
+		{EBDD73C0-CF29-4CF7-B512-01588B5A0E4A} = {EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}
+	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-GP", "beagle-GP\beagle-GP.vcproj", "{95946A6A-77A2-4980-B89A-4A559E1F3E2D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{EBDD73C0-CF29-4CF7-B512-01588B5A0E4A} = {EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-Coev", "beagle-Coev\beagle-Coev.vcproj", "{EE3BF113-0DAA-476B-AD01-6C4CD1572E3E}"
+	ProjectSection(ProjectDependencies) = postProject
+		{95946A6A-77A2-4980-B89A-4A559E1F3E2D} = {95946A6A-77A2-4980-B89A-4A559E1F3E2D}
+		{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2} = {68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Threading", "Threading\Threading.vcproj", "{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfiguration) = preSolution
-		ConfigName.0 = Debug
-		ConfigName.1 = Release
-	EndGlobalSection
-	GlobalSection(ProjectDependencies) = postSolution
-		{FE66E3C2-C905-4BB9-908E-08B10CDCDE1F}.0 = {EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}
-		{95946A6A-77A2-4980-B89A-4A559E1F3E2D}.0 = {EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}
+		Debug = Debug
+		Release = Release
 	EndGlobalSection
 	GlobalSection(ProjectConfiguration) = postSolution
 		{EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}.Debug.ActiveCfg = Debug|Win32
@@ -27,14 +41,22 @@ Global
 		{95946A6A-77A2-4980-B89A-4A559E1F3E2D}.Debug.Build.0 = Debug|Win32
 		{95946A6A-77A2-4980-B89A-4A559E1F3E2D}.Release.ActiveCfg = Release|Win32
 		{95946A6A-77A2-4980-B89A-4A559E1F3E2D}.Release.Build.0 = Release|Win32
+		{EE3BF113-0DAA-476B-AD01-6C4CD1572E3E}.Debug.ActiveCfg = Debug|Win32
+		{EE3BF113-0DAA-476B-AD01-6C4CD1572E3E}.Debug.Build.0 = Debug|Win32
+		{EE3BF113-0DAA-476B-AD01-6C4CD1572E3E}.Release.ActiveCfg = Release|Win32
+		{EE3BF113-0DAA-476B-AD01-6C4CD1572E3E}.Release.Build.0 = Release|Win32
+		{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}.Debug.ActiveCfg = Debug|Win32
+		{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}.Debug.Build.0 = Debug|Win32
+		{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}.Release.ActiveCfg = Release|Win32
+		{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}.Release.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionItems) = postSolution
-		Item:1 = ..\ChangeLog
-		Item:2 = ..\COPYING
-		Item:3 = ..\INSTALL
-		Item:4 = ..\NEWS
-		Item:5 = ..\README
-		Item:6 = ..\TODO
+		..\ChangeLog = ..\ChangeLog
+		..\COPYING = ..\COPYING
+		..\INSTALL = ..\INSTALL
+		..\NEWS = ..\NEWS
+		..\README = ..\README
+		..\TODO = ..\TODO
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection

@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::SubtractT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/09/18 15:55:17 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:47 $
  */
 
 #ifndef Beagle_GP_SubtractT_hpp

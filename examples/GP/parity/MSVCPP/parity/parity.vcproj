@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding = "Windows-1252"?>
+<?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="7.00"
+	Version="7.10"
 	Name="parity"
 	ProjectGUID="{29BA975C-FEE6-4BCC-A4D3-9ACC4634BB8E}"
 	Keyword="Win32Proj">
@@ -19,11 +19,11 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\..\parity;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GP\include"
+				AdditionalIncludeDirectories="..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GP\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_CONSOLE"
 				MinimalRebuild="FALSE"
 				BasicRuntimeChecks="3"
-				RuntimeLibrary="5"
+				RuntimeLibrary="1"
 				DisableLanguageExtensions="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
@@ -36,7 +36,7 @@
 			<Tool
 				Name="VCLinkerTool"
 				AdditionalDependencies="beagle-GP.lib beagle.lib"
-				OutputFile="..\..\parity\parity-debug.exe"
+				OutputFile="..\..\parity\parity.exe"
 				LinkIncremental="2"
 				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Debug;..\..\..\..\..\MSVCPP\beagle-GP\Debug"
 				GenerateDebugInformation="TRUE"
@@ -56,7 +56,13 @@
 			<Tool
 				Name="VCWebServiceProxyGeneratorTool"/>
 			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
 				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
 		</Configuration>
 		<Configuration
 			Name="Release|Win32"
@@ -71,10 +77,10 @@
 				EnableIntrinsicFunctions="TRUE"
 				FavorSizeOrSpeed="1"
 				OmitFramePointers="TRUE"
-				AdditionalIncludeDirectories="..\..\..\parity;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GP\include"
+				AdditionalIncludeDirectories="..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GP\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
-				RuntimeLibrary="4"
+				RuntimeLibrary="0"
 				EnableFunctionLevelLinking="TRUE"
 				DisableLanguageExtensions="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
@@ -109,9 +115,17 @@
 			<Tool
 				Name="VCWebServiceProxyGeneratorTool"/>
 			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
 				Name="VCWebDeploymentTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
 		</Configuration>
 	</Configurations>
+	<References>
+	</References>
 	<Files>
 		<Filter
 			Name="Source Files"
@@ -133,9 +147,6 @@
 		<Filter
 			Name="Configuration Files"
 			Filter="">
-			<File
-				RelativePath="..\..\parity\parity-debug.conf">
-			</File>
 			<File
 				RelativePath="..\..\parity\parity-generational.conf">
 			</File>

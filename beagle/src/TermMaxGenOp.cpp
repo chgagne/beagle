@@ -29,12 +29,11 @@
  *  \brief  Source code of class TermMaxGenOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.32 $
- *  $Date: 2003/09/22 20:56:06 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/09 01:37:37 $
  */
 
 #include "beagle/TermMaxGenOp.hpp"
-#include "beagle/IntegerVector.hpp"
 
 using namespace Beagle;
 
@@ -68,24 +67,6 @@ void TermMaxGenOp::initialize(System& ioSystem)
       lLongDescrip
     );
     ioSystem.getRegister().addEntry("ec.term.maxgen", mMaxGeneration, lDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
-  } else {
-    mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
-    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
-    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
-    lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
-    lLongDescrip += "deme.";
-    Register::Description lDescription(
-      "Vivarium and demes sizes",
-      "IntegerVector",
-      "100",
-      lLongDescrip
-    );
-    ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
 }
 

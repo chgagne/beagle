@@ -101,7 +101,6 @@ fi
 CPPFLAGS="$CPPFLAGS -I$ob_beagle_path_include -I$ob_beagle_path_ga_include -I$ob_beagle_path_gp_include"
 CFLAGS="$CFLAGS -I$ob_beagle_path_include -I$ob_beagle_path_ga_include -I$ob_beagle_path_gp_include"
 LIBS="$LIBS $ob_beagle_path_gp_libdir/libbeagle-GP.la $ob_beagle_path_ga_libdir/libbeagle-GA.la $ob_beagle_path_libdir/libbeagle.la"
-
 dnl Finally, do a little compilation test.
 AC_CACHE_CHECK(if Open BEAGLE headers are correctly included,
 ob_beagle_include_test,

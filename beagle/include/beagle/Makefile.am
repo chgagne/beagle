@@ -31,6 +31,8 @@ Exception.hpp \
 Fitness.hpp \
 FitnessSimple.hpp \
 FitnessSimpleMin.hpp \
+FitnessMultiObj.hpp \
+FitnessMultiObjMin.hpp \
 Float.hpp \
 GenerationalOp.hpp \
 Genotype.hpp \
@@ -61,10 +63,14 @@ MilestoneWriteOp.hpp \
 MuCommaLambdaOp.hpp \
 MuPlusLambdaOp.hpp \
 MutationOp.hpp \
+NPGA2Op.hpp \
+NSGA2Op.hpp \
 ObjectException.hpp \
 Object.hpp \
 Operator.hpp \
 OperatorMap.hpp \
+ParetoFrontHOF.hpp \
+ParetoFrontCalculateOp.hpp \
 Pointer.hpp \
 PointerT.hpp \
 Randomizer.hpp \
@@ -80,6 +86,7 @@ SelectRouletteOp.hpp \
 SelectTournamentOp.hpp \
 Short.hpp \
 Stats.hpp \
+StatsCalcFitnessMultiObjOp.hpp \
 StatsCalcFitnessSimpleOp.hpp \
 StatsCalculateOp.hpp \
 SteadyStateOp.hpp \
@@ -87,7 +94,10 @@ String.hpp \
 System.hpp \
 TargetedException.hpp \
 TerminationOp.hpp \
+TermMaxEvalsOp.hpp \
+TermMaxFitnessOp.hpp \
 TermMaxGenOp.hpp \
+TermMinFitnessOp.hpp \
 Tokenizer.hpp \
 UChar.hpp \
 UInt.hpp \

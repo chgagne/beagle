@@ -29,8 +29,8 @@
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.54 $
- *  $Date: 2003/09/22 20:56:05 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/11/09 01:37:37 $
  */
 
 #include <set>
@@ -51,11 +51,18 @@
 #include "beagle/SelectRouletteOp.hpp"
 #include "beagle/SelectTournamentOp.hpp"
 #include "beagle/StatsCalcFitnessSimpleOp.hpp"
+#include "beagle/StatsCalcFitnessMultiObjOp.hpp"
 #include "beagle/TermMaxGenOp.hpp"
+#include "beagle/TermMaxFitnessOp.hpp"
+#include "beagle/TermMinFitnessOp.hpp"
+#include "beagle/TermMaxEvalsOp.hpp"
 #include "beagle/GenerationalOp.hpp"
 #include "beagle/SteadyStateOp.hpp"
 #include "beagle/MuCommaLambdaOp.hpp"
 #include "beagle/MuPlusLambdaOp.hpp"
+#include "beagle/NSGA2Op.hpp"
+#include "beagle/NPGA2Op.hpp"
+#include "beagle/ParetoFrontCalculateOp.hpp"
 
 using namespace Beagle;
 
@@ -74,11 +81,18 @@ Evolver::Evolver()
   addOperator(new SelectRouletteOp);
   addOperator(new SelectTournamentOp);
   addOperator(new StatsCalcFitnessSimpleOp);
+  addOperator(new StatsCalcFitnessMultiObjOp);
   addOperator(new TermMaxGenOp);
+  addOperator(new TermMaxFitnessOp);
+  addOperator(new TermMinFitnessOp);
+  addOperator(new TermMaxEvalsOp);
   addOperator(new GenerationalOp);
   addOperator(new SteadyStateOp);
   addOperator(new MuCommaLambdaOp);
   addOperator(new MuPlusLambdaOp);
+  addOperator(new NSGA2Op);
+  addOperator(new NPGA2Op);
+  addOperator(new ParetoFrontCalculateOp);
 }
 
 
@@ -527,6 +541,26 @@ void Evolver::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)
   bool lGoodFile = lDefaultIS.good();
   lDefaultIS.close();
   if(lGoodFile) readEvolverFile(lFileName);
+
+  std::string::size_type lLTLibPos = lFileName.find(std::string(".libs/lt-"));
+  if(lLTLibPos != std::string::npos) {
+    std::string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTLibPos);
+    lFilenameNoLT.append(lFileName.begin()+lLTLibPos+9, lFileName.end());
+    std::ifstream lDefaultISNoLT(lFilenameNoLT.c_str());
+    bool lGoodFileNoLT = lDefaultISNoLT.good();
+    lDefaultISNoLT.close();
+    if(lGoodFileNoLT) readEvolverFile(lFilenameNoLT);
+  }
+
+  std::string::size_type lLTPos = lFileName.find(std::string("lt-"));
+  if(lLTPos != std::string::npos) {
+    std::string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTPos);
+    lFilenameNoLT.append(lFileName.begin()+lLTPos+3, lFileName.end());
+    std::ifstream lDefaultISNoLT(lFilenameNoLT.c_str());
+    bool lGoodFileNoLT = lDefaultISNoLT.good();
+    lDefaultISNoLT.close();
+    if(lGoodFileNoLT) readEvolverFile(lFilenameNoLT);
+  }
   
   for(int i=1; i<ioArgc; i++) {
     char lPrefix[4] = "???";

@@ -30,8 +30,8 @@
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.12 $
- *  $Date: 2003/09/18 15:55:18 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include <algorithm>
@@ -80,9 +80,10 @@ void GP::MutationSwapSubtreeOp::initialize(Beagle::System& ioSystem)
   } else {
     mMutationProba = new Float(float(0.0));
     std::string lLongDescrip = "Swap subtree mutation probability for an individual. ";
-    lLongDescrip += "Swap two subtrees of a tree in an individual.";
+    lLongDescrip += "A swap subtree mutation consists to swap two subtrees of a tree in an ";
+    lLongDescrip += "individual.";
     Register::Description lProbaDescription(
-      "Swap subtree mutation proba.",
+      "Swap subtree mutation prob.",
       "Float",
       "0.0",
       lLongDescrip
@@ -95,14 +96,14 @@ void GP::MutationSwapSubtreeOp::initialize(Beagle::System& ioSystem)
   } else {
     mDistributionProba = new Float(float(0.5));
     std::string lLongDescrip = "Probability that a swap subtree is internal ";
-    lLongDescrip += "(the mutation occurs between three points, where the 2nd point is in the ). ";
-    lLongDescrip += "1st points's subtree, and the 3rd point is in the 2nd point's subtree)";
-    lLongDescrip += "Value of 1.0 means that the swap subtrees mutations are all internal, ";
-    lLongDescrip += "and value of 0.0 means that swap subtrees mutations are all external ";
-    lLongDescrip += "(the mutation occurs between two points, where both points are not within ";
-    lLongDescrip += "the other's subtree).";
+    lLongDescrip += "(the mutation occurs between three points, where the 2nd point is in the ";
+    lLongDescrip += "1st point's subtree, and the 3rd point is in the 2nd point's subtree) vs ";
+    lLongDescrip += "being external (the mutation occurs between two points, ";
+    lLongDescrip += "where both points are not within the other's subtree). ";
+    lLongDescrip += "Value of 1.0 means that the swap subtrees mutations are all internal ";
+    lLongDescrip += "while value of 0.0 means that swap subtrees mutations are all external.";
     Register::Description lDescription(
-      "Swap subtree mut. distribution prob.",
+      "Swap subtree mut. distrib. prob.",
       "Float",
       "0.5",
       lLongDescrip

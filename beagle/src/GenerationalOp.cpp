@@ -29,8 +29,8 @@
  *  \brief  Source code of class GenerationalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/09/23 17:14:49 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 #include <algorithm>

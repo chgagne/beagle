@@ -29,12 +29,12 @@
  *  \brief  Definition of the class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/09/24 15:38:12 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/23 14:12:06 $
  */
 
-#ifndef Beagle_StatsCalcFitnessKozaOp_hpp
-#define Beagle_StatsCalcFitnessKozaOp_hpp
+#ifndef Beagle_GP_StatsCalcFitnessKozaOp_hpp
+#define Beagle_GP_StatsCalcFitnessKozaOp_hpp
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -77,7 +77,7 @@ public:
   typedef ContainerT<StatsCalcFitnessKozaOp,StatsCalculateOp::Bag>
           Bag;
 
-  explicit StatsCalcFitnessKozaOp(std::string inName="StatsCalcFitnessKozaOp");
+  explicit StatsCalcFitnessKozaOp(std::string inName="GP-StatsCalcFitnessKozaOp");
   virtual ~StatsCalcFitnessKozaOp() { }
 
   virtual void calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const;
@@ -86,4 +86,4 @@ public:
 
 }
 
-#endif // Beagle_StatsCalcFitnessKozaOp.cpp_hpp
+#endif // Beagle_GP_StatsCalcFitnessKozaOp_hpp

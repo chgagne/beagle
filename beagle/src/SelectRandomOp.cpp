@@ -29,8 +29,8 @@
  *  \brief  Source code of class SelectRandomOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/09/23 18:51:35 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 #include "beagle/SelectRandomOp.hpp"

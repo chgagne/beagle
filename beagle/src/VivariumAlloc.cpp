@@ -29,8 +29,8 @@
  *  \brief  Source code of class VivariumAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/09/18 15:55:25 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/06 21:39:04 $
  */
 
 #include "beagle/VivariumAlloc.hpp"
@@ -39,27 +39,33 @@
 #include "beagle/Individual.hpp"
 #include "beagle/BadCastException.hpp"
 #include "beagle/ObjectException.hpp"
+#include "beagle/Stats.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of VivariumAlloc prohibited!
+ *  \brief Constructor of vivarium allocator from a deme allocator.
+ *  \param inDemeAlloc Type allocator given to the deme allocated.
  */
-VivariumAlloc::VivariumAlloc()
-{
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of VivariumAlloc!");
-}
+VivariumAlloc::VivariumAlloc(Deme::Alloc::Handle inDemeAlloc) :
+  VivariumAllocBaseType(inDemeAlloc),
+  mHOFAlloc(new HallOfFame::Alloc),
+  mStatsAlloc(new Stats::Alloc)
+{ }
 
 
 /*!
- *  \brief Constructor of vivarium allocator.
- *  \param inStatsAlloc Statistics type allocator.
+ *  \brief Constructor of vivarium allocator from a deme allocator and a statistics allocator.
  *  \param inDemeAlloc Type allocator given to the deme allocated.
+ *  \param inStatsAlloc Statistics allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
  */
-VivariumAlloc::VivariumAlloc(Stats::Alloc::Handle inStatsAlloc,
-                             Deme::Alloc::Handle inDemeAlloc) :
+VivariumAlloc::VivariumAlloc(Deme::Alloc::Handle inDemeAlloc,
+                             Stats::Alloc::Handle inStatsAlloc,
+                             HallOfFame::Alloc::Handle inHOFAlloc) :
   VivariumAllocBaseType(inDemeAlloc),
+  mHOFAlloc(inHOFAlloc),
   mStatsAlloc(inStatsAlloc)
 { }
 
@@ -71,11 +77,13 @@ VivariumAlloc::VivariumAlloc(Stats::Alloc::Handle inStatsAlloc,
 Object* VivariumAlloc::allocate() const
 {
 #ifndef BEAGLE_NDEBUG
-  Vivarium* lVivarium = new Vivarium(mStatsAlloc, castHandleT<Deme::Alloc>(mContainerTypeAlloc));
+  Vivarium* lVivarium = new Vivarium(castHandleT<Deme::Alloc>(mContainerTypeAlloc),
+                                     mStatsAlloc, mHOFAlloc);
   if(!lVivarium) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lVivarium;
 #else // BEAGLE_NDEBUG
-  return new Vivarium(mStatsAlloc, castHandleT<Deme::Alloc>(mContainerTypeAlloc));
+  return new Vivarium(castHandleT<Deme::Alloc>(mContainerTypeAlloc),
+                      mStatsAlloc, mHOFAlloc);
 #endif // BEAGLE_NDEBUG
 }
 
@@ -112,13 +120,15 @@ Container* VivariumAlloc::cloneData(const Container& inOrigContainer) const
 {
 #ifndef BEAGLE_NDEBUG
   const Vivarium& lOrigIndiv = castObjectT<const Vivarium&>(inOrigContainer);
-  Vivarium* lVivarium = new Vivarium(mStatsAlloc, castHandleT<Deme::Alloc>(mContainerTypeAlloc));
+  Vivarium* lVivarium = new Vivarium(castHandleT<Deme::Alloc>(mContainerTypeAlloc),
+                                     mStatsAlloc, mHOFAlloc);
   if(!lVivarium) throw Beagle_InternalExceptionM("Out-of-memory!");
   lVivarium->copyData(lOrigIndiv);
   return lVivarium;
 #else // BEAGLE_NDEBUG
   const Vivarium& lOrigIndiv = castObjectT<const Vivarium&>(inOrigContainer);
-  Vivarium* lVivarium = new Vivarium(mStatsAlloc, castHandleT<Deme::Alloc>(mContainerTypeAlloc));
+  Vivarium* lVivarium = new Vivarium(castHandleT<Deme::Alloc>(mContainerTypeAlloc),
+                                     mStatsAlloc, mHOFAlloc);
   lVivarium->copyData(lOrigIndiv);
   return lVivarium;
 #endif // BEAGLE_NDEBUG

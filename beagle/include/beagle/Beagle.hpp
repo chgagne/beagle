@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.51 $
- *  $Date: 2003/09/22 20:56:05 $
+ *  $Revision: 1.6 $
+ *  $Date: 2003/11/09 01:37:36 $
  */
 
 /*!
@@ -127,6 +127,8 @@
 #include "beagle/Fitness.hpp"
 #include "beagle/FitnessSimple.hpp"
 #include "beagle/FitnessSimpleMin.hpp"
+#include "beagle/FitnessMultiObj.hpp"
+#include "beagle/FitnessMultiObjMin.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAlloc.hpp"
@@ -138,6 +140,8 @@
 #include "beagle/VivariumAlloc.hpp"
 #include "beagle/VivariumAllocT.hpp"
 #include "beagle/HallOfFame.hpp"
+#include "beagle/ParetoFrontHOF.hpp"
+#include "beagle/ParetoFrontCalculateOp.hpp"
 #include "beagle/Register.hpp"
 #include "beagle/ConfigurationDumper.hpp"
 #include "beagle/RegisterReadOp.hpp"
@@ -158,12 +162,18 @@
 #include "beagle/SteadyStateOp.hpp"
 #include "beagle/MuCommaLambdaOp.hpp"
 #include "beagle/MuPlusLambdaOp.hpp"
+#include "beagle/NSGA2Op.hpp"
+#include "beagle/NPGA2Op.hpp"
 #include "beagle/IfThenElseOp.hpp"
 #include "beagle/MilestoneReadOp.hpp"
 #include "beagle/MilestoneWriteOp.hpp"
 #include "beagle/TerminationOp.hpp"
 #include "beagle/TermMaxGenOp.hpp"
+#include "beagle/TermMaxEvalsOp.hpp"
+#include "beagle/TermMaxFitnessOp.hpp"
+#include "beagle/TermMinFitnessOp.hpp"
 #include "beagle/StatsCalculateOp.hpp"
+#include "beagle/StatsCalcFitnessMultiObjOp.hpp"
 #include "beagle/StatsCalcFitnessSimpleOp.hpp"
 #include "beagle/MigrationOp.hpp"
 #include "beagle/MigrationRandomRingOp.hpp"

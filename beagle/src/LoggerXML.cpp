@@ -29,8 +29,8 @@
  *  \brief  Implementation of class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/09/18 20:23:38 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
    
 #include <iomanip>
@@ -110,7 +110,7 @@ void LoggerXML::initialize(System& ioSystem)
   } else {
     mLogFileName = new String("beagle.log");
     std::string lLongDescrip("Filename in which messages are outputed. ");
-    lLongDescrip += "\"\" means no output is done to a file.";
+    lLongDescrip += "An empty string file name means no output is done to a file.";
     Register::Description lDescription(
       "Log filename",
       "String",

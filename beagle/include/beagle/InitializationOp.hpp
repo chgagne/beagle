@@ -29,8 +29,8 @@
  *  \brief  Definition of the class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/09/18 15:55:20 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/11/09 21:14:36 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -46,6 +46,7 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/IntegerVector.hpp"
+#include "beagle/String.hpp"
 #include "beagle/Individual.hpp"
 
 
@@ -82,12 +83,14 @@ public:
    */
   virtual void initIndividual(Individual& outIndividual, Context& ioContext) = 0;
 
-  virtual void initialize(System& ioSystem);
-  virtual void operate(Deme& ioDeme, Context& ioContext);
-
+  virtual void         initialize(System& ioSystem);
+  virtual void         operate(Deme& ioDeme, Context& ioContext);
+  virtual unsigned int readSeeds(std::string inFileName, Deme& ioDeme, Context& ioContext);
+  
 protected:
-  IntegerVector::Handle mPopSize;  //!< Population size for the evolution.
-
+  IntegerVector::Handle mPopSize;    //!< Population size for the evolution.
+  String::Handle        mSeedsFile;  //!< File to use to seed population.
+  
 };
 
 }

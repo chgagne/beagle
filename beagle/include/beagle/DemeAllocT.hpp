@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class template DemeAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/09/18 15:55:20 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/06 21:39:03 $
  */
 
 #ifndef Beagle_DemeAllocT_hpp
@@ -78,8 +78,10 @@ public:
   typedef ContainerT<DemeAllocT<T,BaseType,IndividualAllocType>,typename BaseType::Bag>
           Bag;
 
-  explicit DemeAllocT(Stats::Alloc::Handle inStatsAlloc,
-                      typename IndividualAllocType::Handle inIndividualAlloc=NULL);
+  explicit DemeAllocT(typename IndividualAllocType::Handle inIndividualAlloc=NULL);
+  explicit DemeAllocT(typename IndividualAllocType::Handle inIndividualAlloc,
+                      Stats::Alloc::Handle inStatsAlloc,
+                      HallOfFame::Alloc::Handle inHOFAlloc);
   virtual ~DemeAllocT() { }
 
   virtual Object*    allocate() const;
@@ -115,24 +117,34 @@ public:
     BaseType::mContainerTypeAlloc = inIndividualAllocType;
   }
 
-protected:
-  DemeAllocT() { }  //!< Prohibited constructor!
-
 };
 
 }
 
 
 /*!
- *  \brief Constructor of deme allocator.
- *  \param inStatsAlloc Stats type allocator.
+ *  \brief Constructor of deme allocator from an individual allocator.
  *  \param inIndividualAlloc Type allocator given to the individual allocated.
  */
 template <class T, class BaseType, class IndividualAllocType>
 Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::DemeAllocT(
-  Beagle::Stats::Alloc::Handle inStatsAlloc,
   typename IndividualAllocType::Handle inIndividualAlloc) :
-  BaseType(inStatsAlloc,inIndividualAlloc)
+  BaseType(inIndividualAlloc)
+{ }
+
+
+/*!
+ *  \brief Constructor of deme allocator from an individual allocator and a statistics allocator.
+ *  \param inIndividualAlloc Type allocator given to the individual allocated.
+ *  \param inStatsAlloc Stats type allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
+ */
+template <class T, class BaseType, class IndividualAllocType>
+Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::DemeAllocT(
+  typename IndividualAllocType::Handle inIndividualAlloc,
+  Beagle::Stats::Alloc::Handle inStatsAlloc,
+  Beagle::HallOfFame::Alloc::Handle inHOFAlloc) :
+  BaseType(inIndividualAlloc, inStatsAlloc, inHOFAlloc)
 { }
 
 
@@ -144,11 +156,13 @@ template <class T, class BaseType, class IndividualAllocType>
 Beagle::Object* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::allocate() const
 {
 #ifndef BEAGLE_NDEBUG
-  T* lT = new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
+  T* lT = new T(castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc),
+                BaseType::mStatsAlloc, BaseType::mHOFAlloc);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // BEAGLE_NDEBUG
-  return new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
+  return new T(castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc),
+               BaseType::mStatsAlloc, BaseType::mHOFAlloc);
 #endif // BEAGLE_NDEBUG
 }
 
@@ -186,13 +200,15 @@ Beagle::Container* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::cloneData
 {
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
+  T* lT = new T(castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc),
+                BaseType::mStatsAlloc, BaseType::mHOFAlloc);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   lT->copyData(lOrigT);
   return lT;
 #else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
+  T* lT = new T(castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc),
+                BaseType::mStatsAlloc, BaseType::mHOFAlloc);
   lT->copyData(lOrigT);
   return lT;
 #endif // BEAGLE_NDEBUG

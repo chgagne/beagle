@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/09/18 15:55:17 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/10/23 15:09:48 $
  */
 
 #include <string>
@@ -43,6 +43,7 @@
 #include "beagle/GP/InitFullOp.hpp"
 #include "beagle/GP/InitHalfOp.hpp"
 #include "beagle/GP/StatsCalcFitnessKozaOp.hpp"
+#include "beagle/GP/StatsCalcFitnessSimpleOp.hpp"
 #include "beagle/GP/TermMaxHitsOp.hpp"
 #include "beagle/MilestoneWriteOp.hpp"
 #include "beagle/SelectTournamentOp.hpp"
@@ -99,6 +100,7 @@ void GP::Evolver::build(Beagle::EvaluationOp::Handle inEvalOp)
   addOperator(new MutationSwapConstrainedOp);
   addOperator(new MutationSwapSubtreeConstrainedOp);
   addOperator(new StatsCalcFitnessKozaOp);
+  addOperator(new GP::StatsCalcFitnessSimpleOp);
   addOperator(new TermMaxHitsOp);
     
   addBootStrapOp("IfThenElseOp");
@@ -107,10 +109,9 @@ void GP::Evolver::build(Beagle::EvaluationOp::Handle inEvalOp)
   lITE->setConditionValue("");
   lITE->insertPositiveOp("GP-InitHalfOp", getOperatorMap());
   lITE->insertPositiveOp(inEvalOp->getName(), getOperatorMap());
-  lITE->insertPositiveOp("StatsCalcFitnessKozaOp", getOperatorMap());
+  lITE->insertPositiveOp("GP-StatsCalcFitnessSimpleOp", getOperatorMap());
   lITE->insertNegativeOp("MilestoneReadOp", getOperatorMap());
   addBootStrapOp("TermMaxGenOp");
-  addBootStrapOp("TermMaxHitsOp");
   addBootStrapOp("MilestoneWriteOp");
 
   addMainLoopOp("SelectTournamentOp");
@@ -121,8 +122,7 @@ void GP::Evolver::build(Beagle::EvaluationOp::Handle inEvalOp)
   addMainLoopOp("GP-MutationSwapSubtreeOp");
   addMainLoopOp(inEvalOp->getName());
   addMainLoopOp("MigrationRandomRingOp");
-  addMainLoopOp("StatsCalcFitnessKozaOp");
+  addMainLoopOp("GP-StatsCalcFitnessSimpleOp");
   addMainLoopOp("TermMaxGenOp");
-  addMainLoopOp("TermMaxHitsOp");
   addMainLoopOp("MilestoneWriteOp");
 }

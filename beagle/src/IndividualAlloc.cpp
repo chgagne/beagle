@@ -29,8 +29,8 @@
  *  \brief  Source code of class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/09/18 15:55:24 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/12/04 20:53:22 $
  */
 
 #include "beagle/IndividualAlloc.hpp"
@@ -38,26 +38,28 @@
 #include "beagle/Genotype.hpp"
 #include "beagle/BadCastException.hpp"
 #include "beagle/ObjectException.hpp"
+#include "beagle/FitnessSimple.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of IndividualAlloc prohibited!
+ *  \brief Constructor of individual allocator from a genotype allocator.
+ *  \param inGenotypeAlloc Type allocator given to the genotype allocated.
  */
-IndividualAlloc::IndividualAlloc()
-{
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of IndividualAlloc!");
-}
+IndividualAlloc::IndividualAlloc(Genotype::Alloc::Handle inGenotypeAlloc) :
+  IndividualAllocBaseType(inGenotypeAlloc),
+  mFitnessAlloc(new FitnessSimple::Alloc)
+{ }
 
 
 /*!
- *  \brief Constructor of individual allocator.
- *  \param inFitnessAlloc Fitness type allocator.
+ *  \brief Constructor of individual allocator from a genotype allocator and a fitness allocator.
  *  \param inGenotypeAlloc Type allocator given to the genotype allocated.
+ *  \param inFitnessAlloc Fitness type allocator.
  */
-IndividualAlloc::IndividualAlloc(Fitness::Alloc::Handle inFitnessAlloc,
-                                 Genotype::Alloc::Handle inGenotypeAlloc) :
+IndividualAlloc::IndividualAlloc(Genotype::Alloc::Handle inGenotypeAlloc,
+                                 Fitness::Alloc::Handle inFitnessAlloc) :
   IndividualAllocBaseType(inGenotypeAlloc),
   mFitnessAlloc(inFitnessAlloc)
 { }
@@ -71,11 +73,11 @@ Object* IndividualAlloc::allocate() const
 {
 #ifndef BEAGLE_NDEBUG
   Individual* lIndividual =
-    new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
+    new Individual(castHandleT<Genotype::Alloc>(mContainerTypeAlloc), mFitnessAlloc);
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lIndividual;
 #else // BEAGLE_NDEBUG
-  return new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
+  return new Individual(castHandleT<Genotype::Alloc>(mContainerTypeAlloc), mFitnessAlloc);
 #endif // BEAGLE_NDEBUG
 }
 
@@ -113,14 +115,14 @@ Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const
 #ifndef BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   Individual* lIndividual =
-    new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
+    new Individual(castHandleT<Genotype::Alloc>(mContainerTypeAlloc), mFitnessAlloc);
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   lIndividual->copyData(lOrigIndiv);
   return lIndividual;
 #else // BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   Individual* lIndividual =
-    new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
+    new Individual(castHandleT<Genotype::Alloc>(mContainerTypeAlloc), mFitnessAlloc);
   lIndividual->copyData(lOrigIndiv);
   return lIndividual;
 #endif // BEAGLE_NDEBUG

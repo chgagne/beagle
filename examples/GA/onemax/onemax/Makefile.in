@@ -85,15 +85,13 @@ VERSION = @VERSION@
 am__include = @am__include@
 am__quote = @am__quote@
 install_sh = @install_sh@
-bin_PROGRAMS = onemax onemax-debug
+bin_PROGRAMS = onemax
 onemax_SOURCES = OneMaxEvalOp.hpp OneMaxEvalOp.cpp OneMaxMain.cpp
-onemax_debug_SOURCES = OneMaxEvalOp.hpp OneMaxEvalOp.cpp OneMaxMain.cpp
-onemax_debug_LDFLAGS = -static
 subdir = onemax
 mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
 CONFIG_HEADER = config.hpp
 CONFIG_CLEAN_FILES =
-bin_PROGRAMS = onemax$(EXEEXT) onemax-debug$(EXEEXT)
+bin_PROGRAMS = onemax$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
 am_onemax_OBJECTS = OneMaxEvalOp.$(OBJEXT) OneMaxMain.$(OBJEXT)
@@ -101,10 +99,6 @@ onemax_OBJECTS = $(am_onemax_OBJECTS)
 onemax_LDADD = $(LDADD)
 onemax_DEPENDENCIES =
 onemax_LDFLAGS =
-am_onemax_debug_OBJECTS = OneMaxEvalOp.$(OBJEXT) OneMaxMain.$(OBJEXT)
-onemax_debug_OBJECTS = $(am_onemax_debug_OBJECTS)
-onemax_debug_LDADD = $(LDADD)
-onemax_debug_DEPENDENCIES =
 
 DEFS = @DEFS@
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I.
@@ -132,9 +126,9 @@ LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) \
 CCLD = $(CC)
 LINK = $(LIBTOOL) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(onemax_SOURCES) $(onemax_debug_SOURCES)
+DIST_SOURCES = $(onemax_SOURCES)
 DIST_COMMON = Makefile.am Makefile.in config.hpp.in
-SOURCES = $(onemax_SOURCES) $(onemax_debug_SOURCES)
+SOURCES = $(onemax_SOURCES)
 
 all: config.hpp
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -195,9 +189,6 @@ clean-binPROGRAMS:
 onemax$(EXEEXT): $(onemax_OBJECTS) $(onemax_DEPENDENCIES) 
 	@rm -f onemax$(EXEEXT)
 	$(CXXLINK) $(onemax_LDFLAGS) $(onemax_OBJECTS) $(onemax_LDADD) $(LIBS)
-onemax-debug$(EXEEXT): $(onemax_debug_OBJECTS) $(onemax_debug_DEPENDENCIES) 
-	@rm -f onemax-debug$(EXEEXT)
-	$(CXXLINK) $(onemax_debug_LDFLAGS) $(onemax_debug_OBJECTS) $(onemax_debug_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT) core *.core

@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2003/09/18 15:55:15 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/06 21:39:02 $
  */
 
 #ifndef Beagle_GP_Deme_hpp
@@ -72,9 +72,13 @@ public:
           Bag;
 
            Deme();
-  explicit Deme(Stats::Alloc::Handle inStatsAlloc,
-                GP::Individual::Alloc::Handle inIndividualAlloc=NULL,
+  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc);
+  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
+                Stats::Alloc::Handle inStatsAlloc,
+                HallOfFame::Alloc::Handle inHOFAlloc,
                 unsigned int inN=0);
+  explicit Deme(GP::Tree::Alloc::Handle inGenotypeAlloc);
+  explicit Deme(GP::Tree::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFitnessAlloc);
   virtual ~Deme() { }
 
   /*!

@@ -29,8 +29,8 @@
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/09/24 15:38:14 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/11/09 00:46:32 $
  */
 
 #include "beagle/Individual.hpp"
@@ -42,29 +42,32 @@
 #include "beagle/XMLStreamer.hpp"
 #include "beagle/Fitness.hpp"
 #include "beagle/Context.hpp"
+#include "beagle/FitnessSimple.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of individual prohibited!
+ *  \brief Construct an individual from a genotype allocator.
+ *  \param inGenotypeAlloc Allocator of genotypes.
  */
-Individual::Individual()
-{
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of Individual!");
-}
+Individual::Individual(Genotype::Alloc::Handle inGenotypeAlloc) :
+  Genotype::Bag(inGenotypeAlloc),
+  mFitnessAlloc(new FitnessSimple::Alloc),
+  mFitness(new FitnessSimple)
+{ }
 
 
 /*!
- *  \brief Contsruct an individual.
- *  \param inFitnessAlloc Fitness object allocator.
+ *  \brief Construct an individual.
  *  \param inGenotypeAlloc Allocator of genotypes.
+ *  \param inFitnessAlloc Fitness object allocator.
  *  \param inN Number of genotypes of the individual.
  */
-Individual::Individual(Fitness::Alloc::Handle  inFitnessAlloc,
-                       Genotype::Alloc::Handle inGenotypeAlloc,
+Individual::Individual(Genotype::Alloc::Handle inGenotypeAlloc,
+                       Fitness::Alloc::Handle inFitnessAlloc,
                        Individual::size_type inN) :
-  Genotype::Bag(inGenotypeAlloc,inN),
+  Genotype::Bag(inGenotypeAlloc, inN),
   mFitnessAlloc(inFitnessAlloc),
   mFitness(castObjectT<Fitness*>(inFitnessAlloc->allocate()))
 { }
@@ -231,6 +234,7 @@ void Individual::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
 void Individual::write(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Individual");
+  ioStreamer.insertAttribute("size", uint2str(size()));
   if(mFitness!=NULL) mFitness->write(ioStreamer);
   for(size_type i=0; i<size(); ++i) {
     Beagle_NonNullPointerAssertM((*this)[i]);

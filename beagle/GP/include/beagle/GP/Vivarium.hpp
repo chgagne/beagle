@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/09/18 15:55:17 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/06 21:39:02 $
  */
 
 /*!
@@ -74,9 +74,13 @@ public:
           Bag;
 
            Vivarium();
-  explicit Vivarium(Stats::Alloc::Handle inStatsAlloc,
-                    GP::Deme::Alloc::Handle inDemeAlloc=NULL,
+  explicit Vivarium(GP::Deme::Alloc::Handle inDemeAlloc);
+  explicit Vivarium(GP::Deme::Alloc::Handle inDemeAlloc,
+                    Stats::Alloc::Handle inStatsAlloc,
+                    HallOfFame::Alloc::Handle inHOFAlloc,
                     unsigned int inN=0);
+  explicit Vivarium(GP::Tree::Alloc::Handle inGenotypeAlloc);
+  explicit Vivarium(GP::Tree::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFitnessAlloc);
   virtual ~Vivarium() { }
 
   /*!

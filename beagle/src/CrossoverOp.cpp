@@ -29,8 +29,8 @@
  *  \brief  Source code of class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.31 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/16 14:46:54 $
  */
 
 #include <vector>
@@ -138,7 +138,7 @@ void CrossoverOp::initialize(System& ioSystem)
 void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 {
   Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, mMatingProbaName, "<0");
-
+  
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "crossover", "Beagle::CrossoverOp",

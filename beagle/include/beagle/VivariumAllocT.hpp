@@ -30,7 +30,7 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  $Revision: 1.3 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Date: 2003/11/06 21:39:03 $
  */
 
 #ifndef Beagle_VivariumAllocT_hpp
@@ -78,8 +78,10 @@ public:
   typedef ContainerT<VivariumAllocT<T,BaseType,DemeAllocType>,typename BaseType::Bag>
           Bag;
 
-  explicit VivariumAllocT(Stats::Alloc::Handle inStatsAlloc,
-                          typename DemeAllocType::Handle inDemeAlloc=NULL);
+  explicit VivariumAllocT(typename DemeAllocType::Handle inDemeAlloc=NULL);
+  explicit VivariumAllocT(typename DemeAllocType::Handle inDemeAlloc,
+                          Stats::Alloc::Handle inStatsAlloc,
+                          HallOfFame::Alloc::Handle inHOFAlloc);
   virtual ~VivariumAllocT() { }
 
   virtual Object*    allocate() const;
@@ -115,24 +117,34 @@ public:
     mContainerTypeAlloc = inDemeAllocType;
   }
 
-protected:
-  VivariumAllocT() { }  //!< Prohibited constructor!
-
 };
 
 }
 
 
 /*!
- *  \brief Constructor of vivarium allocator.
+ *  \brief Constructor of vivarium allocator from a deme allocator.
  *  \param inDemeAlloc Type allocator given to the deme allocated.
- *  \param inStatsAlloc Stats type allocator.
  */
 template <class T, class BaseType, class DemeAllocType>
 Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::VivariumAllocT(
-  Beagle::Stats::Alloc::Handle inStatsAlloc,
   typename DemeAllocType::Handle inDemeAlloc) :
-  BaseType(inStatsAlloc,inDemeAlloc)
+  BaseType(inDemeAlloc)
+{ }
+
+
+/*!
+ *  \brief Constructor of vivarium allocator from a deme allocator and a statistics allocator.
+ *  \param inDemeAlloc Type allocator given to the deme allocated.
+ *  \param inStatsAlloc Statistics type allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
+ */
+template <class T, class BaseType, class DemeAllocType>
+Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::VivariumAllocT(
+  typename DemeAllocType::Handle inDemeAlloc,
+  Beagle::Stats::Alloc::Handle inStatsAlloc,
+  HallOfFame::Alloc::Handle inHOFAlloc) :
+  BaseType(inDemeAlloc, inStatsAlloc, inHOFAlloc)
 { }
 
 
@@ -144,11 +156,13 @@ template <class T, class BaseType, class DemeAllocType>
 Beagle::Object* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::allocate() const
 {
 #ifndef BEAGLE_NDEBUG
-  T* lT = new T(mStatsAlloc, castHandleT<DemeAllocType>(mContainerTypeAlloc));
+  T* lT = new T(castHandleT<DemeAllocType>(mContainerTypeAlloc),
+                mStatsAlloc, mHOFAlloc);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // BEAGLE_NDEBUG
-  return new T(mStatsAlloc, castHandleT<DemeAllocType>(mContainerTypeAlloc));
+  return new T(castHandleT<DemeAllocType>(mContainerTypeAlloc),
+               mStatsAlloc, mHOFAlloc);
 #endif // BEAGLE_NDEBUG
 }
 
@@ -186,13 +200,15 @@ Beagle::Container* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::cloneData(
 {
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(mStatsAlloc, castHandleT<DemeAllocType>(mContainerTypeAlloc));
+  T* lT = new T(castHandleT<DemeAllocType>(mContainerTypeAlloc),
+                mStatsAlloc, mHOFAlloc);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   lT->copyData(lOrigT);
   return lT;
 #else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(mStatsAlloc, castHandleT<DemeAllocType>(mContainerTypeAlloc));
+  T* lT = new T(castHandleT<DemeAllocType>(mContainerTypeAlloc),
+                mStatsAlloc, mHOFAlloc);
   lT->copyData(lOrigT);
   return lT;
 #endif // BEAGLE_NDEBUG

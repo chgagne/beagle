@@ -29,8 +29,8 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.48 $
- *  $Date: 2003/09/22 20:56:06 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/13 18:13:40 $
  */
 
 #include <cstdio>
@@ -424,7 +424,27 @@ void Register::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)
   bool lGoodFile = lDefaultIS.good();
   lDefaultIS.close();
   if(lGoodFile) readParametersFile(lFileName, ioSystem);
-  
+
+  std::string::size_type lLTLibPos = lFileName.find(std::string(".libs/lt-"));
+  if(lLTLibPos != std::string::npos) {
+    std::string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTLibPos);
+    lFilenameNoLT.append(lFileName.begin()+lLTLibPos+9, lFileName.end());
+    std::ifstream lDefaultISNoLT(lFilenameNoLT.c_str());
+    bool lGoodFileNoLT = lDefaultISNoLT.good();
+    lDefaultISNoLT.close();
+    if(lGoodFileNoLT) readParametersFile(lFilenameNoLT, ioSystem);
+  }
+
+  std::string::size_type lLTPos = lFileName.find(std::string("lt-"));
+  if(lLTPos != std::string::npos) {
+    std::string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTPos);
+    lFilenameNoLT.append(lFileName.begin()+lLTPos+3, lFileName.end());
+    std::ifstream lDefaultISNoLT(lFilenameNoLT.c_str());
+    bool lGoodFileNoLT = lDefaultISNoLT.good();
+    lDefaultISNoLT.close();
+    if(lGoodFileNoLT) readParametersFile(lFilenameNoLT, ioSystem);
+  }
+      
   interpretArgs(ioSystem, ioArgc, ioArgv);
 }
 

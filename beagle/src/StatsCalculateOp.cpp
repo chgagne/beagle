@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.33 $
- *  $Date: 2003/09/18 15:55:25 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/16 14:46:54 $
  */
 
 #include <cmath>
@@ -96,25 +96,40 @@ void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
       Beagle_AssertM(outStats.size() == ioVivarium[j]->getStats()->size());
       const Measure& lMeasure  = (*ioVivarium[j]->getStats())[i];
       unsigned int   lDemeSize = ioVivarium[j]->getStats()->getPopSize();
-      double lSumFit  =  lMeasure.mAvg * lDemeSize;
-      double lTmpVar1 =  pow2Of<double>(lSumFit) / lDemeSize;
-      double lTmpVar2 =  pow2Of<double>(lMeasure.mStd) * (lDemeSize-1);
-      lSumXi          += lSumFit;
-      lSumXiPow2      += lTmpVar1 + lTmpVar2;
-      lMax            =  maxOf<double>(lMax, lMeasure.mMax);
-      lMin            =  minOf<double>(lMin, lMeasure.mMin);
+      if(lDemeSize != 0) {
+        double lSumFit  =  lMeasure.mAvg * lDemeSize;
+        double lTmpVar1 =  pow2Of<double>(lSumFit) / lDemeSize;
+        double lTmpVar2 =  pow2Of<double>(lMeasure.mStd) * (lDemeSize-1);
+        lSumXi          += lSumFit;
+        lSumXiPow2      += lTmpVar1 + lTmpVar2;
+        lMax            =  maxOf<double>(lMax, lMeasure.mMax);
+        lMin            =  minOf<double>(lMin, lMeasure.mMin);
+      }
     }
 
-    double lAverage  = lSumXi / lPopSize;
-    double lVariance =
-      lSumXiPow2 - (pow2Of<double>(lAverage*((double)lPopSize)) / ((double)lPopSize));
-    double lStdError = std::sqrt(lVariance / (lPopSize - 1));
-
     outStats[i].mId  = (*ioVivarium[0]->getStats())[i].mId;
-    outStats[i].mAvg = lAverage;
-    outStats[i].mStd = lStdError;
-    outStats[i].mMax = lMax;
-    outStats[i].mMin = lMin;
+    if(lPopSize == 0) {
+      outStats[i].mAvg = 0.0;
+      outStats[i].mStd = 0.0;
+      outStats[i].mMax = 0.0;
+      outStats[i].mMin = 0.0;
+    }
+    else if(lPopSize == 1) {
+      outStats[i].mAvg = lSumXi;
+      outStats[i].mStd = 0.0;
+      outStats[i].mMax = lMax;
+      outStats[i].mMin = lMin;
+    }
+    else {
+      double lAverage  = lSumXi / lPopSize;
+      double lVariance =
+        lSumXiPow2 - (pow2Of<double>(lAverage*((double)lPopSize)) / ((double)lPopSize));
+      double lStdError = std::sqrt(lVariance / (lPopSize - 1));
+      outStats[i].mAvg = lAverage;
+      outStats[i].mStd = lStdError;
+      outStats[i].mMax = lMax;
+      outStats[i].mMin = lMin;
+    }
   }
 }
 

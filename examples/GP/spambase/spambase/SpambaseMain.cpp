@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/09/18 15:55:27 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/13 18:13:42 $
  */
 
 #include <cstdlib>
@@ -138,7 +138,8 @@ int main(int argc, char *argv[]) {
     // 3: Build operators.
     std::string lSpambaseFilename = "spambase.data";
     std::string lProgramName = argv[0];
-    std::string::size_type lSlashPos = lProgramName.find_last_of(std::string("/\\"));
+    std::string::size_type lLibsPos  = lProgramName.find(std::string(".libs"));
+    std::string::size_type lSlashPos = lProgramName.find_last_of(std::string("/\\"), lLibsPos);
     if(lSlashPos != std::string::npos) lSpambaseFilename.insert(0, lProgramName, 0, lSlashPos+1);
     SpambaseEvalOp::Handle lEvalOp = new SpambaseEvalOp(lSpambaseFilename);
     // 4: Build an evolver and a vivarium.

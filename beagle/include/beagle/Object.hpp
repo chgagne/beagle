@@ -29,8 +29,8 @@
  *  \brief  Class Object and related functions/operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/09/18 15:55:21 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/07 14:31:58 $
  */
 
 /*!
@@ -193,7 +193,7 @@ public:
    */
   inline Object* refer()
   {
-    mRefCounter++;
+    ++mRefCounter;
     return this;
   }
 

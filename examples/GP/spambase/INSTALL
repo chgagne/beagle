@@ -20,7 +20,7 @@ To compile the spambase example on Unix (once the Open BEAGLE framework is built
       make clean
       make
 
-Then, the binaries will be in directory 'spambase'.
+Then, the binary will be in directory 'spambase'.
 
 'configure' recognizes the following options to control how it
 operates.
@@ -77,6 +77,6 @@ INSTRUCTIONS TO BUILD THE EXAMPLE ON MS VISUAL C++ .NET
 =======================================================
 
 Go to folder 'MSVCPP' and open the solution file 'spambase.sln' with
-MS Visual Studio .NET. Then you can compile the example. The binaries will
+MS Visual Studio .NET. Then you can compile the example. The binary will
 be in folder 'spambase'.
 

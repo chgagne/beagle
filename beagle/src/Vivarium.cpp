@@ -29,8 +29,8 @@
  *  \brief  Source code of class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2003/09/18 15:55:25 $
+ *  $Revision: 1.6 $
+ *  $Date: 2003/11/09 00:46:32 $
  */
 
 #include <algorithm>
@@ -40,32 +40,73 @@
 #include "beagle/XMLStreamer.hpp"
 #include "beagle/ObjectException.hpp"
 #include "beagle/Context.hpp"
+#include "beagle/FitnessSimple.hpp"
+#include "beagle/Stats.hpp"
+#include "beagle/HallOfFame.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of vivarium prohibited!
+ *  \brief Construct a vivarium from a deme allocator.
+ *  \param inDemeAlloc Allocator of demes.
  */
-Vivarium::Vivarium()
+Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc) :
+  Deme::Bag(inDemeAlloc),
+  mHOFAlloc(new HallOfFame::Alloc),
+  mHallOfFame(new HallOfFame(inDemeAlloc->getContainerTypeAlloc())),
+  mStatsAlloc(new Stats::Alloc),
+  mStats(new Stats)
+{ }
+
+
+/*!
+ *  \brief Construct a vivarium from a deme allocator and a statistics allocator.
+ *  \param inDemeAlloc Allocator of demes.
+ *  \param inStatsAlloc Statistics allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
+ *  \param inN Number of demes of the vivarium.
+ */
+Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc,
+                   Stats::Alloc::Handle inStatsAlloc,
+                   HallOfFame::Alloc::Handle inHOFAlloc,
+                   size_type inN) :
+  Deme::Bag(inDemeAlloc, inN),
+  mHOFAlloc(inHOFAlloc),
+  mHallOfFame(castObjectT<HallOfFame*>(inHOFAlloc->allocate())),
+  mStatsAlloc(inStatsAlloc),
+  mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
 {
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of Vivarium!");
+  mHallOfFame->setIndivAlloc(inDemeAlloc->getContainerTypeAlloc());
 }
 
 
 /*!
- *  \brief Construct a vivarium.
- *  \param inStatsAlloc Generations stats allocator.
- *  \param inDemeAlloc Allocator of demes.
- *  \param inN Number of demes of the vivarium.
+ *  \brief Construct a vivarium from a genotype allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
  */
-Vivarium::Vivarium(Stats::Alloc::Handle inStatsAlloc,
-                   Deme::Alloc::Handle inDemeAlloc,
-                   size_type inN) :
-  Deme::Bag(inDemeAlloc,inN),
-  mHallOfFame(new HallOfFame(inDemeAlloc->getContainerTypeAlloc())),
-  mStatsAlloc(inStatsAlloc),
-  mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
+Vivarium::Vivarium(Genotype::Alloc::Handle inGenotypeAlloc) :
+  Deme::Bag(new Deme::Alloc(new Individual::Alloc(inGenotypeAlloc,new FitnessSimple::Alloc),
+                            new Stats::Alloc, new HallOfFame::Alloc)),
+  mHOFAlloc(new HallOfFame::Alloc), 
+  mHallOfFame(new HallOfFame(new Individual::Alloc(inGenotypeAlloc, new FitnessSimple::Alloc))),
+  mStatsAlloc(new Stats::Alloc),
+  mStats(new Stats)
+{ }
+
+
+/*!
+ *  \brief Construct a vivarium with a genotype allocator and a fitness allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
+ *  \param inFitnessAlloc Fitness allocator.
+ */
+Vivarium::Vivarium(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFitnessAlloc) :
+  Deme::Bag(new Deme::Alloc(new Individual::Alloc(inGenotypeAlloc,inFitnessAlloc),
+                            new Stats::Alloc, new HallOfFame::Alloc)),
+  mHOFAlloc(new HallOfFame::Alloc),
+  mHallOfFame(new HallOfFame(new Individual::Alloc(inGenotypeAlloc, inFitnessAlloc))),
+  mStatsAlloc(new Stats::Alloc),
+  mStats(new Stats)
 { }
 
 
@@ -87,8 +128,8 @@ Vivarium& Vivarium::operator=(const Vivarium& inOrigVivarium)
 {
   if(this == &inOrigVivarium) return *this;
   Deme::Bag::operator=(inOrigVivarium);
-  if(inOrigVivarium.mHallOfFame == NULL) mHallOfFame = NULL;
-  else *mHallOfFame = *inOrigVivarium.mHallOfFame;
+  mHOFAlloc = inOrigVivarium.mHOFAlloc;
+  mHallOfFame = castObjectT<HallOfFame*>(mHOFAlloc->clone(*inOrigVivarium.mHallOfFame));
   mStatsAlloc = inOrigVivarium.mStatsAlloc;
   mStats = castObjectT<Stats*>(mStatsAlloc->clone(*inOrigVivarium.mStats));
   return *this;
@@ -208,6 +249,7 @@ void Vivarium::write(XMLStreamer& ioStreamer) const
 void Vivarium::writePopulation(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Population");
+  ioStreamer.insertAttribute("size", uint2str(size()));
   for(size_type i=0; i<size(); ++i) {
     Beagle_NonNullPointerAssertM((*this)[i]);
     (*this)[i]->write(ioStreamer);

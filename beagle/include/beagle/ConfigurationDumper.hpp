@@ -29,8 +29,8 @@
  *  \brief  Definition of the class ConfigurationDumper.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/09/18 15:55:19 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:47 $
  */
 
 #ifndef Beagle_ConfigurationDumper_hpp

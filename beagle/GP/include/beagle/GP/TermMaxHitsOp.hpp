@@ -29,8 +29,8 @@
  *  \brief  Definition of the type TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/09/18 15:55:17 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/09 00:46:31 $
  */
 
 #ifndef Beagle_GP_TermMaxHitsOp_hpp
@@ -74,7 +74,7 @@ public:
   typedef ContainerT<TermMaxHitsOp,TerminationOp::Bag>
           Bag;
 
-  explicit TermMaxHitsOp(unsigned int inMaxHits=0, std::string  inName="TermMaxHitsOp");
+  explicit TermMaxHitsOp(unsigned int inMaxHits=0, std::string inName="GP-TermMaxHitsOp");
   virtual ~TermMaxHitsOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

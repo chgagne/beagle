@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding = "Windows-1252"?>
+<?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="7.00"
+	Version="7.10"
 	Name="beagle-GP"
 	ProjectGUID="{95946A6A-77A2-4980-B89A-4A559E1F3E2D}"
 	Keyword="Win32Proj">
@@ -23,7 +23,7 @@
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
-				RuntimeLibrary="5"
+				RuntimeLibrary="1"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
@@ -47,6 +47,12 @@
 				Name="VCResourceCompilerTool"/>
 			<Tool
 				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
 		</Configuration>
 		<Configuration
 			Name="Release|Win32"
@@ -62,7 +68,7 @@
 				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GP\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
-				RuntimeLibrary="4"
+				RuntimeLibrary="0"
 				EnableFunctionLevelLinking="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
@@ -87,288 +93,305 @@
 				Name="VCResourceCompilerTool"/>
 			<Tool
 				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
 		</Configuration>
 	</Configurations>
+	<References>
+	</References>
 	<Files>
 		<Filter
 			Name="Source Files"
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm">
 			<File
-				RelativePath="..\..\beagle\GP\src\And.cpp">
+				RelativePath="..\..\beagle\Gp\src\And.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Cos.cpp">
+				RelativePath="..\..\beagle\Gp\src\Cos.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\CrossoverConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\CrossoverConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\CrossoverOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\CrossoverOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Deme.cpp">
+				RelativePath="..\..\beagle\Gp\src\Deme.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\EphemeralDouble.cpp">
+				RelativePath="..\..\beagle\Gp\src\EphemeralDouble.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\EvaluationOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\EvaluationOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Evolver.cpp">
+				RelativePath="..\..\beagle\Gp\src\Evolver.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Exp.cpp">
+				RelativePath="..\..\beagle\Gp\src\Exp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\FitnessKoza.cpp">
+				RelativePath="..\..\beagle\Gp\src\FitnessKoza.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Individual.cpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\GA.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\InitFullConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\Individual.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\InitFullOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\InitFullConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\InitGrowConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\InitFullOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\InitGrowOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\InitGrowConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\InitHalfConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\InitGrowOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\InitHalfOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\InitHalfConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Log.cpp">
+				RelativePath="..\..\beagle\Gp\src\InitHalfOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationShrinkConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\Log.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationShrinkOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationShrinkConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationStandardConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationShrinkOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationStandardOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationStandardConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationSwapConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationStandardOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationSwapOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationSwapConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationSwapSubtreeConstrainedOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationSwapOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MutationSwapSubtreeOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationSwapSubtreeConstrainedOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Nand.cpp">
+				RelativePath="..\..\beagle\Gp\src\MutationSwapSubtreeOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Nor.cpp">
+				RelativePath="..\..\beagle\Gp\src\Nand.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Not.cpp">
+				RelativePath="..\..\beagle\Gp\src\Nor.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Or.cpp">
+				RelativePath="..\..\beagle\Gp\src\Not.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Primitive.cpp">
+				RelativePath="..\..\beagle\Gp\src\Or.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\PrimitiveSet.cpp">
+				RelativePath="..\..\beagle\Gp\src\Primitive.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\PrimitiveSuperSet.cpp">
+				RelativePath="..\..\beagle\Gp\src\PrimitiveSet.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Sin.cpp">
+				RelativePath="..\..\beagle\Gp\src\PrimitiveSuperSet.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\StatsCalcFitnessKozaOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\Sin.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\System.cpp">
+				RelativePath="..\..\beagle\Gp\src\StatsCalcFitnessKozaOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\TermMaxHitsOp.cpp">
+				RelativePath="..\..\beagle\Gp\src\StatsCalcFitnessSimpleOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Tree.cpp">
+				RelativePath="..\..\beagle\Gp\src\System.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Vivarium.cpp">
+				RelativePath="..\..\beagle\Gp\src\TermMaxHitsOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\Xor.cpp">
+				RelativePath="..\..\beagle\Gp\src\Tree.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\Vivarium.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\Xor.cpp">
 			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
 			Filter="h;hpp;hxx;hm;inl;inc">
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\AddT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\AddT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\AdfT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\AdfT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\And.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\And.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Context.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Context.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Cos.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Cos.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\CrossoverConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\CrossoverConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\CrossoverOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\CrossoverOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Datum.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Datum.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Deme.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Deme.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\DivideT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\DivideT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\EphemeralDouble.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\EphemeralDouble.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\EphemeralT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\EphemeralT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\EvaluationOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\EvaluationOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Evolver.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Evolver.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Exp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Exp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\FitnessKoza.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\FitnessKoza.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\GP.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Individual.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Individual.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\InitFullConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitFullConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\InitFullOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitFullOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\InitGrowConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitGrowConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\InitGrowOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitGrowOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\InitHalfConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitHalfConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\InitHalfOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitHalfOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Log.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Log.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MultiplyT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MultiplyT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationShrinkConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationShrinkConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationShrinkOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationShrinkOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationStandardConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationStandardConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationStandardOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationStandardOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationSwapConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationSwapOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapSubtreeConstrainedOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationSwapSubtreeConstrainedOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapSubtreeOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationSwapSubtreeOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Nand.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Nand.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Nor.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Nor.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Not.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Not.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Or.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Or.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Primitive.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Primitive.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\PrimitiveInline.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveInline.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\PrimitiveSet.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveSet.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\PrimitiveSuperSet.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveSuperSet.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Sin.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Sin.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\StatsCalcFitnessKozaOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\StatsCalcFitnessKozaOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\SubtractT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\StatsCalcFitnessSimpleOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\System.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\SubtractT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\TermMaxHitsOp.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\System.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\TokenT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\TermMaxHitsOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Tree.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\TokenT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Vivarium.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Tree.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\Xor.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Vivarium.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Xor.hpp">
 			</File>
 		</Filter>
 	</Files>

@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/09/18 15:55:27 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/23 15:09:48 $
  */
 
 #include <cmath>
@@ -85,10 +85,6 @@ void SpambaseEvalOp::initialize(Beagle::System& ioSystem)
 Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {  
   unsigned int lGoodOutput    = 0;
-  unsigned int lGoodNonSpam   = 0;
-  unsigned int lGoodSpam      = 0;
-  unsigned int lNumberSpam    = 0;
-  unsigned int lNumberNonSpam = 0;
   std::random_shuffle(mShuffledTable.begin(), mShuffledTable.end(),
                       ioContext.getSystem().getRandomizer());
   for(unsigned int i=0; i<Spambase_TestSize; i++) {
@@ -100,18 +96,10 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
     }
     Bool lResult;
     inIndividual.run(lResult, ioContext);
-    if(mOutputs[lIndex] == true) lNumberSpam++;
-    else lNumberNonSpam++;
-    if(lResult.getWrappedValue() == mOutputs[lIndex].getWrappedValue()) {
-      lGoodOutput++;
-      if(lResult == true) lGoodSpam++;
-      else lGoodNonSpam++;
-    }
+    if(lResult.getWrappedValue() == mOutputs[lIndex].getWrappedValue()) lGoodOutput++;
   }
-  double lRate         = double(lGoodOutput)  / Spambase_TestSize;
-  double lRateSpam     = double(lGoodSpam)    / lNumberSpam;
-  double lRateNonSpam  = double(lGoodNonSpam) / lNumberNonSpam;
-  return new GP::FitnessKoza(lRate, lRateSpam, lRateNonSpam, 0., lGoodOutput);
+  double lFitness = double(lGoodOutput) / Spambase_TestSize;
+  return new FitnessSimple(lFitness);
 }
 
 

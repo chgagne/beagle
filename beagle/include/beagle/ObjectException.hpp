@@ -29,8 +29,8 @@
  *  \brief  Definition of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/09/24 15:38:13 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 #ifndef Beagle_ObjectException_hpp

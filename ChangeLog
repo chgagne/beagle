@@ -1,5 +1,167 @@
 Open BEAGLE Change Log
 
+2.1.0:                                                          (11/12/2003)
+
+- Move to MS Visual .NET 2003 solution and project files                (CG)
+
+  Solution and project files for MS Visual Studio .NET are now generated
+  using version 2003, in opposition to version 2002 which was used
+  previously. Forward compatibility is not a practice at Microsoft, so
+  you probably need to pass to 2003 to use the solution and project files
+  provided. But, it is still possible to regenerate these files for
+  VS.NET 2002. Sorry for the problems that this might cause to Windows
+  users, but the VS.NET installation in my lab is now fully 2003.
+ 
+- Evolution strategy example: function maximization                     (CG)
+
+  Usual GA function maximization example is implemented with ES as example
+  'maxfctes'.
+
+- Evolution strategy support added to GA framework                      (CG)
+
+  Simple support for Evolution Strategy (ES) is added in the GA framework.
+  ES genotype, implemented in class GA::ESVector, is defined as a vector of
+  (value,strategy) pairs, where 'value' is the real value of the optimized
+  value, and 'strategy' is the mutation strategy parameter. A simple ES
+  mutation operator is defined in class GA::MutationESVecOp along with an
+  ES evolver. Generic GA crossover operators have also been adapted to ES.
+
+- Bug fix in RandomizerMersenne::rollUniform                            (CG)
+
+  There was a bug in method RandomizerMersenne::rollUniform, when the lower
+  bound was not 0. (Thanks to "Graamone")
+
+- Seeding population from file                                     (CG + AM)
+
+  Seeding population from file code added in basic initialization
+  operator. File containing seeds is specified by parameter
+  "ec.init.seedsfile". (Thanks to Andrew Marek)
+
+- New termination criterion operators                                   (CG)
+
+  Three new termination criterion operator classes added. TermMaxEvalsOp:
+  interrupt evolution after the given number of fitness evaluation is done.
+  TermMaxFitnessOp: interrupt evolution when an individual has a fitness
+  value higher or equal to the given value. TermMinFitnessOp: interrupt
+  evolution when an individual has a fitness value less or equal to the
+  given value.
+
+- Pareto front hall-of-fame                                             (CG)
+
+  ParetoFrontHOF, Pareto front hall-of-fame class. Compute the Pareto front
+  of solution for multiobjective EA populations. ParetoFrontCalculateOp:
+  operator to compute Pareto front of population just before milestone
+  writing. This operator must be in evolver's operator set between
+  termination criterion operators and MilestoneWriteOp.
+
+- Co-evolution example: co-evolutionary symbolic regression        (JW + CG)
+
+  A two populations competitive co-evolution example, with a first population
+  of training set samples, and the second population of symbolic expressions.
+  Based on the paper "Methods for Evolving Robust Programs" of Panait and
+  Luke. (Mostly done by Jiachuan Wang)
+
+- Changes in population constructors signatures                         (CG)
+
+  More coherent constructor signatures are used. Classes affected are:
+  Individual, Deme, Vivarium, GP::Individual, GP::Deme, GP::Vivarium,
+  IndividualAlloc, IndividualAllocT, DemeAlloc, DemeAllocT, VivariumAlloc,
+  and VivariumAllocT.
+
+- Real-valued GA example: function maximization                         (CG)
+
+  Usual GA function maximization example is implemented with for real-valued
+  genotypes as example 'maxfctfloat'.
+  
+- Support for real-valued GA in GA framework                            (CG)
+
+  Basic real-valued GA fixed length genotype is added to the GA framework.
+  The following classes have been added to the distribution:
+  CrossoverOnePointFltVecOp, CrossoverTwoPointsFltVecOp,
+  CrossoverUniformFltVecOp, CrossoverBlendFltVecOp, EvolverFloatVector,
+  FloatVector, InitFltVecOp, MutationGaussianFltVecOp.
+
+- New GA crossover operators                                            (CG)
+
+  Two generic crossover operators has been added for vector-based EC:
+  two-points crossover and uniform crossover. Generic version of these
+  operators are defined as templates, while specific specialization of these
+  algorithms is defined for bit string and real-valued GA. Generic
+  implementation of one-point crossover, which was already available for
+  bit string GA is also given.
+  
+- Major changes in GA framework                                         (CG)
+
+  Major changes happened in GA framework to allow future extension from a
+  simple bit string based GA to a more generic vector-based EA framework,
+  with support for bit string GA, real-valued GA, ES, and possibility to
+  extend to other types of vector-based EAs, including variable-length ones.
+  
+  Changes include:
+    CrossoverOp      --> CrossoverOnePointOpT and CrossoverOnePointBitStrOp
+    MutationOp       --> MutationFlipBitStrOp
+    InitializationOp --> InitBitStrOp
+    Evolver          --> EvolverBitString
+    GA::Individual   --> removed
+    GA::Deme         --> removed
+    GA::Vivarium     --> removed
+    
+- Default GP fitness class changed                                      (CG)
+
+  Default GP fitness measure changed from the overly complicated
+  GP::FitnessKoza class to the less confusing FitnessSimple class. New
+  computation statistics is added to GP framework, to compute statistics on
+  both simple fitness values and GP trees depth and size. GP examples and
+  configuration files have been updated accordingly.
+
+- Co-evolution example: two-populations iterated prisoner's dilemma     (CG)
+
+  Example two-populations iterated prisoner's dilemma, implemented with
+  3 bits bit strings, is added to illustrate co-evolution and Parizeau's
+  multi-threading classes.
+
+- Multiple populations co-evolution basic support                       (CG) 
+
+  Multiple populations co-evolution basic support is added with a
+  multi-thread-ready evaluation operator. The approach used need to
+  associate each co-evolving populations to a specific thread, and to do 
+  the evaluation operation by "mating" the evaluation sets of the different
+  populations/threads. The OS specific multi-threading calls are encapsulated
+  by using Marc Parizeau's multi-threading classes, included in the
+  co-evolution framework. Parizeau's threading classes run on Win32 and
+  POSIX compliant Unix flavors, which includes Linux, Mac OS X, and Solaris.
+
+- GA multiobjective example: Multiobjective 0/1 knapsack                (CG)
+
+  Multiobjective 0/1 knapsack example illustrates the use of multiobjective
+  EA with GA.
+
+- Multiobjective fitness and selection methods                          (CG)
+
+  Two multiobjective fitness measures have been added to the framework:
+  FitnessMultiObj and its minimization companion FitnessMultiObjMin. Two
+  multiobjective selection operators have been added: NSGA2Op, implementing
+  the NSGA-II MOEA selection algorithm as a breeder's replacement strategy,
+  and NPGA2Op, implementing the NPGA-II MOEA selection algorithm in a
+  standard selection operator.
+
+- Improved configuration file support with libtool                      (CG)
+
+  The search path has been improved to correctly find configuration
+  files when debugging or executing Open BEAGLE binaries dynamically linked
+  using libtool.
+
+- Example binaries *-debug removed                                      (CG)
+
+  To reduce confusion and disk space, statically linked example binaries
+  (named *-debug) are removed from the autoconf/automake configuration.
+
+- Bug correction in statistics computation operators                    (CG)
+
+  A computation bug with statistics computation operators of demes of
+  size 1 has been fixed. (Thanks to Jianjun Hu)
+
+  
 2.0.0:                                                          (24/09/2003)
 
 - LVSN contact address added in license comments of headers/sources     (CG)

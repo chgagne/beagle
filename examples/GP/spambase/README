@@ -13,8 +13,8 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 Getting started
 ===============
 
-  To find out the usage of program 'spambase' (or 'spambase-debug'),
-  execute it with the command-line argument '-OBusage'. The detailed help can
+  Example is compiled in binary 'spambase'. Usage options is described by
+  executing it with command-line argument '-OBusage'. The detailed help can
   also be obtained with argument '-OBhelp'.
 
 Objective

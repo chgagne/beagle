@@ -1,3 +1,7 @@
+11/12/2003:
+  Release of version 2.1.0. Major update with support for multiobjective
+  EA, basic co-evolution support, real-valued GA, and evolution strategy.
+
 24/09/2003:
   Release of version 2.0.0. This is a major release with important changes
   to the organisation of the framework.

@@ -13,13 +13,7 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 - A complete revision of the code comments.
 - DTD describing the XML file formats.
 - Strongly-typed GP operators.
-- Rewrite of the GA framework.
-- ES framework.
-- Multi-objective EA framework.
-- Co-evolution framework.
-- Detailled performance tests / profiling.
 - Grammatical Evolution framework.
-- New GA and GP examples.
 - BEAGLE Visualizer.
 - Esoteric GA/GP operators.
 

@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.31 $
- *  $Date: 2003/09/18 15:55:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2003/12/09 19:54:40 $
  */
 
 #ifndef Beagle_Deme_hpp
@@ -76,9 +76,13 @@ public:
   typedef ContainerT<Deme,Individual::Bag::Bag>
           Bag;
 
-  explicit Deme(Stats::Alloc::Handle inStatsAlloc,
-                Individual::Alloc::Handle inIndividualAlloc=NULL, 
-                size_type inN=0);   
+  explicit Deme(Individual::Alloc::Handle inIndAlloc=NULL);
+  explicit Deme(Individual::Alloc::Handle inIndAlloc,
+                Stats::Alloc::Handle inStatsAlloc,
+                HallOfFame::Alloc::Handle inHOFAlloc,
+                size_type inN=0);  
+  explicit Deme(Genotype::Alloc::Handle inGenotypeAlloc);
+  explicit Deme(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFitnessAlloc);
            Deme(const Deme& inOriginalDeme);
   virtual ~Deme() { }
 
@@ -107,7 +111,25 @@ public:
   {
     return *mHallOfFame;
   }
-            
+
+  /*!
+   *  \brief Get the hall-of-fame allocator.
+   *  \return Constant handle to the hall-of-fame allocator.
+   */
+  inline const HallOfFame::Alloc::Handle getHallOfFameAlloc() const
+  {
+    return mHOFAlloc;
+  }
+
+  /*!
+   *  \brief Get the hall-of-fame allocator.
+   *  \return Handle to the hall-of-fame allocator.
+   */
+  inline HallOfFame::Alloc::Handle getHallOfFameAlloc()
+  {
+    return mHOFAlloc;
+  }
+
   /*!
    *  \brief Get the deme evolution statistics.
    *  \return Constant handle to the deme evolution statistics.
@@ -145,8 +167,17 @@ public:
   }
 
   /*!
+   *  \brief Set the hall-of-fame allocator.
+   *  \param inHOFAlloc Hall-of-fame allocator to use.
+   */
+  inline void setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)
+  {
+    mHOFAlloc = inHOFAlloc;
+  }
+
+  /*!
    *  \brief Set the hall-of-fame.
-   *  \param inHallOfFame New hall-of-fame to use.
+   *  \param inHallOfFame Hall-of-fame to use.
    */
   inline void setHallOfFame(HallOfFame::Handle inHallOfFame)
   {
@@ -162,14 +193,23 @@ public:
     mStatsAlloc = inStatsAlloc;
   }
   
+  /*!
+   *  \brief Set the statistics.
+   *  \param inStats Statistics.
+   */
+  inline void setStats(Stats::Handle inStats)
+  {
+    mStats = inStats;
+  }
+  
 protected:
-  HallOfFame::Handle   mHallOfFame;      //!< Deme's hall-of-fame.
-  Stats::Alloc::Handle mStatsAlloc;      //!< Statistics allocator.
-  Stats::Handle        mStats;           //!< Deme statistics.
+  HallOfFame::Alloc::Handle  mHOFAlloc;     //!< Hall-of-fame allocator.
+  HallOfFame::Handle         mHallOfFame;   //!< Deme hall-of-fame.
+  Stats::Alloc::Handle       mStatsAlloc;   //!< Statistics allocator.
+  Stats::Handle              mStats;        //!< Deme statistics.
 
 public:
-  Deme();                                // Prohibited constructor!
-  virtual void read(XMLNode::Handle&);   // Undefined for Deme!
+  virtual void read(XMLNode::Handle&);     // Undefined for Deme!
   
 };
 

@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2003/09/18 15:55:16 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:47 $
  */
 
 /*!

@@ -29,8 +29,8 @@
  *  \brief  Source code of class XMLParser.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.6 $
- *  $Date: 2003/09/18 15:55:25 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/07 14:31:58 $
  */
 
 #include <stdexcept>
@@ -72,10 +72,14 @@ void XMLParser::parse(std::istream& inStream, const std::string& inName)
   Tokenizer lTokenizer(inStream);
   lTokenizer.setStreamName(inName);
   XMLNode::Handle lNode;
+  XMLNode::Handle lLastChild;
   while((lNode = XMLNode::parse(lTokenizer)) != NULL)
   {
-    if(mRoot != NULL) mRoot->addSibling(lNode);
-    else mRoot = lNode;
+    if(mRoot == NULL) lLastChild = mRoot = lNode;
+    else {
+      lLastChild->mSibling = lNode;
+      lLastChild = lNode;
+    }
   }
   if(!inStream.eof())
     throw Beagle_IOExceptionTokenizerM(*lNode, lTokenizer, "invalid xml tag");

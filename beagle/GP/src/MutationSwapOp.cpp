@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.38 $
- *  $Date: 2003/09/18 15:55:18 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include <algorithm>
@@ -82,7 +82,7 @@ void GP::MutationSwapOp::initialize(Beagle::System& ioSystem)
     lLongDescrip += "Swap mutation consists in exchanging the primitive associated to a ";
     lLongDescrip += "node by one having the same number of arguments.";
     Register::Description lProbaDescription(
-      "Individual swap mutation proba.",
+      "Individual swap mutation prob.",
       "Float",
       "0.05",
       lLongDescrip
@@ -102,7 +102,7 @@ void GP::MutationSwapOp::initialize(Beagle::System& ioSystem)
     lLongDescrip += "Swap mutation consists in exchanging the primitive associated to a ";
     lLongDescrip += "node by one having the same number of arguments.";
     Register::Description lDistributionDescription(
-      "Swap mutation distribution proba.",
+      "Swap mutation distrib. prob.",
       "Float",
       "0.5",
       lLongDescrip

@@ -29,10 +29,16 @@
  *  \brief  Definition of the type GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/09/18 15:55:14 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/10/29 20:22:56 $
  */
 
+/*!
+ *  \defgroup GABS Bit string GA
+ *  \ingroup GAF
+ *  \brief Bit string GA representation, operators and evolvers, part of the GA framework.
+ */
+ 
 #ifndef Beagle_GA_BitString_hpp
 #define Beagle_GA_BitString_hpp
 
@@ -53,9 +59,9 @@ namespace GA {
 
 /*!
  *  \class BitString beagle/GA/BitString.hpp "beagle/GA/BitString.hpp"
- *  \brief The GA genotype class, a bit string.
+ *  \brief Bit string GA genotype class.
  *  \ingroup GAF
- *  \ingroup GAPop
+ *  \ingroup GABS
  */
 class BitString : public Genotype, public std::vector<bool> {
 

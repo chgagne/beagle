@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/09/18 15:55:25 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/10/16 14:46:54 $
  */
 
 #include <cmath>
@@ -65,10 +65,10 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
                                                   Context& ioContext) const
 {
   outStats.clear();
-  outStats.clearItems();                                 
+  outStats.clearItems();
   outStats.addItem("processed", ioContext.getProcessedDeme());
   outStats.addItem("total-processed", ioContext.getTotalProcessedDeme());
-                                                    
+
   if(ioDeme.size() == 0) {
     outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                  ioContext.getGeneration(), 0, true);
@@ -83,10 +83,24 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
 
   const FitnessSimple::Handle lFirstIndivFitness =
     castHandleT<FitnessSimple>(ioDeme[0]->getFitness());
+
+  if(ioDeme.size() == 1) {
+    outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+                                 ioContext.getGeneration(), 1, true);
+    outStats.resize(1);
+    outStats.back().mId  = "fitness";
+    outStats.back().mAvg = lFirstIndivFitness->getValue();
+    outStats.back().mStd = 0.0;
+    outStats.back().mMax = lFirstIndivFitness->getValue();
+    outStats.back().mMin = lFirstIndivFitness->getValue();
+    return;
+  }
+    
   double lSum = (double)lFirstIndivFitness->getValue();
   double lPow2Sum = pow2Of<double>((double)lFirstIndivFitness->getValue());
   double lMax = lFirstIndivFitness->getValue();
   double lMin = lFirstIndivFitness->getValue();
+  
   for(unsigned int i=1; i<ioDeme.size(); i++) {
     const FitnessSimple::Handle lIndivFitness =
       castHandleT<FitnessSimple>(ioDeme[i]->getFitness());
@@ -111,5 +125,7 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
   outStats.back().mMax = lMax;
   outStats.back().mMin = lMin;
 }
+
+                                                    
 
 

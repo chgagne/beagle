@@ -79,6 +79,9 @@ LIBTOOL = @LIBTOOL@
 LN_S = @LN_S@
 OBJDUMP = @OBJDUMP@
 PACKAGE = @PACKAGE@
+PTHREAD_CC = @PTHREAD_CC@
+PTHREAD_CFLAGS = @PTHREAD_CFLAGS@
+PTHREAD_LIBS = @PTHREAD_LIBS@
 RANLIB = @RANLIB@
 STRIP = @STRIP@
 VERSION = @VERSION@
@@ -107,6 +110,8 @@ Exception.cpp \
 Fitness.cpp \
 FitnessSimple.cpp \
 FitnessSimpleMin.cpp \
+FitnessMultiObj.cpp \
+FitnessMultiObjMin.cpp \
 GenerationalOp.cpp \
 Genotype.cpp \
 HallOfFame.cpp \
@@ -127,9 +132,13 @@ MilestoneWriteOp.cpp \
 MuCommaLambdaOp.cpp \
 MuPlusLambdaOp.cpp \
 MutationOp.cpp \
+NPGA2Op.cpp \
+NSGA2Op.cpp \
 Object.cpp \
 ObjectException.cpp \
 Operator.cpp \
+ParetoFrontHOF.cpp \
+ParetoFrontCalculateOp.cpp \
 Randomizer.cpp \
 RandomizerMersenne.cpp \
 RandomizerNR.cpp \
@@ -142,13 +151,17 @@ SelectRandomOp.cpp \
 SelectRouletteOp.cpp \
 SelectTournamentOp.cpp \
 StatsCalculateOp.cpp \
+StatsCalcFitnessMultiObjOp.cpp \
 StatsCalcFitnessSimpleOp.cpp \
 Stats.cpp \
 SteadyStateOp.cpp \
 System.cpp \
 TargetedException.cpp \
 TerminationOp.cpp \
+TermMaxEvalsOp.cpp \
+TermMaxFitnessOp.cpp \
 TermMaxGenOp.cpp \
+TermMinFitnessOp.cpp \
 Tokenizer.cpp \
 ValidationException.cpp \
 Vivarium.cpp \
@@ -169,19 +182,22 @@ am_libbeagle_la_OBJECTS = Allocator.lo AssertException.lo \
 	ConfigurationDumper.lo Container.lo ContainerAllocator.lo \
 	Context.lo CrossoverOp.lo Deme.lo DemeAlloc.lo EvaluationOp.lo \
 	Evolver.lo Exception.lo Fitness.lo FitnessSimple.lo \
-	FitnessSimpleMin.lo GenerationalOp.lo Genotype.lo HallOfFame.lo \
-	IfThenElseOp.lo Individual.lo IndividualAlloc.lo \
-	InitializationOp.lo IntegerVector.lo InternalException.lo \
-	IOException.lo Logger.lo LoggerXML.lo Map.lo MigrationOp.lo \
-	MigrationRandomRingOp.lo MilestoneReadOp.lo MilestoneWriteOp.lo \
-	MuCommaLambdaOp.lo MuPlusLambdaOp.lo MutationOp.lo Object.lo \
-	ObjectException.lo Operator.lo Randomizer.lo \
-	RandomizerMersenne.lo RandomizerNR.lo Register.lo \
-	RegisterReadOp.lo ReplacementStrategyOp.lo RunTimeException.lo \
-	SelectionOp.lo SelectRandomOp.lo SelectRouletteOp.lo \
-	SelectTournamentOp.lo StatsCalculateOp.lo \
+	FitnessSimpleMin.lo FitnessMultiObj.lo FitnessMultiObjMin.lo \
+	GenerationalOp.lo Genotype.lo HallOfFame.lo IfThenElseOp.lo \
+	Individual.lo IndividualAlloc.lo InitializationOp.lo \
+	IntegerVector.lo InternalException.lo IOException.lo Logger.lo \
+	LoggerXML.lo Map.lo MigrationOp.lo MigrationRandomRingOp.lo \
+	MilestoneReadOp.lo MilestoneWriteOp.lo MuCommaLambdaOp.lo \
+	MuPlusLambdaOp.lo MutationOp.lo NPGA2Op.lo NSGA2Op.lo Object.lo \
+	ObjectException.lo Operator.lo ParetoFrontHOF.lo \
+	ParetoFrontCalculateOp.lo Randomizer.lo RandomizerMersenne.lo \
+	RandomizerNR.lo Register.lo RegisterReadOp.lo \
+	ReplacementStrategyOp.lo RunTimeException.lo SelectionOp.lo \
+	SelectRandomOp.lo SelectRouletteOp.lo SelectTournamentOp.lo \
+	StatsCalculateOp.lo StatsCalcFitnessMultiObjOp.lo \
 	StatsCalcFitnessSimpleOp.lo Stats.lo SteadyStateOp.lo System.lo \
-	TargetedException.lo TerminationOp.lo TermMaxGenOp.lo \
+	TargetedException.lo TerminationOp.lo TermMaxEvalsOp.lo \
+	TermMaxFitnessOp.lo TermMaxGenOp.lo TermMinFitnessOp.lo \
 	Tokenizer.lo ValidationException.lo Vivarium.lo \
 	VivariumAlloc.lo XMLNode.lo XMLParser.lo XMLStreamer.lo
 libbeagle_la_OBJECTS = $(am_libbeagle_la_OBJECTS)
@@ -206,6 +222,8 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/EvaluationOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Evolver.Plo ./$(DEPDIR)/Exception.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Fitness.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/FitnessMultiObj.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/FitnessMultiObjMin.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/FitnessSimple.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/FitnessSimpleMin.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/GenerationalOp.Plo \
@@ -224,9 +242,13 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/MilestoneWriteOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MuCommaLambdaOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MuPlusLambdaOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/MutationOp.Plo ./$(DEPDIR)/Object.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MutationOp.Plo ./$(DEPDIR)/NPGA2Op.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/NSGA2Op.Plo ./$(DEPDIR)/Object.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ObjectException.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/Operator.Plo ./$(DEPDIR)/Randomizer.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Operator.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/ParetoFrontCalculateOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/ParetoFrontHOF.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Randomizer.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/RandomizerMersenne.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/RandomizerNR.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Register.Plo \
@@ -237,12 +259,16 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/SelectRouletteOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/SelectTournamentOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/SelectionOp.Plo ./$(DEPDIR)/Stats.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/StatsCalcFitnessMultiObjOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/StatsCalcFitnessSimpleOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/StatsCalculateOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/SteadyStateOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/System.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/TargetedException.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/TermMaxEvalsOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/TermMaxFitnessOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/TermMaxGenOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/TermMinFitnessOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/TerminationOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Tokenizer.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ValidationException.Plo \
@@ -325,6 +351,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Evolver.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Exception.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Fitness.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessMultiObj.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessMultiObjMin.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessSimple.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessSimpleMin.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/GenerationalOp.Plo@am__quote@
@@ -347,9 +375,13 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MuCommaLambdaOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MuPlusLambdaOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/NPGA2Op.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/NSGA2Op.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Object.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ObjectException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Operator.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ParetoFrontCalculateOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ParetoFrontHOF.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Randomizer.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/RandomizerMersenne.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/RandomizerNR.Plo@am__quote@
@@ -362,12 +394,16 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SelectTournamentOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SelectionOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Stats.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StatsCalcFitnessMultiObjOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StatsCalcFitnessSimpleOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StatsCalculateOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SteadyStateOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/System.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TargetedException.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TermMaxEvalsOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TermMaxFitnessOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TermMaxGenOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TermMinFitnessOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TerminationOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Tokenizer.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ValidationException.Plo@am__quote@

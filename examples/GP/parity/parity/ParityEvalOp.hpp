@@ -29,8 +29,8 @@
  *  \brief  Definition of the type ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/23 15:09:48 $
  */
 
 /*!
@@ -57,26 +57,11 @@
  *  \par Fitness cases
  *  All the \f$2^6 = 64\f$ combinations of the six input Booleans.
  *
- *  \par Hits
- *  Number of correct outputs obtained over the 64 fitness cases.
- *
- *  \par Raw fitness
- *  Ignored (always 0).
- *
- *  \par Standardized fitness
- *  Rate of correct outputs obtained over the 32 fitness cases where
- *  the desired output was 0.
- *
- *  \par Adjusted fitness
- *  Rate of correct outputs obtained over the 32 fitness cases where
- *  the desired output was 1.
- *
- *  \par Normalized fitness
+ *  \par Fitness
  *  Rate of correct outputs obtained over all the 64 fitness cases.
  *
  *  \par Stopping criteria
- *  When the best individual scores 64 hits or when the evolution reaches
- *  the maximum number of generations.
+ *  When the evolution reaches the maximum number of generations.
  *
  *  \par Reference
  *  John R. Koza, "Genetic Programming II: Automatic Discovery of Reusable

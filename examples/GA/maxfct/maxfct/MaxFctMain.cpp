@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/10/29 21:21:15 $
  */
 
 #include <cstdlib>
@@ -62,10 +62,11 @@ int main(int argc, char** argv) {
     // 2. Build the system.
     System::Handle lSystem = new System;
     // 3. Build evaluation operator.
-    EvaluationOp::Handle lEvalOp = new MaxFctEvalOp(lEncodingOfX);
-    // 4. Instanciate the evolver and the vivarium.
-    Evolver::Handle lEvolver = new GA::Evolver(lEvalOp, lEncodingOfGene);
-    Vivarium::Handle lVivarium = new GA::Vivarium;
+    MaxFctEvalOp::Handle lEvalOp = new MaxFctEvalOp(lEncodingOfX);
+    // 4. Instanciate the evolver and the vivarium for bit string GA population.
+    GA::BitString::Alloc::Handle lBSAlloc = new GA::BitString::Alloc;
+    Vivarium::Handle lVivarium = new Vivarium(lBSAlloc);
+    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lEncodingOfGene);
     // 5. Initialize the evolver and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);
     lEvolver->evolve(lVivarium);

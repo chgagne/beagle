@@ -29,8 +29,8 @@
  *  \brief  Definition of the class SelectRandomOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2003/09/22 20:56:05 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
  
 #ifndef Beagle_SelectRandomOp_hpp

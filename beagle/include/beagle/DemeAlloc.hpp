@@ -29,8 +29,8 @@
  *  \brief  Definition of the class DemeAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/09/24 15:38:13 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/12/09 19:54:40 $
  */
 
 #ifndef Beagle_DemeAlloc_hpp
@@ -51,6 +51,7 @@
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/Genotype.hpp"
+#include "beagle/HallOfFame.hpp"
 
 namespace Beagle {
 
@@ -85,8 +86,10 @@ public:
   typedef ContainerT<DemeAlloc,DemeAllocBaseType::Bag>
           Bag;
 
-  explicit DemeAlloc(Stats::Alloc::Handle inStatsAlloc,
-                     Individual::Alloc::Handle inIndividualAlloc=NULL);
+  explicit DemeAlloc(Individual::Alloc::Handle inIndividualAlloc=NULL);
+  explicit DemeAlloc(Individual::Alloc::Handle inIndividualAlloc,
+                     Stats::Alloc::Handle inStatsAlloc,
+                     HallOfFame::Alloc::Handle inHOFAlloc);
   virtual ~DemeAlloc() { }
 
   virtual Object*    allocate() const;
@@ -95,6 +98,33 @@ public:
   virtual void       copy(Object& outCopyObj, const Object& inOrigObj) const;
   virtual void       copyData(Container& outCopyContainer, const Container& inOrigContainer) const;
 
+  /*!
+   *  \brief Get the hall-of-fame allocator of the deme.
+   *  \return Hall-of-fame allocator.
+   */
+  inline const HallOfFame::Alloc::Handle getHallOfFameAlloc() const
+  {
+    return mHOFAlloc;
+  }
+
+  /*!
+   *  \brief Get the hall-of-fame allocator of the deme.
+   *  \return Hall-of-fame allocator.
+   */
+  inline HallOfFame::Alloc::Handle getHallOfFameAlloc()
+  {
+    return mHOFAlloc;
+  }
+
+  /*!
+   *  \brief Set the hall-of-fame allocator of the deme.
+   *  \param inHOFAlloc Hall-of-fame allocator.
+   */
+  inline void setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)
+  {
+    mHOFAlloc = inHOFAlloc;
+  }
+  
   /*!
    *  \brief Get the statistics allocator of the deme.
    *  \return Statistics allocator.
@@ -150,10 +180,8 @@ public:
   }
 
 protected:
-  Stats::Alloc::Handle mStatsAlloc;  //!< Statistics allocator.
-
-public:
-  DemeAlloc();  // Prohibited constructor!
+  HallOfFame::Alloc::Handle mHOFAlloc;    //!< Hall-of-fame allocator.
+  Stats::Alloc::Handle      mStatsAlloc;  //!< Statistics allocator.
 
 };
 

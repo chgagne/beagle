@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the GA specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/09/18 15:55:13 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/12/09 21:37:45 $
  */
 
 /*!
@@ -42,6 +42,16 @@
 /*!
  *  \defgroup GAF GA Framework
  *  \brief Specialized framework for genetic algorithms.
+ *
+ *  Genetic algorithm framework encompass all the vector-based representations of
+ *  fixed and variable length. This actually includes three representations:
+ *  classical bitstring GA, real-valued GA and evolution strategy (even if historically
+ *  this is a distinct EC flavor). Several generic crossover operators are defined as
+ *  template, with class instantiation for the three actual representations. An evolver is
+ *  also defined for each representation. The framework is defined to be the futur repository
+ *  of linear EC representation, except those related to linear GP, which will belong to a different
+ *  framework.
+ *
  */
 
 #ifndef Beagle_GA_hpp
@@ -55,14 +65,29 @@
 // GA framework
 
 #include "beagle/GA/BitString.hpp"
-#include "beagle/GA/Individual.hpp"
-#include "beagle/GA/Deme.hpp"
-#include "beagle/GA/Vivarium.hpp"
-#include "beagle/GA/InitializationOp.hpp"
-#include "beagle/GA/CrossoverOp.hpp"
-#include "beagle/GA/EvaluationOp.hpp"
-#include "beagle/GA/MutationOp.hpp"
-#include "beagle/GA/Evolver.hpp"
+#include "beagle/GA/FloatVector.hpp"
+#include "beagle/GA/ESVector.hpp"
+#include "beagle/GA/CrossoverBlendFltVecOp.hpp"
+#include "beagle/GA/CrossoverOnePointBitStrOp.hpp"
+#include "beagle/GA/CrossoverOnePointESVecOp.hpp"
+#include "beagle/GA/CrossoverOnePointFltVecOp.hpp"
+#include "beagle/GA/CrossoverOnePointOpT.hpp"
+#include "beagle/GA/CrossoverTwoPointsBitStrOp.hpp"
+#include "beagle/GA/CrossoverTwoPointsESVecOp.hpp"
+#include "beagle/GA/CrossoverTwoPointsFltVecOp.hpp"
+#include "beagle/GA/CrossoverTwoPointsOpT.hpp"
+#include "beagle/GA/CrossoverUniformBitStrOp.hpp"
+#include "beagle/GA/CrossoverUniformFltVecOp.hpp"
+#include "beagle/GA/CrossoverUniformOpT.hpp"
+#include "beagle/GA/InitBitStrOp.hpp"
+#include "beagle/GA/InitESVecOp.hpp"
+#include "beagle/GA/InitFltVecOp.hpp"
+#include "beagle/GA/MutationFlipBitStrOp.hpp"
+#include "beagle/GA/MutationGaussianFltVecOp.hpp"
+#include "beagle/GA/MutationESVecOp.hpp"
+#include "beagle/GA/EvolverBitString.hpp"
+#include "beagle/GA/EvolverES.hpp"
+#include "beagle/GA/EvolverFloatVector.hpp"
 
 #endif // Beagle_GA_hpp
 

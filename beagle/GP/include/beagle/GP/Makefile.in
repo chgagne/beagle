@@ -79,6 +79,9 @@ LIBTOOL = @LIBTOOL@
 LN_S = @LN_S@
 OBJDUMP = @OBJDUMP@
 PACKAGE = @PACKAGE@
+PTHREAD_CC = @PTHREAD_CC@
+PTHREAD_CFLAGS = @PTHREAD_CFLAGS@
+PTHREAD_LIBS = @PTHREAD_LIBS@
 RANLIB = @RANLIB@
 STRIP = @STRIP@
 VERSION = @VERSION@
@@ -130,6 +133,7 @@ PrimitiveSet.hpp \
 PrimitiveSuperSet.hpp \
 Sin.hpp \
 StatsCalcFitnessKozaOp.hpp \
+StatsCalcFitnessSimpleOp.hpp \
 SubtractT.hpp \
 System.hpp \
 TermMaxHitsOp.hpp \

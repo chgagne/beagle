@@ -29,8 +29,8 @@
  *  \brief  Definition of the class VivariumAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/09/24 15:38:14 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/12/09 19:54:41 $
  */
 
 #ifndef Beagle_VivariumAlloc_hpp
@@ -52,6 +52,7 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/ContainerAllocatorT.hpp"
+#include "beagle/HallOfFame.hpp"
 
 
 namespace Beagle {
@@ -87,8 +88,10 @@ public:
   typedef ContainerT<VivariumAlloc,VivariumAllocBaseType::Bag>
           Bag;
 
-  explicit VivariumAlloc(Stats::Alloc::Handle inStatsAlloc,
-                         Deme::Alloc::Handle  inDemeAlloc=NULL);
+  explicit VivariumAlloc(Deme::Alloc::Handle inDemeAlloc=NULL);
+  explicit VivariumAlloc(Deme::Alloc::Handle inDemeAlloc,
+                         Stats::Alloc::Handle inStatsAlloc,
+                         HallOfFame::Alloc::Handle inHOFAlloc);
   virtual ~VivariumAlloc() { }
 
   virtual Object*    allocate() const;
@@ -97,6 +100,33 @@ public:
   virtual void       copy(Object& outCopyObj, const Object& inOrigObj) const;
   virtual void       copyData(Container& outCopyContainer, const Container& inOrigContainer) const;
 
+  /*!
+   *  \brief Get the hall-of-fame allocator of the vivarium.
+   *  \return Hall-of-fame allocator.
+   */
+  inline const HallOfFame::Alloc::Handle getHallOfFameAlloc() const
+  {
+    return mHOFAlloc;
+  }
+
+  /*!
+   *  \brief Get the hall-of-fame allocator of the vivarium.
+   *  \return Hall-of-fame allocator.
+   */
+  inline HallOfFame::Alloc::Handle getHallOfFameAlloc()
+  {
+    return mHOFAlloc;
+  }
+
+  /*!
+   *  \brief Set the hall-of-fame allocator of the vivarium.
+   *  \param inHOFAlloc Hall-of-fame allocator.
+   */
+  inline void setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)
+  {
+    mHOFAlloc = inHOFAlloc;
+  }
+  
   /*!
    *  \brief Get the statistics allocator of the vivarium.
    *  \return Statistics allocator.
@@ -152,10 +182,8 @@ public:
   }
 
 protected:
-  Stats::Alloc::Handle mStatsAlloc;  //!< Statistics allocator.
-
-public:
-  VivariumAlloc();  // Prohibited constructor!
+  HallOfFame::Alloc::Handle mHOFAlloc;    //!< Hall-of-fame allocator.
+  Stats::Alloc::Handle      mStatsAlloc;  //!< Statistics allocator.
 
 };
 

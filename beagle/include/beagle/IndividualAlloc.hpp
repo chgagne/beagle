@@ -29,8 +29,8 @@
  *  \brief  Definition of the class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2003/09/24 15:38:13 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/29 20:22:57 $
  */
 
 #ifndef Beagle_IndividualAlloc_hpp
@@ -83,8 +83,9 @@ public:
   typedef ContainerT<IndividualAlloc,IndividualAllocBaseType::Bag>
           Bag;
 
-  explicit IndividualAlloc(Fitness::Alloc::Handle  inFitnessAlloc,
-                           Genotype::Alloc::Handle inGenotypeAlloc=NULL);
+  explicit IndividualAlloc(Genotype::Alloc::Handle inGenotypeAlloc=NULL);
+  explicit IndividualAlloc(Genotype::Alloc::Handle inGenotypeAlloc,
+                           Fitness::Alloc::Handle inFitnessAlloc);
   virtual ~IndividualAlloc() { }
 
   virtual Object*    allocate() const;
@@ -149,9 +150,6 @@ public:
 
 protected:
   Fitness::Alloc::Handle mFitnessAlloc;  //!< Fitness allocator.
-
-public:
-  IndividualAlloc();  // Prohibited constructor!
 
 };
 

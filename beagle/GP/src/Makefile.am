@@ -37,6 +37,7 @@ PrimitiveSet.cpp \
 PrimitiveSuperSet.cpp \
 Sin.cpp \
 StatsCalcFitnessKozaOp.cpp \
+StatsCalcFitnessSimpleOp.cpp \
 System.cpp \
 TermMaxHitsOp.cpp \
 Tree.cpp \

@@ -29,8 +29,8 @@
  *  \brief  Source code of class DemeAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/11/09 00:46:32 $
  */
 
 #include "beagle/DemeAlloc.hpp"
@@ -44,22 +44,27 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of DemeAlloc prohibited!
+ *  \brief Constructor of deme allocator from an individual allocator.
+ *  \param inIndividualAlloc Type allocator given to the individual allocated.
  */
-DemeAlloc::DemeAlloc()
-{
-  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of DemeAlloc!");
-}
+DemeAlloc::DemeAlloc(Individual::Alloc::Handle inIndividualAlloc) :
+  DemeAllocBaseType(inIndividualAlloc),
+  mHOFAlloc(new HallOfFame::Alloc),
+  mStatsAlloc(new Stats::Alloc)
+{ }
 
 
 /*!
- *  \brief Constructor of deme allocator.
- *  \param inStatsAlloc Statistics type allocator.
+ *  \brief Constructor of deme allocator from an individual allocator and a statistics allocator.
  *  \param inIndividualAlloc Type allocator given to the individual allocated.
+ *  \param inStatsAlloc Statistics type allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
  */
-DemeAlloc::DemeAlloc(Stats::Alloc::Handle inStatsAlloc,
-                     Individual::Alloc::Handle inIndividualAlloc) :
+DemeAlloc::DemeAlloc(Individual::Alloc::Handle inIndividualAlloc,
+                     Stats::Alloc::Handle inStatsAlloc,
+                     HallOfFame::Alloc::Handle inHOFAlloc) :
   DemeAllocBaseType(inIndividualAlloc),
+  mHOFAlloc(inHOFAlloc),
   mStatsAlloc(inStatsAlloc)
 { }
 
@@ -71,11 +76,13 @@ DemeAlloc::DemeAlloc(Stats::Alloc::Handle inStatsAlloc,
 Object* DemeAlloc::allocate() const
 {
 #ifndef BEAGLE_NDEBUG
-  Deme* lDeme = new Deme(mStatsAlloc, castHandleT<Individual::Alloc>(mContainerTypeAlloc));
+  Deme* lDeme = new Deme(castHandleT<Individual::Alloc>(mContainerTypeAlloc),
+                         mStatsAlloc, mHOFAlloc);
   if(!lDeme) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lDeme;
 #else // BEAGLE_NDEBUG
-  return new Deme(mStatsAlloc, castHandleT<Individual::Alloc>(mContainerTypeAlloc));
+  return new Deme(castHandleT<Individual::Alloc>(mContainerTypeAlloc),
+                  mStatsAlloc, mHOFAlloc);
 #endif // BEAGLE_NDEBUG
 }
 
@@ -112,13 +119,15 @@ Container* DemeAlloc::cloneData(const Container& inOrigContainer) const
 {
 #ifndef BEAGLE_NDEBUG
   const Deme& lOrigIndiv = castObjectT<const Deme&>(inOrigContainer);
-  Deme* lDeme = new Deme(mStatsAlloc, castHandleT<Individual::Alloc>(mContainerTypeAlloc));
+  Deme* lDeme = new Deme(castHandleT<Individual::Alloc>(mContainerTypeAlloc),
+                         mStatsAlloc, mHOFAlloc);
   if(!lDeme) throw Beagle_InternalExceptionM("Out-of-memory!");
   lDeme->copyData(lOrigIndiv);
   return lDeme;
 #else // BEAGLE_NDEBUG
   const Deme& lOrigIndiv = castObjectT<const Deme&>(inOrigContainer);
-  Deme* lDeme = new Deme(mStatsAlloc, castHandleT<Individual::Alloc>(mContainerTypeAlloc));
+  Deme* lDeme = new Deme(castHandleT<Individual::Alloc>(mContainerTypeAlloc),
+                         mStatsAlloc, mHOFAlloc);
   lDeme->copyData(lOrigIndiv);
   return lDeme;
 #endif // BEAGLE_NDEBUG

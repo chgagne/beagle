@@ -29,8 +29,8 @@
  *  \brief  Implementation of class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/09/22 20:56:06 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
  
 #include <ctime>

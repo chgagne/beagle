@@ -29,42 +29,68 @@
  *  \brief  Source code of class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2003/09/18 15:55:17 $
+ *  $Revision: 1.5 $
+ *  $Date: 2003/11/06 21:39:02 $
  */
 
 #include "beagle/GP/Deme.hpp"
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
-#include "beagle/GP/FitnessKoza.hpp"
+#include "beagle/FitnessSimple.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Contruct a deme.
+ *  \brief Construct a deme.
  *  \par Note:
  *    Use a default GP::Individual allocator to initialize the population.
  */
 GP::Deme::Deme() :
-  Beagle::Deme(new Stats::Alloc,
-               new GP::Individual::Alloc(new GP::FitnessKoza::Alloc,
-                                         new GP::Tree::Alloc))
+  Beagle::Deme(new GP::Individual::Alloc(new GP::Tree::Alloc))
 { }
 
 
 /*!
- *  \brief Contruct a deme.
- *  \param inStatsAlloc Statistics allocator.
+ *  \brief Construct a deme with a GP individual allocator.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
- *  \param inN Size of deme.
  */
-GP::Deme::Deme(Stats::Alloc::Handle inStatsAlloc,
-               GP::Individual::Alloc::Handle inIndividualAlloc,
-               unsigned int inN) :
-  Beagle::Deme(inStatsAlloc,inIndividualAlloc,inN)
+GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc) :
+  Beagle::Deme(inIndividualAlloc)
 { }
 
 
+/*!
+ *  \brief Construct a deme with a GP individual allocator and a statistics deme.
+ *  \param inIndividualAlloc Handle to the allocator of individuals.
+ *  \param inStatsAlloc Statistics allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
+ *  \param inN Size of deme.
+ */
+GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
+               Stats::Alloc::Handle inStatsAlloc,
+               HallOfFame::Alloc::Handle inHOFAlloc,
+               unsigned int inN) :
+  Beagle::Deme(inIndividualAlloc, inStatsAlloc, inHOFAlloc, inN)
+{ }
+
+
+/*!
+ *  \brief Construct a deme with a GP tree allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
+ */
+GP::Deme::Deme(GP::Tree::Alloc::Handle inGenotypeAlloc) :
+  Beagle::Deme(new GP::Individual::Alloc(inGenotypeAlloc))
+{ }
+
+
+/*!
+ *  \brief Construct a deme with a GP tree allocator and a fitness allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
+ *  \param inFitnessAlloc Fitness allocator.
+ */
+GP::Deme::Deme(GP::Tree::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFitnessAlloc) :
+  Beagle::Deme(new GP::Individual::Alloc(inGenotypeAlloc, inFitnessAlloc))
+{ }
 

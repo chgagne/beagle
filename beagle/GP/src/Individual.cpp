@@ -29,15 +29,15 @@
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/09/18 15:55:17 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/12/09 19:54:40 $
  */
 
 #include "beagle/ObjectException.hpp" 
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/Context.hpp"
-#include "beagle/GP/FitnessKoza.hpp"
+#include "beagle/FitnessSimple.hpp"
 #include "beagle/GP/Tree.hpp"
 
 using namespace Beagle;
@@ -46,35 +46,32 @@ using namespace Beagle;
 /*!
  *  \brief Contruct a GP individual.
  *  \par Note:
- *    Use a GP::KoxaFitness to allocate the fitness
- *    and a GP::Tree allocator to allocate the genotypes.
+ *    Use GP::Tree allocator to allocate the genotypes.
  */
 GP::Individual::Individual() :
-  Beagle::Individual(new GP::FitnessKoza::Alloc, new GP::Tree::Alloc)
+  Beagle::Individual(new GP::Tree::Alloc)
 { }
 
 
 /*!
- *  \brief Contruct a GP individual.
- *  \param inFitnessAlloc Fitness allocator.
- *  \par Note:
- *     Use a GP::Tree allocator to allocate the genotypes.
+ *  \brief Contruct a GP individual from a GP tree allocator.
+ *  \param inGenotypeAlloc Allocator of GP trees.
  */
-GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc) :
-  Beagle::Individual(inFitnessAlloc, new GP::Tree::Alloc)
+GP::Individual::Individual(GP::Tree::Alloc::Handle inGenotypeAlloc) :
+  Beagle::Individual(inGenotypeAlloc)
 { }
 
 
 /*!
- *  \brief Contruct a GP individual.
+ *  \brief Contruct a GP individual from a genotype allocator and a fitness allocator.
+ *  \param inGenotypeAlloc Allocator of GP trees.
  *  \param inFitnessAlloc Fitness allocator.
- *  \param inTreeAlloc Allocator of trees.
- *  \param inN Number of trees of the GP individual.
+ *  \param inN Number of genotypes of the GP individual.
  */
-GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                           GP::Tree::Alloc::Handle inTreeAlloc,
-                           unsigned int inN) :
-  Beagle::Individual(inFitnessAlloc,inTreeAlloc,inN)
+GP::Individual::Individual(GP::Tree::Alloc::Handle inGenotypeAlloc,
+                           Fitness::Alloc::Handle inFitnessAlloc,
+                           size_type inN) :
+  Beagle::Individual(inGenotypeAlloc, inFitnessAlloc, inN)
 { }
 
 

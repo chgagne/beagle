@@ -29,8 +29,8 @@
  *  \brief  Definition of the class StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/09/18 15:55:22 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/10/23 14:12:07 $
  */
 
 #ifndef Beagle_StatsCalcFitnessSimpleOp_hpp
@@ -60,7 +60,8 @@ namespace Beagle {
 /*!
  *  \class StatsCalcFitnessSimpleOp beagle/StatsCalcFitnessSimpleOp.hpp
  *     "beagle/StatsCalcFitnessSimpleOp.hpp"
- *  \brief Calculate statistics of a deme, for a generation, operator class.
+ *  \brief Calculate statistics of a deme operator class for individual fitness is of the
+ *     type FitnessSimple.
  *  \ingroup ECF
  *  \ingroup Op
  *  \ingroup FitStats
@@ -88,4 +89,4 @@ public:
 
 }
 
-#endif // Beagle_StatsCalcFitnessSimpleOp.cpp_hpp
+#endif // Beagle_StatsCalcFitnessSimpleOp_hpp

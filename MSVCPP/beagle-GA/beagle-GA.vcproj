@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding = "Windows-1252"?>
+<?xml version="1.0" encoding="Windows-1252"?>
 <VisualStudioProject
 	ProjectType="Visual C++"
-	Version="7.00"
+	Version="7.10"
 	Name="beagle-GA"
 	ProjectGUID="{FE66E3C2-C905-4BB9-908E-08B10CDCDE1F}"
 	Keyword="Win32Proj">
@@ -23,7 +23,7 @@
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
-				RuntimeLibrary="5"
+				RuntimeLibrary="1"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
@@ -47,6 +47,12 @@
 				Name="VCResourceCompilerTool"/>
 			<Tool
 				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
 		</Configuration>
 		<Configuration
 			Name="Release|Win32"
@@ -62,7 +68,7 @@
 				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
-				RuntimeLibrary="4"
+				RuntimeLibrary="0"
 				EnableFunctionLevelLinking="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
@@ -87,72 +93,137 @@
 				Name="VCResourceCompilerTool"/>
 			<Tool
 				Name="VCWebServiceProxyGeneratorTool"/>
+			<Tool
+				Name="VCXMLDataGeneratorTool"/>
+			<Tool
+				Name="VCManagedWrapperGeneratorTool"/>
+			<Tool
+				Name="VCAuxiliaryManagedWrapperGeneratorTool"/>
 		</Configuration>
 	</Configurations>
+	<References>
+	</References>
 	<Files>
 		<Filter
 			Name="Source Files"
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm">
 			<File
-				RelativePath="..\..\beagle\GA\src\BitString.cpp">
+				RelativePath="..\..\beagle\Ga\src\BitString.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\CrossoverOp.cpp">
+				RelativePath="..\..\beagle\Ga\src\CrossoverBlendFltVecOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\Deme.cpp">
+				RelativePath="..\..\beagle\Ga\src\ESVector.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\EvaluationOp.cpp">
+				RelativePath="..\..\beagle\Ga\src\EvolverBitString.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\Evolver.cpp">
+				RelativePath="..\..\beagle\Ga\src\EvolverES.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\Individual.cpp">
+				RelativePath="..\..\beagle\Ga\src\EvolverFloatVector.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\InitializationOp.cpp">
+				RelativePath="..\..\beagle\Ga\src\FloatVector.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\MutationOp.cpp">
+				RelativePath="..\..\beagle\Ga\src\InitBitStrOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\Vivarium.cpp">
+				RelativePath="..\..\beagle\Ga\src\InitESVecOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\InitFltVecOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\MutationESVecOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\MutationFlipBitStrOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\MutationGaussianFltVecOp.cpp">
 			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
 			Filter="h;hpp;hxx;hm;inl;inc">
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\BitString.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\BitString.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\CrossoverOp.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverBlendFltVecOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\Deme.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointBitStrOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\EvaluationOp.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointESVecOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\Evolver.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointFltVecOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointOpT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\Individual.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverTwoPointsBitStrOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\InitializationOp.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverTwoPointsESVecOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\MutationOp.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverTwoPointsFltVecOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\Vivarium.hpp">
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverTwoPointsOpT.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverUniformBitStrOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverUniformESVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverUniformFltVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverUniformOpT.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\ESVector.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\EvolverBitString.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\EvolverES.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\EvolverFloatVector.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\FloatVector.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitBitStrOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitESVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitFltVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MutationESVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MutationFlipBitStrOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MutationGaussianFltVecOp.hpp">
 			</File>
 		</Filter>
 	</Files>

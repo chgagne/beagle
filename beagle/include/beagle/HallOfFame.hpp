@@ -29,8 +29,8 @@
  *  \brief  Definition of the class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/09/24 15:38:13 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/11/06 21:39:03 $
  */
 
 #ifndef Beagle_HallOfFame_hpp
@@ -47,6 +47,7 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Individual.hpp"
+#include "beagle/IndividualAlloc.hpp"
 #include "beagle/Logger.hpp"
 
 namespace Beagle {
@@ -86,7 +87,7 @@ public:
   };
 
   //! HallOfFame allocator type.
-  typedef AllocatorT<HallOfFame,Object::Handle>
+  typedef AllocatorT<HallOfFame,Object::Alloc>
           Alloc;
   //! HallOfFame handle type.
   typedef PointerT<HallOfFame,Object::Handle>
@@ -148,6 +149,15 @@ public:
   inline Individual::Alloc::Handle getIndivAlloc()
   {
     return mIndivAllocator;
+  }
+
+  /*!
+   *  \brief  Set the allocator of the individuals contained in the hall-of-fame.
+   *  \param inIndivAlloc Handle to the individuals allocator.
+   */
+  inline void setIndivAlloc(Individual::Alloc::Handle inIndivAlloc)
+  {
+    mIndivAllocator = inIndivAlloc;
   }
   
   /*!

@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.27 $
- *  $Date: 2003/09/24 15:38:12 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/11/09 00:46:31 $
  */
 
 #include <cmath>
@@ -85,7 +85,7 @@ void GP::TermMaxHitsOp::initialize(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Read an max hits termination operator from an input stream.
+ *  \brief Read a max hits termination operator from an input stream.
  *  \param inNode XML node from which the operator is read.
  *  \param inOpMap Operator map to use to read operator.
  *  \throw IOException If a reading error occurs.

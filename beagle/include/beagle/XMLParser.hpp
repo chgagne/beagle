@@ -29,8 +29,8 @@
  *  \brief  Definition of class XMLParser.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.6 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/07 16:44:03 $
  */
 
 /*!
@@ -156,7 +156,7 @@ public:
   /*!
    *  \return Parse tree root node.
    */
-  XMLNode::Handle XMLParser::getRootNode() const
+  XMLNode::Handle getRootNode() const
   {
     return mRoot;
   }

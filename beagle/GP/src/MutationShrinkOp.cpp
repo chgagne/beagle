@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.35 $
- *  $Date: 2003/09/18 15:55:18 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include <algorithm>
@@ -78,7 +78,7 @@ void GP::MutationShrinkOp::initialize(Beagle::System& ioSystem)
     lLongDescrip += "or more arguments) with one of his child node. This erases ";
     lLongDescrip += "the chosen node and the other child nodes.";
     Register::Description lProbaDescription(
-      "Individual shrink mutation proba.",
+      "Individual shrink mutation prob.",
       "Float",
       "0.05",
       lLongDescrip

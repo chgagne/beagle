@@ -29,8 +29,8 @@
  *  \brief  Definition of LessThan primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/09/18 15:55:27 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:57 $
  */
 
 #ifndef LessThan_hpp

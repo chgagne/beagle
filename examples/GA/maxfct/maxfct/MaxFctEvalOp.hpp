@@ -29,8 +29,8 @@
  *  \brief  Definition of the type MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/28 19:45:37 $
  */
 
 /*!
@@ -65,24 +65,24 @@
  *  \brief The individual evaluation class operator for the problem of function maximisation.
  *  \ingroup MaxFct
  */
-class MaxFctEvalOp : public Beagle::GA::EvaluationOp {
+class MaxFctEvalOp : public Beagle::EvaluationOp {
 
 public:
 
   //! MaxFctEvalOp allocator type.
-  typedef Beagle::AllocatorT<MaxFctEvalOp,Beagle::GA::EvaluationOp::Alloc>
+  typedef Beagle::AllocatorT<MaxFctEvalOp,Beagle::EvaluationOp::Alloc>
           Alloc;
   //!< MaxFctEvalOp handle type.
-  typedef Beagle::PointerT<MaxFctEvalOp,Beagle::GA::EvaluationOp::Handle>
+  typedef Beagle::PointerT<MaxFctEvalOp,Beagle::EvaluationOp::Handle>
           Handle;
   //!< MaxFctEvalOp bag type.
-  typedef Beagle::ContainerT<MaxFctEvalOp,Beagle::GA::EvaluationOp::Bag>
+  typedef Beagle::ContainerT<MaxFctEvalOp,Beagle::EvaluationOp::Bag>
           Bag;
 
   explicit MaxFctEvalOp(Beagle::IntegerVector inEncoding=Beagle::IntegerVector(5,25),
                         std::string inName="MaxFctEvalOp");
 
-  virtual Beagle::Fitness::Handle evaluate(Beagle::GA::Individual& inIndividual,
+  virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context& ioContext);
 
 protected:

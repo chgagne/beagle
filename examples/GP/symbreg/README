@@ -12,10 +12,9 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 Getting started
 ===============
 
-  Binary 'symbreg' (and 'symbreg-debug) uses a generational evolver while 
-  'symbregss' (and 'symbreg-debug') uses a steady-state model. Usage options 
-  of all binaries is described by executing them with command-line argument 
-  '-OBusage'. The detailed help can also be obtained with argument '-OBhelp'.
+  Example is compiled in binary 'symbreg'. Usage options is described by
+  executing it with command-line argument '-OBusage'. The detailed help can
+  also be obtained with argument '-OBhelp'.
 
 Objective
 =========
@@ -29,7 +28,7 @@ Terminal set
 
   X (the independent variable)
   PI
-  Ephemeral constants randomly generated in [-1,1]
+  Ephemeral constants randomly generated in $[-1,1]$
 
 Function set
 ============
@@ -49,37 +48,16 @@ Fitness cases
   The given sample of 20 data points $(x_i,y_i)$, randomly chosen within
   interval [-1,1].
 
-Hits
-====
+Fitness
+=======
 
-  Number of fitness cases for which the value of the dependent variable
-  produced by the program comes within 0.01 of target value $y_i$.
-
-Raw fitness
-===========
-
-  The sum of the square error over all fitness cases.
-
-Standardized fitness
-====================
-
-  The Mean Square Error (MSE) over all fitness cases.
-
-Adjusted fitness
-================
-
-  The Root Mean Square Error (RMSE) over all fitness cases.
-
-Normalized fitness
-==================
-
-  $\frac{1.}{1.+RMSE}$ where RMSE is the Root Mean Square Error.
+  $\frac{1.}{1.+RMSE}$ where RMSE is the Root Mean Square Error on the 
+  fitness cases.
 
 Stopping criteria
 =================
 
-  When the best individual scores 20 hits or when the evolution reaches
-  the maximum number of generations.
+  When the evolution reaches the maximum number of generations.
 
 Reference
 =========

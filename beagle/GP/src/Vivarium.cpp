@@ -29,14 +29,14 @@
  *  \brief  Source code of class GP::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/09/18 15:55:19 $
+ *  $Revision: 1.5 $
+ *  $Date: 2003/11/06 21:39:03 $
  */
 
 #include "beagle/GP/Vivarium.hpp"
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/Individual.hpp"
-#include "beagle/GP/FitnessKoza.hpp"
+#include "beagle/FitnessSimple.hpp"
 #include "beagle/GP/Deme.hpp"
 #include "beagle/GP/Context.hpp"
 
@@ -47,23 +47,50 @@ using namespace Beagle;
  *  \brief Contruct a vivarium instanciated for standard GP.
  */
 GP::Vivarium::Vivarium() :
-  Beagle::Vivarium(new Stats::Alloc,
-                   new GP::Deme::Alloc(new Stats::Alloc,
-                                       new GP::Individual::Alloc(new GP::FitnessKoza::Alloc,
-                                                                 new GP::Tree::Alloc)), 0)
+  Beagle::Vivarium(new GP::Deme::Alloc(new GP::Individual::Alloc(new GP::Tree::Alloc)))
 { }
 
 
 /*!
- *  \brief Contruct a vivarium.
- *  \param inStatsAlloc Statistics allocator.
- *  \param inDemeAlloc Allocator of demes.
- *  \param inN Number of demes of the vivarium.
+ *  \brief Contruct a vivarium from a deme allocator.
+ *  \param inDemeAlloc Allocator of GP demes.
  */
-GP::Vivarium::Vivarium(Stats::Alloc::Handle inStatsAlloc,
-                       GP::Deme::Alloc::Handle inDemeAlloc,
-                       unsigned int inN) :
-  Beagle::Vivarium(inStatsAlloc, inDemeAlloc, inN)
+GP::Vivarium::Vivarium(GP::Deme::Alloc::Handle inDemeAlloc) :
+  Beagle::Vivarium(inDemeAlloc)
 { }
 
+
+/*!
+ *  \brief Contruct a vivarium from a deme allocator and a statistics allocator.
+ *  \param inDemeAlloc Allocator of GP demes.
+ *  \param inStatsAlloc Statistics allocator.
+ *  \param inHOFAlloc Hall-of-fame allocator.
+ *  \param inN Number of demes in the vivarium.
+ */
+GP::Vivarium::Vivarium(GP::Deme::Alloc::Handle inDemeAlloc,
+                       Stats::Alloc::Handle inStatsAlloc,
+                       HallOfFame::Alloc::Handle inHOFAlloc,
+                       unsigned int inN) :
+  Beagle::Vivarium(inDemeAlloc, inStatsAlloc, inHOFAlloc, inN)
+{ }
+
+
+/*!
+ *  \brief Construct a vivarium from a genotype allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
+ */
+GP::Vivarium::Vivarium(GP::Tree::Alloc::Handle inGenotypeAlloc) :
+  Beagle::Vivarium(new GP::Deme::Alloc(new GP::Individual::Alloc(inGenotypeAlloc)))
+{ }
+
+
+/*!
+ *  \brief Construct a vivarium with a genotype allocator and a fitness allocator.
+ *  \param inGenotypeAlloc Genotype allocator.
+ *  \param inFitnessAlloc Fitness allocator.
+ */
+GP::Vivarium::Vivarium(GP::Tree::Alloc::Handle inGenotypeAlloc,
+                       Fitness::Alloc::Handle inFitnessAlloc) :
+  Beagle::Vivarium(new GP::Deme::Alloc(new GP::Individual::Alloc(inGenotypeAlloc, inFitnessAlloc)))
+{ }
 

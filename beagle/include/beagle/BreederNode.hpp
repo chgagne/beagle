@@ -29,8 +29,8 @@
  *  \brief  Definition of the class BreederNode.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/09/24 15:38:13 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:47 $
  */
 
  

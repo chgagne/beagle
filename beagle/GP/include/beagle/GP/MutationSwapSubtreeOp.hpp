@@ -30,8 +30,8 @@
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.7 $
- *  $Date: 2003/09/18 15:55:16 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:47 $
  */
 
 #ifndef Beagle_GP_MutationSwapSubtreeOp_hpp

@@ -29,8 +29,8 @@
  *  \brief  Definition of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/09/18 15:55:22 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 #ifndef Beagle_Stats_hpp
@@ -123,7 +123,7 @@ public:
   /*!
    *  \brief Clear items of the statistics.
    */
-  inline void Stats::clearItems()
+  inline void clearItems()
   {
     mItemMap.clear();
   }

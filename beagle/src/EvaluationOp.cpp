@@ -29,8 +29,8 @@
  *  \brief  Source code of class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.46 $
- *  $Date: 2003/09/22 20:56:05 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include <algorithm>
@@ -162,7 +162,7 @@ void EvaluationOp::initialize(System& ioSystem)
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.vivasize"));
   } else {
     mVivaHOFSize = new UInt(1);
-    std::string lLongDescript = "Number of individuals kept in each vivarium's hall-of-fame ";
+    std::string lLongDescript = "Number of individuals kept in vivarium's hall-of-fame ";
     lLongDescript += "(best individuals so far). Note that a hall-of-fame contains only ";
     lLongDescript += "copies of the best individuals so far and is not used by the evolution ";
     lLongDescript += "process.";
@@ -185,7 +185,7 @@ void EvaluationOp::initialize(System& ioSystem)
     lLongDescript += "copies of the best individuals so far and is not used by the evolution ";
     lLongDescript += "process.";
     Register::Description lDescription(
-      "Deme's hall-of-fame size",
+      "Demes' hall-of-fame size",
       "UInt",
       "0",
       lLongDescript

@@ -4,7 +4,7 @@
 # Created: 1993-05-16
 # Public domain
 
-# $Id: mkinstalldirs,v 1.1 2002/10/15 03:30:30 beagle Exp $
+# $Id: mkinstalldirs,v 1.1.1.1 2003/09/30 19:43:57 raspingoo Exp $
 
 errstatus=0
 

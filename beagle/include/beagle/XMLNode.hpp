@@ -29,8 +29,8 @@
  *  \brief  Definition of class XMLNode.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/07 14:31:58 $
  */
 
 #ifndef Beagle_XMLNode_hpp
@@ -92,7 +92,7 @@ public:
     eString    //!< Simple string.
   };
 
-  explicit XMLNode(XMLNode::Handle inChild=NULL, XMLNode::Handle inSibling=NULL);
+  explicit XMLNode(Handle inChild=NULL, Handle inSibling=NULL);
            XMLNode(const XMLNode& inNode);
   virtual ~XMLNode() { }
 
@@ -104,7 +104,7 @@ public:
   /*!
    *  \return Tag's first child node.
    */
-  inline XMLNode::Handle getFirstChild() const
+  inline Handle getFirstChild() const
   {
     return mChild;
   }
@@ -112,7 +112,7 @@ public:
   /*!
    *  \return Tag's next sibling node.
    */
-  inline XMLNode::Handle getNextSibling() const
+  inline Handle getNextSibling() const
   {
     return mSibling;
   }
@@ -129,7 +129,7 @@ public:
   /*!
    *  \return Node's type (\see enum XMLNode::Type).
    */
-  inline XMLNode::Type getType() const
+  inline Type getType() const
   {
     return mType;
   }
@@ -143,20 +143,17 @@ public:
   }
 
 protected:
-
-  static XMLNode::Handle parse(Tokenizer& inTokenizer);
-  void   addChild(XMLNode::Handle inNode);
-  void   addSibling(XMLNode::Handle inNode);
+  static Handle parse(Tokenizer& inTokenizer);
   void   parseAttributeList(Tokenizer& inTokenizer, std::string& outToken);
   void   parseStartTag(Tokenizer& inTokenizer, std::string& outToken);
 
-  XMLNode::Type mType;                      //!< Type of node.
-  std::string   mValue;                     //!< Value of node (either tag name or string content).
+  Type        mType;                    //!< Type of node.
+  std::string mValue;                   //!< Value of node (either tag name or string content).
   std::map<std::string,std::string> mAttributes; //!< Map of node attributes (for tag nodes only).
-  XMLNode::Handle mChild;                   //!< First child node.
-  XMLNode::Handle mSibling;                 //!< Next sibling node.
+  Handle      mChild;                   //!< First child node.
+  Handle      mSibling;                 //!< Next sibling node.
 
-  friend class Beagle::XMLParser;           //!< Parser class for simple XML documents is friend.
+  friend class Beagle::XMLParser;       //!< Parser class for simple XML documents is friend.
   
 };
 

@@ -1,1 +1,1 @@
-SUBDIRS = include src GA GP
+SUBDIRS = include src GA GP Coev

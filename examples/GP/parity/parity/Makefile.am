@@ -1,5 +1,4 @@
-bin_PROGRAMS         = parity parity-debug
+bin_PROGRAMS         = parity
 parity_SOURCES       = ParityEvalOp.hpp ParityEvalOp.cpp ParityMain.cpp
-parity_debug_SOURCES = ParityEvalOp.hpp ParityEvalOp.cpp ParityMain.cpp
-parity_debug_LDFLAGS = -static
+
 

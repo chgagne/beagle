@@ -29,8 +29,8 @@
  *  \brief  Definition of the class System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/09/18 15:55:22 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/11/06 21:39:03 $
  */
 
 /*!
@@ -120,6 +120,7 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
+#include "beagle/HallOfFame.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/Randomizer.hpp"
 #include "beagle/Register.hpp"
@@ -167,7 +168,7 @@ public:
    *  \brief Get a constant reference to the context allocator of the system.
    *  \return Constant reference to the context allocator.
    */
-  inline const Allocator& System::getContextAllocator() const
+  inline const Allocator& getContextAllocator() const
   {
     return *mContextAllocator;
   }
@@ -176,7 +177,7 @@ public:
    *  \brief Get reference to the context allocator of the system.
    *  \return Reference to the context allocator.
    */
-  inline Allocator& System::getContextAllocator()
+  inline Allocator& getContextAllocator()
   {
     return *mContextAllocator;
   }
@@ -185,7 +186,7 @@ public:
    *  \brief Get a handle to the context allocator of the system.
    *  \return Handle to the context allocator.
    */
-  inline Allocator::Handle System::getContextAllocatorHandle()
+  inline Allocator::Handle getContextAllocatorHandle()
   {
     return mContextAllocator;
   }

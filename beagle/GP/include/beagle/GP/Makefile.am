@@ -43,6 +43,7 @@ PrimitiveSet.hpp \
 PrimitiveSuperSet.hpp \
 Sin.hpp \
 StatsCalcFitnessKozaOp.hpp \
+StatsCalcFitnessSimpleOp.hpp \
 SubtractT.hpp \
 System.hpp \
 TermMaxHitsOp.hpp \

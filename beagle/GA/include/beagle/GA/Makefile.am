@@ -1,14 +1,31 @@
 beagleGAdir = $(includedir)/beagle/GA
 beagleGA_HEADERS = \
 BitString.hpp \
-CrossoverOp.hpp \
-Deme.hpp \
-EvaluationOp.hpp \
-Evolver.hpp \
-Individual.hpp \
-InitializationOp.hpp \
-MutationOp.hpp \
-Vivarium.hpp
+CrossoverBlendFltVecOp.hpp \
+CrossoverOnePointBitStrOp.hpp \
+CrossoverOnePointESVecOp.hpp \
+CrossoverOnePointFltVecOp.hpp \
+CrossoverOnePointOpT.hpp \
+CrossoverTwoPointsBitStrOp.hpp \
+CrossoverTwoPointsESVecOp.hpp \
+CrossoverTwoPointsFltVecOp.hpp \
+CrossoverTwoPointsOpT.hpp \
+CrossoverUniformBitStrOp.hpp \
+CrossoverUniformESVecOp.hpp \
+CrossoverUniformFltVecOp.hpp \
+CrossoverUniformOpT.hpp \
+ESVector.hpp \
+EvolverBitString.hpp \
+EvolverES.hpp \
+EvolverFloatVector.hpp \
+FloatVector.hpp \
+InitBitStrOp.hpp \
+InitESVecOp.hpp \
+InitFltVecOp.hpp \
+MutationESVecOp.hpp \
+MutationFlipBitStrOp.hpp \
+MutationGaussianFltVecOp.hpp 
+
 
 
 

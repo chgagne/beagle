@@ -30,7 +30,7 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  $Revision: 1.2 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Date: 2003/10/28 19:45:37 $
  */
 
 /*!
@@ -62,23 +62,23 @@
  *  \brief The individual evaluation class operator for the OneMax problem.
  *  \ingroup OneMax
  */
-class OneMaxEvalOp : public Beagle::GA::EvaluationOp {
+class OneMaxEvalOp : public Beagle::EvaluationOp {
 
 public:
 
   //! OneMaxEvalOp allocator type.
-  typedef Beagle::AllocatorT<OneMaxEvalOp,Beagle::GA::EvaluationOp::Alloc>
+  typedef Beagle::AllocatorT<OneMaxEvalOp,Beagle::EvaluationOp::Alloc>
           Alloc;
   //!< OneMaxEvalOp handle type.
-  typedef Beagle::PointerT<OneMaxEvalOp,Beagle::GA::EvaluationOp::Handle>
+  typedef Beagle::PointerT<OneMaxEvalOp,Beagle::EvaluationOp::Handle>
           Handle;
   //!< OneMaxEvalOp bag type.
-  typedef Beagle::ContainerT<OneMaxEvalOp,Beagle::GA::EvaluationOp::Bag>
+  typedef Beagle::ContainerT<OneMaxEvalOp,Beagle::EvaluationOp::Bag>
           Bag;
 
   explicit OneMaxEvalOp(std::string inName="OneMaxEvalOp");
 
-  virtual Beagle::Fitness::Handle evaluate(Beagle::GA::Individual& inIndividual,
+  virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context& ioContext);
 
 };

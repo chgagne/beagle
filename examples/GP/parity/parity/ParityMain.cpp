@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the parity-6 problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:55 $
  */
 
 #include <cstdlib>

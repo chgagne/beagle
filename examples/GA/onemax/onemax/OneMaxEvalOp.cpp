@@ -30,7 +30,7 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  $Revision: 1.2 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Date: 2003/10/28 19:45:37 $
  */
 
 #include <cmath>
@@ -43,21 +43,23 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 OneMaxEvalOp::OneMaxEvalOp(std::string inName) :
-  GA::EvaluationOp(inName)
+  EvaluationOp(inName)
 { }
 
 
 /*!
- *  \brief Evaluate the fitness of the given GA individual.
- *  \param inIndividual Current GA individual to evaluate.
+ *  \brief Evaluate the fitness of the given individual.
+ *  \param inIndividual Current individual to evaluate.
  *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the GA individual.
+ *  \return Handle to the fitness value of the individual.
  */
-Fitness::Handle OneMaxEvalOp::evaluate(GA::Individual& inIndividual, Context& ioContext)
+Fitness::Handle OneMaxEvalOp::evaluate(Individual& inIndividual, Context& ioContext)
 {
+  Beagle_AssertM(inIndividual.size() == 1);
+  GA::BitString::Handle lBitString = castHandleT<GA::BitString>(inIndividual[0]);
   unsigned int lNumberOnes = 0;
-  for(unsigned int i=0; i<inIndividual[0]->size(); ++i) {
-    if((*inIndividual[0])[i] == true) ++lNumberOnes;
+  for(unsigned int i=0; i<lBitString->size(); ++i) {
+    if((*lBitString)[i] == true) ++lNumberOnes;
   }
-  return new FitnessSimple(double(lNumberOnes));
+  return new FitnessSimple(float(lNumberOnes));
 }

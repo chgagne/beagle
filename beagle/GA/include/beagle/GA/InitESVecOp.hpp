@@ -1,0 +1,112 @@
+/*
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
+ */
+
+/*!
+ *  \file   beagle/GA/InitESVecOp.hpp
+ *  \brief  Definition of the class GA::InitESVecOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/09 21:37:45 $
+ */
+
+#ifndef Beagle_GA_InitESVecOp_hpp
+#define Beagle_GA_InitESVecOp_hpp
+
+#include <string>
+
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/Object.hpp"
+#include "beagle/AllocatorT.hpp"
+#include "beagle/PointerT.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/InitializationOp.hpp"
+#include "beagle/Float.hpp"
+
+namespace Beagle {
+namespace GA {
+
+/*!
+ *  \class InitESVecOp beagle/GA/InitESVecOp.hpp "beagle/GA/InitESVecOp.hpp"
+ *  \brief ES genotype initialization operator class.
+ *  \ingroup GAF
+ *  \ingroup GAES
+ *
+ *  Initialization is based on one parameter, the initial strategy value (es.init.strategy). Each
+ *  strategy parameters (\f$sigma_{init}\f$) are initialized to this value, while the value of the ES 
+ *  vector is randomly initialized to a value following a Gaussian distribution (\f$N(\mu,\sigma)\f$)
+ *  of zero mean (\f$\mu=0.0\f$) and a standard deviation of the initial stategy parameter value
+ *  (\f$\sigma=\sigma_{init}\f$).
+ *
+ */
+class InitESVecOp : public InitializationOp {
+
+public:
+
+  //! GA::InitESVecOp allocator type.
+  typedef AllocatorT<InitESVecOp,InitializationOp::Alloc>
+          Alloc;
+  //! GA::InitESVecOp handle type.
+  typedef PointerT<InitESVecOp,InitializationOp::Handle>
+          Handle;
+  //! GA::InitESVecOp bag type.
+  typedef ContainerT<InitESVecOp,InitializationOp::Bag>
+          Bag;
+
+  explicit InitESVecOp(IntegerVector inESVectorSize=IntegerVector(),
+                       std::string inName="GA-InitESVecOp");
+  virtual ~InitESVecOp() { }
+
+  virtual void initialize(System& ioSystem);
+  virtual void initIndividual(Individual& outIndividual, Context& ioContext);
+
+  /*!
+   *  \return ES vector size to use for initialization.
+   */
+  const IntegerVector& getESVectorSize() const
+  {
+    return *mESVectorSize;
+  }
+  
+  /*!
+   *  \return ES vector size to use for initialization.
+   */
+  IntegerVector& getESVectorSize()
+  {
+    return *mESVectorSize;
+  }
+  
+protected:
+  IntegerVector::Handle mESVectorSize;        //!< Individual ES vectors size.
+  Float::Handle         mInitStrategyValue;   //!< Mutation strategy value at initialization.
+  
+};
+
+}
+}
+
+#endif // Beagle_GA_InitESVecOp_hpp

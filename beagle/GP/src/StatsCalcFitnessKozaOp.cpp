@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/09/24 15:38:12 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/10/16 14:46:54 $
  */
 
 #include <cmath>
@@ -77,50 +77,100 @@ void StatsCalcFitnessKozaOp::calculateStatsDeme(Stats& outStats,
     outStats[0].mId = "normalized";
     outStats[0].mAvg = 0.0;
     outStats[0].mStd = 0.0;
-    outStats[0].mMax = -1.0;
-    outStats[0].mMin = -1.0;
+    outStats[0].mMax = 0.0;
+    outStats[0].mMin = 0.0;
 
     outStats[1].mId = "adjusted";
     outStats[1].mAvg = 0.0;
     outStats[1].mStd = 0.0;
-    outStats[1].mMax = -1.0;
-    outStats[1].mMin = -1.0;
+    outStats[1].mMax = 0.0;
+    outStats[1].mMin = 0.0;
 
     outStats[2].mId = "standardized";
     outStats[2].mAvg = 0.0;
     outStats[2].mStd = 0.0;
-    outStats[2].mMax = -1.0;
-    outStats[2].mMin = -1.0;
+    outStats[2].mMax = 0.0;
+    outStats[2].mMin = 0.0;
 
     outStats[3].mId = "raw";
     outStats[3].mAvg = 0.0;
     outStats[3].mStd = 0.0;
-    outStats[3].mMax = -1.0;
-    outStats[3].mMin = -1.0;
+    outStats[3].mMax = 0.0;
+    outStats[3].mMin = 0.0;
 
     outStats[4].mId = "hits";
     outStats[4].mAvg = 0.0;
     outStats[4].mStd = 0.0;
-    outStats[4].mMax = -1.0;
-    outStats[4].mMin = -1.0;
+    outStats[4].mMax = 0.0;
+    outStats[4].mMin = 0.0;
 
     outStats[5].mId = "treedepth";
     outStats[5].mAvg = 0.0;
     outStats[5].mStd = 0.0;
-    outStats[5].mMax = -1.0;
-    outStats[5].mMin = -1.0;
+    outStats[5].mMax = 0.0;
+    outStats[5].mMin = 0.0;
 
     outStats[6].mId = "treesize";
     outStats[6].mAvg = 0.0;
     outStats[6].mStd = 0.0;
-    outStats[6].mMax = -1.0;
-    outStats[6].mMin = -1.0;
+    outStats[6].mMax = 0.0;
+    outStats[6].mMin = 0.0;
     return;
   }
 
   const GP::Deme& lGPDeme = castObjectT<const GP::Deme&>(ioDeme);
   const GP::FitnessKoza::Handle lFirstIndivFitness =
     castHandleT<GP::FitnessKoza>(lGPDeme[0]->getFitness());
+
+  if(ioDeme.size() == 1) {
+    outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+                                 ioContext.getGeneration(), 1, true);
+
+    outStats.resize(7);
+    outStats[0].mId = "normalized";
+    outStats[0].mAvg = lFirstIndivFitness->getNormalizedFitness();
+    outStats[0].mStd = 0.0;
+    outStats[0].mMax = lFirstIndivFitness->getNormalizedFitness();
+    outStats[0].mMin = lFirstIndivFitness->getNormalizedFitness();
+
+    outStats[1].mId = "adjusted";
+    outStats[1].mAvg = lFirstIndivFitness->getAdjustedFitness();
+    outStats[1].mStd = 0.0;
+    outStats[1].mMax = lFirstIndivFitness->getAdjustedFitness();
+    outStats[1].mMin = lFirstIndivFitness->getAdjustedFitness();
+
+    outStats[2].mId = "standardized";
+    outStats[2].mAvg = lFirstIndivFitness->getStandardizedFitness();
+    outStats[2].mStd = 0.0;
+    outStats[2].mMax = lFirstIndivFitness->getStandardizedFitness();
+    outStats[2].mMin = lFirstIndivFitness->getStandardizedFitness();
+
+    outStats[3].mId = "raw";
+    outStats[3].mAvg = lFirstIndivFitness->getRawFitness();
+    outStats[3].mStd = 0.0;
+    outStats[3].mMax = lFirstIndivFitness->getRawFitness();
+    outStats[3].mMin = lFirstIndivFitness->getRawFitness();
+
+    outStats[4].mId = "hits";
+    outStats[4].mAvg = lFirstIndivFitness->getHits();
+    outStats[4].mStd = 0.0;
+    outStats[4].mMax = lFirstIndivFitness->getHits();
+    outStats[4].mMin = lFirstIndivFitness->getHits();
+
+    outStats[5].mId = "treedepth";
+    outStats[5].mAvg = lGPDeme[0]->getMaxTreeDepth();
+    outStats[5].mStd = 0.0;
+    outStats[5].mMax = outStats[5].mAvg;
+    outStats[5].mMin = outStats[5].mAvg;
+
+    outStats[6].mId = "treesize";
+    outStats[6].mAvg = lGPDeme[0]->getTotalNodes();
+    outStats[6].mStd = 0.0;
+    outStats[6].mMax = outStats[6].mAvg;
+    outStats[6].mMin = outStats[6].mAvg;
+    return;
+  }
+    
   double lSumNrm         = (double)lFirstIndivFitness->getNormalizedFitness();
   double lPow2SumNrm     = pow2Of<double>(lSumNrm);
   float  lMaxNrm         = lFirstIndivFitness->getNormalizedFitness();
@@ -150,7 +200,7 @@ void StatsCalcFitnessKozaOp::calculateStatsDeme(Stats& outStats,
   unsigned int lMinSize  = lMaxSize;
   double lSumSize        = (double)lMaxSize;
   double lPow2SumSize    = pow2Of<double>(lSumSize);
-
+  
   for(unsigned int i=1; i<lGPDeme.size(); i++) {
     const GP::FitnessKoza::Handle lIndivFitness =
       castHandleT<GP::FitnessKoza>(lGPDeme[i]->getFitness());

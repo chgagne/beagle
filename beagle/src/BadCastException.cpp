@@ -29,8 +29,8 @@
  *  \brief  Implementation of class BadCastException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/09/18 15:55:23 $
+ *  $Revision: 1.1.1.1 $
+ *  $Date: 2003/09/30 19:43:48 $
  */
 
 #include "beagle/BadCastException.hpp"

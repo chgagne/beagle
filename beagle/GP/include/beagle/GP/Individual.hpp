@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/09/18 15:55:15 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/29 20:22:57 $
  */
 
 #ifndef Beagle_GP_Individual_hpp
@@ -66,10 +66,10 @@ public:
           Bag;
 
            Individual();
-  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc);
-  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                      GP::Tree::Alloc::Handle inTreeAlloc,
-                      unsigned int inN=0);
+  explicit Individual(GP::Tree::Alloc::Handle inGenotypeAlloc);
+  explicit Individual(GP::Tree::Alloc::Handle inGenotypeAlloc,
+                      Fitness::Alloc::Handle inFitnessAlloc,
+                      size_type inN=0);
   virtual ~Individual() { }
 
   void run(GP::Datum& outResult, GP::Context& ioContext);

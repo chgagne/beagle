@@ -29,8 +29,8 @@
  *  \brief  Definition of the type SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/09/18 15:55:27 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/23 15:09:49 $
  */
 
 /*!
@@ -61,25 +61,12 @@
  *  The given sample of 20 data points \f$(x_i,y_i)\f$, randomly chosen within
  *  interval [-1,1].
  *
- *  \par Hits
- *  Number of fitness cases for which the value of the dependent variable
- *  produced by the program comes within 0.01 of target value \f$y_i\f$.
- *
- *  \par Raw fitness
- *  The sum of the square error over all fitness cases.
- *
- *  \par Standardized fitness
- *  The Mean Square Error (MSE) over all fitness cases.
- *
- *  \par Adjusted fitness
- *  The Root Mean Square Error (RMSE) over all fitness cases.
- *
- *  \par Normalized fitness
- *  \f$\frac{1.}{1.+RMSE}\f$ where RMSE is the Root Mean Square Error.
+ *  \par Fitness
+ *  \f$\frac{1.}{1.+RMSE}\f$ where RMSE is the Root Mean Square Error on the
+ *  fitness cases.
  *
  *  \par Stopping criteria
- *  When the best individual scores 20 hits or when the evolution reaches
- *  the maximum number of generations.
+ *  When the evolution reaches the maximum number of generations.
  *
  *  \par Reference
  *  John R. Koza, "Genetic Programming: On the Programming of Computers by Means

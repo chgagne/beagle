@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/09/18 15:55:27 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/23 15:09:49 $
  */
 
 #include <cmath>
@@ -57,20 +57,18 @@ SymbRegEvalOp::SymbRegEvalOp(std::string inName) :
  */
 Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 { 
-  unsigned int lHits = 0;
-  double       lSquareErr = 0.0;
+  double lSquareError = 0.0;
   for(unsigned int i=0; i<mX.size(); i++) {
     setValue("X", mX[i], ioContext);
     Double lResult;
     inIndividual.run(lResult, ioContext);
     double lError = fabs(mY[i]-lResult);
-    if(lError < 0.01) lHits++;
-    lSquareErr += (lError*lError);
+    lSquareError += (lError*lError);
   }
-  double lMSE  = lSquareErr / mX.size();
+  double lMSE  = lSquareError / mX.size();
   double lRMSE = sqrt(lMSE);
-  double lNorm = (1.0 / (lRMSE + 1.0));
-  return new GP::FitnessKoza(lNorm, lRMSE, lMSE, lSquareErr, lHits);
+  double lFitness = (1.0 / (lRMSE + 1.0));
+  return new FitnessSimple(lFitness);
 }
 
 

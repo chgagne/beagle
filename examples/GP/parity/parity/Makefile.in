@@ -85,15 +85,13 @@ VERSION = @VERSION@
 am__include = @am__include@
 am__quote = @am__quote@
 install_sh = @install_sh@
-bin_PROGRAMS = parity parity-debug
+bin_PROGRAMS = parity
 parity_SOURCES = ParityEvalOp.hpp ParityEvalOp.cpp ParityMain.cpp
-parity_debug_SOURCES = ParityEvalOp.hpp ParityEvalOp.cpp ParityMain.cpp
-parity_debug_LDFLAGS = -static
 subdir = parity
 mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
 CONFIG_HEADER = config.hpp
 CONFIG_CLEAN_FILES =
-bin_PROGRAMS = parity$(EXEEXT) parity-debug$(EXEEXT)
+bin_PROGRAMS = parity$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
 am_parity_OBJECTS = ParityEvalOp.$(OBJEXT) ParityMain.$(OBJEXT)
@@ -101,10 +99,6 @@ parity_OBJECTS = $(am_parity_OBJECTS)
 parity_LDADD = $(LDADD)
 parity_DEPENDENCIES =
 parity_LDFLAGS =
-am_parity_debug_OBJECTS = ParityEvalOp.$(OBJEXT) ParityMain.$(OBJEXT)
-parity_debug_OBJECTS = $(am_parity_debug_OBJECTS)
-parity_debug_LDADD = $(LDADD)
-parity_debug_DEPENDENCIES =
 
 DEFS = @DEFS@
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I.
@@ -132,9 +126,9 @@ LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) \
 CCLD = $(CC)
 LINK = $(LIBTOOL) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(parity_SOURCES) $(parity_debug_SOURCES)
+DIST_SOURCES = $(parity_SOURCES)
 DIST_COMMON = Makefile.am Makefile.in config.hpp.in
-SOURCES = $(parity_SOURCES) $(parity_debug_SOURCES)
+SOURCES = $(parity_SOURCES)
 
 all: config.hpp
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -195,9 +189,6 @@ clean-binPROGRAMS:
 parity$(EXEEXT): $(parity_OBJECTS) $(parity_DEPENDENCIES) 
 	@rm -f parity$(EXEEXT)
 	$(CXXLINK) $(parity_LDFLAGS) $(parity_OBJECTS) $(parity_LDADD) $(LIBS)
-parity-debug$(EXEEXT): $(parity_debug_OBJECTS) $(parity_debug_DEPENDENCIES) 
-	@rm -f parity-debug$(EXEEXT)
-	$(CXXLINK) $(parity_debug_LDFLAGS) $(parity_debug_OBJECTS) $(parity_debug_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT) core *.core

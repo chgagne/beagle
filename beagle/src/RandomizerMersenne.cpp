@@ -75,8 +75,8 @@
  *  \author Takuji Nishimura
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/09/18 15:55:25 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/11/16 16:29:32 $
  */
 
 #include <ctime>
@@ -297,7 +297,7 @@ double RandomizerMersenne::rollUniform(double inLower, double inUpper)
 {
   Beagle_AssertM(inLower <= inUpper);
   unsigned long lY = rollInt();   // lY in [0,2^32].
-  return (double(lY) * inUpper / 4294967296.0) + inLower;
+  return (double(lY) * (inUpper-inLower) / 4294967296.0) + inLower;
 }
 
 /*!

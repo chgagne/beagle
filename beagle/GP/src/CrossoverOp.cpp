@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.38 $
- *  $Date: 2003/09/18 15:55:17 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/12/10 16:41:49 $
  */
 
 #include <algorithm>
@@ -91,7 +91,7 @@ void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
     lLongDescrip += "(node with sub-trees). Value of 1.0 means that all crossover points are ";
     lLongDescrip += "branches, and value of 0.0 means that all crossover points are leaves.";
     Register::Description lDescription(
-      "Crossover distribution probability",
+      "Crossover distribution prob.",
       "Float",
       "0.9",
       lLongDescrip

@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/09/18 15:55:26 $
+ *  $Revision: 1.2 $
+ *  $Date: 2003/10/23 15:09:48 $
  */
 
 #include <cmath>
@@ -89,9 +89,7 @@ void ParityEvalOp::initialize(System& ioSystem)
  */
 Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
-  unsigned int lGoodOutput = 0;
-  unsigned int lGoodZero   = 0;
-  unsigned int lGoodOne    = 0;
+  unsigned int lGood = 0;
   for(unsigned int i=0; i<ParitySizeM; i++) {
     for(unsigned int j=0; j<ParityFanInM; j++) {
       std::string lName = "IN";
@@ -100,15 +98,9 @@ Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context
     }
     Bool lResult;
     inIndividual.run(lResult, ioContext);
-    if(lResult.getWrappedValue() == mOutputs[i].getWrappedValue()) {
-      lGoodOutput++;
-      if(lResult == true) lGoodOne++;
-      else lGoodZero++;
-    }
+    if(lResult.getWrappedValue() == mOutputs[i].getWrappedValue()) lGood++;
   }
-  double lRate     = double(lGoodOutput) / ParitySizeM;
-  double lRateOne  = double(lGoodOne)    / (ParitySizeM / 2);
-  double lRateZero = double(lGoodZero)   / (ParitySizeM / 2);
-  return new GP::FitnessKoza(lRate, lRateOne, lRateZero, 0., lGoodOutput);
+  double lFitness = double(lGood) / ParitySizeM;
+  return new FitnessSimple(lFitness);
 }
 
