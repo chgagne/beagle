@@ -23,8 +23,14 @@
  *  \brief  Definition of the class GP::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/27 00:16:41 $
+ */
+
+/*!
+ *  \defgroup GPPop GP Population
+ *  \ingroup GPF
+ *  \brief Genetic programming population components.
  */
 
 #ifndef Beagle_GP_Vivarium_hpp
@@ -34,20 +40,25 @@
 #include "beagle/macros.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Vivarium.hpp"
+#include "beagle/VivariumAlloc.hpp"
+#include "beagle/VivariumAllocT.hpp"
 #include "beagle/GP/Deme.hpp"
 
 namespace Beagle {
 namespace GP {
 
 /*!
- *  \brief GP vivarium with default constructor.
+ *  \class Vivarium beagle/GP/Vivarium.hpp "beagle/GP/Vivarium.hpp"
+ *  \brief GP vivarium with default constructor, part of the GP framework.
+ *  \ingroup GPF
+ *  \ingroup GPPop
  */
 class Vivarium : public Beagle::Vivarium {
 
 public:
 
   //! GP::Vivarium allocator type.
-  typedef ContainerAllocatorT<Vivarium,Beagle::Vivarium::Alloc,Deme::Alloc>
+  typedef VivariumAllocT<Vivarium,Beagle::Vivarium::Alloc,GP::Deme::Alloc>
           Alloc;
   //! GP::Vivarium handle type.
   typedef PointerT<Vivarium,Beagle::Vivarium::Handle>
@@ -57,7 +68,9 @@ public:
           Bag;
 
            Vivarium();
-  explicit Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN=0);
+  explicit Vivarium(Stats::Alloc::Handle inStatsAlloc,
+                    GP::Deme::Alloc::Handle inDemeAlloc=NULL,
+                    unsigned int inN=0);
   virtual ~Vivarium() { }
 
   /*!
@@ -102,7 +115,7 @@ public:
 
   /*!
    *  \brief Set the deme data type allocator.
-   *  \param An handle to the new deme type allocator.
+   *  \param inTypeAlloc An handle to the new deme type allocator.
    */
   inline void setTypeAlloc(GP::Deme::Alloc::Handle inTypeAlloc)
   {
@@ -110,6 +123,8 @@ public:
   }
 
   virtual void read(InputStream& ioIS);
+  virtual void readPopulation(InputStream& ioIS);
+  virtual void readPopulationWithContext(InputStream& ioIS, GP::Context& ioContext);
   virtual void readWithContext(InputStream& ioIS, GP::Context& ioContext);
 
 };

@@ -23,16 +23,24 @@
  *  \brief  Definition of the class GA::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/27 00:16:40 $
  */
 
+/*!
+ *  \defgroup GAPop GA Population
+ *  \ingroup GAF
+ *  \brief Genetic algorithms population components, part of the GA framework.
+ */
+ 
 #ifndef Beagle_GA_Vivarium_hpp
 #define Beagle_GA_Vivarium_hpp
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Vivarium.hpp"
+#include "beagle/VivariumAlloc.hpp"
+#include "beagle/VivariumAllocT.hpp"
 #include "beagle/GA/Deme.hpp"
 
 
@@ -40,14 +48,17 @@ namespace Beagle {
 namespace GA {
 
 /*!
+ *  \class Vivarium beagle/GA/Vivarium.hpp "beagle/GA/Vivarium.hpp"
  *  \brief GA vivarium with default constructor.
+ *  \ingroup GAF
+ *  \ingroup GAPop
  */
 class Vivarium : public Beagle::Vivarium {
 
 public:
 
   //! Vivarium allocator type.
-  typedef ContainerAllocatorT<Vivarium,Beagle::Vivarium::Alloc,Deme::Alloc>
+  typedef VivariumAllocT<Vivarium,Beagle::Vivarium::Alloc,GA::Deme::Alloc>
           Alloc;
   //! Vivarium handle type.
   typedef PointerT<Vivarium,Beagle::Vivarium::Handle>
@@ -57,7 +68,9 @@ public:
           Bag;
 
            Vivarium();
-  explicit Vivarium(GA::Deme::Alloc::Handle inDemeAlloc, unsigned int inN=0);
+  explicit Vivarium(Stats::Alloc::Handle inStatsAlloc,
+                    GA::Deme::Alloc::Handle inDemeAlloc=NULL,
+                    unsigned int inN=0);
   virtual ~Vivarium() { }
 
   /*!
@@ -102,7 +115,7 @@ public:
 
   /*!
    *  \brief Set the deme data type allocator.
-   *  \param An handle to the new deme type allocator.
+   *  \param inTypeAlloc An handle to the new deme type allocator.
    */
   inline void setTypeAlloc(GA::Deme::Alloc::Handle inTypeAlloc)
   {

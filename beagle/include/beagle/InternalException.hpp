@@ -23,8 +23,8 @@
  *  \brief  Definition of class InternalException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_InternalException_hpp
@@ -41,6 +41,8 @@
  *  \brief Construct a Beagle::InternalException using the message given.
  *  \param METHOD Name of the method undefined.
  *  \param OBJECT Name of the object where the method is declared but undefined.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 #define Beagle_UndefinedMethodInternalExceptionM(METHOD,OBJECT) \
   Beagle::InternalException( \
@@ -53,6 +55,8 @@
  *  \def   Beagle_InternalExceptionM
  *  \brief Construct a Beagle::InternalException using the message given.
  *  \param MESS Exception message.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 #define Beagle_InternalExceptionM(MESS) \
   Beagle::InternalException(MESS,__FILE__,__LINE__)
@@ -66,7 +70,10 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class InternalException beagle/InternalException.hpp "beagle/InternalException.hpp"
  *  \brief Indication of an internal Beagle exception.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 class InternalException : public TargetedException {
 

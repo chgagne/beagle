@@ -23,8 +23,8 @@
  *  \brief  Source code of class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/04/25 01:47:41 $
  */
 
 #include <vector>
@@ -78,6 +78,19 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 {
   Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, "ec.cx.prob", "<0");
 
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "crossover", "Beagle::CrossoverOp",
+    std::string("Mating individuals of the ")+
+    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+  );
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "crossover", "Beagle::CrossoverOp",
+    std::string("Mating individuals with probability ")+
+    dbl2str(mMatingProba->getWrappedValue())
+  );
+  
   Context::Handle lContext2 =
     castObjectT<Context*>(ioContext.getSystem().getContextAllocator().clone(ioContext));
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
@@ -101,9 +114,19 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.setIndividualHandle(ioDeme[lFirstMate]);
     lContext2->setIndividualIndex(lSecondMate);
     lContext2->setIndividualHandle(ioDeme[lSecondMate]);
-    mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);
-    if(ioDeme[lFirstMate]->getFitness() != NULL) ioDeme[lFirstMate]->getFitness()->setInvalid();
-    if(ioDeme[lSecondMate]->getFitness() != NULL) ioDeme[lSecondMate]->getFitness()->setInvalid();
+    
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "crossover", "Beagle::CrossoverOp",
+      std::string("Mating the ")+uint2str(lFirstMate+1)+
+      std::string("th individual with the ")+uint2str(lSecondMate+1)+"th individual"
+    );
+
+    bool lMated = mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);
+    if(lMated && (ioDeme[lFirstMate]->getFitness() != NULL))
+      ioDeme[lFirstMate]->getFitness()->setInvalid();
+    if(lMated && (ioDeme[lSecondMate]->getFitness() != NULL))
+      ioDeme[lSecondMate]->getFitness()->setInvalid();
   }
   
   ioContext.setIndividualIndex(lOldIndividualIndex);

@@ -23,46 +23,39 @@
  *  \brief  Source code of class GA::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/24 20:35:08 $
  */
 
 #include "beagle/GA/Deme.hpp"
 #include "beagle/GA/Individual.hpp"
 #include "beagle/GA/BitString.hpp"
-#include "beagle/SimpleFitness.hpp"
+#include "beagle/FitnessSimple.hpp"
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Contruct a deme.
- *
- *  Use a default GA::Individual alloc to allocate the population.
+ *  \par Note:
+ *    Use a default GA::Individual alloc to allocate the population.
  */
 GA::Deme::Deme() :
-  Beagle::Deme(new GA::Individual::Alloc(new SimpleFitness::Alloc, new GA::BitString::Alloc))
+  Beagle::Deme(new Stats::Alloc,
+               new GA::Individual::Alloc(new FitnessSimple::Alloc,
+                                         new GA::BitString::Alloc))
 { }
 
 
 /*!
  *  \brief Contruct a deme.
+ *  \param inStatsAlloc Statistics allocator.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
  *  \param inN Size of deme.
  */
-GA::Deme::Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
-  Beagle::Deme(inIndividualAlloc,inN)
-{ }
-
-
-/*!
- *  \brief Contruct a deme.
- *  \param inIndividualAlloc Handle to the allocator of individuals.
- *  \param inN Size of deme.
- *  \param inGenStatsAlloc Generations stats allocator.
- */
-GA::Deme::Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
-               GenerationStats::Alloc::Handle inGenStatsAlloc) :
-  Beagle::Deme(inIndividualAlloc,inN,inGenStatsAlloc)
+GA::Deme::Deme(Stats::Alloc::Handle inStatsAlloc,
+               GA::Individual::Alloc::Handle inIndividualAlloc, 
+               unsigned int inN) :
+  Beagle::Deme(inStatsAlloc,inIndividualAlloc,inN)
 { }
 

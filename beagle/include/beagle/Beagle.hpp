@@ -23,37 +23,47 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.30 $
+ *  $Date: 2003/04/24 19:20:19 $
  */
 
 /*!
  *  \namespace Beagle
- *  \brief     Namespace of all classes and global functions of the Open Beagle framework.
+ *  \brief     Namespace of all classes and global functions of the Open BEAGLE framework.
+ *  \ingroup OOF
+ *  \ingroup ECF
  */
 
 /*!
- \mainpage Open BEAGLE Reference Manual
- \htmlonly
- <H2>by Christian Gagn&eacute; and Marc Parizeau</H2>
- <EM>Laboratoire de Vision et Syst&egrave;mes Num&eacute;riques,</EM><BR>
- <EM>D&eacute;partement de G&eacute;nie &Eacute;lectrique et de G&eacute;nie Informatique,</EM><BR>
- <EM>Universit&eacute; Laval, Qu&eacute;bec, CANADA.</EM><BR>
- <EM>E-Mail: {cgagne,parizeau}@gel.ulaval.ca</EM><BR>
- \endhtmlonly
- \latexonly
- by Christian Gagne\'e and Marc Parizeau\\ \\
- Laboratoire de Vision et Syst\`emes Num\'eriques,\\
- D\'epartement de G\'enie \'Electrique et de G\'enie Informatique,\\
- Universit\'e Laval, Qu\'ebec, CANADA.\\
- E-Mail: {cgagne,parizeau}@gel.ulaval.ca\\
- \endlatexonly
+ *  \mainpage Open BEAGLE Reference Manual
+ *
+ *  You can use the actual manual in different ways. If you are looking for documentation to get
+ *  information on specific element of the Open BEAGLE framework, you can check in the
+ *  <A HREF="annotated.html">compound list</A> for a specific class, or the
+ *  <A HREF="functions.html">compound member index</A> for a specific method. If you intent to use the 
+ *  manual in order to get familiar with the framework, start by browsing the
+ *  <A HREF="modules.html">modules</A>, especially the examples modules. The different components are
+ *  there logically regrouped to facilitate assimilation of the internal framework organization.
  */
 
+/*!
+ *  \defgroup OOF Object Oriented Foundations
+ *  \brief Classes and functions related to the Object Oriented (OO) foundations, the basis of
+ *    the Open BEAGLE architecture.
+ */
+
+/*!
+ *  \defgroup ECF Generic EC Framework
+ *  \brief Generic component of the framework architecture for evolutionary computation.
+ *
+ *  The generic EC framework is an extension of OO foundations. It offers a solid basis for
+ *  implementing evolutionary algorithms. It is composed of a generic structure for populations,
+ *  an evolution system and a set of operators packed in an evolver.
+ */
+ 
 
 #ifndef Beagle_Beagle_hpp
 #define Beagle_Beagle_hpp
-
 
 // Object Oriented Foundation
 
@@ -107,18 +117,22 @@
 
 // Generic EC framework
 
-#include "beagle/MeasureStats.hpp"
-#include "beagle/GenerationStats.hpp"
-#include "beagle/PopulationStats.hpp"
+#include "beagle/Stats.hpp"
 #include "beagle/Fitness.hpp"
-#include "beagle/SimpleFitness.hpp"
+#include "beagle/FitnessSimple.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/IndividualAllocT.hpp"
 #include "beagle/Deme.hpp"
+#include "beagle/DemeAlloc.hpp"
+#include "beagle/DemeAllocT.hpp"
 #include "beagle/Vivarium.hpp"
+#include "beagle/VivariumAlloc.hpp"
+#include "beagle/VivariumAllocT.hpp"
 #include "beagle/Register.hpp"
+#include "beagle/Logger.hpp"
+#include "beagle/LoggerXML.hpp"
 #include "beagle/Randomizer.hpp"
 #include "beagle/RandomizerNR.hpp"
 #include "beagle/Context.hpp"
@@ -126,19 +140,18 @@
 #include "beagle/Operator.hpp"
 #include "beagle/Evolver.hpp"
 #include "beagle/IfThenElseOp.hpp"
-#include "beagle/ReadParametersOp.hpp"
-#include "beagle/ReadMilestoneOp.hpp"
-#include "beagle/WriteMilestoneOp.hpp"
+#include "beagle/RegisterReadOp.hpp"
+#include "beagle/MilestoneReadOp.hpp"
+#include "beagle/MilestoneWriteOp.hpp"
 #include "beagle/TerminationOp.hpp"
-#include "beagle/MaxGenerationTermOp.hpp"
-#include "beagle/CalculateStatsOp.hpp"
-#include "beagle/DisplayStatsOp.hpp"
+#include "beagle/TermMaxGenOp.hpp"
+#include "beagle/StatsCalculateOp.hpp"
 #include "beagle/MigrationOp.hpp"
-#include "beagle/RandomRingMigrationOp.hpp"
+#include "beagle/MigrationRandomRingOp.hpp"
 #include "beagle/EvaluationOp.hpp"
 #include "beagle/InitializationOp.hpp"
 #include "beagle/SelectionOp.hpp"
-#include "beagle/TournamentSelectionOp.hpp"
+#include "beagle/SelectTournamentOp.hpp"
 #include "beagle/CrossoverOp.hpp"
 #include "beagle/MutationOp.hpp"
 #include "beagle/SteadyStateOp.hpp"

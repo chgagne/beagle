@@ -23,8 +23,8 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/03/20 17:05:20 $
+ *  $Revision: 1.28 $
+ *  $Date: 2003/04/27 00:16:41 $
  */
 
 #include <algorithm>
@@ -36,6 +36,7 @@
 #include "beagle/IsLessPointerPredicate.hpp"
 #include "beagle/IsMorePointerPredicate.hpp"
 #include "beagle/Individual.hpp"
+#include "beagle/Context.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
@@ -45,28 +46,27 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a deme.
- *  \param inIndividualAlloc Handle to the allocator of individuals.
- *  \param inN Size of deme.
+ *  \brief Default constructor of deme prohibited!
  */
-Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
-   Individual::Bag(inIndividualAlloc,inN),
-   mHallOfFame(new Individual::Bag(inIndividualAlloc)),
-   mStats(new PopulationStats(new GenerationStats::Alloc(new MeasureStats::Alloc)))
-{ }
+Deme::Deme()
+{
+  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of Deme!");
+}
 
 
 /*!
  *  \brief Construct a deme.
+ *  \param inStatsAlloc Statistics allocator.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
  *  \param inN Size of deme.
- *  \param inGenStatsAlloc Generations stats allocator.
  */
-Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
-           GenerationStats::Alloc::Handle inGenStatsAlloc) :
+Deme::Deme(Stats::Alloc::Handle inStatsAlloc,
+           Individual::Alloc::Handle inIndividualAlloc,
+           unsigned int inN) :
    Individual::Bag(inIndividualAlloc,inN),
    mHallOfFame(new Individual::Bag(inIndividualAlloc)),
-   mStats(new PopulationStats(inGenStatsAlloc))
+   mStatsAlloc(inStatsAlloc),
+   mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
 { }
 
 
@@ -75,8 +75,7 @@ Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
  *  \param inOriginalDeme Original deme to use as original of the actual deme.
  */
 Deme::Deme(const Deme& inOriginalDeme) :
-  mHallOfFame(new Individual::Bag(inOriginalDeme.mHallOfFame->getTypeAlloc())),
-  mStats(new PopulationStats(new GenerationStats::Alloc(new MeasureStats::Alloc)))
+  mHallOfFame(new Individual::Bag(inOriginalDeme.mHallOfFame->getTypeAlloc()))
 {
   (*this) = inOriginalDeme;
 }
@@ -92,8 +91,8 @@ Deme& Deme::operator=(const Deme& inOriginalDeme)
   Individual::Bag::operator=(inOriginalDeme);
   mHallOfFame->setTypeAlloc(inOriginalDeme.mHallOfFame->getTypeAlloc());
   mHallOfFame->copyData(*inOriginalDeme.mHallOfFame);
-  mStats->setTypeAlloc(inOriginalDeme.mStats->getTypeAlloc()); 
-  mStats->copyData(*inOriginalDeme.mStats);
+  mStatsAlloc = inOriginalDeme.mStatsAlloc;
+  mStats = castObjectT<Stats*>(mStatsAlloc->clone(*inOriginalDeme.mStats));
   return *this;
 }
 
@@ -164,7 +163,8 @@ void Deme::readPopulation(InputStream& ioIS)
   ioIS.extractStartTag("Population");
   std::string lSizeStr;
   bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of population attribute is not present!");
+  if(!lSizePresent)
+    throw Beagle_IOExceptionM(ioIS,"Size of population attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
   resize(lSizeUInt);
   for(unsigned int i=0; i<size(); ++i) ioIS >> *(*this)[i];
@@ -179,30 +179,44 @@ void Deme::readPopulation(InputStream& ioIS)
  */
 void Deme::readStats(InputStream& ioIS)
 {
-  ioIS.extractStartTag("Statistics");
   ioIS >> *mStats;
-  ioIS.extractEndTag();
 }
 
 
 /*!
  *  \brief Update the Hall-of-Fame with the actual deme's individuals, if necessary.
  *  \param inSizeHOF The desired size of the Hall-of-Fame.
+ *  \param ioContext Evolution context.
  *  \return True if the HOF had been modified, false if not.
  */
-bool Deme::updateHallOfFame(unsigned int inSizeHOF)
+bool Deme::updateHallOfFame(unsigned int inSizeHOF, Context& ioContext)
 {
   if(inSizeHOF == 0) {
     if(inSizeHOF != mHallOfFame->size()) {
       mHallOfFame->resize(0);
+      Beagle_LogVerboseM(
+        ioContext.getSystem().getLogger(),
+        "hall-of-fame", "Beagle::Deme",
+        "Hall-of-fame cleared"
+      );
       return true;
     }
     else return false;
   }
-
-  if(mHallOfFame->size() > inSizeHOF) mHallOfFame->resize(inSizeHOF);
+  
+  if(mHallOfFame->size() > inSizeHOF) {
+    mHallOfFame->resize(inSizeHOF);
+    Beagle_LogVerboseM(   
+      ioContext.getSystem().getLogger(),
+      "hall-of-fame", "Beagle::Deme",
+      std::string("Hall-of-fame resized to contain ")+
+      uint2str(inSizeHOF)+std::string(" individuals")
+    );
+  }
 
   bool lHOFModified = false;
+  unsigned int lAddedIndividuals = 0;
+  
   Individual::Bag lTempPop;
   lTempPop.insert(lTempPop.end(), begin(), end());
   std::make_heap(lTempPop.begin(), lTempPop.end(), IsLessPointerPredicate());
@@ -218,6 +232,12 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
       }
       if(lIsIdentical == false) {
         mHallOfFame->push_back(mHallOfFame->getTypeAlloc()->cloneData(*lTempPop[0]));
+        Beagle_LogDebugM(
+          ioContext.getSystem().getLogger(),
+          "hall-of-fame", "Beagle::Deme",
+          std::string("Individual added to hall-of-fame: ")+lTempPop[0]->serialize()
+        );       
+        lAddedIndividuals++;
         lHOFModified = true;
       }
       std::pop_heap(lTempPop.begin(), lTempPop.end(), IsLessPointerPredicate());
@@ -237,7 +257,23 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
       }
       if(lIsIdentical == false) {
         std::pop_heap(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+
+        Beagle_LogDebugM(
+          ioContext.getSystem().getLogger(),
+          "hall-of-fame", "Beagle::Deme",
+          std::string("Individual removed from hall-of-fame: ")+
+          mHallOfFame->back()->serialize()
+        );
+        
         mHallOfFame->back() = mHallOfFame->getTypeAlloc()->cloneData(*lTempPop[0]);
+       
+        Beagle_LogDebugM(
+          ioContext.getSystem().getLogger(),
+          "hall-of-fame", "Beagle::Deme",
+          std::string("Individual added to hall-of-fame: ")+lTempPop[0]->serialize()
+        );
+       
+        lAddedIndividuals++;
         std::push_heap(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
         lHOFModified = true;
       }
@@ -246,7 +282,16 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
     }
   }
 
-  if(lHOFModified) std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+  if(lHOFModified) {
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "hall-of-fame", "Beagle::Deme",
+      std::string("There is ")+uint2str(lAddedIndividuals)+
+      std::string(" individuals added to the hall-of-fame")
+    );
+    std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+  }
+  
   return lHOFModified;
 }
 
@@ -255,18 +300,36 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
  *  \brief Check if an individual should be added to the hall-of-fame, and add it if necessary.
  *  \param inSizeHOF The desired size of the hall-of-fame.
  *  \param inIndividual Individual that is checked for addition to the hall-of-fame.
+ *  \param ioContext Evolution context.
  *  \return True if the HOF had been modified, false if not.
  */
-bool Deme::updateHOFWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual)
+bool Deme::updateHOFWithIndividual(unsigned int inSizeHOF,
+                                   const Individual& inIndividual,
+                                   Context& ioContext)
 {
   if(inSizeHOF == 0) {
     if(inSizeHOF != mHallOfFame->size()) {
       mHallOfFame->resize(0);
+      Beagle_LogVerboseM(
+        ioContext.getSystem().getLogger(),
+        "hof", "Beagle::Deme",
+        "Deme: hall-of-fame cleared"
+      );
       return true;
     }
     else return false;
   }
-
+  
+  if(mHallOfFame->size() > inSizeHOF) {
+    mHallOfFame->resize(inSizeHOF);
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "hof", "Beagle::Deme",
+      std::string("Deme: hall-of-fame resized to contain ")+
+      uint2str(inSizeHOF)+std::string(" individuals")
+    );
+  }
+  
   bool lIsBetter    = false;
   bool lIsIdentical = false;
   bool lHOFModified = false;
@@ -280,22 +343,35 @@ bool Deme::updateHOFWithIndividual(unsigned int inSizeHOF, const Individual& inI
   }
   if(mHallOfFame->size() > inSizeHOF) {
     std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+
+    Beagle_LogDebugM(
+      ioContext.getSystem().getLogger(),
+      "hof", "Beagle::Deme",
+       std::string("Deme: individual removed from hall-of-fame: ")+mHallOfFame->back()->serialize()
+    );
+ 
     mHallOfFame->resize(inSizeHOF);
     lHOFModified = true;
   } else if(lHOFModified) {
     std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
   }
+
+  if(lHOFModified) {
+    std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "hof", "Beagle::Deme",
+      "Deme: an individual is added to the hall-of-fame"
+    );
+    Beagle_LogDebugM(
+      ioContext.getSystem().getLogger(),
+      "hof", "Beagle::Deme",
+      std::string("Deme: individual added to hall-of-fame: ")+inIndividual.serialize()
+    );
+  }
+  
   return lHOFModified; 
-}
-
-
-/*!
- *  \brief Add a generation statistical element to the deme stats.
- *  \param inNewGenerationStats Handle to the statistical measures to add.
- */
-void Deme::updateStats(GenerationStats::Handle inNewGenerationStats)
-{
-  mStats->push_back(inNewGenerationStats);
 }
 
 
@@ -348,9 +424,7 @@ void Deme::writePopulation(OutputStream& ioOS) const
  */
 void Deme::writeStats(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag("Statistics");
   ioOS << *mStats;
-  ioOS.insertEndTag();
 }
 
 

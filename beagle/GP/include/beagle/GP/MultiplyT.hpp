@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::MultiplyT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_GP_MultiplyT_hpp
@@ -53,8 +53,12 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class MultiplyT beagle/GP/MultiplyT.hpp "beagle/GP/MultiplyT.hpp"
  *  \brief GP generic 2 arguments multiplication primitive class.
  *  \param T Type of the data added. operator* must be properly defined for this type.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup MathPrimit
  */
 template <class T>
 class MultiplyT : public Primitive {
@@ -81,7 +85,9 @@ public:
 };
 
 
-//! Multiply primitive for the double type.
+/*!
+ *  \brief Multiply primitive for the double type.
+ */
 typedef MultiplyT<Double>
         Multiply;
 
@@ -138,10 +144,9 @@ std::string Beagle::GP::MultiplyT<T>::getReturnType() const
 
 /*!
  *  \brief Execute the characteristic operation of the multiplication primitive.
- *  \param outDatum Result of the multiplication.
+ *  \param outResult Result of the multiplication.
  *  \param ioContext Evolutionary context.
- *
- *  operator* must be properly defined for the type T, the type of data added.
+ *  \warning operator* must be properly defined for the type T, the type of data added.
  */
 template <class T>
 void Beagle::GP::MultiplyT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

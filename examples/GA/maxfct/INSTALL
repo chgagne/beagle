@@ -24,12 +24,11 @@ Then, the binaries will be in directory 'maxfct'.
 'configure' recognizes the following options to control how it
 operates.
 
-'--enable-ndebug'
-     Enable the optimization of the code produced by the compiler and the
-     disabling of some useful, but not essential, debugging statements.
-     Use this flag to compile a version of the examples linked
-     with an optimized version of the framework libraries.
-
+'--enable-optimization'
+     Enable the 'optimization' mode by setting the optimization flags
+     of the compiler. Use this flag to compile a version of the examples
+     linked with an optimized version of the framework libraries.
+     
 '--with-beagle=DIR'
      Specify the installation path of Open BEAGLE.
 

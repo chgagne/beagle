@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.6 $
+ *  $Date: 2003/04/30 18:28:42 $
  */
 
 #include <cmath>
@@ -34,11 +34,10 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct the individual evaluation operator for maximising the function.
- *  \param lEncoding Enconding of the variables (in bits).
+ *  \param inEncoding Encoding of the variables (in bits).
  *  \param inName Name of the operator.
  */
-MaxFctEvalOp::MaxFctEvalOp(IntegerVector inEncoding,
-                           std::string inName) :
+MaxFctEvalOp::MaxFctEvalOp(IntegerVector inEncoding, std::string inName) :
   GA::EvaluationOp(inName)
 {
   if(inEncoding.size() != 5)
@@ -68,5 +67,5 @@ Fitness::Handle MaxFctEvalOp::evaluate(GA::Individual& inIndividual, Context& io
   }
   lSum += (lU*lU);
   double lF = 161.8 / lSum;
-  return new SimpleFitness(lF);
+  return new FitnessSimple(lF);
 }

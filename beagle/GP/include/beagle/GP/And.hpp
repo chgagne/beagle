@@ -23,10 +23,16 @@
  *  \brief  Definition of the templated class GP::And.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
+/*!
+ *  \defgroup BoolPrimit Boolean GP Primitives
+ *  \ingroup Primit
+ *  \brief Boolean GP primitives library, part of the GP primitives module.
+ */
+ 
 #ifndef Beagle_GP_And_hpp
 #define Beagle_GP_And_hpp
 
@@ -50,7 +56,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class And beagle/GP/And.hpp "beagle/GP/And.hpp"
  *  \brief GP boolean AND primitive class.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup BoolPrimit
  */
 class And : public Primitive {
 

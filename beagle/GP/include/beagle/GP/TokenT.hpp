@@ -23,8 +23,15 @@
  *  \brief  Definition of the templated class GP::TokenT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/16 20:17:56 $
+ */
+
+/*!
+ *  \defgroup FunctPrimit Functional GP Primitives
+ *  \ingroup Primit
+ *  \brief Various GP primitives for different purpose (terminals, ADF, randomly generated
+ *    ephemerals), part of the GP primitives module.
  */
 
 #ifndef Beagle_GP_TokenT_hpp
@@ -52,8 +59,12 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class TokenT beagle/GP/TokenT.hpp "beagle/GP/TokenT.hpp"
  *  \brief GP simple token terminal primitive class.
  *  \param T Type of the token contained.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup FunctPrimit
  */
 template <class T>
 class TokenT : public Primitive {
@@ -181,7 +192,7 @@ void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Co
 
 /*!
  *  \brief Set the value of the variable, in this case the value of the token.
- *  \param inVariable Value of the variable.
+ *  \param inValue Value of the variable.
  */
 template <class T>
 void Beagle::GP::TokenT<T>::setValue(const Beagle::Object& inValue)

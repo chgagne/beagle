@@ -23,10 +23,11 @@
  *  \brief  Implementation of class PipedInputStream.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/29 19:44:54 $
  */
-
+ 
+#include <cstring>
 #include <string>
 #include <sstream>
 #include <algorithm>
@@ -369,7 +370,17 @@ void PipedInputStream::extractCharString(char* outCharString)
 {
   if(!mIStream) throw Beagle_IOExceptionM(*this,"The C++ stream is in a bad state!");
   if(mEmptyEntry) outCharString[0] = '\0';
-  else mIStream >> outCharString;
+  else {
+    std::string lStrBuf;
+    do {
+      char lBuffer[512];
+      mIStream.getline(lBuffer, 511, '<');
+      lStrBuf += lBuffer;
+    } while(mIStream.gcount() == 511);
+    mIStream.putback('<');
+    std::istringstream lISStream(lStrBuf);
+    lISStream >> outCharString;
+  }
 }
 
 
@@ -382,7 +393,17 @@ void PipedInputStream::extractStdString(std::string& outString)
 {
   if(!mIStream) throw Beagle_IOExceptionM(*this,"The C++ stream is in a bad state!");
   if(mEmptyEntry) outString.resize(0);
-  else mIStream >> outString;
+  else {
+    std::string lStrBuf;
+    do {
+      char lBuffer[512];
+      mIStream.getline(lBuffer, 511, '<');
+      lStrBuf += lBuffer;
+    } while(mIStream.gcount() == 511);
+    mIStream.putback('<');
+    std::istringstream lISStream(lStrBuf);
+    lISStream >> outString;
+  }
 }
 
 

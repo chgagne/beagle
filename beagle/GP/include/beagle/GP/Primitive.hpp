@@ -23,10 +23,16 @@
  *  \brief  Definition of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
+/*!
+ *  \defgroup Primit GP Primitives
+ *  \ingroup GPF
+ *  \brief Genetic programming primitives mechanism and library, part of the GP framework.
+ */
+ 
 #ifndef Beagle_GP_Primitive_hpp
 #define Beagle_GP_Primitive_hpp
 
@@ -52,7 +58,10 @@ class System;
 
 
 /*!
+ *  \class Primitive beagle/GP/Primitive.hpp "beagle/GP/Primitive.hpp"
  *  \brief The GP primitive class.
+ *  \ingroup GPF
+ *  \ingroup Primit
  */
 class Primitive : public Object {
 

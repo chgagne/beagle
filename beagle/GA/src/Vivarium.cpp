@@ -23,15 +23,15 @@
  *  \brief  Source code of class GA::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/27 00:16:40 $
  */
 
 #include "beagle/GA/Vivarium.hpp"
 #include "beagle/GA/BitString.hpp"
 #include "beagle/GA/Individual.hpp"
 #include "beagle/GA/Deme.hpp"
-#include "beagle/SimpleFitness.hpp"
+#include "beagle/FitnessSimple.hpp"
 
 using namespace Beagle;
 
@@ -40,18 +40,23 @@ using namespace Beagle;
  *  \brief Contruct a vivarium instanciated for standard GA.
  */
 GA::Vivarium::Vivarium() :
-  Beagle::Vivarium(new GA::Deme::Alloc(new GA::Individual::Alloc(new SimpleFitness::Alloc,
+  Beagle::Vivarium(new Stats::Alloc,
+                   new GA::Deme::Alloc(new Stats::Alloc,
+                                       new GA::Individual::Alloc(new FitnessSimple::Alloc,
                                                                  new GA::BitString::Alloc)), 0)
 { }
 
 
 /*!
  *  \brief Contruct a vivarium.
+ *  \param inStatsAlloc Statistics allocator.
  *  \param inDemeAlloc Allocator of demes.
  *  \param inN Number of demes of the vivarium.
  */
-GA::Vivarium::Vivarium(GA::Deme::Alloc::Handle inDemeAlloc, unsigned int inN) :
-  Beagle::Vivarium(inDemeAlloc, inN)
+GA::Vivarium::Vivarium(Stats::Alloc::Handle inStatsAlloc,
+                       GA::Deme::Alloc::Handle inDemeAlloc,
+                       unsigned int inN) :
+  Beagle::Vivarium(inStatsAlloc,inDemeAlloc,inN)
 { }
 
 

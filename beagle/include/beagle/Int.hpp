@@ -23,8 +23,8 @@
  *  \brief  Definition of the type Int and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.8 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_Int_hpp
@@ -38,7 +38,11 @@
 
 namespace Beagle {
 
-//! Beagle wrapper of the atomic int type.
+/*!
+ *  \brief Beagle wrapper of the atomic int type.
+ *  \ingroup OOF
+ *  \ingroup Adapt
+ */
 typedef WrapperT< int, BasicStreamerT<int> >
         Int;
 
@@ -46,12 +50,12 @@ typedef WrapperT< int, BasicStreamerT<int> >
 
 
 /*!
- *  \brief  Test whether an int is less than another.
- *  \param  inLeftInt  Left int compared.
- *  \param  inRightInt Right int compared.
- *  \return True if left int is less than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::Int.
+ *  \brief     Test whether an int is less than another.
+ *  \param     inLeftInt  Left int compared.
+ *  \param     inRightInt Right int compared.
+ *  \return    True if left int is less than the right one, false if not.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::Int.
  */
 inline bool operator<(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -60,12 +64,12 @@ inline bool operator<(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
 
 
 /*!
- *  \brief  Test whether an int is less than, or equal to another.
- *  \param  inLeftInt  Left int compared.
- *  \param  inRightInt Right int compared.
- *  \return True if left int is less than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Int.
+ *  \brief     Test whether an int is less than, or equal to another.
+ *  \param     inLeftInt  Left int compared.
+ *  \param     inRightInt Right int compared.
+ *  \return    True if left int is less than, or equal to the right one, false if not.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Int.
  */
 inline bool operator<=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -74,12 +78,12 @@ inline bool operator<=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 
 
 /*!
- *  \brief  Test whether an int is more than another.
- *  \param  inLeftInt  Left int compared.
- *  \param  inRightInt Right int compared.
- *  \return True if left int is more than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::Int.
+ *  \brief     Test whether an int is more than another.
+ *  \param     inLeftInt  Left int compared.
+ *  \param     inRightInt Right int compared.
+ *  \return    True if left int is more than the right one, false if not.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::Int.
  */
 inline bool operator>(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -88,12 +92,12 @@ inline bool operator>(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
 
 
 /*!
- *  \brief  Test whether an int is more than, or equal to another.
- *  \param  inLeftInt  Left int compared.
- *  \param  inRightInt Right int compared.
- *  \return True if left int is more than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Int.
+ *  \brief     Test whether an int is more than, or equal to another.
+ *  \param     inLeftInt  Left int compared.
+ *  \param     inRightInt Right int compared.
+ *  \return    True if left int is more than, or equal to the right one, false if not.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Int.
  */
 inline bool operator>=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -102,12 +106,12 @@ inline bool operator>=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 
 
 /*!
- *  \brief  Test whether an int is equal to another.
- *  \param  inLeftInt  Left int compared.
- *  \param  inRightInt Right int compared.
- *  \return True if left int is equal to the right one, false if not.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::Int.
+ *  \brief     Test whether an int is equal to another.
+ *  \param     inLeftInt  Left int compared.
+ *  \param     inRightInt Right int compared.
+ *  \return    True if left int is equal to the right one, false if not.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::Int.
  */
 inline bool operator==(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -116,12 +120,12 @@ inline bool operator==(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 
 
 /*!
- *  \brief  Test whether an int is not equal to another.
- *  \param  inLeftInt  Left int compared.
- *  \param  inRightInt Right int compared.
- *  \return True if left int is not equal to the right one, false if it is.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::Int.
+ *  \brief     Test whether an int is not equal to another.
+ *  \param     inLeftInt  Left int compared.
+ *  \param     inRightInt Right int compared.
+ *  \return    True if left int is not equal to the right one, false if it is.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::Int.
  */
 inline bool operator!=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {

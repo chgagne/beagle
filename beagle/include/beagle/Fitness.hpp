@@ -23,10 +23,56 @@
  *  \brief  Definition of the class Fitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/04/25 01:47:41 $
  */
 
+/*!
+ *  \defgroup FitStats Fitness and Statistics
+ *  \ingroup ECF
+ *  \brief Individual fitness value and statistics measures, part of the generic EC framework.
+ *
+ *  The statistics of the fitness measurements of a population is held in the following structure.
+ *  \code
+ *  struct Measure {
+ *    std::string mId; //!< Id of the measure.
+ *    float mAvg;      //!< Average of the statistic measure.
+ *    float mStd;      //!< Standard deviation of the statistic measure.
+ *    float mMax;      //!< Maximum of the statistic measure.
+ *    float mMin;      //!< Minimum of the statistic measure.
+ *  };
+ *
+ *  class Stats : public Object, public std::vector<Measure> {
+ *  protected:
+ *    std::string  mId;             //!< Id of the stats.
+ *    unsigned int mGeneration;     //!< Generation at which the measure had been taken.
+ *    unsigned int mProcessed;      //!< Number of individual processed in the generation.
+ *    unsigned int mTotalProcessed; //!< Total number of individual processed in the evolution.
+ *    unsigned int mPopSize;        //!< Population size associated to the stats.
+ *  };
+ *
+ *  \endcode
+ *  For the usual EC algorithm, a generation statistics for a population is calculated every 
+ *  generation. The statistics are calculated by the method Beagle::Fitness::calculateStats.
+ *
+ *  The fitness holder of an individual is represented in an object derived of the type
+ *  Beagle::Fitness.
+ *  \code
+ *  class Fitness : public Object {
+ *  public:
+ *    virtual void calculateStats(Deme& ioDeme, Context& ioContext) const =0;
+ *    virtual bool isLess(const Object&) const = 0;
+ *  };
+ *  \endcode
+ *  When the user implements a concrete evaluation class, the method Beagle::EvaluationOp::evaluate 
+ *  must returns a fitness object appropriate to the application. There is some of the predefined 
+ *  standard fitness measures, such Beagle::SimpleFitness or Beagle::GP::KozaFitness, which defined
+ *  respectively a fitness made of a single float or a more elaborated fitness taken from.
+ *  A specialized fitness type could also be defined for more sophisticated evolution.
+ *
+ */
+
+ 
 #ifndef Beagle_Fitness_hpp
 #define Beagle_Fitness_hpp
 
@@ -36,7 +82,7 @@
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
-#include "beagle/GenerationStats.hpp"
+#include "beagle/Stats.hpp"
 
 
 namespace Beagle {
@@ -46,7 +92,10 @@ class Deme;
 class Context;
 
 /*!
+ *  \class Fitness beagle/Fitness.hpp "beagle/Fitness.hpp"
  *  \brief Abstract individual's fitness class.
+ *  \ingroup ECF
+ *  \ingroup FitStats
  */
 class Fitness : public Object {
 
@@ -67,12 +116,12 @@ public:
 
   /*!
    *  \brief  Calculate statistics of a given deme.
-   *  \param  inDeme Deme to evaluate the statistics.
-   *  \param  inContext Context of the evolution.
+   *  \param  ioDeme Deme to evaluate the statistics.
+   *  \param  ioContext Context of the evolution.
    *  \return Handle to the generational statistics of the given deme.
    */
-  virtual GenerationStats::Handle calculateStats(const Deme& inDeme,
-                                                 const Context& inContext) const =0;
+  virtual void calculateStats(Deme& ioDeme, Context& ioContext) const =0;
+  
   /*!
    *  \brief Return validity of the fitness.
    *  \return True if fitness is valid, false if not.

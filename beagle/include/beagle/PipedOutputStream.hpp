@@ -23,8 +23,8 @@
  *  \brief  Definition of class PipedOutputStream.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/30 18:28:41 $
  */
 
 #ifndef Beagle_PipedOutputStream_hpp
@@ -50,17 +50,21 @@ template <class T, class BaseType> class ContainerT;
 
 
 /*!
+ *  \class PipedOutputStream beagle/PipedOutputStream.hpp "beagle/PipedOutputStream.hpp"
  *  \brief Implementation of Beagle output stream class that pipe the output into a C++ stream.
- *
- *  PipedOutputStream is and adapter class that implement the Beagle OutputStream interface by
- *  piping all the output into a standard C++ stream, in a valid XML format.
- *  The class concept is based upon the adapter design pattern.
+ *  \ingroup OOF
+ *  \ingroup IO
+ *  \par Note:
+ *    PipedOutputStream is and adapter class that implement the Beagle OutputStream
+ *    interface by piping all the output into a standard C++ stream, in a valid XML format.
+ *    The class concept is based upon the adapter design pattern.
  */
 class PipedOutputStream : public OutputStream {
 
 public:
 
   /*!
+   *  \struct Entry beagle/PipedOutputStream.hpp "beagle/PipedOutputStream.hpp"
    *  \brief Internal structure describing an entry into a Beagle piped output stream.
    */
   struct Entry {
@@ -80,7 +84,9 @@ public:
   typedef ContainerT<PipedOutputStream,OutputStream::Bag>
           Bag;
 
-  explicit PipedOutputStream(std::ostream& inOStream);
+  explicit PipedOutputStream(std::ostream& inOStream,
+                             bool inIndentEnabled=true,
+                             std::string inIndentStr="  ");
   virtual ~PipedOutputStream();
 
   virtual void close();
@@ -103,10 +109,12 @@ public:
   virtual void write(OutputStream& ioOS) const;
 
 protected:
-  std::ostream&    mOStream;    //!< Reference to the C++ output stream to write data into.
-  std::list<Entry> mEntryStack; //!< Internal stack containing the data inserted in the stream.
-  bool             mClosed;     //!< Whether the PipedOutputStream is close or not.
-
+  std::ostream&    mOStream;       //!< Reference to the C++ output stream to write data into.
+  std::list<Entry> mEntryStack;    //!< Internal stack containing the data inserted in the stream.
+  bool             mClosed;        //!< Whether the PipedOutputStream is close or not.
+  std::string      mIndentStr;     //!< Indentation string used.
+  bool             mIndentEnabled; //!< Flag that indicate whether indentation is enabled.
+  
 };
 
 }

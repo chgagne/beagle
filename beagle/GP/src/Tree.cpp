@@ -23,8 +23,8 @@
  *  \brief  Implementation of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/04/25 01:47:41 $
  */
 
 #include <algorithm>
@@ -88,7 +88,7 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
   unsigned int lChildNodeIndex = inNodeIndex + 1;
   for(unsigned int i=0; i<(*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
     unsigned int lChildDepth = getTreeDepth(lChildNodeIndex);
-    lDepth = maxOf(lDepth, lChildDepth+1);
+    lDepth = maxOf<unsigned int>(lDepth, lChildDepth+1);
     lChildNodeIndex += (*this)[lChildNodeIndex].mSubTreeSize;
   }
   return lDepth;
@@ -113,14 +113,37 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
   }
   if(lTreeIndex == lIndiv->size())
     throw Beagle_ObjectExceptionM("Interpreted tree is not in the actual individual of the context!");
-
+    
   Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
   unsigned int lOldTreeIndex  = ioContext.getGenotypeIndex();
   ioContext.setGenotypeIndex(lTreeIndex);
   ioContext.setGenotypeHandle(Handle(this));
-  ioContext.pushCallStack(0);
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "gptree", "Beagle::GP::Tree",
+    std::string("Interpreting the ")+uint2str(lTreeIndex+1)+
+    std::string("th tree of the ")+uint2str(ioContext.getIndividualIndex()+1)+
+    std::string("th individual")
+  );
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "gptree", "Beagle::GP::Tree",
+    std::string("The individual is: ")+ioContext.getIndividual().serialize()
+  );  
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "gptree", "Beagle::GP::Tree",
+    std::string("Executing the tree root node \"")+
+    (*this)[0].mPrimitive->getName()+"\""
+  );
+  ioContext.pushCallStack(0);  
   (*this)[0].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "gptree", "Beagle::GP::Tree",
+    std::string("Result of execution: ")+outResult.serialize()
+  );
   ioContext.setGenotypeIndex(lOldTreeIndex);
   ioContext.setGenotypeHandle(lOldTreeHandle);
 }

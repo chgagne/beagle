@@ -23,8 +23,8 @@
  *  \brief  Implementation of some inlined methods of GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/25 01:47:40 $
  */
 
 #ifndef Beagle_GP_PrimitiveInline_hpp
@@ -38,7 +38,7 @@
 /*!
  *  \brief Get the value of the nth argument.
  *  \param inN Index of the argument to get.
- *  \param outResults Value of the nth argument.
+ *  \param outResult Value of the nth argument.
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::AssertException If Argument index is invalid.
  */
@@ -52,6 +52,13 @@ inline void Beagle::GP::Primitive::getArgument(unsigned int inN,
   unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
   for(unsigned int i=0; i<inN; i++) lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
   ioContext.pushCallStack(lNodeIndex);
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "primitive", "Beagle::GP::Primitive",
+    std::string("Executing the primitive \"")+
+    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+uint2str(lNodeIndex+1)+
+    std::string("th node of the ")+uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+  );
   lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
 }
@@ -79,6 +86,14 @@ inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum outResults[],
     lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
     ioContext.pushCallStack(lNodeIndex);
     GP::Datum* lResultsI = reinterpret_cast<GP::Datum*>(lCharResults + (i*inSizeTDatum));
+    Beagle_LogDebugM(
+      ioContext.getSystem().getLogger(),
+      "primitive", "Beagle::GP::Primitive",
+      std::string("Executing the primitive \"")+
+      lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
+      uint2str(lNodeIndex+1)+std::string("th node of the ")+
+      uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+    );
     lActualTree[lNodeIndex].mPrimitive->execute(*lResultsI, ioContext);
     ioContext.popCallStack();
   }
@@ -87,7 +102,7 @@ inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum outResults[],
 
 /*!
  *  \brief Get the value of the first argument.
- *  \param outResults Value of the first argument.
+ *  \param outResult Value of the first argument.
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::AssertException If there is no argument to the primitive.
  */
@@ -98,6 +113,14 @@ inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum& outResult,
   Beagle_AssertM(getNumberArguments() >= 1);
   unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
   ioContext.pushCallStack(lNodeIndex);
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "primitive", "Beagle::GP::Primitive",
+    std::string("Executing the primitive \"")+
+    ioContext.getGenotype()[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
+    uint2str(lNodeIndex+1)+std::string("th node of the ")+
+    uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+  );
   ioContext.getGenotype()[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
 }
@@ -105,7 +128,7 @@ inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum& outResult,
 
 /*!
  *  \brief Get the value of the second argument.
- *  \param outResults Value of the second argument.
+ *  \param outResult Value of the second argument.
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::AssertException If there is no third argument to the primitive.
  */
@@ -118,6 +141,14 @@ inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum& outResult,
   unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
   lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
   ioContext.pushCallStack(lNodeIndex);
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "primitive", "Beagle::GP::Primitive",
+    std::string("Executing the primitive \"")+
+    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
+    uint2str(lNodeIndex+1)+std::string("th node of the ")+
+    uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+  );
   lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
 }
@@ -125,7 +156,7 @@ inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum& outResult,
 
 /*!
  *  \brief Get the value of the third argument.
- *  \param outResults Value of the third argument.
+ *  \param outResult Value of the third argument.
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::AssertException If there is no second argument to the primitive.
  */
@@ -139,6 +170,14 @@ inline void Beagle::GP::Primitive::get3rdArgument(Beagle::GP::Datum& outResult,
   lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
   lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
   ioContext.pushCallStack(lNodeIndex);
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "primitive", "Beagle::GP::Primitive",
+    std::string("Executing the primitive \"")+
+    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
+    uint2str(lNodeIndex+1)+std::string("th node of the ")+
+    uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+  );
   lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
 }

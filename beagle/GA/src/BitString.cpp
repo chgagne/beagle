@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/04/12 23:37:01 $
  */
 
 #include <algorithm>
@@ -101,7 +101,7 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
     throw ValidationException(lMessage);
   }
   #endif // BEAGLE_NDEBUG
-
+  
   outVector.resize(inKeys.size());
   const_iterator lBit = begin();
   for(unsigned int j=0; j<inKeys.size(); j++) {
@@ -124,14 +124,14 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
  *  \brief  Test if two bit strings are equals.
  *  \param  inRightObj Second bit string used for the comparison.
  *  \return True if bit strings are equal, false if not.
- *
- *  Returns true if the range [ 0, min(end(),inRightObj.end()) )
- *  are identical when compared element-by-element, and otherwise returns false.
+ *  \par Note:
+ *    Returns true if the range [ 0, min(end(),inRightObj.end()) )
+ *    are identical when compared element-by-element, and otherwise returns false.
  */
 bool GA::BitString::isEqual(const Object& inRightObj) const
 {
   const GA::BitString& lRightBS = castObjectT<const GA::BitString&>(inRightObj);
-  unsigned int lSizeCompared = minOf(size(), lRightBS.size());
+  unsigned int lSizeCompared = minOf<unsigned int>(size(), lRightBS.size());
   return std::equal(begin(), begin()+lSizeCompared, lRightBS.begin());
 }
 
@@ -140,15 +140,15 @@ bool GA::BitString::isEqual(const Object& inRightObj) const
  *  \brief  Test the ordering of two bit strings.
  *  \param  inRightObj Second bit string used for the ordering test.
  *  \return True if the actual bit string is before the second, false if not.
- *
- *  Returns true if the actual bit string is lexicographically less than the right object
- *  in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
- *  and otherwise returns false.
+ *  \par Note:
+ *    Returns true if the actual bit string is lexicographically less than the right object
+ *    in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
+ *    and otherwise returns false.
  */
 bool GA::BitString::isLess(const Object& inRightObj) const
 {
   const GA::BitString& lRightBS = castObjectT<const GA::BitString&>(inRightObj);
-  unsigned int lSizeCompared = minOf(size(),lRightBS.size());
+  unsigned int lSizeCompared = minOf<unsigned int>(size(),lRightBS.size());
   return std::lexicographical_compare(begin(), begin()+lSizeCompared,
                                       lRightBS.begin(), lRightBS.begin()+lSizeCompared);
 }

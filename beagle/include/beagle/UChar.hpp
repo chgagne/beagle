@@ -23,8 +23,8 @@
  *  \brief  Definition of the type UChar and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_UChar_hpp
@@ -38,7 +38,11 @@
 
 namespace Beagle {
 
-//! Beagle wrapper of the atomic unsigned char type.
+/*!
+ *  \brief Beagle wrapper of the atomic unsigned char type.
+ *  \ingroup OOF
+ *  \ingroup Adapt
+ */
 typedef WrapperT< unsigned char, BasicStreamerT<unsigned char> >
         UChar;
 
@@ -50,8 +54,8 @@ typedef WrapperT< unsigned char, BasicStreamerT<unsigned char> >
  *  \param  inLeftUChar  Left unsigned char compared.
  *  \param  inRightUChar Right unsigned char compared.
  *  \return True if left unsigned char is less than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::UChar.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::UChar.
  */
 inline bool operator<(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
@@ -64,8 +68,8 @@ inline bool operator<(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inR
  *  \param  inLeftUChar  Left unsigned char compared.
  *  \param  inRightUChar Right unsigned char compared.
  *  \return True if left unsigned char is less than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UChar.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UChar.
  */
 inline bool operator<=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
@@ -78,8 +82,8 @@ inline bool operator<=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& in
  *  \param  inLeftUChar  Left unsigned char compared.
  *  \param  inRightUChar Right unsigned char compared.
  *  \return True if left unsigned char is more than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::UChar.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::UChar.
  */
 inline bool operator>(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
@@ -92,8 +96,8 @@ inline bool operator>(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inR
  *  \param  inLeftUChar  Left unsigned char compared.
  *  \param  inRightUChar Right unsigned char compared.
  *  \return True if left unsigned char is more than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UChar.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UChar.
  */
 inline bool operator>=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
@@ -106,8 +110,8 @@ inline bool operator>=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& in
  *  \param  inLeftUChar  Left unsigned char compared.
  *  \param  inRightUChar Right unsigned char compared.
  *  \return True if left unsigned char is equal to the right one, false if not.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::UChar.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::UChar.
  */
 inline bool operator==(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
@@ -120,8 +124,8 @@ inline bool operator==(const Beagle::UChar& inLeftUChar, const Beagle::UChar& in
  *  \param  inLeftUChar  Left unsigned char compared.
  *  \param  inRightUChar Right unsigned char compared.
  *  \return True if left unsigned char is not equal to the right one, false if it is.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::UChar.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::UChar.
  */
 inline bool operator!=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {

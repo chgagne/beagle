@@ -23,8 +23,8 @@
  *  \brief  Definition of class ContainerAllocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_ContainerAllocator_hpp
@@ -48,7 +48,11 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class ContainerAllocator beagle/ContainerAllocator.hpp "beagle/ContainerAllocator.hpp"
  *  \brief Basic container allocator.
+ *  \ingroup OOF
+ *  \ingroup Allocs
+ *  \ingroup DataStruct
  */
 class ContainerAllocator : public Object::Alloc {
 
@@ -93,7 +97,7 @@ public:
 
   /*!
    *  \brief Set the container type allocator.
-   *  \param inUnifBagTypeAlloc The new uniform bag contained type allocator.
+   *  \param inContainerTypeAlloc The new uniform bag contained type allocator.
    */
   inline void setContainerTypeAlloc(Object::Alloc::Handle inContainerTypeAlloc)
   {

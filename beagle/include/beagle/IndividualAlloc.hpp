@@ -23,8 +23,8 @@
  *  \brief  Definition of the class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/04/30 18:28:41 $
  */
 
 #ifndef Beagle_IndividualAlloc_hpp
@@ -42,29 +42,45 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/Genotype.hpp"
-#include "beagle/Individual.hpp"
+#include "beagle/Fitness.hpp"
 
 namespace Beagle {
 
 /*!
- *  \brief Individual specific allocator type.
+ *  \brief Typedef of the type from which class Beagle::IndividualAlloc inherits.
+ *  \warning This is a workaround for MS Visual C++ .NET, which seems to have difficulty
+ *    to fall on its feet with the type Genotype::Bag::Alloc.
+ *  \related Beagle::IndividualAlloc
+ *  \ingroup ECF
+ *  \ingroup Pop
+ *  \ingroup Allocs
  */
-class IndividualAlloc : public Container::Alloc {
+typedef Genotype::Bag::Alloc
+        IndividualAllocBaseType;
+
+/*!
+ *  \class IndividualAlloc beagle/IndividualAlloc.hpp "beagle/IndividualAlloc.hpp"
+ *  \brief Individual specific allocator type.
+ *  \ingroup ECF
+ *  \ingroup Pop
+ *  \ingroup Allocs
+ */
+class IndividualAlloc : public IndividualAllocBaseType {
 
 public:
 
   //! IndividualAlloc allocator type.
-  typedef AllocatorT<IndividualAlloc,Genotype::Bag::Alloc::Alloc>
+  typedef AllocatorT<IndividualAlloc,IndividualAllocBaseType::Alloc>
           Alloc;
   //! IndividualAlloc handle type.
-  typedef PointerT<IndividualAlloc,Genotype::Bag::Alloc::Handle>
+  typedef PointerT<IndividualAlloc,IndividualAllocBaseType::Handle>
           Handle;
   //! IndividualAlloc bag type.
-  typedef ContainerT<IndividualAlloc,Genotype::Bag::Alloc::Bag>
+  typedef ContainerT<IndividualAlloc,IndividualAllocBaseType::Bag>
           Bag;
 
   explicit IndividualAlloc(Fitness::Alloc::Handle  inFitnessAlloc,
-                           Genotype::Alloc::Handle inIndividualAlloc=NULL);
+                           Genotype::Alloc::Handle inGenotypeAlloc=NULL);
   virtual ~IndividualAlloc() { }
 
   virtual Object*    allocate() const;
@@ -92,8 +108,8 @@ public:
   }
 
   /*!
-   *  \brief Set the fitness value of the individual.
-   *  \param inFitness Set the fitness value.
+   *  \brief Set the fitness allocator of the individual.
+   *  \param inFitnessAlloc Fitness allocator.
    */
   inline void setFitnessAlloc(Fitness::Alloc::Handle inFitnessAlloc)
   {

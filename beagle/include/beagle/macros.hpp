@@ -23,11 +23,16 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/04/17 20:00:30 $
  */
 
-
+/*!
+ *  \defgroup Utils Utilities
+ *  \ingroup OOF
+ *  \brief Miscelaneous utility classes and functions, part of the Object Oriented Foundations.
+ */
+ 
 #ifndef Beagle_macros_hpp
 #define Beagle_macros_hpp
 
@@ -40,7 +45,7 @@
 
                   
 /*
- *  Define a spare bool type if it is not define by the compiler.
+ *  Define a spare bool type if it is not defined by the compiler.
  */
 #ifndef BEAGLE_HAVE_BOOL
 enum boolvals {false=0, true=1};
@@ -49,7 +54,7 @@ typedef enum boolvals bool;
 
 
 /*
- *  Define an dumb explicit keyword if it is not define by the compiler.
+ *  Define an dumb explicit keyword if it is not defined by the compiler.
  */
 #ifndef BEAGLE_HAVE_EXPLICIT
 #define explicit
@@ -62,6 +67,7 @@ typedef enum boolvals bool;
  *  \param  X1 First value to compare.
  *  \param  X2 Second value to compare.
  *  \return Minimum of the two values.
+ *  \deprecated Use inline function minOf instead.
  */
 #define Beagle_MinM(X1,X2) ( ((X1)<(X2)) ? (X1) : (X2) )
 
@@ -72,6 +78,7 @@ typedef enum boolvals bool;
  *  \param  X1 First value to compare.
  *  \param  X2 Second value to compare.
  *  \return Maximum of the two values.
+ *  \deprecated Use inline function maxOf instead.
  */
 #define Beagle_MaxM(X1,X2) ( ((X1)>(X2)) ? (X1) : (X2) )
 
@@ -80,6 +87,7 @@ typedef enum boolvals bool;
  *  \brief  Calculate the square of a value.
  *  \param  X Value to compute the square.
  *  \return Square of value.
+ *  \deprecated Use inline function pow2Of instead.
  */
 #define Beagle_Pow2M(X) ( (X)*(X) )
 
@@ -89,9 +97,10 @@ namespace Beagle {
 
 /*!
  *  \brief Test if a floating-point number is in a not-a-number state.
- *  \param T Type of the value evaluated.
  *  \param inFloat Value to evaluate not-a-number state.
  *  \return True if the floating-point value is not-a-number, otherwise false.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 template <class T>
 inline bool isNaN(const T& inFloat)
@@ -102,9 +111,10 @@ inline bool isNaN(const T& inFloat)
 
 /*!
  *  \brief Test if a floating-point number is infinite.
- *  \param T Type of the value evaluated.
  *  \param inFloat Value to evaluate finiteness.
  *  \return True if the floating-point value is equal to infinity, otherwise false.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 template <class T>
 inline bool isInfinity(const T& inFloat)
@@ -118,9 +128,10 @@ inline bool isInfinity(const T& inFloat)
 
 /*!
  *  \brief Test if a floating-point number is finite, that is not NaN or infinite.
- *  \param T Type of the value evaluated.
  *  \param inFloat Value to evaluate finiteness.
  *  \return True if the floating-point value is finite, otherwise false.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 template <class T>
 inline bool isFinite(const T& inFloat)
@@ -134,6 +145,8 @@ inline bool isFinite(const T& inFloat)
  *  \param inValue1 First value from which we want the maximum.
  *  \param inValue2 Second value from which we want the maximum.
  *  \return Maximum value between inValue1 and inValue2.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 template <class T>
 inline T maxOf(const T& inValue1, const T& inValue2)
@@ -147,6 +160,8 @@ inline T maxOf(const T& inValue1, const T& inValue2)
  *  \param inValue1 First value from which we want the minimum.
  *  \param inValue2 Second value from which we want the minimum.
  *  \return Minimum value between inValue1 and inValue2.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 template <class T>
 inline T minOf(const T& inValue1, const T& inValue2)
@@ -159,6 +174,8 @@ inline T minOf(const T& inValue1, const T& inValue2)
  *  \brief Evaluate square of a number (X^2).
  *  \param inValue Value to evaluate the square.
  *  \return Square of the value.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 template <class T>
 inline T pow2Of(const T& inValue)
@@ -171,6 +188,8 @@ inline T pow2Of(const T& inValue)
  *  \brief  Convert an integer into a std::string.
  *  \param  inInteger Integer to convert into a string.
  *  \return std::string containing conversion of the integer.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline std::string int2str(long inInteger)
 {
@@ -184,6 +203,8 @@ inline std::string int2str(long inInteger)
  *  \brief  Convert a std::string into a integer.
  *  \param  inString String to convert into an integer.
  *  \return Long containing the conversion of the string.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline long str2int(const std::string& inString)
 {
@@ -198,6 +219,8 @@ inline long str2int(const std::string& inString)
  *  \brief  Convert an unsigned integer into a std::string.
  *  \param  inInteger Integer to convert into a string.
  *  \return std::string containing conversion of the integer.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline std::string uint2str(unsigned long inInteger)
 {
@@ -211,6 +234,8 @@ inline std::string uint2str(unsigned long inInteger)
  *  \brief  Convert a std::string into an unsigned integer.
  *  \param  inString String to convert into an integer.
  *  \return Unsigned long containing the conversion of the string.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline unsigned long str2uint(const std::string& inString)
 {
@@ -225,6 +250,8 @@ inline unsigned long str2uint(const std::string& inString)
  *  \brief  Convert a double into a std::string.
  *  \param  inDouble Double to convert into a string.
  *  \return std::string containing conversion of the double.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline std::string dbl2str(double inDouble)
 {
@@ -239,6 +266,8 @@ inline std::string dbl2str(double inDouble)
  *  \param  inDouble Double to convert into a string.
  *  \param  inWidth Width of the written double.
  *  \return std::string containing conversion of the double.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline std::string dbl2str(double inDouble, unsigned int inWidth)
 {
@@ -266,6 +295,8 @@ inline std::string dbl2str(double inDouble, unsigned int inWidth)
  *  \brief  Convert a std::string into a double.
  *  \param  inString String to convert into a double.
  *  \return Double containing the conversion of the string.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline double str2dbl(const std::string& inString)
 {
@@ -280,6 +311,8 @@ inline double str2dbl(const std::string& inString)
  *  \brief Wrap a string to fit a given line witdh.
  *  \param ioString String to wrap.
  *  \param inLineWidth Line width of the converted string.
+ *  \ingroup OOF
+ *  \ingroup Utils
  */
 inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
 {

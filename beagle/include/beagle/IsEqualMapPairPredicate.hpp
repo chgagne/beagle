@@ -23,8 +23,8 @@
  *  \brief  Definition of class IsEqualMapPairPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_IsEqualMapPairPredicate_hpp
@@ -42,10 +42,15 @@ namespace Beagle {
 
 
 /*!
- *  \brief Binary predicate functor that test if two std::pair<std::string,Object::Handle> are equals.
- *
- *  The IsEqualMapPairPredicate is compliant with the STL BinaryPredicate functor.
- *  See http://www.sgi.com/tech/stl/BinaryPredicate.html
+ *  \class IsEqualMapPairPredicate beagle/IsEqualMapPairPredicate.hpp
+ *    "beagle/IsEqualMapPairPredicate.hpp"
+ *  \brief Binary predicate functor that test if two std::pair<std::string,Object::Handle> are
+ *    equals.
+ *  \ingroup OOF
+ *  \ingroup Utils
+ *  \par Note:
+ *    The IsEqualMapPairPredicate is compliant with the STL BinaryPredicate functor.
+ *    See http://www.sgi.com/tech/stl/BinaryPredicate.html
  */
 class IsEqualMapPairPredicate {
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.27 $
+ *  $Date: 2003/04/25 01:47:40 $
  */
 
 #include <algorithm>
@@ -92,17 +92,54 @@ void GA::MutationOp::initialize(System& ioSystem)
  *  \brief Mutate a GA individual.
  *  \param ioIndividual GA individual to mutate.
  *  \param ioContext Context of the evolution.
+ *  \return True if the individual is effectively mutated, false if not.
  */
-void GA::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
+bool GA::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
   GA::Individual& lIndividual = castObjectT<GA::Individual&>(ioIndividual);
   Beagle_ValidateParameterM(mBitMutateProba->getWrappedValue()>=0.0,"ga.mut.bitpb","<0");
+  bool lMutated = false;
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "mutation", "Beagle::GA::MutationOp",
+    std::string("Bit mutation probability is: ")+
+    dbl2str(mBitMutateProba->getWrappedValue())
+  );
+  
   for(unsigned int i=0; i<lIndividual.size(); i++) {
     GA::BitString::Handle lBS = lIndividual[i];
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "mutation", "Beagle::GA::MutationOp",
+      std::string("GA Mutating the ")+uint2str(i+1)+"th bitstring"
+    );
+    Beagle_LogDebugM(
+      ioContext.getSystem().getLogger(),
+      "mutation", "Beagle::GA::MutationOp",
+      std::string("The bitstring before GA mutation: ")+lBS->serialize()
+    );   
     for(unsigned int j=0; j<lBS->size(); j++) {
       double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
-      if(lRolledPb <= mBitMutateProba->getWrappedValue()) (*lBS)[j] = !(*lBS)[j];
+      if(lRolledPb <= mBitMutateProba->getWrappedValue()) {
+        (*lBS)[j] = !(*lBS)[j];
+        lMutated = true;
+      }
+    }
+    if(lMutated) {
+      Beagle_LogDebugM(
+        ioContext.getSystem().getLogger(),
+        "mutation", "Beagle::GA::MutationOp",
+        std::string("The bitstring after GA mutation: ")+lBS->serialize()
+      );
+    }
+    else {
+      Beagle_LogVerboseM(
+        ioContext.getSystem().getLogger(),
+        "mutation", "Beagle::GA::MutationOp",
+        std::string("The bitstring has not been mutated")
+    );
     }
   }
+  return lMutated;
 }
 

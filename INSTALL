@@ -1,6 +1,6 @@
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-Open BEAGLE 1.0.3 installation instructions
+Open BEAGLE 1.1.0 installation instructions
 
 Copyright (C) 1999-2003
 by  Christian Gagne <cgagne@gel.ulaval.ca>
@@ -66,12 +66,18 @@ giving the option '--prefix=PATH' to the 'configure' script.
 '--disable-static'
      Disable the build of the static framework libraries.
 
-'--enable-ndebug'
-     Enable the optimization of the code produced by the compiler and the
-     disabling of some useful, but not essential, debugging statements.
-     Use this flag to compile a version of the framework libraries that are
-     linked with EC applications that are fully debugged.
+'--enable-optimization'
+     Enable the 'optimization' mode by setting the optimization flag s
+     of the compiler and disabling of some useful, but not essential,
+     debugging statements. Use this flag to compile a version of the
+     framework libraries that are linked with EC applications that are
+     fully debugged.
 
+'--enable-full-debug'
+     Enable the 'full debug' mode of the code by enabling some validation and
+     logging statements. Use this flag to compile a version of the framework
+     for special debugging requirements.
+     
 '--cache-file=FILE'
      Use and save the test results in file FILE instead of
      './config.cache'.  Set FILE to '/dev/null' to disable caching, for

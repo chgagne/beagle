@@ -4,11 +4,11 @@ BitString.hpp \
 CrossoverOp.hpp \
 Deme.hpp \
 EvaluationOp.hpp \
-GenerationalEvolver.hpp \
+EvolverGenerational.hpp \
+EvolverSteadyState.hpp \
 Individual.hpp \
 InitializationOp.hpp \
 MutationOp.hpp \
-SteadyStateEvolver.hpp \
 Vivarium.hpp
 
 

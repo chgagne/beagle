@@ -95,15 +95,19 @@ CrossoverOp.cpp \
 Deme.cpp \
 EphemeralDouble.cpp \
 EvaluationOp.cpp \
+EvolverGenerational.cpp \
+EvolverSteadyState.cpp \
 Exp.cpp \
-GenerationalEvolver.cpp \
+FitnessKoza.cpp \
 Individual.cpp \
 InitFullOp.cpp \
 InitGrowOp.cpp \
 InitHalfOp.cpp \
-KozaFitness.cpp \
 Log.cpp \
-MaxHitsTermOp.cpp \
+MilestoneReadOp.cpp \
+MutationShrinkOp.cpp \
+MutationStandardOp.cpp \
+MutationSwapOp.cpp \
 Nand.cpp \
 Nor.cpp \
 Not.cpp \
@@ -111,13 +115,9 @@ Or.cpp \
 Primitive.cpp \
 PrimitiveSet.cpp \
 PrimitiveSuperSet.cpp \
-ReadMilestoneOp.cpp \
-ShrinkMutationOp.cpp \
 Sin.cpp \
-StandardMutationOp.cpp \
-SteadyStateEvolver.cpp \
-SwapMutationOp.cpp \
 System.cpp \
+TermMaxHitsOp.cpp \
 Tree.cpp \
 Vivarium.cpp \
 Xor.cpp
@@ -130,14 +130,13 @@ LTLIBRARIES = $(lib_LTLIBRARIES)
 
 libbeagle_GP_la_LIBADD =
 am_libbeagle_GP_la_OBJECTS = And.lo Cos.lo CrossoverOp.lo Deme.lo \
-	EphemeralDouble.lo EvaluationOp.lo Exp.lo \
-	GenerationalEvolver.lo Individual.lo InitFullOp.lo \
-	InitGrowOp.lo InitHalfOp.lo KozaFitness.lo Log.lo \
-	MaxHitsTermOp.lo Nand.lo Nor.lo Not.lo Or.lo Primitive.lo \
-	PrimitiveSet.lo PrimitiveSuperSet.lo ReadMilestoneOp.lo \
-	ShrinkMutationOp.lo Sin.lo StandardMutationOp.lo \
-	SteadyStateEvolver.lo SwapMutationOp.lo System.lo Tree.lo \
-	Vivarium.lo Xor.lo
+	EphemeralDouble.lo EvaluationOp.lo EvolverGenerational.lo \
+	EvolverSteadyState.lo Exp.lo FitnessKoza.lo Individual.lo \
+	InitFullOp.lo InitGrowOp.lo InitHalfOp.lo Log.lo \
+	MilestoneReadOp.lo MutationShrinkOp.lo MutationStandardOp.lo \
+	MutationSwapOp.lo Nand.lo Nor.lo Not.lo Or.lo Primitive.lo \
+	PrimitiveSet.lo PrimitiveSuperSet.lo Sin.lo System.lo \
+	TermMaxHitsOp.lo Tree.lo Vivarium.lo Xor.lo
 libbeagle_GP_la_OBJECTS = $(am_libbeagle_GP_la_OBJECTS)
 
 DEFS = @DEFS@
@@ -150,25 +149,24 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/And.Plo ./$(DEPDIR)/Cos.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/CrossoverOp.Plo ./$(DEPDIR)/Deme.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/EphemeralDouble.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/EvaluationOp.Plo ./$(DEPDIR)/Exp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/GenerationalEvolver.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/EvaluationOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/EvolverGenerational.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/EvolverSteadyState.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Exp.Plo ./$(DEPDIR)/FitnessKoza.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Individual.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/InitFullOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/InitGrowOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/InitHalfOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/KozaFitness.Plo ./$(DEPDIR)/Log.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/MaxHitsTermOp.Plo ./$(DEPDIR)/Nand.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/InitHalfOp.Plo ./$(DEPDIR)/Log.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MilestoneReadOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MutationShrinkOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MutationStandardOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MutationSwapOp.Plo ./$(DEPDIR)/Nand.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Nor.Plo ./$(DEPDIR)/Not.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Or.Plo ./$(DEPDIR)/Primitive.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/PrimitiveSet.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/PrimitiveSuperSet.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/ReadMilestoneOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/ShrinkMutationOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/Sin.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/StandardMutationOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/SteadyStateEvolver.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/SwapMutationOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/System.Plo ./$(DEPDIR)/Tree.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Sin.Plo ./$(DEPDIR)/System.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/TermMaxHitsOp.Plo ./$(DEPDIR)/Tree.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Vivarium.Plo ./$(DEPDIR)/Xor.Plo
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
@@ -235,15 +233,19 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Deme.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EphemeralDouble.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvaluationOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvolverGenerational.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvolverSteadyState.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Exp.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/GenerationalEvolver.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessKoza.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Individual.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InitFullOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InitGrowOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InitHalfOp.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/KozaFitness.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Log.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MaxHitsTermOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MilestoneReadOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationShrinkOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationStandardOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationSwapOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Nand.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Nor.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Not.Plo@am__quote@
@@ -251,13 +253,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Primitive.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/PrimitiveSet.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/PrimitiveSuperSet.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ReadMilestoneOp.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ShrinkMutationOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Sin.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StandardMutationOp.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SteadyStateEvolver.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SwapMutationOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/System.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TermMaxHitsOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Tree.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Vivarium.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Xor.Plo@am__quote@

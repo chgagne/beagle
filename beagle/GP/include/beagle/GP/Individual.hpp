@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/04/22 20:35:23 $
  */
 
 #ifndef Beagle_GP_Individual_hpp
@@ -40,7 +40,10 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class Individual beagle/GP/Individual.hpp "beagle/GP/Individual.hpp"
  *  \brief An individual inherits from a uniform bag of genotypes and has a fitness member.
+ *  \ingroup GPF
+ *  \ingroup GPPop
  */
 class Individual : public Beagle::Individual {
 
@@ -86,6 +89,26 @@ public:
   }
 
   /*!
+   *  \return Maximum tree depth of the individual.
+   */
+  inline unsigned int getMaxTreeDepth() const
+  {
+    unsigned int lDepth = 0;
+    for(unsigned int i=0; i<size(); ++i) lDepth = maxOf(lDepth, (*this)[i]->getTreeDepth());
+    return lDepth;
+  }
+
+  /*!
+   *  \return Total number of nodes in the trees.
+   */
+  inline unsigned int getTotalNodes() const
+  {
+    unsigned int lNumberNodes = 0;
+    for(unsigned int i=0; i<size(); ++i) lNumberNodes += (*this)[i]->size();
+    return lNumberNodes;
+  }
+      
+  /*!
    *  \brief Get the tree data type allocator.
    *  \return An handle to the tree type allocator.
    */
@@ -105,7 +128,7 @@ public:
 
   /*!
    *  \brief Set the tree data type allocator.
-   *  \param An handle to the new tree type allocator.
+   *  \param inTypeAlloc An handle to the new tree type allocator.
    */
   inline void setTypeAlloc(GP::Tree::Alloc::Handle inTypeAlloc)
   {

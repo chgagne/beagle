@@ -23,10 +23,16 @@
  *  \brief  Definition of the templated class GP::AddT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
+/*!
+ *  \defgroup MathPrimit Mathematical GP Primitives
+ *  \ingroup Primit
+ *  \brief Mathematical GP primitives library, part of the GP primitives module.
+ */
+ 
 #ifndef Beagle_GP_AddT_hpp
 #define Beagle_GP_AddT_hpp
 
@@ -53,8 +59,12 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class AddT beagle/GP/AddT.hpp "beagle/GP/AddT.hpp"
  *  \brief GP generic 2 arguments addition primitive class.
  *  \param T Type of the data added. operator+ must be properly defined for this type.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup MathPrimit
  */
 template <class T>
 class AddT : public Primitive {
@@ -81,7 +91,9 @@ public:
 };
 
 
-//! Add primitive for the double type.
+/*!
+ *  \brief Add primitive for the double type.
+ */
 typedef AddT<Double>
         Add;
 
@@ -140,8 +152,7 @@ std::string Beagle::GP::AddT<T>::getReturnType() const
  *  \brief Execute the characteristic operation of the addition primitive.
  *  \param outResult Result of the addition.
  *  \param ioContext Evolutionary context.
- *
- *  operator+ must be properly defined for the type T, the type of data added.
+ *  \warning operator+ must be properly defined for the type T, the type of data added.
  */
 template <class T>
 void Beagle::GP::AddT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

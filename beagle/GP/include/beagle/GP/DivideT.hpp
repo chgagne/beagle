@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::DivideT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_DivideT_hpp
@@ -54,8 +54,12 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class DivideT beagle/GP/DivideT.hpp "beagle/GP/DivideT.hpp"
  *  \brief GP generic 2 arguments protected division primitive class.
  *  \param T Type of the data added. operator/ must be properly defined for this type.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup MathPrimit
  */
 template <class T>
 class DivideT : public Primitive {
@@ -82,7 +86,9 @@ public:
 };
 
 
-//! Divide primitive for the double type. Min divide value is 0.001
+/*!
+ *  \brief Divide primitive for the double type. Min divide value is 0.001.
+ */ 
 typedef DivideT<Double>
         Divide;
 
@@ -141,10 +147,9 @@ std::string Beagle::GP::DivideT<T>::getReturnType() const
  *  \brief Execute the characteristic operation of the division primitive.
  *  \param outResult Result of the division.
  *  \param ioContext Evolutionary context.
- *
- *  operator/ must be properly defined for the type T, the type of data added.
- *  Type of data must also be automatically castable to the double type.
- *  The DivideT primitive give as result 1 when the denominator is below 0.001.
+ *  \warning operator/ must be properly defined for the type T, the type of data added.
+ *    Type of data must also be automatically castable to the double type.
+ *    The DivideT primitive give as result 1 when the denominator is below 0.001.
  */
 template <class T>
 void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

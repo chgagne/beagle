@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/25 01:47:40 $
  */
 
 #include <string>
@@ -64,11 +64,18 @@ Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
  *  \param ioContext Context of the evaluation.
  *  \throw Beagle::ValidationException If the named primitive is not found in any sets.
  */
-void GP::EvaluationOp::setValue(std::string inName, const Object& inValue,
+void GP::EvaluationOp::setValue(std::string inName,
+                                const Object& inValue,
                                 GP::Context& ioContext) const
 {
   GP::PrimitiveSuperSet& lSuperSet = ioContext.getSystem().getPrimitiveSuperSet();
   bool lValueFound = false;
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "evaluation", "Beagle::GP::EvaluationOp",
+    std::string("Setting the primitives named \"")+inName+
+    std::string("\" to the value: ")+inValue.serialize()
+  );
   for(unsigned int i=0; i<lSuperSet.size(); i++) {
     Primitive::Handle lPrimitive = lSuperSet[i]->getPrimitiveByName(inName);
     if(!lPrimitive) continue;

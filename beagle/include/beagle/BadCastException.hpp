@@ -23,8 +23,8 @@
  *  \brief  Definition of class BadCastException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_BadCastException_hpp
@@ -44,6 +44,8 @@
  *  \def   Beagle_BadCastExceptionM
  *  \brief Construct a Beagle::BadCastException.
  *  \param MESS Message explaining the bad cast problem.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 #define Beagle_BadCastExceptionM(MESS) \
   Beagle::BadCastException(MESS,__FILE__,__LINE__)
@@ -56,7 +58,11 @@ template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class BadCastException beagle/BadCastException.hpp "beagle/BadCastException.hpp"
  *  \brief Beagle exception indicating that a bad cast (by a call to castObjectT) happen.
+ *  \ingroup OOF
+ *  \ingroup Except
+ *  \ingroup ObjPt
  */
 class BadCastException : public TargetedException {
 

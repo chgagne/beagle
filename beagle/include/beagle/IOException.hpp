@@ -23,8 +23,8 @@
  *  \brief  Definition of class IOException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_IOException_hpp
@@ -42,6 +42,8 @@
  *  \brief Construct a Beagle::IOException using the message given.
  *  \param STREAM  Beagle XML stream for which the exception occured.
  *  \param MESS    Exception message.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 #define Beagle_IOExceptionM(STREAM,MESS) \
   Beagle::IOException(STREAM,MESS,__FILE__,__LINE__)
@@ -58,7 +60,11 @@ template <class T, class BaseType> class ContainerT;
 
 
 /*!
+ *  \class IOException beagle/IOException.hpp "beagle/IOException.hpp"
  *  \brief Beagle exception indicating that a parameter, or such, is invalid.
+ *  \ingroup OOF
+ *  \ingroup Except
+ *  \ingroup IO
  */
 class IOException : public ObjectException {
 

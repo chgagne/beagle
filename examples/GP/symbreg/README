@@ -22,14 +22,14 @@ Objective
 
   Find a function of one independent variable and one dependent variable, in
   symbolic form, that fits a given sample of 20 $(x_i,y_i)$ data points,
-  where the target function is the quartic polynomial $x^4 + x^3 + x^2 + x$.
+  where the target function is the quadratic polynomial $x^4 + x^3 + x^2 + x$.
 
 Terminal set
 ============
 
   X (the independent variable)
   PI
-  Ephemeral constants randomly generated in $[-1,1]$
+  Ephemeral constants randomly generated in [-1,1]
 
 Function set
 ============
@@ -47,13 +47,13 @@ Fitness cases
 =============
 
   The given sample of 20 data points $(x_i,y_i)$, randomly chosen within
-  interval $[-1,1]$.
+  interval [-1,1].
 
 Hits
 ====
 
   Number of fitness cases for which the value of the dependent variable
-  produced by the program comes within $0.01$ of target value $y_i$.
+  produced by the program comes within 0.01 of target value $y_i$.
 
 Raw fitness
 ===========

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -46,7 +46,11 @@
 namespace Beagle {
 
 /*!
+ *  \class InitializationOp beagle/InitializationOp.hpp "beagle/InitializationOp.hpp"
  *  \brief Abstract initialization operator class.
+ *  \ingroup ECF
+ *  \ingroup Op
+ *  \ingroup Pop
  */
 class InitializationOp : public Operator {
 

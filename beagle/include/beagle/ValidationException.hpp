@@ -23,8 +23,8 @@
  *  \brief  Definition of class ValidationException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_ValidationException_hpp
@@ -45,6 +45,8 @@
  *  \param PARAM String containing the name of the parameter.
  *  \param MESS String explaining the condition.
  *  \throw ValidationException When the condition is false.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_ValidateParameterM(COND,PARAM,MESS) \
@@ -63,7 +65,10 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class ValidationException beagle/ValidationException.hpp "beagle/ValidationException.hpp"
  *  \brief Beagle exception indicating that a parameter, or such, is invalid.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 class ValidationException : public Exception {
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::EphemeralDouble.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_EphemeralDouble_hpp
@@ -51,7 +51,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class EphemeralDouble beagle/GP/EphemeralDouble.hpp "beagle/GP/EphemeralDouble.hpp"
  *  \brief Double ephemeral constants uniformly generated in [-1,1].
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup FunctPrimit
  */
 class EphemeralDouble : public EphemeralT<Double> {
 

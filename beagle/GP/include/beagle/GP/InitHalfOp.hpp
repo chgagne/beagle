@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::InitHalfOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_GP_InitHalfOp_hpp
@@ -47,7 +47,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class InitHalfOp beagle/GP/InitHalfOp.hpp "beagle/GP/InitHalfOp.hpp"
  *  \brief GP trees "half-and-half" initialization operator class.
+ *  \ingroup GPF
+ *  \ingroup GPOp
+ *  \ingroup GPPop
  */
 class InitHalfOp : public InitializationOp {
 

@@ -23,13 +23,13 @@
  *  \brief  Source code of class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/28 20:22:12 $
  */
 
 #include "beagle/ValidationException.hpp"
 #include "beagle/TerminationOp.hpp"
-#include "beagle/WriteMilestoneOp.hpp"
+#include "beagle/MilestoneWriteOp.hpp"
 #include "beagle/Context.hpp"
 
 using namespace Beagle;
@@ -69,12 +69,28 @@ void TerminationOp::initialize(System& ioSystem)
  */
 void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "termination", "Beagle::TerminationOp",
+    std::string("Checking if \"")+getName()+
+    std::string("\" termination criterion reached for the ")+
+    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+  );
   if(terminate(ioDeme,ioContext)) {
+    Beagle_LogInfoM(
+      ioContext.getSystem().getLogger(),
+      "termination", "Beagle::TerminationOp",
+      "Termination criterion reached"
+    );
     ioContext.setContinueFlag(false);
-    return;
   }
-  if((mNextTermOp!=NULL) && mNextTermOp->terminate(ioDeme,ioContext)) {
-    ioContext.setContinueFlag(false);
+  else if(mNextTermOp!=NULL) {
+    Beagle_LogTraceM(
+      ioContext.getSystem().getLogger(),
+      "termination", "Beagle::TerminationOp",
+      "Checking the next termination criterion"
+    );
+    mNextTermOp->operate(ioDeme, ioContext);
   }
 }
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/29 19:26:50 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -42,15 +42,16 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/Genotype.hpp"
+#include "beagle/IndividualAlloc.hpp"
 #include "beagle/Fitness.hpp"
 
 namespace Beagle {
 
-// Forward declaration.
-class IndividualAlloc;
-
 /*!
+ *  \class Individual beagle/Individual.hpp "beagle/Individual.hpp"
  *  \brief An individual inherits from a container of genotypes and has a fitness member.
+ *  \ingroup ECF
+ *  \ingroup Pop
  */
 class Individual : public Genotype::Bag {
 
@@ -120,8 +121,8 @@ public:
   }
 
   /*!
-   *  \brief Set the fitness value of the individual.
-   *  \param inFitness Set the fitness value.
+   *  \brief Set the fitness allocator of the individual.
+   *  \param inFitnessAlloc Fitness allocator.
    */
   inline void setFitnessAlloc(Fitness::Alloc::Handle inFitnessAlloc)
   {

@@ -23,10 +23,33 @@
  *  \brief  Definition of the class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/04/29 19:26:50 $
  */
 
+/*!
+ *  \defgroup Pop Population
+ *  \ingroup ECF
+ *  \brief Components of the population, part of the generic EC framework.
+ *
+ *  The population is structured into four layers: a vivarium, the demes, the individuals and the 
+ *  genotypes. The first layer, the vivarium, comprises the whole population of a specific evolution, 
+ *  that is, an aggregate of one or more demes. A deme is a population that evolves 
+ *  in an independent environment. Generally, at each generation, there are some individuals that 
+ *  migrate between the demes that compose a vivarium. A deme is implemented in class Beagle::Deme. 
+ *  The class provides and implements an interface of standard methods necessary to evolve its own
+ *  population. The class Beagle::Vivarium describes a bag of demes, which is itself an bag of 
+ *  individuals. Each deme also has a hall-of-fame where the best-of-run individuals are conserved, 
+ *  and its statistics.
+ *
+ *  The next underlying layer, the individual, is defined in class Beagle::Individual. It is an bag 
+ *  of genotypes, the parts that compose a genome. The genotypes are tightly related to the 
+ *  representation of the individuals for a given EC algorithm. The genotype interface is declared in 
+ *  the abstract class Beagle::Genotype.
+ *
+ */
+
+ 
 #ifndef Beagle_Vivarium_hpp
 #define Beagle_Vivarium_hpp
 
@@ -41,19 +64,24 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/Deme.hpp"
+#include "beagle/DemeAlloc.hpp"
+#include "beagle/Stats.hpp"
+#include "beagle/VivariumAlloc.hpp"
 
 namespace Beagle {
 
-
 /*!
+ *  \class Vivarium beagle/Vivarium.hpp "beagle/Vivarium.hpp"
  *  \brief A vivarium is a set of demes.
+ *  \ingroup ECF
+ *  \ingroup Pop
  */
 class Vivarium : public Deme::Bag {
 
 public:
 
   //! Vivarium allocator type.
-  typedef ContainerAllocatorT<Vivarium,Deme::Bag::Alloc,Deme::Alloc>
+  typedef VivariumAlloc
           Alloc;
   //! Vivarium handle type.
   typedef PointerT<Vivarium,Deme::Bag::Handle>
@@ -62,13 +90,74 @@ public:
   typedef ContainerT<Vivarium,Deme::Bag::Bag>
           Bag;
 
-  explicit Vivarium(Deme::Alloc::Handle inDemeAlloc=NULL, unsigned int inN=0);
+  explicit Vivarium(Stats::Alloc::Handle inStatsAlloc,
+                    Deme::Alloc::Handle inDemeAlloc=NULL,
+                    unsigned int inN=0);
+           Vivarium(const Vivarium& inOrigVivarium);
   virtual ~Vivarium() { }
 
+  Vivarium& operator=(const Vivarium& inOrigVivarium);
+  
   virtual void copyData(const Container& inOrigContainer);
   virtual void read(InputStream& ioIS);
+  virtual void readPopulation(InputStream& ioIS);
+  virtual void readStats(InputStream& ioIS);
   virtual void write(OutputStream& ioOS) const;
+  virtual void writeStats(OutputStream& ioOS) const;
+  virtual void writePopulation(OutputStream& ioOS) const;
 
+  /*!
+   *  \brief Get the vivarium evolution statistics.
+   *  \return Constant handle to the vivarium evolution statistics.
+   */
+  inline const Stats::Handle getStats() const
+  {
+    return mStats;
+  }
+
+  /*!
+   *  \brief Get the vivarium evolution statistics.
+   *  \return Handle to the vivarium evolution statistics.
+   */
+  inline Stats::Handle getStats()
+  {
+    return mStats;
+  }
+
+  /*!
+   *  \brief Get the statistics allocator.
+   *  \return Handle to the evolution statistics allocator.
+   */
+  inline const Stats::Alloc::Handle getStatsAlloc() const
+  {
+    return mStatsAlloc;
+  }
+
+  /*!
+   *  \brief Get the statistics allocator.
+   *  \return Handle to the evolution statistics allocator.
+   */
+  inline Stats::Alloc::Handle getStatsAlloc()
+  {
+    return mStatsAlloc;
+  }
+
+  /*!
+   *  \brief Set the statistics allocator.
+   *  \param inStatsAlloc Statistics allocator.
+   */
+  inline void setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)
+  {
+    mStatsAlloc = inStatsAlloc;
+  }
+                  
+protected:
+  Stats::Alloc::Handle  mStatsAlloc;      //!< Statistics allocator.
+  Stats::Handle         mStats;           //!< Vivarium statistics.
+
+public:
+  Vivarium();    // Prohibited constructor!
+  
 };
 
 }

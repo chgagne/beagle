@@ -23,14 +23,14 @@
  *  \brief  Source code of class GP::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/27 00:16:41 $
  */
 
 #include "beagle/GP/Vivarium.hpp"
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/Individual.hpp"
-#include "beagle/GP/KozaFitness.hpp"
+#include "beagle/GP/FitnessKoza.hpp"
 #include "beagle/GP/Deme.hpp"
 #include "beagle/GP/Context.hpp"
 
@@ -41,18 +41,23 @@ using namespace Beagle;
  *  \brief Contruct a vivarium instanciated for standard GP.
  */
 GP::Vivarium::Vivarium() :
-  Beagle::Vivarium(new GP::Deme::Alloc(new GP::Individual::Alloc(new GP::KozaFitness::Alloc,
+  Beagle::Vivarium(new Stats::Alloc,
+                   new GP::Deme::Alloc(new Stats::Alloc,
+                                       new GP::Individual::Alloc(new GP::FitnessKoza::Alloc,
                                                                  new GP::Tree::Alloc)), 0)
 { }
 
 
 /*!
  *  \brief Contruct a vivarium.
+ *  \param inStatsAlloc Statistics allocator.
  *  \param inDemeAlloc Allocator of demes.
  *  \param inN Number of demes of the vivarium.
  */
-GP::Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN) :
-  Beagle::Vivarium(inDemeAlloc, inN)
+GP::Vivarium::Vivarium(Stats::Alloc::Handle inStatsAlloc,
+                       GP::Deme::Alloc::Handle inDemeAlloc,
+                       unsigned int inN) :
+  Beagle::Vivarium(inStatsAlloc, inDemeAlloc, inN)
 { }
 
 
@@ -69,17 +74,31 @@ void GP::Vivarium::read(InputStream& ioIS)
 
 
 /*!
- *  \brief Read a vivarium from an input stream
- *  \param ioIS XML input stream to read the vivarium from.
- *  \param ioContext Context to use to read the vivarium.
+ *  \brief This method is not defined for GP::Vivarium. Use method readWithContext instead.
+ *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
+ */
+void GP::Vivarium::readPopulation(InputStream& ioIS)
+{
+  std::string lMessage = "Method \"readPopulation\" of the class \"GP::Vivarium\" is not defined. ";
+  lMessage += "Use the method \"readPopulationWithContext\" instead ";
+  lMessage += "to read a GP Vivarium from a stream.";
+  throw Beagle_InternalExceptionM(lMessage);
+}
+
+
+/*!
+ *  \brief Read a vivarium population from an input stream
+ *  \param ioIS XML input stream to read the vivarium population from.
+ *  \param ioContext Context to use to read the vivarium population.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void GP::Vivarium::readWithContext(InputStream& ioIS, GP::Context& ioContext)
+void GP::Vivarium::readPopulationWithContext(InputStream& ioIS, GP::Context& ioContext)
 {
-  ioIS.extractStartTag("Vivarium");
+  ioIS.extractStartTag("Population");
   std::string lSizeStr;
   bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of vivarium attribute is not present!");
+  if(!lSizePresent)
+    throw Beagle_IOExceptionM(ioIS,"Size of vivarium popualtion attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
   resize(lSizeUInt);
   GP::Vivarium::Handle lOldVivariumHandle = ioContext.getVivariumHandle();
@@ -94,6 +113,21 @@ void GP::Vivarium::readWithContext(InputStream& ioIS, GP::Context& ioContext)
   ioContext.setDemeIndex(lOldDemeIndex);
   ioContext.setDemeHandle(lOldDemeHandle);
   ioContext.setVivariumHandle(lOldVivariumHandle);
+  ioIS.extractEndTag();
+}
+
+
+/*!
+ *  \brief Read a vivarium from an input stream
+ *  \param ioIS XML input stream to read the vivarium from.
+ *  \param ioContext Context to use to read the vivarium.
+ *  \throw Beagle::IOException If the format is not respected.
+ */
+void GP::Vivarium::readWithContext(InputStream& ioIS, GP::Context& ioContext)
+{
+  ioIS.extractStartTag("Vivarium");
+  readStats(ioIS);
+  readPopulationWithContext(ioIS, ioContext);
   ioIS.extractEndTag();
 }
 

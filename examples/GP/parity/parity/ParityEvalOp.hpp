@@ -23,10 +23,62 @@
  *  \brief  Definition of the type ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
+/*!
+ *  \defgroup Parity Even-6 Parity Example
+ *  \brief Even 6-parity (parity): A GP example using ADFs with Open BEAGLE.
+ *
+ *  \par Objective
+ *  Find a program that produces the value of the Boolean even 6-parity given
+ *  six independent Boolean inputs.
+ *
+ *  \par Terminal set
+ *  - IN0, IN1, IN2, IN3, IN4, and IN5, the inputs of the function.
+ *  - 0 and 1, two Boolean constants.
+ *
+ *  \par Function set
+ *  - AND
+ *  - OR
+ *  - NOT
+ *  - XOR    (to make the problem harder, don't use this one)
+ *
+ *  \par Automatically defined functions
+ *  Two ADFs used, each with two arguments inputs.
+ *
+ *  \par Fitness cases
+ *  All the \f$2^6 = 64\f$ combinations of the six input Booleans.
+ *
+ *  \par Hits
+ *  Number of correct outputs obtained over the 64 fitness cases.
+ *
+ *  \par Raw fitness
+ *  Ignored (always 0).
+ *
+ *  \par Standardized fitness
+ *  Rate of correct outputs obtained over the 32 fitness cases where
+ *  the desired output was 0.
+ *
+ *  \par Adjusted fitness
+ *  Rate of correct outputs obtained over the 32 fitness cases where
+ *  the desired output was 1.
+ *
+ *  \par Normalized fitness
+ *  Rate of correct outputs obtained over all the 64 fitness cases.
+ *
+ *  \par Stopping criteria
+ *  When the best individual scores 64 hits or when the evolution reaches
+ *  the maximum number of generations.
+ *
+ *  \par Reference
+ *  John R. Koza, "Genetic Programming II: Automatic Discovery of Reusable
+ *  Programs", MIT Press, 1994, pages 157-199.
+ *
+ */
+
+ 
 #ifndef ParityEvalOp_hpp
 #define ParityEvalOp_hpp
 
@@ -36,9 +88,9 @@
 
 
 /*!
- *  The goal of the actual fitness measure is the rate of good prediction for the boolean parity-6
- *  problem.
+ *  \class ParityEvalOp ParityEvalOp.hpp "ParityEvalOp.hpp"
  *  \brief The individual evaluation class operator for the parity-6 problem.
+ *  \ingroup Parity
  */
 class ParityEvalOp : public Beagle::GP::EvaluationOp {
 

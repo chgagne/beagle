@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GA_CrossoverOp_hpp
@@ -42,7 +42,10 @@ namespace Beagle {
 namespace GA {
 
 /*!
+ *  \class CrossoverOp beagle/GA/CrossoverOp.hpp "beagle/GA/CrossoverOp.hpp"
  *  \brief GA crossover operator class.
+ *  \ingroup GAF
+ *  \ingroup GAOp
  */
 class CrossoverOp : public Beagle::CrossoverOp {
 
@@ -62,7 +65,7 @@ public:
   virtual ~CrossoverOp() { }
 
   virtual void initialize(System& ioSystem);
-  virtual void mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
+  virtual bool mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
                     Beagle::Individual& ioIndiv2, Context& ioContext2);
 
 };

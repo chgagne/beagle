@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.28 $
+ *  $Date: 2003/04/25 01:47:40 $
  */
 
 #include <sstream>
@@ -127,6 +127,12 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
 #endif // BEAGLE_NDEBUG
 
   GA::Individual& lIndividual = castObjectT<GA::Individual&>(outIndividual);
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "initialization", "Beagle::GA::InitializationOp",
+    std::string("Resizing the individual to ")+
+    uint2str(mBitStringSize->size())+" bitstrings"
+  );
   lIndividual.resize(mBitStringSize->size());
   for(unsigned int i=0; i<lIndividual.size(); i++) {
     BitString::Handle lActualBitString = lIndividual[i];
@@ -135,6 +141,12 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
       (*lActualBitString)[j] =
         (ioContext.getSystem().getRandomizer().rollUniform() < mBitOneProba->getWrappedValue());
     }
+    Beagle_LogDebugM(
+      ioContext.getSystem().getLogger(),
+      "initialization", "Beagle::GA::InitializationOp",
+      uint2str(i+1)+
+      std::string("th bitstring is initialized as: ")+lActualBitString->serialize()
+    );
   }
 }
 

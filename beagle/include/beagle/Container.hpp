@@ -23,10 +23,97 @@
  *  \brief  Container class for implementing the Bag data type.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/17 20:00:30 $
  */
 
+/*!
+ *  \defgroup DataStruct Data Structures
+ *  \ingroup OOF
+ *  \brief Object oriented data structures, part of the Object Oriented Foundations.
+ *
+ *  It is natural to design data structures that take advantage of all the mechanisms exposed in the 
+ *  current section. Working with the new features of the C++, it is essential to exploit the
+ *  \e Standard \e Template \e Library (STL) which provides common, well known and portable data 
+ *  structures and algorithms. An Open BEAGLE specific, but STL compliant, data structures is 
+ *  extensively used: the container.
+ *
+ *  The Open BEAGLE container is a random access table of heterogeneous objects. It is implemented as 
+ *  a dynamic array of specified smart pointers. Any objects that is a specialization of the contained
+ *  type could be put in a container. The constraints are the same as those of the smart pointers: the
+ *  objects must be allocated on the heap (via the \c new operator) and these objects must not be
+ *  unallocated explicitly (i.e. \c delete of the objects are forbidden). Our container is 
+ *  implemented as a Beagle object that is also a STL vector of object handles.
+ *  \code
+ *  class Container : public Object, public std::vector<Object::Handle> { ... };
+ *  \endcode
+ *  Built this way, our container could be manipulated by the STL generic algorithms. It is also possible
+ *  to make container of containers, since a container is an object that can be smart pointed.
+ *
+ *  A drawback of this data structure is that every contained objects must 
+ *  have been allocated (on the heap) and thereafter inserted into the container. Knowing so, we add 
+ *  an allocator handle member attribute to the class Beagle::Container. This member automatically 
+ *  allocates instance of objects when resizing. If no allocator are given to a container (the member
+ *  value of the allocator handle is null), resizing will simply resizes the vector of smart pointer 
+ *  and the newly added pointers are initialized to the null value. It is then possible to dynamically
+ *  type containers by giving them allocator instances of the desired type.
+ *
+ *  As with the smart pointers and allocators, every Open BEAGLE type has a nested type that define a
+ *  container of the specified type, the nested type named \c Bag. For example, the type that is a 
+ *  container of floating-point values, Beagle::Float, is the type Beagle::Float::Bag. The nested type 
+ *  is declared in classes as usual for the nested types \c Handle and \c Alloc, using a \c typedef 
+ *  to a template, in this case to template class Beagle::ContainerT.
+ *  \code 
+ *  class MyClass : public SuperClass {
+ *  public:
+ *    typedef AllocatorT<MyClass,SuperClass::Alloc> Alloc;
+ *    typedef PointerT<MyClass,SuperClass::Handle> Handle;
+ *    typedef ContainerT<MyClass,SuperClass::Bag> Bag;
+ *  };
+ *  \endcode
+ *  The use of dynamically typed containers raises a problem when it is necessary to allocate 
+ *  containers of objects not from the basic usual associated type. Supposing a container of genotype,
+ *  namely a Beagle::Genotype::Bag. It may be possible for the container to contain a different type 
+ *  of genotype, for example genotypes of the type \c SpecializedGenotype, which is derived from 
+ *  the type Beagle::Genotype. Then, the type allocator member of Beagle::Genotype::Bag should be an 
+ *  instance of the type \c SpecializedGenotype::Alloc. This can be easily done by giving as 
+ *  argument an \c SpecializedGenotype::Alloc to the constructor of Beagle::Genotype::Bag. But 
+ *  supposing now that a Beagle::Genotype::Bag::Bag is created and that it should contain these 
+ *  containers dynamically typed, it is necessary to defined a new allocator of Beagle::Genotype::Bag 
+ *  that instantiate the allocator of Beagle::Genotype as instances of allocator of
+ *  \c SpecializedGenotype. This can be very tricky to implement for a novice user.
+ *
+ *  This issue is solved by designing a new template of allocators specific to the Open BEAGLE
+ *  containers. This specialized allocator has an attribute that is an object allocator handle 
+ *  compatible with the type contained in the associated bag. This allocator is implemented in the
+ *  basic class Beagle::ContainerAllocator.
+ *  \code
+ *  class ContainerAllocator : public Object::Alloc {
+ *  public:
+ *    ContainerAllocator(Object::Alloc::Handle);
+ *  protected:
+ *    Object::Alloc::Handle mContainerTypeAlloc;
+ *  };
+ *  \endcode
+ *  The type \c Alloc of Beagle::ContainerT is declared as \c typedef of a templated allocator of 
+ *  container (Beagle::ContainerAllocatorT). This template takes a third type, the type of the member
+ *  allocator type of the container, in addition to the two first usual types.
+ *  \code
+ *  template <class T, class BaseType>
+ *  class ContainerT : public BaseType {
+ *  public:
+ *    typedef ContainerAllocatorT<ContainerT<T,BaseType>,BaseType,T::Alloc> Alloc;
+ *    ...
+ *  }; 
+ *  \endcode
+ *  Doing so, allocators of bags that are dynamically typed can be instantiated. A second template for 
+ *  the case of abstract bag type has also been declared, Beagle::AbstractContainerAllocT. This is 
+ *  coherent with the discussion about the type Beagle::AbstractAllocT, which is presented in
+ *  the section on the allocators module.
+ *
+ */
+
+  
 #ifndef Beagle_Container_hpp
 #define Beagle_Container_hpp
 
@@ -52,16 +139,18 @@ template <class T, class BaseType> class ContainerT;
 
 
 /*!
+ *  \class Container beagle/Container.hpp "beagle/Container.hpp"
  *  \brief Basic container data structure, implemented as a vector of smart pointers.
- *
- *  Containers can have a type allocator for managing new elements.
- *  If this allocator is NULL, then the container is heterogeneous. It can contain any type
- *  of object. Otherwise, the container is said to be typed, and resizing will allocate
- *  new objects of the specified type. Note however, that the uniformity of the container is not
- *  insured for mutating methods inherited from std::vector (e.g. push_back and insert). The user
- *  should restrain to method resize to modify (enlarge or reduce) the size of a typed container.
- *  The user should also never insert of modify handles of the typed container unless he really
- *  knows what he's doing.
+ *  \ingroup OOF
+ *  \ingroup DataStruct
+ *  \warning Containers can have a type allocator for managing new elements.
+ *    If this allocator is NULL, then the container is heterogeneous. It can contain any type
+ *    of object. Otherwise, the container is said to be typed, and resizing will allocate
+ *    new objects of the specified type. Note however, that the uniformity of the container is not
+ *    insured for mutating methods inherited from std::vector (e.g. push_back and insert). The user
+ *    should restrain to method resize to modify (enlarge or reduce) the size of a typed container.
+ *    The user should also never insert of modify handles of the typed container unless he really
+ *    knows what he's doing.
  */
 class Container : public Object, public std::vector<Object::Handle> {
 

@@ -23,8 +23,8 @@
  *  \brief  Implementation of class PipedOutputStream.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/27 01:51:29 $
  */
 
 #include "beagle/PipedOutputStream.hpp"
@@ -39,10 +39,16 @@ using namespace Beagle;
 /*!
  *  \brief Construct a PipedOutputException that pipe into the given C++ output stream.
  *  \param inOStream C++ output stream where the data are feeded.
+ *  \param inIndentEnabled Whether indentation of XML output is active or not.
+ *  \param inIndentStr String used in indentation.
  */
-PipedOutputStream::PipedOutputStream(std::ostream& inOStream) :
+PipedOutputStream::PipedOutputStream(std::ostream& inOStream,
+                                     bool inIndentEnabled,
+                                     std::string inIndentStr) :
   mOStream(inOStream),
-  mClosed(false)
+  mClosed(false),
+  mIndentStr(inIndentStr),
+  mIndentEnabled(inIndentEnabled)
 {
   mEntryStack.push_back(Entry());
 }
@@ -66,6 +72,7 @@ void PipedOutputStream::close()
   if(!mClosed) {
     if(mEntryStack.size() != 1) throw Beagle_IOExceptionM(*this,"Entry Stack is not empty!");
     mOStream << mEntryStack.back().mValue << std::flush;
+    if(mIndentEnabled) mOStream << std::endl << std::flush;
     mEntryStack.pop_back();
     mClosed = true;
   }
@@ -98,10 +105,12 @@ void PipedOutputStream::insertEndTag()
     throw Beagle_IOExceptionM(*this,"There is no current tag entry to end!");
 
   std::string lEntryValue;
-  if(mEntryStack.size() != 2) lEntryValue = "\n";
 
-  std::string lPadding(mEntryStack.size()-2,'\t');
-  lEntryValue += lPadding;
+  if(mIndentEnabled) {
+    if(mEntryStack.size() != 2) lEntryValue = "\n";
+    for(unsigned int k=0; k<(mEntryStack.size()-2); ++k) lEntryValue += mIndentStr;
+  }
+    
   lEntryValue += "<";
   lEntryValue += mEntryStack.back().mTag;
 
@@ -118,14 +127,12 @@ void PipedOutputStream::insertEndTag()
 
   if(mEntryStack.back().mValue.empty()) lEntryValue += "/>";
   else {
-    lEntryValue += "> ";
+    lEntryValue += ">";
     lEntryValue += mEntryStack.back().mValue;
-    if(mEntryStack.back().mNested) {
+    if(mIndentEnabled && mEntryStack.back().mNested) {
       lEntryValue += "\n";
-      std::string lPadding2(mEntryStack.size()-2,'\t');
-      lEntryValue += lPadding2;
+      for(unsigned int k=0; k<(mEntryStack.size()-2); ++k) lEntryValue += mIndentStr;
     }
-    else lEntryValue += " ";
     lEntryValue += "</";
     lEntryValue += mEntryStack.back().mTag;
     lEntryValue += ">";

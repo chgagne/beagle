@@ -23,8 +23,8 @@
  *  \brief  Definition of abstract templated class AbstractAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_AbstractAllocT_hpp
@@ -40,11 +40,14 @@
 namespace Beagle {
 
 /*!
+ *  \class AbstractAllocT beagle/AbstractAllocT.hpp "beagle/AbstractAllocT.hpp"
  *  \brief Abstract templated allocator class.
  *  \param T Type (abtsract) of object allocated.
  *  \param BaseType Base type from which the actual allocator type is derived.
- *
- *  This class is usually used to define the Alloc type of an abstract Beagle class.
+ *  \ingroup OOF
+ *  \ingroup Allocs
+ *  \par Note:
+ *    This class is usually used to define the Alloc type of an abstract Beagle class.
  */
 template <class T, class BaseType>
 class AbstractAllocT : public BaseType {

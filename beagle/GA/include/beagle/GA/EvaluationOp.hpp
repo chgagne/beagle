@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GA_EvaluationOp_hpp
@@ -46,7 +46,10 @@ namespace Beagle {
 namespace GA {
 
 /*!
+ *  \class EvaluationOp beagle/GA/EvaluationOp.hpp "beagle/GA/EvaluationOp.hpp"
  *  \brief Abstract GA evaluation operator class.
+ *  \ingroup GAF
+ *  \ingroup GAOp
  */
 class EvaluationOp : public Beagle::EvaluationOp {
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/28 02:58:11 $
  */
 
 #ifndef Beagle_Register_hpp
@@ -48,13 +48,17 @@ class System;
 
 
 /*!
+ *  \class Register beagle/Register.hpp "beagle/Register.hpp"
  *  \brief Register implementation, where all the parameters of the framework are centralized.
+ *  \ingroup ECF
+ *  \ingroup Sys
  */
 class Register : public Map {
 
 public:
 
   /*!
+   *  \class FileName beagle/Register.hpp "beagle/Register.hpp"
    *  \brief Register file name parameter.
    */
   class FileName : public String {
@@ -69,17 +73,18 @@ public:
     typedef ContainerT<FileName,String::Bag>
             Bag;
 
-    explicit FileName(Register& inRegister, std::string inName="");
+    explicit FileName(System& inSystem, std::string inName="");
     virtual ~FileName() { }
 
     virtual void read(InputStream& ioIS);
 
   protected:
-    Register& mRegister;     //!< Reference to the associated register.
-
+    System& mSystem;     //!< Reference to the associated system.
+    
   };
 
   /*!
+   *  \class FileDumper beagle/Register.hpp "beagle/Register.hpp"
    *  \brief Register dumper class parameter.
    */
   class FileDumper : public String {
@@ -94,17 +99,18 @@ public:
     typedef ContainerT<FileDumper,String::Bag>
             Bag;
 
-    explicit FileDumper(Register& inRegister, std::string inName="");
+    explicit FileDumper(System& inSystem, std::string inName="");
     virtual ~FileDumper() { }
 
     virtual void read(InputStream& ioIS);
 
   protected:
-    Register& mRegister;     //!< Reference to the associated register.
+    System& mSystem;     //!< Reference to the associated system.
 
   };
 
   /*!
+   *  \struct Description beagle/Register.hpp "beagle/Register.hpp"
    *  \brief Parameter extensive description.
    */
   struct Description {
@@ -128,14 +134,14 @@ public:
   typedef ContainerT<Register,Map::Bag>
           Bag;
 
-           Register();
+           Register() { }
   virtual ~Register() { }
 
   /*!
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
    *  \return Smart pointer to the entry. Return a NULL pointer if there is no entry
-   *          associated with the tag.
+   *     associated with the tag.
    */
   inline Object::Handle operator[](std::string inTag)
   {
@@ -148,7 +154,7 @@ public:
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
    *  \return Constant smart pointer to the entry. Return a NULL pointer if there is no entry
-   *          associated with the tag.
+   *     associated with the tag.
    */
   inline const Object::Handle operator[](std::string inTag) const
   {
@@ -161,7 +167,7 @@ public:
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
    *  \return Smart pointer to the entry. Return a NULL pointer if there is no entry
-   *          associated with the tag.
+   *     associated with the tag.
    */
   inline Object::Handle operator[](const char* inTag)
   {
@@ -174,7 +180,7 @@ public:
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
    *  \return Constant smart pointer to the entry. Return a NULL pointer if there is no entry
-   *          associated with the tag.
+   *     associated with the tag.
    */
   inline const Object::Handle operator[](const char* inTag) const
   {
@@ -187,7 +193,7 @@ public:
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
    *  \return Smart pointer to the entry. Return a NULL pointer if there is no entry
-   *          associated with the tag.
+   *     associated with the tag.
    */
   inline Object::Handle getEntry(std::string inTag)
   {
@@ -200,7 +206,7 @@ public:
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
    *  \return Constant smart pointer to the entry. Return a NULL pointer if there is no entry
-   *          associated with the tag.
+   *     associated with the tag.
    */
   inline const Object::Handle getEntry(std::string inTag) const
   {
@@ -221,16 +227,16 @@ public:
   bool               isOperatorRegistered(std::string inOpName) const;
   bool               isRegistered(std::string inTag) const;
   Object::Handle     modifyEntry(std::string inTag, Object::Handle inNewEntry);
-  Description        modifyDescription(std::string inTag, const Description& inDescription);
-  virtual void       parseCommandLine(int& ioArgc, char** ioArgv);
+  Description        modifyDescription(std::string inTag, const Description& inNewDescription);
+  virtual void       parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv);
   virtual void       read(InputStream& ioIS);
-  virtual void       readParametersFile(std::string inFileName);
+  virtual void       readParametersFile(std::string inFileName, System& ioSystem);
   virtual void       write(OutputStream& ioOS) const;
 
 protected:
   void  addDescription(std::string inTag, const Description& inDescription);
   char* eraseArg(int inN, int& ioArgc, char** ioArgv) const;
-  void  interpretArgs(int& ioArgc, char** ioArgv);
+  void  interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv);
   void  showHelp(char** ioArgv, std::ostream& ioOs=std::cerr) const;
   void  showUsage(char** ioArgv, std::ostream& ioOs=std::cerr) const;
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::AdfT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_AdfT_hpp
@@ -53,9 +53,13 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class AdfT beagle/GP/AdfT.hpp "beagle/GP/AdfT.hpp"
  *  \brief GP generic atomatically defined function (ADF) primitive
  *  \param ReturnType Type of data returned by the ADF.
  *  \param ArgsType Type of data taken as the ADF's arguments.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup FunctPrimit
  */
 template <class ReturnType, class ArgsType>
 class AdfT : public Primitive {

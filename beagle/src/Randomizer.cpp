@@ -23,8 +23,8 @@
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/28 20:22:12 $
  */
 
 #include <cmath>
@@ -50,6 +50,12 @@ Randomizer::Randomizer() :
  */
 void Randomizer::initialize(System& ioSystem)
 {
+  Beagle_LogDetailedM(
+    ioSystem.getLogger(),
+    "random", "Beagle::Randomizer",
+    "Initializing the randomizer"
+  );
+  
  if(ioSystem.getRegister().isRegistered("ec.rand.seed")) {
     mSeed = castHandleT<Long>(ioSystem.getRegister().getEntry("ec.rand.seed"));
   } else {

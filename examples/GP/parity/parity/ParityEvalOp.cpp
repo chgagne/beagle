@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/03/24 19:26:59 $
  */
 
 #include <cmath>
@@ -103,6 +103,6 @@ Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context
   double lRate     = double(lGoodOutput) / ParitySizeM;
   double lRateOne  = double(lGoodOne)    / (ParitySizeM / 2);
   double lRateZero = double(lGoodZero)   / (ParitySizeM / 2);
-  return new GP::KozaFitness(lRate, lRateOne, lRateZero, 0., lGoodOutput);
+  return new GP::FitnessKoza(lRate, lRateOne, lRateZero, 0., lGoodOutput);
 }
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of class IsEqualPointerPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_IsEqualPointerPredicate_hpp
@@ -39,10 +39,14 @@ namespace Beagle {
 
 
 /*!
+ *  \class IsEqualPointerPredicate beagle/IsEqualPointerPredicate.hpp
+ *    "beagle/IsEqualPointerPredicate.hpp"
  *  \brief Binary predicate functor that test if two pointed Objects are equals.
- *
- *  The IsEqualPointerPredicate is compliant with the STL BinaryPredicate functor.
- *  See http://www.sgi.com/tech/stl/BinaryPredicate.html
+ *  \ingroup OOF
+ *  \ingroup Utils
+ *  \par Note:
+ *    The IsEqualPointerPredicate is compliant with the STL BinaryPredicate functor.
+ *    See http://www.sgi.com/tech/stl/BinaryPredicate.html
  */
 class IsEqualPointerPredicate {
 

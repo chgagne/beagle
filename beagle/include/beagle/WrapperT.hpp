@@ -23,10 +23,32 @@
  *  \brief  Definition of class template WrapperT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/04/17 20:00:30 $
  */
 
+/*!
+ *  \defgroup Adapt Object Wrappers
+ *  \ingroup OOF
+ *  \brief Object wrapper and predefined adapted types, part of the Object Oriented Foundations.
+ *
+ *  Given all this functionalities, the predominance of the object abstraction in Open BEAGLE's
+ *  design is evident. But, if a user has some elaborated classes, or if a user wants to use other 
+ *  libraries in conjunction of Open BEAGLE, it might be restrictive that everything must inherit from 
+ *  the superclass Beagle::Object. The user might not want to redefine everything or to use multiple
+ *  inheritance to created hybrid classes. To enhance the user experience, a class template that would
+ *  keep the use of Open BEAGLE simple is defined: the object wrapper. The wrapper is a simple adapter 
+ *  of any type to the Open BEAGLE Beagle::Object interface. The concept of object wrapper is based 
+ *  upon the \e Adapter design pattern.
+ *
+ *  The wrapper is defined in the C++ template Beagle::WrapperT. The template maps the Beagle::Object 
+ *  interface to the usual methods of the wrapped type. The template got some casting operators to
+ *  indifferently use the wrapper as the wrapped type. Furthermore, some types that are wrappers of 
+ *  the C++ fundamental types are defined as standard types of Open BEAGLE.
+ *
+ */
+
+ 
 #ifndef Beagle_WrapperT_hpp
 #define Beagle_WrapperT_hpp
 
@@ -49,11 +71,14 @@ namespace Beagle {
 
 
 /*!
+ *  \class WrapperT beagle/WrapperT.hpp "beagle/WrapperT.hpp"
  *  \brief Template of an Wrapper that adapt a type to the Beagle Object interface.
  *  \param T The type wrapped.
  *  \param StreamerType The type used to insert/extract the wrapped type into/from a XML stream.
  *  \param EqualCompType Equality functor, used in IsEqual method.
  *  \param LessCompType Ordering functor, used in IsLess method.
+ *  \ingroup OOF
+ *  \ingroup Adapt
  */
 template <class T,
           class StreamerType  = UndefinedStreamerT<T>,

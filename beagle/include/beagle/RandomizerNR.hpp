@@ -23,8 +23,8 @@
  *  \brief  Definition of the class RandomizerNR.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_RandomizerNR_hpp
@@ -49,7 +49,10 @@ namespace Beagle {
 
 
 /*!
+ *  \class RandomizerNR beagle/RandomizerNR.hpp "beagle/RandomizerNR.hpp"
  *  \brief Random number generator based on rand1 of "Numerical recipes in C".
+ *  \ingroup ECF
+ *  \ingroup Sys
  */
 class RandomizerNR : public Randomizer {
 

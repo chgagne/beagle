@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::Not.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_GP_Not_hpp
@@ -50,7 +50,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class Not beagle/GP/Not.hpp "beagle/GP/Not.hpp"
  *  \brief GP boolean NOT primitive class.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup BoolPrimit
  */
 class Not : public Primitive {
 

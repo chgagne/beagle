@@ -6,9 +6,9 @@ BitString.cpp \
 CrossoverOp.cpp \
 Deme.cpp \
 EvaluationOp.cpp \
-GenerationalEvolver.cpp \
+EvolverGenerational.cpp \
+EvolverSteadyState.cpp \
 Individual.cpp \
 InitializationOp.cpp \
 MutationOp.cpp \
-SteadyStateEvolver.cpp \
 Vivarium.cpp

@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::Sin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/30 18:28:41 $
  */
 
 #ifndef Beagle_GP_Sin_hpp
@@ -50,7 +50,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class Sin beagle/GP/Sin.hpp "beagle/GP/Sin.hpp"
  *  \brief GP sinus primitive class.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup MathPrimit
  */
 class Sin : public Primitive {
 
@@ -71,7 +75,7 @@ public:
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outDouble, GP::Context& ioContext);
+  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
 
 };
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 
@@ -48,7 +48,11 @@ class System;
 
 
 /*!
+ *  \class PrimitiveSuperSet beagle/GP/PrimitiveSuperSet.hpp "beagle/GP/PrimitiveSuperSet.hpp"
  *  \brief The GP primitive super set class.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup GPSys
  */
 class PrimitiveSuperSet : public PrimitiveSet::Bag {
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.33 $
+ *  $Date: 2003/04/27 00:16:41 $
  */
 
 #include <string>
@@ -79,20 +79,66 @@ void EvaluationOp::initialize(System& ioSystem)
  */
 void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "evaluation", "Beagle::EvaluationOp",
+    std::string("Evaluating the individuals fitness of the ")+
+    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+  );
+
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
-  unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
+  unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();    
+
+  Stats& lDemeStats = *ioDeme.getStats();
+  lDemeStats.setInvalid();
+  lDemeStats.setProcessed(0);
+
+  Stats& lVivaStats = *ioContext.getVivarium().getStats();
+  lVivaStats.setInvalid();
+  lVivaStats.setProcessed(0);
+
   for(unsigned int i=0; i<ioDeme.size(); i++) {
     if((ioDeme[i]->getFitness() == NULL) ||
        (ioDeme[i]->getFitness()->isValid() == false)) {
+
+      Beagle_LogVerboseM(   
+        ioContext.getSystem().getLogger(),
+        "evaluation", "Beagle::EvaluationOp",
+        std::string("Evaluating the fitness of the ")+uint2str(i+1)+
+        "th individual"
+      );
+
       ioContext.setIndividualIndex(i);
       ioContext.setIndividualHandle(ioDeme[i]);
+      
       ioDeme[i]->setFitness(evaluate(*ioDeme[i], ioContext));
       ioDeme[i]->getFitness()->setValid();
+
+      lDemeStats.setProcessed(lDemeStats.getProcessed()+1);
+      lDemeStats.setTotalProcessed(lDemeStats.getTotalProcessed()+1);
+      lVivaStats.setProcessed(lVivaStats.getProcessed()+1);
+      lVivaStats.setTotalProcessed(lVivaStats.getTotalProcessed()+1);    
+  
+      Beagle_LogDebugM(
+        ioContext.getSystem().getLogger(),
+        "evaluation", "Beagle::EvaluationOp",
+        std::string("The individual\'s fitness is: ")+
+        ioDeme[i]->getFitness()->serialize()
+      );
     }
   }
+  
   ioContext.setIndividualIndex(lOldIndividualIndex);
   ioContext.setIndividualHandle(lOldIndividualHandle);
-  if(mHOFSize != NULL) ioDeme.updateHallOfFame(mHOFSize->getWrappedValue());
+  
+  if((mHOFSize != NULL) && (mHOFSize->getWrappedValue() > 0)) {
+    Beagle_LogDetailedM(
+      ioContext.getSystem().getLogger(),
+      "evaluation", "Beagle::EvaluationOp",
+      "Updating the hall-of-fame"
+    );
+    ioDeme.updateHallOfFame(mHOFSize->getWrappedValue(), ioContext);
+  }
 }
 
 
@@ -100,35 +146,30 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
  *  \brief Test the fitness of a given individual.
  *  \param inIndividual Handle to the individual to test.
  *  \param ioSystem Handle to the system to use to test the individual.
- *  \param inVerbose If true some detail about the test is given in the ioOS stream.
- *  \param ioOS I/O stream containing the output of the evaluation (when verbose is true).
- *
- *  This method is provided to test some individuals after an evolution. Set inVerbose to true to
- *  get details about the evaluation.
+ *  \par Note:
+ *    This method is provided as a mean to test some individuals after an evolution.
  */
-Fitness::Handle EvaluationOp::test(Individual::Handle inIndividual, System::Handle ioSystem,
-                                   bool inVerbose, std::ostream& ioOS)
+Fitness::Handle EvaluationOp::test(Individual::Handle inIndividual, System::Handle ioSystem)
 {
-  if(inVerbose) {
-    ioOS << "Testing the following individual:" << std::endl;
-    PipedOutputStream lPipedOS(ioOS);
-    lPipedOS << *inIndividual << "\n";
-  }
+  Beagle_LogInfoM(
+    ioSystem->getLogger(),
+    "evaluation", "Beagle::EvaluationOp",
+    std::string("Testing the following individual: ")+inIndividual->serialize()
+  );
+    
   Context::Alloc::Handle lContextAlloc =
     castHandleT<Context::Alloc>(ioSystem->getContextAllocatorHandle());
   Context::Handle lContext = castHandleT<Context>(lContextAlloc->allocate());
   lContext->setSystemHandle(ioSystem);
   lContext->setIndividualHandle(inIndividual);
-  if(inVerbose) {
-    ioOS << "Evaluating the new fitness of the individual..." << std::flush;
-  }
   Fitness::Handle lFitness = evaluate(*inIndividual, *lContext);
-  if(inVerbose) {
-    ioOS << "done" << std::endl;
-    ioOS << "New fitness of the evaluated individual:" << std::endl << std::flush;
-    PipedOutputStream lPipedOS(ioOS);
-    lPipedOS << *lFitness << "\n";
-  }
+
+  Beagle_LogInfoM(
+    ioSystem->getLogger(),
+    "evaluation", "Beagle::EvaluationOp",
+    std::string("New fitness of the individual: ")+lFitness->serialize()
+  );
+    
   return lFitness;
 }
 

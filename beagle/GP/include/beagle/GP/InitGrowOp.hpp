@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_GP_InitGrowOp_hpp
@@ -48,7 +48,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class InitGrowOp beagle/GP/InitGrowOp.hpp "beagle/GP/InitGrowOp.hpp"
  *  \brief GP trees "grow" initialization operator class.
+ *  \ingroup GPF
+ *  \ingroup GPOp
+ *  \ingroup GPPop
  */
 class InitGrowOp : public InitializationOp {
 

@@ -23,10 +23,24 @@
  *  \brief  Definition of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/17 20:00:30 $
  */
 
+/*!
+ *  \defgroup Except Exceptions
+ *  \ingroup OOF
+ *  \brief Open BEAGLE custom exceptions, part of the Object Oriented Foundations.
+ *
+ *  Open BEAGLE integrates the C++ exceptions mechanism. Keeping it OO, an hierarchy of exceptions are
+ *  defined. At the top there is the abstract exception superclass, Beagle::Exception, from which 
+ *  every other Open BEAGLE exception classes inherit. This class inherit from the standard
+ *  \c std::exception class, which allow catch of Open BEAGLE exceptions in a simple
+ *  \c catch(std::exception&) expression.
+ *
+ */
+
+ 
 #ifndef Beagle_Exception_hpp
 #define Beagle_Exception_hpp
 
@@ -46,7 +60,10 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class Exception beagle/Exception.hpp "beagle/Exception.hpp"
  *  \brief Basic Beagle exception class.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 class Exception : public Object, public std::exception {
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.22 $
+ *  $Date: 2003/04/25 01:47:41 $
  */
 
 #include "beagle/InitializationOp.hpp"
@@ -80,10 +80,30 @@ void InitializationOp::initialize(System& ioSystem)
 void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
 {
   Beagle_AssertM(mPopSize->size() == ioContext.getVivarium().size());
+
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "initialization", "Beagle::InitializationOp",
+    std::string("Initializing the ")+
+    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+  );  
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "initialization", "Beagle::InitializationOp",
+    std::string("Resizing the deme to ")+
+    uint2str((*mPopSize)[ioContext.getDemeIndex()])+" individuals"
+  );
+    
   ioDeme.resize((*mPopSize)[ioContext.getDemeIndex()]);
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
   for(unsigned int i=0; i<ioDeme.size(); i++) {
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "initialization", "Beagle::InitializationOp",
+      std::string("Initializing the ")+uint2str(i+1)+
+      "th individual"
+    );
     ioContext.setIndividualHandle(ioDeme[i]);
     ioContext.setIndividualIndex(i);
     initIndividual(*ioDeme[i], ioContext);

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.8 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_SteadyStateOp_hpp
@@ -47,7 +47,10 @@
 namespace Beagle {
 
 /*!
+ *  \class SteadyStateOp beagle/SteadyStateOp.hpp "beagle/SteadyStateOp.hpp"
  *  \brief Steady state adapter operator.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class SteadyStateOp : public Operator {
 
@@ -77,7 +80,6 @@ public:
     return mEvaluationOp;
   }
 
-
   /*!
    *  \brief Set the selection operator of the steady state operator.
    *  \return Selection operator used.
@@ -89,7 +91,7 @@ public:
 
   /*!
    *  \brief Set the evaluation operator of the steady state operator.
-   *  \param Evaluation operator to use.
+   *  \param inEvaluationOp Evaluation operator to use.
    */
   void setEvaluationOp(EvaluationOp::Handle inEvaluationOp)
   {
@@ -98,7 +100,7 @@ public:
 
   /*!
    *  \brief Set the selection operator of the steady state operator.
-   *  \param Selection operator to use.
+   *  \param inSelectionOp Selection operator to use.
    */
   void setSelectionOp(SelectionOp::Handle inSelectionOp)
   {

@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::Or.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_GP_Or_hpp
@@ -50,7 +50,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class Or beagle/GP/Or.hpp "beagle/GP/Or.hpp"
  *  \brief GP boolean OR primitive class.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup BoolPrimit
  */
 class Or : public Primitive {
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class Object.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/22 20:35:24 $
  */
 
 #include <sstream>
@@ -126,7 +126,7 @@ void Object::read(InputStream& ioIS)
 std::string Object::serialize() const
 {
   std::ostringstream lStringOS;
-  PipedOutputStream lPipedOS(lStringOS);
+  PipedOutputStream lPipedOS(lStringOS, false);
   write(lPipedOS);
   lPipedOS.close();
   return lStringOS.str();
@@ -145,11 +145,12 @@ void Object::write(OutputStream& ioOS) const
 
 
 /*!
- *  \brief  Extract Object from standard C++ input stream.
- *  \param  ioIS      Standard C++ input stream.
- *  \param  outObject Object read from the stream.
- *  \return Reference to the C++ input stream.
- *  \throw  Beagle::IOException If format is invalid.
+ *  \brief   Extract Object from standard C++ input stream.
+ *  \param   ioIS      Standard C++ input stream.
+ *  \param   outObject Object read from the stream.
+ *  \return  Reference to the C++ input stream.
+ *  \throw   Beagle::IOException If format is invalid.
+ *  \relates Beagle::Object
  */
 std::istream& operator>>(std::istream& ioIS, Beagle::Object& outObject)
 {
@@ -161,10 +162,11 @@ std::istream& operator>>(std::istream& ioIS, Beagle::Object& outObject)
 
 
 /*!
- *  \brief  Insert Object into standard C++ output stream.
- *  \param  ioOS      Standard C++ output stream.
- *  \param  inObject  Object written into the stream.
- *  \return Reference to the C++ output stream.
+ *  \brief   Insert Object into standard C++ output stream.
+ *  \param   ioOS      Standard C++ output stream.
+ *  \param   inObject  Object written into the stream.
+ *  \return  Reference to the C++ output stream.
+ *  \relates Beagle::Object
  */
 std::ostream& operator<<(std::ostream& ioOS, const Beagle::Object& inObject)
 {

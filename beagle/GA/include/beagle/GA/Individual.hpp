@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GA_Individual_hpp
@@ -40,7 +40,10 @@ namespace Beagle {
 namespace GA {
 
 /*!
- *  \brief An individual inherits from a uniform bag of genotypes and has a fitness member.
+ *  \class Individual beagle/GA/Individual.hpp "beagle/GA/Individual.hpp"
+ *  \brief An individual inherits from a bag of genotypes and has a fitness member.
+ *  \ingroup GAF
+ *  \ingroup GAPop
  */
 class Individual : public Beagle::Individual {
 
@@ -106,7 +109,7 @@ public:
 
   /*!
    *  \brief Set the bit string data type allocator.
-   *  \param An handle to the new bit string type allocator.
+   *  \param inTypeAlloc An handle to the new bit string type allocator.
    */
   inline void setTypeAlloc(GA::BitString::Alloc::Handle inTypeAlloc)
   {

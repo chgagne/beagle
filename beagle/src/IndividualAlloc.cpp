@@ -23,8 +23,8 @@
  *  \brief  Source code of class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/29 20:33:59 $
  */
 
 #include "beagle/IndividualAlloc.hpp"
@@ -51,7 +51,7 @@ IndividualAlloc::IndividualAlloc()
  */
 IndividualAlloc::IndividualAlloc(Fitness::Alloc::Handle inFitnessAlloc,
                                  Genotype::Alloc::Handle inGenotypeAlloc) :
-  Container::Alloc(inGenotypeAlloc),
+  IndividualAllocBaseType(inGenotypeAlloc),
   mFitnessAlloc(inFitnessAlloc)
 { }
 

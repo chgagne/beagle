@@ -23,8 +23,8 @@
  *  \brief  Definition of the type GP::Datum.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_Datum_hpp
@@ -44,6 +44,8 @@ namespace GP {
 
 /*!
  *  \brief GP::Datum type. In fact, a Datum is nothing more, nothing less, that an Object!
+ *  \ingroup GPF
+ *  \ingroup Primit
  */
 typedef Beagle::Object Datum;
 

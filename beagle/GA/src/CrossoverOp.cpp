@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.27 $
+ *  $Date: 2003/04/28 20:22:11 $
  */
 
 #include <algorithm>
@@ -78,32 +78,66 @@ void GA::CrossoverOp::initialize(System& ioSystem)
  *  \param ioContext1 Evolutionary context of the first individual.
  *  \param ioIndiv2   Second individual to mate.
  *  \param ioContext2 Evolutionary context of the second individual.
+ *  \return True if the individuals are effectively mated, false if not.
  */
-void GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
+bool GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
                            Beagle::Individual& ioIndiv2, Context& ioContext2)
 {
   GA::Individual& lIndiv1 = castObjectT<GA::Individual&>(ioIndiv1);
   GA::Individual& lIndiv2 = castObjectT<GA::Individual&>(ioIndiv2);
 
-  unsigned int lNbGenotypes = minOf(lIndiv1.size(), lIndiv2.size());
-  if(lNbGenotypes == 0) return;
+  unsigned int lNbGenotypes = minOf<unsigned int>(lIndiv1.size(), lIndiv2.size());
+  if(lNbGenotypes == 0) return false;
   if(lNbGenotypes == 1) {
-    unsigned int lNbBits = minOf(lIndiv1[0]->size(), lIndiv2[0]->size());
-    if(lNbBits < 2) return;
+    unsigned int lNbBits = minOf<unsigned int>(lIndiv1[0]->size(), lIndiv2[0]->size());
+    if(lNbBits < 2) return false;
     unsigned int lMatingPoint = ioContext1.getSystem().getRandomizer().rollInteger(1, (lNbBits-1));
+
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover", "Beagle::GA::CrossoverOp",
+      std::string("The first bitstring mated is (before GA crossover): ")+
+      lIndiv1[0]->serialize()
+    );
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover", "Beagle::GA::CrossoverOp",
+      std::string("The second bitstring mated is (before GA crossover): ")+
+      lIndiv2[0]->serialize()
+    );
+    Beagle_LogVerboseM(
+      ioContext1.getSystem().getLogger(),
+      "crossover", "Beagle::GA::CrossoverOp",
+      std::string("Mating individuals before the ")+
+      uint2str(lMatingPoint+1)+std::string("th element")
+    );
+             
     std::swap_ranges(lIndiv1[0]->begin(),
                      lIndiv1[0]->begin()+lMatingPoint,
                      lIndiv2[0]->begin());
+
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover",  "Beagle::GA::CrossoverOp",
+      std::string("The first bitstring mated is (after GA crossover): ")+
+      lIndiv1[0]->serialize()
+    );
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover",  "Beagle::GA::CrossoverOp",
+      std::string("The second bitstring mated is (after GA crossover): ")+
+      lIndiv2[0]->serialize()
+    );
   }
   else {
     unsigned int lNbTotalBits = 0;
     std::vector<unsigned int> lNbBits;
     for(unsigned int i=0; i<lNbGenotypes; i++) {
-      unsigned int lNbBitsI = minOf(lIndiv1[i]->size(), lIndiv2[i]->size());
+      unsigned int lNbBitsI = minOf<unsigned int>(lIndiv1[i]->size(), lIndiv2[i]->size());
       lNbBits.push_back(lNbBitsI);
       lNbTotalBits += lNbBitsI; 
     }
-    if(lNbTotalBits < 2) return;
+    if(lNbTotalBits < 2) return false;
     unsigned int lMatingPoint =
       ioContext1.getSystem().getRandomizer().rollInteger(0, (lNbTotalBits-1));
     unsigned int lMatingGenotype = 0;
@@ -111,9 +145,45 @@ void GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
       if(lMatingPoint < lNbBits[lMatingGenotype]) break;
       else lMatingPoint -= lNbBits[lMatingGenotype];
     }
+
+    Beagle_LogVerboseM(
+      ioContext1.getSystem().getLogger(),
+      "crossover",  "Beagle::GA::CrossoverOp",
+      std::string("Mating the ")+uint2str(lMatingGenotype+1)+
+      std::string("th bitstrings before the ")+uint2str(lMatingPoint+1)+std::string("th element")
+    );
+
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover",  "Beagle::GA::CrossoverOp",
+      std::string("The first bitstring mated is (before GA crossover): ")+
+      lIndiv1[lMatingGenotype]->serialize()
+    );
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover",  "Beagle::GA::CrossoverOp",
+      std::string("The second bitstring mated is (before GA crossover): ")+
+      lIndiv2[lMatingGenotype]->serialize()
+    );
+    
     std::swap_ranges(lIndiv1[lMatingGenotype]->begin(),
                      lIndiv1[lMatingGenotype]->begin()+lMatingPoint,
                      lIndiv2[lMatingGenotype]->begin());
+
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover",  "Beagle::GA::CrossoverOp",
+      std::string("The first bitstring mated is (after GA crossover): ")+
+      lIndiv1[lMatingGenotype]->serialize()
+    );
+    Beagle_LogDebugM(
+      ioContext1.getSystem().getLogger(),
+      "crossover",  "Beagle::GA::CrossoverOp",
+      std::string("The second bitstring mated is (after GA crossover): ")+
+      lIndiv2[lMatingGenotype]->serialize()
+    );
   }
+  
+  return true;
 }
 

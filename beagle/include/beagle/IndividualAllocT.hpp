@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class template IndividualAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/04/30 18:28:41 $
  */
 
 #ifndef Beagle_IndividualAllocT_hpp
@@ -48,10 +48,14 @@ namespace Beagle {
 
 
 /*!
+ *  \class IndividualAllocT beagle/IndividualAllocT.hpp "beagle/IndividualAllocT.hpp"
  *  \brief Allocator template class for individual derived types.
  *  \param T The individual type allocated.
  *  \param BaseType The base type from which the actual allocator type is derived.
  *  \param GenotypeAllocType Genotype allocator type used to fill the individuals.
+ *  \ingroup ECF
+ *  \ingroup Pop
+ *  \ingroup Allocs
  */
 template <class T, class BaseType, class GenotypeAllocType>
 class IndividualAllocT : public BaseType {
@@ -69,7 +73,7 @@ public:
           Bag;
 
   explicit IndividualAllocT(Fitness::Alloc::Handle inFitnessAlloc,
-                            typename GenotypeAllocType::Handle inGenotypeAllocType=NULL);
+                            typename GenotypeAllocType::Handle inGenotypeAlloc=NULL);
   virtual ~IndividualAllocT() { }
 
   virtual Object*    allocate() const;
@@ -88,8 +92,8 @@ public:
   }
 
   /*!
-   *  \brief Get the uniform bag contained type allocator.
-   *  \return Handle to the uniform bag contained type allocator.
+   *  \brief Get the bag contained type allocator.
+   *  \return Handle to the bag contained type allocator.
    */
   inline typename GenotypeAllocType::Handle getContainerTypeAlloc()
   {
@@ -97,14 +101,15 @@ public:
   }
 
   /*!
-   *  \brief Set the uniform bag contained type allocator.
-   *  \param inUnifBagTypeAlloc The new uniform bag contained type allocator.
+   *  \brief Set the bag contained type allocator.
+   *  \param inGenotypeAllocType The new bag contained type allocator.
    */
   inline void setContainerTypeAlloc(typename GenotypeAllocType::Handle inGenotypeAllocType)
   {
     mContainerTypeAlloc = inGenotypeAllocType;
   }
 
+protected:
   IndividualAllocT() { }  //!< Prohibited constructor!
 
 };
@@ -165,7 +170,7 @@ Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::clone(
 
 /*!
  *  \brief  Allocate a new individual on the heap that is a clone an existing individual.
- *           Make a complete copy of the individuals.
+ *    Make a complete copy of the individuals.
  *  \param  inOrigContainer Constant reference to the original individual object to clone.
  *  \return Pointer to the allocated individual.
  */

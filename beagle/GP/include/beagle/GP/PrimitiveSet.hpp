@@ -23,8 +23,8 @@
  *  \brief  Definition of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_PrimitiveSet_hpp
@@ -51,7 +51,11 @@ class System;
 
 
 /*!
+ *  \class PrimitiveSet beagle/GP/PrimitiveSet.hpp "beagle/GP/PrimitiveSet.hpp"
  *  \brief The GP primitive set class.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup GPSys
  */
 class PrimitiveSet : public Primitive::Bag {
 

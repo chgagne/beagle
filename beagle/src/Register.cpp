@@ -23,8 +23,8 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.36 $
+ *  $Date: 2003/04/30 18:28:42 $
  */
 
 #include <cstdio>
@@ -42,18 +42,20 @@
 #include "beagle/PipedInputStream.hpp"
 #include "beagle/PipedOutputStream.hpp"
 #include "beagle/ValidationException.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Logger.hpp"
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct a new filename handler of a register.
- *  \param inRegister Reference to the associated register.
+ *  \param inSystem Reference to the associated system.
  *  \param inName File name value.
  */
-Register::FileName::FileName(Register& inRegister, std::string inName) :
+Register::FileName::FileName(System& inSystem, std::string inName) :
   String(inName),
-  mRegister(inRegister)
+  mSystem(inSystem)
 { }
 
 
@@ -68,18 +70,18 @@ void Register::FileName::read(InputStream& ioIS)
   if(getWrappedValue().empty()) return;
   if(getWrappedValue() == "") return;
   if(getWrappedValue() == lOldName) return;
-  mRegister.readParametersFile(getWrappedValue());
+  mSystem.getRegister().readParametersFile(getWrappedValue(), mSystem);
 }
 
 
 /*!
  *  \brief Construct a parameter file dumper of a register.
- *  \param inRegister Reference to the associated register.
+ *  \param inSystem Reference to the associated system.
  *  \param inName File name value.
  */
-Register::FileDumper::FileDumper(Register& inRegister, std::string inName) :
+Register::FileDumper::FileDumper(System& inSystem, std::string inName) :
   String(inName),
-  mRegister(inRegister)
+  mSystem(inSystem)
 { }
 
 
@@ -93,13 +95,13 @@ void Register::FileDumper::read(InputStream& ioIS)
   if((getWrappedValue().empty() == true) || (getWrappedValue().size() == 0))
     throw ValidationException("The parameter dump filename must be specified!");
   std::ofstream lOFStream(getWrappedValue().c_str());
+  std::cerr << "A typical parameter file named \"";
+  std::cerr << getWrappedValue() << "\" is created." << std::endl << std::flush;                                                 
   PipedOutputStream lPipedOStream(lOFStream);
-  mRegister.write(lPipedOStream);
+  mSystem.getRegister().write(lPipedOStream);
   lPipedOStream.close();
   lOFStream.close();
-  std::cout << "A typical configuration file named \"" << getWrappedValue()
-            << "\" has been created." << std::endl
-            << "Exiting..." << std::endl << std::flush;
+  std::cerr << "Exiting..." << std::endl << std::flush;  
   exit(0);
 }
 
@@ -130,15 +132,6 @@ Register::Description::Description(std::string inBrief,
   mType(inType),
   mDefaultValue(inDefaultValue),
   mDescription(inDescription)
-{ }
-
-
-/*!
- *  \brief Construct an empty register.
- */
-Register::Register() :
-  mFileName(new FileName(*this, "")),
-  mFileDumper(new FileDumper(*this, ""))
 { }
 
 
@@ -313,6 +306,12 @@ char* Register::eraseArg(int inN, int& ioArgc, char** ioArgv) const
  */
 void Register::initialize(System& ioSystem)
 {
+  Beagle_LogDetailedM(
+    ioSystem.getLogger(),
+    "register", "Beagle::Register",
+    "Initializing the register"
+  );
+  
   Description lUsageDescription(
     "Print program usage",
     "",
@@ -329,6 +328,7 @@ void Register::initialize(System& ioSystem)
   );
   addDescription("help", lHelpDescription);
 
+  mFileName = new FileName(ioSystem, "");
   std::string lLongDescripFN = "The name of a configuration file containing ";
   lLongDescripFN += "parameter values. A typical configuration file can be created with ";
   lLongDescripFN += "parameter \"rg.dump.filename\".";
@@ -340,6 +340,7 @@ void Register::initialize(System& ioSystem)
   );
   addEntry("rg.read.filename", mFileName, lFileNameDescription);
 
+  mFileDumper = new FileDumper(ioSystem, "");
   std::string lLongDescripDump = "Filename used to dump the register. ";
   lLongDescripDump += "A register dump means that a configuration file is ";
   lLongDescripDump += "written with all existing parameters and their ";
@@ -357,19 +358,33 @@ void Register::initialize(System& ioSystem)
 
 /*!
  *  \brief Interpret the command-line to extract the appropriated arguments.
+ *  \param ioSystem System to use to log messages.
  *  \param ioArgc Number of elements of the command-line.
  *  \param ioArgv Elements of the command-line.
  */
-void Register::interpretArgs(int& ioArgc, char** ioArgv)
+void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)
 {
+  if(ioSystem.getLogger().getLogLevel() >= Logger::eInfo) {
+    std::string lCommandLine;
+    for(int i=0; i<ioArgc; ++i) lCommandLine += std::string(" ") + ioArgv[i];
+    Beagle_LogDetailedM(
+      ioSystem.getLogger(),
+      "register", "Beagle::Register",
+      std::string("Command-line used is:")+lCommandLine
+    );
+  }
   for(int i=1; i<ioArgc; i++) {
     char lPrefix[4] = "???";
     strncpy(lPrefix, ioArgv[i], 3);
     std::string lPrefixStr = lPrefix;
     if((lPrefixStr == "-OB") || (lPrefixStr == "-EC")) {
       if(lPrefixStr == "-EC") {
-        std::cout << "The prefix -EC for Open BEAGLE command-line directives is DEPRECATED.";
-        std::cout << std::endl << "Please use the prefix -OB instead." << std::endl << std::endl;
+        Beagle_LogBasicM(
+          ioSystem.getLogger(),
+          "register", "Beagle::Register",
+          std::string("The prefix -EC for Open BEAGLE command-line directives is DEPRECATED, ")+
+          std::string("please use the prefix -OB instead.")
+        );
       }
       char *lArg = eraseArg(i--,ioArgc,ioArgv)+3;
       while(true) {
@@ -378,11 +393,11 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
         char *lDelimiter = strchr(lArg, '=');
         if(lDelimiter == NULL) {
           if(lTag == "usage") {
-            showUsage(ioArgv, std::cout);
+            showUsage(ioArgv, std::cerr);
             exit(0);
           }
           else if(lTag == "help") {
-            showHelp(ioArgv, std::cout);
+            showHelp(ioArgv, std::cerr);
             exit(0);
           }
           else {
@@ -406,6 +421,13 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
         char *lNext = strchr(lDelimiter+1,',');
         if(lNext!=NULL) *lNext = '\0';
         std::string lStringValue(lDelimiter+1);
+        Beagle_LogDetailedM(
+          ioSystem.getLogger(),
+          "register", "Beagle::Register",
+          std::string("Parameter tag \"")+lTag+std::string("\" with associated value \"")+
+          lStringValue+"\" read on the command-line"
+        );
+        
         std::istringstream lISStream(lStringValue);
         PipedInputStream lPipedIStream(lISStream);
         try {
@@ -501,23 +523,32 @@ Register::Description Register::modifyDescription(std::string inTag,
 
 /*!
  *  \brief Read the parameters from the command-line and files.
- *  \param ioSystem Reference to the system of the evolution.
+ *  \param ioSystem System to use to log messages.
  *  \param ioArgc Number of arguments on the command-line.
  *  \param ioArgv Arguments of the command-line.
  *  \throw Exception If something bad occured ;).
  */
-void Register::parseCommandLine(int& ioArgc, char** ioArgv)
+void Register::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)
 {
+  if(ioSystem.getLogger().getLogLevel() >= (unsigned int)Logger::eInfo) {
+    std::string lCommandLine = ioArgv[0];
+    for(int i=1; i<ioArgc; ++i) lCommandLine += std::string(" ") + ioArgv[i];
+    Beagle_LogInfoM(
+      ioSystem.getLogger(),
+      "register", "Beagle::Register",
+      std::string("Parsing command-line \"")+lCommandLine+std::string("\"")
+    );
+  }
   std::string lFileName = ioArgv[0];
   lFileName += ".conf";
   std::ifstream lDefaultParamIS(lFileName.c_str());
   bool lGoodFile = lDefaultParamIS.good();
   lDefaultParamIS.close();
   if(lGoodFile) {
-    mFileName->setWrappedValue(lFileName);
-    readParametersFile(lFileName);
+    mFileName->setWrappedValue(lFileName); 
+    readParametersFile(lFileName, ioSystem);
   }
-  interpretArgs(ioArgc, ioArgv);
+  interpretArgs(ioSystem, ioArgc, ioArgv);
 }
 
 
@@ -555,8 +586,9 @@ void Register::read(InputStream& ioIS)
 /*!
  *  \brief Read parameters from a file.
  *  \param inFileName File name of the parameters to read.
+ *  \param ioSystem Evolutionary system.
  */
-void Register::readParametersFile(std::string inFileName)
+void Register::readParametersFile(std::string inFileName, System& ioSystem)
 {
   std::ifstream lIFStream(inFileName.c_str());
   if(lIFStream.good() == false) {
@@ -565,10 +597,21 @@ void Register::readParametersFile(std::string inFileName)
     lMessage += "\" doesn't refer to a valid parameter file!";
     throw ValidationException(lMessage);
   }
+  Beagle_LogInfoM(
+    ioSystem.getLogger(),
+    "register", "Beagle::Register",
+    std::string("Reading parameter file named \"")+inFileName+"\""
+  );
   PipedInputStream lPipedIStream(lIFStream);
   read(lPipedIStream);
   lPipedIStream.close();
   lIFStream.close();
+  Beagle_LogObjectM(
+    ioSystem.getLogger(),
+    Logger::eDetailed,
+    "register", "Beagle::Register",
+    (*this)
+  );
 }
 
 

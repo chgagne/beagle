@@ -23,8 +23,8 @@
  *  \brief  Definition of class PipedInputStream.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_PipedInputStream_hpp
@@ -44,13 +44,17 @@
 namespace Beagle {
 
 /*!
+ *  \class PipedInputStream beagle/PipedInputStream.hpp "beagle/PipedInputStream.hpp"
  *  \brief Piped Beagle input stream that pop the XML content from a standard C++ input stream.
+ *  \ingroup OOF
+ *  \ingroup IO
  */
 class PipedInputStream : public InputStream {
 
 public:
 
   /*!
+   *  \struct Entry beagle/PipedInputStream.hpp "beagle/PipedInputStream.hpp"
    *  \brief Internal structure describing an entry into a Beagle piped input stream.
    */
   struct Entry {

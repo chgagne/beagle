@@ -23,8 +23,8 @@
  *  \brief  Definition of the type UShort and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_UShort_hpp
@@ -38,7 +38,11 @@
 
 namespace Beagle {
 
-//! Beagle wrapper of the atomic unsigned short type.
+/*!
+ *  \brief Beagle wrapper of the atomic unsigned short type.
+ *  \ingroup OOF
+ *  \ingroup Adapt
+ */
 typedef WrapperT< unsigned short, BasicStreamerT<unsigned short> >
         UShort;
 
@@ -50,8 +54,8 @@ typedef WrapperT< unsigned short, BasicStreamerT<unsigned short> >
  *  \param  inLeftUShort  Left unsigned short compared.
  *  \param  inRightUShort Right unsigned short compared.
  *  \return True if left unsigned short is less than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::UShort.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::UShort.
  */
 inline bool operator<(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -64,8 +68,8 @@ inline bool operator<(const Beagle::UShort& inLeftUShort, const Beagle::UShort& 
  *  \param  inLeftUShort  Left unsigned short compared.
  *  \param  inRightUShort Right unsigned short compared.
  *  \return True if left unsigned short is less than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
  */
 inline bool operator<=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -78,8 +82,8 @@ inline bool operator<=(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
  *  \param  inLeftUShort  Left unsigned short compared.
  *  \param  inRightUShort Right unsigned short compared.
  *  \return True if left unsigned short is more than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::UShort.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::UShort.
  */
 inline bool operator>(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -92,8 +96,8 @@ inline bool operator>(const Beagle::UShort& inLeftUShort, const Beagle::UShort& 
  *  \param  inLeftUShort  Left unsigned short compared.
  *  \param  inRightUShort Right unsigned short compared.
  *  \return True if left unsigned short is more than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
  */
 inline bool operator>=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -106,8 +110,8 @@ inline bool operator>=(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
  *  \param  inLeftUShort  Left unsigned short compared.
  *  \param  inRightUShort Right unsigned short compared.
  *  \return True if left unsigned short is equal to the right one, false if not.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::UShort.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::UShort.
  */
 inline bool operator==(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
@@ -120,8 +124,8 @@ inline bool operator==(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
  *  \param  inLeftUShort  Left unsigned short compared.
  *  \param  inRightUShort Right unsigned short compared.
  *  \return True if left unsigned short is not equal to the right one, false if it is.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::UShort.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::UShort.
  */
 inline bool operator!=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {

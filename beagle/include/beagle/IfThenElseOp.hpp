@@ -23,8 +23,8 @@
  *  \brief  Definition of the class IfThenElseOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_IfThenElseOp_hpp
@@ -43,7 +43,10 @@
 namespace Beagle {
 
 /*!
+ *  \class IfThenElseOp beagle/IfThenElseOp.hpp "beagle/IfThenElseOp.hpp"
  *  \brief If-then-else operator class.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class IfThenElseOp : public Operator {
 

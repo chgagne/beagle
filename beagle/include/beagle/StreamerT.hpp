@@ -23,8 +23,8 @@
  *  \brief  Definition of class template UndefinedStreamerT and BasicStreamerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_StreamerT_hpp
@@ -40,11 +40,14 @@ namespace Beagle {
 
 
 /*!
- *  The undefined streamer launch an IO exception when the object is inserted/extracted
- *  into/from a Beagle XML stream.
- *
+ *  \class UndefinedStreamerT beagle/StreamerT.hpp "beagle/StreamerT.hpp"
  *  \brief Functionnal class to stream an object into/from a Beagle XML stream.
  *  \param T Type streamed.
+ *  \ingroup OOF
+ *  \ingroup Adapt
+ *  \ingroup Utils
+ *  \warning The undefined streamer launch an IO exception when the object is inserted/extracted
+ *    into/from a Beagle XML stream.
  */
 template <class T>
 class UndefinedStreamerT {
@@ -58,9 +61,8 @@ public:
    *  \param ioIS Input stream to extract the instance.
    *  \param outInstance Instance to extract.
    *  \throw Beagle::IOException The extraction operation is not defined!
-   *
-   *  "extract" throw an Beagle::IOException because the extraction operation is not defined
-   *  for the actual type.
+   *  \warning "extract" throw an Beagle::IOException because the extraction operation is not
+   *    defined for the actual type.
    */
   inline void extract(Beagle::InputStream& ioIS, T& outInstance)
   {
@@ -74,9 +76,8 @@ public:
    *  \param ioOS Output stream to insert the instance.
    *  \param inInstance Instance to insert.
    *  \throw Beagle::IOException The insertion operation is not defined!
-   *
-   *  "insert" throw an Beagle::IOException because the insertion operation is not defined
-   *  for the actual type.
+   *  \warning "insert" throw an Beagle::IOException because the insertion operation is not defined
+   *    for the actual type.
    */
   inline void insert(Beagle::OutputStream& ioOS, const T& inInstance)
   {
@@ -89,10 +90,14 @@ public:
 
 
 /*!
+ *  \class BasicStreamerT beagle/StreamerT.hpp "beagle/StreamerT.hpp"
  *  \brief Functionnal class to stream an object into/from a Beagle XML stream.
  *  \param T Type streamed.
- *
- *  The basic streamer uses the << and >> operators to insert/extract the instance.
+ *  \ingroup OOF
+ *  \ingroup Adapt
+ *  \ingroup Utils
+ *  \par Note:
+ *    The basic streamer uses the << and >> operators to insert/extract the instance.
  */
 template <class T>
 class BasicStreamerT {

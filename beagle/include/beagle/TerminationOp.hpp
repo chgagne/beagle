@@ -23,8 +23,8 @@
  *  \brief  Definition of the class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_TerminationOp_hpp
@@ -44,11 +44,14 @@
 namespace Beagle {
 
 /*!
+ *  \class TerminationOp beagle/TerminationOp.hpp "beagle/TerminationOp.hpp"
  *  \brief Check for termination criterion reached operator class.
- *
- *  The operator contained an handle to an other termination operator handle.
- *  If the handle is non-null, the termination test for the other termination operator is done
- *  and the evolution is stopped if necessary.
+ *  \ingroup ECF
+ *  \ingroup Op
+ *  \par Note:
+ *    The operator contained an handle to an other termination operator handle.
+ *    If the handle is non-null, the termination test for the other termination operator is done
+ *    and the evolution is stopped if necessary.
  */
 class TerminationOp : public Operator {
 
@@ -71,10 +74,10 @@ public:
   /*!
    *  \brief Check if the termination criterion is reached.
    *  \param inDeme Actual deme of the evolution.
-   *  \param inContext Actual evolution context.
+   *  \param ioContext Actual evolution context.
    *  \return True if the ending criterion is reached, false if not.
    */
-  virtual bool terminate(const Deme& inDeme, const Context& inContext) = 0;
+  virtual bool terminate(const Deme& inDeme, Context& ioContext) = 0;
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
@@ -82,7 +85,7 @@ public:
   /*!
    *  \brief Get the next termination test operator.
    *  \return Handle to the next termination operator. The handle is null if there is not other
-   *          termination operator.
+   *    termination operator.
    */
   inline Handle getNextTermOp() const
   {
@@ -92,9 +95,9 @@ public:
   /*!
    *  \brief Set the handle to the next termination handle.
    *  \param inNextTermOp Handle to the next termination handle.
-   *
-   *  If the handle is non-null, the next termination operator handle is called when the
-   *  termination test is done.
+   *  \par Note:
+   *    If the handle is non-null, the next termination operator handle is called when the
+   *    termination test is done.
    */
   inline void setNextTermOp(Handle inNextTermOp)
   {

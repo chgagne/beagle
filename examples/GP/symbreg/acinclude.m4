@@ -14,16 +14,17 @@ dnl
 AC_DEFUN([OB_BEAGLE_INIT],
 [
 
-dnl Add the disable debugging option.
-AC_ARG_ENABLE(ndebug,
-  [  --enable-ndebug         disable some useful debugging statements [default=no]],
+dnl Open BEAGLE optimization mode option.
+AC_ARG_ENABLE(optimization,
+  [  --enable-optimization    enable optimization mode [default=no]],
   [case $enableval in
-  yes) enable_ndebug=yes;;
-  no) enable_ndebug=no;;
-  *) enable_ndebug=no;; esac],
-  enable_ndebug=no)
-if test "$enable_ndebug" = yes; then
-  AC_DEFINE(NDEBUG,,[define if debug code is disabled])
+  yes) enable_optimization=yes;;
+  no) enable_optimization=no;;
+  *) enable_optimization=no;; esac],
+  enable_optimization=no)
+if test "$enable_optimization" = yes; then
+  CFLAGS=`echo $CFLAGS | sed 's/\(?*\)-g\(?*\)/\1\2/'`
+  CXXFLAGS=`echo $CXXFLAGS | sed 's/\(?*\)-g\(?*\)/\1\2/'`
 else
   CFLAGS=`echo $CFLAGS | sed 's/\(?*\)-O[[0-9]]\(?*\)/\1\2/'`
   CXXFLAGS=`echo $CXXFLAGS | sed 's/\(?*\)-O[[0-9]]\(?*\)/\1\2/'`

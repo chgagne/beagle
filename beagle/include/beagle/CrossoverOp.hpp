@@ -23,8 +23,8 @@
  *  \brief  Definition of the class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_CrossoverOp_hpp
@@ -48,7 +48,10 @@
 namespace Beagle {
 
 /*!
+ *  \class CrossoverOp beagle/CrossoverOp.hpp "beagle/CrossoverOp.hpp"
  *  \brief Abstract crossover operator class.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class CrossoverOp : public Operator {
 
@@ -85,8 +88,9 @@ public:
    *  \param ioContext1 Evolutionary context of the first individual.
    *  \param ioIndiv2   Second individual to mate.
    *  \param ioContext2 Evolutionary context of the second individual.
+   *  \return True if the individuals are effectively mated, false if not.
    */
-  virtual void mate(Individual& ioIndiv1, Context& ioContext1,
+  virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
                     Individual& ioIndiv2, Context& ioContext2) = 0;
 
 protected:

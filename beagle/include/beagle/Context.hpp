@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_Context_hpp
@@ -47,7 +47,10 @@
 namespace Beagle {
 
 /*!
+ *  \class Context beagle/Context.hpp "beagle/Context.hpp"
  *  \brief Evolutionary context.
+ *  \ingroup ECF
+ *  \ingroup Sys
  */
 class Context : public Object {
 

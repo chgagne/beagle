@@ -23,8 +23,8 @@
  *  \brief  Implementation of the main routine for the parity-6 problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.5 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #include <cstdlib>
@@ -41,7 +41,11 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  Main routine for the function parity-6 problem.
+ *  \brief Main routine for the even-6 parity problem.
+ *  \param argc Number of arguments on the command-line.
+ *  \param argv Arguments on the command-line.
+ *  \return Return value of the program.
+ *  \ingroup Parity
  */
 int main(int argc, char *argv[]) {
   try {
@@ -100,10 +104,10 @@ int main(int argc, char *argv[]) {
     GP::System::Handle lSystem = new GP::System(lSuperSet);
     // 3: Build operators.
     EvaluationOp::Handle lEvalOp = new ParityEvalOp;
-    MaxGenerationTermOp::Handle lMaxGenTermOp = new MaxGenerationTermOp;
-    TerminationOp::Handle lMaxHitsTermOp = new GP::MaxHitsTermOp(64, lMaxGenTermOp);
+    TerminationOp::Handle lMaxGenTermOp = new TermMaxGenOp;
+    TerminationOp::Handle lMaxHitsTermOp = new GP::TermMaxHitsOp(64, lMaxGenTermOp);
     // 4: Build an evolver and a vivarium.
-    Evolver::Handle lEvolver = new GP::GenerationalEvolver(lEvalOp,lMaxHitsTermOp);
+    Evolver::Handle lEvolver = new GP::EvolverGenerational(lEvalOp,lMaxHitsTermOp);
     GP::Vivarium::Handle lVivarium = new GP::Vivarium;
     // 5: Initialize and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);

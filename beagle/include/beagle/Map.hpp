@@ -23,8 +23,8 @@
  *  \brief  Definition of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_Map_hpp
@@ -47,8 +47,11 @@ namespace Beagle {
 
 
 /*!
+ *  \class Map beagle/Map.hpp "beagle/Map.hpp"
  *  \brief Associative container using a const char* as key accessors to the
- *         Object::Handle instances.
+ *    Object::Handle instances.
+ *  \ingroup OOF
+ *  \ingroup DataStruct
  */
 class Map : public Object,
             public std::map<std::string,Object::Handle> {

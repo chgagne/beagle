@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GA_MutationOp_hpp
@@ -42,7 +42,10 @@ namespace Beagle {
 namespace GA {
 
 /*!
+ *  \class MutationOp beagle/GA/MutationOp.hpp "beagle/GA/MutationOp.hpp"
  *  \brief GA mutation operator class.
+ *  \ingroup GAF
+ *  \ingroup GAOp
  */
 class MutationOp : public Beagle::MutationOp {
 
@@ -62,7 +65,7 @@ public:
   virtual ~MutationOp() { }
 
   virtual void initialize(System& ioSystem);
-  virtual void mutate(Beagle::Individual& ioIndividual, Context& ioContext);
+  virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 
 protected:
   Float::Handle mBitMutateProba;   //!< Single bit mutation probability.

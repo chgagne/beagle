@@ -23,8 +23,8 @@
  *  \brief  Definition of class template PointerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.9 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_PointerT_hpp
@@ -39,9 +39,12 @@
 namespace Beagle {
 
 /*!
+ *  \class PointerT beagle/PointerT.hpp "beagle/PointerT.hpp"
  *  \brief Templated class defining a T-type smart pointer.
  *  \param T Type pointed.
  *  \param BaseType Pointer type from which the actual type is derived.
+ *  \ingroup OOF
+ *  \ingroup ObjPt
  */
 template <class T, class BaseType>
 class PointerT : public BaseType {

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_Evolver_hpp
@@ -49,7 +49,10 @@
 namespace Beagle {
 
 /*!
+ *  \class Evolver beagle/Evolver.hpp "beagle/Evolver.hpp"
  *  \brief Beagle's basic evolver class.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class Evolver : public Object {
 

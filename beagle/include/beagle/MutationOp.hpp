@@ -23,8 +23,8 @@
  *  \brief  Definition of the class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_MutationOp_hpp
@@ -48,7 +48,10 @@
 namespace Beagle {
 
 /*!
+ *  \class MutationOp beagle/MutationOp.hpp "beagle/MutationOp.hpp"
  *  \brief Abstract mutation operator class.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class MutationOp : public Operator {
 
@@ -83,8 +86,9 @@ public:
    *  \brief Mutate an individual.
    *  \param ioIndividual Individual to mutate.
    *  \param ioContext Context of the evolution.
+   *  \return True if the individual is effectively mutated, false if not.
    */
-  virtual void mutate(Individual& ioIndividual, Context& ioContext) = 0;
+  virtual bool mutate(Individual& ioIndividual, Context& ioContext) = 0;
 
 protected:
   Float::Handle mMutationProba;  //!< Individual mutation probability.

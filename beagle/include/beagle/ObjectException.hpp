@@ -23,8 +23,8 @@
  *  \brief  Definition of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_ObjectException_hpp
@@ -40,6 +40,8 @@
  *  \def   Beagle_ObjectExceptionM
  *  \brief Construct a Beagle::ObjectException using the message given.
  *  \param MESS Exception message.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 #define Beagle_ObjectExceptionM(MESS) \
   Beagle::ObjectException((*this),MESS,__FILE__,__LINE__)
@@ -53,7 +55,10 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class ObjectException beagle/ObjectException.hpp "beagle/ObjectException.hpp"
  *  \brief Beagle exception relative to a erroneous state of an Object.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 class ObjectException : public TargetedException {
 
@@ -91,8 +96,8 @@ public:
   /*!
    *  \brief Getting the RTTI type name of the object related to the exception.
    *  \return RTTI type name of the object related to the exception.
-   *  The RTTI name of the Object is determined only when the preprocessing flag BEAGLE_HAVE_RTTI
-   *  is defined.
+   *  \warning The RTTI name of the Object is determined only when the preprocessing flag
+   *    BEAGLE_HAVE_RTTI is defined.
    */
   inline const std::string& getObjectTypeName() const throw()
   {

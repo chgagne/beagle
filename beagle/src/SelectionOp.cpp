@@ -23,14 +23,15 @@
  *  \brief  Source code of class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/04/25 01:47:42 $
  */
 
 #include <vector>
 
 #include "beagle/SelectionOp.hpp"
 #include "beagle/Deme.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -50,9 +51,27 @@ SelectionOp::SelectionOp(std::string inName) :
  */
 void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "selection", "Beagle::SelectionOp",
+    std::string("Applying selection on the ")+
+    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+  );
+
   std::vector<unsigned int> lIndices(ioDeme.size(), 0);
   for(unsigned int i=0; i<ioDeme.size(); i++) lIndices[selectIndividual(ioDeme,ioContext)]++;
 
+  if(ioContext.getSystem().getLogger().getLogLevel() >= Logger::eVerbose) {
+    for(unsigned int j=0; j<ioDeme.size(); ++j) {
+      Beagle_LogVerboseM(
+        ioContext.getSystem().getLogger(),
+        "selection", "Beagle::SelectionOp",
+        uint2str(j+1)+std::string("th individual selected ")+
+        uint2str(lIndices[j])+std::string(" times")
+      );
+    }
+  }
+  
   unsigned int lNextEmpty  = 0;
   unsigned int lNextFilled = 0;
   while((lNextFilled < ioDeme.size()) && (lIndices[lNextFilled] <= 1)) lNextFilled++;

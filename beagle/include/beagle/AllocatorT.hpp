@@ -23,8 +23,8 @@
  *  \brief  Definition of class template AllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_AllocatorT_hpp
@@ -46,9 +46,12 @@ template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
 
 /*!
+ *  \class AllocatorT beagle/Allocator.hpp "beagle/Allocator.hpp"
  *  \brief Templated class defining a T-type allocator.
  *  \param T Type of object allocated.
  *  \param BaseType Base type from which the actual allocator type is derived.
+ *  \ingroup OOF
+ *  \ingroup Allocs
  */
 template <class T, class BaseType>
 class AllocatorT : public BaseType {

@@ -23,8 +23,8 @@
  *  \brief  Definition of the type Genotype.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_Genotype_hpp
@@ -44,6 +44,8 @@ namespace Beagle {
 
 /*!
  *  \brief Genotype type. In fact, a genotype is nothing more, nothing less, that an Object!
+ *  \ingroup ECF
+ *  \ingroup Pop
  */
 typedef Object Genotype;
 

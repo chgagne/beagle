@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class EphemeralPercent.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/04/30 18:28:42 $
  */
 
 #include <cmath>
@@ -36,6 +36,7 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new EphemeralPercent primitive.
+ *  \param inValue Value of the ephemeral.
  *  \param inName Name of the ephemeral primitive.
  */
 EphemeralPercent::EphemeralPercent(Double::Handle inValue, std::string inName) :

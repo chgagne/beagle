@@ -8,15 +8,19 @@ CrossoverOp.cpp \
 Deme.cpp \
 EphemeralDouble.cpp \
 EvaluationOp.cpp \
+EvolverGenerational.cpp \
+EvolverSteadyState.cpp \
 Exp.cpp \
-GenerationalEvolver.cpp \
+FitnessKoza.cpp \
 Individual.cpp \
 InitFullOp.cpp \
 InitGrowOp.cpp \
 InitHalfOp.cpp \
-KozaFitness.cpp \
 Log.cpp \
-MaxHitsTermOp.cpp \
+MilestoneReadOp.cpp \
+MutationShrinkOp.cpp \
+MutationStandardOp.cpp \
+MutationSwapOp.cpp \
 Nand.cpp \
 Nor.cpp \
 Not.cpp \
@@ -24,13 +28,9 @@ Or.cpp \
 Primitive.cpp \
 PrimitiveSet.cpp \
 PrimitiveSuperSet.cpp \
-ReadMilestoneOp.cpp \
-ShrinkMutationOp.cpp \
 Sin.cpp \
-StandardMutationOp.cpp \
-SteadyStateEvolver.cpp \
-SwapMutationOp.cpp \
 System.cpp \
+TermMaxHitsOp.cpp \
 Tree.cpp \
 Vivarium.cpp \
 Xor.cpp

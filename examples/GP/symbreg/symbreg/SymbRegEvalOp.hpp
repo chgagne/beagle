@@ -23,10 +23,64 @@
  *  \brief  Definition of the type SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2003/03/19 21:21:56 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/04/16 20:18:00 $
  */
 
+/*!
+ *  \defgroup SymbReg Symbolic Regression Example
+ *  \brief Symbolic regression (symbreg): A simple GP example with Open BEAGLE.
+ *
+ *  \par Objective
+ *  Find a function of one independent variable and one dependent variable, in
+ *  symbolic form, that fits a given sample of 20 \f$(x_i,y_i)\f$ data points,
+ *  where the target function is the quadratic polynomial \f$x^4 + x^3 + x^2 + x\f$.
+ *
+ *  \par Terminal set
+ *  - X (the independent variable)
+ *  - PI
+ *  - Ephemeral constants randomly generated in [-1,1]
+ *
+ *  \par Function set
+ *  - +
+ *  - -
+ *  - *
+ *  - /     (protected division)
+ *  - SIN
+ *  - COS
+ *  - EXP
+ *  - LOG   (protected logarithm)
+ *
+ *  \par Fitness cases
+ *  The given sample of 20 data points \f$(x_i,y_i)\f$, randomly chosen within
+ *  interval [-1,1].
+ *
+ *  \par Hits
+ *  Number of fitness cases for which the value of the dependent variable
+ *  produced by the program comes within 0.01 of target value \f$y_i\f$.
+ *
+ *  \par Raw fitness
+ *  The sum of the square error over all fitness cases.
+ *
+ *  \par Standardized fitness
+ *  The Mean Square Error (MSE) over all fitness cases.
+ *
+ *  \par Adjusted fitness
+ *  The Root Mean Square Error (RMSE) over all fitness cases.
+ *
+ *  \par Normalized fitness
+ *  \f$\frac{1.}{1.+RMSE}\f$ where RMSE is the Root Mean Square Error.
+ *
+ *  \par Stopping criteria
+ *  When the best individual scores 20 hits or when the evolution reaches
+ *  the maximum number of generations.
+ *
+ *  \par Reference
+ *  John R. Koza, "Genetic Programming: On the Programming of Computers by Means
+ *  of Natural Selection", MIT Press, 1992, pages 162-169.
+ *
+ */
+ 
 #ifndef SymbRegEvalOp_hpp
 #define SymbRegEvalOp_hpp
 
@@ -36,12 +90,10 @@
 
 
 /*!
- *  The goal of the actual fitness measure is the value of the mean square error over 20 samples
- *  of the function to regress. The function is \f$f(x) = x^4 + x^3 + x^2 + x\f$, with \f$x\f$ in
- *  \f$[-1,1]\f$. The problem was first presented in pages 162-169 of "Genetic Programming I",
- *  John R. Koza, MIT Press, 1992.
+ *  \class SymbRegEvalOp SymbRegEvalOp.hpp "SymbRegEvalOp.hpp"
  *  \brief The individual evaluation class operator for the problem of symbolic regression.
-*/
+ *  \ingroup SymbReg
+ */
 class SymbRegEvalOp : public Beagle::GP::EvaluationOp {
 
 public:

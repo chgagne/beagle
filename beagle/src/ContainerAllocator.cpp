@@ -23,8 +23,8 @@
  *  \brief  Source code of class ContainerAllocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/12 23:37:06 $
  */
 
 #include "beagle/ContainerAllocator.hpp"
@@ -83,7 +83,7 @@ Object* ContainerAllocator::clone(const Object& inOrigObj) const
 
 /*!
  *  \brief  Allocate a new container on the heap that is a clone an existing container with a copy
- *           of its data.
+ *    of its data.
  *  \param  inOrigObj Constant reference to the original container object to clone.
  *  \return Pointer to the allocated container.
  *  \throw  InternalException When the program goes out of memory.

@@ -23,8 +23,8 @@
  *  \brief  Definition of the type String and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.8 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_String_hpp
@@ -40,7 +40,11 @@
 
 namespace Beagle {
 
-//! Beagle wrapper of the STL std::string type.
+/*!
+ *  \brief Beagle wrapper of the STL std::string type.
+ *  \ingroup OOF
+ *  \ingroup Adapt
+ */
 typedef WrapperT< std::string, BasicStreamerT<std::string> >
         String;
 
@@ -52,8 +56,8 @@ typedef WrapperT< std::string, BasicStreamerT<std::string> >
  *  \param  inLeftString  Left string compared.
  *  \param  inRightString Right string compared.
  *  \return True if left string is less than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::String.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::String.
  */
 inline bool operator<(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
@@ -66,8 +70,8 @@ inline bool operator<(const Beagle::String& inLeftString, const Beagle::String& 
  *  \param  inLeftString  Left string compared.
  *  \param  inRightString Right string compared.
  *  \return True if left string is less than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::String.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::String.
  */
 inline bool operator<=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
@@ -80,8 +84,8 @@ inline bool operator<=(const Beagle::String& inLeftString, const Beagle::String&
  *  \param  inLeftString  Left string compared.
  *  \param  inRightString Right string compared.
  *  \return True if left string is more than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::String.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::String.
  */
 inline bool operator>(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
@@ -94,8 +98,8 @@ inline bool operator>(const Beagle::String& inLeftString, const Beagle::String& 
  *  \param  inLeftString  Left string compared.
  *  \param  inRightString Right string compared.
  *  \return True if left string is more than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::String.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::String.
  */
 inline bool operator>=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
@@ -108,8 +112,8 @@ inline bool operator>=(const Beagle::String& inLeftString, const Beagle::String&
  *  \param  inLeftString  Left string compared.
  *  \param  inRightString Right string compared.
  *  \return True if left string is equal to the right one, false if not.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::String.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::String.
  */
 inline bool operator==(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
@@ -122,8 +126,8 @@ inline bool operator==(const Beagle::String& inLeftString, const Beagle::String&
  *  \param  inLeftString  Left string compared.
  *  \param  inRightString Right string compared.
  *  \return True if left string is not equal to the right one, false if it is.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::String.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::String.
  */
 inline bool operator!=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {

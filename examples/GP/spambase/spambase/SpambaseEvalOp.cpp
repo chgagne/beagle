@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/03/24 19:27:00 $
  */
 
 #include <cmath>
@@ -105,7 +105,7 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
   double lRate         = double(lGoodOutput)  / Spambase_TestSize;
   double lRateSpam     = double(lGoodSpam)    / lNumberSpam;
   double lRateNonSpam  = double(lGoodNonSpam) / lNumberNonSpam;
-  return new GP::KozaFitness(lRate, lRateSpam, lRateNonSpam, 0., lGoodOutput);
+  return new GP::FitnessKoza(lRate, lRateSpam, lRateNonSpam, 0., lGoodOutput);
 }
 
 

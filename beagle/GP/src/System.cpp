@@ -23,8 +23,8 @@
  *  \brief  Implementation of the type GP::System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/03/31 20:09:06 $
  */
 
 #include "beagle/GP/System.hpp"
@@ -72,12 +72,14 @@ GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet,
  *  \param inContextAllocator Context allocator to use.
  *  \param inRandomizer Handle to the randomizer used.
  *  \param inRegister Handle to the register used.
+ *  \param inLogger Handle to the logger used.
  */
 GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet,
                    Beagle::Context::Alloc::Handle inContextAllocator,
                    Randomizer::Handle inRandomizer,
-                   Register::Handle inRegister) :
-  Beagle::System(inContextAllocator, inRandomizer, inRegister),
+                   Register::Handle inRegister,
+                   Logger::Handle     inLogger) :
+  Beagle::System(inContextAllocator, inRandomizer, inRegister, inLogger),
   mPrimitiveSuperSet(inSuperSet)
 { }
 
@@ -114,12 +116,14 @@ GP::System::System(GP::PrimitiveSet::Handle inSet,
  *  \param inContextAllocator Context allocator to use.
  *  \param inRandomizer Handle to the randomizer used.
  *  \param inRegister Handle to the register used.
+ *  \param inLogger Handle to the logger used.
  */
 GP::System::System(GP::PrimitiveSet::Handle inSet,
                    Beagle::Context::Alloc::Handle inContextAllocator,
                    Randomizer::Handle inRandomizer,
-                   Register::Handle inRegister) :
-  Beagle::System(inContextAllocator, inRandomizer, inRegister),
+                   Register::Handle inRegister,
+                   Logger::Handle     inLogger) :
+  Beagle::System(inContextAllocator, inRandomizer, inRegister, inLogger),
   mPrimitiveSuperSet(new PrimitiveSuperSet)
 {
   mPrimitiveSuperSet->insert(inSet);

@@ -23,8 +23,8 @@
  *  \brief  Definition of class IsLessPointerPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_IsMorePointerPredicate_hpp
@@ -39,10 +39,14 @@ namespace Beagle {
 
 
 /*!
+ *  \class IsMorePointerPredicate beagle/IsMorePointerPredicate.hpp
+ *    "beagle/IsMorePointerPredicate.hpp"
  *  \brief Binary predicate functor that test the ordering of two pointed Objects.
- *
- *  The IsMorePointerPredicate is compliant with the STL BinaryPredicate functor.
- *  See http://www.sgi.com/tech/stl/BinaryPredicate.html
+ *  \ingroup OOF
+ *  \ingroup Utils
+ *  \par Note:
+ *    The IsMorePointerPredicate is compliant with the STL BinaryPredicate functor.
+ *    See http://www.sgi.com/tech/stl/BinaryPredicate.html
  */
 class IsMorePointerPredicate {
 

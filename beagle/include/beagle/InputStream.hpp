@@ -23,8 +23,8 @@
  *  \brief  Definition of class InputStream.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_InputStream_hpp
@@ -46,7 +46,10 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class InputStream beagle/InputStream.hpp "beagle/InputStream.hpp"
  *  \brief Abstract interface of a Beagle input stream class.
+ *  \ingroup OOF
+ *  \ingroup IO
  */
 class InputStream : public Object {
 
@@ -191,9 +194,9 @@ public:
    *  \brief Extract a string (char*) from the actual input stream.
    *  \param outCharString  Char string extracted.
    *  \return Actual input stream.
-   *  The char string given must be of a big enough dimension to hold the char string extracted.
-   *  If the string is not big enough, the extraction can modify the content over the end of string,
-   *  which is very very bad. We advice you to use std::string instead.
+   *  \warning The char string given must be of a big enough dimension to hold the char string
+   *    extracted. If the string is not big enough, the extraction can modify the content over
+   *    the end of string, which is very very bad. We advice you to use std::string instead.
    */
   inline InputStream& operator>>(char* outCharString)
   {
@@ -216,7 +219,8 @@ public:
    *  \brief Extract a Beagle Object from the actual input stream.
    *  \param outObject Beagle Object extracted.
    *  \return Actual input stream.
-   *  The operator is defined as a call to method Object::read().
+   *  \par Note:
+   *    The operator is defined as a call to method Object::read().
    */
   inline InputStream& operator>>(Object& outObject)
   {

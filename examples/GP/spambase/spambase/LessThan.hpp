@@ -23,8 +23,8 @@
  *  \brief  Definition of LessThan primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef LessThan_hpp
@@ -35,7 +35,9 @@
 
 
 /*!
+ *  \class LessThan LessThan.hpp "LessThan.hpp"
  *  \brief LessThan primitive that compare the order of two Double and return a Bool.
+ *  \ingroup Spambase
  */
 class LessThan : public Beagle::GP::Primitive {
 

@@ -23,8 +23,8 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.5 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #include <cstdlib>
@@ -40,7 +40,11 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  Main routine for the function maximisation problem.
+ *  \brief Main routine for the function maximisation problem.
+ *  \param argc Number of arguments on the command-line.
+ *  \param argv Arguments on the command-line.
+ *  \return Return value of the program.
+ *  \ingroup MaxFct
  */
 int main(int argc, char** argv) {
   try {
@@ -54,7 +58,7 @@ int main(int argc, char** argv) {
     // 3. Build evaluation operator.
     EvaluationOp::Handle lEvalOp = new MaxFctEvalOp(lEncodingOfX);
     // 4. Instanciate the evolver and the vivarium.
-    Evolver::Handle lEvolver = new GA::GenerationalEvolver(lEvalOp, lEncodingOfGene);
+    Evolver::Handle lEvolver = new GA::EvolverGenerational(lEvalOp, lEncodingOfGene);
     Vivarium::Handle lVivarium = new GA::Vivarium;
     // 5. Initialize the evolver and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);

@@ -23,8 +23,8 @@
  *  \brief  Definition of the type GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GA_BitString_hpp
@@ -46,13 +46,17 @@ namespace Beagle {
 namespace GA {
 
 /*!
+ *  \class BitString beagle/GA/BitString.hpp "beagle/GA/BitString.hpp"
  *  \brief The GA genotype class, a bit string.
+ *  \ingroup GAF
+ *  \ingroup GAPop
  */
 class BitString : public Genotype, public std::vector<bool> {
 
 public:
 
   /*!
+   *  \struct DecodingKey beagle/GA/BitString.hpp "beagle/GA/BitString.hpp"
    *  \brief Decoding key to tranform a bit string genotype into a vector of numbers.
    */
   struct DecodingKey {

@@ -23,10 +23,16 @@
  *  \brief  Definition of the type GP::System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
+/*!
+ *  \defgroup GPSys GP Evolutionary System
+ *  \ingroup GPF
+ *  \brief Genetic programming evolutionary system components, part of the GP frameowork.
+ */
+ 
 #ifndef Beagle_GP_System_hpp
 #define Beagle_GP_System_hpp
 
@@ -44,7 +50,10 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class System beagle/GP/System.hpp "beagle/GP/System.hpp"
  *  \brief The GP system class.
+ *  \ingroup GPF
+ *  \ingroup GPSys
  */
 class System : public Beagle::System {
 
@@ -67,14 +76,16 @@ public:
   explicit System(GP::PrimitiveSuperSet::Handle inSuperSet,
                   Beagle::Context::Alloc::Handle inContextAllocator,
                   Randomizer::Handle inRandomizer,
-                  Register::Handle   inRegister);
+                  Register::Handle   inRegister,
+                  Logger::Handle     inLogger);
   explicit System(GP::PrimitiveSet::Handle inSet);
   explicit System(GP::PrimitiveSet::Handle inSet,
                   Beagle::Context::Alloc::Handle inContextAllocator);
   explicit System(GP::PrimitiveSet::Handle inSet,
                   Beagle::Context::Alloc::Handle inContextAllocator,
                   Randomizer::Handle inRandomizer,
-                  Register::Handle   inRegister);
+                  Register::Handle   inRegister,
+                  Logger::Handle     inLogger);
   virtual ~System() { }
 
   virtual void initialize();

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_CrossoverOp_hpp
@@ -46,7 +46,10 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class CrossoverOp beagle/GP/CrossoverOp.hpp "beagle/GP/CrossoverOp.hpp"
  *  \brief GP crossover operator class.
+ *  \ingroup GPF
+ *  \ingroup GPOp
  */
 class CrossoverOp : public Beagle::CrossoverOp {
 
@@ -66,7 +69,7 @@ public:
   virtual ~CrossoverOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
-  virtual void mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
+  virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                     Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
 
 protected:

@@ -23,8 +23,8 @@
  *  \brief  Definition of class Pointer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.9 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_Pointer_hpp
@@ -39,7 +39,10 @@
 namespace Beagle {
 
 /*!
+ *  \class Pointer beagle/Pointer.hpp "beagle/Pointer.hpp"
  *  \brief Basic class describing a smart pointer to an object.
+ *  \ingroup OOF
+ *  \ingroup ObjPt
  */
 class Pointer {
 

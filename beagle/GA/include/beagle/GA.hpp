@@ -23,15 +23,20 @@
  *  \brief  File to include to import all the GA specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:46 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 /*!
  *  \namespace Beagle::GA
  *  \brief     Namespace of all the classes of the Open Beagle GA framework.
+ *  \ingroup GAF
  */
 
+/*!
+ *  \defgroup GAF GA Framework
+ *  \brief Specialized framework for genetic algorithms.
+ */
 
 #ifndef Beagle_GA_hpp
 #define Beagle_GA_hpp
@@ -51,8 +56,8 @@
 #include "beagle/GA/CrossoverOp.hpp"
 #include "beagle/GA/EvaluationOp.hpp"
 #include "beagle/GA/MutationOp.hpp"
-#include "beagle/GA/GenerationalEvolver.hpp"
-#include "beagle/GA/SteadyStateEvolver.hpp"
+#include "beagle/GA/EvolverGenerational.hpp"
+#include "beagle/GA/EvolverSteadyState.hpp"
 
 #endif // Beagle_GA_hpp
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of class TargetedException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef Beagle_TargetedException_hpp
@@ -46,7 +46,10 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class TargetedException beagle/TargetedException.hpp "beagle/TargetedException.hpp"
  *  \brief Targeted Beagle exception that indicate a precise line number in a source file.
+ *  \ingroup OOF
+ *  \ingroup Except
  */
 class TargetedException : public Exception {
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of IfThenElse primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef IfThenElse_hpp
@@ -35,7 +35,9 @@
 
 
 /*!
+ *  \class IfThenElse IfThenElse.hpp "IfThenElse.hpp"
  *  \brief IfThenElse primitive that test 1st argument, return 2nd if true, 3rd if not.
+ *  \ingroup Spambase
  */
 class IfThenElse : public Beagle::GP::Primitive {
 

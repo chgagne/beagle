@@ -23,8 +23,8 @@
  *  \brief  Definition of the type GP::Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_Context_hpp
@@ -49,7 +49,10 @@ namespace GP {
 
 
 /*!
+ *  \class Context beagle/GP/Context.hpp "beagle/GP/Context.hpp"
  *  \brief The GP context class.
+ *  \ingroup GPF
+ *  \ingroup GPSys
  */
 class Context : public Beagle::Context {
 

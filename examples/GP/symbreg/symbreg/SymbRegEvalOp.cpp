@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.6 $
+ *  $Date: 2003/03/24 19:27:00 $
  */
 
 #include <cmath>
@@ -65,7 +65,7 @@ Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Contex
   double lMSE  = lSquareErr / mX.size();
   double lRMSE = sqrt(lMSE);
   double lNorm = (1.0 / (lRMSE + 1.0));
-  return new GP::KozaFitness(lNorm, lRMSE, lMSE, lSquareErr, lHits);
+  return new GP::FitnessKoza(lNorm, lRMSE, lMSE, lSquareErr, lHits);
 }
 
 /*!

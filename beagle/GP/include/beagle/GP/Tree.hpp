@@ -23,8 +23,8 @@
  *  \brief  Definition of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_GP_Tree_hpp
@@ -45,6 +45,12 @@
 namespace Beagle {
 namespace GP {
 
+/*!
+ *  \struct Node beagle/GP/Tree.hpp "beagle/GP/Tree.hpp"
+ *  \brief GP tree node structure.
+ *  \ingroup GPF
+ *  \ingroup GPPop
+ */
 struct Node {
   Primitive::Handle mPrimitive;    //!< Smart pointer to the associated primitive.
   unsigned int      mSubTreeSize;  //!< Sub-tree size, including actual node.
@@ -55,7 +61,10 @@ struct Node {
 
 
 /*!
+ *  \class Tree beagle/GP/Tree.hpp "beagle/GP/Tree.hpp"
  *  \brief The GP tree class, the genotype used in GP.
+ *  \ingroup GPF
+ *  \ingroup GPPop
  */
 class Tree : public Genotype, public std::vector<Node> {
 

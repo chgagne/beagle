@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.25 $
+ *  $Date: 2003/04/29 19:26:50 $
  */
 
 #ifndef Beagle_Deme_hpp
@@ -43,20 +43,23 @@
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAlloc.hpp"
-#include "beagle/PopulationStats.hpp"
+#include "beagle/Stats.hpp"
+#include "beagle/DemeAlloc.hpp"
 
 namespace Beagle {
 
-
 /*!
+ *  \class Deme beagle/Deme.hpp "beagle/Deme.hpp"
  *  \brief An deme is a population of individual, a "hall of fame", and some statistics.
+ *  \ingroup ECF
+ *  \ingroup Pop
  */
 class Deme : public Individual::Bag {
 
 public:
 
   //! Deme allocator type.
-  typedef ContainerAllocatorT<Deme,Individual::Bag::Alloc,Individual::Alloc>
+  typedef DemeAlloc
           Alloc;
   //! Deme handle type.
   typedef PointerT<Deme,Individual::Bag::Handle>
@@ -65,14 +68,28 @@ public:
   typedef ContainerT<Deme,Individual::Bag::Bag>
           Bag;
 
-  explicit Deme(Individual::Alloc::Handle inIndividualAlloc=NULL, unsigned int inN=0);
-  explicit Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
-                GenerationStats::Alloc::Handle inGenStatsAlloc);
+  explicit Deme(Stats::Alloc::Handle inStatsAlloc,
+                Individual::Alloc::Handle inIndividualAlloc=NULL, 
+                unsigned int inN=0);   
            Deme(const Deme& inOriginalDeme);
   virtual ~Deme() { }
 
   Deme& operator=(const Deme& inOriginalDeme);
 
+  virtual void copyData(const Container& inOrigContainer);
+  virtual void read(InputStream& ioIS);
+  virtual void readHallOfFame(InputStream& ioIS);
+  virtual void readStats(InputStream& ioIS);
+  virtual void readPopulation(InputStream& ioIS);
+  virtual bool updateHallOfFame(unsigned int inSizeHOF, Context& ioContext);
+  virtual bool updateHOFWithIndividual(unsigned int inSizeHOF,
+                                       const Individual& inIndividual,
+                                       Context& ioContext);
+  virtual void write(OutputStream& ioOS) const;
+  virtual void writeHallOfFame(OutputStream& ioOS) const;
+  virtual void writeStats(OutputStream& ioOS) const;
+  virtual void writePopulation(OutputStream& ioOS) const;
+  
   /*!
    *  \brief Get the current deme Hall-of-Fame.
    *  \return Constant reference to the Hall-of-Fame.
@@ -81,33 +98,60 @@ public:
   {
     return *mHallOfFame;
   }
+    
+  /*!
+   *  \brief Get the deme evolution statistics.
+   *  \return Constant handle to the deme evolution statistics.
+   */
+  inline const Stats::Handle getStats() const
+  {
+    return mStats;
+  }
 
   /*!
    *  \brief Get the deme evolution statistics.
-   *  \return Constant reference to the deme evolution statistics.
+   *  \return Handle to the deme evolution statistics.
    */
-  inline const PopulationStats& getStats() const
+  inline Stats::Handle getStats()
   {
-    return *mStats;
+    return mStats;
   }
 
-  virtual void copyData(const Container& inOrigContainer);
-  virtual void read(InputStream& ioIS);
-  virtual void readHallOfFame(InputStream& ioIS);
-  virtual void readStats(InputStream& ioIS);
-  virtual void readPopulation(InputStream& ioIS);
-  virtual bool updateHallOfFame(unsigned int inSizeHOF);
-  virtual bool updateHOFWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual);
-  virtual void updateStats(GenerationStats::Handle inNewGenerationStats);
-  virtual void write(OutputStream& ioOS) const;
-  virtual void writeHallOfFame(OutputStream& ioOS) const;
-  virtual void writeStats(OutputStream& ioOS) const;
-  virtual void writePopulation(OutputStream& ioOS) const;
+  /*!
+   *  \brief Get the statistics allocator.
+   *  \return Handle to the evolution statistics allocator.
+   */
+  inline const Stats::Alloc::Handle getStatsAlloc() const
+  {
+    return mStatsAlloc;
+  }
 
+  /*!
+   *  \brief Get the statistics allocator.
+   *  \return Handle to the evolution statistics allocator.
+   */
+  inline Stats::Alloc::Handle getStatsAlloc()
+  {
+    return mStatsAlloc;
+  }
+
+  /*!
+   *  \brief Set the statistics allocator.
+   *  \param inStatsAlloc Statistics allocator.
+   */
+  inline void setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)
+  {
+    mStatsAlloc = inStatsAlloc;
+  }
+  
 protected:
-  Individual::Bag::Handle  mHallOfFame;    //!< Best deme's individuals of the run.
-  PopulationStats::Handle  mStats;         //!< Deme evolution statistics.
+  Individual::Bag::Handle  mHallOfFame;      //!< Best deme's individuals of the run.
+  Stats::Alloc::Handle     mStatsAlloc;      //!< Statistics allocator.
+  Stats::Handle            mStats;           //!< Deme statistics.
 
+public:
+  Deme();     // Prohibited constructor!
+  
 };
 
 }

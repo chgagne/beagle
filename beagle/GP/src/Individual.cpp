@@ -23,14 +23,14 @@
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/25 01:47:40 $
  */
 
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/Context.hpp"
-#include "beagle/GP/KozaFitness.hpp"
+#include "beagle/GP/FitnessKoza.hpp"
 #include "beagle/GP/Tree.hpp"
 
 using namespace Beagle;
@@ -38,20 +38,20 @@ using namespace Beagle;
 
 /*!
  *  \brief Contruct a GP individual.
- *
- *  Use a GP::KoxaFitness to allocate the fitness
- *  and a GP::Tree allocator to allocate the genotypes.
+ *  \par Note:
+ *    Use a GP::KoxaFitness to allocate the fitness
+ *    and a GP::Tree allocator to allocate the genotypes.
  */
 GP::Individual::Individual() :
-  Beagle::Individual(new GP::KozaFitness::Alloc, new GP::Tree::Alloc)
+  Beagle::Individual(new GP::FitnessKoza::Alloc, new GP::Tree::Alloc)
 { }
 
 
 /*!
  *  \brief Contruct a GP individual.
  *  \param inFitnessAlloc Fitness allocator.
- *
- *  Use a GP::Tree allocator to allocate the genotypes.
+ *  \par Note:
+ *     Use a GP::Tree allocator to allocate the genotypes.
  */
 GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc) :
   Beagle::Individual(inFitnessAlloc, new GP::Tree::Alloc)
@@ -128,9 +128,31 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
   unsigned int lOldTreeIndex  = ioContext.getGenotypeIndex();
   ioContext.setGenotypeIndex(0);
   ioContext.setGenotypeHandle((*this)[0]);
-  ioContext.pushCallStack(0);
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "individual", "Beagle::GP::Individual",
+    std::string("Running the ")+uint2str(ioContext.getIndividualIndex()+1)+
+    std::string("th individual")
+  );
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "individual", "Beagle::GP::Individual",
+    std::string("The individual is: ")+serialize()
+  );
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "individual", "Beagle::GP::Individual",
+    std::string("Executing the first tree root node \"")+
+    (*(*this)[0])[0].mPrimitive->getName()+"\""
+  );
+  ioContext.pushCallStack(0);  
   (*(*this)[0])[0].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "individual", "Beagle::GP::Individual",
+    std::string("Result of execution: ")+outResult.serialize()
+  );
   ioContext.setGenotypeIndex(lOldTreeIndex);
   ioContext.setGenotypeHandle(lOldTreeHandle);
 }

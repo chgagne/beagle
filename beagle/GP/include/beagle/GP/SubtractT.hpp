@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::SubtractT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_GP_SubtractT_hpp
@@ -53,8 +53,12 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class SubtractT beagle/GP/SubtractT.hpp "beagle/GP/SubtractT.hpp"
  *  \brief GP generic 2 arguments subtraction primitive class.
  *  \param T Type of the data subtratced. operator- must be properly defined for this type.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup MathPrimit
  */
 template <class T>
 class SubtractT : public Primitive {
@@ -81,7 +85,9 @@ public:
 };
 
 
-//! Subtract primitive for the double type.
+/*!
+ *  \brief Subtract primitive for the double type.
+ */
 typedef SubtractT<Double>
         Subtract;
 
@@ -137,10 +143,10 @@ std::string Beagle::GP::SubtractT<T>::getReturnType() const
 
 
 /*!
- *  operator- must be properly defined for the type T, the type of data added.
  *  \brief Execute the characteristic operation of the subtraction primitive.
  *  \param outResult Result of the subtraction.
  *  \param ioContext Evolutionary context.
+ *  \warning operator- must be properly defined for the type T, the type of data added.
  */
 template <class T>
 void Beagle::GP::SubtractT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

@@ -23,9 +23,90 @@
  *  \brief  Definition of class OutputStream.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/17 20:00:30 $
  */
+
+/*!
+ *  \defgroup IO XML Input/Output
+ *  \ingroup OOF
+ *  \brief XML Input and Output Streamers, part of the Object Oriented Foundations.
+ *
+ *  Reading and writing files containing evolutionary data, such the population, the parameters, the 
+ *  results of the evolution, is an important aspect of an EC framework. The C++ already provides an
+ *  interesting streaming mechanism to read and write objects into a file, the memory or the standard
+ *  input/output. Although, there is also a very interesting technology that is more and more used as 
+ *  a file format, the eXtensible Markup Language (XML). Mixing these two concepts
+ *  together lead us to an important mechanism of this framework: the Open BEAGLE input and output XML
+ *  object streaming.
+ *
+ *  The XML format was first intended to be an improved generic replacement to HTML, 
+ *  but it appears to be so generic, and so well accepted by the industry, that it's now a central
+ *  technology for domains such data modeling (as in the modern word processor), lightweight 
+ *  distributed computing (SOAP and XML-RPC), databases interactions and web integration in general.
+ *  Although the XML is a human understandable format, it is also a flexible and powerful file format,
+ *  ideal for a to be used in conjunction of a framework such Open BEAGLE. A XML document can also be
+ *  interpreted to screen by most recent versions of web browser such \e Mozilla and \e Microsoft
+ *  \e Internet \e Explorer.
+ *
+ *  The Open BEAGLE streaming architecture was designed to abstractly extract 
+ *  and insert an object into an Open BEAGLE XML stream, which hide the interaction with the XML 
+ *  parsing library. The Open BEAGLE streaming interfaces are a similar to a stripped down standard 
+ *  C++ streaming library to which was add some functionalities to be coherent with the XML format. 
+ *  The Open BEAGLE streaming objects interface is independent of the XML parsing library used. A 
+ *  simple non-standard compliant implementation is provided to map the Open BEAGLE input and output
+ *  streams that are interface for the standard C++ I/O streams in the classes
+ *  Beagle::PipedInputStream and Beagle::PipedOutputStream. We will eventually develop Open BEAGLE 
+ *  XML streams that will map Open BEAGLE streams to more standard XML parsing libraries.
+ *
+ *  For every Open BEAGLE objects that can streamed, the methods Beagle::Object::read and
+ *  Beagle::Object::write must be over-defined consequently. In these methods, the Open BEAGLE object
+ *  first specify the name of the tag, which surround the serialized entry of the object, and add some
+ *  optional attributes if necessary. This is done by a call to the
+ *  Beagle::OutputStream::insertStartTag and Beagle::OutputStream::insertAttribute methods, and the 
+ *  Beagle::InputStream::extractStartTag and Beagle::InputStream::extractAttribute methods. The 
+ *  interaction with the Open BEAGLE streams is similar to the C++ I/O stream, insertion and 
+ *  extraction operators (\c operator>> and \c operator<<) are used to insert/extract the value of 
+ *  the object into the streams. These operators are defined for all the basic C++ types. These 
+ *  operators are also implemented to extract / insert an Open BEAGLE objects into an Open BEAGLE 
+ *  stream, as a simple call to the Beagle::Object::read / Beagle::Object::write methods. Finally, 
+ *  once the value of the object processed, it is necessary to insert/extract the close tag of the 
+ *  object, with a call to the methods Beagle::OutputStream::insertEndTag or
+ *  Beagle::InputStream::extractEndTag. 
+ *
+ *  To illustrate this, the following example presents the listing of the method Beagle::Object::read 
+ *  and Beagle::Object::write of the hypothetical class \c DataValue.
+ *  \code
+ *  class DataValue : public Beagle::Object {
+ *  private:
+ *    std::string name;
+ *    double value;
+ *  public:
+ *    virtual void read(Beagle::InputStream& is) {
+ *      is.extractStartTag("Data");
+ *      is.extractAttribute("name",name);
+ *      is >> value;
+ *      is.extractEndTag();
+ *    }
+ *    virtual void write(Beagle::OutputStream& os) const {
+ *      os.insertStartTag("Data"); 
+ *      os.insertAttribute("name",name);
+ *      os << value;
+ *      os.insertEndTag();
+ *    }
+ *  };
+ *  \endcode
+ *  The XML output produced of an instance of a \c DataValue object that have as name
+ *  \c mydata and as value 1.5 would be the following.
+ *  \verbatim <Data name="mydata"> 1.5 </Data> \endverbatim
+ *  In conjunction of the XML file format used in Open BEAGLE, it is planed to develop an
+ *  infrastructure to analyze the files containing the populations or evolution statistics, into a 
+ *  standard web browser, using modern web technologies. This will eventually allows distant evolution
+ *  managing using a simple web interface and utility scripts to do some sophisticated analysis of the
+ *  evolutions.
+ *
+ */
+
 
 #ifndef Beagle_OutputStream_hpp
 #define Beagle_OutputStream_hpp
@@ -46,7 +127,10 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
+ *  \class OutputStream beagle/OutputStream.hpp "beagle/OutputStream.hpp"
  *  \brief Abstract interface of a Beagle output stream class.
+ *  \ingroup OOF
+ *  \ingroup IO
  */
 class OutputStream : public Object {
 
@@ -209,11 +293,11 @@ public:
   }
 
   /*!
-   *  The inserted is implemented as a call to method Object::write.
-   *
    *  \brief Insert a Beagle Object into the actual output stream.
    *  \param inObject Beagle Object inserted.
    *  \return Actual output stream.
+   *  \par Note:
+   *    The inserted is implemented as a call to method Object::write.
    */
   inline OutputStream& operator<<(const Object& inObject)
   {

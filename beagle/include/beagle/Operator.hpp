@@ -23,10 +23,70 @@
  *  \brief  Definition of the class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/17 20:00:30 $
  */
 
+/*!
+ *  \defgroup Op Operators and Evolvers
+ *  \ingroup ECF
+ *  \brief Generic evolutionary operators and evolvers, part of the generic EC framework.
+ *
+ *  The operator is a central concept of Open BEAGLE as an EC framework. In Open BEAGLE, the 
+ *  main-loop of operations executed on populations is dynamically defined. The operators are 
+ *  specified at run-time and the user is free to define them for his evolution. This gave the 
+ *  opportunity to easily and rapidly experiment numerous variants of EC. The operator and evolver 
+ *  model is based on the \e Strategy design pattern, which is applied to the
+ *  evolutionary algorithms. The operator interface is declared in the abstract class
+ *  Beagle::Operator. 
+ *  \code
+ *  class Operator : public Object {
+ *  public:
+ *    Operator() { }
+ *    virtual void initialize(System& ioSystem) { }
+ *    virtual void operate(Deme& ioDeme,Context& ioContext) =0;
+ *  };
+ *  \endcode
+ *
+ *  Before the characteristic method is applied to demes, method Beagle::Operator::initialize is 
+ *  invocated. In this method, the operator usually registers it's own parameters, probabilities or
+ *  anything else, used by the characteristic operation. The characteristic operation is defined in 
+ *  the virtual method Beagle::Operator::operate. There is a bunch of predefined operators in Open 
+ *  BEAGLE. To name a few of them, the tournament selection operator (Beagle::TournamentSelectionOp), 
+ *  the GP tree crossover operator  (Beagle::GP::CrossoverOp) and and the statistics
+ *  computation operator (Beagle::StatsCalculateOp).
+ *
+ *  The user that define his own operators must be aware that the system is not fully
+ *  set-up when the Beagle::Operator::initialize method is called. For example, the random number 
+ *  generator must not be used, as the seed can be modified thereafter on the command-line or a
+ *  configuration file. The rule is that the Beagle::Operator::initialize method must be used only to 
+ *  add elements to the evolution system.
+ *
+ *  The operators of a specific evolution are inserted into the evolver that supervises the evolution 
+ *  process. This object, implemented in class Beagle::Evolver, comprises two major attributes: the
+ *  bootstrap operator set and the main-loop operator set. The bootstrap operators set contains an 
+ *  ordered list of operators to apply on each deme, for the initial generation. The main loop 
+ *  operators set is an ordered list of operators to apply iteratively, at each generation, on each 
+ *  deme. The user could launch an evolution, by calling the method Beagle::Evolver::evolve with the 
+ *  vivarium to evolve as argument.
+ *  \code
+ *  class Evolver : public Object {
+ *  public:
+ *    virtual void initialize(System::Handle ioSystem,int& ioArgc,char** ioArgv);
+ *    virtual void evolve(Vivarium::Handle ioVivarium);
+ *  protected:
+ *    Operator::Bag mBootStrapSet;
+ *    Operator::Bag mMainLoopSet;
+ *  };
+ *  \endcode
+ *  For common EC algorithms, the user usually needs not to create custom sequences of operators. In 
+ *  fact, some classes inheriting of Beagle::Evolver can be used to create evolvers with predefined 
+ *  operator sets. If a special EC algorithm is needed, a custom building method can be invocated and 
+ *  the evolver should be configured properly.
+ *
+ */
+
+ 
 #ifndef Beagle_Operator_hpp
 #define Beagle_Operator_hpp
 
@@ -54,7 +114,10 @@ class Context;
 class System;
 
 /*!
+ *  \class Operator beagle/Operator.hpp "beagle/Operator.hpp"
  *  \brief Evolutionary operator abstract class.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class Operator : public Object {
 

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class template ContainerAllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_ContainerAllocatorT_hpp
@@ -46,10 +46,14 @@
 namespace Beagle {
 
 /*!
+ *  \class ContainerAllocatorT beagle/ContainerAllocatorT.hpp "beagle/ContainerAllocatorT.hpp"
  *  \brief Templated class defining a T-type container allocator.
  *  \param T The container type allocated.
  *  \param BaseType The base type from which the actual allocator type is derived.
  *  \param ContainerTypeAllocType The container's type allocator type.
+ *  \ingroup OOF
+ *  \ingroup Allocs
+ *  \ingroup DataStruct
  */
 template <class T, class BaseType, class ContainerTypeAllocType>
 class ContainerAllocatorT : public BaseType {
@@ -73,7 +77,7 @@ public:
   virtual Object*    clone(const Object& inOrigObj) const;
   virtual Container* cloneData(const Container& inOrigContainer) const;
   virtual void       copy(Object& outCopyObj, const Object& inOrigObj) const;
-  virtual void       copyData(Container& outCopyContainer, const Container& inOrigContainer) const;
+  virtual void       copyData(Container& outCopyObj, const Container& inOrigObj) const;
 
   /*!
    *  \brief Get the container type allocator.
@@ -161,8 +165,8 @@ Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::
 
 /*!
  *  \brief  Allocate a new container on the heap that is a clone an existing object with a copy
- *           of the data contained.
- *  \param  inOrigObj Constant reference to the original container object to clone.
+ *    of the data contained.
+ *  \param  inOrigContainer Constant reference to the original container object to clone.
  *  \return Pointer to the allocated container.
  *  \throw  InternalException When the program goes out of memory.
  *  \throw  BadCastException If the type of the parameter is not as specified.
@@ -205,7 +209,7 @@ void Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copy(
 /*!
  *  \brief Copy a container into another with all the data contained.
  *  \param outCopyObj Constant reference to the original container to copy.
- *  \param inOrigObj  Reference to the container that is a copy of the original.
+ *  \param inOrigObj Reference to the container that is a copy of the original.
  *  \throw BadCastException If the type of the parameter is not as specified.
  */
 template <class T, class BaseType, class ContainerTypeAllocType>

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_EvaluationOp_hpp
@@ -47,7 +47,11 @@
 namespace Beagle {
 
 /*!
+ *  \class EvaluationOp beagle/EvaluationOp.hpp "beagle/EvaluationOp.hpp"
  *  \brief Abstract evaluation operator class.
+ *  \ingroup ECF
+ *  \ingroup Op
+ *  \ingroup FitStats
  */
 class EvaluationOp : public Operator {
 
@@ -68,8 +72,7 @@ public:
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
-  virtual Fitness::Handle test(Individual::Handle inIndividual, System::Handle ioSystem,
-                               bool inVerbose=false, std::ostream& ioOS=std::cout);
+  virtual Fitness::Handle test(Individual::Handle inIndividual, System::Handle ioSystem);
 
   /*!
    *  \brief Evaluate the fitness of the given individual.

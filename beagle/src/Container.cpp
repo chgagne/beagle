@@ -23,8 +23,8 @@
  *  \brief  Source code of class Container.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/12 23:37:06 $
  */
 
 #include <algorithm>
@@ -57,8 +57,8 @@ Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN) :
  *  \param inTypeAlloc Allocator for elements.
  *  \param inN Initial number of elements.
  *  \param inModel Cloning object.
- *
- *  Container elements are initialized with a clone of object inModel.
+ *  \par Note:
+ *    Container elements are initialized with a clone of object inModel.
  */
 Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN, const Object& inModel) :
   std::vector<Object::Handle>(inN),
@@ -97,9 +97,9 @@ void Container::copyData(const Container& inOriginalContainer)
  *  \param inRightObj Container to compare with *this.
  *  \return True if containers are equals, false otherwise.
  *  \throw BadCastException If compared containers are not of the same type.
- *
- *  Returns false if the container does not have the same size, returns true if the
- *  range [ 0, size())  are identical when compared element-by-element, and otherwise returns false.
+ *  \par Note:
+ *    Returns false if the container does not have the same size, returns true if the
+ *    range [ 0, size()) are identical when compared element-by-element, and otherwise returns false.
  */
 bool Container::isEqual(const Object& inRightObj) const
 {
@@ -117,15 +117,15 @@ bool Container::isEqual(const Object& inRightObj) const
  *  \param inRightObj Container to compare with *this.
  *  \return True if left container is less that the right one, false otherwise.
  *  \throw BadCastException If compared containers are not of the same type.
- *
- *  Returns true if the actual object is lexicographically less than the right object
- *  in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
- *  and otherwise returns false.
+ *  \par Note:
+ *    Returns true if the actual object is lexicographically less than the right object
+ *    in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
+ *    and otherwise returns false.
  */
 bool Container::isLess(const Object& inRightObj) const
 {
   const Container& lRightContainer = castObjectT<const Container&>(inRightObj);
-  unsigned int lSizeCompared = minOf(size(), lRightContainer.size());
+  unsigned int lSizeCompared = minOf<unsigned int>(size(), lRightContainer.size());
   Container::const_iterator lFirstIter1 = begin();
   Container::const_iterator lLastIter1  = begin() + lSizeCompared;
   Container::const_iterator lFirstIter2 = lRightContainer.begin();

@@ -65,7 +65,7 @@
 				FavorSizeOrSpeed="1"
 				OmitFramePointers="TRUE"
 				AdditionalIncludeDirectories="..\..\beagle\include; ..\..\beagle\GP\include"
-				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;NDEBUG"
+				PreprocessorDefinitions="WIN32;_LIB;NDEBUG"
 				StringPooling="TRUE"
 				RuntimeLibrary="4"
 				EnableFunctionLevelLinking="TRUE"
@@ -118,10 +118,16 @@
 				RelativePath="..\..\beagle\GP\src\EvaluationOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\src\EvolverGenerational.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\EvolverSteadyState.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\src\Exp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\GenerationalEvolver.cpp">
+				RelativePath="..\..\beagle\GP\src\FitnessKoza.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\Individual.cpp">
@@ -136,13 +142,19 @@
 				RelativePath="..\..\beagle\GP\src\InitHalfOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\KozaFitness.cpp">
-			</File>
-			<File
 				RelativePath="..\..\beagle\GP\src\Log.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MaxHitsTermOp.cpp">
+				RelativePath="..\..\beagle\GP\src\MilestoneReadOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\MutationShrinkOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\MutationStandardOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\MutationSwapOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\Nand.cpp">
@@ -166,25 +178,13 @@
 				RelativePath="..\..\beagle\GP\src\PrimitiveSuperSet.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\ReadMilestoneOp.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\src\ShrinkMutationOp.cpp">
-			</File>
-			<File
 				RelativePath="..\..\beagle\GP\src\Sin.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\StandardMutationOp.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\src\SteadyStateEvolver.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\src\SwapMutationOp.cpp">
-			</File>
-			<File
 				RelativePath="..\..\beagle\GP\src\System.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\TermMaxHitsOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\Tree.cpp">
@@ -236,13 +236,19 @@
 				RelativePath="..\..\beagle\GP\include\beagle\GP\EvaluationOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\EvolverGenerational.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\EvolverSteadyState.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Exp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP\FitnessKoza.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\GenerationalEvolver.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Individual.hpp">
@@ -257,16 +263,22 @@
 				RelativePath="..\..\beagle\GP\include\beagle\GP\InitHalfOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\KozaFitness.hpp">
-			</File>
-			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Log.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MaxHitsTermOp.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MilestoneReadOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\MultiplyT.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationShrinkOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationStandardOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Nand.hpp">
@@ -293,28 +305,16 @@
 				RelativePath="..\..\beagle\GP\include\beagle\GP\PrimitiveSuperSet.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\ReadMilestoneOp.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\ShrinkMutationOp.hpp">
-			</File>
-			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Sin.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\StandardMutationOp.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\SteadyStateEvolver.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\SubtractT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\SwapMutationOp.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP\System.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\System.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP\TermMaxHitsOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\TokenT.hpp">

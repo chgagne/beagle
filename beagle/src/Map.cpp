@@ -23,8 +23,8 @@
  *  \brief  Source code of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/12 23:37:06 $
  */
 
 #include <algorithm>
@@ -45,9 +45,9 @@ using namespace Beagle;
  *  \param inRightObj Map to compare to this.
  *  \return True if maps are equals, false if not.
  *  \throw Beagle::BadCastException If compared maps Objects are not of the same type.
- *
- *  Returns true if the range [ 0, min(end(),inRightObj.end()) )
- *  are identical when compared element-by-element, and otherwise returns false.
+ *  \par Note:
+ *    Returns true if the range [ 0, min(end(),inRightObj.end()) )
+ *    are identical when compared element-by-element, and otherwise returns false.
  */
 bool Map::isEqual(const Object& inRightObj) const
 {
@@ -66,10 +66,10 @@ bool Map::isEqual(const Object& inRightObj) const
  *  \param inRightObj Map to compare to this.
  *  \return True if left map is less that the right one, false if not.
  *  \throw Beagle::BadCastException If compared map Objects are not of the same type.
- *
- *  Returns true if the actual object is lexicographically less than the right object
- *  in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
- *  and otherwise returns false.
+ *  \par Note:
+ *    Returns true if the actual object is lexicographically less than the right object
+ *    in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
+ *    and otherwise returns false.
  */
 bool Map::isLess(const Object& inRightObj) const
 {

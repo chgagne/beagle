@@ -23,8 +23,8 @@
  *  \brief  Source code of class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/04/25 01:47:42 $
  */
 
 #include "beagle/MutationOp.hpp"
@@ -51,7 +51,7 @@ MutationOp::MutationOp(std::string inName) :
  */
 void MutationOp::initialize(System& ioSystem)
 {
- if(ioSystem.getRegister().isRegistered("ec.mut.prob")) {
+  if(ioSystem.getRegister().isRegistered("ec.mut.prob")) {
     mMutationProba =
       castHandleT<Float>(ioSystem.getRegister().getEntry("ec.mut.prob"));
   } else {
@@ -76,12 +76,31 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 {
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "mutation", "Beagle::MutationOp",
+    std::string("Mutating individuals of the ")+
+    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+  );
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "mutation", "Beagle::MutationOp",
+    std::string("Mutating individuals with probability ")+
+    dbl2str(mMutationProba->getWrappedValue())
+  );
+
   for(unsigned int i=0; i<ioDeme.size(); i++) {
     if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
       ioContext.setIndividualIndex(i);
       ioContext.setIndividualHandle(ioDeme[i]);
-      mutate(*ioDeme[i], ioContext);
-      if(ioDeme[i]->getFitness() != NULL) ioDeme[i]->getFitness()->setInvalid();
+      Beagle_LogVerboseM(
+        ioContext.getSystem().getLogger(),
+        "mutation", "Beagle::MutationOp",
+        std::string("Mutating the ")+uint2str(i+1)+"th individual"
+      );
+      bool lMutated = mutate(*ioDeme[i], ioContext);
+      if(lMutated && (ioDeme[i]->getFitness() != NULL))
+        ioDeme[i]->getFitness()->setInvalid();
     }
   }
   ioContext.setIndividualIndex(lOldIndividualIndex);

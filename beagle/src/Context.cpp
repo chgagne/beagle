@@ -23,11 +23,15 @@
  *  \brief  Source code of class Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/04/29 19:26:50 $
  */
 
 #include "beagle/Context.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/IndividualAlloc.hpp"
+#include "beagle/DemeAlloc.hpp"
+#include "beagle/VivariumAlloc.hpp"
 
 using namespace Beagle;
 

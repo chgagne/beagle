@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::Log.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:49 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/04/12 23:37:03 $
  */
 
 #include <cmath>
@@ -87,9 +87,9 @@ std::string Beagle::GP::Log::getReturnType() const
  *  \brief Execute the characteristic operation of a protected neperian logarithm of Double.
  *  \param outResult Result of the neperian logarithm.
  *  \param ioContext Evolutionary context.
- *
- *  The Log primitive give as result 1. when the input is 0.0.
- *  The logarithm is calculated on the absolute value of the input.
+ *  \par Note:
+ *    The Log primitive give as result 1. when the input is 0.0.
+ *    The logarithm is calculated on the absolute value of the input.
  */
 void GP::Log::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/27 00:16:40 $
  */
 
 #ifndef Beagle_GA_Deme_hpp
@@ -33,6 +33,8 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Deme.hpp"
+#include "beagle/DemeAlloc.hpp"
+#include "beagle/DemeAllocT.hpp"
 #include "beagle/ContainerAllocator.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
@@ -43,14 +45,17 @@ namespace Beagle {
 namespace GA {
 
 /*!
+ *  \class Deme beagle/GA/Deme.hpp "beagle/GA/Deme.hpp"
  *  \brief A GA deme is a population of GA individual.
+ *  \ingroup GAF
+ *  \ingroup GAPop
  */
 class Deme : public Beagle::Deme {
 
 public:
 
   //! Deme allocator type.
-  typedef ContainerAllocatorT<Deme,Beagle::Deme::Alloc,GA::Individual::Alloc>
+  typedef DemeAllocT<Deme,Beagle::Deme::Alloc,GA::Individual::Alloc>
           Alloc;
   //! Deme handle type.
   typedef PointerT<Deme,Beagle::Deme::Handle>
@@ -60,9 +65,9 @@ public:
           Bag;
 
            Deme();
-  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN=0);
-  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
-                GenerationStats::Alloc::Handle inGenStatsAlloc);
+  explicit Deme(Stats::Alloc::Handle inStatsAlloc,
+                GA::Individual::Alloc::Handle inIndividualAlloc=NULL,
+                unsigned int inN=0);
   virtual ~Deme() { }
 
   /*!
@@ -107,7 +112,7 @@ public:
 
   /*!
    *  \brief Set the individual data type allocator.
-   *  \param An handle to the new individual type allocator.
+   *  \return An handle to the new individual type allocator.
    */
   inline void setTypeAlloc(GA::Individual::Alloc::Handle inTypeAlloc)
   {

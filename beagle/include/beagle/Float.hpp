@@ -23,8 +23,8 @@
  *  \brief  Definition of the type Float and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:51 $
+ *  $Revision: 1.9 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_Float_hpp
@@ -38,7 +38,11 @@
 
 namespace Beagle {
 
-//! Beagle wrapper of the atomic float type.
+/*!
+ *  \brief Beagle wrapper of the atomic float type.
+ *  \ingroup OOF
+ *  \ingroup Adapt
+ */
 typedef WrapperT< float, BasicStreamerT<float> >
         Float;
 
@@ -50,8 +54,8 @@ typedef WrapperT< float, BasicStreamerT<float> >
  *  \param  inLeftFloat  Left float compared.
  *  \param  inRightFloat Right float compared.
  *  \return True if left float is less than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::Float.
+ *  \par Note:
+ *    The operator is defined relatively to the function isLess of Beagle::Float.
  */
 inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -64,8 +68,8 @@ inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
  *  \param  inLeftFloat  Left float compared.
  *  \param  inRightFloat Right float compared.
  *  \return True if left float is less than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Float.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Float.
  */
 inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -78,8 +82,8 @@ inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  *  \param  inLeftFloat  Left float compared.
  *  \param  inRightFloat Right float compared.
  *  \return True if left float is more than the right one, false if not.
- *
- *  The operator is defined relatively to the function isLess of Beagle::Float.
+ *  \par Note:
+ *     The operator is defined relatively to the function isLess of Beagle::Float.
  */
 inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -92,8 +96,8 @@ inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
  *  \param  inLeftFloat  Left float compared.
  *  \param  inRightFloat Right float compared.
  *  \return True if left float is more than, or equal to the right one, false if not.
- *
- *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Float.
+ *  \par Note:
+ *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Float.
  */
 inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -106,8 +110,8 @@ inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  *  \param  inLeftFloat  Left float compared.
  *  \param  inRightFloat Right float compared.
  *  \return True if left float is equal to the right one, false if not.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::Float.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::Float.
  */
 inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -120,8 +124,8 @@ inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  *  \param  inLeftFloat  Left float compared.
  *  \param  inRightFloat Right float compared.
  *  \return True if left float is not equal to the right one, false if it is.
- *
- *  The operator is defined relatively to the function isEqual of Beagle::Float.
+ *  \par Note:
+ *    The operator is defined relatively to the function isEqual of Beagle::Float.
  */
 inline bool operator!=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/27 00:16:41 $
  */
 
 #ifndef Beagle_GP_Deme_hpp
@@ -33,6 +33,8 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Deme.hpp"
+#include "beagle/DemeAlloc.hpp"
+#include "beagle/DemeAllocT.hpp"
 #include "beagle/GP/Individual.hpp"
 
 namespace Beagle {
@@ -44,14 +46,17 @@ class Context;
 
 
 /*!
+ *  \class Deme beagle/GP/Deme.hpp "beagle/GP/Deme.hpp"
  *  \brief A GP deme is a population of GP individual.
+ *  \ingroup GPF
+ *  \ingroup GPPop
  */
 class Deme : public Beagle::Deme {
 
 public:
 
   //! GP::Deme allocator type.
-  typedef ContainerAllocatorT<Deme,Beagle::Deme::Alloc,GP::Individual::Alloc>
+  typedef DemeAllocT<Deme,Beagle::Deme::Alloc,GP::Individual::Alloc>
           Alloc;
   //! GP::Deme handle type.
   typedef PointerT<Deme,Beagle::Deme::Handle>
@@ -61,11 +66,9 @@ public:
           Bag;
 
            Deme();
-  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
+  explicit Deme(Stats::Alloc::Handle inStatsAlloc,
+                GP::Individual::Alloc::Handle inIndividualAlloc=NULL,
                 unsigned int inN=0);
-  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
-                unsigned int inN,
-                GenerationStats::Alloc::Handle inGenStatsAlloc);
   virtual ~Deme() { }
 
   /*!
@@ -110,7 +113,7 @@ public:
 
   /*!
    *  \brief Set the individual data type allocator.
-   *  \param An handle to the new individual type allocator.
+   *  \param inTypeAlloc An handle to the new individual type allocator.
    */
   inline void setTypeAlloc(GP::Individual::Alloc::Handle inTypeAlloc)
   {

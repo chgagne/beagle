@@ -23,8 +23,8 @@
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/27 00:16:41 $
  */
 
 #include "beagle/Individual.hpp"
@@ -53,13 +53,13 @@ Individual::Individual()
  *  \param inFitnessAlloc Fitness object allocator.
  *  \param inGenotypeAlloc Allocator of genotypes.
  *  \param inN Number of genotypes of the individual.
- *  \param inModel Genotype to use as model to the individual ones.
  */
 Individual::Individual(Fitness::Alloc::Handle  inFitnessAlloc,
                        Genotype::Alloc::Handle inGenotypeAlloc,
                        unsigned int inN) :
   Genotype::Bag(inGenotypeAlloc,inN),
-  mFitnessAlloc(inFitnessAlloc)
+  mFitnessAlloc(inFitnessAlloc),
+  mFitness(castObjectT<Fitness*>(inFitnessAlloc->allocate()))
 { }
 
 
@@ -186,10 +186,13 @@ void Individual::read(InputStream& ioIS)
  */
 void Individual::write(OutputStream& ioOS) const
 {
-  if(!mFitness) throw Beagle_IOExceptionM(ioOS,"Fitness handle is not instanciated!");
   ioOS.insertStartTag("Individual");
   ioOS.insertAttribute("size", uint2str(size()));
-  mFitness->write(ioOS);
+  if(mFitness!=NULL) mFitness->write(ioOS);
+  else {
+    ioOS.insertStartTag("Fitness");
+    ioOS.insertEndTag();   
+  }
   for(unsigned int i=0; i<size(); ++i) {
     (*this)[i]->write(ioOS);
   }

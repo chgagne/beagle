@@ -23,8 +23,8 @@
  *  \brief  Source code of class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/04/27 00:16:42 $
  */
 
 #include <algorithm>
@@ -37,13 +37,51 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Contruct a vivarium.
+ *  \brief Default constructor of vivarium prohibited!
+ */
+Vivarium::Vivarium()
+{
+  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of Vivarium!");
+}
+
+
+/*!
+ *  \brief Construct a vivarium.
+ *  \param inStatsAlloc Generations stats allocator.
  *  \param inDemeAlloc Allocator of demes.
  *  \param inN Number of demes of the vivarium.
  */
-Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN) :
-  Deme::Bag(inDemeAlloc,inN)
+Vivarium::Vivarium(Stats::Alloc::Handle inStatsAlloc,
+                   Deme::Alloc::Handle inDemeAlloc,
+                   unsigned int inN) :
+  Deme::Bag(inDemeAlloc,inN),
+  mStatsAlloc(inStatsAlloc),
+  mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
 { }
+
+
+/*!
+ *  \brief Copy-construct a vivarium.
+ *  \param inOrigVivarium Vivarium to copy.
+ */
+Vivarium::Vivarium(const Vivarium& inOrigVivarium)
+{
+  (*this) = inOrigVivarium;
+}
+
+
+/*!
+ *  \brief Copy a vivarium.
+ *  \param inOrigVivarium Vivarium to copy.
+ */
+Vivarium& Vivarium::operator=(const Vivarium& inOrigVivarium)
+{
+  if(this == &inOrigVivarium) return *this;
+  Deme::Bag::operator=(inOrigVivarium);
+  mStatsAlloc = inOrigVivarium.mStatsAlloc;
+  mStats = castObjectT<Stats*>(mStatsAlloc->clone(*inOrigVivarium.mStats));
+  return *this;
+}
 
 
 /*!
@@ -77,6 +115,31 @@ void Vivarium::copyData(const Container& inOrigContainer)
 void Vivarium::read(InputStream& ioIS)
 {
   ioIS.extractStartTag("Vivarium");
+  readStats(ioIS);
+  readPopulation(ioIS);
+  ioIS.extractEndTag();
+}
+
+
+/*!
+ *  \brief Read a vivarium statistics from an input stream
+ *  \param ioIS XML input stream to read the vivarium statistics from.
+ *  \throw Beagle::IOException If the format is not respected.
+ */
+void Vivarium::readStats(InputStream& ioIS)
+{
+  ioIS >> *mStats;
+}
+
+
+/*!
+ *  \brief Read a vivarium population from an input stream
+ *  \param ioIS XML input stream to read the vivarium population from.
+ *  \throw Beagle::IOException If the format is not respected.
+ */
+void Vivarium::readPopulation(InputStream& ioIS)
+{
+  ioIS.extractStartTag("Population");
   std::string lSizeStr;
   bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of vivarium attribute is not present!");
@@ -87,16 +150,37 @@ void Vivarium::read(InputStream& ioIS)
 }
 
 
-
 /*!
  *  \brief Write the actual vivarium in a XML output stream.
  *  \param ioOS Output stream to write the vivarium into.
- *  \throw Beagle::IOException.
  */
 void Vivarium::write(OutputStream& ioOS) const
 {
   ioOS.insertStartTag("Vivarium");
+  writeStats(ioOS);
+  writePopulation(ioOS);
+  ioOS.insertEndTag();
+}
+
+
+/*!
+ *  \brief Write the vivarium population in a XML output stream.
+ *  \param ioOS Output stream to write the vivarium population into.
+ */
+void Vivarium::writePopulation(OutputStream& ioOS) const
+{
+  ioOS.insertStartTag("Population");
   ioOS.insertAttribute("size", uint2str(size()));
   for(unsigned int j=0; j<size(); ++j) ioOS << *(*this)[j];
   ioOS.insertEndTag();
+}
+
+
+/*!
+ *  \brief Write the vivarium statistics in a XML output stream.
+ *  \param ioOS Output stream to write the vivarium statistics into.
+ */
+void Vivarium::writeStats(OutputStream& ioOS) const
+{
+  ioOS << *mStats;
 }

@@ -23,8 +23,8 @@
  *  \brief  Source code of class MigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.26 $
+ *  $Date: 2003/04/27 00:16:41 $
  */
 
 #include "beagle/MigrationOp.hpp"
@@ -41,7 +41,8 @@ using namespace Beagle;
 MigrationOp::MigrationOp(std::string inName) :
   Operator(inName),
   mMigrationInterval(NULL),
-  mNumberMigrants(NULL)
+  mNumberMigrants(NULL),
+  mPopSize(NULL)
 { }
 
 
@@ -80,6 +81,24 @@ void MigrationOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.mig.size", mNumberMigrants, lSizeDescrip);
   }
+
+  if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+  } else {
+    mPopSize = new IntegerVector(1,100);
+    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
+    lLongDescrip += "deme.";
+    Register::Description lDescription(
+      "Vivarium and demes sizes",
+      "IntegerVector",
+      "100",
+      lLongDescrip
+    );
+    ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
+  }
 }
 
 
@@ -93,6 +112,14 @@ void MigrationOp::operate(Deme& ioDeme, Context& ioContext)
   unsigned int lMigrationInterval = mMigrationInterval->getWrappedValue();
   if((lMigrationInterval == 0) || (ioContext.getGeneration() == 0)) return;
   if((ioContext.getGeneration() % lMigrationInterval) != 0) return;
-  migrate(ioDeme, ioContext, minOf(mNumberMigrants->getWrappedValue(),ioDeme.size()));
+  if(mPopSize->size() < 2) return;
+  unsigned int lNbMigrants = minOf<unsigned int>(mNumberMigrants->getWrappedValue(),ioDeme.size());
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "migration", "Beagle::MigrationOp",
+    std::string("Migrating ")+uint2str(lNbMigrants)+
+    std::string(" individuals from the ")+uint2str(ioContext.getDemeIndex()+1)+"th deme"
+  );
+  migrate(ioDeme, ioContext, lNbMigrants);
 }
 

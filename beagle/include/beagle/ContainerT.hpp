@@ -23,8 +23,8 @@
  *  \brief  Definition of template ContainerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:57 $
  */
 
 #ifndef Beagle_ContainerT_hpp
@@ -46,18 +46,20 @@ namespace Beagle {
 template <class T, class BaseType, class ContainerTypeAllocType> class ContainerAllocatorT;
 
 /*!
+ *  \class ContainerT beagle/ContainerT.hpp "beagle/ContainerT.hpp"
  *  \brief Templated class defining a T-type uniform bag, inheriting from BaseType uniform bag.
  *  \param T Type of the values contained.
  *  \param BaseType Base type from which the actual uniform bag type is derived.
- *
- *  Containers can have a type allocator for managing new elements.
- *  If this allocator is NULL, then the container is heterogeneous. It can contain any type
- *  of object. Otherwise, the container is said to be typed, and resizing will allocate
- *  new objects of the specified type. Note however, that the uniformity of the container is not
- *  insured for mutating methods inherited from std::vector (e.g. push_back and insert). The user
- *  should restrain to method resize to modify (enlarge or reduce) the size of a typed container.
- *  The user should also never insert of modify handles of the typed container unless he really
- *  knows what he's doing.
+ *  \ingroup OOF
+ *  \ingroup DataStruct
+ *  \warning Containers can have a type allocator for managing new elements.
+ *    If this allocator is NULL, then the container is heterogeneous. It can contain any type
+ *    of object. Otherwise, the container is said to be typed, and resizing will allocate
+ *    new objects of the specified type. Note however, that the uniformity of the container is not
+ *    insured for mutating methods inherited from std::vector (e.g. push_back and insert). The user
+ *    should restrain to method resize to modify (enlarge or reduce) the size of a typed container.
+ *    The user should also never insert of modify handles of the typed container unless he really
+ *    knows what he's doing.
  */
 template <class T, class BaseType>
 class ContainerT : public BaseType {

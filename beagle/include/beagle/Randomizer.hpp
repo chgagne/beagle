@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_Randomizer_hpp
@@ -47,10 +47,12 @@ namespace Beagle {
 class System;
 
 /*!
+ *  \class Randomizer beagle/Randomizer.hpp "beagle/Randomizer.hpp"
  *  \brief Abstract interface of the random number generator.
- *
- *  The random number generator interface. The operator() allow compliance with
- *  the STL random number generator interface.
+ *  \ingroup ECF
+ *  \ingroup Sys
+ *  \par Note:
+ *    The operator() allow compliance with the STL random number generator interface.
  */
 class Randomizer : public Object {
 

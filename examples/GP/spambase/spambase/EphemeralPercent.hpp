@@ -23,8 +23,8 @@
  *  \brief  Definition of the EphemeralPercent primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
 #ifndef EphemeralPercent_hpp
@@ -35,7 +35,9 @@
 
 
 /*!
+ *  \class EphemeralPercent EphemeralPercent.hpp "EphemeralPercent.hpp"
  *  \brief Ephemeral constant of Double randomly generated in [0,100].
+ *  \ingroup Spambase
  */
 class EphemeralPercent : public Beagle::GP::EphemeralT<Beagle::Double> {
 

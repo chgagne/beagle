@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_EvaluationOp_hpp
@@ -48,7 +48,10 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class EvaluationOp beagle/GP/EvaluationOp.hpp "beagle/GP/EvaluationOp.hpp"
  *  \brief Abstract GP evaluation operator class.
+ *  \ingroup GPF
+ *  \ingroup GPOp
  */
 class EvaluationOp : public Beagle::EvaluationOp {
 

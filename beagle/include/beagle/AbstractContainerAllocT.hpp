@@ -23,8 +23,8 @@
  *  \brief  Definition of the class template AbstractContainerAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.9 $
+ *  $Date: 2003/04/16 20:17:56 $
  */
 
 #ifndef Beagle_AbstractContainerAllocT_hpp
@@ -45,10 +45,14 @@
 namespace Beagle {
 
 /*!
+ *  \class AbstractContainerAllocT beagle/AbstractContainerAllocT.hpp
+ *     "beagle/AbstractContainerAllocT.hpp"
  *  \brief Templated class defining a T-type abstract container allocator.
  *  \param T The container type allocated.
  *  \param BaseType The base type from which the actual allocator type is derived.
  *  \param ContainerTypeAllocType The container's type allocator type.
+ *  \ingroup OOF
+ *  \ingroup Allocs
  */
 template <class T, class BaseType, class ContainerTypeAllocType>
 class AbstractContainerAllocT : public BaseType {
@@ -86,7 +90,7 @@ public:
 
   /*!
    *  \brief  Allocate a new container on the heap that is a clone an existing container
-   *           and its data.
+   *    and its data.
    *  \param  inOrigContainer Constant reference to the original container to clone.
    *  \return Pointer to the allocated container.
    */

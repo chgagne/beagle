@@ -23,48 +23,41 @@
  *  \brief  Source code of class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/03/20 16:40:57 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/24 20:35:09 $
  */
 
 #include "beagle/GP/Deme.hpp"
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
-#include "beagle/GP/KozaFitness.hpp"
+#include "beagle/GP/FitnessKoza.hpp"
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Contruct a deme.
- *
- *  Use a default GP::Individual allocator to initialize the population.
+ *  \par Note:
+ *    Use a default GP::Individual allocator to initialize the population.
  */
 GP::Deme::Deme() :
-  Beagle::Deme(new GP::Individual::Alloc(new GP::KozaFitness::Alloc, new GP::Tree::Alloc))
+  Beagle::Deme(new Stats::Alloc,
+               new GP::Individual::Alloc(new GP::FitnessKoza::Alloc,
+                                         new GP::Tree::Alloc))
 { }
 
 
 /*!
  *  \brief Contruct a deme.
+ *  \param inStatsAlloc Statistics allocator.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
  *  \param inN Size of deme.
  */
-GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
-  Beagle::Deme(inIndividualAlloc,inN)
-{ }
-
-
-/*!
- *  \brief Contruct a deme.
- *  \param inIndividualAlloc Handle to the allocator of individuals.
- *  \param inN Size of deme.
- *  \param inGenStatsAlloc Generations stats allocator.
- */
-GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
-               GenerationStats::Alloc::Handle inGenStatsAlloc) :
-  Beagle::Deme(inIndividualAlloc,inN,inGenStatsAlloc)
+GP::Deme::Deme(Stats::Alloc::Handle inStatsAlloc,
+               GP::Individual::Alloc::Handle inIndividualAlloc,
+               unsigned int inN) :
+  Beagle::Deme(inStatsAlloc,inIndividualAlloc,inN)
 { }
 
 
@@ -83,7 +76,7 @@ void GP::Deme::read(InputStream& ioIS)
 /*!
  *  \brief This method is not defined for GP::Deme. Use method readHallOfFameWithContext instead.
  *  \throw Beagle::InternalException As the method is not defined. Use readHallOfFameWithContext
- *         instead.
+ *    instead.
  */
 void GP::Deme::readHallOfFame(InputStream& ioIS)
 {
@@ -97,7 +90,7 @@ void GP::Deme::readHallOfFame(InputStream& ioIS)
 /*!
  *  \brief This method is not defined for GP::Deme. Use method readPopulationWithContext instead.
  *  \throw Beagle::InternalException As the method is not defined. Use readPopulationWithContext
- *         instead.
+ *    instead.
  */
 void GP::Deme::readPopulation(InputStream& ioIS)
 {

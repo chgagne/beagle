@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GP_InitFullOp_hpp
@@ -48,7 +48,11 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class InitFullOp beagle/GP/InitFullOp.hpp "beagle/GP/InitFullOp.hpp"
  *  \brief GP trees "full" initialization operator class.
+ *  \ingroup GPF
+ *  \ingroup GPOp
+ *  \ingroup GPPop
  */
 class InitFullOp : public InitializationOp {
 

@@ -23,8 +23,8 @@
  *  \brief  Implementation of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.9 $
+ *  $Date: 2003/04/13 23:21:33 $
  */
 
 #include "beagle/Exception.hpp"
@@ -55,7 +55,7 @@ void Exception::explain(std::ostream& ioES) throw()
 
 /*!
  *  \brief Terminate execution of actual program by displaying exception message et aborting.
- *  \param inES C++ output stream to display the error.
+ *  \param ioES C++ output stream to display the error.
  */
 void Exception::terminate(std::ostream& ioES) throw()
 {

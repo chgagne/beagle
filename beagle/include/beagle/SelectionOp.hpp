@@ -23,8 +23,8 @@
  *  \brief  Definition of the class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_SelectionOp_hpp
@@ -44,7 +44,10 @@
 namespace Beagle {
 
 /*!
+ *  \class SelectionOp beagle/SelectionOp.hpp "beagle/SelectionOp.hpp"
  *  \brief Abstract selection operator class.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class SelectionOp : public Operator {
 

@@ -23,8 +23,8 @@
  *  \brief  Source code of class IfThenElseOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/04/25 01:47:41 $
  */
 
 #include "beagle/IfThenElseOp.hpp"
@@ -73,10 +73,10 @@ void IfThenElseOp::initialize(System& ioSystem)
 
 
 /*!
- *  Insert your operators before the initialization!
  *  \brief Insert an operator in the positive set of the if-then-else operator.
  *  \param inOperator Operator inserted.
  *  \throw AssertException If the operator handle given is NULL.
+ *  \warning Insert your operators before the initialization!
  */
 void IfThenElseOp::insertPositiveOp(Operator::Handle inOperator)
 {
@@ -86,10 +86,10 @@ void IfThenElseOp::insertPositiveOp(Operator::Handle inOperator)
 
 
 /*!
- *  Insert your operators before the initialization!
  *  \brief Insert an operator in the negative set of the if-then-else operator.
  *  \param inOperator Operator inserted.
  *  \throw AssertException If the operator handle given is NULL.
+ *  \warning Insert your operators before the initialization!
  */
 void IfThenElseOp::insertNegativeOp(Operator::Handle inOperator)
 {
@@ -99,25 +99,60 @@ void IfThenElseOp::insertNegativeOp(Operator::Handle inOperator)
 
 
 /*!
- *  The operator first look for the tagged parameter in the register. If the parameter
- *  is not in the register, the operation terminate. If the value is registered,
- *  a test is made with the value contained in the operator. If the values are equal,
- *  then the positive operator set is executed, else the negative operator set is executed.
  *  \brief Apply the if-then-else operation.
  *  \param ioDeme Actual deme of the evolution.
  *  \param ioContext Context of the evolution.
+ *  \par Note:
+ *    The operator first look for the tagged parameter in the register. If the parameter
+ *    is not in the register, the operation terminate. If the value is registered,
+ *    a test is made with the value contained in the operator. If the values are equal,
+ *    then the positive operator set is executed, else the negative operator set is executed.
  */
 void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
 {
   if(ioContext.getSystem().getRegister().isRegistered(mConditionTag) == false) return;
   Object::Handle lTestedValue = ioContext.getSystem().getRegister().getEntry(mConditionTag);
   if(lTestedValue->isEqual(*mConditionValue)) {
+    Beagle_LogTraceM(
+      ioContext.getSystem().getLogger(),
+      "if-then-else", "Beagle::IfThenElseOp",
+      std::string("Value of Boolean parameter \"")+
+      mConditionTag+std::string("\" is equal to the condition (")+
+      mConditionValue->serialize()+")"
+    );
+    Beagle_LogTraceM(
+      ioContext.getSystem().getLogger(),
+      "if-then-else", "Beagle::IfThenElseOp",
+      "Applying positive operator set"
+    );  
     for(unsigned int i=0; i<mPositiveOpSet.size(); i++) {
+      Beagle_LogTraceM(
+        ioContext.getSystem().getLogger(),
+        "if-then-else", "Beagle::IfThenElseOp",
+        std::string("Applying \"")+mPositiveOpSet[i]->getName()+std::string("\"")
+      ); 
       mPositiveOpSet[i]->operate(ioDeme, ioContext);
     }
   }
   else {
+    Beagle_LogTraceM(
+      ioContext.getSystem().getLogger(),
+      "if-then-else", "Beagle::IfThenElseOp",
+      std::string("Value of Boolean parameter \"")+mConditionTag+
+      std::string("\" is not equal to the condition (")+
+      mConditionValue->serialize()+")"
+    );
+    Beagle_LogTraceM(
+      ioContext.getSystem().getLogger(),
+      "if-then-else", "Beagle::IfThenElseOp",
+      "Applying negative operator set"
+    ); 
     for(unsigned int i=0; i<mNegativeOpSet.size(); i++) {
+      Beagle_LogTraceM(
+        ioContext.getSystem().getLogger(),
+        "if-then-else", "Beagle::IfThenElseOp",
+        std::string("Applying \"")+mNegativeOpSet[i]->getName()+std::string("\"")
+      ); 
       mNegativeOpSet[i]->operate(ioDeme, ioContext);
     }
   }

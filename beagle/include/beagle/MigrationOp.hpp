@@ -23,8 +23,8 @@
  *  \brief  Definition of the class MigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:52 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/16 20:17:58 $
  */
 
 #ifndef Beagle_MigrationOp_hpp
@@ -42,12 +42,16 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/UInt.hpp"
+#include "beagle/IntegerVector.hpp"
 
 
 namespace Beagle {
 
 /*!
+ *  \class MigrationOp beagle/MigrationOp.hpp "beagle/MigrationOp.hpp"
  *  \brief Individuals migration operator class.
+ *  \ingroup ECF
+ *  \ingroup Op
  */
 class MigrationOp : public Operator {
 
@@ -78,8 +82,9 @@ public:
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
 private:
-  UInt::Handle mMigrationInterval;  //!< Random ring migration interval (in generation).
-  UInt::Handle mNumberMigrants;     //!< Number of migrants
+  UInt::Handle          mMigrationInterval;  //!< Random ring migration interval (in generation).
+  UInt::Handle          mNumberMigrants;     //!< Number of migrants
+  IntegerVector::Handle mPopSize;            //!< Population size for the evolution.
 
 };
 

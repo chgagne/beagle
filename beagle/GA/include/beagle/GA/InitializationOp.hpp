@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GA::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/03/19 21:21:47 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/04/16 20:17:55 $
  */
 
 #ifndef Beagle_GA_InitializationOp_hpp
@@ -47,7 +47,10 @@ namespace Beagle {
 namespace GA {
 
 /*!
+ *  \class InitializationOp beagle/GA/InitializationOp.hpp "beagle/GA/InitializationOp.hpp"
  *  \brief GA bit string initialization operator class.
+ *  \ingroup GAF
+ *  \ingroup GAOp
  */
 class InitializationOp : public Beagle::InitializationOp {
 

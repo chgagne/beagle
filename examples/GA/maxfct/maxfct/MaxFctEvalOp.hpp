@@ -23,10 +23,29 @@
  *  \brief  Definition of the type MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/03/19 21:21:55 $
+ *  $Revision: 1.5 $
+ *  $Date: 2003/04/16 20:17:59 $
  */
 
+/*!
+ *  \defgroup MaxFct Function Maximization Example
+ *  \brief Function maximization (maxfct): A simple GA example with Open BEAGLE.
+ *
+ *  \par Objective
+ *  Find the maximum of the following 5D function:
+ *  \f$f(x) = \frac{161.8}{(u_N^2 \sum_{k=0}^{N-1}(x_k^2 + u_k^2))}\f$
+ *  with \f$x = <x_0, x_1, ..., x_{N-1}>\f$, \f$u_{k+1} = x_k + u_k\f$, \f$x_k\f$
+ *  in \f$[-200,200]\f$ for all \f$k\f$, \f$N = 5\f$ and \f$u_0 = 10\f$.
+ *
+ *  \par Representation
+ *  Bit strings of 125 bits, constructed from the function's five arguments \f$x_i\f$,
+ *  each encoded with 25 bits on the interval \f$[-200,200]\f$.
+ *
+ *  \par Fitness
+ *  Value of \f$f(x_1,x_2,x_3,x_4,x_5)\f$.
+ *
+ */
+ 
 #ifndef MaxFctEvalOp_hpp
 #define MaxFctEvalOp_hpp
 
@@ -36,11 +55,9 @@
 
 
 /*!
- *  The goal of the actual fitness measure is the value of the function
- *  \f$f(x) = \frac{161.8}{(u_N^2 \sum_{k=0}^{N-1}(x_k^2 + u_k^2))}\f$ with
- *  \f$x = <x_0, x_1, ..., x_{N-1}>\f$, \f$u_{k+1} = x_k + u_k\f$, \f$x_k\f$ in
- *  \f$[-200,200]\f$ for all \f$k\f$, \f$N = 5\f$ and \f$u_0 = 10\f$.
+ *  \class MaxFctEvalOp MaxFctEvalOp.hpp "MaxFctEvalOp.hpp"
  *  \brief The individual evaluation class operator for the problem of function maximisation.
+ *  \ingroup MaxFct
  */
 class MaxFctEvalOp : public Beagle::GA::EvaluationOp {
 

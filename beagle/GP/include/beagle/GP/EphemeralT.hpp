@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::EphemeralT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/03/19 21:21:48 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/04/30 13:57:49 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -55,8 +55,12 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \class EphemeralT beagle/GP/EphemeralT.hpp "beagle/GP/EphemeralT.hpp"
  *  \brief Generic Randomly generated ephemeral constant primitive.
  *  \param T Type of the constants.
+ *  \ingroup GPF
+ *  \ingroup Primit
+ *  \ingroup FunctPrimit
  */
 template <class T>
 class EphemeralT : public Primitive {
@@ -122,7 +126,7 @@ std::string Beagle::GP::EphemeralT<T>::getAttribute() const
 {
   if(mValue == NULL) return "";
   std::ostringstream lStringOS;
-  PipedOutputStream lPipedOS(lStringOS);
+  PipedOutputStream lPipedOS(lStringOS, false);
   mValue->write(lPipedOS);
   lPipedOS.close();
   return lStringOS.str();

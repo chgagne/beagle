@@ -65,7 +65,7 @@
 				FavorSizeOrSpeed="1"
 				OmitFramePointers="TRUE"
 				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include"
-				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;NDEBUG"
+				PreprocessorDefinitions="WIN32;_LIB;NDEBUG"
 				StringPooling="TRUE"
 				RuntimeLibrary="4"
 				EnableFunctionLevelLinking="TRUE"
@@ -112,7 +112,10 @@
 				RelativePath="..\..\beagle\GA\src\EvaluationOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\GenerationalEvolver.cpp">
+				RelativePath="..\..\beagle\GA\src\EvolverGenerational.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GA\src\EvolverSteadyState.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\src\Individual.cpp">
@@ -122,9 +125,6 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\src\MutationOp.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GA\src\SteadyStateEvolver.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\src\Vivarium.cpp">
@@ -146,10 +146,13 @@
 				RelativePath="..\..\beagle\GA\include\beagle\GA\EvaluationOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA.hpp">
+				RelativePath="..\..\beagle\GA\include\beagle\GA\EvolverGenerational.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\GenerationalEvolver.hpp">
+				RelativePath="..\..\beagle\GA\include\beagle\GA\EvolverSteadyState.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GA\include\beagle\GA.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\include\beagle\GA\Individual.hpp">
@@ -159,9 +162,6 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\include\beagle\GA\MutationOp.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\SteadyStateEvolver.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\include\beagle\GA\Vivarium.hpp">
