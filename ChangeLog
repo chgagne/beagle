@@ -1,5 +1,12 @@
 Open BEAGLE Change Log
 
+2.1.3:                                                          (13/04/2004)
+
+- Bug fix in GA::CrossoverUniformOpT and GA::EvolverES                  (CG)
+
+  Small bug fix in constructors of GA::CrossoverUniformOpT and
+  GA::EvolverES.
+
 2.1.2:                                                          (08/04/2004)
 
 - Support for pre-compiled headers on MS Visual C++ .NET                (CG)

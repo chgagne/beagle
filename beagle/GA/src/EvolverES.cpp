@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::EvolverES.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/05 03:51:57 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/04/12 17:07:37 $
  */
 
 #include "beagle/GA.hpp"
@@ -64,7 +64,6 @@ GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize
 {
   addOperator(inEvalOp);
   addOperator(new GA::InitESVecOp(inInitSize));
-  addOperator(new GA::InitESVecOp);
   addOperator(new GA::CrossoverOnePointESVecOp);
   addOperator(new GA::CrossoverTwoPointsESVecOp);
   addOperator(new GA::CrossoverUniformESVecOp);

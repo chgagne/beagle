@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverUniformOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/04/12 17:07:36 $
  */
 
 #ifndef Beagle_GA_CrossoverUniformOpT_hpp
@@ -102,7 +102,7 @@ Beagle::GA::CrossoverUniformOpT<T>::CrossoverUniformOpT(std::string inMatingPbNa
                                                         std::string inDistribPbName,
                                                         std::string inName) :
   Beagle::CrossoverOp(inMatingPbName, inName),
-  mDistribProbaName(inName)
+  mDistribProbaName(inDistribPbName)
 { }
 
 
