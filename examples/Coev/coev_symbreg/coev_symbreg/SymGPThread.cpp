@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class SymGPThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.5 $
- *  $Date: 2004/04/07 18:44:35 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/04/28 18:02:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -93,6 +93,7 @@ void SymGPThread::main()
     SymGPEvalOp::Handle lEvalOp = new SymGPEvalOp;
     // 4: Build an evolver and a vivarium.
     GP::Evolver::Handle lEvolver = new GP::Evolver(lEvalOp);
+    lEvolver->addOperator(new Coev::TermBroadcastOp);
     GP::Vivarium::Handle lVivarium =
       new GP::Vivarium(new GP::Tree::Alloc, new FitnessSimpleMin::Alloc);
     // 5: Initialize and evolve the vivarium.

@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/07/04 16:58:22 $
  */
 
 #ifndef Beagle_GP_InitGrowOp_hpp
@@ -74,7 +74,8 @@ public:
   typedef ContainerT<InitGrowOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitGrowOp(std::string inName="GP-InitGrowOp");
+  explicit InitGrowOp(std::string inReproProbaName="ec.repro.prob",
+                      std::string inName="GP-InitGrowOp");
   virtual ~InitGrowOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

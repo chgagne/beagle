@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class TrainSetThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.5 $
- *  $Date: 2004/04/07 18:44:35 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/04/28 18:02:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -85,6 +85,7 @@ void TrainSetThread::main()
     IntegerVector lVectorSize(1, 20);
     // 5. Initialize the evolver and evolve the vivarium.
     GA::EvolverFloatVector::Handle lEvolver = new GA::EvolverFloatVector(lEvalOp, lVectorSize);
+    lEvolver->addOperator(new Coev::TermBroadcastOp);
     lEvolver->initialize(lSystem, mConfigFilename);
     lEvolver->evolve(lVivarium);
   }

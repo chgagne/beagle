@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/05 03:51:59 $
+ *  $Revision: 1.9 $
+ *  $Date: 2004/07/01 23:59:01 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -86,7 +86,18 @@ Individual& Individual::operator=(const Individual& inRightIndividual)
   if(&inRightIndividual == this) return *this;
   Genotype::Bag::operator=(inRightIndividual);
   mFitnessAlloc = inRightIndividual.mFitnessAlloc;
-  mFitness = castObjectT<Fitness*>(mFitnessAlloc->clone(*inRightIndividual.mFitness));
+  try {
+    mFitness = castObjectT<Fitness*>(mFitnessAlloc->clone(*inRightIndividual.mFitness));
+  } catch(BadCastException& inException) {
+    std::ostringstream lMessage;
+    lMessage << "Bad cast exception catched when copying an individual over another: \"";
+    lMessage << inException.what() << "\". This may be caused by the fact that fitness ";
+    lMessage << "allocator of the actual individual doesn't match the fitness type ";
+    lMessage << "of the individual to copy. Be sure that you configured the good ";
+    lMessage << "fitness allocator in the population allocators, as described in sections ";
+    lMessage << "3.4.6 and 4.2 of the user manual.";
+    throw Beagle_RunTimeExceptionM(lMessage.str());
+  }
   return *this;
 }
 
@@ -111,6 +122,18 @@ void Individual::copyData(const Container& inOrigContainer)
     Beagle_NonNullPointerAssertM(lOrigIndividual[i]);
     push_back(getTypeAlloc()->clone(*lOrigIndividual[i]));
   }
+}
+
+
+/*!
+ *  \brief Get size (length) of the individual, summing size of genotypes.
+ *  \return Total size of individual.
+ */
+unsigned int Individual::getSize() const
+{
+  unsigned int lSize=0;
+  for(unsigned int i=0; i<size(); ++i) lSize += (*this)[i]->getSize();
+  return lSize;
 }
 
 

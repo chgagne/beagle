@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/05 03:51:58 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/07/01 23:59:00 $
  */
 
 #include "beagle/GP.hpp"
@@ -69,6 +69,16 @@ bool GP::Node::operator==(const GP::Node& inRightNode) const
 GP::Tree::Tree(unsigned int inSize) :
   std::vector<Node>(inSize)
 { }
+
+
+/*!
+ *  \brief Return number of nodes of GP tree.
+ *  \return Number of nodes of GP tree.
+ */
+unsigned int GP::Tree::getSize() const
+{
+  return size();
+}
 
 
 /*!
@@ -120,7 +130,7 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
     std::string("Interpreting the ")+uint2ordinal(lTreeIndex+1)+
     std::string(" tree of the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
     std::string(" individual")
-  );ioContext.getSystem().getLogger()
+  );
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "gptree", "Beagle::GP::Tree",

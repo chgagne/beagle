@@ -5,18 +5,14 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle", "beagle\beagle.vcp
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-GA", "beagle-GA\beagle-GA.vcproj", "{FE66E3C2-C905-4BB9-908E-08B10CDCDE1F}"
 	ProjectSection(ProjectDependencies) = postProject
-		{EBDD73C0-CF29-4CF7-B512-01588B5A0E4A} = {EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-GP", "beagle-GP\beagle-GP.vcproj", "{95946A6A-77A2-4980-B89A-4A559E1F3E2D}"
 	ProjectSection(ProjectDependencies) = postProject
-		{EBDD73C0-CF29-4CF7-B512-01588B5A0E4A} = {EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "beagle-Coev", "beagle-Coev\beagle-Coev.vcproj", "{EE3BF113-0DAA-476B-AD01-6C4CD1572E3E}"
 	ProjectSection(ProjectDependencies) = postProject
-		{95946A6A-77A2-4980-B89A-4A559E1F3E2D} = {95946A6A-77A2-4980-B89A-4A559E1F3E2D}
-		{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2} = {68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Threading", "Threading\Threading.vcproj", "{68CBF7D3-FCF2-4D9B-B2AB-03A75D3FD7F2}"

@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::FloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/05 03:51:57 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/07/01 23:58:59 $
  */
 
 #include "beagle/GA.hpp"
@@ -50,6 +50,16 @@ using namespace Beagle;
 GA::FloatVector::FloatVector(unsigned int inSize, float inModel) :
   std::vector<float>(inSize, inModel)
 { }
+
+
+/*!
+ *  \brief Return size (length) of genotype.
+ *  \return Size (length) of genotype.
+ */
+unsigned int GA::FloatVector::getSize() const
+{
+  return size();
+}
 
 
 /*!

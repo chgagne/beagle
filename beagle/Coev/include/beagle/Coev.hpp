@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the co-evolution specific classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/07 18:44:34 $
+ *  $Revision: 1.9 $
+ *  $Date: 2004/04/28 18:02:51 $
  */
 
 /*!
@@ -84,6 +84,7 @@
 
 #include "beagle/Coev/EvaluationOp.hpp"
 #include "beagle/Coev/GPEvaluationOp.hpp"
+#include "beagle/Coev/TermBroadcastOp.hpp"
 
 #endif // Beagle_Coev_hpp
 

@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,11 +29,14 @@
  *  \brief  Implementation of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/05 03:51:58 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/07/01 23:59:00 $
  */
 
 #include "beagle/GP.hpp"
+
+#define ID_ALL      (UINT_MAX)
+#define ID_BRANCHES (UINT_MAX-1)
 
 using namespace Beagle;
 
@@ -45,6 +48,57 @@ using namespace Beagle;
 GP::PrimitiveSet::PrimitiveSet(std::string inRootType) :
   mRootType(inRootType)
 { }
+
+
+/*!
+ *  \brief Computer roulette weight of given number of arguments.
+ *  \param outRoulette Roulette weight to compute.
+ *  \param inNbArgs Number of arguments of primitives associated to the roulette.
+ */
+void GP::PrimitiveSet::computeRoulette(GP::PrimitiveSet::Roulette& outRoulette,
+                                       unsigned int inNbArgs) const
+{
+  outRoulette.resize(0);
+  double lSumWeigths = 0.0;
+  if(inNbArgs == ID_BRANCHES) {
+    for(unsigned int i=0; i<mWeights.size(); ++i) {
+      if(mWeights[i].second->getNumberArguments() != 0) {
+        outRoulette.push_back(mWeights[i]);
+        lSumWeigths += mWeights[i].first;
+      }
+    }
+  }
+  else if(inNbArgs == ID_ALL) {
+    for(unsigned int i=0; i<mWeights.size(); ++i) {
+      outRoulette.push_back(mWeights[i]);
+      lSumWeigths += mWeights[i].first;
+    }
+  }
+  else {
+    for(unsigned int i=0; i<mWeights.size(); ++i) {
+      if(mWeights[i].second->getNumberArguments() == inNbArgs) {
+        outRoulette.push_back(mWeights[i]);
+        lSumWeigths += mWeights[i].first;
+      }
+    }
+  }
+
+  if(outRoulette.size() == 0) return;
+  if(lSumWeigths == 0.0) {
+    const double lNormWeigth = 1.0 / outRoulette.size();
+    outRoulette[0].first = lNormWeigth;
+    for(unsigned int i=1; i<outRoulette.size(); ++i) {
+      outRoulette[i].first = outRoulette[i-1].first + lNormWeigth;
+    }
+  }
+  else {
+    outRoulette[0].first /= lSumWeigths;
+    for(unsigned int i=1; i<outRoulette.size(); ++i) {
+      outRoulette[i].first /= lSumWeigths;
+      outRoulette[i].first += outRoulette[i-1].first;
+    }
+  }
+}
 
 
 /*!
@@ -64,8 +118,8 @@ std::string GP::PrimitiveSet::getRootType() const
  */
 GP::Primitive::Handle GP::PrimitiveSet::getPrimitiveByName(std::string inName) const
 {
-  Map::const_iterator lMapIter = mNameLUT.find(inName);
-  if(lMapIter == mNameLUT.end()) return GP::Primitive::Handle(NULL);
+  Map::const_iterator lMapIter = mNames.find(inName);
+  if(lMapIter == mNames.end()) return GP::Primitive::Handle(NULL);
   return castHandleT<GP::Primitive>(lMapIter->second);
 }
 
@@ -83,22 +137,25 @@ void GP::PrimitiveSet::initialize(GP::System& ioSystem)
 /*!
  *  \brief Insert a new primitive in the set.
  *  \param inPrimitive Handle to the primitive to insert.
+ *  \param inWeight Selection weight associated to primitive.
  *  \throw AssertException If the given handle is NULL.
  *  \throw RunTimeException If a primitive of the same name is already in the set.
  */
-void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive)
+void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inWeight)
 {
   Beagle_NonNullPointerAssertM(inPrimitive);
-  if(mNameLUT.find(inPrimitive->getName()) != mNameLUT.end()) {
+  if(mNames.find(inPrimitive->getName()) != mNames.end()) {
     std::string lMessage = "A primitive named \"";
     lMessage += inPrimitive->getName();
     lMessage += "\" is already in the primitive set.";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
-  mNameLUT[inPrimitive->getName()] = inPrimitive;
+  mNames[inPrimitive->getName()] = inPrimitive;
   (*this).push_back(inPrimitive);
-  if(inPrimitive->getNumberArguments() == 0) mLeavesLUT.push_back(inPrimitive);
-  else mBranchesLUT.push_back(inPrimitive);
+  mWeights.push_back(std::pair<float,GP::Primitive::Handle>(inWeight,inPrimitive));
+  mMap[inPrimitive->getNumberArguments()].resize(0);
+  mMap[ID_ALL].resize(0);
+  if(inPrimitive->getNumberArguments()!=0) mMap[ID_BRANCHES].resize(0);
 }
 
 
@@ -107,10 +164,11 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive)
  *  \param ioSystem Reference to the evolution system.
  *  \return Handle to the selected primitive.
  */
-GP::Primitive::Handle GP::PrimitiveSet::selectPrimitive(GP::System& ioSystem) const
+GP::Primitive::Handle GP::PrimitiveSet::selectPrimitive(GP::System& ioSystem)
 {
-  if(empty()) return GP::Primitive::Handle(NULL);
-  return (*this)[ioSystem.getRandomizer().rollInteger(0,size()-1)];
+  Roulette& lAll = mMap[ID_ALL];
+  if(lAll.size() == 0) computeRoulette(lAll, ID_ALL);
+  return selectWithRoulette(lAll, ioSystem);
 }
 
 
@@ -119,9 +177,10 @@ GP::Primitive::Handle GP::PrimitiveSet::selectPrimitive(GP::System& ioSystem) co
  *  \param ioSystem Reference to the evolution system.
  *  \return Handle to the selected primitive, a NULL handle if no branches are in the set.
  */
-GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithArguments(GP::System& ioSystem) const {
-  if(mBranchesLUT.empty()) return GP::Primitive::Handle(NULL);
-  return mBranchesLUT[ioSystem.getRandomizer().rollInteger(0,mBranchesLUT.size()-1)];
+GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithArguments(GP::System& ioSystem) {
+  Roulette& lBranches = mMap[ID_BRANCHES];
+  if(lBranches.size() == 0) computeRoulette(lBranches, ID_BRANCHES);
+  return selectWithRoulette(lBranches, ioSystem);
 }
 
 
@@ -132,14 +191,10 @@ GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithArguments(GP::System&
  *  \return Handle to the selected primitive, a NULL handle if there is no primitive with k args.
  */
 GP::Primitive::Handle
-GP::PrimitiveSet::selectPrimitiveWithKArguments(unsigned int inK, GP::System& ioSystem) const {
-  if(inK==0) return selectPrimitiveWithoutArgument(ioSystem);
-  GP::Primitive::Bag lKArgsPrimitSet;
-  for(unsigned int i=0; i<mBranchesLUT.size(); i++) {
-    if(mBranchesLUT[i]->getNumberArguments() == inK) lKArgsPrimitSet.push_back(mBranchesLUT[i]);
-  }
-  if(lKArgsPrimitSet.size() == 0) return GP::Primitive::Handle(NULL);
-  return lKArgsPrimitSet[ioSystem.getRandomizer().rollInteger(0,lKArgsPrimitSet.size()-1)];
+GP::PrimitiveSet::selectPrimitiveWithKArguments(unsigned int inK, GP::System& ioSystem) {
+  Roulette& lRoulette = mMap[inK];
+  if(lRoulette.size() == 0) computeRoulette(lRoulette, inK);
+  return selectWithRoulette(lRoulette, ioSystem);
 }
 
 
@@ -148,10 +203,30 @@ GP::PrimitiveSet::selectPrimitiveWithKArguments(unsigned int inK, GP::System& io
  *  \param ioSystem Reference to the evolution system.
  *  \return Handle to the selected primitive. a NULL handle if there is no leaf in the set.
  */
-GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithoutArgument(GP::System& ioSystem) const
+GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithoutArgument(GP::System& ioSystem)
 {
-  if(mLeavesLUT.empty()) return GP::Primitive::Handle(NULL);
-  return mLeavesLUT[ioSystem.getRandomizer().rollInteger(0,mLeavesLUT.size()-1)];
+  Roulette& lTerminals = mMap[0];
+  if(lTerminals.size() == 0) computeRoulette(lTerminals, 0);
+  return selectWithRoulette(lTerminals, ioSystem);
+}
+
+
+/*!
+ *  \brief Select a primitive from roulette.
+ *  \param inRoulette Roulette to select primitive from.
+ *  \param ioSystem Evolutionary system.
+ */
+GP::Primitive::Handle
+GP::PrimitiveSet::selectWithRoulette(const GP::PrimitiveSet::Roulette& inRoulette,
+                                     GP::System& ioSystem) const
+{
+  if(inRoulette.empty()) return GP::Primitive::Handle(NULL);
+  double lVal = ioSystem.getRandomizer().rollUniform(0.0, 1.0);
+  unsigned int lSel=0;
+  for(; lSel<(inRoulette.size()-1); ++lSel) {
+    if(lVal <= inRoulette[lSel].first) break;
+  }
+  return inRoulette[lSel].second;
 }
 
 

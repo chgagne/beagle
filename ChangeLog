@@ -1,5 +1,75 @@
 Open BEAGLE Change Log
 
+2.1.4:                                                          (04/07/2004)
+
+- Hierarchical Fair Competition (HFC) operator                          (CG)
+
+  HFC operator inspired by the work of Hu and Goodman. The operator is
+  actually implemented as a migration operator that is at the same time a
+  replacement strategy. The breeder tree of the replacement strategy is
+  called to generate the new individuals. 
+
+- InitializationOp now a breeder operator                               (CG)
+
+  Abstract initialization operator now inherits from BreederOp, to enable
+  using it in breeder trees. The operator can be used pretty much like a
+  selection operator, as a leaf in a breeder tree that generate new
+  individuals. The breeding probability is the reproduction probability.
+
+- Comments in XML output of configuration dump or milestone write       (CG)
+
+  Comments in XML files when writing a configuration dump or a
+  milestone.
+
+- Lexicographical parsimony pressure tournament selector operator       (CG)
+
+  New selection operator based on tournaments selection, breaking ties by
+  selecting the smallest individual.
+
+- getSize() methods added to Individual and Genotype classes            (CG)
+
+  getSize() method added to Individual, Genotype, GA::BitString,
+  GA::FloatVector, GA::ESVector and GP::Tree classes. Return length for
+  genotype representation and total length composing an individual.
+
+- Random shuffle deme operator                                          (CG)
+
+  New operator to random shuffle individuals in a deme. Useful for
+  micro GA-like evolution with Distributed BEAGLE.
+
+- Weights to modulate primitives selection in GP primitives sets        (CG)
+
+  Primitives inserted in primitives set now get a weight that module
+  the importance of being selected during initialization and mutation.
+  Higher a weight value, higher chances are for the associated primitive
+  to be selected. Default weight value is 1.0.
+
+- Bug fix in Pareto Hall-of-Fame update methods                         (CG)
+
+  Small index bug made update methods of Pareto hall-of-fame incorrect.
+
+- Coev::TermBroadcastOp termination operator                            (CG)
+
+  Termination criterion to broadcast and receive termination criterion
+  notices between threads when doing co-evolution.
+
+- Enhanced message of casting exception in Individual::operator=        (CG)
+
+  Message thrown when fitness types mismatch during an individual
+  copy has been enhanced to help users figuring out the problem.
+  (Thanks to Matthew Walker)
+
+- Bug fix in Register::interpretArgs                               (CG + MW)
+
+  Remove a test that throw an exception when a parameter value on the 
+  command-line is empty. (Thanks to Matthew Walker)
+
+- Bug fix in GP::Tree                                                   (MW)
+
+  Small typo in interpret() method. Only showed up with Beagle configured
+  with --enable-full-debug.
+  
+
 2.1.3:                                                          (13/04/2004)
 
 - Bug fix in GA::CrossoverUniformOpT and GA::EvolverES                  (CG)
@@ -7,6 +77,7 @@ Open BEAGLE Change Log
   Small bug fix in constructors of GA::CrossoverUniformOpT and
   GA::EvolverES.
 
+  
 2.1.2:                                                          (08/04/2004)
 
 - Support for pre-compiled headers on MS Visual C++ .NET                (CG)

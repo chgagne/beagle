@@ -26,6 +26,7 @@ FitnessMultiObjMin.cpp \
 GenerationalOp.cpp \
 Genotype.cpp \
 HallOfFame.cpp \
+HierarchicalFairCompetitionOp.cpp \
 IfThenElseOp.cpp \
 Individual.cpp \
 IndividualAlloc.cpp \
@@ -51,6 +52,7 @@ Operator.cpp \
 OversizeOp.cpp \
 ParetoFrontHOF.cpp \
 ParetoFrontCalculateOp.cpp \
+RandomShuffleDemeOp.cpp \
 Randomizer.cpp \
 RandomizerMersenne.cpp \
 RandomizerNR.cpp \
@@ -59,6 +61,7 @@ RegisterReadOp.cpp \
 ReplacementStrategyOp.cpp \
 RunTimeException.cpp \
 SelectionOp.cpp \
+SelectParsimonyTournOp.cpp \
 SelectRandomOp.cpp \
 SelectRouletteOp.cpp \
 SelectTournamentOp.cpp \

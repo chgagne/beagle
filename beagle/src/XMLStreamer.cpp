@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class XMLStreamer.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2004/04/05 03:51:59 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/07/04 21:45:31 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -142,17 +142,20 @@ void XMLStreamer::insertInteger(long int inValue, const std::string& inName, boo
 /*!
  *  \brief Inserts a special tag.
  *  \param inTag Special tag inserted.
+ *  \param inIndent If true, integer number is indented if it is tagged.
  */
-void XMLStreamer::insertSpecialTag(const std::string& inTag)
+void XMLStreamer::insertSpecialTag(const std::string& inTag, bool inIndent)
 {
   if(!mClosed) {
-    mStream << ">" << std::endl << std::flush;
+    mStream << ">";
     mClosed = true;
   }
   // indentation depends on the number of tags currently on the stack.
-  unsigned int lIndent = mWidth*mTags.size();
-  if(lIndent) mStream << std::string(lIndent, ' ');
-  mStream << "<" << inTag << ">" << std::endl;
+  if(inIndent && (mWidth!=0)) {
+    unsigned int lIndent = mWidth*mTags.size();
+    mStream << std::endl << std::string(lIndent, ' ');
+  };
+  mStream << "<" << inTag << ">";
 }
 
 

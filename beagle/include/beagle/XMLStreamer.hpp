@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of class XMLStreamer.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/07/01 23:59:00 $
  */
 
 #ifndef Beagle_XMLStreamer_hpp
@@ -87,7 +87,7 @@ public:
   void insertFloat(double inValue, const std::string& inName="", bool inIndent=true);
   void insertHeader(std::string inEncoding="ISO-8859-1");
   void insertInteger(long int inValue, const std::string& inName="", bool inIndent=true);
-  void insertSpecialTag(const std::string& inTag);
+  void insertSpecialTag(const std::string& inTag, bool inIndent=true);
   void insertString(const std::string& inValue, const std::string& inName="", bool inIndent=true);
   void openTag(const std::string& inName, bool inIndent=true);
 

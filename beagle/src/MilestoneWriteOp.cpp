@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/05 03:51:59 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/07/01 23:59:01 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -225,13 +225,18 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
   XMLStreamer lStreamer(*lOS);
   lStreamer.insertHeader();
   lStreamer.openTag("Beagle");
-  lStreamer.insertAttribute("version", BEAGLE_VERSION);   
+  lStreamer.insertAttribute("version", BEAGLE_VERSION);
+  lStreamer.insertSpecialTag("!-- Created by MilestoneWriteOp operator --");
+  lStreamer.insertSpecialTag("!-- Milestone: snapshot of the evolution --");  
   lStreamer.openTag("Milestone");
   lStreamer.insertInteger(ioContext.getGeneration(), "Generation");
   lStreamer.insertInteger(ioContext.getDemeIndex(), "Deme");
   lStreamer.closeTag();
+  lStreamer.insertSpecialTag("!-- Evolver: configuration of the algorithm --"); 
   ioContext.getEvolver().write(lStreamer);
+  lStreamer.insertSpecialTag("!-- Register: parameters of the evolution --");
   ioContext.getSystem().getRegister().write(lStreamer);
+  lStreamer.insertSpecialTag("!-- Vivarium: evolved population --");
   ioContext.getVivarium().write(lStreamer);
   lStreamer.closeTag();
   *lOS << std::flush;

@@ -11,4 +11,4 @@ Semaphore.cpp \
 Thread.cpp
 
 libbeagle_Coev_la_LDFLAGS = -release @VERSION@
-libbeagle_Coev_la_SOURCES = EvaluationOp.cpp GPEvaluationOp.cpp
+libbeagle_Coev_la_SOURCES = EvaluationOp.cpp GPEvaluationOp.cpp TermBroadcastOp.cpp

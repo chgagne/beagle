@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class TrainSetEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.5 $
- *  $Date: 2004/04/07 18:44:35 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/25 23:12:21 $
  */
 
 #include "beagle/Coev.hpp"

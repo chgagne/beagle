@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class ConfigurationDumper.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/05 19:50:47 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/07/01 23:59:01 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -80,7 +80,10 @@ void ConfigurationDumper::read(XMLNode::Handle& inNode)
   lStreamer.insertHeader();
   lStreamer.openTag("Beagle");
   lStreamer.insertAttribute("version", BEAGLE_VERSION);
+  lStreamer.insertSpecialTag("!-- Created by a configuration dump --");
+  lStreamer.insertSpecialTag("!-- Evolver: configuration of the algorithm --");
   mEvolver.write(lStreamer);
+  lStreamer.insertSpecialTag("!-- Register: parameters of the evolution --");
   mSystem.getRegister().write(lStreamer);
   lStreamer.closeTag();
   lOFStream << std::flush;

@@ -31,7 +31,6 @@ config/missing \
 config/mkinstalldirs \
 beagle.kdevprj \
 beagle.lsm \
-MSVCPP/beagle.ncb \
 MSVCPP/beagle.sln \
 MSVCPP/beagle.suo \
 MSVCPP/beagle/beagle.vcproj \
@@ -74,7 +73,6 @@ examples/Coev/coev_symbreg/coev_symbreg/TrainSetThread.cpp \
 examples/Coev/coev_symbreg/coev_symbreg/TrainSetThread.hpp \
 examples/Coev/coev_symbreg/coev_symbreg/symgp-thread.conf \
 examples/Coev/coev_symbreg/coev_symbreg/trainset-thread.conf \
-examples/Coev/coev_symbreg/MSVCPP/coev_symbreg.ncb \
 examples/Coev/coev_symbreg/MSVCPP/coev_symbreg.sln \
 examples/Coev/coev_symbreg/MSVCPP/coev_symbreg.suo \
 examples/Coev/coev_symbreg/MSVCPP/coev_symbreg/coev_symbreg.vcproj \
@@ -107,7 +105,6 @@ examples/Coev/ipd/ipd/IPDThread.cpp \
 examples/Coev/ipd/ipd/IPDThread.hpp \
 examples/Coev/ipd/ipd/ipd-thread1.conf \
 examples/Coev/ipd/ipd/ipd-thread2.conf \
-examples/Coev/ipd/MSVCPP/ipd.ncb \
 examples/Coev/ipd/MSVCPP/ipd.sln \
 examples/Coev/ipd/MSVCPP/ipd.suo \
 examples/Coev/ipd/MSVCPP/ipd/ipd.vcproj \
@@ -139,7 +136,6 @@ examples/GA/knapsack/knapsack/KnapsackMain.cpp \
 examples/GA/knapsack/knapsack/knapsack.conf \
 examples/GA/knapsack/knapsack/knapsack-npga2.conf \
 examples/GA/knapsack/knapsack/knapsack-nsga2.conf \
-examples/GA/knapsack/MSVCPP/knapsack.ncb \
 examples/GA/knapsack/MSVCPP/knapsack.sln \
 examples/GA/knapsack/MSVCPP/knapsack.suo \
 examples/GA/knapsack/MSVCPP/knapsack/knapsack.vcproj \
@@ -171,7 +167,6 @@ examples/GA/maxfct/maxfct/MaxFctMain.cpp \
 examples/GA/maxfct/maxfct/maxfct.conf \
 examples/GA/maxfct/maxfct/maxfct-generational.conf \
 examples/GA/maxfct/maxfct/maxfct-steadystate.conf \
-examples/GA/maxfct/MSVCPP/maxfct.ncb \
 examples/GA/maxfct/MSVCPP/maxfct.sln \
 examples/GA/maxfct/MSVCPP/maxfct.suo \
 examples/GA/maxfct/MSVCPP/maxfct/maxfct.vcproj \
@@ -201,7 +196,6 @@ examples/GA/maxfctes/maxfctes/MaxFctESEvalOp.cpp \
 examples/GA/maxfctes/maxfctes/MaxFctESEvalOp.hpp \
 examples/GA/maxfctes/maxfctes/MaxFctESMain.cpp \
 examples/GA/maxfctes/maxfctes/maxfctes.conf \
-examples/GA/maxfctes/MSVCPP/maxfctes.ncb \
 examples/GA/maxfctes/MSVCPP/maxfctes.sln \
 examples/GA/maxfctes/MSVCPP/maxfctes.suo \
 examples/GA/maxfctes/MSVCPP/maxfctes/maxfctes.vcproj \
@@ -233,7 +227,6 @@ examples/GA/maxfctfloat/maxfctfloat/MaxFctFloatMain.cpp \
 examples/GA/maxfctfloat/maxfctfloat/maxfctfloat.conf \
 examples/GA/maxfctfloat/maxfctfloat/maxfctfloat-generational.conf \
 examples/GA/maxfctfloat/maxfctfloat/maxfctfloat-steadystate.conf \
-examples/GA/maxfctfloat/MSVCPP/maxfctfloat.ncb \
 examples/GA/maxfctfloat/MSVCPP/maxfctfloat.sln \
 examples/GA/maxfctfloat/MSVCPP/maxfctfloat.suo \
 examples/GA/maxfctfloat/MSVCPP/maxfctfloat/maxfctfloat.vcproj \
@@ -265,7 +258,6 @@ examples/GA/onemax/onemax/OneMaxMain.cpp \
 examples/GA/onemax/onemax/onemax.conf \
 examples/GA/onemax/onemax/onemax-generational.conf \
 examples/GA/onemax/onemax/onemax-steadystate.conf \
-examples/GA/onemax/MSVCPP/onemax.ncb \
 examples/GA/onemax/MSVCPP/onemax.sln \
 examples/GA/onemax/MSVCPP/onemax.suo \
 examples/GA/onemax/MSVCPP/onemax/onemax.vcproj \
@@ -297,7 +289,6 @@ examples/GA/zeromin/zeromin/ZeroMinMain.cpp \
 examples/GA/zeromin/zeromin/zeromin.conf \
 examples/GA/zeromin/zeromin/zeromin-generational.conf \
 examples/GA/zeromin/zeromin/zeromin-steadystate.conf \
-examples/GA/zeromin/MSVCPP/zeromin.ncb \
 examples/GA/zeromin/MSVCPP/zeromin.sln \
 examples/GA/zeromin/MSVCPP/zeromin.suo \
 examples/GA/zeromin/MSVCPP/zeromin/zeromin.vcproj \
@@ -320,7 +311,6 @@ examples/GP/symbreg/config/install-sh \
 examples/GP/symbreg/config/ltmain.sh \
 examples/GP/symbreg/config/missing \
 examples/GP/symbreg/config/mkinstalldirs \
-examples/GP/symbreg/MSVCPP/symbreg.ncb \
 examples/GP/symbreg/MSVCPP/symbreg.sln \
 examples/GP/symbreg/MSVCPP/symbreg.suo \
 examples/GP/symbreg/MSVCPP/symbreg/symbreg.vcproj \
@@ -333,6 +323,7 @@ examples/GP/symbreg/symbreg/SymbRegMain.cpp \
 examples/GP/symbreg/symbreg/symbreg.conf \
 examples/GP/symbreg/symbreg/symbreg-generational.conf \
 examples/GP/symbreg/symbreg/symbreg-steadystate.conf \
+examples/GP/symbreg/symbreg/symbreg-hfc.conf \
 examples/GP/parity/acinclude.m4 \
 examples/GP/parity/aclocal.m4 \
 examples/GP/parity/bootstrap \
@@ -352,7 +343,6 @@ examples/GP/parity/config/install-sh \
 examples/GP/parity/config/ltmain.sh \
 examples/GP/parity/config/missing \
 examples/GP/parity/config/mkinstalldirs \
-examples/GP/parity/MSVCPP/parity.ncb \
 examples/GP/parity/MSVCPP/parity.sln \
 examples/GP/parity/MSVCPP/parity.suo \
 examples/GP/parity/MSVCPP/parity/parity.vcproj \
@@ -384,7 +374,6 @@ examples/GP/spambase/config/install-sh \
 examples/GP/spambase/config/ltmain.sh \
 examples/GP/spambase/config/missing \
 examples/GP/spambase/config/mkinstalldirs \
-examples/GP/spambase/MSVCPP/spambase.ncb \
 examples/GP/spambase/MSVCPP/spambase.sln \
 examples/GP/spambase/MSVCPP/spambase.suo \
 examples/GP/spambase/MSVCPP/spambase/spambase.vcproj \

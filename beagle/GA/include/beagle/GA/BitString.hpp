@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/07/01 23:58:58 $
  */
 
 /*!
@@ -108,10 +108,11 @@ public:
                       std::vector<double>& outVector) const;
           void decodeGray(const std::vector<DecodingKey>& inKeys,
                           std::vector<double>& outVector) const;
-  virtual bool isEqual(const Object& inRightObj) const;
-  virtual bool isLess(const Object& inRightObj) const;
-  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual unsigned int getSize() const;                        
+  virtual bool         isEqual(const Object& inRightObj) const;
+  virtual bool         isLess(const Object& inRightObj) const;
+  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void         write(XMLStreamer& ioStreamer) const;
 
 protected:
   void convertBin2Dec(const std::vector<DecodingKey>& inKeys,

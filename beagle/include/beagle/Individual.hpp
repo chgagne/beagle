@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/07/01 23:59:00 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -82,12 +82,13 @@ public:
 
   Individual& operator=(const Individual& inRightIndividual);
 
-  virtual void copyData(const Container& inOrigContainer);
-  virtual bool isEqual(const Object& inRightObj) const;
-  virtual bool isIdentical(const Individual& inRightIndividual) const;
-  virtual bool isLess(const Object& inRightObj) const;
-  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void         copyData(const Container& inOrigContainer);
+  virtual unsigned int getSize() const;
+  virtual bool         isEqual(const Object& inRightObj) const;
+  virtual bool         isIdentical(const Individual& inRightIndividual) const;
+  virtual bool         isLess(const Object& inRightObj) const;
+  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void         write(XMLStreamer& ioStreamer) const;
   
   /*!
    *  \brief Get the fitness value of the individual.

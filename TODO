@@ -8,9 +8,6 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-
-- Distributed BEAGLE
-- BEAGLE Visualizer
 - Real strongly-typed GP operators
 - Linear GP framework
 - Complete revision/update of the Open BEAGLE manuals

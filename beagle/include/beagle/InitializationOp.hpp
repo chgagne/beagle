@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/07/04 16:58:23 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -45,6 +45,7 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/BreederOp.hpp"
 #include "beagle/IntegerVector.hpp"
 #include "beagle/String.hpp"
 #include "beagle/Individual.hpp"
@@ -59,21 +60,22 @@ namespace Beagle {
  *  \ingroup Op
  *  \ingroup Pop
  */
-class InitializationOp : public Operator {
+class InitializationOp : public BreederOp {
 
 public:
 
   //! InitializationOp allocator type.
-  typedef AbstractAllocT<InitializationOp,Operator::Alloc>
+  typedef AbstractAllocT<InitializationOp,BreederOp::Alloc>
           Alloc;
   //! InitializationOp handle type.
-  typedef PointerT<InitializationOp,Operator::Handle>
+  typedef PointerT<InitializationOp,BreederOp::Handle>
           Handle;
   //! InitializationOp  bag type.
-  typedef ContainerT<InitializationOp,Operator::Bag>
+  typedef ContainerT<InitializationOp,BreederOp::Bag>
           Bag;
 
-  explicit InitializationOp(std::string inName="InitializationOp");
+  explicit InitializationOp(std::string inReproProbaName="ec.repro.prob",
+                            std::string inName="InitializationOp");
   virtual ~InitializationOp() { }
 
   /*!
@@ -82,14 +84,23 @@ public:
    *  \param ioContext Evolution context.
    */
   virtual void initIndividual(Individual& outIndividual, Context& ioContext) = 0;
-
+  
+  virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
+                                   BreederNode::Handle inChild,
+                                   Context& ioContext);
+  virtual float        getBreedingProba(BreederNode::Handle inChild);
   virtual void         initialize(System& ioSystem);
   virtual void         operate(Deme& ioDeme, Context& ioContext);
   virtual unsigned int readSeeds(std::string inFileName, Deme& ioDeme, Context& ioContext);
+  virtual void         readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void         writeContent(XMLStreamer& ioStreamer) const;
+
   
 protected:
-  IntegerVector::Handle mPopSize;    //!< Population size for the evolution.
-  String::Handle        mSeedsFile;  //!< File to use to seed population.
+  Float::Handle         mReproductionProba;    //!< Reproduction probability.
+  std::string           mReproProbaName;       //!< Reproduction probability name.
+  IntegerVector::Handle mPopSize;              //!< Population size for the evolution.
+  String::Handle        mSeedsFile;            //!< File to use to seed population.
   
 };
 

@@ -47,6 +47,7 @@ Float.hpp \
 GenerationalOp.hpp \
 Genotype.hpp \
 HallOfFame.hpp \
+HierarchicalFairCompetitionOp.hpp \
 IfThenElseOp.hpp \
 IndividualAlloc.hpp \
 IndividualAllocT.hpp \
@@ -87,11 +88,13 @@ PointerT.hpp \
 Randomizer.hpp \
 RandomizerMersenne.hpp \
 RandomizerNR.hpp \
+RandomShuffleDemeOp.hpp \
 Register.hpp \
 RegisterReadOp.hpp \
 ReplacementStrategyOp.hpp \
 RunTimeException.hpp \
 SelectionOp.hpp \
+SelectParsimonyTournOp.hpp \
 SelectRandomOp.hpp \
 SelectRouletteOp.hpp \
 SelectTournamentOp.hpp \

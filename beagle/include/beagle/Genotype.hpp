@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type Genotype.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/07/01 23:59:00 $
  */
 
 #ifndef Beagle_Genotype_hpp
@@ -78,10 +78,11 @@ public:
            Genotype() { }
   virtual ~Genotype() { }
 
-  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void         write(XMLStreamer& ioStreamer) const;
 
-  virtual void read(XMLNode::Handle& inNode);         // Undefined for Genotype!          
+  virtual unsigned int getSize() const;                 // Undefined for Genotype!       
+  virtual void         read(XMLNode::Handle& inNode);   // Undefined for Genotype!          
 
 };
 

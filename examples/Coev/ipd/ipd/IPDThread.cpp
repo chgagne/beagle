@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class IPDThread.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/07 18:44:37 $
+ *  $Revision: 1.9 $
+ *  $Date: 2004/04/28 18:02:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -75,6 +75,7 @@ void IPDThread::main()
     Vivarium::Handle lVivarium = new Vivarium(lBSAlloc);
     // 5. Initialize the evolver by reading configuration file.
     GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lEncodingOfGene);
+    lEvolver->addOperator(new Coev::TermBroadcastOp);
     lEvolver->initialize(lSystem, mConfigFilename);
     // 6. Evolve vivarium.
     lEvolver->evolve(lVivarium);

@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2004/04/05 03:51:59 $
+ *  $Revision: 1.14 $
+ *  $Date: 2004/07/04 16:58:23 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -57,6 +57,7 @@ Evolver::Evolver()
   addOperator(new SelectRandomOp);
   addOperator(new SelectRouletteOp);
   addOperator(new SelectTournamentOp);
+  addOperator(new SelectParsimonyTournOp);
   addOperator(new StatsCalcFitnessSimpleOp);
   addOperator(new StatsCalcFitnessSimpleOp("StatsCalcFitnessSimpleMinOp"));
   addOperator(new StatsCalcFitnessMultiObjOp);
@@ -74,6 +75,8 @@ Evolver::Evolver()
   addOperator(new ParetoFrontCalculateOp);
   addOperator(new DecimateOp);
   addOperator(new OversizeOp);
+  addOperator(new RandomShuffleDemeOp);
+  addOperator(new HierarchicalFairCompetitionOp);
 }
 
 

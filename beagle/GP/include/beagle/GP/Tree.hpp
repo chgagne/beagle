@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/07/01 23:59:00 $
  */
 
 #ifndef Beagle_GP_Tree_hpp
@@ -89,6 +89,7 @@ public:
   explicit Tree(unsigned int inSize=0);
   virtual ~Tree() { }
 
+  virtual unsigned int getSize() const;
           unsigned int getTreeDepth(unsigned int inNodeIndex=0) const;
           void         interpret(GP::Datum& outResult, GP::Context& ioContext);
   virtual bool         isEqual(const Object& inRightObj) const;

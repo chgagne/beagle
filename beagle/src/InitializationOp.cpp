@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/05 03:51:59 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/07/04 21:45:31 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,12 +44,43 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a plain new initialization operator.
+ *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the initialization operator.
  */
-InitializationOp::InitializationOp(std::string inName) :
-  Operator(inName),
-  mPopSize(NULL)
+InitializationOp::InitializationOp(std::string inReproProbaName, std::string inName) :
+  BreederOp(inName),
+  mReproProbaName(inReproProbaName)
 { }
+
+
+/*!
+ *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.
+ *  \param inBreedingPool Breeding pool to use for the breeding operation.
+ *  \param inChild Node handle associated to child node in the breeder tree.
+ *  \param ioContext Evolutionary context of the breeding operation.
+ *  \return Bred individual.
+ */
+Individual::Handle InitializationOp::breed(Individual::Bag& inBreedingPool,
+                                           BreederNode::Handle inChild,
+                                           Context& ioContext)
+{
+  Individual::Handle lNewIndiv =
+    castHandleT<Individual>(ioContext.getDeme().getTypeAlloc()->allocate());
+  initIndividual(*lNewIndiv, ioContext);
+  if(lNewIndiv->getFitness() != NULL) lNewIndiv->getFitness()->setInvalid();
+  ioContext.setIndividualHandle(lNewIndiv);
+  return lNewIndiv;
+}
+
+
+/*!
+ *  \return Return selection probability of breeder operator.
+ *  \param inChild Child node in the breeder tree.
+ */
+float InitializationOp::getBreedingProba(BreederNode::Handle inChild)
+{
+  return mReproductionProba->getWrappedValue();
+}
 
 
 /*!
@@ -58,6 +89,24 @@ InitializationOp::InitializationOp(std::string inName) :
  */
 void InitializationOp::initialize(System& ioSystem)
 {
+  BreederOp::initialize(ioSystem);
+
+  if(ioSystem.getRegister().isRegistered(mReproProbaName)) {
+    mReproductionProba =
+      castHandleT<Float>(ioSystem.getRegister().getEntry(mReproProbaName));
+  } else {
+    mReproductionProba = new Float(0.1f);
+    Register::Description lDescription(
+      "Reproduction probability",
+      "Float",
+      "0.1",
+      std::string("Probability than an individual is reproducted as is, without modification. ")+
+      std::string("This parameter is useful only in selection and initialization operators that ")+
+      std::string("are composing a breeder tree.")
+    );
+    ioSystem.getRegister().addEntry(mReproProbaName, mReproductionProba, lDescription);
+  }
+  
   if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
     mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
@@ -232,4 +281,32 @@ unsigned int InitializationOp::readSeeds(std::string inFileName, Deme& ioDeme, C
   ioContext.setIndividualIndex(lOldIndivIndex);
   return lReadIndividuals;
 }
+
+
+/*!
+ *  \brief Read a initialization operator from XML tree.
+ *  \param inNode XML node to use to read initialization operator.
+ *  \param inOpMap Operator map to use to read initialization operator.
+ */
+void InitializationOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+{
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << getName() << "> expected!" << std::flush;
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
+  std::string mReproProbaReadName = inNode->getTagAttribute("repropb");
+  if(mReproProbaReadName.empty() == false) mReproProbaName = mReproProbaReadName;
+}
+
+
+/*!
+ *  \brief Write initialization operator into XML streamer.
+ *  \param ioStreamer XML streamer to write initialization operator into.
+ */
+void InitializationOp::writeContent(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.insertAttribute("repropb", mReproProbaName);
+}
+
 

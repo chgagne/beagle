@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitGrowConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/05 03:51:58 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/07/04 21:45:31 $
  */
 
 #include "beagle/GP.hpp"
@@ -42,10 +42,12 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a constrained GP tree "grow" intialization operator.
+ *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inName) :
-  InitGrowOp(inName),
+GP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
+                                                 std::string inName) :
+  InitGrowOp(inReproProbaName, inName),
   mNumberAttempts(NULL)
 { }
 

@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/05 19:50:47 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/07/04 21:45:31 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -301,12 +301,6 @@ void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)
           std::istringstream lISStream(lStringValue);
           XMLParser lParser;
           lParser.parse(lISStream);
-          if(lParser.getRootNode()==NULL) {
-            std::ostringstream lOSS;
-            lOSS << "Expected value of parameter \"" << lTag;
-            lOSS << "\", but it seems not present on the command-line";
-            throw Beagle_RunTimeExceptionM(lOSS.str());
-          }
           XMLNode::Handle lRootNode = lParser.getRootNode();
           lIterTag->second->read(lRootNode);
         } catch(Exception& inException) {
@@ -624,6 +618,15 @@ void Register::write(XMLStreamer& ioStreamer) const
     ioStreamer.insertAttribute("key", lIter->first);
     lIter->second->write(ioStreamer);
     ioStreamer.closeTag(false);
+    std::map<std::string,Description>::const_iterator lDescription=
+      mDescriptions.find(lIter->first);
+    if(lDescription != mDescriptions.end()) {
+      std::ostringstream lOSS;
+      lOSS << "!-- " << lIter->first << " [";
+      lOSS << lDescription->second.mType << "]: ";
+      lOSS << lDescription->second.mDescription << " --";
+      ioStreamer.insertSpecialTag(lOSS.str(), false);
+    }
   }
   ioStreamer.closeTag();
 }

@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/07/01 23:59:00 $
  */
 
 #ifndef Beagle_PrimitiveSet_hpp
@@ -92,20 +92,25 @@ public:
   virtual std::string       getRootType() const;
           Primitive::Handle getPrimitiveByName(std::string inName) const;
   virtual void              initialize(GP::System& ioSystem);
-  virtual void              insert(Primitive::Handle inPrimitive);
-  virtual Primitive::Handle selectPrimitive(GP::System& ioSystem) const;
-  virtual Primitive::Handle selectPrimitiveWithArguments(GP::System& ioSystem) const;
-  virtual Primitive::Handle selectPrimitiveWithKArguments(unsigned int inK,
-                                                          GP::System& ioSystem) const;
-  virtual Primitive::Handle selectPrimitiveWithoutArgument(GP::System& ioSystem) const;
+  virtual void              insert(Primitive::Handle inPrimitive, double inWeight=1.0);
+  virtual Primitive::Handle selectPrimitive(GP::System& ioSystem);
+  virtual Primitive::Handle selectPrimitiveWithArguments(GP::System& ioSystem);
+  virtual Primitive::Handle selectPrimitiveWithKArguments(unsigned int inK, GP::System& ioSystem);
+  virtual Primitive::Handle selectPrimitiveWithoutArgument(GP::System& ioSystem);
   virtual void              read(XMLNode::Handle& inNode);
   virtual void              write(XMLStreamer& ioStreamer) const;
 
 protected:
-  Map            mNameLUT;      //!< Look-up table (by name) of the primitives.
-  Primitive::Bag mBranchesLUT;  //!< Look-up of the branches (primitives with arguments).
-  Primitive::Bag mLeavesLUT;    //!< Look-up of the branches (primitives without arguments).
-  std::string    mRootType;     //!< Associated root type. Used only with strongly-typed GP.
+
+  typedef std::vector< std::pair<double,Primitive::Handle> > Roulette;
+
+  void              computeRoulette(Roulette& outRoulette, unsigned int inNbArgs) const;
+  Primitive::Handle selectWithRoulette(const Roulette& inRoulette, GP::System& ioSystem) const;
+  
+  Roulette                        mWeights;      //!< Weigths of primitives.
+  Map                             mNames;        //!< Look-up table (by name) of the primitives.
+  std::map<unsigned int,Roulette> mMap;          //!< Nb. args -> weigths map.
+  std::string                     mRootType;     //!< Associated root type. Used only with STGP.
 
 };
 

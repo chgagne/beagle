@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::InitBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/07/04 16:58:22 $
  */
 
 #ifndef Beagle_GA_InitBitStrOp_hpp
@@ -71,6 +71,7 @@ public:
           Bag;
 
   explicit InitBitStrOp(IntegerVector inBitStringSize=IntegerVector(),
+                        std::string inReproProbaName="ec.repro.prob",
                         std::string inName="GA-InitBitStrOp");
   virtual ~InitBitStrOp() { }
 

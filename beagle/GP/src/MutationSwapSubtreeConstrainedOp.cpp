@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -30,8 +30,8 @@
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.3 $
- *  $Date: 2004/04/05 03:51:58 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/25 23:12:20 $
  */
 
 #include "beagle/GP.hpp"

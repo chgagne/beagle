@@ -116,6 +116,9 @@
 			<File
 				RelativePath="..\..\beagle\Coev\src\GPEvaluationOp.cpp">
 			</File>
+			<File
+				RelativePath="..\..\beagle\Coev\src\TermBroadcastOp.cpp">
+			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
@@ -129,6 +132,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Coev\include\beagle\Coev\GPEvaluationOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Coev\include\beagle\Coev\TermBroadcastOp.hpp">
 			</File>
 		</Filter>
 	</Files>

@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/04/07 15:20:10 $
+ *  $Revision: 1.13 $
+ *  $Date: 2004/07/04 16:58:23 $
  */
 
 /*!
@@ -177,9 +177,11 @@
 #include "beagle/StatsCalcFitnessSimpleOp.hpp"
 #include "beagle/MigrationOp.hpp"
 #include "beagle/MigrationRandomRingOp.hpp"
+#include "beagle/HierarchicalFairCompetitionOp.hpp"
 #include "beagle/EvaluationOp.hpp"
 #include "beagle/InitializationOp.hpp"
 #include "beagle/SelectionOp.hpp"
+#include "beagle/SelectParsimonyTournOp.hpp"
 #include "beagle/SelectRandomOp.hpp"
 #include "beagle/SelectRouletteOp.hpp"
 #include "beagle/SelectTournamentOp.hpp"
@@ -188,6 +190,7 @@
 #include "beagle/SteadyStateOp.hpp"
 #include "beagle/DecimateOp.hpp"
 #include "beagle/OversizeOp.hpp"
+#include "beagle/RandomShuffleDemeOp.hpp"
 
 #endif // Beagle_Beagle_hpp
 

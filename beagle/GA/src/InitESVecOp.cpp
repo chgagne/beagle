@@ -19,7 +19,7 @@
  *  Contact:
  *  Laboratoire de Vision et Systemes Numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  Universite Laval, Quebec, Canada, G1K 7P4
  *  http://vision.gel.ulaval.ca
  *
  */
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::InitESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/05 03:51:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/07/04 16:58:22 $
  */
 
 #include "beagle/GA.hpp"
@@ -43,10 +43,13 @@ using namespace Beagle;
 /*!
  *  \brief Construct an ES vectors initialization operator.
  *  \param inESVectorSize Size of the ES vectors initialized.
+ *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GA::InitESVecOp::InitESVecOp(IntegerVector inESVectorSize, std::string inName) :
-  InitializationOp(inName),
+GA::InitESVecOp::InitESVecOp(IntegerVector inESVectorSize,
+                             std::string inReproProbaName,
+                             std::string inName) :
+  InitializationOp(inReproProbaName, inName),
   mESVectorSize(new IntegerVector(inESVectorSize))
 { }
 
