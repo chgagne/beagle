@@ -1,12 +1,98 @@
 Open BEAGLE Change Log
 
+2.2.0:                                                          (28/10/2004)
+
+- Fix to compile with gcc 3.4                                      (LS + CG)
+
+  Bug fix in files "AbstractContainerAllocT.hpp" and "VivariumAllocT.hpp"
+  to allow compilation with gcc 3.4. (Thanks to Laurent Steffan)
+
+- SBX float vector crossover added                                      (CG)
+
+  Operator for simulated binary crossover (SBX) (of Deb and Beyer) added
+  for float vector representation.
+  
+- CMA-ES implemented for float vectors representation                   (CG)
+
+  CMA-ES (of Nikolaus Hansen et al.), one of the most powerful evolutionary
+  algorithms for real-valued parameters function optimization, has been
+  implemented for float vector representation. The algorithm can be used
+  in any float vector problems, by specifying the use of the
+  'GA-MuWCommaLambdaCMAFltVecOp' replacement strategy and the
+  'GA-MutationCMAFltVecOp' mutation. See sample configuration file
+  'maxfctfloat-cmaes.conf' of the maxfctfloat example for an usage
+  illustration.
+
+- Improved replacement strategy operators                               (CG)
+
+  NSGA2Op, MuCommaLambdaOp and MuPlusLambdaOp replacement strategy
+  operators have been improved to be used without evaluation operators in
+  the breeder tree. This will allow to use these replacement strategy
+  operators with special evaluation operators that can't be in a breeder
+  tree, such the ones of Distributed BEAGLE or the co-evolution framework.
+  
+- RandomizerNR class removed                                            (CG)
+
+  Due to some concerns on the licensing policies of the code presented in
+  the book "Numerical Recipes in C", the random number generator class
+  RandomizerNR (which correspond to the routine rand1 of NR book) has been
+  removed.
+
+- Improved float vector blend crossover (BLX-alpha)                     (CG)
+
+  Blend crossover for float GA and paired ES has been updated to be conform
+  to BLX-alpha crossover of Eshelman and Schaffer.
+
+- Per-value range limits in GA framework                      (JS + CG + DS)
+
+  Float GA and paired ES now includes a range limit for each parameters
+  composing the individuals, instead of a global minimum and maximum.
+  (Thanks to Jim Shepherd for the code and David Stocks for the suggestion)
+
+- GA individual initialization operations limited to one genotype       (CG)
+
+  To ease the use of the GA framework, initialization operators are now
+  limited to generate individual with one genotype (bit string, 
+  float vector or ES-pair vector). GA examples have been updated 
+  accordingly.
+  
+- New Matrix and Vector classes for basic numerical computations        (CG)
+
+  New classes Matrix and Vector are added with support for basic linear
+  algebra operations plus some special operations for the computation of
+  matrix inverse, determinants, and eigenvalues/eigenvector.
+
+- Bug fix in the autoconf configuration of all examples            (MD + CG)
+
+  (Thanks to Marc Dubreuil)
+
+- Minor bug correction for compiling full debug                         (CG)
+
+  Small bug fix at line 185 of file HierarchicalFairCompetitionOp.cpp to
+  allow compilation in full debug mode. (Thanks to David Stocks)
+
+- Changes in log outputs given by the evolver                           (CG)
+
+  Log outputs given by the evolver such as "Evolving the 1st deme for
+  generation 6" have been changed to avoid writing the generation
+  number. This change is necessary as there was confusion about generation
+  number given by the evolver vs the statistics for Distributed BEAGLE
+  applications.
+
+- Primitive usage statistics operator                              (MW + CG)
+
+  Operator named GP::PrimitiveUsageStatsOp that compute usage statistics
+  of each primitives in GP trees and display the results in the logs.
+  (Thanks to Matthew Walker)
+
+
 2.1.5:                                                          (03/08/2004)
 
-- Re-writting of hierachical fair competition operator                  (CG)
+- Re-writing of hierarchical fair competition operator                  (CG)
 
   The HFC migration operator has been rewritten in order to use adaptive
   fitness thresholds to migrate individuals from one deme to another,
-  instead of using inconditional migration policy.
+  instead of using unconditional migration policy.
 
 - Major change in deme migration mechanism                              (CG)
 
@@ -29,7 +115,7 @@ Open BEAGLE Change Log
 
 - Bug fix in GA::BitString::convertGray2Bin                             (MF)
 
-  Bug fix in computation for the conversion of gray code to binary code.
+  Bug fix in computation for the conversion of Gray code to binary code.
   (Thanks to Michel Fortin and Leila Dridi)
 
 - Bug fix in statistics computation operator                            (CG)
@@ -39,7 +125,7 @@ Open BEAGLE Change Log
   assumption on the order of the demes. This fix is necessary as
   Distributed BEAGLE server send demes out-of-order to evolver clients. 
 
-- Genotype/phenotype distance mesure methods                            (CG)
+- Genotype/phenotype distance measure methods                           (CG)
 
   Two methods have been added to Beagle::Individual to compute distance
   between two individuals in genotype and phenotype space:
@@ -278,7 +364,7 @@ Open BEAGLE Change Log
 
   Solution and project files for MS Visual Studio .NET are now generated
   using version 2003, in opposition to version 2002 which was used
-  previously. Forward compatibility is not a practice at Microsoft, so
+  previously. Forward compatibility is not a practise at Microsoft, so
   you probably need to pass to 2003 to use the solution and project files
   provided. But, it is still possible to regenerate these files for
   VS.NET 2002. Sorry for the problems that this might cause to Windows

@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::MutationESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #include "beagle/GA.hpp"
@@ -71,7 +71,7 @@ void GA::MutationESVecOp::initialize(System& ioSystem)
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
     mMutationProba = castHandleT<Float>(ioSystem.getRegister()[mMutationPbName]);
   } else {
-    mMutationProba = new Float(float(1.0));
+    mMutationProba = new Float(1.0f);
     Register::Description lDescription(
       "Individual ES mutation prob.",
       "Float",
@@ -82,16 +82,52 @@ void GA::MutationESVecOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered(mMinStrategyName)) {
-    mMinStrategy = castHandleT<Float>(ioSystem.getRegister()[mMinStrategyName]);
+    mMinStrategy = castHandleT<Double>(ioSystem.getRegister()[mMinStrategyName]);
   } else {
-    mMinStrategy = new Float(float(0.01));
+    mMinStrategy = new Double(0.01);
     Register::Description lDescription(
       "Minimum strategy parameter",
-      "Float",
+      "Double",
       "0.01",
       "Minimum mutation strategy parameter allowed."
     );
     ioSystem.getRegister().addEntry(mMinStrategyName, mMinStrategy, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("es.value.max")) {
+    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.max"]);
+  } else {
+    mMaxValue = new Vector(1,DBL_MAX);
+    std::ostringstream lOSS;
+    lOSS << "ES vector maximum values. This can be a scalar, which limit the values for all ES, ";
+    lOSS << "or a vector which limit the values individually. If the maximum value vector size is ";
+    lOSS << "smaller than the ES vector size, the limit used for the last values of the ES vector ";
+    lOSS << "is equal to the last value of the maximum value vector.";
+    Register::Description lDescription(
+      "Maximum ES vector values",
+      "Vector",
+      dbl2str(DBL_MAX),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("es.value.max", mMaxValue, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("es.value.min")) {
+    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.min"]);
+  } else {
+    mMinValue = new Vector(1,DBL_MIN);
+    std::ostringstream lOSS;
+    lOSS << "ES vector minimum values. This can be a scalar, which limit the values for all ES, ";
+    lOSS << "or a vector which limit the values individually. If the minimum value vector size is ";
+    lOSS << "smaller than the ES vector size, the limit used for the last values of the ES vector ";
+    lOSS << "is equal to the last value of the minimum value vector.";
+    Register::Description lDescription(
+      "Minimum ES vector values",
+      "Vector",
+      dbl2str(DBL_MIN),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("es.value.min", mMinValue, lDescription);
   }
 }
 
@@ -125,17 +161,21 @@ bool GA::MutationESVecOp::mutate(Beagle::Individual& ioIndividual, Context& ioCo
       std::string("The ES vector before mutation: ")+lVector->serialize()
     );
 
-    float lT      = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
-    float lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());
-    float lN      = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
+    const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
+    const double lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());
+    const double lN = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
+    const double lMinStrategy = mMinStrategy->getWrappedValue();
     for(unsigned int j=0; j<lVector->size(); j++) {
-      float lNi = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
+      const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+      const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+      const double lNi = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
         
       (*lVector)[j].mStrategy *= std::exp((lTPrime * lN) + (lT * lNi));
-      if((*lVector)[j].mStrategy < mMinStrategy->getWrappedValue())
-        (*lVector)[j].mStrategy = mMinStrategy->getWrappedValue();
+      if((*lVector)[j].mStrategy < lMinStrategy) (*lVector)[j].mStrategy = lMinStrategy;
       (*lVector)[j].mValue += (*lVector)[j].mStrategy * lNi;
-
+      if((*lVector)[j].mValue > lMaxVal) (*lVector)[j].mValue = lMaxVal;
+      if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;
+      
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "mutation", "Beagle::GA::MutationESVecOp",

@@ -29,8 +29,8 @@
  *  \brief  Source code of class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/26 19:04:58 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -52,47 +52,11 @@ NSGA2Op::NSGA2Op(std::string inName) :
 
 
 /*!
- *  \brief Evaluate crowding distance of a pool of individuals.
- *  \param outDistances Evaluated crowding distance and associated indexes.
- *  \param inIndividualPool Pool of individuals to evaluate distance on.
+ *  \brief Apply NSGA2 multiobjective selection operator as a replacement strategy.
+ *  \param ioDeme Deme on which selection operator is applied.
+ *  \param ioContext Evolutionary context.
  */
-void NSGA2Op::evalCrowdingDistance(std::vector< std::pair<double,unsigned int> >& outDistances,
-                                   const Individual::Bag& inIndividualPool) const
-{
-  outDistances.clear();
-  if(inIndividualPool.size() == 0) return;
-  outDistances.resize(inIndividualPool.size());
-  std::vector< CrowdingPair > lCrowdingSet(inIndividualPool.size());
-  for(unsigned int i=0; i<inIndividualPool.size(); ++i) {
-    outDistances[i].first = 0.0;
-    outDistances[i].second = i;
-    lCrowdingSet[i].first = i;
-    lCrowdingSet[i].second = castHandleT<FitnessMultiObj>(inIndividualPool[i]->getFitness());
-  }
-  unsigned int lNumberObjectives = lCrowdingSet.back().second->size();
-  std::vector<float> lScalingFactors = lCrowdingSet.back().second->getScalingFactors();
-  for(unsigned int j=0; j<lNumberObjectives; ++j) {
-    std::sort(lCrowdingSet.begin(), lCrowdingSet.end(), IsLessCrowdingPairPredicate(j));
-    outDistances[lCrowdingSet.front().first].first = DBL_MAX;
-    outDistances[lCrowdingSet.back().first].first  = DBL_MAX;
-    for(unsigned int k=1; k<(lCrowdingSet.size()-1); ++k) {
-      if(outDistances[lCrowdingSet[k].first].first < DBL_MAX) {
-        double lNeighborDist = (*lCrowdingSet[k+1].second)[j] - (*lCrowdingSet[k-1].second)[j];
-        outDistances[lCrowdingSet[k].first].first += (lNeighborDist * lScalingFactors[j]);
-      }
-    }
-  }
-  std::sort(outDistances.begin(), outDistances.end(),
-            std::greater< std::pair<double,unsigned int> >());
-}
-
-
-/*!
- *  \brief Apply the NSGA2 multiobjective selection operation on a deme in the given context.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
- */
-void NSGA2Op::operate(Deme& ioDeme, Context& ioContext)
+void NSGA2Op::applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext)
 {
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
@@ -161,6 +125,126 @@ void NSGA2Op::operate(Deme& ioDeme, Context& ioContext)
   for(unsigned int m=0; lIndexDeme<ioDeme.size(); ++m) {
     ioDeme[lIndexDeme++] = lLastFrontIndiv[lDistances[m].second];
   }
+}
+
+
+/*!
+ *  \brief Apply NSGA2 multiobjective selection operator as a standard operator.
+ *  \param ioDeme Deme on which selection operator is applied.
+ *  \param ioContext Evolutionary context.
+ */
+void NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
+{
+  // Fast non-dominated sorting, followed by insertion of the first Pareto fronts.
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "replacement-strategy", "Beagle::NSGA2Op",
+    "Applying fast non-dominated sorting on the whole population"
+  );
+  std::vector< std::vector<unsigned int> > lParetoFronts;
+  const unsigned int lDesiredPopSize = (*mPopSize)[ioContext.getDemeIndex()];
+  Individual::Bag lSortedPop(ioDeme);
+  sortFastND(lParetoFronts, lDesiredPopSize, lSortedPop, ioContext);
+  unsigned int lIndexDeme=0;
+  for(unsigned int j=0; j<(lParetoFronts.size()-1); ++j) {
+    for(unsigned int k=0; k<lParetoFronts[j].size(); ++k) {
+      ioDeme[lIndexDeme++] = lSortedPop[lParetoFronts[j][k]];
+    }
+  }
+
+  // Insertion of the last Pareto front, using crowding distance
+  Individual::Bag lLastFrontIndiv;
+  for(unsigned int l=0; l<lParetoFronts.back().size(); ++l) {
+    lLastFrontIndiv.push_back(lSortedPop[lParetoFronts.back()[l]]);
+  }
+  std::vector< std::pair<double,unsigned int> > lDistances;
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "replacement-strategy", "Beagle::NSGA2Op",
+    std::string("Computing crowding distance on the ")+uint2ordinal(lParetoFronts.size())+
+    std::string(" Pareto front, which is made of ")+uint2str(lParetoFronts.back().size())+
+    " individuals"
+  );
+  evalCrowdingDistance(lDistances, lLastFrontIndiv);
+  for(unsigned int m=0; lIndexDeme<lDesiredPopSize; ++m) {
+    ioDeme[lIndexDeme++] = lLastFrontIndiv[lDistances[m].second];
+  }
+  ioDeme.resize(lDesiredPopSize);
+}
+
+
+/*!
+ *  \brief Evaluate crowding distance of a pool of individuals.
+ *  \param outDistances Evaluated crowding distance and associated indexes.
+ *  \param inIndividualPool Pool of individuals to evaluate distance on.
+ */
+void NSGA2Op::evalCrowdingDistance(std::vector< std::pair<double,unsigned int> >& outDistances,
+                                   const Individual::Bag& inIndividualPool) const
+{
+  outDistances.clear();
+  if(inIndividualPool.size() == 0) return;
+  outDistances.resize(inIndividualPool.size());
+  std::vector< CrowdingPair > lCrowdingSet(inIndividualPool.size());
+  for(unsigned int i=0; i<inIndividualPool.size(); ++i) {
+    outDistances[i].first = 0.0;
+    outDistances[i].second = i;
+    lCrowdingSet[i].first = i;
+    lCrowdingSet[i].second = castHandleT<FitnessMultiObj>(inIndividualPool[i]->getFitness());
+  }
+  unsigned int lNumberObjectives = lCrowdingSet.back().second->size();
+  std::vector<float> lScalingFactors = lCrowdingSet.back().second->getScalingFactors();
+  for(unsigned int j=0; j<lNumberObjectives; ++j) {
+    std::sort(lCrowdingSet.begin(), lCrowdingSet.end(), IsLessCrowdingPairPredicate(j));
+    outDistances[lCrowdingSet.front().first].first = DBL_MAX;
+    outDistances[lCrowdingSet.back().first].first  = DBL_MAX;
+    for(unsigned int k=1; k<(lCrowdingSet.size()-1); ++k) {
+      if(outDistances[lCrowdingSet[k].first].first < DBL_MAX) {
+        double lNeighborDist = (*lCrowdingSet[k+1].second)[j] - (*lCrowdingSet[k-1].second)[j];
+        outDistances[lCrowdingSet[k].first].first += (lNeighborDist * lScalingFactors[j]);
+      }
+    }
+  }
+  std::sort(outDistances.begin(), outDistances.end(),
+            std::greater< std::pair<double,unsigned int> >());
+}
+
+/*!
+ *  \brief Initialize the NSGA2 operator.
+ *  \param ioSystem Reference to the system to use for the initialization.
+ */
+void NSGA2Op::initialize(System& ioSystem)
+{
+  ReplacementStrategyOp::initialize(ioSystem);
+
+  if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+  } else {
+    mPopSize = new IntegerVector(1,100);
+    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
+    lLongDescrip += "deme.";
+    Register::Description lDescription(
+      "Vivarium and demes sizes",
+      "IntegerVector",
+      "100",
+      lLongDescrip
+    );
+    ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
+  }
+}
+
+
+/*!
+ *  \brief Apply the NSGA2 multiobjective selection operation on a deme in the given context.
+ *  \param ioDeme Reference to the deme on which the operation takes place.
+ *  \param ioContext Evolutionary context of the operation.
+ */
+void NSGA2Op::operate(Deme& ioDeme, Context& ioContext)
+{
+  if(getRootNode()==NULL) applyAsStandardOperator(ioDeme,ioContext);
+  else applyAsReplacementStrategy(ioDeme,ioContext);
 }
 
 

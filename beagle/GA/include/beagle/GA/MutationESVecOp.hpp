@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #ifndef Beagle_GA_MutationESVecOp_hpp
@@ -87,8 +87,11 @@ public:
   virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 
 protected:
-  Float::Handle mMinStrategy;      //!< Minimun strategy parameter value.
-  std::string   mMinStrategyName;  //!< Minimum strategy parameter parameter name.
+
+  Vector::Handle  mMaxValue;           //!< Maximum of ES vector values.
+  Vector::Handle  mMinValue;           //!< Minimum of ES vector values.
+  Double::Handle  mMinStrategy;        //!< Minimun strategy parameter value.
+  std::string     mMinStrategyName;    //!< Minimum strategy parameter parameter name.
   
 };
 

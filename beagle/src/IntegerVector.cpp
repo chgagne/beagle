@@ -29,8 +29,8 @@
  *  \brief  Source code of class IntegerVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/10/23 23:38:13 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -83,8 +83,8 @@ bool IntegerVector::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read the population size from an input stream.
- *  \param inNode XML node from which the population size is read.
+ *  \brief Read the integer vector from XML node.
+ *  \param inNode XML node from which the integer vector is read.
  *  \throw IOException If a reading error occurs.
  */
 void IntegerVector::read(XMLNode::Handle& inNode)
@@ -93,17 +93,21 @@ void IntegerVector::read(XMLNode::Handle& inNode)
     throw Beagle_IOExceptionNodeM(*inNode, "expected string to read integer vector!");
   resize(0);
   std::istringstream lISS(inNode->getValue());
-  do {
+  while(lISS.good()) {
     unsigned int lValue=UINT_MAX;
     lISS >> lValue;
-    if(lValue != UINT_MAX) push_back(lValue);
-  } while(lISS.get() == int('/'));
+    if(lValue==UINT_MAX) break;
+    push_back(lValue);
+    if(lISS.good()==false) break;
+    int lDelim=lISS.get();
+    if((lISS.good()==false) || (lDelim==-1)) break;
+  }
 }
 
 
 /*!
- *  \brief Write the population size into an output stream.
- *  \param ioStreamer XML streamer in which the population size is written.
+ *  \brief Write the integer vector into a XML output stream.
+ *  \param ioStreamer XML streamer in which the integer vector is written.
  */
 void IntegerVector::write(XMLStreamer& ioStreamer) const
 {

@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/10/28 16:50:42 $
  */
 
 /*!
@@ -91,6 +91,7 @@ public:
           unsigned int getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const;
   virtual std::string  getReturnType() const;
   virtual void         getValue(Object& outValue);
+  virtual bool         haveValue() const;
   virtual Handle       giveReference(GP::Context& ioContext);
   virtual bool         isEqual(const Object& inRightObj) const;
   virtual void         initialize(GP::System& ioSystem);
@@ -105,7 +106,7 @@ public:
    *  \param outDatum Result of the execution.
    *  \param ioContext Evolutionary context.
    */
-  virtual void execute(GP::Datum& outDatum, GP::Context& ioContext) =0;
+  virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext) =0;
 
   /*!
    *  \brief Get the name of the primitive.
@@ -145,11 +146,15 @@ protected:
     mNumberArguments = inNumberArguments;
   }
 
-  inline void getArgument(unsigned int inN, GP::Datum& outResult, GP::Context& ioContext);
-  inline void getArguments(GP::Datum outResults[], size_t inSizeTDatum, GP::Context& ioContext);
-  inline void get1stArgument(GP::Datum& outResult, GP::Context& ioContext);
-  inline void get2ndArgument(GP::Datum& outResult, GP::Context& ioContext);
-  inline void get3rdArgument(GP::Datum& outResult, GP::Context& ioContext);
+  inline void getArgument(unsigned int inN,
+                          Beagle::GP::Datum& outResult,
+                          Beagle::GP::Context& ioContext);
+  inline void getArguments(Beagle::GP::Datum outResults[],
+                           size_t inSizeTDatum,
+                           Beagle::GP::Context& ioContext);
+  inline void get1stArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
+  inline void get2ndArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
+  inline void get3rdArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
 
 private:
   std::string  mName;             //!< Name of the primitive.

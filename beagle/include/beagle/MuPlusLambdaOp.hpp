@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MuPlusLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/27 00:05:02 $
  */
 
  
@@ -79,7 +79,7 @@ public:
   typedef ContainerT<MuPlusLambdaOp,ReplacementStrategyOp::Bag>
           Bag;
 
-           MuPlusLambdaOp(std::string inLMRatioName="ec.mulambda.ratio",
+  explicit MuPlusLambdaOp(std::string inLMRatioName="ec.mulambda.ratio",
                           std::string inName="MuPlusLambdaOp");
   virtual ~MuPlusLambdaOp() { }
 

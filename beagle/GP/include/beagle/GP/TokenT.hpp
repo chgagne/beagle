@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::TokenT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/28 16:50:42 $
  */
 
 /*!
@@ -93,7 +93,8 @@ public:
 
   virtual std::string getReturnType() const;
   virtual void        getValue(Object& outValue);
-  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
+  virtual void        execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
+  virtual bool        haveValue() const;
   virtual void        setValue(const Object& inValue);
 
   /*!
@@ -193,6 +194,17 @@ void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Co
 {
   T& lResult = castObjectT<T&>(outResult);
   lResult = mToken;
+}
+
+
+/*!
+ *  \brief Return whether token primitive have value.
+ *  \return Always true.
+ */
+template <class T>
+bool Beagle::GP::TokenT<T>::haveValue() const
+{
+  return true;
 }
 
 

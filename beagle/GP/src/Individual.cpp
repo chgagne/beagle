@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/08/23 05:06:27 $
  */
 
 #include "beagle/GP.hpp"
@@ -80,7 +80,7 @@ GP::Individual::Individual(GP::Tree::Alloc::Handle inGenotypeAlloc,
 void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 {
   Beagle_AssertM(&ioContext.getIndividual() == this);
-  if(empty()) throw Beagle_ObjectExceptionM("Could not interpret, individual got no trees!");
+  if(empty()) throw Beagle_ObjectExceptionM("Could not interpret, individual has no trees!");
   if((*this)[0]->empty()) throw Beagle_ObjectExceptionM("Could not interpret, tree is empty!");
   Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
   unsigned int lOldTreeIndex  = ioContext.getGenotypeIndex();

@@ -29,8 +29,8 @@
  *  \brief  Definition of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/25 20:45:32 $
  */
 
 #ifndef Beagle_Map_hpp
@@ -61,8 +61,7 @@ namespace Beagle {
  *  \ingroup OOF
  *  \ingroup DataStruct
  */
-class Map : public Object,
-            public std::map<std::string,Object::Handle> {
+class Map : public Object, public std::map<std::string,Object::Handle> {
 
 public:
 

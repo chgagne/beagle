@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GA::FloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/01 23:58:58 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 /*!
@@ -52,6 +52,7 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Genotype.hpp"
+#include "beagle/Vector.hpp"
 
 
 namespace Beagle {
@@ -63,7 +64,7 @@ namespace GA {
  *  \ingroup GAF
  *  \ingroup GAFV
  */
-class FloatVector : public Genotype, public std::vector<float> {
+class FloatVector : public Genotype, public std::vector<double> {
 
 public:
 
@@ -85,7 +86,7 @@ public:
   virtual bool         isLess(const Object& inRightObj) const;
   virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
   virtual void         write(XMLStreamer& ioStreamer) const;
-
+  
 };
 
 }

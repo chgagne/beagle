@@ -29,12 +29,13 @@
  *  \brief  Source code of class RandomShuffleDemeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2004/07/01 23:59:01 $
+ *  $Revision: 1.2 $
+ *  $Date: 2004/08/24 19:23:49 $
  */
 
 #include "beagle/Beagle.hpp"
 
+#include <algorithm>
 #include <fstream>
 
 using namespace Beagle;

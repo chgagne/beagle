@@ -29,8 +29,8 @@
  *  \brief  Implementation of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/08/24 19:23:48 $
  */
 
 #include "beagle/GP.hpp"
@@ -121,6 +121,16 @@ void GP::Primitive::getValue(Object& outValue)
 GP::Primitive::Handle GP::Primitive::giveReference(GP::Context& ioContext)
 {
   return GP::Primitive::Handle(this);
+}
+
+
+/*!
+ *  \brief Return whether primitive's getValue and setValue are effective.
+ *  \return True if getValue/setValue method are effective, false if not.
+ */
+bool GP::Primitive::haveValue() const
+{
+  return false;
 }
 
 

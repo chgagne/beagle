@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the Knapsack problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/26 19:06:23 $
  */
 
 #include "beagle/GA.hpp"
@@ -59,8 +59,8 @@ int main(int argc, char** argv) {
     // 2. Build evaluation operator.
     KnapsackEvalOp::Handle lEvalOp = new KnapsackEvalOp;
     // 3. Instanciate the evolver.
-    IntegerVector lEncoding(1, 24);
-    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lEncoding);
+    const unsigned int lNumberOfBits=24;
+    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lNumberOfBits);
     // 4. Initialize the vivarium with bitstring and MOEA fitness allocators
     GA::BitString::Alloc::Handle lBSAlloc = new GA::BitString::Alloc;
     FitnessMultiObj::Alloc::Handle lFitnessAlloc = new FitnessMultiObj::Alloc;

@@ -7,6 +7,7 @@ CrossoverOnePointBitStrOp.hpp \
 CrossoverOnePointESVecOp.hpp \
 CrossoverOnePointFltVecOp.hpp \
 CrossoverOnePointOpT.hpp \
+CrossoverSBXFltVecOp.hpp \
 CrossoverTwoPointsBitStrOp.hpp \
 CrossoverTwoPointsESVecOp.hpp \
 CrossoverTwoPointsFltVecOp.hpp \
@@ -23,10 +24,8 @@ FloatVector.hpp \
 InitBitStrOp.hpp \
 InitESVecOp.hpp \
 InitFltVecOp.hpp \
+MutationCMAFltVecOp.hpp \
 MutationESVecOp.hpp \
 MutationFlipBitStrOp.hpp \
-MutationGaussianFltVecOp.hpp 
-
-
-
-
+MutationGaussianFltVecOp.hpp \
+MuWCommaLambdaCMAFltVecOp.hpp

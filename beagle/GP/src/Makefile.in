@@ -169,6 +169,7 @@ Or.cpp \
 Primitive.cpp \
 PrimitiveSet.cpp \
 PrimitiveSuperSet.cpp \
+PrimitiveUsageStatsOp.cpp \
 Sin.cpp \
 StatsCalcFitnessKozaOp.cpp \
 StatsCalcFitnessSimpleOp.cpp \
@@ -196,9 +197,9 @@ am_libbeagle_GP_la_OBJECTS = And.lo Cos.lo CrossoverOp.lo \
 	MutationSwapConstrainedOp.lo MutationSwapOp.lo \
 	MutationSwapSubtreeConstrainedOp.lo MutationSwapSubtreeOp.lo \
 	Nand.lo Nor.lo Not.lo Or.lo Primitive.lo PrimitiveSet.lo \
-	PrimitiveSuperSet.lo Sin.lo StatsCalcFitnessKozaOp.lo \
-	StatsCalcFitnessSimpleOp.lo System.lo TermMaxHitsOp.lo Tree.lo \
-	Vivarium.lo Xor.lo
+	PrimitiveSuperSet.lo PrimitiveUsageStatsOp.lo Sin.lo \
+	StatsCalcFitnessKozaOp.lo StatsCalcFitnessSimpleOp.lo System.lo \
+	TermMaxHitsOp.lo Tree.lo Vivarium.lo Xor.lo
 libbeagle_GP_la_OBJECTS = $(am_libbeagle_GP_la_OBJECTS)
 
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I$(top_builddir)/config
@@ -231,6 +232,7 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/Primitive.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/PrimitiveSet.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/PrimitiveSuperSet.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/PrimitiveUsageStatsOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Sin.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/StatsCalcFitnessKozaOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/StatsCalcFitnessSimpleOp.Plo \
@@ -328,6 +330,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Primitive.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/PrimitiveSet.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/PrimitiveSuperSet.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/PrimitiveUsageStatsOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Sin.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StatsCalcFitnessKozaOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StatsCalcFitnessSimpleOp.Plo@am__quote@

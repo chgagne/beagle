@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::MutationGaussianFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.11 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #include "beagle/GA.hpp"
@@ -78,7 +78,7 @@ void GA::MutationGaussianFltVecOp::initialize(System& ioSystem)
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
     mMutationProba = castHandleT<Float>(ioSystem.getRegister()[mMutationPbName]);
   } else {
-    mMutationProba = new Float(float(1.0));
+    mMutationProba = new Float(1.0f);
     Register::Description lDescription(
       "Indiv. Gaussian mutation prob.",
       "Float",
@@ -91,7 +91,7 @@ void GA::MutationGaussianFltVecOp::initialize(System& ioSystem)
   if(ioSystem.getRegister().isRegistered(mMutateFloatPbName)) {
     mMutateFloatPb = castHandleT<Float>(ioSystem.getRegister()[mMutateFloatPbName]);
   } else {
-    mMutateFloatPb = new Float(float(0.1));
+    mMutateFloatPb = new Float(0.1f);
     Register::Description lDescription(
       "Value's Gaussian mutation prob.",
       "Float",
@@ -102,12 +102,12 @@ void GA::MutationGaussianFltVecOp::initialize(System& ioSystem)
   }
   
   if(ioSystem.getRegister().isRegistered(mMutateGaussMuName)) {
-    mMutateGaussMu = castHandleT<Float>(ioSystem.getRegister()[mMutateGaussMuName]);
+    mMutateGaussMu = castHandleT<Double>(ioSystem.getRegister()[mMutateGaussMuName]);
   } else {
-    mMutateGaussMu = new Float(float(0.0));
+    mMutateGaussMu = new Double(0.0);
     Register::Description lDescription(
       "Gaussian mutation mean",
-      "Float",
+      "Double",
       "0.0",
       "Mean of values added to real-values vector numbers at each Gaussian mutation."
     );
@@ -115,12 +115,12 @@ void GA::MutationGaussianFltVecOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered(mMutateGaussSigmaName)) {
-    mMutateGaussSigma = castHandleT<Float>(ioSystem.getRegister()[mMutateGaussSigmaName]);
+    mMutateGaussSigma = castHandleT<Double>(ioSystem.getRegister()[mMutateGaussSigmaName]);
   } else {
-    mMutateGaussSigma = new Float(float(0.1));
+    mMutateGaussSigma = new Double(0.1);
     Register::Description lDescription(
       "Gaussian mutation std deviation",
-      "Float",
+      "Double",
       "0.1",
       "Standard deviation of values added to real-values vector numbers at each Gaussian mutation."
     );
@@ -128,29 +128,43 @@ void GA::MutationGaussianFltVecOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("ga.float.maxvalue")) {
-    mFloatsValueMax = castHandleT<Float>(ioSystem.getRegister()["ga.float.maxvalue"]);
+    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["ga.float.maxvalue"]);
   } else {
-    mFloatsValueMax = new Float(float(FLT_MAX));
+    mMaxValue = new Vector(1,DBL_MAX);
+    std::ostringstream lOSS;
+    lOSS << "Maximum values assigned to vector's floats. ";
+    lOSS << "Value can be a scalar, which limit the value for all float ";
+    lOSS << "vector parameters, or a vector which limit the value for the parameters ";
+    lOSS << "individually. If the maximum value is smaller than the ";
+    lOSS << "float vector size, the limit used for the last values of the float vector ";
+    lOSS << "is equal to the last value of the maximum value vector.";
     Register::Description lDescription(
-      "Maximum number value in vectors",
-      "Float",
-      dbl2str(FLT_MAX),
-      "Maximum value of real numbers in the genotype float vectors."
+      "Maximum vector values",
+      "Vector",
+      dbl2str(DBL_MAX),
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry("ga.float.maxvalue", mFloatsValueMax, lDescription);
+    ioSystem.getRegister().addEntry("ga.float.maxvalue", mMaxValue, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("ga.float.minvalue")) {
-    mFloatsValueMin = castHandleT<Float>(ioSystem.getRegister()["ga.float.minvalue"]);
+    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["ga.float.minvalue"]);
   } else {
-    mFloatsValueMin = new Float(float(FLT_MIN));
+    mMinValue = new Vector(1,DBL_MIN);
+    std::ostringstream lOSS;
+    lOSS << "Minimum  values assigned to vector's floats. ";
+    lOSS << "Value can be a scalar, which limit the value for all float ";
+    lOSS << "vector parameters, or a vector which limit the value for the parameters ";
+    lOSS << "individually. If the minimum value is smaller than the ";
+    lOSS << "float vector size, the limit used for the last values of the float vector ";
+    lOSS << "is equal to the last value of the minimum value vector.";
     Register::Description lDescription(
-      "Minimum number value in vectors",
-      "Float",
-      dbl2str(FLT_MIN),
-      "Minimum value of real numbers in the genotype float vectors."
+      "Minimum values",
+      "Vector",
+      dbl2str(DBL_MIN),
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry("ga.float.minvalue", mFloatsValueMin, lDescription);
+    ioSystem.getRegister().addEntry("ga.float.minvalue", mMinValue, lDescription);
   }
 }
 
@@ -188,15 +202,17 @@ bool GA::MutationGaussianFltVecOp::mutate(Beagle::Individual& ioIndividual, Cont
       std::string("The float vector before GA Gaussian mutation: ")+lVector->serialize()
     );   
     for(unsigned int j=0; j<lVector->size(); j++) {
-      double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
+      const double lGaussMu = mMutateGaussMu->getWrappedValue();
+      const double lGaussSigma = mMutateGaussSigma->getWrappedValue();
+      const float lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
       if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
-        float lMValue = ioContext.getSystem().getRandomizer().rollGaussian(
-                          mMutateGaussMu->getWrappedValue(), mMutateGaussSigma->getWrappedValue());
+        const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+        const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+        const double lMValue =
+          ioContext.getSystem().getRandomizer().rollGaussian(lGaussMu,lGaussSigma);
         (*lVector)[j] += lMValue;
-        if((*lVector)[j] > mFloatsValueMax->getWrappedValue())
-          (*lVector)[j] = mFloatsValueMax->getWrappedValue();
-        if((*lVector)[j] < mFloatsValueMin->getWrappedValue())
-          (*lVector)[j] = mFloatsValueMin->getWrappedValue();
+        if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;
+        if((*lVector)[j] < lMinVal) (*lVector)[j] = lMinVal;
         lMutated = true;
         Beagle_LogDebugM(
           ioContext.getSystem().getLogger(),

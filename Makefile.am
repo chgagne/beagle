@@ -44,6 +44,7 @@ examples/Coev/coev_symbreg/bootstrap \
 examples/Coev/coev_symbreg/configure \
 examples/Coev/coev_symbreg/configure.in \
 examples/Coev/coev_symbreg/Makefile.am \
+examples/Coev/coev_symbreg/Makefile.cvs \
 examples/Coev/coev_symbreg/Makefile.in \
 examples/Coev/coev_symbreg/AUTHORS \
 examples/Coev/coev_symbreg/COPYING \
@@ -82,6 +83,7 @@ examples/Coev/ipd/bootstrap \
 examples/Coev/ipd/configure \
 examples/Coev/ipd/configure.in \
 examples/Coev/ipd/Makefile.am \
+examples/Coev/ipd/Makefile.cvs \
 examples/Coev/ipd/Makefile.in \
 examples/Coev/ipd/AUTHORS \
 examples/Coev/ipd/COPYING \
@@ -114,6 +116,7 @@ examples/GA/knapsack/bootstrap \
 examples/GA/knapsack/configure \
 examples/GA/knapsack/configure.in \
 examples/GA/knapsack/Makefile.am \
+examples/GA/knapsack/Makefile.cvs \
 examples/GA/knapsack/Makefile.in \
 examples/GA/knapsack/AUTHORS \
 examples/GA/knapsack/COPYING \
@@ -136,6 +139,7 @@ examples/GA/knapsack/knapsack/KnapsackMain.cpp \
 examples/GA/knapsack/knapsack/knapsack.conf \
 examples/GA/knapsack/knapsack/knapsack-npga2.conf \
 examples/GA/knapsack/knapsack/knapsack-nsga2.conf \
+examples/GA/knapsack/knapsack/knapsack-nsga2-non-breeder.conf \
 examples/GA/knapsack/MSVCPP/knapsack.sln \
 examples/GA/knapsack/MSVCPP/knapsack.suo \
 examples/GA/knapsack/MSVCPP/knapsack/knapsack.vcproj \
@@ -145,6 +149,7 @@ examples/GA/maxfct/bootstrap \
 examples/GA/maxfct/configure \
 examples/GA/maxfct/configure.in \
 examples/GA/maxfct/Makefile.am \
+examples/GA/maxfct/Makefile.cvs \
 examples/GA/maxfct/Makefile.in \
 examples/GA/maxfct/AUTHORS \
 examples/GA/maxfct/COPYING \
@@ -176,6 +181,7 @@ examples/GA/maxfctes/bootstrap \
 examples/GA/maxfctes/configure \
 examples/GA/maxfctes/configure.in \
 examples/GA/maxfctes/Makefile.am \
+examples/GA/maxfctes/Makefile.cvs \
 examples/GA/maxfctes/Makefile.in \
 examples/GA/maxfctes/AUTHORS \
 examples/GA/maxfctes/COPYING \
@@ -196,6 +202,10 @@ examples/GA/maxfctes/maxfctes/MaxFctESEvalOp.cpp \
 examples/GA/maxfctes/maxfctes/MaxFctESEvalOp.hpp \
 examples/GA/maxfctes/maxfctes/MaxFctESMain.cpp \
 examples/GA/maxfctes/maxfctes/maxfctes.conf \
+examples/GA/maxfctes/maxfctes/maxfctes-comma.conf \
+examples/GA/maxfctes/maxfctes/maxfctes-plus.conf \
+examples/GA/maxfctes/maxfctes/maxfctes-comma-non-breeder.conf \
+examples/GA/maxfctes/maxfctes/maxfctes-plus-non-breeder.conf \
 examples/GA/maxfctes/MSVCPP/maxfctes.sln \
 examples/GA/maxfctes/MSVCPP/maxfctes.suo \
 examples/GA/maxfctes/MSVCPP/maxfctes/maxfctes.vcproj \
@@ -205,6 +215,7 @@ examples/GA/maxfctfloat/bootstrap \
 examples/GA/maxfctfloat/configure \
 examples/GA/maxfctfloat/configure.in \
 examples/GA/maxfctfloat/Makefile.am \
+examples/GA/maxfctfloat/Makefile.cvs \
 examples/GA/maxfctfloat/Makefile.in \
 examples/GA/maxfctfloat/AUTHORS \
 examples/GA/maxfctfloat/COPYING \
@@ -225,7 +236,10 @@ examples/GA/maxfctfloat/maxfctfloat/MaxFctFloatEvalOp.cpp \
 examples/GA/maxfctfloat/maxfctfloat/MaxFctFloatEvalOp.hpp \
 examples/GA/maxfctfloat/maxfctfloat/MaxFctFloatMain.cpp \
 examples/GA/maxfctfloat/maxfctfloat/maxfctfloat.conf \
+examples/GA/maxfctfloat/maxfctfloat/maxfctfloat-cmaes.conf \
+examples/GA/maxfctfloat/maxfctfloat/maxfctfloat-cmaes-non-breeder.conf \
 examples/GA/maxfctfloat/maxfctfloat/maxfctfloat-generational.conf \
+examples/GA/maxfctfloat/maxfctfloat/maxfctfloat-sbx.conf \
 examples/GA/maxfctfloat/maxfctfloat/maxfctfloat-steadystate.conf \
 examples/GA/maxfctfloat/MSVCPP/maxfctfloat.sln \
 examples/GA/maxfctfloat/MSVCPP/maxfctfloat.suo \
@@ -236,6 +250,7 @@ examples/GA/onemax/bootstrap \
 examples/GA/onemax/configure \
 examples/GA/onemax/configure.in \
 examples/GA/onemax/Makefile.am \
+examples/GA/onemax/Makefile.cvs \
 examples/GA/onemax/Makefile.in \
 examples/GA/onemax/AUTHORS \
 examples/GA/onemax/COPYING \
@@ -267,6 +282,7 @@ examples/GA/zeromin/bootstrap \
 examples/GA/zeromin/configure \
 examples/GA/zeromin/configure.in \
 examples/GA/zeromin/Makefile.am \
+examples/GA/zeromin/Makefile.cvs \
 examples/GA/zeromin/Makefile.in \
 examples/GA/zeromin/AUTHORS \
 examples/GA/zeromin/COPYING \
@@ -298,6 +314,7 @@ examples/GP/symbreg/bootstrap \
 examples/GP/symbreg/configure \
 examples/GP/symbreg/configure.in \
 examples/GP/symbreg/Makefile.am \
+examples/GP/symbreg/Makefile.cvs \
 examples/GP/symbreg/Makefile.in \
 examples/GP/symbreg/AUTHORS \
 examples/GP/symbreg/COPYING \
@@ -330,6 +347,7 @@ examples/GP/parity/bootstrap \
 examples/GP/parity/configure \
 examples/GP/parity/configure.in \
 examples/GP/parity/Makefile.am \
+examples/GP/parity/Makefile.cvs \
 examples/GP/parity/Makefile.in \
 examples/GP/parity/AUTHORS \
 examples/GP/parity/COPYING \
@@ -361,6 +379,7 @@ examples/GP/spambase/bootstrap \
 examples/GP/spambase/configure \
 examples/GP/spambase/configure.in \
 examples/GP/spambase/Makefile.am \
+examples/GP/spambase/Makefile.cvs \
 examples/GP/spambase/Makefile.in \
 examples/GP/spambase/AUTHORS \
 examples/GP/spambase/COPYING \

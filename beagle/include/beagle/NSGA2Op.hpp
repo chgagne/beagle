@@ -29,8 +29,8 @@
  *  \brief  Definition of the class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/26 19:04:57 $
  */
 
 
@@ -86,19 +86,23 @@ public:
            NSGA2Op(std::string inName="NSGA2Op");
   virtual ~NSGA2Op() { }
 
+  virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
   virtual void postInit(System& ioSystem);
 
 protected:
 
+  void applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext);
+  void applyAsStandardOperator(Deme& ioDeme, Context& ioContext);
   void evalCrowdingDistance(std::vector< std::pair<double,unsigned int> >& outDistances,
-                            const Individual::Bag& inIndividualPool) const;
-                            
+                            const Individual::Bag& inIndividualPool) const;                            
   void sortFastND(std::vector< std::vector<unsigned int> >& outParetoFronts,
                   unsigned int inSortStop,
                   const Individual::Bag& inIndividualPool,
                   Context& ioContext) const;
 
+  IntegerVector::Handle mPopSize;   //!< Population size for the evolution.
+                  
 public:
 
   //! CrowdingPair is used internally in the evalCrowdingDistance method.

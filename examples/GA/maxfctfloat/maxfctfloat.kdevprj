@@ -17,7 +17,7 @@ cflags=
 cppflags=
 cxxflags=\s-O0 -g3 -Wall
 ldadd=
-ldflags=\s\s
+ldflags=\s \s
 libtool_dir=./
 path_to_bin_program=maxfctfloat
 
@@ -37,8 +37,8 @@ project_name=maxfctfloat
 project_type=normal_empty
 short_info=
 sub_dir=maxfctfloat/
-version=2.1.0
-version_control=None
+version=2.2.0
+version_control=CVS
 
 [INSTALL]
 dist=true
@@ -105,7 +105,7 @@ type=DATA
 
 [maxfctfloat/Makefile.am]
 dist=true
-files=maxfctfloat/Makefile.am,maxfctfloat/MaxFctFloatEvalOp.cpp,maxfctfloat/MaxFctFloatEvalOp.hpp,maxfctfloat/MaxFctFloatMain.cpp,maxfctfloat/Makefile.in,maxfctfloat/maxfctfloat.conf,maxfctfloat/maxfctfloat-generational.conf,maxfctfloat/maxfctfloat-steadystate.conf
+files=maxfctfloat/Makefile.am,maxfctfloat/MaxFctFloatEvalOp.cpp,maxfctfloat/MaxFctFloatEvalOp.hpp,maxfctfloat/MaxFctFloatMain.cpp,maxfctfloat/Makefile.in,maxfctfloat/maxfctfloat.conf,maxfctfloat/maxfctfloat-generational.conf,maxfctfloat/maxfctfloat-steadystate.conf,maxfctfloat/maxfctfloat-cmaes.conf,maxfctfloat/maxfctfloat-sbx.conf,maxfctfloat/maxfctfloat-cmaes-non-breeder.conf
 install=false
 install_location=
 sub_dirs=
@@ -143,7 +143,25 @@ type=normal
 sub_dirs=
 type=normal
 
+[maxfctfloat/maxfctfloat-cmaes-non-breeder.conf]
+dist=true
+install=false
+install_location=
+type=DATA
+
+[maxfctfloat/maxfctfloat-cmaes.conf]
+dist=true
+install=false
+install_location=
+type=DATA
+
 [maxfctfloat/maxfctfloat-generational.conf]
+dist=true
+install=false
+install_location=
+type=DATA
+
+[maxfctfloat/maxfctfloat-sbx.conf]
 dist=true
 install=false
 install_location=

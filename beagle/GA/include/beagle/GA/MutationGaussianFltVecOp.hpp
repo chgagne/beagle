@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationGaussianFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #ifndef Beagle_GA_MutationGaussianFltVecOp_hpp
@@ -81,14 +81,15 @@ public:
   virtual void writeContent(XMLStreamer& ioStreamer) const;
 
 protected:
-  Float::Handle mMutateFloatPb;        //!< Single value mutation probability.
-  Float::Handle mMutateGaussMu;        //!< Gaussian mutation mean.
-  Float::Handle mMutateGaussSigma;     //!< Gaussian mutation standard deviation.
-  Float::Handle mFloatsValueMax;       //!< Maximum values of floating-point numbers.
-  Float::Handle mFloatsValueMin;       //!< Minimum values of floating-point numbers.
-  std::string   mMutateFloatPbName;    //!< Single value mutation probability parameter name.
-  std::string   mMutateGaussMuName;    //!< Gaussian mutation mean parameter name.
-  std::string   mMutateGaussSigmaName; //!< Gaussian mutation std deviation parameter name.
+
+  Vector::Handle mMaxValue;             //!< Max value of GA float vectors.
+  Vector::Handle mMinValue;             //!< Min value of GA float vectors.
+  Float::Handle  mMutateFloatPb;        //!< Single value mutation probability.
+  Double::Handle mMutateGaussMu;        //!< Gaussian mutation mean.
+  Double::Handle mMutateGaussSigma;     //!< Gaussian mutation standard deviation.
+  std::string    mMutateFloatPbName;    //!< Single value mutation probability parameter name.
+  std::string    mMutateGaussMuName;    //!< Gaussian mutation mean parameter name.
+  std::string    mMutateGaussSigmaName; //!< Gaussian mutation std deviation parameter name.
   
 };
 

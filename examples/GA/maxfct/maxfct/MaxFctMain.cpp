@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/26 19:06:48 $
  */
 
 #include "beagle/GA.hpp"
@@ -57,8 +57,7 @@ int main(int argc, char** argv) {
     // 1. Encoding values.
     IntegerVector lEncodingOfX;
     lEncodingOfX.resize(5,25);
-    unsigned int lEncodingSum = std::accumulate(lEncodingOfX.begin(), lEncodingOfX.end(), 0);
-    IntegerVector lEncodingOfGene(1, lEncodingSum);
+    const unsigned int lNumberOfBits = std::accumulate(lEncodingOfX.begin(), lEncodingOfX.end(), 0);
     // 2. Build the system.
     System::Handle lSystem = new System;
     // 3. Build evaluation operator.
@@ -66,7 +65,7 @@ int main(int argc, char** argv) {
     // 4. Instanciate the evolver and the vivarium for bit string GA population.
     GA::BitString::Alloc::Handle lBSAlloc = new GA::BitString::Alloc;
     Vivarium::Handle lVivarium = new Vivarium(lBSAlloc);
-    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lEncodingOfGene);
+    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lNumberOfBits);
     // 5. Initialize the evolver and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);
     lEvolver->evolve(lVivarium);

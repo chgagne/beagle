@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::AdfT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/28 16:50:42 $
  */
 
 #ifndef Beagle_GP_AdfT_hpp
@@ -90,7 +90,7 @@ public:
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
+  virtual void        execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
 
 protected:
   std::string  mArgsPrefix;  //!< Arguments' name prefixto which is appended an index.
@@ -164,7 +164,7 @@ std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getReturnType() const
  */
 template <class ReturnType, class ArgsType>
 void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult,
-                                                    GP::Context& ioContext)
+                                                    Beagle::GP::Context& ioContext)
 {
 #ifndef BEAGLE_NDEBUG
   if(mAdfIndex >= ioContext.getSystem().getPrimitiveSuperSet().size()) {

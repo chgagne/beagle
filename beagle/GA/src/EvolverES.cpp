@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::EvolverES.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.9 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #include "beagle/GA.hpp"
@@ -42,9 +42,9 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a evolution strategy evolver.
- *  \param inInitSize Size of the ES vectors.
+ *  \param inInitSize Number of (value,strategy) pairs of the ES vectors.
  */
-GA::EvolverES::EvolverES(IntegerVector inInitSize)
+GA::EvolverES::EvolverES(unsigned int inInitSize)
 {
   addOperator(new GA::InitESVecOp(inInitSize));
   addOperator(new GA::CrossoverOnePointESVecOp);
@@ -58,12 +58,91 @@ GA::EvolverES::EvolverES(IntegerVector inInitSize)
 /*!
  *  \brief Construct a evolution strategy evolver.
  *  \param inEvalOp Evaluation operator.
+ *  \param inInitSize Number of (value,strategy) pairs of the ES vectors.
+ */
+GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)
+{
+  addOperator(inEvalOp);
+  addOperator(new GA::InitESVecOp(inInitSize));
+  addOperator(new GA::CrossoverOnePointESVecOp);
+  addOperator(new GA::CrossoverTwoPointsESVecOp);
+  addOperator(new GA::CrossoverUniformESVecOp);
+  addOperator(new GA::CrossoverBlendESVecOp);
+  addOperator(new GA::MutationESVecOp);
+
+  addBootStrapOp("IfThenElseOp");
+  IfThenElseOp::Handle lITE = castHandleT<IfThenElseOp>(getBootStrapSet().back());
+  lITE->setConditionTag("ms.restart.file");
+  lITE->setConditionValue("");
+  lITE->insertPositiveOp("GA-InitESVecOp", getOperatorMap());
+  lITE->insertPositiveOp(inEvalOp->getName(), getOperatorMap());
+  lITE->insertPositiveOp("StatsCalcFitnessSimpleOp", getOperatorMap());
+  lITE->insertNegativeOp("MilestoneReadOp", getOperatorMap());
+  addBootStrapOp("TermMaxGenOp");
+  addBootStrapOp("MilestoneWriteOp");
+
+  addMainLoopOp("MuCommaLambdaOp");
+  MuCommaLambdaOp::Handle lMcLOp = castHandleT<MuCommaLambdaOp>(getMainLoopSet().back());
+  BreederNode::Handle lRootNode = new BreederNode;
+  lMcLOp->setRootNode(lRootNode);
+  lRootNode->setBreederOp(castHandleT<BreederOp>(inEvalOp->giveReference()));
+  BreederNode::Handle lMutNode = new BreederNode;
+  lRootNode->setFirstChild(lMutNode);
+  lMutNode->setBreederOp(castHandleT<BreederOp>(getOperator("GA-MutationESVecOp")->giveReference()));
+  BreederNode::Handle lSelectNode = new BreederNode;
+  lMutNode->setFirstChild(lSelectNode);
+  lSelectNode->setBreederOp(castHandleT<BreederOp>(getOperator("SelectRandomOp")->giveReference()));
+  addMainLoopOp("MigrationRandomRingOp");
+  addMainLoopOp("StatsCalcFitnessSimpleOp");
+  addMainLoopOp("TermMaxGenOp");
+  addMainLoopOp("MilestoneWriteOp");
+}
+
+
+/*!
+ *  \brief Construct a evolution strategy evolver.
  *  \param inInitSize Size of the ES vectors.
+ *  \deprecated Use EvolverES(unsigned int) constructor instead.
+ *  \throw Beagle::RunTimeException If init size vector has more than one value.
+ */
+GA::EvolverES::EvolverES(IntegerVector inInitSize)
+{
+  if(inInitSize.size()==0) addOperator(new GA::InitESVecOp(0));
+  else if(inInitSize.size()==1) addOperator(new GA::InitESVecOp(inInitSize[0]));
+  else {
+    std::ostringstream lOSS;
+    lOSS << "Initialization of ES vector individuals with more than one vector ";
+    lOSS << "is no more valid. You should use individuals made of one vector, or ";
+    lOSS << "define your own ES vector initialization operator.";
+    throw Beagle_RunTimeExceptionM(lOSS.str());
+  }
+  addOperator(new GA::CrossoverOnePointESVecOp);
+  addOperator(new GA::CrossoverTwoPointsESVecOp);
+  addOperator(new GA::CrossoverUniformESVecOp);
+  addOperator(new GA::CrossoverBlendESVecOp);
+  addOperator(new GA::MutationESVecOp);
+}
+
+
+/*!
+ *  \brief Construct a evolution strategy evolver.
+ *  \param inEvalOp Evaluation operator.
+ *  \param inInitSize Size of the ES vectors.
+ *  \deprecated Use EvolverES(EvaluationOp::Handle,unsigned int) constructor instead.
+ *  \throw Beagle::RunTimeException If init size vector has more than one value.
  */
 GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize)
 {
   addOperator(inEvalOp);
-  addOperator(new GA::InitESVecOp(inInitSize));
+  if(inInitSize.size()==0) addOperator(new GA::InitESVecOp(0));
+  else if(inInitSize.size()==1) addOperator(new GA::InitESVecOp(inInitSize[0]));
+  else {
+    std::ostringstream lOSS;
+    lOSS << "Initialization of ES vector individuals with more than one vector ";
+    lOSS << "is no more valid. You should use individuals made of one vector, or ";
+    lOSS << "define your own ES vector initialization operator.";
+    throw Beagle_RunTimeExceptionM(lOSS.str());
+  }
   addOperator(new GA::CrossoverOnePointESVecOp);
   addOperator(new GA::CrossoverTwoPointsESVecOp);
   addOperator(new GA::CrossoverUniformESVecOp);

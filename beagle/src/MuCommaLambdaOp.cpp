@@ -29,8 +29,8 @@
  *  \brief  Source code of class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/10/28 16:50:43 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -96,8 +96,7 @@ void MuCommaLambdaOp::initialize(System& ioSystem)
  *  \param ioContext Evolutionary context of the operation.
  */
 void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
-{
-  Beagle_NonNullPointerAssertM(getRootNode());
+{ 
   Beagle_NonNullPointerAssertM(mElitismKeepSize);
   Beagle_ValidateParameterM(mLMRatio->getWrappedValue() >= 1.0,
                             mLMRatioName,
@@ -106,6 +105,28 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
                             "ec.elite.keepsize",
                             "The elistism keepsize must be less than the deme size!");
 
+  // Special case: using the (mu,lambda) only to shrink back the population.
+  if(getRootNode()==NULL) {
+    IntegerVector::Handle lPopSize;
+    if(ioContext.getSystem().getRegister().isRegistered("ec.pop.size")) {
+      lPopSize = castHandleT<IntegerVector>(ioContext.getSystem().getRegister()["ec.pop.size"]);
+    }
+    else {
+      std::ostringstream lOSS;
+      lOSS << "Population size parameter \"ec.pop.size\" is not found in register!";
+      throw ValidationException(lOSS.str());
+    }
+    const unsigned int lDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
+    Beagle_AssertM(ioDeme.size() > lDemeSize);
+    std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
+    for(unsigned int i=0; i<lDemeSize; ++i) {
+      std::pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
+    }
+    ioDeme.erase(ioDeme.begin(), ioDeme.begin()+(ioDeme.size()-lDemeSize));
+    Beagle_AssertM(ioDeme.size()==lDemeSize);
+    return;
+  }
+                            
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::MuCommaLambdaOp",
@@ -145,10 +166,18 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
       lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
     Beagle_NonNullPointerAssertM(lBredIndiv);
     lOffsprings.push_back(lBredIndiv);
-    std::push_heap(lOffsprings.begin(), lOffsprings.end(), IsLessPointerPredicate());
   }
 
   Beagle_AssertM(lOffsprings.size() > ioDeme.size());
+  for(unsigned int i=0; i<lOffsprings.size(); ++i) {
+    if((lOffsprings[i]->getFitness()==NULL) || (lOffsprings[i]->getFitness()->isValid()==false)) {
+      ioDeme.resize(0);
+      ioDeme.insert(ioDeme.end(), lOffsprings.begin(), lOffsprings.end());
+      return;
+    }
+  }
+
+  std::make_heap(lOffsprings.begin(), lOffsprings.end(), IsLessPointerPredicate());
   for(unsigned int j=0; j<ioDeme.size(); ++j) {
     ioDeme[j] = lOffsprings[0];
     std::pop_heap(lOffsprings.begin(), (lOffsprings.end()-j), IsLessPointerPredicate());

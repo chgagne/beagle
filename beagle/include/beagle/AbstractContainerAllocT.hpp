@@ -29,8 +29,8 @@
  *  \brief  Definition of the class template AbstractContainerAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/28 00:09:18 $
  */
 
 #ifndef Beagle_AbstractContainerAllocT_hpp
@@ -122,7 +122,7 @@ public:
    */
   inline const typename ContainerTypeAllocType::Handle getContainerTypeAlloc() const
   {
-    return castHandleT<const ContainerTypeAllocType>(mContainerTypeAlloc);
+    return castHandleT<const ContainerTypeAllocType>(BaseType::mContainerTypeAlloc);
   }
 
   /*!
@@ -131,7 +131,7 @@ public:
    */
   inline typename ContainerTypeAllocType::Handle getContainerTypeAlloc()
   {
-    return castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc);
+    return castHandleT<ContainerTypeAllocType>(BaseType::mContainerTypeAlloc);
   }
 
   /*!
@@ -140,7 +140,7 @@ public:
    */
   inline void setContainerTypeAlloc(typename ContainerTypeAllocType::Handle inContainerTypeAlloc)
   {
-    mContainerTypeAlloc = inContainerTypeAlloc;
+    BaseType::mContainerTypeAlloc = inContainerTypeAlloc;
   }
 
 };

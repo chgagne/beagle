@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::MultiplyT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/28 16:50:42 $
  */
 
 #ifndef Beagle_GP_MultiplyT_hpp
@@ -86,7 +86,7 @@ public:
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
+  virtual void        execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
 
 };
 

@@ -67,6 +67,7 @@ LoggerXML.hpp \
 Long.hpp \
 macros.hpp \
 Map.hpp \
+Matrix.hpp \
 MigrationOp.hpp \
 MigrationRandomRingOp.hpp \
 MilestoneReadOp.hpp \
@@ -87,7 +88,6 @@ Pointer.hpp \
 PointerT.hpp \
 Randomizer.hpp \
 RandomizerMersenne.hpp \
-RandomizerNR.hpp \
 RandomShuffleDemeOp.hpp \
 Register.hpp \
 RegisterReadOp.hpp \
@@ -118,6 +118,7 @@ UInt.hpp \
 ULong.hpp \
 UShort.hpp \
 ValidationException.hpp \
+Vector.hpp \
 Vivarium.hpp \
 VivariumAlloc.hpp \
 VivariumAllocT.hpp \

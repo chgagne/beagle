@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GA::ESVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/01 23:58:58 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/10/25 20:45:31 $
  */
 
 /*!
@@ -70,10 +70,10 @@ namespace GA {
  *  \ingroup GAES
  */
 struct ESPair {
-  float mValue;      //!< Value of the element of the ES vector.
-  float mStrategy;   //!< Strategy parameter to use for ES mutation of the value.
+  double mValue;      //!< Value of the element of the ES vector.
+  double mStrategy;   //!< Strategy parameter to use for ES mutation of the value.
   
-  ESPair(float inValue=0.0, float inStrategy=1.0);
+  ESPair(double inValue=0.0, double inStrategy=1.0);
   bool operator==(const ESPair& inRightPair) const;
 };
 

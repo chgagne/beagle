@@ -29,8 +29,8 @@
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2004/07/04 16:58:23 $
+ *  $Revision: 1.16 $
+ *  $Date: 2004/10/28 16:50:43 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -69,6 +69,7 @@ Evolver::Evolver()
   addOperator(new GenerationalOp);
   addOperator(new SteadyStateOp);
   addOperator(new MuCommaLambdaOp);
+  addOperator(new MuCommaLambdaOp("ec.mulambda.ratio","MuCommaLambdaOp-2"));
   addOperator(new MuPlusLambdaOp);
   addOperator(new NSGA2Op);
   addOperator(new NPGA2Op);
@@ -184,13 +185,8 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
         Beagle_LogInfoM(
           mSystemHandle->getLogger(),
           "evolver", "Beagle::Evolver",
-          std::string("Bootstrapping the ")+uint2ordinal(i+1)+
+          std::string("Applying bootstrap operators to the ")+uint2ordinal(i+1)+
           std::string(" deme")
-        );
-        Beagle_LogDetailedM(
-          mSystemHandle->getLogger(),
-          "evolver", "Beagle::Evolver",
-          "Applying bootstrap operators"
         );
         for(unsigned int j=0; j<mBootStrapSet.size(); j++) {
           Beagle_LogDetailedM(
@@ -216,13 +212,8 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
         Beagle_LogInfoM(
           mSystemHandle->getLogger(),
           "evolver", "Beagle::Evolver",
-          std::string("Evolving the ")+uint2ordinal(i+1)+
-          std::string(" deme for generation ")+uint2str(lGeneration)
-        );
-        Beagle_LogDetailedM(
-          mSystemHandle->getLogger(),
-          "evolver", "Beagle::Evolver",
-          "Applying main-loop operators"
+          std::string("Applying main-loop operators to the ")+uint2ordinal(i+1)+
+          std::string(" deme")
         );
         for(unsigned int j=0; j<mMainLoopSet.size(); j++) {
           Beagle_LogDetailedM(

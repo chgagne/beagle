@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class OneMaxEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/09/22 19:39:33 $
  */
 
 #include "beagle/GA.hpp"
@@ -59,9 +59,9 @@ Fitness::Handle OneMaxEvalOp::evaluate(Individual& inIndividual, Context& ioCont
 {
   Beagle_AssertM(inIndividual.size() == 1);
   GA::BitString::Handle lBitString = castHandleT<GA::BitString>(inIndividual[0]);
-  unsigned int lNumberOnes = 0;
+  unsigned int lCount = 0;
   for(unsigned int i=0; i<lBitString->size(); ++i) {
-    if((*lBitString)[i] == true) ++lNumberOnes;
+    if((*lBitString)[i] == true) ++lCount;
   }
-  return new FitnessSimple(float(lNumberOnes));
+  return new FitnessSimple(float(lCount));
 }

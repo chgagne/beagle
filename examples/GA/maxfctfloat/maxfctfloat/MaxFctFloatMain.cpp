@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/26 19:07:41 $
  */
 
 #include "beagle/GA.hpp"
@@ -61,8 +61,8 @@ int main(int argc, char** argv) {
     // 3. Instanciate the evolver and the vivarium for float vectors GA population.
     GA::FloatVector::Alloc::Handle lFVAlloc = new GA::FloatVector::Alloc;
     Vivarium::Handle lVivarium = new Vivarium(lFVAlloc);
-    // 4. Set representation, individuals of 1 float vector, each with 5 float values.
-    IntegerVector lVectorSize(1,5);  
+    // 4. Set representation, float vectors of 5 values.
+    const unsigned int lVectorSize=5;  
     // 5. Initialize the evolver and evolve the vivarium.
     GA::EvolverFloatVector::Handle lEvolver = new GA::EvolverFloatVector(lEvalOp, lVectorSize);
     lEvolver->initialize(lSystem, argc, argv);

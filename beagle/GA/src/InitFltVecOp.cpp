@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::InitFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.11 $
+ *  $Date: 2004/10/27 20:26:30 $
  */
 
 #include "beagle/GA.hpp"
@@ -46,11 +46,11 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GA::InitFltVecOp::InitFltVecOp(IntegerVector inFloatVectorSize,
+GA::InitFltVecOp::InitFltVecOp(unsigned int inFloatVectorSize,
                                std::string inReproProbaName,
                                std::string inName) :
   InitializationOp(inReproProbaName, inName),
-  mFloatVectorSize(new IntegerVector(inFloatVectorSize))
+  mFloatVectorSize(new UInt(inFloatVectorSize))
 { }
 
 
@@ -63,48 +63,53 @@ void GA::InitFltVecOp::initialize(System& ioSystem)
   InitializationOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ga.init.vectorsize")) {
-    mFloatVectorSize = castHandleT<IntegerVector>(ioSystem.getRegister()["ga.init.vectorsize"]);
+    mFloatVectorSize = castHandleT<UInt>(ioSystem.getRegister()["ga.init.vectorsize"]);
   } else {
-    std::string lDefaultValue;
-    for(unsigned int i=0; i<mFloatVectorSize->size(); i++) {
-      lDefaultValue += uint2str((*mFloatVectorSize)[i]);
-      if(i != (mFloatVectorSize->size()-1)) lDefaultValue += "/";
-    }
-    std::string lLongDescrip("Float vector size for individuals. The size of the ");
-    lLongDescrip += "IntegerVector is the number of vectors composing the GA individuals, ";
-    lLongDescrip += "while each value of the vector is the number of floats composing each vector. ";
-    lLongDescrip += "IntegerVector format is S1/S2/.../Sn, where Si is ith value.";
     Register::Description lDescription(
       "Initial float vectors sizes",
-      "IntegerVector",
-      lDefaultValue,
-      lLongDescrip
+      "UInt",
+      mFloatVectorSize->serialize(),
+      "Float vector size of initialized individuals."
     );
     ioSystem.getRegister().addEntry("ga.init.vectorsize", mFloatVectorSize, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("ga.init.maxvalue")) {
-    mMaxInitValue = castHandleT<Float>(ioSystem.getRegister()["ga.init.maxvalue"]);
+    mMaxInitValue = castHandleT<Vector>(ioSystem.getRegister()["ga.init.maxvalue"]);
   } else {
-    mMaxInitValue = new Float(1.0);
+    mMaxInitValue = new Vector(1,1.0);
+    std::ostringstream lOSS;
+    lOSS << "Maximum initialization values assigned to vector's floats. ";
+    lOSS << "Value can be a scalar, which limit the initialization value for all float ";
+    lOSS << "vector parameters, or a vector which limit the value for the parameters ";
+    lOSS << "individually. If the maximum initialization value is smaller than the ";
+    lOSS << "float vector size, the limit used for the last values of the float vector ";
+    lOSS << "is equal to the last value of the maximum initialization value vector.";
     Register::Description lDescription(
-      "Max floats initialization value",
-      "Float",
+      "Maximum initialization values",
+      "Vector",
       "1.0",
-      "Maximum initialization value assigned to vector's floats."
+      lOSS.str()
     );
     ioSystem.getRegister().addEntry("ga.init.maxvalue", mMaxInitValue, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("ga.init.minvalue")) {
-    mMinInitValue = castHandleT<Float>(ioSystem.getRegister()["ga.init.minvalue"]);
+    mMinInitValue = castHandleT<Vector>(ioSystem.getRegister()["ga.init.minvalue"]);
   } else {
-    mMinInitValue = new Float(-1.0);
+    mMinInitValue = new Vector(1,-1.0);
+    std::ostringstream lOSS;
+    lOSS << "Minimum initialization values assigned to vector's floats. ";
+    lOSS << "Value can be a scalar, which limit the initialization value for all float ";
+    lOSS << "vector parameters, or a vector which limit the value for the parameters ";
+    lOSS << "individually. If the minimum initialization value is smaller than the ";
+    lOSS << "float vector size, the limit used for the last values of the float vector ";
+    lOSS << "is equal to the last value of the minimum initialization value vector.";
     Register::Description lDescription(
-      "Min floats initialization value",
-      "Float",
+      "Minimum initialization values",
+      "Vector",
       "-1.0",
-      "Minimum initialization value assigned to vector's floats."
+      lOSS.str()
     );
     ioSystem.getRegister().addEntry("ga.init.minvalue", mMinInitValue, lDescription);
   }
@@ -119,50 +124,25 @@ void GA::InitFltVecOp::initialize(System& ioSystem)
 void GA::InitFltVecOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 #ifndef BEAGLE_NDEBUG
-  if(mFloatVectorSize->size() == 0) {
+  if(mFloatVectorSize->getWrappedValue() == 0) {
     std::string lMessage = "GA::InitFltVecOp::initIndividual: ";
-    lMessage += "Size of the float vectors size parameter is zero. ";
-    lMessage += "Could not initialize the individuals!";
+    lMessage += "float vector size parameter is zero; ";
+    lMessage += "could not initialize the individuals!";
     throw Beagle_RunTimeExceptionM(lMessage);
-  }
-  for(unsigned int k=0; k<mFloatVectorSize->size(); k++) {
-    if((*mFloatVectorSize)[k] == 0) {
-      std::string lMessage = "GA::InitFltVecOp::initIndividual: Value of the ";
-      lMessage += uint2ordinal(k);
-      lMessage += " float vector size parameter is zero. ";
-      lMessage += "Could not initialize the individuals!";
-      throw Beagle_RunTimeExceptionM(lMessage);
-    }
-  }
+  }  
 #endif // BEAGLE_NDEBUG
-
-  Beagle_LogVerboseM(
+  outIndividual.resize(1);
+  GA::FloatVector::Handle lFloatVector = castHandleT<GA::FloatVector>(outIndividual[0]);
+  lFloatVector->resize(mFloatVectorSize->getWrappedValue());
+  for(unsigned int j=0; j<lFloatVector->size(); ++j) {
+    const double lMaxVal = j<mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
+    const double lMinVal = j<mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
+    (*lFloatVector)[j] = ioContext.getSystem().getRandomizer().rollUniform(lMinVal,lMaxVal);
+  }
+  Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GA::InitFltVecOp",
-    std::string("Resizing the individual to ")+
-    uint2str(mFloatVectorSize->size())+" float vectors"
+    std::string("Float vector initialized as: ")+lFloatVector->serialize()
   );
-  outIndividual.resize(mFloatVectorSize->size());
-  for(unsigned int i=0; i<outIndividual.size(); i++) {
-    GA::FloatVector::Handle lFloatVector = castHandleT<GA::FloatVector>(outIndividual[i]);
-    lFloatVector->resize((*mFloatVectorSize)[i]);
-    for(unsigned int j=0; j<lFloatVector->size(); j++) {
-      (*lFloatVector)[j] =
-        ioContext.getSystem().getRandomizer().rollUniform(mMinInitValue->getWrappedValue(),
-                                                          mMaxInitValue->getWrappedValue());
-    }
-    Beagle_LogVerboseM(
-      ioContext.getSystem().getLogger(),
-      "initialization", "Beagle::GA::InitFltVecOp",
-      std::string("Float vector ")+uint2str(i+1)+
-      std::string(" has ")+uint2str((*mFloatVectorSize)[i])+" initialized values"
-    );
-    Beagle_LogDebugM(
-      ioContext.getSystem().getLogger(),
-      "initialization", "Beagle::GA::InitFltVecOp",
-      uint2ordinal(i+1)+
-      std::string(" float vector is initialized as: ")+lFloatVector->serialize()
-    );
-  }
 }
 

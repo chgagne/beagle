@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::InitFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #ifndef Beagle_GA_InitFltVecOp_hpp
@@ -70,34 +70,36 @@ public:
   typedef ContainerT<InitFltVecOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitFltVecOp(IntegerVector inFloatVectorSize=IntegerVector(),
+  explicit InitFltVecOp(unsigned int inFloatVectorSize=0,
                         std::string inReproProbaName="ec.repro.prob",
                         std::string inName="GA-InitFltVecOp");
   virtual ~InitFltVecOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void initIndividual(Individual& outIndividual, Context& ioContext);
-
-  /*!
-   *  \return Float vector size to use for initialization.
-   */
-  const IntegerVector& getFloatVectorSize() const
-  {
-    return *mFloatVectorSize;
-  }
   
   /*!
    *  \return Float vector size to use for initialization.
    */
-  IntegerVector& getFloatVectorSize()
+  unsigned int getFloatVectorSize() const
   {
-    return *mFloatVectorSize;
+    return mFloatVectorSize->getWrappedValue();
+  }
+
+  /*!
+   *  \brief Set Float vector size to use for initialization.
+   *  \param inFloatVectorSize New float vector size.
+   */
+  void getFloatVectorSize(unsigned int inFloatVectorSize)
+  {
+    mFloatVectorSize->getWrappedValue() = inFloatVectorSize;
   }
   
 protected:
-  IntegerVector::Handle mFloatVectorSize;  //!< Individual float vectors size.
-  Float::Handle         mMaxInitValue;     //!< Maximum value used to initialize floats.
-  Float::Handle         mMinInitValue;     //!< Minimum value used to initialize floats.
+
+  Vector::Handle  mMaxInitValue;     //!< Maximum value used to initialize floats.
+  Vector::Handle  mMinInitValue;     //!< Minimum value used to initialize floats.
+  UInt::Handle    mFloatVectorSize;  //!< Individual float vectors size.
   
 };
 

@@ -29,8 +29,8 @@
  *  \brief  Source code of class SelectRandomOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/27 20:26:30 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -55,7 +55,7 @@ SelectRandomOp::SelectRandomOp(std::string inReproProbaName, std::string inName)
  */
 unsigned int SelectRandomOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
-  if(ioPool.size() == 0) return 0;
+  if(ioPool.size() < 2) return 0;
   return ioContext.getSystem().getRandomizer().rollInteger(0, ioPool.size()-1);
 }
 

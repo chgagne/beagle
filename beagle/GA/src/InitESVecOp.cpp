@@ -29,12 +29,14 @@
  *  \brief  Source code of class GA::InitESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #include "beagle/GA.hpp"
 
+#include <cfloat>
+#include <float.h>
 #include <sstream>
 
 using namespace Beagle;
@@ -46,11 +48,11 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GA::InitESVecOp::InitESVecOp(IntegerVector inESVectorSize,
+GA::InitESVecOp::InitESVecOp(unsigned int inESVectorSize,
                              std::string inReproProbaName,
                              std::string inName) :
   InitializationOp(inReproProbaName, inName),
-  mESVectorSize(new IntegerVector(inESVectorSize))
+  mESVectorSize(new UInt(inESVectorSize))
 { }
 
 
@@ -63,26 +65,53 @@ void GA::InitESVecOp::initialize(System& ioSystem)
   InitializationOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("es.init.vectorsize")) {
-    mESVectorSize = castHandleT<IntegerVector>(ioSystem.getRegister()["es.init.vectorsize"]);
+    mESVectorSize = castHandleT<UInt>(ioSystem.getRegister()["es.init.vectorsize"]);
   } else {
-    std::string lDefaultValue;
-    for(unsigned int i=0; i<mESVectorSize->size(); i++) {
-      lDefaultValue += uint2str((*mESVectorSize)[i]);
-      if(i != (mESVectorSize->size()-1)) lDefaultValue += "/";
-    }
-    std::string lLongDescrip("ES vectors size for each individual. The size of the ");
-    lLongDescrip += "IntegerVector is the number of vectors composing the ES individuals, ";
-    lLongDescrip += "while each value of the vector is the number of ES pairs composing each ";
-    lLongDescrip += "vector. IntegerVector format is S1/S2/.../Sn, where Si is ith value.";
     Register::Description lDescription(
       "Initial ES vectors size",
-      "IntegerVector",
-      lDefaultValue,
-      lLongDescrip
+      "UInt",
+      mESVectorSize->serialize(),
+      "ES vectors size used for initialization."
     );
     ioSystem.getRegister().addEntry("es.init.vectorsize", mESVectorSize, lDescription);
   }
 
+  if(ioSystem.getRegister().isRegistered("es.value.max")) {
+    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.max"]);
+  } else {
+    mMaxValue = new Vector(1,DBL_MAX);
+    std::ostringstream lOSS;
+    lOSS << "ES vector maximum values. This can be a scalar, which limit the values for all ES, ";
+    lOSS << "or a vector which limit the values individually. If the maximum value vector size is ";
+    lOSS << "smaller than the ES vector size, the limit used for the last values of the ES vector ";
+    lOSS << "is equal to the last value of the maximum value vector.";
+    Register::Description lDescription(
+      "Maximum ES vector values",
+      "Vector",
+      dbl2str(DBL_MAX),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("es.value.max", mMaxValue, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("es.value.min")) {
+    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.min"]);
+  } else {
+    mMinValue = new Vector(1,DBL_MIN);
+    std::ostringstream lOSS;
+    lOSS << "ES vector minimum values. This can be a scalar, which limit the values for all ES, ";
+    lOSS << "or a vector which limit the values individually. If the minimum value vector size is ";
+    lOSS << "smaller than the ES vector size, the limit used for the last values of the ES vector ";
+    lOSS << "is equal to the last value of the minimum value vector.";
+    Register::Description lDescription(
+      "Minimum ES vector values",
+      "Vector",
+      dbl2str(DBL_MIN),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("es.value.min", mMinValue, lDescription);
+  }
+  
   if(ioSystem.getRegister().isRegistered("es.init.strategy")) {
     mInitStrategyValue = castHandleT<Float>(ioSystem.getRegister()["es.init.strategy"]);
   } else {
@@ -111,51 +140,30 @@ void GA::InitESVecOp::initialize(System& ioSystem)
 void GA::InitESVecOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 #ifndef BEAGLE_NDEBUG
-  if(mESVectorSize->size() == 0) {
+  if(mESVectorSize->getWrappedValue() == 0) {
     std::string lMessage = "GA::InitESVecOp::initIndividual: ";
-    lMessage += "Size of the ES vector size parameter is zero. ";
-    lMessage += "Could not initialize the individuals!";
+    lMessage += "ES vector size parameter is zero; ";
+    lMessage += "could not initialize the individuals!";
     throw Beagle_RunTimeExceptionM(lMessage);
-  }
-  for(unsigned int k=0; k<mESVectorSize->size(); k++) {
-    if((*mESVectorSize)[k] == 0) {
-      std::string lMessage = "GA::InitESVecOp::initIndividual: Value of the ";
-      lMessage += uint2ordinal(k);
-      lMessage += " ES vector size parameter is zero. ";
-      lMessage += "Could not initialize the individuals!";
-      throw Beagle_RunTimeExceptionM(lMessage);
-    }
   }
 #endif // BEAGLE_NDEBUG
 
-  Beagle_LogVerboseM(
+  outIndividual.resize(1);
+  GA::ESVector::Handle lESVector = castHandleT<GA::ESVector>(outIndividual[0]);
+  lESVector->resize(mESVectorSize->getWrappedValue());
+  const double lInitStrategy = mInitStrategyValue->getWrappedValue();
+  for(unsigned int j=0; j<lESVector->size(); ++j) {
+    const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+    const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+    (*lESVector)[j].mValue = ioContext.getSystem().getRandomizer().rollGaussian(0.0,lInitStrategy);
+    if((*lESVector)[j].mValue > lMaxVal) (*lESVector)[j].mValue = lMaxVal;
+    if((*lESVector)[j].mValue < lMinVal) (*lESVector)[j].mValue = lMinVal;
+    (*lESVector)[j].mStrategy = lInitStrategy;
+  }
+  Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GA::InitESVecOp",
-    std::string("Resizing the individual to ")+
-    uint2str(mESVectorSize->size())+" ES vectors"
+    std::string("ES vector is initialized as: ")+lESVector->serialize()
   );
-  outIndividual.resize(mESVectorSize->size());
-  for(unsigned int i=0; i<outIndividual.size(); ++i) {
-    GA::ESVector::Handle lESVector = castHandleT<GA::ESVector>(outIndividual[i]);
-    lESVector->resize((*mESVectorSize)[i]);
-    for(unsigned int j=0; j<lESVector->size(); ++j) {
-      (*lESVector)[j].mValue =
-        ioContext.getSystem().getRandomizer().rollGaussian(0.0,
-                                                           mInitStrategyValue->getWrappedValue());
-      (*lESVector)[j].mStrategy = mInitStrategyValue->getWrappedValue();                                                   
-    }
-    Beagle_LogVerboseM(
-      ioContext.getSystem().getLogger(),
-      "initialization", "Beagle::GA::InitESVecOp",
-      std::string("ES vector ")+uint2str(i+1)+
-      std::string(" has ")+uint2str((*mESVectorSize)[i])+" initialized values"
-    );
-    Beagle_LogDebugM(
-      ioContext.getSystem().getLogger(),
-      "initialization", "Beagle::GA::InitESVecOp",
-      uint2ordinal(i+1)+
-      std::string(" ES vector is initialized as: ")+lESVector->serialize()
-    );
-  }
 }
 

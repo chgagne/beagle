@@ -29,8 +29,8 @@
  *  \brief  Source code of class NPGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/26 19:04:57 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -128,14 +128,14 @@ void NPGA2Op::initialize(System& ioSystem)
 void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 {
   if(ioDeme.size() == 0) return;
-
+  
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::NPGA2Op",
     std::string("Applying NPGA2 multiobjective selection on the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
-    
+
   std::vector<bool> lAlreadySelectedIndiv(ioDeme.size(), false);
   Individual::Bag   lSelectedIndividual;
 
@@ -167,7 +167,7 @@ void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
       }
       if(lIsDominated==false) lNDParticipants.push_back(lParticipant);
     }
-    
+
     // Test if there is a tie. If so evaluate niche count.
     Beagle_AssertM(lNDParticipants.size() != 0);
     unsigned int lWinner = lNDParticipants[0];
@@ -181,7 +181,7 @@ void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
         }
       }
     }
-    
+
     // Put winner in selected individual bag
     if(lAlreadySelectedIndiv[lWinner]) {
       lSelectedIndividual.push_back(ioDeme.getTypeAlloc()->cloneData(*ioDeme[lWinner]));
@@ -201,7 +201,7 @@ void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
       );
     }
   }
-  
+
   // Copy selected individuals into deme
   for(unsigned int j=0; j<ioDeme.size(); ++j) ioDeme[j] = lSelectedIndividual[j];
 }

@@ -1,7 +1,7 @@
 dnl
 dnl Initialize an autoconf project that use Open BEAGLE.
 dnl
-dnl  by Christian Gagne, 14/10/2002
+dnl  by Christian Gagne, 14/10/2002, modified 10/10/2004
 dnl
 dnl OB_BEAGLE_INIT(BEAGLE_PATH
 dnl                [, BEAGLE_INCLUDEPATH]
@@ -51,16 +51,16 @@ AC_ARG_WITH(beagle-Coev-include,
   [ob_beagle_path_coev_include="$withval"])
 AC_ARG_WITH(beagle-libdir,
   [  --with-beagle-libdir=DIR specify exact dir for Open BEAGLE libraries],
-  [ob_beagle_path_lib="$withval"])
+  [ob_beagle_path_libdir="$withval"])
 AC_ARG_WITH(beagle-GA-libdir,
   [  --with-beagle-GA-libdir=DIR specify exact dir for Open BEAGLE GA libraries],
-  [ob_beagle_path_ga_lib="$withval"])
+  [ob_beagle_path_ga_libdir="$withval"])
 AC_ARG_WITH(beagle-GP-libdir,
   [  --with-beagle-GP-libdir=DIR specify exact dir for Open BEAGLE GP libraries],
-  [ob_beagle_path_gp_lib="$withval"])
+  [ob_beagle_path_gp_libdir="$withval"])
 AC_ARG_WITH(beagle-Coev-libdir,
   [  --with-beagle-Coev-libdir=DIR specify exact dir for Open BEAGLE co-evolution libraries],
-  [ob_beagle_path_coev_lib="$withval"])
+  [ob_beagle_path_coev_libdir="$withval"])
 if test -z "$ob_beagle_path"; then
   ob_beagle_path="$1"
 fi
@@ -134,6 +134,7 @@ ob_beagle_include_test,
  AC_LANG_RESTORE
 ])
 ])
+
 
 
 dnl ***************************************************************************
@@ -325,6 +326,8 @@ else
 fi
 AC_LANG_RESTORE
 ])dnl ACX_PTHREAD
+
+
 
 AC_DEFUN([CHECK_ZLIB],
 #

@@ -41,7 +41,7 @@ using namespace std;
 using namespace Threading;
 
 //! Convert native OS error \c inError to Socket::Error.
-Error Exception::convertNativeError(int inError)
+Threading::Error Threading::Exception::convertNativeError(int inError)
 {
    Error lCode;
    switch(inError)

@@ -37,6 +37,7 @@ IOException.cpp \
 Logger.cpp \
 LoggerXML.cpp \
 Map.cpp \
+Matrix.cpp \
 MigrationOp.cpp \
 MigrationRandomRingOp.cpp \
 MilestoneReadOp.cpp \
@@ -55,7 +56,6 @@ ParetoFrontCalculateOp.cpp \
 RandomShuffleDemeOp.cpp \
 Randomizer.cpp \
 RandomizerMersenne.cpp \
-RandomizerNR.cpp \
 Register.cpp \
 RegisterReadOp.cpp \
 ReplacementStrategyOp.cpp \
@@ -79,6 +79,7 @@ TermMaxGenOp.cpp \
 TermMinFitnessOp.cpp \
 Tokenizer.cpp \
 ValidationException.cpp \
+Vector.cpp \
 Vivarium.cpp \
 VivariumAlloc.cpp \
 XMLNode.cpp \

@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class TrainSetThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.7 $
- *  $Date: 2004/04/28 18:02:53 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/10/26 19:05:17 $
  */
 
 #include "beagle/Coev.hpp"
@@ -82,7 +82,7 @@ void TrainSetThread::main()
     GA::FloatVector::Alloc::Handle lFVAlloc = new GA::FloatVector::Alloc;
     Vivarium::Handle lVivarium = new Vivarium(lFVAlloc);
     // 4. Set representation, individuals of 1 float vector, each with 20 float values.
-    IntegerVector lVectorSize(1, 20);
+    const unsigned int lVectorSize=20;
     // 5. Initialize the evolver and evolve the vivarium.
     GA::EvolverFloatVector::Handle lEvolver = new GA::EvolverFloatVector(lEvalOp, lVectorSize);
     lEvolver->addOperator(new Coev::TermBroadcastOp);

@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::EvolverBitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/10/25 20:45:32 $
  */
 
 #include "beagle/GA.hpp"
@@ -42,9 +42,9 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a GA Generational evolver.
- *  \param inInitSize Size of the GA bit strings.
+ *  \param inInitSize Number of bits in the GA bit strings
  */
-GA::EvolverBitString::EvolverBitString(IntegerVector inInitSize)
+GA::EvolverBitString::EvolverBitString(unsigned int inInitSize)
 {
   addOperator(new GA::InitBitStrOp(inInitSize));
   addOperator(new GA::CrossoverOnePointBitStrOp);
@@ -54,13 +54,12 @@ GA::EvolverBitString::EvolverBitString(IntegerVector inInitSize)
 }
 
 
-
 /*!
  *  \brief Construct a GA Generational evolver.
  *  \param inEvalOp Evaluation operator.
- *  \param inInitSize Size of the GA bit strings.
+ *  \param inInitSize Number of bits in the GA bit strings.
  */
-GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize) 
+GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)
 {
   addOperator(inEvalOp);
   addOperator(new GA::InitBitStrOp(inInitSize));
@@ -90,4 +89,73 @@ GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVec
   addMainLoopOp("MilestoneWriteOp");
 }
 
+
+/*!
+ *  \brief Construct a GA Generational evolver.
+ *  \param inInitSize Size of the GA bit strings.
+ *  \deprecated Use EvolverBitString(EvaluationOp::Handle,unsigned int) constructor instead.
+ *  \throw Beagle::RunTimeException If init size vector has more than one value.
+ */
+GA::EvolverBitString::EvolverBitString(IntegerVector inInitSize)
+{
+  if(inInitSize.size()==0) addOperator(new GA::InitBitStrOp(0));
+  else if(inInitSize.size()==1) addOperator(new GA::InitBitStrOp(inInitSize[0]));
+  else {
+    std::ostringstream lOSS;
+    lOSS << "Initialization of bit string individuals with more than one bit string ";
+    lOSS << "is no more valid. You should use individuals made of one bit string, or ";
+    lOSS << "define your own bit string initialization operator.";
+    throw Beagle_RunTimeExceptionM(lOSS.str());
+  }
+  addOperator(new GA::CrossoverOnePointBitStrOp);
+  addOperator(new GA::CrossoverTwoPointsBitStrOp);
+  addOperator(new GA::CrossoverUniformBitStrOp);
+  addOperator(new GA::MutationFlipBitStrOp);
+}
+
+
+/*!
+ *  \brief Construct a GA Generational evolver.
+ *  \param inEvalOp Evaluation operator.
+ *  \param inInitSize Size of the GA bit strings.
+ *  \deprecated Use EvolverBitString(EvaluationOp::Handle,unsigned int) constructor instead.
+ *  \throw Beagle::RunTimeException If init size vector has more than one value.
+ */
+GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize) 
+{
+  addOperator(inEvalOp);
+  if(inInitSize.size()==0) addOperator(new GA::InitBitStrOp(0));
+  else if(inInitSize.size()==1) addOperator(new GA::InitBitStrOp(inInitSize[0]));
+  else {
+    std::ostringstream lOSS;
+    lOSS << "Initialization of bit string individuals with more than one bit string ";
+    lOSS << "is no more valid. You should use individuals made of one bit string, or ";
+    lOSS << "define your own bit string initialization operator.";
+    throw Beagle_RunTimeExceptionM(lOSS.str());
+  }
+  addOperator(new GA::CrossoverOnePointBitStrOp);
+  addOperator(new GA::CrossoverTwoPointsBitStrOp);
+  addOperator(new GA::CrossoverUniformBitStrOp);
+  addOperator(new GA::MutationFlipBitStrOp);
+
+  addBootStrapOp("IfThenElseOp");
+  IfThenElseOp::Handle lITE = castHandleT<IfThenElseOp>(getBootStrapSet().back());
+  lITE->setConditionTag("ms.restart.file");
+  lITE->setConditionValue("");
+  lITE->insertPositiveOp("GA-InitBitStrOp", getOperatorMap());
+  lITE->insertPositiveOp(inEvalOp->getName(), getOperatorMap());
+  lITE->insertPositiveOp("StatsCalcFitnessSimpleOp", getOperatorMap());
+  lITE->insertNegativeOp("MilestoneReadOp", getOperatorMap());
+  addBootStrapOp("TermMaxGenOp");
+  addBootStrapOp("MilestoneWriteOp");
+
+  addMainLoopOp("SelectTournamentOp");
+  addMainLoopOp("GA-CrossoverOnePointBitStrOp");
+  addMainLoopOp("GA-MutationFlipBitStrOp");
+  addMainLoopOp(inEvalOp->getName());
+  addMainLoopOp("MigrationRandomRingOp");
+  addMainLoopOp("StatsCalcFitnessSimpleOp");
+  addMainLoopOp("TermMaxGenOp");
+  addMainLoopOp("MilestoneWriteOp");
+}
 

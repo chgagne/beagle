@@ -209,6 +209,9 @@
 				RelativePath="..\..\beagle\Gp\src\PrimitiveSuperSet.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\src\PrimitiveUsageStatsOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\src\Sin.cpp">
 			</File>
 			<File
@@ -361,6 +364,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveSuperSet.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveUsageStatsOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Sin.hpp">

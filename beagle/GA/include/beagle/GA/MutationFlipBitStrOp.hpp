@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationFlipBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #ifndef Beagle_GA_MutationFlipBitStrOp_hpp
@@ -78,6 +78,7 @@ public:
   virtual void writeContent(XMLStreamer& ioStreamer) const;
 
 protected:
+
   Float::Handle mBitMutateProba;   //!< Single bit mutation probability.
   std::string   mBitMutatePbName;  //!< Single bit mutation probability parameter name.
   

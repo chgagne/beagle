@@ -23,14 +23,14 @@
  *  http://vision.gel.ulaval.ca
  *
  */
-
+ 
 /*!
  *  \file   beagle/src/Randomizer.cpp
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/26 16:54:00 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -128,5 +128,3 @@ double Randomizer::rollGaussian(double inMu, double inSigma)
   lFact = sqrt(-2.0 * log(lRSQ) / lRSQ);
   return lV2*lFact*inSigma + inMu;
 }
-
-

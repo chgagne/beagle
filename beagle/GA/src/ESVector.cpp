@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::ESVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/07/01 23:58:59 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/10/25 20:45:32 $
  */
 
 #include "beagle/GA.hpp"
@@ -47,7 +47,7 @@ using namespace Beagle;
  *  \param inValue Value of the ES pair.
  *  \param inStrategy Strategy parameter of the ES pair.
  */
-GA::ESPair::ESPair(float inValue, float inStrategy) :
+GA::ESPair::ESPair(double inValue, double inStrategy) :
   mValue(inValue),
   mStrategy(inStrategy)
 { }

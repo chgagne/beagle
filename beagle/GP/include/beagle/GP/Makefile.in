@@ -175,6 +175,7 @@ Primitive.hpp \
 PrimitiveInline.hpp \
 PrimitiveSet.hpp \
 PrimitiveSuperSet.hpp \
+PrimitiveUsageStatsOp.hpp \
 Sin.hpp \
 StatsCalcFitnessKozaOp.hpp \
 StatsCalcFitnessSimpleOp.hpp \

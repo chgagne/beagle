@@ -29,8 +29,8 @@
  *  \brief  Source code of class HierarchicalFairCompetitionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/08/03 18:03:46 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/09/22 17:29:41 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -181,7 +181,7 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
         ioContext.getSystem().getLogger(),
         "migration", "Beagle::HierarchicalFairCompetitionOp",
         std::string("Individual migrated into the ")+uint2ordinal(ioContext.getDemeIndex())+
-        std::string(" deme: ")+lInMigBuffer->serialize()
+        std::string(" deme: ")+lInMigBuffer[i]->serialize()
       );
       ioDeme.push_back(lInMigBuffer[i]);
       lChanged = true;

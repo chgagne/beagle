@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2004/07/04 16:58:23 $
+ *  $Revision: 1.16 $
+ *  $Date: 2004/10/26 16:54:00 $
  */
 
 /*!
@@ -120,6 +120,8 @@
 #include "beagle/String.hpp"
 #include "beagle/Map.hpp"
 #include "beagle/IntegerVector.hpp"
+#include "beagle/Matrix.hpp"
+#include "beagle/Vector.hpp"
 
 // Generic EC framework
 
@@ -149,7 +151,6 @@
 #include "beagle/LoggerXML.hpp"
 #include "beagle/Randomizer.hpp"
 #include "beagle/RandomizerMersenne.hpp"
-#include "beagle/RandomizerNR.hpp"
 #include "beagle/Context.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Operator.hpp"

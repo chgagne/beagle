@@ -35,6 +35,7 @@ Or.cpp \
 Primitive.cpp \
 PrimitiveSet.cpp \
 PrimitiveSuperSet.cpp \
+PrimitiveUsageStatsOp.cpp \
 Sin.cpp \
 StatsCalcFitnessKozaOp.cpp \
 StatsCalcFitnessSimpleOp.cpp \

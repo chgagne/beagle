@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the OneMax problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/26 19:08:16 $
  */
 
 #include "beagle/GA.hpp"
@@ -59,9 +59,8 @@ int main(int argc, char** argv) {
     // 2. Build evaluation operator.
     OneMaxEvalOp::Handle lEvalOp = new OneMaxEvalOp;
     // 3. Instanciate the evolver.
-    const unsigned int lNumberOfBitsPerGenotype = 50;
-    IntegerVector lEncoding(1, lNumberOfBitsPerGenotype);
-    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lEncoding);
+    const unsigned int lNumberOfBits = 50;
+    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lNumberOfBits);
     // 4. Initialize the vivarium for bit string GA population.
     GA::BitString::Alloc::Handle lBSAlloc = new GA::BitString::Alloc;
     Vivarium::Handle lVivarium = new Vivarium(lBSAlloc);

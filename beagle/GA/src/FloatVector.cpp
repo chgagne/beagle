@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::FloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/07/01 23:58:59 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #include "beagle/GA.hpp"
@@ -48,7 +48,7 @@ using namespace Beagle;
  *  \param inModel Default values of the floats.
  */
 GA::FloatVector::FloatVector(unsigned int inSize, float inModel) :
-  std::vector<float>(inSize, inModel)
+  std::vector<double>(inSize, inModel)
 { }
 
 
@@ -72,9 +72,11 @@ unsigned int GA::FloatVector::getSize() const
  */
 bool GA::FloatVector::isEqual(const Object& inRightObj) const
 {
-  const GA::FloatVector& lRightFV = castObjectT<const GA::FloatVector&>(inRightObj);
-  unsigned int lSizeCompared = minOf<unsigned int>(size(), lRightFV.size());
-  return std::equal(begin(), begin()+lSizeCompared, lRightFV.begin());
+  const GA::FloatVector& lRightVector = castObjectT<const GA::FloatVector&>(inRightObj);
+  if(size()!=lRightVector.size()) return false;
+  const std::vector<double>& lLeft = *this;
+  const std::vector<double>& lRight = lRightVector;
+  return (lLeft == lRight);
 }
 
 
@@ -89,10 +91,11 @@ bool GA::FloatVector::isEqual(const Object& inRightObj) const
  */
 bool GA::FloatVector::isLess(const Object& inRightObj) const
 {
-  const GA::FloatVector& lRightFV = castObjectT<const GA::FloatVector&>(inRightObj);
-  unsigned int lSizeCompared = minOf<unsigned int>(size(),lRightFV.size());
-  return std::lexicographical_compare(begin(), begin()+lSizeCompared,
-                                      lRightFV.begin(), lRightFV.begin()+lSizeCompared);
+  const GA::FloatVector& lRightVector = castObjectT<const GA::FloatVector&>(inRightObj);
+  if(size()!=lRightVector.size()) return false;
+  const std::vector<double>& lLeft = *this;
+  const std::vector<double>& lRight = lRightVector;
+  return (lLeft < lRight);
 }
 
 
@@ -100,7 +103,7 @@ bool GA::FloatVector::isLess(const Object& inRightObj) const
  *  \brief Read a float vector from an input stream.
  *  \param inNode XML node from which the float vector is read.
  *  \param ioContext Evolutionary context to use to read the float vector.
- *  \throw IOException If a reading error occured (generally bad file format)!
+ *  \throw Beagle::IOException If a reading error occured (generally bad file format)!
  */
 void GA::FloatVector::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
 {
@@ -117,13 +120,16 @@ void GA::FloatVector::readWithContext(XMLNode::Handle& inNode, Context& ioContex
   if((lChild==NULL) || (lChild->getType()!=XMLNode::eString))
     throw Beagle_IOExceptionNodeM(*lChild, "expected content for the float vector!");
 
-  clear();
+  resize(0);
   std::istringstream lISS(lChild->getValue());
-  do {
-    float lValue=FLT_MAX;
+  while(lISS.good()) {
+    double lValue=DBL_MAX;
     lISS >> lValue;
-    if(lValue != FLT_MAX) push_back(lValue);
-  } while(lISS.get() == int('/'));
+    push_back(lValue);
+    if(lISS.good()==false) break;
+    int lDelim=lISS.get();
+    if((lISS.good()==false) || (lDelim==-1)) break;
+  }
 }
 
 
@@ -137,9 +143,9 @@ void GA::FloatVector::write(XMLStreamer& ioStreamer) const
   ioStreamer.insertAttribute("type", "floatvector");
   ioStreamer.insertAttribute("size", uint2str(size()));
   std::ostringstream lOSS;
-  for(size_type i=0; i<size(); i++) {
+  for(size_type i=0; i<size(); ++i) {
     lOSS << (*this)[i];
-    if(i!=(size()-1)) lOSS << '/';
+    if(i!=(size()-1)) lOSS << ',';
   }
   ioStreamer.insertString(lOSS.str());
   ioStreamer.closeTag(false);

@@ -2,7 +2,7 @@
 # General configuration options
 #---------------------------------------------------------------------------
 PROJECT_NAME           = "Open BEAGLE"
-PROJECT_NUMBER         = 2.1.5
+PROJECT_NUMBER         = 2.2.0
 OUTPUT_DIRECTORY       = ./refman
 OUTPUT_LANGUAGE        = English
 EXTRACT_ALL            = YES
@@ -22,7 +22,7 @@ SOURCE_BROWSER         = YES
 INLINE_SOURCES         = NO
 STRIP_CODE_COMMENTS    = YES
 CASE_SENSE_NAMES       = YES
-SHORT_NAMES            = YES
+SHORT_NAMES            = NO
 HIDE_SCOPE_NAMES       = NO
 VERBATIM_HEADERS       = YES
 SHOW_INCLUDE_FILES     = YES

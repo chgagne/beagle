@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::InitESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/26 16:53:59 $
  */
 
 #ifndef Beagle_GA_InitESVecOp_hpp
@@ -77,7 +77,7 @@ public:
   typedef ContainerT<InitESVecOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitESVecOp(IntegerVector inESVectorSize=IntegerVector(),
+  explicit InitESVecOp(unsigned int inESVectorSize=0,
                        std::string inReproProbaName="ec.repro.prob",
                        std::string inName="GA-InitESVecOp");
   virtual ~InitESVecOp() { }
@@ -88,22 +88,26 @@ public:
   /*!
    *  \return ES vector size to use for initialization.
    */
-  const IntegerVector& getESVectorSize() const
+  unsigned int getESVectorSize() const
   {
-    return *mESVectorSize;
+    return mESVectorSize->getWrappedValue();
   }
-  
+
   /*!
-   *  \return ES vector size to use for initialization.
+   *  \brief Set ES vector size to use for initialization.
+   *  \param inESVectorSize New ES vector size.
    */
-  IntegerVector& getESVectorSize()
+  void setESVectorSize(unsigned int inESVectorSize)
   {
-    return *mESVectorSize;
+    mESVectorSize->getWrappedValue() = inESVectorSize;
   }
   
 protected:
-  IntegerVector::Handle mESVectorSize;        //!< Individual ES vectors size.
-  Float::Handle         mInitStrategyValue;   //!< Mutation strategy value at initialization.
+
+  Vector::Handle  mMaxValue;           //!< Maximum of ES vector values.
+  Vector::Handle  mMinValue;           //!< Minimum of ES vector values.
+  UInt::Handle    mESVectorSize;       //!< Individual float vectors size.
+  Float::Handle   mInitStrategyValue;  //!< Mutation strategy value at initialization.
   
 };
 

@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::InitBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/10/25 20:45:31 $
  */
 
 #ifndef Beagle_GA_InitBitStrOp_hpp
@@ -70,7 +70,7 @@ public:
   typedef ContainerT<InitBitStrOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitBitStrOp(IntegerVector inBitStringSize=IntegerVector(),
+  explicit InitBitStrOp(unsigned int inNumberBits=0,
                         std::string inReproProbaName="ec.repro.prob",
                         std::string inName="GA-InitBitStrOp");
   virtual ~InitBitStrOp() { }
@@ -79,24 +79,26 @@ public:
   virtual void initIndividual(Individual& outIndividual, Context& ioContext);
 
   /*!
-   *  \return Bit string size to use for initialization.
+   *  \return Number of bits in strings used for initialization.
    */
-  const IntegerVector& getBitStringSize() const
+  unsigned int getNumberBits() const
   {
-    return *mBitStringSize;
+    return mNumberBits->getWrappedValue();
   }
-  
+
   /*!
-   *  \return Bit string size to use for initialization.
+   *  \brief Set number of bits in strings used for initialization.
+   *  \param inNumberBits Number of bits of individuals.
    */
-  IntegerVector& getBitStringSize()
+  void setNumberBits(unsigned int inNumberBits) 
   {
-    return *mBitStringSize;
+    mNumberBits->getWrappedValue() = inNumberBits;
   }
   
 protected:
-  IntegerVector::Handle mBitStringSize;  //!< Individual bit string size.
-  Float::Handle         mBitOneProba;    //!< Probability that a bit is initialized to one.
+
+  UInt::Handle  mNumberBits;   //!< Number of bits in string.
+  Float::Handle mBitOneProba;  //!< Probability that a bit is initialized to one.
   
 };
 

@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/27 20:26:30 $
  */
 
  
@@ -90,6 +90,7 @@ public:
   virtual void write(XMLStreamer& ioStreamer) const;
   
 protected:
+
   UInt::Handle  mElitismKeepSize;      //!< Number of individuals keep with elitism
   Float::Handle mLMRatio;              //!< (Lambda / Mu) ratio to use for replacement operator.
   std::string   mLMRatioName;          //!< (Lambda / Mu) ratio parameter name used in register.

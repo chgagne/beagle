@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/26 19:07:09 $
  */
 
 #include "beagle/GA.hpp"
@@ -61,8 +61,8 @@ int main(int argc, char** argv) {
     // 3. Instanciate the evolver and the vivarium for ES population.
     GA::ESVector::Alloc::Handle lESVAlloc = new GA::ESVector::Alloc;
     Vivarium::Handle lVivarium = new Vivarium(lESVAlloc);
-    // 4. Set representation, individuals of 1 ES vector, each with 5 ES pairs.
-    IntegerVector lVectorSize(1,5);
+    // 4. Set representation, an ES vector of 5 parameters.
+    const unsigned int lVectorSize=5;
     // 5. Initialize the evolver and evolve the vivarium.
     GA::EvolverES::Handle lEvolver = new GA::EvolverES(lEvalOp, lVectorSize);
     lEvolver->initialize(lSystem, argc, argv);

@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::EvolverFloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.14 $
+ *  $Date: 2004/10/28 16:50:41 $
  */
 
 #include "beagle/GA.hpp"
@@ -44,14 +44,19 @@ using namespace Beagle;
  *  \brief Construct a real-valued GA evolver.
  *  \param inInitSize Size of the GA float vectors.
  */
-GA::EvolverFloatVector::EvolverFloatVector(IntegerVector inInitSize)
+GA::EvolverFloatVector::EvolverFloatVector(unsigned int inInitSize)
 {
   addOperator(new GA::InitFltVecOp(inInitSize));
   addOperator(new GA::CrossoverBlendFltVecOp);
+  addOperator(new GA::CrossoverSBXFltVecOp);
   addOperator(new GA::CrossoverOnePointFltVecOp);
   addOperator(new GA::CrossoverTwoPointsFltVecOp);
   addOperator(new GA::CrossoverUniformFltVecOp);
   addOperator(new GA::MutationGaussianFltVecOp);
+  addOperator(new GA::MutationCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
+                                                "GA-MuWCommaLambdaCMAFltVecOp-2"));
 }
 
 
@@ -60,15 +65,102 @@ GA::EvolverFloatVector::EvolverFloatVector(IntegerVector inInitSize)
  *  \param inEvalOp Evaluation operator.
  *  \param inInitSize Size of the GA float vectors.
  */
-GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize)
+GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)
 {
   addOperator(inEvalOp);
   addOperator(new GA::InitFltVecOp(inInitSize));
   addOperator(new GA::CrossoverBlendFltVecOp);
+  addOperator(new GA::CrossoverSBXFltVecOp);
   addOperator(new GA::CrossoverOnePointFltVecOp);
   addOperator(new GA::CrossoverTwoPointsFltVecOp);
   addOperator(new GA::CrossoverUniformFltVecOp);
   addOperator(new GA::MutationGaussianFltVecOp);
+  addOperator(new GA::MutationCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
+                                                "GA-MuWCommaLambdaCMAFltVecOp-2"));
+  
+  addBootStrapOp("IfThenElseOp");
+  IfThenElseOp::Handle lITE = castHandleT<IfThenElseOp>(getBootStrapSet().back());
+  lITE->setConditionTag("ms.restart.file");
+  lITE->setConditionValue("");
+  lITE->insertPositiveOp("GA-InitFltVecOp", getOperatorMap());
+  lITE->insertPositiveOp(inEvalOp->getName(), getOperatorMap());
+  lITE->insertPositiveOp("StatsCalcFitnessSimpleOp", getOperatorMap());
+  lITE->insertNegativeOp("MilestoneReadOp", getOperatorMap());
+  addBootStrapOp("TermMaxGenOp");
+  addBootStrapOp("MilestoneWriteOp");
+
+  addMainLoopOp("SelectTournamentOp");
+  addMainLoopOp("GA-CrossoverBlendFltVecOp");
+  addMainLoopOp("GA-MutationGaussianFltVecOp");
+  addMainLoopOp(inEvalOp->getName());
+  addMainLoopOp("MigrationRandomRingOp");
+  addMainLoopOp("StatsCalcFitnessSimpleOp");
+  addMainLoopOp("TermMaxGenOp");
+  addMainLoopOp("MilestoneWriteOp");
+}
+
+
+/*!
+ *  \brief Construct a real-valued GA evolver.
+ *  \param inInitSize Size of the GA float vectors.
+ *  \deprecated Use EvolverFloatVector(unsigned int) constructor instead.
+ *  \throw Beagle::RunTimeException If init size vector has more than one value.
+ */
+GA::EvolverFloatVector::EvolverFloatVector(IntegerVector inInitSize)
+{
+  if(inInitSize.size()==0) addOperator(new GA::InitFltVecOp(0));
+  else if(inInitSize.size()==1) addOperator(new GA::InitFltVecOp(inInitSize[0]));
+  else {
+    std::ostringstream lOSS;
+    lOSS << "Initialization of float vector individuals with more than one float vector ";
+    lOSS << "is no more valid. You should use individuals made of one float vector, or ";
+    lOSS << "define your own float vector initialization operator.";
+    throw Beagle_RunTimeExceptionM(lOSS.str());
+  }
+  addOperator(new GA::CrossoverBlendFltVecOp);
+  addOperator(new GA::CrossoverSBXFltVecOp);
+  addOperator(new GA::CrossoverOnePointFltVecOp);
+  addOperator(new GA::CrossoverTwoPointsFltVecOp);
+  addOperator(new GA::CrossoverUniformFltVecOp);
+  addOperator(new GA::MutationGaussianFltVecOp);
+  addOperator(new GA::MutationCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
+                                                "GA-MuWCommaLambdaCMAFltVecOp-2"));
+}
+
+
+/*!
+ *  \brief Construct a real-valued GA evolver.
+ *  \param inEvalOp Evaluation operator.
+ *  \param inInitSize Size of the GA float vectors.
+ *  \deprecated Use EvolverFloatVector(EvaluationOp::Handle,unsigned int) constructor instead.
+ *  \throw Beagle::RunTimeException If init size vector has more than one value.
+ */
+GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize)
+{
+  addOperator(inEvalOp);
+  if(inInitSize.size()==0) addOperator(new GA::InitFltVecOp(0));
+  else if(inInitSize.size()==1) addOperator(new GA::InitFltVecOp(inInitSize[0]));
+  else {
+    std::ostringstream lOSS;
+    lOSS << "Initialization of float vector individuals with more than one float vector ";
+    lOSS << "is no more valid. You should use individuals made of one float vector, or ";
+    lOSS << "define your own float vector initialization operator.";
+    throw Beagle_RunTimeExceptionM(lOSS.str());
+  }
+  addOperator(new GA::CrossoverBlendFltVecOp);
+  addOperator(new GA::CrossoverSBXFltVecOp);
+  addOperator(new GA::CrossoverOnePointFltVecOp);
+  addOperator(new GA::CrossoverTwoPointsFltVecOp);
+  addOperator(new GA::CrossoverUniformFltVecOp);
+  addOperator(new GA::MutationGaussianFltVecOp);
+  addOperator(new GA::MutationCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
+  addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
+                                                "GA-MuWCommaLambdaCMAFltVecOp-2"));
 
   addBootStrapOp("IfThenElseOp");
   IfThenElseOp::Handle lITE = castHandleT<IfThenElseOp>(getBootStrapSet().back());
@@ -90,5 +182,6 @@ GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, Intege
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
 }
+
 
 

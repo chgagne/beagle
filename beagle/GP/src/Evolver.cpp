@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.9 $
+ *  $Date: 2004/08/24 19:23:48 $
  */
 
 #include "beagle/GP.hpp"
@@ -64,6 +64,7 @@ GP::Evolver::Evolver()
   addOperator(new GP::StatsCalcFitnessKozaOp);
   addOperator(new GP::StatsCalcFitnessSimpleOp);
   addOperator(new GP::StatsCalcFitnessSimpleOp("GP-StatsCalcFitnessSimpleMinOp"));
+  addOperator(new GP::PrimitiveUsageStatsOp);
   addOperator(new GP::TermMaxHitsOp);
 }
   
@@ -93,6 +94,7 @@ GP::Evolver::Evolver(Beagle::EvaluationOp::Handle inEvalOp)
   addOperator(new GP::MutationSwapSubtreeConstrainedOp);
   addOperator(new GP::StatsCalcFitnessKozaOp);
   addOperator(new GP::StatsCalcFitnessSimpleOp);
+  addOperator(new GP::PrimitiveUsageStatsOp);
   addOperator(new GP::TermMaxHitsOp);
 
   addBootStrapOp("IfThenElseOp");

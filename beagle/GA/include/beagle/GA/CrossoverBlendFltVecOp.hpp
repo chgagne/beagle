@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverBlendFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/10/28 16:50:41 $
  */
 
 #ifndef Beagle_GA_CrossoverBlendFltVecOp_hpp
@@ -49,17 +49,19 @@ namespace GA {
 /*!
  *  \class CrossoverBlendFltVecOp beagle/GA/CrossoverBlendFltVecOp.hpp
  *    "beagle/GA/CrossoverBlendFltVecOp.hpp"
- *  \brief Real-valued GA blend crossover operator class.
+ *  \brief Real-valued GA blend crossover (BLX-alpha) operator class.
  *  \ingroup GAF
+ *  \ingroup GAFV
  *
- *  Real-valued GA blend crossover proceed by blending two float vectors, \f$(p_1,p_2)\f$,
- *  using a randomly choosen factor \f$\alpha\in[0,1]\f$. The resulting children are equal
- *  to \f$c_1=p_1+(\alpha(p_2-p_1))\f$ and \f$c_2=p_2-(\alpha(p_2-p_1))\f$. So it consists
- *  to generate two children that have values that are on the line connecting the two
- *  parents, with an factor determining how near (or far) the children will be from the parents.
- *  \f$\alpha\f$ factor near 0.0 and 1.0 produces children very similar to the parents,
- *  while \f$\alpha\f$ factor near 0.5 produces children different the parents (children with
- *  parameter values on a point in the parameter space located half-way the two parents location).
+ *  Real-valued GA blend crossover (BLX-alpha) proceed by blending two float vectors,
+ *  \f$(x^{(1,t)},x^{(2,t)})\f$, using a parameter \f$\alpha\in[0,1]\f$.
+ *  The resulting children \f$(x^{(1,t+1)},x^{(2,t+1)})\f$ are equal to
+ *  \f$x^{(1,t+1)}_i=(1-\gamma_i) x^{(1,t)}_i+\gamma_i x^{(2,t)}_i\f$ and
+ *  \f$x^{(2,t+1)}_i=\gamma_i x^{(1,t)}_i+(1-\gamma_i) x^{(2,t)}_i\f$, where
+ *  \f$u_i\in[0,1]\f$ is a random value and \f$\gamma_i=(1 + 2\alpha)u_i-\alpha\f$.
+ *
+ *  This crossover operation consists in generating two children that depends on the
+ *  difference between the parents individuals.
  *
  */
 class CrossoverBlendFltVecOp : public CrossoverOp {
@@ -83,7 +85,13 @@ public:
   virtual void initialize(System& ioSystem);
   virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
                     Individual& ioIndiv2, Context& ioContext2);
-                                 
+
+protected:
+
+  Vector::Handle mMaxValue;  //!< Max value of GA float vectors.
+  Vector::Handle mMinValue;  //!< Min value of GA float vectors.
+  Double::Handle mAlpha;     //!< Blend crossover alpha parameter.
+                                                                                                 
 };
 
 }

@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the GP specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/08/24 19:23:47 $
  */
 
 /*!
@@ -68,6 +68,7 @@
 #include "beagle/GP/FitnessKoza.hpp"
 #include "beagle/GP/StatsCalcFitnessSimpleOp.hpp"
 #include "beagle/GP/StatsCalcFitnessKozaOp.hpp"
+#include "beagle/GP/PrimitiveUsageStatsOp.hpp"
 #include "beagle/GP/CrossoverOp.hpp"
 #include "beagle/GP/MutationStandardOp.hpp"
 #include "beagle/GP/MutationShrinkOp.hpp"

@@ -29,12 +29,14 @@
  *  \brief  Source code of class GA::CrossoverBlendFltVec.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/28 00:09:18 $
  */
 
 #include "beagle/GA.hpp"
 
+#include <cfloat>
+#include <float.h>
 #include <algorithm>
 #include <string>
 
@@ -76,6 +78,55 @@ void Beagle::GA::CrossoverBlendESVecOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry(mMatingProbaName, mMatingProba, lDescription);
   }
+
+  if(ioSystem.getRegister().isRegistered("es.value.max")) {
+    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.max"]);
+  } else {
+    mMaxValue = new Vector(1,DBL_MAX);
+    std::ostringstream lOSS;
+    lOSS << "ES vector maximum values. This can be a scalar, which limit the values for all ES, ";
+    lOSS << "or a vector which limit the values individually. If the maximum value vector size is ";
+    lOSS << "smaller than the ES vector size, the limit used for the last values of the ES vector ";
+    lOSS << "is equal to the last value of the maximum value vector.";
+    Register::Description lDescription(
+      "Maximum ES vector values",
+      "Vector",
+      dbl2str(DBL_MAX),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("es.value.max", mMaxValue, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("es.value.min")) {
+    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.min"]);
+  } else {
+    mMinValue = new Vector(1,DBL_MIN);
+    std::ostringstream lOSS;
+    lOSS << "ES vector minimum values. This can be a scalar, which limit the values for all ES, ";
+    lOSS << "or a vector which limit the values individually. If the minimum value vector size is ";
+    lOSS << "smaller than the ES vector size, the limit used for the last values of the ES vector ";
+    lOSS << "is equal to the last value of the minimum value vector.";
+    Register::Description lDescription(
+      "Minimum ES vector values",
+      "Vector",
+      dbl2str(DBL_MIN),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("es.value.min", mMinValue, lDescription);
+  }
+  
+  if(ioSystem.getRegister().isRegistered("es.cxblend.alpha")) {
+    mAlpha = castHandleT<Double>(ioSystem.getRegister()["es.cxblend.alpha"]);
+  } else {
+    mAlpha = new Double(double(0.5));
+    Register::Description lDescription(
+      "Blend crossover alpha value",
+      "Double",
+      "0.5",
+      "ES blend crossover alpha parameter moduling amplitude of operation."
+    );
+    ioSystem.getRegister().addEntry("es.cxblend.alpha", mAlpha, lDescription);
+  }
 }
 
 
@@ -112,14 +163,25 @@ bool Beagle::GA::CrossoverBlendESVecOp::mate(Beagle::Individual& ioIndiv1,
     GA::ESVector::Handle lESVector1 = castHandleT<ESVector>(ioIndiv1[i]);
     GA::ESVector::Handle lESVector2 = castHandleT<ESVector>(ioIndiv2[i]);
     unsigned int lSize = minOf<unsigned int>(lESVector1->size(), lESVector2->size());
-    double lAlpha = ioContext1.getSystem().getRandomizer().rollUniform();
     for(unsigned int j=0; j<lSize; ++j) {
-      double lDiffValue = lAlpha * ((*lESVector2)[j].mValue - (*lESVector1)[j].mValue);
-      (*lESVector1)[j].mValue += lDiffValue;
-      (*lESVector2)[j].mValue -= lDiffValue;
-      double lDiffStrategy = lAlpha * ((*lESVector2)[j].mStrategy - (*lESVector1)[j].mStrategy);
-      (*lESVector1)[j].mStrategy += lDiffStrategy;
-      (*lESVector2)[j].mStrategy -= lDiffStrategy;
+      const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+      const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+      const double lU_xi = ioContext1.getSystem().getRandomizer().rollUniform();
+      const double lGamma_xi = ((1.0+2.0*mAlpha->getWrappedValue())*lU_xi)-mAlpha->getWrappedValue();
+      const double lU_si = ioContext1.getSystem().getRandomizer().rollUniform();
+      const double lGamma_si = ((1.0+2.0*mAlpha->getWrappedValue())*lU_si)-mAlpha->getWrappedValue();
+      const double lX1_i = (*lESVector1)[j].mValue;
+      const double lX2_i = (*lESVector2)[j].mValue;
+      const double lS1_i = (*lESVector1)[j].mStrategy;
+      const double lS2_i = (*lESVector2)[j].mStrategy;
+      (*lESVector1)[j].mValue = ((1.0-lGamma_xi)*lX1_i) + (lGamma_xi*lX2_i);
+      (*lESVector2)[j].mValue = (lGamma_xi*lX1_i) + ((1.0-lGamma_xi)*lX2_i);
+      if((*lESVector1)[j].mValue > lMaxVal) (*lESVector1)[j].mValue = lMaxVal;
+      if((*lESVector1)[j].mValue < lMinVal) (*lESVector1)[j].mValue = lMinVal;
+      if((*lESVector2)[j].mValue > lMaxVal) (*lESVector2)[j].mValue = lMaxVal;
+      if((*lESVector2)[j].mValue < lMinVal) (*lESVector2)[j].mValue = lMinVal;
+      (*lESVector1)[j].mStrategy = ((1.0-lGamma_si)*lS1_i) + (lGamma_si*lS2_i);
+      (*lESVector2)[j].mStrategy = (lGamma_si*lS1_i) + ((1.0-lGamma_si)*lS2_i);
     }
   }
 

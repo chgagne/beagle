@@ -5,6 +5,7 @@ libbeagle_GA_la_SOURCES = \
 BitString.cpp \
 CrossoverBlendESVecOp.cpp \
 CrossoverBlendFltVecOp.cpp \
+CrossoverSBXFltVecOp.cpp \
 ESVector.cpp \
 EvolverBitString.cpp \
 EvolverES.cpp \
@@ -13,6 +14,9 @@ FloatVector.cpp \
 InitBitStrOp.cpp \
 InitESVecOp.cpp \
 InitFltVecOp.cpp \
+MutationCMAFltVecOp.cpp \
 MutationESVecOp.cpp \
 MutationFlipBitStrOp.cpp \
-MutationGaussianFltVecOp.cpp
+MutationGaussianFltVecOp.cpp \
+MuWCommaLambdaCMAFltVecOp.cpp
+

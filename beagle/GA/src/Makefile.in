@@ -139,6 +139,7 @@ libbeagle_GA_la_SOURCES = \
 BitString.cpp \
 CrossoverBlendESVecOp.cpp \
 CrossoverBlendFltVecOp.cpp \
+CrossoverSBXFltVecOp.cpp \
 ESVector.cpp \
 EvolverBitString.cpp \
 EvolverES.cpp \
@@ -147,9 +148,11 @@ FloatVector.cpp \
 InitBitStrOp.cpp \
 InitESVecOp.cpp \
 InitFltVecOp.cpp \
+MutationCMAFltVecOp.cpp \
 MutationESVecOp.cpp \
 MutationFlipBitStrOp.cpp \
-MutationGaussianFltVecOp.cpp
+MutationGaussianFltVecOp.cpp \
+MuWCommaLambdaCMAFltVecOp.cpp
 
 subdir = beagle/GA/src
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -160,11 +163,12 @@ LTLIBRARIES = $(lib_LTLIBRARIES)
 
 libbeagle_GA_la_LIBADD =
 am_libbeagle_GA_la_OBJECTS = BitString.lo CrossoverBlendESVecOp.lo \
-	CrossoverBlendFltVecOp.lo ESVector.lo EvolverBitString.lo \
-	EvolverES.lo EvolverFloatVector.lo FloatVector.lo \
-	InitBitStrOp.lo InitESVecOp.lo InitFltVecOp.lo \
-	MutationESVecOp.lo MutationFlipBitStrOp.lo \
-	MutationGaussianFltVecOp.lo
+	CrossoverBlendFltVecOp.lo CrossoverSBXFltVecOp.lo ESVector.lo \
+	EvolverBitString.lo EvolverES.lo EvolverFloatVector.lo \
+	FloatVector.lo InitBitStrOp.lo InitESVecOp.lo InitFltVecOp.lo \
+	MutationCMAFltVecOp.lo MutationESVecOp.lo \
+	MutationFlipBitStrOp.lo MutationGaussianFltVecOp.lo \
+	MuWCommaLambdaCMAFltVecOp.lo
 libbeagle_GA_la_OBJECTS = $(am_libbeagle_GA_la_OBJECTS)
 
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I$(top_builddir)/config
@@ -173,6 +177,7 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/BitString.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/CrossoverBlendESVecOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/CrossoverBlendFltVecOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/CrossoverSBXFltVecOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ESVector.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/EvolverBitString.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/EvolverES.Plo \
@@ -181,6 +186,8 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/InitBitStrOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/InitESVecOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/InitFltVecOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MuWCommaLambdaCMAFltVecOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MutationCMAFltVecOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MutationESVecOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MutationFlipBitStrOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MutationGaussianFltVecOp.Plo
@@ -245,6 +252,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/BitString.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CrossoverBlendESVecOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CrossoverBlendFltVecOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CrossoverSBXFltVecOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ESVector.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvolverBitString.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvolverES.Plo@am__quote@
@@ -253,6 +261,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InitBitStrOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InitESVecOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InitFltVecOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MuWCommaLambdaCMAFltVecOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationCMAFltVecOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationESVecOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationFlipBitStrOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationGaussianFltVecOp.Plo@am__quote@

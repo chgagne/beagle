@@ -215,6 +215,9 @@
 				RelativePath="..\..\beagle\src\Map.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\src\Matrix.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\src\MigrationOp.cpp">
 			</File>
 			<File
@@ -264,9 +267,6 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\RandomizerMersenne.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\src\RandomizerNR.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\RandomShuffleDemeOp.cpp">
@@ -339,6 +339,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\ValidationException.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\Vector.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\Vivarium.cpp">
@@ -534,6 +537,9 @@
 				RelativePath="..\..\beagle\include\beagle\Map.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\include\beagle\Matrix.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\include\beagle\MigrationOp.hpp">
 			</File>
 			<File
@@ -592,9 +598,6 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\RandomizerMersenne.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\include\beagle\RandomizerNR.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\RandomShuffleDemeOp.hpp">
@@ -685,6 +688,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\ValidationException.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\Vector.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\Vivarium.hpp">

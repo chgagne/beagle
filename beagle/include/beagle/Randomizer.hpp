@@ -23,18 +23,19 @@
  *  http://vision.gel.ulaval.ca
  *
  */
-
+ 
 /*!
  *  \file   beagle/Randomizer.hpp
  *  \brief  Definition of the class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/26 16:54:00 $
  */
 
 #ifndef Beagle_Randomizer_hpp
 #define Beagle_Randomizer_hpp
+
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -54,11 +55,10 @@ class System;
 
 /*!
  *  \class Randomizer beagle/Randomizer.hpp "beagle/Randomizer.hpp"
- *  \brief Abstract interface of the random number generator.
+ *  \brief Abstract random number generator class.
+ *  \note The operator() allow compliance with the STL random number generator interface.
  *  \ingroup ECF
  *  \ingroup Sys
- *  \par Note:
- *    The operator() allow compliance with the STL random number generator interface.
  */
 class Randomizer : public Object {
 
@@ -85,10 +85,6 @@ public:
     return rollInteger(0, inN-1);
   }
 
-  virtual void   initialize(System& ioSystem);
-  virtual void   postInit(System& ioSystem);
-          double rollGaussian(double inMu=0.0, double inSigma=1.0);
-  
   /*!
    *  \brief Initialize the randomizer state.
    *  \param inState Value of the state. If 0, set to seed value (if seed 0, set to timer value).
@@ -96,25 +92,31 @@ public:
   virtual void initRandomizer(unsigned long inState) =0;
 
   /*!
-   *  \brief Generate a integer following an uniform discrete distribution.
+   *  \brief Generate an positive integer following an uniform discrete distribution.
    *  \param inLower Lower bound of the distribution.
    *  \param inUpper Upper bound of the distribution.
-   *  \return Random number generated.
+   *  \return Random positive integer generated in [inLower, inUpper].
    */
   virtual unsigned long rollInteger(unsigned long inLower=0, unsigned long inUpper=ULONG_MAX) =0;
-  
+
   /*!
    *  \brief Generate a number following a uniform distribution in the interval [inLower,inUpper).
    *  \param inLower Lower bound of the uniform distribution.
    *  \param inUpper Upper bound of the uniform distribution.
-   *  \return Random number generated.
+   *  \return Random number generated in [inLower,inUpper).
    */
   virtual double rollUniform(double inLower=0.0, double inUpper=1.0) =0;
+      
+  virtual void   initialize(System& ioSystem);
+  virtual void   postInit(System& ioSystem);
+          double rollGaussian(double inMu=0.0, double inSigma=1.0);
 
 protected:
-  ULong::Handle mSeed;   //!< Seed of the random number generator.
-  ULong::Handle mState;  //!< Value of the state of the random number generator.
 
+  ULong::Handle  mSeed;        //!< Seed of the random number generator.
+  ULong::Handle  mState;       //!< Value of the state of the random number generator.
+
+  
 };
 
 }

@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::EvolverBitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/10/25 20:45:31 $
  */
  
 #ifndef Beagle_GA_EvolverBitString_hpp
@@ -74,9 +74,10 @@ public:
   typedef ContainerT<EvolverBitString,Beagle::Evolver::Bag>
           Bag;
 
-  explicit EvolverBitString(IntegerVector inInitSize=IntegerVector(1,1));
-  explicit EvolverBitString(EvaluationOp::Handle inEvalOp,
-                            IntegerVector inInitSize=IntegerVector(1,1));
+  explicit EvolverBitString(unsigned int inInitSize=1);
+  explicit EvolverBitString(EvaluationOp::Handle inEvalOp, unsigned int inInitSize=1);         
+  explicit EvolverBitString(IntegerVector inInitSize);
+  explicit EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize);
   virtual ~EvolverBitString() { }
 
 };

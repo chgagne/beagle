@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class IPDThread.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/28 18:02:53 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/10/26 19:05:40 $
  */
 
 #include "beagle/Coev.hpp"
@@ -64,8 +64,8 @@ IPDThread::~IPDThread()
 void IPDThread::main()
 {
   try {
-    // 1. Set encoding, that is one bitstring of 3 bits
-    IntegerVector lEncodingOfGene(1,3);
+    // 1. Set encoding, that is a bitstring of 3 bits
+    const unsigned int lNumberOfBits=3;
     // 2. Build the system.
     System::Handle lSystem = new System;
     // 3. Build evaluation operator.
@@ -74,7 +74,7 @@ void IPDThread::main()
     GA::BitString::Alloc::Handle lBSAlloc = new GA::BitString::Alloc;
     Vivarium::Handle lVivarium = new Vivarium(lBSAlloc);
     // 5. Initialize the evolver by reading configuration file.
-    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lEncodingOfGene);
+    GA::EvolverBitString::Handle lEvolver = new GA::EvolverBitString(lEvalOp, lNumberOfBits);
     lEvolver->addOperator(new Coev::TermBroadcastOp);
     lEvolver->initialize(lSystem, mConfigFilename);
     // 6. Evolve vivarium.

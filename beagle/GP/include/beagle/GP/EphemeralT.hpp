@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::EphemeralT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/10/28 16:50:42 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -96,10 +96,11 @@ public:
 
   virtual std::string           getReturnType() const;
   virtual void                  getValue(Object& outValue);
-  virtual GP::Primitive::Handle giveReference(GP::Context& ioContext);
-  virtual void                  execute(GP::Datum& outResult, GP::Context& ioContext);
+  virtual bool                  haveValue() const;
+  virtual GP::Primitive::Handle giveReference(Beagle::GP::Context& ioContext);
+  virtual void                  execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
   virtual void                  read(XMLNode::Handle& inNode);
-  virtual void                  setValue(const Object& inValue);
+  virtual void                  setValue(const Beagle::Object& inValue);
   virtual void                  writeContent(XMLStreamer& ioStreamer) const;
 
 protected:
@@ -179,6 +180,17 @@ void Beagle::GP::EphemeralT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP
   if(!mValue) throw Beagle_InternalExceptionM("Could not execute as the constant value is missing!");
   T& lResult = castObjectT<T&>(outResult);
   lResult = *mValue;
+}
+
+
+/*!
+ *  \brief Return whether ephemeral random constant have value.
+ *  \return Always true.
+ */
+template <class T>
+bool Beagle::GP::EphemeralT<T>::haveValue() const
+{
+  return true;
 }
 
 

@@ -29,12 +29,14 @@
  *  \brief  Source code of class GA::CrossoverBlendFltVec.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/10/27 20:26:30 $
  */
 
 #include "beagle/GA.hpp"
 
+#include <cfloat>
+#include <float.h>
 #include <algorithm>
 #include <string>
 
@@ -76,6 +78,59 @@ void Beagle::GA::CrossoverBlendFltVecOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry(mMatingProbaName, mMatingProba, lDescription);
   }
+
+  if(ioSystem.getRegister().isRegistered("ga.float.maxvalue")) {
+    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["ga.float.maxvalue"]);
+  } else {
+    mMaxValue = new Vector(1,DBL_MAX);
+    std::ostringstream lOSS;
+    lOSS << "Maximum values assigned to vector's floats. ";
+    lOSS << "Value can be a scalar, which limit the value for all float ";
+    lOSS << "vector parameters, or a vector which limit the value for the parameters ";
+    lOSS << "individually. If the maximum value is smaller than the ";
+    lOSS << "float vector size, the limit used for the last values of the float vector ";
+    lOSS << "is equal to the last value of the maximum value vector.";
+    Register::Description lDescription(
+      "Maximum vector values",
+      "Vector",
+      dbl2str(DBL_MAX),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("ga.float.maxvalue", mMaxValue, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("ga.float.minvalue")) {
+    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["ga.float.minvalue"]);
+  } else {
+    mMinValue = new Vector(1,DBL_MIN);
+    std::ostringstream lOSS;
+    lOSS << "Minimum  values assigned to vector's floats. ";
+    lOSS << "Value can be a scalar, which limit the value for all float ";
+    lOSS << "vector parameters, or a vector which limit the value for the parameters ";
+    lOSS << "individually. If the minimum value is smaller than the ";
+    lOSS << "float vector size, the limit used for the last values of the float vector ";
+    lOSS << "is equal to the last value of the minimum value vector.";
+    Register::Description lDescription(
+      "Minimum values",
+      "Vector",
+      dbl2str(DBL_MIN),
+      lOSS.str()
+    );
+    ioSystem.getRegister().addEntry("ga.float.minvalue", mMinValue, lDescription);
+  }
+  
+  if(ioSystem.getRegister().isRegistered("ga.cxblend.alpha")) {
+    mAlpha = castHandleT<Double>(ioSystem.getRegister()["ga.cxblend.alpha"]);
+  } else {
+    mAlpha = new Double(0.5);
+    Register::Description lDescription(
+      "Blend crossover alpha value",
+      "Double",
+      "0.5",
+      "GA blend crossover alpha parameter moduling amplitude of operation."
+    );
+    ioSystem.getRegister().addEntry("ga.cxblend.alpha", mAlpha, lDescription);
+  }
 }
 
 
@@ -111,12 +166,20 @@ bool Beagle::GA::CrossoverBlendFltVecOp::mate(Beagle::Individual& ioIndiv1,
   for(unsigned int i=0; i<lNbGenotypes; ++i) {
     GA::FloatVector::Handle lFloatVector1 = castHandleT<FloatVector>(ioIndiv1[i]);
     GA::FloatVector::Handle lFloatVector2 = castHandleT<FloatVector>(ioIndiv2[i]);
-    unsigned int lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
-    double lAlpha = ioContext1.getSystem().getRandomizer().rollUniform();
+    const unsigned int lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
     for(unsigned int j=0; j<lSize; ++j) {
-      double lDiff = lAlpha * ((*lFloatVector2)[j] - (*lFloatVector1)[j]);
-      (*lFloatVector1)[j] += lDiff;
-      (*lFloatVector2)[j] -= lDiff;
+      const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+      const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+      const double lU_i = ioContext1.getSystem().getRandomizer().rollUniform();
+      const double lGamma_i = ((1.0+2.0*mAlpha->getWrappedValue())*lU_i)-mAlpha->getWrappedValue();
+      const double lX1_i = (*lFloatVector1)[j];
+      const double lX2_i = (*lFloatVector2)[j];
+      (*lFloatVector1)[j] = ((1.0-lGamma_i)*lX1_i) + (lGamma_i*lX2_i);
+      (*lFloatVector2)[j] = (lGamma_i*lX1_i) + ((1.0-lGamma_i)*lX2_i);
+      if((*lFloatVector1)[j] > lMaxVal) (*lFloatVector1)[j] = lMaxVal;
+      if((*lFloatVector1)[j] < lMinVal) (*lFloatVector1)[j] = lMinVal;
+      if((*lFloatVector2)[j] > lMaxVal) (*lFloatVector2)[j] = lMaxVal;
+      if((*lFloatVector2)[j] < lMinVal) (*lFloatVector2)[j] = lMinVal;
     }
   }
 

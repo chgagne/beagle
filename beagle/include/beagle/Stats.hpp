@@ -29,8 +29,8 @@
  *  \brief  Definition of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/10/25 20:45:32 $
  */
 
 #ifndef Beagle_Stats_hpp
@@ -82,8 +82,7 @@ struct Measure {
  *  \ingroup ECF
  *  \ingroup FitStats
  */
-class Stats : public Object,
-              public std::vector<Measure> {
+class Stats : public Object, public std::vector<Measure> {
 
 public:
 

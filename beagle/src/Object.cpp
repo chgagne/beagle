@@ -29,8 +29,8 @@
  *  \brief  Source code of class Object.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/10/25 20:45:32 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -59,7 +59,7 @@ Object::Object(const Object& inOriginal) :
 
 /*!
  *  \brief Destructor.
- *  \throw Beagle::ObjectException If reference counter is not equal to zero.
+ *  \throw Beagle::InternalException If reference counter is not equal to zero.
  */
 Object::~Object()
 {
@@ -89,7 +89,7 @@ Object& Object::operator=(const Object& inOriginal)
  *  \brief  Test if an object is equal to another.
  *  \param  inRightObj Object to be compare to.
  *  \return True if actual object is equal to right object, false if not.
- *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
+ *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
 bool Object::isEqual(const Object& inRightObj) const
 {
@@ -102,7 +102,7 @@ bool Object::isEqual(const Object& inRightObj) const
  *  \brief  Test if an object is less than another.
  *  \param  inRightObj Object to be compare to.
  *  \return True if actual object is less than right object, false if not.
- *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
+ *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
 bool Object::isLess(const Object& inRightObj) const
 {
@@ -114,7 +114,7 @@ bool Object::isLess(const Object& inRightObj) const
 /*!
  *  \brief Extract Object from a Beagle input stream.
  *  \param inNode XML node to read the object from.
- *  \throw Beagle::ObjectException If the method is not overdefined in a subclass.
+ *  \throw Beagle::InternalException If the method is not overdefined in a subclass.
  */
 void Object::read(PointerT<XMLNode,Object::Handle>& inNode)
 {
@@ -138,7 +138,7 @@ std::string Object::serialize() const
 /*!
  *  \brief Insert an Object into a Beagle output stream.
  *  \param ioStreamer XML streamer to write the object into.
- *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
+ *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
 void Object::write(XMLStreamer& ioStreamer) const
 {
