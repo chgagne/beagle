@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    ReadParametersOp.hpp
+ *  \file    beagle/ReadParametersOp.hpp
  *  \brief   Definition of the class ReadParametersOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 12, 2002
- *
- *  $Id: ReadParametersOp.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:48:02 $
  */
 
 #ifndef Beagle_ReadParametersOp_hpp
@@ -37,10 +35,10 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/UInt.hpp"
 
 
 namespace Beagle {
@@ -59,15 +57,12 @@ public:
   //! ReadParametersOp handle type.
   typedef PointerT<ReadParametersOp,Operator::Handle>
           Handle;
-  //! ReadParametersOp mixed bag type.
-  typedef BagT<ReadParametersOp,Operator::MixedBag>
-          MixedBag;
-  //! ReadParametersOp uniform bag type.
-  typedef UniformBagT<ReadParametersOp,Operator::UnifBag>
-          UnifBag;
+  //! ReadParametersOp bag type.
+  typedef ContainerT<ReadParametersOp,Operator::Bag>
+          Bag;
 
   explicit ReadParametersOp(std::string inName=std::string("ReadParametersOp"));
-  virtual ~ReadParametersOp() { }   //!< \brief Destructor.
+  virtual ~ReadParametersOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);

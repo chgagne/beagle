@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IsEqualPointerPredicate.hpp
+ *  \file    beagle/IsEqualPointerPredicate.hpp
  *  \brief   Definition of class IsEqualPointerPredicate.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    November 20, 2001
- *
- *  $Id: IsEqualPointerPredicate.hpp,v 1.3 2002/02/27 19:23:27 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:59 $
  */
 
 #ifndef Beagle_IsEqualPointerPredicate_hpp
@@ -49,8 +47,8 @@ namespace Beagle {
 class IsEqualPointerPredicate {
 
 public:
-  IsEqualPointerPredicate() { }   //!< \brief Contructor.
-  ~IsEqualPointerPredicate() { }  //!< \brief Destructor.
+  IsEqualPointerPredicate() { }
+  ~IsEqualPointerPredicate() { }
 
   /*!
    *  \brief Test if the Objects pointed are equal.

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Vivarium.hpp
+ *  \file    beagle/Vivarium.hpp
  *  \brief   Definition of the class Vivarium.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 04, 2002
- *
- *  $Id: Vivarium.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:48:04 $
  */
 
 #ifndef Beagle_Vivarium_hpp
@@ -39,11 +37,9 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/UnifBagAllocT.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/Deme.hpp"
 
 namespace Beagle {
@@ -52,27 +48,24 @@ namespace Beagle {
 /*!
  *  \brief A vivarium is a set of demes.
  */
-class Vivarium : public Deme::UnifBag {
+class Vivarium : public Deme::Bag {
 
 public:
 
   // Nested standard Beagle Object types
   //! Vivarium allocator type.
-  typedef UnifBagAllocT<Vivarium,Deme::UnifBag::Alloc,Deme::Alloc>
+  typedef ContainerAllocatorT<Vivarium,Deme::Bag::Alloc,Deme::Alloc>
           Alloc;
   //! Vivarium handle type.
-  typedef PointerT<Vivarium,Deme::UnifBag::Handle>
+  typedef PointerT<Vivarium,Deme::Bag::Handle>
           Handle;
-  //! Vivarium mixed bag type.
-  typedef BagT<Vivarium,Deme::UnifBag::MixedBag>
-          MixedBag;
-  //! Vivarium unif. bag type.
-  typedef UniformBagT<Vivarium,Deme::UnifBag::UnifBag>
-          UnifBag;
+  //! Vivarium bag type.
+  typedef ContainerT<Vivarium,Deme::Bag::Bag>
+          Bag;
 
   explicit Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN=0);
   explicit Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN, const Deme& inModel);
-  virtual ~Vivarium() { }  //!< \brief Destructor.
+  virtual ~Vivarium() { }
 
   virtual void read(InputStream& ioIS);
   virtual void write(OutputStream& ioOS) const;

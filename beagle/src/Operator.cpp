@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Operator.cpp
+ *  \file    beagle/src/Operator.cpp
  *  \brief   Source code of class Operator.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 10, 2002
- *
- *  $Id: Operator.cpp,v 1.2 2002/02/27 19:23:34 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 21:09:22 $
  */
 
 #include <string>

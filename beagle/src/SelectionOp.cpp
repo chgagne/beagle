@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    SelectionOp.cpp
+ *  \file    beagle/src/SelectionOp.cpp
  *  \brief   Source code of class SelectionOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 20, 2002
- *
- *  $Id: SelectionOp.cpp,v 1.2 2002/02/27 19:23:34 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:23 $
  */
 
 #include <vector>
@@ -62,7 +60,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
     while(lIndices[lNextFilled] > 1) {
       while(lIndices[lNextEmpty] != 0) lNextEmpty++;
       ioDeme[lNextEmpty] =
-        object_cast<Individual*>(ioDeme.getTypeAlloc()->clone(*ioDeme[lNextFilled]));
+        castObjectT<Individual*>(ioDeme.getTypeAlloc()->clone(*ioDeme[lNextFilled]));
       lIndices[lNextFilled]--;
       lIndices[lNextEmpty]++;
     }

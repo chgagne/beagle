@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,20 +19,18 @@
  */
 
 /*!
- *  \file    Map.cpp
+ *  \file    beagle/src/Map.cpp
  *  \brief   Source code of class Map.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Map.cpp,v 1.1 2002/02/04 14:56:24 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include <algorithm>
 
 #include "beagle/Map.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/IsEqualMapPairPredicate.hpp"
 #include "beagle/IsLessMapPairPredicate.hpp"
 #include "beagle/IOException.hpp"
@@ -53,7 +51,7 @@ using namespace Beagle;
  */
 bool Map::isEqual(const Object& inRightObj) const
 {
-  const Map& lRightMap = object_cast<const Map&>(inRightObj);
+  const Map& lRightMap = castObjectT<const Map&>(inRightObj);
   Map::const_iterator lFirstIter1 = begin();
   unsigned int lSizeCompared = ( (size()<lRightMap.size()) ? size() : lRightMap.size() );
   Map::const_iterator lLastIter1 = begin();
@@ -75,7 +73,7 @@ bool Map::isEqual(const Object& inRightObj) const
  */
 bool Map::isLess(const Object& inRightObj) const
 {
-  const Map& lRightMap = object_cast<const Map&>(inRightObj);
+  const Map& lRightMap = castObjectT<const Map&>(inRightObj);
   Map::const_iterator lFirstIter1 = begin();
   unsigned int lSizeCompared = ( (size()<lRightMap.size()) ? size() : lRightMap.size() );
   Map::const_iterator lLastIter1 = begin();

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    InitializationOp.hpp
+ *  \file    beagle/InitializationOp.hpp
  *  \brief   Definition of the class InitializationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 15, 2002
- *
- *  $Id: InitializationOp.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:59 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -39,8 +37,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/AbstractUnifBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/IntegerVector.hpp"
 
@@ -61,15 +58,12 @@ public:
   //! InitializationOp handle type.
   typedef PointerT<InitializationOp,Operator::Handle>
           Handle;
-  //! InitializationOp mixed bag type.
-  typedef BagT<InitializationOp,Operator::MixedBag>
-          MixedBag;
-  //! InitializationOp uniform bag type.
-  typedef AbstractUnifBagT<InitializationOp,Operator::UnifBag>
-          UnifBag;
+  //! InitializationOp  bag type.
+  typedef ContainerT<InitializationOp,Operator::Bag>
+          Bag;
 
   explicit InitializationOp(std::string inName=std::string("InitializationOp"));
-  virtual ~InitializationOp() { }  //!< \brief Destructor.
+  virtual ~InitializationOp() { }
 
   /*!
    *  \brief Initialize an individual.

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/Individual.hpp
+ *  \file    beagle/GA/Individual.hpp
  *  \brief   Definition of the class GA::Individual.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 19, 2002
- *
- *  $Id: Individual.hpp,v 1.5 2002/03/18 19:55:00 cgagne Exp cgagne $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/06/12 16:47:43 $
  */
 
 #ifndef Beagle_GA_Individual_hpp
@@ -34,8 +32,6 @@
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/UnifBagAllocT.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAllocT.hpp"
 #include "beagle/GA/BitString.hpp"
@@ -58,43 +54,69 @@ public:
   //! Individual handle type.
   typedef PointerT<Beagle::GA::Individual,Beagle::Individual::Handle>
           Handle;
-  //! Individual mixed bag type.
-  typedef BagT<Beagle::GA::Individual,Beagle::Individual::MixedBag>
-          MixedBag;
-  //! Individual uniform bag type.
-  typedef UniformBagT<Beagle::GA::Individual,Beagle::Individual::UnifBag>
-          UnifBag;
+  //! Individual bag type.
+  typedef ContainerT<Beagle::GA::Individual,Beagle::Individual::Bag>
+          Bag;
 
-  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc, unsigned int inN=0,
-                      const BitString& inModel=BitString());
-  explicit Individual(BitString::Alloc::Handle inBitStringAlloc,
-                      Fitness::Alloc::Handle inFitnessAlloc, unsigned int inN=0,
-                      const BitString& inModel=BitString());
-  virtual ~Individual() { } //!< \brief Destructor.
-
-  /*!
-   *  \brief Acces to an handle the Nth bit string of the GA::Individual.
-   *  \param inN Indice of the GA::BitString to get
-   *  \return Pointer (BitString::Handle) at the indice N.
-   */
-  inline BitString::Handle& operator[](unsigned int inN)
-  {
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return object_cast<BitString>( std::vector<Pointer>::operator[](inN) );
-  }
+  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
+                      GA::BitString::Alloc::Handle inBitStringAlloc=NULL,
+                      unsigned int inN=0);
+  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
+                      GA::BitString::Alloc::Handle inBitStringAlloc,
+                      unsigned int inN,
+                      const GA::BitString& inModel);
+  virtual ~Individual() { }
 
   /*!
    *  \brief Acces to a constant handle the Nth bit string of the GA::Individual.
    *  \param inN Indice of the GA::BitString to get
    *  \return Constant pointer (BitString::Handle) at the indice N.
    */
-  inline const BitString::Handle& operator[](unsigned int inN) const
+  inline const GA::BitString::Handle& operator[](unsigned int inN) const
   {
     Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return object_cast<BitString>( std::vector<Pointer>::operator[](inN) );
+    return castHandleT<GA::BitString>( std::vector<Pointer>::operator[](inN) );
   }
 
-  Individual() { }  //!< \brief  Prohibited constructor!
+  /*!
+   *  \brief Acces to an handle the Nth bit string of the GA::Individual.
+   *  \param inN Indice of the GA::BitString to get
+   *  \return Pointer (BitString::Handle) at the indice N.
+   */
+  inline GA::BitString::Handle& operator[](unsigned int inN)
+  {
+    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    return castHandleT<GA::BitString>( std::vector<Pointer>::operator[](inN) );
+  }
+
+  /*!
+   *  \brief Get the bit string data type allocator.
+   *  \return An handle to the bit string type allocator.
+   */
+  inline const GA::BitString::Alloc::Handle getTypeAlloc() const
+  {
+    return castHandleT<GA::BitString::Alloc>(Beagle::Individual::getTypeAlloc());
+  }
+
+  /*!
+   *  \brief Get the bit string data type allocator.
+   *  \return An handle to the bit string type allocator.
+   */
+  inline GA::BitString::Alloc::Handle getTypeAlloc()
+  {
+    return castHandleT<GA::BitString::Alloc>(Beagle::Individual::getTypeAlloc());
+  }
+
+  /*!
+   *  \brief Set the bit string data type allocator.
+   *  \param An handle to the new bit string type allocator.
+   */
+  inline void setTypeAlloc(GA::BitString::Alloc::Handle inTypeAlloc)
+  {
+    Beagle::Individual::setTypeAlloc(inTypeAlloc);
+  }
+
+  Individual() { }  //!< Prohibited constructor!
 
 };
 

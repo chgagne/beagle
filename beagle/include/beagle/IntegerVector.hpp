@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IntegerVector.hpp
+ *  \file    beagle/IntegerVector.hpp
  *  \brief   Definition of the class IntegerVector.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 11, 2002
- *
- *  $Id: IntegerVector.hpp,v 1.2 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:59 $
  */
 
 #ifndef Beagle_IntegerVector_hpp
@@ -39,8 +37,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 
 
 namespace Beagle {
@@ -60,15 +57,12 @@ public:
   //! IntegerVector handle type.
   typedef PointerT<IntegerVector,Object::Handle>
           Handle;
-  //! IntegerVector mixed bag type.
-  typedef BagT<IntegerVector,Object::MixedBag>
-          MixedBag;
-  //! IntegerVector uniform bag type.
-  typedef UniformBagT<IntegerVector,Object::UnifBag>
-          UnifBag;
+  //! IntegerVector bag type.
+  typedef ContainerT<IntegerVector,Object::Bag>
+          Bag;
 
   explicit IntegerVector(unsigned int inSize=0, unsigned int inValue=0);
-  virtual ~IntegerVector() { }  //!< \brief Destructor.
+  virtual ~IntegerVector() { }
 
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/src/EvaluationOp.cpp
+ *  \file    beagle/GA/src/EvaluationOp.cpp
  *  \brief   Source code of class GA::EvaluationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 20, 2002
- *
- *  $Id: EvaluationOp.cpp,v 1.3 2002/03/20 21:00:08 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 21:09:14 $
  */
 
 #include <string>
@@ -52,7 +50,7 @@ GA::EvaluationOp::EvaluationOp(std::string inName) :
  *  \return Handle to the fitness of the evaluated individual.
  */
 Fitness::Handle GA::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
-                                         Context& ioContext)
+                                           Context& ioContext)
 {
-  return evaluateGA(object_cast<Beagle::GA::Individual&>(inIndividual), ioContext);
+  return evaluate(castObjectT<Beagle::GA::Individual&>(inIndividual), ioContext);
 }

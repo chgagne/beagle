@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    InputStream.hpp
+ *  \file    beagle/InputStream.hpp
  *  \brief   Definition of class InputStream.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 03, 2001
- *
- *  $Id: InputStream.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:59 $
  */
 
 #ifndef Beagle_InputStream_hpp
@@ -44,8 +42,7 @@ namespace Beagle {
 
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class AbstractUnifBagT;
+template <class T, class BaseType> class ContainerT;
 
 
 /*!
@@ -62,15 +59,12 @@ public:
   //! InputStream handle type.
   typedef PointerT<InputStream,Object::Handle>
           Handle;
-  //! InputStream mixed bag type.
-  typedef BagT<InputStream,Object::MixedBag>
-          MixedBag;
-  //! InputStream uniform bag type.
-  typedef AbstractUnifBagT<InputStream,Object::UnifBag>
-          UnifBag;
+  //! InputStream bag type.
+  typedef ContainerT<InputStream,Object::Bag>
+          Bag;
 
-           InputStream() { }  //!< \brief Constructor.
-  virtual ~InputStream() { }  //!< \brief Destructor.
+           InputStream() { }
+  virtual ~InputStream() { }
 
   /*!
    *  \brief Extract a boolean from the actual input stream.

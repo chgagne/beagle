@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Individual.cpp
+ *  \file    beagle/src/Individual.cpp
  *  \brief   Source code of class Individual.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Individual.cpp,v 1.5 2002/03/11 15:19:57 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 21:09:20 $
  */
 
 #include "beagle/Individual.hpp"
@@ -52,12 +50,14 @@ Individual::Individual()
 /*!
  *  \brief Contruct an individual.
  *  \param inFitnessAlloc Fitness object allocator.
+  *  \param inGenotypeAlloc Allocator of genotypes.
  *  \param inN Number of genotypes of the individual.
  *  \param inModel Genotype to use as model to the individual ones.
  */
-Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                       unsigned int inN, const Genotype& inModel) :
-  Genotype::UnifBag(inN,inModel),
+Individual::Individual(Fitness::Alloc::Handle  inFitnessAlloc,
+                       Genotype::Alloc::Handle inGenotypeAlloc,
+                       unsigned int inN) :
+  Genotype::Bag(inGenotypeAlloc,inN),
   mFitnessAlloc(inFitnessAlloc)
 { }
 
@@ -69,10 +69,11 @@ Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
  *  \param inN Number of genotypes of the individual.
  *  \param inModel Genotype to use as model to the individual ones.
  */
-Individual::Individual(Genotype::Alloc::Handle inGenotypeAlloc,
-                       Fitness::Alloc::Handle inFitnessAlloc,
-                       unsigned int inN, const Genotype& inModel) :
-  Genotype::UnifBag(inGenotypeAlloc,inN,inModel),
+Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
+                       Genotype::Alloc::Handle inGenotypeAlloc,
+                       unsigned int inN,
+                       const Genotype& inModel) :
+  Genotype::Bag(inGenotypeAlloc,inN,inModel),
   mFitnessAlloc(inFitnessAlloc)
 { }
 
@@ -82,9 +83,9 @@ Individual::Individual(Genotype::Alloc::Handle inGenotypeAlloc,
  *  \param inRightIndividual Original individual to use.
  */
 Individual::Individual(const Individual& inRightIndividual) :
-  Genotype::UnifBag(inRightIndividual),
+  Genotype::Bag(inRightIndividual),
   mFitnessAlloc(inRightIndividual.mFitnessAlloc),
-  mFitness(object_cast<Fitness*>(
+  mFitness(castObjectT<Fitness*>(
     inRightIndividual.mFitnessAlloc->clone(*inRightIndividual.mFitness)))
 { }
 
@@ -97,9 +98,9 @@ Individual::Individual(const Individual& inRightIndividual) :
 Individual& Individual::operator=(const Individual& inRightIndividual)
 {
   if(&inRightIndividual == this) return *this;
-  Genotype::UnifBag::operator=(inRightIndividual);
+  Genotype::Bag::operator=(inRightIndividual);
   mFitnessAlloc = inRightIndividual.mFitnessAlloc;
-  mFitness = object_cast<Fitness*>(mFitnessAlloc->clone(*inRightIndividual.mFitness));
+  mFitness = castObjectT<Fitness*>(mFitnessAlloc->clone(*inRightIndividual.mFitness));
   return *this;
 }
 
@@ -111,7 +112,7 @@ Individual& Individual::operator=(const Individual& inRightIndividual)
  */
 bool Individual::isEqual(const Object& inRightObj) const
 {
-  const Individual& lRightIndividual = object_cast<const Individual&>(inRightObj);
+  const Individual& lRightIndividual = castObjectT<const Individual&>(inRightObj);
   Beagle_NonNullPointerAssertM(mFitness);
   Beagle_NonNullPointerAssertM(lRightIndividual.mFitness);
   return mFitness->isEqual(*lRightIndividual.mFitness);
@@ -140,7 +141,7 @@ bool Individual::isIdentical(const Individual& inRightIndiv) const
  */
 bool Individual::isLess(const Object& inRightObj) const
 {
-  const Individual& lRightIndividual = object_cast<const Individual&>(inRightObj);
+  const Individual& lRightIndividual = castObjectT<const Individual&>(inRightObj);
   Beagle_NonNullPointerAssertM(mFitness);
   Beagle_NonNullPointerAssertM(lRightIndividual.mFitness);
   return mFitness->isLess(*lRightIndividual.mFitness);
@@ -154,7 +155,7 @@ bool Individual::isLess(const Object& inRightObj) const
  */
 void Individual::read(InputStream& ioIS)
 {
-  mFitness = object_cast<Fitness*>(mFitnessAlloc->allocate());
+  mFitness = castObjectT<Fitness*>(mFitnessAlloc->allocate());
   ioIS.extractStartTag(std::string("Individual"));
   std::string lSizeGenoString;
   bool lSizeGenoPresent = ioIS.extractAttribute(std::string("size"), lSizeGenoString);

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    BadCastException.hpp
+ *  \file    beagle/BadCastException.hpp
  *  \brief   Definition of class BadCastException.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 02, 2001
- *
- *  $Id: BadCastException.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:56 $
  */
 
 #ifndef Beagle_BadCastException_hpp
@@ -50,11 +48,9 @@
 namespace Beagle {
 
 template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class UniformBagT;
-
+template <class T, class BaseType> class ContainerT;
 /*!
- *  \brief Beagle exception indicating that a bad cast (by a call to object_cast) happen.
+ *  \brief Beagle exception indicating that a bad cast (by a call to castObjectT) happen.
  */
 class BadCastException : public TargetedException {
 
@@ -67,12 +63,9 @@ public:
   //! BadCastException handle type.
   typedef PointerT<BadCastException,TargetedException::Handle>
           Handle;
-  //! BadCastException mixed bag type.
-  typedef BagT<BadCastException,TargetedException::MixedBag>
-          MixedBag;
-  //! BadCastException uniform bag type.
-  typedef UniformBagT<BadCastException,TargetedException::UnifBag>
-          UnifBag;
+  //! BadCastException bag type.
+  typedef ContainerT<BadCastException,TargetedException::Bag>
+          Bag;
 
   explicit BadCastException(std::string  inMessage=std::string(""),
                             std::string  inFileName=std::string(""),

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Register.hpp
+ *  \file    beagle/Register.hpp
  *  \brief   Definition of the class Register.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 04, 2002
- *
- *  $Id: Register.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:48:02 $
  */
 
 #ifndef Beagle_Register_hpp
@@ -39,6 +37,8 @@
 #include "beagle/macros.hpp"
 #include "beagle/Map.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/String.hpp"
+
 
 namespace Beagle {
 
@@ -58,14 +58,19 @@ public:
    */
   class FileName : public String {
   public:
-    // Nested standard Beagle Object types
-    typedef AllocatorT<FileName,String::Alloc>    Alloc;    //!< Register::FileName allocator.
-    typedef PointerT<FileName,String::Handle>     Handle;   //!< Register::FileName handle.
-    typedef BagT<FileName,String::MixedBag>       MixedBag; //!< Register::FileName mixed bag.
-    typedef UniformBagT<FileName,String::UnifBag> UnifBag;  //!< Register::FileName uniform bag.
+    // Nested standard Beagle Object types.
+    //!< Register::FileName allocator.
+    typedef AllocatorT<FileName,String::Alloc>
+            Alloc;
+    //! Register::FileName handle.
+    typedef PointerT<FileName,String::Handle>
+            Handle;
+    //! Register::FileName bag.
+    typedef ContainerT<FileName,String::Bag>
+            Bag;
 
     explicit FileName(Register& inRegister, std::string inName=std::string(""));
-    virtual ~FileName() { } //!< Destructor
+    virtual ~FileName() { }
 
     virtual void read(InputStream& ioIS);
 
@@ -79,14 +84,19 @@ public:
    */
   class FileDumper : public String {
   public:
-    // Nested standard Beagle Object types
-    typedef AllocatorT<FileDumper,String::Alloc>    Alloc;    //!< Register::FileDumper allocator.
-    typedef PointerT<FileDumper,String::Handle>     Handle;   //!< Register::FileDumper handle.
-    typedef BagT<FileDumper,String::MixedBag>       MixedBag; //!< Register::FileDumper mixed bag.
-    typedef UniformBagT<FileDumper,String::UnifBag> UnifBag;  //!< Register::FileDumper uniform bag.
+    // Nested standard Beagle Object types.
+    //!< Register::FileDumper allocator.
+    typedef AllocatorT<FileDumper,String::Alloc>
+            Alloc;
+    //!< Register::FileDumper handle.
+    typedef PointerT<FileDumper,String::Handle>
+            Handle;
+    //!< Register::FileDumper bag.
+    typedef ContainerT<FileDumper,String::Bag>
+            Bag;
 
     explicit FileDumper(Register& inRegister, std::string inName=std::string(""));
-    virtual ~FileDumper() { } //!< Destructor
+    virtual ~FileDumper() { }
 
     virtual void read(InputStream& ioIS);
 
@@ -99,10 +109,10 @@ public:
    *  \brief Parameter extensive description.
    */
   struct Description {
-    std::string mBrief;        //!< Brief description of the parameter.
-    std::string mType;         //!< Type of the parameter.
-    std::string mDefaultValue; //!< Default value of the parameter.
-    std::string mDescription;  //!< Long description of the parameter.
+    std::string mBrief;         //!< Brief description of the parameter.
+    std::string mType;          //!< Type of the parameter.
+    std::string mDefaultValue;  //!< Default value of the parameter.
+    std::string mDescription;   //!< Long description of the parameter.
 
              Description();
     explicit Description(std::string inBrief, std::string inType,
@@ -116,15 +126,12 @@ public:
   //! Register handle type.
   typedef PointerT<Register,Map::Handle>
           Handle;
-  //! Register mixed bag type.
-  typedef BagT<Register,Map::MixedBag>
-          MixedBag;
-  //! Register uniform bag type.
-  typedef UniformBagT<Register,Map::UnifBag>
-          UnifBag;
+  //! Register bag type.
+  typedef ContainerT<Register,Map::Bag>
+          Bag;
 
            Register();
-  virtual ~Register() { }  //!< \brief Destruct a register object.
+  virtual ~Register() { }
 
   /*!
    *  \brief Get an entry of the register.
@@ -204,7 +211,8 @@ public:
     else return lIterObj->second;
   }
 
-  void               addEntry(std::string inTag,Object::Handle inEntry,
+  void               addEntry(std::string inTag,
+                              Object::Handle inEntry,
                               const Description& inDescription);
   Object::Handle     deleteEntry(std::string inTag);
   const Description& getDescription(std::string inTag) const;

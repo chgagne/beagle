@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    WrapperT.hpp
+ *  \file    beagle/WrapperT.hpp
  *  \brief   Definition of class template WrapperT.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    November 26, 2001
- *
- *  $Id: WrapperT.hpp,v 1.7 2002/03/20 20:59:53 cgagne Exp cgagne $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/06/12 16:48:04 $
  */
 
 #ifndef Beagle_WrapperT_hpp
@@ -38,11 +36,10 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/PointerT.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/InputStream.hpp"
 #include "beagle/OutputStream.hpp"
 #include "beagle/IOException.hpp"
@@ -73,31 +70,19 @@ public:
   //! WrapperT handle type.
   typedef PointerT< WrapperT<T,StreamerType,EqualCompType,LessCompType>,Object::Handle >
           Handle;
-  //! WrapperT mixed bag type.
-  typedef BagT< WrapperT<T,StreamerType,EqualCompType,LessCompType>,Object::MixedBag >
-          MixedBag;
-  //! WrapperT uniform bag type.
-  typedef UniformBagT< WrapperT<T,StreamerType,EqualCompType,LessCompType>,Object::UnifBag >
-          UnifBag;
+  //! WrapperT bag type.
+  typedef ContainerT< WrapperT<T,StreamerType,EqualCompType,LessCompType>,Object::Bag >
+          Bag;
 
-           WrapperT() { }                      //!< \brief Constructor
+           WrapperT() { }
            WrapperT(const T& inWrappedValue);
-  virtual ~WrapperT() { }                      //!< \brief Destructor.
+  virtual ~WrapperT() { }
 
   /*!
    *  \brief Cast the actual wrapper type into the wrapped type.
    *  \return A reference to the wrapped value.
    */
-  inline operator T&()
-  {
-    return mWrappedValue;
-  }
-
-  /*!
-   *  \brief Cast the actual wrapper type into the wrapped type.
-   *  \return A constant reference to the wrapped value.
-   */
-  inline operator const T&() const
+  inline operator T() const
   {
     return mWrappedValue;
   }
@@ -140,61 +125,6 @@ private:
 
 };
 
-
-// Declaration of the important atomic types wrappers.
-
-//! Beagle wrapper of the atomic bool type.
-typedef WrapperT< bool, BasicStreamerT<bool> >
-        Bool;
-
-//! Beagle wrapper of the atomic char type.
-typedef WrapperT< char, BasicStreamerT<char> >
-        Char;
-
-//! Beagle wrapper of the atomic short type.
-typedef WrapperT< short, BasicStreamerT<short> >
-        Short;
-
-//! Beagle wrapper of the atomic int type.
-typedef WrapperT< int, BasicStreamerT<int> >
-        Int;
-
-//! Beagle wrapper of the atomic long type.
-typedef WrapperT< long,BasicStreamerT<long> >
-        Long;
-
-//! Beagle wrapper of the atomic unsigned char type.
-typedef WrapperT< unsigned char, BasicStreamerT<unsigned char> >
-       UChar;
-
-//! Beagle wrapper of the atomic unsigned short type.
-typedef WrapperT< unsigned short, BasicStreamerT<unsigned short> >
-        UShort;
-
-//! Beagle wrapper of the atomic unsigned int type.
-typedef WrapperT< unsigned int, BasicStreamerT<unsigned int> >
-        UInt;
-
-//! Beagle wrapper of the atomic unsigned long type.
-typedef WrapperT< unsigned long, BasicStreamerT<unsigned long> >
-        ULong;
-
-//! Beagle wrapper of the atomic float type.
-typedef WrapperT< float, BasicStreamerT<float> >
-        Float;
-
-//! Beagle wrapper of the atomic double type.
-typedef WrapperT< double, BasicStreamerT<double> >
-        Double;
-
-//! Beagle wrapper of the atomic long double type.
-typedef WrapperT< long double, BasicStreamerT<long double> >
-        LongDouble;
-
-//! Beagle wrapper of the std::string type.
-typedef WrapperT< std::string, BasicStreamerT<std::string> >
-        String;
-
 }
 
 
@@ -218,7 +148,7 @@ bool Beagle::WrapperT<T,StreamerType,EqualCompType,LessCompType>::isEqual(
   const Beagle::Object& inRightObj) const
 {
   const WrapperT<T,StreamerType,EqualCompType,LessCompType>& lRightWrapper =
-    object_cast<const WrapperT<T,StreamerType,EqualCompType,LessCompType>&>(inRightObj);
+    castObjectT<const WrapperT<T,StreamerType,EqualCompType,LessCompType>&>(inRightObj);
   EqualCompType lComparator;
   return lComparator(mWrappedValue,lRightWrapper.mWrappedValue);
 }
@@ -234,7 +164,7 @@ bool Beagle::WrapperT<T,StreamerType,EqualCompType,LessCompType>::isLess(
   const Beagle::Object& inRightObj) const
 {
   const WrapperT<T,StreamerType,EqualCompType,LessCompType>& lRightWrapper =
-    object_cast<const WrapperT<T,StreamerType,EqualCompType,LessCompType>&>(inRightObj);
+    castObjectT<const WrapperT<T,StreamerType,EqualCompType,LessCompType>&>(inRightObj);
   LessCompType lComparator;
   return lComparator(mWrappedValue,lRightWrapper.mWrappedValue);
 }

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IndividualAllocT.hpp
+ *  \file    beagle/IndividualAllocT.hpp
  *  \brief   Implementation of the class template IndividualAllocT.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    March 06, 2002
- *
- *  $Id: IndividualAllocT.hpp,v 1.2 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:59 $
  */
 
 #ifndef Beagle_IndividualAllocT_hpp
@@ -39,10 +37,8 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Fitness.hpp"
@@ -69,16 +65,12 @@ public:
   typedef PointerT<IndividualAllocT<T,BaseType,GenotypeAllocType>,typename BaseType::Handle>
           Handle;
   //! IndividualAllocT mixed bag type.
-  typedef BagT<IndividualAllocT<T,BaseType,GenotypeAllocType>,typename BaseType::MixedBag>
-          MixedBag;
-  //! IndividualAllocT uniform bag type.
-  typedef UniformBagT<IndividualAllocT<T,BaseType,GenotypeAllocType>,typename BaseType::UnifBag>
-          UnifBag;
+  typedef ContainerT<IndividualAllocT<T,BaseType,GenotypeAllocType>,typename BaseType::Bag>
+          Bag;
 
-  explicit IndividualAllocT(Fitness::Alloc::Handle inFitnessAlloc);
-  explicit IndividualAllocT(typename GenotypeAllocType::Handle inGenotypeAllocType,
-                            Fitness::Alloc::Handle inFitnessAlloc);
-  virtual ~IndividualAllocT() { }  //!< \brief Destructor.
+  explicit IndividualAllocT(Fitness::Alloc::Handle inFitnessAlloc,
+                            typename GenotypeAllocType::Handle inGenotypeAllocType=NULL);
+  virtual ~IndividualAllocT() { }
 
   virtual Object* allocate() const;
   virtual Object* clone(const Object& inOrigObj) const;
@@ -88,45 +80,34 @@ public:
    *  \brief Get the genotype allocator.
    *  \return Constant handle to the genotype allocator.
    */
-  inline const typename GenotypeAllocType::Handle getUnifBagTypeAlloc() const
+  inline const typename GenotypeAllocType::Handle getContainerTypeAlloc() const
   {
-    return object_cast<const GenotypeAllocType>(mUnifBagTypeAlloc);
+    return castHandleT<const GenotypeAllocType>(mContainerTypeAlloc);
   }
 
   /*!
    *  \brief Get the uniform bag contained type allocator.
    *  \return Handle to the uniform bag contained type allocator.
    */
-  inline typename GenotypeAllocType::Handle getUnifBagTypeAlloc()
+  inline typename GenotypeAllocType::Handle getContainerTypeAlloc()
   {
-    return object_cast<GenotypeAllocType>(mUnifBagTypeAlloc);
+    return castHandleT<GenotypeAllocType>(mContainerTypeAlloc);
   }
 
   /*!
    *  \brief Set the uniform bag contained type allocator.
    *  \param inUnifBagTypeAlloc The new uniform bag contained type allocator.
    */
-  inline void setUnifBagTypeAlloc(typename GenotypeAllocType::Handle inGenotypeAllocType)
+  inline void setContainerTypeAlloc(typename GenotypeAllocType::Handle inGenotypeAllocType)
   {
-    mUnifBagTypeAlloc = inGenotypeAllocType;
+    mContainerTypeAlloc = inGenotypeAllocType;
   }
 
-  IndividualAllocT() { }  //!< \brief Prohibited constructor!
+  IndividualAllocT() { }  //!< Prohibited constructor!
 
 };
 
 }
-
-
-/*!
- *  \brief Constructor of individual allocator.
- *  \param inFitnessAlloc Fitness type allocator.
- */
-template <class T, class BaseType, class GenotypeAllocType>
-Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::IndividualAllocT(
-  Beagle::Fitness::Alloc::Handle inFitnessAlloc) :
-  BaseType(new GenotypeAllocType, inFitnessAlloc)
-{ }
 
 
 /*!
@@ -136,9 +117,9 @@ Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::IndividualAllocT(
  */
 template <class T, class BaseType, class GenotypeAllocType>
 Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::IndividualAllocT(
-  typename GenotypeAllocType::Handle inGenotypeAlloc,
-  Beagle::Fitness::Alloc::Handle inFitnessAlloc) :
-  BaseType(inGenotypeAlloc,inFitnessAlloc)
+  Beagle::Fitness::Alloc::Handle inFitnessAlloc,
+  typename GenotypeAllocType::Handle inGenotypeAlloc) :
+  BaseType(inFitnessAlloc,inGenotypeAlloc)
 { }
 
 
@@ -150,11 +131,11 @@ template <class T, class BaseType, class GenotypeAllocType>
 Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::allocate() const
 {
 #if Beagle_NoDebug == 0
-  T* lT = new T(object_cast<GenotypeAllocType>(mUnifBagTypeAlloc), mFitnessAlloc);
+  T* lT = new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out of memory");
   return lT;
 #else // Beagle_NoDebug == 0
-  return new T(object_cast<GenotypeAllocType>(mUnifBagTypeAlloc), mFitnessAlloc);
+  return new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
 #endif // Beagle_NoDebug == 0
 }
 
@@ -169,11 +150,11 @@ Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  T* lT = new T(object_cast<const T&>(inOrigObj));
+  T* lT = new T(castObjectT<const T&>(inOrigObj));
   if(!lT) throw Beagle_InternalExceptionM("Out of memory");
   return lT;
 #else // Beagle_NoDebug == 0
-  return new T(object_cast<const T&>(inOrigObj));
+  return new T(castObjectT<const T&>(inOrigObj));
 #endif // Beagle_NoDebug == 0
 }
 
@@ -187,8 +168,8 @@ template <class T, class BaseType, class GenotypeAllocType>
 void Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::copy(
   Beagle::Object& outCopyObj, const Beagle::Object& inOrigObj) const
 {
-  T& lCopyT = object_cast<T&>(outCopyObj);
-  const T& lOrigT = object_cast<const T&>(inOrigObj);
+  T& lCopyT = castObjectT<T&>(outCopyObj);
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
 }
 

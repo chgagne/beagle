@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    PipedOutputStream.cpp
+ *  \file    beagle/src/PipedOutputStream.cpp
  *  \brief   Implementation of class PipedOutputStream.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 03, 2001
- *
- *  $Id: PipedOutputStream.cpp,v 1.5 2002/03/11 15:19:57 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:22 $
  */
 
 #include "beagle/PipedOutputStream.hpp"
@@ -67,7 +65,7 @@ void PipedOutputStream::close()
 {
   if(!mClosed) {
     if(mEntryStack.size() != 1) throw Beagle_IOExceptionM(*this,"Entry Stack is not empty!");
-    mOStream << mEntryStack.back().mValue << std::endl << std::flush;
+    mOStream << mEntryStack.back().mValue << std::flush;
     mEntryStack.pop_back();
     mClosed = true;
   }

@@ -30,9 +30,10 @@ library = beagle-$(BEAGLE_VERSION)
 modules = Allocator \
           AssertException \
           BadCastException \
-          Bag \
           CalculateStatsOp \
           Context \
+          Container \
+          ContainerAllocator \
           CrossoverOp \
           Deme \
           DisplayStatsOp \
@@ -40,6 +41,7 @@ modules = Allocator \
           Evolver \
           Exception \
           Fitness \
+          IfThenElseOp \
           Individual \
           IndividualAlloc \
           InitializationOp \
@@ -58,18 +60,17 @@ modules = Allocator \
           Randomizer \
           RandomizerNR \
           RandomRingMigrationOp \
+          ReadMilestoneOp \
           ReadParametersOp \
           Register \
-          RepriseCheckOp \
           SelectionOp \
           SimpleFitness \
           Stats \
+          SteadyStateOp \
           System \
           TargetedException \
-          TerminationCheckOp \
+          TerminationOp \
           TournamentSelectionOp \
-          UnifBagAlloc \
-          UniformBag \
           ValidationException \
           Vivarium \
           WriteMilestoneOp

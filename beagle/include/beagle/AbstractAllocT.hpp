@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    AbstractAllocT.hpp
+ *  \file    beagle/AbstractAllocT.hpp
  *  \brief   Definition of abstract templated class AbstractAllocT.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 26, 2001
- *
- *  $Id: AbstractAllocT.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:55 $
  */
 
 #ifndef Beagle_AbstractAllocT_hpp
@@ -56,20 +54,17 @@ public:
   // Nested standard Beagle Object types
 
   //! AbstractAllocT allocator type.
-  typedef AllocatorT<AbstractAllocT<T,BaseType>,typename BaseType::Alloc>
+  typedef AbstractAllocT<AbstractAllocT<T,BaseType>,typename BaseType::Alloc>
           Alloc;
   //! AbstractAllocT handle type.
   typedef PointerT<AbstractAllocT<T,BaseType>,typename BaseType::Handle>
           Handle;
-  //! AbstractAllocT mixed bag type.
-  typedef BagT<AbstractAllocT<T,BaseType>,typename BaseType::MixedBag>
-          MixedBag;
-  //! AbstractAllocT uniform bag type.
-  typedef UniformBagT<AbstractAllocT<T,BaseType>,typename BaseType::UnifBag>
-          UnifBag;
+  //! AbstractAllocT bag type.
+  typedef ContainerT<AbstractAllocT<T,BaseType>,typename BaseType::Bag>
+          Bag;
 
-           AbstractAllocT() { }  //!< \brief Constructor.
-  virtual ~AbstractAllocT() { }  //!< \brief Destructor.
+           AbstractAllocT() { }
+  virtual ~AbstractAllocT() { }
 
   /*!
    *  \brief  Allocate a brand new object and the heap.

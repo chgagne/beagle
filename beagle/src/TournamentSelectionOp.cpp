@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    TournamentSelectionOp.cpp
+ *  \file    beagle/src/TournamentSelectionOp.cpp
  *  \brief   Source code of class TournamentSelectionOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 19, 2002
- *
- *  $Id: TournamentSelectionOp.cpp,v 1.6 2002/03/18 19:54:53 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 21:09:23 $
  */
 
 #include "beagle/TournamentSelectionOp.hpp"
@@ -41,7 +39,7 @@ using namespace Beagle;
  */
 TournamentSelectionOp::TournamentSelectionOp(std::string inName) :
   SelectionOp(inName),
-  mNumberParticipants(new UInt(2))
+  mNumberParticipants(NULL)
 { }
 
 
@@ -51,15 +49,20 @@ TournamentSelectionOp::TournamentSelectionOp(std::string inName) :
  */
 void TournamentSelectionOp::initialize(System& ioSystem)
 {
-  Register::Description lDescription(
-    std::string("Size of tournaments"),
-    std::string("UInt"),
-    std::string("2"),
-    std::string("Number of participants to each selection tournaments.")
-  );
-  ioSystem.getRegister().addEntry(std::string("tournaments.size"),
-                                  mNumberParticipants,
-                                  lDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("tournaments.size"))) {
+    mNumberParticipants =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("tournaments.size")));
+  } else {
+    mNumberParticipants = new UInt(2);
+    Register::Description lDescription(
+      std::string("Size of tournaments"),
+      std::string("UInt"),
+      std::string("2"),
+      std::string("Number of participants to each selection tournaments.")
+    );
+    ioSystem.getRegister().addEntry(std::string("tournaments.size"),
+                                    mNumberParticipants, lDescription);
+  }
 }
 
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Randomizer.cpp
+ *  \file    beagle/src/Randomizer.cpp
  *  \brief   Source code of class Randomizer.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 06, 2002
- *
- *  $Id: Randomizer.cpp,v 1.4 2002/03/20 21:00:01 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 21:09:22 $
  */
 
 #include <cmath>
@@ -41,7 +39,7 @@ using namespace Beagle;
  *  \brief Construct a randomizer.
  */
 Randomizer::Randomizer() :
-  mSeed(new Long(0)),
+  mSeed(NULL),
   mInitialized(false),
   mGaussDual(0.0),
   mGaussSet(false)
@@ -54,14 +52,19 @@ Randomizer::Randomizer() :
  */
 void Randomizer::initialize(System& ioSystem)
 {
-  Register::Description lDescription(
-    std::string("Randomizer seed"),
-    std::string("Long"),
-    std::string("0"),
-    std::string("Randomizer seed to generate the random values. ")+
-    std::string("If the seed is zero, it will be assigned to the system time.")
-  );
-  ioSystem.getRegister().addEntry(std::string("randomizer.seed"), mSeed, lDescription);
+ if(ioSystem.getRegister().isRegistered(std::string("randomizer.seed"))) {
+    mSeed = castHandleT<Long>(ioSystem.getRegister().getEntry(std::string("randomizer.seed")));
+  } else {
+    mSeed = new Long(0);
+    Register::Description lDescription(
+      std::string("Randomizer seed"),
+      std::string("Long"),
+      std::string("0"),
+      std::string("Randomizer seed to generate the random values. ")+
+      std::string("If the seed is zero, it will be assigned to the system time.")
+    );
+    ioSystem.getRegister().addEntry(std::string("randomizer.seed"), mSeed, lDescription);
+  }
 }
 
 

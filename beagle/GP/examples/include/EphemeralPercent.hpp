@@ -1,0 +1,63 @@
+/*
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ */
+
+/*!
+ *  \file    EphemeralPercent.hpp
+ *  \brief   Definition of the EphemeralPercent primitive used in the spambase problem.
+ *  \author  Christian Gagné
+ *  \author  Marc Parizeau
+ *  $Revision: 1.2 $
+ *  $Date: 2002/06/12 16:47:45 $
+ */
+
+#ifndef EphemeralPercent_hpp
+#define EphemeralPercent_hpp
+
+#include <string>
+#include "beagle/GP.hpp"
+
+
+/*!
+ *  \brief Ephemeral constant of Double randomly generated in [0,100].
+ */
+class EphemeralPercent : public Beagle::GP::EphemeralT<Beagle::Double> {
+
+public:
+
+  // Nested standard Beagle Object types
+  //! EphemeralPercent allocator type.
+  typedef Beagle::AllocatorT<EphemeralPercent,Beagle::GP::EphemeralT<Beagle::Double>::Alloc>
+          Alloc;
+  //!< EphemeralPercent handle type.
+  typedef Beagle::PointerT<EphemeralPercent,Beagle::GP::EphemeralT<Beagle::Double>::Handle>
+          Handle;
+  //!< EphemeralPercent bag type.
+  typedef Beagle::ContainerT<EphemeralPercent,Beagle::GP::EphemeralT<Beagle::Double>::Bag>
+          Bag;
+
+  explicit EphemeralPercent(Beagle::Double::Handle inValue=NULL, std::string inName="E");
+  virtual ~EphemeralPercent() { }
+
+  virtual Beagle::GP::Primitive::Handle generate(std::string inName, Beagle::GP::Context& ioContext);
+
+};
+
+
+#endif // EphemeralPercent_hpp

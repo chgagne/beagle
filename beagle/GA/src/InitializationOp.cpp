@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/src/InitializationOp.cpp
+ *  \file    beagle/GA/src/InitializationOp.cpp
  *  \brief   Source code of class GA::InitializationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 25, 2002
- *
- *  $Id: InitializationOp.cpp,v 1.4 2002/03/20 21:00:08 cgagne Exp cgagne $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/06/12 21:09:14 $
  */
 
 #include <sstream>
@@ -61,22 +59,25 @@ void GA::InitializationOp::initialize(System& ioSystem)
 {
   Beagle::InitializationOp::initialize(ioSystem);
 
-  std::string lDefaultValue;
-  for(unsigned int i=0; i<mBitStringSize->size(); i++) {
-    lDefaultValue += uint2str((*mBitStringSize)[i]);
-    if(i != (mBitStringSize->size()-1)) lDefaultValue += std::string("/");
+  if(ioSystem.getRegister().isRegistered(std::string("ga.init.bitstringsize"))) {
+    mBitStringSize = castHandleT<IntegerVector>(
+      ioSystem.getRegister().getEntry(std::string("ga.init.bitstringsize")));
+  } else {
+    std::string lDefaultValue;
+    for(unsigned int i=0; i<mBitStringSize->size(); i++) {
+      lDefaultValue += uint2str((*mBitStringSize)[i]);
+      if(i != (mBitStringSize->size()-1)) lDefaultValue += std::string("/");
+    }
+    Register::Description lDescription(
+      std::string("Bit string size"),
+      std::string("IntegerVector"),
+      lDefaultValue,
+      std::string("Individual bit strings size. ")+
+      std::string("Format is S1/S2/.../Sn, where Si is the size of the ith bit string.")
+    );
+    ioSystem.getRegister().addEntry(std::string("ga.init.bitstringsize"),
+                                    mBitStringSize, lDescription);
   }
-
-  Register::Description lDescription(
-    std::string("Bit string size"),
-    std::string("IntegerVector"),
-    lDefaultValue,
-    std::string("Individual bit strings size. ")+
-    std::string("Format is S1/S2/.../Sn, where Si is the size of the ith bit string.")
-  );
-  ioSystem.getRegister().addEntry(std::string("initialize.bitstringsize"),
-                                  mBitStringSize,
-                                  lDescription);
 }
 
 
@@ -105,7 +106,7 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 
   outIndividual.resize(mBitStringSize->size());
   for(unsigned int i=0; i<outIndividual.size(); i++) {
-    BitString::Handle lActualBitString = object_cast<BitString>(outIndividual[i]);
+    BitString::Handle lActualBitString = castHandleT<BitString>(outIndividual[i]);
     lActualBitString->resize((*mBitStringSize)[i]);
     for(unsigned int j=0; j<lActualBitString->size(); j++) {
       (*lActualBitString)[j] = (ioContext.getSystem().getRandomizer().rollUniform() < 0.5);

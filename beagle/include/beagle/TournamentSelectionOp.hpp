@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    TournamentSelectionOp.hpp
+ *  \file    beagle/TournamentSelectionOp.hpp
  *  \brief   Definition of the class TournamentSelectionOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 19, 2002
- *
- *  $Id: TournamentSelectionOp.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:48:03 $
  */
 
 #ifndef Beagle_TournamentSelectionOp_hpp
@@ -39,9 +37,9 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/SelectionOp.hpp"
+#include "beagle/UInt.hpp"
 
 
 namespace Beagle {
@@ -60,15 +58,12 @@ public:
   //! TournamentSelectionOp handle type.
   typedef PointerT<TournamentSelectionOp,SelectionOp::Handle>
           Handle;
-  //! TournamentSelectionOp mixed bag type.
-  typedef BagT<TournamentSelectionOp,SelectionOp::MixedBag>
-          MixedBag;
-  //! TournamentSelectionOp uniform bag type.
-  typedef UniformBagT<TournamentSelectionOp,SelectionOp::UnifBag>
-          UnifBag;
+  //! TournamentSelectionOp bag type.
+  typedef ContainerT<TournamentSelectionOp,SelectionOp::Bag>
+          Bag;
 
   explicit TournamentSelectionOp(std::string inName=std::string("TournamentSelectionOp"));
-  virtual ~TournamentSelectionOp() { }  //!< \brief Destructor.
+  virtual ~TournamentSelectionOp() { }
 
   virtual void         initialize(System& ioSystem);
   virtual unsigned int selectIndividual(Deme& ioDeme, Context& ioContext);

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/EvaluationOp.hpp
+ *  \file    beagle/GA/EvaluationOp.hpp
  *  \brief   Definition of the class GA::EvaluationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 20, 2002
- *
- *  $Id: EvaluationOp.hpp,v 1.3 2002/03/18 19:55:00 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:43 $
  */
 
 #ifndef Beagle_GA_EvaluationOp_hpp
@@ -39,8 +37,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/AbstractUnifBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/EvaluationOp.hpp"
 #include "beagle/GA/Individual.hpp"
 
@@ -62,15 +59,12 @@ public:
   //! GA::EvaluationOp handle type.
   typedef PointerT<EvaluationOp,Beagle::EvaluationOp::Handle>
           Handle;
-  //! GA::EvaluationOp mixed bag type.
-  typedef BagT<EvaluationOp,Beagle::EvaluationOp::MixedBag>
-          MixedBag;
-  //! GA::EvaluationOp uniform bag type.
-  typedef AbstractUnifBagT<EvaluationOp,Beagle::EvaluationOp::UnifBag>
-          UnifBag;
+  //! GA::EvaluationOp bag type.
+  typedef ContainerT<EvaluationOp,Beagle::EvaluationOp::Bag>
+          Bag;
 
-  explicit EvaluationOp(std::string inName=std::string("GA::EvaluationOp"));
-  virtual ~EvaluationOp() { }  //!< \brief Destructor.
+  explicit EvaluationOp(std::string inName=std::string("GA-EvaluationOp"));
+  virtual ~EvaluationOp() { }
 
   virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, Context& ioContext);
 
@@ -80,7 +74,7 @@ public:
    *  \param ioContext Evolutionary context.
    *  \return Handle to the fitness value of the GA individual.
    */
-  virtual Fitness::Handle evaluateGA(GA::Individual& inIndividual, Context& ioContext) = 0;
+  virtual Fitness::Handle evaluate(GA::Individual& inIndividual, Context& ioContext) = 0;
 
 };
 

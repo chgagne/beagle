@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IOException.hpp
+ *  \file    beagle/IOException.hpp
  *  \brief   Definition of class IOException.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 03, 2001
- *
- *  $Id: IOException.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:58 $
  */
 
 #ifndef Beagle_IOException_hpp
@@ -56,8 +54,7 @@ class InputStream;
 class OutputStream;
 template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class UniformBagT;
+template <class T, class BaseType> class ContainerT;
 
 
 /*!
@@ -74,12 +71,9 @@ public:
   //! IOException handle type.
   typedef PointerT<IOException,ObjectException::Handle>
           Handle;
-  //! IOException mixed bag type.
-  typedef BagT<IOException,ObjectException::MixedBag>
-          MixedBag;
-  //! IOException uniform bag type.
-  typedef UniformBagT<IOException,ObjectException::UnifBag>
-          UnifBag;
+  //! IOException bag type.
+  typedef ContainerT<IOException,ObjectException::Bag>
+          Bag;
 
   explicit IOException(const InputStream& inInputStream,
                        std::string  inMessage=std::string(""),
@@ -95,7 +89,7 @@ public:
   virtual const char* getExceptionName() const throw();
 
 protected:
-  IOException() { } //!< Prohibited!
+  IOException() { } //!< Prohibited constructor!
 
 };
 

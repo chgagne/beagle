@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Pointer.hpp
+ *  \file    beagle/Pointer.hpp
  *  \brief   Definition of class Pointer.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 21, 2001
- *
- *  $Id: Pointer.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:01 $
  */
 
 #ifndef Beagle_Pointer_hpp
@@ -198,7 +196,7 @@ public:
    *  \param inPointer Right hand side smart pointer to compare.
    *  \return False if they both refer to the same object (or are both NULL), true if not.
    */
-  inline bool operator!=(const Beagle::Pointer& inPointer) const
+  inline bool operator!=(const Pointer& inPointer) const
   {
     return (mObjectPointer != inPointer.getPointer());
   }
@@ -207,13 +205,19 @@ public:
    *  \brief Return pointer to the referenced object.
    *  \return C++ pointer to the object.
    */
-  inline Object* getPointer() {return mObjectPointer;}
+  inline Object* getPointer()
+  {
+    return mObjectPointer;
+  }
 
   /*!
    *  \brief Return constant pointer to the referenced object.
    *  \return Constant C++ pointer to the object.
    */
-  inline const Object* getPointer() const {return mObjectPointer;}
+  inline const Object* getPointer() const
+  {
+    return mObjectPointer;
+  }
 
 private:
   Object* mObjectPointer;  //!< Pointer to the object refered.

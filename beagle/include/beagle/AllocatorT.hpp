@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    AllocatorT.hpp
+ *  \file    beagle/AllocatorT.hpp
  *  \brief   Definition of class template AllocatorT.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 21, 2001
- *
- *  $Id: AllocatorT.hpp,v 1.8 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:56 $
  */
 
 #ifndef Beagle_AllocatorT_hpp
@@ -35,7 +33,7 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/InternalException.hpp"
 
@@ -63,15 +61,12 @@ public:
   //! AllocatorT handle type.
   typedef PointerT<AllocatorT<T,BaseType>,typename BaseType::Handle>
           Handle;
-  //! AllocatorT mixed bag type.
-  typedef BagT<AllocatorT<T,BaseType>,typename BaseType::MixedBag>
-          MixedBag;
-  //! AllocatorT uniform bag type.
-  typedef UniformBagT<AllocatorT<T,BaseType>,typename BaseType::UnifBag>
-          UnifBag;
+  //! AllocatorT bag type.
+  typedef ContainerT<AllocatorT<T,BaseType>,typename BaseType::Bag>
+          Bag;
 
-           AllocatorT() { }  //!< \brief Constructor.
-  virtual ~AllocatorT() { }  //!< \brief Destructor.
+           AllocatorT() { }
+  virtual ~AllocatorT() { }
 
   virtual Object* allocate() const;
   virtual Object* clone(const Object& inOrigObj) const;
@@ -108,11 +103,11 @@ template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  T* lT = new T(object_cast<const T&>(inOrigObj));
+  T* lT = new T(castObjectT<const T&>(inOrigObj));
   if(!lT) throw Beagle_InternalExceptionM("Out of memory");
   return lT;
 #else // Beagle_NoDebug == 0
-  return new T(object_cast<const T&>(inOrigObj));
+  return new T(castObjectT<const T&>(inOrigObj));
 #endif // Beagle_NoDebug == 0
 }
 
@@ -126,8 +121,8 @@ template <class T, class BaseType>
 void Beagle::AllocatorT<T,BaseType>::copy(Beagle::Object& outCopyObj,
                                           const Beagle::Object& inOrigObj) const
 {
-  T& lCopyT = object_cast<T&>(outCopyObj);
-  const T& lOrigT = object_cast<const T&>(inOrigObj);
+  T& lCopyT = castObjectT<T&>(outCopyObj);
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
 }
 

@@ -1,0 +1,281 @@
+/*
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ */
+
+/*!
+ *  \file    beagle/GP/src/InitFullOp.cpp
+ *  \brief   Source code of class GP::InitFullOp.
+ *  \author  Christian Gagné
+ *  \author  Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/06/12 21:09:16 $
+ */
+
+#include <sstream>
+
+#include "beagle/GP/InitFullOp.hpp"
+#include "beagle/InternalException.hpp"
+#include "beagle/ValidationException.hpp"
+#include "beagle/PipedOutputStream.hpp"
+#include "beagle/GP/Tree.hpp"
+#include "beagle/GP/Individual.hpp"
+#include "beagle/GP/Context.hpp"
+
+
+using namespace Beagle;
+
+
+/*!
+ *  \brief Construct a GP "full" intialization operator.
+ *  \param inName Name of the operator.
+ */
+GP::InitFullOp::InitFullOp(std::string inName) :
+  Beagle::InitializationOp(inName),
+  mMaxTreeDepth(NULL),
+  mMinTreeDepth(NULL),
+  mNumberAttempts(NULL),
+  mConstrainedTree(NULL)
+{ }
+
+
+/*!
+ *  \brief Initialize a GP constrained sub-tree of a specified depth using the "full" approach.
+ *  \param ioTree Tree containing the sub-tree to initialize.
+ *  \param inSubTreeDepth Depth of the sub-tree to initialize.
+ *  \param ioContext Evolutionary context.
+ *  \return Generated sub-tree size.
+ */
+unsigned int GP::InitFullOp::initConstrainedSubTreeFull(GP::Tree& ioTree,
+                                                        unsigned int inSubTreeDepth,
+                                                        GP::Context& ioContext) const
+{
+  Beagle_AssertM(inSubTreeDepth>0);
+  GP::PrimitiveSet& lPrimitSet =
+    *ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
+  GP::Primitive::Handle lPrimit = NULL;
+  const unsigned int lNodeIndex = ioTree.size();
+  for(unsigned int lAttempt=0; lAttempt < *mNumberAttempts; lAttempt++) {
+    if(inSubTreeDepth == 1) {
+      lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
+      if(!lPrimit) throw ValidationException(
+        std::string("There is no leaf (primitive without arguments) in the ")+
+        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
+      );
+    }
+    else {
+      lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
+      if(!lPrimit) throw ValidationException(
+        std::string("There is no branch (primitive with arguments) in the ")+
+        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
+      );
+    }
+    lPrimit = lPrimit->giveReference(ioContext);
+    ioTree.push_back(GP::Node(lPrimit, 0));
+    ioContext.pushCallStack(lNodeIndex);
+    if(lPrimit->validate(ioContext)) {
+      unsigned int lSubTreeSize = 1;
+      bool lGoodInit = true;
+      for(unsigned int i=0; i<lPrimit->getNumberArguments(); i++) {
+        unsigned int lArgSubTreeSize =
+          initConstrainedSubTreeFull(ioTree, inSubTreeDepth-1, ioContext);
+        if(lArgSubTreeSize == 0) {
+          for(unsigned int j=1; j<lSubTreeSize; j++) ioTree.pop_back();
+          lGoodInit = false;
+          break;
+        }
+        lSubTreeSize += lArgSubTreeSize;
+      }
+      if(lGoodInit) {
+        ioContext.popCallStack();
+        ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
+        return lSubTreeSize;
+      }
+    }
+    ioContext.popCallStack();
+    ioTree.pop_back();
+  }
+  return 0; // Could not initialize this node correctly, backtracking instead.
+}
+
+
+/*!
+ *  \brief Initialize a constrained GP tree of a specified depth using the "full" approach.
+ *  \param outTree Tree to initialize.
+ *  \param inTreeDepth Depth of the tree to initialize.
+ *  \param ioContext Evolutionary context.
+ */
+void GP::InitFullOp::initConstrainedTreeFull(GP::Tree& outTree,
+                                             unsigned int inTreeDepth,
+                                             GP::Context& ioContext) const
+{
+  Beagle_AssertM(inTreeDepth>0);
+  outTree.resize(0);
+  ioContext.emptyCallStack();
+  while(initConstrainedSubTreeFull(outTree, inTreeDepth, ioContext) == 0);
+}
+
+
+/*!
+ *  \brief Initialize the GP "full" intialization operator.
+ *  \param ioSystem System of the evolution.
+ */
+void GP::InitFullOp::initialize(Beagle::System& ioSystem)
+{
+  Beagle::InitializationOp::initialize(ioSystem);
+
+  if(ioSystem.getRegister().isRegistered("gp.init.maxtreedepth")) {
+    mMaxTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.maxtreedepth"]);
+  } else {
+    mMaxTreeDepth = new UInt(5);
+    Register::Description lDescription(
+      "Max. depth of new trees", "UInt", "5",
+      "Maximum depth of the newly initialized trees."
+    );
+    ioSystem.getRegister().addEntry("gp.init.maxtreedepth", mMaxTreeDepth, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("gp.init.mintreedepth")) {
+    mMinTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.mintreedepth"]);
+  } else {
+    mMinTreeDepth = new UInt(2);
+    Register::Description lDescription(
+      "Min. depth of new trees", "UInt", "2",
+      "Minimum depth of the newly initialized trees."
+    );
+    ioSystem.getRegister().addEntry("gp.init.mintreedepth", mMinTreeDepth, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("gp.attempts")) {
+    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.attempts"]);
+  } else {
+    mNumberAttempts = new UInt(50);
+    Register::Description lDescription(
+      "Number of modification attempts", "UInt", "50",
+      "Number of attempts to modify a tree in a genetic operation before resigning."
+    );
+    ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered("gp.constrained")) {
+    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
+  } else {
+    mConstrainedTree = new Bool(false);
+    Register::Description lDescription(
+      "Constrained tree flag", "Bool", "false",
+      std::string("Flag indicates if topologicaly constrained trees are used. ")+
+      std::string("Set this flag true when using strongly-typed GP.")
+    );
+    ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
+  }
+}
+
+
+/*!
+ *  \brief Initialize the trees of an individual using the "half-and-half" approach.
+ *  \param outIndividual Individual to initialize.
+ *  \param ioContext Evolution context.
+ *  \throw Beagle::ValidationException If the min/max depths are incorrectly set.
+ */
+void GP::InitFullOp::initIndividual(Beagle::Individual& outIndividual,
+                                    Beagle::Context& ioContext)
+{
+#if Beagle_NoDebug == 0
+  if(mMinTreeDepth->getWrappedValue() > mMaxTreeDepth->getWrappedValue())
+    throw Beagle::ValidationException(
+      std::string("GP::InitFullOp::initIndividual: Minimum tree depth is superior to the ")+
+      std::string("maximum tree depth. Could not initialize the individuals!")
+    );
+#endif // Beagle_NoDebug == 0
+  Beagle_ValidateParameterM(mMinTreeDepth->getWrappedValue()>0,"gp.init.mintreedepth",">0");
+
+  GP::Individual& lGPIndividual = castObjectT<GP::Individual&>(outIndividual);
+  GP::Context& lGPContext = castObjectT<GP::Context&>(ioContext);
+  lGPIndividual.resize(lGPContext.getSystem().getPrimitiveSuperSet().size());
+  GP::Tree::Handle lOldTreeHandle = lGPContext.getGenotypeHandle();
+  unsigned int lOldTreeIndex = lGPContext.getGenotypeIndex();
+  for(unsigned int i=0; i<lGPIndividual.size(); i++) {
+    lGPContext.setGenotypeHandle(lGPIndividual[i]);
+    lGPContext.setGenotypeIndex(i);
+    unsigned int lTreeDepth =
+      lGPContext.getSystem().getRandomizer().rollInteger(mMinTreeDepth->getWrappedValue(),
+                                                         mMaxTreeDepth->getWrappedValue());
+    if(mConstrainedTree->getWrappedValue())
+      initConstrainedTreeFull(*lGPIndividual[i], lTreeDepth, lGPContext);
+    else initTreeFull(*lGPIndividual[i], lTreeDepth, lGPContext);
+  }
+  lGPContext.setGenotypeIndex(lOldTreeIndex);
+  lGPContext.setGenotypeHandle(lOldTreeHandle);
+}
+
+
+/*!
+ *  \brief Initialize a GP sub-tree of a specified depth using the "full" approach.
+ *  \param ioTree Tree containing the sub-tree to initialize.
+ *  \param inSubTreeDepth Depth of the sub-tree to initialize.
+ *  \param ioContext Evolutionary context.
+ *  \return Generated sub-tree size.
+ */
+unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree& ioTree,
+                                             unsigned int inSubTreeDepth,
+                                             GP::Context& ioContext) const
+{
+  Beagle_AssertM(inSubTreeDepth>0);
+  GP::PrimitiveSet& lPrimitSet =
+    *ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
+  GP::Primitive::Handle lPrimit = NULL;
+  if(inSubTreeDepth == 1) {
+    lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
+    if(!lPrimit) throw ValidationException(
+      std::string("There is no leaf (primitive without arguments) in the ")+
+      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
+    );
+  }
+  else {
+    lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
+    if(!lPrimit) throw ValidationException(
+      std::string("There is no branch (primitive with arguments) in the ")+
+      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
+    );
+  }
+  unsigned int lNodeIndex = ioTree.size();
+  ioTree.push_back(GP::Node(lPrimit->giveReference(ioContext),0));
+  unsigned int lSubTreeSize = 1;
+  for(unsigned int i=0; i<ioTree[lNodeIndex].mPrimitive->getNumberArguments(); i++) {
+    lSubTreeSize += initSubTreeFull(ioTree, inSubTreeDepth-1, ioContext);
+  }
+  ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
+  return lSubTreeSize;
+}
+
+
+/*!
+ *  \brief Initialize a GP tree of a specified depth using the "full" approach.
+ *  \param outTree Tree to initialize.
+ *  \param inTreeDepth Depth of the tree to initialize.
+ *  \param ioContext Evolutionary context.
+ */
+void GP::InitFullOp::initTreeFull(GP::Tree& outTree,
+                                  unsigned int inTreeDepth,
+                                  GP::Context& ioContext) const
+{
+  Beagle_AssertM(inTreeDepth>0);
+  outTree.resize(0);
+  ioContext.emptyCallStack();
+  initSubTreeFull(outTree, inTreeDepth, ioContext);
+}

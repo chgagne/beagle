@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    DisplayStatsOp.hpp
+ *  \file    beagle/DisplayStatsOp.hpp
  *  \brief   Definition of the class DisplayStatsOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 12, 2002
- *
- *  $Id: DisplayStatsOp.hpp,v 1.5 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:57 $
  */
 
 #ifndef Beagle_DisplayStatsOp_hpp
@@ -39,10 +37,10 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/IntegerVector.hpp"
 
 
 namespace Beagle {
@@ -61,24 +59,26 @@ public:
   //! DisplayStatsOp handle type.
   typedef PointerT<DisplayStatsOp,Operator::Handle>
           Handle;
-  //! DisplayStatsOp mixed bag type.
-  typedef BagT<DisplayStatsOp,Operator::MixedBag>
-          MixedBag;
-  //! DisplayStatsOp uniform bag type.
-  typedef UniformBagT<DisplayStatsOp,Operator::UnifBag>
-          UnifBag;
+  //! DisplayStatsOp bag type.
+  typedef ContainerT<DisplayStatsOp,Operator::Bag>
+          Bag;
 
   explicit DisplayStatsOp(std::ostream& inOStream=std::cout,
                           std::string inName=std::string("DisplayStatsOp"));
-  virtual ~DisplayStatsOp() { }   //!< \brief Destructor.
+  virtual ~DisplayStatsOp() { }
 
+  virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
   void displayFooter(std::ostream& ioOS) const;
   void displayHeader(unsigned int inGeneration, std::ostream& ioOS) const;
-  void displayStats(std::string inStatsTag, const GenerationStats& inGenStats,
+  void displayStats(std::string inStatsTag,
+                    const GenerationStats& inGenStats,
                     std::ostream& ioOS) const;
   void displayVivaStats(const Vivarium& inVivarium, std::ostream& ioOS) const;
+
+protected:
+  IntegerVector::Handle mPopSize;     //!< Population size for the evolution.
 
 private:
   static const char csmHexaTags[11];  //!< Decimal integer -> char lookup table.

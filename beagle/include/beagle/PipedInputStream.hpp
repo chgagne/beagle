@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    PipedInputStream.hpp
+ *  \file    beagle/PipedInputStream.hpp
  *  \brief   Definition of class PipedInputStream.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 10, 2001
- *
- *  $Id: PipedInputStream.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:01 $
  */
 
 #ifndef Beagle_PipedInputStream_hpp
@@ -41,8 +39,7 @@
 #include "beagle/InputStream.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 
 namespace Beagle {
 
@@ -57,8 +54,8 @@ public:
    *  \brief Internal structure describing an entry into a Beagle piped input stream.
    */
   struct Entry {
-    std::map<std::string,std::string> mAttributes; //!< Map of the attributes of the current entry.
-    std::string mTag;    //!< Name of the tag of the current stream entry
+    std::map<std::string,std::string> mAttributes; //!< Attributes map of the current entry.
+    std::string mTag;                              //!< Tag of the current stream entry.
   };
 
   // Nested standard Beagle Object types
@@ -68,12 +65,9 @@ public:
   //! PipedInputStream handle type.
   typedef PointerT<PipedInputStream,InputStream::Handle>
           Handle;
-  //! PipedInputStream mixed bag type.
-  typedef BagT<PipedInputStream,InputStream::MixedBag>
-          MixedBag;
-  //! PipedInputStream uniform bag type.
-  typedef UniformBagT<PipedInputStream,InputStream::UnifBag>
-          UnifBag;
+  //! PipedInputStream bag type.
+  typedef ContainerT<PipedInputStream,InputStream::Bag>
+          Bag;
 
   explicit PipedInputStream(std::istream& inIStream);
   virtual ~PipedInputStream();

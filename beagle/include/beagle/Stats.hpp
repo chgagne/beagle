@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Stats.hpp
+ *  \file    beagle/Stats.hpp
  *  \brief   Definition of statistiques classes.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Stats.hpp,v 1.5 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:03 $
  */
 
 #ifndef Beagle_Stats_hpp
@@ -41,11 +39,8 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/UnifBagAllocT.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/AssertException.hpp"
 #include "beagle/InputStream.hpp"
 #include "beagle/OutputStream.hpp"
@@ -80,26 +75,23 @@ public:
                      float inMinimum  = 0.0);
   };
 
-  // Nested standard Beagle Object types
+  // Nested standard Beagle Object types.
   //! MeasureStats allocator type.
   typedef AllocatorT<MeasureStats,Object::Alloc>
           Alloc;
   //! MeasureStats handle type.
   typedef PointerT<MeasureStats,Object::Handle>
           Handle;
-  //! MeasureStats mixed bag type.
-  typedef BagT<MeasureStats,Object::MixedBag>
-          MixedBag;
-  //! MeasureStats uniform bag type.
-  typedef UniformBagT<MeasureStats,Object::UnifBag>
-          UnifBag;
+  //! MeasureStats bag type.
+  typedef ContainerT<MeasureStats,Object::Bag>
+          Bag;
 
            MeasureStats();
   explicit MeasureStats(std::string    inTag,
                         unsigned int   inGeneration,
                         unsigned int   inPopSize,
                         const Measure& inMeasure);
-  virtual ~MeasureStats() { }   //!< \brief Destructor.
+  virtual ~MeasureStats() { }
 
   /*!
    *  \return Tag name of the measure.
@@ -186,13 +178,13 @@ protected:
 /*!
  *  \brief Generationnal statistics measures (a bag of statistics measure).
  */
-typedef MeasureStats::UnifBag GenerationStats;
+typedef MeasureStats::Bag GenerationStats;
 
 
 /*!
  *  \brief Population statistics (a bag of generationnal statistics measures).
  */
-typedef GenerationStats::UnifBag PopulationStats;
+typedef GenerationStats::Bag PopulationStats;
 
 
 }

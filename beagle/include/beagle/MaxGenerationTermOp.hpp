@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    MaxGenerationTermOp.hpp
+ *  \file    beagle/MaxGenerationTermOp.hpp
  *  \brief   Definition of the class MaxGenerationTermOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 12, 2002
- *
- *  $Id: MaxGenerationTermOp.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 16:48:00 $
  */
 
 #ifndef Beagle_MaxGenerationTermOp_hpp
@@ -37,11 +35,12 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
-#include "beagle/TerminationCheckOp.hpp"
+#include "beagle/TerminationOp.hpp"
+#include "beagle/IntegerVector.hpp"
+#include "beagle/UInt.hpp"
 
 
 namespace Beagle {
@@ -49,32 +48,30 @@ namespace Beagle {
 /*!
  *  \brief Check for termination criterion reached operator class.
  */
-class MaxGenerationTermOp : public TerminationCheckOp {
+class MaxGenerationTermOp : public TerminationOp {
 
 public:
 
   // Nested standard Beagle Object types
   //! MaxGenerationTermOp allocator type
-  typedef AllocatorT<MaxGenerationTermOp,TerminationCheckOp::Alloc>
+  typedef AllocatorT<MaxGenerationTermOp,TerminationOp::Alloc>
           Alloc;
   //! MaxGenerationTermOp handle type.
-  typedef PointerT<MaxGenerationTermOp,TerminationCheckOp::Handle>
+  typedef PointerT<MaxGenerationTermOp,TerminationOp::Handle>
           Handle;
-  //! MaxGenerationTermOp mixed bag type.
-  typedef BagT<MaxGenerationTermOp,TerminationCheckOp::MixedBag>
-          MixedBag;
-  //! MaxGenerationTermOp uniform bag type.
-  typedef UniformBagT<MaxGenerationTermOp,TerminationCheckOp::UnifBag>
-          UnifBag;
+  //! MaxGenerationTermOp bag type.
+  typedef ContainerT<MaxGenerationTermOp,TerminationOp::Bag>
+          Bag;
 
   explicit MaxGenerationTermOp(std::string inName=std::string("MaxGenerationTermOp"));
-  virtual ~MaxGenerationTermOp() { }   //!< \brief Destructor.
+  virtual ~MaxGenerationTermOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual bool terminate(const Deme& inDeme, const Context& inContext);
 
 protected:
-  UInt::Handle mMaxGeneration;
+  UInt::Handle mMaxGeneration;     //!< Maximum number of generation of the evolution.
+  IntegerVector::Handle mPopSize;  //!< Population size for the evolution.
 
 };
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    AssertException.hpp
+ *  \file    beagle/AssertException.hpp
  *  \brief   Definition of class AssertException.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 02, 2001
- *
- *  $Id: AssertException.hpp,v 1.8 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:56 $
  */
 
 #ifndef Beagle_AssertException_hpp
@@ -46,9 +44,9 @@
  */
 #if Beagle_NoDebug != 1
 #define Beagle_AssertM(COND) \
-  if( !(COND) ) throw Beagle::AssertException(std::string("The following condition is false:") + \
-                                              std::string("COND"),std::string(__FILE__),(__LINE__))
-#else  // Beagle_NoDebug != 1
+  if( !(COND) ) throw Beagle::AssertException(std::string("Assertion failed."), \
+                                              std::string(__FILE__),(__LINE__))
+#else// Beagle_NoDebug != 1
 #define Beagle_AssertM(COND)
 #endif // Beagle_NoDebug != 1
 
@@ -94,8 +92,7 @@ namespace Beagle {
 // Forward declarations.
 template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class UniformBagT;
+template <class T, class BaseType> class ContainerT;
 
 /*!
  *  \brief Beagle exception indicating an badly asserted condition.
@@ -111,17 +108,14 @@ public:
   //! AssertException handle type.
   typedef PointerT<AssertException,TargetedException::Handle>
           Handle;
-  //! AssertException mixed bag type.
-  typedef BagT<AssertException,TargetedException::MixedBag>
-          MixedBag;
-  //! AssertException uniform bag type.
-  typedef UniformBagT<AssertException,TargetedException::UnifBag>
-          UnifBag;
+  //! AssertException bag type.
+  typedef ContainerT<AssertException,TargetedException::Bag>
+          Bag;
 
   explicit AssertException(std::string  inMessage=std::string(""),
                            std::string  inFileName=std::string(""),
                            unsigned int inLineNumber=0);
-  virtual ~AssertException() throw() { } //!< \brief Destructor.
+  virtual ~AssertException() throw() { }
 
   virtual const char* getExceptionName() const throw();
 

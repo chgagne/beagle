@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IndividualAlloc.cpp
+ *  \file    beagle/src/IndividualAlloc.cpp
  *  \brief   Source code of class IndividualAlloc.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    March 06, 2002
- *
- *  $Id: IndividualAlloc.cpp,v 1.1 2002/03/11 15:19:57 cgagne Exp cgagne $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include "beagle/IndividualAlloc.hpp"
@@ -48,21 +46,11 @@ IndividualAlloc::IndividualAlloc()
 /*!
  *  \brief Constructor of individual allocator.
  *  \param inFitnessAlloc Fitness type allocator.
- */
-IndividualAlloc::IndividualAlloc(Fitness::Alloc::Handle inFitnessAlloc) :
-  UniformBag::Alloc(new Genotype::Alloc),
-  mFitnessAlloc(inFitnessAlloc)
-{ }
-
-
-/*!
- *  \brief Constructor of individual allocator.
  *  \param inGenotypeAlloc Type allocator given to the genotype allocated.
- *  \param inFitnessAlloc Fitness type allocator.
  */
-IndividualAlloc::IndividualAlloc(Genotype::Alloc::Handle inGenotypeAlloc,
-                                 Fitness::Alloc::Handle inFitnessAlloc) :
-  UniformBag::Alloc(inGenotypeAlloc),
+IndividualAlloc::IndividualAlloc(Fitness::Alloc::Handle inFitnessAlloc,
+                                 Genotype::Alloc::Handle inGenotypeAlloc) :
+  Container::Alloc(inGenotypeAlloc),
   mFitnessAlloc(inFitnessAlloc)
 { }
 
@@ -75,11 +63,11 @@ Object* IndividualAlloc::allocate() const
 {
 #if Beagle_NoDebug == 0
   Individual* lIndividual =
-    new Individual(object_cast<Genotype::Alloc>(mUnifBagTypeAlloc), mFitnessAlloc);
+    new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
   if(!lIndividual) throw Beagle_InternalExceptionM("Out of memory");
   return lIndividual;
 #else // Beagle_NoDebug == 0
-  return new Individual(object_cast<Genotype::Alloc>(mUnifBagTypeAlloc), mFitnessAlloc);
+  return new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
 #endif // Beagle_NoDebug == 0
 }
 
@@ -92,24 +80,24 @@ Object* IndividualAlloc::allocate() const
 Object* IndividualAlloc::clone(const Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  Individual* lIndividual = new Individual(object_cast<const Individual&>(inOrigObj));
+  Individual* lIndividual = new Individual(castObjectT<const Individual&>(inOrigObj));
   if(!lIndividual) throw Beagle_InternalExceptionM("Out of memory");
   return lIndividual;
 #else // Beagle_NoDebug == 0
-  return new Individual(object_cast<const Individual&>(inOrigObj));
+  return new Individual(castObjectT<const Individual&>(inOrigObj));
 #endif // Beagle_NoDebug == 0
 }
 
 
 /*!
- *  \brief Copy a individual into another.
+ *  \brief Copy an individual into another.
  *  \param outCopyObj Constant reference to the original individual to copy.
  *  \param inOrigObj  Reference to the individual that is a copy of the original.
  */
 void IndividualAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
 {
-  Individual& lCopyIndividual = object_cast<Individual&>(outCopyObj);
-  const Individual& lOrigIndividual = object_cast<const Individual&>(inOrigObj);
+  Individual& lCopyIndividual = castObjectT<Individual&>(outCopyObj);
+  const Individual& lOrigIndividual = castObjectT<const Individual&>(inOrigObj);
   lCopyIndividual = lOrigIndividual;
 }
 

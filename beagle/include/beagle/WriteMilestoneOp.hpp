@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    WriteMilestoneOp.hpp
+ *  \file    beagle/WriteMilestoneOp.hpp
  *  \brief   Definition of the class WriteMilestoneOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 11, 2002
- *
- *  $Id: WriteMilestoneOp.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 16:48:04 $
  */
 
 #ifndef Beagle_WriteMilestoneOp_hpp
@@ -37,10 +35,13 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/IntegerVector.hpp"
+#include "beagle/String.hpp"
+#include "beagle/Bool.hpp"
+#include "beagle/UInt.hpp"
 
 
 namespace Beagle {
@@ -59,27 +60,25 @@ public:
   //! WriteMilestoneOp handle type.
   typedef PointerT<WriteMilestoneOp,Operator::Handle>
           Handle;
-  //! WriteMilestoneOp mixed bag type.
-  typedef BagT<WriteMilestoneOp,Operator::MixedBag>
-          MixedBag;
-  //! WriteMilestoneOp uniform bag type.
-  typedef UniformBagT<WriteMilestoneOp,Operator::UnifBag>
-          UnifBag;
+  //! WriteMilestoneOp bag type.
+  typedef ContainerT<WriteMilestoneOp,Operator::Bag>
+          Bag;
 
   explicit WriteMilestoneOp(std::string inName=std::string("WriteMilestoneOp"));
-  virtual ~WriteMilestoneOp() { }  //!< \brief Destructor.
+  virtual ~WriteMilestoneOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
-  static  void readMilestone(Vivarium& outVivarium,Context& outContext,std::string inFilename);
-  static  void writeMilestone(const Vivarium& inVivarium,const Context& inContext,
+  virtual void writeMilestone(const Vivarium& inVivarium,
+                              const Context& inContext,
                               std::string inFilename);
 
 private:
-  String::Handle mMilestonePrefix;     //!< Prefix of the milestone filenames.
-  UInt::Handle   mWritingInterval;     //!< Milestone's writing interval (in generation).
-  Bool::Handle   mPerDemeMilestone;    //!< True: write a milestone for every deme.
-  Bool::Handle   mOverrideMilestone;   //!< True: Override file. False: Backup everything.
+  String::Handle        mMilestonePrefix;     //!< Prefix of the milestone filenames.
+  UInt::Handle          mWritingInterval;     //!< Milestone's writing interval (in generation).
+  Bool::Handle          mPerDemeMilestone;    //!< True: write a milestone for every deme.
+  Bool::Handle          mOverwriteMilestone;  //!< True: Overwrite file. False: Backup everything.
+  IntegerVector::Handle mPopSize;             //!< Population size for the evolution.
 
 };
 

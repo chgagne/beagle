@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/InitializationOp.hpp
+ *  \file    beagle/GA/InitializationOp.hpp
  *  \brief   Definition of the class GA::InitializationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 25, 2002
- *
- *  $Id: InitializationOp.hpp,v 1.4 2002/03/18 19:55:00 cgagne Exp cgagne $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 16:47:43 $
  */
 
 #ifndef Beagle_GA_InitializationOp_hpp
@@ -39,8 +37,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/InitializationOp.hpp"
 
 
@@ -61,16 +58,13 @@ public:
   //! GA::InitializationOp handle type.
   typedef PointerT<InitializationOp,Beagle::InitializationOp::Handle>
           Handle;
-  //! GA::InitializationOp mixed bag type.
-  typedef BagT<InitializationOp,Beagle::InitializationOp::MixedBag>
-          MixedBag;
-  //! GA::InitializationOp uniform bag type.
-  typedef UniformBagT<InitializationOp,Beagle::InitializationOp::UnifBag>
-          UnifBag;
+  //! GA::InitializationOp bag type.
+  typedef ContainerT<InitializationOp,Beagle::InitializationOp::Bag>
+          Bag;
 
   explicit InitializationOp(IntegerVector inBitStringSize=IntegerVector(),
-                            std::string inName=std::string("GA::InitializationOp"));
-  virtual ~InitializationOp() { } //!< \brief Destructor.
+                            std::string inName=std::string("GA-InitializationOp"));
+  virtual ~InitializationOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void initIndividual(Beagle::Individual& outIndividual, Context& ioContext);

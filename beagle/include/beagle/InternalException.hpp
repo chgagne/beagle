@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    InternalException.hpp
+ *  \file    beagle/InternalException.hpp
  *  \brief   Definition of class InternalException.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 02, 2001
- *
- *  $Id: InternalException.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:59 $
  */
 
 #ifndef Beagle_InternalException_hpp
@@ -68,8 +66,7 @@ namespace Beagle {
 // Forward declarations.
 template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class UniformBagT;
+template <class T, class BaseType> class ContainerT;
 
 
 /*!
@@ -86,17 +83,14 @@ public:
   //! InternalException handle type.
   typedef PointerT<InternalException,TargetedException::Handle>
           Handle;
-  //! InternalException mixed bag type.
-  typedef BagT<InternalException,TargetedException::MixedBag>
-          MixedBag;
-  //! InternalException uniform bag type.
-  typedef UniformBagT<InternalException,TargetedException::UnifBag>
-          UnifBag;
+  //! InternalException bag type.
+  typedef ContainerT<InternalException,TargetedException::Bag>
+          Bag;
 
   explicit InternalException(std::string  inMessage=std::string(""),
                              std::string  inFileName=std::string(""),
                              unsigned int inLineNumber=0);
-  virtual ~InternalException() throw() { } //!< \brief Destructor
+  virtual ~InternalException() throw() { }
 
   virtual const char* getExceptionName() const throw();
 

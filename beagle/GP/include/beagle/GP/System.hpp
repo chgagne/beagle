@@ -1,0 +1,148 @@
+/*
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ */
+
+/*!
+ *  \file    beagle/GP/System.hpp
+ *  \brief   Definition of the type GP::System.
+ *  \author  Christian Gagné
+ *  \author  Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 16:47:51 $
+ */
+
+#ifndef Beagle_GP_System_hpp
+#define Beagle_GP_System_hpp
+
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/Object.hpp"
+#include "beagle/AllocatorT.hpp"
+#include "beagle/PointerT.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/AssertException.hpp"
+#include "beagle/Context.hpp"
+#include "beagle/GP/PrimitiveSuperSet.hpp"
+
+namespace Beagle {
+namespace GP {
+
+/*!
+ *  \brief The GP system class.
+ */
+class System : public Beagle::System {
+
+public:
+
+  // Nested standard Beagle Object types
+  //! GP::System allocator type.
+  typedef AllocatorT<System,Beagle::System::Alloc>
+          Alloc;
+  //! GP::System handle type.
+  typedef PointerT<System,Beagle::System::Handle>
+          Handle;
+  //! GP::System bag type.
+  typedef ContainerT<System,Beagle::System::Bag>
+          Bag;
+
+           System();
+  explicit System(GP::PrimitiveSuperSet::Handle inSuperSet);
+  explicit System(GP::PrimitiveSuperSet::Handle inSuperSet,
+                  Beagle::Context::Alloc::Handle inContextAllocator);
+  explicit System(GP::PrimitiveSuperSet::Handle inSuperSet,
+                  Beagle::Context::Alloc::Handle inContextAllocator,
+                  Randomizer::Handle inRandomizer,
+                  Register::Handle   inRegister);
+  explicit System(GP::PrimitiveSet::Handle inSet);
+  explicit System(GP::PrimitiveSet::Handle inSet,
+                  Beagle::Context::Alloc::Handle inContextAllocator);
+  explicit System(GP::PrimitiveSet::Handle inSet,
+                  Beagle::Context::Alloc::Handle inContextAllocator,
+                  Randomizer::Handle inRandomizer,
+                  Register::Handle   inRegister);
+  virtual ~System() { }
+
+  virtual void initialize();
+
+  /*!
+   *  \brief Get a constant reference to the GP context allocator of the system.
+   *  \return Constant reference to the GP context allocator.
+   */
+  inline const Beagle::Context::Alloc& getContextAllocator() const
+  {
+    return castObjectT<const Beagle::Context::Alloc&>(*mContextAllocator);
+  }
+
+  /*!
+   *  \brief Get reference to the GP context allocator of the system.
+   *  \return Reference to the GP context allocator.
+   */
+  inline Beagle::Context::Alloc& getContextAllocator()
+  {
+    return castObjectT<Beagle::Context::Alloc&>(*mContextAllocator);
+  }
+
+  /*!
+   *  \brief Get a handle to the GP context allocator of the system.
+   *  \return Handle to the GP context allocator.
+   */
+  inline Beagle::Context::Alloc::Handle getContextAllocatorHandle()
+  {
+    return castHandleT<Beagle::Context::Alloc>(mContextAllocator);
+  }
+
+  /*!
+   *  \brief Get a constant reference to the GP primitive super set of the system.
+   *  \return Constant reference to the GP primitive super set allocator.
+   */
+  inline const GP::PrimitiveSuperSet& getPrimitiveSuperSet() const
+  {
+    return *mPrimitiveSuperSet;
+  }
+
+  /*!
+   *  \brief Get a reference to the GP primitive super set of the system.
+   *  \return Reference to the GP primitive super set allocator.
+   */
+  inline GP::PrimitiveSuperSet& getPrimitiveSuperSet()
+  {
+    return *mPrimitiveSuperSet;
+  }
+
+  /*!
+   *  \brief Get a handle to the GP primitive super set of the system.
+   *  \return Handle to the GP primitive super set allocator.
+   */
+  inline GP::PrimitiveSuperSet::Handle getPrimitiveSuperSetHandle()
+  {
+    return mPrimitiveSuperSet;
+  }
+
+protected:
+  GP::PrimitiveSuperSet::Handle mPrimitiveSuperSet;   //!< The super set of primitives
+
+};
+
+}
+}
+
+#endif // Beagle_GP_System_hpp
+
+
+

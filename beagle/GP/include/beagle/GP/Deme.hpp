@@ -1,0 +1,127 @@
+/*
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ */
+
+/*!
+ *  \file    beagle/GP/Deme.hpp
+ *  \brief   Definition of the class GP::Deme.
+ *  \author  Christian Gagné
+ *  \author  Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:47 $
+ */
+
+#ifndef Beagle_GP_Deme_hpp
+#define Beagle_GP_Deme_hpp
+
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/Deme.hpp"
+#include "beagle/GP/Individual.hpp"
+
+namespace Beagle {
+namespace GP {
+
+
+// Forward declaration
+class Context;
+
+
+/*!
+ *  \brief A GP deme is a population of GP individual.
+ */
+class Deme : public Beagle::Deme {
+
+public:
+
+  // Nested standard Beagle Object types
+  //! GP::Deme allocator type.
+  typedef ContainerAllocatorT<Deme,Beagle::Deme::Alloc,GP::Individual::Alloc>
+          Alloc;
+  //! GP::Deme handle type.
+  typedef PointerT<Deme,Beagle::Deme::Handle>
+          Handle;
+  //! GP::Deme bag type.
+  typedef ContainerT<Deme,Beagle::Deme::Bag>
+          Bag;
+
+  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN=0);
+  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
+                unsigned int inN,
+                const GP::Individual& inModel);
+  virtual ~Deme() { }
+
+  /*!
+   *  \brief Access to the nth GP individual handle of the GP deme (const version).
+   *  \param inN Indice of the GP individual handle to get.
+   *  \return GP individual handle at the index n.
+   */
+  inline const GP::Individual::Handle& operator[](unsigned int inN) const
+  {
+    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    return castHandleT<GP::Individual>(std::vector<Pointer>::operator[](inN));
+  }
+
+  /*!
+   *  \brief Access to the nth GP individual handle of the GP deme.
+   *  \param inN Indice of the GP individual handle to get.
+   *  \return GP individual handle at the index n.
+   */
+  inline GP::Individual::Handle& operator[](unsigned int inN)
+  {
+    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    return castHandleT<GP::Individual>(std::vector<Pointer>::operator[](inN));
+  }
+
+  /*!
+   *  \brief Get the individual data type allocator.
+   *  \return An handle to the individual type allocator.
+   */
+  inline const GP::Individual::Alloc::Handle getTypeAlloc() const
+  {
+    return castHandleT<GP::Individual::Alloc>(Beagle::Deme::getTypeAlloc());
+  }
+
+  /*!
+   *  \brief Get the individual data type allocator.
+   *  \return An handle to the individual type allocator.
+   */
+  inline GP::Individual::Alloc::Handle getTypeAlloc()
+  {
+    return castHandleT<GP::Individual::Alloc>(Beagle::Deme::getTypeAlloc());
+  }
+
+  /*!
+   *  \brief Set the individual data type allocator.
+   *  \param An handle to the new individual type allocator.
+   */
+  inline void setTypeAlloc(GP::Individual::Alloc::Handle inTypeAlloc)
+  {
+    Beagle::Deme::setTypeAlloc(inTypeAlloc);
+  }
+
+  virtual void read(InputStream& ioIS);
+  virtual void readWithContext(InputStream& ioIS, GP::Context& ioContext);
+
+};
+
+}
+}
+
+#endif // Beagle_GP_Deme_hpp

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,15 +19,14 @@
  */
 
 /*!
- *  \file    ObjectException.hpp
+ *  \file    beagle/ObjectException.hpp
  *  \brief   Definition of class ObjectException.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 26, 2001
- *
- *  $Id: ObjectException.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:01 $
  */
+
 #ifndef Beagle_ObjectException_hpp
 #define Beagle_ObjectException_hpp
 
@@ -51,8 +50,7 @@ namespace Beagle {
 // Forward declarations.
 template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class UniformBagT;
+template <class T, class BaseType> class ContainerT;
 
 /*!
  *  \brief Beagle exception relative to a erroneous state of an Object.
@@ -68,18 +66,15 @@ public:
   //! ObjectException handle type.
   typedef PointerT<ObjectException,TargetedException::Handle>
           Handle;
-  //! ObjectException mixed bag type.
-  typedef BagT<ObjectException,TargetedException::MixedBag>
-          MixedBag;
-  //! ObjectException uniform bag type.
-  typedef UniformBagT<ObjectException,TargetedException::UnifBag>
-          UnifBag;
+  //! ObjectException bag type.
+  typedef ContainerT<ObjectException,TargetedException::Bag>
+          Bag;
 
   explicit ObjectException(const Object& inObject,
                            std::string  inMessage=std::string(""),
                            std::string  inFileName=std::string(""),
                            unsigned int inLineNumber=0);
-  virtual ~ObjectException() throw() { }  //!< \brief Destructor.
+  virtual ~ObjectException() throw() { }
 
   virtual void        explain(std::ostream& ioES=std::cerr) throw();
   virtual const char* getExceptionName() const throw();
@@ -115,7 +110,7 @@ public:
   }
 
 protected:
-  ObjectException() { }            //!< Prohibited!
+  ObjectException() { }            //!< Prohibited constructor!
 
 private:
   std::string  mObjectTypeName;    //!< RTTI name of the erroneous Object.

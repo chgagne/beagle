@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/src/Individual.cpp
+ *  \file    beagle/GA/src/Individual.cpp
  *  \brief   Source code of class GA::Individual.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 25, 2002
- *
- *  $Id: Individual.cpp,v 1.3 2002/03/20 21:00:08 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:14 $
  */
 
 #include <algorithm>
@@ -40,26 +38,26 @@ using namespace Beagle;
 /*!
  *  \brief Contruct a GA individual.
  *  \param inFitnessAlloc Fitness allocator.
+ *  \param inBitStringAlloc Allocator of bit strings.
  *  \param inN Number of bit strings of the GA individual.
- *  \param inModel Bit strings to use as model to the GA individual ones.
  */
 GA::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                           unsigned int inN,
-                           const GA::BitString& inModel) :
-  Beagle::Individual(new GA::BitString::Alloc,inFitnessAlloc,inN,inModel)
+                           GA::BitString::Alloc::Handle inBitStringAlloc,
+                           unsigned int inN) :
+  Beagle::Individual(inFitnessAlloc,inBitStringAlloc,inN)
 { }
 
 
 /*!
  *  \brief Contruct a GA individual.
- *  \param inBitStringAlloc Allocator of bit strings.
  *  \param inFitnessAlloc Fitness allocator.
+ *  \param inBitStringAlloc Allocator of bit strings.
  *  \param inN Number of bit strings of the GA individual.
  *  \param inModel Bit strings to use as model to the GA individual ones.
  */
-GA::Individual::Individual(GA::BitString::Alloc::Handle inBitStringAlloc,
-                           Fitness::Alloc::Handle inFitnessAlloc,
+GA::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
+                           GA::BitString::Alloc::Handle inBitStringAlloc,
                            unsigned int inN,
                            const GA::BitString& inModel) :
-  Beagle::Individual(inBitStringAlloc,inFitnessAlloc,inN,inModel)
+  Beagle::Individual(inFitnessAlloc,inBitStringAlloc,inN,inModel)
 { }

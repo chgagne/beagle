@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    MigrationOp.cpp
+ *  \file    beagle/src/MigrationOp.cpp
  *  \brief   Source code of class MigrationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 25, 2002
- *
- *  $Id: MigrationOp.cpp,v 1.5 2002/03/20 21:00:01 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include "beagle/MigrationOp.hpp"
@@ -41,8 +39,8 @@ using namespace Beagle;
  */
 MigrationOp::MigrationOp(std::string inName) :
   Operator(inName),
-  mMigrationInterval(new UInt(1)),
-  mNumberMigrants(new UInt(5))
+  mMigrationInterval(NULL),
+  mNumberMigrants(NULL)
 { }
 
 
@@ -52,25 +50,36 @@ MigrationOp::MigrationOp(std::string inName) :
  */
 void MigrationOp::initialize(System& ioSystem)
 {
-  Register::Description lIntervalDescrip(
-    std::string("Interval of each migration"),
-    std::string("UInt"),
-    std::string("1"),
-    std::string("Interval between each migrations, in number of generation. ")+
-    std::string("An interval of zero mean that there is no migrations")
-  );
-  ioSystem.getRegister().addEntry(std::string("migration.interval"),
-                                  mMigrationInterval,
-                                  lIntervalDescrip);
-  Register::Description lSizeDescrip(
-    std::string("Number of migrants"),
-    std::string("UInt"),
-    std::string("5"),
-    std::string("Number of individual that migrate for each deme, for a given migration.")
-  );
-  ioSystem.getRegister().addEntry(std::string("migration.size"),
-                                  mNumberMigrants,
-                                  lSizeDescrip);
+  if(ioSystem.getRegister().isRegistered(std::string("migration.interval"))) {
+    mMigrationInterval =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("migration.interval")));
+  } else {
+    mMigrationInterval = new UInt(1);
+    Register::Description lIntervalDescrip(
+      std::string("Interval of each migration"),
+      std::string("UInt"),
+      std::string("1"),
+      std::string("Interval between each migrations, in number of generation. ")+
+      std::string("An interval of zero mean that there is no migrations")
+    );
+    ioSystem.getRegister().addEntry(std::string("migration.interval"),
+                                    mMigrationInterval, lIntervalDescrip);
+  }
+
+  if(ioSystem.getRegister().isRegistered(std::string("migration.size"))) {
+    mNumberMigrants =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("migration.size")));
+  } else {
+    mNumberMigrants = new UInt(5);
+    Register::Description lSizeDescrip(
+      std::string("Number of migrants"),
+      std::string("UInt"),
+      std::string("5"),
+      std::string("Number of individual that migrate for each deme, for a given migration.")
+    );
+    ioSystem.getRegister().addEntry(std::string("migration.size"),
+                                    mNumberMigrants, lSizeDescrip);
+  }
 }
 
 

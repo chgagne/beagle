@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Exception.hpp
+ *  \file    beagle/Exception.hpp
  *  \brief   Definition of class Exception.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 20, 2001
- *
- *  $Id: Exception.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:58 $
  */
 
 #ifndef Beagle_Exception_hpp
@@ -44,9 +42,7 @@ namespace Beagle {
 
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class AbstractUnifBagT;
-
+template <class T, class BaseType> class ContainerT;
 
 /*!
  *  \brief Basic Beagle exception class.
@@ -62,25 +58,18 @@ public:
   //! Exception handle type.
   typedef PointerT<Exception,Object::Handle>
           Handle;
-  //! Exception mixed bag type.
-  typedef BagT<Exception,Object::MixedBag>
-          MixedBag;
-  //! Exception uniform bag type.
-  typedef AbstractUnifBagT<Exception,Object::UnifBag>
-          UnifBag;
+  //! Exception bag type.
+  typedef ContainerT<Exception,Object::Bag>
+          Bag;
 
   explicit Exception(std::string inMessage=std::string(""));
-  virtual ~Exception() throw() { }  //!< \brief Destructor.
+  virtual ~Exception() throw() { }
 
   /*!
    *  \brief  Getting the actual name of a Beagle exception.
    *  \return Exception name.
    */
   virtual const char* getExceptionName() const throw() =0;
-
-  virtual void explain(std::ostream& ioES=std::cerr) throw();
-          void terminate(std::ostream& ioES=std::cerr) throw();
-  virtual const char* what() const throw();
 
   /*!
    *  \brief  Return error message of the actual exception.
@@ -99,6 +88,10 @@ public:
   {
     mMessage = inMessage;
   }
+
+  virtual void explain(std::ostream& ioES=std::cerr) throw();
+          void terminate(std::ostream& ioES=std::cerr) throw();
+  virtual const char* what() const throw();
 
 protected:
   std::string mMessage;   //!< Exception message describing the abnormal situation.

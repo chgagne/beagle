@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/MutationOp.hpp
+ *  \file    beagle/GA/MutationOp.hpp
  *  \brief   Definition of the class GA::MutationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 20, 2002
- *
- *  $Id: MutationOp.hpp,v 1.3 2002/03/18 19:55:00 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:43 $
  */
 
 #ifndef Beagle_GA_MutationOp_hpp
@@ -50,22 +48,19 @@ class MutationOp : public Beagle::MutationOp {
 
 public:
 
-  // Standard Beagle Object member types
+  // Standard Beagle Object member types.
   //! GA::MutationOp allocator type.
   typedef AllocatorT<MutationOp,Beagle::MutationOp::Alloc>
           Alloc;
   //! GA::MutationOp handle type.
   typedef PointerT<MutationOp,Beagle::MutationOp::Handle>
           Handle;
-  //! GA::MutationOp mixed bag type.
-  typedef BagT<MutationOp,Beagle::MutationOp::MixedBag>
-          MixedBag;
-  //! GA::MutationOp uniform bag type.
-  typedef UniformBagT<MutationOp,Beagle::MutationOp::UnifBag>
-          UnifBag;
+  //! GA::MutationOp bag type.
+  typedef ContainerT<MutationOp,Beagle::MutationOp::Bag>
+          Bag;
 
-  explicit MutationOp(std::string inName=std::string("GA::MutationOp"));
-  virtual ~MutationOp() { }  //!< \brief Destructor.
+  explicit MutationOp(std::string inName=std::string("GA-MutationOp"));
+  virtual ~MutationOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void mutate(Beagle::Individual& ioIndividual, Context& ioContext);

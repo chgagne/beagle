@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    config.hpp
- *  \brief   Header that contains all the customizable macros.
+ *  \file    beagle/config.hpp
+ *  \brief   Contains all the customizable macros.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 20, 2001
- *
- *  $Id: config.hpp,v 1.6 2002/02/27 19:23:27 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:04 $
  */
 
 #ifndef Beagle_config_hpp
@@ -43,12 +41,11 @@
 
 
 /*!
- * \def   Beagle_NoDebug
- * \brief Preprocessing flag that desactivate several internal checking when defined.
- *
  * Do not define this flag unless your application is renowned stable. Desactivate several bound
  *  checking, cast validation and internal state validity. By default, the macro is not set unless
  *  the "standard" macro NDEBUG is set.
+ * \def   Beagle_NoDebug
+ * \brief Preprocessing flag that desactivate several internal checking when defined.
  */
 #ifdef NDEBUG
 
@@ -72,11 +69,10 @@
 
 
 /*!
+ * Mainly to enable the use of dynamic_cast instead of static_cast in the templated
+ *  castObjectT functions.
  * \def   Beagle_UseRTTI
  * \brief Preprocessing flag to activate RunTime Type Identification use in Beagle.
- *
- * Mainly to enable the use of dynamic_cast instead of static_cast in the templated
- *  object_cast functions.
  */
 #ifndef Beagle_UseRTTI
 #define Beagle_UseRTTI 0
@@ -86,10 +82,9 @@
 
 
 /*!
+ * Mainly to enable the use of std::hash_map instead of std::map.
  * \def   Beagle_UseSGISTL
  * \brief Preprocessing flag to activate if you use the SGI STL.
- *
- * Manly to enable the use of std::hash_map instead of std::map.
  */
 #ifndef Beagle_UseSGISTL
 #define Beagle_UseSGISTL 0

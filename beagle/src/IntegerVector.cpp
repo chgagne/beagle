@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IntegerVector.cpp
+ *  \file    beagle/src/IntegerVector.cpp
  *  \brief   Source code of class IntegerVector.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 10, 2002
- *
- *  $Id: IntegerVector.cpp,v 1.2 2002/03/18 19:54:53 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include <string>
@@ -55,7 +53,7 @@ IntegerVector::IntegerVector(unsigned int inSize, unsigned int inValue) :
  */
 bool IntegerVector::isEqual(const Object& inRightObj) const
 {
-  const IntegerVector& lRightIV = object_cast<const IntegerVector&>(inRightObj);
+  const IntegerVector& lRightIV = castObjectT<const IntegerVector&>(inRightObj);
   if(size() != lRightIV.size()) return false;
   return operator==(static_cast<const std::vector<unsigned int>&>(*this),
                     static_cast<const std::vector<unsigned int>&>(lRightIV));
@@ -69,7 +67,7 @@ bool IntegerVector::isEqual(const Object& inRightObj) const
  */
 bool IntegerVector::isLess(const Object& inRightObj) const
 {
-  const IntegerVector& lRightIV = object_cast<const IntegerVector&>(inRightObj);
+  const IntegerVector& lRightIV = castObjectT<const IntegerVector&>(inRightObj);
   return operator<(static_cast<const std::vector<unsigned int>&>(*this),
                    static_cast<const std::vector<unsigned int>&>(lRightIV));
 }

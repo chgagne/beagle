@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    ObjectException.cpp
+ *  \file    beagle/src/ObjectException.cpp
  *  \brief   Implementation of class ObjectException.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 26, 2001
- *
- *  $Id: ObjectException.cpp,v 1.5 2002/02/27 22:24:53 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include "beagle/ObjectException.hpp"

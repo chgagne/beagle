@@ -1,0 +1,400 @@
+/*
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ */
+
+/*!
+ *  \file    beagle/UChar.hpp
+ *  \brief   Definition of the type UChar and related operators.
+ *  \author  Christian Gagné
+ *  \author  Marc Parizeau
+ *  $Revision: 1.2 $
+ *  $Date: 2002/06/12 16:48:03 $
+ */
+
+#ifndef Beagle_UChar_hpp
+#define Beagle_UChar_hpp
+
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/WrapperT.hpp"
+#include "beagle/StreamerT.hpp"
+
+
+namespace Beagle {
+
+//! Beagle wrapper of the atomic unsigned char type.
+typedef WrapperT< unsigned char, BasicStreamerT<unsigned char> >
+        UChar;
+
+}
+
+
+/*!
+ *  \brief Compare equality of a UChar with a unsigned char.
+ *  \param inLeftUChar Left value to compare.
+ *  \param inRightUChar Right value to compare.
+ *  \return Result of the comparison.
+ */
+inline
+bool operator==(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() == inRightUChar;
+}
+
+
+/*!
+ *  \brief Compare inequality of a UChar with a unsigned char.
+ *  \param inLeftUChar Left value to compare.
+ *  \param inRightUChar Right value to compare.
+ *  \return Result of the comparison.
+ */
+inline
+bool operator!=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() != inRightUChar;
+}
+
+
+/*!
+ *  \brief Test if a UChar is < than a unsigned char.
+ *  \param inLeftUChar Left value to compare.
+ *  \param inRightUChar Right value to compare.
+ *  \return Result of the comparison.
+ */
+inline
+bool operator<(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() < inRightUChar;
+}
+
+
+/*!
+ *  \brief Test if a UChar is <= than a unsigned char.
+ *  \param inLeftUChar Left value to compare.
+ *  \param inRightUChar Right value to compare.
+ *  \return Result of the comparison.
+ */
+inline
+bool operator<=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() <= inRightUChar;
+}
+
+
+/*!
+ *  \brief Test if a UChar is > than a unsigned char.
+ *  \param inLeftUChar Left value to compare.
+ *  \param inRightUChar Right value to compare.
+ *  \return Result of the comparison.
+ */
+inline
+bool operator>(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() > inRightUChar;
+}
+
+
+/*!
+ *  \brief Test if a UChar is >= than a unsigned char.
+ *  \param inLeftUChar Left value to compare.
+ *  \param inRightUChar Right value to compare.
+ *  \return Result of the comparison.
+ */
+inline
+bool operator>=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() >= inRightUChar;
+}
+
+
+/*!
+ *  \brief Increment a UChar (prefix version).
+ *  \param inUChar UChar to increment.
+ *  \return UChar incremented.
+ */
+inline
+Beagle::UChar& operator++(Beagle::UChar& inUChar)
+{
+  inUChar.getWrappedValue()++;
+  return inUChar;
+}
+
+
+/*!
+ *  \brief Increment a UChar (postfix version).
+ *  \param inUChar UChar to increment.
+ *  \return UChar before being incremented.
+ */
+inline
+Beagle::UChar operator++(Beagle::UChar& inUChar, int)
+{
+  Beagle::UChar lUChar = inUChar;
+  inUChar.getWrappedValue()++;
+  return lUChar;
+}
+
+
+/*!
+ *  \brief Add two UChar.
+ *  \param inLeftUChar Left value to add.
+ *  \param inRightUChar Right value to add.
+ *  \return Result of the addition.
+ */
+inline
+Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() + inRightUChar.getWrappedValue();
+}
+
+
+/*!
+ *  \brief Add a UChar with a unsigned char.
+ *  \param inLeftUChar Left value to add.
+ *  \param inRightUChar Right value to add.
+ *  \return Result of the addition.
+ */
+inline
+Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() + inRightUChar;
+}
+
+
+/*!
+ *  \brief Add a UChar to a UChar.
+ *  \param inLeftUChar Left value to which the right one is added.
+ *  \param inRightUChar Value to add.
+ *  \return Result of the addition.
+ */
+inline
+Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  inLeftUChar.getWrappedValue() += inRightUChar.getWrappedValue();
+  return inLeftUChar;
+}
+
+
+/*!
+ *  \brief Add a unsigned char to a UChar.
+ *  \param inLeftUChar Left value to which the right one is added.
+ *  \param inRightUChar Value to add.
+ *  \return Result of the addition.
+ */
+inline
+Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  inLeftUChar.getWrappedValue() += inRightUChar;
+  return inLeftUChar;
+}
+
+
+/*!
+ *  \brief Decrement a UChar (prefix version).
+ *  \param inUChar UChar to decrement.
+ *  \return UChar decremented.
+ */
+inline
+Beagle::UChar& operator--(Beagle::UChar& inUChar)
+{
+  inUChar.getWrappedValue()--;
+  return inUChar;
+}
+
+
+/*!
+ *  \brief Decrement a UChar (postfix version).
+ *  \param inUChar UChar to decrement.
+ *  \return UChar before being decremented.
+ */
+inline
+Beagle::UChar operator--(Beagle::UChar& inUChar, int)
+{
+  Beagle::UChar lUChar = inUChar;
+  inUChar.getWrappedValue()--;
+  return lUChar;
+}
+
+
+
+/*!
+ *  \brief Subtract two UChar.
+ *  \param inLeftUChar Left value to subtract.
+ *  \param inRightUChar Right value to subtract.
+ *  \return Result of the subtract.
+ */
+inline
+Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() - inRightUChar.getWrappedValue();
+}
+
+
+/*!
+ *  \brief Subtract a unsigned char from a UChar.
+ *  \param inLeftUChar Left value to subtract.
+ *  \param inRightUChar Right value to subtract.
+ *  \return Result of the subtract.
+ */
+inline
+Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() - inRightUChar;
+}
+
+
+/*!
+ *  \brief Subtract a UChar from a UChar.
+ *  \param inLeftUChar Left value from which the right unsigned char is subtracted.
+ *  \param inRightUChar Value to subtract.
+ *  \return Result of the subtraction.
+ */
+inline
+Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  inLeftUChar.getWrappedValue() -= inRightUChar.getWrappedValue();
+  return inLeftUChar;
+}
+
+
+/*!
+ *  \brief Subtract a unsigned char from a UChar.
+ *  \param inLeftUChar Left value from which the right unsigned char is subtracted.
+ *  \param inRightUChar Value to subtract.
+ *  \return Result of the subtraction.
+ */
+inline
+Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  inLeftUChar.getWrappedValue() -= inRightUChar;
+  return inLeftUChar;
+}
+
+
+/*!
+ *  \brief Multiply two UChar.
+ *  \param inLeftUChar Left value to multiply.
+ *  \param inRightUChar Right value to multiply.
+ *  \return Result of the multiply.
+ */
+inline
+Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() * inRightUChar.getWrappedValue();
+}
+
+
+/*!
+ *  \brief Multiply a UChar with a unsigned char.
+ *  \param inLeftUChar Left value to multiply.
+ *  \param inRightUChar Right value to multiply.
+ *  \return Result of the multiply.
+ */
+inline
+Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() * inRightUChar;
+}
+
+
+/*!
+ *  \brief Multiply a UChar with a UChar.
+ *  \param inLeftUChar Left value to which the right unsigned char is multiplied.
+ *  \param inRightUChar Right value to multiply.
+ *  \return Result of the multiplication.
+ */
+inline
+Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  inLeftUChar.getWrappedValue() *= inRightUChar.getWrappedValue();
+  return inLeftUChar;
+}
+
+
+/*!
+ *  \brief Multiply a UChar with a unsigned char.
+ *  \param inLeftUChar Left value from which the right unsigned char is multiplied.
+ *  \param inRightUChar Right value to multiply.
+ *  \return Result of the multiplication.
+ */
+inline
+Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  inLeftUChar.getWrappedValue() *= inRightUChar;
+  return inLeftUChar;
+}
+
+
+/*!
+ *  \brief Divide two UChar.
+ *  \param inLeftUChar Left value to divide.
+ *  \param inRightUChar Right value to divide.
+ *  \return Result of the division.
+ */
+inline
+Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() / inRightUChar.getWrappedValue();
+}
+
+
+/*!
+ *  \brief Divide a UChar with a unsigned char.
+ *  \param inLeftUChar Left value to divide.
+ *  \param inRightUChar Right value to divide.
+ *  \return Result of the division.
+ */
+inline
+Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  return inLeftUChar.getWrappedValue() / inRightUChar;
+}
+
+
+/*!
+ *  \brief Divide a UChar with a UChar.
+ *  \param inLeftUChar Left value to which the right unsigned char is divided.
+ *  \param inRightUChar Right value to divide.
+ *  \return Result of the division.
+ */
+inline
+Beagle::UChar& operator/=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  inLeftUChar.getWrappedValue() /= inRightUChar.getWrappedValue();
+  return inLeftUChar;
+}
+
+
+/*!
+ *  \brief Divide a UChar with a unsigned char.
+ *  \param inLeftUChar Left value from which the right unsigned char is divided.
+ *  \param inRightUChar Right value to divide.
+ *  \return Result of the division.
+ */
+inline
+Beagle::UChar operator/=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+{
+  inLeftUChar.getWrappedValue() /= inRightUChar;
+  return inLeftUChar;
+}
+
+
+#endif // Beagle_UChar_hpp
+
+
+

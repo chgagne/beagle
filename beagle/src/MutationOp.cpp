@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    MutationOp.cpp
+ *  \file    beagle/src/MutationOp.cpp
  *  \brief   Source code of class MutationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 20, 2002
- *
- *  $Id: MutationOp.cpp,v 1.6 2002/03/18 19:54:53 cgagne Exp cgagne $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include "beagle/MutationOp.hpp"
@@ -42,7 +40,7 @@ using namespace Beagle;
  */
 MutationOp::MutationOp(std::string inName) :
   Operator(inName),
-  mMutationProba(new Float(0.1))
+  mMutationProba(NULL)
 { }
 
 
@@ -52,13 +50,19 @@ MutationOp::MutationOp(std::string inName) :
  */
 void MutationOp::initialize(System& ioSystem)
 {
-  Register::Description lDescription(
-    std::string("Individual mutation probability"),
-    std::string("Float"),
-    std::string("0.1"),
-    std::string("Single individual mutation probability for a generation.")
-  );
-  ioSystem.getRegister().addEntry(std::string("mutation.proba"), mMutationProba, lDescription);
+ if(ioSystem.getRegister().isRegistered(std::string("mutation.proba"))) {
+    mMutationProba =
+      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("mutation.proba")));
+  } else {
+    mMutationProba = new Float(0.1);
+    Register::Description lDescription(
+      std::string("Individual mutation probability"),
+      std::string("Float"),
+      std::string("0.1"),
+      std::string("Single individual mutation probability for a generation.")
+    );
+    ioSystem.getRegister().addEntry(std::string("mutation.proba"), mMutationProba, lDescription);
+  }
 }
 
 
@@ -72,6 +76,8 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
   Beagle_ValidateParameterM(mMutationProba->getWrappedValue() >= 0.0,
                             "mutation.proba", "<0");
 
+  Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
+  unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
   for(unsigned int i=0; i<ioDeme.size(); i++) {
     if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
       ioContext.setIndividualIndex(i);
@@ -80,4 +86,6 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
       if(ioDeme[i]->getFitness() != NULL) ioDeme[i]->getFitness()->setInvalid();
     }
   }
+  ioContext.setIndividualIndex(lOldIndividualIndex);
+  ioContext.setIndividualHandle(lOldIndividualHandle);
 }

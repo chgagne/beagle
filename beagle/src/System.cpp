@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,19 +19,17 @@
  */
 
 /*!
- *  \file    System.cpp
+ *  \file    beagle/src/System.cpp
  *  \brief   Source code of class System.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 07, 2002
- *
- *  $Id: System.cpp,v 1.3 2002/02/27 22:24:53 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:23 $
  */
 
 #include "beagle/System.hpp"
 #include "beagle/Context.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/RandomizerNR.hpp"
 
 using namespace Beagle;
@@ -52,7 +50,7 @@ System::System() :
  *  \param inContextAllocator Handle to the context allocator used.
  */
 System::System(Allocator::Handle inContextAllocator) :
-  mContextAllocator(object_cast<Context::Alloc>(inContextAllocator)),
+  mContextAllocator(castHandleT<Context::Alloc>(inContextAllocator)),
   mRandomizer(new RandomizerNR),
   mRegister(new Register)
 { }
@@ -67,7 +65,7 @@ System::System(Allocator::Handle inContextAllocator) :
 System::System(Allocator::Handle  inContextAllocator,
                Randomizer::Handle inRandomizer,
                Register::Handle   inRegister) :
-  mContextAllocator(object_cast<Context::Alloc>(inContextAllocator)),
+  mContextAllocator(castHandleT<Context::Alloc>(inContextAllocator)),
   mRandomizer(inRandomizer),
   mRegister(inRegister)
 { }

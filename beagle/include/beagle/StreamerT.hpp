@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    StreamerT.hpp
+ *  \file    beagle/StreamerT.hpp
  *  \brief   Definition of class template UndefinedStreamerT and BasicStreamerT.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 10, 2001
- *
- *  $Id: StreamerT.hpp,v 1.3 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:03 $
  */
 
 #ifndef Beagle_StreamerT_hpp
@@ -53,9 +51,6 @@ class UndefinedStreamerT {
 
 public:
 
-  /*!
-   *  \brief Constructor (do nothing).
-   */
   UndefinedStreamerT() { }
 
   /*!
@@ -102,9 +97,6 @@ class BasicStreamerT {
 
 public:
 
-  /*!
-   *  \brief Constructor (do nothing).
-   */
   BasicStreamerT() { }
 
   /*!

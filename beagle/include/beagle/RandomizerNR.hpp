@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    RandomizerNR.hpp
+ *  \file    beagle/RandomizerNR.hpp
  *  \brief   Definition of the class RandomizerNR.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 06, 2002
- *
- *  $Id: RandomizerNR.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:02 $
  */
 
 #ifndef Beagle_RandomizerNR_hpp
@@ -64,15 +62,12 @@ public:
   //! RandomizerNR handle type.
   typedef PointerT<RandomizerNR,Randomizer::Handle>
           Handle;
-  //! RandomizerNR mixed bag type.
-  typedef BagT<RandomizerNR,Randomizer::MixedBag>
-          MixedBag;
-  //! RandomizerNR uniform bag type.
-  typedef UniformBagT<RandomizerNR,Randomizer::UnifBag>
-          UnifBag;
+  //! RandomizerNR bag type.
+  typedef ContainerT<RandomizerNR,Randomizer::Bag>
+          Bag;
 
            RandomizerNR();
-  virtual ~RandomizerNR() { }  //!< \brief Destructor.
+  virtual ~RandomizerNR() { }
 
   virtual void   initRandomizer(long inSeed);
   virtual void   read(InputStream& ioIS);

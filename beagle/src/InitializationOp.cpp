@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    InitializationOp.cpp
+ *  \file    beagle/src/InitializationOp.cpp
  *  \brief   Source code of class InitializationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 26, 2002
- *
- *  $Id: InitializationOp.cpp,v 1.4 2002/03/20 21:00:01 cgagne Exp cgagne $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include "beagle/InitializationOp.hpp"
@@ -41,7 +39,7 @@ using namespace Beagle;
  */
 InitializationOp::InitializationOp(std::string inName) :
   Operator(inName),
-  mPopSize(new IntegerVector(1,100))
+  mPopSize(NULL)
 { }
 
 
@@ -51,14 +49,19 @@ InitializationOp::InitializationOp(std::string inName) :
  */
 void InitializationOp::initialize(System& ioSystem)
 {
-  Register::Description lDescription(
-    std::string("Size of the population"),
-    std::string("IntegerVector"),
-    std::string("100"),
-    std::string("Size of the population (number of individuals in each deme). ")+
-    std::string("Format is S1/S2/.../Sn, where Si is the size of the ith deme.")
-  );
-  ioSystem.getRegister().addEntry(std::string("pop.size"), mPopSize, lDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("pop.size"))) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry(std::string("pop.size")));
+  } else {
+    mPopSize = new IntegerVector(1,100);
+    Register::Description lDescription(
+      std::string("Size of the population"),
+      std::string("IntegerVector"),
+      std::string("100"),
+      std::string("Size of the population (number of individuals in each deme). ")+
+      std::string("Format is S1/S2/.../Sn, where Si is the size of the ith deme.")
+    );
+    ioSystem.getRegister().addEntry(std::string("pop.size"), mPopSize, lDescription);
+  }
 }
 
 
@@ -71,8 +74,14 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
 {
   Beagle_AssertM(mPopSize->size() == ioContext.getVivarium().size());
   ioDeme.resize((*mPopSize)[ioContext.getDemeIndex()]);
+  Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
+  unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
   for(unsigned int i=0; i<ioDeme.size(); i++) {
+    ioContext.setIndividualHandle(ioDeme[i]);
+    ioContext.setIndividualIndex(i);
     initIndividual(*ioDeme[i], ioContext);
     if(ioDeme[i]->getFitness() != NULL) ioDeme[i]->getFitness()->setInvalid();
   }
+  ioContext.setIndividualIndex(lOldIndividualIndex);
+  ioContext.setIndividualHandle(lOldIndividualHandle);
 }

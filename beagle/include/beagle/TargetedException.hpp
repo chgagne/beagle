@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    TargetedException.hpp
+ *  \file    beagle/TargetedException.hpp
  *  \brief   Definition of class TargetedException.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 26, 2001
- *
- *  $Id: TargetedException.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:03 $
  */
 
 #ifndef Beagle_TargetedException_hpp
@@ -44,8 +42,7 @@ namespace Beagle {
 
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class AbstractUnifBagT;
+template <class T, class BaseType> class ContainerT;
 
 /*!
  *  \brief Targeted Beagle exception that indicate a precise line number in a source file.
@@ -61,17 +58,14 @@ public:
   //! TargetedException handle type.
   typedef PointerT<TargetedException,Exception::Handle>
           Handle;
-  //! TargetedException mixed bag type.
-  typedef BagT<TargetedException,Exception::MixedBag>
-          MixedBag;
-  //! TargetedException uniform bag type.
-  typedef AbstractUnifBagT<TargetedException,Exception::UnifBag>
-          UnifBag;
+  //! TargetedException bag type.
+  typedef ContainerT<TargetedException,Exception::Bag>
+          Bag;
 
   explicit TargetedException(std::string  inMessage=std::string(""),
                              std::string  inFileName=std::string(""),
                              unsigned int inLineNumber=0);
-  virtual ~TargetedException() throw() { }  //!< \brief Destructor.
+  virtual ~TargetedException() throw() { }
 
   /*!
    *  \brief  Getting the actual name of a Beagle exception.

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,10 +23,8 @@
  *  \brief   Implementation of the main routine for the maximisation problem.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 26, 2002
- *
- *  $Id: MaxFctMain.cpp,v 1.2 2002/03/21 21:00:29 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:42 $
  */
 
 #include <cstdlib>
@@ -45,48 +43,29 @@ using namespace Beagle;
  *  Main routine for the function maximisation problem.
  */
 int main(int argc, char** argv) {
-
   try {
-    // Encoding values.
-    std::vector<unsigned int> lEncodingX(5, 35);
+    // 1. Encoding values.
+    std::vector<unsigned int> lEncodingX(5, 25);
     unsigned int lEncodingSum = std::accumulate(lEncodingX.begin(), lEncodingX.end(), 0);
     IntegerVector lEncodingGene(1, lEncodingSum);
-
-    // Build the system.
+    // 2. Build the system.
     System::Handle lSystem = new System;
-
-    // Build evaluation operator.
-    MaxFctEvalOp::Handle lEvalOp = new MaxFctEvalOp(lEncodingX);
-
-    // Build standard GA evolver.
-    GA::GenerationnalEvolver::Handle lEvolver =
-      new GA::GenerationnalEvolver(lEvalOp, lEncodingGene);
-
-    // Build fitness/individual/populations allocators.
-    SimpleFitness::Alloc::Handle lFitAlloc    = new SimpleFitness::Alloc;
-    GA::BitString::Alloc::Handle lBSAlloc     = new GA::BitString::Alloc;
-    GA::Individual::Alloc::Handle lIndivAlloc = new GA::Individual::Alloc(lBSAlloc, lFitAlloc);
-    Deme::Alloc::Handle lDemeAlloc            = new Deme::Alloc(lIndivAlloc);
-    Vivarium::Handle lVivarium                = new Vivarium(lDemeAlloc);
-
-    // Initialize and evolve the vivarium/evolver.
+    // 3. Build evaluation operator.
+    EvaluationOp::Handle lEvalOp = new MaxFctEvalOp(lEncodingX);
+    // 4. Instanciate the evolver and the vivarium.
+    Evolver::Handle lEvolver = new GA::GenerationalEvolver(lEvalOp, lEncodingGene);
+    Vivarium::Handle lVivarium = new GA::Vivarium;
+    // 5. Initialize the evolver and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);
     lEvolver->evolve(lVivarium);
-
   }
-  catch(Beagle::Exception& inException) {
-    cerr << "Beagle exception catched:" << endl << flush;
+  catch(Exception& inException) {
     inException.terminate(cerr);
-    return 1;
   }
   catch(std::exception& inException) {
     cerr << "Standard exception catched:" << endl << flush;
     cerr << inException.what() << endl << flush;
     return 1;
   }
-  catch(...) {
-    cerr << "Unknown exception catched, terminate program." << endl << flush;
-    return 1;
-  }
-
+  return 0;
 }

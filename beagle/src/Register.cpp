@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Register.cpp
+ *  \file    beagle/src/Register.cpp
  *  \brief   Source code of class Register.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 05, 2002
- *
- *  $Id: Register.cpp,v 1.9 2002/03/20 21:00:01 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:22 $
  */
 
 #include <cstdio>
@@ -35,7 +33,7 @@
 #include <fstream>
 
 #include "beagle/Register.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/IsEqualMapPairPredicate.hpp"
 #include "beagle/IsLessMapPairPredicate.hpp"
 #include "beagle/IOException.hpp"

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,10 +23,8 @@
  *  \brief   Implementation of the class MaxFctEvalOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 26, 2002
- *
- *  $Id: MaxFctEvalOp.cpp,v 1.2 2002/03/21 21:00:29 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:47:42 $
  */
 
 #include <cmath>
@@ -58,7 +56,7 @@ MaxFctEvalOp::MaxFctEvalOp(std::vector<unsigned int> inEncoding,
  *  \param ioContext Evolutionary context.
  *  \return Handle to the fitness value of the GA individual.
  */
-Fitness::Handle MaxFctEvalOp::evaluateGA(GA::Individual& inIndividual, Context& ioContext)
+Fitness::Handle MaxFctEvalOp::evaluate(GA::Individual& inIndividual, Context& ioContext)
 {
   std::vector<long double> lX;
   inIndividual[0]->decode(mDecodingKeys, lX);

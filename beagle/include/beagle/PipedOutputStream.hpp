@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    PipedOutputStream.hpp
+ *  \file    beagle/PipedOutputStream.hpp
  *  \brief   Definition of class PipedOutputStream.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 03, 2001
- *
- *  $Id: PipedOutputStream.hpp,v 1.5 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:01 $
  */
 
 #ifndef Beagle_PipedOutputStream_hpp
@@ -48,16 +46,15 @@ namespace Beagle {
 
 template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class UniformBagT;
+template <class T, class BaseType> class ContainerT;
 
 
 /*!
- *  \brief Implementation of Beagle output stream class that pipe the output into a C++ stream.
- *
  *  PipedOutputStream is and adapter class that implement the Beagle OutputStream interface by
  *  piping all the output into a standard C++ stream, in a valid XML format.
  *  The class concept is based upon the adapter design pattern.
+ *
+ *  \brief Implementation of Beagle output stream class that pipe the output into a C++ stream.
  */
 class PipedOutputStream : public OutputStream {
 
@@ -67,10 +64,10 @@ public:
    *  \brief Internal structure describing an entry into a Beagle piped output stream.
    */
   struct Entry {
-    std::map<std::string,std::string> mAttributes; //!< Map of the attributes of the current entry.
-    std::string mTag;    //!< Name of the tag of the current stream entry
-    std::string mValue;  //!< Value between opening and closing tag of the current entry.
-    bool mNested;        //!< If another entry is putted between the tags.
+    std::map<std::string,std::string> mAttributes; //!< Attributes map of the current entry.
+    std::string mTag;                              //!< Tag of the current stream entry.
+    std::string mValue;                            //!< Current entry's value between tags.
+    bool mNested;                                  //!< If another entry is in between the tags.
   };
 
   // Nested standard Beagle Object types
@@ -80,12 +77,9 @@ public:
   //! PipedOutputStream handle type.
   typedef PointerT<PipedOutputStream,OutputStream::Handle>
           Handle;
-  //! PipedOutputStream mixed bag type.
-  typedef BagT<PipedOutputStream,OutputStream::MixedBag>
-          MixedBag;
-  //! PipedOutputStream uniform bag type.
-  typedef UniformBagT<PipedOutputStream,OutputStream::UnifBag>
-          UnifBag;
+  //! PipedOutputStream bag type.
+  typedef ContainerT<PipedOutputStream,OutputStream::Bag>
+          Bag;
 
   explicit PipedOutputStream(std::ostream& inOStream);
   virtual ~PipedOutputStream();

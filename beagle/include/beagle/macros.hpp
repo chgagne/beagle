@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    macros.hpp
+ *  \file    beagle/macros.hpp
  *  \brief   Contains some general Beagle macros and global functions.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 20, 2001
- *
- *  $Id: macros.hpp,v 1.6 2002/03/20 20:59:53 cgagne Exp cgagne $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/06/13 04:23:00 $
  */
 
 
@@ -34,6 +32,8 @@
 #define Beagle_macros_hpp
 
 #include <string>
+#include <iomanip>
+#include <iostream>
 #include <sstream>
 
 
@@ -124,15 +124,26 @@ inline unsigned long str2uint(const std::string& inString)
 /*!
  *  \brief  Convert a double into a std::string.
  *  \param  inDouble Double to convert into a string.
- *  \param  inPrecision Desired conversion precision.
+ *  \param  inWidth Width of the written double.
  *  \return std::string containing conversion of the double.
  */
-inline std::string dbl2str(long double inDouble, int inPrecision=6)
+inline std::string dbl2str(long double inDouble, unsigned int inWidth=6)
 {
   std::ostringstream lStringOS;
-  lStringOS.precision(inPrecision);
-  lStringOS << inDouble;
-  return lStringOS.str();
+  if(inWidth > 1) lStringOS.precision(inWidth-1);
+  lStringOS.width(inWidth);
+  lStringOS << inDouble << std::flush;
+  std::string lString = lStringOS.str();
+  if(lString.size() > inWidth) {
+    unsigned int lPosE = lString.find('e', 0);
+    if(lPosE < lString.size()) {
+      std::string lStringE(lString, lPosE, lString.size());
+      if(lStringE.size() < inWidth)
+        lString.replace((inWidth-lStringE.size()), inWidth, lStringE);
+    }
+  }
+  if(lString.size() != inWidth) lString.resize(inWidth, ' ');
+  return lString;
 }
 
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Genotype.hpp
+ *  \file    beagle/Genotype.hpp
  *  \brief   Definition of the type Genotype.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Genotype.hpp,v 1.2 2002/03/11 15:19:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:58 $
  */
 
 #ifndef Beagle_Genotype_hpp
@@ -39,15 +37,10 @@
 #include "beagle/AllocatorT.hpp"
 #include "beagle/Pointer.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UnifBagAlloc.hpp"
-#include "beagle/UnifBagAllocT.hpp"
+#include "beagle/ContainerAllocator.hpp"
+#include "beagle/Container.hpp"
 
 namespace Beagle {
-
-// Forward declaration
-class UniformBag;
 
 /*!
  *  \brief Genotype type. In fact, a genotype is nothing more, nothing less, that an Object!

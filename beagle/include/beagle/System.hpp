@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    System.hpp
+ *  \file    beagle/System.hpp
  *  \brief   Definition of the class System.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 07, 2002
- *
- *  $Id: System.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:48:03 $
  */
 
 #ifndef Beagle_System_hpp
@@ -39,11 +37,9 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/UnifBagAllocT.hpp"
+#include "beagle/ContainerAllocator.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
@@ -71,19 +67,16 @@ public:
   //! System handle type.
   typedef PointerT<System,Object::Handle>
           Handle;
-  //! System mixed bag type.
-  typedef BagT<System,Object::MixedBag>
-          MixedBag;
-  //! System uniform bag type.
-  typedef UniformBagT<System,Object::UnifBag>
-          UnifBag;
+  //! System bag type.
+  typedef ContainerT<System,Object::Bag>
+          Bag;
 
            System();
   explicit System(Allocator::Handle  inContextAllocator);
   explicit System(Allocator::Handle  inContextAllocator,
                   Randomizer::Handle inRandomizer,
                   Register::Handle   inRegister);
-  virtual ~System() { }  //!< \brief Destructor.
+  virtual ~System() { }
 
   virtual void initialize();
 

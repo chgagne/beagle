@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Randomizer.hpp
+ *  \file    beagle/Randomizer.hpp
  *  \brief   Definition of the class Randomizer.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 05, 2002
- *
- *  $Id: Randomizer.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:48:02 $
  */
 
 #ifndef Beagle_Randomizer_hpp
@@ -37,9 +35,10 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/Long.hpp"
+
 
 namespace Beagle {
 
@@ -63,15 +62,12 @@ public:
   //! Randomizer handle type.
   typedef PointerT<Randomizer,Object::Handle>
           Handle;
-  //! Randomizer mixed bag type.
-  typedef BagT<Randomizer,Object::MixedBag>
-          MixedBag;
-  //! Randomizer uniform bag type.
-  typedef UniformBagT<Randomizer,Object::UnifBag>
-          UnifBag;
+  //! Randomizer bag type.
+  typedef ContainerT<Randomizer,Object::Bag>
+          Bag;
 
            Randomizer();
-  virtual ~Randomizer() { }  //!< \brief Destructor.
+  virtual ~Randomizer() { }
 
   /*!
    *  \brief Return an randomly generated integer in the range [0,inN).

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Object.hpp
+ *  \file    beagle/Object.hpp
  *  \brief   Definition of class Object and related functions/operators.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 20, 2001
- *
- *  $Id: Object.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:01 $
  */
 
 #ifndef Beagle_Object_hpp
@@ -44,8 +42,7 @@ namespace Beagle {
 // Forward declarations.
 class Allocator;
 class Pointer;
-class Bag;
-class UniformBag;
+class Container;
 class InputStream;
 class OutputStream;
 
@@ -57,10 +54,12 @@ class Object {
 
 public:
 
-  typedef Allocator  Alloc;    //!< Object allocator type.
-  typedef Pointer    Handle;   //!< Object handle type.
-  typedef Bag        MixedBag; //!< Object mixed bag type.
-  typedef UniformBag UnifBag;  //!< Object uniform bag type.
+  typedef Allocator
+          Alloc;     //!< Object allocator type.
+  typedef Pointer
+          Handle;    //!< Object handle type.
+  typedef Container
+          Bag;       //!< Object bag type.
 
            Object();
            Object(const Object& inOriginal);

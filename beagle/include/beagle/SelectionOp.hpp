@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    SelectionOp.hpp
+ *  \file    beagle/SelectionOp.hpp
  *  \brief   Definition of the class SelectionOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 15, 2002
- *
- *  $Id: SelectionOp.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:48:02 $
  */
 
 #ifndef Beagle_SelectionOp_hpp
@@ -39,8 +37,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/AbstractUnifBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
 
 
@@ -60,15 +57,12 @@ public:
   //! SelectionOp handle type.
   typedef PointerT<SelectionOp,Operator::Handle>
           Handle;
-  //! SelectionOp mixed bag type.
-  typedef BagT<SelectionOp,Operator::MixedBag>
-          MixedBag;
-  //! SelectionOp uniform bag type.
-  typedef AbstractUnifBagT<SelectionOp,Operator::UnifBag>
-          UnifBag;
+  //! SelectionOp bag type.
+  typedef ContainerT<SelectionOp,Operator::Bag>
+          Bag;
 
   explicit SelectionOp(std::string inName=std::string("SelectionOp"));
-  virtual ~SelectionOp() { }  //!< \brief Destructor.
+  virtual ~SelectionOp() { }
 
   /*!
    *  \brief Select an individual in the deme.

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,19 +19,17 @@
  */
 
 /*!
- *  \file    Stats.cpp
+ *  \file    beagle/src/Stats.cpp
  *  \brief   Source code of class MeasureStats .
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Stats.cpp,v 1.4 2002/03/18 19:54:53 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:23 $
  */
 
 #include <algorithm>
 
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/IOException.hpp"
 #include "beagle/InputStream.hpp"
 #include "beagle/OutputStream.hpp"
@@ -106,7 +104,7 @@ MeasureStats::MeasureStats(
  */
 bool MeasureStats::isEqual(const Object& inRightObj) const
 {
-  const MeasureStats& lRightMeasure = object_cast<const MeasureStats&>(inRightObj);
+  const MeasureStats& lRightMeasure = castObjectT<const MeasureStats&>(inRightObj);
   return (mTag               == lRightMeasure.mTag) &&
          (mGeneration        == lRightMeasure.mGeneration) &&
          (mMeasure.mAverage  == lRightMeasure.mMeasure.mAverage) &&
@@ -126,7 +124,7 @@ bool MeasureStats::isEqual(const Object& inRightObj) const
  */
 bool MeasureStats::isLess(const Object& inRightObj) const
 {
-  const MeasureStats& lRightMeasure = object_cast<const MeasureStats&>(inRightObj);
+  const MeasureStats& lRightMeasure = castObjectT<const MeasureStats&>(inRightObj);
   if(mTag                    < lRightMeasure.mTag) return true;
   else if(mTag               > lRightMeasure.mTag) return false;
   else if(mGeneration        < lRightMeasure.mGeneration) return true;

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IndividualAlloc.hpp
+ *  \file    beagle/IndividualAlloc.hpp
  *  \brief   Definition of the class IndividualAlloc.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    March 05, 2002
- *
- *  $Id: IndividualAlloc.hpp,v 1.2 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:58 $
  */
 
 #ifndef Beagle_IndividualAlloc_hpp
@@ -39,11 +37,10 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/UnifBagAllocT.hpp"
+#include "beagle/ContainerAllocator.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
 
@@ -52,28 +49,24 @@ namespace Beagle {
 /*!
  *  \brief Individual specific allocator type.
  */
-class IndividualAlloc : public UniformBag::Alloc {
+class IndividualAlloc : public Container::Alloc {
 
 public:
 
   // Nested standard Beagle Object types
   //! IndividualAlloc allocator type.
-  typedef AllocatorT<IndividualAlloc,Genotype::UnifBag::Alloc::Alloc>
+  typedef AllocatorT<IndividualAlloc,Genotype::Bag::Alloc::Alloc>
           Alloc;
   //! IndividualAlloc handle type.
-  typedef PointerT<IndividualAlloc,Genotype::UnifBag::Alloc::Handle>
+  typedef PointerT<IndividualAlloc,Genotype::Bag::Alloc::Handle>
           Handle;
-  //! IndividualAlloc mixed bag type.
-  typedef BagT<IndividualAlloc,Genotype::UnifBag::Alloc::MixedBag>
-          MixedBag;
-  //! IndividualAlloc uniform bag type.
-  typedef UniformBagT<IndividualAlloc,Genotype::UnifBag::Alloc::UnifBag>
-          UnifBag;
+  //! IndividualAlloc bag type.
+  typedef ContainerT<IndividualAlloc,Genotype::Bag::Alloc::Bag>
+          Bag;
 
-  explicit IndividualAlloc(Fitness::Alloc::Handle inFitnessAlloc);
-  explicit IndividualAlloc(Genotype::Alloc::Handle inIndividualAlloc,
-                           Fitness::Alloc::Handle inFitnessAlloc);
-  virtual ~IndividualAlloc() { }  //!< \brief Destructor.
+  explicit IndividualAlloc(Fitness::Alloc::Handle  inFitnessAlloc,
+                           Genotype::Alloc::Handle inIndividualAlloc=NULL);
+  virtual ~IndividualAlloc() { }
 
   virtual Object* allocate() const;
   virtual Object* clone(const Object& inOrigObj) const;
@@ -110,34 +103,34 @@ public:
    *  \brief Get the genotype allocator.
    *  \return Constant handle to the genotype allocator.
    */
-  inline const Genotype::Alloc::Handle getUnifBagTypeAlloc() const
+  inline const Genotype::Alloc::Handle getContainerTypeAlloc() const
   {
-    return object_cast<const Genotype::Alloc>(mUnifBagTypeAlloc);
+    return castHandleT<const Genotype::Alloc>(mContainerTypeAlloc);
   }
 
   /*!
    *  \brief Get the genotype allocator.
    *  \return Handle to the genotype allocator.
    */
-  inline Genotype::Alloc::Handle getUnifBagTypeAlloc()
+  inline Genotype::Alloc::Handle getContainerTypeAlloc()
   {
-    return object_cast<Genotype::Alloc>(mUnifBagTypeAlloc);
+    return castHandleT<Genotype::Alloc>(mContainerTypeAlloc);
   }
 
   /*!
    *  \brief Set the genotype allocator.
    *  \param inGenotypeAlloc The new genotype allocator.
    */
-  inline void setUnifBagTypeAlloc(Genotype::Alloc::Handle inGenotypeAlloc)
+  inline void setContainerTypeAlloc(Genotype::Alloc::Handle inGenotypeAlloc)
   {
-    mUnifBagTypeAlloc = inGenotypeAlloc;
+    mContainerTypeAlloc = inGenotypeAlloc;
   }
 
 protected:
   Fitness::Alloc::Handle mFitnessAlloc;  //!< Fitness allocator.
 
 public:
-  IndividualAlloc();  // Prohibited constructor!
+  IndividualAlloc();  //!< Prohibited constructor!
 
 };
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    EvaluationOp.cpp
+ *  \file    beagle/src/EvaluationOp.cpp
  *  \brief   Source code of class EvaluationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 20, 2002
- *
- *  $Id: EvaluationOp.cpp,v 1.5 2002/03/13 22:24:48 cgagne Exp cgagne $
+ *  $Revision: 1.7 $
+ *  $Date: 2002/06/12 21:09:20 $
  */
 
 #include <string>
@@ -43,7 +41,7 @@ using namespace Beagle;
  */
 EvaluationOp::EvaluationOp(std::string inName) :
   Operator(inName),
-  mHOFSize(new UInt(1))
+  mHOFSize(NULL)
 { }
 
 
@@ -53,13 +51,19 @@ EvaluationOp::EvaluationOp(std::string inName) :
  */
 void EvaluationOp::initialize(System& ioSystem)
 {
-  Register::Description lDescription(
-    std::string("Size of the hall-of-fame"),
-    std::string("UInt"),
-    std::string("1"),
-    std::string("Number of best-of-run individual keeped in each deme's hall-of-fame.")
-  );
-  ioSystem.getRegister().addEntry(std::string("hallsoffame.size"), mHOFSize, lDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("hallsoffame.size"))) {
+    mHOFSize =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("hallsoffame.size")));
+  } else {
+    mHOFSize = new UInt(1);
+    Register::Description lDescription(
+      std::string("Size of the hall-of-fame"),
+      std::string("UInt"),
+      std::string("1"),
+      std::string("Number of best-of-run individual keeped in each deme's hall-of-fame.")
+    );
+    ioSystem.getRegister().addEntry(std::string("hallsoffame.size"), mHOFSize, lDescription);
+  }
 }
 
 
@@ -70,6 +74,8 @@ void EvaluationOp::initialize(System& ioSystem)
  */
 void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
+  unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
   for(unsigned int i=0; i<ioDeme.size(); i++) {
     if((ioDeme[i]->getFitness() == NULL) ||
        (ioDeme[i]->getFitness()->isValid() == false)) {
@@ -79,7 +85,9 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
       ioDeme[i]->getFitness()->setValid();
     }
   }
-  ioDeme.updateHallOfFame(mHOFSize->getWrappedValue());
+  ioContext.setIndividualIndex(lOldIndividualIndex);
+  ioContext.setIndividualHandle(lOldIndividualHandle);
+  if(mHOFSize != NULL) ioDeme.updateHallOfFame(mHOFSize->getWrappedValue());
 }
 
 

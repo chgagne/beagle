@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/src/BitString.cpp
+ *  \file    beagle/GA/src/BitString.cpp
  *  \brief   Source code of class GA::BitString.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 19, 2002
- *
- *  $Id: BitString.cpp,v 1.5 2002/03/20 21:00:08 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:14 $
  */
 
 #include <algorithm>
@@ -121,7 +119,7 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
  */
 bool GA::BitString::isEqual(const Object& inRightObj) const
 {
-  const GA::BitString& lRightBS = object_cast<const GA::BitString&>(inRightObj);
+  const GA::BitString& lRightBS = castObjectT<const GA::BitString&>(inRightObj);
   unsigned int lSizeCompared = Beagle_MinM(size(),lRightBS.size());
   return std::equal(begin(), begin()+lSizeCompared, lRightBS.begin());
 }
@@ -138,7 +136,7 @@ bool GA::BitString::isEqual(const Object& inRightObj) const
  */
 bool GA::BitString::isLess(const Object& inRightObj) const
 {
-  const GA::BitString& lRightBS = object_cast<const GA::BitString&>(inRightObj);
+  const GA::BitString& lRightBS = castObjectT<const GA::BitString&>(inRightObj);
   unsigned int lSizeCompared = Beagle_MinM(size(),lRightBS.size());
   return std::lexicographical_compare(begin(), begin()+lSizeCompared,
                                       lRightBS.begin(), lRightBS.begin()+lSizeCompared);

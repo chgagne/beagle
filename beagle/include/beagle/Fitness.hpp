@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Fitness.hpp
+ *  \file    beagle/Fitness.hpp
  *  \brief   Definition of the class Fitness.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Fitness.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:58 $
  */
 
 #ifndef Beagle_Fitness_hpp
@@ -37,8 +35,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/AbstractUnifBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/Stats.hpp"
 
 
@@ -63,15 +60,12 @@ public:
   //! Fitness handle type.
   typedef PointerT<Fitness,Object::Handle>
           Handle;
-  //! Fitness mixed bag type.
-  typedef BagT<Fitness,Object::MixedBag>
-          MixedBag;
-  //! Fitness uniform bag type.
-  typedef AbstractUnifBagT<Fitness,Object::UnifBag>
-          UnifBag;
+  //! Fitness bag type.
+  typedef ContainerT<Fitness,Object::Bag>
+          Bag;
 
   explicit Fitness(bool inValid=false);
-  virtual ~Fitness() { }  //!< \brief Destructor.
+  virtual ~Fitness() { }
 
   /*!
    *  \brief Calculate statistics of a given deme.
@@ -80,7 +74,7 @@ public:
    *  \return Handle to the generationnal statistics of the given deme.
    */
   virtual GenerationStats::Handle
-    calculateStats(const Deme& inDeme,const Context& inContext) const = 0;
+    calculateStats(const Deme& inDeme,const Context& inContext) const =0;
 
   /*!
    *  \brief Return validity of the fitness.

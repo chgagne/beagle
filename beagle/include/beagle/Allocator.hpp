@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Allocator.hpp
+ *  \file    beagle/Allocator.hpp
  *  \brief   Definition of abstract class Allocator.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 21, 2001
- *
- *  $Id: Allocator.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:56 $
  */
 
 #ifndef Beagle_Allocator_hpp
@@ -42,8 +40,7 @@ namespace Beagle {
 // Forward declarations.
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class AbstractUnifBagT;
+template <class T, class BaseType> class ContainerT;
 
 /*!
  *  \brief Basic Beagle allocator abstract class.
@@ -59,15 +56,12 @@ public:
   //! Allocator handle type.
   typedef PointerT<Allocator,Object::Handle>
           Handle;
-  //! Allocator mixed bag type.
-  typedef BagT<Allocator,Object::MixedBag>
-          MixedBag;
-  //! Allocator uniform bag type.
-  typedef AbstractUnifBagT<Allocator,Object::UnifBag>
-          UnifBag;
+  //! Allocator bag type.
+  typedef ContainerT<Allocator,Object::Bag>
+          Bag;
 
-           Allocator() { }  //!< \brief Constructor.
-  virtual ~Allocator() { }  //!< \brief Destructor.
+           Allocator() { }
+  virtual ~Allocator() { }
 
   virtual Object* allocate() const;
   virtual Object* clone(const Object& inOrigObj) const;

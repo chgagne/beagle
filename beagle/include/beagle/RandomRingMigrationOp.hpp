@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    RandomRingMigrationOp.hpp
+ *  \file    beagle/RandomRingMigrationOp.hpp
  *  \brief   Definition of the class RandomRingMigrationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 25, 2002
- *
- *  $Id: RandomRingMigrationOp.hpp,v 1.3 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:02 $
  */
 
 #ifndef Beagle_RandomRingMigrationOp_hpp
@@ -37,8 +35,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/MigrationOp.hpp"
 #include "beagle/Individual.hpp"
@@ -59,20 +56,17 @@ public:
   //! RandomRingMigrationOp handle type.
   typedef PointerT<RandomRingMigrationOp,MigrationOp::Handle>
           Handle;
-  //! RandomRingMigrationOp mixed bag type.
-  typedef BagT<RandomRingMigrationOp,MigrationOp::MixedBag>
-          MixedBag;
-  //! RandomRingMigrationOp uniform bag type.
-  typedef UniformBagT<RandomRingMigrationOp,MigrationOp::UnifBag>
-          UnifBag;
+  //! RandomRingMigrationOp bag type.
+  typedef ContainerT<RandomRingMigrationOp,MigrationOp::Bag>
+          Bag;
 
   explicit RandomRingMigrationOp(std::string inName=std::string("RandomRingMigrationOp"));
-  virtual ~RandomRingMigrationOp() { }   //!< \brief Destructor.
+  virtual ~RandomRingMigrationOp() { }
 
   virtual void migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants);
 
 protected:
-  Individual::MixedBag mMigrationBuffer; //!< Individual buffer for the ring migration.
+  Individual::Bag mMigrationBuffer;   //!< Individual buffer for the ring migration.
 
 };
 

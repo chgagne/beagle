@@ -32,12 +32,16 @@ endif
 #
 # Open Beagle path.
 #
-BEAGLE_PATH = /gel/usr/cgagne/beagle/beagle-0.16.1/beagle
+ifeq (,$(BEAGLE_PATH))
+  BEAGLE_PATH = /home/cgagne/sandbox/openbeagle/openbeagle/beagle
+endif
 
 #
 # Open Beagle version number.
 #
-BEAGLE_VERSION = 0.16.1
+ifeq (,$(BEAGLE_VERSION))
+  BEAGLE_VERSION = 0.16.2
+endif
 
 #
 # Make compilation flags.
@@ -48,15 +52,20 @@ AR          = ar
 CC          = gcc
 CXX         = g++
 GPP         = g++
-CFLAGS      = -pipe -Wall -Woverloaded-virtual -Wno-conversion -DBeagle_UseRTTI=1 -DBeagle_UseSGISTL=1
+CFLAGS      = -pipe -Wall -Wno-conversion -D_GNU_SOURCE \
+              -DBeagle_UseRTTI=1 -DBeagle_UseSGISTL=1 -DBeagle_UseGCCEXT=1 \
+              -DBeagle_Path=\"$(BEAGLE_PATH)\" -DBeagle_Version=\"$(BEAGLE_VERSION)\"
 DCFLAGS     = -g3 -O0 -DBeagle_NoDebug=0
 OCFLAGS     = -g0 -O3 -mcpu=i686 -march=i686 -DNDEBUG -DBeagle_NoDebug=1
 ARFLAGS     = ruv
 PIC         = -fPIC
 SOFLAGS     = -shared
 STATICFLAGS = -static
-LDFLAGS     = -lbeagle-GA-$(BEAGLE_VERSION) -lbeagle-$(BEAGLE_VERSION)
-CPPFLAGS    = -I$(BEAGLE_PATH)/include -I$(BEAGLE_PATH)/GA/include
-LIBSFLAGS   = -L$(BEAGLE_PATH)/lib -I$(BEAGLE_PATH)/GA/lib
+LDFLAGS     = -lbeagle-GP-$(BEAGLE_VERSION) -lbeagle-GA-$(BEAGLE_VERSION) \
+              -lbeagle-$(BEAGLE_VERSION)
+CPPFLAGS    = -I$(BEAGLE_PATH)/include -I$(BEAGLE_PATH)/GA/include \
+              -I$(BEAGLE_PATH)/GP/include
+LIBSFLAGS   = -L$(BEAGLE_PATH)/lib -L$(BEAGLE_PATH)/GA/lib \
+              -L$(BEAGLE_PATH)/GP/lib
 
 

@@ -29,11 +29,14 @@
 library = beagle-GA-$(BEAGLE_VERSION)
 modules = BitString \
           CrossoverOp \
+          Deme \
           EvaluationOp \
-          GenerationnalEvolver \
+          GenerationalEvolver \
           Individual \
           InitializationOp \
-          MutationOp
+          MutationOp \
+          SteadyStateEvolver \
+          Vivarium
 
 #
 # Directories and cpp suffix.
@@ -102,12 +105,10 @@ $(file_lib): $(files_o)
 ifeq ($(static),1)
 	$(AR) $(ARFLAGS) $(file_lib).a $(files_o)
 	chmod a+r $(file_lib).a
-        ln -s ../GA/$(file_lib).a ../lib/lib$(library).a
 endif
 ifeq ($(shared),1)
 	$(CC) $(SOFLAGS) -o $(file_lib).so $(files_o)
 	chmod a+r $(file_lib).so
-        ln -s ../GA/$(file_lib).so ../lib/lib$(library).so
 endif
 
 

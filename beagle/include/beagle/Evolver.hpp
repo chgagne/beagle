@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Evolver.hpp
+ *  \file    beagle/Evolver.hpp
  *  \brief   Definition of the class Evolver.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 09, 2002
- *
- *  $Id: Evolver.hpp,v 1.3 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:58 $
  */
 
 #ifndef Beagle_Evolver_hpp
@@ -39,13 +37,9 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/UnifBagAllocT.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/AbstractAllocT.hpp"
-#include "beagle/AbstractUnifBagT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Operator.hpp"
@@ -68,15 +62,12 @@ public:
   //! Evolver handle type.
   typedef PointerT<Evolver,Object::Handle>
           Handle;
-  //! Evolver mixed bag type.
-  typedef BagT<Evolver,Object::MixedBag>
-          MixedBag;
-  //! Evolver uniform bag type.
-  typedef UniformBagT<Evolver,Object::UnifBag>
-          UnifBag;
+  //! Evolver bag type.
+  typedef ContainerT<Evolver,Object::Bag>
+          Bag;
 
-           Evolver() { }  //!< \brief Default constructor.
-  virtual ~Evolver() { }  //!< \brief Destructor.
+           Evolver() { }
+  virtual ~Evolver() { }
 
   void                   addBootStrapOp(Operator::Handle inOperator);
   void                   addMainLoopOp(Operator::Handle inOperator);
@@ -87,7 +78,7 @@ public:
    *  \brief Return a constant reference to the bootstrap operator set.
    *  \return Bootstrap operator set constant reference.
    */
-  inline const Operator::MixedBag& getBootStrapSet() const
+  inline const Operator::Bag& getBootStrapSet() const
   {
     return mBootStrapSet;
   }
@@ -96,7 +87,7 @@ public:
    *  \brief Return a reference to the bootstrap operator set.
    *  \return Bootstrap operator set reference.
    */
-  inline Operator::MixedBag& getBootStrapSet()
+  inline Operator::Bag& getBootStrapSet()
   {
     return mBootStrapSet;
   }
@@ -105,7 +96,7 @@ public:
    *  \brief Return a constant reference to the main-loop operator set.
    *  \return Main-loop operator set constant reference.
    */
-  inline const Operator::MixedBag& getMainLoopSet() const
+  inline const Operator::Bag& getMainLoopSet() const
   {
     return mMainLoopSet;
   }
@@ -114,7 +105,7 @@ public:
    *  \brief Return a reference to the main-loop operator set.
    *  \return Main-loop operator set reference.
    */
-  inline Operator::MixedBag& getMainLoopSet()
+  inline Operator::Bag& getMainLoopSet()
   {
     return mMainLoopSet;
   }
@@ -125,10 +116,10 @@ public:
   virtual void write(OutputStream& ioOS) const;
 
 protected:
-  System::Handle      mSystemHandle;  //!< Handle to the used system.
-  Operator::MixedBag  mBootStrapSet;  //!< Bootstrap operator set.
-  Operator::MixedBag  mMainLoopSet;   //!< Main-loop operator set.
-  Map                 mOperatorMap;   //!< Operator map.
+  System::Handle mSystemHandle;  //!< Handle to the used system.
+  Operator::Bag  mBootStrapSet;  //!< Bootstrap operator set.
+  Operator::Bag  mMainLoopSet;   //!< Main-loop operator set.
+  Map            mOperatorMap;   //!< Operator map.
 
 };
 

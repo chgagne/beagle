@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    EvaluationOp.hpp
+ *  \file    beagle/EvaluationOp.hpp
  *  \brief   Definition of the class EvaluationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 15, 2002
- *
- *  $Id: EvaluationOp.hpp,v 1.5 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:57 $
  */
 
 #ifndef Beagle_EvaluationOp_hpp
@@ -39,9 +37,9 @@
 #include "beagle/Object.hpp"
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/AbstractUnifBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/UInt.hpp"
 
 
 namespace Beagle {
@@ -60,12 +58,9 @@ public:
   //! EvaluationOp handle type.
   typedef PointerT<EvaluationOp,Operator::Handle>
           Handle;
-  //! EvaluationOp mixed bag type.
-  typedef BagT<EvaluationOp,Operator::MixedBag>
-          MixedBag;
-  //! EvaluationOp uniform bag type.
-  typedef AbstractUnifBagT<EvaluationOp,Operator::UnifBag>
-          UnifBag;
+  //! EvaluationOp bag type.
+  typedef ContainerT<EvaluationOp,Operator::Bag>
+          Bag;
 
   explicit EvaluationOp(std::string inName=std::string("EvaluationOp"));
   virtual ~EvaluationOp() { }  //!< \brief Destructor.

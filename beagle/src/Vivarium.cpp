@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Vivarium.cpp
+ *  \file    beagle/src/Vivarium.cpp
  *  \brief   Source code of class Vivarium.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 04, 2002
- *
- *  $Id: Vivarium.cpp,v 1.3 2002/03/11 15:19:57 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 21:09:24 $
  */
 
 #include <algorithm>
@@ -44,7 +42,7 @@ using namespace Beagle;
  *  \param inN Number of demes of the vivarium.
  */
 Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN) :
-  Deme::UnifBag(inDemeAlloc,inN)
+  Deme::Bag(inDemeAlloc,inN)
 { }
 
 
@@ -56,7 +54,7 @@ Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN) :
  */
 Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc,
                    unsigned int inN, const Deme& inModel) :
-  Deme::UnifBag(inDemeAlloc,inN,inModel)
+  Deme::Bag(inDemeAlloc,inN,inModel)
 { }
 
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Context.hpp
+ *  \file    beagle/Context.hpp
  *  \brief   Definition of the class Context.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 07, 2002
- *
- *  $Id: Context.hpp,v 1.4 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:57 $
  */
 
 #ifndef Beagle_Context_hpp
@@ -37,8 +35,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
@@ -63,15 +60,12 @@ public:
   //! Context handle type.
   typedef PointerT<Context,Object::Handle>
           Handle;
-  //! Context mixed bag type.
-  typedef BagT<Context,Object::MixedBag>
-          MixedBag;
-  //! Context uniform bag type.
-  typedef UniformBagT<Context,Object::UnifBag>
-          UnifBag;
+  //! Context bag type.
+  typedef ContainerT<Context,Object::Bag>
+          Bag;
 
            Context();
-  virtual ~Context() { }  //!< \brief Destructor.
+  virtual ~Context() { }
 
   /*!
    *  \brief Return the continuing flag value.
@@ -201,7 +195,7 @@ public:
 
   /*!
    *  \brief Return a constant reference to the system.
-   *  \return Evolution system handle.
+   *  \return Evolution system constant reference.
    */
   inline const System& getSystem() const
   {
@@ -210,7 +204,7 @@ public:
 
   /*!
    *  \brief Return a reference to the system.
-   *  \return Evolution system handle.
+   *  \return Evolution system reference.
    */
   inline System& getSystem()
   {

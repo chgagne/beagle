@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,10 +23,8 @@
  *  \brief   Definition of the type MaxFctEvalOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 26, 2002
- *
- *  $Id: MaxFctEvalOp.hpp,v 1.2 2002/03/21 21:00:28 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 16:47:42 $
  */
 
 #ifndef MaxFctEvalOp_hpp
@@ -38,7 +36,9 @@
 
 /*!
  *  The goal of the actual fitness measure is the value of the function
- *  f(x1,x2) = 21.5 + x1 sin(4pi x1) + x2 sin(20pi x2) with x1 in [-3,12.1] and x2 in [4.1,5.8].
+ *  $f(x) = \frac{161.8}{(u_N^2 \sum_{k=0}^{N-1}(x_k^2 + u_k^2))}$ with
+ *  $x = <x_0, x_1, ..., x_{N-1}>$, $u_{k+1} = x_k + u_k$, $x_k$ in $[-200,200]$ for all $k$,
+ *  $N = 5$ and $u_0 = 10$.
  *  \brief The individual evaluation class operator for the problem of function maximisation.
  */
 class MaxFctEvalOp : public Beagle::GA::EvaluationOp {
@@ -52,19 +52,16 @@ public:
   //!< MaxFctEvalOp handle type.
   typedef Beagle::PointerT<MaxFctEvalOp,Beagle::GA::EvaluationOp::Handle>
           Handle;
-  //!< MaxFctEvalOp mixed bag type.
-  typedef Beagle::BagT<MaxFctEvalOp,Beagle::GA::EvaluationOp::MixedBag>
-          MixedBag;
-  //!< MaxFctEvalOp uniform bag type.
-  typedef Beagle::UniformBagT<MaxFctEvalOp,Beagle::GA::EvaluationOp::UnifBag>
-          UnifBag;
+  //!< MaxFctEvalOp bag type.
+  typedef Beagle::ContainerT<MaxFctEvalOp,Beagle::GA::EvaluationOp::Bag>
+          Bag;
 
 
   explicit MaxFctEvalOp(std::vector<unsigned int> inEncoding,
                         std::string inName=std::string("MaxFctEvalOp"));
 
-  virtual Beagle::Fitness::Handle evaluateGA(Beagle::GA::Individual& inIndividual,
-                                             Beagle::Context& ioContext);
+  virtual Beagle::Fitness::Handle evaluate(Beagle::GA::Individual& inIndividual,
+                                           Beagle::Context& ioContext);
 
 protected:
   std::vector<Beagle::GA::BitString::DecodingKey> mDecodingKeys; //!< Decoding keys.

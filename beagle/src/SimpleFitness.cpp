@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    SimpleFitness.cpp
+ *  \file    beagle/src/SimpleFitness.cpp
  *  \brief   Source code of class SimpleFitness.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 15, 2002
- *
- *  $Id: SimpleFitness.cpp,v 1.5 2002/03/18 19:54:53 cgagne Exp cgagne $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/06/13 04:07:01 $
  */
 
 #include <cmath>
@@ -36,7 +34,7 @@
 #include "beagle/SimpleFitness.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/Context.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/IsLessPointerPredicate.hpp"
 #include "beagle/InputStream.hpp"
 #include "beagle/OutputStream.hpp"
@@ -57,9 +55,10 @@ SimpleFitness::SimpleFitness() :
  *  \param inFitness Value of the fitness.
  */
 SimpleFitness::SimpleFitness(float inFitness) :
-  Fitness(true),
-  mFitness(inFitness)
-{ }
+  Fitness(true)
+{
+  setValue(inFitness);
+}
 
 
 /*!
@@ -73,23 +72,23 @@ GenerationStats::Handle SimpleFitness::calculateStats(const Deme& inDeme,
 {
   Beagle_AssertM(inDeme.size() > 0);
 
-  Individual::MixedBag lPop;
+  Individual::Bag lPop;
   lPop.resize(inDeme.size());
   for(unsigned int k=0; k<lPop.size(); k++) lPop[k] = inDeme[k];
   std::sort(lPop.begin(), lPop.end(), IsLessPointerPredicate());
 
-  GenerationStats::Handle lGenStats = new GenerationStats(1);
+  GenerationStats::Handle lGenStats = new GenerationStats(new MeasureStats::Alloc, 1);
   (*lGenStats)[0]->setTag(std::string("SFit"));
   (*lGenStats)[0]->setGeneration(inContext.getGeneration());
   (*lGenStats)[0]->setPopSize(inDeme.size());
 
   const SimpleFitness::Handle lFirstIndivFitness =
-    object_cast<SimpleFitness>(lPop[0]->getFitness());
+    castHandleT<SimpleFitness>(lPop[0]->getFitness());
   float lSum = lFirstIndivFitness->getValue();
   float lPow2Sum = Beagle_Pow2M(lFirstIndivFitness->getValue());
   for(unsigned int i=1; i<lPop.size(); i++) {
     const SimpleFitness::Handle lIndivFitness =
-      object_cast<SimpleFitness>(lPop[i]->getFitness());
+      castHandleT<SimpleFitness>(lPop[i]->getFitness());
     lSum += lIndivFitness->getValue();
     lPow2Sum += Beagle_Pow2M(lIndivFitness->getValue());
   }
@@ -100,19 +99,19 @@ GenerationStats::Handle SimpleFitness::calculateStats(const Deme& inDeme,
   lMeasure.mStdError = std::sqrt(lMeasure.mStdError);
 
   const SimpleFitness::Handle lMaxFit =
-    object_cast<SimpleFitness>(lPop[lPop.size() - 1]->getFitness());
+    castHandleT<SimpleFitness>(lPop[lPop.size() - 1]->getFitness());
   lMeasure.mMaximum  = lMaxFit->getValue();
-  const SimpleFitness::Handle l3rdQrtFit = object_cast<SimpleFitness>(
+  const SimpleFitness::Handle l3rdQrtFit = castHandleT<SimpleFitness>(
     lPop[(unsigned int)(0.75 * float(lPop.size())) - 1]->getFitness());
   lMeasure.m3rdQrt   = l3rdQrtFit->getValue();
-  const SimpleFitness::Handle lMedianFit = object_cast<SimpleFitness>(
+  const SimpleFitness::Handle lMedianFit = castHandleT<SimpleFitness>(
     lPop[(unsigned int)(0.5 * float(lPop.size())) - 1]->getFitness());
   lMeasure.mMedian   = lMedianFit->getValue();
-  const SimpleFitness::Handle l1stQrtFit = object_cast<SimpleFitness>(
+  const SimpleFitness::Handle l1stQrtFit = castHandleT<SimpleFitness>(
     lPop[(unsigned int)(0.25 * float(lPop.size())) - 1]->getFitness());
   lMeasure.m1stQrt   = l1stQrtFit->getValue();
   const SimpleFitness::Handle lMinFit =
-    object_cast<SimpleFitness>(lPop[0]->getFitness());
+    castHandleT<SimpleFitness>(lPop[0]->getFitness());
   lMeasure.mMinimum  = lMinFit->getValue();
   (*lGenStats)[0]->setMeasure(lMeasure);
 
@@ -127,7 +126,7 @@ GenerationStats::Handle SimpleFitness::calculateStats(const Deme& inDeme,
  */
 bool SimpleFitness::isEqual(const Object& inRightObj) const
 {
-  const SimpleFitness& lRightFitness = object_cast<const SimpleFitness&>(inRightObj);
+  const SimpleFitness& lRightFitness = castObjectT<const SimpleFitness&>(inRightObj);
   return mFitness == lRightFitness.mFitness;
 }
 
@@ -139,7 +138,7 @@ bool SimpleFitness::isEqual(const Object& inRightObj) const
  */
 bool SimpleFitness::isLess(const Object& inRightObj) const
 {
-  const SimpleFitness& lRightFitness = object_cast<const SimpleFitness&>(inRightObj);
+  const SimpleFitness& lRightFitness = castObjectT<const SimpleFitness&>(inRightObj);
   return mFitness < lRightFitness.mFitness;
 }
 
@@ -160,6 +159,25 @@ void SimpleFitness::read(InputStream& ioIS)
 
   ioIS >> mFitness;
   ioIS.extractEndTag();
+}
+
+
+/*!
+ *  \brief Set the fitness value and validity.
+ *  \param inFitness New fitness value.
+ */
+void SimpleFitness::setValue(float inFitness)
+{
+#if Beagle_UseGCCEXT == 1
+  if(isfinite(inFitness) && (inFitness > 0.))
+    mFitness = inFitness;
+  else mFitness = 0.;
+#else // Beagle_UseGCCEXT == 1
+  if(inFitness > 0.) mFitness = inFitness;
+  else mFitness = 0.;
+#endif // Beagle_UseGCCEXT == 1
+  mFitness = inFitness;
+  setValid();
 }
 
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IsMorePointerPredicate.hpp
+ *  \file    beagle/IsMorePointerPredicate.hpp
  *  \brief   Definition of class IsLessPointerPredicate.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 01, 2001
- *
- *  $Id: IsMorePointerPredicate.hpp,v 1.2 2002/02/27 19:23:27 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:00 $
  */
 
 #ifndef Beagle_IsMorePointerPredicate_hpp
@@ -49,8 +47,8 @@ namespace Beagle {
 class IsMorePointerPredicate {
 
 public:
-  IsMorePointerPredicate() { }   //!< \brief Contructor.
-  ~IsMorePointerPredicate() { }  //!< \brief Destructor.
+  IsMorePointerPredicate() { }
+  ~IsMorePointerPredicate() { }
 
   /*!
    *  \brief Test the ordering of two pointed Objects.

@@ -1,10 +1,19 @@
-Open BEAGLE change log
+Open BEAGLE Change Log
 
-0.16.1 (alpha):
+0.16.1 (ALPHA):
 
- - The makefiles structure              (Christian Gagne)
- - The generic OO foundations           (Christian Gagne)
- - The generic EC framework             (Christian Gagne)
- - The GA framework                     (Christian Gagne)
- - A simple GA test example             (Christian Gagne)
- - Initial public release (21/03/2002)  (Christian Gagne)
+ - The makefiles structure.                      (Christian Gagne)
+ - The generic OO foundations.                   (Christian Gagne)
+ - The generic EC framework.                     (Christian Gagne)
+ - The GA framework.                             (Christian Gagne)
+ - A simple GA test example.                     (Christian Gagne)
+ - Initial public release. (21/03/2002)          (Christian Gagne)
+
+0.16.2 (BETA):
+
+ - Merge of mixed and uniform bags into unified
+   bags.                                         (Christian Gagne)
+ - Several class name changes.                   (Christian Gagne)
+ - Several minor bug fixes.                      (Christian Gagne)
+ - The GP framework.                             (Christian Gagne)
+ - Tree GP test examples.                        (Christian Gagne)

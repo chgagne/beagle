@@ -1,16 +1,29 @@
-Open BEAGLE Version 0.16.1 (alpha release)
+Open BEAGLE 0.16.2 (BETA)
 
 Copyright (C) 1999-2002
 by  Christian Gagné <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
+
+
+ABOUT
 
 Open BEAGLE is a versatile C++ evolutionary computation framework. 
 It provides an object oriented software environment enabling the 
 implementation of almost any kind of evolutionary algorithms, such 
 genetic algorithms and genetic programming.
 
-See the INSTALL file for the installation procedure.
+
+GETTING STARTED
+
+You could experiment with the different examples provided. Go in the
+directory "beagle/GA/examples" and "beagle/GP/examples" and then build
+the examples with the command "gmake force". Thereafter go in the directory
+"bin" and execute some of the examples. The usage of the examples binary
+is provided by executing them with the command-line argument "-ECusage",
+while the detailed help is provided with the command argument "-EChelp".
+
+
+DOCUMENTATIONS
 
 Consult the Open BEAGLE web page (http://www.gel.ulaval.ca/~beagle) 
 to get all the necessary documents to use this framework.
-

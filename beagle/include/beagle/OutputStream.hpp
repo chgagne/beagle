@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    OutputStream.hpp
+ *  \file    beagle/OutputStream.hpp
  *  \brief   Definition of class OutputStream.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    October 03, 2001
- *
- *  $Id: OutputStream.hpp,v 1.6 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:01 $
  */
 
 #ifndef Beagle_OutputStream_hpp
@@ -44,8 +42,7 @@ namespace Beagle {
 
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class BagT;
-template <class T, class BaseType> class AbstractUnifBagT;
+template <class T, class BaseType> class ContainerT;
 
 /*!
  *  \brief Abstract interface of a Beagle output stream class.
@@ -61,15 +58,12 @@ public:
   //! OutputStream handle type.
   typedef PointerT<OutputStream,Object::Handle>
           Handle;
-  //! OutputStream mixed bag type.
-  typedef BagT<OutputStream,Object::MixedBag>
-          MixedBag;
-  //! OutputStream uniform bag type.
-  typedef AbstractUnifBagT<OutputStream,Object::UnifBag>
-          UnifBag;
+  //! OutputStream bag type.
+  typedef ContainerT<OutputStream,Object::Bag>
+          Bag;
 
-           OutputStream() { }  //!< \brief Constructor.
-  virtual ~OutputStream() { }  //!< \brief Destructor.
+           OutputStream() { }
+  virtual ~OutputStream() { }
 
   /*!
    *  \brief Insert a bool into the actual output stream.

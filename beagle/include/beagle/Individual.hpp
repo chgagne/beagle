@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Individual.hpp
+ *  \file    beagle/Individual.hpp
  *  \brief   Definition of the class Individual.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Individual.hpp,v 1.7 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/12 16:47:58 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -39,11 +37,10 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/UnifBagAllocT.hpp"
+#include "beagle/ContainerAllocator.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Fitness.hpp"
 
@@ -54,9 +51,9 @@ class IndividualAlloc;
 
 
 /*!
- *  \brief An individual inherits from a uniform bag of genotypes and has a fitness member.
+ *  \brief An individual inherits from a container of genotypes and has a fitness member.
  */
-class Individual : public Genotype::UnifBag {
+class Individual : public Genotype::Bag {
 
 public:
 
@@ -65,22 +62,21 @@ public:
   typedef IndividualAlloc
           Alloc;
   //! Individual handle type.
-  typedef PointerT<Individual,Genotype::UnifBag::Handle>
+  typedef PointerT<Individual,Genotype::Bag::Handle>
           Handle;
-  //! Individual mixed bag type.
-  typedef BagT<Individual,Genotype::UnifBag::MixedBag>
-          MixedBag;
-  //! Individual uniform bag type.
-  typedef UniformBagT<Individual,Genotype::UnifBag::UnifBag>
-          UnifBag;
+  //! Individual bag type.
+  typedef ContainerT<Individual,Genotype::Bag::Bag>
+          Bag;
 
-  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                      unsigned int inN, const Genotype& inModel=Genotype());
-  explicit Individual(Genotype::Alloc::Handle inGenotypeAlloc,
-                      Fitness::Alloc::Handle inFitnessAlloc,
-                      unsigned int inN=0, const Genotype& inModel=Genotype());
+  explicit Individual(Fitness::Alloc::Handle  inFitnessAlloc,
+                      Genotype::Alloc::Handle inGenotypeAlloc=NULL,
+                      unsigned int inN=0);
+  explicit Individual(Fitness::Alloc::Handle  inFitnessAlloc,
+                      Genotype::Alloc::Handle inGenotypeAlloc,
+                      unsigned int inN,
+                      const Genotype& inModel);
            Individual(const Individual& inRightIndividual);
-  virtual ~Individual() { }  //!< \brief Destructor.
+  virtual ~Individual() { }
 
   Individual& operator=(const Individual& inRightIndividual);
 
@@ -149,7 +145,7 @@ protected:
   Fitness::Handle        mFitness;       //!< Fitness value of the current individual.
 
 public:
-  Individual();  // Prohibited constructor!
+  Individual();  //!< Prohibited constructor!
 
 };
 

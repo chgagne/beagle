@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    GA/src/CrossoverOp.cpp
- *  \brief   Source code of class GA::CrossoverOp.
+ *  \file    beagle/GA/src/MutationOp.cpp
+ *  \brief   Source code of class GA::MutationOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 20, 2002
- *
- *  $Id: MutationOp.cpp,v 1.6 2002/03/20 21:00:08 cgagne Exp cgagne $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/06/12 21:09:14 $
  */
 
 #include <algorithm>
@@ -45,8 +43,8 @@ using namespace Beagle;
  */
 GA::MutationOp::MutationOp(std::string inName) :
   Beagle::MutationOp(inName),
-  mGeneMutateProba(new Float(1.0)),
-  mBitMutateProba(new Float(0.1))
+  mGeneMutateProba(NULL),
+  mBitMutateProba(NULL)
 { }
 
 
@@ -56,35 +54,50 @@ GA::MutationOp::MutationOp(std::string inName) :
  */
 void GA::MutationOp::initialize(System& ioSystem)
 {
-  Register::Description lProbaDescription(
-    std::string("Individual mutation probability"),
-    std::string("Float"),
-    std::string("0.1"),
-    std::string("Single individual mutation probability for a generation.")
-  );
-  ioSystem.getRegister().addEntry(std::string("ga.mutation.proba"),
-                                  mMutationProba,
-                                  lProbaDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("ga.mutation.proba"))) {
+    mMutationProba =
+      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("ga.mutation.proba")));
+  } else {
+    mMutationProba = new Float(0.1);
+    Register::Description lProbaDescription(
+      std::string("Individual mutation probability"),
+      std::string("Float"),
+      std::string("0.1"),
+      std::string("Single individual mutation probability for a generation.")
+    );
+    ioSystem.getRegister().addEntry(std::string("ga.mutation.proba"),
+                                    mMutationProba, lProbaDescription);
+  }
 
-  Register::Description lGeneDescription(
-    std::string("Bit string mutation probability"),
-    std::string("Float"),
-    std::string("1.0"),
-    std::string("Mutation probability of a bit string during an individual mutation.")
-  );
-  ioSystem.getRegister().addEntry(std::string("ga.mutation.bitstringproba"),
-                                  mGeneMutateProba,
-                                  lGeneDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("ga.mutation.bitstringproba"))) {
+    mGeneMutateProba = castHandleT<Float>(
+      ioSystem.getRegister().getEntry(std::string("ga.mutation.bitstringproba")));
+  } else {
+    mGeneMutateProba = new Float(1.0);
+    Register::Description lGeneDescription(
+      std::string("Bit string mutation probability"),
+      std::string("Float"),
+      std::string("1.0"),
+      std::string("Mutation probability of a bit string during an individual mutation.")
+    );
+    ioSystem.getRegister().addEntry(std::string("ga.mutation.bitstringproba"),
+                                    mGeneMutateProba, lGeneDescription);
+  }
 
-  Register::Description lBitDescription(
-    std::string("Bit mutation probability"),
-    std::string("Float"),
-    std::string("0.1"),
-    std::string("Single bit negation probability when mutated.")
-  );
-  ioSystem.getRegister().addEntry(std::string("ga.mutation.bitproba"),
-                                  mBitMutateProba,
-                                  lBitDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("ga.mutation.bitproba"))) {
+    mBitMutateProba = castHandleT<Float>(
+      ioSystem.getRegister().getEntry(std::string("ga.mutation.bitproba")));
+  } else {
+    mBitMutateProba = new Float(0.1);
+    Register::Description lBitDescription(
+      std::string("Bit mutation probability"),
+      std::string("Float"),
+      std::string("0.1"),
+      std::string("Single bit negation probability when mutated.")
+    );
+    ioSystem.getRegister().addEntry(std::string("ga.mutation.bitproba"),
+                                    mBitMutateProba, lBitDescription);
+  }
 }
 
 
@@ -99,10 +112,11 @@ void GA::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext
     "ga.mutation.bitstringproba", "<0");
   Beagle_ValidateParameterM(mBitMutateProba->getWrappedValue() >= 0.0,
     "ga.mutation.bitproba", "<0");
+
   for(unsigned int i=0; i<ioIndividual.size(); i++) {
     if(ioContext.getSystem().getRandomizer().rollUniform() <=
        mGeneMutateProba->getWrappedValue()) {
-      GA::BitString::Handle lBS = object_cast<GA::BitString>(ioIndividual[i]);
+      GA::BitString::Handle lBS = castHandleT<GA::BitString>(ioIndividual[i]);
       for(unsigned int j=0; j<lBS->size(); j++) {
         if(ioContext.getSystem().getRandomizer().rollUniform() <=
            mBitMutateProba->getWrappedValue()) {

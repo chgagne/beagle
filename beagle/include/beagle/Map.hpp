@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Map.hpp
+ *  \file    beagle/Map.hpp
  *  \brief   Definition of class Map.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: Map.hpp,v 1.3 2002/03/18 19:54:45 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:00 $
  */
 
 #ifndef Beagle_Map_hpp
@@ -39,10 +37,8 @@
 #include "beagle/Object.hpp"
 #include "beagle/Pointer.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
 
 #if Beagle_UseSGISTL == 1
 #include <hash_map>
@@ -62,7 +58,7 @@ namespace Beagle {
 class HashString : public std::hash<const char*> {
 public:
 
-  HashString() { }  //!< \brief Construct Hash String.
+  HashString() { }
 
   /*!
    * \brief  std::string Hash function, implemented as call to std::hash<const char*> function.
@@ -102,15 +98,12 @@ public:
   //! Map handle type.
   typedef PointerT<Map,Object::Handle>
           Handle;
-  //! Map mixed bag type.
-  typedef BagT<Map,Object::MixedBag>
-          MixedBag;
-  //! Map uniform bag type.
-  typedef UniformBagT<Map,Object::UnifBag>
-          UnifBag;
+  //! Map bag type.
+  typedef ContainerT<Map,Object::Bag>
+          Bag;
 
-           Map() { }   //!< \brief Construct a map.
-  virtual ~Map() { }   //!< \brief Destruct a map.
+           Map() { }
+  virtual ~Map() { }
 
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;

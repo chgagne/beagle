@@ -4,7 +4,7 @@
 # | Departement de genie electrique et genie informatique
 # | Universite Laval, Quebec, Canada
 # |
-# | To compile and manage all the Open Beagle framework and tests suite.
+# | To compile and manage the Open BEAGLE GA framework examples.
 # | 
 # | Created by: Christian Gagne
 # |
@@ -17,41 +17,49 @@
 .PHONY: debug force clean link fast forcefast cleanfast linkfast
 
 debug:
-	@echo "Building Open Beagle GA examples suite (debug)..."
+	@echo "Building Open Beagle GA examples (debug)..."
 	$(MAKE) -f maxfct-debug.make all
+	$(MAKE) -f maxfctss-debug.make all
 	@echo
 
 clean:
-	@echo "Cleaning Open Beagle GA examples suite (debug)..."
+	@echo "Cleaning Open Beagle GA examples (debug)..."
 	$(MAKE) -f maxfct-debug.make clean
+	$(MAKE) -f maxfctss-debug.make clean
 	@echo
 
 force:
-	@echo "Rebuilding all Open Beagle GA examples suite (debug)..."
+	@echo "Rebuilding all Open Beagle GA examples (debug)..."
 	$(MAKE) -f maxfct-debug.make force
+	$(MAKE) -f maxfctss-debug.make force
 	@echo
 
 link:
-	@echo "Linking all Open Beagle GA examples suite (debug)..."
+	@echo "Linking all Open Beagle GA examples (debug)..."
 	$(MAKE) -f maxfct-debug.make link
+	$(MAKE) -f maxfctss-debug.make link
 	@echo
 
 fast:
-	@echo "Building Open Beagle GA examples suite..."
+	@echo "Building Open Beagle GA examples..."
 	$(MAKE) -f maxfct.make all
+	$(MAKE) -f maxfctss.make all
 	@echo
 
 cleanfast:
-	@echo "Cleaning Open Beagle GA examples suite..."
+	@echo "Cleaning Open Beagle GA examples..."
 	$(MAKE) -f maxfct.make clean
+	$(MAKE) -f maxfctss.make clean
 	@echo
 
 forcefast:
-	@echo "Rebuilding all Open Beagle GA examples suite..."
+	@echo "Rebuilding all Open Beagle GA examples..."
 	$(MAKE) -f maxfct.make force
+	$(MAKE) -f maxfctss.make force
 	@echo
 
 linkfast:
-	@echo "Linking all Open Beagle GA examples suite..."
+	@echo "Linking all Open Beagle GA examples..."
 	$(MAKE) -f maxfct.make link
+	$(MAKE) -f maxfctss.make link
 	@echo

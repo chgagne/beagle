@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    IsLessMapPairPredicate.hpp
+ *  \file    beagle/IsLessMapPairPredicate.hpp
  *  \brief   Definition of class IsLessMapPredicate.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    January 29, 2002
- *
- *  $Id: IsLessMapPairPredicate.hpp,v 1.3 2002/03/20 20:59:53 cgagne Exp cgagne $
+ *  $Revision: 1.4 $
+ *  $Date: 2002/06/12 16:48:00 $
  */
 
 #ifndef Beagle_IsLessMapPairPredicate_hpp
@@ -51,8 +49,8 @@ namespace Beagle {
 class IsLessMapPairPredicate {
 
 public:
-  IsLessMapPairPredicate() { }   //!< \brief Contructor.
-  ~IsLessMapPairPredicate() { }  //!< \brief Destructor.
+  IsLessMapPairPredicate() { }
+  ~IsLessMapPairPredicate() { }
 
   /*!
    *  \brief Test the ordering of two std::pair<std::string,Object::Handle>.

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    MaxGenerationTermOp.cpp
+ *  \file    beagle/src/MaxGenerationTermOp.cpp
  *  \brief   Source code of class MaxGenerationTermOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 12, 2002
- *
- *  $Id: MaxGenerationTermOp.cpp,v 1.6 2002/03/20 21:00:01 cgagne Exp cgagne $
+ *  $Revision: 1.9 $
+ *  $Date: 2002/06/12 21:09:21 $
  */
 
 #include "beagle/MaxGenerationTermOp.hpp"
@@ -40,8 +38,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 MaxGenerationTermOp::MaxGenerationTermOp(std::string inName) :
-  TerminationCheckOp(inName),
-  mMaxGeneration(new UInt(50))
+  TerminationOp(inName),
+  mMaxGeneration(NULL),
+  mPopSize(NULL)
 { }
 
 
@@ -51,14 +50,34 @@ MaxGenerationTermOp::MaxGenerationTermOp(std::string inName) :
  */
 void MaxGenerationTermOp::initialize(System& ioSystem)
 {
-  Register::Description lDescription(
-    std::string("Maximum generations of evolution"),
-    std::string("UInt"),
-    std::string("50"),
-    std::string("Number of generations the evolution spans before termination. ")+
-    std::string("A zero value means that the evolution will not be interrupted.")
-  );
-  ioSystem.getRegister().addEntry(std::string("evol.maxgeneration"), mMaxGeneration, lDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("evol.maxgeneration"))) {
+    mMaxGeneration =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("evol.maxgeneration")));
+  } else {
+    mMaxGeneration = new UInt(50);
+    Register::Description lDescription(
+      std::string("Maximum generations of evolution"),
+      std::string("UInt"),
+      std::string("50"),
+      std::string("Number of generations the evolution spans before termination. ")+
+      std::string("A zero value means that the evolution will not be interrupted.")
+    );
+    ioSystem.getRegister().addEntry(std::string("evol.maxgeneration"), mMaxGeneration, lDescription);
+  }
+
+  if(ioSystem.getRegister().isRegistered(std::string("pop.size"))) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry(std::string("pop.size")));
+  } else {
+    mPopSize = new IntegerVector(1,100);
+    Register::Description lDescription(
+      std::string("Size of the population"),
+      std::string("IntegerVector"),
+      std::string("100"),
+      std::string("Size of the population (number of individuals in each deme). ")+
+      std::string("Format is S1/S2/.../Sn, where Si is the size of the ith deme.")
+    );
+    ioSystem.getRegister().addEntry(std::string("pop.size"), mPopSize, lDescription);
+  }
 }
 
 
@@ -72,11 +91,8 @@ bool MaxGenerationTermOp::terminate(const Deme& inDeme, const Context& inContext
 {
   if(mMaxGeneration->getWrappedValue() == 0) return false;
   if(inContext.getGeneration() > mMaxGeneration->getWrappedValue()) return true;
-  if(inContext.getGeneration() == mMaxGeneration->getWrappedValue()) {
-    IntegerVector::Handle lPopSize =
-      object_cast<IntegerVector>(inContext.getSystem().getRegister()[std::string("pop.size")]);
-    if(inContext.getDemeIndex() == (lPopSize->size()-1)) return true;
-  }
+  if((inContext.getGeneration() == mMaxGeneration->getWrappedValue()) &&
+     (inContext.getDemeIndex() == (inContext.getVivarium().size()-1))) return true;
   return false;
 }
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    ReadParametersOp.cpp
+ *  \file    beagle/src/ReadParametersOp.cpp
  *  \brief   Source code of class ReadParametersOp.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 12, 2002
- *
- *  $Id: ReadParametersOp.cpp,v 1.7 2002/03/20 21:00:01 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 21:09:22 $
  */
 
 #include <fstream>
@@ -43,7 +41,7 @@ using namespace Beagle;
  */
 ReadParametersOp::ReadParametersOp(std::string inName) :
   Operator(inName),
-  mReadingInterval(new UInt(0))
+  mReadingInterval(NULL)
 { }
 
 
@@ -53,16 +51,21 @@ ReadParametersOp::ReadParametersOp(std::string inName) :
  */
 void ReadParametersOp::initialize(System& ioSystem)
 {
-  Register::Description lDescription(
-    std::string("Register reading interval"),
-    std::string("UInt"),
-    std::string("0"),
-    std::string("Interval between each register read, in number of generations. ")+
-    std::string("When zero, the register is read one time, at the initialization.")
-  );
-  ioSystem.getRegister().addEntry(std::string("register.readinterval"),
-                                  mReadingInterval,
-                                  lDescription);
+  if(ioSystem.getRegister().isRegistered(std::string("register.readinterval"))) {
+    mReadingInterval =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("register.readinterval")));
+  } else {
+    mReadingInterval = new UInt(0);
+    Register::Description lDescription(
+      std::string("Register reading interval"),
+      std::string("UInt"),
+      std::string("0"),
+      std::string("Interval between each register read, in number of generations. ")+
+      std::string("When zero, the register is read one time, at the initialization.")
+    );
+    ioSystem.getRegister().addEntry(std::string("register.readinterval"),
+                                    mReadingInterval, lDescription);
+  }
 }
 
 
@@ -78,7 +81,7 @@ void ReadParametersOp::operate(Deme& ioDeme, Context& ioContext)
   if((ioContext.getGeneration() % mReadingInterval->getWrappedValue()) != 0) return;
   if(ioContext.getDemeIndex() != 0) return;
   String::Handle lConfigFile =
-    object_cast<String>(ioContext.getSystem().getRegister()["register.filename"]);
+    castHandleT<String>(ioContext.getSystem().getRegister()["register.filename"]);
   if(lConfigFile->getWrappedValue().empty()) return;
   if(lConfigFile->getWrappedValue() == std::string("")) return;
   ioContext.getSystem().getRegister().readParametersFile(lConfigFile->getWrappedValue());

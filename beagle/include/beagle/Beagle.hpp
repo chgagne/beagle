@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Beagle.hpp
+ *  \file    beagle/Beagle.hpp
  *  \brief   File to include to import all the basic/generic Beagle classes.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    September 20, 2001
- *
- *  $Id: Beagle.hpp,v 1.16 2002/03/21 00:12:34 cgagne Exp cgagne $
+ *  $Revision: 1.13 $
+ *  $Date: 2002/06/12 21:09:18 $
  */
 
 /*!
@@ -35,19 +33,23 @@
  */
 
 /*!
- * \mainpage
- * Reference manual on the Open BEAGLE framework for evolutionnary computations.
- *
- * Copyright 1999-2002, by Christian Gagne and Marc Parizeau.
- *
- * Computer Vision and Systems Laboratory,
- *
- * Electrical and Computer Engineering Department,
- *
- * Universite Laval, Quebec City, Canada.
- *
- * E-Mail: {cgagne,parizeau}@gel.ulaval.ca.
+ \mainpage Open BEAGLE Reference Manual
+ \htmlonly
+ <H2>by Christian Gagn&eacute; and Marc Parizeau</H2>
+ <EM>Laboratoire de Vision et Syst&egrave;mes Num&eacute;riques,</EM><BR>
+ <EM>D&eacute;partement de G&eacute;nie &Eacute;lectrique et de G&eacute;nie Informatique,</EM><BR>
+ <EM>Universit&eacute; Laval, Qu&eacute;bec, CANADA.</EM><BR>
+ <EM>E-Mail: {cgagne,parizeau}@gel.ulaval.ca</EM><BR>
+ \endhtmlonly
+ \latexonly
+ by Christian Gagne\'e and Marc Parizeau\\ \\
+ Laboratoire de Vision et Syst\`emes Num\'eriques,\\
+ D\'epartement de G\'enie \'Electrique et de G\'enie Informatique,\\
+ Universit\'e Laval, Qu\'ebec, CANADA.\\
+ E-Mail: {cgagne,parizeau}@gel.ulaval.ca\\
+ \endlatexonly
  */
+
 
 #ifndef Beagle_Beagle_hpp
 #define Beagle_Beagle_hpp
@@ -60,7 +62,7 @@
 #include "beagle/Object.hpp"
 #include "beagle/Pointer.hpp"
 #include "beagle/PointerT.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/AbstractAllocT.hpp"
@@ -81,16 +83,26 @@
 #include "beagle/IsMorePointerPredicate.hpp"
 #include "beagle/IsEqualMapPairPredicate.hpp"
 #include "beagle/IsLessMapPairPredicate.hpp"
-#include "beagle/AbstractUnifBagAllocT.hpp"
-#include "beagle/UnifBagAlloc.hpp"
-#include "beagle/UnifBagAllocT.hpp"
-#include "beagle/Bag.hpp"
-#include "beagle/BagT.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
-#include "beagle/AbstractUnifBagT.hpp"
+#include "beagle/ContainerAllocator.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/ContainerAllocatorT.hpp"
+#include "beagle/AbstractContainerAllocT.hpp"
 #include "beagle/StreamerT.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/Bool.hpp"
+#include "beagle/Char.hpp"
+#include "beagle/Short.hpp"
+#include "beagle/Int.hpp"
+#include "beagle/Long.hpp"
+#include "beagle/UChar.hpp"
+#include "beagle/UShort.hpp"
+#include "beagle/UInt.hpp"
+#include "beagle/ULong.hpp"
+#include "beagle/Float.hpp"
+#include "beagle/Double.hpp"
+#include "beagle/LongDouble.hpp"
+#include "beagle/String.hpp"
 #include "beagle/Map.hpp"
 #include "beagle/IntegerVector.hpp"
 
@@ -112,10 +124,11 @@
 #include "beagle/System.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/Evolver.hpp"
+#include "beagle/IfThenElseOp.hpp"
 #include "beagle/ReadParametersOp.hpp"
+#include "beagle/ReadMilestoneOp.hpp"
 #include "beagle/WriteMilestoneOp.hpp"
-#include "beagle/RepriseCheckOp.hpp"
-#include "beagle/TerminationCheckOp.hpp"
+#include "beagle/TerminationOp.hpp"
 #include "beagle/MaxGenerationTermOp.hpp"
 #include "beagle/CalculateStatsOp.hpp"
 #include "beagle/DisplayStatsOp.hpp"
@@ -127,6 +140,7 @@
 #include "beagle/TournamentSelectionOp.hpp"
 #include "beagle/CrossoverOp.hpp"
 #include "beagle/MutationOp.hpp"
+#include "beagle/SteadyStateOp.hpp"
 
 #endif // Beagle_Beagle_hpp
 

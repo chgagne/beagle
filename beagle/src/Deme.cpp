@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,14 +19,12 @@
  */
 
 /*!
- *  \file    Deme.cpp
+ *  \file    beagle/src/Deme.cpp
  *  \brief   Source code of class Deme.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 01, 2002
- *
- *  $Id: Deme.cpp,v 1.6 2002/03/13 22:24:48 cgagne Exp cgagne $
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/12 21:09:20 $
  */
 
 #include <algorithm>
@@ -39,8 +37,8 @@
 #include "beagle/IsMorePointerPredicate.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/Genotype.hpp"
-#include "beagle/UniformBag.hpp"
-#include "beagle/UniformBagT.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
 #include "beagle/ObjectException.hpp"
 
 using namespace Beagle;
@@ -52,8 +50,9 @@ using namespace Beagle;
  *  \param inN Size of deme.
  */
 Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
-   Individual::UnifBag(inIndividualAlloc,inN),
-   mHallOfFame(inIndividualAlloc)
+   Individual::Bag(inIndividualAlloc,inN),
+   mHallOfFame(inIndividualAlloc),
+   mStats(new GenerationStats::Alloc(new MeasureStats::Alloc))
 { }
 
 
@@ -64,9 +63,11 @@ Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
  *  \param inModel Model to use to construct the deme,
  */
 Deme::Deme(Individual::Alloc::Handle inIndividualAlloc,
-           unsigned int inN, const Individual& inModel) :
-   Individual::UnifBag(inIndividualAlloc,inN,inModel),
-   mHallOfFame(inIndividualAlloc)
+           unsigned int inN,
+           const Individual& inModel) :
+   Individual::Bag(inIndividualAlloc,inN,inModel),
+   mHallOfFame(inIndividualAlloc),
+   mStats(new GenerationStats::Alloc(new MeasureStats::Alloc))
 { }
 
 
@@ -123,7 +124,7 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
   if(mHallOfFame.size() > inSizeHOF) mHallOfFame.resize(inSizeHOF);
 
   bool lHOFModified = false;
-  Individual::MixedBag lTempPop;
+  Individual::Bag lTempPop;
   lTempPop.insert(lTempPop.end(), begin(), end());
   std::make_heap(lTempPop.begin(), lTempPop.end(), IsLessPointerPredicate());
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle v0.16.1
- *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *  Open Beagle
+ *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,21 +19,19 @@
  */
 
 /*!
- *  \file    Evolver.cpp
+ *  \file    beagle/src/Evolver.cpp
  *  \brief   Source code of class Evolver.
  *  \author  Christian Gagné
  *  \author  Marc Parizeau
- *  \version 0.16.1
- *  \date    February 07, 2002
- *
- *  $Id: Evolver.cpp,v 1.5 2002/03/13 22:24:48 cgagne Exp cgagne $
+ *  $Revision: 1.8 $
+ *  $Date: 2002/06/12 21:09:20 $
  */
 
 #include <set>
 
 #include "beagle/Evolver.hpp"
 #include "beagle/System.hpp"
-#include "beagle/object_cast.hpp"
+#include "beagle/castObjectT.hpp"
 #include "beagle/IntegerVector.hpp"
 
 using namespace Beagle;
@@ -87,7 +85,7 @@ const Operator::Handle Evolver::getOperator(const std::string& inName) const
 {
   Map::const_iterator lOpIter = mOperatorMap.find(inName);
   if(lOpIter == mOperatorMap.end()) return Operator::Handle(NULL);
-  return object_cast<Operator>(lOpIter->second);
+  return castHandleT<Operator>(lOpIter->second);
 }
 
 
@@ -101,7 +99,7 @@ Operator::Handle Evolver::getOperator(const std::string& inName)
 {
   Map::iterator lOpIter = mOperatorMap.find(inName);
   if(lOpIter == mOperatorMap.end()) return Operator::Handle(NULL);
-  return object_cast<Operator>(lOpIter->second);
+  return castHandleT<Operator>(lOpIter->second);
 }
 
 
@@ -140,7 +138,7 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
 {
   // Initialize the evolution context.
   Context::Handle lEvolContext =
-    object_cast<Context*>(mSystemHandle->getContextAllocator().allocate());
+    castObjectT<Context*>(mSystemHandle->getContextAllocator().allocate());
   lEvolContext->setSystemHandle(mSystemHandle);
   lEvolContext->setVivariumHandle(ioVivarium);
   lEvolContext->setDemeIndex(0);
@@ -149,27 +147,26 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
 
   // Set correctly the size of the vivarium.
   IntegerVector::Handle lPopSize =
-    object_cast<IntegerVector>( mSystemHandle->getRegister()[std::string("pop.size")] );
+    castHandleT<IntegerVector>( mSystemHandle->getRegister()[std::string("pop.size")] );
   ioVivarium->resize(lPopSize->size());
 
   while( lEvolContext->getContinueFlag() ) {
-    unsigned int lGeneration    = lEvolContext->getGeneration();
-    bool         lInterruptFlag = false;
+    unsigned int lGeneration = lEvolContext->getGeneration();
 
-    if(lEvolContext->getGeneration() == 0) {
+    if(lGeneration == 0) {
       for(unsigned int i=lEvolContext->getDemeIndex(); i<ioVivarium->size(); i++) {
         lEvolContext->setDemeIndex(i);
         lEvolContext->setDemeHandle((*ioVivarium)[i]);
         for(unsigned int j=0; j<mBootStrapSet.size(); j++) {
           mBootStrapSet[j]->operate(*(*ioVivarium)[i], *lEvolContext);
-          if( (lEvolContext->getDemeIndex() != i) ||
-              (lEvolContext->getGeneration() != lGeneration) ||
-              (lEvolContext->getContinueFlag() == false) ) {
-            lInterruptFlag = true;
-            break;
-          }
         }
-        if(lInterruptFlag) break;
+        if(lEvolContext->getContinueFlag() == false) break;
+        if(i != lEvolContext->getDemeIndex()) break;
+        if(lGeneration != lEvolContext->getGeneration()) break;
+        if(i == (ioVivarium->size()-1)) {
+          lEvolContext->setGeneration(lGeneration+1);
+          lEvolContext->setDemeIndex(0);
+        }
       }
     }
     else {
@@ -178,20 +175,15 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
         lEvolContext->setDemeHandle((*ioVivarium)[i]);
         for(unsigned int j=0; j<mMainLoopSet.size(); j++) {
           mMainLoopSet[j]->operate(*(*ioVivarium)[i], *lEvolContext);
-          if( (lEvolContext->getDemeIndex() != i) ||
-              (lEvolContext->getGeneration() != lGeneration) ||
-              (lEvolContext->getContinueFlag() == false) ) {
-            lInterruptFlag = true;
-            break;
-          }
         }
-        if(lInterruptFlag) break;
+        if(lEvolContext->getContinueFlag() == false) break;
+        if(i != lEvolContext->getDemeIndex()) break;
+        if(lGeneration != lEvolContext->getGeneration()) break;
+        if(i == (ioVivarium->size()-1)) {
+          lEvolContext->setGeneration(lGeneration+1);
+          lEvolContext->setDemeIndex(0);
+        }
       }
-    }
-
-    if(lInterruptFlag == false) {
-      lEvolContext->setGeneration(lGeneration+1);
-      lEvolContext->setDemeIndex(0);
     }
   }
 }
