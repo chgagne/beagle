@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the co-evolution specific classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/15 21:08:55 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/04/07 18:44:34 $
  */
 
 /*!

@@ -1,3 +1,7 @@
+## Stuff for precompiled headers (to come with gcc 3.4).
+# pch:
+# 	cd beagle/include/beagle && $(MAKE) $(AM_MAKEFLAGS) pch
+
 AUTOMAKE_OPTIONS=dist-zip
 doc:
 	doxygen beagle.doxygen
@@ -5,6 +9,7 @@ SUBDIRS = beagle
 EXTRA_DIST = \
 bootstrap \
 beagle.doxygen \
+beagle.xsd \
 Makefile.cvs \
 BCB/beagle.bpf \
 BCB/beagle.bpg \

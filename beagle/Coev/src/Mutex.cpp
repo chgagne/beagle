@@ -1,6 +1,6 @@
 /*
  *  Mutex.cpp
- *  Copyright (C) 2001-2004 by Marc Parizeau
+ *  Copyright (C) 2001-2003 by Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -24,7 +24,7 @@
  *
  */
 
-#include "Threading/Mutex.hpp"
+#include "Threading/Threading.hpp"
 
 #ifdef WIN32
 #include <windows.h>
@@ -36,11 +36,10 @@ typedef HANDLE pthread_mutex_t;
 
 using namespace Threading;
 
-/*!
- *  \brief Allocate native structure and create mutex. 
- *
- *  Any error raised a Threading:Exception.
- */
+/*! \brief Allocate native structure and create mutex. 
+
+Any error raised a Threading:Exception.
+*/
 Mutex::Mutex(void)
 {
    pthread_mutex_t* lMutex = new pthread_mutex_t;
@@ -72,11 +71,10 @@ Mutex::~Mutex(void)
    mMutex = 0;
 }
 
-/*!
- *  \brief Lock mutex.
- *
- *  Any error will raise a Threading:Exception.
- */
+/*! \brief Lock the mutex.
+
+A thread should never lock a mutex twice consecutively (without calling method Mutex::unlock). Any error will raise a Threading::Exception.
+*/
 void Mutex::lock(void) const
 {
    pthread_mutex_t* lMutex = (pthread_mutex_t*) mMutex;
@@ -88,13 +86,12 @@ void Mutex::lock(void) const
       throw Exception(eWouldDeadLock, "Mutex::lock() can't lock!");
 }
 
-/*!
- *  \brief Try to lock mutex without blocking.
- *
- *  Return's true if successful; false otherwise.
- *
- *  Any error will raise a Threading:Exception.
- */
+/*! \brief Try to lock the mutex without blocking.
+
+Return's true if successful; false otherwise.
+
+Any error will raise a Threading::Exception.
+*/
 bool Mutex::tryLock(void) const
 {
    pthread_mutex_t* lMutex = (pthread_mutex_t*) mMutex;
@@ -112,11 +109,10 @@ bool Mutex::tryLock(void) const
 }
 
 
-/*!
- *  \brief Unlock mutex.
- *
- *  Any error will raise a Threading:Exception.
- */
+/*! \brief Unlock the mutex.
+
+A thread should never unlock a mutex twice consecutively (without calling method Mutex::lock). Any error will raise a Threading::Exception.
+*/
 void Mutex::unlock(void) const
 {
    pthread_mutex_t* lMutex = (pthread_mutex_t*) mMutex;

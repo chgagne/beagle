@@ -29,14 +29,14 @@
  *  \brief  Source code of class Coev::GPEvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:55 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
 
-#include <string>
-
-#include "beagle/Coev/GPEvaluationOp.hpp"
 #include "beagle/GP.hpp"
+#include "beagle/Coev.hpp"
+
+#include <string>
 
 using namespace Beagle;
 

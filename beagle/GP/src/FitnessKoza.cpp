@@ -29,26 +29,15 @@
  *  \brief  Source code of class FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
+
+#include "beagle/GP.hpp"
 
 #include <cmath>
 #include <cfloat>
 #include <algorithm>
-
-#include "beagle/config.hpp"
-#include "beagle/macros.hpp"
-#include "beagle/Fitness.hpp"
-#include "beagle/GP/FitnessKoza.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/GP/Deme.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/GP/Context.hpp"
-#include "beagle/castObjectT.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 

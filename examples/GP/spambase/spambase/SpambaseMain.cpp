@@ -29,17 +29,9 @@
  *  \brief  Implementation of the main routine for the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:59 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/07 18:44:48 $
  */
-
-#include <cstdlib>
-#include <cmath>
-#include <iostream>
-#include <stdexcept>
-#include <vector>
-#include <numeric>
-#include <typeinfo>
 
 #include "beagle/GP.hpp"
 #include "SpambaseEvalOp.hpp"
@@ -48,6 +40,13 @@
 #include "IfThenElse.hpp"
 #include "EphemeralPercent.hpp"
 
+#include <cstdlib>
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+#include <numeric>
+#include <typeinfo>
 
 using namespace std;
 using namespace Beagle;

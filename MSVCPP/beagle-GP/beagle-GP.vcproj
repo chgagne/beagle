@@ -26,7 +26,8 @@
 				RuntimeLibrary="1"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
-				UsePrecompiledHeader="0"
+				UsePrecompiledHeader="2"
+				PrecompiledHeaderThrough="beagle/GP.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
 				DebugInformationFormat="4"/>
@@ -72,7 +73,8 @@
 				EnableFunctionLevelLinking="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
-				UsePrecompiledHeader="0"
+				UsePrecompiledHeader="2"
+				PrecompiledHeaderThrough="beagle/GP.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
 				DebugInformationFormat="3"/>
@@ -136,9 +138,6 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\src\FitnessKoza.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\Ga\include\beagle\GA.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\src\Individual.cpp">

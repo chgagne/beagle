@@ -29,24 +29,13 @@
  *  \brief  Source code of class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include <algorithm>
+#include "beagle/Beagle.hpp"
 
-#include "beagle/HallOfFame.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/IsMorePointerPredicate.hpp"
-#include "beagle/Individual.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/Genotype.hpp"
-#include "beagle/Container.hpp"
-#include "beagle/ContainerT.hpp"
-#include "beagle/ObjectException.hpp"
+#include <algorithm>
 
 using namespace Beagle;
 
@@ -227,6 +216,15 @@ void HallOfFame::resize(std::vector<HallOfFame::Member>::size_type inNewSize,
       (*this)[i].mDemeIndex  = inModel.mDemeIndex;
     }
   }
+}
+
+
+/*!
+ *  \brief Sort an hall-of-fame from the best to the worse individual.
+ */
+void HallOfFame::sort()
+{
+  std::sort(mMembers.begin(), mMembers.end(), std::greater<HallOfFame::Member>());
 }
 
 

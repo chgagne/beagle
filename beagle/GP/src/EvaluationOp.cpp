@@ -29,14 +29,13 @@
  *  \brief  Source code of class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
 
-#include <string>
+#include "beagle/GP.hpp"
 
-#include "beagle/GP/EvaluationOp.hpp"
-#include "beagle/RunTimeException.hpp"
+#include <string>
 
 using namespace Beagle;
 

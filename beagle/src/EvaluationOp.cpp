@@ -29,17 +29,14 @@
  *  \brief  Source code of class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <algorithm>
 #include <string>
-
-#include "beagle/EvaluationOp.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
 
 using namespace Beagle;
 

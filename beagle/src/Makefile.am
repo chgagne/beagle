@@ -12,6 +12,7 @@ Container.cpp \
 ContainerAllocator.cpp \
 Context.cpp \
 CrossoverOp.cpp \
+DecimateOp.cpp \
 Deme.cpp \
 DemeAlloc.cpp \
 EvaluationOp.cpp \
@@ -47,6 +48,7 @@ NSGA2Op.cpp \
 Object.cpp \
 ObjectException.cpp \
 Operator.cpp \
+OversizeOp.cpp \
 ParetoFrontHOF.cpp \
 ParetoFrontCalculateOp.cpp \
 Randomizer.cpp \

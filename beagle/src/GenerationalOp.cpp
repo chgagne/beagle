@@ -29,20 +29,13 @@
  *  \brief  Source code of class GenerationalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include <algorithm>
+#include "beagle/Beagle.hpp"
 
-#include "beagle/GenerationalOp.hpp"
-#include "beagle/BreederOp.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/IsMorePointerPredicate.hpp"
-#include "beagle/AssertException.hpp"
-#include "beagle/ValidationException.hpp"
+#include <algorithm>
 
 using namespace Beagle;
 

@@ -1,6 +1,6 @@
 /*
  *  Exception.cpp
- *  Copyright (C) 2001-2004 by Marc Parizeau
+ *  Copyright (C) 2001-2003 by Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -24,7 +24,7 @@
  *
  */
 
-#include "Threading/Exception.hpp"
+#include "Threading/Threading.hpp"
 
 #ifdef WIN32
 ///////////// specifics for windows /////////////

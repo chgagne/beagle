@@ -29,16 +29,11 @@
  *  \brief  Source code of class System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include "beagle/System.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/castObjectT.hpp"
-#include "beagle/RandomizerMersenne.hpp"
-#include "beagle/Operator.hpp"
-#include "beagle/LoggerXML.hpp"
+#include "beagle/Beagle.hpp"
 
 using namespace Beagle;
 

@@ -29,12 +29,14 @@
  *  \brief  Implementation of the class MaxFctESEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/07 18:44:40 $
  */
 
-#include <cmath>
+#include "beagle/GA.hpp"
 #include "MaxFctESEvalOp.hpp"
+
+#include <cmath>
 
 using namespace Beagle;
 

@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the GA specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2004/01/15 21:08:55 $
+ *  $Revision: 1.15 $
+ *  $Date: 2004/04/07 18:44:34 $
  */
 
 /*!
@@ -67,6 +67,7 @@
 #include "beagle/GA/BitString.hpp"
 #include "beagle/GA/FloatVector.hpp"
 #include "beagle/GA/ESVector.hpp"
+#include "beagle/GA/CrossoverBlendESVecOp.hpp"
 #include "beagle/GA/CrossoverBlendFltVecOp.hpp"
 #include "beagle/GA/CrossoverOnePointBitStrOp.hpp"
 #include "beagle/GA/CrossoverOnePointESVecOp.hpp"
@@ -77,6 +78,7 @@
 #include "beagle/GA/CrossoverTwoPointsFltVecOp.hpp"
 #include "beagle/GA/CrossoverTwoPointsOpT.hpp"
 #include "beagle/GA/CrossoverUniformBitStrOp.hpp"
+#include "beagle/GA/CrossoverUniformESVecOp.hpp"
 #include "beagle/GA/CrossoverUniformFltVecOp.hpp"
 #include "beagle/GA/CrossoverUniformOpT.hpp"
 #include "beagle/GA/InitBitStrOp.hpp"

@@ -29,53 +29,41 @@
  *  \brief  Source code of class GA::EvolverFloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
 
-#include <string>
+#include "beagle/GA.hpp"
 
-#include "beagle/GA/EvolverFloatVector.hpp"
-#include "beagle/TermMaxGenOp.hpp"
-#include "beagle/IfThenElseOp.hpp"
-#include "beagle/MilestoneReadOp.hpp"
-#include "beagle/GA/InitFltVecOp.hpp"
-#include "beagle/StatsCalcFitnessSimpleOp.hpp"
-#include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/SelectTournamentOp.hpp"
-#include "beagle/GA/CrossoverOnePointFltVecOp.hpp"
-#include "beagle/GA/CrossoverTwoPointsFltVecOp.hpp"
-#include "beagle/GA/CrossoverUniformFltVecOp.hpp"
-#include "beagle/GA/CrossoverBlendFltVecOp.hpp"
-#include "beagle/GA/MutationGaussianFltVecOp.hpp"
-#include "beagle/MigrationRandomRingOp.hpp"
-#include "beagle/EvaluationOp.hpp"
+#include <string>
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct a real-valued GA evolver.
- *  \param inEvalOp Evaluation operator.
- *  \param inFloatVectorSize Size of the GA float vectors.
+ *  \param inInitSize Size of the GA float vectors.
  */
-GA::EvolverFloatVector::EvolverFloatVector(Beagle::EvaluationOp::Handle inEvalOp,
-                                           const IntegerVector& inFloatVectorSize)
+GA::EvolverFloatVector::EvolverFloatVector(IntegerVector inInitSize)
 {
-  build(inEvalOp, inFloatVectorSize);
+  addOperator(new GA::InitFltVecOp(inInitSize));
+  addOperator(new GA::CrossoverBlendFltVecOp);
+  addOperator(new GA::CrossoverOnePointFltVecOp);
+  addOperator(new GA::CrossoverTwoPointsFltVecOp);
+  addOperator(new GA::CrossoverUniformFltVecOp);
+  addOperator(new GA::MutationGaussianFltVecOp);
 }
 
 
 /*!
- *  \brief Build the predefined real-valued GA evolver.
+ *  \brief Construct a real-valued GA evolver.
  *  \param inEvalOp Evaluation operator.
- *  \param inFloatVectorSize Size of the GA float vectors.
+ *  \param inInitSize Size of the GA float vectors.
  */
-void GA::EvolverFloatVector::build(Beagle::EvaluationOp::Handle inEvalOp,
-                                   const IntegerVector& inFloatVectorSize)
+GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize)
 {
   addOperator(inEvalOp);
-  addOperator(new GA::InitFltVecOp);
+  addOperator(new GA::InitFltVecOp(inInitSize));
   addOperator(new GA::CrossoverBlendFltVecOp);
   addOperator(new GA::CrossoverOnePointFltVecOp);
   addOperator(new GA::CrossoverTwoPointsFltVecOp);
@@ -87,14 +75,11 @@ void GA::EvolverFloatVector::build(Beagle::EvaluationOp::Handle inEvalOp,
   lITE->setConditionTag("ms.restart.file");
   lITE->setConditionValue("");
   lITE->insertPositiveOp("GA-InitFltVecOp", getOperatorMap());
-  GA::InitFltVecOp::Handle lInitGA =
-    castHandleT<GA::InitFltVecOp>(lITE->getPositiveSet().back());
-  lInitGA->getFloatVectorSize() = inFloatVectorSize;
   lITE->insertPositiveOp(inEvalOp->getName(), getOperatorMap());
   lITE->insertPositiveOp("StatsCalcFitnessSimpleOp", getOperatorMap());
   lITE->insertNegativeOp("MilestoneReadOp", getOperatorMap());
   addBootStrapOp("TermMaxGenOp");
-  addBootStrapOp("MilestoneWriteOp");  
+  addBootStrapOp("MilestoneWriteOp");
 
   addMainLoopOp("SelectTournamentOp");
   addMainLoopOp("GA-CrossoverBlendFltVecOp");
@@ -105,4 +90,5 @@ void GA::EvolverFloatVector::build(Beagle::EvaluationOp::Handle inEvalOp,
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
 }
+
 

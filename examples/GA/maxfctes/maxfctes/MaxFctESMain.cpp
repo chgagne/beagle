@@ -29,18 +29,18 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/07 18:44:40 $
  */
+
+#include "beagle/GA.hpp"
+#include "MaxFctESEvalOp.hpp"
 
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <numeric>
-
-#include "beagle/GA.hpp"
-#include "MaxFctESEvalOp.hpp"
 
 using namespace std;
 using namespace Beagle;

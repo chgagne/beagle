@@ -1,5 +1,119 @@
 Open BEAGLE Change Log
 
+2.1.2:                                                          (08/04/2004)
+
+- Support for pre-compiled headers on MS Visual C++ .NET                (CG)
+
+  Pre-compiled headers are now generated when compiling the libraries on
+  MS Visual Studio C++ .NET. This can speed-up significantly compilation
+  time.
+
+- New method to get document root tag in XMLParser                      (CG)
+
+  Method XMLParser::getRootTagNode() has been added to conveniently allow
+  the user to get access the document root tag node in one line of code.
+  
+- Robust reading of unknown parameters in register file                 (CG)
+
+  When reading a register file, when a unknown parameter is met in a
+  configuration file, the new policy is to log a warning message,
+  instead of throwing an exception.
+  
+- Bug fix in Beagle::WrapperT<T>::read                                  (CG)
+
+  Reading a wrapped value from a empty XML node doesn't change the value
+  of the wrapped value. This causes problem for the type Beagle::String,
+  where an empty XML node means an empty string value. The read method
+  is now changed to assign the default constructor value the wrapped value
+  when reading it from an empty XML node. (Thanks to Matthew Walker)
+
+- Functions for searching in XML trees                        (MW + CG + MP)
+
+  Two functions XMLNode::find have been added to search for a given node
+  type and value in an XML tree. (Thanks to Matthew Walker)
+
+- Update of Threading module and XMLNode class                     (MP + CG)
+
+  Module Threading has been updated and several methods to modify XML
+  tree has been added in class XMLNode, according to the changes made in
+  Marc Parizeau's classes.
+
+- CrossoverBlendESVecOp operator added                                  (CG)
+
+  This operator implements a crossover operation for ES vectors where the
+  offsprings are on a random position on the line connecting the values
+  of the parents' values and strategy parameters.
+
+- File renamed when in the way of an Open BEAGLE file                   (CG)
+
+  If a file with the same name of a milestone, configuration or log file
+  that is going to be written to disk, the existing file is renamed by
+  appending an '~' to the filename. This allow some kind of backup
+  mechanism for existing files, avoiding undesired file deletion. 
+
+- Support for gzipped milestone / configuration files                   (CG)
+
+  On platforms where a zlib installation is detected (most modern Linux
+  distributions include it), support for reading gzipped milestone /
+  configuration files is provided. Milestones are now gzipped when
+  written on disk. Parameter "ms.write.compress" allows to disable
+  milestone compression. Windows users most have zlib installed on their
+  computer and set preprocessor flag BEAGLE_HAVE_LIBZ in header
+  config.hpp to make use of this feature.
+
+- Method to sort hall-of-fames in the descending order                  (CG)
+
+  Method HallOfFame::sort() has been added to sort hall-of-fames
+  in the descending order.
+
+- Method Logger::terminate() to close logger                            (CG)
+
+  Method Logger::terminate() added to manually close a running logger.
+
+- DecimateOp and OversizeOp operators added.                            (CG)
+
+  Two new operators have been added: DecimateOp and OversizeOp.
+  DecimateOp shrinks the population by resizing to a ratio of the original
+  population size, keeping only the best individuals of the original
+  population. OversizeOp oversizes the population, using a breeder tree
+  to generate the new individuals. These two operators allow 1) a new way
+  to implement (mu+lambda) ES and 2) the implementation of a decimation
+  operation similar to the one described in Koza's GP1 book.
+
+- Aliases for statistics computation of minimization fitnesses          (CG)
+
+  Aliases for statistics computation operators have been defined for
+  minimization fitnesses measure. This allow, for example, to use
+  "StatsCalcFitnessSimpleMinOp" operator (aliased to operator
+  "StatsCalcFitnessSimpleOp") in conjunction of fitnesses of type
+  "FitnessSimpleMinOp".
+
+- Configuration dumper changes                                          (CG)
+
+  Small change to allow parameter "ec.conf.dump" to be in parameter file
+  with no value, without doing a configuration dump.
+
+- Bug fix when parsing of big XML files                                 (CG)
+
+  There was risk of stack overflow during the destruction of big XML trees.
+  The problem was that in the destruction of a XML node, the destructor of
+  the first child and next sibling node is called recursively
+  until the leaves are reached. The destructor is now more intelligent by
+  looping into children and siblings in order to avoid stack overflow.
+
+- Validity attribute added to fitness and stats XML representation      (CG)
+
+  An attribute named "valid" is added to fitness and statistics
+  representation. If the value of the attribute is "no", the fitness or
+  statistics read is considered invalid, and so the content is not read.
+
+- Default constructor for specialized evolvers added                    (CG)
+
+  Default constructors of specialized Evolver classes now have a default
+  constructor that add the flavor-specific operators without setting
+  the bootstrap and main-loop operator sets.
+  
+
 2.1.1:                                                          (17/01/2004)
 
 - Several small changes to compile on gcc 2.96.                         (CG)

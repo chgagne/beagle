@@ -29,18 +29,13 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
 
-#include <algorithm>
+#include "beagle/GA.hpp"
 
-#include "beagle/GA/BitString.hpp"
-#include "beagle/AssertException.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
+#include <algorithm>
 
 using namespace Beagle;
 

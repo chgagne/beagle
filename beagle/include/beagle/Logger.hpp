@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/03/31 19:09:39 $
  */
  
 #ifndef Beagle_Logger_hpp
@@ -292,7 +292,7 @@ public:
                             std::string inType,
                             std::string inClass,
                             const Object& inObject) =0;    
-
+                            
   /*!
    *  \brief Add message to buffer for output when logger will be initialized.
    *  \param inLevel Log level of the message.
@@ -372,6 +372,11 @@ public:
     if(mInitialized==false) addToBuffer(inLevel,inType,inClass,inObject.serialize());
     else if(mLogLevel->getWrappedValue()>=inLevel) outputObject(inLevel,inType,inClass,inObject);
   }
+
+  /*!
+   *  \brief Terminate logger.
+   */
+  virtual void terminate() { }
       
 protected:
 

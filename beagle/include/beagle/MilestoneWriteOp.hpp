@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
 #ifndef Beagle_MilestoneWriteOp_hpp
@@ -87,6 +87,10 @@ private:
   Bool::Handle          mOverwriteMilestone;  //!< True: Overwrite file. False: Backup everything.
   IntegerVector::Handle mPopSize;             //!< Population size for the evolution.
 
+#ifdef BEAGLE_HAVE_LIBZ
+  Bool::Handle          mCompressMilestone;   //!< True: compress file, false: keep as clear text.
+#endif // BEAGLE_HAVE_LIBZ
+  
 };
 
 }

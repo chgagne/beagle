@@ -29,13 +29,14 @@
  *  \brief  Definition of class XMLNode.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/04/08 14:49:34 $
  */
 
 #ifndef Beagle_XMLNode_hpp
 #define Beagle_XMLNode_hpp
 
+#include <queue>
 #include <map>
 
 #include "beagle/config.hpp"
@@ -94,12 +95,24 @@ public:
 
   explicit XMLNode(Handle inChild=NULL, Handle inSibling=NULL);
            XMLNode(const XMLNode& inNode);
-  virtual ~XMLNode() { }
+  virtual ~XMLNode();
 
   XMLNode& operator=(const XMLNode& inNode);
 
-  std::string getTagAttribute(const std::string& inName) const;
-  void        serializeXML(XMLStreamer& outStream, bool inIndent=true) const;
+  static PointerT<XMLNode,Object::Handle>
+    find(std::queue< PointerT<XMLNode,Object::Handle> >& ioQueue,
+         std::string inValue, Type inType=eTag);
+  PointerT<XMLNode,Object::Handle> find(std::string inValue, Type inType=eTag)const;
+  std::string     getTagAttribute(std::string inName) const;
+  void            insertFirstChild(PointerT<XMLNode,Object::Handle> inChild);
+  void            insertNextSibling(PointerT<XMLNode,Object::Handle> inSibling);
+  void            removeFirstChild();
+  void            removeNextSibling();
+  void            setTagAttribute(std::string inName, std::string inValue);
+  void            setTagName(std::string inName);
+  void            setType(Type inType);
+  void            setValue(std::string inValue);
+  void            serializeXML(XMLStreamer& outStream, bool inIndent=true) const;
 
   /*!
    *  \return Tag's first child node.
@@ -118,10 +131,26 @@ public:
   }
 
   /*!
+   *  \return Constant reference to attribute map of XML node.
+   */
+  const std::map<std::string,std::string>& getAttributeMap() const
+  {
+    return mAttributes;
+  }
+
+  /*!
+   *  \return Reference to attribute map of XML node.
+   */
+  std::map<std::string,std::string>& getAttributeMap()
+  {
+    return mAttributes;
+  }
+  
+  /*!
    *  \return Tag name.
    *  \warning Valid only for tag nodes (\see XMLNode::getType).
    */
-  inline const std::string& getTagName() const
+  inline std::string getTagName() const
   {
     return mValue;
   }
@@ -143,7 +172,8 @@ public:
   }
 
 protected:
-  static Handle parse(Tokenizer& inTokenizer);
+
+  static PointerT<XMLNode,Object::Handle> parse(Tokenizer& inTokenizer);
   void   parseAttributeList(Tokenizer& inTokenizer, std::string& outToken);
   void   parseStartTag(Tokenizer& inTokenizer, std::string& outToken);
 

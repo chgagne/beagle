@@ -29,56 +29,46 @@
  *  \brief  Source code of class GA::EvolverES.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
 
-#include <string>
+#include "beagle/GA.hpp"
 
-#include "beagle/GA/EvolverES.hpp"
-#include "beagle/TermMaxGenOp.hpp"
-#include "beagle/IfThenElseOp.hpp"
-#include "beagle/MilestoneReadOp.hpp"
-#include "beagle/GA/InitESVecOp.hpp"
-#include "beagle/StatsCalcFitnessSimpleOp.hpp"
-#include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/SelectTournamentOp.hpp"
-#include "beagle/GA/CrossoverOnePointESVecOp.hpp"
-#include "beagle/GA/CrossoverTwoPointsESVecOp.hpp"
-#include "beagle/GA/CrossoverUniformESVecOp.hpp"
-#include "beagle/GA/MutationESVecOp.hpp"
-#include "beagle/MigrationRandomRingOp.hpp"
-#include "beagle/EvaluationOp.hpp"
-#include "beagle/MuCommaLambdaOp.hpp"
-#include "beagle/SelectRandomOp.hpp"
-#include "beagle/BreederNode.hpp"
+#include <string>
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct a evolution strategy evolver.
- *  \param inEvalOp Evaluation operator.
- *  \param inESVectorSize Size of the ES vectors.
+ *  \param inInitSize Size of the ES vectors.
  */
-GA::EvolverES::EvolverES(Beagle::EvaluationOp::Handle inEvalOp, const IntegerVector& inESVectorSize)
+GA::EvolverES::EvolverES(IntegerVector inInitSize)
 {
-  build(inEvalOp, inESVectorSize);
+  addOperator(new GA::InitESVecOp(inInitSize));
+  addOperator(new GA::CrossoverOnePointESVecOp);
+  addOperator(new GA::CrossoverTwoPointsESVecOp);
+  addOperator(new GA::CrossoverUniformESVecOp);
+  addOperator(new GA::CrossoverBlendESVecOp);
+  addOperator(new GA::MutationESVecOp);
 }
 
 
 /*!
- *  \brief Build the predefined evolution strategy evolver.
+ *  \brief Construct a evolution strategy evolver.
  *  \param inEvalOp Evaluation operator.
- *  \param inESVectorSize Size of the GA float vectors.
+ *  \param inInitSize Size of the ES vectors.
  */
-void GA::EvolverES::build(Beagle::EvaluationOp::Handle inEvalOp, const IntegerVector& inESVectorSize)
+GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize)
 {
   addOperator(inEvalOp);
+  addOperator(new GA::InitESVecOp(inInitSize));
   addOperator(new GA::InitESVecOp);
   addOperator(new GA::CrossoverOnePointESVecOp);
   addOperator(new GA::CrossoverTwoPointsESVecOp);
   addOperator(new GA::CrossoverUniformESVecOp);
+  addOperator(new GA::CrossoverBlendESVecOp);
   addOperator(new GA::MutationESVecOp);
 
   addBootStrapOp("IfThenElseOp");
@@ -86,14 +76,11 @@ void GA::EvolverES::build(Beagle::EvaluationOp::Handle inEvalOp, const IntegerVe
   lITE->setConditionTag("ms.restart.file");
   lITE->setConditionValue("");
   lITE->insertPositiveOp("GA-InitESVecOp", getOperatorMap());
-  GA::InitESVecOp::Handle lInitES =
-    castHandleT<GA::InitESVecOp>(lITE->getPositiveSet().back());
-  lInitES->getESVectorSize() = inESVectorSize;
   lITE->insertPositiveOp(inEvalOp->getName(), getOperatorMap());
   lITE->insertPositiveOp("StatsCalcFitnessSimpleOp", getOperatorMap());
   lITE->insertNegativeOp("MilestoneReadOp", getOperatorMap());
   addBootStrapOp("TermMaxGenOp");
-  addBootStrapOp("MilestoneWriteOp");  
+  addBootStrapOp("MilestoneWriteOp");
 
   addMainLoopOp("MuCommaLambdaOp");
   MuCommaLambdaOp::Handle lMcLOp = castHandleT<MuCommaLambdaOp>(getMainLoopSet().back());
@@ -111,4 +98,6 @@ void GA::EvolverES::build(Beagle::EvaluationOp::Handle inEvalOp, const IntegerVe
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
 }
+
+
 

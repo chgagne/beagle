@@ -1,6 +1,6 @@
 /*
  *  Exception.hpp
- *  Copyright (C) 2001-2004 by Marc Parizeau
+ *  Copyright (C) 2001-2003 by Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -32,47 +32,40 @@
 
 namespace Threading {
 
-//! Supported Multithread error codes.
-enum Error {
-   eMutexNotOwned, //!< Mutex not own by calling thread
-   eWouldDeadLock, //!< Operation would produce a dead lock.
-   eOtherError //!< Any other OS specific error.
-};
+   //! Supported Multithread error codes.
+   enum Error {
+      eMutexNotOwned, //!< Mutex not own by calling thread
+      eWouldDeadLock, //!< Operation would produce a dead lock.
+      eOtherError //!< Any other OS specific error.
+   };
 
-/*!
- *  \brief Multithread exception.
- *  \author Marc Parizeau
- *  \ingroup Threading
- *
- *  This class encapsulates most interesting runtime errors that can happen while using 
- *  multithreading operations.
- */
-class Exception : public std::runtime_error {
+   /*!
+   \brief Multithread exception.
+    \author Marc Parizeau
 
-public:
-  //! Construct with native error code.
-  explicit Exception(int inNativeCode, const std::string& inMessage) :
-    std::runtime_error(inMessage), mNativeCode(inNativeCode) {mCode = convertNativeError(inNativeCode);}
+    This class encapsulates most interesting runtime errors that can happen while using multithreading operations.
+    */
+   class Exception : public std::runtime_error
+   {
+   public:
+      //! Construct with native error code.
+      explicit Exception(int inNativeCode, const std::string& inMessage)
+      : runtime_error(inMessage), mNativeCode(inNativeCode) {mCode = convertNativeError(inNativeCode);}
+      //! Construct with multithreading error code.
+      explicit Exception(Error inCode, const std::string& inMessage) : runtime_error(inMessage), mCode(inCode) {mNativeCode = 0;}
 
-  //! Construct with multithreading error code.
-  explicit Exception(Error inCode, const std::string& inMessage) :
-    std::runtime_error(inMessage), mCode(inCode)
-  {
-    mNativeCode = 0;
-  }
+      static Error convertNativeError(int inError);
 
-  static Error convertNativeError(int inError);
-
-  //! Return error code.
-  int getErrorCode() {return mCode;}
+      //! Return error code.
+      int getErrorCode() {return mCode;}
       
-  std::string getMessage() const throw();
+      std::string getMessage() const throw();
       
-protected:
-  Error mCode;
-  int mNativeCode;
+   protected:
+      Error mCode;
+      int mNativeCode;
    
-};
+   };
 
 } // end of Threading namespace
 

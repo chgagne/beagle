@@ -29,52 +29,41 @@
  *  \brief  Source code of class GA::EvolverBitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
 
-#include <string>
+#include "beagle/GA.hpp"
 
-#include "beagle/GA/EvolverBitString.hpp"
-#include "beagle/TermMaxGenOp.hpp"
-#include "beagle/IfThenElseOp.hpp"
-#include "beagle/MilestoneReadOp.hpp"
-#include "beagle/GA/InitBitStrOp.hpp"
-#include "beagle/StatsCalcFitnessSimpleOp.hpp"
-#include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/SelectTournamentOp.hpp"
-#include "beagle/GA/CrossoverOnePointBitStrOp.hpp"
-#include "beagle/GA/CrossoverTwoPointsBitStrOp.hpp"
-#include "beagle/GA/CrossoverUniformBitStrOp.hpp"
-#include "beagle/GA/MutationFlipBitStrOp.hpp"
-#include "beagle/MigrationRandomRingOp.hpp"
-#include "beagle/EvaluationOp.hpp"
+#include <string>
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct a GA Generational evolver.
- *  \param inEvalOp Evaluation operator.
- *  \param inBitStringSize Size of the GA bit strings.
+ *  \param inInitSize Size of the GA bit strings.
  */
-GA::EvolverBitString::EvolverBitString(Beagle::EvaluationOp::Handle inEvalOp,
-                                       const IntegerVector& inBitStringSize) 
+GA::EvolverBitString::EvolverBitString(IntegerVector inInitSize)
 {
-  build(inEvalOp, inBitStringSize);
+  addOperator(new GA::InitBitStrOp(inInitSize));
+  addOperator(new GA::CrossoverOnePointBitStrOp);
+  addOperator(new GA::CrossoverTwoPointsBitStrOp);
+  addOperator(new GA::CrossoverUniformBitStrOp);
+  addOperator(new GA::MutationFlipBitStrOp);
 }
 
 
+
 /*!
- *  \brief Build the predefined GA Generational evolver.
+ *  \brief Construct a GA Generational evolver.
  *  \param inEvalOp Evaluation operator.
- *  \param inBitStringSize Size of the GA bit strings.
+ *  \param inInitSize Size of the GA bit strings.
  */
-void GA::EvolverBitString::build(Beagle::EvaluationOp::Handle inEvalOp,
-                                 const IntegerVector& inBitStringSize)
+GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize) 
 {
   addOperator(inEvalOp);
-  addOperator(new GA::InitBitStrOp);
+  addOperator(new GA::InitBitStrOp(inInitSize));
   addOperator(new GA::CrossoverOnePointBitStrOp);
   addOperator(new GA::CrossoverTwoPointsBitStrOp);
   addOperator(new GA::CrossoverUniformBitStrOp);
@@ -85,14 +74,11 @@ void GA::EvolverBitString::build(Beagle::EvaluationOp::Handle inEvalOp,
   lITE->setConditionTag("ms.restart.file");
   lITE->setConditionValue("");
   lITE->insertPositiveOp("GA-InitBitStrOp", getOperatorMap());
-  GA::InitBitStrOp::Handle lInitGA =
-    castHandleT<GA::InitBitStrOp>(lITE->getPositiveSet().back());
-  lInitGA->getBitStringSize() = inBitStringSize;
   lITE->insertPositiveOp(inEvalOp->getName(), getOperatorMap());
   lITE->insertPositiveOp("StatsCalcFitnessSimpleOp", getOperatorMap());
   lITE->insertNegativeOp("MilestoneReadOp", getOperatorMap());
   addBootStrapOp("TermMaxGenOp");
-  addBootStrapOp("MilestoneWriteOp");  
+  addBootStrapOp("MilestoneWriteOp");
 
   addMainLoopOp("SelectTournamentOp");
   addMainLoopOp("GA-CrossoverOnePointBitStrOp");
@@ -103,4 +89,5 @@ void GA::EvolverBitString::build(Beagle::EvaluationOp::Handle inEvalOp,
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
 }
+
 

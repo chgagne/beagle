@@ -1,6 +1,6 @@
 /*
  *  Condition.cpp
- *  Copyright (C) 2001-2004 by Marc Parizeau
+ *  Copyright (C) 2001-2003 by Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -24,22 +24,21 @@
  *
  */
 
-#include "Threading/Condition.hpp"
+#include "Threading/Threading.hpp"
 
 #ifdef WIN32
 #define _WIN32_WINNT 0x0400 // for SignalObjectAndWait
 #include <windows.h>
 typedef struct {
-  // This windows implementation uses the SignalObjectAndWait solution from D.C. Schmidt and Irfan Pyarali.
-  // See http://www.cs.wustl.edu/~schmidt/win32-cv-1.html
-  int  mWaiters;
-  bool mBroadcast;
-  // Critical section to protect variables
-  CRITICAL_SECTION mLock;
-  // Semaphore is used to queue up waiting threads
-  HANDLE mSemaphore;
-  // Auto-reset event to signal last waiting thread
-  HANDLE mDone;
+   // This windows implementation uses the SignalObjectAndWait solution from D.C. Schmidt and Irfan Pyarali. See http://www.cs.wustl.edu/~schmidt/win32-cv-1.html
+   int mWaiters;
+   bool mBroadcast;
+   // Critical section to protect variables
+   CRITICAL_SECTION mLock;
+   // Semaphore is used to queue up waiting threads
+   HANDLE mSemaphore;
+   // Auto-reset event to signal last waiting thread
+   HANDLE mDone;
 } pthread_cond_t;
 #else
 #include <pthread.h>
@@ -48,11 +47,10 @@ typedef struct {
 
 using namespace Threading;
 
-/*!
- *  \brief Allocate native structure and create condition. 
- *
- *  Any error raises a Threading:Exception.
- */
+/*! \brief Allocate native structure and create condition. 
+
+Any error raises a Threading::Exception.
+*/
 Condition::Condition(void)
 {
    pthread_cond_t* lCondition = new pthread_cond_t;
@@ -86,13 +84,9 @@ Condition::~Condition(void)
    mCondition = 0;
 }
 
-/*!
- *  \brief Broadcast a wake up signal to all waiting threads.
- *
- *  This method assumes that the embedded mutex has already been LOCKED by the calling thread (using 
- *  method Condition::lock). It allows the caller to execute some thread critical operations like 
- *  setting an external condition prior to broadcasting. If no thread is waiting, the signal is simply
- *  ignored. Here is an example of typical usage:
+/*! \brief Broadcast a wake up signal to all waiting threads.
+
+This method assumes that the embedded mutex has already been LOCKED by the calling thread (using method Condition::lock). It allows the caller to execute some thread critical operations like setting an external condition prior to broadcasting. If no thread is waiting, the signal is simply ignored. Here is an example of typical usage:
 \code
 lCondition.lock();
 // set some external condition
@@ -100,10 +94,10 @@ lCondition.lock();
 lCondition.broadcast();
 lCondition.unlock();
 \endcode
- *  WARNING: Calling this method without first locking the mutex may produce unexpected OS dependant 
- *  results. And don't forget to unlock the mutex afterwards!
- *  Any detected error will raise a Threading:Exception.
- */
+WARNING: Calling this method without first locking the mutex may produce unexpected OS dependant results. And don't forget to unlock the mutex afterwards!
+
+Any detected error will raise a Threading::Exception.
+*/
 void Condition::broadcast(void) const
 {
    pthread_cond_t* lCondition = (pthread_cond_t*) mCondition;
@@ -137,23 +131,20 @@ void Condition::broadcast(void) const
 #endif
 }
 
-/*!
- *  \brief Signal a single waiting thread to wake up (which waiting thread wakes up is undetermined).
- *
- *  This method assumes that the embedded mutex has already been locked by the calling thread (using 
- *  method Condition::lock). It allows the caller to execute some thread critical operations, like 
- *  setting or resetting external conditions. If no thread is waiting, the signal is simply ignored. 
- *  Here is an example of typical usage:
+/*! \brief Signal a single waiting thread to wake up (which waiting thread wakes up is undetermined).
+
+This method assumes that the embedded mutex has already been locked by the calling thread (using method Condition::lock). It allows the caller to execute some thread critical operations, like setting or resetting external conditions. If no thread is waiting, the signal is simply ignored. Here is an example of typical usage:
 \code
-lCondition.lock(); // set some external condition
+lCondition.lock();
+// set some external condition
 ...
 lCondition.signal();
 lCondition.unlock();
 \endcode
- * WARNING: Calling this method without first locking the mutex may produce unexpected OS dependant 
- *  results. And don't forget to unlock the mutex afterwards!
- *  Any detected error will raise a Threading:Exception.
- */
+WARNING: Calling this method without first locking the mutex may produce unexpected OS dependant results. And don't forget to unlock the mutex afterwards!
+
+Any detected error will raise a Threading::Exception.
+*/
 void Condition::signal(void) const
 {
    pthread_cond_t* lCondition = (pthread_cond_t*) mCondition;
@@ -172,12 +163,9 @@ void Condition::signal(void) const
    }
 }
 
-/*!
- *  \brief Wait for the condition to be signaled (or broadcasted). 
- *
- *  This method assumes that the embedded mutex has already been locked by the calling thread (using 
- *  method Condition::lock), and will also return with the mutex locked. Here is an example of typical
- *  usage:
+/*! \brief Wait for the condition to be signaled (or broadcasted). 
+
+This method assumes that the embedded mutex has already been locked by the calling thread (using method Condition::lock), and will also return with the mutex locked. Here is an example of typical usage:
 \code
 ...
 lCondition.lock();
@@ -190,10 +178,10 @@ if(external_condition == false)
 lCondition.unlock();
 ...
 \endcode
- *  WARNING: Calling this method without first locking the mutex may produce unexpected OS dependant 
- *  results. And don't forget to unlock the mutex afterwards!
- *  Any detected error will raise a Threading:Exception.
- */
+WARNING: Calling this method without first locking the mutex may produce unexpected OS dependant results. And don't forget to unlock the mutex afterwards!
+
+Any detected error will raise a Threading::Exception.
+*/
 void Condition::wait(void) const
 {
    pthread_cond_t* lCondition = (pthread_cond_t*) mCondition;

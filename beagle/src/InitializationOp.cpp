@@ -29,16 +29,15 @@
  *  \brief  Source code of class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include "beagle/InitializationOp.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Individual.hpp"
-#include "beagle/XMLParser.hpp"
+#include "beagle/Beagle.hpp"
+
+#ifdef BEAGLE_HAVE_LIBZ
+#include "gzstream.h"
+#endif // BEAGLE_HAVE_LIBZ
 
 using namespace Beagle;
 
@@ -181,7 +180,11 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
  */
 unsigned int InitializationOp::readSeeds(std::string inFileName, Deme& ioDeme, Context& ioContext)
 {
+#ifdef BEAGLE_HAVE_LIBZ
+  igzstream lIFStream(inFileName.c_str());
+#else // BEAGLE_HAVE_LIBZ
   std::ifstream lIFStream(inFileName.c_str());
+#endif // BEAGLE_HAVE_LIBZ
   XMLParser lParser;
   try {
     lParser.parse(lIFStream, inFileName.c_str());

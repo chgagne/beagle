@@ -29,9 +29,12 @@
  *  \brief  Implementation of the main routine for the parity-6 problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/07 18:44:48 $
  */
+
+#include "beagle/GP.hpp"
+#include "ParityEvalOp.hpp"
 
 #include <cstdlib>
 #include <cmath>
@@ -39,9 +42,6 @@
 #include <stdexcept>
 #include <vector>
 #include <numeric>
-
-#include "beagle/GP.hpp"
-#include "ParityEvalOp.hpp"
 
 using namespace std;
 using namespace Beagle;

@@ -29,13 +29,15 @@
  *  \brief  Implementation of the class IPDEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.9 $
+ *  $Date: 2004/04/07 18:44:36 $
  */
+
+#include "beagle/Coev.hpp"
+#include "IPDEvalOp.hpp"
 
 #include <cmath>
 #include <algorithm>
-#include "IPDEvalOp.hpp"
 
 using namespace Beagle;
 

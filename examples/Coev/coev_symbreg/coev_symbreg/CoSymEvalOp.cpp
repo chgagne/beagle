@@ -29,13 +29,23 @@
  *  \brief  Implementation of the class CoSymEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/07 18:44:35 $
  */
 
-#include <cmath>
+#include "beagle/Coev.hpp"
 #include "CoSymEvalOp.hpp"
-#include "beagle/GP.hpp"
+#include "TrainSetEvalOp.hpp"
+#include "TrainSetThread.hpp"
+#include "SymGPEvalOp.hpp"
+#include "SymGPThread.hpp"
+
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+#include <numeric>
 
 using namespace Beagle;
 

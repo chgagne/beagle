@@ -29,40 +29,17 @@
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.11 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <set>
 
-#include "beagle/Evolver.hpp"
-#include "beagle/System.hpp"
-#include "beagle/castObjectT.hpp"
-#include "beagle/IntegerVector.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/ObjectException.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/IfThenElseOp.hpp"
-#include "beagle/MigrationRandomRingOp.hpp"
-#include "beagle/MilestoneReadOp.hpp"
-#include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/RegisterReadOp.hpp"
-#include "beagle/SelectRandomOp.hpp"
-#include "beagle/SelectRouletteOp.hpp"
-#include "beagle/SelectTournamentOp.hpp"
-#include "beagle/StatsCalcFitnessSimpleOp.hpp"
-#include "beagle/StatsCalcFitnessMultiObjOp.hpp"
-#include "beagle/TermMaxGenOp.hpp"
-#include "beagle/TermMaxFitnessOp.hpp"
-#include "beagle/TermMinFitnessOp.hpp"
-#include "beagle/TermMaxEvalsOp.hpp"
-#include "beagle/GenerationalOp.hpp"
-#include "beagle/SteadyStateOp.hpp"
-#include "beagle/MuCommaLambdaOp.hpp"
-#include "beagle/MuPlusLambdaOp.hpp"
-#include "beagle/NSGA2Op.hpp"
-#include "beagle/NPGA2Op.hpp"
-#include "beagle/ParetoFrontCalculateOp.hpp"
+#ifdef BEAGLE_HAVE_LIBZ
+#include "gzstream.h"
+#endif // BEAGLE_HAVE_LIBZ
 
 using namespace Beagle;
 
@@ -81,7 +58,9 @@ Evolver::Evolver()
   addOperator(new SelectRouletteOp);
   addOperator(new SelectTournamentOp);
   addOperator(new StatsCalcFitnessSimpleOp);
+  addOperator(new StatsCalcFitnessSimpleOp("StatsCalcFitnessSimpleMinOp"));
   addOperator(new StatsCalcFitnessMultiObjOp);
+  addOperator(new StatsCalcFitnessMultiObjOp("StatsCalcFitnessMultiObjMinOp"));
   addOperator(new TermMaxGenOp);
   addOperator(new TermMaxFitnessOp);
   addOperator(new TermMinFitnessOp);
@@ -93,6 +72,8 @@ Evolver::Evolver()
   addOperator(new NSGA2Op);
   addOperator(new NPGA2Op);
   addOperator(new ParetoFrontCalculateOp);
+  addOperator(new DecimateOp);
+  addOperator(new OversizeOp);
 }
 
 
@@ -580,7 +561,7 @@ void Evolver::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)
         }
         else {
           lToken = lArgument;
-          lArgument.clear();
+          lArgument.resize(0);
         }
 
         // Get tag value of expression.
@@ -690,7 +671,11 @@ void Evolver::read(XMLNode::Handle& inNode)
  */
 void Evolver::readEvolverFile(std::string inFilename)
 {
+#ifdef BEAGLE_HAVE_LIBZ
+  igzstream lIFStream(inFilename.c_str());
+#else // BEAGLE_HAVE_LIBZ
   std::ifstream lIFStream(inFilename.c_str());
+#endif // BEAGLE_HAVE_LIBZ
   if(lIFStream.good() == false) {
     std::string lMessage = "The filename \"";
     lMessage += inFilename;

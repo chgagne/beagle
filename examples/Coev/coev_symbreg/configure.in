@@ -1,7 +1,7 @@
 dnl Process this file with autoconf to produce a configure script.
 AC_INIT(coev_symbreg/CoSymEvalOp.cpp)
 AC_CONFIG_AUX_DIR(config)
-AC_REVISION($Revision: 1.1 $)
+AC_REVISION($Revision: 1.2 $)
 AM_INIT_AUTOMAKE(coev_symbreg, 2.1.0)
 AM_CONFIG_HEADER(coev_symbreg/config.hpp:coev_symbreg/config.hpp.in)
 
@@ -23,6 +23,9 @@ ACX_PTHREAD
 LIBS="$PTHREAD_LIBS $LIBS"
 CFLAGS="$CFLAGS $PTHREAD_CFLAGS"
 CXXFLAGS="$CXXFLAGS $PTHREAD_CFLAGS"
+
+dnl Check for zlib support.
+CHECK_ZLIB
 
 dnl Initialize Open BEAGLE with the given paths.
 OB_BEAGLE_INIT(../../../../beagle,

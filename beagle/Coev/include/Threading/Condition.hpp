@@ -1,6 +1,6 @@
 /*
  *  Condition.hpp
- *  Copyright (C) 2001-2004 by Marc Parizeau
+ *  Copyright (C) 2001-2003 by Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -31,32 +31,30 @@
 
 namespace Threading {
 
-/*!
- *  \brief %Condition for thread synchronization.
- *  \author Marc Parizeau
- *  \ingroup Threading
- *
- *  This class incapsulates a cross-platform condition with classic Condition::broadcast, 
- *  Condition::signal, and Condition::wait methods.
- */
-class Condition : public Mutex {
-public:
-  Condition(void);
-  ~Condition(void);
+   /*! \brief %Condition for thread synchronization.
+   \author Marc Parizeau
 
-  void broadcast(void) const;
-  void signal(void) const;
-  void wait(void) const;
+   This class incapsulates a cross-platform condition with classic Condition::broadcast, Condition::signal, and Condition::wait methods.
+   */
+   class Condition : public Mutex
+   {
+   public:
+      Condition(void);
+      ~Condition(void);
+
+      void broadcast(void) const;
+      void signal(void) const;
+      void wait(void) const;
       
-protected:
-  void* mCondition; //!< Opaque structure of native condition
+   protected:
+      void* mCondition; //!< Opaque structure of native condition
 
-private:
-  //! restrict (disable) copy constructor.
-  Condition(const Condition&);
-  //! restrict (disable) assignment operator.
-   void operator=(const Condition&);
-};
+   private:
+      //! restrict (disable) copy constructor.
+      Condition(const Condition&);
+      //! restrict (disable) assignment operator.
+      void operator=(const Condition&);
+   };
 
 } // end of Threading namespace
 

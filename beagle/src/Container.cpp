@@ -29,17 +29,13 @@
  *  \brief  Source code of class Container.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
+#include "beagle/Beagle.hpp"
+
 #include <algorithm>
-#include "beagle/castObjectT.hpp"
-#include "beagle/IsEqualPointerPredicate.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/Tokenizer.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/Container.hpp"
 
 using namespace Beagle;
 

@@ -29,12 +29,14 @@
  *  \brief  Implementation of the class ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/07 18:44:44 $
  */
 
-#include <cmath>
+#include "beagle/GP.hpp"
 #include "ParityEvalOp.hpp"
+
+#include <cmath>
 
 #define ParitySizeM  64
 #define ParityFanInM 6

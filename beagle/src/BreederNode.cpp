@@ -29,15 +29,11 @@
  *  \brief  Source code of class BreederNode.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/17 20:38:02 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include "beagle/BreederNode.hpp"
-#include "beagle/BreederOp.hpp"
-#include "beagle/OperatorMap.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Logger.hpp"
+#include "beagle/Beagle.hpp"
 
 using namespace Beagle;
 

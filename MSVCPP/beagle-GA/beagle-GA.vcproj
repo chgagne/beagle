@@ -26,7 +26,8 @@
 				RuntimeLibrary="1"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
-				UsePrecompiledHeader="0"
+				UsePrecompiledHeader="2"
+				PrecompiledHeaderThrough="beagle/GA.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
 				DebugInformationFormat="4"/>
@@ -72,7 +73,8 @@
 				EnableFunctionLevelLinking="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
-				UsePrecompiledHeader="0"
+				UsePrecompiledHeader="2"
+				PrecompiledHeaderThrough="beagle/GA.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
 				DebugInformationFormat="3"/>
@@ -109,6 +111,9 @@
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm">
 			<File
 				RelativePath="..\..\beagle\Ga\src\BitString.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\CrossoverBlendESVecOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\src\CrossoverBlendFltVecOp.cpp">
@@ -152,6 +157,9 @@
 			Filter="h;hpp;hxx;hm;inl;inc">
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\BitString.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverBlendESVecOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverBlendFltVecOp.hpp">
@@ -206,6 +214,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\FloatVector.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\GA.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitBitStrOp.hpp">

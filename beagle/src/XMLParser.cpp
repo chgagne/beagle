@@ -29,21 +29,30 @@
  *  \brief  Source code of class XMLParser.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/06 20:05:50 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <stdexcept>
 #include <fstream>
 #include <sstream>
 
-#include "beagle/Tokenizer.hpp"
-#include "beagle/XMLNode.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/IOException.hpp" 
-
 using namespace Beagle;
+
+
+/*!
+ *  \return Root tag node of XML document. Return NULL handle if there is no node at the first
+ *    level of tag type.
+ */
+XMLNode::Handle XMLParser::getRootTagNode() const
+{
+  for(XMLNode::Handle lNode=mRoot; lNode!=NULL; lNode=lNode->mSibling) {
+    if(lNode->mType==XMLNode::eTag) return lNode;
+  }
+  return XMLNode::Handle(NULL);
+}
 
 
 /*!

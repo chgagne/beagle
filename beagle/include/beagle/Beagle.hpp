@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/04/07 15:20:10 $
  */
 
 /*!
@@ -186,6 +186,8 @@
 #include "beagle/CrossoverOp.hpp"
 #include "beagle/MutationOp.hpp"
 #include "beagle/SteadyStateOp.hpp"
+#include "beagle/DecimateOp.hpp"
+#include "beagle/OversizeOp.hpp"
 
 #endif // Beagle_Beagle_hpp
 

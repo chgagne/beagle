@@ -29,26 +29,21 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 19:50:47 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
 #include <fstream>
+#include <iostream>
 
-#include "beagle/Register.hpp"
-#include "beagle/castObjectT.hpp"
-#include "beagle/IsEqualMapPairPredicate.hpp"
-#include "beagle/IsLessMapPairPredicate.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Logger.hpp"
+#ifdef BEAGLE_HAVE_LIBZ
+#include "gzstream.h"
+#endif // BEAGLE_HAVE_LIBZ
 
 using namespace Beagle;
 
@@ -464,11 +459,7 @@ void Register::read(XMLNode::Handle& inNode)
       std::string lEntryKey = lChild->getTagAttribute("key");
       if(lEntryKey.empty())
         throw Beagle_IOExceptionNodeM(*lChild, "no key given for actual entry!");
-      if(find(lEntryKey) == end()) {
-        std::ostringstream lOSS;
-        lOSS << "entry \"" << lEntryKey << "\" doesn't exist in current map!";
-        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
-      }
+      if(find(lEntryKey) == end()) continue;
       XMLNode::Handle lChild2 = lChild->getFirstChild();
       (*this)[lEntryKey]->read(lChild2);
     }
@@ -483,8 +474,12 @@ void Register::read(XMLNode::Handle& inNode)
  */
 void Register::readParametersFile(std::string inFileName, System& ioSystem)
 {
-  mFileName->setWrappedValue(inFileName); 
+  mFileName->setWrappedValue(inFileName);
+#ifdef BEAGLE_HAVE_LIBZ
+  igzstream lIFStream(inFileName.c_str());
+#else // BEAGLE_HAVE_LIBZ
   std::ifstream lIFStream(inFileName.c_str());
+#endif // BEAGLE_HAVE_LIBZ
   if(lIFStream.good() == false) {
     std::string lMessage = "The filename \"";
     lMessage += inFileName;
@@ -501,12 +496,48 @@ void Register::readParametersFile(std::string inFileName, System& ioSystem)
   lIFStream.close();
   for(XMLNode::Handle lNode=lParser.getRootNode();
       lNode!=NULL; lNode=lNode->getNextSibling()) {
-    if((lNode->getType()==XMLNode::eTag) && (lNode->getTagName()=="Register")) read(lNode);
+    if((lNode->getType()==XMLNode::eTag) && (lNode->getTagName()=="Register")) {
+      readWithSystem(lNode, ioSystem);
+    }
     else if((lNode->getType() == XMLNode::eTag) && (lNode->getTagName() == "Beagle")) {
       for(XMLNode::Handle lChild = lNode->getFirstChild();
           lChild!=NULL; lChild=lChild->getNextSibling()) {
-        if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Register")) read(lChild);
+        if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Register")) {
+          readWithSystem(lChild, ioSystem);
+        }
       }
+    }
+  }
+}
+
+
+/*!
+ *  \brief Read a register from a Beagle input stream.
+ *  \param inNode XML node to read the register from.
+ *  \param ioSystem Reference to evolutionary system.
+ *  \throw Beagle::IOException If reading from the stream problems occured.
+ */
+void Register::readWithSystem(XMLNode::Handle& inNode, System& ioSystem)
+{
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Register"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Register> expected!");
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Entry")) {
+      std::string lEntryKey = lChild->getTagAttribute("key");
+      if(lEntryKey.empty())
+        throw Beagle_IOExceptionNodeM(*lChild, "no key given for actual entry!");
+      if(find(lEntryKey) == end()) {
+        Beagle_LogBasicM(
+          ioSystem.getLogger(),
+          "register", "Beagle::Register",
+          std::string("Warning: error while reading register, parameter named \"")+
+          lEntryKey+"\" is not registered!"
+        );
+        continue;
+      }
+      XMLNode::Handle lChild2 = lChild->getFirstChild();
+      (*this)[lEntryKey]->read(lChild2);
     }
   }
 }
@@ -589,7 +620,6 @@ void Register::write(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Register");
   for(const_iterator lIter=begin(); lIter != end(); ++lIter) {
-    if(lIter->first == "ec.conf.dump") continue;
     ioStreamer.openTag("Entry");
     ioStreamer.insertAttribute("key", lIter->first);
     lIter->second->write(ioStreamer);

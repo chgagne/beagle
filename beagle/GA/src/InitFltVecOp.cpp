@@ -29,20 +29,13 @@
  *  \brief  Source code of class GA::InitFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
 
+#include "beagle/GA.hpp"
+
 #include <sstream>
-
-#include "beagle/RunTimeException.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/GA/InitFltVecOp.hpp"
-#include "beagle/GA/FloatVector.hpp"
-#include "beagle/Individual.hpp"
-
 
 using namespace Beagle;
 

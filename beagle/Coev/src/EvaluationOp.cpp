@@ -29,13 +29,13 @@
  *  \brief  Source code of class Coev::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/01/15 21:08:55 $
+ *  $Revision: 1.11 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
 
-#include <string>
+#include "beagle/Coev.hpp"
 
-#include "beagle/Coev/EvaluationOp.hpp"
+#include <string>
 
 using namespace Beagle;
 

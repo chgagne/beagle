@@ -26,7 +26,8 @@
 				RuntimeLibrary="1"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
-				UsePrecompiledHeader="0"
+				UsePrecompiledHeader="2"
+				PrecompiledHeaderThrough="beagle/Beagle.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
 				DebugInformationFormat="4"/>
@@ -72,7 +73,8 @@
 				EnableFunctionLevelLinking="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
-				UsePrecompiledHeader="0"
+				UsePrecompiledHeader="2"
+				PrecompiledHeaderThrough="beagle/Beagle.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
 				DebugInformationFormat="3"/>
@@ -136,6 +138,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\CrossoverOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\DecimateOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\Deme.cpp">
@@ -241,6 +246,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\Operator.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\OversizeOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\ParetoFrontCalculateOp.cpp">
@@ -403,6 +411,9 @@
 				RelativePath="..\..\beagle\include\beagle\CrossoverOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\include\beagle\DecimateOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\include\beagle\Deme.hpp">
 			</File>
 			<File
@@ -446,6 +457,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\Genotype.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\gzstream.h">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\HallOfFame.hpp">
@@ -545,6 +559,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\OperatorMap.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\OversizeOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\ParetoFrontCalculateOp.hpp">

@@ -29,20 +29,16 @@
  *  \brief  Source code of class GA::MutationGaussianFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.9 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
+
+#include "beagle/GA.hpp"
 
 #include <cfloat>
 #include <float.h>    // To get FLT_MAX on Borland C++ Builder
 #include <algorithm>
 #include <string>
-
-#include "beagle/GA/MutationGaussianFltVecOp.hpp"
-#include "beagle/GA/FloatVector.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/Context.hpp"
 
 using namespace Beagle;
 

@@ -29,12 +29,11 @@
  *  \brief  Source code of class GP::And.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
 
-#include "beagle/GP/And.hpp"
-#include "beagle/Bool.hpp"
+#include "beagle/GP.hpp"
 
 #ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>

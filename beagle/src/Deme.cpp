@@ -29,26 +29,13 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include <algorithm>
+#include "beagle/Beagle.hpp"
 
-#include "beagle/Deme.hpp"
-#include "beagle/Allocator.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/IsMorePointerPredicate.hpp"
-#include "beagle/Individual.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/Genotype.hpp"
-#include "beagle/Container.hpp"
-#include "beagle/ContainerT.hpp"
-#include "beagle/ObjectException.hpp"
-#include "beagle/FitnessSimple.hpp"
-#include "beagle/Stats.hpp"
+#include <algorithm>
 
 using namespace Beagle;
 

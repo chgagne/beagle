@@ -3,6 +3,6 @@ set -x
 autoheader
 libtoolize --force --copy
 aclocal -I config
-automake --add-missing --copy
+automake --force-missing --copy
 autoconf
 

@@ -29,16 +29,11 @@
  *  \brief  Implementation of the class IPDThread.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/04/07 18:44:37 $
  */
 
-#include "Threading/Threading.hpp"
-
-#include "beagle/Beagle.hpp"
-#include "beagle/GA.hpp"
 #include "beagle/Coev.hpp"
-
 #include "IPDThread.hpp"
 #include "IPDEvalOp.hpp"
 

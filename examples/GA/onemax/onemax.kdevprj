@@ -28,6 +28,7 @@ configure_args=\s--build=i386-linux --host=i386-linux --target=i386-linux\s
 debug_args=-OBec.init.seedsfile=onemax/onemax-seeds.conf,ec.pop.size=5
 dir_where_make_will_be_called=./
 email=cgagne@gel.ulaval.ca
+execute_args=-OBec.conf.dump=onemax.conf
 kdevprj_version=1.3
 lfv_open_groups=
 make_options=\s-w -j2

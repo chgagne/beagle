@@ -29,15 +29,18 @@
  *  \brief  Source code of class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
+#include "beagle/Beagle.hpp"
+
+#include <cstdio>
 #include <fstream>
 
-#include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/IntegerVector.hpp"
+#ifdef BEAGLE_HAVE_LIBZ
+#include "gzstream.h"
+#endif // BEAGLE_HAVE_LIBZ
 
 using namespace Beagle;
 
@@ -144,6 +147,25 @@ void MilestoneWriteOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
+
+#ifdef BEAGLE_HAVE_LIBZ
+  if(ioSystem.getRegister().isRegistered("ms.write.compress")) {
+    mCompressMilestone =
+      castHandleT<Bool>(ioSystem.getRegister().getEntry("ms.write.compress"));
+  } else {
+    mCompressMilestone = new Bool(true);
+    std::string lLongDescrip = "If true, this flag indicates that milestones will be ";
+    lLongDescrip += "compressed with gzip. Otherwise, each milestone are kept plain text.";
+    Register::Description lCompressDescription(
+      "Milestone compression flag",
+      "Bool",
+      "1",
+      lLongDescrip
+    );
+    ioSystem.getRegister().addEntry("ms.write.compress",
+                                    mCompressMilestone, lCompressDescription);
+  }
+#endif // BEAGLE_HAVE_LIBZ
 }
 
 
@@ -171,6 +193,9 @@ void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
     lFilename += uint2str(ioContext.getGeneration());
   }
   lFilename += ".obm";
+#ifdef BEAGLE_HAVE_LIBZ
+  if(mCompressMilestone->getWrappedValue()) lFilename += ".gz";
+#endif // BEAGLE_HAVE_LIBZ
   Beagle_LogBasicM(
     ioContext.getSystem().getLogger(),
     "milestone", "Beagle::MilestoneWriteOp",
@@ -187,8 +212,17 @@ void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
  */
 void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext)
 {
-  std::ofstream lOFStream(inFilename.c_str());
-  XMLStreamer lStreamer(lOFStream);
+  std::string lFilenameBak = inFilename + "~";
+  std::remove(lFilenameBak.c_str());
+  std::rename(inFilename.c_str(), lFilenameBak.c_str());
+#ifdef BEAGLE_HAVE_LIBZ
+  std::ostream* lOS = NULL;
+  if(mCompressMilestone->getWrappedValue()) lOS = new ogzstream(inFilename.c_str());
+  else lOS = new std::ofstream(inFilename.c_str());
+#else
+  std::ostream* lOS = new std::ofstream(inFilename.c_str());
+#endif
+  XMLStreamer lStreamer(*lOS);
   lStreamer.insertHeader();
   lStreamer.openTag("Beagle");
   lStreamer.insertAttribute("version", BEAGLE_VERSION);   
@@ -200,8 +234,9 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
   ioContext.getSystem().getRegister().write(lStreamer);
   ioContext.getVivarium().write(lStreamer);
   lStreamer.closeTag();
-  lOFStream << std::flush;
-  lOFStream.close();
+  *lOS << std::flush;
+  delete lOS;
+  lOS = NULL;
 }
 
 

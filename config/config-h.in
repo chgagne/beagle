@@ -36,6 +36,9 @@
 /* define if the macro isfinite exist */
 #undef HAVE_ISFINITE
 
+/* Define to 1 if you have the `z' library (-lz). */
+#undef HAVE_LIBZ
+
 /* define if long long int type is supported */
 #undef HAVE_LONG_LONG
 

@@ -29,12 +29,14 @@
  *  \brief  Implementation of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:59 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/07 18:44:49 $
  */
 
-#include <cmath>
+#include "beagle/GP.hpp"
 #include "SymbRegEvalOp.hpp"
+
+#include <cmath>
 
 using namespace Beagle;
 

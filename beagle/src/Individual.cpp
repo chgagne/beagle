@@ -29,20 +29,11 @@
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include "beagle/Individual.hpp"
-#include "beagle/AssertException.hpp"
-#include "beagle/BadCastException.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/ObjectException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/Fitness.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/FitnessSimple.hpp"
+#include "beagle/Beagle.hpp"
 
 using namespace Beagle;
 
@@ -210,8 +201,12 @@ void Individual::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
       lChild != NULL; lChild=lChild->getNextSibling()) {
     if(lChild->getType() == XMLNode::eTag) {
       if(lChild->getTagName() == "Fitness") {
-        Beagle_NonNullPointerAssertM(mFitness);
-        mFitness->read(lChild);
+        std::string lValidity = lChild->getTagAttribute("valid");
+        if(lValidity != "no") {
+          Beagle_NonNullPointerAssertM(mFitness);
+          mFitness->read(lChild);
+        }
+        else if(mFitness != NULL) mFitness->setInvalid();
       }
       else if(lChild->getTagName() == "Genotype") {
         Beagle_NonNullPointerAssertM((*this)[lIdx]);
@@ -235,7 +230,12 @@ void Individual::write(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Individual");
   ioStreamer.insertAttribute("size", uint2str(size()));
-  if(mFitness!=NULL) mFitness->write(ioStreamer);
+  if((mFitness==NULL) || (mFitness->isValid()==false)) {
+    ioStreamer.openTag("Fitness");
+    ioStreamer.insertAttribute("valid", "no");
+    ioStreamer.closeTag();
+  }
+  else mFitness->write(ioStreamer);
   for(size_type i=0; i<size(); ++i) {
     Beagle_NonNullPointerAssertM((*this)[i]);
     (*this)[i]->write(ioStreamer);

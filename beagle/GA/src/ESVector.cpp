@@ -29,20 +29,15 @@
  *  \brief  Source code of class GA::ESVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
+
+#include "beagle/GA.hpp"
 
 #include <algorithm>
 #include <cfloat>
 #include <float.h>    // To get FLT_MAX on Borland C++ Builder
-
-#include "beagle/GA/ESVector.hpp"
-#include "beagle/AssertException.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 

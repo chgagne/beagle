@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::EvolverES.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/21 18:07:26 $
  */
 
 #ifndef Beagle_GA_EvolverES_hpp
@@ -74,14 +74,9 @@ public:
   typedef ContainerT<EvolverES,Beagle::Evolver::Bag>
           Bag;
 
-  explicit EvolverES(Beagle::EvaluationOp::Handle inEvalOp, const IntegerVector& inESVectorSize);
+  explicit EvolverES(IntegerVector inInitSize=IntegerVector(1,1));
+  explicit EvolverES(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize=IntegerVector(1,1));
   virtual ~EvolverES() { }
-
-protected:
-  void build(Beagle::EvaluationOp::Handle inEvalOp, const IntegerVector& inESVectorSize);
-
-private:
-  EvolverES() { }  //!< Prohibited constructor!
 
 };
 

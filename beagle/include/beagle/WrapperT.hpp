@@ -29,8 +29,8 @@
  *  \brief  Definition of class template WrapperT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 19:50:46 $
  */
 
 /*!
@@ -201,10 +201,7 @@ bool Beagle::WrapperT<T>::isLess(const Beagle::Object& inRightObj) const
 template <class T>
 void Beagle::WrapperT<T>::read(Beagle::XMLNode::Handle& inNode)
 {
-  if(inNode == NULL) {
-    std::istringstream lISS(std::string(""));
-    lISS >> mWrappedValue;
-  }
+  if(inNode == NULL) mWrappedValue = T();
   else {
     if(inNode->getType() != XMLNode::eString)
       throw Beagle_IOExceptionNodeM(*inNode, "value of wrapper not found");

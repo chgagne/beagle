@@ -29,15 +29,11 @@
  *  \brief  Source code of class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include "beagle/config.hpp"
-#include "beagle/macros.hpp"
-#include "beagle/Fitness.hpp"
-#include "beagle/FitnessMultiObj.hpp"
-#include "beagle/IOException.hpp"
+#include "beagle/Beagle.hpp"
 
 using namespace Beagle;
 
@@ -138,21 +134,28 @@ void FitnessMultiObj::read(XMLNode::Handle& inNode)
 {
   if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Fitness"))
     throw Beagle_IOExceptionNodeM(*inNode, "tag <Fitness> expected!");
-  std::string lType = inNode->getTagAttribute("type");
-  if(lType != "multiobj")
-    throw Beagle_IOExceptionNodeM((*inNode), "fitness type mismatch!");
 
-  clear();
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild!=NULL; lChild=lChild->getNextSibling()) {
-    if((lChild->getType() != XMLNode::eTag) || (lChild->getTagName() != "Obj")) continue;
-    XMLNode::Handle lChild2 = lChild->getFirstChild();
-    if(lChild2 == NULL)
-      throw Beagle_IOExceptionNodeM((*lChild), "needed a float value in the <Obj> tag!");
-    if(lChild2->getType() != XMLNode::eString)
-      throw Beagle_IOExceptionNodeM((*lChild2), "needed a float value in the <Obj> tag!");
-    push_back(str2dbl(lChild2->getValue()));  
+  std::string lValid = inNode->getTagAttribute("valid");
+  if(lValid.empty() || (lValid == "yes")) {
+    std::string lType = inNode->getTagAttribute("type");
+    if(lType != "multiobj")
+      throw Beagle_IOExceptionNodeM((*inNode), "fitness type mismatch!");
+
+    clear();
+    for(XMLNode::Handle lChild=inNode->getFirstChild();
+        lChild!=NULL; lChild=lChild->getNextSibling()) {
+      if((lChild->getType() != XMLNode::eTag) || (lChild->getTagName() != "Obj")) continue;
+      XMLNode::Handle lChild2 = lChild->getFirstChild();
+      if(lChild2 == NULL)
+        throw Beagle_IOExceptionNodeM((*lChild), "needed a float value in the <Obj> tag!");
+      if(lChild2->getType() != XMLNode::eString)
+        throw Beagle_IOExceptionNodeM((*lChild2), "needed a float value in the <Obj> tag!");
+      push_back(str2dbl(lChild2->getValue()));  
+    }
+    setValid();
   }
+  else if(lValid == "no") setInvalid();
+  else throw Beagle_IOExceptionNodeM((*inNode), "bad fitness validity value!");
 }
 
 
@@ -164,12 +167,15 @@ void FitnessMultiObj::write(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Fitness");
   ioStreamer.insertAttribute("type", "multiobj");
-  ioStreamer.insertAttribute("size", uint2str(size()));
-  for(size_type i=0; i<size(); ++i) {
-    ioStreamer.openTag("Obj", false);
-    ioStreamer.insertFloat((*this)[i]);
-    ioStreamer.closeTag(false);
+  if(isValid()) {
+    ioStreamer.insertAttribute("size", uint2str(size()));
+    for(size_type i=0; i<size(); ++i) {
+      ioStreamer.openTag("Obj", false);
+      ioStreamer.insertFloat((*this)[i]);
+      ioStreamer.closeTag(false);
+    }
   }
+  else ioStreamer.insertAttribute("valid", "no"); 
   ioStreamer.closeTag(false);
 }
 

@@ -13,6 +13,9 @@
 # PARTICULAR PURPOSE.
 
 @SET_MAKE@
+
+# pch:
+# 	cd beagle/include/beagle && $(MAKE) $(AM_MAKEFLAGS) pch
 SHELL = @SHELL@
 
 srcdir = @srcdir@
@@ -88,11 +91,13 @@ VERSION = @VERSION@
 am__include = @am__include@
 am__quote = @am__quote@
 install_sh = @install_sh@
+
 AUTOMAKE_OPTIONS = dist-zip
 SUBDIRS = beagle
 EXTRA_DIST = \
 bootstrap \
 beagle.doxygen \
+beagle.xsd \
 Makefile.cvs \
 BCB/beagle.bpf \
 BCB/beagle.bpg \

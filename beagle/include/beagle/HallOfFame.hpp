@@ -29,8 +29,8 @@
  *  \brief  Definition of the class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/03/31 21:14:57 $
  */
 
 #ifndef Beagle_HallOfFame_hpp
@@ -103,7 +103,8 @@ public:
   virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
           void resize(std::vector<HallOfFame::Member>::size_type inNewSize);
           void resize(std::vector<HallOfFame::Member>::size_type inNewSize,
-                      const HallOfFame::Member& inModel);              
+                      const HallOfFame::Member& inModel);
+          void sort();         
   virtual bool updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
   virtual bool updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual,
                                     Context& ioContext);

@@ -29,19 +29,16 @@
  *  \brief  Source code of class XMLNode.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/04/08 14:49:34 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <stdexcept>
 #include <fstream>
 #include <sstream>
-
-#include "beagle/Tokenizer.hpp"
-#include "beagle/XMLNode.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/IOException.hpp"
+#include <queue>
 
 using namespace Beagle;
 
@@ -71,6 +68,28 @@ XMLNode::XMLNode(const XMLNode& inNode) :
 
 
 /*!
+ *  \brief Destruct a XML node.
+ */
+XMLNode::~XMLNode()
+{
+  Handle lIter = mChild;
+  mChild = NULL;
+  while((lIter!=NULL) && (lIter->getRefCounter()==1)) {
+    Handle lTmp = lIter;
+    lIter = lIter->mChild;
+    lTmp->mChild = NULL;
+  }
+  lIter = mSibling;
+  mSibling = NULL;
+  while((lIter!=NULL) && (lIter->getRefCounter()==1)) {
+    Handle lTmp = lIter;
+    lIter = lIter->mSibling;
+    lTmp->mSibling = NULL;
+  }
+}
+
+
+/*!
  *  \brief Node assignment by deep copy of a subtree.
  *  \param inNode Subtree to deep copy.
  */
@@ -87,15 +106,130 @@ XMLNode& XMLNode::operator=(const XMLNode& inNode)
 
 
 /*!
+ *  \brief Breadth first search a node with given type and value in actual node subtree.
+ *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Christian Gagne <cgagne@gel.ulaval.ca>
+ *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
+ *  \param inValue Value of node to find in subtree.
+ *  \param inType Type of node to find in subtree.
+ *  \return Handle to XML node find with given specification, NULL handle if no node found.
+ */
+PointerT<XMLNode,Object::Handle> XMLNode::find(std::string inValue, XMLNode::Type inType) const
+{
+  std::queue<XMLNode::Handle> lQueue;
+  lQueue.push(XMLNode::Handle(this));
+  return XMLNode::find(lQueue, inValue, inType);
+}
+
+
+/*!
+ *  \brief Breadth first search a node with given type and value in actual node subtree.
+ *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *  \author Christian Gagne <cgagne@gel.ulaval.ca>
+ *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
+ *  \param ioQueue Queue keeping the state of search in tree. Useful to continue search.
+ *  \param inValue Value of node to find in subtree.
+ *  \param inType Type of node to find in subtree.
+ *  \return Handle to XML node find with given specification, NULL handle if no node found.
+ *
+ *  This find function version allows repeated search in XML tree by keeping the
+ *  state of the search into a queue. When you first call this function, you must provide
+ *  a queue with the root node of the subtree to do the search in it (remember that
+ *  the actual method is static). Then, the search can be continued by repeated find calls
+ *  using the same queue instance, until a NULL handle is returned. Here is an example
+ *  on how to use of the actual find method by searching for all the tags named
+ *  "Something" in a given XML tree:
+ *  \code
+      std::queue<XMLNode::Handle> lQueue;
+      lQueue.push(lRootNode);
+      for(XMLNode::Handle lFound=XMLNode::find(lQueue, "Something", XMLNode::eTag);
+          lFound!=NULL; lFound=XMLNode::find(lQueue, "Something", XMLNode::eTag)) {
+        // Process lFound here
+      }
+    \endcode
+ */
+PointerT<XMLNode,Object::Handle>
+XMLNode::find(std::queue< PointerT<XMLNode,Object::Handle> >& ioQueue,
+              std::string inValue,
+              XMLNode::Type inType)
+{
+  while(ioQueue.empty()==false) {
+    XMLNode::Handle lNode = ioQueue.front();
+    for(XMLNode::Handle lChild=lNode->mChild;
+        lChild!=NULL; lChild=lChild->mSibling) ioQueue.push(lChild);
+    ioQueue.pop();
+    if((lNode->mType==inType) && (lNode->mValue==inValue)) return lNode;
+  }
+  return XMLNode::Handle(NULL);
+}
+
+
+/*!
  *  \brief Get the value of an attribute.
  *  \param inName Name of the attribute to get the value.
- *  \return Value of attribute \c inName, or empty string if attribute does not exist.
- *  \warning Valid only fBeagle_XMLNode_hppor tag nodes (\see XMLNode::getType).
+ *  \return Value of attribute inName, or empty string if attribute does not exist.
+ *  \warning Valid only for tag nodes (\see XMLNode::getType).
  */
-std::string XMLNode::getTagAttribute(const std::string& inName) const
+std::string XMLNode::getTagAttribute(std::string inName) const
 {
   std::map<std::string,std::string>::const_iterator lAttr = mAttributes.find(inName);
   return (lAttr != mAttributes.end() ? (*lAttr).second : std::string(""));
+}
+
+
+/*!
+ *  \brief Insert node inChild as first child of this node.
+ *  \param inChild New first child to this node.
+ */
+void XMLNode::insertFirstChild(PointerT<XMLNode,Object::Handle> inChild)
+{
+   if(inChild == NULL) throw Beagle_RunTimeExceptionM("Cannot insert null node!");
+   // search for last sibling of inChild
+   XMLNode::Handle lNode;
+   for(lNode=inChild; lNode->mSibling != NULL; lNode=lNode->mSibling);
+   // attach new child
+   lNode->mSibling = mChild;
+   mChild = inChild;
+}
+
+
+/*!
+ *  \brief Insert node inSibling as next sibling of this node.
+ *  \param inSibling New first sibling to this node.
+ */
+void XMLNode::insertNextSibling(PointerT<XMLNode,Object::Handle> inSibling)
+{
+   if(inSibling == NULL) throw Beagle_RunTimeExceptionM("Cannot insert null node!");
+   // search for last sibling of inSibling
+   XMLNode::Handle lNode;
+   for(lNode=inSibling; lNode->mSibling != NULL; lNode=lNode->mSibling);
+   // attach new sibling
+   lNode->mSibling = mSibling;
+   mSibling = inSibling;
+}
+
+
+/*!
+ *  \brief Remove and delete the first child of this node.
+ */
+void XMLNode::removeFirstChild()
+{
+   if(mChild == NULL) throw Beagle_RunTimeExceptionM("Cannot remove null node!");
+   XMLNode::Handle lNode = mChild;
+   mChild = lNode->mSibling;
+   lNode->mSibling = NULL;
+}
+
+
+/*!
+ *  \brief Remove and delete the next sibling of this node.
+ */
+void XMLNode::removeNextSibling()
+{
+   if(mSibling == NULL) throw Beagle_RunTimeExceptionM("Cannot remove null node!");
+   XMLNode::Handle lNode = mSibling;
+   mSibling = lNode->mSibling;
+   lNode->mSibling = NULL;
 }
 
 
@@ -266,6 +400,47 @@ void XMLNode::parseStartTag(Tokenizer& inTokenizer, std::string& outToken)
   }
 }
 
+
+/*!
+ *  \brief Set attribute inName with value inValue.
+ *  \param inName Name of attribute to set value.
+ *  \param inValue Value of attribute.
+ */
+void XMLNode::setTagAttribute(std::string inName, std::string inValue)
+{
+   mAttributes[inName] = inValue;
+}
+
+
+/*!
+ *  \brief Set the tag name; valid only for tag nodes (see XMLNode::setType).
+ *  \param inName New name of tag.
+ */
+void XMLNode::setTagName(std::string inName)
+{
+   if(mType != eTag) throw Beagle_RunTimeExceptionM("Invalid node type!");
+   mValue = inName;
+}
+
+
+/*!
+ *  \brief Set the node type (see enum Type).
+ *  \param inType New type of node.
+ */
+void XMLNode::setType(Type inType)
+{
+   mType = inType;
+}
+
+
+/*!
+ *  \brief Set node value (same as XMLNode::setTagName for tag nodes).
+ *  \param inValue Set new value of node.
+ */
+void XMLNode::setValue(std::string inValue)
+{
+   mValue = inValue;
+}
 
 
 /*!

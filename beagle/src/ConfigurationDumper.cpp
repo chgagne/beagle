@@ -29,29 +29,16 @@
  *  \brief  Source code of class ConfigurationDumper.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 19:50:47 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
 #include <fstream>
-
-#include "beagle/config.hpp"
-#include "beagle/macros.hpp"
-#include "beagle/ConfigurationDumper.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Evolver.hpp"
-#include "beagle/Register.hpp"
-#include "beagle/castObjectT.hpp"
-#include "beagle/IsEqualMapPairPredicate.hpp"
-#include "beagle/IsLessMapPairPredicate.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/RunTimeException.hpp"
 
 using namespace Beagle;
 
@@ -75,13 +62,17 @@ ConfigurationDumper::ConfigurationDumper(System& inSystem, Evolver& inEvolver, s
  */
 void ConfigurationDumper::read(XMLNode::Handle& inNode)
 {
-  if(inNode == NULL)
-    throw Beagle_RunTimeExceptionM("The configuration dump filename must be specified!");
+  if(inNode == NULL) return;
   if(inNode->getType() != XMLNode::eString)
     throw Beagle_IOExceptionNodeM(*inNode, "not a string with a filename");
   getWrappedValue() = inNode->getValue();
-  if((getWrappedValue().empty() == true) || (getWrappedValue().size() == 0))
-    throw Beagle_RunTimeExceptionM("The configuration dump filename must be specified!");
+  if(getWrappedValue().empty()) return;
+
+  std::string lFilenameBak = getWrappedValue() + "~";
+  std::remove(lFilenameBak.c_str());
+  std::rename(getWrappedValue().c_str(), lFilenameBak.c_str());
+  mSystem.getRegister().deleteEntry("ec.conf.dump");
+  mSystem.getRegister().deleteEntry("ec.conf.file");
   std::ofstream lOFStream(getWrappedValue().c_str());
   std::cerr << "A typical configuration file named \"";
   std::cerr << getWrappedValue() << "\" is created." << std::endl << std::flush;

@@ -29,14 +29,16 @@
  *  \brief  Implementation of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:59 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/07 18:44:48 $
  */
+
+#include "beagle/GP.hpp"
+#include "SpambaseEvalOp.hpp"
 
 #include <cmath>
 #include <fstream>
 #include <algorithm>
-#include "SpambaseEvalOp.hpp"
 
 using namespace Beagle;
 

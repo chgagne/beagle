@@ -29,19 +29,15 @@
  *  \brief  Implementation of class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
-   
+
+#include "beagle/Beagle.hpp"
+
+#include <cstdio>
 #include <iomanip>
 #include <fstream>
-
-#include "beagle/config.hpp"
-#include "beagle/macros.hpp"
-#include "beagle/LoggerXML.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Register.hpp" 
-#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -50,7 +46,8 @@ using namespace Beagle;
  */
 LoggerXML::LoggerXML() :
   mActualFileName(""),
-  mLogOutStream(NULL)
+  mLogOutStream(NULL),
+  mTerminated(false)
 { }
 
 
@@ -68,23 +65,7 @@ LoggerXML::LoggerXML(const LoggerXML& inLoggerXML)
  */
 LoggerXML::~LoggerXML()
 {
-  if(mStreamerFile != NULL) {
-    mStreamerFile->closeTag();
-    mStreamerFile->closeTag();
-    *mLogOutStream << std::endl;
-    mStreamerFile = NULL;
-  }
-  if(mStreamerConsole != NULL) {
-    mStreamerConsole->closeTag();
-    mStreamerConsole->closeTag();
-    std::cout << std::endl;
-    mStreamerConsole = NULL;
-  }
-  if(mLogOutStream) {
-    mLogOutStream->close();
-    delete mLogOutStream;
-    mLogOutStream = NULL;
-  }
+  terminate();
 }
 
 
@@ -190,6 +171,9 @@ void LoggerXML::outputMessage(unsigned int inLevel,
                               std::string inClass,
                               std::string inMessage)
 {
+  if(mTerminated)
+    throw Beagle_RunTimeExceptionM("Can't log in a terminated XML logger!");
+  
   if(mActualFileName != mLogFileName->getWrappedValue()) {
     mActualFileName = mLogFileName->getWrappedValue();
     if(mStreamerFile != NULL) {
@@ -204,6 +188,9 @@ void LoggerXML::outputMessage(unsigned int inLevel,
       mLogOutStream = NULL;
     }
     if(mLogFileName->getWrappedValue().empty() == false) {
+      std::string lFilenameBak = mLogFileName->getWrappedValue() + "~";
+      std::remove(lFilenameBak.c_str());
+      std::rename(mLogFileName->getWrappedValue().c_str(), lFilenameBak.c_str());
       mLogOutStream = new std::ofstream(mLogFileName->getWrappedValue().c_str());
       mStreamerFile = new XMLStreamer(*mLogOutStream);
       mStreamerFile->insertHeader();
@@ -257,6 +244,9 @@ void LoggerXML::outputObject(unsigned int inLevel,
                              std::string inClass,
                              const Object& inObject)
 {
+  if(mTerminated)
+    throw Beagle_RunTimeExceptionM("Can't log in a terminated XML logger!");
+  
   if(mActualFileName != mLogFileName->getWrappedValue()) {
     mActualFileName = mLogFileName->getWrappedValue();
     if(mStreamerFile != NULL) {
@@ -271,6 +261,9 @@ void LoggerXML::outputObject(unsigned int inLevel,
       mLogOutStream = NULL;
     }
     if(mLogFileName->getWrappedValue().empty() == false) {
+      std::string lFilenameBak = mLogFileName->getWrappedValue() + "~";
+      std::remove(lFilenameBak.c_str());
+      std::rename(mLogFileName->getWrappedValue().c_str(), lFilenameBak.c_str());
       mLogOutStream = new std::ofstream(mLogFileName->getWrappedValue().c_str());
       mStreamerFile = new XMLStreamer(*mLogOutStream);
       mStreamerFile->insertHeader();
@@ -308,6 +301,34 @@ void LoggerXML::outputObject(unsigned int inLevel,
     mStreamerConsole->closeTag();
     std::cout << std::endl;
     mStreamerConsole = NULL;
+  }
+}
+
+
+/*!
+ *  \brief Terminate XML logger operations.
+ */
+void LoggerXML::terminate()
+{
+  if(mTerminated == false) {
+    mTerminated = true;
+    if(mStreamerFile != NULL) {
+      mStreamerFile->closeTag();
+      mStreamerFile->closeTag();
+      *mLogOutStream << std::endl;
+      mStreamerFile = NULL;
+    }
+    if(mStreamerConsole != NULL) {
+      mStreamerConsole->closeTag();
+      mStreamerConsole->closeTag();
+      std::cout << std::endl;
+      mStreamerConsole = NULL;
+    }
+    if(mLogOutStream) {
+      mLogOutStream->close();
+      delete mLogOutStream;
+      mLogOutStream = NULL;
+    }
   }
 }
 

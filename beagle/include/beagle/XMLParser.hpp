@@ -29,8 +29,8 @@
  *  \brief  Definition of class XMLParser.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/06 20:05:50 $
  */
 
 /*!
@@ -149,9 +149,10 @@ public:
           
            XMLParser() { }
   virtual ~XMLParser() { }
-    
-  void parse(const std::string& inFileName);
-  void parse(std::istream& inStream, const std::string& inName="");
+
+  XMLNode::Handle getRootTagNode() const;
+  void            parse(const std::string& inFileName);
+  void            parse(std::istream& inStream, const std::string& inName="");
 
   /*!
    *  \return Parse tree root node.

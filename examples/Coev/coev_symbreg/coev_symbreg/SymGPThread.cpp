@@ -29,25 +29,23 @@
  *  \brief  Implementation of the class SymGPThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/07 18:44:35 $
  */
 
+#include "beagle/Coev.hpp"
+#include "CoSymEvalOp.hpp"
+#include "TrainSetEvalOp.hpp"
+#include "TrainSetThread.hpp"
+#include "SymGPEvalOp.hpp"
+#include "SymGPThread.hpp"
+
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <numeric>
-
-#include "Threading/Threading.hpp"
-
-#include "beagle/Beagle.hpp"
-#include "beagle/GA.hpp"
-#include "beagle/GP.hpp"
-#include "beagle/Coev.hpp"
-
-#include "SymGPThread.hpp"
-#include "SymGPEvalOp.hpp"
 
 using namespace Beagle;
 

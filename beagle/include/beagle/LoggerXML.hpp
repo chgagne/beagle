@@ -29,8 +29,8 @@
  *  \brief  Definition of the class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/03/31 19:09:39 $
  */
  
 #ifndef Beagle_LoggerXML_hpp
@@ -73,6 +73,8 @@ public:
                             std::string inType,
                             std::string inClass,
                             const Object& inObject);
+  virtual void terminate();
+                            
   
 protected:
   String::Handle      mLogFileName;     //!< File name to log output into.
@@ -84,7 +86,8 @@ protected:
   XMLStreamer::Handle mStreamerFile;    //!< Streamer used to output messages in file.
   std::ofstream*      mLogOutStream;    //!< Pointer to stream to log output.
   XMLStreamer::Handle mStreamerConsole; //!< Streamer used to output messages at standard output.
-
+  bool                mTerminated;      //!< Flag whether logger is terminated or not.
+  
 public:
   LoggerXML(const LoggerXML& inLoggerXML);              // Copy constructor prohibited!
   LoggerXML& operator=(const LoggerXML& inLoggerXML);   // operator= prohibited!

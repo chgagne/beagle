@@ -29,20 +29,18 @@
  *  \brief  Implementation of the main routine for the iterated prisoner's dilemma problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/07 18:44:37 $
  */
+
+#include "beagle/Coev.hpp"
+#include "IPDThread.hpp"
 
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <numeric>
-
-#include "Threading/Threading.hpp"
-#include "beagle/GA.hpp"
-#include "beagle/Coev.hpp"
-#include "IPDThread.hpp"
 
 using namespace std;
 using namespace Beagle;

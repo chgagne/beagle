@@ -29,20 +29,14 @@
  *  \brief  Source code of class GP::StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
+
+#include "beagle/GP.hpp"
 
 #include <cmath>
 #include <sstream>
- 
-#include "beagle/GP/StatsCalcFitnessSimpleOp.hpp"
-#include "beagle/GP/Individual.hpp"
-#include "beagle/GP/Deme.hpp"
-#include "beagle/FitnessSimple.hpp"
-#include "beagle/Stats.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 

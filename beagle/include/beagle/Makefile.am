@@ -1,3 +1,12 @@
+## Stuff for precompiled headers (to come with gcc 3.4).
+# INCLUDES = -I$(top_srcdir)/beagle/include
+# pch: $(HEADERS)
+# 	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) -x c++-header $(CXXFLAGS) Beagle.hpp -o Beagle.hpp.gch;
+# install-data-hook:
+# 	if test -f Beagle.hpp.gch; then $(INSTALL_DATA) Beagle.hpp.gch $(DESTDIR)$(includedir)/Beagle.hpp.gch; fi;
+# clean-generic:
+# 	if test -f Beagle.hpp.gch; then rm -f Beagle.hpp.gch; fi;
+
 beagledir = $(includedir)/beagle
 EXTRA_DIST = config.hpp.msvcpp
 nodist_beagle_HEADERS = config.hpp
@@ -21,6 +30,7 @@ Container.hpp \
 ContainerT.hpp \
 Context.hpp \
 CrossoverOp.hpp \
+DecimateOp.hpp \
 Deme.hpp \
 DemeAlloc.hpp \
 DemeAllocT.hpp \
@@ -69,6 +79,7 @@ ObjectException.hpp \
 Object.hpp \
 Operator.hpp \
 OperatorMap.hpp \
+OversizeOp.hpp \
 ParetoFrontHOF.hpp \
 ParetoFrontCalculateOp.hpp \
 Pointer.hpp \

@@ -29,12 +29,14 @@
  *  \brief  Implementation of the class MaxFctFloatEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/07 18:44:41 $
  */
 
-#include <cmath>
+#include "beagle/GA.hpp"
 #include "MaxFctFloatEvalOp.hpp"
+
+#include <cmath>
 
 using namespace Beagle;
 

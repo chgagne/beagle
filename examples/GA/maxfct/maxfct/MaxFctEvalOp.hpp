@@ -29,8 +29,8 @@
  *  \brief  Definition of the type MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:52:19 $
  */
 
 /*!
@@ -56,7 +56,6 @@
 #define MaxFctEvalOp_hpp
 
 #include <vector>
-#include "beagle/Beagle.hpp"
 #include "beagle/GA.hpp"
 
 

@@ -29,18 +29,14 @@
  *  \brief  Source code of class StatsCalcFitnessMultiObjOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cmath>
 #include <sstream>
-
-#include "beagle/StatsCalcFitnessMultiObjOp.hpp"
-#include "beagle/FitnessMultiObj.hpp"
-#include "beagle/Stats.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 

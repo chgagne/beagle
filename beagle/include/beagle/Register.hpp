@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 19:50:46 $
  */
 
 #ifndef Beagle_Register_hpp
@@ -102,6 +102,7 @@ public:
   virtual void       parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv);
   virtual void       read(XMLNode::Handle& inNode);
   virtual void       readParametersFile(std::string inFileName, System& ioSystem);
+  virtual void       readWithSystem(XMLNode::Handle& inNode, System& ioSystem);
   virtual void       write(XMLStreamer& ioStreamer) const;
   
   /*!

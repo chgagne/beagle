@@ -29,13 +29,13 @@
  *  \brief  Implementation of the class KnapsackEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/07 18:44:38 $
  */
 
-#include <cmath>
-#include "beagle/FitnessMultiObj.hpp"
+#include "beagle/GA.hpp"
 #include "KnapsackEvalOp.hpp"
+#include <cmath>
 
 using namespace Beagle;
 

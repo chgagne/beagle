@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::EvolverFloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/21 18:07:26 $
  */
  
 #ifndef Beagle_GA_EvolverFloatVector_hpp
@@ -74,15 +74,10 @@ public:
   typedef ContainerT<EvolverFloatVector,Beagle::Evolver::Bag>
           Bag;
 
-  explicit EvolverFloatVector(Beagle::EvaluationOp::Handle inEvalOp,
-                              const IntegerVector& inFloatVectorSize);
+  explicit EvolverFloatVector(IntegerVector inInitSize=IntegerVector(1,1));
+  explicit EvolverFloatVector(EvaluationOp::Handle inEvalOp,
+                              IntegerVector inInitSize=IntegerVector(1,1));
   virtual ~EvolverFloatVector() { }
-
-protected:
-  void build(Beagle::EvaluationOp::Handle inEvalOp, const IntegerVector& inFloatVectorSize);
-
-private:
-  EvolverFloatVector() { }  //!< Prohibited constructor!
 
 };
 

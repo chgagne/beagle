@@ -29,22 +29,15 @@
  *  \brief  Source code of class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cfloat>
 #include <float.h>     // To get FLT_MAX on Borland C++ Builder
 #include <algorithm>
-
-#include "beagle/NSGA2Op.hpp"
-#include "beagle/BreederOp.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/IsMorePointerPredicate.hpp"
-#include "beagle/AssertException.hpp"
-#include "beagle/ValidationException.hpp"
 
 using namespace Beagle;
 

@@ -29,16 +29,11 @@
  *  \brief  Implementation of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
 
-#include "beagle/GP/Primitive.hpp"
-#include "beagle/GP/PrimitiveInline.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/ObjectException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
+#include "beagle/GP.hpp"
 
 using namespace Beagle;
 

@@ -29,21 +29,13 @@
  *  \brief  Source code of class GP::InitGrowConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
 
+#include "beagle/GP.hpp"
+
 #include <sstream>
-
-#include "beagle/GP/InitGrowConstrainedOp.hpp"
-#include "beagle/InternalException.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/GP/Tree.hpp"
-#include "beagle/GP/Individual.hpp"
-#include "beagle/GP/Context.hpp"
-
 
 using namespace Beagle;
 

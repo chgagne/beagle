@@ -29,20 +29,16 @@
  *  \brief  Source code of class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cmath>
 #include <cfloat>
 #include <float.h>    // To get FLT_MAX on Borland C++ Builder
 #include <algorithm>
-
-#include "beagle/config.hpp"
-#include "beagle/macros.hpp"
-#include "beagle/Fitness.hpp"
-#include "beagle/FitnessSimple.hpp"
-#include "beagle/FitnessSimpleMin.hpp"
 
 using namespace Beagle;
 

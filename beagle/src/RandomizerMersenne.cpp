@@ -75,13 +75,13 @@
  *  \author Takuji Nishimura
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include <ctime>
+#include "beagle/Beagle.hpp"
 
-#include "beagle/RandomizerMersenne.hpp"
+#include <ctime>
 
 using namespace Beagle;
 

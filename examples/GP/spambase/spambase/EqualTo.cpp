@@ -29,13 +29,15 @@
  *  \brief  Implementation of the class EqualTo.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:59 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/07 18:44:48 $
  */
+
+#include "beagle/GP.hpp"
+#include "EqualTo.hpp"
 
 #include <cmath>
 #include <fstream>
-#include "EqualTo.hpp"
 
 using namespace Beagle;
 

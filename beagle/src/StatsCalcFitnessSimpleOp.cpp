@@ -29,19 +29,16 @@
  *  \brief  Source code of class StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cmath>
 #include <sstream>
- 
-#include "beagle/StatsCalcFitnessSimpleOp.hpp"
-#include "beagle/FitnessSimple.hpp"
-#include "beagle/Stats.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/XMLStreamer.hpp"
 
+using namespace std;
 using namespace Beagle;
 
 

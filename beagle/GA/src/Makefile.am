@@ -3,6 +3,7 @@ INCLUDES                = -I$(top_srcdir)/beagle/include -I$(top_srcdir)/beagle/
 libbeagle_GA_la_LDFLAGS = -release @VERSION@
 libbeagle_GA_la_SOURCES = \
 BitString.cpp \
+CrossoverBlendESVecOp.cpp \
 CrossoverBlendFltVecOp.cpp \
 ESVector.cpp \
 EvolverBitString.cpp \

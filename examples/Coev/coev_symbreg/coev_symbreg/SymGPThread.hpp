@@ -29,8 +29,8 @@
  *  \brief  Declaration of the class SymGPThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:52:00 $
  */
 
 #ifndef SymGPThread_hpp
@@ -39,8 +39,6 @@
 #include <vector>
 
 #include "Threading/Threading.hpp"
-
-#include "beagle/Beagle.hpp"
 #include "beagle/GA.hpp"
 #include "beagle/GP.hpp"
 #include "beagle/Coev.hpp"

@@ -29,15 +29,11 @@
  *  \brief  Source code of class SelectRouletteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
  
-#include "beagle/SelectRouletteOp.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/FitnessSimple.hpp"
+#include "beagle/Beagle.hpp"
 
 using namespace Beagle;
 

@@ -29,19 +29,17 @@
  *  \brief  Source code of class MilestoneReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 19:50:47 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <fstream>
 
-#include "beagle/MilestoneReadOp.hpp"
-#include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/Vivarium.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Context.hpp"
+#ifdef BEAGLE_HAVE_LIBZ
+#include "gzstream.h"
+#endif // BEAGLE_HAVE_LIBZ
 
 using namespace Beagle;
 
@@ -110,11 +108,16 @@ void MilestoneReadOp::operate(Deme& ioDeme, Context& ioContext)
  *  \throw IOException If a read error occured.
  */
 void MilestoneReadOp::readMilestone(std::string inFilename, Context& ioContext)
-{
-  std::ifstream lIFStream(inFilename.c_str());
-  XMLParser lParser;  
+{ 
+  XMLParser lParser;
   try {
+#ifdef BEAGLE_HAVE_LIBZ
+    igzstream lIGZStream(inFilename.c_str());
+    lParser.parse(lIGZStream, inFilename.c_str());
+#else // BEAGLE_HAVE_LIBZ
+    std::ifstream lIFStream(inFilename.c_str());
     lParser.parse(lIFStream, inFilename.c_str());
+#endif // BEAGLE_HAVE_LIBZ
   } catch(IOException& inExcept) {
     std::ostringstream lOSS;
     lOSS << "the evolution milestone file given is invalid: " << inExcept.what();
@@ -159,7 +162,7 @@ void MilestoneReadOp::readMilestone(std::string inFilename, Context& ioContext)
               "milestone", "Beagle::MilestoneReadOp",
               "Reading register part of milestone"
             );
-            ioContext.getSystem().getRegister().read(lChild);
+            ioContext.getSystem().getRegister().readWithSystem(lChild, ioContext.getSystem());
           }
           else if(lChild->getTagName() == "Vivarium") {
             Beagle_LogTraceM(

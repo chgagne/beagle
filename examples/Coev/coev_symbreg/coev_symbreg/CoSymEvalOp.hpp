@@ -29,8 +29,8 @@
  *  \brief  Declaration of the class CoSymEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.7 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/04/05 03:52:00 $
  */
 
 /*!
@@ -77,7 +77,6 @@
 #define CoSymEvalOp_hpp
 
 #include <vector>
-#include "beagle/Beagle.hpp"
 #include "beagle/GA.hpp"
 #include "beagle/GP.hpp"
 #include "beagle/Coev.hpp"

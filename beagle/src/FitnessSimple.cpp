@@ -29,24 +29,15 @@
  *  \brief  Source code of class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cmath>
 #include <cfloat>
 #include <algorithm>
-
-#include "beagle/config.hpp"
-#include "beagle/macros.hpp"
-#include "beagle/Fitness.hpp"
-#include "beagle/FitnessSimple.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/castObjectT.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -107,16 +98,22 @@ void FitnessSimple::read(XMLNode::Handle& inNode)
   if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Fitness"))
     throw Beagle_IOExceptionNodeM(*inNode, "tag <Fitness> expected!");
 
-  std::string lType = inNode->getTagAttribute("type");
-  if(lType != "simple")
-    throw Beagle_IOExceptionNodeM((*inNode), "fitness type mismatch!");
-  
-  XMLNode::Handle lChild = inNode->getFirstChild();
-  if(lChild == NULL)
-    throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
-  if(lChild->getType() != XMLNode::eString)
-    throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
-  mFitness = str2dbl(lChild->getValue());
+  std::string lValid = inNode->getTagAttribute("valid");
+  if(lValid.empty() || (lValid == "yes")) {
+    std::string lType = inNode->getTagAttribute("type");
+    if(lType != "simple")
+      throw Beagle_IOExceptionNodeM((*inNode), "fitness type mismatch!");
+
+    XMLNode::Handle lChild = inNode->getFirstChild();
+    if(lChild == NULL)
+      throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
+    if(lChild->getType() != XMLNode::eString)
+      throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
+    mFitness = str2dbl(lChild->getValue());
+    setValid();
+  }
+  else if(lValid == "no") setInvalid();
+  else throw Beagle_IOExceptionNodeM((*inNode), "bad fitness validity value!");
 }
 
 
@@ -140,7 +137,8 @@ void FitnessSimple::write(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Fitness");
   ioStreamer.insertAttribute("type", "simple");
-  ioStreamer.insertFloat(mFitness);
+  if(isValid()) ioStreamer.insertFloat(mFitness);
+  else ioStreamer.insertAttribute("valid", "no");
   ioStreamer.closeTag(false);
 }
 

@@ -29,18 +29,18 @@
  *  \brief  Implementation of the main routine for the Knapsack problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/07 18:44:38 $
  */
+
+#include "beagle/GA.hpp"
+#include "KnapsackEvalOp.hpp"
 
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <numeric>
-
-#include "beagle/GA.hpp"
-#include "KnapsackEvalOp.hpp"
 
 using namespace std;
 using namespace Beagle;

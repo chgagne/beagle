@@ -93,6 +93,7 @@ INCLUDES = -I$(top_srcdir)/beagle/include -I$(top_srcdir)/beagle/GA/include
 libbeagle_GA_la_LDFLAGS = -release @VERSION@
 libbeagle_GA_la_SOURCES = \
 BitString.cpp \
+CrossoverBlendESVecOp.cpp \
 CrossoverBlendFltVecOp.cpp \
 ESVector.cpp \
 EvolverBitString.cpp \
@@ -113,11 +114,12 @@ CONFIG_CLEAN_FILES =
 LTLIBRARIES = $(lib_LTLIBRARIES)
 
 libbeagle_GA_la_LIBADD =
-am_libbeagle_GA_la_OBJECTS = BitString.lo CrossoverBlendFltVecOp.lo \
-	ESVector.lo EvolverBitString.lo EvolverES.lo \
-	EvolverFloatVector.lo FloatVector.lo InitBitStrOp.lo \
-	InitESVecOp.lo InitFltVecOp.lo MutationESVecOp.lo \
-	MutationFlipBitStrOp.lo MutationGaussianFltVecOp.lo
+am_libbeagle_GA_la_OBJECTS = BitString.lo CrossoverBlendESVecOp.lo \
+	CrossoverBlendFltVecOp.lo ESVector.lo EvolverBitString.lo \
+	EvolverES.lo EvolverFloatVector.lo FloatVector.lo \
+	InitBitStrOp.lo InitESVecOp.lo InitFltVecOp.lo \
+	MutationESVecOp.lo MutationFlipBitStrOp.lo \
+	MutationGaussianFltVecOp.lo
 libbeagle_GA_la_OBJECTS = $(am_libbeagle_GA_la_OBJECTS)
 
 DEFS = @DEFS@
@@ -128,6 +130,7 @@ LIBS = @LIBS@
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__depfiles_maybe = depfiles
 @AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/BitString.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/CrossoverBlendESVecOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/CrossoverBlendFltVecOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ESVector.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/EvolverBitString.Plo \
@@ -200,6 +203,7 @@ distclean-compile:
 	-rm -f *.tab.c
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/BitString.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CrossoverBlendESVecOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CrossoverBlendFltVecOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ESVector.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvolverBitString.Plo@am__quote@

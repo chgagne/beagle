@@ -1,6 +1,6 @@
 /*
  *  Mutex.hpp
- *  Copyright (C) 2001-2004 by Marc Parizeau
+ *  Copyright (C) 2001-2003 by Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -31,37 +31,31 @@
 
 namespace Threading {
 
-/*!
- *  \brief Mutual exclusion for thread synchronization.
- *  \author Marc Parizeau
- *  \ingroup Threading
- *
- *  This class incapsulates a mutex with classic Mutex::lock, Mutex::unlock, and Mutex::tryLock 
- *  methods. A thread that already has acquired the mutex should not lock it again because this could 
- *  lead to a deadlock. A thread should only unlock a mutex that is has lock previously. Otherwise the
- *  behavior of the mutex is undetermined (OS specific).
- */
-class Mutex {
-public:
-  Mutex(void);
-  ~Mutex(void);
-   
-  void lock(void) const;
-  bool tryLock(void) const;
-  void unlock(void) const;
-   
-protected:
-  void* mMutex; //!< Opaque structure of native mutex
+   /*! \brief Mutual exclusion for thread synchronization.
+   \author Marc Parizeau
 
-  friend class Condition;
+   This class incapsulates a mutex with classic Mutex::lock, Mutex::unlock, and Mutex::tryLock methods. A thread that already has acquired the mutex should not lock it again because this could lead to a deadlock. A thread should only unlock a mutex that is has lock previously. Otherwise the behavior of the mutex is undetermined (OS specific). 
+   */
+   class Mutex
+   {
+   public:
+      Mutex(void);
+      ~Mutex(void);
+   
+      void lock(void) const;
+      bool tryLock(void) const;
+      void unlock(void) const;
+   
+   protected:
+      void* mMutex; //!< Opaque structure of native mutex
 
-private:
-  //! restrict (disable) copy constructor.
-  Mutex(const Mutex&);
-  //! restrict (disable) assignment operator.
-  void operator=(const Mutex&);
+   private:
+      //! restrict (disable) copy constructor.
+      Mutex(const Mutex&);
+      //! restrict (disable) assignment operator.
+      void operator=(const Mutex&);
       
-};
+   };
 
 } // end of Threading namespace
 

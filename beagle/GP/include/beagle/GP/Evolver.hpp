@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/21 18:07:26 $
  */
 
 /*!
@@ -80,14 +80,9 @@ public:
   typedef ContainerT<Evolver,Beagle::Evolver::Bag>
           Bag;
 
+           Evolver();
   explicit Evolver(Beagle::EvaluationOp::Handle inEvalOp);
   virtual ~Evolver() { }
-
-protected:
-  void build(Beagle::EvaluationOp::Handle inEvalOp);
-
-private:
-  Evolver() { }
 
 };
 

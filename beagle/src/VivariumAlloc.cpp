@@ -29,17 +29,11 @@
  *  \brief  Source code of class VivariumAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include "beagle/VivariumAlloc.hpp"
-#include "beagle/Vivarium.hpp"
-#include "beagle/Deme.hpp"
-#include "beagle/Individual.hpp"
-#include "beagle/BadCastException.hpp"
-#include "beagle/ObjectException.hpp"
-#include "beagle/Stats.hpp"
+#include "beagle/Beagle.hpp"
 
 using namespace Beagle;
 

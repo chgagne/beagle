@@ -29,18 +29,14 @@
  *  \brief  Source code of class GA::MutationFlipBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
+
+#include "beagle/GA.hpp"
 
 #include <algorithm>
 #include <string>
-
-#include "beagle/GA/MutationFlipBitStrOp.hpp"
-#include "beagle/GA/BitString.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/Context.hpp"
 
 using namespace Beagle;
 

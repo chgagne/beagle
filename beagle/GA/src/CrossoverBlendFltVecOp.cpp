@@ -29,18 +29,14 @@
  *  \brief  Source code of class GA::CrossoverBlendFltVec.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/01/15 21:08:56 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:51:57 $
  */
+
+#include "beagle/GA.hpp"
 
 #include <algorithm>
 #include <string>
-
-#include "beagle/GA/CrossoverBlendFltVecOp.hpp"
-#include "beagle/GA/FloatVector.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/Context.hpp"
 
 using namespace Beagle;
 

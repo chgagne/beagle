@@ -29,21 +29,20 @@
  *  \brief  Implementation of the main routine for the symbolic regression problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:59 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/07 18:44:49 $
  */
+
+#include "beagle/GP.hpp"
+#include "SymbRegEvalOp.hpp"
 
 #define _USE_MATH_DEFINES
 #include <cmath>
-
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <numeric>
-
-#include "beagle/GP.hpp"
-#include "SymbRegEvalOp.hpp"
 
 using namespace std;
 using namespace Beagle;

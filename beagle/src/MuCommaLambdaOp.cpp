@@ -29,21 +29,14 @@
  *  \brief  Source code of class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/17 20:38:02 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <cmath>
 #include <algorithm>
-
-#include "beagle/MuCommaLambdaOp.hpp"
-#include "beagle/BreederOp.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/IsMorePointerPredicate.hpp"
-#include "beagle/AssertException.hpp"
-#include "beagle/ValidationException.hpp"
 
 using namespace Beagle;
 

@@ -29,20 +29,16 @@
  *  \brief  Source code of class GA::MutationESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/01/17 20:38:02 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
+
+#include "beagle/GA.hpp"
 
 #include <cfloat>
 #include <cmath>
 #include <algorithm>
 #include <string>
-
-#include "beagle/GA/MutationESVecOp.hpp"
-#include "beagle/GA/ESVector.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/Context.hpp"
 
 using namespace Beagle;
 

@@ -102,6 +102,7 @@ Container.cpp \
 ContainerAllocator.cpp \
 Context.cpp \
 CrossoverOp.cpp \
+DecimateOp.cpp \
 Deme.cpp \
 DemeAlloc.cpp \
 EvaluationOp.cpp \
@@ -137,6 +138,7 @@ NSGA2Op.cpp \
 Object.cpp \
 ObjectException.cpp \
 Operator.cpp \
+OversizeOp.cpp \
 ParetoFrontHOF.cpp \
 ParetoFrontCalculateOp.cpp \
 Randomizer.cpp \
@@ -180,26 +182,27 @@ libbeagle_la_LIBADD =
 am_libbeagle_la_OBJECTS = Allocator.lo AssertException.lo \
 	BadCastException.lo BreederNode.lo BreederOp.lo \
 	ConfigurationDumper.lo Container.lo ContainerAllocator.lo \
-	Context.lo CrossoverOp.lo Deme.lo DemeAlloc.lo EvaluationOp.lo \
-	Evolver.lo Exception.lo Fitness.lo FitnessSimple.lo \
-	FitnessSimpleMin.lo FitnessMultiObj.lo FitnessMultiObjMin.lo \
-	GenerationalOp.lo Genotype.lo HallOfFame.lo IfThenElseOp.lo \
-	Individual.lo IndividualAlloc.lo InitializationOp.lo \
-	IntegerVector.lo InternalException.lo IOException.lo Logger.lo \
-	LoggerXML.lo Map.lo MigrationOp.lo MigrationRandomRingOp.lo \
-	MilestoneReadOp.lo MilestoneWriteOp.lo MuCommaLambdaOp.lo \
-	MuPlusLambdaOp.lo MutationOp.lo NPGA2Op.lo NSGA2Op.lo Object.lo \
-	ObjectException.lo Operator.lo ParetoFrontHOF.lo \
-	ParetoFrontCalculateOp.lo Randomizer.lo RandomizerMersenne.lo \
-	RandomizerNR.lo Register.lo RegisterReadOp.lo \
-	ReplacementStrategyOp.lo RunTimeException.lo SelectionOp.lo \
-	SelectRandomOp.lo SelectRouletteOp.lo SelectTournamentOp.lo \
-	StatsCalculateOp.lo StatsCalcFitnessMultiObjOp.lo \
-	StatsCalcFitnessSimpleOp.lo Stats.lo SteadyStateOp.lo System.lo \
-	TargetedException.lo TerminationOp.lo TermMaxEvalsOp.lo \
-	TermMaxFitnessOp.lo TermMaxGenOp.lo TermMinFitnessOp.lo \
-	Tokenizer.lo ValidationException.lo Vivarium.lo \
-	VivariumAlloc.lo XMLNode.lo XMLParser.lo XMLStreamer.lo
+	Context.lo CrossoverOp.lo DecimateOp.lo Deme.lo DemeAlloc.lo \
+	EvaluationOp.lo Evolver.lo Exception.lo Fitness.lo \
+	FitnessSimple.lo FitnessSimpleMin.lo FitnessMultiObj.lo \
+	FitnessMultiObjMin.lo GenerationalOp.lo Genotype.lo \
+	HallOfFame.lo IfThenElseOp.lo Individual.lo IndividualAlloc.lo \
+	InitializationOp.lo IntegerVector.lo InternalException.lo \
+	IOException.lo Logger.lo LoggerXML.lo Map.lo MigrationOp.lo \
+	MigrationRandomRingOp.lo MilestoneReadOp.lo MilestoneWriteOp.lo \
+	MuCommaLambdaOp.lo MuPlusLambdaOp.lo MutationOp.lo NPGA2Op.lo \
+	NSGA2Op.lo Object.lo ObjectException.lo Operator.lo \
+	OversizeOp.lo ParetoFrontHOF.lo ParetoFrontCalculateOp.lo \
+	Randomizer.lo RandomizerMersenne.lo RandomizerNR.lo Register.lo \
+	RegisterReadOp.lo ReplacementStrategyOp.lo RunTimeException.lo \
+	SelectionOp.lo SelectRandomOp.lo SelectRouletteOp.lo \
+	SelectTournamentOp.lo StatsCalculateOp.lo \
+	StatsCalcFitnessMultiObjOp.lo StatsCalcFitnessSimpleOp.lo \
+	Stats.lo SteadyStateOp.lo System.lo TargetedException.lo \
+	TerminationOp.lo TermMaxEvalsOp.lo TermMaxFitnessOp.lo \
+	TermMaxGenOp.lo TermMinFitnessOp.lo Tokenizer.lo \
+	ValidationException.lo Vivarium.lo VivariumAlloc.lo XMLNode.lo \
+	XMLParser.lo XMLStreamer.lo
 libbeagle_la_OBJECTS = $(am_libbeagle_la_OBJECTS)
 
 DEFS = @DEFS@
@@ -218,7 +221,8 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/Container.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ContainerAllocator.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Context.Plo ./$(DEPDIR)/CrossoverOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/Deme.Plo ./$(DEPDIR)/DemeAlloc.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/DecimateOp.Plo ./$(DEPDIR)/Deme.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/DemeAlloc.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/EvaluationOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Evolver.Plo ./$(DEPDIR)/Exception.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Fitness.Plo \
@@ -245,7 +249,7 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/MutationOp.Plo ./$(DEPDIR)/NPGA2Op.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/NSGA2Op.Plo ./$(DEPDIR)/Object.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ObjectException.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/Operator.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Operator.Plo ./$(DEPDIR)/OversizeOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ParetoFrontCalculateOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ParetoFrontHOF.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Randomizer.Plo \
@@ -345,6 +349,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ContainerAllocator.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Context.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CrossoverOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/DecimateOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Deme.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/DemeAlloc.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvaluationOp.Plo@am__quote@
@@ -380,6 +385,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Object.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ObjectException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Operator.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/OversizeOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ParetoFrontCalculateOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ParetoFrontHOF.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Randomizer.Plo@am__quote@

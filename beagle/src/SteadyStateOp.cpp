@@ -29,20 +29,15 @@
  *  \brief  Source code of class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
+
+#include "beagle/Beagle.hpp"
 
 #include <algorithm>
 
-#include "beagle/SteadyStateOp.hpp"
-#include "beagle/System.hpp"
-#include "beagle/Register.hpp"
-#include "beagle/Context.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/IsMorePointerPredicate.hpp"
-
+using namespace std;
 using namespace Beagle;
 
 
@@ -109,15 +104,15 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
   buildRoulette(lRoulette, ioContext);
   
   if(mElitismKeepSize->getWrappedValue() > 0) {
-    std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
+    make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
     for(unsigned int i=0; i<mElitismKeepSize->getWrappedValue(); ++i) {
-      std::pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
+      pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
     }
   }
   
-  std::random_shuffle(ioDeme.begin(),
-                      ioDeme.end()-mElitismKeepSize->getWrappedValue(),
-                      ioContext.getSystem().getRandomizer());
+  random_shuffle(ioDeme.begin(),
+                 ioDeme.end()-mElitismKeepSize->getWrappedValue(),
+                 ioContext.getSystem().getRandomizer());
 
   for(unsigned int i=0; i<(ioDeme.size()-mElitismKeepSize->getWrappedValue()); ++i) {
     unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);

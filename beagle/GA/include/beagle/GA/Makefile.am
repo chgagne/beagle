@@ -1,6 +1,7 @@
 beagleGAdir = $(includedir)/beagle/GA
 beagleGA_HEADERS = \
 BitString.hpp \
+CrossoverBlendESVecOp.hpp \
 CrossoverBlendFltVecOp.hpp \
 CrossoverOnePointBitStrOp.hpp \
 CrossoverOnePointESVecOp.hpp \

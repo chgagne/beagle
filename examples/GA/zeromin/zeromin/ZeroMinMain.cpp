@@ -29,18 +29,18 @@
  *  \brief  Implementation of the main routine for the ZeroMin minimization problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/01/15 21:08:58 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/04/07 18:44:43 $
  */
+
+#include "beagle/GA.hpp"
+#include "ZeroMinEvalOp.hpp"
 
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 #include <vector>
 #include <numeric>
-
-#include "beagle/GA.hpp"
-#include "ZeroMinEvalOp.hpp"
 
 using namespace std;
 using namespace Beagle;

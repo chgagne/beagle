@@ -30,22 +30,14 @@
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
+
+#include "beagle/GP.hpp"
 
 #include <algorithm>
 #include <string>
-
-#include "beagle/GP/MutationSwapSubtreeConstrainedOp.hpp"
-#include "beagle/GP/Tree.hpp"
-#include "beagle/GP/Primitive.hpp"
-#include "beagle/GP/PrimitiveSet.hpp"
-#include "beagle/GP/Context.hpp"
-#include "beagle/GP/System.hpp"
-#include "beagle/GP/Individual.hpp"
-#include "beagle/RunTimeException.hpp"
-#include "beagle/ValidationException.hpp"
 
 using namespace Beagle;
 

@@ -29,17 +29,13 @@
  *  \brief  Source code of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/04/05 03:51:59 $
  */
 
-#include <algorithm>
+#include "beagle/Beagle.hpp"
 
-#include "beagle/castObjectT.hpp"
-#include "beagle/IOException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/Stats.hpp"
+#include <algorithm>
 
 using namespace Beagle;
 
@@ -88,87 +84,91 @@ void Stats::read(XMLNode::Handle& inNode)
   if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Stats"))
     throw Beagle_IOExceptionNodeM(*inNode, "tag <Stats> expected!");
 
-  mValid = false;
-    
-  mId = inNode->getTagAttribute("id");
-  if(mId.empty() == false) mValid = true;
+  std::string lValid = inNode->getTagAttribute("valid");
+  if(lValid.empty() || (lValid == "yes")) {
+    mValid = true;
+        
+    mId = inNode->getTagAttribute("id");
   
-  std::string lGenerationStr = inNode->getTagAttribute("generation");
-  if(lGenerationStr.empty() == false) mGeneration = str2uint(lGenerationStr);
-  else mGeneration = 0;
+    std::string lGenerationStr = inNode->getTagAttribute("generation");
+    if(lGenerationStr.empty() == false) mGeneration = str2uint(lGenerationStr);
+    else mGeneration = 0;
 
-  std::string lPopSizeStr = inNode->getTagAttribute("popsize");
-  if(lPopSizeStr.empty() == false) mPopSize = str2uint(lPopSizeStr);
-  else mPopSize = 0;
+    std::string lPopSizeStr = inNode->getTagAttribute("popsize");
+    if(lPopSizeStr.empty() == false) mPopSize = str2uint(lPopSizeStr);
+    else mPopSize = 0;
   
-  size_type lSize=0;
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Measure")) ++lSize;
-  }
-  if(lSize != 0) mValid = true;
-  resize(lSize);
-  mItemMap.clear();
+    size_type lSize=0;
+    for(XMLNode::Handle lChild=inNode->getFirstChild();
+        lChild != NULL; lChild=lChild->getNextSibling()) {
+      if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Measure")) ++lSize;
+    }
+
+    resize(lSize);
+    mItemMap.clear();
       
-  size_type lIndexMeasure=0;
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Item") {
-        std::string lKey = lChild->getTagAttribute("key");
-        if(lKey.empty()) {
-          std::ostringstream lOSS;
-          lOSS << "expected a key attribute while reading a statistics item!";
-          throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+    size_type lIndexMeasure=0;
+    for(XMLNode::Handle lChild=inNode->getFirstChild();
+        lChild != NULL; lChild=lChild->getNextSibling()) {
+      if(lChild->getType() == XMLNode::eTag) {
+        if(lChild->getTagName() == "Item") {
+          std::string lKey = lChild->getTagAttribute("key");
+          if(lKey.empty()) {
+            std::ostringstream lOSS;
+            lOSS << "expected a key attribute while reading a statistics item!";
+            throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+          }
+          XMLNode::Handle lChild2 = lChild->getFirstChild();
+          if(lChild2==NULL) {
+            std::ostringstream lOSS;
+            lOSS << "expected an item value while reading a statistics item!";
+            throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+          }
+          if(lChild2->getType() != XMLNode::eString) {
+            std::ostringstream lOSS;
+            lOSS << "expected an item value while reading a statistics item!";
+            throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
+          }
+          mItemMap[lKey] = str2dbl(lChild2->getValue());
         }
-        XMLNode::Handle lChild2 = lChild->getFirstChild();
-        if(lChild2==NULL) {
-          std::ostringstream lOSS;
-          lOSS << "expected an item value while reading a statistics item!";
-          throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
-        }
-        if(lChild2->getType() != XMLNode::eString) {
-          std::ostringstream lOSS;
-          lOSS << "expected an item value while reading a statistics item!";
-          throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
-        }
-        mItemMap[lKey] = str2dbl(lChild2->getValue());
-      }
-      else if(lChild->getTagName() == "Measure") {
-        (*this)[lIndexMeasure].mId  = lChild->getTagAttribute("id");
-        (*this)[lIndexMeasure].mAvg = 0.0;
-        (*this)[lIndexMeasure].mStd = 0.0;
-        (*this)[lIndexMeasure].mMax = 0.0;
-        (*this)[lIndexMeasure].mMin = 0.0;
-        for(XMLNode::Handle lChild2=lChild->getFirstChild();
-            lChild2!=NULL; lChild2=lChild2->getNextSibling()) {
-          if(lChild2->getType() == XMLNode::eTag) {
-            if(lChild2->getTagName() == "Avg") {
-              XMLNode::Handle lChild3 = lChild2->getFirstChild();
-              if(lChild3->getType() != XMLNode::eString) continue;
-              else (*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
-            }
-            else if(lChild2->getTagName() == "Std") {
-              XMLNode::Handle lChild3 = lChild2->getFirstChild();
-              if(lChild3->getType() != XMLNode::eString) continue;
-              else (*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
-            }
-            else if(lChild2->getTagName() == "Max") {
-              XMLNode::Handle lChild3 = lChild2->getFirstChild();
-              if(lChild3->getType() != XMLNode::eString) continue;
-              else (*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
-            }
-            else if(lChild2->getTagName() == "Min") {
-              XMLNode::Handle lChild3 = lChild2->getFirstChild();
-              if(lChild3->getType() != XMLNode::eString) continue;
-              else (*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());
+        else if(lChild->getTagName() == "Measure") {
+          (*this)[lIndexMeasure].mId  = lChild->getTagAttribute("id");
+          (*this)[lIndexMeasure].mAvg = 0.0;
+          (*this)[lIndexMeasure].mStd = 0.0;
+          (*this)[lIndexMeasure].mMax = 0.0;
+          (*this)[lIndexMeasure].mMin = 0.0;
+          for(XMLNode::Handle lChild2=lChild->getFirstChild();
+              lChild2!=NULL; lChild2=lChild2->getNextSibling()) {
+            if(lChild2->getType() == XMLNode::eTag) {
+              if(lChild2->getTagName() == "Avg") {
+                XMLNode::Handle lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != XMLNode::eString) continue;
+                else (*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
+              }
+              else if(lChild2->getTagName() == "Std") {
+                XMLNode::Handle lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != XMLNode::eString) continue;
+                else (*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
+              }
+              else if(lChild2->getTagName() == "Max") {
+                XMLNode::Handle lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != XMLNode::eString) continue;
+                else (*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
+              }
+              else if(lChild2->getTagName() == "Min") {
+                XMLNode::Handle lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != XMLNode::eString) continue;
+                else (*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());
+              }
             }
           }
+          ++lIndexMeasure;
         }
-        ++lIndexMeasure;
       }
     }
   }
+  else if(lValid == "no") mValid = false;
+  else throw Beagle_IOExceptionNodeM((*inNode), "bad stats validity value!");
 }
 
 
@@ -200,6 +200,7 @@ void Stats::write(XMLStreamer& ioStreamer) const
       ioStreamer.closeTag();
     }
   }
+  else ioStreamer.insertAttribute("valid", "no");
   ioStreamer.closeTag();
 }
 

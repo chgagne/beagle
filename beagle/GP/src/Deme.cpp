@@ -29,15 +29,11 @@
  *  \brief  Source code of class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
 
-#include "beagle/GP/Deme.hpp"
-#include "beagle/GP/Context.hpp"
-#include "beagle/GP/Individual.hpp"
-#include "beagle/GP/Tree.hpp"
-#include "beagle/FitnessSimple.hpp"
+#include "beagle/GP.hpp"
 
 using namespace Beagle;
 

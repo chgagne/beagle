@@ -29,14 +29,11 @@
  *  \brief  Implementation of the type GP::System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/01/15 21:08:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/04/05 03:51:58 $
  */
 
-#include "beagle/GP/System.hpp"
-#include "beagle/GP/PrimitiveSuperSet.hpp"
-#include "beagle/GP/Context.hpp"
-#include "beagle/System.hpp"
+#include "beagle/GP.hpp"
 
 using namespace Beagle;
 
