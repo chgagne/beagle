@@ -23,8 +23,8 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.30 $
- *  $Date: 2003/04/24 19:20:19 $
+ *  $Revision: 1.31 $
+ *  $Date: 2003/05/24 19:01:14 $
  */
 
 /*!
@@ -120,6 +120,7 @@
 #include "beagle/Stats.hpp"
 #include "beagle/Fitness.hpp"
 #include "beagle/FitnessSimple.hpp"
+#include "beagle/FitnessSimpleMin.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAlloc.hpp"

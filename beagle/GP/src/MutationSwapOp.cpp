@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.32 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.33 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <algorithm>
@@ -183,10 +183,10 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationSwapOp",
-    std::string("Trying to GP swap mutate the ")+uint2str(lChoosenNode+1)+
-    std::string("th node (primitive: \"")+lOriginalPrimitive->getName()+
+    std::string("Trying to GP swap mutate the ")+uint2ordinal(lChoosenNode+1)+
+    std::string(" node (primitive: \"")+lOriginalPrimitive->getName()+
     std::string("\" nb args: ")+uint2str(lOriginalPrimitive->getNumberArguments())+
-    std::string(") of the ")+uint2str(lChoosenTree+1)+std::string("th tree")
+    std::string(") of the ")+uint2ordinal(lChoosenTree+1)+std::string(" tree")
   ); 
   
   PrimitiveSet& lPrimitiveSet = *lContext.getSystem().getPrimitiveSuperSet()[lChoosenTree];

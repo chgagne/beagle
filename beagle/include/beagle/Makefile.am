@@ -1,5 +1,6 @@
 beagledir = $(includedir)/beagle
 EXTRA_DIST = config.hpp.msvcpp
+nodist_beagle_HEADERS = config.hpp
 beagle_HEADERS = \
 AbstractAllocT.hpp \
 AbstractContainerAllocT.hpp \
@@ -26,6 +27,7 @@ Evolver.hpp \
 Exception.hpp \
 Fitness.hpp \
 FitnessSimple.hpp \
+FitnessSimpleMin.hpp \
 Float.hpp \
 Genotype.hpp \
 IfThenElseOp.hpp \

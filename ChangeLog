@@ -1,5 +1,49 @@
 Open BEAGLE Change Log
 
+1.1.1:                                                          (28/05/2003)
+
+- Ordinal numbers correctly displayed.                             (MW + CG)
+
+  Ordinal numbers (1st, 2nd, 27th, etc.) are now correctly outputed in logs
+  using new function uint2ordinal. (Thanks to Matthew Walker)
+
+- Minor correction to compile with MS Visual C++ .NET 2003 (7.1).       (CG)
+
+  Some minor code correction to allow compilation with MS Visual C++ .NET
+  2003 (7.1). (Thanks to sashan)
+
+- Bug fix in GP::InitHalfOp.                                            (CG)
+
+  Type mistake for typedef of type GP::InitHalfOp::Bag.
+  (Thanks to Matthew Walker)
+
+- FitnessKoza now inherits from FitnessSimple.                          (CG)
+
+  The class FitnessKoza now inherits from FitnessSimple. The value of the
+  simple fitness is the normalized measure of the Koza's fitness. The
+  interface of the class stay unchanged. This will be useful as
+  selection operators usable with class FitnessSimple will also be usable
+  with class FitnessKoza.
+
+- New GA example: All Zeros.                                            (CG)
+
+  A new GA example is added to the distribution. It consists to discover
+  a bit string made only of zeros. It is expressed as a minimization
+  problem, as the fitness measure is the number of one in the bit string.
+  It also uses the new fitness class, FitnessSimpleMin.
+
+- New fitness class: FitnessSimpleMin.                                  (CG)
+
+  A new fitness class is added to the generic framework. The fitness is
+  similar to FitnessSimple with the exception that smaller values are
+  better. This new class is targeted for minimization problems.
+
+- Bug fix: config.hpp was not correctly installed on Unix               (CG)
+
+  Since version 1.0.3, file config.hpp was not correctly installed on Unix
+  with the command 'make install'.
+
+  
 1.1.0:                                                          (30/04/2003)
 
 - Doxygen comments improvements                                         (CG)

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include "beagle/GP/Individual.hpp"
@@ -131,8 +131,8 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "individual", "Beagle::GP::Individual",
-    std::string("Running the ")+uint2str(ioContext.getIndividualIndex()+1)+
-    std::string("th individual")
+    std::string("Running the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
+    std::string(" individual")
   );
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),

@@ -23,8 +23,8 @@
  *  \brief  Source code of class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.34 $
- *  $Date: 2003/04/27 00:16:42 $
+ *  $Revision: 1.35 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include "beagle/SteadyStateOp.hpp"
@@ -167,8 +167,8 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "steadystate", "Beagle::SteadyStateOp",
-    std::string("Evolving the ")+uint2str(ioContext.getDemeIndex()+1)+
-    std::string("th deme for one generation in steady-state mode")
+    std::string("Evolving the ")+uint2ordinal(ioContext.getDemeIndex()+1)+
+    std::string(" deme for one generation in steady-state mode")
   );
   
   for(unsigned int l=0; l<lNbIndivTreated; l++) {
@@ -188,8 +188,8 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
         ioContext.getSystem().getLogger(),
         "steadystate", "Beagle::SteadyStateOp",
         std::string("Applying reproduction to replace the ")+
-        uint2str(lReplacedIndiv+1)+std::string("th individual with the ")+
-        uint2str(lChoosenIndiv+1)+"th individual"
+        uint2ordinal(lReplacedIndiv+1)+std::string(" individual with the ")+
+        uint2ordinal(lChoosenIndiv+1)+" individual"
       );
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
@@ -224,9 +224,9 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
         ioContext.getSystem().getLogger(),
         "steadystate", "Beagle::SteadyStateOp",
         std::string("Applying crossover to replace the ")+
-        uint2str(lReplacedIndiv1+1)+std::string("th and ")+
-        uint2str(lReplacedIndiv2+1)+std::string("th individual with the ")+
-        uint2str(lMatedIndividual1+1)+std::string("th and ")+uint2str(lMatedIndividual2+1)+
+        uint2ordinal(lReplacedIndiv1+1)+std::string(" and ")+
+        uint2ordinal(lReplacedIndiv2+1)+std::string(" individual with the ")+
+        uint2ordinal(lMatedIndividual1+1)+std::string(" and ")+uint2str(lMatedIndividual2+1)+
         " ones"
       );
       Beagle_LogDebugM(
@@ -318,8 +318,8 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
         ioContext.getSystem().getLogger(),
         "steadystate", "Beagle::SteadyStateOp",
         std::string("Applying mutation to replace the ")+
-        uint2str(lReplacedIndiv+1)+std::string("the individual with the ")+
-        uint2str(lMutatedIndividual+1)+"th one"
+        uint2ordinal(lReplacedIndiv+1)+std::string(" individual with the ")+
+        uint2ordinal(lMutatedIndividual+1)+" one"
       );
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),

@@ -23,8 +23,8 @@
  *  \brief  Source code of class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.27 $
- *  $Date: 2003/04/29 19:26:51 $
+ *  $Revision: 1.28 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <cmath>
@@ -147,7 +147,7 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.getSystem().getLogger(),
     "stats", "Beagle::StatsCalculateOp",
     std::string("Calculating stats for the ")+
-    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
   if(ioDeme.getStats()->isValid() == false) {

@@ -23,8 +23,8 @@
  *  \brief  Source code of class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include "beagle/InitializationOp.hpp"
@@ -85,7 +85,7 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::InitializationOp",
     std::string("Initializing the ")+
-    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );  
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
@@ -101,8 +101,7 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "initialization", "Beagle::InitializationOp",
-      std::string("Initializing the ")+uint2str(i+1)+
-      "th individual"
+      std::string("Initializing the ")+uint2ordinal(i+1)+" individual"
     );
     ioContext.setIndividualHandle(ioDeme[i]);
     ioContext.setIndividualIndex(i);

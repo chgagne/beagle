@@ -190,8 +190,11 @@
 
 /* Version number of package */
 #ifndef BEAGLE_VERSION
-#define BEAGLE_VERSION  "1.1.0"
+#define BEAGLE_VERSION  "1.1.1"
 #endif
+
+/* Disable warning 4180, which is irritating under MS VC++ 2003 */
+#pragma warning (disable : 4180)
 
 /* _BEAGLE_INCLUDE_BEAGLE_CONFIG_HPP */
 #endif

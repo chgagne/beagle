@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <cmath>
@@ -100,8 +100,8 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
       Beagle_LogInfoM(  
         ioContext.getSystem().getLogger(),
         "termination", "Beagle::GP::TermMaxHitsOp",
-        std::string("The ")+uint2str(i+1) +
-        std::string("th individual of the hall-of-fame has ")+
+        std::string("The ")+uint2ordinal(i+1) +
+        std::string(" individual of the hall-of-fame has ")+
         uint2str(lFitness->getHits())+std::string(" hits")
       ); 
       return true;

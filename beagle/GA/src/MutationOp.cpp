@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.27 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.28 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <algorithm>
@@ -111,7 +111,7 @@ bool GA::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GA::MutationOp",
-      std::string("GA Mutating the ")+uint2str(i+1)+"th bitstring"
+      std::string("GA Mutating the ")+uint2ordinal(i+1)+" bitstring"
     );
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),

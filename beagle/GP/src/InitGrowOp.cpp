@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.32 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.33 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <sstream>
@@ -78,8 +78,8 @@ unsigned int GP::InitGrowOp::initConstrainedSubTreeGrow(GP::Tree& ioTree,
       lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no branch (primitive with argument) in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -87,8 +87,8 @@ unsigned int GP::InitGrowOp::initConstrainedSubTreeGrow(GP::Tree& ioTree,
       lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no leaf (primitive without arguments) in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -96,8 +96,8 @@ unsigned int GP::InitGrowOp::initConstrainedSubTreeGrow(GP::Tree& ioTree,
       lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no primitive in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -239,7 +239,7 @@ void GP::InitGrowOp::initIndividual(Beagle::Individual& outIndividual, Beagle::C
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GP::InitGrowOp",
     std::string("Initializing \'grow\' method the ")+
-    uint2str(ioContext.getIndividualIndex()+1)+std::string("th individual")
+    uint2ordinal(ioContext.getIndividualIndex()+1)+std::string(" individual")
   );
   
   GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);
@@ -257,8 +257,8 @@ void GP::InitGrowOp::initIndividual(Beagle::Individual& outIndividual, Beagle::C
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "initialization", "Beagle::GP::InitGrowOp",
-      std::string("Initializing \'grow\' method the ")+uint2str(i+1)+
-      std::string("th tree with depth ")+uint2str(lTreeDepth)
+      std::string("Initializing \'grow\' method the ")+uint2ordinal(i+1)+
+      std::string(" tree with depth ")+uint2str(lTreeDepth)
     );
     
     if(mConstrainedTree->getWrappedValue())
@@ -299,8 +299,8 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no branch (primitive with arguments) in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }
@@ -308,8 +308,8 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no leaf (primitive without arguments) in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }
@@ -317,8 +317,8 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no primitive in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }

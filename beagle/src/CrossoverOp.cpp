@@ -23,8 +23,8 @@
  *  \brief  Source code of class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <vector>
@@ -82,7 +82,7 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.getSystem().getLogger(),
     "crossover", "Beagle::CrossoverOp",
     std::string("Mating individuals of the ")+
-    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
@@ -118,8 +118,8 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "crossover", "Beagle::CrossoverOp",
-      std::string("Mating the ")+uint2str(lFirstMate+1)+
-      std::string("th individual with the ")+uint2str(lSecondMate+1)+"th individual"
+      std::string("Mating the ")+uint2ordinal(lFirstMate+1)+
+      std::string(" individual with the ")+uint2ordinal(lSecondMate+1)+" individual"
     );
 
     bool lMated = mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);

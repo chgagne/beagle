@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class template DemeAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/04/30 18:28:41 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/05/28 18:22:58 $
  */
 
 #ifndef Beagle_DemeAllocT_hpp
@@ -88,7 +88,7 @@ public:
    */
   inline const typename IndividualAllocType::Handle getContainerTypeAlloc() const
   {
-    return castHandleT<const IndividualAllocType>(mContainerTypeAlloc);
+    return castHandleT<const IndividualAllocType>(BaseType::mContainerTypeAlloc);
   }
 
   /*!
@@ -97,7 +97,7 @@ public:
    */
   inline typename IndividualAllocType::Handle getContainerTypeAlloc()
   {
-    return castHandleT<IndividualAllocType>(mContainerTypeAlloc);
+    return castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc);
   }
 
   /*!
@@ -106,7 +106,7 @@ public:
    */
   inline void setContainerTypeAlloc(typename IndividualAllocType::Handle inIndividualAllocType)
   {
-    mContainerTypeAlloc = inIndividualAllocType;
+    BaseType::mContainerTypeAlloc = inIndividualAllocType;
   }
 
 protected:
@@ -138,11 +138,11 @@ template <class T, class BaseType, class IndividualAllocType>
 Beagle::Object* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::allocate() const
 {
 #ifndef BEAGLE_NDEBUG
-  T* lT = new T(mStatsAlloc, castHandleT<IndividualAllocType>(mContainerTypeAlloc));
+  T* lT = new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // BEAGLE_NDEBUG
-  return new T(mStatsAlloc, castHandleT<IndividualAllocType>(mContainerTypeAlloc));
+  return new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
 #endif // BEAGLE_NDEBUG
 }
 
@@ -180,13 +180,13 @@ Beagle::Container* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::cloneData
 {
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(mStatsAlloc, castHandleT<IndividualAllocType>(mContainerTypeAlloc));
+  T* lT = new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   lT->copyData(lOrigT);
   return lT;
 #else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
-  T* lT = new T(mStatsAlloc, castHandleT<IndividualAllocType>(mContainerTypeAlloc));
+  T* lT = new T(BaseType::mStatsAlloc, castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc));
   lT->copyData(lOrigT);
   return lT;
 #endif // BEAGLE_NDEBUG

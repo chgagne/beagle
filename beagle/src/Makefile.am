@@ -16,6 +16,7 @@ Evolver.cpp \
 Exception.cpp \
 Fitness.cpp \
 FitnessSimple.cpp \
+FitnessSimpleMin.cpp \
 IfThenElseOp.cpp \
 Individual.cpp \
 IndividualAlloc.cpp \

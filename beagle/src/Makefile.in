@@ -103,6 +103,7 @@ Evolver.cpp \
 Exception.cpp \
 Fitness.cpp \
 FitnessSimple.cpp \
+FitnessSimpleMin.cpp \
 IfThenElseOp.cpp \
 Individual.cpp \
 IndividualAlloc.cpp \
@@ -151,17 +152,17 @@ am_libbeagle_la_OBJECTS = Allocator.lo AssertException.lo \
 	BadCastException.lo Container.lo ContainerAllocator.lo \
 	Context.lo CrossoverOp.lo Deme.lo DemeAlloc.lo EvaluationOp.lo \
 	Evolver.lo Exception.lo Fitness.lo FitnessSimple.lo \
-	IfThenElseOp.lo Individual.lo IndividualAlloc.lo \
-	InitializationOp.lo IntegerVector.lo InternalException.lo \
-	IOException.lo Logger.lo LoggerXML.lo Map.lo MigrationOp.lo \
-	MigrationRandomRingOp.lo MilestoneReadOp.lo MilestoneWriteOp.lo \
-	MutationOp.lo Object.lo ObjectException.lo Operator.lo \
-	PipedInputStream.lo PipedOutputStream.lo Randomizer.lo \
-	RandomizerNR.lo Register.lo RegisterReadOp.lo SelectionOp.lo \
-	SelectTournamentOp.lo StatsCalculateOp.lo Stats.lo \
-	SteadyStateOp.lo System.lo TargetedException.lo \
-	TerminationOp.lo TermMaxGenOp.lo ValidationException.lo \
-	Vivarium.lo VivariumAlloc.lo
+	FitnessSimpleMin.lo IfThenElseOp.lo Individual.lo \
+	IndividualAlloc.lo InitializationOp.lo IntegerVector.lo \
+	InternalException.lo IOException.lo Logger.lo LoggerXML.lo \
+	Map.lo MigrationOp.lo MigrationRandomRingOp.lo \
+	MilestoneReadOp.lo MilestoneWriteOp.lo MutationOp.lo Object.lo \
+	ObjectException.lo Operator.lo PipedInputStream.lo \
+	PipedOutputStream.lo Randomizer.lo RandomizerNR.lo Register.lo \
+	RegisterReadOp.lo SelectionOp.lo SelectTournamentOp.lo \
+	StatsCalculateOp.lo Stats.lo SteadyStateOp.lo System.lo \
+	TargetedException.lo TerminationOp.lo TermMaxGenOp.lo \
+	ValidationException.lo Vivarium.lo VivariumAlloc.lo
 libbeagle_la_OBJECTS = $(am_libbeagle_la_OBJECTS)
 
 DEFS = @DEFS@
@@ -182,6 +183,7 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/Evolver.Plo ./$(DEPDIR)/Exception.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Fitness.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/FitnessSimple.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/FitnessSimpleMin.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/IOException.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/IfThenElseOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Individual.Plo \
@@ -287,6 +289,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Exception.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Fitness.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessSimple.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessSimpleMin.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/IOException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/IfThenElseOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Individual.Plo@am__quote@

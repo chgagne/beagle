@@ -23,8 +23,8 @@
  *  \brief  Definition of template ContainerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:57 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/05/28 18:22:58 $
  */
 
 #ifndef Beagle_ContainerT_hpp
@@ -87,7 +87,7 @@ public:
    */
   inline const typename T::Handle& operator[](unsigned int inN) const
   {
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
     return castHandleT<T>( std::vector<Pointer>::operator[](inN) );
   }
 
@@ -98,7 +98,7 @@ public:
    */
   inline typename T::Handle& operator[](unsigned int inN)
   {
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
     return castHandleT<T>( std::vector<Pointer>::operator[](inN) );
   }
 
@@ -108,7 +108,7 @@ public:
    */
   inline const typename T::Alloc::Handle getTypeAlloc() const
   {
-    return castHandleT<typename T::Alloc>(Container::getTypeAlloc());
+	return castHandleT<typename T::Alloc>(Beagle::Container::getTypeAlloc());
   }
 
   /*!

@@ -23,8 +23,8 @@
  *  \brief  Source code of class SelectTournamentOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2003/04/25 01:47:42 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include "beagle/SelectTournamentOp.hpp"
@@ -84,7 +84,7 @@ unsigned int SelectTournamentOp::selectIndividual(Deme& ioDeme, Context& ioConte
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectTournamentOp",
     std::string("Starting by choosing the ")+
-    uint2str(lChoosenIndividual+1)+"th individual"
+    uint2ordinal(lChoosenIndividual+1)+" individual"
   );
   
   for(unsigned int j=1; j<mNumberParticipants->getWrappedValue(); j++) {
@@ -95,16 +95,16 @@ unsigned int SelectTournamentOp::selectIndividual(Deme& ioDeme, Context& ioConte
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "selection", "Beagle::SelectTournamentOp",
-        std::string("Trying the ")+uint2str(lTriedIndividual+1)+
-        "th individual -> choosing it"
+        std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+        " individual -> choosing it"
       );
     }
     else {
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "selection", "Beagle::SelectTournamentOp",
-        std::string("Trying the ")+uint2str(lTriedIndividual+1)+
-        "th individual -> the previously choosen one is better"
+        std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+        " individual -> the previously choosen one is better"
       );
     }
   }
@@ -112,8 +112,8 @@ unsigned int SelectTournamentOp::selectIndividual(Deme& ioDeme, Context& ioConte
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectTournamentOp",
-    std::string("Selecting the ")+uint2str(lChoosenIndividual+1)+
-    "th individual"
+    std::string("Selecting the ")+uint2ordinal(lChoosenIndividual+1)+
+    " individual"
   );  
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),

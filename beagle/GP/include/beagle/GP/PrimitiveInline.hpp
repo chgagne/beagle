@@ -23,8 +23,8 @@
  *  \brief  Implementation of some inlined methods of GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #ifndef Beagle_GP_PrimitiveInline_hpp
@@ -56,8 +56,8 @@ inline void Beagle::GP::Primitive::getArgument(unsigned int inN,
     ioContext.getSystem().getLogger(),
     "primitive", "Beagle::GP::Primitive",
     std::string("Executing the primitive \"")+
-    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+uint2str(lNodeIndex+1)+
-    std::string("th node of the ")+uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+uint2ordinal(lNodeIndex+1)+
+    std::string(" node of the ")+uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
   );
   lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
@@ -91,8 +91,8 @@ inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum outResults[],
       "primitive", "Beagle::GP::Primitive",
       std::string("Executing the primitive \"")+
       lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
-      uint2str(lNodeIndex+1)+std::string("th node of the ")+
-      uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+      uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
+      uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
     );
     lActualTree[lNodeIndex].mPrimitive->execute(*lResultsI, ioContext);
     ioContext.popCallStack();
@@ -118,8 +118,8 @@ inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum& outResult,
     "primitive", "Beagle::GP::Primitive",
     std::string("Executing the primitive \"")+
     ioContext.getGenotype()[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
-    uint2str(lNodeIndex+1)+std::string("th node of the ")+
-    uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+    uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
   );
   ioContext.getGenotype()[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
@@ -146,8 +146,8 @@ inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum& outResult,
     "primitive", "Beagle::GP::Primitive",
     std::string("Executing the primitive \"")+
     lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
-    uint2str(lNodeIndex+1)+std::string("th node of the ")+
-    uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+    uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
   );
   lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
@@ -175,8 +175,8 @@ inline void Beagle::GP::Primitive::get3rdArgument(Beagle::GP::Datum& outResult,
     "primitive", "Beagle::GP::Primitive",
     std::string("Executing the primitive \"")+
     lActualTree[lNodeIndex].mPrimitive->getName()+std::string("\" of the ")+
-    uint2str(lNodeIndex+1)+std::string("th node of the ")+
-    uint2str(ioContext.getGenotypeIndex()+1)+"th tree"
+    uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
   );
   lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/04/30 13:57:49 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/05/29 14:00:35 $
  */
  
 #ifndef Beagle_Logger_hpp
@@ -350,7 +350,7 @@ public:
     std::time_t lTime = std::time(NULL);
     std::tm* lTM = std::localtime(&lTime);
     char lFormatedTime[512];
-    std::strftime(lFormatedTime, 512, "%c", lTM);
+    std::strftime(lFormatedTime, 512, "%X %d %b %Y", lTM);
     std::string lMessage = std::string("Current date and time: ")+std::string(lFormatedTime);
     if(mInitialized) outputMessage(inLevel, "logger", "Beagle::Logger", lMessage);
     else addToBuffer(inLevel, "logger", "Beagle::Logger", lMessage);

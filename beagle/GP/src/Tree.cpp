@@ -23,8 +23,8 @@
  *  \brief  Implementation of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.25 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <algorithm>
@@ -121,9 +121,9 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "gptree", "Beagle::GP::Tree",
-    std::string("Interpreting the ")+uint2str(lTreeIndex+1)+
-    std::string("th tree of the ")+uint2str(ioContext.getIndividualIndex()+1)+
-    std::string("th individual")
+    std::string("Interpreting the ")+uint2ordinal(lTreeIndex+1)+
+    std::string(" tree of the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
+    std::string(" individual")
   );
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),

@@ -23,8 +23,8 @@
  *  \brief  Source code of class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/04/25 01:47:42 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include "beagle/MutationOp.hpp"
@@ -80,7 +80,7 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::MutationOp",
     std::string("Mutating individuals of the ")+
-    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
@@ -96,7 +96,7 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogVerboseM(
         ioContext.getSystem().getLogger(),
         "mutation", "Beagle::MutationOp",
-        std::string("Mutating the ")+uint2str(i+1)+"th individual"
+        std::string("Mutating the ")+uint2ordinal(i+1)+" individual"
       );
       bool lMutated = mutate(*ioDeme[i], ioContext);
       if(lMutated && (ioDeme[i]->getFitness() != NULL))

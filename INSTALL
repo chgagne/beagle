@@ -1,6 +1,6 @@
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-Open BEAGLE 1.1.0 installation instructions
+Open BEAGLE installation instructions
 
 Copyright (C) 1999-2003
 by  Christian Gagne <cgagne@gel.ulaval.ca>
@@ -24,10 +24,10 @@ COMPILER STATUS
 | Borland C++ |   OK   | No supported anymore, but should still work.         |
 | Builder 5   |        |                                                      |
 |-------------|--------|------------------------------------------------------|
-|             |        | Copy file beagle/include/beagle/config.hpp.msvcpp as |
-| MS Visual   |   OK   | file beagle/include/beagle/config.hpp, then use the  |
-| C++ .NET    |        | solution files in folders MSVCPP to compile the libs |
-|             |        | and examples.                                        |
+| MS Visual   |        | Copy file beagle/include/beagle/config.hpp.msvcpp as |
+| C++ .NET    |   OK   | file beagle/include/beagle/config.hpp, then use the  |
+| 2002 and    |        | solution files in folders MSVCPP to compile the libs |
+| 2003 (7.1)  |        | and examples.                                        |
 |-------------|--------|------------------------------------------------------|
 | MS Visual   | FAILED | MS Visual C++ 6.0 template support is very poor. Use |
 | C++ 6.0     |        | MS Visual C++ .NET instead.                          |
@@ -67,7 +67,7 @@ giving the option '--prefix=PATH' to the 'configure' script.
      Disable the build of the static framework libraries.
 
 '--enable-optimization'
-     Enable the 'optimization' mode by setting the optimization flag s
+     Enable the 'optimization' mode by setting the optimization flags
      of the compiler and disabling of some useful, but not essential,
      debugging statements. Use this flag to compile a version of the
      framework libraries that are linked with EC applications that are

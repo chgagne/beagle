@@ -23,8 +23,8 @@
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.38 $
- *  $Date: 2003/04/29 00:05:58 $
+ *  $Revision: 1.39 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <set>
@@ -249,8 +249,8 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
         Beagle_LogInfoM(
           mSystemHandle->getLogger(),
           "evolver", "Beagle::Evolver",
-          std::string("Evolving the ")+uint2str(i+1)+
-          std::string("th deme for the generation ")+uint2str(lGeneration)
+          std::string("Evolving the ")+uint2ordinal(i+1)+
+          std::string(" deme for the generation ")+uint2str(lGeneration)
         );
         Beagle_LogDetailedM(
           mSystemHandle->getLogger(),
@@ -281,8 +281,8 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
         Beagle_LogInfoM(
           mSystemHandle->getLogger(),
           "evolver", "Beagle::Evolver",
-          std::string("Evolving the ")+uint2str(i+1)+
-          std::string("th deme for the generation ")+uint2str(lGeneration)
+          std::string("Evolving the ")+uint2ordinal(i+1)+
+          std::string(" deme for the generation ")+uint2str(lGeneration)
         );
         Beagle_LogDetailedM(
           mSystemHandle->getLogger(),

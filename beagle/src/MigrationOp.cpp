@@ -23,8 +23,8 @@
  *  \brief  Source code of class MigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2003/04/27 00:16:41 $
+ *  $Revision: 1.27 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include "beagle/MigrationOp.hpp"
@@ -118,7 +118,7 @@ void MigrationOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.getSystem().getLogger(),
     "migration", "Beagle::MigrationOp",
     std::string("Migrating ")+uint2str(lNbMigrants)+
-    std::string(" individuals from the ")+uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    std::string(" individuals from the ")+uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   migrate(ioDeme, ioContext, lNbMigrants);
 }

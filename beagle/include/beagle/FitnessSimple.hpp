@@ -23,8 +23,8 @@
  *  \brief  Definition of the class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/05/24 19:01:14 $
  */
 
 #ifndef Beagle_FitnessSimple_hpp
@@ -81,7 +81,7 @@ public:
           void setValue(float inFitness);
   virtual void write(OutputStream& ioOS) const;
 
-private:
+protected:
   float mFitness;  //!< Unique measure of the fitness.
 
 };

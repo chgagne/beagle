@@ -1,8 +1,5 @@
 /* symbreg/config.hpp.in.  Generated from configure.in by autoheader.  */
 
-/* define if full debug mode is active */
-#undef FULL_DEBUG
-
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #undef HAVE_DLFCN_H
 
@@ -32,9 +29,6 @@
 
 /* Define to 1 if you have the <unistd.h> header file. */
 #undef HAVE_UNISTD_H
-
-/* define if some debug code is disabled */
-#undef NDEBUG
 
 /* Name of package */
 #undef PACKAGE

@@ -23,8 +23,8 @@
  *  \brief  Source code of class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/04/28 20:22:12 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include "beagle/ValidationException.hpp"
@@ -74,7 +74,7 @@ void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
     "termination", "Beagle::TerminationOp",
     std::string("Checking if \"")+getName()+
     std::string("\" termination criterion reached for the ")+
-    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   if(terminate(ioDeme,ioContext)) {
     Beagle_LogInfoM(

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.31 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.32 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <algorithm>
@@ -184,11 +184,11 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationShrinkOp",
-      std::string("Trying to replace the ")+uint2str(lChoosenNode+1)+
-      std::string("th node of the ")+uint2str(lChoosenTree+1)+
-      std::string("th tree with its ")+uint2str(lChoosenArg+1)+
-      std::string("th argument, that is the ")+
-      uint2str(lChoosenArgIndex+1)+std::string("th node")
+      std::string("Trying to replace the ")+uint2ordinal(lChoosenNode+1)+
+      std::string(" node of the ")+uint2ordinal(lChoosenTree+1)+
+      std::string(" tree with its ")+uint2ordinal(lChoosenArg+1)+
+      std::string(" argument, that is the ")+
+      uint2ordinal(lChoosenArgIndex+1)+std::string(" node")
     );
     
     if(lConstrainedTree) {

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP/FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/05/24 20:09:40 $
  */
 
 /*!
@@ -44,7 +44,7 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Stats.hpp"
-#include "beagle/Fitness.hpp"
+#include "beagle/FitnessSimple.hpp"
 
 namespace Beagle {
 namespace GP {
@@ -58,18 +58,18 @@ namespace GP {
  *    Fitness measure express by Koza in Genetic Programming I. Only Normalized fitness
  *    is used in the natural selection process, others fitness are only indications.
  */
-class FitnessKoza : public Fitness {
+class FitnessKoza : public FitnessSimple {
 
 public:
 
   //! GP::FitnessKoza allocator type.
-  typedef AllocatorT<FitnessKoza,Fitness::Alloc>
+  typedef AllocatorT<FitnessKoza,FitnessSimple::Alloc>
           Alloc;
   //! GP::FitnessKoza handle type.
-  typedef PointerT<FitnessKoza,Fitness::Handle>
+  typedef PointerT<FitnessKoza,FitnessSimple::Handle>
           Handle;
   //! GP::FitnessKoza bag type.
-  typedef ContainerT<FitnessKoza,Fitness::Bag>
+  typedef ContainerT<FitnessKoza,FitnessSimple::Bag>
           Bag;
 
            FitnessKoza();
@@ -86,7 +86,7 @@ public:
    */
   inline float getNormalizedFitness() const
   {
-    return mNormalizedFitness;
+    return mFitness;
   }
 
   /*!
@@ -126,16 +126,15 @@ public:
   }
 
   virtual void calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioContext) const;
-  virtual bool isEqual(const Object& inRightObj) const;
-  virtual bool isLess(const Object& inRightObj) const;
   virtual void read(InputStream& ioIS);
-          void setFitness(float inNormalizedFitness, float inAdjustedFitness,
-                          float inStandardizedFitness, float inRawFitness,
+          void setFitness(float inNormalizedFitness,
+                          float inAdjustedFitness,
+                          float inStandardizedFitness,
+                          float inRawFitness,
                           unsigned int inHits);
   virtual void write(OutputStream& ioOS) const;
 
 private:
-  float        mNormalizedFitness;    //!< Normalized fitness measure.
   float        mAdjustedFitness;      //!< Adjusted fitness measure.
   float        mStandardizedFitness;  //!< Standardized fitness measure.
   float        mRawFitness;           //!< Standardized fitness measure.

@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.32 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.33 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <algorithm>
@@ -243,15 +243,15 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
     Beagle_LogVerboseM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GP::CrossoverOp",
-      std::string("Trying to mate the ")+uint2str(lChoosenTree+1)+
-      std::string("th trees")
+      std::string("Trying to mate the ")+uint2ordinal(lChoosenTree+1)+
+      std::string(" trees")
     );
     Beagle_LogVerboseM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GP::CrossoverOp",
-      std::string("Trying to exchange the ")+uint2str(lChoosenNode1+1)+
-      std::string("th node of the first tree with the ")+uint2str(lChoosenNode2+1)+
-      std::string("th node of the second tree")
+      std::string("Trying to exchange the ")+uint2ordinal(lChoosenNode1+1)+
+      std::string(" node of the first tree with the ")+uint2ordinal(lChoosenNode2+1)+
+      std::string(" node of the second tree")
     );
        
     mateTrees(lTree1, lChoosenNode1, lContext1, lTree2, lChoosenNode2, lContext2);

@@ -23,8 +23,8 @@
  *  \brief  Source code of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/29 19:44:54 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/05/24 20:09:41 $
  */
 
 #include <algorithm>
@@ -173,16 +173,16 @@ void Stats::write(OutputStream& ioOS) const
       ioOS.insertStartTag("Measure");
       if((*this)[i].mId.empty()==false) ioOS.insertAttribute("id", (*this)[i].mId);
       ioOS.insertStartTag("Avg");
-      ioOS << dbl2str((*this)[i].mAvg,10);
+      ioOS << (*this)[i].mAvg;
       ioOS.insertEndTag();
       ioOS.insertStartTag("Std");
-      ioOS << dbl2str((*this)[i].mStd,10);
+      ioOS << (*this)[i].mStd;
       ioOS.insertEndTag();
       ioOS.insertStartTag("Max");
-      ioOS << dbl2str((*this)[i].mMax,10);
+      ioOS << (*this)[i].mMax;
       ioOS.insertEndTag();
       ioOS.insertStartTag("Min");
-      ioOS << dbl2str((*this)[i].mMin,10);
+      ioOS << (*this)[i].mMin;
       ioOS.insertEndTag();
       ioOS.insertEndTag();
     }

@@ -23,8 +23,8 @@
  *  \brief  Source code of class FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.36 $
- *  $Date: 2003/04/29 20:33:58 $
+ *  $Revision: 1.38 $
+ *  $Date: 2003/05/29 14:00:35 $
  */
 
 #include <cmath>
@@ -51,8 +51,7 @@ using namespace Beagle;
  *  \brief Default construct a Koza's fitness object.
  */
 GP::FitnessKoza::FitnessKoza() :
-  Fitness(false),
-  mNormalizedFitness(0.),
+  FitnessSimple(),
   mAdjustedFitness(0.),
   mStandardizedFitness(0.),
   mRawFitness(0.),
@@ -74,8 +73,11 @@ GP::FitnessKoza::FitnessKoza(float inNormalizedFitness,
                              float inRawFitness,
                              unsigned int inHits)
 {
-  setFitness(inNormalizedFitness,inAdjustedFitness,inStandardizedFitness,
-             inRawFitness,inHits);
+  setFitness(inNormalizedFitness,
+             inAdjustedFitness,
+             inStandardizedFitness,
+             inRawFitness,
+             inHits);
 }
 
 
@@ -90,7 +92,6 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
   Beagle_AssertM(ioDeme.size() > 0);
 
   const GP::Deme&    lGPDeme    = castObjectT<const GP::Deme&>(ioDeme);
-  const GP::Context& lGPContext = castObjectT<const GP::Context&>(ioContext);
   const GP::FitnessKoza::Handle lFirstIndivFitness =
     castHandleT<GP::FitnessKoza>(lGPDeme[0]->getFitness());
   double lSumNrm         = (double)lFirstIndivFitness->getNormalizedFitness();
@@ -251,30 +252,6 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
 
 
 /*!
- *  \brief Test equality of two Koza's fitness measure, using the normalized fitness.
- *  \param inRightObj Right measure to compare.
- *  \return True if the normalized fitness are equal, false if not.
- */
-bool GP::FitnessKoza::isEqual(const Object& inRightObj) const
-{
-  const GP::FitnessKoza& lRightFitness = castObjectT<const GP::FitnessKoza&>(inRightObj);
-  return mNormalizedFitness == lRightFitness.mNormalizedFitness;
-}
-
-
-/*!
- *  \brief Test order of two Koza's fitness measure, using the normalized fitness.
- *  \param inRightObj Right measure to compare.
- *  \return True if the actual normalized fitness is less from the right one, false if not.
- */
-bool GP::FitnessKoza::isLess(const Object& inRightObj) const
-{
-  const GP::FitnessKoza& lRightFitness = castObjectT<const GP::FitnessKoza&>(inRightObj);
-  return mNormalizedFitness < lRightFitness.mNormalizedFitness;
-}
-
-
-/*!
  *  \brief Read a Koza's fitness from a Beagle input stream.
  *  \param ioIS Stream to use to read the fitness values.
  */
@@ -288,7 +265,7 @@ void GP::FitnessKoza::read(InputStream& ioIS)
   if(lTypeStr != "koza")
     throw Beagle_IOExceptionM(ioIS, "FitnessKoza: Type of fitness mismatch!");
   ioIS.extractStartTag("Normalized");
-  ioIS >> mNormalizedFitness;
+  ioIS >> mFitness;
   ioIS.extractEndTag();
   ioIS.extractStartTag("Adjusted");
   ioIS >> mAdjustedFitness;
@@ -321,8 +298,8 @@ void GP::FitnessKoza::setFitness(float inNormalizedFitness,
                                  unsigned int inHits)
 {
   if(isFinite(inNormalizedFitness) && (inNormalizedFitness > 0.))
-    mNormalizedFitness = inNormalizedFitness;
-  else mNormalizedFitness = 0.;
+    mFitness = inNormalizedFitness;
+  else mFitness = 0.;
   if(isFinite(inAdjustedFitness) && (inAdjustedFitness > 0.))
     mAdjustedFitness = inAdjustedFitness;
   else mAdjustedFitness = 0.;
@@ -346,7 +323,7 @@ void GP::FitnessKoza::write(OutputStream& ioOS) const
   ioOS.insertStartTag("Fitness");
   ioOS.insertAttribute("type", "koza");
   ioOS.insertStartTag("Normalized");
-  ioOS << mNormalizedFitness;
+  ioOS << mFitness;
   ioOS.insertEndTag();
   ioOS.insertStartTag("Adjusted");
   ioOS << mAdjustedFitness;

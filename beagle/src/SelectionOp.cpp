@@ -23,8 +23,8 @@
  *  \brief  Source code of class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/04/25 01:47:42 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <vector>
@@ -55,7 +55,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectionOp",
     std::string("Applying selection on the ")+
-    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
   std::vector<unsigned int> lIndices(ioDeme.size(), 0);
@@ -66,7 +66,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogVerboseM(
         ioContext.getSystem().getLogger(),
         "selection", "Beagle::SelectionOp",
-        uint2str(j+1)+std::string("th individual selected ")+
+        uint2ordinal(j+1)+std::string(" individual selected ")+
         uint2str(lIndices[j])+std::string(" times")
       );
     }

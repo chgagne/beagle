@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.33 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.34 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <sstream>
@@ -76,8 +76,8 @@ unsigned int GP::InitFullOp::initConstrainedSubTreeFull(GP::Tree& ioTree,
       lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no leaf (primitive without arguments) in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex());
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex());
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -85,8 +85,8 @@ unsigned int GP::InitFullOp::initConstrainedSubTreeFull(GP::Tree& ioTree,
       lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no branch (primitive with arguments) in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex());
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex());
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -224,7 +224,7 @@ void GP::InitFullOp::initIndividual(Beagle::Individual& outIndividual, Beagle::C
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GP::InitFullOp",
     std::string("Initializing \'full\' method the ")+
-    uint2str(ioContext.getIndividualIndex()+1)+"th individual"
+    uint2ordinal(ioContext.getIndividualIndex()+1)+" individual"
   );
   
   GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);
@@ -243,7 +243,7 @@ void GP::InitFullOp::initIndividual(Beagle::Individual& outIndividual, Beagle::C
       ioContext.getSystem().getLogger(),
       "initialization", "Beagle::GP::InitFullOp",
       std::string("Initializing \'full\' method the ")+
-      uint2str(i+1)+std::string("th tree with depth ")+uint2str(lTreeDepth)
+      uint2ordinal(i+1)+std::string(" tree with depth ")+uint2str(lTreeDepth)
     );
     
     if(mConstrainedTree->getWrappedValue())
@@ -281,8 +281,8 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no leaf (primitive without argument) in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }
@@ -290,8 +290,8 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no branch (primitive with arguments) in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }

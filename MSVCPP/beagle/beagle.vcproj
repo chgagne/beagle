@@ -145,6 +145,9 @@
 				RelativePath="..\..\beagle\src\FitnessSimple.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\src\FitnessSimpleMin.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\src\IOException.cpp">
 			</File>
 			<File
@@ -327,6 +330,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\FitnessSimple.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\FitnessSimpleMin.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\Float.hpp">

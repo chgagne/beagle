@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.33 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.34 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <algorithm>
@@ -79,8 +79,8 @@ unsigned int GP::MutationStandardOp::initConstrainedSubTreeGrow(GP::Tree& ioTree
       lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no branch (primitive with arguments) in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -88,8 +88,8 @@ unsigned int GP::MutationStandardOp::initConstrainedSubTreeGrow(GP::Tree& ioTree
       lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no leaf (primitive without arguments) in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -97,8 +97,8 @@ unsigned int GP::MutationStandardOp::initConstrainedSubTreeGrow(GP::Tree& ioTree
       lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
       if(!lPrimit) {
         std::string lMessage = "There is no primitive in the ";
-        lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-        lMessage += "th primitive set!";
+        lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+        lMessage += " primitive set!";
         throw ValidationException(lMessage);
       }
     }
@@ -241,8 +241,8 @@ unsigned int GP::MutationStandardOp::initSubTreeGrow(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no branch (primitive with arguments) in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }
@@ -250,8 +250,8 @@ unsigned int GP::MutationStandardOp::initSubTreeGrow(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no leaf (primitive without argument) in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }
@@ -259,8 +259,8 @@ unsigned int GP::MutationStandardOp::initSubTreeGrow(GP::Tree& ioTree,
     lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
     if(!lPrimit) {
       std::string lMessage = "There is no primitive in the ";
-      lMessage += uint2str(ioContext.getGenotypeIndex()+1);
-      lMessage += "th primitive set!";
+      lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+      lMessage += " primitive set!";
       throw ValidationException(lMessage);
     }
   }
@@ -347,9 +347,9 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    std::string("GP standard mutate the ")+uint2str(lChoosenNode+1)+
-    std::string("th node of the ")+uint2str(lChoosenTree+1)+
-    std::string("th tree with depth ")+uint2str(lTreeDepth)
+    std::string("GP standard mutate the ")+uint2ordinal(lChoosenNode+1)+
+    std::string(" node of the ")+uint2ordinal(lChoosenTree+1)+
+    std::string(" tree with depth ")+uint2str(lTreeDepth)
   ); 
 
   lNewTree->insert(lNewTree->end(),

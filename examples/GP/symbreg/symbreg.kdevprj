@@ -17,7 +17,7 @@ cflags=
 cppflags=
 cxxflags=\s-O0 -g3 -Wall
 ldadd=
-ldflags=\s \s
+ldflags=\s    \s
 libtool_dir=
 path_to_bin_program=./symbreg
 
@@ -36,7 +36,7 @@ project_name=Symbreg
 project_type=normal_empty
 short_info=
 sub_dir=symbreg/
-version=1.1.0
+version=1.1.1
 version_control=None
 
 [INSTALL]
@@ -54,7 +54,7 @@ groups=Headers,Sources,User Interface,Others
 
 [Makefile.am]
 dist=true
-files=symbreg.kdevprj,README,Makefile.am,configure.in,acinclude.m4,aclocal.m4,configure,Makefile.in,COPYING,INSTALL,AUTHORS,symbreg.doxygen
+files=symbreg.kdevprj,README,Makefile.am,configure.in,acinclude.m4,aclocal.m4,configure,Makefile.in,COPYING,INSTALL,AUTHORS
 install=false
 install_location=
 sub_dirs=symbreg
@@ -91,12 +91,6 @@ install_location=
 type=DATA
 
 [configure.in]
-dist=true
-install=false
-install_location=
-type=DATA
-
-[symbreg.doxygen]
 dist=true
 install=false
 install_location=

@@ -23,8 +23,8 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/04/17 20:00:30 $
+ *  $Revision: 1.22 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 /*!
@@ -330,6 +330,33 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
   }
 }
 
+}
+
+
+/*!
+ *  \brief Convert a integer to its ordinal form , i.e. 1 -> 1st, 22 -> 22nd.
+ *  \param inNumber Integer to convert.
+ *  \return Ordinal form of the number.
+ *  \author Matthew Walker
+ *  \author Christian Gagne
+ *  \ingroup OOF
+ *  \ingroup Utils
+ */
+inline std::string uint2ordinal(unsigned int inNumber) {
+  std::string lSuffix = "th";
+  switch (inNumber%10) {
+    case 1: {lSuffix = "st"; break;}
+    case 2: {lSuffix = "nd"; break;}
+    case 3: {lSuffix = "rd"; break;}
+  }
+  switch (inNumber%100) {
+    case 11:
+    case 12:
+    case 13: {lSuffix = "th"; break;}
+  }
+  std::ostringstream outStream;
+  outStream << inNumber << lSuffix;
+  return outStream.str();
 }
 
 

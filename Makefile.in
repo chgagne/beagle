@@ -105,6 +105,35 @@ MSVCPP/beagle.suo \
 MSVCPP/beagle/beagle.vcproj \
 MSVCPP/beagle-GA/beagle-GA.vcproj \
 MSVCPP/beagle-GP/beagle-GP.vcproj \
+examples/GA/allzeros/acinclude.m4 \
+examples/GA/allzeros/aclocal.m4 \
+examples/GA/allzeros/bootstrap \
+examples/GA/allzeros/configure \
+examples/GA/allzeros/configure.in \
+examples/GA/allzeros/Makefile.am \
+examples/GA/allzeros/Makefile.in \
+examples/GA/allzeros/AUTHORS \
+examples/GA/allzeros/COPYING \
+examples/GA/allzeros/INSTALL \
+examples/GA/allzeros/README \
+examples/GA/allzeros/allzeros.kdevprj \
+examples/GA/allzeros/config/config.guess \
+examples/GA/allzeros/config/config.sub \
+examples/GA/allzeros/config/depcomp \
+examples/GA/allzeros/config/install-sh \
+examples/GA/allzeros/config/ltmain.sh \
+examples/GA/allzeros/config/missing \
+examples/GA/allzeros/config/mkinstalldirs \
+examples/GA/allzeros/allzeros/Makefile.am \
+examples/GA/allzeros/allzeros/Makefile.in \
+examples/GA/allzeros/allzeros/config.hpp.in \
+examples/GA/allzeros/allzeros/AllZerosEvalOp.cpp \
+examples/GA/allzeros/allzeros/AllZerosEvalOp.hpp \
+examples/GA/allzeros/allzeros/AllZerosMain.cpp \
+examples/GA/allzeros/MSVCPP/allzeros.ncb \
+examples/GA/allzeros/MSVCPP/allzeros.sln \
+examples/GA/allzeros/MSVCPP/allzeros.suo \
+examples/GA/allzeros/MSVCPP/allzeros/allzeros.vcproj \
 examples/GA/maxfct/acinclude.m4 \
 examples/GA/maxfct/aclocal.m4 \
 examples/GA/maxfct/bootstrap \
@@ -116,7 +145,6 @@ examples/GA/maxfct/AUTHORS \
 examples/GA/maxfct/COPYING \
 examples/GA/maxfct/INSTALL \
 examples/GA/maxfct/README \
-examples/GA/maxfct/maxfct.doxygen \
 examples/GA/maxfct/maxfct.kdevprj \
 examples/GA/maxfct/config/config.guess \
 examples/GA/maxfct/config/config.sub \
@@ -148,7 +176,6 @@ examples/GP/symbreg/AUTHORS \
 examples/GP/symbreg/COPYING \
 examples/GP/symbreg/INSTALL \
 examples/GP/symbreg/README \
-examples/GP/symbreg/symbreg.doxygen \
 examples/GP/symbreg/symbreg.kdevprj \
 examples/GP/symbreg/config/config.guess \
 examples/GP/symbreg/config/config.sub \
@@ -180,7 +207,6 @@ examples/GP/parity/AUTHORS \
 examples/GP/parity/COPYING \
 examples/GP/parity/INSTALL \
 examples/GP/parity/README \
-examples/GP/parity/parity.doxygen \
 examples/GP/parity/parity.kdevprj \
 examples/GP/parity/config/config.guess \
 examples/GP/parity/config/config.sub \
@@ -210,7 +236,6 @@ examples/GP/spambase/AUTHORS \
 examples/GP/spambase/COPYING \
 examples/GP/spambase/INSTALL \
 examples/GP/spambase/README \
-examples/GP/spambase/spambase.doxygen \
 examples/GP/spambase/spambase.kdevprj \
 examples/GP/spambase/config/config.guess \
 examples/GP/spambase/config/config.sub \
@@ -417,7 +442,7 @@ distcleancheck_listfiles = find . -type f -print
 distdir: $(DISTFILES)
 	$(am__remove_distdir)
 	mkdir $(distdir)
-	$(mkinstalldirs) $(distdir)/./config $(distdir)/MSVCPP $(distdir)/MSVCPP/beagle $(distdir)/MSVCPP/beagle-GA $(distdir)/MSVCPP/beagle-GP $(distdir)/config $(distdir)/examples/GA/maxfct $(distdir)/examples/GA/maxfct/MSVCPP $(distdir)/examples/GA/maxfct/MSVCPP/maxfct $(distdir)/examples/GA/maxfct/MSVCPP/maxfctss $(distdir)/examples/GA/maxfct/config $(distdir)/examples/GA/maxfct/maxfct $(distdir)/examples/GP/parity $(distdir)/examples/GP/parity/MSVCPP $(distdir)/examples/GP/parity/MSVCPP/parity $(distdir)/examples/GP/parity/config $(distdir)/examples/GP/parity/parity $(distdir)/examples/GP/spambase $(distdir)/examples/GP/spambase/MSVCPP $(distdir)/examples/GP/spambase/MSVCPP/spambase $(distdir)/examples/GP/spambase/config $(distdir)/examples/GP/spambase/spambase $(distdir)/examples/GP/symbreg $(distdir)/examples/GP/symbreg/MSVCPP $(distdir)/examples/GP/symbreg/MSVCPP/symbreg $(distdir)/examples/GP/symbreg/MSVCPP/symbregss $(distdir)/examples/GP/symbreg/config $(distdir)/examples/GP/symbreg/symbreg
+	$(mkinstalldirs) $(distdir)/./config $(distdir)/MSVCPP $(distdir)/MSVCPP/beagle $(distdir)/MSVCPP/beagle-GA $(distdir)/MSVCPP/beagle-GP $(distdir)/config $(distdir)/examples/GA/allzeros $(distdir)/examples/GA/allzeros/MSVCPP $(distdir)/examples/GA/allzeros/MSVCPP/allzeros $(distdir)/examples/GA/allzeros/allzeros $(distdir)/examples/GA/allzeros/config $(distdir)/examples/GA/maxfct $(distdir)/examples/GA/maxfct/MSVCPP $(distdir)/examples/GA/maxfct/MSVCPP/maxfct $(distdir)/examples/GA/maxfct/MSVCPP/maxfctss $(distdir)/examples/GA/maxfct/config $(distdir)/examples/GA/maxfct/maxfct $(distdir)/examples/GP/parity $(distdir)/examples/GP/parity/MSVCPP $(distdir)/examples/GP/parity/MSVCPP/parity $(distdir)/examples/GP/parity/config $(distdir)/examples/GP/parity/parity $(distdir)/examples/GP/spambase $(distdir)/examples/GP/spambase/MSVCPP $(distdir)/examples/GP/spambase/MSVCPP/spambase $(distdir)/examples/GP/spambase/config $(distdir)/examples/GP/spambase/spambase $(distdir)/examples/GP/symbreg $(distdir)/examples/GP/symbreg/MSVCPP $(distdir)/examples/GP/symbreg/MSVCPP/symbreg $(distdir)/examples/GP/symbreg/MSVCPP/symbregss $(distdir)/examples/GP/symbreg/config $(distdir)/examples/GP/symbreg/symbreg
 	@list='$(DISTFILES)'; for file in $$list; do \
 	  if test -f $$file || test -d $$file; then d=.; else d=$(srcdir); fi; \
 	  dir=`echo "$$file" | sed -e 's,/[^/]*$$,,'`; \

@@ -23,8 +23,8 @@
  *  \brief  Definition of the class GP::InitHalfOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/05/25 19:24:58 $
  */
 
 #ifndef Beagle_GP_InitHalfOp_hpp
@@ -64,7 +64,7 @@ public:
   typedef PointerT<InitHalfOp,InitializationOp::Handle>
           Handle;
   //! GP::InitGrowOp bag type.
-  typedef ContainerT<InitGrowOp,InitializationOp::Bag>
+  typedef ContainerT<InitHalfOp,InitializationOp::Bag>
           Bag;
 
   explicit InitHalfOp(std::string inName="GP-InitHalfOp");

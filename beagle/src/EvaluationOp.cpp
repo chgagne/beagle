@@ -23,8 +23,8 @@
  *  \brief  Source code of class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.33 $
- *  $Date: 2003/04/27 00:16:41 $
+ *  $Revision: 1.34 $
+ *  $Date: 2003/05/28 14:15:37 $
  */
 
 #include <string>
@@ -83,7 +83,7 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.getSystem().getLogger(),
     "evaluation", "Beagle::EvaluationOp",
     std::string("Evaluating the individuals fitness of the ")+
-    uint2str(ioContext.getDemeIndex()+1)+"th deme"
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
@@ -104,8 +104,8 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogVerboseM(   
         ioContext.getSystem().getLogger(),
         "evaluation", "Beagle::EvaluationOp",
-        std::string("Evaluating the fitness of the ")+uint2str(i+1)+
-        "th individual"
+        std::string("Evaluating the fitness of the ")+uint2ordinal(i+1)+
+        " individual"
       );
 
       ioContext.setIndividualIndex(i);

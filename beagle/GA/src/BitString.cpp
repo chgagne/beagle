@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2003/04/12 23:37:01 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <algorithm>
@@ -69,8 +69,8 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
     if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
       std::string lMessage = "In GA::BitString::decode(): ";
       lMessage += "The lower bound value of the ";
-      lMessage += uint2str(i+1);
-      lMessage += "th key (";
+      lMessage += uint2ordinal(i+1);
+      lMessage += " key (";
       lMessage += dbl2str(inKeys[i].mLowerBound);
       lMessage += ") is bigger or equal to the associated upper bound (";
       lMessage += dbl2str(inKeys[i].mUpperBound);
@@ -80,8 +80,8 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
     if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding >= 8*sizeof(EndodingType))) {
       std::string lMessage = "In GA::BitString::decode(): ";
       lMessage += "The ";
-      lMessage += uint2str(i+1);
-      lMessage += "th encoding value (";
+      lMessage += uint2ordinal(i+1);
+      lMessage += " encoding value (";
       lMessage += uint2str(inKeys[i].mEncoding);
       lMessage += ") is not in the valid interval (which is [1,";
       lMessage += uint2str((8*sizeof(EndodingType))-1);

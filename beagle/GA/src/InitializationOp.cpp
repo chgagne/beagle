@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.28 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.29 $
+ *  $Date: 2003/05/28 14:15:36 $
  */
 
 #include <sstream>
@@ -118,8 +118,8 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
   for(unsigned int k=0; k<mBitStringSize->size(); k++) {
     if((*mBitStringSize)[k] == 0) {
       std::string lMessage = "GA::InitializationOp::initIndividual: Value of the ";
-      lMessage += uint2str(k);
-      lMessage += "th bit string size parameter is zero. ";
+      lMessage += uint2ordinal(k);
+      lMessage += " bit string size parameter is zero. ";
       lMessage += "Could not initialize the individuals!";
       throw Beagle::ValidationException(lMessage);
     }
@@ -144,8 +144,8 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "initialization", "Beagle::GA::InitializationOp",
-      uint2str(i+1)+
-      std::string("th bitstring is initialized as: ")+lActualBitString->serialize()
+      uint2ordinal(i+1)+
+      std::string(" bitstring is initialized as: ")+lActualBitString->serialize()
     );
   }
 }

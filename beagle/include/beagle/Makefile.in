@@ -87,6 +87,7 @@ am__quote = @am__quote@
 install_sh = @install_sh@
 beagledir = $(includedir)/beagle
 EXTRA_DIST = config.hpp.msvcpp
+nodist_beagle_HEADERS = config.hpp
 beagle_HEADERS = \
 AbstractAllocT.hpp \
 AbstractContainerAllocT.hpp \
@@ -113,6 +114,7 @@ Evolver.hpp \
 Exception.hpp \
 Fitness.hpp \
 FitnessSimple.hpp \
+FitnessSimpleMin.hpp \
 Float.hpp \
 Genotype.hpp \
 IfThenElseOp.hpp \
@@ -179,7 +181,7 @@ mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
 CONFIG_HEADER = $(top_builddir)/config/config-h
 CONFIG_CLEAN_FILES =
 DIST_SOURCES =
-HEADERS = $(beagle_HEADERS)
+HEADERS = $(beagle_HEADERS) $(nodist_beagle_HEADERS)
 
 DIST_COMMON = $(beagle_HEADERS) Makefile.am Makefile.in
 all: all-am
@@ -214,6 +216,24 @@ install-beagleHEADERS: $(beagle_HEADERS)
 uninstall-beagleHEADERS:
 	@$(NORMAL_UNINSTALL)
 	@list='$(beagle_HEADERS)'; for p in $$list; do \
+	  f="`echo $$p | sed -e 's|^.*/||'`"; \
+	  echo " rm -f $(DESTDIR)$(beagledir)/$$f"; \
+	  rm -f $(DESTDIR)$(beagledir)/$$f; \
+	done
+nodist_beagleHEADERS_INSTALL = $(INSTALL_HEADER)
+install-nodist_beagleHEADERS: $(nodist_beagle_HEADERS)
+	@$(NORMAL_INSTALL)
+	$(mkinstalldirs) $(DESTDIR)$(beagledir)
+	@list='$(nodist_beagle_HEADERS)'; for p in $$list; do \
+	  if test -f "$$p"; then d=; else d="$(srcdir)/"; fi; \
+	  f="`echo $$p | sed -e 's|^.*/||'`"; \
+	  echo " $(nodist_beagleHEADERS_INSTALL) $$d$$p $(DESTDIR)$(beagledir)/$$f"; \
+	  $(nodist_beagleHEADERS_INSTALL) $$d$$p $(DESTDIR)$(beagledir)/$$f; \
+	done
+
+uninstall-nodist_beagleHEADERS:
+	@$(NORMAL_UNINSTALL)
+	@list='$(nodist_beagle_HEADERS)'; for p in $$list; do \
 	  f="`echo $$p | sed -e 's|^.*/||'`"; \
 	  echo " rm -f $(DESTDIR)$(beagledir)/$$f"; \
 	  rm -f $(DESTDIR)$(beagledir)/$$f; \
@@ -285,7 +305,7 @@ check: check-am
 all-am: Makefile $(HEADERS)
 
 installdirs:
-	$(mkinstalldirs) $(DESTDIR)$(beagledir)
+	$(mkinstalldirs) $(DESTDIR)$(beagledir) $(DESTDIR)$(beagledir)
 
 install: install-am
 install-exec: install-exec-am
@@ -328,7 +348,7 @@ info: info-am
 
 info-am:
 
-install-data-am: install-beagleHEADERS
+install-data-am: install-beagleHEADERS install-nodist_beagleHEADERS
 
 install-exec-am:
 
@@ -346,18 +366,20 @@ mostlyclean: mostlyclean-am
 
 mostlyclean-am: mostlyclean-generic mostlyclean-libtool
 
-uninstall-am: uninstall-beagleHEADERS uninstall-info-am
+uninstall-am: uninstall-beagleHEADERS uninstall-info-am \
+	uninstall-nodist_beagleHEADERS
 
 .PHONY: GTAGS all all-am check check-am clean clean-generic \
 	clean-libtool distclean distclean-generic distclean-libtool \
 	distclean-tags distdir dvi dvi-am info info-am install \
 	install-am install-beagleHEADERS install-data install-data-am \
 	install-exec install-exec-am install-info install-info-am \
-	install-man install-strip installcheck installcheck-am \
-	installdirs maintainer-clean maintainer-clean-generic \
-	mostlyclean mostlyclean-generic mostlyclean-libtool tags \
-	uninstall uninstall-am uninstall-beagleHEADERS \
-	uninstall-info-am
+	install-man install-nodist_beagleHEADERS install-strip \
+	installcheck installcheck-am installdirs maintainer-clean \
+	maintainer-clean-generic mostlyclean mostlyclean-generic \
+	mostlyclean-libtool tags uninstall uninstall-am \
+	uninstall-beagleHEADERS uninstall-info-am \
+	uninstall-nodist_beagleHEADERS
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

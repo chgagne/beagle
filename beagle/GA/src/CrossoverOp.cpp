@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.27 $
- *  $Date: 2003/04/28 20:22:11 $
+ *  $Revision: 1.30 $
+ *  $Date: 2003/05/29 15:07:59 $
  */
 
 #include <algorithm>
@@ -109,12 +109,14 @@ bool GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOp",
       std::string("Mating individuals before the ")+
-      uint2str(lMatingPoint+1)+std::string("th element")
+      uint2ordinal(lMatingPoint+1)+std::string(" element")
     );
              
-    std::swap_ranges(lIndiv1[0]->begin(),
-                     lIndiv1[0]->begin()+lMatingPoint,
-                     lIndiv2[0]->begin());
+	  for(unsigned int i=0; i<lMatingPoint; ++i) {
+      bool lTemp = (*lIndiv1[0])[i];
+      (*lIndiv1[0])[i] = (*lIndiv2[0])[i];
+      (*lIndiv2[0])[i] = lTemp;
+	  }
 
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
@@ -149,8 +151,8 @@ bool GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
     Beagle_LogVerboseM(
       ioContext1.getSystem().getLogger(),
       "crossover",  "Beagle::GA::CrossoverOp",
-      std::string("Mating the ")+uint2str(lMatingGenotype+1)+
-      std::string("th bitstrings before the ")+uint2str(lMatingPoint+1)+std::string("th element")
+      std::string("Mating the ")+uint2ordinal(lMatingGenotype+1)+
+      std::string(" bitstrings before the ")+uint2ordinal(lMatingPoint+1)+std::string(" element")
     );
 
     Beagle_LogDebugM(
@@ -166,9 +168,11 @@ bool GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
       lIndiv2[lMatingGenotype]->serialize()
     );
     
-    std::swap_ranges(lIndiv1[lMatingGenotype]->begin(),
-                     lIndiv1[lMatingGenotype]->begin()+lMatingPoint,
-                     lIndiv2[lMatingGenotype]->begin());
+    for(unsigned int i=0; i<lMatingPoint; ++i) {
+      bool lTemp = (*lIndiv1[lMatingGenotype])[i];
+      (*lIndiv1[lMatingGenotype])[i] = (*lIndiv2[lMatingGenotype])[i];
+      (*lIndiv2[lMatingGenotype])[i] = lTemp;
+	  }
 
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),

@@ -23,8 +23,8 @@
  *  \brief  Source code of class MigrationRandomRingOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/04/25 01:47:41 $
+ *  $Revision: 1.26 $
+ *  $Date: 2003/05/28 18:22:58 $
  */
 
 #include "beagle/MigrationRandomRingOp.hpp"
@@ -61,15 +61,15 @@ void MigrationRandomRingOp::migrate(Deme& ioDeme, Context& ioContext, unsigned i
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "migration", "Beagle::MigrationRandomRingOp",
-      std::string("Migrating (swap) the ")+uint2str(lMigInd+1)+
-      "th individual"
+      std::string("Migrating (swap) the ")+uint2ordinal(lMigInd+1)+
+      " individual"
     );
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "migration", "Beagle::MigrationRandomRingOp",
       std::string("The individual is: ")+ioDeme[lMigInd]->serialize()
     );  
-    std::swap(ioDeme[lMigInd], mMigrationBuffer[i]);
+	std::swap<Beagle::Individual::Handle>(ioDeme[lMigInd], mMigrationBuffer[i]);
   }
 
   // If the buffer size is not equal to the number of migrants.
@@ -83,8 +83,8 @@ void MigrationRandomRingOp::migrate(Deme& ioDeme, Context& ioContext, unsigned i
       Beagle_LogVerboseM(
         ioContext.getSystem().getLogger(),
         "migration", "Beagle::MigrationRandomRingOp",
-        std::string("Migrating (copy) the ")+uint2str(lChoosenIndiv+1)+
-        "th individual"
+        std::string("Migrating (copy) the ")+uint2ordinal(lChoosenIndiv+1)+
+        " individual"
       );
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
