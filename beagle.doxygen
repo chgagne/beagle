@@ -2,7 +2,7 @@
 # General configuration options
 #---------------------------------------------------------------------------
 PROJECT_NAME           = "Open BEAGLE"
-PROJECT_NUMBER         = 1.1.1
+PROJECT_NUMBER         = 2.0.0
 OUTPUT_DIRECTORY       = ./refman
 OUTPUT_LANGUAGE        = English
 EXTRACT_ALL            = YES
@@ -60,8 +60,9 @@ INPUT                  = ./beagle/include/ \
                          ./beagle/GA/src/ \
                          ./beagle/GP/include/ \
                          ./beagle/GP/src/ \
-                         ./examples/GA/allzeros/allzeros \
                          ./examples/GA/maxfct/maxfct \
+                         ./examples/GA/onemax/onemax \
+                         ./examples/GA/zeromin/zeromin \
                          ./examples/GP/parity/parity \
                          ./examples/GP/spambase/spambase \
                          ./examples/GP/symbreg/symbreg

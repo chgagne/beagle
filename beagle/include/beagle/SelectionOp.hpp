@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/04/16 20:17:58 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/18 15:55:22 $
  */
 
 #ifndef Beagle_SelectionOp_hpp
@@ -39,6 +45,8 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/BreederOp.hpp"
+#include "beagle/Float.hpp"
 
 
 namespace Beagle {
@@ -49,33 +57,45 @@ namespace Beagle {
  *  \ingroup ECF
  *  \ingroup Op
  */
-class SelectionOp : public Operator {
+class SelectionOp : public BreederOp {
 
 public:
 
   //! SelectionOp allocator type.
-  typedef AbstractAllocT<SelectionOp,Operator::Alloc>
+  typedef AbstractAllocT<SelectionOp,BreederOp::Alloc>
           Alloc;
   //! SelectionOp handle type.
-  typedef PointerT<SelectionOp,Operator::Handle>
+  typedef PointerT<SelectionOp,BreederOp::Handle>
           Handle;
   //! SelectionOp bag type.
-  typedef ContainerT<SelectionOp,Operator::Bag>
+  typedef ContainerT<SelectionOp,BreederOp::Bag>
           Bag;
 
-  explicit SelectionOp(std::string inName="SelectionOp");
+  explicit SelectionOp(std::string inReproProbaName="ec.repro.prob",
+                       std::string inName="SelectionOp");
   virtual ~SelectionOp() { }
 
   /*!
-   *  \brief Select an individual in the deme.
-   *  \param ioDeme Deme in which the individual is choosen.
+   *  \brief Select an individual in a pool.
+   *  \param ioPool Pool in which the individual is choosen.
    *  \param ioContext Evolutionary context.
-   *  \return Index of the choosen individual in the deme.
+   *  \return Index of the choosen individual in the pool.
    */
-  virtual unsigned int selectIndividual(Deme& ioDeme, Context& ioContext) = 0;
+  virtual unsigned int selectIndividual(Individual::Bag& ioPool, Context& ioContext) = 0;
 
-  virtual void operate(Deme& ioDeme, Context& ioContext);
-
+  virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
+                                   BreederNode::Handle inChild,
+                                   Context& ioContext);
+  virtual float              getBreedingProba(BreederNode::Handle inChild);
+  virtual void               initialize(System& ioSystem);
+  virtual void               operate(Deme& ioDeme, Context& ioContext);
+  virtual void               readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void               writeContent(XMLStreamer& ioStreamer) const;
+  
+protected:
+  Float::Handle mReproductionProba;    //!< Reproduction probability.
+  std::string   mReproProbaName;       //!< Reproduction probability name.
+  
 };
 
 }

@@ -17,7 +17,7 @@ cflags=
 cppflags=
 cxxflags=\s-O0 -g3 -Wall
 ldadd=
-ldflags=\s    \s
+ldflags=\s       \s
 libtool_dir=
 path_to_bin_program=./parity
 
@@ -25,19 +25,21 @@ path_to_bin_program=./parity
 AMChanged=false
 author=Christian Gagne
 configure_args=\s--build=i386-linux --host=i386-linux --target=i386-linux\s
+debug_args=-OBec.conf.file=parity/parity-steadystate.conf
 dir_where_make_will_be_called=./
 email=cgagne@gel.ulaval.ca
 kdevprj_version=1.3
 lfv_open_groups=
-make_options=\s-w -j1
+make_options=\s-w -j2
 makefiles=Makefile.am,parity/Makefile.am,parity/docs/Makefile.am,parity/docs/en/Makefile.am
 modifyMakefiles=false
 project_name=Parity
 project_type=normal_empty
 short_info=
 sub_dir=parity/
-version=1.1.1
-version_control=None
+version=2.0.0
+version_control=CVS
+workspace=1
 
 [INSTALL]
 dist=true
@@ -104,7 +106,7 @@ type=DATA
 
 [parity/Makefile.am]
 dist=true
-files=parity/ParityEvalOp.cpp,parity/ParityEvalOp.hpp,parity/ParityMain.cpp,parity/Makefile.am,parity/Makefile.in
+files=parity/ParityEvalOp.cpp,parity/ParityEvalOp.hpp,parity/ParityMain.cpp,parity/Makefile.am,parity/Makefile.in,parity/parity.conf,parity/parity-debug.conf,parity/parity-generational.conf,parity/parity-steadystate.conf
 install=false
 install_location=
 sub_dirs=
@@ -141,3 +143,27 @@ type=normal
 [parity/docs/en/Makefile.am]
 sub_dirs=
 type=normal
+
+[parity/parity-debug.conf]
+dist=true
+install=false
+install_location=
+type=DATA
+
+[parity/parity-generational.conf]
+dist=true
+install=false
+install_location=
+type=DATA
+
+[parity/parity-steadystate.conf]
+dist=true
+install=false
+install_location=
+type=DATA
+
+[parity/parity.conf]
+dist=true
+install=false
+install_location=
+type=DATA

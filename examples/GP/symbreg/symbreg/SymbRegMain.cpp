@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of the main routine for the symbolic regression problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/04/16 20:18:00 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/09/18 15:55:27 $
  */
 
 #define _USE_MATH_DEFINES
@@ -58,21 +64,19 @@ int main(int argc, char *argv[]) {
     lSet->insert(new GP::Subtract);
     lSet->insert(new GP::Multiply);
     lSet->insert(new GP::Divide);
-    lSet->insert(new GP::Sin);
-    lSet->insert(new GP::Cos);
-    lSet->insert(new GP::Exp);
-    lSet->insert(new GP::Log);
-    lSet->insert(new GP::TokenT<Double>("x"));
-    lSet->insert(new GP::TokenT<Double>("Pi", Double(M_PI)));
-    lSet->insert(new GP::EphemeralDouble);
+    //lSet->insert(new GP::Sin);
+    //lSet->insert(new GP::Cos);
+    //lSet->insert(new GP::Exp);
+    //lSet->insert(new GP::Log);
+    lSet->insert(new GP::TokenT<Double>("X"));
+    //lSet->insert(new GP::TokenT<Double>("Pi", Double(M_PI)));
+    //lSet->insert(new GP::EphemeralDouble);
     // 2: Build a system.
     GP::System::Handle lSystem = new GP::System(lSet);
-    // 3: Build operators.
+    // 3: Build evaluation operator.
     EvaluationOp::Handle lEvalOp = new SymbRegEvalOp;
-    TerminationOp::Handle lMaxGenTermOp = new TermMaxGenOp;
-    TerminationOp::Handle lMaxHitsTermOp = new GP::TermMaxHitsOp(20, lMaxGenTermOp);
     // 4: Build an evolver and a vivarium.
-    Evolver::Handle lEvolver = new GP::EvolverGenerational(lEvalOp,lMaxHitsTermOp);
+    Evolver::Handle lEvolver = new GP::Evolver(lEvalOp);
     GP::Vivarium::Handle lVivarium = new GP::Vivarium;
     // 5: Initialize and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type ULong and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2003/04/16 20:17:59 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #ifndef Beagle_ULong_hpp
@@ -33,17 +39,15 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/WrapperT.hpp"
-#include "beagle/StreamerT.hpp"
 
 
 namespace Beagle {
 
 /*!
  *  \brief Beagle wrapper of the atomic unsigned long type.
- *  \ingroup OOF
  *  \ingroup Adapt
  */
-typedef WrapperT< unsigned long, BasicStreamerT<unsigned long> >
+typedef WrapperT< unsigned long >
         ULong;
 
 }

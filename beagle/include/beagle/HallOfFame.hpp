@@ -1,0 +1,171 @@
+/*
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
+ */
+
+/*!
+ *  \file   beagle/HallOfFame.hpp
+ *  \brief  Definition of the class HallOfFame.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2003/09/24 15:38:13 $
+ */
+
+#ifndef Beagle_HallOfFame_hpp
+#define Beagle_HallOfFame_hpp
+
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/Object.hpp"
+#include "beagle/Pointer.hpp"
+#include "beagle/PointerT.hpp"
+#include "beagle/Allocator.hpp"
+#include "beagle/AllocatorT.hpp"
+#include "beagle/ContainerAllocator.hpp"
+#include "beagle/Container.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/Individual.hpp"
+#include "beagle/Logger.hpp"
+
+namespace Beagle {
+
+// Forward declaration.
+class Deme;
+
+
+/*!
+ *  \class HallOfFame beagle/HallOfFame.hpp "beagle/HallOfFame.hpp"
+ *  \brief A hall-of-fame is a population of the best-of-run individuals.
+ *  \warning The individuals in the hall-of-fame are not used at all in the evolution process.
+ *  \ingroup ECF
+ *  \ingroup Pop
+ */
+class HallOfFame : public Object {
+
+public:
+
+  /*!
+   *  \struct Member beagle/HallOfFame.hpp "beagle/HallOfFame.hpp"
+   *  \brief A member of the hall-of-fame, that is a best-of-run individual.
+   *  \ingroup ECF
+   *  \ingroup Pop
+   */
+  struct Member {
+    Individual::Handle mIndividual;    //!< Individual member of the hall-of-fame.
+    unsigned int       mGeneration;    //!< Generation of introduction in the hall-of-fame.
+    unsigned int       mDemeIndex;     //!< Deme index to which the member belong.
+
+    Member(Individual::Handle inIndividual=NULL,
+           unsigned int inGeneration=0,
+           unsigned int inDemeIndex=0);
+    bool operator==(const HallOfFame::Member& inRightMember) const;
+    bool operator<(const HallOfFame::Member& inRightMember) const;
+    bool operator>(const HallOfFame::Member& inRightMember) const; 
+  };
+
+  //! HallOfFame allocator type.
+  typedef AllocatorT<HallOfFame,Object::Handle>
+          Alloc;
+  //! HallOfFame handle type.
+  typedef PointerT<HallOfFame,Object::Handle>
+          Handle;
+  //! HallOfFame bag type.
+  typedef ContainerT<HallOfFame,Object::Bag>
+          Bag;
+
+  explicit HallOfFame(Individual::Alloc::Handle inIndivAlloc=NULL);
+  virtual ~HallOfFame() { }
+
+          void log(Logger::LogLevel inLogLevel, Context& ioContext) const;
+  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+          void resize(std::vector<HallOfFame::Member>::size_type inNewSize);
+          void resize(std::vector<HallOfFame::Member>::size_type inNewSize,
+                      const HallOfFame::Member& inModel);              
+  virtual bool updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
+  virtual bool updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual,
+                                    Context& ioContext);
+  virtual void write(XMLStreamer& ioStreamer) const;
+
+  virtual void read(XMLNode::Handle& inNode);           // Undefined for HallOfFame!
+
+  /*!
+   *  \brief  Access to a constant reference to the Nth member of the hall-of-fame.
+   *  \param  inN Indice of the member to get.
+   *  \return Constant reference to the member at the indice N.
+   */
+  inline const HallOfFame::Member& operator[](std::vector<HallOfFame::Member>::size_type inN) const
+  {
+    Beagle_BoundCheckAssertM(inN,0,mMembers.size()-1);
+    return mMembers[inN];
+  }
+
+  /*!
+   *  \brief  Access to a reference to the Nth member of the hall-of-fame.
+   *  \param  inN Indice of the member to get.
+   *  \return Reference to the member at the indice N.
+   */
+  inline HallOfFame::Member& operator[](std::vector<HallOfFame::Member>::size_type inN)
+  {
+    Beagle_BoundCheckAssertM(inN,0,mMembers.size()-1);
+    return mMembers[inN];
+  }
+  
+  /*!
+   *  \brief  Get the allocator of the individuals contained in the hall-of-fame.
+   *  \return An handle to the individuals allocator.
+   */
+  inline const Individual::Alloc::Handle getIndivAlloc() const
+  {
+    return mIndivAllocator;
+  }
+
+  /*!
+   *  \brief  Get the allocator of the individuals contained in the hall-of-fame.
+   *  \return An handle to the individuals allocator.
+   */
+  inline Individual::Alloc::Handle getIndivAlloc()
+  {
+    return mIndivAllocator;
+  }
+  
+  /*!
+   *  \return Number of members in the hall-of-fame.
+   */
+  inline std::vector<HallOfFame::Member>::size_type size() const
+  {
+    return mMembers.size();
+  }
+  
+protected:
+  Individual::Alloc::Handle       mIndivAllocator;  //!< Individuals allocator.
+  std::vector<HallOfFame::Member> mMembers;         //!< Vector of members of the hall-of-fame.
+          
+};
+
+}
+
+
+#endif // Beagle_HallOfFame_hpp
+

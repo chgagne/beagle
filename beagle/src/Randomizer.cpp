@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/04/28 20:22:12 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/09/22 20:56:06 $
  */
 
 #include <cmath>
@@ -53,18 +59,18 @@ void Randomizer::initialize(System& ioSystem)
   Beagle_LogDetailedM(
     ioSystem.getLogger(),
     "random", "Beagle::Randomizer",
-    "Initializing the randomizer"
+    "Initializing randomizer"
   );
   
  if(ioSystem.getRegister().isRegistered("ec.rand.seed")) {
-    mSeed = castHandleT<Long>(ioSystem.getRegister().getEntry("ec.rand.seed"));
+    mSeed = castHandleT<ULong>(ioSystem.getRegister().getEntry("ec.rand.seed"));
   } else {
-    mSeed = new Long(0);
+    mSeed = new ULong(0);
     std::string lLongDescrip = "Randomizer seed. A zero value means that ";
     lLongDescrip += "the seed should be initialized using the current system time.";
     Register::Description lDescription(
       "Randomizer seed",
-      "Long",
+      "ULong",
       "0",
       lLongDescrip
     );
@@ -72,9 +78,9 @@ void Randomizer::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("ec.rand.state")) {
-    mState = castHandleT<Long>(ioSystem.getRegister().getEntry("ec.rand.state"));
+    mState = castHandleT<ULong>(ioSystem.getRegister().getEntry("ec.rand.state"));
   } else {
-    mState = new Long(0);
+    mState = new ULong(0);
     std::string lLongDescrip = "Actual randomizer internal state. ";
     lLongDescrip += "The state changes at every function call to the random number generator. ";
     lLongDescrip += "This parameter is useful to get the correct randomizer state when an ";
@@ -82,12 +88,27 @@ void Randomizer::initialize(System& ioSystem)
     lLongDescrip += "before starting a new evolution.";
     Register::Description lDescription(
       "Randomizer internal state",
-      "Long",
+      "ULong",
       "0",
       lLongDescrip
     );
     ioSystem.getRegister().addEntry("ec.rand.state", mState, lDescription);
   }
+}
+
+
+/*!
+ *  \brief Post-initializing the randomizer.
+ *  \param ioSystem Evolutionary system.
+ */
+void Randomizer::postInit(System& ioSystem)
+{
+  Beagle_LogDetailedM(
+    ioSystem.getLogger(),
+    "random", "Beagle::Randomizer",
+    "Post-initializing randomizer"
+  );
+  initRandomizer(0);
 }
 
 
@@ -108,17 +129,4 @@ double Randomizer::rollGaussian(double inMu, double inSigma)
   return lV2*lFact*inSigma + inMu;
 }
 
-
-/*!
- *  \brief Generate a integer following an uniform discrete distribution.
- *  \param inLower Lower bound of the distribution.
- *  \param inUpper Upper bound of the distribution.
- */
-long Randomizer::rollInteger(long inLower, long inUpper)
-{
-  Beagle_AssertM(inLower <= inUpper);
-  long lInteger = (long)(inLower + (inUpper - inLower + 1) * rollUniform());
-  if(lInteger > inUpper) lInteger = inUpper;
-  return lInteger;
-}
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/05/24 19:01:14 $
+ *  $Revision: 1.25 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_FitnessSimple_hpp
@@ -65,6 +71,12 @@ public:
   explicit FitnessSimple(float inFitness);
   virtual ~FitnessSimple() { }
 
+  virtual bool isEqual(const Object& inRightObj) const;
+  virtual bool isLess(const Object& inRightObj) const;
+  virtual void read(XMLNode::Handle& inNode);
+  virtual void setValue(float inFitness);
+  virtual void write(XMLStreamer& ioStreamer) const;
+
   /*!
    *  \brief Return fitness value.
    *  \return Fitness value.
@@ -73,14 +85,7 @@ public:
   {
     return mFitness;
   }
-
-  virtual void calculateStats(Deme& ioDeme, Context& ioContext) const;
-  virtual bool isEqual(const Object& inRightObj) const;
-  virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(InputStream& ioIS);
-          void setValue(float inFitness);
-  virtual void write(OutputStream& ioOS) const;
-
+  
 protected:
   float mFitness;  //!< Unique measure of the fitness.
 

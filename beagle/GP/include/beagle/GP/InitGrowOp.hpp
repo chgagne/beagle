@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/09/18 15:55:15 $
  */
 
 #ifndef Beagle_GP_InitGrowOp_hpp
@@ -71,22 +77,14 @@ public:
   explicit InitGrowOp(std::string inName="GP-InitGrowOp");
   virtual ~InitGrowOp() { }
 
-          void initConstrainedTreeGrow(GP::Tree& outTree,
-                                       unsigned int inMinDepth,
-                                       unsigned int inMaxDepth,
-                                       GP::Context& ioContext) const;
   virtual void initialize(Beagle::System& ioSystem);
   virtual void initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext);
-          void initTreeGrow(GP::Tree& outTree,
+  virtual void initTreeGrow(GP::Tree& outTree,
                             unsigned int inMinDepth,
                             unsigned int inMaxDepth,
                             GP::Context& ioContext) const;
 
 protected:
-  unsigned int initConstrainedSubTreeGrow(GP::Tree& ioTree,
-                                          unsigned int inMinDepth,
-                                          unsigned int inMaxDepth,
-                                          GP::Context& ioContext) const;
   unsigned int initSubTreeGrow(GP::Tree& ioTree,
                                unsigned int inMinDepth,
                                unsigned int inMaxDepth,
@@ -94,8 +92,6 @@ protected:
 
   UInt::Handle mMaxTreeDepth;     //!< Maximum depth of the initialized trees.
   UInt::Handle mMinTreeDepth;     //!< Minimum depth of the initialized trees.
-  UInt::Handle mNumberAttempts;   //!< Number of attempts in each initialization.
-  Bool::Handle mConstrainedTree;  //!< Flag that indicate whether the trees are constrained or not.
 
 };
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/05/28 14:15:36 $
+ *  $Revision: 1.28 $
+ *  $Date: 2003/09/23 17:14:49 $
  */
 
 #include <algorithm>
@@ -32,9 +38,9 @@
 #include "beagle/GA/BitString.hpp"
 #include "beagle/AssertException.hpp"
 #include "beagle/IOException.hpp"
-#include "beagle/ValidationException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/RunTimeException.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -50,46 +56,16 @@ GA::BitString::BitString(unsigned int inSize, bool inModel) :
 
 
 /*!
- *  \brief Decode the value of the bit string into a vector of floatin-point numbers.
+ *  \brief Decode the value of the binary bit string into a vector of floating-point numbers.
  *  \param inKeys Decoding keys used to tranform the bit string.
  *  \param outVector Vector of floating-point number containing the decoded values.
  */
 void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys,
                            std::vector<double>& outVector) const
 {
-  #ifdef BEAGLE_HAVE_LONG_LONG
-  typedef unsigned long long EndodingType;
-  #else // BEAGLE_HAVE_LONG_LONG
-  typedef unsigned long EndodingType;
-  #endif // BEAGLE_HAVE_LONG_LONG
-
   #ifndef BEAGLE_NDEBUG
   unsigned int lNbBits = 0;
-  for(unsigned int i=0; i<inKeys.size(); i++) {
-    if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
-      std::string lMessage = "In GA::BitString::decode(): ";
-      lMessage += "The lower bound value of the ";
-      lMessage += uint2ordinal(i+1);
-      lMessage += " key (";
-      lMessage += dbl2str(inKeys[i].mLowerBound);
-      lMessage += ") is bigger or equal to the associated upper bound (";
-      lMessage += dbl2str(inKeys[i].mUpperBound);
-      lMessage += ") !";
-      throw ValidationException(lMessage);
-    }
-    if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding >= 8*sizeof(EndodingType))) {
-      std::string lMessage = "In GA::BitString::decode(): ";
-      lMessage += "The ";
-      lMessage += uint2ordinal(i+1);
-      lMessage += " encoding value (";
-      lMessage += uint2str(inKeys[i].mEncoding);
-      lMessage += ") is not in the valid interval (which is [1,";
-      lMessage += uint2str((8*sizeof(EndodingType))-1);
-      lMessage += "]) !";
-      throw ValidationException(lMessage);
-    }
-    lNbBits += inKeys[i].mEncoding;
-  }
+  for(unsigned int i=0; i<inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
 
   if(lNbBits != size()) {
     std::string lMessage = "In GA::BitString::decode(): ";
@@ -98,24 +74,122 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
     lMessage += ") is different from the number of bits of the genotype string (";
     lMessage += uint2str(size());
     lMessage += ") !";
-    throw ValidationException(lMessage);
+    throw Beagle_RunTimeExceptionM(lMessage);
   }
   #endif // BEAGLE_NDEBUG
-  
-  outVector.resize(inKeys.size());
-  const_iterator lBit = begin();
-  for(unsigned int j=0; j<inKeys.size(); j++) {
-    EndodingType lGene=0;
-    for(unsigned int k=0; k<inKeys[j].mEncoding; ++k, ++lBit) {
-      lGene <<= 1;
-      lGene |= (*lBit) ? 1 : 0;
+
+  convertBin2Dec(inKeys, (*this), outVector);
+}
+
+
+/*!
+ *  \brief Decode the value of the gray-coded bit string into a vector of floating-point numbers.
+ *  \param inKeys Decoding keys used to tranform the gray-coded bit string.
+ *  \param outVector Vector of floating-point number containing the decoded values.
+ */
+void GA::BitString::decodeGray(const std::vector<GA::BitString::DecodingKey>& inKeys,
+                               std::vector<double>& outVector) const
+{
+  #ifndef BEAGLE_NDEBUG
+  unsigned int lNbBits = 0;
+  for(unsigned int i=0; i<inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
+
+  if(lNbBits != size()) {
+    std::string lMessage = "In GA::BitString::decode(): ";
+    lMessage += "The total number of bits specified by the encoding keys (";
+    lMessage += uint2str(lNbBits);
+    lMessage += ") is different from the number of bits of the genotype string (";
+    lMessage += uint2str(size());
+    lMessage += ") !";
+    throw Beagle_RunTimeExceptionM(lMessage);
+  }
+  #endif // BEAGLE_NDEBUG
+
+  std::vector<bool> lBinBitString;
+  convertGray2Bin(inKeys, (*this), lBinBitString);
+  convertBin2Dec(inKeys, lBinBitString, outVector);
+}
+
+
+/*!
+ *  \brief Convert a binary bit string to a floating-point vector with keys.
+ *  \param inKeys Decoding keys.
+ *  \param inBitString Binary bit string to decode.
+ *  \param outVector Floating-point number vector resulting from decoding.
+ */
+void GA::BitString::convertBin2Dec(const std::vector<GA::BitString::DecodingKey>& inKeys,
+                                   const std::vector<bool>& inBitString,
+                                   std::vector<double>& outVector) const
+{
+  #ifdef BEAGLE_HAVE_LONG_LONG
+  typedef unsigned long long EncodingType;
+  #else // BEAGLE_HAVE_LONG_LONG
+  typedef unsigned long EncodingType;
+  #endif // BEAGLE_HAVE_LONG_LONG
+
+  #ifndef BEAGLE_NDEBUG
+  for(unsigned int i=0; i<inKeys.size(); i++) {
+    if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
+      std::string lMessage = "In GA::BitString::convertBin2Dec(): ";
+      lMessage += "The lower bound value of the ";
+      lMessage += uint2ordinal(i+1);
+      lMessage += " key (";
+      lMessage += dbl2str(inKeys[i].mLowerBound);
+      lMessage += ") is bigger or equal to the associated upper bound (";
+      lMessage += dbl2str(inKeys[i].mUpperBound);
+      lMessage += ") !";
+      throw Beagle_RunTimeExceptionM(lMessage);
     }
-    EndodingType lDiv = ~0;
+    if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding >= 8*sizeof(EncodingType))) {
+      std::string lMessage = "In GA::BitString::convertBin2Dec(): ";
+      lMessage += "The ";
+      lMessage += uint2ordinal(i+1);
+      lMessage += " encoding value (";
+      lMessage += uint2str(inKeys[i].mEncoding);
+      lMessage += ") is not in the valid interval (which is [1,";
+      lMessage += uint2str((8*sizeof(EncodingType))-1);
+      lMessage += "]) !";
+      throw Beagle_RunTimeExceptionM(lMessage);
+    }
+  }
+  #endif // BEAGLE_NDEBUG
+
+  outVector.resize(inKeys.size());
+  std::vector<bool>::const_iterator lBit = inBitString.begin();
+  for(unsigned int j=0; j<inKeys.size(); j++) {
+    EncodingType lGene=0;
+    for(unsigned int k=0; k<inKeys[j].mEncoding; ++k) {
+      lGene <<= 1;
+      lGene |= ((*lBit++) ? 1 : 0);
+    }
+    EncodingType lDiv = ~0;
     lDiv <<= inKeys[j].mEncoding;
     lDiv = ~lDiv;
     double lTempVal = double(lGene) / double(lDiv);
     outVector[j] =
-     inKeys[j].mLowerBound + (lTempVal * (inKeys[j].mUpperBound - inKeys[j].mLowerBound));
+      inKeys[j].mLowerBound + (lTempVal * (inKeys[j].mUpperBound - inKeys[j].mLowerBound));
+  }
+}
+
+
+/*!
+ *  \brief Convert a gray-coded bit string to a binary bit string with keys.
+ *  \param inKeys Decoding keys.
+ *  \param inGrayBitString Gray-coded bit string to decode.
+ *  \param outBinBitString Binary bit string resulting from decoding.
+ */
+void GA::BitString::convertGray2Bin(const std::vector<GA::BitString::DecodingKey>& inKeys,
+                                    const std::vector<bool>& inGrayBitString,
+                                    std::vector<bool>& outBinBitString) const
+{
+  outBinBitString.resize(inGrayBitString.size());
+  unsigned int lPosBS = 0;
+  for(unsigned int i=0; i<inKeys.size(); ++i) {
+    for(unsigned int j=0; j<inKeys[i].mEncoding; ++j) {
+      if(j==0) outBinBitString[lPosBS] = inGrayBitString[lPosBS];
+      else outBinBitString[lPosBS] = inGrayBitString[lPosBS] != inGrayBitString[lPosBS-1];
+      ++lPosBS;
+    }
   }
 }
 
@@ -156,45 +230,48 @@ bool GA::BitString::isLess(const Object& inRightObj) const
 
 /*!
  *  \brief Read a bit string from an input stream.
- *  \param ioIS Input stream from which the bit string is read.
+ *  \param inNode XML node from which the bit string is read.
+ *  \param ioContext Evolutionary context to use to read the bit string.
  *  \throw IOException If a reading error occured (generally bad file format)!
  */
-void GA::BitString::read(InputStream& ioIS)
+void GA::BitString::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
 {
-  ioIS.extractStartTag("Genotype");
-  std::string lTypeStr;
-  bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
-  if(lTypePresent==false)
-    throw Beagle_IOExceptionM(ioIS, "Bit string type of the genotype is not present!");
-  if(lTypeStr != "bitstring")
-    throw Beagle_IOExceptionM(ioIS, "BitString: Type of genotype mismatch!");
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Genotype"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Genotype> expected!");
 
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(lSizePresent==false)
-    throw Beagle_IOExceptionM(ioIS, "Size of the bit string is not present!");
-  resize(str2uint(lSizeStr));
+  std::string lType = inNode->getTagAttribute("type");
+  if(lType.empty())
+    throw Beagle_IOExceptionNodeM(*inNode, "bit string type of the genotype is not present!");
+  if(lType != "bitstring")
+    throw Beagle_IOExceptionNodeM(*inNode, "type of genotype mismatch, expected \"bitstring\"!");
 
-  for(unsigned int i=0; i<size(); i++) {
+  XMLNode::Handle lChild = inNode->getFirstChild();    
+  if((lChild==NULL) || (lChild->getType()!=XMLNode::eString))
+    throw Beagle_IOExceptionNodeM(*lChild, "expected content for the bit string!");
+
+  clear();
+  std::istringstream lISS(lChild->getValue());
+  while(lISS.eof() == false) {
     char lBuf = '\0';
-    ioIS >> lBuf;
+    lISS >> lBuf;
+    if(lBuf=='\0') break;
     if((lBuf != '0') && (lBuf != '1'))
-      throw Beagle_IOExceptionM(ioIS, "Bit string value is not 0 or 1!");
-    (*this)[i] = ((lBuf == '0') ? false : true);
+      throw Beagle_IOExceptionNodeM(*lChild, "bit string value is not 0 or 1!");
+    push_back((lBuf == '1') ? true : false);
   }
-  ioIS.extractEndTag();
 }
 
 
 /*!
- *  \brief Write a bit string into an output stream.
- *  \param ioOS Output stream into which the bit string is written.
+ *  \brief Write a bit string into a XML streamer.
+ *  \param ioStreamer XML streamer into which the bit string is written.
  */
-void GA::BitString::write(OutputStream& ioOS) const
+void GA::BitString::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Genotype");
-  ioOS.insertAttribute("type", "bitstring");
-  ioOS.insertAttribute("size", uint2str(size()));
-  for(unsigned int i=0; i<size(); i++) ioOS << ((*this)[i] ? '1' : '0');
-  ioOS.insertEndTag();
+  ioStreamer.openTag("Genotype");
+  ioStreamer.insertAttribute("type", "bitstring");
+  std::ostringstream lOSS;
+  for(size_type i=0; i<size(); i++) lOSS << ((*this)[i] ? '1' : '0');
+  ioStreamer.insertString(lOSS.str());
+  ioStreamer.closeTag(false);
 }

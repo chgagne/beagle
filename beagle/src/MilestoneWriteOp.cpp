@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,16 +29,15 @@
  *  \brief  Source code of class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.28 $
- *  $Date: 2003/04/25 01:47:42 $
+ *  $Revision: 1.35 $
+ *  $Date: 2003/09/18 15:55:24 $
  */
 
 #include <fstream>
 
 #include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/PipedOutputStream.hpp"
+#include "beagle/XMLStreamer.hpp"
 #include "beagle/IntegerVector.hpp"
-#include "beagle/ValidationException.hpp"
 
 using namespace Beagle;
 
@@ -56,9 +61,9 @@ MilestoneWriteOp::MilestoneWriteOp(std::string inName) :
  */
 void MilestoneWriteOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("ms.write.filename")) {
+  if(ioSystem.getRegister().isRegistered("ms.write.prefix")) {
     mMilestonePrefix =
-      castHandleT<String>(ioSystem.getRegister().getEntry("ms.write.filename"));
+      castHandleT<String>(ioSystem.getRegister().getEntry("ms.write.prefix"));
   } else {
     mMilestonePrefix = new String("beagle");
     std::string lLongDescrip = "Prefix used to name the evolution milestone files. ";
@@ -69,7 +74,7 @@ void MilestoneWriteOp::initialize(System& ioSystem)
       "\"beagle\"",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("ms.write.filename", mMilestonePrefix, lPrefixDescription);
+    ioSystem.getRegister().addEntry("ms.write.prefix", mMilestonePrefix, lPrefixDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("ms.write.interval")) {
@@ -171,30 +176,31 @@ void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
     "milestone", "Beagle::MilestoneWriteOp",
     std::string("Writing milestone file \"")+lFilename+"\""
   );
-  writeMilestone(ioContext.getVivarium(), ioContext, lFilename);
+  writeMilestone(lFilename, ioContext);
 }
 
 
 /*!
  *  \brief Write an evolution milestone.
- *  \param inVivarium Vivarium of the evolution.
- *  \param ioContext  Context of the evolution,
  *  \param inFilename Filename of the milestone.
+ *  \param ioContext  Context of the evolution,
  */
-void MilestoneWriteOp::writeMilestone(const Vivarium& inVivarium, Context& ioContext,
-                                      std::string inFilename)
+void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext)
 {
-  unsigned int lGeneration = ioContext.getGeneration();
-  unsigned int lDemeIndex  = ioContext.getDemeIndex();
   std::ofstream lOFStream(inFilename.c_str());
-  PipedOutputStream lPipedOFStream(lOFStream);
-  lPipedOFStream.insertStartTag("Milestone");
-  lPipedOFStream.insertAttribute("generation", uint2str(lGeneration));
-  lPipedOFStream.insertAttribute("deme", uint2str(lDemeIndex));
-  ioContext.getSystem().getRegister().write(lPipedOFStream);
-  inVivarium.write(lPipedOFStream);
-  lPipedOFStream.insertEndTag();
-  lPipedOFStream.close();
+  XMLStreamer lStreamer(lOFStream);
+  lStreamer.insertHeader();
+  lStreamer.openTag("Beagle");
+  lStreamer.insertAttribute("version", BEAGLE_VERSION);   
+  lStreamer.openTag("Milestone");
+  lStreamer.insertInteger(ioContext.getGeneration(), "Generation");
+  lStreamer.insertInteger(ioContext.getDemeIndex(), "Deme");
+  lStreamer.closeTag();
+  ioContext.getEvolver().write(lStreamer);
+  ioContext.getSystem().getRegister().write(lStreamer);
+  ioContext.getVivarium().write(lStreamer);
+  lStreamer.closeTag();
+  lOFStream << std::flush;
   lOFStream.close();
 }
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,16 +29,16 @@
  *  \brief  Source code of class FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.38 $
- *  $Date: 2003/05/29 14:00:35 $
+ *  $Revision: 1.46 $
+ *  $Date: 2003/09/18 15:55:17 $
  */
 
 #include <cmath>
+#include <cfloat>
 #include <algorithm>
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
-
 #include "beagle/Fitness.hpp"
 #include "beagle/GP/FitnessKoza.hpp"
 #include "beagle/Deme.hpp"
@@ -41,8 +47,8 @@
 #include "beagle/GP/Context.hpp"
 #include "beagle/castObjectT.hpp"
 #include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -89,28 +95,78 @@ GP::FitnessKoza::FitnessKoza(float inNormalizedFitness,
  */
 void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioContext) const
 {
-  Beagle_AssertM(ioDeme.size() > 0);
+  if(ioDeme.size() == 0) {
+    Stats& lStats = *ioDeme.getStats();
+    lStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+                               ioContext.getGeneration(),
+                               0,
+                               true);
+
+    lStats.resize(7);
+    lStats[0].mId = "normalized";
+    lStats[0].mAvg = 0.0;
+    lStats[0].mStd = 0.0;
+    lStats[0].mMax = 0.0;
+    lStats[0].mMin = 0.0;
+
+    lStats[1].mId = "adjusted";
+    lStats[1].mAvg = 0.0;
+    lStats[1].mStd = 0.0;
+    lStats[1].mMax = 0.0;
+    lStats[1].mMin = 0.0;
+
+    lStats[2].mId = "standardized";
+    lStats[2].mAvg = 0.0;
+    lStats[2].mStd = 0.0;
+    lStats[2].mMax = 0.0;
+    lStats[2].mMin = 0.0;
+
+    lStats[3].mId = "raw";
+    lStats[3].mAvg = 0.0;
+    lStats[3].mStd = 0.0;
+    lStats[3].mMax = 0.0;
+    lStats[3].mMin = 0.0;
+
+    lStats[4].mId = "hits";
+    lStats[4].mAvg = 0.0;
+    lStats[4].mStd = 0.0;
+    lStats[4].mMax = 0.0;
+    lStats[4].mMin = 0.0;
+
+    lStats[5].mId = "treedepth";
+    lStats[5].mAvg = 0.0;
+    lStats[5].mStd = 0.0;
+    lStats[5].mMax = 0.0;
+    lStats[5].mMin = 0.0;
+
+    lStats[6].mId = "treesize";
+    lStats[6].mAvg = 0.0;
+    lStats[6].mStd = 0.0;
+    lStats[6].mMax = 0.0;
+    lStats[6].mMin = 0.0;
+    return;
+  }
 
   const GP::Deme&    lGPDeme    = castObjectT<const GP::Deme&>(ioDeme);
   const GP::FitnessKoza::Handle lFirstIndivFitness =
     castHandleT<GP::FitnessKoza>(lGPDeme[0]->getFitness());
   double lSumNrm         = (double)lFirstIndivFitness->getNormalizedFitness();
   double lPow2SumNrm     = pow2Of<double>(lSumNrm);
-  float  lMaxNrm         = lFirstIndivFitness->getNormalizedFitness();
-  float  lMinNrm         = lFirstIndivFitness->getNormalizedFitness();
+  double lMaxNrm         = (double)lFirstIndivFitness->getNormalizedFitness();
+  double lMinNrm         = (double)lFirstIndivFitness->getNormalizedFitness();
   double lSumAdj         = (double)lFirstIndivFitness->getAdjustedFitness();
   double lPow2SumAdj     = pow2Of<double>(lSumAdj);
-  float  lMaxAdj         = lFirstIndivFitness->getAdjustedFitness();
-  float  lMinAdj         = lFirstIndivFitness->getAdjustedFitness();
+  double lMaxAdj         = (double)lFirstIndivFitness->getAdjustedFitness();
+  double lMinAdj         = (double)lFirstIndivFitness->getAdjustedFitness();
   double lSumStd         = (double)lFirstIndivFitness->getStandardizedFitness();
   double lPow2SumStd     = pow2Of<double>(lSumStd);
-  float  lMaxStd         = (double)lFirstIndivFitness->getStandardizedFitness();
-  float  lMinStd         = lFirstIndivFitness->getStandardizedFitness();
-  double lSumRaw         = lFirstIndivFitness->getRawFitness();
+  double lMaxStd         = (double)lFirstIndivFitness->getStandardizedFitness();
+  double lMinStd         = (double)lFirstIndivFitness->getStandardizedFitness();
+  double lSumRaw         = (double)lFirstIndivFitness->getRawFitness();
   double lPow2SumRaw     = pow2Of<double>(lSumRaw);
-  float  lMaxRaw         = (double)lFirstIndivFitness->getRawFitness();
-  float  lMinRaw         = lFirstIndivFitness->getRawFitness();
-  double lSumHit         = lFirstIndivFitness->getHits();
+  double  lMaxRaw        = (double)lFirstIndivFitness->getRawFitness();
+  double lMinRaw         = (double)lFirstIndivFitness->getRawFitness();
+  double lSumHit         = (double)lFirstIndivFitness->getHits();
   double lPow2SumHit     = pow2Of<double>(lSumHit);
   unsigned int lMaxHit   = lFirstIndivFitness->getHits();
   unsigned int lMinHit   = lFirstIndivFitness->getHits();
@@ -137,14 +193,14 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
     lPow2SumRaw += pow2Of<double>((double)lIndivFitness->getRawFitness());
     lSumHit     += (double)lIndivFitness->getHits();
     lPow2SumHit += pow2Of<double>((double)lIndivFitness->getHits());
-    if(lIndivFitness->getNormalizedFitness() > lMaxNrm) {
+    if(((double)lIndivFitness->getNormalizedFitness()) > lMaxNrm) {
       lMaxNrm = lIndivFitness->getNormalizedFitness();
       lMaxAdj = lIndivFitness->getAdjustedFitness();
       lMaxStd = lIndivFitness->getStandardizedFitness();
       lMaxRaw = lIndivFitness->getRawFitness();
       lMaxHit = lIndivFitness->getHits();
     }
-    if(lIndivFitness->getNormalizedFitness() < lMinNrm) {
+    if(((double)lIndivFitness->getNormalizedFitness()) < lMinNrm) {
       lMinNrm = lIndivFitness->getNormalizedFitness();
       lMinAdj = lIndivFitness->getAdjustedFitness();
       lMinStd = lIndivFitness->getStandardizedFitness();
@@ -165,39 +221,39 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
     lMinSize     =  minOf(lMinSize, lTmpSize);
   }
 
-  float lNrmAverage  = (float)(lSumNrm / lGPDeme.size());
-  float lNrmStdError = 
-    (float)(lPow2SumNrm - (pow2Of<double>(lSumNrm) / lGPDeme.size())) / (lGPDeme.size() - 1);
+  double lNrmAverage  = (lSumNrm / lGPDeme.size());
+  double lNrmStdError = 
+    (lPow2SumNrm - (pow2Of<double>(lSumNrm) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lNrmStdError       = sqrt(lNrmStdError);
   
-  float lAdjAverage  = (float)(lSumAdj / lGPDeme.size());
-  float lAdjStdError = 
-    (float)(lPow2SumAdj - (pow2Of<double>(lSumAdj) / lGPDeme.size())) / (lGPDeme.size() - 1);
+  double lAdjAverage  = (lSumAdj / lGPDeme.size());
+  double lAdjStdError = 
+    (lPow2SumAdj - (pow2Of<double>(lSumAdj) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lAdjStdError       = sqrt(lAdjStdError);
 
-  float lStdAverage  = (float)(lSumStd / lGPDeme.size());
-  float lStdStdError = 
-    (float)(lPow2SumStd - (pow2Of<double>(lSumStd) / lGPDeme.size())) / (lGPDeme.size() - 1);
+  double lStdAverage  = (lSumStd / lGPDeme.size());
+  double lStdStdError = 
+    (lPow2SumStd - (pow2Of<double>(lSumStd) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lStdStdError       = sqrt(lStdStdError);
 
-  float lRawAverage  = (float)(lSumRaw / lGPDeme.size());
-  float lRawStdError = 
-    (float)(lPow2SumRaw - (pow2Of<double>(lSumRaw) / lGPDeme.size())) / (lGPDeme.size() - 1);
+  double lRawAverage  = (lSumRaw / lGPDeme.size());
+  double lRawStdError = 
+    (lPow2SumRaw - (pow2Of<double>(lSumRaw) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lRawStdError       = sqrt(lRawStdError);
 
-  float lHitAverage  = (float)(lSumHit / lGPDeme.size());
-  float lHitStdError =
-    (float)(lPow2SumHit - (pow2Of<double>(lSumHit) / lGPDeme.size())) / (lGPDeme.size() - 1);
+  double lHitAverage  = (lSumHit / lGPDeme.size());
+  double lHitStdError =
+    (lPow2SumHit - (pow2Of<double>(lSumHit) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lHitStdError       = sqrt(lHitStdError);
 
-  float lDepthAverage  = (float)(lSumDepth / lGPDeme.size());
-  float lDepthStdError =
-    (float)(lPow2SumDepth - (pow2Of<double>(lSumDepth) / lGPDeme.size())) / (lGPDeme.size() - 1);
+  double lDepthAverage  = (lSumDepth / lGPDeme.size());
+  double lDepthStdError =
+    (lPow2SumDepth - (pow2Of<double>(lSumDepth) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lDepthStdError       = sqrt(lDepthStdError);
 
-  float lSizeAverage  = (float)(lSumSize / lGPDeme.size());
-  float lSizeStdError =
-    (float)(lPow2SumSize - (pow2Of<double>(lSumSize) / lGPDeme.size())) / (lGPDeme.size() - 1);
+  double lSizeAverage  = (lSumSize / lGPDeme.size());
+  double lSizeStdError =
+    (lPow2SumSize - (pow2Of<double>(lSumSize) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lSizeStdError       = sqrt(lSizeStdError);  
 
   Stats& lStats = *ioDeme.getStats();
@@ -253,33 +309,61 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
 
 /*!
  *  \brief Read a Koza's fitness from a Beagle input stream.
- *  \param ioIS Stream to use to read the fitness values.
+ *  \param inNode XML streamer to use to read the fitness values.
  */
-void GP::FitnessKoza::read(InputStream& ioIS)
+void GP::FitnessKoza::read(XMLNode::Handle& inNode)
 {
-  ioIS.extractStartTag("Fitness");
-  std::string lTypeStr;
-  bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
-  if(lTypePresent==false)
-    throw Beagle_IOExceptionM(ioIS, "Fitness type attribute is not present!");
-  if(lTypeStr != "koza")
-    throw Beagle_IOExceptionM(ioIS, "FitnessKoza: Type of fitness mismatch!");
-  ioIS.extractStartTag("Normalized");
-  ioIS >> mFitness;
-  ioIS.extractEndTag();
-  ioIS.extractStartTag("Adjusted");
-  ioIS >> mAdjustedFitness;
-  ioIS.extractEndTag();
-  ioIS.extractStartTag("Standardized");
-  ioIS >> mStandardizedFitness;
-  ioIS.extractEndTag();
-  ioIS.extractStartTag("Raw");
-  ioIS >> mRawFitness;
-  ioIS.extractEndTag();
-  ioIS.extractStartTag("Hits");
-  ioIS >> mHits;
-  ioIS.extractEndTag();
-  ioIS.extractEndTag();
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Fitness"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Fitness> expected!");
+
+  std::string lType = inNode->getTagAttribute("type");
+  if(lType != "koza") throw Beagle_IOExceptionNodeM(*inNode, "fitness type mismatch!");
+  
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if(lChild->getType() == XMLNode::eTag) {
+      if(lChild->getTagName() == "Normalized") {
+        XMLNode::Handle lChild2 = lChild->getFirstChild();
+        if(lChild2 == NULL)
+          throw Beagle_IOExceptionNodeM(*lChild, "no normalized fitness value present!");
+        if(lChild2->getType() != XMLNode::eString)
+          throw Beagle_IOExceptionNodeM(*lChild2, "no normalized fitness value present!");
+        mFitness = str2dbl(lChild2->getValue());
+      }
+      else if(lChild->getTagName() == "Adjusted") {
+        XMLNode::Handle lChild2 = lChild->getFirstChild();
+        if(lChild2 == NULL)
+          throw Beagle_IOExceptionNodeM(*lChild, "no adjusted fitness value present!");
+        if(lChild2->getType() != XMLNode::eString)
+          throw Beagle_IOExceptionNodeM(*lChild2, "no adjusted fitness value present!");
+        mAdjustedFitness = str2dbl(lChild2->getValue());
+      }
+      else if(lChild->getTagName() == "Standardized") {
+        XMLNode::Handle lChild2 = lChild->getFirstChild();
+        if(lChild2 == NULL)
+          throw Beagle_IOExceptionNodeM(*lChild, "no standardized fitness value present!");
+        if(lChild2->getType() != XMLNode::eString)
+          throw Beagle_IOExceptionNodeM(*lChild2, "no standardized fitness value present!");
+        mStandardizedFitness = str2dbl(lChild2->getValue());
+      }
+      else if(lChild->getTagName() == "Raw") {
+        XMLNode::Handle lChild2 = lChild->getFirstChild();
+        if(lChild2 == NULL)
+          throw Beagle_IOExceptionNodeM(*lChild, "no raw fitness value present!");
+        if(lChild2->getType() != XMLNode::eString)
+          throw Beagle_IOExceptionNodeM(*lChild2, "no raw fitness value present!");
+        mRawFitness = str2dbl(lChild2->getValue());
+      }
+      else if(lChild->getTagName() == "Hits") {
+        XMLNode::Handle lChild2 = lChild->getFirstChild();
+        if(lChild2 == NULL)
+          throw Beagle_IOExceptionNodeM(*lChild, "no hits value present!");
+        if(lChild2->getType() != XMLNode::eString)
+          throw Beagle_IOExceptionNodeM(*lChild2, "no hits value present!");
+        mHits = str2uint(lChild2->getValue());
+      }
+    }
+  }
 }
 
 
@@ -297,17 +381,13 @@ void GP::FitnessKoza::setFitness(float inNormalizedFitness,
                                  float inRawFitness,
                                  unsigned int inHits)
 {
-  if(isFinite(inNormalizedFitness) && (inNormalizedFitness > 0.))
-    mFitness = inNormalizedFitness;
-  else mFitness = 0.;
-  if(isFinite(inAdjustedFitness) && (inAdjustedFitness > 0.))
-    mAdjustedFitness = inAdjustedFitness;
+  if(isFinite(inNormalizedFitness)) mFitness = inNormalizedFitness;
+  else mFitness = FLT_MIN;
+  if(isFinite(inAdjustedFitness)) mAdjustedFitness = inAdjustedFitness;
   else mAdjustedFitness = 0.;
-  if(isFinite(inStandardizedFitness) && (inStandardizedFitness > 0.))
-    mStandardizedFitness = inStandardizedFitness;
+  if(isFinite(inStandardizedFitness)) mStandardizedFitness = inStandardizedFitness;
   else mStandardizedFitness = 0.;
-  if(isFinite(inRawFitness) && (inRawFitness > 0.))
-    mRawFitness = inRawFitness;
+  if(isFinite(inRawFitness)) mRawFitness = inRawFitness;
   else mRawFitness = 0.;
   mHits = inHits;
   setValid();
@@ -315,28 +395,18 @@ void GP::FitnessKoza::setFitness(float inNormalizedFitness,
 
 
 /*!
- *  \brief Write a Koza's fitness into a Beagle output stream.
- *  \param ioOS Stream to use to write the fitness values.
+ *  \brief Write a Koza's fitness into a Beagle XML streamer.
+ *  \param ioStreamer XML streamer to use to write the fitness values.
  */
-void GP::FitnessKoza::write(OutputStream& ioOS) const
+void GP::FitnessKoza::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Fitness");
-  ioOS.insertAttribute("type", "koza");
-  ioOS.insertStartTag("Normalized");
-  ioOS << mFitness;
-  ioOS.insertEndTag();
-  ioOS.insertStartTag("Adjusted");
-  ioOS << mAdjustedFitness;
-  ioOS.insertEndTag();
-  ioOS.insertStartTag("Standardized");
-  ioOS << mStandardizedFitness;
-  ioOS.insertEndTag();
-  ioOS.insertStartTag("Raw");
-  ioOS << mRawFitness;
-  ioOS.insertEndTag();
-  ioOS.insertStartTag("Hits");
-  ioOS << mHits;
-  ioOS.insertEndTag();
-  ioOS.insertEndTag();
+  ioStreamer.openTag("Fitness");
+  ioStreamer.insertAttribute("type", "koza");
+  ioStreamer.insertFloat(mFitness, "Normalized");
+  ioStreamer.insertFloat(mAdjustedFitness, "Adjusted");
+  ioStreamer.insertFloat(mStandardizedFitness, "Standardized");
+  ioStreamer.insertFloat(mRawFitness, "Raw");
+  ioStreamer.insertInteger(mHits, "Hits");
+  ioStreamer.closeTag();
 }
 

@@ -3,7 +3,7 @@
 Open BEAGLE 'to do' list
 
 Copyright (C) 1999-2003
-by  Christian Gagné <cgagne@gel.ulaval.ca>
+by  Christian Gagne <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
@@ -11,19 +11,18 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 
 - Complete revision/update of the Open BEAGLE manuals.
 - A complete revision of the code comments.
-- Breeder evolution model.
-- New XML file formats.
-- New XML parser.
-- Distributed BEAGLE.
-- Multi-objective fitness and selection operators.
-- Generalization of the GA framework.
-- Grammatical Evolution framework.
-- Detailled performance tests / profiling.
-- More robust milestone reading / writing operators.
-- Some new GA and GP examples.
-- BEAGLE Visualizer.
-- Some esoteric GA/GP operators.
+- DTD describing the XML file formats.
+- Strongly-typed GP operators.
+- Rewrite of the GA framework.
 - ES framework.
+- Multi-objective EA framework.
+- Co-evolution framework.
+- Detailled performance tests / profiling.
+- Grammatical Evolution framework.
+- New GA and GP examples.
+- BEAGLE Visualizer.
+- Esoteric GA/GP operators.
+
 
 
  

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/09/18 15:55:16 $
  */
 
 #ifndef Beagle_GP_MutationStandardOp_hpp
@@ -66,17 +72,17 @@ public:
   typedef ContainerT<MutationStandardOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationStandardOp(std::string inName="GP-MutationStandardOp");
+  explicit MutationStandardOp(std::string inMutationPbName="gp.mutstd.indpb",
+                              std::string inMaxRegenDepthName="gp.mutstd.maxdepth",
+                              std::string inName="GP-MutationStandardOp");
   virtual ~MutationStandardOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-
+  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void writeContent(XMLStreamer& ioStreamer) const;
+  
 protected:
-  unsigned int initConstrainedSubTreeGrow(GP::Tree& ioTree,
-                                          unsigned int inMinDepth,
-                                          unsigned int inMaxDepth,
-                                          GP::Context& ioContext) const;
   unsigned int initSubTreeGrow(GP::Tree& ioTree,
                                unsigned int inMinDepth,
                                unsigned int inMaxDepth,
@@ -84,8 +90,7 @@ protected:
 
   UInt::Handle  mMaxRegenerationDepth;  //!< Maximum depth of regeneration during mutation.
   UInt::Handle  mMaxTreeDepth;          //!< Maximum allowed depth of trees.
-  UInt::Handle  mNumberAttempts;        //!< Number of attempts in each initialization.
-  Bool::Handle  mConstrainedTree;       //!< Flag that indicate if the trees are constrained.
+  std::string   mMaxRegenDepthName;     //!< Maximum depth of regeneration parameter name.
 
 };
 

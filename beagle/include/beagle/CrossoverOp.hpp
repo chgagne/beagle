@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/04/16 20:17:57 $
+ *  $Revision: 1.22 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_CrossoverOp_hpp
@@ -43,6 +49,7 @@
 #include "beagle/Individual.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/Context.hpp"
+#include "beagle/BreederOp.hpp"
 
 
 namespace Beagle {
@@ -53,34 +60,23 @@ namespace Beagle {
  *  \ingroup ECF
  *  \ingroup Op
  */
-class CrossoverOp : public Operator {
+class CrossoverOp : public BreederOp {
 
 public:
 
   //! CrossoverOp allocator type.
-  typedef AbstractAllocT<CrossoverOp,Operator::Alloc>
+  typedef AbstractAllocT<CrossoverOp,BreederOp::Alloc>
           Alloc;
   //! CrossoverOp handle type.
-  typedef PointerT<CrossoverOp,Operator::Handle>
+  typedef PointerT<CrossoverOp,BreederOp::Handle>
           Handle;
   //! CrossoverOp bag type.
-  typedef ContainerT<CrossoverOp,Operator::Bag>
+  typedef ContainerT<CrossoverOp,BreederOp::Bag>
           Bag;
 
-  explicit CrossoverOp(std::string inName="CrossoverOp");
+  explicit CrossoverOp(std::string inMatingPbName="ec.cx.prob",
+                       std::string inName="CrossoverOp");
   virtual ~CrossoverOp() { }
-
-  /*!
-   *  \brief Return the mating probability of the operator.
-   *  \return Mating probability Float handle.
-   */
-  inline Float::Handle getMatingProbability() const
-  {
-    return mMatingProba;
-  }
-
-  virtual void initialize(System& ioSystem);
-  virtual void operate(Deme& ioDeme, Context& ioContext);
 
   /*!
    *  \brief Mate two individuals for a crossover.
@@ -92,9 +88,19 @@ public:
    */
   virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
                     Individual& ioIndiv2, Context& ioContext2) = 0;
+  
+  virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
+                                   BreederNode::Handle inChild,
+                                   Context& ioContext);
+  virtual float              getBreedingProba(BreederNode::Handle inChild);
+  virtual void               initialize(System& ioSystem);
+  virtual void               operate(Deme& ioDeme, Context& ioContext);
+  virtual void               readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void               writeContent(XMLStreamer& ioStreamer) const;
 
 protected:
-  Float::Handle mMatingProba;  //!< The single individual mating probability.
+  Float::Handle mMatingProba;      //!< Single individual mating probability
+  std::string   mMatingProbaName;  //!< Single individual mating probability parameter name
 
 };
 

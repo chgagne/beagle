@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.35 $
+ *  $Date: 2003/09/24 15:38:12 $
  */
 
 #include <algorithm>
@@ -38,8 +44,8 @@
 #include "beagle/ObjectException.hpp"
 #include "beagle/AssertException.hpp"
 #include "beagle/InternalException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -124,7 +130,7 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
     std::string("Interpreting the ")+uint2ordinal(lTreeIndex+1)+
     std::string(" tree of the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
     std::string(" individual")
-  );
+  );ioContext.getSystem().getLogger()
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "gptree", "Beagle::GP::Tree",
@@ -163,139 +169,85 @@ bool GP::Tree::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief This method is not defined for GP::Tree. Use method readWithContext instead.
- *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
- */
-void GP::Tree::read(InputStream& ioIS)
-{
-  std::string lMessage = "Method \"read\" of the class \"GP::Tree\" is not defined. ";
-  lMessage += "Use the method \"readWithContext\" instead to read a tree from a stream.";
-  throw Beagle_InternalExceptionM(lMessage);
-}
-
-
-/*!
- *  \brief Read a GP tree from an input stream.
- *  \param ioIS Input stream to read the tree from.
+ *  \brief Read a GP tree from an XML node.
+ *  \param inNode XML node to use to read the tree from.
  *  \param ioContext Context to use to read the tree.
  */
-void GP::Tree::readWithContext(InputStream& ioIS, GP::Context& ioContext)
+void GP::Tree::readWithContext(XMLNode::Handle& inNode, Beagle::Context& ioContext)
 {
-  ioIS.extractStartTag("Tree");
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(lSizePresent == false) throw IOException(ioIS, "Size attribute not present!");
-  unsigned int lSize = str2uint(lSizeStr);
-  resize(lSize);
-  std::string lStringTree;
-  ioIS >> lStringTree;
-  readTree(lStringTree, ioContext);
-  ioIS.extractEndTag();
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Genotype"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Genotype> expected!");
+
+  std::string lType = inNode->getTagAttribute("type");
+  if(lType.empty())
+    throw Beagle_IOExceptionNodeM(*inNode, "GP tree type of the genotype is not present!");
+  if(lType != "gptree")
+    throw Beagle_IOExceptionNodeM(*inNode, "type of genotype mismatch, expected \"gptree\"!");
+
+  std::string lSizeStr = inNode->getTagAttribute("size");
+  unsigned int lSizeRead = str2uint(lSizeStr);
+  
+  XMLNode::Handle lChild = inNode->getFirstChild();
+  if((lChild==NULL) || (lChild->getType()!=XMLNode::eTag))
+    throw Beagle_IOExceptionNodeM(*lChild, "expected a XML tag for the GP tree!");
+
+  GP::Context& lGPContext = castObjectT<GP::Context&>(ioContext);
+  clear();
+  readSubTree(lChild, lGPContext);
+
+  if(lSizeRead != size()) {
+    std::ostringstream lOSS;
+    lOSS << "size of tree given as attribute (" << lSizeRead << ") mismatch real tree size (";
+    lOSS << size() << ")!";
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
 }
 
 
 /*!
- *  \brief Read a GP sub-tree from a std::string.
- *  \param inStr String to read the sub-tree from.
- *  \param ioStrN Actual position in to string.
- *  \param inN Actual index in the node vector.
+ *  \brief Read a GP subtree from a XML node.
+ *  \param inNode XMLNode to read GP tree from.
  *  \param ioContext Context to use to map the node to the appropriate primitive.
- *  \return Read sub-tree size.
- *  \throw Beagle::InternalException When the the sub-tree format is incorrect.
- *  \throw Beagle::AssertException When the the index in the node vector is out-of-bound.
- */
-unsigned int GP::Tree::readSubTree(const std::string& inStr, unsigned int& ioStrN,
-                                   unsigned int inN, GP::Context& ioContext) {
-  Beagle_AssertM(inN < size());
-  Beagle_AssertM(ioStrN < inStr.size());
-
-  // Get the first token with the name of the associated primitive.
-  unsigned int lStrFound = inStr.find_first_of("(),[]", ioStrN);
-  if(inStr.size() <= lStrFound) throw Beagle_InternalExceptionM("Bad GP tree string format!");
-  if((*(inStr.begin()+lStrFound)) == ']')
-    throw Beagle_InternalExceptionM("Badly placed \']\'!");
-
-  // Extract the name of the primitive and takes a reference to it.
-  std::string lName;
-  lName.assign(inStr, ioStrN, (lStrFound-ioStrN));
-  GP::PrimitiveSet::Handle lPrimitiveSet =
-    ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
-  GP::Primitive::Handle lPrimitive = lPrimitiveSet->getPrimitiveByName(lName);
-  if(!lPrimitive) {
-    std::string lMessage = "No primitive named \"";
-    lMessage += lName;
-    lMessage += "\" found!";
-    throw Beagle_InternalExceptionM(lMessage);
-  }
-  (*this)[inN].mPrimitive = lPrimitive->giveReference(ioContext);
-
-  // Extract the attribute of the primitive, if any are present.
-  if(inStr[lStrFound] == '[') {
-    Beagle_AssertM((lStrFound+1) < inStr.size());
-    unsigned int lStrFound2 = inStr.find_first_of("(),[]", lStrFound+1);
-    Beagle_AssertM(lStrFound2 < inStr.size());
-    if(inStr[lStrFound2] != ']')
-      throw Beagle_InternalExceptionM("Attribute must be closed by \']\'!");
-    std::string lAttribute;
-    lAttribute.assign(inStr, lStrFound+1, (lStrFound2-(lStrFound+1)));
-    if(lAttribute.empty() == false) (*this)[inN].mPrimitive->setAttribute(lAttribute);
-    lStrFound = lStrFound2 + 1;
-    Beagle_AssertM(lStrFound < inStr.size());
-  }
-
-  // Read the rest of the subtree.
-  unsigned int lSubTreeSize = 1;
-  unsigned int lNumberArguments = (*this)[inN].mPrimitive->getNumberArguments();
-  Beagle_AssertM(lStrFound < inStr.size());
-  ioStrN = lStrFound;
-  if( (inStr[ioStrN] == ',') || (inStr[ioStrN] == ')') ) {
-    if(lNumberArguments != 0)
-      throw Beagle_InternalExceptionM("Bad format, suppose to read some primitives arguments!");
-  }
-  else if(inStr[ioStrN] == '(') {
-    if(lNumberArguments == 0)
-      throw Beagle_InternalExceptionM("Begining with a \'(\' while there is no argument!");
-    Beagle_AssertM((ioStrN+1) < inStr.size());
-    ioStrN++;
-    for(unsigned int i=0; i<lNumberArguments; i++) {
-      lSubTreeSize += readSubTree(inStr, ioStrN, (inN+lSubTreeSize), ioContext);
-      if(i < (lNumberArguments-1)) {
-        if(inStr[ioStrN] != ',')
-          throw Beagle_InternalExceptionM("No comma to separate arguments in tree!");
-        Beagle_AssertM((ioStrN+1) < inStr.size());
-        ioStrN++;
-      }
-    }
-    if(inStr[ioStrN] != ')')
-      throw Beagle_InternalExceptionM("Opening parenthesis not closed in tree!");
-    Beagle_AssertM((ioStrN+1) < inStr.size());
-    ioStrN++;
-  }
-  else throw Beagle_InternalExceptionM("Bad GP tree string format!");
-
-  // Set the sub-tree size and return it.
-  (*this)[inN].mSubTreeSize = lSubTreeSize;
-  return lSubTreeSize;
-}
-
-
-/*!
- *  \brief Read a GP tree from a std::string.
- *  \param inStr String to read the sub-tree from.
- *  \param ioContext Context to use to map the node to the appropriate primitive.
- *  \return Read sub-tree size.
+ *  \return Read subtree size.
  *  \throw Beagle::InternalException When the the tree format is incorrect.
  */
-unsigned int GP::Tree::readTree(const std::string& inStr, GP::Context& ioContext)
+unsigned int GP::Tree::readSubTree(XMLNode::Handle& inNode, GP::Context& ioContext)
 {
-  unsigned int lStrFound = 1;
-  if(lStrFound >= inStr.size()) throw Beagle_InternalExceptionM("Bad GP tree string format!");
-  unsigned int lTreeSize = readSubTree(inStr, lStrFound, 0u, ioContext);
-  if((*(inStr.begin()+lStrFound)) != ')')
-    throw Beagle_InternalExceptionM("Parenthesis in the GP tree string doesn't match!");
-  if(++lStrFound != inStr.size()) throw Beagle_InternalExceptionM("Junk in the GP tree string!");
-  if(lTreeSize != size()) throw Beagle_InternalExceptionM("The tree read is not of the good size!");
-  return lTreeSize;
+  if(inNode->getType() != XMLNode::eTag)
+    throw Beagle_IOExceptionNodeM(*inNode, "tag expected!");
+
+  GP::PrimitiveSet::Handle lPrimitiveSet =
+    ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
+  GP::Primitive::Handle lPrimitive = lPrimitiveSet->getPrimitiveByName(inNode->getTagName());
+  if(lPrimitive == NULL) {
+    std::ostringstream lOSS;
+    lOSS << "no primitive named \"" <<  inNode->getTagName();
+    lOSS << "\" found in the primitive set";
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
+  unsigned int lNodeIdx = size();
+  push_back(Node(lPrimitive->giveReference(ioContext), 0));
+  (*this)[lNodeIdx].mPrimitive->read(inNode);
+  
+  unsigned int lSubTreeSize = 1;
+  unsigned int lNbrGPChild = 0;
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if(lChild->getType() == XMLNode::eTag) {
+      lSubTreeSize += readSubTree(lChild, ioContext);
+      ++lNbrGPChild;
+    }
+  }  
+  if(lNbrGPChild != (*this)[lNodeIdx].mPrimitive->getNumberArguments()) {
+    std::ostringstream lOSS;
+    lOSS << "number of arguments stated by the GP primitives (";
+    lOSS << (*this)[lNodeIdx].mPrimitive->getNumberArguments();
+    lOSS << ") mismatch the number of arguments read for the GP node (";
+    lOSS << lNbrGPChild << ")!";
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
+  (*this)[lNodeIdx].mSubTreeSize = lSubTreeSize;  
+  return lSubTreeSize;
 }
 
 
@@ -351,61 +303,58 @@ bool GP::Tree::validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext)
 
 
 /*!
- *  \brief Write a GP tree into an output stream.
- *  \param ioOS Output stream to write the tree into.
+ *  \brief Write a GP tree into a XML streamer.
+ *  \param ioStreamer XML streamer to write the tree into.
  */
-void GP::Tree::write(OutputStream& ioOS) const
+void GP::Tree::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Tree");
-  ioOS.insertAttribute("size", uint2str(size()));
-  if(size()>0) {
-    std::string lStringTree;
-    writeTree(lStringTree);
-    ioOS << lStringTree;
-  }
-  ioOS.insertEndTag();
+  ioStreamer.openTag("Genotype");
+  ioStreamer.insertAttribute("type", "gptree");
+  ioStreamer.insertAttribute("size", uint2str(size()));
+  ioStreamer.insertAttribute("depth", uint2str(getTreeDepth()));
+  unsigned int lSizeSubTree = writeSubTree(ioStreamer, 0, false);
+  Beagle_AssertM(lSizeSubTree == size());
+  ioStreamer.closeTag(false);
 }
 
 
 /*!
- *  \brief Write a GP sub-tree into std::string.
- *  \param ioStr String containing the string expression of the sub-tree.
- *  \param inN Index of the actual sub-tree root node in the vector.
- *  \return Size of sub-tree written.
+ *  \brief Write a GP tree into a XML streamer with indentation.
+ *  \param ioStreamer XML streamer to write the tree into.
+ */
+void GP::Tree::writeIndented(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.openTag("Genotype");
+  ioStreamer.insertAttribute("type", "gptree");
+  ioStreamer.insertAttribute("size", uint2str(size()));
+  ioStreamer.insertAttribute("depth", uint2str(getTreeDepth()));
+  unsigned int lSizeSubTree = writeSubTree(ioStreamer, 0, true);
+  Beagle_AssertM(lSizeSubTree == size());
+  ioStreamer.closeTag(true);
+}
+
+
+/*!
+ *  \brief Write a GP sub-tree into a XML streamer.
+ *  \param ioStreamer XML streamer to write the tree into.
+ *  \param inN Index of the actual subtree root node in the vector.
+ *  \param inIndent True: indent sub-tree writing.
  *  \throw Beagle::AssertException When sub-tree size doesn't match.
  */
-unsigned int GP::Tree::writeSubTree(std::string& ioStr, unsigned int inN) const {
-  ioStr += (*this)[inN].mPrimitive->getName();
-  std::string lAttribute = (*this)[inN].mPrimitive->getAttribute();
-  if(lAttribute.empty() == false) {
-    ioStr += "[";
-    ioStr += lAttribute;
-    ioStr += "]";
-  }
+unsigned int GP::Tree::writeSubTree(XMLStreamer& ioStreamer,
+                                    unsigned int inN,
+                                    bool inIndent) const {
+  Beagle_AssertM(inN < size());
   unsigned int lNumberArguments = (*this)[inN].mPrimitive->getNumberArguments();
+  ioStreamer.openTag((*this)[inN].mPrimitive->getName(), inIndent);
+  (*this)[inN].mPrimitive->writeContent(ioStreamer);
   unsigned int lSubTreeSize = 1;
-  if(lNumberArguments > 0) ioStr += "(";
-  for(unsigned int i=0; i<lNumberArguments; i++) {
-    lSubTreeSize += writeSubTree(ioStr, (lSubTreeSize+inN));
-    if(i<(lNumberArguments-1)) ioStr += ",";
-    else ioStr += ")";
+  for(unsigned int i=0; i<lNumberArguments; ++i) {
+    lSubTreeSize += writeSubTree(ioStreamer, (lSubTreeSize+inN), inIndent);
   }
   Beagle_AssertM(lSubTreeSize == (*this)[inN].mSubTreeSize);
+  ioStreamer.closeTag(inIndent);
   return lSubTreeSize;
 }
 
-
-/*!
- *  \brief Write a GP tree into a std::string.
- *  \param ioStr String to write the tree into.
- *  \throw Beagle::AssertException When tree size doesn't match.
- */
-unsigned int GP::Tree::writeTree(std::string& ioStr) const
-{
-  ioStr = "(";
-  unsigned int lTreeSize = writeSubTree(ioStr, 0);
-  ioStr += ")";
-  Beagle_AssertM(lTreeSize == size());
-  return lTreeSize;
-}
 

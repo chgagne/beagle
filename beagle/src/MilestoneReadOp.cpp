@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,16 +29,16 @@
  *  \brief  Source code of class MilestoneReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/04/25 01:47:42 $
+ *  $Revision: 1.32 $
+ *  $Date: 2003/09/18 15:55:24 $
  */
 
 #include <fstream>
 
 #include "beagle/MilestoneReadOp.hpp"
 #include "beagle/MilestoneWriteOp.hpp"
-#include "beagle/PipedInputStream.hpp"
-#include "beagle/ValidationException.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 #include "beagle/Vivarium.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Context.hpp"
@@ -56,9 +62,9 @@ MilestoneReadOp::MilestoneReadOp(std::string inName) :
  */
 void MilestoneReadOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("ms.restart.filename")) {
+  if(ioSystem.getRegister().isRegistered("ms.restart.file")) {
     mMilestoneName =
-      castHandleT<String>(ioSystem.getRegister().getEntry("ms.restart.filename"));
+      castHandleT<String>(ioSystem.getRegister().getEntry("ms.restart.file"));
   } else {
     mMilestoneName = new String("");
     std::string lMessage = "Name of the milestone file from which the evolution should ";
@@ -69,7 +75,7 @@ void MilestoneReadOp::initialize(System& ioSystem)
       "\"\"",
       lMessage
     );
-    ioSystem.getRegister().addEntry("ms.restart.filename", mMilestoneName, lDescription);
+    ioSystem.getRegister().addEntry("ms.restart.file", mMilestoneName, lDescription);
   }
 }
 
@@ -88,7 +94,7 @@ void MilestoneReadOp::operate(Deme& ioDeme, Context& ioContext)
     std::string("Reading milestone file \"")+
     mMilestoneName->getWrappedValue()+"\""
   );
-  readMilestone(ioContext.getVivarium(), ioContext, mMilestoneName->getWrappedValue());
+  readMilestone(mMilestoneName->getWrappedValue(), ioContext);
   if(ioContext.getDemeIndex() == (ioContext.getVivarium().size()-1)) {
     ioContext.setGeneration(ioContext.getGeneration()+1);
     ioContext.setDemeIndex(0);
@@ -99,50 +105,73 @@ void MilestoneReadOp::operate(Deme& ioDeme, Context& ioContext)
 
 /*!
  *  \brief Read an evolution milestone.
- *  \param outVivarium Vivarium of the evolution.
- *  \param ioContext  Context of the evolution,
  *  \param inFilename  Filename of the milestone.
+ *  \param ioContext  Context of the evolution,
  *  \throw IOException If a read error occured.
  */
-void MilestoneReadOp::readMilestone(Vivarium& outVivarium,
-                                    Context& ioContext,
-                                    std::string inFilename)
+void MilestoneReadOp::readMilestone(std::string inFilename, Context& ioContext)
 {
   std::ifstream lIFStream(inFilename.c_str());
-  PipedInputStream lPipedIFStream(lIFStream);
+  XMLParser lParser;  
   try {
-    lPipedIFStream.extractStartTag("Milestone");
-  } catch(IOException&) {
-    std::string lMessage = "The evolution milestone file given is an invalid! ";
-    lMessage += "(Filename: \"";
-    lMessage += inFilename;
-    lMessage += "\")";
-    throw ValidationException(lMessage);
+    lParser.parse(lIFStream, inFilename.c_str());
+  } catch(IOException& inExcept) {
+    std::ostringstream lOSS;
+    lOSS << "the evolution milestone file given is invalid: " << inExcept.what();
+    throw Beagle_IOExceptionMessageM(lOSS.str());
   }
-  std::string lGenString;
-  bool lGenPresent = lPipedIFStream.extractAttribute("generation",lGenString);
-  if(lGenPresent == false)
-    throw Beagle_IOExceptionM(lPipedIFStream, "Generation attribute not present in milestone");
-  ioContext.setGeneration(str2uint(lGenString));
-  std::string lDemeString;
-  bool lDemePresent = lPipedIFStream.extractAttribute("deme",lDemeString);
-  if(lDemePresent == false)
-    throw Beagle_IOExceptionM(lPipedIFStream, "Deme index attribute not present in milestone");
-  ioContext.setDemeIndex(str2uint(lDemeString));
-  Beagle_LogTraceM(   
-    ioContext.getSystem().getLogger(),
-    "milestone", "Beagle::MilestoneReadOp",
-    "Reading register part of milestone"
-  );
-  ioContext.getSystem().getRegister().read(lPipedIFStream);
-  Beagle_LogTraceM(
-    ioContext.getSystem().getLogger(),
-    "milestone", "Beagle::MilestoneReadOp",
-    "Reading population part of milestone"
-  );
-  outVivarium.read(lPipedIFStream);
-  lPipedIFStream.extractEndTag();
-  lPipedIFStream.close();
-  lIFStream.close();
+  for(XMLNode::Handle lNode=lParser.getRootNode();
+      lNode!=NULL; lNode=lNode->getNextSibling()) {
+    if((lNode->getType()==XMLNode::eTag) && (lNode->getTagName()=="Beagle")) {
+      for(XMLNode::Handle lChild=lNode->getFirstChild();
+          lChild!=NULL; lChild=lChild->getNextSibling()) {
+        if(lChild->getType()==XMLNode::eTag) {
+          if(lChild->getTagName() == "Milestone") {
+            for(XMLNode::Handle lChild2=lChild->getFirstChild();
+                lChild2!=NULL; lChild2=lChild2->getNextSibling()) {
+              if(lChild2->getType()==XMLNode::eTag) {
+                if(lChild2->getTagName() == "Generation") {
+                  if(lChild2->getFirstChild()->getType() != XMLNode::eString) {
+                    throw Beagle_IOExceptionNodeM(*lChild2, "generation value is not present!");
+                  }
+                  ioContext.setGeneration(str2uint(lChild2->getFirstChild()->getValue()));
+                }
+                else if(lChild2->getTagName() == "Deme") {
+                  if(lChild2->getFirstChild()->getType() != XMLNode::eString) {
+                    throw Beagle_IOExceptionNodeM(*lChild2, "deme index is not present!");
+                  }
+                  ioContext.setDemeIndex(str2uint(lChild2->getFirstChild()->getValue()));
+                }
+              }
+            }
+          }
+          else if(lChild->getTagName() == "Evolver") {
+            Beagle_LogTraceM(
+              ioContext.getSystem().getLogger(),
+              "milestone", "Beagle::MilestoneReadOp",
+              "Reading evolver part of milestone"
+            );
+            ioContext.getEvolver().read(lChild);
+          }
+          else if(lChild->getTagName() == "Register") {
+            Beagle_LogTraceM(
+              ioContext.getSystem().getLogger(),
+              "milestone", "Beagle::MilestoneReadOp",
+              "Reading register part of milestone"
+            );
+            ioContext.getSystem().getRegister().read(lChild);
+          }
+          else if(lChild->getTagName() == "Vivarium") {
+            Beagle_LogTraceM(
+              ioContext.getSystem().getLogger(),
+              "milestone", "Beagle::MilestoneReadOp",
+              "Reading population part of milestone"
+            );
+            ioContext.getVivarium().readWithContext(lChild, ioContext);
+          }
+        }
+      }   
+    }
+  }
 }
 

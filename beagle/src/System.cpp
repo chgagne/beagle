@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,14 +29,14 @@
  *  \brief  Source code of class System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/28 20:22:12 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/09/22 20:56:06 $
  */
 
 #include "beagle/System.hpp"
 #include "beagle/Context.hpp"
 #include "beagle/castObjectT.hpp"
-#include "beagle/RandomizerNR.hpp"
+#include "beagle/RandomizerMersenne.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/LoggerXML.hpp"
 
@@ -43,7 +49,7 @@ using namespace Beagle;
  */
 System::System() :
   mContextAllocator(new Context::Alloc),
-  mRandomizer(new RandomizerNR),
+  mRandomizer(new RandomizerMersenne),
   mRegister(new Register),
   mLogger(new LoggerXML)
 { }
@@ -56,7 +62,7 @@ System::System() :
  */
 System::System(Allocator::Handle inContextAllocator) :
   mContextAllocator(castHandleT<Context::Alloc>(inContextAllocator)),
-  mRandomizer(new RandomizerNR),
+  mRandomizer(new RandomizerMersenne),
   mRegister(new Register),
   mLogger(new LoggerXML)
 { }
@@ -82,18 +88,61 @@ System::System(Allocator::Handle  inContextAllocator,
 
 /*!
  *  \brief Initialize the system.
+ *  \param ioArgc Number of elements on the command-line.
+ *  \param ioArgv Element on the command-line.
  */
-void System::initialize()
+void System::initialize(int& ioArgc, char** ioArgv)
+{
+  // Initializing the system.
+  Beagle_LogDetailedM(
+    getLogger(),
+    "system", "Beagle::System",
+    "Initializing system"
+  );
+  mLogger->initialize(*this);
+  mRandomizer->initialize(*this);
+  mRegister->initialize(*this);
+
+  // Parsing the command-line.
+  Beagle_LogTraceM(
+    (*mLogger),
+    "system", "Beagle::System",
+    "Parsing the command-line"
+  );
+  mRegister->parseCommandLine(*this, ioArgc, ioArgv);
+}
+
+
+/*!
+ *  \brief Initialize the system.
+ *  \param inConfigFileName Name of the filename containing the system configuration.
+ */
+void System::initialize(std::string inConfigFileName)
+{
+  // Initializing the system.
+  Beagle_LogDetailedM(
+    getLogger(),
+    "system", "Beagle::System",
+    "Initializing system"
+  );
+  mLogger->initialize(*this);
+  mRandomizer->initialize(*this);
+  mRegister->initialize(*this, inConfigFileName);
+}
+
+
+/*!
+ *  \brief Post-initialization hook of the system.
+ */
+void System::postInit()
 {
   Beagle_LogDetailedM(
     getLogger(),
     "system", "Beagle::System",
-    "Initializing the system"
+    "Post-initializing system"
   );
-  mRegister->initialize(*this);
-  mRandomizer->initialize(*this);
-  mLogger->initialize(*this);
+  mLogger->postInit(*this);
+  mRandomizer->postInit(*this);
+  mRegister->postInit(*this);
 }
-
-
 

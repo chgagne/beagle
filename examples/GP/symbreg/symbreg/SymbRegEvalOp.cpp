@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/24 19:27:00 $
+ *  $Revision: 1.8 $
+ *  $Date: 2003/09/18 15:55:27 $
  */
 
 #include <cmath>
@@ -42,6 +48,7 @@ SymbRegEvalOp::SymbRegEvalOp(std::string inName) :
   mY(0)
 { }
 
+
 /*!
  *  \brief Evaluate the individual fitness for the symbolic regression problem.
  *  \param inIndividual Individual to evaluate.
@@ -49,13 +56,11 @@ SymbRegEvalOp::SymbRegEvalOp(std::string inName) :
  *  \return Handle to the fitness measure,
  */
 Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
-{
-  if(mX.empty()) sampleEquation(ioContext.getSystem());
-  
+{ 
   unsigned int lHits = 0;
   double       lSquareErr = 0.0;
   for(unsigned int i=0; i<mX.size(); i++) {
-    setValue("x", mX[i], ioContext);
+    setValue("X", mX[i], ioContext);
     Double lResult;
     inIndividual.run(lResult, ioContext);
     double lError = fabs(mY[i]-lResult);
@@ -68,15 +73,17 @@ Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Contex
   return new GP::FitnessKoza(lNorm, lRMSE, lMSE, lSquareErr, lHits);
 }
 
+
 /*!
- * \brief Sample the function to regress.
+ * \brief Post-initialize the operator by sampling the function to regress.
  * \param ioSystem System to use to sample.
  */
-void SymbRegEvalOp::sampleEquation(System& ioSystem)
+void SymbRegEvalOp::postInit(System& ioSystem)
 {
+  GP::EvaluationOp::postInit(ioSystem);
+  
   for(unsigned int i=0; i<20; i++) {
     mX.push_back(ioSystem.getRandomizer().rollUniform(-1.0,1.0));
     mY.push_back(mX[i]*(mX[i]*(mX[i]*(mX[i]+1.0)+1.0)+1.0));
   }
 }
-

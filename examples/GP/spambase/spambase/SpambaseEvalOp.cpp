@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2003/03/24 19:27:00 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/09/18 15:55:27 $
  */
 
 #include <cmath>
@@ -37,11 +43,13 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new spambase evaluation operator.
+ *  \param inFilename Default filename used.
  *  \param inName Name of the evaluation operator.
  */
-SpambaseEvalOp::SpambaseEvalOp(std::string inName) :
+SpambaseEvalOp::SpambaseEvalOp(std::string inFilename, std::string inName) :
   GP::EvaluationOp(inName),
-  mSpambaseFilename(NULL)
+  mFilename(NULL),
+  mFilenameDefault(inFilename)
 { }
 
 
@@ -54,16 +62,16 @@ void SpambaseEvalOp::initialize(Beagle::System& ioSystem)
   Beagle::GP::EvaluationOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("spambase.filename")) {
-    mSpambaseFilename = castHandleT<String>(ioSystem.getRegister()["spambase.filename"]);
+    mFilename = castHandleT<String>(ioSystem.getRegister()["spambase.filename"]);
   } else {
-    mSpambaseFilename = new String(Spambase_Filename);
+    mFilename = new String(mFilenameDefault);
     Register::Description lDescription(
       "Filename of spambase",
       "String",
-      Spambase_Filename,
+      mFilenameDefault,
       "Name of the file containing the spambase."
     );
-    ioSystem.getRegister().addEntry("spambase.filename", mSpambaseFilename, lDescription);
+    ioSystem.getRegister().addEntry("spambase.filename", mFilename, lDescription);
   }
 }
 
@@ -75,9 +83,7 @@ void SpambaseEvalOp::initialize(Beagle::System& ioSystem)
  *  \return Handle to the fitness measure,
  */
 Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
-{
-  if(mInputs.size() == 0) readData(mSpambaseFilename->getWrappedValue(), Spambase_DataSize);
-
+{  
   unsigned int lGoodOutput    = 0;
   unsigned int lGoodNonSpam   = 0;
   unsigned int lGoodSpam      = 0;
@@ -106,6 +112,25 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
   double lRateSpam     = double(lGoodSpam)    / lNumberSpam;
   double lRateNonSpam  = double(lGoodNonSpam) / lNumberNonSpam;
   return new GP::FitnessKoza(lRate, lRateSpam, lRateNonSpam, 0., lGoodOutput);
+}
+
+
+/*!
+ *  \brief Post-initialization hook the spambase evaluation operator.
+ *  \param ioSystem System of the evolution.
+ */
+void SpambaseEvalOp::postInit(Beagle::System& ioSystem)
+{
+   GP::EvaluationOp::postInit(ioSystem);
+  
+  if((mFilename!=NULL) && (mFilename->getWrappedValue().empty()==false)) {
+    Beagle_LogBasicM(
+      ioSystem.getLogger(),
+      "evaluation", "SpambaseEvalOp",
+      std::string("Reading spambase data from file \"")+mFilename->getWrappedValue()+"\""
+    );
+    readData(mFilename->getWrappedValue(), Spambase_DataSize);
+  }
 }
 
 

@@ -23,7 +23,7 @@ cflags=
 cppflags=
 cxxflags=\s-O0 -g3 -Wall
 ldadd=
-ldflags=\s            \s
+ldflags=\s                     \s
 libtool_dir=
 path_to_bin_program=.
 
@@ -36,7 +36,7 @@ dir_where_make_will_be_called=./
 email=cgagne@gel.ulaval.ca
 kdevprj_version=1.3
 lfv_open_groups=
-make_options=\s-w -j19
+make_options=\s-w -j4
 makefiles=beagle.make,Makefile,beagle/Makefile,Makefile.am,beagle/Makefile.am,beagle/src/Makefile.am,beagle/include/beagle/Makefile.am,beagle/include/Makefile.am,beagle/include/src/Makefile.am,beagle/include/include/beagle/Makefile.am,beagle/include/include/Makefile.am,beagle/tests/Makefile.am,beagle/tests/src/Makefile.am,beagle/GA/Makefile.am,beagle/GA/include/beagle/GA/Makefile.am,beagle/GA/include/beagle/Makefile.am,beagle/GA/include/Makefile.am,beagle/GA/src/Makefile.am,beagle/GA/examples/Makefile.am,beagle/GA/examples/include/Makefile.am,beagle/GA/examples/src/Makefile.am,beagle/GP/Makefile.am,beagle/GP/src/Makefile.am,beagle/GP/include/beagle/Makefile.am,beagle/GP/include/Makefile.am,beagle/GP/include/beagle/GP/Makefile.am,beagle/GP/include/GP/Makefile.am,beagle/GP/examples/Makefile.am,beagle/GP/examples/src/Makefile.am,beagle/GP/examples/include/Makefile.am,beagle/GP/examples/bin/Makefile.am,beagle/GA/examples/maxfct/Makefile.am,beagle/GA/examples/maxfct/src/Makefile.am,beagle/GA/examples/maxfct/include/Makefile.am,beagle/GP/examples/parity/Makefile.am,beagle/GP/examples/parity/include/Makefile.am,beagle/GP/examples/parity/src/Makefile.am,beagle/GP/examples/spambase/Makefile.am,beagle/GP/examples/spambase/data/Makefile.am,beagle/GP/examples/spambase/include/Makefile.am,beagle/GP/examples/spambase/src/Makefile.am,beagle/GP/examples/symbreg/include/Makefile.am,beagle/GP/examples/symbreg/Makefile.am,beagle/GP/examples/symbreg/src/Makefile.am
 modifyMakefiles=false
 project_name=Open BEAGLE
@@ -44,8 +44,8 @@ project_type=normal_empty
 short_info=
 showNonProjectFiles=true
 sub_dir=beagle/
-version=1.1.1
-version_control=None
+version=2.0.0
+version_control=CVS
 workspace=1
 
 [INSTALL]
@@ -269,13 +269,7 @@ install=false
 install_location=
 type=HEADER
 
-[beagle/GA/include/beagle/GA/EvolverGenerational.hpp]
-dist=true
-install=false
-install_location=
-type=HEADER
-
-[beagle/GA/include/beagle/GA/EvolverSteadyState.hpp]
+[beagle/GA/include/beagle/GA/Evolver.hpp]
 dist=true
 install=false
 install_location=
@@ -295,7 +289,7 @@ type=HEADER
 
 [beagle/GA/include/beagle/GA/Makefile.am]
 dist=true
-files=beagle/GA/include/beagle/GA/Individual.hpp,beagle/GA/include/beagle/GA/EvaluationOp.hpp,beagle/GA/include/beagle/GA/CrossoverOp.hpp,beagle/GA/include/beagle/GA/MutationOp.hpp,beagle/GA/include/beagle/GA/InitializationOp.hpp,beagle/GA/include/beagle/GA/BitString.hpp,beagle/GA/include/beagle/GA/Vivarium.hpp,beagle/GA/include/beagle/GA/Deme.hpp,beagle/GA/include/beagle/GA/Makefile.am,beagle/GA/include/beagle/GA/Makefile.in,beagle/GA/include/beagle/GA/EvolverGenerational.hpp,beagle/GA/include/beagle/GA/EvolverSteadyState.hpp
+files=beagle/GA/include/beagle/GA/Individual.hpp,beagle/GA/include/beagle/GA/EvaluationOp.hpp,beagle/GA/include/beagle/GA/CrossoverOp.hpp,beagle/GA/include/beagle/GA/MutationOp.hpp,beagle/GA/include/beagle/GA/InitializationOp.hpp,beagle/GA/include/beagle/GA/BitString.hpp,beagle/GA/include/beagle/GA/Vivarium.hpp,beagle/GA/include/beagle/GA/Deme.hpp,beagle/GA/include/beagle/GA/Makefile.am,beagle/GA/include/beagle/GA/Makefile.in,beagle/GA/include/beagle/GA/Evolver.hpp
 install=false
 install_location=
 sub_dirs=
@@ -357,13 +351,7 @@ install=false
 install_location=
 type=SOURCE
 
-[beagle/GA/src/EvolverGenerational.cpp]
-dist=true
-install=false
-install_location=
-type=SOURCE
-
-[beagle/GA/src/EvolverSteadyState.cpp]
+[beagle/GA/src/Evolver.cpp]
 dist=true
 install=false
 install_location=
@@ -383,7 +371,7 @@ type=SOURCE
 
 [beagle/GA/src/Makefile.am]
 dist=true
-files=beagle/GA/src/EvaluationOp.cpp,beagle/GA/src/CrossoverOp.cpp,beagle/GA/src/MutationOp.cpp,beagle/GA/src/BitString.cpp,beagle/GA/src/InitializationOp.cpp,beagle/GA/src/Individual.cpp,beagle/GA/src/Vivarium.cpp,beagle/GA/src/Deme.cpp,beagle/GA/src/Makefile.am,beagle/GA/src/Makefile.in,beagle/GA/src/EvolverGenerational.cpp,beagle/GA/src/EvolverSteadyState.cpp
+files=beagle/GA/src/EvaluationOp.cpp,beagle/GA/src/CrossoverOp.cpp,beagle/GA/src/MutationOp.cpp,beagle/GA/src/BitString.cpp,beagle/GA/src/InitializationOp.cpp,beagle/GA/src/Individual.cpp,beagle/GA/src/Vivarium.cpp,beagle/GA/src/Deme.cpp,beagle/GA/src/Makefile.am,beagle/GA/src/Makefile.in,beagle/GA/src/Evolver.cpp
 install=false
 install_location=
 sharedlib_LDFLAGS=-version-info 0:0:1
@@ -727,6 +715,12 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/GP/include/beagle/GP/CrossoverConstrainedOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/GP/include/beagle/GP/CrossoverOp.hpp]
 dist=true
 install=false
@@ -769,13 +763,7 @@ install=false
 install_location=
 type=HEADER
 
-[beagle/GP/include/beagle/GP/EvolverGenerational.hpp]
-dist=true
-install=false
-install_location=
-type=HEADER
-
-[beagle/GP/include/beagle/GP/EvolverSteadyState.hpp]
+[beagle/GP/include/beagle/GP/Evolver.hpp]
 dist=true
 install=false
 install_location=
@@ -799,13 +787,31 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/GP/include/beagle/GP/InitFullConstrainedOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/GP/include/beagle/GP/InitFullOp.hpp]
 dist=true
 install=false
 install_location=
 type=HEADER
 
+[beagle/GP/include/beagle/GP/InitGrowConstrainedOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/GP/include/beagle/GP/InitGrowOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/GP/include/beagle/GP/InitHalfConstrainedOp.hpp]
 dist=true
 install=false
 install_location=
@@ -825,7 +831,7 @@ type=HEADER
 
 [beagle/GP/include/beagle/GP/Makefile.am]
 dist=true
-files=beagle/GP/include/beagle/GP/Context.hpp,beagle/GP/include/beagle/GP/Datum.hpp,beagle/GP/include/beagle/GP/Primitive.hpp,beagle/GP/include/beagle/GP/Tree.hpp,beagle/GP/include/beagle/GP/PrimitiveSet.hpp,beagle/GP/include/beagle/GP/PrimitiveSuperSet.hpp,beagle/GP/include/beagle/GP/System.hpp,beagle/GP/include/beagle/GP/Individual.hpp,beagle/GP/include/beagle/GP/PrimitiveInline.hpp,beagle/GP/include/beagle/GP/Vivarium.hpp,beagle/GP/include/beagle/GP/Deme.hpp,beagle/GP/include/beagle/GP/InitGrowOp.hpp,beagle/GP/include/beagle/GP/InitFullOp.hpp,beagle/GP/include/beagle/GP/InitHalfOp.hpp,beagle/GP/include/beagle/GP/CrossoverOp.hpp,beagle/GP/include/beagle/GP/EvaluationOp.hpp,beagle/GP/include/beagle/GP/AddT.hpp,beagle/GP/include/beagle/GP/SubtractT.hpp,beagle/GP/include/beagle/GP/MultiplyT.hpp,beagle/GP/include/beagle/GP/DivideT.hpp,beagle/GP/include/beagle/GP/TokenT.hpp,beagle/GP/include/beagle/GP/AdfT.hpp,beagle/GP/include/beagle/GP/EphemeralDouble.hpp,beagle/GP/include/beagle/GP/And.hpp,beagle/GP/include/beagle/GP/Or.hpp,beagle/GP/include/beagle/GP/Xor.hpp,beagle/GP/include/beagle/GP/Nand.hpp,beagle/GP/include/beagle/GP/Nor.hpp,beagle/GP/include/beagle/GP/Not.hpp,beagle/GP/include/beagle/GP/Sin.hpp,beagle/GP/include/beagle/GP/Cos.hpp,beagle/GP/include/beagle/GP/Exp.hpp,beagle/GP/include/beagle/GP/Log.hpp,beagle/GP/include/beagle/GP/EphemeralT.hpp,beagle/GP/include/beagle/GP/Makefile.am,beagle/GP/include/beagle/GP/Makefile.in,beagle/GP/include/beagle/GP/MilestoneReadOp.hpp,beagle/GP/include/beagle/GP/EvolverGenerational.hpp,beagle/GP/include/beagle/GP/EvolverSteadyState.hpp,beagle/GP/include/beagle/GP/FitnessKoza.hpp,beagle/GP/include/beagle/GP/MutationStandardOp.hpp,beagle/GP/include/beagle/GP/TermMaxHitsOp.hpp,beagle/GP/include/beagle/GP/MutationShrinkOp.hpp,beagle/GP/include/beagle/GP/MutationSwapOp.hpp
+files=beagle/GP/include/beagle/GP/Context.hpp,beagle/GP/include/beagle/GP/Datum.hpp,beagle/GP/include/beagle/GP/Primitive.hpp,beagle/GP/include/beagle/GP/Tree.hpp,beagle/GP/include/beagle/GP/PrimitiveSet.hpp,beagle/GP/include/beagle/GP/PrimitiveSuperSet.hpp,beagle/GP/include/beagle/GP/System.hpp,beagle/GP/include/beagle/GP/Individual.hpp,beagle/GP/include/beagle/GP/PrimitiveInline.hpp,beagle/GP/include/beagle/GP/Vivarium.hpp,beagle/GP/include/beagle/GP/Deme.hpp,beagle/GP/include/beagle/GP/InitGrowOp.hpp,beagle/GP/include/beagle/GP/InitFullOp.hpp,beagle/GP/include/beagle/GP/InitHalfOp.hpp,beagle/GP/include/beagle/GP/CrossoverOp.hpp,beagle/GP/include/beagle/GP/EvaluationOp.hpp,beagle/GP/include/beagle/GP/AddT.hpp,beagle/GP/include/beagle/GP/SubtractT.hpp,beagle/GP/include/beagle/GP/MultiplyT.hpp,beagle/GP/include/beagle/GP/DivideT.hpp,beagle/GP/include/beagle/GP/TokenT.hpp,beagle/GP/include/beagle/GP/AdfT.hpp,beagle/GP/include/beagle/GP/EphemeralDouble.hpp,beagle/GP/include/beagle/GP/And.hpp,beagle/GP/include/beagle/GP/Or.hpp,beagle/GP/include/beagle/GP/Xor.hpp,beagle/GP/include/beagle/GP/Nand.hpp,beagle/GP/include/beagle/GP/Nor.hpp,beagle/GP/include/beagle/GP/Not.hpp,beagle/GP/include/beagle/GP/Sin.hpp,beagle/GP/include/beagle/GP/Cos.hpp,beagle/GP/include/beagle/GP/Exp.hpp,beagle/GP/include/beagle/GP/Log.hpp,beagle/GP/include/beagle/GP/EphemeralT.hpp,beagle/GP/include/beagle/GP/Makefile.am,beagle/GP/include/beagle/GP/Makefile.in,beagle/GP/include/beagle/GP/FitnessKoza.hpp,beagle/GP/include/beagle/GP/MutationStandardOp.hpp,beagle/GP/include/beagle/GP/TermMaxHitsOp.hpp,beagle/GP/include/beagle/GP/MutationShrinkOp.hpp,beagle/GP/include/beagle/GP/MutationSwapOp.hpp,beagle/GP/include/beagle/GP/MutationSwapSubtreeOp.hpp,beagle/GP/include/beagle/GP/Evolver.hpp,beagle/GP/include/beagle/GP/StatsCalcFitnessKozaOp.hpp,beagle/GP/include/beagle/GP/CrossoverConstrainedOp.hpp,beagle/GP/include/beagle/GP/InitFullConstrainedOp.hpp,beagle/GP/include/beagle/GP/InitGrowConstrainedOp.hpp,beagle/GP/include/beagle/GP/InitHalfConstrainedOp.hpp,beagle/GP/include/beagle/GP/MutationShrinkConstrainedOp.hpp,beagle/GP/include/beagle/GP/MutationStandardConstrainedOp.hpp,beagle/GP/include/beagle/GP/MutationSwapConstrainedOp.hpp,beagle/GP/include/beagle/GP/MutationSwapSubtreeConstrainedOp.hpp
 install=false
 install_location=
 sub_dirs=
@@ -837,13 +843,13 @@ install=false
 install_location=
 type=DATA
 
-[beagle/GP/include/beagle/GP/MilestoneReadOp.hpp]
+[beagle/GP/include/beagle/GP/MultiplyT.hpp]
 dist=true
 install=false
 install_location=
 type=HEADER
 
-[beagle/GP/include/beagle/GP/MultiplyT.hpp]
+[beagle/GP/include/beagle/GP/MutationShrinkConstrainedOp.hpp]
 dist=true
 install=false
 install_location=
@@ -855,13 +861,37 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/GP/include/beagle/GP/MutationStandardConstrainedOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/GP/include/beagle/GP/MutationStandardOp.hpp]
 dist=true
 install=false
 install_location=
 type=HEADER
 
+[beagle/GP/include/beagle/GP/MutationSwapConstrainedOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/GP/include/beagle/GP/MutationSwapOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/GP/include/beagle/GP/MutationSwapSubtreeConstrainedOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/GP/include/beagle/GP/MutationSwapSubtreeOp.hpp]
 dist=true
 install=false
 install_location=
@@ -916,6 +946,12 @@ install_location=
 type=HEADER
 
 [beagle/GP/include/beagle/GP/Sin.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/GP/include/beagle/GP/StatsCalcFitnessKozaOp.hpp]
 dist=true
 install=false
 install_location=
@@ -989,6 +1025,12 @@ install=false
 install_location=
 type=SOURCE
 
+[beagle/GP/src/CrossoverConstrainedOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/GP/src/CrossoverOp.cpp]
 dist=true
 install=false
@@ -1013,13 +1055,7 @@ install=false
 install_location=
 type=SOURCE
 
-[beagle/GP/src/EvolverGenerational.cpp]
-dist=true
-install=false
-install_location=
-type=SOURCE
-
-[beagle/GP/src/EvolverSteadyState.cpp]
+[beagle/GP/src/Evolver.cpp]
 dist=true
 install=false
 install_location=
@@ -1043,13 +1079,31 @@ install=false
 install_location=
 type=SOURCE
 
+[beagle/GP/src/InitFullConstrainedOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/GP/src/InitFullOp.cpp]
 dist=true
 install=false
 install_location=
 type=SOURCE
 
+[beagle/GP/src/InitGrowConstrainedOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/GP/src/InitGrowOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/GP/src/InitHalfConstrainedOp.cpp]
 dist=true
 install=false
 install_location=
@@ -1069,7 +1123,7 @@ type=SOURCE
 
 [beagle/GP/src/Makefile.am]
 dist=true
-files=beagle/GP/src/Primitive.cpp,beagle/GP/src/Tree.cpp,beagle/GP/src/PrimitiveSet.cpp,beagle/GP/src/PrimitiveSuperSet.cpp,beagle/GP/src/System.cpp,beagle/GP/src/Individual.cpp,beagle/GP/src/Vivarium.cpp,beagle/GP/src/Deme.cpp,beagle/GP/src/InitGrowOp.cpp,beagle/GP/src/InitFullOp.cpp,beagle/GP/src/InitHalfOp.cpp,beagle/GP/src/CrossoverOp.cpp,beagle/GP/src/EvaluationOp.cpp,beagle/GP/src/EphemeralDouble.cpp,beagle/GP/src/And.cpp,beagle/GP/src/Or.cpp,beagle/GP/src/Xor.cpp,beagle/GP/src/Nand.cpp,beagle/GP/src/Nor.cpp,beagle/GP/src/Not.cpp,beagle/GP/src/Sin.cpp,beagle/GP/src/Cos.cpp,beagle/GP/src/Exp.cpp,beagle/GP/src/Log.cpp,beagle/GP/src/Makefile.am,beagle/GP/src/Makefile.in,beagle/GP/src/MilestoneReadOp.cpp,beagle/GP/src/EvolverGenerational.cpp,beagle/GP/src/EvolverSteadyState.cpp,beagle/GP/src/FitnessKoza.cpp,beagle/GP/src/MutationShrinkOp.cpp,beagle/GP/src/MutationStandardOp.cpp,beagle/GP/src/MutationSwapOp.cpp,beagle/GP/src/TermMaxHitsOp.cpp
+files=beagle/GP/src/Primitive.cpp,beagle/GP/src/Tree.cpp,beagle/GP/src/PrimitiveSet.cpp,beagle/GP/src/PrimitiveSuperSet.cpp,beagle/GP/src/System.cpp,beagle/GP/src/Individual.cpp,beagle/GP/src/Vivarium.cpp,beagle/GP/src/Deme.cpp,beagle/GP/src/InitGrowOp.cpp,beagle/GP/src/InitFullOp.cpp,beagle/GP/src/InitHalfOp.cpp,beagle/GP/src/CrossoverOp.cpp,beagle/GP/src/EvaluationOp.cpp,beagle/GP/src/EphemeralDouble.cpp,beagle/GP/src/And.cpp,beagle/GP/src/Or.cpp,beagle/GP/src/Xor.cpp,beagle/GP/src/Nand.cpp,beagle/GP/src/Nor.cpp,beagle/GP/src/Not.cpp,beagle/GP/src/Sin.cpp,beagle/GP/src/Cos.cpp,beagle/GP/src/Exp.cpp,beagle/GP/src/Log.cpp,beagle/GP/src/Makefile.am,beagle/GP/src/Makefile.in,beagle/GP/src/FitnessKoza.cpp,beagle/GP/src/MutationShrinkOp.cpp,beagle/GP/src/MutationStandardOp.cpp,beagle/GP/src/MutationSwapOp.cpp,beagle/GP/src/TermMaxHitsOp.cpp,beagle/GP/src/MutationSwapSubtreeOp.cpp,beagle/GP/src/Evolver.cpp,beagle/GP/src/StatsCalcFitnessKozaOp.cpp,beagle/GP/src/CrossoverConstrainedOp.cpp,beagle/GP/src/InitFullConstrainedOp.cpp,beagle/GP/src/InitGrowConstrainedOp.cpp,beagle/GP/src/InitHalfConstrainedOp.cpp,beagle/GP/src/MutationShrinkConstrainedOp.cpp,beagle/GP/src/MutationStandardConstrainedOp.cpp,beagle/GP/src/MutationSwapConstrainedOp.cpp,beagle/GP/src/MutationSwapSubtreeConstrainedOp.cpp
 install=false
 install_location=
 sharedlib_LDFLAGS=-version-info 0:0:1
@@ -1083,7 +1137,7 @@ install=false
 install_location=
 type=DATA
 
-[beagle/GP/src/MilestoneReadOp.cpp]
+[beagle/GP/src/MutationShrinkConstrainedOp.cpp]
 dist=true
 install=false
 install_location=
@@ -1095,13 +1149,37 @@ install=false
 install_location=
 type=SOURCE
 
+[beagle/GP/src/MutationStandardConstrainedOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/GP/src/MutationStandardOp.cpp]
 dist=true
 install=false
 install_location=
 type=SOURCE
 
+[beagle/GP/src/MutationSwapConstrainedOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/GP/src/MutationSwapOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/GP/src/MutationSwapSubtreeConstrainedOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/GP/src/MutationSwapSubtreeOp.cpp]
 dist=true
 install=false
 install_location=
@@ -1150,6 +1228,12 @@ install_location=
 type=SOURCE
 
 [beagle/GP/src/Sin.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/GP/src/StatsCalcFitnessKozaOp.cpp]
 dist=true
 install=false
 install_location=
@@ -1261,7 +1345,25 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/include/beagle/BreederNode.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/BreederOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/include/beagle/Char.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/ConfigurationDumper.hpp]
 dist=true
 install=false
 install_location=
@@ -1369,7 +1471,19 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/include/beagle/GenerationalOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/include/beagle/Genotype.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/HallOfFame.hpp]
 dist=true
 install=false
 install_location=
@@ -1406,12 +1520,6 @@ install_location=
 type=HEADER
 
 [beagle/include/beagle/InitializationOp.hpp]
-dist=true
-install=false
-install_location=
-type=HEADER
-
-[beagle/include/beagle/InputStream.hpp]
 dist=true
 install=false
 install_location=
@@ -1491,7 +1599,7 @@ type=HEADER
 
 [beagle/include/beagle/Makefile.am]
 dist=true
-files=beagle/include/beagle/Object.hpp,beagle/include/beagle/macros.hpp,beagle/include/beagle/Beagle.hpp,beagle/include/beagle/Exception.hpp,beagle/include/beagle/Pointer.hpp,beagle/include/beagle/PointerT.hpp,beagle/include/beagle/Allocator.hpp,beagle/include/beagle/AllocatorT.hpp,beagle/include/beagle/AbstractAllocT.hpp,beagle/include/beagle/ObjectException.hpp,beagle/include/beagle/TargetedException.hpp,beagle/include/beagle/AssertException.hpp,beagle/include/beagle/BadCastException.hpp,beagle/include/beagle/InternalException.hpp,beagle/include/beagle/ValidationException.hpp,beagle/include/beagle/InputStream.hpp,beagle/include/beagle/OutputStream.hpp,beagle/include/beagle/IOException.hpp,beagle/include/beagle/PipedOutputStream.hpp,beagle/include/beagle/PipedInputStream.hpp,beagle/include/beagle/IsEqualPointerPredicate.hpp,beagle/include/beagle/IsLessPointerPredicate.hpp,beagle/include/beagle/WrapperT.hpp,beagle/include/beagle/StreamerT.hpp,beagle/include/beagle/Map.hpp,beagle/include/beagle/IsEqualMapPairPredicate.hpp,beagle/include/beagle/IsLessMapPairPredicate.hpp,beagle/include/beagle/Fitness.hpp,beagle/include/beagle/Genotype.hpp,beagle/include/beagle/Individual.hpp,beagle/include/beagle/Deme.hpp,beagle/include/beagle/IsMorePointerPredicate.hpp,beagle/include/beagle/Vivarium.hpp,beagle/include/beagle/Register.hpp,beagle/include/beagle/Randomizer.hpp,beagle/include/beagle/RandomizerNR.hpp,beagle/include/beagle/Context.hpp,beagle/include/beagle/System.hpp,beagle/include/beagle/Operator.hpp,beagle/include/beagle/Evolver.hpp,beagle/include/beagle/MutationOp.hpp,beagle/include/beagle/CrossoverOp.hpp,beagle/include/beagle/SelectionOp.hpp,beagle/include/beagle/EvaluationOp.hpp,beagle/include/beagle/InitializationOp.hpp,beagle/include/beagle/TournamentSelectionOp.hpp,beagle/include/beagle/MigrationOp.hpp,beagle/include/beagle/IndividualAlloc.hpp,beagle/include/beagle/IndividualAllocT.hpp,beagle/include/beagle/IntegerVector.hpp,beagle/include/beagle/Double.hpp,beagle/include/beagle/IfThenElseOp.hpp,beagle/include/beagle/TerminationOp.hpp,beagle/include/beagle/castObjectT.hpp,beagle/include/beagle/Container.hpp,beagle/include/beagle/ContainerAllocator.hpp,beagle/include/beagle/ContainerAllocatorT.hpp,beagle/include/beagle/ContainerT.hpp,beagle/include/beagle/AbstractContainerAllocT.hpp,beagle/include/beagle/Float.hpp,beagle/include/beagle/LongDouble.hpp,beagle/include/beagle/Char.hpp,beagle/include/beagle/Short.hpp,beagle/include/beagle/Int.hpp,beagle/include/beagle/UShort.hpp,beagle/include/beagle/Long.hpp,beagle/include/beagle/UChar.hpp,beagle/include/beagle/UInt.hpp,beagle/include/beagle/ULong.hpp,beagle/include/beagle/Bool.hpp,beagle/include/beagle/String.hpp,beagle/include/beagle/SteadyStateOp.hpp,beagle/include/beagle/Makefile.am,beagle/include/beagle/Makefile.in,beagle/include/beagle/FitnessSimple.hpp,beagle/include/beagle/MigrationRandomRingOp.hpp,beagle/include/beagle/MilestoneReadOp.hpp,beagle/include/beagle/MilestoneWriteOp.hpp,beagle/include/beagle/RegisterReadOp.hpp,beagle/include/beagle/StatsCalculateOp.hpp,beagle/include/beagle/TermMaxGenOp.hpp,beagle/include/beagle/SelectTournamentOp.hpp,beagle/include/beagle/Logger.hpp,beagle/include/beagle/LoggerXML.hpp,beagle/include/beagle/Stats.hpp,beagle/include/beagle/DemeAlloc.hpp,beagle/include/beagle/DemeAllocT.hpp,beagle/include/beagle/VivariumAlloc.hpp,beagle/include/beagle/VivariumAllocT.hpp,beagle/include/beagle/FitnessSimpleMin.hpp
+files=beagle/include/beagle/Object.hpp,beagle/include/beagle/macros.hpp,beagle/include/beagle/Beagle.hpp,beagle/include/beagle/Exception.hpp,beagle/include/beagle/Pointer.hpp,beagle/include/beagle/PointerT.hpp,beagle/include/beagle/Allocator.hpp,beagle/include/beagle/AllocatorT.hpp,beagle/include/beagle/AbstractAllocT.hpp,beagle/include/beagle/ObjectException.hpp,beagle/include/beagle/TargetedException.hpp,beagle/include/beagle/AssertException.hpp,beagle/include/beagle/BadCastException.hpp,beagle/include/beagle/InternalException.hpp,beagle/include/beagle/ValidationException.hpp,beagle/include/beagle/IOException.hpp,beagle/include/beagle/IsEqualPointerPredicate.hpp,beagle/include/beagle/IsLessPointerPredicate.hpp,beagle/include/beagle/WrapperT.hpp,beagle/include/beagle/Map.hpp,beagle/include/beagle/IsEqualMapPairPredicate.hpp,beagle/include/beagle/IsLessMapPairPredicate.hpp,beagle/include/beagle/Fitness.hpp,beagle/include/beagle/Genotype.hpp,beagle/include/beagle/Individual.hpp,beagle/include/beagle/Deme.hpp,beagle/include/beagle/IsMorePointerPredicate.hpp,beagle/include/beagle/Vivarium.hpp,beagle/include/beagle/Register.hpp,beagle/include/beagle/Randomizer.hpp,beagle/include/beagle/RandomizerNR.hpp,beagle/include/beagle/Context.hpp,beagle/include/beagle/System.hpp,beagle/include/beagle/Operator.hpp,beagle/include/beagle/Evolver.hpp,beagle/include/beagle/MutationOp.hpp,beagle/include/beagle/CrossoverOp.hpp,beagle/include/beagle/SelectionOp.hpp,beagle/include/beagle/EvaluationOp.hpp,beagle/include/beagle/InitializationOp.hpp,beagle/include/beagle/TournamentSelectionOp.hpp,beagle/include/beagle/MigrationOp.hpp,beagle/include/beagle/IndividualAlloc.hpp,beagle/include/beagle/IndividualAllocT.hpp,beagle/include/beagle/IntegerVector.hpp,beagle/include/beagle/Double.hpp,beagle/include/beagle/IfThenElseOp.hpp,beagle/include/beagle/TerminationOp.hpp,beagle/include/beagle/castObjectT.hpp,beagle/include/beagle/Container.hpp,beagle/include/beagle/ContainerAllocator.hpp,beagle/include/beagle/ContainerAllocatorT.hpp,beagle/include/beagle/ContainerT.hpp,beagle/include/beagle/AbstractContainerAllocT.hpp,beagle/include/beagle/Float.hpp,beagle/include/beagle/LongDouble.hpp,beagle/include/beagle/Char.hpp,beagle/include/beagle/Short.hpp,beagle/include/beagle/Int.hpp,beagle/include/beagle/UShort.hpp,beagle/include/beagle/Long.hpp,beagle/include/beagle/UChar.hpp,beagle/include/beagle/UInt.hpp,beagle/include/beagle/ULong.hpp,beagle/include/beagle/Bool.hpp,beagle/include/beagle/String.hpp,beagle/include/beagle/SteadyStateOp.hpp,beagle/include/beagle/Makefile.am,beagle/include/beagle/Makefile.in,beagle/include/beagle/FitnessSimple.hpp,beagle/include/beagle/MigrationRandomRingOp.hpp,beagle/include/beagle/MilestoneReadOp.hpp,beagle/include/beagle/MilestoneWriteOp.hpp,beagle/include/beagle/StatsCalculateOp.hpp,beagle/include/beagle/TermMaxGenOp.hpp,beagle/include/beagle/SelectTournamentOp.hpp,beagle/include/beagle/Logger.hpp,beagle/include/beagle/LoggerXML.hpp,beagle/include/beagle/Stats.hpp,beagle/include/beagle/DemeAlloc.hpp,beagle/include/beagle/DemeAllocT.hpp,beagle/include/beagle/VivariumAlloc.hpp,beagle/include/beagle/VivariumAllocT.hpp,beagle/include/beagle/FitnessSimpleMin.hpp,beagle/include/beagle/HallOfFame.hpp,beagle/include/beagle/RandomizerMersenne.hpp,beagle/include/beagle/Tokenizer.hpp,beagle/include/beagle/XMLParser.hpp,beagle/include/beagle/XMLStreamer.hpp,beagle/include/beagle/XMLNode.hpp,beagle/include/beagle/StatsCalcFitnessSimpleOp.hpp,beagle/include/beagle/RegisterReadOp.hpp,beagle/include/beagle/RunTimeException.hpp,beagle/include/beagle/OperatorMap.hpp,beagle/include/beagle/BreederOp.hpp,beagle/include/beagle/GenerationalOp.hpp,beagle/include/beagle/MuCommaLambdaOp.hpp,beagle/include/beagle/MuPlusLambdaOp.hpp,beagle/include/beagle/ReplacementStrategyOp.hpp,beagle/include/beagle/ConfigurationDumper.hpp,beagle/include/beagle/BreederNode.hpp,beagle/include/beagle/SelectRouletteOp.hpp,beagle/include/beagle/SelectRandomOp.hpp
 install=false
 install_location=
 sub_dirs=
@@ -1533,6 +1641,18 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/include/beagle/MuCommaLambdaOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/MuPlusLambdaOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/include/beagle/MutationOp.hpp]
 dist=true
 install=false
@@ -1557,19 +1677,7 @@ install=false
 install_location=
 type=HEADER
 
-[beagle/include/beagle/OutputStream.hpp]
-dist=true
-install=false
-install_location=
-type=HEADER
-
-[beagle/include/beagle/PipedInputStream.hpp]
-dist=true
-install=false
-install_location=
-type=HEADER
-
-[beagle/include/beagle/PipedOutputStream.hpp]
+[beagle/include/beagle/OperatorMap.hpp]
 dist=true
 install=false
 install_location=
@@ -1593,6 +1701,12 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/include/beagle/RandomizerMersenne.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/include/beagle/RandomizerNR.hpp]
 dist=true
 install=false
@@ -1606,6 +1720,30 @@ install_location=
 type=HEADER
 
 [beagle/include/beagle/RegisterReadOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/ReplacementStrategyOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/RunTimeException.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/SelectRandomOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/SelectRouletteOp.hpp]
 dist=true
 install=false
 install_location=
@@ -1635,6 +1773,12 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/include/beagle/StatsCalcFitnessSimpleOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/include/beagle/StatsCalculateOp.hpp]
 dist=true
 install=false
@@ -1642,12 +1786,6 @@ install_location=
 type=HEADER
 
 [beagle/include/beagle/SteadyStateOp.hpp]
-dist=true
-install=false
-install_location=
-type=HEADER
-
-[beagle/include/beagle/StreamerT.hpp]
 dist=true
 install=false
 install_location=
@@ -1678,6 +1816,12 @@ install_location=
 type=HEADER
 
 [beagle/include/beagle/TerminationOp.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/Tokenizer.hpp]
 dist=true
 install=false
 install_location=
@@ -1743,6 +1887,24 @@ install=false
 install_location=
 type=HEADER
 
+[beagle/include/beagle/XMLNode.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/XMLParser.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
+[beagle/include/beagle/XMLStreamer.hpp]
+dist=true
+install=false
+install_location=
+type=HEADER
+
 [beagle/include/beagle/castObjectT.hpp]
 dist=true
 install=false
@@ -1794,6 +1956,24 @@ install_location=
 type=SOURCE
 
 [beagle/src/BadCastException.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/BreederNode.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/BreederOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/ConfigurationDumper.cpp]
 dist=true
 install=false
 install_location=
@@ -1871,6 +2051,24 @@ install=false
 install_location=
 type=SOURCE
 
+[beagle/src/GenerationalOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/Genotype.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/HallOfFame.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/src/IOException.cpp]
 dist=true
 install=false
@@ -1927,7 +2125,7 @@ type=SOURCE
 
 [beagle/src/Makefile.am]
 dist=true
-files=beagle/src/Makefile.am,beagle/src/IOException.cpp,beagle/src/InternalException.cpp,beagle/src/IntegerVector.cpp,beagle/src/InitializationOp.cpp,beagle/src/Allocator.cpp,beagle/src/AssertException.cpp,beagle/src/BadCastException.cpp,beagle/src/Container.cpp,beagle/src/ContainerAllocator.cpp,beagle/src/Context.cpp,beagle/src/CrossoverOp.cpp,beagle/src/Deme.cpp,beagle/src/EvaluationOp.cpp,beagle/src/Evolver.cpp,beagle/src/Exception.cpp,beagle/src/Fitness.cpp,beagle/src/IfThenElseOp.cpp,beagle/src/Individual.cpp,beagle/src/IndividualAlloc.cpp,beagle/src/Map.cpp,beagle/src/MigrationOp.cpp,beagle/src/MutationOp.cpp,beagle/src/Object.cpp,beagle/src/ObjectException.cpp,beagle/src/Operator.cpp,beagle/src/PipedInputStream.cpp,beagle/src/PipedOutputStream.cpp,beagle/src/Randomizer.cpp,beagle/src/RandomizerNR.cpp,beagle/src/Register.cpp,beagle/src/SelectionOp.cpp,beagle/src/SteadyStateOp.cpp,beagle/src/System.cpp,beagle/src/TargetedException.cpp,beagle/src/TerminationOp.cpp,beagle/src/TournamentSelectionOp.cpp,beagle/src/ValidationException.cpp,beagle/src/Vivarium.cpp,beagle/src/Makefile.in,beagle/src/FitnessSimple.cpp,beagle/src/MigrationRandomRingOp.cpp,beagle/src/MilestoneReadOp.cpp,beagle/src/MilestoneWriteOp.cpp,beagle/src/RegisterReadOp.cpp,beagle/src/SelectTournamentOp.cpp,beagle/src/StatsCalculateOp.cpp,beagle/src/TermMaxGenOp.cpp,beagle/src/Logger.cpp,beagle/src/LoggerXML.cpp,beagle/src/Stats.cpp,beagle/src/DemeAlloc.cpp,beagle/src/VivariumAlloc.cpp,beagle/src/FitnessSimpleMin.cpp
+files=beagle/src/Makefile.am,beagle/src/IOException.cpp,beagle/src/InternalException.cpp,beagle/src/IntegerVector.cpp,beagle/src/InitializationOp.cpp,beagle/src/Allocator.cpp,beagle/src/AssertException.cpp,beagle/src/BadCastException.cpp,beagle/src/Container.cpp,beagle/src/ContainerAllocator.cpp,beagle/src/Context.cpp,beagle/src/CrossoverOp.cpp,beagle/src/Deme.cpp,beagle/src/EvaluationOp.cpp,beagle/src/Evolver.cpp,beagle/src/Exception.cpp,beagle/src/Fitness.cpp,beagle/src/IfThenElseOp.cpp,beagle/src/Individual.cpp,beagle/src/IndividualAlloc.cpp,beagle/src/Map.cpp,beagle/src/MigrationOp.cpp,beagle/src/MutationOp.cpp,beagle/src/Object.cpp,beagle/src/ObjectException.cpp,beagle/src/Operator.cpp,beagle/src/Randomizer.cpp,beagle/src/RandomizerNR.cpp,beagle/src/Register.cpp,beagle/src/SelectionOp.cpp,beagle/src/SteadyStateOp.cpp,beagle/src/System.cpp,beagle/src/TargetedException.cpp,beagle/src/TerminationOp.cpp,beagle/src/TournamentSelectionOp.cpp,beagle/src/ValidationException.cpp,beagle/src/Vivarium.cpp,beagle/src/Makefile.in,beagle/src/FitnessSimple.cpp,beagle/src/MigrationRandomRingOp.cpp,beagle/src/MilestoneReadOp.cpp,beagle/src/MilestoneWriteOp.cpp,beagle/src/SelectTournamentOp.cpp,beagle/src/StatsCalculateOp.cpp,beagle/src/TermMaxGenOp.cpp,beagle/src/Logger.cpp,beagle/src/LoggerXML.cpp,beagle/src/Stats.cpp,beagle/src/DemeAlloc.cpp,beagle/src/VivariumAlloc.cpp,beagle/src/FitnessSimpleMin.cpp,beagle/src/HallOfFame.cpp,beagle/src/RandomizerMersenne.cpp,beagle/src/Tokenizer.cpp,beagle/src/XMLParser.cpp,beagle/src/XMLStreamer.cpp,beagle/src/XMLNode.cpp,beagle/src/Genotype.cpp,beagle/src/StatsCalcFitnessSimpleOp.cpp,beagle/src/RegisterReadOp.cpp,beagle/src/RunTimeException.cpp,beagle/src/BreederOp.cpp,beagle/src/GenerationalOp.cpp,beagle/src/MuCommaLambdaOp.cpp,beagle/src/MuPlusLambdaOp.cpp,beagle/src/ReplacementStrategyOp.cpp,beagle/src/ConfigurationDumper.cpp,beagle/src/BreederNode.cpp,beagle/src/SelectRouletteOp.cpp,beagle/src/SelectRandomOp.cpp
 install=false
 install_location=
 type=static_library
@@ -1968,6 +2166,18 @@ install=false
 install_location=
 type=SOURCE
 
+[beagle/src/MuCommaLambdaOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/MuPlusLambdaOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/src/MutationOp.cpp]
 dist=true
 install=false
@@ -1992,19 +2202,13 @@ install=false
 install_location=
 type=SOURCE
 
-[beagle/src/PipedInputStream.cpp]
-dist=true
-install=false
-install_location=
-type=SOURCE
-
-[beagle/src/PipedOutputStream.cpp]
-dist=true
-install=false
-install_location=
-type=SOURCE
-
 [beagle/src/Randomizer.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/RandomizerMersenne.cpp]
 dist=true
 install=false
 install_location=
@@ -2028,6 +2232,30 @@ install=false
 install_location=
 type=SOURCE
 
+[beagle/src/ReplacementStrategyOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/RunTimeException.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/SelectRandomOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/SelectRouletteOp.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/src/SelectTournamentOp.cpp]
 dist=true
 install=false
@@ -2041,6 +2269,12 @@ install_location=
 type=SOURCE
 
 [beagle/src/Stats.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/StatsCalcFitnessSimpleOp.cpp]
 dist=true
 install=false
 install_location=
@@ -2082,6 +2316,12 @@ install=false
 install_location=
 type=SOURCE
 
+[beagle/src/Tokenizer.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
 [beagle/src/TournamentSelectionOp.cpp]
 dist=true
 install=false
@@ -2101,6 +2341,24 @@ install_location=
 type=SOURCE
 
 [beagle/src/VivariumAlloc.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/XMLNode.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/XMLParser.cpp]
+dist=true
+install=false
+install_location=
+type=SOURCE
+
+[beagle/src/XMLStreamer.cpp]
 dist=true
 install=false
 install_location=

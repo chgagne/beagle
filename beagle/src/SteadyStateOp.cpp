@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,351 +29,110 @@
  *  \brief  Source code of class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.35 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.48 $
+ *  $Date: 2003/09/23 17:14:49 $
  */
+
+#include <algorithm>
 
 #include "beagle/SteadyStateOp.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Register.hpp"
 #include "beagle/Context.hpp"
+#include "beagle/ValidationException.hpp"
+#include "beagle/IsLessPointerPredicate.hpp"
+#include "beagle/IsMorePointerPredicate.hpp"
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct a steady state operator.
- *  \param inEvaluationOp Evaluation operator to use in the steady-state.
- *  \param inSelectionOp Selection operator to use in the steady-state.
  *  \param inName Name of the operator.
  */
-SteadyStateOp::SteadyStateOp(EvaluationOp::Handle inEvaluationOp,
-                             SelectionOp::Handle inSelectionOp,
-                             std::string inName) :
-  Operator(inName),
-  mEvaluationOp(inEvaluationOp),
-  mSelectionOp(inSelectionOp),
-  mReproductionProba(NULL)
+SteadyStateOp::SteadyStateOp(std::string inName) :
+  ReplacementStrategyOp(inName)
 { }
 
 
 /*!
- *  \brief Initialize the if-then-else operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Initialize the operator.
+ *  \param ioSystem Reference to the evolutionary system.
  */
 void SteadyStateOp::initialize(System& ioSystem)
 {
-  Register& lRegister = ioSystem.getRegister();
-  for(unsigned int i=0; i<mCrossoverOpSet.size(); i++) {
-    if(lRegister.isOperatorRegistered(mCrossoverOpSet[i]->getName()) == false) {
-      lRegister.addOperator(mCrossoverOpSet[i]);
-      mCrossoverOpSet[i]->initialize(ioSystem);
-    }
-  }
-  for(unsigned int j=0; j<mMutationOpSet.size(); j++) {
-    if(lRegister.isOperatorRegistered(mMutationOpSet[j]->getName()) == false) {
-      lRegister.addOperator(mMutationOpSet[j]);
-      mMutationOpSet[j]->initialize(ioSystem);
-    }
-  }
-  if(lRegister.isOperatorRegistered(mSelectionOp->getName()) == false) {
-    lRegister.addOperator(mSelectionOp);
-    mSelectionOp->initialize(ioSystem);
-  }
-  if(lRegister.isOperatorRegistered(mEvaluationOp->getName()) == false) {
-    lRegister.addOperator(mEvaluationOp);
-    mEvaluationOp->initialize(ioSystem);
-  }
+  ReplacementStrategyOp::initialize(ioSystem);
 
-  if(ioSystem.getRegister().isRegistered("ec.ss.repropb")) {
-    mReproductionProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry("ec.ss.repropb"));
+  if(ioSystem.getRegister().isRegistered("ec.elite.keepsize")) {
+    mElitismKeepSize =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.elite.keepsize"));
   } else {
-    mReproductionProba = new Float((float)0.1);
+    mElitismKeepSize = new UInt(1);
     Register::Description lDescription(
-      "Steady-state reproduction proba.",
-      "Float",
-      "0.1",
-      "Steady-state reproduction probability."
+      "Elitism keep size",
+      "UInt",
+      "1",
+      "Number of individuals keep as is with strong n-elitism."
     );
-    ioSystem.getRegister().addEntry("ec.ss.repropb", mReproductionProba, lDescription);
+    ioSystem.getRegister().addEntry("ec.elite.keepsize", mElitismKeepSize, lDescription);
   }
 }
 
 
 /*!
- *  \brief Insert an operator in the crossover operators set of the steady-state operator.
- *  \param inCrossoverOp Crossover operator inserted.
- *  \throw AssertException If the operator handle given is NULL.
- *  \warning Insert your operators before the initialization!
- */
-void SteadyStateOp::insertCrossoverOp(CrossoverOp::Handle inCrossoverOp)
-{
-  Beagle_NonNullPointerAssertM(inCrossoverOp);
-  mCrossoverOpSet.push_back(inCrossoverOp);
-}
-
-
-/*!
- *  \brief Insert an operator in the mutation operators set of the steady-state operator.
- *  \param inMutationOp Mutation operator inserted.
- *  \throw AssertException If the operator handle given is NULL.
- *  \warning Insert your operators before the initialization!
- */
-void SteadyStateOp::insertMutationOp(MutationOp::Handle inMutationOp)
-{
-  Beagle_NonNullPointerAssertM(inMutationOp);
-  mMutationOpSet.push_back(inMutationOp);
-}
-
-
-/*!
- *  \brief Apply the steady-state operation.
- *  \param ioDeme Actual deme of the evolution.
- *  \param ioContext Context of the evolution.
- *  \warning  Sum of the operator probability can be different from 1.0. If there are
- *    not equal to 1.0, then the number of individuals treated will be a ratio (equal to
- *    the sum of op. probabilities) of the populatio size.
+ *  \brief Apply the operation on a deme in the given context.
+ *  \param ioDeme Reference to the deme on which the operation takes place.
+ *  \param ioContext Evolutionary context of the operation.
  */
 void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 {
-  UInt::Handle lHOFSize = NULL;
-  if(ioContext.getSystem().getRegister().isRegistered("ec.hof.size")) {
-    lHOFSize = castHandleT<UInt>(ioContext.getSystem().getRegister().getEntry("ec.hof.size"));
-  }
-
-  float lProbaSum = mReproductionProba->getWrappedValue();
-  std::vector<float> lOperatorsProba;
-  lOperatorsProba.push_back(lProbaSum);
-  for(unsigned int i=0; i<mCrossoverOpSet.size(); i++) {
-    lOperatorsProba.push_back(mCrossoverOpSet[i]->getMatingProbability()->getWrappedValue());
-    lProbaSum += lOperatorsProba.back();
-  }
-  for(unsigned int j=0; j<mMutationOpSet.size(); j++) {
-    lOperatorsProba.push_back(mMutationOpSet[j]->getMutationProbability()->getWrappedValue());
-    lProbaSum += lOperatorsProba.back();
-  }
-  for(unsigned int k=0; k<lOperatorsProba.size(); k++) lOperatorsProba[k] /= lProbaSum;
-
-  Stats& lDemeStats = *ioDeme.getStats();
-  lDemeStats.setInvalid();
-  lDemeStats.setProcessed(0);
-
-  Stats& lVivaStats = *ioContext.getVivarium().getStats();
-  lVivaStats.setInvalid();
-  lVivaStats.setProcessed(0);
+  Beagle_NonNullPointerAssertM(getRootNode());
+  Beagle_NonNullPointerAssertM(mElitismKeepSize);
+  Beagle_ValidateParameterM(mElitismKeepSize->getWrappedValue() <= ioDeme.size(),
+                            "ec.elite.keepsize",
+                            "The elistism keepsize must be less than the deme size!"); 
   
-  Context::Handle lContext2 =
-    castHandleT<Context>(ioContext.getSystem().getContextAllocator().clone(ioContext));
-  Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
-  unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
-  unsigned int lNbIndivTreated = (unsigned int)(lProbaSum *ioDeme.size());
-  bool lFlagForTwoCrossover = false;
-
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
-    "steadystate", "Beagle::SteadyStateOp",
-    std::string("Evolving the ")+uint2ordinal(ioContext.getDemeIndex()+1)+
-    std::string(" deme for one generation in steady-state mode")
+    "replacement-strategy", "Beagle::SteadyStateOp",
+    std::string("Processing using steady-state replacement strategy the ")+
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
+  );
+  Beagle_LogObjectM(
+    ioContext.getSystem().getLogger(),
+    Logger::eTrace,
+    "replacement-strategy", "Beagle::SteadyStateOp",
+    (*this)
   );
   
-  for(unsigned int l=0; l<lNbIndivTreated; l++) {
-    float lDicedNumber = (float)ioContext.getSystem().getRandomizer().rollUniform(0.0,1.0);
-    unsigned int lChoosenOp = 0;
-    for(; lChoosenOp<lOperatorsProba.size(); lChoosenOp++) {
-      lDicedNumber -= lOperatorsProba[lChoosenOp];
-      if(lDicedNumber <= 0.) break;
-    }
-
-    // Reproduction
-    if(lChoosenOp == 0) {
-      unsigned int lChoosenIndiv = mSelectionOp->selectIndividual(ioDeme, ioContext);
-      unsigned int lReplacedIndiv =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-1);
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Applying reproduction to replace the ")+
-        uint2ordinal(lReplacedIndiv+1)+std::string(" individual with the ")+
-        uint2ordinal(lChoosenIndiv+1)+" individual"
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Replaced individual: ")+ioDeme[lReplacedIndiv]->serialize()
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Choosen individual: ")+ioDeme[lChoosenIndiv]->serialize()
-      );
-      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv], *ioDeme[lChoosenIndiv]);
-    }
-
-    // Crossover
-    else if(lChoosenOp <= mCrossoverOpSet.size()) {
-      if(lFlagForTwoCrossover == false) {
-        lFlagForTwoCrossover = true;
-        continue;
-      }
-      lFlagForTwoCrossover = false;
-      unsigned int lMatedIndividual1 = mSelectionOp->selectIndividual(ioDeme, ioContext);
-      unsigned int lMatedIndividual2 = mSelectionOp->selectIndividual(ioDeme, ioContext);
-      while(lMatedIndividual1 == lMatedIndividual2)
-        lMatedIndividual2 = mSelectionOp->selectIndividual(ioDeme, ioContext);
-      unsigned int lReplacedIndiv1 =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-1);
-      unsigned int lReplacedIndiv2 =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-2);
-      if(lReplacedIndiv2 >= lReplacedIndiv1) lReplacedIndiv2++;
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Applying crossover to replace the ")+
-        uint2ordinal(lReplacedIndiv1+1)+std::string(" and ")+
-        uint2ordinal(lReplacedIndiv2+1)+std::string(" individual with the ")+
-        uint2ordinal(lMatedIndividual1+1)+std::string(" and ")+uint2str(lMatedIndividual2+1)+
-        " ones"
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("First replaced individual: ")+
-        ioDeme[lReplacedIndiv1]->serialize()
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Second replaced individual: ")+
-        ioDeme[lReplacedIndiv2]->serialize()
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("First choosen individual: ")+
-        ioDeme[lMatedIndividual1]->serialize()
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Second choosen individual: ")+
-        ioDeme[lMatedIndividual2]->serialize()
-      );
-      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv1], *ioDeme[lMatedIndividual1]);
-      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv2], *ioDeme[lMatedIndividual2]);
-
-      ioContext.setIndividualIndex(lReplacedIndiv1);
-      ioContext.setIndividualHandle(ioDeme[lReplacedIndiv1]);
-      lContext2->setIndividualIndex(lReplacedIndiv2);
-      lContext2->setIndividualHandle(ioDeme[lReplacedIndiv2]);
-      mCrossoverOpSet[lChoosenOp-1]->mate(*ioDeme[lReplacedIndiv1], ioContext,
-                                          *ioDeme[lReplacedIndiv2], *lContext2); 
-      ioDeme[lReplacedIndiv1]->setFitness(
-        mEvaluationOp->evaluate(*ioDeme[lReplacedIndiv1], ioContext));
-      ioDeme[lReplacedIndiv1]->getFitness()->setValid();
-      
-      lDemeStats.setProcessed(lDemeStats.getProcessed()+1);
-      lDemeStats.setTotalProcessed(lDemeStats.getTotalProcessed()+1);
-      lVivaStats.setProcessed(lVivaStats.getProcessed()+1);
-      lVivaStats.setTotalProcessed(lVivaStats.getTotalProcessed()+1); 
-
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Fitness of first mated individual is: ")+
-        ioDeme[lReplacedIndiv1]->getFitness()->serialize()
-      );
-      
-      ioDeme[lReplacedIndiv2]->setFitness(
-        mEvaluationOp->evaluate(*ioDeme[lReplacedIndiv2], *lContext2));
-      ioDeme[lReplacedIndiv2]->getFitness()->setValid();
-      
-      lDemeStats.setProcessed(lDemeStats.getProcessed()+1);
-      lDemeStats.setTotalProcessed(lDemeStats.getTotalProcessed()+1);
-      lVivaStats.setProcessed(lVivaStats.getProcessed()+1);
-      lVivaStats.setTotalProcessed(lVivaStats.getTotalProcessed()+1); 
-
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Fitness of second mated individual is: ")+
-        ioDeme[lReplacedIndiv2]->getFitness()->serialize()
-      );
-      
-      if((lHOFSize != NULL) && (lHOFSize->getWrappedValue() > 0)) {
-        Beagle_LogVerboseM(
-          ioContext.getSystem().getLogger(),
-          "steadystate", "Beagle::SteadyStateOp",
-          "Updating hall-of-fame with newly mated individuals"
-        );
-        ioContext.getDeme().updateHOFWithIndividual(lHOFSize->getWrappedValue(),
-                                                    *ioDeme[lReplacedIndiv1],
-                                                    ioContext);
-        ioContext.getDeme().updateHOFWithIndividual(lHOFSize->getWrappedValue(),
-                                                    *ioDeme[lReplacedIndiv2],
-                                                    ioContext);
-      }
-    }
-
-    // Mutation
-    else {
-      unsigned int lMutatedIndividual = mSelectionOp->selectIndividual(ioDeme, ioContext);
-      unsigned int lReplacedIndiv =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioDeme.size())-1);
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Applying mutation to replace the ")+
-        uint2ordinal(lReplacedIndiv+1)+std::string(" individual with the ")+
-        uint2ordinal(lMutatedIndividual+1)+" one"
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Replaced individual: ")+ioDeme[lReplacedIndiv]->serialize()
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Choosen individual: ")+ioDeme[lMutatedIndividual]->serialize()
-      );      
-      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv], *ioDeme[lMutatedIndividual]);
-
-      ioContext.setIndividualIndex(lReplacedIndiv);
-      ioContext.setIndividualHandle(ioDeme[lReplacedIndiv]);
-      MutationOp::Handle lMutationOp = mMutationOpSet[(lChoosenOp-1)-mCrossoverOpSet.size()];
-      lMutationOp->mutate(*ioDeme[lReplacedIndiv], ioContext);
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "steadystate", "Beagle::SteadyStateOp",
-        std::string("Fitness of mutated individual is: ")+
-        ioDeme[lReplacedIndiv]->getFitness()->serialize()
-      );
-            
-      ioDeme[lReplacedIndiv]->setFitness(
-        mEvaluationOp->evaluate(*ioDeme[lReplacedIndiv], ioContext));
-      ioDeme[lReplacedIndiv]->getFitness()->setValid();
-      
-      lDemeStats.setProcessed(lDemeStats.getProcessed()+1);
-      lDemeStats.setTotalProcessed(lDemeStats.getTotalProcessed()+1);
-      lVivaStats.setProcessed(lVivaStats.getProcessed()+1);
-      lVivaStats.setTotalProcessed(lVivaStats.getTotalProcessed()+1); 
-
-      if((lHOFSize != NULL) && (lHOFSize->getWrappedValue() > 0)) {
-        Beagle_LogVerboseM(
-          ioContext.getSystem().getLogger(),
-          "steadystate", "Beagle::SteadyStateOp",
-          "Updating hall-of-fame with newly mutated individual"
-        );
-        ioContext.getDeme().updateHOFWithIndividual(lHOFSize->getWrappedValue(),
-                                                    *ioDeme[lReplacedIndiv],
-                                                    ioContext);
-      }  
+  std::vector<double> lRoulette;
+  buildRoulette(lRoulette, ioContext);
+  
+  if(mElitismKeepSize->getWrappedValue() > 0) {
+    std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
+    for(unsigned int i=0; i<mElitismKeepSize->getWrappedValue(); ++i) {
+      std::pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
     }
   }
   
-  ioContext.setIndividualIndex(lOldIndivIndex);
-  ioContext.setIndividualHandle(lOldIndivHandle);
+  std::random_shuffle(ioDeme.begin(),
+                      ioDeme.end()-mElitismKeepSize->getWrappedValue(),
+                      ioContext.getSystem().getRandomizer());
+
+  for(unsigned int i=0; i<(ioDeme.size()-mElitismKeepSize->getWrappedValue()); ++i) {
+    unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+    BreederNode::Handle lSelectedBreeder=getRootNode();
+    for(unsigned int j=0; j<lIndexBreeder; ++j)
+      lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+    Beagle_NonNullPointerAssertM(lSelectedBreeder);
+    Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
+    Individual::Handle lBredIndiv =
+      lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
+    Beagle_NonNullPointerAssertM(lBredIndiv);
+    ioDeme[i] = lBredIndiv;
+  }
 }
+
+
 
 

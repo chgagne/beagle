@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/04/28 02:58:11 $
+ *  $Revision: 1.26 $
+ *  $Date: 2003/09/18 15:55:22 $
  */
 
 #ifndef Beagle_Register_hpp
@@ -58,58 +64,6 @@ class Register : public Map {
 public:
 
   /*!
-   *  \class FileName beagle/Register.hpp "beagle/Register.hpp"
-   *  \brief Register file name parameter.
-   */
-  class FileName : public String {
-  public:
-    //! Register::FileName allocator.
-    typedef AllocatorT<FileName,String::Alloc>
-            Alloc;
-    //! Register::FileName handle.
-    typedef PointerT<FileName,String::Handle>
-            Handle;
-    //! Register::FileName bag.
-    typedef ContainerT<FileName,String::Bag>
-            Bag;
-
-    explicit FileName(System& inSystem, std::string inName="");
-    virtual ~FileName() { }
-
-    virtual void read(InputStream& ioIS);
-
-  protected:
-    System& mSystem;     //!< Reference to the associated system.
-    
-  };
-
-  /*!
-   *  \class FileDumper beagle/Register.hpp "beagle/Register.hpp"
-   *  \brief Register dumper class parameter.
-   */
-  class FileDumper : public String {
-  public:
-    //! Register::FileDumper allocator.
-    typedef AllocatorT<FileDumper,String::Alloc>
-            Alloc;
-    //! Register::FileDumper handle.
-    typedef PointerT<FileDumper,String::Handle>
-            Handle;
-    //! Register::FileDumper bag.
-    typedef ContainerT<FileDumper,String::Bag>
-            Bag;
-
-    explicit FileDumper(System& inSystem, std::string inName="");
-    virtual ~FileDumper() { }
-
-    virtual void read(InputStream& ioIS);
-
-  protected:
-    System& mSystem;     //!< Reference to the associated system.
-
-  };
-
-  /*!
    *  \struct Description beagle/Register.hpp "beagle/Register.hpp"
    *  \brief Parameter extensive description.
    */
@@ -137,6 +91,19 @@ public:
            Register() { }
   virtual ~Register() { }
 
+  void               addEntry(std::string inTag, Object::Handle inEntry,
+                              const Description& inDescription);
+  Object::Handle     deleteEntry(std::string inTag);
+  const Description& getDescription(std::string inTag) const;
+  virtual void       initialize(System& ioSystem, std::string inConfigFileName="");
+  bool               isRegistered(std::string inTag) const;
+  Object::Handle     modifyEntry(std::string inTag, Object::Handle inNewEntry);
+  Description        modifyDescription(std::string inTag, const Description& inNewDescription);
+  virtual void       parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv);
+  virtual void       read(XMLNode::Handle& inNode);
+  virtual void       readParametersFile(std::string inFileName, System& ioSystem);
+  virtual void       write(XMLStreamer& ioStreamer) const;
+  
   /*!
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
@@ -169,32 +136,6 @@ public:
    *  \return Smart pointer to the entry. Return a NULL pointer if there is no entry
    *     associated with the tag.
    */
-  inline Object::Handle operator[](const char* inTag)
-  {
-    iterator lIterObj = Map::find(inTag);
-    if(lIterObj == end()) return Object::Handle(NULL);
-    else return lIterObj->second;
-  }
-
-  /*!
-   *  \brief Get an entry of the register.
-   *  \param inTag Tag of the parameter.
-   *  \return Constant smart pointer to the entry. Return a NULL pointer if there is no entry
-   *     associated with the tag.
-   */
-  inline const Object::Handle operator[](const char* inTag) const
-  {
-    const_iterator lIterObj = Map::find(inTag);
-    if(lIterObj == end()) return Object::Handle(NULL);
-    else return lIterObj->second;
-  }
-
-  /*!
-   *  \brief Get an entry of the register.
-   *  \param inTag Tag of the parameter.
-   *  \return Smart pointer to the entry. Return a NULL pointer if there is no entry
-   *     associated with the tag.
-   */
   inline Object::Handle getEntry(std::string inTag)
   {
     iterator lIterObj = Map::find(inTag);
@@ -215,24 +156,12 @@ public:
     else return lIterObj->second;
   }
 
-  void               addEntry(std::string inTag,
-                              Object::Handle inEntry,
-                              const Description& inDescription);
-  void               addOperator(Operator::Handle inOperator);
-  Object::Handle     deleteEntry(std::string inTag);
-  Operator::Handle   deleteOperator(std::string inOpName);
-  const Description& getDescription(std::string inTag) const;
-  Operator::Handle   getOperator(std::string inOpName) const;
-  virtual void       initialize(System& ioSystem);
-  bool               isOperatorRegistered(std::string inOpName) const;
-  bool               isRegistered(std::string inTag) const;
-  Object::Handle     modifyEntry(std::string inTag, Object::Handle inNewEntry);
-  Description        modifyDescription(std::string inTag, const Description& inNewDescription);
-  virtual void       parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv);
-  virtual void       read(InputStream& ioIS);
-  virtual void       readParametersFile(std::string inFileName, System& ioSystem);
-  virtual void       write(OutputStream& ioOS) const;
-
+  /*!
+   *  \brief Calling post-initialization hook of the register.
+   *  \param ioSystem Evolutionary system to use for post-initialization.
+   */
+  virtual void postInit(System& ioSystem) { } 
+  
 protected:
   void  addDescription(std::string inTag, const Description& inDescription);
   char* eraseArg(int inN, int& ioArgc, char** ioArgv) const;
@@ -240,10 +169,10 @@ protected:
   void  showHelp(char** ioArgv, std::ostream& ioOs=std::cerr) const;
   void  showUsage(char** ioArgv, std::ostream& ioOs=std::cerr) const;
 
-  std::map<std::string, Description>      mDescriptions;  //!< Parameters descriptions.
-  std::map<std::string, Operator::Handle> mOperatorMap;   //!< Operator map.
-  FileName::Handle                        mFileName;      //!< Register file name.
-  FileDumper::Handle                      mFileDumper;    //!< Register dumper file name.
+  std::map<std::string, Description>      mDescriptions;   //!< Parameters descriptions.
+  std::map<std::string, Operator::Handle> mOperatorMap;    //!< Operator map.
+  std::vector<Operator::Handle>           mOperatorUsed;   //!< Operator used.
+  String::Handle                          mFileName;       //!< Configuration file name.
 
 };
 

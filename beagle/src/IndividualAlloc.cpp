@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,14 +29,15 @@
  *  \brief  Source code of class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/04/29 20:33:59 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/09/18 15:55:24 $
  */
 
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/BadCastException.hpp"
+#include "beagle/ObjectException.hpp"
 
 using namespace Beagle;
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/09/18 15:55:25 $
  */
 
 #include "beagle/ValidationException.hpp"
@@ -37,29 +43,11 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a termination check operator.
- *  \param inNextTermOp Handle to the next termination check operator.
  *  \param inName Name of the termination operator.
  */
-TerminationOp::TerminationOp(TerminationOp::Handle inNextTermOp, std::string inName) :
-  Operator(inName),
-  mNextTermOp(inNextTermOp)
+TerminationOp::TerminationOp(std::string inName) :
+  Operator(inName)
 { }
-
-
-/*!
- *  \brief Initialize the termination operator.
- */
-void TerminationOp::initialize(System& ioSystem)
-{
-  Operator::initialize(ioSystem);
-  if(mNextTermOp != NULL) {
-    Register& lRegister = ioSystem.getRegister();
-    if(lRegister.isOperatorRegistered(mNextTermOp->getName()) == false) {
-      lRegister.addOperator(mNextTermOp);
-      mNextTermOp->initialize(ioSystem);
-    }
-  }
-}
 
 
 /*!
@@ -83,14 +71,6 @@ void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
       "Termination criterion reached"
     );
     ioContext.setContinueFlag(false);
-  }
-  else if(mNextTermOp!=NULL) {
-    Beagle_LogTraceM(
-      ioContext.getSystem().getLogger(),
-      "termination", "Beagle::TerminationOp",
-      "Checking the next termination criterion"
-    );
-    mNextTermOp->operate(ioDeme, ioContext);
   }
 }
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/04/24 20:35:09 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/09/18 15:55:17 $
  */
 
 #include "beagle/GP/Deme.hpp"
@@ -60,109 +66,5 @@ GP::Deme::Deme(Stats::Alloc::Handle inStatsAlloc,
   Beagle::Deme(inStatsAlloc,inIndividualAlloc,inN)
 { }
 
-
-/*!
- *  \brief This method is not defined for GP::Deme. Use method readWithContext instead.
- *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
- */
-void GP::Deme::read(InputStream& ioIS)
-{
-  std::string lMessage = "Method \"read\" of the class \"GP::Deme\" is not defined. ";
-  lMessage += "Use the method \"readWithContext\" instead to read a GP Deme from a stream.";
-  throw Beagle_InternalExceptionM(lMessage);
-}
-
-
-/*!
- *  \brief This method is not defined for GP::Deme. Use method readHallOfFameWithContext instead.
- *  \throw Beagle::InternalException As the method is not defined. Use readHallOfFameWithContext
- *    instead.
- */
-void GP::Deme::readHallOfFame(InputStream& ioIS)
-{
-  std::string lMessage = "Method \"readHallOfFame\" of the class \"GP::Deme\" is not defined. ";
-  lMessage += "Use the method \"readHallOfFameWithContext\" instead to read a GP Deme from a";
-  lMessage += " stream.";
-  throw Beagle_InternalExceptionM(lMessage);
-}
-
-
-/*!
- *  \brief This method is not defined for GP::Deme. Use method readPopulationWithContext instead.
- *  \throw Beagle::InternalException As the method is not defined. Use readPopulationWithContext
- *    instead.
- */
-void GP::Deme::readPopulation(InputStream& ioIS)
-{
-  std::string lMessage = "Method \"readPopulation\" of the class \"GP::Deme\" is not defined. ";
-  lMessage += "Use the method \"readPopulationWithContext\" instead to read a GP Deme from a";
-  lMessage += " stream.";
-  throw Beagle_InternalExceptionM(lMessage);
-}
-
-
-/*!
- *  \brief Read a GP deme from an input stream.
- *  \param ioIS Input stream to read the deme from.
- *  \param ioContext Context to use to read the deme.
- *  \throw Beagle::IOException If reading from the stream problems occured.
- */
-void GP::Deme::readWithContext(InputStream& ioIS, GP::Context& ioContext)
-{
-  ioIS.extractStartTag("Deme");
-  readStats(ioIS);
-  readHallOfFameWithContext(ioIS, ioContext);
-  readPopulationWithContext(ioIS, ioContext);
-  ioIS.extractEndTag();
-}
-
-
-/*!
- *  \brief Read a GP deme hall-of-fame from an input stream.
- *  \param ioIS Input stream to read the deme from.
- *  \param ioContext Context to use to read the deme.
- *  \throw Beagle::IOException If reading from the stream problems occured.
- */
-void GP::Deme::readHallOfFameWithContext(InputStream& ioIS, GP::Context& ioContext)
-{
-  ioIS.extractStartTag("HallOfFame");
-  std::string lSizeHOFStr;
-  bool lSizeHOFPresent = ioIS.extractAttribute("size", lSizeHOFStr);
-  if(!lSizeHOFPresent) throw Beagle_IOExceptionM(ioIS,"Size of Hall-Of-Fame is not present!");
-  unsigned int lSizeHOFUInt = str2uint(lSizeHOFStr);
-  mHallOfFame->resize(lSizeHOFUInt);
-  for(unsigned int j=0; j<mHallOfFame->size(); ++j) {
-    GP::Individual::Handle lIndivHOF = castHandleT<GP::Individual>((*mHallOfFame)[j]);
-    lIndivHOF->readWithContext(ioIS, ioContext);
-  }
-  ioIS.extractEndTag();
-}
-
-
-/*!
- *  \brief Read a GP deme population from an input stream.
- *  \param ioIS Input stream to read the deme from.
- *  \param ioContext Context to use to read the deme.
- *  \throw Beagle::IOException If reading from the stream problems occured.
- */
-void GP::Deme::readPopulationWithContext(InputStream& ioIS, GP::Context& ioContext)
-{
-  ioIS.extractStartTag("Population");
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of population attribute is not present!");
-  unsigned int lSizeUInt = str2uint(lSizeStr);
-  resize(lSizeUInt);
-  GP::Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
-  unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
-  for(unsigned int i=0; i<size(); ++i) {
-    ioContext.setIndividualHandle((*this)[i]);
-    ioContext.setIndividualIndex(i);
-    (*this)[i]->readWithContext(ioIS, ioContext);
-  }
-  ioContext.setIndividualIndex(lOldIndividualIndex);
-  ioContext.setIndividualHandle(lOldIndividualHandle);
-  ioIS.extractEndTag();
-}
 
 

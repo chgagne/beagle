@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of class IOException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:57 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/09/24 15:38:13 $
  */
 
 #ifndef Beagle_IOException_hpp
@@ -35,25 +41,50 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
-#include "beagle/ObjectException.hpp"
+#include "beagle/TargetedException.hpp"
+#include "beagle/Tokenizer.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
+#include "beagle/IOException.hpp"
+
 
 /*!
- *  \def   Beagle_IOExceptionM
+ *  \def   Beagle_IOExceptionMessageM
  *  \brief Construct a Beagle::IOException using the message given.
- *  \param STREAM  Beagle XML stream for which the exception occured.
- *  \param MESS    Exception message.
- *  \ingroup OOF
+ *  \param MESS Exception message.
  *  \ingroup Except
  */
-#define Beagle_IOExceptionM(STREAM,MESS) \
-  Beagle::IOException(STREAM,MESS,__FILE__,__LINE__)
+#define Beagle_IOExceptionMessageM(MESS) \
+  Beagle::IOException((MESS),__FILE__,__LINE__)
+  
+
+/*!
+ *  \def   Beagle_IOExceptionNodeM
+ *  \brief Construct a Beagle::IOException using the message given.
+ *  \param XMLNODE XML node for which the exception occured.
+ *  \param MESS Exception message.
+ *  \ingroup Except
+ */
+#define Beagle_IOExceptionNodeM(XMLNODE,MESS) \
+  Beagle::IOException((XMLNODE),(MESS),__FILE__,__LINE__)
+
+
+/*!
+ *  \def   Beagle_IOExceptionTokenizerM
+ *  \brief Construct a Beagle::IOException using the message given.
+ *  \param XMLNODE XML node for which the exception occured.
+ *  \param TOKENIZER Beagle tokenizer for which the exception occured.
+ *  \param MESS Exception message.
+ *  \ingroup Except
+ */
+#define Beagle_IOExceptionTokenizerM(XMLNODE,TOKENIZER,MESS) \
+  Beagle::IOException((XMLNODE),(TOKENIZER),(MESS),__FILE__,__LINE__)
 
 
 namespace Beagle {
 
 // Forward declarations
-class InputStream;
-class OutputStream;
+class Tokenizer;
 template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
@@ -66,35 +97,35 @@ template <class T, class BaseType> class ContainerT;
  *  \ingroup Except
  *  \ingroup IO
  */
-class IOException : public ObjectException {
+class IOException : public TargetedException {
 
 public:
 
   //! IOException allocator type.
-  typedef AllocatorT<IOException,ObjectException::Alloc>
+  typedef AllocatorT<IOException,TargetedException::Alloc>
           Alloc;
   //! IOException handle type.
-  typedef PointerT<IOException,ObjectException::Handle>
+  typedef PointerT<IOException,TargetedException::Handle>
           Handle;
   //! IOException bag type.
-  typedef ContainerT<IOException,ObjectException::Bag>
+  typedef ContainerT<IOException,TargetedException::Bag>
           Bag;
 
-  explicit IOException(const InputStream& inInputStream,
+  explicit IOException(std::string  inMessage="",
+                       std::string  inFileName="",
+                       unsigned int inLineNumber=0);
+  explicit IOException(const XMLNode& inXMLNode,
                        std::string  inMessage="",
                        std::string  inFileName="",
                        unsigned int inLineNumber=0);
-  explicit IOException(const OutputStream& inOutputStream,
+  explicit IOException(const XMLNode& inXMLNode,
+                       const Tokenizer& inTokenizer,
                        std::string  inMessage="",
                        std::string  inFileName="",
                        unsigned int inLineNumber=0);
   virtual ~IOException() throw() { }
 
-  virtual void        explain(std::ostream& ioES=std::cerr) throw();
   virtual const char* getExceptionName() const throw();
-
-protected:
-  IOException() { } //!< Prohibited constructor!
 
 };
 

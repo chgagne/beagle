@@ -3,7 +3,7 @@
 	ProjectType="Visual C++"
 	Version="7.00"
 	Name="beagle-GA"
-	ProjectGUID="{AF99FD7E-4FAD-4FB6-8B26-72B5F0A7EC45}"
+	ProjectGUID="{FE66E3C2-C905-4BB9-908E-08B10CDCDE1F}"
 	Keyword="Win32Proj">
 	<Platforms>
 		<Platform
@@ -19,19 +19,17 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\beagle\include; ..\..\beagle\GA\include"
+				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
-				MinimalRebuild="FALSE"
+				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="5"
-				DisableLanguageExtensions="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
-				ProgramDataBaseFileName="$(IntDir)/vc70.pdb"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="4"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -55,21 +53,17 @@
 			OutputDirectory="Release"
 			IntermediateDirectory="Release"
 			ConfigurationType="4"
-			CharacterSet="2"
-			WholeProgramOptimization="TRUE">
+			CharacterSet="2">
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="2"
-				EnableIntrinsicFunctions="TRUE"
-				FavorSizeOrSpeed="1"
+				InlineFunctionExpansion="1"
 				OmitFramePointers="TRUE"
 				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include"
-				PreprocessorDefinitions="WIN32;_LIB;NDEBUG"
+				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
 				RuntimeLibrary="4"
 				EnableFunctionLevelLinking="TRUE"
-				DisableLanguageExtensions="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
@@ -112,10 +106,7 @@
 				RelativePath="..\..\beagle\GA\src\EvaluationOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\src\EvolverGenerational.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GA\src\EvolverSteadyState.cpp">
+				RelativePath="..\..\beagle\GA\src\Evolver.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\src\Individual.cpp">
@@ -146,10 +137,7 @@
 				RelativePath="..\..\beagle\GA\include\beagle\GA\EvaluationOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\EvolverGenerational.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GA\include\beagle\GA\EvolverSteadyState.hpp">
+				RelativePath="..\..\beagle\GA\include\beagle\GA\Evolver.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GA\include\beagle\GA.hpp">

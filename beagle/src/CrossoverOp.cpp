@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.31 $
+ *  $Date: 2003/09/18 15:55:23 $
  */
 
 #include <vector>
@@ -39,12 +45,66 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a plain new crossover operator.
+ *  \param inMatingPbName Mating probability parameter name used in register.
  *  \param inName Name of the crossover operator.
  */
-CrossoverOp::CrossoverOp(std::string inName) :
-  Operator(inName),
-  mMatingProba(NULL)
+CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
+  BreederOp(inName),
+  mMatingProbaName(inMatingPbName)
 { }
+
+
+/*!
+ *  \brief Apply the crossover operation on a breeding pool, returning a mated individual.
+ *  \param inBreedingPool Breeding pool to use for the crossover operation.
+ *  \param inChild Node handle associated to child node in the breeder tree.
+ *  \param ioContext Evolutionary context of the crossover operation.
+ *  \return Mated individual.
+ */
+Individual::Handle CrossoverOp::breed(Individual::Bag& inBreedingPool,
+                                      BreederNode::Handle inChild,
+                                      Context& ioContext)
+{
+  Context::Handle lContext2 =
+    castObjectT<Context*>(ioContext.getSystem().getContextAllocator().clone(ioContext));
+  
+  Beagle_NonNullPointerAssertM(inChild);
+  Beagle_NonNullPointerAssertM(inChild->getBreederOp());
+  Individual::Handle lIndiv1 = inChild->getBreederOp()->breed(inBreedingPool,
+                                                              inChild->getFirstChild(), 
+                                                              ioContext);
+
+  Beagle_NonNullPointerAssertM(inChild->getNextSibbling());
+  Beagle_NonNullPointerAssertM(inChild->getNextSibbling()->getBreederOp());                                                            
+  Individual::Handle lIndiv2 =
+    inChild->getNextSibbling()->getBreederOp()->breed(inBreedingPool,
+                                                      inChild->getNextSibbling()->getFirstChild(),
+                                                      *lContext2);
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "crossover", "Beagle::CrossoverOp",
+    std::string("Mating the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
+    std::string(" individual with the ")+uint2ordinal(lContext2->getIndividualIndex()+1)+
+    " individual"
+  );
+
+  if((lIndiv1 != NULL) && (lIndiv2 != NULL)) {
+    bool lMated = mate(*lIndiv1, ioContext, *lIndiv2, *lContext2);
+    if(lMated && (lIndiv1->getFitness() != NULL)) lIndiv1->getFitness()->setInvalid();
+  }
+  
+  return lIndiv1;
+}
+
+
+/*!
+ *  \return Return selection probability of breeder operator.
+ *  \param inChild Child node in the breeder tree.
+ */
+float CrossoverOp::getBreedingProba(BreederNode::Handle inChild)
+{
+  return mMatingProba->getWrappedValue();
+}
 
 
 /*!
@@ -53,9 +113,10 @@ CrossoverOp::CrossoverOp(std::string inName) :
  */
 void CrossoverOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("ec.cx.prob")) {
-    mMatingProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry("ec.cx.prob"));
+  BreederOp::initialize(ioSystem);
+  
+  if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
+    mMatingProba = castHandleT<Float>(ioSystem.getRegister().getEntry(mMatingProbaName));
   } else {
     mMatingProba = new Float(0.5);
     Register::Description lDescription(
@@ -64,7 +125,7 @@ void CrossoverOp::initialize(System& ioSystem)
       "0.5",
       "Single individual crossover probability for a generation."
     );
-    ioSystem.getRegister().addEntry("ec.cx.prob", mMatingProba, lDescription);
+    ioSystem.getRegister().addEntry(mMatingProbaName, mMatingProba, lDescription);
   }
 }
 
@@ -76,7 +137,7 @@ void CrossoverOp::initialize(System& ioSystem)
  */
 void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 {
-  Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, "ec.cx.prob", "<0");
+  Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, mMatingProbaName, "<0");
 
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
@@ -132,3 +193,33 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
   ioContext.setIndividualIndex(lOldIndividualIndex);
   ioContext.setIndividualHandle(lOldIndividualHandle);
 }
+
+
+/*!
+ *  \brief Read a crossover operator from XML tree.
+ *  \param inNode XML node to use to read crossover operator.
+ *  \param inOpMap Operator map to use to read crossover operator.
+ */
+void CrossoverOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+{
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << getName() << "> expected!" << std::flush;
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
+  std::string mMatingProbaReadName = inNode->getTagAttribute("matingpb");
+  if(mMatingProbaReadName.empty() == false) mMatingProbaName = mMatingProbaReadName;
+}
+
+
+/*!
+ *  \brief Write crossover operator content into XML streamer.
+ *  \param ioStreamer XML streamer to write crossover operator into.
+ */
+void CrossoverOp::writeContent(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.insertAttribute("matingpb", mMatingProbaName);
+}
+
+
+  

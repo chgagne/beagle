@@ -3,7 +3,7 @@
 	ProjectType="Visual C++"
 	Version="7.00"
 	Name="beagle"
-	ProjectGUID="{FA93E4CF-393C-4304-B4CB-909469B14762}"
+	ProjectGUID="{EBDD73C0-CF29-4CF7-B512-01588B5A0E4A}"
 	Keyword="Win32Proj">
 	<Platforms>
 		<Platform
@@ -19,22 +19,17 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				InlineFunctionExpansion="0"
-				EnableIntrinsicFunctions="FALSE"
-				FavorSizeOrSpeed="0"
 				AdditionalIncludeDirectories="..\..\beagle\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
-				MinimalRebuild="FALSE"
+				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="5"
-				DisableLanguageExtensions="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
-				ProgramDataBaseFileName="$(IntDir)/vc70.pdb"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="4"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -58,21 +53,17 @@
 			OutputDirectory="Release"
 			IntermediateDirectory="Release"
 			ConfigurationType="4"
-			CharacterSet="2"
-			WholeProgramOptimization="TRUE">
+			CharacterSet="2">
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="2"
-				EnableIntrinsicFunctions="TRUE"
-				FavorSizeOrSpeed="1"
+				InlineFunctionExpansion="1"
 				OmitFramePointers="TRUE"
 				AdditionalIncludeDirectories="..\..\beagle\include"
-				PreprocessorDefinitions="WIN32;_LIB;NDEBUG"
+				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
 				RuntimeLibrary="4"
 				EnableFunctionLevelLinking="TRUE"
-				DisableLanguageExtensions="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
@@ -112,6 +103,15 @@
 				RelativePath="..\..\beagle\src\BadCastException.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\src\BreederNode.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\BreederOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\ConfigurationDumper.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\src\Container.cpp">
 			</File>
 			<File
@@ -146,6 +146,15 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\FitnessSimpleMin.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\GenerationalOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\Genotype.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\HallOfFame.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\IOException.cpp">
@@ -190,6 +199,12 @@
 				RelativePath="..\..\beagle\src\MilestoneWriteOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\src\MuCommaLambdaOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\MuPlusLambdaOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\src\MutationOp.cpp">
 			</File>
 			<File
@@ -202,13 +217,10 @@
 				RelativePath="..\..\beagle\src\Operator.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\src\PipedInputStream.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\src\PipedOutputStream.cpp">
-			</File>
-			<File
 				RelativePath="..\..\beagle\src\Randomizer.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\RandomizerMersenne.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\RandomizerNR.cpp">
@@ -220,6 +232,18 @@
 				RelativePath="..\..\beagle\src\RegisterReadOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\src\ReplacementStrategyOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\RunTimeException.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\SelectRandomOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\SelectRouletteOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\src\SelectTournamentOp.cpp">
 			</File>
 			<File
@@ -227,6 +251,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\Stats.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\StatsCalcFitnessSimpleOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\StatsCalculateOp.cpp">
@@ -247,6 +274,9 @@
 				RelativePath="..\..\beagle\src\TerminationOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\src\Tokenizer.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\src\ValidationException.cpp">
 			</File>
 			<File
@@ -254,6 +284,15 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\src\VivariumAlloc.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\XMLNode.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\XMLParser.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\src\XMLStreamer.cpp">
 			</File>
 		</Filter>
 		<Filter
@@ -284,7 +323,16 @@
 				RelativePath="..\..\beagle\include\beagle\Bool.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\include\beagle\BreederNode.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\BreederOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\include\beagle\Char.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\ConfigurationDumper.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\Container.hpp">
@@ -338,7 +386,13 @@
 				RelativePath="..\..\beagle\include\beagle\Float.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\include\beagle\GenerationalOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\include\beagle\Genotype.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\HallOfFame.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\IOException.hpp">
@@ -357,9 +411,6 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\InitializationOp.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\include\beagle\InputStream.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\Int.hpp">
@@ -410,6 +461,12 @@
 				RelativePath="..\..\beagle\include\beagle\MilestoneWriteOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\include\beagle\MuCommaLambdaOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\MuPlusLambdaOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\include\beagle\MutationOp.hpp">
 			</File>
 			<File
@@ -422,13 +479,7 @@
 				RelativePath="..\..\beagle\include\beagle\Operator.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\include\beagle\OutputStream.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\include\beagle\PipedInputStream.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\include\beagle\PipedOutputStream.hpp">
+				RelativePath="..\..\beagle\include\beagle\OperatorMap.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\Pointer.hpp">
@@ -440,6 +491,9 @@
 				RelativePath="..\..\beagle\include\beagle\Randomizer.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\include\beagle\RandomizerMersenne.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\include\beagle\RandomizerNR.hpp">
 			</File>
 			<File
@@ -447,6 +501,18 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\RegisterReadOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\ReplacementStrategyOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\RunTimeException.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\SelectRandomOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\SelectRouletteOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\SelectTournamentOp.hpp">
@@ -461,13 +527,13 @@
 				RelativePath="..\..\beagle\include\beagle\Stats.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\include\beagle\StatsCalcFitnessSimpleOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\include\beagle\StatsCalculateOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\SteadyStateOp.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\include\beagle\StreamerT.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\String.hpp">
@@ -483,6 +549,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\TerminationOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\Tokenizer.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\UChar.hpp">
@@ -510,6 +579,15 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\WrapperT.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\XMLNode.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\XMLParser.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\include\beagle\XMLStreamer.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\include\beagle\castObjectT.hpp">

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class SelectTournamentOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.26 $
+ *  $Date: 2003/09/18 15:55:25 $
  */
 
 #include "beagle/SelectTournamentOp.hpp"
@@ -37,10 +43,11 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a tournament selection operator.
+ *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the tournament selection operator.
  */
-SelectTournamentOp::SelectTournamentOp(std::string inName) :
-  SelectionOp(inName),
+SelectTournamentOp::SelectTournamentOp(std::string inReproProbaName, std::string inName) :
+  SelectionOp(inReproProbaName, inName),
   mNumberParticipants(NULL)
 { }
 
@@ -51,6 +58,8 @@ SelectTournamentOp::SelectTournamentOp(std::string inName) :
  */
 void SelectTournamentOp::initialize(System& ioSystem)
 {
+  SelectionOp::initialize(ioSystem);
+  
   if(ioSystem.getRegister().isRegistered("ec.sel.tournsize")) {
     mNumberParticipants =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.sel.tournsize"));
@@ -69,17 +78,17 @@ void SelectTournamentOp::initialize(System& ioSystem)
 
 /*!
  *  \brief Select an individual using the tournament selection method.
- *  \param ioDeme Actual deme of the evolution.
+ *  \param ioPool Individual pool to use for selection.
  *  \param ioContext Context of the evolution.
- *  \return Index of the choosen individual in the deme.
+ *  \return Index of the choosen individual in the pool.
  */
-unsigned int SelectTournamentOp::selectIndividual(Deme& ioDeme, Context& ioContext)
+unsigned int SelectTournamentOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
   Beagle_ValidateParameterM(mNumberParticipants->getWrappedValue() > 0,
                             "ec.sel.tournsize", ">0");
 
   unsigned int lChoosenIndividual =
-    ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioDeme.size())-1);
+    ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioPool.size())-1);
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectTournamentOp",
@@ -89,8 +98,8 @@ unsigned int SelectTournamentOp::selectIndividual(Deme& ioDeme, Context& ioConte
   
   for(unsigned int j=1; j<mNumberParticipants->getWrappedValue(); j++) {
     unsigned int lTriedIndividual =
-      ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioDeme.size())-1);
-    if(ioDeme[lChoosenIndividual]->isLess(*ioDeme[lTriedIndividual])) {
+      ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioPool.size())-1);
+    if(ioPool[lChoosenIndividual]->isLess(*ioPool[lTriedIndividual])) {
       lChoosenIndividual = lTriedIndividual;
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
@@ -119,7 +128,7 @@ unsigned int SelectTournamentOp::selectIndividual(Deme& ioDeme, Context& ioConte
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectTournamentOp",
     std::string("Selected individual is: ")+
-    ioDeme[lChoosenIndividual]->serialize()
+    ioPool[lChoosenIndividual]->serialize()
   );
   
   return lChoosenIndividual;

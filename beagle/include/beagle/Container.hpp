@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Container class for implementing the Bag data type.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/04/17 20:00:30 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/09/18 15:55:19 $
  */
 
 /*!
@@ -128,15 +134,15 @@
 #include "beagle/AllocatorT.hpp"
 #include "beagle/ContainerAllocator.hpp"
 #include "beagle/AssertException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
 
 namespace Beagle {
 
 // Forward declarations.
 class ContainerAllocator;
+class XMLNode;
+class XMLStreamer;
 template <class T, class BaseType> class ContainerT;
-
+template <class T, class BaseType> class PointerT;
 
 /*!
  *  \class Container beagle/Container.hpp "beagle/Container.hpp"
@@ -167,18 +173,26 @@ public:
           Bag;
 
   explicit Container(Object::Alloc::Handle inTypeAlloc=NULL,
-                     unsigned int inN=0);
+                     size_type inN=0);
   explicit Container(Object::Alloc::Handle inTypeAlloc,
-                     unsigned int inN,
+                     size_type inN,
                      const Object& inModel);
   virtual ~Container() { }
 
+  virtual void copyData(const Container& inOriginalContainer);
+  virtual bool isEqual(const Object& inRightObj) const;
+  virtual bool isLess(const Object& inRightObj) const;
+  virtual void read(PointerT<XMLNode,Object::Handle>& inNode);
+          void resize(size_type inN);
+          void resize(size_type inN, const Object& inModel);
+  virtual void write(XMLStreamer& ioStreamer) const;
+  
   /*!
    *  \brief  Standard const operator for accessing elements by index.
    *  \param  inN Index of element (first is 0).
    *  \return Smart pointer to element.
    */
-  inline const Object::Handle& operator[](unsigned int inN) const
+  inline const Object::Handle& operator[](size_type inN) const
   {
     Beagle_BoundCheckAssertM(inN,0,size()-1);
     return std::vector<Pointer>::operator[](inN);
@@ -189,7 +203,7 @@ public:
    *  \param inN Index of element (first is 0).
    *  \return Smart pointer to element.
    */
-  inline Object::Handle& operator[](unsigned int inN)
+  inline Object::Handle& operator[](size_type inN)
   {
     Beagle_BoundCheckAssertM(inN,0,size()-1);
     return std::vector<Pointer>::operator[](inN);
@@ -221,14 +235,6 @@ public:
   {
     mTypeAlloc = inTypeAlloc;
   }
-
-  virtual void copyData(const Container& inOriginalContainer);
-  virtual bool isEqual(const Object& inRightObj) const;
-  virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(InputStream& ioIS);
-          void resize(unsigned int inN);
-          void resize(unsigned int inN, const Object& inModel);
-  virtual void write(OutputStream& ioOS) const;
 
 private:
   Object::Alloc::Handle mTypeAlloc;  //!< Smart pointer to allocator for new elements.

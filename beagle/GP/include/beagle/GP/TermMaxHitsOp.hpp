@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/18 15:55:17 $
  */
 
 #ifndef Beagle_GP_TermMaxHitsOp_hpp
@@ -68,13 +74,13 @@ public:
   typedef ContainerT<TermMaxHitsOp,TerminationOp::Bag>
           Bag;
 
-  explicit TermMaxHitsOp(unsigned int inMaxHits=1,
-                         TerminationOp::Handle inNextTermOp=NULL,
-                         std::string  inName="TermMaxHitsOp");
+  explicit TermMaxHitsOp(unsigned int inMaxHits=0, std::string  inName="TermMaxHitsOp");
   virtual ~TermMaxHitsOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
+  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
   virtual bool terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext);
+  virtual void write(XMLStreamer& ioStreamer) const;
 
 protected:
   UInt::Handle mMaxHits;          //!< Number of hits needed to stop an evolution.

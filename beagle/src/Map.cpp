@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/04/12 23:37:06 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/18 15:55:24 $
  */
 
 #include <algorithm>
@@ -34,8 +40,10 @@
 #include "beagle/IsEqualMapPairPredicate.hpp"
 #include "beagle/IsLessMapPairPredicate.hpp"
 #include "beagle/IOException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/Tokenizer.hpp"
+#include "beagle/XMLNode.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -90,52 +98,46 @@ bool Map::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a map from a Beagle input stream.
- *  \param ioIS Input stream to read the Map from.
+ *  \brief Read a map from a XML node.
+ *  \param inNode XML node to read the Map from.
  *  \throw Beagle::IOException If reading from the stream problems occured.
  */
-void Map::read(InputStream& ioIS)
+void Map::read(XMLNode::Handle& inNode)
 {
-  ioIS.extractStartTag("Map");
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of map attribute is not present!");
-  unsigned int lSizeUInt = str2uint(lSizeStr);
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Map"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Map> expected!");
 
-  for(size_type i=0; i<lSizeUInt; ++i) {
-    std::string lEntryKey;
-    ioIS.extractStartTag("Entry");
-    bool lKeyPresent = ioIS.extractAttribute("key", lEntryKey);
-    if(lKeyPresent == false) throw Beagle_IOExceptionM(ioIS, "No key given for actual entry!");
-    if(find(lEntryKey) == end()) {
-      std::string lMessage = "Entry \"";
-      lMessage += lEntryKey;
-      lMessage += "\" doesn't exist in current map!";
-      throw Beagle_IOExceptionM(ioIS,lMessage);
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Entry")) {
+      std::string lKey = lChild->getTagAttribute("key");
+      if(lKey.empty())
+        throw Beagle_IOExceptionNodeM(*lChild, "no key attribute for actual entry!");
+      if(find(lKey) == end()) {
+        std::ostringstream lOSS;
+        lOSS << "entry \"" << lKey << "\" doesn't exist in current map!" << std::flush;
+        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+      }
+      XMLNode::Handle lChild2 = lChild->getFirstChild();
+      (*this)[lKey]->read(lChild2);
     }
-    (*this)[lEntryKey]->read(ioIS);
-    ioIS.extractEndTag();
   }
-  ioIS.extractEndTag();
 }
 
 
 /*!
- *  \brief Write a map into a Beagle output stream.
- *  \param ioOS Output stream to read the Map to.
- *  \throw Beagle::IOException If writing into the stream problems occured.
+ *  \brief Write a map into a XML streamer.
+ *  \param ioStreamer XML streamer to read the Map to.
  */
-void Map::write(OutputStream& ioOS) const
+void Map::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Map");
-  ioOS.insertAttribute("size", uint2str(size()));
-
+  ioStreamer.openTag("Map");
   for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
-    ioOS.insertStartTag("Entry");
-    ioOS.insertAttribute("key", lIter->first);
-    lIter->second->write(ioOS);
-    ioOS.insertEndTag();
+    ioStreamer.openTag("Entry");
+    ioStreamer.insertAttribute("key", lIter->first);
+    lIter->second->write(ioStreamer);
+    ioStreamer.closeTag(false);
   }
-  ioOS.insertEndTag();
+  ioStreamer.closeTag();
 }
 

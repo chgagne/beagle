@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GP/FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/05/24 20:09:40 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/09/18 15:55:15 $
  */
 
 /*!
@@ -80,6 +86,16 @@ public:
                        unsigned int inHits);
   virtual ~FitnessKoza() { }
 
+
+  virtual void calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioContext) const;
+  virtual void read(XMLNode::Handle& inNode);
+  virtual void setFitness(float inNormalizedFitness,
+                          float inAdjustedFitness,
+                          float inStandardizedFitness,
+                          float inRawFitness,
+                          unsigned int inHits);
+  virtual void write(XMLStreamer& ioStreamer) const;
+  
   /*!
    *  \brief Return normalized fitness value.
    *  \return Normalized fitness value.
@@ -124,15 +140,6 @@ public:
   {
     return mHits;
   }
-
-  virtual void calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioContext) const;
-  virtual void read(InputStream& ioIS);
-          void setFitness(float inNormalizedFitness,
-                          float inAdjustedFitness,
-                          float inStandardizedFitness,
-                          float inRawFitness,
-                          unsigned int inHits);
-  virtual void write(OutputStream& ioOS) const;
 
 private:
   float        mAdjustedFitness;      //!< Adjusted fitness measure.

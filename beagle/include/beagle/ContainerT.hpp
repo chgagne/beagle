@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of template ContainerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/05/28 18:22:58 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_ContainerT_hpp
@@ -76,8 +82,11 @@ public:
   typedef ContainerT<ContainerT<T,BaseType>,typename BaseType::Bag>
           Bag;
 
-  explicit ContainerT(typename T::Alloc::Handle inTypeAlloc=NULL, unsigned int inN=0);
-  explicit ContainerT(typename T::Alloc::Handle inTypeAlloc, unsigned int inN, const T& inModel);
+  explicit ContainerT(typename T::Alloc::Handle inTypeAlloc=NULL,
+                      typename BaseType::size_type inN=0);
+  explicit ContainerT(typename T::Alloc::Handle inTypeAlloc,
+                      typename BaseType::size_type inN,
+                      const T& inModel);
   virtual ~ContainerT() { }
 
   /*!
@@ -85,7 +94,7 @@ public:
    *  \param  inN Indice of the constant handle (T::Handle) to get.
    *  \return Constant handle (T::Handle) at the indice N.
    */
-  inline const typename T::Handle& operator[](unsigned int inN) const
+  inline const typename T::Handle& operator[](typename BaseType::size_type inN) const
   {
     Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
     return castHandleT<T>( std::vector<Pointer>::operator[](inN) );
@@ -96,7 +105,7 @@ public:
    *  \param  inN Indice of the handle (T::Handle) to get.
    *  \return Pointer (T::Handle) at the indice N.
    */
-  inline typename T::Handle& operator[](unsigned int inN)
+  inline typename T::Handle& operator[](typename BaseType::size_type inN)
   {
     Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
     return castHandleT<T>( std::vector<Pointer>::operator[](inN) );
@@ -108,7 +117,7 @@ public:
    */
   inline const typename T::Alloc::Handle getTypeAlloc() const
   {
-	return castHandleT<typename T::Alloc>(Beagle::Container::getTypeAlloc());
+    return castHandleT<typename T::Alloc>(Beagle::Container::getTypeAlloc());
   }
 
   /*!
@@ -124,7 +133,7 @@ public:
    *  \brief Resize the container by allocating object if necessary
    *  \param inN New size of the container.
    */
-  inline void resize(unsigned int inN)
+  inline void resize(typename BaseType::size_type inN)
   {
     Container::resize(inN);
   }
@@ -134,7 +143,7 @@ public:
    *  \param inN New size of the container.
    *  \param inModel Model of object to use to allocate the new value of the container.
    */
-  inline void resize(unsigned int inN, const T& inModel)
+  inline void resize(typename BaseType::size_type inN, const T& inModel)
   {
     Container::resize(inN,inModel);
   }
@@ -150,7 +159,8 @@ public:
  *  \param inN Initial size of the container.
  */
 template <class T, class BaseType>
-Beagle::ContainerT<T,BaseType>::ContainerT(typename T::Alloc::Handle inTypeAlloc, unsigned int inN) :
+Beagle::ContainerT<T,BaseType>::ContainerT(typename T::Alloc::Handle inTypeAlloc,
+                                           typename BaseType::size_type inN) :
   BaseType(inTypeAlloc, inN)
 { }
 
@@ -163,7 +173,8 @@ Beagle::ContainerT<T,BaseType>::ContainerT(typename T::Alloc::Handle inTypeAlloc
  */
 template <class T, class BaseType>
 Beagle::ContainerT<T,BaseType>::ContainerT(typename T::Alloc::Handle inTypeAlloc,
-                                           unsigned int inN, const T& inModel) :
+                                           typename BaseType::size_type inN,
+                                           const T& inModel) :
   BaseType(inTypeAlloc, inN, inModel)
 { }
 

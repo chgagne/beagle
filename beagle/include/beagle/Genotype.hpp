@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type Genotype.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/04/16 20:17:57 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_Genotype_hpp
@@ -39,15 +45,45 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerAllocator.hpp"
 #include "beagle/Container.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
+
 
 namespace Beagle {
 
+// Forward declaration
+class Context;
+
+
 /*!
- *  \brief Genotype type. In fact, a genotype is nothing more, nothing less, that an Object!
+ *  \class Genotype beagle/Genotype.hpp "beagle/Genotype.hpp"
+ *  \brief A plain empty genotype.
  *  \ingroup ECF
  *  \ingroup Pop
  */
-typedef Object Genotype;
+class Genotype : public Object {
+
+public:
+
+  //! Genotype allocator type.
+  typedef AllocatorT<Genotype,Object::Alloc>
+          Alloc;
+  //! Genotype handle type.
+  typedef PointerT<Genotype,Object::Handle>
+          Handle;
+  //! Genotype bag type.
+  typedef ContainerT<Genotype,Object::Bag>
+          Bag;
+
+           Genotype() { }
+  virtual ~Genotype() { }
+
+  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void write(XMLStreamer& ioStreamer) const;
+
+  virtual void read(XMLNode::Handle& inNode);         // Undefined for Genotype!          
+
+};
 
 }
 

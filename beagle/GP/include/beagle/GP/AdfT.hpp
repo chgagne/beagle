@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the templated class GP::AdfT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/04/16 20:17:55 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/09/18 15:55:15 $
  */
 
 #ifndef Beagle_GP_AdfT_hpp
@@ -169,7 +175,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
    lMessage += ") that is superior or equal to the number of sets (";
    lMessage += uint2str(ioContext.getSystem().getPrimitiveSuperSet().size());
    lMessage += ") in the primitive super set.";
-   throw ValidationException(lMessage);
+   throw Beagle_RunTimeExceptionM(lMessage);
   }
   if(mAdfIndex >= ioContext.getIndividual().size()) {
    std::string lMessage = "The ADF \"";
@@ -179,7 +185,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
    lMessage += ") that is superior or equal to the number of trees (";
    lMessage += uint2str(ioContext.getIndividual().size());
    lMessage += ") in the actual individual.";
-   throw ValidationException(lMessage);
+   throw Beagle_RunTimeExceptionM(lMessage);
   }
 #endif // BEAGLE_NDEBUG
 
@@ -198,7 +204,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
       lMessage += getName();
       lMessage += "\" does not refer to a valid primitive in the set";
       lMessage += " of the tree associated to the ADF.";
-      throw ValidationException(lMessage);
+      throw Beagle_RunTimeExceptionM(lMessage);
     }
 #endif // BEAGLE_NDEBUG
     lActualArg->getValue(lOldArgsValue[i]);

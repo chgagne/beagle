@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/04/17 20:00:30 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/09/24 15:38:13 $
  */
 
 /*!
@@ -112,6 +118,8 @@ namespace Beagle {
 class Deme;
 class Context;
 class System;
+class OperatorMap;
+
 
 /*!
  *  \class Operator beagle/Operator.hpp "beagle/Operator.hpp"
@@ -142,6 +150,10 @@ public:
    *  \param ioContext Evolutionary context of the operation.
    */
   virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
+  
+  virtual Operator::Handle giveReference();
+  virtual void             readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void             write(XMLStreamer& ioStreamer) const;
 
   /*!
    *  \brief Getting the name of the operator.
@@ -153,6 +165,43 @@ public:
   }
 
   /*!
+   *  \brief Initialize the operator.
+   *  \param ioSystem Reference to the evolutionary system.
+   */
+  virtual void initialize(System& ioSystem) { }
+  
+  /*!
+   *  \return Whether the operator has been initialized or not.
+   */  
+  inline bool isInitialized() const
+  {
+    return mInitialized;
+  }
+
+  /*!
+   *  \return Whether the operator has been post-initialized or not.
+   */
+  inline bool isPostInitialized() const
+  {
+    return mPostInitialized;
+  }
+
+  /*!
+   *  \brief Post-initialization operator hook.
+   *  \param ioSystem Reference to the evolutionary system.
+   */
+  virtual void postInit(System& ioSystem) { }
+
+  /*!
+   *  \brief Set the operator initialization state.
+   *  \param inInitialized Initialization state
+   */
+  inline void setInitialized(bool inInitialized=true)
+  {
+    mInitialized = inInitialized;
+  }
+                                                
+  /*!
    *  \brief Set the name of the operator.
    *  \param inName Name of the operator.
    */
@@ -162,16 +211,21 @@ public:
   }
 
   /*!
-   *  \brief Initialize the operator.
-   *  \param ioSystem Reference to the evolutionary system.
+   *  \brief Set the operator initialization state.
+   *  \param inPostInitialized Initialization state
    */
-  virtual void initialize(System& ioSystem) { }
-
-  virtual void read(InputStream& ioIS);
-  virtual void write(OutputStream& ioOS) const;
-
+  inline void setPostInitialized(bool inPostInitialized=true)
+  {
+    mPostInitialized = inPostInitialized;
+  }
+  
 private:
-  std::string mName;  //!< Name of the operator.
+  std::string mName;             //!< Name of the operator.
+  bool        mInitialized;      //!< Operator initialized.
+  bool        mPostInitialized;  //!< Operator post-initialized.
+
+public:
+  virtual void read(XMLNode::Handle& inNode);     // Undefined read method!
 
 };
 

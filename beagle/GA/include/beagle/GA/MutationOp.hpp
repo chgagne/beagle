@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/04/16 20:17:55 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/09/18 15:55:14 $
  */
 
 #ifndef Beagle_GA_MutationOp_hpp
@@ -61,15 +67,20 @@ public:
   typedef ContainerT<MutationOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationOp(std::string inName="GA-MutationOp");
+  explicit MutationOp(std::string inMutationPbName="ga.mut.indpb",
+                      std::string inBitMutatePbName="ga.mut.bitpb",
+                      std::string inName="GA-MutationOp");
   virtual ~MutationOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
+  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void writeContent(XMLStreamer& ioStreamer) const;
 
 protected:
   Float::Handle mBitMutateProba;   //!< Single bit mutation probability.
-
+  std::string   mBitMutatePbName;  //!< Single bit mutation prob. parameter name.
+  
 };
 
 }

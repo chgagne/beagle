@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,14 +29,15 @@
  *  \brief  Definition of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:58 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/09/18 15:55:21 $
  */
 
 #ifndef Beagle_Map_hpp
 #define Beagle_Map_hpp
 
 #include <string>
+#include <map>
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -39,16 +46,17 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
-
-#include <map>
-
+#include "beagle/Tokenizer.hpp"
+#include "beagle/XMLNode.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 namespace Beagle {
 
 
 /*!
  *  \class Map beagle/Map.hpp "beagle/Map.hpp"
- *  \brief Associative container using a const char* as key accessors to the
+ *  \brief Associative container using a std::string as key accessors to the
  *    Object::Handle instances.
  *  \ingroup OOF
  *  \ingroup DataStruct
@@ -73,8 +81,8 @@ public:
 
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(InputStream& ioIS);
-  virtual void write(OutputStream& ioOS) const;
+  virtual void read(XMLNode::Handle& inNode);
+  virtual void write(XMLStreamer& ioStreamer) const;
 
 };
 

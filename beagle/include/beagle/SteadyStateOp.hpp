@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/04/16 20:17:59 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/09/18 15:55:22 $
  */
 
 #ifndef Beagle_SteadyStateOp_hpp
@@ -42,83 +48,40 @@
 #include "beagle/MutationOp.hpp"
 #include "beagle/SelectionOp.hpp"
 #include "beagle/EvaluationOp.hpp"
+#include "beagle/ReplacementStrategyOp.hpp"
 
 
 namespace Beagle {
 
 /*!
  *  \class SteadyStateOp beagle/SteadyStateOp.hpp "beagle/SteadyStateOp.hpp"
- *  \brief Steady state adapter operator.
+ *  \brief Steady state replacement strategy operator.
  *  \ingroup ECF
  *  \ingroup Op
  */
-class SteadyStateOp : public Operator {
+class SteadyStateOp : public ReplacementStrategyOp {
 
 public:
 
   //! SteadyStateOp allocator type
-  typedef AllocatorT<SteadyStateOp,Operator::Alloc>
+  typedef AllocatorT<SteadyStateOp,ReplacementStrategyOp::Alloc>
           Alloc;
   //! SteadyStateOp handle type.
-  typedef PointerT<SteadyStateOp,Operator::Handle>
+  typedef PointerT<SteadyStateOp,ReplacementStrategyOp::Handle>
           Handle;
   //! SteadyStateOp bag type.
-  typedef ContainerT<SteadyStateOp,Operator::Bag>
+  typedef ContainerT<SteadyStateOp,ReplacementStrategyOp::Bag>
           Bag;
 
-  explicit SteadyStateOp(EvaluationOp::Handle inEvaluationOp=NULL,
-                         SelectionOp::Handle inSelectionOp=NULL,
-                         std::string inName="SteadyStateOp");
+  explicit SteadyStateOp(std::string inName="SteadyStateOp");
   virtual ~SteadyStateOp() { }
 
-  /*!
-   *  \brief Set the evaluation operator of the steady state operator.
-   *  \return Evaluation operator used.
-   */
-  EvaluationOp::Handle getEvaluationOp() const
-  {
-    return mEvaluationOp;
-  }
-
-  /*!
-   *  \brief Set the selection operator of the steady state operator.
-   *  \return Selection operator used.
-   */
-  SelectionOp::Handle getSelectionOp() const
-  {
-    return mSelectionOp;
-  }
-
-  /*!
-   *  \brief Set the evaluation operator of the steady state operator.
-   *  \param inEvaluationOp Evaluation operator to use.
-   */
-  void setEvaluationOp(EvaluationOp::Handle inEvaluationOp)
-  {
-    mEvaluationOp = inEvaluationOp;
-  }
-
-  /*!
-   *  \brief Set the selection operator of the steady state operator.
-   *  \param inSelectionOp Selection operator to use.
-   */
-  void setSelectionOp(SelectionOp::Handle inSelectionOp)
-  {
-    mSelectionOp = inSelectionOp;
-  }
-
   virtual void initialize(System& ioSystem);
-          void insertCrossoverOp(CrossoverOp::Handle inCrossoverOp);
-          void insertMutationOp(MutationOp::Handle inMutationOp);
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
 protected:
-  CrossoverOp::Bag     mCrossoverOpSet;     //!< Set of crossover operators to use.
-  MutationOp::Bag      mMutationOpSet;      //!< Set of mutation operators to use.
-  EvaluationOp::Handle mEvaluationOp;       //!< Evaluation operator to use.
-  SelectionOp::Handle  mSelectionOp;        //!< Selection operator to use.
-  Float::Handle        mReproductionProba;  //!< Reproduction probability of the steady state.
-
+  UInt::Handle  mElitismKeepSize;      //!< Number of individuals keep with elitism
+  
 };
 
 }

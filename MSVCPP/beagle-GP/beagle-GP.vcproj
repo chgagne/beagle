@@ -3,7 +3,7 @@
 	ProjectType="Visual C++"
 	Version="7.00"
 	Name="beagle-GP"
-	ProjectGUID="{B3FC1A99-6273-43DB-BBBF-C3DA54A71E0B}"
+	ProjectGUID="{95946A6A-77A2-4980-B89A-4A559E1F3E2D}"
 	Keyword="Win32Proj">
 	<Platforms>
 		<Platform
@@ -19,19 +19,17 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\beagle\include; ..\..\beagle\GP\include"
+				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GP\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
-				MinimalRebuild="FALSE"
+				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="5"
-				DisableLanguageExtensions="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
-				ProgramDataBaseFileName="$(IntDir)/vc70.pdb"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="4"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -55,21 +53,17 @@
 			OutputDirectory="Release"
 			IntermediateDirectory="Release"
 			ConfigurationType="4"
-			CharacterSet="2"
-			WholeProgramOptimization="TRUE">
+			CharacterSet="2">
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="2"
-				EnableIntrinsicFunctions="TRUE"
-				FavorSizeOrSpeed="1"
+				InlineFunctionExpansion="1"
 				OmitFramePointers="TRUE"
-				AdditionalIncludeDirectories="..\..\beagle\include; ..\..\beagle\GP\include"
-				PreprocessorDefinitions="WIN32;_LIB;NDEBUG"
+				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GP\include"
+				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
 				RuntimeLibrary="4"
 				EnableFunctionLevelLinking="TRUE"
-				DisableLanguageExtensions="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
@@ -106,6 +100,9 @@
 				RelativePath="..\..\beagle\GP\src\Cos.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\src\CrossoverConstrainedOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\src\CrossoverOp.cpp">
 			</File>
 			<File
@@ -118,10 +115,7 @@
 				RelativePath="..\..\beagle\GP\src\EvaluationOp.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\EvolverGenerational.cpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\src\EvolverSteadyState.cpp">
+				RelativePath="..\..\beagle\GP\src\Evolver.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\Exp.cpp">
@@ -133,10 +127,19 @@
 				RelativePath="..\..\beagle\GP\src\Individual.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\src\InitFullConstrainedOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\src\InitFullOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\src\InitGrowConstrainedOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\src\InitGrowOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\InitHalfConstrainedOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\InitHalfOp.cpp">
@@ -145,16 +148,28 @@
 				RelativePath="..\..\beagle\GP\src\Log.cpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\src\MilestoneReadOp.cpp">
+				RelativePath="..\..\beagle\GP\src\MutationShrinkConstrainedOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\MutationShrinkOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\src\MutationStandardConstrainedOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\src\MutationStandardOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\src\MutationSwapConstrainedOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\src\MutationSwapOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\MutationSwapSubtreeConstrainedOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\MutationSwapSubtreeOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\Nand.cpp">
@@ -179,6 +194,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\Sin.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\src\StatsCalcFitnessKozaOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\src\System.cpp">
@@ -215,6 +233,9 @@
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Cos.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\CrossoverConstrainedOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\CrossoverOp.hpp">
 			</File>
 			<File
@@ -236,10 +257,7 @@
 				RelativePath="..\..\beagle\GP\include\beagle\GP\EvaluationOp.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\EvolverGenerational.hpp">
-			</File>
-			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\EvolverSteadyState.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP\Evolver.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Exp.hpp">
@@ -254,10 +272,19 @@
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Individual.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\InitFullConstrainedOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\InitFullOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\InitGrowConstrainedOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\InitGrowOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\InitHalfConstrainedOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\InitHalfOp.hpp">
@@ -266,19 +293,31 @@
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Log.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MilestoneReadOp.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MultiplyT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\GP\include\beagle\GP\MultiplyT.hpp">
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationShrinkConstrainedOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationShrinkOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationStandardConstrainedOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationStandardOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapConstrainedOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapSubtreeConstrainedOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\MutationSwapSubtreeOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Nand.hpp">
@@ -306,6 +345,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\Sin.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\GP\include\beagle\GP\StatsCalcFitnessKozaOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\GP\include\beagle\GP\SubtractT.hpp">

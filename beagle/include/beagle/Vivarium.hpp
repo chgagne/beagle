@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2003/04/29 19:26:50 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/09/18 15:55:22 $
  */
 
 /*!
@@ -92,20 +98,36 @@ public:
 
   explicit Vivarium(Stats::Alloc::Handle inStatsAlloc,
                     Deme::Alloc::Handle inDemeAlloc=NULL,
-                    unsigned int inN=0);
+                    size_type inN=0);
            Vivarium(const Vivarium& inOrigVivarium);
   virtual ~Vivarium() { }
 
   Vivarium& operator=(const Vivarium& inOrigVivarium);
   
   virtual void copyData(const Container& inOrigContainer);
-  virtual void read(InputStream& ioIS);
-  virtual void readPopulation(InputStream& ioIS);
-  virtual void readStats(InputStream& ioIS);
-  virtual void write(OutputStream& ioOS) const;
-  virtual void writeStats(OutputStream& ioOS) const;
-  virtual void writePopulation(OutputStream& ioOS) const;
+  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void readPopulation(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void writePopulation(XMLStreamer& ioStreamer) const;
 
+  /*!
+   *  \brief Get the current deme Hall-of-Fame.
+   *  \return Constant reference to the Hall-of-Fame.
+   */
+  inline const HallOfFame& getHallOfFame() const
+  {
+    return *mHallOfFame;
+  }
+
+  /*!
+   *  \brief Get the current deme Hall-of-Fame.
+   *  \return Constant reference to the Hall-of-Fame.
+   */
+  inline HallOfFame& getHallOfFame()
+  {
+    return *mHallOfFame;
+  }
+  
   /*!
    *  \brief Get the vivarium evolution statistics.
    *  \return Constant handle to the vivarium evolution statistics.
@@ -143,6 +165,15 @@ public:
   }
 
   /*!
+   *  \brief Set the hall-of-fame.
+   *  \param inHallOfFame New hall-of-fame to use.
+   */
+  inline void setHallOfFame(HallOfFame::Handle inHallOfFame)
+  {
+    mHallOfFame = inHallOfFame;
+  }
+  
+  /*!
    *  \brief Set the statistics allocator.
    *  \param inStatsAlloc Statistics allocator.
    */
@@ -152,11 +183,13 @@ public:
   }
                   
 protected:
+  HallOfFame::Handle    mHallOfFame;      //!< Vivarium's hall-of-fame.
   Stats::Alloc::Handle  mStatsAlloc;      //!< Statistics allocator.
   Stats::Handle         mStats;           //!< Vivarium statistics.
 
 public:
-  Vivarium();    // Prohibited constructor!
+  Vivarium();                             // Prohibited constructor!
+  virtual void read(XMLNode::Handle&);    // Undefined for Vivarium!
   
 };
 

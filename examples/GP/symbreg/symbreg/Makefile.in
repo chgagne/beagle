@@ -85,19 +85,15 @@ VERSION = @VERSION@
 am__include = @am__include@
 am__quote = @am__quote@
 install_sh = @install_sh@
-bin_PROGRAMS = symbreg symbreg-debug symbregss symbregss-debug
+bin_PROGRAMS = symbreg symbreg-debug
 symbreg_SOURCES = SymbRegEvalOp.hpp SymbRegEvalOp.cpp SymbRegMain.cpp
-symbregss_SOURCES = SymbRegEvalOp.hpp SymbRegEvalOp.cpp SymbRegSSMain.cpp
 symbreg_debug_SOURCES = SymbRegEvalOp.hpp SymbRegEvalOp.cpp SymbRegMain.cpp
 symbreg_debug_LDFLAGS = -static
-symbregss_debug_SOURCES = SymbRegEvalOp.hpp SymbRegEvalOp.cpp SymbRegSSMain.cpp
-symbregss_debug_LDFLAGS = -static
 subdir = symbreg
 mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
 CONFIG_HEADER = config.hpp
 CONFIG_CLEAN_FILES =
-bin_PROGRAMS = symbreg$(EXEEXT) symbreg-debug$(EXEEXT) \
-	symbregss$(EXEEXT) symbregss-debug$(EXEEXT)
+bin_PROGRAMS = symbreg$(EXEEXT) symbreg-debug$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
 am_symbreg_OBJECTS = SymbRegEvalOp.$(OBJEXT) SymbRegMain.$(OBJEXT)
@@ -109,16 +105,6 @@ am_symbreg_debug_OBJECTS = SymbRegEvalOp.$(OBJEXT) SymbRegMain.$(OBJEXT)
 symbreg_debug_OBJECTS = $(am_symbreg_debug_OBJECTS)
 symbreg_debug_LDADD = $(LDADD)
 symbreg_debug_DEPENDENCIES =
-am_symbregss_OBJECTS = SymbRegEvalOp.$(OBJEXT) SymbRegSSMain.$(OBJEXT)
-symbregss_OBJECTS = $(am_symbregss_OBJECTS)
-symbregss_LDADD = $(LDADD)
-symbregss_DEPENDENCIES =
-symbregss_LDFLAGS =
-am_symbregss_debug_OBJECTS = SymbRegEvalOp.$(OBJEXT) \
-	SymbRegSSMain.$(OBJEXT)
-symbregss_debug_OBJECTS = $(am_symbregss_debug_OBJECTS)
-symbregss_debug_LDADD = $(LDADD)
-symbregss_debug_DEPENDENCIES =
 
 DEFS = @DEFS@
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I.
@@ -128,8 +114,7 @@ LIBS = @LIBS@
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__depfiles_maybe = depfiles
 @AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/SymbRegEvalOp.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/SymbRegMain.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/SymbRegSSMain.Po
+@AMDEP_TRUE@	./$(DEPDIR)/SymbRegMain.Po
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
 LTCXXCOMPILE = $(LIBTOOL) --mode=compile $(CXX) $(DEFS) \
@@ -147,10 +132,9 @@ LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) \
 CCLD = $(CC)
 LINK = $(LIBTOOL) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(symbreg_SOURCES) $(symbreg_debug_SOURCES) \
-	$(symbregss_SOURCES) $(symbregss_debug_SOURCES)
+DIST_SOURCES = $(symbreg_SOURCES) $(symbreg_debug_SOURCES)
 DIST_COMMON = Makefile.am Makefile.in config.hpp.in
-SOURCES = $(symbreg_SOURCES) $(symbreg_debug_SOURCES) $(symbregss_SOURCES) $(symbregss_debug_SOURCES)
+SOURCES = $(symbreg_SOURCES) $(symbreg_debug_SOURCES)
 
 all: config.hpp
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -214,12 +198,6 @@ symbreg$(EXEEXT): $(symbreg_OBJECTS) $(symbreg_DEPENDENCIES)
 symbreg-debug$(EXEEXT): $(symbreg_debug_OBJECTS) $(symbreg_debug_DEPENDENCIES) 
 	@rm -f symbreg-debug$(EXEEXT)
 	$(CXXLINK) $(symbreg_debug_LDFLAGS) $(symbreg_debug_OBJECTS) $(symbreg_debug_LDADD) $(LIBS)
-symbregss$(EXEEXT): $(symbregss_OBJECTS) $(symbregss_DEPENDENCIES) 
-	@rm -f symbregss$(EXEEXT)
-	$(CXXLINK) $(symbregss_LDFLAGS) $(symbregss_OBJECTS) $(symbregss_LDADD) $(LIBS)
-symbregss-debug$(EXEEXT): $(symbregss_debug_OBJECTS) $(symbregss_debug_DEPENDENCIES) 
-	@rm -f symbregss-debug$(EXEEXT)
-	$(CXXLINK) $(symbregss_debug_LDFLAGS) $(symbregss_debug_OBJECTS) $(symbregss_debug_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT) core *.core
@@ -229,7 +207,6 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SymbRegEvalOp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SymbRegMain.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SymbRegSSMain.Po@am__quote@
 
 distclean-depend:
 	-rm -rf ./$(DEPDIR)

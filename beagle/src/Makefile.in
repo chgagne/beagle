@@ -92,6 +92,9 @@ libbeagle_la_SOURCES = \
 Allocator.cpp \
 AssertException.cpp \
 BadCastException.cpp \
+BreederNode.cpp \
+BreederOp.cpp \
+ConfigurationDumper.cpp \
 Container.cpp \
 ContainerAllocator.cpp \
 Context.cpp \
@@ -104,6 +107,9 @@ Exception.cpp \
 Fitness.cpp \
 FitnessSimple.cpp \
 FitnessSimpleMin.cpp \
+GenerationalOp.cpp \
+Genotype.cpp \
+HallOfFame.cpp \
 IfThenElseOp.cpp \
 Individual.cpp \
 IndividualAlloc.cpp \
@@ -118,28 +124,38 @@ MigrationOp.cpp \
 MigrationRandomRingOp.cpp \
 MilestoneReadOp.cpp \
 MilestoneWriteOp.cpp \
+MuCommaLambdaOp.cpp \
+MuPlusLambdaOp.cpp \
 MutationOp.cpp \
 Object.cpp \
 ObjectException.cpp \
 Operator.cpp \
-PipedInputStream.cpp \
-PipedOutputStream.cpp \
 Randomizer.cpp \
+RandomizerMersenne.cpp \
 RandomizerNR.cpp \
 Register.cpp \
 RegisterReadOp.cpp \
+ReplacementStrategyOp.cpp \
+RunTimeException.cpp \
 SelectionOp.cpp \
+SelectRandomOp.cpp \
+SelectRouletteOp.cpp \
 SelectTournamentOp.cpp \
 StatsCalculateOp.cpp \
+StatsCalcFitnessSimpleOp.cpp \
 Stats.cpp \
 SteadyStateOp.cpp \
 System.cpp \
 TargetedException.cpp \
 TerminationOp.cpp \
 TermMaxGenOp.cpp \
+Tokenizer.cpp \
 ValidationException.cpp \
 Vivarium.cpp \
-VivariumAlloc.cpp 
+VivariumAlloc.cpp \
+XMLNode.cpp \
+XMLParser.cpp \
+XMLStreamer.cpp 
 
 subdir = beagle/src
 mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
@@ -149,20 +165,25 @@ LTLIBRARIES = $(lib_LTLIBRARIES)
 
 libbeagle_la_LIBADD =
 am_libbeagle_la_OBJECTS = Allocator.lo AssertException.lo \
-	BadCastException.lo Container.lo ContainerAllocator.lo \
+	BadCastException.lo BreederNode.lo BreederOp.lo \
+	ConfigurationDumper.lo Container.lo ContainerAllocator.lo \
 	Context.lo CrossoverOp.lo Deme.lo DemeAlloc.lo EvaluationOp.lo \
 	Evolver.lo Exception.lo Fitness.lo FitnessSimple.lo \
-	FitnessSimpleMin.lo IfThenElseOp.lo Individual.lo \
-	IndividualAlloc.lo InitializationOp.lo IntegerVector.lo \
-	InternalException.lo IOException.lo Logger.lo LoggerXML.lo \
-	Map.lo MigrationOp.lo MigrationRandomRingOp.lo \
-	MilestoneReadOp.lo MilestoneWriteOp.lo MutationOp.lo Object.lo \
-	ObjectException.lo Operator.lo PipedInputStream.lo \
-	PipedOutputStream.lo Randomizer.lo RandomizerNR.lo Register.lo \
-	RegisterReadOp.lo SelectionOp.lo SelectTournamentOp.lo \
-	StatsCalculateOp.lo Stats.lo SteadyStateOp.lo System.lo \
+	FitnessSimpleMin.lo GenerationalOp.lo Genotype.lo HallOfFame.lo \
+	IfThenElseOp.lo Individual.lo IndividualAlloc.lo \
+	InitializationOp.lo IntegerVector.lo InternalException.lo \
+	IOException.lo Logger.lo LoggerXML.lo Map.lo MigrationOp.lo \
+	MigrationRandomRingOp.lo MilestoneReadOp.lo MilestoneWriteOp.lo \
+	MuCommaLambdaOp.lo MuPlusLambdaOp.lo MutationOp.lo Object.lo \
+	ObjectException.lo Operator.lo Randomizer.lo \
+	RandomizerMersenne.lo RandomizerNR.lo Register.lo \
+	RegisterReadOp.lo ReplacementStrategyOp.lo RunTimeException.lo \
+	SelectionOp.lo SelectRandomOp.lo SelectRouletteOp.lo \
+	SelectTournamentOp.lo StatsCalculateOp.lo \
+	StatsCalcFitnessSimpleOp.lo Stats.lo SteadyStateOp.lo System.lo \
 	TargetedException.lo TerminationOp.lo TermMaxGenOp.lo \
-	ValidationException.lo Vivarium.lo VivariumAlloc.lo
+	Tokenizer.lo ValidationException.lo Vivarium.lo \
+	VivariumAlloc.lo XMLNode.lo XMLParser.lo XMLStreamer.lo
 libbeagle_la_OBJECTS = $(am_libbeagle_la_OBJECTS)
 
 DEFS = @DEFS@
@@ -175,6 +196,9 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/Allocator.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/AssertException.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/BadCastException.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/BreederNode.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/BreederOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/ConfigurationDumper.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Container.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ContainerAllocator.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Context.Plo ./$(DEPDIR)/CrossoverOp.Plo \
@@ -184,6 +208,8 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/Fitness.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/FitnessSimple.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/FitnessSimpleMin.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/GenerationalOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Genotype.Plo ./$(DEPDIR)/HallOfFame.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/IOException.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/IfThenElseOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Individual.Plo \
@@ -196,26 +222,34 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@	./$(DEPDIR)/MigrationRandomRingOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MilestoneReadOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MilestoneWriteOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MuCommaLambdaOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/MuPlusLambdaOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MutationOp.Plo ./$(DEPDIR)/Object.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ObjectException.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/Operator.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/PipedInputStream.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/PipedOutputStream.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/Randomizer.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Operator.Plo ./$(DEPDIR)/Randomizer.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/RandomizerMersenne.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/RandomizerNR.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Register.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/RegisterReadOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/ReplacementStrategyOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/RunTimeException.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/SelectRandomOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/SelectRouletteOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/SelectTournamentOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/SelectionOp.Plo ./$(DEPDIR)/Stats.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/StatsCalcFitnessSimpleOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/StatsCalculateOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/SteadyStateOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/System.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/TargetedException.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/TermMaxGenOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/TerminationOp.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Tokenizer.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/ValidationException.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/Vivarium.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/VivariumAlloc.Plo
+@AMDEP_TRUE@	./$(DEPDIR)/VivariumAlloc.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/XMLNode.Plo ./$(DEPDIR)/XMLParser.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/XMLStreamer.Plo
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
 LTCXXCOMPILE = $(LIBTOOL) --mode=compile $(CXX) $(DEFS) \
@@ -278,6 +312,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Allocator.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/AssertException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/BadCastException.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/BreederNode.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/BreederOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ConfigurationDumper.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Container.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ContainerAllocator.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Context.Plo@am__quote@
@@ -290,6 +327,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Fitness.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessSimple.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/FitnessSimpleMin.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/GenerationalOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Genotype.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/HallOfFame.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/IOException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/IfThenElseOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Individual.Plo@am__quote@
@@ -304,28 +344,38 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MigrationRandomRingOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MilestoneReadOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MilestoneWriteOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MuCommaLambdaOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MuPlusLambdaOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Object.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ObjectException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Operator.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/PipedInputStream.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/PipedOutputStream.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Randomizer.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/RandomizerMersenne.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/RandomizerNR.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Register.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/RegisterReadOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ReplacementStrategyOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/RunTimeException.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SelectRandomOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SelectRouletteOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SelectTournamentOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SelectionOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Stats.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StatsCalcFitnessSimpleOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/StatsCalculateOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/SteadyStateOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/System.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TargetedException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TermMaxGenOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/TerminationOp.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Tokenizer.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/ValidationException.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Vivarium.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/VivariumAlloc.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/XMLNode.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/XMLParser.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/XMLStreamer.Plo@am__quote@
 
 distclean-depend:
 	-rm -rf ./$(DEPDIR)

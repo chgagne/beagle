@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/04/16 20:17:57 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_EvaluationOp_hpp
@@ -43,6 +49,8 @@
 #include "beagle/UInt.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Context.hpp"
+#include "beagle/Logger.hpp"
+#include "beagle/BreederOp.hpp"
 
 namespace Beagle {
 
@@ -53,26 +61,22 @@ namespace Beagle {
  *  \ingroup Op
  *  \ingroup FitStats
  */
-class EvaluationOp : public Operator {
+class EvaluationOp : public BreederOp {
 
 public:
 
   //! EvaluationOp allocator type.
-  typedef AbstractAllocT<EvaluationOp,Operator::Alloc>
+  typedef AbstractAllocT<EvaluationOp,BreederOp::Alloc>
           Alloc;
   //! EvaluationOp handle type.
-  typedef PointerT<EvaluationOp,Operator::Handle>
+  typedef PointerT<EvaluationOp,BreederOp::Handle>
           Handle;
   //! EvaluationOp bag type.
-  typedef ContainerT<EvaluationOp,Operator::Bag>
+  typedef ContainerT<EvaluationOp,BreederOp::Bag>
           Bag;
 
   explicit EvaluationOp(std::string inName="EvaluationOp");
   virtual ~EvaluationOp() { }
-
-  virtual void initialize(System& ioSystem);
-  virtual void operate(Deme& ioDeme, Context& ioContext);
-  virtual Fitness::Handle test(Individual::Handle inIndividual, System::Handle ioSystem);
 
   /*!
    *  \brief Evaluate the fitness of the given individual.
@@ -81,10 +85,19 @@ public:
    *  \return Handle to the fitness value of the individual.
    */
   virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext) = 0;
+  
+  virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
+                                   BreederNode::Handle inChild,
+                                   Context& ioContext);
+  virtual float              getBreedingProba(BreederNode::Handle inChild);
+  virtual void               initialize(System& ioSystem);
+  virtual void               operate(Deme& ioDeme, Context& ioContext);
+  virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);
 
 protected:
-  UInt::Handle mHOFSize;
-
+  UInt::Handle mVivaHOFSize;
+  UInt::Handle mDemeHOFSize;
+    
 };
 
 }

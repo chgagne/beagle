@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class GP::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/04/27 00:16:41 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/09/18 15:55:19 $
  */
 
 #include "beagle/GP/Vivarium.hpp"
@@ -59,76 +65,5 @@ GP::Vivarium::Vivarium(Stats::Alloc::Handle inStatsAlloc,
                        unsigned int inN) :
   Beagle::Vivarium(inStatsAlloc, inDemeAlloc, inN)
 { }
-
-
-/*!
- *  \brief This method is not defined for GP::Vivarium. Use method readWithContext instead.
- *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
- */
-void GP::Vivarium::read(InputStream& ioIS)
-{
-  std::string lMessage = "Method \"read\" of the class \"GP::Vivarium\" is not defined. ";
-  lMessage += "Use the method \"readWithContext\" instead to read a GP Vivarium from a stream.";
-  throw Beagle_InternalExceptionM(lMessage);
-}
-
-
-/*!
- *  \brief This method is not defined for GP::Vivarium. Use method readWithContext instead.
- *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
- */
-void GP::Vivarium::readPopulation(InputStream& ioIS)
-{
-  std::string lMessage = "Method \"readPopulation\" of the class \"GP::Vivarium\" is not defined. ";
-  lMessage += "Use the method \"readPopulationWithContext\" instead ";
-  lMessage += "to read a GP Vivarium from a stream.";
-  throw Beagle_InternalExceptionM(lMessage);
-}
-
-
-/*!
- *  \brief Read a vivarium population from an input stream
- *  \param ioIS XML input stream to read the vivarium population from.
- *  \param ioContext Context to use to read the vivarium population.
- *  \throw Beagle::IOException If the format is not respected.
- */
-void GP::Vivarium::readPopulationWithContext(InputStream& ioIS, GP::Context& ioContext)
-{
-  ioIS.extractStartTag("Population");
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(!lSizePresent)
-    throw Beagle_IOExceptionM(ioIS,"Size of vivarium popualtion attribute is not present!");
-  unsigned int lSizeUInt = str2uint(lSizeStr);
-  resize(lSizeUInt);
-  GP::Vivarium::Handle lOldVivariumHandle = ioContext.getVivariumHandle();
-  GP::Deme::Handle lOldDemeHandle = ioContext.getDemeHandle();
-  unsigned int lOldDemeIndex = ioContext.getDemeIndex();
-  ioContext.setVivariumHandle(GP::Vivarium::Handle(this));
-  for(unsigned int i=0; i<size(); ++i) {
-    ioContext.setDemeHandle((*this)[i]);
-    ioContext.setDemeIndex(i);
-    (*this)[i]->readWithContext(ioIS, ioContext);
-  }
-  ioContext.setDemeIndex(lOldDemeIndex);
-  ioContext.setDemeHandle(lOldDemeHandle);
-  ioContext.setVivariumHandle(lOldVivariumHandle);
-  ioIS.extractEndTag();
-}
-
-
-/*!
- *  \brief Read a vivarium from an input stream
- *  \param ioIS XML input stream to read the vivarium from.
- *  \param ioContext Context to use to read the vivarium.
- *  \throw Beagle::IOException If the format is not respected.
- */
-void GP::Vivarium::readWithContext(InputStream& ioIS, GP::Context& ioContext)
-{
-  ioIS.extractStartTag("Vivarium");
-  readStats(ioIS);
-  readPopulationWithContext(ioIS, ioContext);
-  ioIS.extractEndTag();
-}
 
 

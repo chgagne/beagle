@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,10 +29,12 @@
  *  \brief  Source code of class IntegerVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/18 15:55:24 $
  */
 
+#include <cfloat>
+#include <climits> 
 #include <string>
 #include <sstream>
 
@@ -77,33 +85,34 @@ bool IntegerVector::isLess(const Object& inRightObj) const
 
 /*!
  *  \brief Read the population size from an input stream.
- *  \param ioIS Input stream from which the population size is read.
+ *  \param inNode XML node from which the population size is read.
  *  \throw IOException If a reading error occurs.
  */
-void IntegerVector::read(InputStream& ioIS)
+void IntegerVector::read(XMLNode::Handle& inNode)
 {
+  if(inNode->getType() != XMLNode::eString)
+    throw Beagle_IOExceptionNodeM(*inNode, "expected string to read integer vector!");
   resize(0);
-  unsigned int lValue=0;
-  std::string lStrIntegerVector;
-  ioIS >> lStrIntegerVector;
-  std::istringstream lISS(lStrIntegerVector);
+  std::istringstream lISS(inNode->getValue());
   do {
+    unsigned int lValue=UINT_MAX;
     lISS >> lValue;
-    push_back(lValue);
+    if(lValue != UINT_MAX) push_back(lValue);
   } while(lISS.get() == int('/'));
 }
 
 
 /*!
  *  \brief Write the population size into an output stream.
- *  \param ioOS Output stream in which the population size is written.
- *  \throw IOException If a writing error occurs.
+ *  \param ioStreamer XML streamer in which the population size is written.
  */
-void IntegerVector::write(OutputStream& ioOS) const
+void IntegerVector::write(XMLStreamer& ioStreamer) const
 {
-  for(unsigned int i=0; i<size(); i++) {
-    ioOS << (*this)[i];
-    if(i != (size()-1)) ioOS << '/';
+  std::ostringstream lOSS;
+  for(size_type i=0; i<size(); i++) {
+    lOSS << (*this)[i];
+    if(i != (size()-1)) lOSS << '/';
   }
+  ioStreamer.insertString(lOSS.str());
 }
 

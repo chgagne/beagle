@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2003/03/19 21:21:54 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #include <string>
@@ -34,6 +40,7 @@
 #include "beagle/Context.hpp"
 #include "beagle/System.hpp"
 #include "beagle/IOException.hpp"
+#include "beagle/InternalException.hpp"
 
 using namespace Beagle;
 
@@ -43,43 +50,54 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 Operator::Operator(std::string inName) :
-  mName(inName)
+  mName(inName),
+  mInitialized(false),
+  mPostInitialized(false)
 { }
 
 
 /*!
+ *  \brief Give a reference to the current operator.
+ *  \return Handle to the refered operator.
+ */
+Operator::Handle Operator::giveReference()
+{
+  return Operator::Handle(this);
+}
+
+
+/*!
+ *  \brief Reading a operator with method read is undefined. Use readWithMap instead.
+ */
+void Operator::read(XMLNode::Handle&)
+{
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Operator");
+}
+
+
+/*!
  *  \brief Read an operator from an input stream.
- *  \param ioIS Input stream from which the operator is read.
+ *  \param inNode XML node from which the operator is read.
+ *  \param inOpMap Operator map to use to read operator.
  *  \throw IOException If a reading error occurs.
  */
-void Operator::read(InputStream& ioIS)
+void Operator::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
 {
-  ioIS.extractStartTag("Operator");
-  std::string lReadName;
-  bool lNamePresent = ioIS.extractAttribute("name", lReadName);
-  if(lNamePresent == false)
-    throw Beagle_IOExceptionM(ioIS,"Attribute name of the operator not present!");
-  if(lReadName != mName) {
-    std::string lMessage = "Name of the operator read (\"";
-    lMessage += lReadName;
-    lMessage += "\") is different from the operator one (\"";
-    lMessage += mName;
-    lMessage += "\").";
-    throw Beagle_IOExceptionM(ioIS,lMessage);
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != mName)) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << mName << "> expected!" << std::flush;
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
   }
-  ioIS.extractEndTag();
 }
 
 
 /*!
  *  \brief Write an operator into an output stream.
- *  \param ioOS Output stream in which the operator is written.
- *  \throw IOException If a writing error occurs.
+ *  \param ioStreamer Output stream in which the operator is written.
  */
-void Operator::write(OutputStream& ioOS) const
+void Operator::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Operator");
-  ioOS.insertAttribute("name", mName);
-  ioOS.insertEndTag();
+  ioStreamer.openTag(mName);
+  ioStreamer.closeTag(false);
 }
 

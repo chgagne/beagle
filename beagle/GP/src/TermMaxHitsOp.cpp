@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of the class TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.27 $
+ *  $Date: 2003/09/24 15:38:12 $
  */
 
 #include <cmath>
@@ -40,14 +46,11 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new TermMaxHitsOp termination operator.
- *  \param inNextTermOp Handle to the next termination check operator.
  *  \param inMaxHits Number of hits required to stop the evolution.
  *  \param inName Name of the evaluation operator.
  */
-GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits,
-                                 TerminationOp::Handle inNextTermOp,
-                                 std::string inName) :
-  TerminationOp(inNextTermOp,inName),
+GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits, std::string inName) :
+  TerminationOp(inName),
   mMaxHits(NULL),
   mMaxHitsDefault(inMaxHits)
 { }
@@ -66,15 +69,38 @@ void GP::TermMaxHitsOp::initialize(Beagle::System& ioSystem)
   }
   else {
     mMaxHits = new UInt(mMaxHitsDefault);
-    std::string lLongDescrip = "Number of hits required in an individual ";
-    lLongDescrip += "in order for the evolution process to terminate.";
+    std::ostringstream lOSS;
+    lOSS << "Number of hits required in an individual ";
+    lOSS << "in order for the evolution process to terminate. ";
+    lOSS << "If 0, termination criteria is ignored.";
     Register::Description lDescription(
       "Max hits term criterion",
       "UInt",
       uint2str(mMaxHitsDefault),
-      lLongDescrip
+      lOSS.str()
     );
     ioSystem.getRegister().addEntry("gp.term.maxhits", mMaxHits, lDescription);
+  }
+}
+
+
+/*!
+ *  \brief Read an max hits termination operator from an input stream.
+ *  \param inNode XML node from which the operator is read.
+ *  \param inOpMap Operator map to use to read operator.
+ *  \throw IOException If a reading error occurs.
+ */
+void GP::TermMaxHitsOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+{
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << getName() << "> expected!" << std::flush;
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
+  std::string lHitsStr = inNode->getTagAttribute("hits");
+  if(lHitsStr.empty() == false) {
+    mMaxHitsDefault = str2uint(lHitsStr);
+    if(mMaxHits != NULL) mMaxHits->getWrappedValue() = mMaxHitsDefault;
   }
 }
 
@@ -87,6 +113,7 @@ void GP::TermMaxHitsOp::initialize(Beagle::System& ioSystem)
  */
 bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext)
 {
+  if(mMaxHits->getWrappedValue() == 0) return false;
   for(unsigned int i=0; i<inDeme.size(); i++) {
     const GP::FitnessKoza::Handle lFitness =
       castHandleT<const GP::FitnessKoza>(inDeme[i]->getFitness());
@@ -94,14 +121,15 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
       Beagle_LogInfoM(
         ioContext.getSystem().getLogger(),
         "termination", "Beagle::GP::TermMaxHitsOp",
-        std::string("Maximum number of hits allowed (")+
-        uint2str(mMaxHits->getWrappedValue())+std::string(") is reached")
+        std::string("Maximum number of hits (") +
+        uint2str(mMaxHits->getWrappedValue()) +
+        std::string(") termination criterion reached")
       );
       Beagle_LogInfoM(  
         ioContext.getSystem().getLogger(),
         "termination", "Beagle::GP::TermMaxHitsOp",
         std::string("The ")+uint2ordinal(i+1) +
-        std::string(" individual of the hall-of-fame has ")+
+        std::string(" individual of the hall-of-fame has ") +
         uint2str(lFitness->getHits())+std::string(" hits")
       ); 
       return true;
@@ -110,9 +138,24 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "termination", "Beagle::GP::TermMaxHitsOp",
-    std::string("Continuing as the maximimum number of hits (")+
-    uint2str(mMaxHits->getWrappedValue())+std::string(") is not reached")
+    std::string("Maximum number of hits (") +
+    uint2str(mMaxHits->getWrappedValue()) +
+    std::string(") termination criterion not reached")
   ); 
   return false;
 }
+
+
+/*!
+ *  \brief Write an max hits termination operator into an output stream.
+ *  \param ioStreamer Output stream in which the operator is written.
+ */
+void GP::TermMaxHitsOp::write(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.openTag(getName());
+  if(mMaxHits != NULL) ioStreamer.insertAttribute("hits", uint2str(mMaxHits->getWrappedValue()));
+  else ioStreamer.insertAttribute("hits", uint2str(mMaxHitsDefault));
+  ioStreamer.closeTag(false);
+}
+
 

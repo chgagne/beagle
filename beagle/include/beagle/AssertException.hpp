@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of class AssertException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/09/24 15:38:12 $
  */
 
 #ifndef Beagle_AssertException_hpp
@@ -41,7 +47,6 @@
  *  \brief Assert that the condition is true. If not, throw a Beagle::AssertException.
  *  \param COND Condition to test, to assert.
  *  \throw Beagle::AssertException The condition is false.
- *  \ingroup OOF
  *  \ingroup Except
  */
 #ifndef BEAGLE_NDEBUG
@@ -57,9 +62,7 @@
  *  \brief Assert that the pointer is non null. If not, throw a Beagle::AssertException.
  *  \param PTR Pointer to test.
  *  \throw Beagle::AssertException If the pointer is NULL.
- *  \ingroup OOF
  *  \ingroup Except
- *  \ingroup ObjPt
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_NonNullPointerAssertM(PTR) \
@@ -76,9 +79,7 @@
  *  \param MIN   Minimal value accepted.
  *  \param MAX   Maximal value accepted.
  *  \throw Beagle::AssertException If the value is out of bound.
- *  \ingroup OOF
  *  \ingroup Except
- *  \ingroup DataStruct
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX) \

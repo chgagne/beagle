@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:55 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/09/18 15:55:15 $
  */
 
 #ifndef Beagle_GP_CrossoverOp_hpp
@@ -65,13 +71,18 @@ public:
   typedef ContainerT<CrossoverOp,Beagle::CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverOp(std::string inName="GP-CrossoverOp");
+  explicit CrossoverOp(std::string inMatingPbName="gp.cx.indpb",
+                       std::string inDistribPbName="gp.cx.distrpb",
+                       std::string inName="GP-CrossoverOp");
   virtual ~CrossoverOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                     Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
+  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void writeContent(XMLStreamer& ioStreamer) const;
 
+                    
 protected:
   void mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,
                  GP::Tree& ioTree2, unsigned int inNode2, GP::Context& ioContext2);
@@ -79,7 +90,7 @@ protected:
   Float::Handle mDistributionProba;  //!< Distribution probability of crossover.
   UInt::Handle  mMaxTreeDepth;       //!< Maximum allowed depth of trees.
   UInt::Handle  mNumberAttempts;     //!< Number of attempts to mate two individuals.
-  Bool::Handle  mConstrainedTree;    //!< Flag that indicate if the trees are constrained.
+  std::string   mDistribPbName;      //!< Distribution probability parameter name.
 
 };
 

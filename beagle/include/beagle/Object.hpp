@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Class Object and related functions/operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/17 20:00:30 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/09/18 15:55:21 $
  */
 
 /*!
@@ -37,7 +43,7 @@
  *  object. The usual C++ objects comparison operators are defined, receiving arguments of the  
  *  Beagle::Object type and calling the appropriate comparison method (Beagle::Object::isEqual or 
  *  Beagle::Object::isLess). The methods Beagle::Object::read and Beagle::Object::write are used to 
- *  extract/insert an object into an Open BEAGLE stream.
+ *  extract/insert an object into devices, in XML.
  *
  *  A Beagle::Object also implements a reference counter that remembers the number of references 
  *  that point to it. The C++ language defines two ways of allocating an object instance. First, the
@@ -136,8 +142,9 @@ namespace Beagle {
 class Allocator;
 class Pointer;
 class Container;
-class InputStream;
-class OutputStream;
+class XMLNode;
+class XMLStreamer;
+template <class T, class BaseType> class PointerT;
 
 /*!
  *  \class Object beagle/Object.hpp "beagle/Object.hpp"
@@ -167,9 +174,9 @@ public:
 
   virtual bool        isEqual(const Object& inRightObj) const;
   virtual bool        isLess(const Object& inRightObj) const;
-  virtual void        read(InputStream& ioIS);
+  virtual void        read(PointerT<XMLNode,Object::Handle>& inNode);
   virtual std::string serialize() const;
-  virtual void        write(OutputStream& ioOS) const;
+  virtual void        write(XMLStreamer& ioStreamer) const;
 
   /*!
    *  \brief  Gives the number of smart pointers that refer to the actual object.
@@ -204,11 +211,6 @@ private:
 };
 
 }
-
-
-// Implemented in the source file.
-std::istream& operator>>(std::istream& ioIS, Beagle::Object& outObject);
-std::ostream& operator<<(std::ostream& ioOS, const Beagle::Object& inObject);
 
 
 /*!

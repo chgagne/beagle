@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class RegisterReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/04/28 02:58:12 $
+ *  $Revision: 1.27 $
+ *  $Date: 2003/09/18 15:55:25 $
  */
 
 #include <fstream>
@@ -54,9 +60,9 @@ RegisterReadOp::RegisterReadOp(std::string inName) :
  */
 void RegisterReadOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered("rg.read.interval")) {
+  if(ioSystem.getRegister().isRegistered("ec.conf.readinterval")) {
     mReadingInterval =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry("rg.read.interval"));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.conf.readinterval"));
   } else {
     mReadingInterval = new UInt(0);
     std::string lLongDescrip = "Interval between each register read, in number of generations. ";
@@ -69,8 +75,25 @@ void RegisterReadOp::initialize(System& ioSystem)
       "0",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("rg.read.interval", mReadingInterval, lDescription);
+    ioSystem.getRegister().addEntry("ec.conf.readinterval", mReadingInterval, lDescription);
   }
+
+  if(ioSystem.getRegister().isRegistered("ec.conf.file")) {
+    mFileName = castHandleT<String>(ioSystem.getRegister().getEntry("ec.conf.file"));
+  }
+  else {
+    mFileName = new String("");
+    std::string lLongDescripFN = "The name of a configuration file containing ";
+    lLongDescripFN += "evolver and parameter values. A typical configuration file can ";
+    lLongDescripFN += "be created with parameter \"ec.conf.dump\".";
+    Register::Description lFileNameDescription(
+      "Configuration filename",
+      "String",
+      "\"\"",
+      lLongDescripFN
+    );
+    ioSystem.getRegister().addEntry("ec.conf.file", mFileName, lFileNameDescription);
+  }  
 }
 
 
@@ -85,10 +108,8 @@ void RegisterReadOp::operate(Deme& ioDeme, Context& ioContext)
   if(ioContext.getGeneration() == 0) return;
   if((ioContext.getGeneration() % mReadingInterval->getWrappedValue()) != 0) return;
   if(ioContext.getDemeIndex() != 0) return;
-  String::Handle lConfigFile =
-    castHandleT<String>(ioContext.getSystem().getRegister()["rg.read.filename"]);
-  if(lConfigFile->getWrappedValue().empty()) return;
-  if(lConfigFile->getWrappedValue() == "") return;
-  ioContext.getSystem().getRegister().readParametersFile(lConfigFile->getWrappedValue(),
+  if(mFileName->getWrappedValue().empty()) return;
+  if(mFileName->getWrappedValue() == "") return;
+  ioContext.getSystem().getRegister().readParametersFile(mFileName->getWrappedValue(),
                                                          ioContext.getSystem());
 }

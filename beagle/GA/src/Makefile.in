@@ -93,8 +93,7 @@ BitString.cpp \
 CrossoverOp.cpp \
 Deme.cpp \
 EvaluationOp.cpp \
-EvolverGenerational.cpp \
-EvolverSteadyState.cpp \
+Evolver.cpp \
 Individual.cpp \
 InitializationOp.cpp \
 MutationOp.cpp \
@@ -108,8 +107,8 @@ LTLIBRARIES = $(lib_LTLIBRARIES)
 
 libbeagle_GA_la_LIBADD =
 am_libbeagle_GA_la_OBJECTS = BitString.lo CrossoverOp.lo Deme.lo \
-	EvaluationOp.lo EvolverGenerational.lo EvolverSteadyState.lo \
-	Individual.lo InitializationOp.lo MutationOp.lo Vivarium.lo
+	EvaluationOp.lo Evolver.lo Individual.lo InitializationOp.lo \
+	MutationOp.lo Vivarium.lo
 libbeagle_GA_la_OBJECTS = $(am_libbeagle_GA_la_OBJECTS)
 
 DEFS = @DEFS@
@@ -122,9 +121,7 @@ am__depfiles_maybe = depfiles
 @AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/BitString.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/CrossoverOp.Plo ./$(DEPDIR)/Deme.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/EvaluationOp.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/EvolverGenerational.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/EvolverSteadyState.Plo \
-@AMDEP_TRUE@	./$(DEPDIR)/Individual.Plo \
+@AMDEP_TRUE@	./$(DEPDIR)/Evolver.Plo ./$(DEPDIR)/Individual.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/InitializationOp.Plo \
 @AMDEP_TRUE@	./$(DEPDIR)/MutationOp.Plo ./$(DEPDIR)/Vivarium.Plo
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
@@ -190,8 +187,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CrossoverOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Deme.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvaluationOp.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvolverGenerational.Plo@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/EvolverSteadyState.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Evolver.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/Individual.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/InitializationOp.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MutationOp.Plo@am__quote@

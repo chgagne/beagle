@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,15 +29,15 @@
  *  \brief  Implementation of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/09/18 15:55:19 $
  */
 
 #include "beagle/GP/PrimitiveSet.hpp"
 #include "beagle/GP/Primitive.hpp"
 #include "beagle/GP/Context.hpp"
 #include "beagle/AssertException.hpp"
-#include "beagle/ValidationException.hpp"
+#include "beagle/RunTimeException.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Randomizer.hpp"
 
@@ -84,7 +90,7 @@ void GP::PrimitiveSet::initialize(GP::System& ioSystem)
  *  \brief Insert a new primitive in the set.
  *  \param inPrimitive Handle to the primitive to insert.
  *  \throw AssertException If the given handle is NULL.
- *  \throw ValidationException If a primitive of the same name is already in the set.
+ *  \throw RunTimeException If a primitive of the same name is already in the set.
  */
 void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive)
 {
@@ -93,7 +99,7 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive)
     std::string lMessage = "A primitive named \"";
     lMessage += inPrimitive->getName();
     lMessage += "\" is already in the primitive set.";
-    throw ValidationException(lMessage);
+    throw Beagle_RunTimeExceptionM(lMessage);
   }
   mNameLUT[inPrimitive->getName()] = inPrimitive;
   (*this).push_back(inPrimitive);
@@ -156,31 +162,37 @@ GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithoutArgument(GP::Syste
 
 
 /*!
- *  \brief Read a primitive set from a Beagle stream.
- *  \param ioIS Input stream to read the primitive set from.
+ *  \brief Read a primitive set from a XML node.
+ *  \param inNode XML node to read the primitive set from.
  *  \throw IOException If size atribute not present or if the size mismatch.
  */
-void GP::PrimitiveSet::read(InputStream& ioIS)
+void GP::PrimitiveSet::read(XMLNode::Handle& inNode)
 {
-  ioIS.extractStartTag("PrimitiveSet");
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(lSizePresent == false) throw IOException(ioIS, "Size attribute of primitive set not present!");
-  if(str2uint(lSizeStr) != size())
-   throw IOException(ioIS, "Number of primitives in the set mismatch");
-  for(unsigned int i=0; i<size(); i++) (*this)[i]->read(ioIS);
-  ioIS.extractEndTag();
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "PrimitiveSet"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <PrimitiveSet> expected!");
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if(lChild->getType() == XMLNode::eTag) {
+      Primitive::Handle lPrimitive = getPrimitiveByName(lChild->getTagName());
+      if(lPrimitive == NULL) {
+        std::ostringstream lOSS;
+        lOSS << "primitive \"" << lChild->getTagName();
+        lOSS << "\" is not in the primitive set!";
+        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+      }
+      lPrimitive->read(lChild);
+    }
+  }
 }
 
 
 /*!
- *  \brief Write a primitive set into a Beagle stream.
- *  \param ioOS Output stream to read the primitive set into.
+ *  \brief Write a primitive set into a XML streamer.
+ *  \param ioStreamer XML streamer to use to read the primitive set into.
  */
-void GP::PrimitiveSet::write(OutputStream& ioOS) const
+void GP::PrimitiveSet::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("PrimitiveSet");
-  ioOS.insertAttribute("size", uint2str(size()));
-  for(unsigned int i=0; i<size(); i++) (*this)[i]->write(ioOS);
-  ioOS.insertEndTag();
+  ioStreamer.openTag("PrimitiveSet");
+  for(size_type i=0; i<size(); i++) (*this)[i]->write(ioStreamer);
+  ioStreamer.closeTag();
 }

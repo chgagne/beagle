@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,16 +29,16 @@
  *  \brief  Source code of class Object.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/22 20:35:24 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #include <sstream>
 
 #include "beagle/Object.hpp"
 #include "beagle/InternalException.hpp"
-#include "beagle/PipedOutputStream.hpp"
-#include "beagle/PipedInputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -110,12 +116,12 @@ bool Object::isLess(const Object& inRightObj) const
 
 /*!
  *  \brief Extract Object from a Beagle input stream.
- *  \param ioIS Input stream to read the object from.
- *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
+ *  \param inNode XML node to read the object from.
+ *  \throw Beagle::ObjectException If the method is not overdefined in a subclass.
  */
-void Object::read(InputStream& ioIS)
+void Object::read(PointerT<XMLNode,Object::Handle>& inNode)
 {
-	throw Beagle_UndefinedMethodInternalExceptionM("read","Object");
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Object");
 }
 
 
@@ -125,54 +131,21 @@ void Object::read(InputStream& ioIS)
  */
 std::string Object::serialize() const
 {
-  std::ostringstream lStringOS;
-  PipedOutputStream lPipedOS(lStringOS, false);
-  write(lPipedOS);
-  lPipedOS.close();
-  return lStringOS.str();
+  std::ostringstream lOSS;
+  XMLStreamer lStreamer(lOSS, 0);
+  write(lStreamer);
+  return lOSS.str();
 }
 
 
 /*!
  *  \brief Insert an Object into a Beagle output stream.
- *  \param ioOS Output stream to write the object into.
+ *  \param ioStreamer XML streamer to write the object into.
  *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
  */
-void Object::write(OutputStream& ioOS) const
+void Object::write(XMLStreamer& ioStreamer) const
 {
   throw Beagle_UndefinedMethodInternalExceptionM("write","Object");
 }
 
-
-/*!
- *  \brief   Extract Object from standard C++ input stream.
- *  \param   ioIS      Standard C++ input stream.
- *  \param   outObject Object read from the stream.
- *  \return  Reference to the C++ input stream.
- *  \throw   Beagle::IOException If format is invalid.
- *  \relates Beagle::Object
- */
-std::istream& operator>>(std::istream& ioIS, Beagle::Object& outObject)
-{
-  PipedInputStream lPipedIS(ioIS);
-  outObject.read(lPipedIS);
-  lPipedIS.close();
-  return ioIS;
-}
-
-
-/*!
- *  \brief   Insert Object into standard C++ output stream.
- *  \param   ioOS      Standard C++ output stream.
- *  \param   inObject  Object written into the stream.
- *  \return  Reference to the C++ output stream.
- *  \relates Beagle::Object
- */
-std::ostream& operator<<(std::ostream& ioOS, const Beagle::Object& inObject)
-{
-  PipedOutputStream lPipedOS(ioOS);
-  inObject.write(lPipedOS);
-  lPipedOS.close();
-  return ioOS;
-}
 

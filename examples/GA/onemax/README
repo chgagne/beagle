@@ -1,0 +1,34 @@
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
+
+OneMax (onemax): Simple GA example with Open BEAGLE
+
+Copyright (C) 2003
+by  Christian Gagne <cgagne@gel.ulaval.ca>
+and Marc Parizeau <parizeau@gel.ulaval.ca>
+
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
+
+
+Getting started
+===============
+
+  To find out the usage of program 'onemax' (or 'onemax-debug'),
+  execute it with command-line argument '-OBusage'. The detailed help can
+  also be obtained with argument '-OBhelp'.
+
+Objective
+=========
+
+  Find a bit string filled with ones.
+
+Representation
+==============
+
+  Bit strings made of N bits.
+
+Fitness
+=======
+
+  Number of ones in the bit string, where the perfect solution has a fitness equal
+  to N, the size of the bit strings.
+

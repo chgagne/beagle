@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/16 20:17:55 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/09/18 15:55:14 $
  */
 
 #ifndef Beagle_GA_BitString_hpp
@@ -94,11 +100,21 @@ public:
 
           void decode(const std::vector<DecodingKey>& inKeys,
                       std::vector<double>& outVector) const;
+          void decodeGray(const std::vector<DecodingKey>& inKeys,
+                          std::vector<double>& outVector) const;
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(InputStream& ioIS);
-  virtual void write(OutputStream& ioOS) const;
+  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void write(XMLStreamer& ioStreamer) const;
 
+protected:
+  void convertBin2Dec(const std::vector<DecodingKey>& inKeys,
+                      const std::vector<bool>& inBitString,
+                      std::vector<double>& outVector) const;
+  void convertGray2Bin(const std::vector<DecodingKey>& inKeys,
+                       const std::vector<bool>& inGrayBitString,
+                       std::vector<bool>& outBinBitString) const;
+  
 };
 
 }

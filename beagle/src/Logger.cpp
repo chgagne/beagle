@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/04/29 19:26:50 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/09/22 20:56:06 $
  */
  
 #include <ctime>
@@ -49,13 +55,45 @@ Logger::Logger() :
 
 
 /*!
+ *  \brief Initialize logger by registering its parameters.
+ *  \param ioSystem Reference to the system to use for initialization.
+ */
+void Logger::initialize(System& ioSystem)
+{
+  Beagle_LogDetailedM(
+    ioSystem.getLogger(),
+    "logger", "Beagle::Logger",
+    "Initializing logger"
+  );
+  
+  if(ioSystem.getRegister().isRegistered("lg.log.level")) {
+    mLogLevel = castHandleT<UInt>(ioSystem.getRegister().getEntry("lg.log.level"));
+  } else {
+    mLogLevel = new UInt(eInfo);
+    std::string lLongDescrip("Log level used during output generation. ");
+    lLongDescrip += "Log levels available are: (0) no log, (1) basic logs, (2) stats, ";
+    lLongDescrip += "(3) general informations, (4) details on operations, ";
+    lLongDescrip += "(5) trace of the algorithms, (6) verbose, ";
+    lLongDescrip += "(7) debug (enabled only in full debug mode).";
+    Register::Description lDescription(
+      "Log level",
+      "UInt",
+      "3",
+      lLongDescrip
+    );
+    ioSystem.getRegister().addEntry("lg.log.level", mLogLevel, lDescription);
+  }
+}
+
+
+/*!
  *  \brief Show greeting message in log file.
  *  \param ioSystem Reference to the system to used.
  */
-void Logger::greet(System& ioSystem)
+void Logger::postInit(System& ioSystem)
 {
   mInitialized = true;
-  
+
   Beagle_LogBasicM(
     (*this),
     "logger", "Beagle::Logger",
@@ -67,7 +105,7 @@ void Logger::greet(System& ioSystem)
     {
       Beagle_LogBasicM(
         (*this),
-        "logger", "Beagle::Logger",      
+        "logger", "Beagle::Logger",
         "Logger initialized, using log level 0 (no message)"
       );
       break;
@@ -116,7 +154,7 @@ void Logger::greet(System& ioSystem)
         "Logger initialized, using log level 5 (trace of the algorithms)"
       );
       break;
-    }    
+    }
     case eVerbose:
     {
       Beagle_LogBasicM(
@@ -177,39 +215,6 @@ void Logger::greet(System& ioSystem)
   }
   mBuffer.clear();
 }
-
-
-/*!
- *  \brief Initialize logger by registering its parameters.
- *  \param ioSystem Reference to the system to use for initialization.
- */
-void Logger::initialize(System& ioSystem)
-{
-  Beagle_LogDetailedM(
-    ioSystem.getLogger(),
-    "logger", "Beagle::Logger",
-    "Initializing the logger"
-  );
-  
-  if(ioSystem.getRegister().isRegistered("lg.log.level")) {
-    mLogLevel = castHandleT<UInt>(ioSystem.getRegister().getEntry("lg.log.level"));
-  } else {
-    mLogLevel = new UInt(eInfo);
-    std::string lLongDescrip("Log level used during output generation. ");
-    lLongDescrip += "Log levels available are: (0) no log, (1) basic logs, (2) stats, ";
-    lLongDescrip += "(3) general informations, (4) details on operations, ";
-    lLongDescrip += "(5) trace of the algorithms, (6) verbose, ";
-    lLongDescrip += "(7) debug (enabled only in full debug mode).";
-    Register::Description lDescription(
-      "Log level",
-      "UInt",
-      "3",
-      lLongDescrip
-    );
-    ioSystem.getRegister().addEntry("lg.log.level", mLogLevel, lDescription);
-  }
-}
-
 
 
 

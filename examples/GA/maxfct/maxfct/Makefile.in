@@ -85,19 +85,15 @@ VERSION = @VERSION@
 am__include = @am__include@
 am__quote = @am__quote@
 install_sh = @install_sh@
-bin_PROGRAMS = maxfct maxfct-debug maxfctss maxfctss-debug
+bin_PROGRAMS = maxfct maxfct-debug
 maxfct_SOURCES = MaxFctEvalOp.hpp MaxFctEvalOp.cpp MaxFctMain.cpp
-maxfctss_SOURCES = MaxFctEvalOp.hpp MaxFctEvalOp.cpp MaxFctSSMain.cpp
 maxfct_debug_SOURCES = MaxFctEvalOp.hpp MaxFctEvalOp.cpp MaxFctMain.cpp
 maxfct_debug_LDFLAGS = -static
-maxfctss_debug_SOURCES = MaxFctEvalOp.hpp MaxFctEvalOp.cpp MaxFctSSMain.cpp
-maxfctss_debug_LDFLAGS = -static
 subdir = maxfct
 mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
 CONFIG_HEADER = config.hpp
 CONFIG_CLEAN_FILES =
-bin_PROGRAMS = maxfct$(EXEEXT) maxfct-debug$(EXEEXT) maxfctss$(EXEEXT) \
-	maxfctss-debug$(EXEEXT)
+bin_PROGRAMS = maxfct$(EXEEXT) maxfct-debug$(EXEEXT)
 PROGRAMS = $(bin_PROGRAMS)
 
 am_maxfct_OBJECTS = MaxFctEvalOp.$(OBJEXT) MaxFctMain.$(OBJEXT)
@@ -109,16 +105,6 @@ am_maxfct_debug_OBJECTS = MaxFctEvalOp.$(OBJEXT) MaxFctMain.$(OBJEXT)
 maxfct_debug_OBJECTS = $(am_maxfct_debug_OBJECTS)
 maxfct_debug_LDADD = $(LDADD)
 maxfct_debug_DEPENDENCIES =
-am_maxfctss_OBJECTS = MaxFctEvalOp.$(OBJEXT) MaxFctSSMain.$(OBJEXT)
-maxfctss_OBJECTS = $(am_maxfctss_OBJECTS)
-maxfctss_LDADD = $(LDADD)
-maxfctss_DEPENDENCIES =
-maxfctss_LDFLAGS =
-am_maxfctss_debug_OBJECTS = MaxFctEvalOp.$(OBJEXT) \
-	MaxFctSSMain.$(OBJEXT)
-maxfctss_debug_OBJECTS = $(am_maxfctss_debug_OBJECTS)
-maxfctss_debug_LDADD = $(LDADD)
-maxfctss_debug_DEPENDENCIES =
 
 DEFS = @DEFS@
 DEFAULT_INCLUDES =  -I. -I$(srcdir) -I.
@@ -128,8 +114,7 @@ LIBS = @LIBS@
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__depfiles_maybe = depfiles
 @AMDEP_TRUE@DEP_FILES = ./$(DEPDIR)/MaxFctEvalOp.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/MaxFctMain.Po \
-@AMDEP_TRUE@	./$(DEPDIR)/MaxFctSSMain.Po
+@AMDEP_TRUE@	./$(DEPDIR)/MaxFctMain.Po
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
 LTCXXCOMPILE = $(LIBTOOL) --mode=compile $(CXX) $(DEFS) \
@@ -147,10 +132,9 @@ LTCOMPILE = $(LIBTOOL) --mode=compile $(CC) $(DEFS) $(DEFAULT_INCLUDES) \
 CCLD = $(CC)
 LINK = $(LIBTOOL) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(AM_LDFLAGS) $(LDFLAGS) -o $@
-DIST_SOURCES = $(maxfct_SOURCES) $(maxfct_debug_SOURCES) \
-	$(maxfctss_SOURCES) $(maxfctss_debug_SOURCES)
+DIST_SOURCES = $(maxfct_SOURCES) $(maxfct_debug_SOURCES)
 DIST_COMMON = Makefile.am Makefile.in config.hpp.in
-SOURCES = $(maxfct_SOURCES) $(maxfct_debug_SOURCES) $(maxfctss_SOURCES) $(maxfctss_debug_SOURCES)
+SOURCES = $(maxfct_SOURCES) $(maxfct_debug_SOURCES)
 
 all: config.hpp
 	$(MAKE) $(AM_MAKEFLAGS) all-am
@@ -214,12 +198,6 @@ maxfct$(EXEEXT): $(maxfct_OBJECTS) $(maxfct_DEPENDENCIES)
 maxfct-debug$(EXEEXT): $(maxfct_debug_OBJECTS) $(maxfct_debug_DEPENDENCIES) 
 	@rm -f maxfct-debug$(EXEEXT)
 	$(CXXLINK) $(maxfct_debug_LDFLAGS) $(maxfct_debug_OBJECTS) $(maxfct_debug_LDADD) $(LIBS)
-maxfctss$(EXEEXT): $(maxfctss_OBJECTS) $(maxfctss_DEPENDENCIES) 
-	@rm -f maxfctss$(EXEEXT)
-	$(CXXLINK) $(maxfctss_LDFLAGS) $(maxfctss_OBJECTS) $(maxfctss_LDADD) $(LIBS)
-maxfctss-debug$(EXEEXT): $(maxfctss_debug_OBJECTS) $(maxfctss_debug_DEPENDENCIES) 
-	@rm -f maxfctss-debug$(EXEEXT)
-	$(CXXLINK) $(maxfctss_debug_LDFLAGS) $(maxfctss_debug_OBJECTS) $(maxfctss_debug_LDADD) $(LIBS)
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT) core *.core
@@ -229,7 +207,6 @@ distclean-compile:
 
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MaxFctEvalOp.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MaxFctMain.Po@am__quote@
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/MaxFctSSMain.Po@am__quote@
 
 distclean-depend:
 	-rm -rf ./$(DEPDIR)

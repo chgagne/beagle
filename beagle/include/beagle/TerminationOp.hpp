@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/16 20:17:59 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/09/18 15:55:22 $
  */
 
 #ifndef Beagle_TerminationOp_hpp
@@ -67,8 +73,7 @@ public:
   typedef ContainerT<TerminationOp,Operator::Bag>
           Bag;
 
-  explicit TerminationOp(Handle inNextTermOp=NULL,
-                         std::string inName="TerminationOp");
+  explicit TerminationOp(std::string inName="TerminationOp");
   virtual ~TerminationOp() { }
 
   /*!
@@ -79,33 +84,7 @@ public:
    */
   virtual bool terminate(const Deme& inDeme, Context& ioContext) = 0;
 
-  virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
-
-  /*!
-   *  \brief Get the next termination test operator.
-   *  \return Handle to the next termination operator. The handle is null if there is not other
-   *    termination operator.
-   */
-  inline Handle getNextTermOp() const
-  {
-    return mNextTermOp;
-  }
-
-  /*!
-   *  \brief Set the handle to the next termination handle.
-   *  \param inNextTermOp Handle to the next termination handle.
-   *  \par Note:
-   *    If the handle is non-null, the next termination operator handle is called when the
-   *    termination test is done.
-   */
-  inline void setNextTermOp(Handle inNextTermOp)
-  {
-    mNextTermOp = inNextTermOp;
-  }
-    
-protected:
-  Handle mNextTermOp;   //!< Handle to the next termination test.
   
 };
 

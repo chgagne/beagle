@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,16 +29,16 @@
  *  \brief  Implementation of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/09/18 15:55:19 $
  */
 
 #include "beagle/GP/Primitive.hpp"
 #include "beagle/GP/PrimitiveInline.hpp"
 #include "beagle/IOException.hpp"
 #include "beagle/ObjectException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -68,15 +74,6 @@ GP::Primitive::Primitive(unsigned int inNumberArguments, std::string inName) :
 std::string GP::Primitive::getArgType(unsigned int inN) const
 {
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Primitive");
-  return "";
-}
-
-/*!
- *  \brief Get the attribute of the primitive.
- *  \return The attribute of the primitive.
- */
-std::string GP::Primitive::getAttribute() const
-{
   return "";
 }
 
@@ -149,58 +146,27 @@ bool GP::Primitive::isEqual(const Object& inRightObj) const
 {
   const GP::Primitive& lRightPrimitive = castObjectT<const GP::Primitive&>(inRightObj);
   if((mName != lRightPrimitive.mName) ||
-     (mNumberArguments != lRightPrimitive.mNumberArguments) ||
-     (getAttribute() != lRightPrimitive.getAttribute())) return false;
+     (mNumberArguments != lRightPrimitive.mNumberArguments)) return false;
   return true;
 }
 
 
 /*!
  *  \brief Read the primitive.
- *  \param ioIS Input stream to read the primitive from.
+ *  \param inNode XML node used to read the primitive from.
  *  \throw IOException If primitive format is not respected.
- *  \throw ObjectException If the data extracted does not match the primitive ones.
  */
-void GP::Primitive::read(InputStream& ioIS)
+void GP::Primitive::read(XMLNode::Handle& inNode)
 {
-  ioIS.extractStartTag("Primitive");
-  std::string lBuf;
-  bool lNamePresent = ioIS.extractAttribute("name", lBuf);
-  if(lNamePresent == false) throw Beagle_IOExceptionM(ioIS, "No primitive name attribute present!");
-  if(lBuf != mName) {
-    std::string lMessage = "The name extracted (\"";
-    lMessage += lBuf;
-    lMessage += "\") does not match the name of the primitive one (\"";
-    lMessage += mName;
-    lMessage += "\")!";
-    throw Beagle_ObjectExceptionM(lMessage);
-  }
-  bool lNbArgsPresent = ioIS.extractAttribute("nbargs", lBuf);
-  if(lNbArgsPresent == false)
-    throw Beagle_IOExceptionM(ioIS, "No number of arguments primitive attribute present!");
-  if(str2uint(lBuf) != mNumberArguments) {
-    std::string lMessage = "The number of arguments extracted (\"";
-    lMessage +=  lBuf;
-    lMessage += "\") does not match the number of arguments of ";
-    lMessage += "the primitive (\"";
-    lMessage +=  uint2str(mNumberArguments);
-    lMessage += "\")!";
-    throw Beagle_ObjectExceptionM(lMessage);
-  }
-  bool lAttributePresent = ioIS.extractAttribute("attribute", lBuf);
-  if(lAttributePresent) setAttribute(lBuf);
-  ioIS.extractEndTag();
-}
+  if(inNode->getType() != XMLNode::eTag)
+    throw Beagle_IOExceptionNodeM(*inNode, "tag expected!");
 
-
-/*!
- *  \brief Set the attribute of the primitive.
- *  \param inAttribute The value of the attribute.
- *  \throw Beagle::ObjectException If the method is not overdefined is a subclass.
- */
-void GP::Primitive::setAttribute(std::string inAttribute)
-{
-  throw Beagle_UndefinedMethodInternalExceptionM("setAttribute","GP::Primitive");
+  if(inNode->getTagName() != mName) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << mName << "> expected, but ";
+    lOSS << "got tag <" << inNode->getTagName() << "> instead!";
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str()); 
+  }
 }
 
 
@@ -246,15 +212,19 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
 
 /*!
  *  \brief Write the primitive.
- *  \param ioOS Output stream to write the primitive into.
+ *  \param ioStreamer XML stream to write the primitive into.
  */
-void GP::Primitive::write(OutputStream& ioOS) const
+void GP::Primitive::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Primitive");
-  ioOS.insertAttribute("name", mName);
-  ioOS.insertAttribute("nbargs", uint2str(mNumberArguments));
-  std::string lAttribute = getAttribute();
-  if(lAttribute.empty() == false) ioOS.insertAttribute("attribute", lAttribute);
-  ioOS.insertEndTag();
+  ioStreamer.openTag(mName);
+  writeContent(ioStreamer);
+  ioStreamer.closeTag(false);
 }
 
+
+/*!
+ *  \brief Write the primitive content.
+ *  \param ioStreamer XML stream to write the primitive into.
+ */
+void GP::Primitive::writeContent(XMLStreamer& ioStreamer) const
+{ }

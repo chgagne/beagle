@@ -6,8 +6,7 @@ BitString.cpp \
 CrossoverOp.cpp \
 Deme.cpp \
 EvaluationOp.cpp \
-EvolverGenerational.cpp \
-EvolverSteadyState.cpp \
+Evolver.cpp \
 Individual.cpp \
 InitializationOp.cpp \
 MutationOp.cpp \

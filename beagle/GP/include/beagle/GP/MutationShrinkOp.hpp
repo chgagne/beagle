@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/09/18 15:55:16 $
  */
 
 #ifndef Beagle_GP_MutationShrinkOp_hpp
@@ -66,15 +72,12 @@ public:
   typedef ContainerT<MutationShrinkOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationShrinkOp(std::string inName="GP-MutationShrinkOp");
+  explicit MutationShrinkOp(std::string inMutationPbName="gp.mutshrink.indpb",
+                            std::string inName="GP-MutationShrinkOp");
   virtual ~MutationShrinkOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-
-protected:
-  UInt::Handle  mNumberAttempts;   //!< Number of attempts to shrink mutation an individual.
-  Bool::Handle  mConstrainedTree;  //!< Flag that indicate if the trees are constrained.
 
 };
 

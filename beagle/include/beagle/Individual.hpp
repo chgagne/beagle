@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/04/29 19:26:50 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -69,12 +75,19 @@ public:
 
   explicit Individual(Fitness::Alloc::Handle  inFitnessAlloc,
                       Genotype::Alloc::Handle inGenotypeAlloc=NULL,
-                      unsigned int inN=0);
+                      size_type inN=0);
            Individual(const Individual& inRightIndividual);
   virtual ~Individual() { }
 
   Individual& operator=(const Individual& inRightIndividual);
 
+  virtual void copyData(const Container& inOrigContainer);
+  virtual bool isEqual(const Object& inRightObj) const;
+  virtual bool isIdentical(const Individual& inRightIndividual) const;
+  virtual bool isLess(const Object& inRightObj) const;
+  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void write(XMLStreamer& ioStreamer) const;
+  
   /*!
    *  \brief Get the fitness value of the individual.
    *  \return Fitness value.
@@ -129,19 +142,13 @@ public:
     mFitnessAlloc = inFitnessAlloc;
   }
 
-  virtual void copyData(const Container& inOrigContainer);
-  virtual bool isEqual(const Object& inRightObj) const;
-  virtual bool isIdentical(const Individual& inRightIndividual) const;
-  virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(InputStream& ioIS);
-  virtual void write(OutputStream& ioOS) const;
-
 protected:
   Fitness::Alloc::Handle mFitnessAlloc;  //!< Fitness allocator.
   Fitness::Handle        mFitness;       //!< Fitness value of the current individual.
 
 public:
-  Individual();
+  Individual();                          // Invalid constructor!
+  virtual void read(XMLNode::Handle& inNode);    // Undefined for Individual!
 
 };
 

@@ -3,7 +3,7 @@
 	ProjectType="Visual C++"
 	Version="7.00"
 	Name="maxfct"
-	ProjectGUID="{75D9AC5B-1F12-4880-BF5E-166590872FAE}"
+	ProjectGUID="{377C5B8E-436A-4F72-8383-653EAD7566F1}"
 	Keyword="Win32Proj">
 	<Platforms>
 		<Platform
@@ -19,33 +19,27 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				InlineFunctionExpansion="0"
-				EnableIntrinsicFunctions="FALSE"
-				FavorSizeOrSpeed="0"
-				OmitFramePointers="FALSE"
-				AdditionalIncludeDirectories="..\..\..\maxfct;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
+				AdditionalIncludeDirectories="..\..\maxfct;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_CONSOLE"
-				MinimalRebuild="FALSE"
+				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
 				RuntimeLibrary="5"
-				DisableLanguageExtensions="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
-				ProgramDataBaseFileName="$(IntDir)/vc70.pdb"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="4"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle.lib beagle-GA.lib"
+				AdditionalDependencies="beagle-GA.lib beagle.lib"
 				OutputFile="..\..\maxfct\maxfct-debug.exe"
 				LinkIncremental="2"
-				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Debug;..\..\..\..\..\MSVCPP\beagle-GA\Debug"
+				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Debug;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Debug&quot;"
 				GenerateDebugInformation="TRUE"
-				ProgramDatabaseFile="..\..\maxfct\maxfct-debug.pdb"
+				ProgramDatabaseFile="$(OutDir)/maxfct.pdb"
 				SubSystem="1"
 				TargetMachine="1"/>
 			<Tool
@@ -72,16 +66,13 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="2"
-				EnableIntrinsicFunctions="TRUE"
-				FavorSizeOrSpeed="1"
+				InlineFunctionExpansion="1"
 				OmitFramePointers="TRUE"
-				AdditionalIncludeDirectories="..\..\..\maxfct;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
-				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE"
+				AdditionalIncludeDirectories="..\..\maxfct;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
+				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
 				RuntimeLibrary="4"
 				EnableFunctionLevelLinking="TRUE"
-				DisableLanguageExtensions="TRUE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
@@ -92,11 +83,11 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle.lib beagle-GA.lib"
-				OutputFile="..\..\maxfct\maxfct-release.exe"
+				AdditionalDependencies="beagle-GA.lib beagle.lib"
+				OutputFile="..\..\maxfct\maxfct.exe"
 				LinkIncremental="1"
-				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Release;..\..\..\..\..\MSVCPP\beagle-GA\Release"
-				GenerateDebugInformation="FALSE"
+				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Release;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Release&quot;"
+				GenerateDebugInformation="TRUE"
 				SubSystem="1"
 				OptimizeReferences="2"
 				EnableCOMDATFolding="2"
@@ -135,6 +126,31 @@
 				RelativePath="..\..\maxfct\MaxFctEvalOp.hpp">
 			</File>
 		</Filter>
+		<Filter
+			Name="Configuration Files"
+			Filter="">
+			<File
+				RelativePath="..\..\maxfct\maxfct-debug.conf">
+			</File>
+			<File
+				RelativePath="..\..\maxfct\maxfct-generational.conf">
+			</File>
+			<File
+				RelativePath="..\..\maxfct\maxfct-steadystate.conf">
+			</File>
+			<File
+				RelativePath="..\..\maxfct\maxfct.conf">
+			</File>
+		</Filter>
+		<File
+			RelativePath="..\..\COPYING">
+		</File>
+		<File
+			RelativePath="..\..\INSTALL">
+		</File>
+		<File
+			RelativePath="..\..\README">
+		</File>
 	</Files>
 	<Globals>
 	</Globals>

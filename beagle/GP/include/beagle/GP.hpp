@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  File to include to import all the GP specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2003/04/16 20:17:55 $
+ *  $Revision: 1.30 $
+ *  $Date: 2003/09/18 15:55:14 $
  */
 
 /*!
@@ -60,18 +66,26 @@
 #include "beagle/GP/Deme.hpp"
 #include "beagle/GP/Vivarium.hpp"
 #include "beagle/GP/FitnessKoza.hpp"
+#include "beagle/GP/StatsCalcFitnessKozaOp.hpp"
 #include "beagle/GP/CrossoverOp.hpp"
 #include "beagle/GP/MutationStandardOp.hpp"
 #include "beagle/GP/MutationShrinkOp.hpp"
 #include "beagle/GP/MutationSwapOp.hpp"
+#include "beagle/GP/MutationSwapSubtreeOp.hpp"
 #include "beagle/GP/InitFullOp.hpp"
 #include "beagle/GP/InitGrowOp.hpp"
 #include "beagle/GP/InitHalfOp.hpp"
 #include "beagle/GP/EvaluationOp.hpp"
 #include "beagle/GP/TermMaxHitsOp.hpp"
-#include "beagle/GP/MilestoneReadOp.hpp"
-#include "beagle/GP/EvolverGenerational.hpp"
-#include "beagle/GP/EvolverSteadyState.hpp"
+#include "beagle/GP/CrossoverConstrainedOp.hpp"
+#include "beagle/GP/MutationStandardConstrainedOp.hpp"
+#include "beagle/GP/MutationShrinkConstrainedOp.hpp"
+#include "beagle/GP/MutationSwapConstrainedOp.hpp"
+#include "beagle/GP/MutationSwapSubtreeConstrainedOp.hpp"
+#include "beagle/GP/InitFullConstrainedOp.hpp"
+#include "beagle/GP/InitGrowConstrainedOp.hpp"
+#include "beagle/GP/InitHalfConstrainedOp.hpp"
+#include "beagle/GP/Evolver.hpp"
 #include "beagle/GP/TokenT.hpp"
 #include "beagle/GP/AdfT.hpp"
 #include "beagle/GP/EphemeralT.hpp"

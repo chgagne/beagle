@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,14 +29,15 @@
  *  \brief  Source code of class Container.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/04/12 23:37:06 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #include <algorithm>
 #include "beagle/castObjectT.hpp"
 #include "beagle/IsEqualPointerPredicate.hpp"
 #include "beagle/IsLessPointerPredicate.hpp"
+#include "beagle/Tokenizer.hpp"
 #include "beagle/IOException.hpp"
 #include "beagle/Container.hpp"
 
@@ -42,12 +49,12 @@ using namespace Beagle;
  *  \param inTypeAlloc Allocator for elements.
  *  \param inN Initial number of elements.
  */
-Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN) :
+Container::Container(Object::Alloc::Handle inTypeAlloc, size_type inN) :
   std::vector<Object::Handle>(inN),
   mTypeAlloc(inTypeAlloc)
 {
   if(mTypeAlloc != NULL) {
-    for(unsigned int i=0; i<inN; i++) (*this)[i] = mTypeAlloc->allocate();
+    for(size_type i=0; i<inN; i++) (*this)[i] = mTypeAlloc->allocate();
   }
 }
 
@@ -60,12 +67,12 @@ Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN) :
  *  \par Note:
  *    Container elements are initialized with a clone of object inModel.
  */
-Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN, const Object& inModel) :
+Container::Container(Object::Alloc::Handle inTypeAlloc, size_type inN, const Object& inModel) :
   std::vector<Object::Handle>(inN),
   mTypeAlloc(inTypeAlloc)
 {
   if(mTypeAlloc != NULL) {
-    for(unsigned int i=0; i<inN; i++) (*this)[i] = mTypeAlloc->clone(inModel);
+    for(size_type i=0; i<inN; i++) (*this)[i] = mTypeAlloc->clone(inModel);
   }
 }
 
@@ -85,7 +92,7 @@ void Container::copyData(const Container& inOriginalContainer)
   if(this == &inOriginalContainer) return;
   (*this) = inOriginalContainer;
   clear();
-  for(unsigned int i=0; i<inOriginalContainer.size(); ++i) {
+  for(size_type i=0; i<inOriginalContainer.size(); ++i) {
     Beagle_NonNullPointerAssertM(inOriginalContainer[i]);
     push_back(mTypeAlloc->clone(*inOriginalContainer[i]));
   }
@@ -125,7 +132,7 @@ bool Container::isEqual(const Object& inRightObj) const
 bool Container::isLess(const Object& inRightObj) const
 {
   const Container& lRightContainer = castObjectT<const Container&>(inRightObj);
-  unsigned int lSizeCompared = minOf<unsigned int>(size(), lRightContainer.size());
+  size_type lSizeCompared = minOf<size_type>(size(), lRightContainer.size());
   Container::const_iterator lFirstIter1 = begin();
   Container::const_iterator lLastIter1  = begin() + lSizeCompared;
   Container::const_iterator lFirstIter2 = lRightContainer.begin();
@@ -140,33 +147,32 @@ bool Container::isLess(const Object& inRightObj) const
 
 /*!
  *  \brief Read container from Beagle input stream.
- *  \param ioIS Beagle input stream.
+ *  \param inNode Beagle XML node to read container from.
  *  \throw Beagle::IOException If any read error occur.
  */
-void Container::read(InputStream& ioIS)
+void Container::read(PointerT<XMLNode,Object::Handle>& inNode)
 {
-  ioIS.extractStartTag("Bag");
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of Container attribute is not present!");
-  unsigned int lSizeUInt = str2uint(lSizeStr);
-  if((!mTypeAlloc) && (lSizeUInt > size())) {
-    std::string lMessage = "Attribute size (";
-    lMessage += lSizeStr;
-    lMessage += ") is bigger than the actual size (";
-    lMessage +=  uint2str(size());
-    lMessage += "), and there is no type allocator to resize the container!";
-    throw Beagle_IOExceptionM(ioIS, lMessage);
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Bag"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Bag> expected!");
+  XMLNode::Handle lChild = inNode->getFirstChild();
+  size_type lSize;
+  for(lSize = 0; lChild != NULL; ++lSize) lChild = lChild->getNextSibling();
+  if((!mTypeAlloc) && (lSize > size())) {
+    std::ostringstream lMessageOSS;
+    lMessageOSS << "Bag size (" << lSize << ") is bigger than the actual size (";
+    lMessageOSS << size() << "), and there is no type allocator to resize the container!";
+    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
   }
-  resize(lSizeUInt);
-  for(size_type i=0; i<size(); ++i) {
-    if(!(*this)[i]) {
-      ioIS.extractStartTag("NullHandle");
-      ioIS.extractEndTag();
+  resize(lSize);
+  lChild = inNode->getFirstChild();
+  for(size_type j=0; lChild != NULL; ++j) {
+    if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "NullHandle")) (*this)[j] = NULL;
+    else {
+      Beagle_NonNullPointerAssertM((*this)[j]);
+      (*this)[j]->read(lChild);
     }
-    else ioIS >> *(*this)[i];
+    lChild = lChild->getNextSibling();
   }
-  ioIS.extractEndTag();
 }
 
 
@@ -174,9 +180,9 @@ void Container::read(InputStream& ioIS)
  *  \brief Resize container and, if necessary, allocate new elements.
  *  \param inN New number of elements.
  */
-void Container::resize(unsigned int inN)
+void Container::resize(size_type inN)
 {
-  unsigned int lActualSize = size();
+  size_type lActualSize = size();
   std::vector<Object::Handle>::resize(inN);
   if(mTypeAlloc != NULL && inN > lActualSize)  {
     for(size_type i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->allocate();
@@ -188,9 +194,9 @@ void Container::resize(unsigned int inN)
  *  \param inN New number of elements.
  *  \param inModel cloning object.
  */
-void Container::resize(unsigned int inN, const Object& inModel)
+void Container::resize(size_type inN, const Object& inModel)
 {
-  unsigned int lActualSize = size();
+  size_type lActualSize = size();
   std::vector<Object::Handle>::resize(inN);
   if(mTypeAlloc != NULL && inN > lActualSize)  {
     for(size_type i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->clone(inModel);
@@ -199,20 +205,19 @@ void Container::resize(unsigned int inN, const Object& inModel)
 
 /*!
  *  \brief Write Container into Beagle output stream.
- *  \param ioOS Beagle output stream.
+ *  \param ioStreamer Beagle XML streamer.
  *  \throw Beagle::IOException If writing into the stream problems occured.
  */
-void Container::write(OutputStream& ioOS) const
+void Container::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Bag");
-  ioOS.insertAttribute("size", uint2str(size()));
+  ioStreamer.openTag("Bag");
   for(size_type i=0; i<size(); ++i) {
-    if(!(*this)[i]) {
-      ioOS.insertStartTag("NullHandle");
-      ioOS.insertEndTag();
+    if((*this)[i] == NULL) {
+      ioStreamer.openTag("NullHandle");
+      ioStreamer.closeTag();
     }
-    else ioOS << *(*this)[i];
+    else (*this)[i]->write(ioStreamer);
   }
-  ioOS.insertEndTag();
+  ioStreamer.closeTag();
 }
 

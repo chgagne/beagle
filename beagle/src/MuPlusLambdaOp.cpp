@@ -1,0 +1,176 @@
+/*
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
+ */
+
+/*!
+ *  \file   beagle/src/MuPlusLambdaOp.cpp
+ *  \brief  Source code of class MuPlusLambdaOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2003/09/23 17:14:49 $
+ */
+
+#include <algorithm>
+
+#include "beagle/MuPlusLambdaOp.hpp"
+#include "beagle/BreederOp.hpp"
+#include "beagle/System.hpp"
+#include "beagle/Context.hpp"
+#include "beagle/IsLessPointerPredicate.hpp"
+#include "beagle/IsMorePointerPredicate.hpp"
+#include "beagle/AssertException.hpp"
+#include "beagle/ValidationException.hpp"
+
+using namespace Beagle;
+
+
+/*!
+ *  \brief Build (Mu+Lambda) replacement strategy operator.
+ *  \param inLMRatioName Lamda over Mu parameter name used in the register.
+ *  \param inName Name of the (Mu+Lambda) operator.
+ */
+MuPlusLambdaOp::MuPlusLambdaOp(std::string inLMRatioName, std::string inName) :
+  ReplacementStrategyOp(inName),
+  mLMRatioName(inLMRatioName)
+{ }
+
+
+/*!
+ *  \brief Initialize the operator.
+ *  \param ioSystem Reference to the evolutionary system.
+ */
+void MuPlusLambdaOp::initialize(System& ioSystem)
+{
+  ReplacementStrategyOp::initialize(ioSystem);
+  
+  if(ioSystem.getRegister().isRegistered(mLMRatioName)) {
+    mLMRatio = castHandleT<Float>(ioSystem.getRegister().getEntry(mLMRatioName));
+  } else {
+    mLMRatio = new Float((float)3.0);
+    Register::Description lDescription(
+      "(Lambda / Mu) ratio",
+      "Float",
+      "3.0",
+      std::string("(Lambda / Mu) ratio, which mean how much bigger is the child population from ") +
+      std::string(" the parent population during a (Mu+Lambda) or (Mu,Lambda) replacement process.")
+    );
+    ioSystem.getRegister().addEntry(mLMRatioName, mLMRatio, lDescription);
+  }
+}
+
+
+/*!
+ *  \brief Apply the (Mu+Lambda) replacement strategy operation on a deme.
+ *  \param ioDeme Reference to the deme on which the operation takes place.
+ *  \param ioContext Evolutionary context of the operation.
+ */
+void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
+{
+  Beagle_NonNullPointerAssertM(getRootNode());
+  Beagle_ValidateParameterM(mLMRatio->getWrappedValue() >= 1.0,
+                            mLMRatioName,
+                            "The LM ratio must be higher or equal to 1.0.");
+
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "replacement-strategy", "Beagle::MuPlusLambdaOp",
+    std::string("Using (mu+lambda) replacement strategy to process the ")+
+    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
+  );
+  Beagle_LogObjectM(
+    ioContext.getSystem().getLogger(),
+    Logger::eTrace,
+    "replacement-strategy", "Beagle::MuPlusLambdaOp",
+    (*this)
+  );
+
+  std::vector<double> lRoulette;
+  buildRoulette(lRoulette, ioContext);
+  
+  Individual::Bag lOffsprings;
+  for(unsigned int i=0; i<ioDeme.size(); ++i) {
+    lOffsprings.push_back(ioDeme[i]);
+    std::push_heap(lOffsprings.begin(), lOffsprings.end(), IsLessPointerPredicate());
+  }
+
+  unsigned int lLambda =
+    (unsigned int)std::ceil(mLMRatio->getWrappedValue()*float(ioDeme.size()));
+  for(unsigned int i=0; i<lLambda; ++i) {
+    unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+    BreederNode::Handle lSelectedBreeder=getRootNode();
+    for(unsigned int j=0; j<lIndexBreeder; ++j)
+      lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+    Beagle_NonNullPointerAssertM(lSelectedBreeder);
+    Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
+    Individual::Handle lBredIndiv =
+      lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
+    Beagle_NonNullPointerAssertM(lBredIndiv);
+    lOffsprings.push_back(lBredIndiv);
+    std::push_heap(lOffsprings.begin(), lOffsprings.end(), IsLessPointerPredicate());
+  }
+  Beagle_AssertM(lOffsprings.size() > ioDeme.size());
+ 
+  for(unsigned int j=0; j<ioDeme.size(); ++j) {
+    ioDeme[j] = lOffsprings[0];
+    std::pop_heap(lOffsprings.begin(), (lOffsprings.end()-j), IsLessPointerPredicate());
+  }
+}
+
+
+/*!
+ *  \brief Read a MuCommaLamdaOp operator for XML tree.
+ *  \param inNode XML node to use to read MuCommaLamdaOp operator.
+ *  \param inOpMap Operator map to use to read MuCommaLamdaOp operator.
+ */
+void MuPlusLambdaOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+{
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << getName() << "> expected!" << std::flush;
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
+  std::string lLMRatioReadName = inNode->getTagAttribute("ratio_name");
+  if(lLMRatioReadName.empty() == false) mLMRatioName = lLMRatioReadName;
+  
+  ReplacementStrategyOp::readWithMap(inNode, inOpMap);
+}
+
+
+/*!
+ *  \brief Write MuCommaLamdaOp operator into XML streamer.
+ *  \param ioStreamer XML streamer to write MuCommaLamdaOp operator into.
+ */
+void MuPlusLambdaOp::write(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.openTag(getName());
+  ioStreamer.insertAttribute("ratio_name", mLMRatioName);
+  if(getRootNode() != NULL) getRootNode()->write(ioStreamer);
+  ioStreamer.closeTag();
+}
+
+
+
+  

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/04/22 20:35:23 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/09/18 15:55:15 $
  */
 
 #ifndef Beagle_GP_Individual_hpp
@@ -66,6 +72,8 @@ public:
                       unsigned int inN=0);
   virtual ~Individual() { }
 
+  void run(GP::Datum& outResult, GP::Context& ioContext);
+  
   /*!
    *  \brief Acces to a constant handle the nth tree of the GP::Individual.
    *  \param inN Indice of the GP::Tree to get
@@ -134,10 +142,6 @@ public:
   {
     Beagle::Individual::setTypeAlloc(inTypeAlloc);
   }
-
-  virtual void read(InputStream& ioIS);
-          void run(GP::Datum& outResult, GP::Context& ioContext);
-  virtual void readWithContext(InputStream& ioIS, GP::Context& ioContext);
 
 };
 

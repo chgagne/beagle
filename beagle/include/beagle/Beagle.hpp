@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.31 $
- *  $Date: 2003/05/24 19:01:14 $
+ *  $Revision: 1.51 $
+ *  $Date: 2003/09/22 20:56:05 $
  */
 
 /*!
@@ -84,10 +90,11 @@
 #include "beagle/InternalException.hpp"
 #include "beagle/ObjectException.hpp"
 #include "beagle/IOException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
-#include "beagle/PipedInputStream.hpp"
-#include "beagle/PipedOutputStream.hpp"
+#include "beagle/RunTimeException.hpp"
+#include "beagle/Tokenizer.hpp"
+#include "beagle/XMLNode.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 #include "beagle/IsEqualPointerPredicate.hpp"
 #include "beagle/IsLessPointerPredicate.hpp"
 #include "beagle/IsMorePointerPredicate.hpp"
@@ -98,7 +105,6 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/AbstractContainerAllocT.hpp"
-#include "beagle/StreamerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Bool.hpp"
 #include "beagle/Char.hpp"
@@ -131,27 +137,41 @@
 #include "beagle/Vivarium.hpp"
 #include "beagle/VivariumAlloc.hpp"
 #include "beagle/VivariumAllocT.hpp"
+#include "beagle/HallOfFame.hpp"
 #include "beagle/Register.hpp"
+#include "beagle/ConfigurationDumper.hpp"
+#include "beagle/RegisterReadOp.hpp"
 #include "beagle/Logger.hpp"
 #include "beagle/LoggerXML.hpp"
 #include "beagle/Randomizer.hpp"
+#include "beagle/RandomizerMersenne.hpp"
 #include "beagle/RandomizerNR.hpp"
 #include "beagle/Context.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/OperatorMap.hpp"
 #include "beagle/Evolver.hpp"
+#include "beagle/BreederOp.hpp"
+#include "beagle/BreederNode.hpp"
+#include "beagle/ReplacementStrategyOp.hpp"
+#include "beagle/GenerationalOp.hpp"
+#include "beagle/SteadyStateOp.hpp"
+#include "beagle/MuCommaLambdaOp.hpp"
+#include "beagle/MuPlusLambdaOp.hpp"
 #include "beagle/IfThenElseOp.hpp"
-#include "beagle/RegisterReadOp.hpp"
 #include "beagle/MilestoneReadOp.hpp"
 #include "beagle/MilestoneWriteOp.hpp"
 #include "beagle/TerminationOp.hpp"
 #include "beagle/TermMaxGenOp.hpp"
 #include "beagle/StatsCalculateOp.hpp"
+#include "beagle/StatsCalcFitnessSimpleOp.hpp"
 #include "beagle/MigrationOp.hpp"
 #include "beagle/MigrationRandomRingOp.hpp"
 #include "beagle/EvaluationOp.hpp"
 #include "beagle/InitializationOp.hpp"
 #include "beagle/SelectionOp.hpp"
+#include "beagle/SelectRandomOp.hpp"
+#include "beagle/SelectRouletteOp.hpp"
 #include "beagle/SelectTournamentOp.hpp"
 #include "beagle/CrossoverOp.hpp"
 #include "beagle/MutationOp.hpp"

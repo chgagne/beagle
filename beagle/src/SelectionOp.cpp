@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.27 $
+ *  $Date: 2003/09/19 22:10:25 $
  */
 
 #include <vector>
@@ -38,11 +44,71 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new selection operator.
+ *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-SelectionOp::SelectionOp(std::string inName) :
-  Operator(inName)
+SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
+  BreederOp(inName),
+  mReproProbaName(inReproProbaName)
 { }
+
+
+/*!
+ *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.
+ *  \param inBreedingPool Breeding pool to use for the breeding operation.
+ *  \param inChild Node handle associated to child node in the breeder tree.
+ *  \param ioContext Evolutionary context of the breeding operation.
+ *  \return Bred individual.
+ */
+Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
+                                      BreederNode::Handle inChild,
+                                      Context& ioContext)
+{
+  unsigned int lSelectedIndiv = selectIndividual(inBreedingPool, ioContext);
+  Beagle_AssertM(lSelectedIndiv < inBreedingPool.size());
+  Individual& lOriginalIndiv = *inBreedingPool[lSelectedIndiv];
+  Individual::Handle lClonedIndiv =
+    castHandleT<Individual>(ioContext.getDeme().getTypeAlloc()->cloneData(lOriginalIndiv));
+  Beagle_NonNullPointerAssertM(lClonedIndiv);
+  ioContext.setIndividualIndex(lSelectedIndiv);
+  ioContext.setIndividualHandle(lClonedIndiv);
+  return lClonedIndiv;
+}
+
+
+/*!
+ *  \return Return selection probability of breeder operator.
+ *  \param inChild Child node in the breeder tree.
+ */
+float SelectionOp::getBreedingProba(BreederNode::Handle inChild)
+{
+  return mReproductionProba->getWrappedValue();
+}
+
+
+/*!
+ *  \brief Initialize the operator.
+ *  \param ioSystem Reference to the evolutionary system.
+ */
+void SelectionOp::initialize(System& ioSystem)
+{
+  BreederOp::initialize(ioSystem);
+
+  if(ioSystem.getRegister().isRegistered(mReproProbaName)) {
+    mReproductionProba =
+      castHandleT<Float>(ioSystem.getRegister().getEntry(mReproProbaName));
+  } else {
+    mReproductionProba = new Float((float)0.1);
+    Register::Description lDescription(
+      "Reproduction probability",
+      "Float",
+      "0.1",
+      "Probability than an individual is reproducted as is, without modification."
+    );
+    ioSystem.getRegister().addEntry(mReproProbaName, mReproductionProba, lDescription);
+  }
+}
+
 
 /*!
  *  \brief Apply the selection operation on all the deme.
@@ -58,6 +124,16 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
+  if(ioContext.getGeneration() == 0) {
+    Beagle_LogTraceM(
+      ioContext.getSystem().getLogger(),
+      "selection", "Beagle::SelectionOp",
+      std::string("Note that the reproduction probability parameter named \"") + mReproProbaName +
+      std::string("\" is ignored when no breeder is set in the evolver, as it seems ") +
+      " actually the case."
+    );
+  }
+  
   std::vector<unsigned int> lIndices(ioDeme.size(), 0);
   for(unsigned int i=0; i<ioDeme.size(); i++) lIndices[selectIndividual(ioDeme,ioContext)]++;
 
@@ -84,4 +160,31 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
     }
     while((lNextFilled < ioDeme.size()) && (lIndices[lNextFilled] <= 1)) lNextFilled++;
   }
+}
+
+
+/*!
+ *  \brief Read a selection operator from XML tree.
+ *  \param inNode XML node to use to read selection operator.
+ *  \param inOpMap Operator map to use to read selection operator.
+ */
+void SelectionOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+{
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << getName() << "> expected!" << std::flush;
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+  }
+  std::string mReproProbaReadName = inNode->getTagAttribute("repropb");
+  if(mReproProbaReadName.empty() == false) mReproProbaName = mReproProbaReadName;
+}
+
+
+/*!
+ *  \brief Write selection operator into XML streamer.
+ *  \param ioStreamer XML streamer to write selection operator into.
+ */
+void SelectionOp::writeContent(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.insertAttribute("repropb", mReproProbaName);
 }

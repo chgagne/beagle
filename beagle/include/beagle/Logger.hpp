@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2003/05/29 14:00:35 $
+ *  $Revision: 1.29 $
+ *  $Date: 2003/09/24 15:38:13 $
  */
  
 #ifndef Beagle_Logger_hpp
@@ -49,7 +55,6 @@
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inMessage Message to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #define Beagle_LogBasicM(ioLogger,inType,inClass,inMessage) \
@@ -67,7 +72,6 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eBasic) \
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inMessage Message to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #define Beagle_LogStatsM(ioLogger,inType,inClass,inMessage) \
@@ -85,7 +89,6 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eStats) \
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inMessage Message to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #define Beagle_LogInfoM(ioLogger,inType,inClass,inMessage) \
@@ -103,7 +106,6 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eInfo) \
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inMessage Message to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #define Beagle_LogDetailedM(ioLogger,inType,inClass,inMessage) \
@@ -121,7 +123,6 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eDetailed) \
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inMessage Message to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #define Beagle_LogTraceM(ioLogger,inType,inClass,inMessage) \
@@ -140,7 +141,6 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eTrace) \
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inMessage Message to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #ifndef BEAGLE_NDEBUG
@@ -164,7 +164,6 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eVerbose) \
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inMessage Message to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #if defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
@@ -187,7 +186,6 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eDebug) \
  *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inObject Beagle object to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #define Beagle_LogObjectM(ioLogger,inLogLevel,inType,inClass,inObject) \
@@ -204,10 +202,13 @@ else if(ioLogger.getLogLevel()>=(unsigned int)inLogLevel) \
  *    Executed only when the framework is compiled with full debug mode activated,
  *    and optimisation mode off.
  *  \param ioLogger Logger to log message into.
- *  \param inType Type of the message to log.
+ *  \param inType Type of the messa  Beagle_LogDetailedM(
+    ioSystem.getLogger(),
+    "random", "Beagle::Randomizer",
+    "Initializing the randomizer"
+  );ge to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inObject Beagle object to log.
- *  \ingroup ECF
  *  \ingroup Sys
  */
 #if defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
@@ -265,9 +266,9 @@ public:
            Logger();
   virtual ~Logger() { }
   
-  virtual void greet(System& ioSystem);
   virtual void initialize(System& ioSystem);
-
+  virtual void postInit(System& ioSystem);
+  
   /*!
    *  \brief Write message to the output device.
    *  \param inLevel Log level of the message

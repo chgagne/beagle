@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,14 +29,14 @@
  *  \brief  Source code of class GA::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.29 $
- *  $Date: 2003/05/28 14:15:36 $
+ *  $Revision: 1.33 $
+ *  $Date: 2003/09/22 20:56:05 $
  */
 
 #include <sstream>
 
-#include "beagle/ValidationException.hpp"
-#include "beagle/PipedOutputStream.hpp"
+#include "beagle/RunTimeException.hpp"
+#include "beagle/XMLStreamer.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Context.hpp"
 #include "beagle/GA/InitializationOp.hpp"
@@ -113,7 +119,7 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
     std::string lMessage = "GA::InitializationOp::initIndividual: ";
     lMessage += "Size of the bit string size parameter is of size zero. ";
     lMessage += "Could not initialize the individuals!";
-    throw Beagle::ValidationException(lMessage);
+    throw Beagle_RunTimeExceptionM(lMessage);
   }
   for(unsigned int k=0; k<mBitStringSize->size(); k++) {
     if((*mBitStringSize)[k] == 0) {
@@ -121,7 +127,7 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
       lMessage += uint2ordinal(k);
       lMessage += " bit string size parameter is zero. ";
       lMessage += "Could not initialize the individuals!";
-      throw Beagle::ValidationException(lMessage);
+      throw Beagle_RunTimeExceptionM(lMessage);
     }
   }
 #endif // BEAGLE_NDEBUG
@@ -141,6 +147,12 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
       (*lActualBitString)[j] =
         (ioContext.getSystem().getRandomizer().rollUniform() < mBitOneProba->getWrappedValue());
     }
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "initialization", "Beagle::GA::InitializationOp",
+      std::string("Bitstring ")+uint2str(i+1)+
+      std::string(" has ")+uint2str((*mBitStringSize)[i])+" initialized bits"
+    );
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "initialization", "Beagle::GA::InitializationOp",

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of class ValidationException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2003/04/16 20:17:59 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #ifndef Beagle_ValidationException_hpp
@@ -45,7 +51,6 @@
  *  \param PARAM String containing the name of the parameter.
  *  \param MESS String explaining the condition.
  *  \throw ValidationException When the condition is false.
- *  \ingroup OOF
  *  \ingroup Except
  */
 #ifndef BEAGLE_NDEBUG

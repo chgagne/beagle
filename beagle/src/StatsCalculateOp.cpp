@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.28 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.33 $
+ *  $Date: 2003/09/18 15:55:25 $
  */
 
 #include <cmath>
@@ -33,7 +39,7 @@
 #include "beagle/StatsCalculateOp.hpp"
 #include "beagle/Stats.hpp"
 #include "beagle/Deme.hpp"
-#include "beagle/PipedOutputStream.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -50,60 +56,65 @@ StatsCalculateOp::StatsCalculateOp(std::string inName) :
 
 /*!
  *  \brief  Calculate statistics of a given vivarium.
+ *  \param  outStats Computed stats of the deme.
  *  \param  ioVivarium Vivarium to evaluate the statistics.
  *  \param  ioContext Context of the evolution.
  */
-void StatsCalculateOp::calculateStats(Vivarium& ioVivarium, Context& ioContext) const
+void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
+                                              Vivarium& ioVivarium,
+                                              Context& ioContext) const
 {
-  Beagle_AssertM(ioVivarium.size() > 0);
-  Beagle_AssertM(ioVivarium[0]->getStats()->size() > 0);
-
+  outStats.clear();
+  outStats.clearItems();
+  
   unsigned int lPopSize = 0;
+  unsigned int lProcessed = 0;
+  unsigned int lTotalProcessed = 0;
   for(unsigned int i=0; i<ioVivarium.size(); ++i) {
-    if(ioVivarium[i]->getStats()->isValid() == false) {
-      unsigned int lOldDemeIndex  = ioContext.getDemeIndex();
-      Deme::Handle lOldDemeHandle = ioContext.getDemeHandle();
-      ioContext.setDemeIndex(i);
-      ioContext.setDemeHandle(ioVivarium[i]);  
-      (*ioVivarium[i])[0]->getFitness()->calculateStats(*ioVivarium[i], ioContext);
-      ioVivarium[i]->getStats()->setValid();
-      ioContext.setDemeHandle(lOldDemeHandle);
-      ioContext.setDemeIndex(lOldDemeIndex);
-    }
     lPopSize += ioVivarium[i]->getStats()->getPopSize();
+    if(ioVivarium[i]->getStats()->existItem("processed")) {
+      lProcessed += (unsigned int)ioVivarium[i]->getStats()->getItem("processed");
+    }
+    if(ioVivarium[i]->getStats()->existItem("total-processed")) {
+      lTotalProcessed += (unsigned int)ioVivarium[i]->getStats()->getItem("total-processed");
+    }
   }
-  ioVivarium.getStats()->setGenerationValues("vivarium", ioContext.getGeneration(), lPopSize, true);
-   
-  ioVivarium.getStats()->resize(ioVivarium[0]->getStats()->size());
-  for(unsigned int i=0; i<ioVivarium.getStats()->size(); ++i) {
-    float lSumXi     = 0.0;
-    float lSumXiPow2 = 0.0;
-    float lMax       = (*ioVivarium[0]->getStats())[i].mMax;
-    float lMin       = (*ioVivarium[0]->getStats())[i].mMin;
+  outStats.setGenerationValues("vivarium", ioContext.getGeneration(), lPopSize, true);
+  outStats.addItem("processed", lProcessed);
+  outStats.addItem("total-processed", lTotalProcessed);
+  
+  if(ioVivarium.size() == 0) return;
+  
+  outStats.resize(ioVivarium[0]->getStats()->size());
+  for(unsigned int i=0; i<outStats.size(); ++i) {
+    double lSumXi     = 0.0;
+    double lSumXiPow2 = 0.0;
+    double lMax       = (*ioVivarium[0]->getStats())[i].mMax;
+    double lMin       = (*ioVivarium[0]->getStats())[i].mMin;
     
     for(unsigned int j=0; j<ioVivarium.size(); ++j) {
-      Beagle_AssertM(ioVivarium.getStats()->size() == ioVivarium[j]->getStats()->size());
+      Beagle_AssertM(outStats.size() == ioVivarium[j]->getStats()->size());
       const Measure& lMeasure  = (*ioVivarium[j]->getStats())[i];
       unsigned int   lDemeSize = ioVivarium[j]->getStats()->getPopSize();
-      float lSumFit  =  lMeasure.mAvg * lDemeSize;
-      float lTmpVar1 =  pow2Of<float>(lSumFit) / lDemeSize;
-      float lTmpVar2 =  pow2Of<float>(lMeasure.mStd) * (lDemeSize-1);
-      lSumXi         += lSumFit;
-      lSumXiPow2     += lTmpVar1 + lTmpVar2;
-      lMax           =  maxOf<float>(lMax, lMeasure.mMax);
-      lMin           =  minOf<float>(lMin, lMeasure.mMin);
+      double lSumFit  =  lMeasure.mAvg * lDemeSize;
+      double lTmpVar1 =  pow2Of<double>(lSumFit) / lDemeSize;
+      double lTmpVar2 =  pow2Of<double>(lMeasure.mStd) * (lDemeSize-1);
+      lSumXi          += lSumFit;
+      lSumXiPow2      += lTmpVar1 + lTmpVar2;
+      lMax            =  maxOf<double>(lMax, lMeasure.mMax);
+      lMin            =  minOf<double>(lMin, lMeasure.mMin);
     }
 
-    float lAverage  = lSumXi / lPopSize;
-    float lVariance =
-      lSumXiPow2 - (pow2Of<float>(lAverage*((float)lPopSize)) / ((float)lPopSize));
-    float lStdError = std::sqrt(lVariance / (lPopSize - 1));
+    double lAverage  = lSumXi / lPopSize;
+    double lVariance =
+      lSumXiPow2 - (pow2Of<double>(lAverage*((double)lPopSize)) / ((double)lPopSize));
+    double lStdError = std::sqrt(lVariance / (lPopSize - 1));
 
-    (*ioVivarium.getStats())[i].mId  = (*ioVivarium[0]->getStats())[i].mId;
-    (*ioVivarium.getStats())[i].mAvg = lAverage;
-    (*ioVivarium.getStats())[i].mStd = lStdError;
-    (*ioVivarium.getStats())[i].mMax = lMax;
-    (*ioVivarium.getStats())[i].mMin = lMin;
+    outStats[i].mId  = (*ioVivarium[0]->getStats())[i].mId;
+    outStats[i].mAvg = lAverage;
+    outStats[i].mStd = lStdError;
+    outStats[i].mMax = lMax;
+    outStats[i].mMin = lMin;
   }
 }
 
@@ -141,8 +152,6 @@ void StatsCalculateOp::initialize(System& ioSystem)
  */
 void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 {
-  Beagle_AssertM(ioDeme.size() > 0);
-
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "stats", "Beagle::StatsCalculateOp",
@@ -151,7 +160,7 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
   );
 
   if(ioDeme.getStats()->isValid() == false) {
-    ioDeme[0]->getFitness()->calculateStats(ioDeme, ioContext);
+    calculateStatsDeme(*ioDeme.getStats(), ioDeme, ioContext);
     ioDeme.getStats()->setValid();
   }
   Beagle_LogObjectM(
@@ -167,7 +176,10 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
       "stats", "Beagle::StatsCalculateOp",
       "Calculating stats for the vivarium"
     );
-    calculateStats(ioContext.getVivarium(), ioContext);
+    calculateStatsVivarium(*ioContext.getVivarium().getStats(),
+                           ioContext.getVivarium(),
+                           ioContext);
+    ioContext.getVivarium().getStats()->setValid();
     Beagle_LogObjectM(
       ioContext.getSystem().getLogger(),
       Logger::eStats,

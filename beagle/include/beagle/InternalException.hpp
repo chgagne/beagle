@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of class InternalException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:57 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/24 15:38:13 $
  */
 
 #ifndef Beagle_InternalException_hpp
@@ -41,7 +47,6 @@
  *  \brief Construct a Beagle::InternalException using the message given.
  *  \param METHOD Name of the method undefined.
  *  \param OBJECT Name of the object where the method is declared but undefined.
- *  \ingroup OOF
  *  \ingroup Except
  */
 #define Beagle_UndefinedMethodInternalExceptionM(METHOD,OBJECT) \
@@ -55,7 +60,6 @@
  *  \def   Beagle_InternalExceptionM
  *  \brief Construct a Beagle::InternalException using the message given.
  *  \param MESS Exception message.
- *  \ingroup OOF
  *  \ingroup Except
  */
 #define Beagle_InternalExceptionM(MESS) \

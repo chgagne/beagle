@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,10 +29,11 @@
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2003/05/28 14:15:36 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/09/18 15:55:17 $
  */
 
+#include "beagle/ObjectException.hpp" 
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/Context.hpp"
@@ -69,47 +76,6 @@ GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
                            unsigned int inN) :
   Beagle::Individual(inFitnessAlloc,inTreeAlloc,inN)
 { }
-
-
-/*!
- *  \brief This method is not defined for GP::Individual. Use method readWithContext instead.
- *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
- */
-void GP::Individual::read(InputStream& ioIS)
-{
-  std::string lMessage = "Method \"read\" of the class \"GP::Individual\" is not defined. ";
-  lMessage += "Use the method \"readWithContext\" instead to read a GP individual from a stream.";
-  throw Beagle_InternalExceptionM(lMessage);
-}
-
-
-/*!
- *  \brief Read a GP individual from an input stream.
- *  \param ioIS Input stream to read the individual from.
- *  \param ioContext Context to use to read the individual.
- *  \throw Beagle::IOException If reading from the stream problems occured.
- */
-void GP::Individual::readWithContext(InputStream& ioIS, GP::Context& ioContext)
-{
-  mFitness = castObjectT<Fitness*>(mFitnessAlloc->allocate());
-  ioIS.extractStartTag("Individual");
-  std::string lSizeGenoString;
-  bool lSizeGenoPresent = ioIS.extractAttribute("size", lSizeGenoString);
-  if(!lSizeGenoPresent) throw Beagle_IOExceptionM(ioIS,"Number of genotypes not specified!");
-  unsigned int lSizeGenoUInt = str2uint(lSizeGenoString);
-  resize(lSizeGenoUInt);
-  mFitness->read(ioIS);
-  GP::Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
-  unsigned int lOldTreeIndex = ioContext.getGenotypeIndex();
-  for(unsigned int i=0; i<lSizeGenoUInt; ++i) {
-    ioContext.setGenotypeIndex(i);
-    ioContext.setGenotypeHandle((*this)[i]);
-    (*this)[i]->readWithContext(ioIS, ioContext);
-  }
-  ioContext.setGenotypeIndex(lOldTreeIndex);
-  ioContext.setGenotypeHandle(lOldTreeHandle);
-  ioIS.extractEndTag();
-}
 
 
 /*!

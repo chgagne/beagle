@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2003/04/29 19:26:50 $
+ *  $Revision: 1.31 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_Deme_hpp
@@ -44,7 +50,9 @@
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/Stats.hpp"
+#include "beagle/HallOfFame.hpp"
 #include "beagle/DemeAlloc.hpp"
+#include "beagle/Logger.hpp"
 
 namespace Beagle {
 
@@ -70,35 +78,36 @@ public:
 
   explicit Deme(Stats::Alloc::Handle inStatsAlloc,
                 Individual::Alloc::Handle inIndividualAlloc=NULL, 
-                unsigned int inN=0);   
+                size_type inN=0);   
            Deme(const Deme& inOriginalDeme);
   virtual ~Deme() { }
 
   Deme& operator=(const Deme& inOriginalDeme);
 
   virtual void copyData(const Container& inOrigContainer);
-  virtual void read(InputStream& ioIS);
-  virtual void readHallOfFame(InputStream& ioIS);
-  virtual void readStats(InputStream& ioIS);
-  virtual void readPopulation(InputStream& ioIS);
-  virtual bool updateHallOfFame(unsigned int inSizeHOF, Context& ioContext);
-  virtual bool updateHOFWithIndividual(unsigned int inSizeHOF,
-                                       const Individual& inIndividual,
-                                       Context& ioContext);
-  virtual void write(OutputStream& ioOS) const;
-  virtual void writeHallOfFame(OutputStream& ioOS) const;
-  virtual void writeStats(OutputStream& ioOS) const;
-  virtual void writePopulation(OutputStream& ioOS) const;
+  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void readPopulation(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void writePopulation(XMLStreamer& ioStreamer) const;
   
   /*!
    *  \brief Get the current deme Hall-of-Fame.
    *  \return Constant reference to the Hall-of-Fame.
    */
-  inline const Individual::Bag& getHallOfFame() const
+  inline const HallOfFame& getHallOfFame() const
   {
     return *mHallOfFame;
   }
-    
+
+  /*!
+   *  \brief Get the current deme Hall-of-Fame.
+   *  \return Constant reference to the Hall-of-Fame.
+   */
+  inline HallOfFame& getHallOfFame()
+  {
+    return *mHallOfFame;
+  }
+            
   /*!
    *  \brief Get the deme evolution statistics.
    *  \return Constant handle to the deme evolution statistics.
@@ -136,6 +145,15 @@ public:
   }
 
   /*!
+   *  \brief Set the hall-of-fame.
+   *  \param inHallOfFame New hall-of-fame to use.
+   */
+  inline void setHallOfFame(HallOfFame::Handle inHallOfFame)
+  {
+    mHallOfFame = inHallOfFame;
+  }
+  
+  /*!
    *  \brief Set the statistics allocator.
    *  \param inStatsAlloc Statistics allocator.
    */
@@ -145,12 +163,13 @@ public:
   }
   
 protected:
-  Individual::Bag::Handle  mHallOfFame;      //!< Best deme's individuals of the run.
-  Stats::Alloc::Handle     mStatsAlloc;      //!< Statistics allocator.
-  Stats::Handle            mStats;           //!< Deme statistics.
+  HallOfFame::Handle   mHallOfFame;      //!< Deme's hall-of-fame.
+  Stats::Alloc::Handle mStatsAlloc;      //!< Statistics allocator.
+  Stats::Handle        mStats;           //!< Deme statistics.
 
 public:
-  Deme();     // Prohibited constructor!
+  Deme();                                // Prohibited constructor!
+  virtual void read(XMLNode::Handle&);   // Undefined for Deme!
   
 };
 

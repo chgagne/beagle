@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,14 +29,14 @@
  *  \brief  Source code of class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/25 01:47:40 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/18 15:55:17 $
  */
 
 #include <string>
 
 #include "beagle/GP/EvaluationOp.hpp"
-#include "beagle/ValidationException.hpp"
+#include "beagle/RunTimeException.hpp"
 
 using namespace Beagle;
 
@@ -62,7 +68,7 @@ Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
  *  \param inName Name of the variable to set.
  *  \param inValue Value of the primitive.
  *  \param ioContext Context of the evaluation.
- *  \throw Beagle::ValidationException If the named primitive is not found in any sets.
+ *  \throw Beagle::RunTimeException If the named primitive is not found in any sets.
  */
 void GP::EvaluationOp::setValue(std::string inName,
                                 const Object& inValue,
@@ -88,7 +94,7 @@ void GP::EvaluationOp::setValue(std::string inName,
     lMessage += "\" was not found in any ";
     lMessage += "of the primitive sets. Maybe the primitive was not properly inserted ";
     lMessage += "or the name is mispelled.";
-    throw ValidationException(lMessage);
+    throw Beagle_RunTimeExceptionM(lMessage);
   }
 }
 

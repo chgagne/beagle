@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2003/04/16 20:17:59 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/09/18 15:55:27 $
  */
 
 /*!
@@ -98,7 +104,6 @@
 #include <vector>
 #include "beagle/GP.hpp"
 
-#define Spambase_Filename "spambase.data"
 #define Spambase_DataSize 4601
 #define Spambase_TestSize 400
 
@@ -122,19 +127,22 @@ public:
   typedef Beagle::ContainerT<SpambaseEvalOp,Beagle::GP::EvaluationOp::Bag>
           Bag;
 
-  explicit SpambaseEvalOp(std::string inName="SpambaseEvalOp");
+  explicit SpambaseEvalOp(std::string inFilename="spambase.data",
+                          std::string inName="SpambaseEvalOp");
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
                                            Beagle::GP::Context& ioContext);
+  virtual void postInit(Beagle::System& ioSystem);
           void readData(std::string inFilename, unsigned int inSizeData);
 
 protected:
-  Beagle::String::Handle mSpambaseFilename;  //!< Name of the file containing the data.
+  Beagle::String::Handle    mFilename;        //!< Name of the file containing the data.
   std::vector< std::vector<Beagle::Double> > mInputs;  //!< Spambase data inputs.
-  std::vector<Beagle::Bool> mOutputs;        //!< Desired tags of the data (1=spam,0=non-spam).
-  std::vector<unsigned int> mShuffledTable;  //!< Shuffled index table of the data.
-
+  std::vector<Beagle::Bool> mOutputs;         //!< Desired tags of the data (1=spam,0=non-spam).
+  std::vector<unsigned int> mShuffledTable;   //!< Shuffled index table of the data.
+  std::string               mFilenameDefault; //!< Default filename used.
+  
 };
 
 #endif // SpambaseEvalOp_hpp

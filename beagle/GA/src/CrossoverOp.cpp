@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class GA::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.30 $
- *  $Date: 2003/05/29 15:07:59 $
+ *  $Revision: 1.33 $
+ *  $Date: 2003/09/18 15:55:14 $
  */
 
 #include <algorithm>
@@ -39,10 +45,11 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a GA crossover operator.
+ *  \param inMatingPbName Mating probability parameter name.
  *  \param inName Name of the operator.
  */
-GA::CrossoverOp::CrossoverOp(std::string inName) :
-  Beagle::CrossoverOp(inName)
+GA::CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
+  Beagle::CrossoverOp(inMatingPbName, inName)
 { }
 
 
@@ -53,12 +60,13 @@ GA::CrossoverOp::CrossoverOp(std::string inName) :
 void GA::CrossoverOp::initialize(System& ioSystem)
 {
   Beagle::CrossoverOp::initialize(ioSystem);
-  if(ioSystem.getRegister().isRegistered("ec.cx.prob")) {
-    ioSystem.getRegister().deleteEntry("ec.cx.prob");
+  
+  if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
+    ioSystem.getRegister().deleteEntry(mMatingProbaName);
   }
   
-  if(ioSystem.getRegister().isRegistered("ga.cx.indpb")) {
-    mMatingProba = castHandleT<Float>(ioSystem.getRegister()["ga.cx.indpb"]);
+  if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
+    mMatingProba = castHandleT<Float>(ioSystem.getRegister()[mMatingProbaName]);
   } else {
     mMatingProba = new Float(float(0.3));
     Register::Description lProbaDescription(
@@ -67,7 +75,7 @@ void GA::CrossoverOp::initialize(System& ioSystem)
       "0.3",
       "Crossover probability of a single individual."
     );
-    ioSystem.getRegister().addEntry("ga.cx.indpb", mMatingProba, lProbaDescription);
+    ioSystem.getRegister().addEntry(mMatingProbaName, mMatingProba, lProbaDescription);
   }
 }
 
@@ -112,11 +120,11 @@ bool GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
       uint2ordinal(lMatingPoint+1)+std::string(" element")
     );
              
-	  for(unsigned int i=0; i<lMatingPoint; ++i) {
+    for(unsigned int i=0; i<lMatingPoint; ++i) {
       bool lTemp = (*lIndiv1[0])[i];
       (*lIndiv1[0])[i] = (*lIndiv2[0])[i];
       (*lIndiv2[0])[i] = lTemp;
-	  }
+    }
 
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
@@ -172,7 +180,7 @@ bool GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
       bool lTemp = (*lIndiv1[lMatingGenotype])[i];
       (*lIndiv1[lMatingGenotype])[i] = (*lIndiv2[lMatingGenotype])[i];
       (*lIndiv2[lMatingGenotype])[i] = lTemp;
-	  }
+    }
 
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),

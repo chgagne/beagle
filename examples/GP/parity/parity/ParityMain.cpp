@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of the main routine for the parity-6 problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/04/16 20:17:59 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/09/18 15:55:26 $
  */
 
 #include <cstdlib>
@@ -104,10 +110,8 @@ int main(int argc, char *argv[]) {
     GP::System::Handle lSystem = new GP::System(lSuperSet);
     // 3: Build operators.
     EvaluationOp::Handle lEvalOp = new ParityEvalOp;
-    TerminationOp::Handle lMaxGenTermOp = new TermMaxGenOp;
-    TerminationOp::Handle lMaxHitsTermOp = new GP::TermMaxHitsOp(64, lMaxGenTermOp);
     // 4: Build an evolver and a vivarium.
-    Evolver::Handle lEvolver = new GP::EvolverGenerational(lEvalOp,lMaxHitsTermOp);
+    Evolver::Handle lEvolver = new GP::Evolver(lEvalOp);
     GP::Vivarium::Handle lVivarium = new GP::Vivarium;
     // 5: Initialize and evolve the vivarium.
     lEvolver->initialize(lSystem, argc, argv);

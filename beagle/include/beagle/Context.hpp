@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/04/16 20:17:57 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/09/24 15:38:13 $
  */
 
 #ifndef Beagle_Context_hpp
@@ -42,7 +48,7 @@
 #include "beagle/Deme.hpp"
 #include "beagle/Vivarium.hpp"
 #include "beagle/System.hpp"
-
+#include "beagle/Evolver.hpp"
 
 namespace Beagle {
 
@@ -114,6 +120,33 @@ public:
     return mDemeIndex;
   }
 
+  /*!
+   *  \brief Return a constant reference to the actual evolver.
+   *  \return Actual evolver constant reference.
+   */
+  inline const Evolver& getEvolver() const
+  {
+    return *mEvolverHandle;
+  }
+
+  /*!
+   *  \brief Return a reference to the actual evolver.
+   *  \return Actual evolver reference.
+   */
+  inline Evolver& getEvolver()
+  {
+    return *mEvolverHandle;
+  }
+
+  /*!
+   *  \brief Return a handle to the actual evolver.
+   *  \return Actual evolver handle.
+   */
+  inline Evolver::Handle getEvolverHandle()
+  {
+    return mEvolverHandle;
+  }
+  
   /*!
    *  \brief Return a constant reference to the actual individual.
    *  \return Actual individual constant reference.
@@ -196,6 +229,38 @@ public:
   }
 
   /*!
+   *  \return Number of individuals processed by the actual deme in this generation.
+   */
+  inline unsigned int getProcessedDeme() const
+  {
+    return mProcessedDeme;
+  }
+
+  /*!
+   *  \return Total number of individuals processed by the actual deme in the evolution.
+   */
+  inline unsigned int getTotalProcessedDeme() const
+  {
+    return mTotalProcDeme;
+  }
+
+  /*!
+   *  \return Number of individuals processed by the actual vivarium in this generation.
+   */
+  inline unsigned int getProcessedVivarium() const
+  {
+    return mProcessedViva;
+  }
+
+  /*!
+   *  \return Total number of individuals processed by the actual vivarium in the evolution.
+   */
+  inline unsigned int getTotalProcessedVivarium() const
+  {
+    return mTotalProcViva;
+  }
+                  
+  /*!
    *  \brief Return a constant reference to the system.
    *  \return Evolution system constant reference.
    */
@@ -209,7 +274,7 @@ public:
    *  \return Evolution system reference.
    */
   inline System& getSystem()
-  {
+  {  
     return *mSystemHandle;
   }
 
@@ -277,6 +342,15 @@ public:
   }
 
   /*!
+   *  \brief Set an handle to the evolver.
+   *  \param inEvolverHandle Evolver handle.
+   */
+  inline void setEvolverHandle(Evolver::Handle inEvolverHandle)
+  {
+    mEvolverHandle = inEvolverHandle;
+  }
+  
+  /*!
    *  \brief Set an handle to the actual individual.
    *  \param inIndividualHandle Actual individual handle.
    */
@@ -322,6 +396,43 @@ public:
   }
 
   /*!
+   *  \brief Set the number of individuals processed by the deme for the actual generation.
+   *  \param inProcessedDeme Number of individuals processed by the deme.
+   */
+  inline void setProcessedDeme(unsigned int inProcessedDeme)
+  {
+    mProcessedDeme = inProcessedDeme;
+  }
+
+  /*!
+   *  \brief Set the total number of individuals processed by the deme for the evolution.
+   *  \param inTotalProcDeme Total number of individuals processed by the deme.
+   */
+  inline void setTotalProcessedDeme(unsigned int inTotalProcDeme)
+  {
+    mTotalProcDeme = inTotalProcDeme;
+  }
+
+
+  /*!
+   *  \brief Set the number of individuals processed by the vivarium for the actual generation.
+   *  \param inProcessedViva Number of individuals processed by the vivarium.
+   */
+  inline void setProcessedVivarium(unsigned int inProcessedViva)
+  {
+    mProcessedViva = inProcessedViva;
+  }
+
+  /*!
+   *  \brief Set the total number of individuals processed by the vivarium for the evolution.
+   *  \param inTotalProcViva Total number of individuals processed by the vivarium.
+   */
+  inline void setTotalProcessedVivarium(unsigned int inTotalProcViva)
+  {
+    mTotalProcViva = inTotalProcViva;
+  }
+      
+  /*!
    *  \brief Set the system handle.
    *  \param inSystemHandle Handle to the system.
    */
@@ -340,17 +451,22 @@ public:
   }
 
 protected:
-  System::Handle     mSystemHandle;      //!< Handle to the system of the evolution.
-  Vivarium::Handle   mVivariumHandle;    //!< Handle to the vivarium of the evolution.
-  Deme::Handle       mDemeHandle;        //!< Handle to the actual deme of the evolution.
-  unsigned int       mDemeIndex;         //!< Index of the actual deme of the evolution.
-  Individual::Handle mIndividualHandle;  //!< Handle to the actual individual of the evolution.
-  unsigned int       mIndividualIndex;   //!< Index of the actual individual of the evolution.
-  Genotype::Handle   mGenotypeHandle;    //!< Handle to the actual genotype of the evolution.
-  unsigned int       mGenotypeIndex;     //!< Index of the actual genotype of the evolution.
-  unsigned int       mGeneration;        //!< Actual generation number of the evolution.
-  bool               mContinueFlag;      //!< Flag set if the evolution must continue.
-
+  System::Handle     mSystemHandle;       //!< Handle to the system of the evolution.
+  Evolver::Handle    mEvolverHandle;      //!< Handle to the evolver of the evolution.
+  Vivarium::Handle   mVivariumHandle;     //!< Handle to the vivarium of the evolution.
+  Deme::Handle       mDemeHandle;         //!< Handle to the actual deme of the evolution.
+  unsigned int       mDemeIndex;          //!< Index of the actual deme of the evolution.
+  Individual::Handle mIndividualHandle;   //!< Handle to the actual individual of the evolution.
+  unsigned int       mIndividualIndex;    //!< Index of the actual individual of the evolution.
+  Genotype::Handle   mGenotypeHandle;     //!< Handle to the actual genotype of the evolution.
+  unsigned int       mGenotypeIndex;      //!< Index of the actual genotype of the evolution.
+  unsigned int       mGeneration;         //!< Actual generation number of the evolution.
+  unsigned int       mProcessedDeme;      //!< # of indiv. processed by deme during actual gen.
+  unsigned int       mTotalProcDeme;      //!< Total # of indiv. processed by the deme.
+  unsigned int       mProcessedViva;      //!< # of indiv. processed by vivarium during actual gen.
+  unsigned int       mTotalProcViva;      //!< Total # of indiv. processed by the vivarium.
+  bool               mContinueFlag;       //!< Flag set if the evolution must continue.
+  
 };
 
 }

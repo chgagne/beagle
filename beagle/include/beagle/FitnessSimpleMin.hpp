@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2003/05/24 19:06:36 $
+ *  $Revision: 1.3 $
+ *  $Date: 2003/09/18 15:55:20 $
  */
 
 #ifndef Beagle_FitnessSimpleMin_hpp
@@ -67,7 +73,8 @@ public:
   virtual ~FitnessSimpleMin() { }
 
   virtual bool isLess(const Object& inRightObj) const;
-
+  virtual void setValue(float inFitness);
+  
 };
 
 }

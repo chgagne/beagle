@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2003/05/28 14:15:37 $
+ *  $Revision: 1.27 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 /*!
@@ -42,6 +48,10 @@
 #include <sstream>
 
 #include <beagle/config.hpp>
+
+#ifdef BEAGLE_HAVE_NUMERIC_LIMITS
+#include <limits>
+#endif // BEAGLE_HAVE_NUMERIC_LIMITS
 
                   
 /*
@@ -99,7 +109,6 @@ namespace Beagle {
  *  \brief Test if a floating-point number is in a not-a-number state.
  *  \param inFloat Value to evaluate not-a-number state.
  *  \return True if the floating-point value is not-a-number, otherwise false.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 template <class T>
@@ -113,16 +122,20 @@ inline bool isNaN(const T& inFloat)
  *  \brief Test if a floating-point number is infinite.
  *  \param inFloat Value to evaluate finiteness.
  *  \return True if the floating-point value is equal to infinity, otherwise false.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 template <class T>
 inline bool isInfinity(const T& inFloat)
 {
+#ifdef BEAGLE_HAVE_NUMERIC_LIMITS
+  if(std::numeric_limits<T>::has_infinity) {
+    return ((inFloat == std::numeric_limits<T>::infinity()) ||
+            (inFloat == -std::numeric_limits<T>::infinity()));
+  }
+#endif // BEAGLE_HAVE_NUMERIC_LIMITS
   T lZero(0.0);
-  T lMaxInfinity(1.0 / lZero);
-  T lMinInfinity(-1.0 / lZero);
-  return ((inFloat == lMaxInfinity) || (inFloat == lMinInfinity));
+  T lInfinity(1.0 / lZero);
+  return ((inFloat == lInfinity) || (inFloat == -lInfinity));
 }
 
 
@@ -130,7 +143,6 @@ inline bool isInfinity(const T& inFloat)
  *  \brief Test if a floating-point number is finite, that is not NaN or infinite.
  *  \param inFloat Value to evaluate finiteness.
  *  \return True if the floating-point value is finite, otherwise false.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 template <class T>
@@ -145,12 +157,13 @@ inline bool isFinite(const T& inFloat)
  *  \param inValue1 First value from which we want the maximum.
  *  \param inValue2 Second value from which we want the maximum.
  *  \return Maximum value between inValue1 and inValue2.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 template <class T>
 inline T maxOf(const T& inValue1, const T& inValue2)
 {
+  if(isNaN(inValue1)) return inValue2;
+  else if(isNaN(inValue2)) return inValue1;
   return ((inValue2 < inValue1) ? inValue1 : inValue2);
 }
 
@@ -160,12 +173,13 @@ inline T maxOf(const T& inValue1, const T& inValue2)
  *  \param inValue1 First value from which we want the minimum.
  *  \param inValue2 Second value from which we want the minimum.
  *  \return Minimum value between inValue1 and inValue2.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 template <class T>
 inline T minOf(const T& inValue1, const T& inValue2)
 {
+  if(isNaN(inValue1)) return inValue2;
+  else if(isNaN(inValue2)) return inValue1;
   return ((inValue1 < inValue2) ? inValue1 : inValue2);
 }
 
@@ -174,7 +188,6 @@ inline T minOf(const T& inValue1, const T& inValue2)
  *  \brief Evaluate square of a number (X^2).
  *  \param inValue Value to evaluate the square.
  *  \return Square of the value.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 template <class T>
@@ -188,7 +201,6 @@ inline T pow2Of(const T& inValue)
  *  \brief  Convert an integer into a std::string.
  *  \param  inInteger Integer to convert into a string.
  *  \return std::string containing conversion of the integer.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline std::string int2str(long inInteger)
@@ -203,7 +215,6 @@ inline std::string int2str(long inInteger)
  *  \brief  Convert a std::string into a integer.
  *  \param  inString String to convert into an integer.
  *  \return Long containing the conversion of the string.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline long str2int(const std::string& inString)
@@ -219,7 +230,6 @@ inline long str2int(const std::string& inString)
  *  \brief  Convert an unsigned integer into a std::string.
  *  \param  inInteger Integer to convert into a string.
  *  \return std::string containing conversion of the integer.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline std::string uint2str(unsigned long inInteger)
@@ -234,7 +244,6 @@ inline std::string uint2str(unsigned long inInteger)
  *  \brief  Convert a std::string into an unsigned integer.
  *  \param  inString String to convert into an integer.
  *  \return Unsigned long containing the conversion of the string.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline unsigned long str2uint(const std::string& inString)
@@ -250,13 +259,17 @@ inline unsigned long str2uint(const std::string& inString)
  *  \brief  Convert a double into a std::string.
  *  \param  inDouble Double to convert into a string.
  *  \return std::string containing conversion of the double.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline std::string dbl2str(double inDouble)
 {
   std::ostringstream lStringOS;
-  lStringOS << inDouble;
+  if(isNaN(inDouble)) lStringOS << "nan";
+  else if(isInfinity(inDouble)) {
+    if(inDouble < 0.0) lStringOS << "-inf";
+    else lStringOS << "inf";
+  }
+  else lStringOS << inDouble;
   return lStringOS.str();
 }
 
@@ -266,7 +279,6 @@ inline std::string dbl2str(double inDouble)
  *  \param  inDouble Double to convert into a string.
  *  \param  inWidth Width of the written double.
  *  \return std::string containing conversion of the double.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline std::string dbl2str(double inDouble, unsigned int inWidth)
@@ -276,7 +288,12 @@ inline std::string dbl2str(double inDouble, unsigned int inWidth)
   if(inWidth > 1) lStringOS.precision(inWidth-1);
   lStringOS.setf(ostringstream::left);
   lStringOS.width(inWidth);
-  lStringOS << inDouble << std::flush;
+  if(isNaN(inDouble)) lStringOS << "nan" << std::flush;
+  else if(isInfinity(inDouble)) {
+    if(inDouble < 0.0) lStringOS << "-inf" << std::flush;
+    else lStringOS << "inf" << std::flush;
+  }
+  else lStringOS << inDouble << std::flush;
   std::string lString = lStringOS.str();
   if(lString.size() > inWidth) {
     std::string::size_type lPosE = lString.find('e', 0);
@@ -295,11 +312,33 @@ inline std::string dbl2str(double inDouble, unsigned int inWidth)
  *  \brief  Convert a std::string into a double.
  *  \param  inString String to convert into a double.
  *  \return Double containing the conversion of the string.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline double str2dbl(const std::string& inString)
 {
+  if(inString == "nan") {
+    double lZero(0.0);
+    return (lZero / lZero);
+  }
+  else if(inString == "inf") {
+#ifdef BEAGLE_HAVE_NUMERIC_LIMITS
+    if(std::numeric_limits<double>::has_infinity) {
+      return std::numeric_limits<double>::infinity();
+    }
+#endif // BEAGLE_HAVE_NUMERIC_LIMITS
+    double lZero(0.0);
+    return (1.0 / lZero);
+  }
+  else if(inString == "-inf") {
+#ifdef BEAGLE_HAVE_NUMERIC_LIMITS
+    if(std::numeric_limits<double>::has_infinity) {
+      return -std::numeric_limits<double>::infinity();
+    }
+#endif // BEAGLE_HAVE_NUMERIC_LIMITS
+    double lZero(0.0);
+    return (-1.0 / lZero);
+  }   
+
   std::istringstream lStringIS(inString);
   double lDouble;
   lStringIS >> lDouble;
@@ -308,10 +347,35 @@ inline double str2dbl(const std::string& inString)
 
 
 /*!
+ *  \brief Convert a integer to its ordinal form , i.e. 1 -> 1st, 22 -> 22nd.
+ *  \param inNumber Integer to convert.
+ *  \return Ordinal form of the number.
+ *  \author Matthew Walker
+ *  \author Christian Gagne
+ *  \ingroup Utils
+ */
+inline std::string uint2ordinal(unsigned int inNumber) {
+  std::string lSuffix = "th";
+  switch(inNumber % 10) {
+    case 1: {lSuffix = "st"; break;}
+    case 2: {lSuffix = "nd"; break;}
+    case 3: {lSuffix = "rd"; break;}
+  }
+  switch(inNumber % 100) {
+    case 11:
+    case 12:
+    case 13: {lSuffix = "th"; break;}
+  }
+  std::ostringstream outStream;
+  outStream << inNumber << lSuffix;
+  return outStream.str();
+}
+
+
+/*!
  *  \brief Wrap a string to fit a given line witdh.
  *  \param ioString String to wrap.
  *  \param inLineWidth Line width of the converted string.
- *  \ingroup OOF
  *  \ingroup Utils
  */
 inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
@@ -330,33 +394,6 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
   }
 }
 
-}
-
-
-/*!
- *  \brief Convert a integer to its ordinal form , i.e. 1 -> 1st, 22 -> 22nd.
- *  \param inNumber Integer to convert.
- *  \return Ordinal form of the number.
- *  \author Matthew Walker
- *  \author Christian Gagne
- *  \ingroup OOF
- *  \ingroup Utils
- */
-inline std::string uint2ordinal(unsigned int inNumber) {
-  std::string lSuffix = "th";
-  switch (inNumber%10) {
-    case 1: {lSuffix = "st"; break;}
-    case 2: {lSuffix = "nd"; break;}
-    case 3: {lSuffix = "rd"; break;}
-  }
-  switch (inNumber%100) {
-    case 11:
-    case 12:
-    case 13: {lSuffix = "th"; break;}
-  }
-  std::ostringstream outStream;
-  outStream << inNumber << lSuffix;
-  return outStream.str();
 }
 
 

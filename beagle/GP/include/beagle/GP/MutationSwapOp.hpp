@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/18 15:55:16 $
  */
 
 #ifndef Beagle_GP_MutationSwapOp_hpp
@@ -66,17 +72,20 @@ public:
   typedef ContainerT<MutationSwapOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationSwapOp(std::string inName="GP-MutationSwapOp");
+  explicit MutationSwapOp(std::string inMutationPbName="gp.mutswap.indpb",
+                          std::string inDistribPbName="gp.mutswap.distrpb",
+                          std::string inName="GP-MutationSwapOp");
   virtual ~MutationSwapOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-
+  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void writeContent(XMLStreamer& ioStreamer) const;
+  
 protected:
   Float::Handle mDistributionProba;  //!< Swap mutation distribution probability.
-  UInt::Handle  mNumberAttempts;     //!< Number of attempts to swap mutate an individual.
-  Bool::Handle  mConstrainedTree;    //!< Flag that indicate if the trees are constrained.
-
+  std::string   mDistribPbName;      //!< Swap mutation distribution prob. parameter name.
+  
 };
 
 }

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/04/27 00:16:41 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #include "beagle/Individual.hpp"
@@ -32,9 +38,10 @@
 #include "beagle/BadCastException.hpp"
 #include "beagle/IOException.hpp"
 #include "beagle/ObjectException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 #include "beagle/Fitness.hpp"
+#include "beagle/Context.hpp"
 
 using namespace Beagle;
 
@@ -56,7 +63,7 @@ Individual::Individual()
  */
 Individual::Individual(Fitness::Alloc::Handle  inFitnessAlloc,
                        Genotype::Alloc::Handle inGenotypeAlloc,
-                       unsigned int inN) :
+                       Individual::size_type inN) :
   Genotype::Bag(inGenotypeAlloc,inN),
   mFitnessAlloc(inFitnessAlloc),
   mFitness(castObjectT<Fitness*>(inFitnessAlloc->allocate()))
@@ -136,6 +143,7 @@ bool Individual::isEqual(const Object& inRightObj) const
  */
 bool Individual::isIdentical(const Individual& inRightIndividual) const
 {
+  if(isEqual(inRightIndividual) == false) return false;
   if(size() != inRightIndividual.size()) return false;
   for(unsigned int i=0; i<size(); ++i) {
     if((*this)[i]->isEqual(*inRightIndividual[i]) == false) return false;
@@ -160,42 +168,74 @@ bool Individual::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read an individual from a Beagle input stream.
- *  \param ioIS Input stream to read the individual from.
- *  \throw Beagle::IOException If reading from the stream problems occured.
+ *  \brief Reading an individual with method read is undefined. Use readWithContext instead.
  */
-void Individual::read(InputStream& ioIS)
+void Individual::read(XMLNode::Handle&)
 {
-  mFitness = castObjectT<Fitness*>(mFitnessAlloc->allocate());
-  ioIS.extractStartTag("Individual");
-  std::string lSizeGenoString;
-  bool lSizeGenoPresent = ioIS.extractAttribute("size", lSizeGenoString);
-  if(!lSizeGenoPresent) throw Beagle_IOExceptionM(ioIS,"Number of genotypes not specified!");
-  unsigned int lSizeGenoUInt = str2uint(lSizeGenoString);
-  resize(lSizeGenoUInt);
-  mFitness->read(ioIS);
-  for(unsigned int i=0; i<lSizeGenoUInt; ++i) (*this)[i]->read(ioIS);
-  ioIS.extractEndTag();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Individual");
 }
 
 
 /*!
- *  \brief Write an individual into a Beagle output stream.
- *  \param ioOS Output stream to write the individual into.
- *  \throw Beagle::IOException If writing into the stream problems occured.
+ *  \brief Read an individual from an XML node.
+ *  \param inNode XML node to read the individual from.
+ *  \param ioContext Evolutionary context to use to read the individual.
+ *  \throw Beagle::IOException If the format is not respected.
  */
-void Individual::write(OutputStream& ioOS) const
+void Individual::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
 {
-  ioOS.insertStartTag("Individual");
-  ioOS.insertAttribute("size", uint2str(size()));
-  if(mFitness!=NULL) mFitness->write(ioOS);
-  else {
-    ioOS.insertStartTag("Fitness");
-    ioOS.insertEndTag();   
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Individual"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Individual> expected!");
+
+  size_type lSize=0;
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Genotype")) ++lSize;
   }
-  for(unsigned int i=0; i<size(); ++i) {
-    (*this)[i]->write(ioOS);
+  if((getTypeAlloc()==NULL) && (lSize > size())) {
+    std::ostringstream lMessageOSS;
+    lMessageOSS << "Individual size (" << lSize << ") is bigger than the actual size (";
+    lMessageOSS << size() << "), and there is no type allocator for resizing!";
+    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
   }
-  ioOS.insertEndTag();
+  resize(lSize);
+
+  unsigned int lOldGenoIndex = ioContext.getGenotypeIndex();
+  Genotype::Handle lOldGenoHandle = ioContext.getGenotypeHandle();
+  size_type lIdx = 0;
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if(lChild->getType() == XMLNode::eTag) {
+      if(lChild->getTagName() == "Fitness") {
+        Beagle_NonNullPointerAssertM(mFitness);
+        mFitness->read(lChild);
+      }
+      else if(lChild->getTagName() == "Genotype") {
+        Beagle_NonNullPointerAssertM((*this)[lIdx]);
+        ioContext.setGenotypeHandle((*this)[lIdx]);
+        ioContext.setGenotypeIndex(lIdx);
+        (*this)[lIdx]->readWithContext(lChild, ioContext);
+        ++lIdx;
+      }
+    }
+  }
+  ioContext.setGenotypeHandle(lOldGenoHandle);
+  ioContext.setGenotypeIndex(lOldGenoIndex);
+}  
+
+
+/*!
+ *  \brief Write an individual into a XML streamer.
+ *  \param ioStreamer XML streamer to write the individual into.
+ */
+void Individual::write(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.openTag("Individual");
+  if(mFitness!=NULL) mFitness->write(ioStreamer);
+  for(size_type i=0; i<size(); ++i) {
+    Beagle_NonNullPointerAssertM((*this)[i]);
+    (*this)[i]->write(ioStreamer);
+  }
+  ioStreamer.closeTag();
 }
 

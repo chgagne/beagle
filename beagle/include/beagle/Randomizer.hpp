@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:58 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/09/18 15:55:21 $
  */
 
 #ifndef Beagle_Randomizer_hpp
@@ -74,32 +80,40 @@ public:
   /*!
    *  \brief Return an randomly generated integer in the range [0,inN).
    */
-  inline long operator()(long inN)
+  inline unsigned long operator()(unsigned long inN)
   {
     return rollInteger(0, inN-1);
   }
 
+  virtual void   initialize(System& ioSystem);
+  virtual void   postInit(System& ioSystem);
+          double rollGaussian(double inMu=0.0, double inSigma=1.0);
+  
   /*!
    *  \brief Initialize the randomizer state.
    *  \param inState Value of the state. If 0, set to seed value (if seed 0, set to timer value).
    */
-  virtual void initRandomizer(long inState) = 0;
+  virtual void initRandomizer(unsigned long inState) =0;
 
   /*!
-   *  \brief Generate a number following a uniform distribution in the interval [inLower,inUpper].
+   *  \brief Generate a integer following an uniform discrete distribution.
+   *  \param inLower Lower bound of the distribution.
+   *  \param inUpper Upper bound of the distribution.
+   *  \return Random number generated.
+   */
+  virtual unsigned long rollInteger(unsigned long inLower=0, unsigned long inUpper=ULONG_MAX) =0;
+  
+  /*!
+   *  \brief Generate a number following a uniform distribution in the interval [inLower,inUpper).
    *  \param inLower Lower bound of the uniform distribution.
    *  \param inUpper Upper bound of the uniform distribution.
    *  \return Random number generated.
    */
-  virtual double rollUniform(double inLower=0.0, double inUpper=1.0) = 0;
-
-  virtual void   initialize(System& ioSystem);
-          double rollGaussian(double inMu=0.0, double inSigma=1.0);
-          long   rollInteger(long inLower, long inUpper);
+  virtual double rollUniform(double inLower=0.0, double inUpper=1.0) =0;
 
 protected:
-  Long::Handle mSeed;   //!< Seed of the random number generator.
-  Long::Handle mState;  //!< Value of the state of the random number generator.
+  ULong::Handle mSeed;   //!< Seed of the random number generator.
+  ULong::Handle mState;  //!< Value of the state of the random number generator.
 
 };
 

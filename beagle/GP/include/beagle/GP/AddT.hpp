@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the templated class GP::AddT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2003/04/16 20:17:55 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/09/18 15:55:14 $
  */
 
 /*!
@@ -81,7 +87,7 @@ public:
   typedef ContainerT<AddT<T>,Primitive::Bag>
           Bag;
 
-  explicit AddT(std::string inName="+");
+  explicit AddT(std::string inName="ADD");
   virtual ~AddT() { }
 
   virtual std::string getArgType(unsigned int inN) const;
@@ -157,7 +163,7 @@ std::string Beagle::GP::AddT<T>::getReturnType() const
 template <class T>
 void Beagle::GP::AddT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
-  Double& lResult = castObjectT<Double&>(outResult);
+  T& lResult = castObjectT<T&>(outResult);
   get1stArgument(lResult, ioContext);
   T lArg2;
   get2ndArgument(lArg2, ioContext);

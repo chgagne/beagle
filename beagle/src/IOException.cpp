@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,57 +29,79 @@
  *  \brief  Implementation of class IOException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:53 $
+ *  $Revision: 1.10 $
+ *  $Date: 2003/09/18 15:55:24 $
  */
 
+#include "beagle/PointerT.hpp"
+#include "beagle/AllocatorT.hpp"
+#include "beagle/ContainerT.hpp" 
+#include "beagle/Tokenizer.hpp"
+#include "beagle/XMLNode.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 #include "beagle/IOException.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct the IOException using given values.
- *  \param inInputStream Reference to the input stream related to the exception.
  *  \param inMessage     Message explaining the exception.
  *  \param inFileName    Name of the file where the error state had been detected.
  *  \param inLineNumber  Line number in the filename.
  */
-IOException::IOException(const InputStream& inInputStream,
-                         std::string  inMessage,
+IOException::IOException(std::string  inMessage,
                          std::string  inFileName,
                          unsigned int inLineNumber) :
-  ObjectException(inInputStream,inMessage,inFileName,inLineNumber)
+  TargetedException(inMessage,inFileName,inLineNumber)
 { }
 
 
 /*!
  *  \brief Construct the IOException using given values.
- *  \param inOutputStream Reference to the output stream related to the exception.
- *  \param inMessage      Message explaining the exception.
- *  \param inFileName     Name of the file where the error state had been detected.
- *  \param inLineNumber   Line number in the filename.
+ *  \param inXMLNode     XML node in which the exception occured.
+ *  \param inMessage     Message explaining the exception.
+ *  \param inFileName    Name of the file where the error state had been detected.
+ *  \param inLineNumber  Line number in the filename.
  */
-IOException::IOException(const OutputStream& inOutputStream,
+IOException::IOException(const XMLNode& inXMLNode,
                          std::string  inMessage,
                          std::string  inFileName,
                          unsigned int inLineNumber) :
-  ObjectException(inOutputStream,inMessage,inFileName,inLineNumber)
-{ }
+  TargetedException("",inFileName,inLineNumber)
+{
+  std::ostringstream lOSS;
+  lOSS << "Error with XML node \"" << inXMLNode.getValue();
+  lOSS << "\": " << inMessage;
+  setMessage(lOSS.str());
+}
 
 
 /*!
- *  \brief Explain the exception throwed in the stream given.
- *  \param ioES Output C++ stream where the explanation about the exception is inserted.
+ *  \brief Construct the IOException using given values.
+ *  \param inXMLNode     XML node in which the exception occured.
+ *  \param inTokenizer   Reference to the tokenizer related to the exception.
+ *  \param inMessage     Message explaining the exception.
+ *  \param inFileName    Name of the file where the error state had been detected.
+ *  \param inLineNumber  Line number in the filename.
  */
-void IOException::explain(std::ostream& ioES) throw()
+IOException::IOException(const XMLNode& inXMLNode,
+                         const Tokenizer& inTokenizer,
+                         std::string  inMessage,
+                         std::string  inFileName,
+                         unsigned int inLineNumber) :
+  TargetedException("",inFileName,inLineNumber)
 {
-  TargetedException::explain(ioES);
-  ioES << "Beagle Stream RTTI name: " << getObjectTypeName() << std::endl;
-  ioES << "Beagle Stream reference counter value: " << getObjectRefCounter() << std::endl;
-  ioES << "Serialized Stream State: " << std::endl << getSerializedObject() << std::endl << std::flush;
+  std::ostringstream lOSS;
+  if(inTokenizer.getStreamName() != "") {
+    lOSS << "Error when reading file \"" << inTokenizer.getStreamName() << "\", at line ";
+  }
+  else {
+    lOSS << "Error when reading line ";
+  }
+  lOSS << inTokenizer.getLineNumber() << ", \"" << inXMLNode.getValue() << "\": " << inMessage;
+  setMessage(lOSS.str());
 }
 
 

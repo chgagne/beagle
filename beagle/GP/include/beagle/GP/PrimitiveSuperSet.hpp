@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/09/18 15:55:16 $
  */
 
 
@@ -73,8 +79,8 @@ public:
 
   virtual void initialize(GP::System& ioSystem);
   virtual void insert(PrimitiveSet::Handle inPrimitiveSet);
-  virtual void read(InputStream& ioIS);
-  virtual void write(OutputStream& ioOS) const;
+  virtual void read(XMLNode::Handle& inNode);
+  virtual void write(XMLStreamer& ioStreamer) const;
 
 };
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of castObjectT templated functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2003/04/16 20:17:59 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #ifndef Beagle_castObjectT_hpp
@@ -48,7 +54,6 @@ namespace Beagle {
  *  \param   inObject Object pointer to be casted.
  *  \return  Casted pointer to the object.
  *  \relates Beagle::Object
- *  \ingroup OOF
  *  \ingroup ObjPt
  *  \warning If RTTI is enabled and the typecast is invalid, the function return a NULL pointer.
  */
@@ -72,7 +77,6 @@ inline CastPointerType castObjectT(Beagle::Object* inObject)
  *  \param   inObject Object constant pointer to be casted.
  *  \return  Casted constant pointer to the object.
  *  \relates Beagle::Object
- *  \ingroup OOF
  *  \ingroup ObjPt
  *  \warning If RTTI is enabled and the typecast is invalid, the function return a NULL pointer.
  */
@@ -97,7 +101,6 @@ inline CastPointerType castObjectT(const Beagle::Object* inObject)
  *  \return  Casted reference to the object.
  *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  *  \relates Beagle::Object
- *  \ingroup OOF
  *  \ingroup ObjPt
  */
 template <class CastRefType>
@@ -133,7 +136,6 @@ inline CastRefType castObjectT(Beagle::Object& inObject)
  *  \return  Casted constant reference to the object.
  *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  *  \relates Beagle::Object
- *  \ingroup OOF
  *  \ingroup ObjPt
  */
 template <class CastConstRefType>
@@ -169,7 +171,6 @@ inline CastConstRefType castObjectT(const Beagle::Object& inObject)
  *  \return  Casted smart pointer to the object.
  *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  *  \relates Beagle::Object
- *  \ingroup OOF
  *  \ingroup ObjPt
  */
 template <class CastType>
@@ -205,7 +206,6 @@ inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
  *  \return  Casted constant smart pointer to the object.
  *  \throw   Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  *  \relates Beagle::Object
- *  \ingroup OOF
  *  \ingroup ObjPt
  */
 template <class CastType>

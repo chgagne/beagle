@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.26 $
+ *  $Date: 2003/09/18 15:55:16 $
  */
 
 /*!
@@ -81,6 +87,19 @@ public:
   explicit Primitive(unsigned int inNumberArguments, std::string inName);
   virtual ~Primitive() { }
 
+  virtual std::string  getArgType(unsigned int inN) const;
+          unsigned int getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const;
+  virtual std::string  getReturnType() const;
+  virtual void         getValue(Object& outValue);
+  virtual Handle       giveReference(GP::Context& ioContext);
+  virtual bool         isEqual(const Object& inRightObj) const;
+  virtual void         initialize(GP::System& ioSystem);
+  virtual void         read(XMLNode::Handle& inNode);
+  virtual void         setValue(const Object& inValue);
+  virtual bool         validate(GP::Context& ioContext) const;
+  virtual void         write(XMLStreamer& ioStreamer) const;
+  virtual void         writeContent(XMLStreamer& ioStreamer) const;
+    
   /*!
    *  \brief Execute the caracteristic primitive operation.
    *  \param outDatum Result of the execution.
@@ -105,20 +124,6 @@ public:
   {
     return mNumberArguments;
   }
-
-  virtual std::string  getArgType(unsigned int inN) const;
-  virtual std::string  getAttribute() const;
-          unsigned int getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const;
-  virtual std::string  getReturnType() const;
-  virtual void         getValue(Object& outValue);
-  virtual Handle       giveReference(GP::Context& ioContext);
-  virtual bool         isEqual(const Object& inRightObj) const;
-  virtual void         initialize(GP::System& ioSystem);
-  virtual void         read(InputStream& ioIS);
-  virtual void         setAttribute(std::string inAttribute);
-  virtual void         setValue(const Object& inValue);
-  virtual bool         validate(GP::Context& ioContext) const;
-  virtual void         write(OutputStream& ioOS) const;
 
 protected:
 

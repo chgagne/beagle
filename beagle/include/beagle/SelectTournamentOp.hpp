@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class SelectTournamentOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2003/04/16 20:17:58 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/09/18 15:55:22 $
  */
 
 #ifndef Beagle_SelectTournamentOp_hpp
@@ -64,11 +70,12 @@ public:
   typedef ContainerT<SelectTournamentOp,SelectionOp::Bag>
           Bag;
 
-  explicit SelectTournamentOp(std::string inName="SelectTournamentOp");
+  explicit SelectTournamentOp(std::string inReproProbaName="ec.repro.prob",
+                              std::string inName="SelectTournamentOp");
   virtual ~SelectTournamentOp() { }
 
   virtual void         initialize(System& ioSystem);
-  virtual unsigned int selectIndividual(Deme& ioDeme, Context& ioContext);
+  virtual unsigned int selectIndividual(Individual::Bag& ioPool, Context& ioContext);
 
 protected:
   UInt::Handle mNumberParticipants;  //!< Number of participants to each tournament.

@@ -1,10 +1,200 @@
 Open BEAGLE Change Log
 
+2.0.0:                                                          (24/09/2003)
+
+- LVSN contact address added in license comments of headers/sources     (CG)
+
+- Two new selection operators: SelectRouletteOp and SelectRandomOp      (CG)
+
+  Two new selection operators are added to Open BEAGLE: SelectRouletteOp
+  which is fitness proportional roulette selection, and SelectRandomOp
+  which is uniformly distributed random selection of individuals.
+
+- GP operators supporting constrained trees splitted                    (CG)
+
+  GP operators that supports constrained trees (crossover, mutation,
+  and initialization) have been splitted in two operators, with one simple
+  version not including constraints handling, and a second version, with
+  word "Constrained" added in their name, supporting topological
+  constraints.
+
+- Negative fitness values and higher precision statistics               (CG)
+
+  The classes associated to the fitness measures now support the
+  possibility to use negative fitness value. The statistics are computed
+  using double-precision arithmetics, which allow better precision and
+  limit the effect of overflows.
+
+- Initialization from file, without command-line arguments              (CG)
+
+  It is possible for the user to initialize the whole system directly from
+  a file, without having to give the command-line values (argc/argv of
+  main() routine).
+
+- Configuration files includes evolver structure                        (CG)
+
+  The configuration file (.conf file) now include in addition to the
+  parameters of the register, the possibility to set the configuration
+  of the evolver. The name of the parameters associated to the configuration
+  file have been changed to use the prefix "ec.conf" (i.e. configuration
+  file name: "ec.conf.file", configuration file dump: "ec.conf.dump").
+  The mechanism to read and write configuration has significantly changed.
+
+- Dynamic evolver configuration from XML files                          (CG)
+
+  Operator sets composing evolvers can now be written and read from file
+  directly. A new way of doing things imply that each usable operators
+  are putted into the evolver, are used to compose the operator sets
+  when read from file. The operators have also been modified to be setup
+  dynamically from files.
+
+- Modified operators to comply with breeder model                       (CG)
+
+  Several operators such crossover, mutation, selection, and evaluation
+  have been modified to be usable as breeder operators.
+
+- (Mu,Lambda) and (Mu+Lambda) replacement strategies                    (CG)
+
+  The (Mu,Lambda) and (Mu+Lambda) replacement strategies, common in
+  Evolution Strategy (ES), have been added to the framework. (Mu,Lambda)
+  replacement strategy proceed by generating a new-born set of Lambda
+  individuals from a parent population of Mu individuals (where Lambda >
+  Mu). The Mu best individuals of the new-born population is used to make
+  the next generation of individuals. The (Mu+Lambda) differs from the
+  previous one by choosing the Mu best individuals to compose the new
+  generation from both the populations of Lambda new-borns and Mu parents.
+
+- Breeders and replacement strategies                                   (CG)
+
+  Breeders and replacement strategies concepts have been added to the
+  framework. A breeder operator is an operator that can process individuals
+  instead of demes, allowing a finer control over the evolutionary algorithm.
+  Breeders are structured as trees to generate new-born individuals one at
+  the time. Replacement strategies are the root of the breeder tree, which
+  insert each newly generated individual in the population following a given
+  strategy. Two replacement strategies have been implemented: generational
+  and steady-state.
+
+- New exception class RunTimeException                                  (CG)
+
+  New exception class RunTimeException added. This class covers
+  miscellaneous exception cases related to run time value checking.
+  Changes in different places in the code to throw RunTimeException instead
+  of other Beagle exceptions.
+
+- Read parameter operator removed from standard evolvers                (CG)
+
+  The RegisterReadOp has been removed from the bootstrap and main-loop
+  operator set of the standard evolvers, but still remain available in the
+  EC framework.
+
+- Bug correction in minOf() and maxOf()                                 (CG)
+
+  Bug correction in minOf() and maxOf(), by testing of the function
+  arguments for being Not-a-Number.
+
+- Number of processed individuals added in context                      (CG)
+
+  Basic EC context now has four new members: number of individuals
+  processed (evaluated) in the actual deme for this generation, number of
+  individuals processed in the whole evolution, number of individuals
+  processed in the vivarium for this generation, and number of individuals
+  processed in the vivarium for the whole evolution.
+  
+- Changes in statistics mechanism                                       (CG)
+
+  Dynamic addition of statistical element is now possible. The statistics
+  computation for a deme is now done in statistics calculation operator
+  (no more in fitness class). Two new statistics calculation operator
+  added: StatsCalcFitnessSimple, and StatsCalcFitnessKozaOp.
+
+- File format changes                                                   (CG)
+
+  The file format has been changed, using the new XML I/O classes. Among
+  the changes, we note that file format is now completely XML standard
+  compliant, and that the GP trees are now written using a pure XML format.
+  
+- New XML reading/writing classes                                  (CG + MP)
+
+  The Open BEAGLE XML input and output classes as been changed for
+  Marc Parizeau's XML parser and streamer. Signature of method Object::read
+  and Object::write has been changed accordingly. This imply that every
+  Open BEAGLE object that can be read and written have been changed to use
+  new XML I/O mechanism.
+
+- Gray code decoding facilities for bit strings                         (CG)
+
+  A new decoding method has been added to the GA framework, to allow the
+  decoding of gray-coded bit string to floating-point vectors. The
+  maxfct example has been changed to use gray-coded strings instead of
+  binary-coded ones.
+
+- Mersenne twister random number generator                              (CG)
+
+  A better (and faster) random number generator is now used in the
+  framework: the mersenne twister. This number generator is now used
+  by default by the framework, and I advice people to use it instead of
+  the old one. The old random number generator, based on rand1 of
+  "Numerical recipes in C", is still available.
+  See http://www.math.keio.ac.jp/~matumoto/emt.html for details on the
+  mersenne twister.
+
+- Post-initialization hooks                                             (CG)
+
+  Post-initialization hooks method called "postInit" has been added to
+  different components (logger, register, randomizer, operators). These
+  hooks provide an entry to a mechanism that is call once, after the system
+  is initialized and the parameters read from the configuration file, but
+  before the evolution is started.
+
+- Changes in fitness classes                                            (CG)
+
+  Some minor changes in fitness classes, to take account of invalid fitness
+  measure in comparison methods, and to enable calculation of statistics
+  for empty demes.
+
+- Changes in Individual::isIdentical                                    (CG)
+
+  The Individual::isIdentical method now tests whether two individuals are
+  equals, in term of their fitness value, before comparing their structural
+  similarity. This change affect the individuals putted in the hall-of-fame
+  as now, two structurally identical individuals, but with a different
+  fitness value, will no more considered as identical.
+
+- New class HallOfFame, hall-of-fame in the vivarium                    (CG)
+
+  The hall-of-fame mechanisms, which is essentially to preserve the
+  best-of-run individuals into a persistent and evolution independent
+  container, is now encapsulated into class HallOfFame. An hall-of-fame
+  has been added to the vivarium. The hall-of-fame size parameter name has
+  been changed for "ec.hof.demesize" for each deme's hall-of-fame size, and
+  "ec.hof.vivasize" for the vivarium's hall-of-fame size. Default size
+  values are now 1 for the vivarium's hall-of-fame, and 0 for the deme's
+  one. The members of the hall-of-fame also includes their associated
+  generation number and deme index of the moment they were put in
+  the hall-of-fame.
+
+- New GP mutation operator: MutationSwapSubtreeOp                 (CG + HJJ)
+
+  New mutation operator added to the GP framework: MutationSwapSubtreeOp.
+  This mutation operator implement a kind of self-crossover operation,
+  where two subtrees of the same individual are exchanged. Two types of
+  swap subtree mutation are possible: external subtree mutation, using two
+  exclusive subtrees, and internal subtree mutation, where one of the
+  swapped subtree is within the other. In the later case, three mutation
+  points are used. (In collaboration with Jianjun Hu)
+
+- Bug fix in method Deme::updateHallOfFame                              (CG)
+
+  Hall-of-fame was not correctly updated when HOF size is > 1.
+  (Thanks to Jianjun Hu)
+  
+
 1.1.1:                                                          (28/05/2003)
 
 - Ordinal numbers correctly displayed.                             (MW + CG)
 
-  Ordinal numbers (1st, 2nd, 27th, etc.) are now correctly outputed in logs
+  Ordinal numbers (1st, 2nd, 27th, etc.) are now correctly outputted in logs
   using new function uint2ordinal. (Thanks to Matthew Walker)
 
 - Minor correction to compile with MS Visual C++ .NET 2003 (7.1).       (CG)

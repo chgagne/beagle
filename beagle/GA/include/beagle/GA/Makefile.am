@@ -4,8 +4,7 @@ BitString.hpp \
 CrossoverOp.hpp \
 Deme.hpp \
 EvaluationOp.hpp \
-EvolverGenerational.hpp \
-EvolverSteadyState.hpp \
+Evolver.hpp \
 Individual.hpp \
 InitializationOp.hpp \
 MutationOp.hpp \

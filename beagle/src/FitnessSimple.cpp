@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,11 +29,12 @@
  *  \brief  Source code of class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.31 $
- *  $Date: 2003/04/27 00:16:41 $
+ *  $Revision: 1.40 $
+ *  $Date: 2003/09/18 15:55:24 $
  */
 
 #include <cmath>
+#include <cfloat>
 #include <algorithm>
 
 #include "beagle/config.hpp"
@@ -38,8 +45,8 @@
 #include "beagle/Context.hpp"
 #include "beagle/castObjectT.hpp"
 #include "beagle/IsLessPointerPredicate.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -64,48 +71,6 @@ FitnessSimple::FitnessSimple(float inFitness) :
 
 
 /*!
- *  \brief Calculate statistics of a given deme.
- *  \param ioDeme Deme to evalute the statistics.
- *  \param ioContext Context of the evolution.
- */
-void FitnessSimple::calculateStats(Deme& ioDeme, Context& ioContext) const
-{
-  Beagle_AssertM(ioDeme.size() > 0);
-
-  const FitnessSimple::Handle lFirstIndivFitness =
-    castHandleT<FitnessSimple>(ioDeme[0]->getFitness());
-  double lSum = (double)lFirstIndivFitness->getValue();
-  double lPow2Sum = pow2Of<double>((double)lFirstIndivFitness->getValue());
-  float  lMax = lFirstIndivFitness->getValue();
-  float  lMin = lFirstIndivFitness->getValue();
-  for(unsigned int i=1; i<ioDeme.size(); i++) {
-    const FitnessSimple::Handle lIndivFitness =
-      castHandleT<FitnessSimple>(ioDeme[i]->getFitness());
-    lSum     += (double)lIndivFitness->getValue();
-    lPow2Sum += pow2Of<double>((double)lIndivFitness->getValue());
-    lMax     = maxOf<float>(lMax, lIndivFitness->getValue());
-    lMin     = minOf<float>(lMin, lIndivFitness->getValue());
-  }
-
-  float lAverage  = (float)lSum / ioDeme.size();
-  float lStdError = (float)(lPow2Sum - (pow2Of<double>(lSum)/ioDeme.size())) / (ioDeme.size()-1);
-  lStdError       = sqrt(lStdError);
-
-  Stats& lStats = *ioDeme.getStats();
-  lStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
-                             ioContext.getGeneration(),
-                             ioDeme.size(),
-                             true);
-  lStats.resize(1);
-  lStats.back().mId  = "fitness";
-  lStats.back().mAvg = lAverage;
-  lStats.back().mStd = lStdError;
-  lStats.back().mMax = lMax;
-  lStats.back().mMin = lMin;
-}
-
-
-/*!
  *  \brief Test equality of two simple fitness measure.
  *  \param inRightObj Right measure to compare.
  *  \return True if the fitness are equal, false if not.
@@ -113,6 +78,8 @@ void FitnessSimple::calculateStats(Deme& ioDeme, Context& ioContext) const
 bool FitnessSimple::isEqual(const Object& inRightObj) const
 {
   const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightObj);
+  if(isValid() != lRightFitness.isValid()) return false;
+  if((isValid()==false) && (lRightFitness.isValid()==false)) return true;
   return mFitness == lRightFitness.mFitness;
 }
 
@@ -125,24 +92,31 @@ bool FitnessSimple::isEqual(const Object& inRightObj) const
 bool FitnessSimple::isLess(const Object& inRightObj) const
 {
   const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightObj);
+  if(isValid() != lRightFitness.isValid()) return false;
+  if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
   return mFitness < lRightFitness.mFitness;
 }
 
 
 /*!
- *  \brief Read a simple fitness from a Beagle input stream.
- *  \param ioIS Stream to use to read the fitness value.
+ *  \brief Read a simple fitness from a XML node.
+ *  \param inNode XML  to use to read the fitness value.
  */
-void FitnessSimple::read(InputStream& ioIS)
+void FitnessSimple::read(XMLNode::Handle& inNode)
 {
-  ioIS.extractStartTag("Fitness");
-  std::string lTypeStr;
-  bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
-  if(lTypePresent==false) throw Beagle_IOExceptionM(ioIS, "Fitness type attribute is not present!");
-  if(lTypeStr != "simple")
-    throw Beagle_IOExceptionM(ioIS, "FitnessSimple: Type of fitness mismatch!");
-  ioIS >> mFitness;
-  ioIS.extractEndTag();
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Fitness"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <Fitness> expected!");
+
+  std::string lType = inNode->getTagAttribute("type");
+  if(lType != "simple")
+    throw Beagle_IOExceptionNodeM((*inNode), "fitness type mismatch!");
+  
+  XMLNode::Handle lChild = inNode->getFirstChild();
+  if(lChild == NULL)
+    throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
+  if(lChild->getType() != XMLNode::eString)
+    throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
+  mFitness = str2dbl(lChild->getValue());
 }
 
 
@@ -152,21 +126,21 @@ void FitnessSimple::read(InputStream& ioIS)
  */
 void FitnessSimple::setValue(float inFitness)
 {
-  if(isFinite(inFitness) && (inFitness > 0.)) mFitness = inFitness;
-  else mFitness = 0.;
+  if(isFinite(inFitness)) mFitness = inFitness;
+  else mFitness = FLT_MIN;
   setValid();
 }
 
 
 /*!
- *  \brief Write a simple fitness into a Beagle output stream.
- *  \param ioOS Stream to use to write the fitness value.
+ *  \brief Write a simple fitness into an XML streamer.
+ *  \param ioStreamer Streamer to use to write the fitness value.
  */
-void FitnessSimple::write(OutputStream& ioOS) const
+void FitnessSimple::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("Fitness");
-  ioOS.insertAttribute("type", "simple");
-  ioOS << mFitness;
-  ioOS.insertEndTag();
+  ioStreamer.openTag("Fitness");
+  ioStreamer.insertAttribute("type", "simple");
+  ioStreamer.insertFloat(mFitness);
+  ioStreamer.closeTag(false);
 }
 

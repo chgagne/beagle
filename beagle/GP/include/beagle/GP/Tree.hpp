@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2003/04/16 20:17:56 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/09/18 15:55:17 $
  */
 
 #ifndef Beagle_GP_Tree_hpp
@@ -86,18 +92,17 @@ public:
           unsigned int getTreeDepth(unsigned int inNodeIndex=0) const;
           void         interpret(GP::Datum& outResult, GP::Context& ioContext);
   virtual bool         isEqual(const Object& inRightObj) const;
-  virtual void         read(InputStream& ioIS);
-  virtual void         readWithContext(InputStream& ioIS, GP::Context& ioContext);
+  virtual void         readWithContext(XMLNode::Handle& inNode, Beagle::Context& ioContext);
           void         setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext) const;
           bool         validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext) const;
-  virtual void         write(OutputStream& ioOS) const;
+  virtual void         write(XMLStreamer& ioStreamer) const;
+          void         writeIndented(XMLStreamer& ioStreamer) const;
 
 protected:
-  unsigned int readSubTree(const std::string& inStr, unsigned int& ioStrN,
-                           unsigned int inN, GP::Context& ioContext);
-  unsigned int readTree(const std::string& inStr, GP::Context& ioContext);
-  unsigned int writeSubTree(std::string& ioStr, unsigned int inN) const;
-  unsigned int writeTree(std::string& ioStr) const;
+  unsigned int readSubTree(XMLNode::Handle& inNode, GP::Context& ioContext);
+  unsigned int writeSubTree(XMLStreamer& ioStreamer,
+                            unsigned int inN,
+                            bool inIndent=false) const;
 
 };
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,15 +29,15 @@
  *  \brief  Implementation of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2003/03/19 21:21:50 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/09/18 15:55:19 $
  */
 
 #include "beagle/GP/PrimitiveSuperSet.hpp"
 #include "beagle/GP/PrimitiveSet.hpp"
 #include "beagle/GP/System.hpp"
-#include "beagle/InputStream.hpp"
-#include "beagle/OutputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -56,29 +62,30 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet)
 
 /*!
  *  \brief Read a primitive super set from a Beagle XML stream.
- *  \param ioIS Input stream to read the super set from.
+ *  \param inNode XML node used to read the super set from.
  *  \throw Beagle::IOException If size atribute not present.
  */
-void GP::PrimitiveSuperSet::read(InputStream& ioIS)
+void GP::PrimitiveSuperSet::read(XMLNode::Handle& inNode)
 {
-  ioIS.extractStartTag("PrimitiveSuperSet");
-  std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
-  if(lSizePresent == false) throw IOException(ioIS, "Size attribute of primitive set not present!");
-  resize(str2uint(lSizeStr));
-  for(unsigned int i=0; i<size(); i++) (*this)[i]->read(ioIS);
-  ioIS.extractEndTag();
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "PrimitiveSuperSet"))
+    throw Beagle_IOExceptionNodeM((*inNode), "tag <PrimitiveSuperSet> expected!");
+  size_type lPSIndex = 0;
+  for(XMLNode::Handle lChild=inNode->getFirstChild();
+      lChild != NULL; lChild=lChild->getNextSibling()) {
+    if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="PrimitiveSet")) {
+      (*this)[lPSIndex++]->read(lChild);
+    }
+  }
 }
 
 
 /*!
  *  \brief Write a primitive super set into a Beagle XML stream.
- *  \param ioOS XMl stream to write the super set into.
+ *  \param ioStreamer XMl streamer to write the super set into.
  */
-void GP::PrimitiveSuperSet::write(OutputStream& ioOS) const
+void GP::PrimitiveSuperSet::write(XMLStreamer& ioStreamer) const
 {
-  ioOS.insertStartTag("PrimitiveSuperSet");
-  ioOS.insertAttribute("size", uint2str(size()));
-  for(unsigned int i=0; i<size(); i++) (*this)[i]->write(ioOS);
-  ioOS.insertEndTag();
+  ioStreamer.openTag("PrimitiveSuperSet");
+  for(size_type i=0; i<size(); i++) (*this)[i]->write(ioStreamer);
+  ioStreamer.closeTag();
 }

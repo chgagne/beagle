@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2003/04/24 20:35:09 $
+ *  $Revision: 1.22 $
+ *  $Date: 2003/09/18 15:55:22 $
  */
 
 #ifndef Beagle_StatsCalculateOp_hpp
@@ -74,11 +80,23 @@ public:
   explicit StatsCalculateOp(std::string inName="StatsCalculateOp");
   virtual ~StatsCalculateOp() { }
 
+  /*!
+   *  \brief  Calculate statistics of a given deme.
+   *  \param  outStats Computed stats of the deme.
+   *  \param  ioDeme Deme to evaluate the statistics.
+   *  \param  ioContext Context of the evolution.
+   *  \return Handle to the generational statistics of the given deme.
+   */  
+  virtual void calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const =0;
+  
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
-  virtual void calculateStats(Vivarium& ioVivarium, Context& ioContext) const;
-                                      
+  virtual void calculateStatsVivarium(Stats& outStats,
+                                      Vivarium& ioVivarium,
+                                      Context& ioContext) const;
+
 protected:
+
   IntegerVector::Handle  mPopSize;     //!< Population size for the evolution.
    
 };

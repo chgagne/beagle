@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the templated class GP::EphemeralT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2003/04/30 13:57:49 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/09/18 15:55:15 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -39,8 +45,8 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
-#include "beagle/PipedInputStream.hpp"
-#include "beagle/PipedOutputStream.hpp"
+#include "beagle/XMLParser.hpp"
+#include "beagle/XMLStreamer.hpp"
 #include "beagle/GP/Primitive.hpp"
 #include "beagle/GP/PrimitiveInline.hpp"
 #include "beagle/GP/Context.hpp"
@@ -88,13 +94,13 @@ public:
    */
   virtual GP::Primitive::Handle generate(std::string inName, GP::Context& ioContext) =0;
 
-  virtual std::string           getAttribute() const;
   virtual std::string           getReturnType() const;
   virtual void                  getValue(Object& outValue);
   virtual GP::Primitive::Handle giveReference(GP::Context& ioContext);
   virtual void                  execute(GP::Datum& outResult, GP::Context& ioContext);
-  virtual void                  setAttribute(std::string inAttribute);
+  virtual void                  read(XMLNode::Handle& inNode);
   virtual void                  setValue(const Object& inValue);
+  virtual void                  writeContent(XMLStreamer& ioStreamer) const;
 
 protected:
   typename T::Handle mValue;     //!< Value of the ephemeral.
@@ -115,22 +121,6 @@ Beagle::GP::EphemeralT<T>::EphemeralT(typename T::Handle inValue, std::string in
   Beagle::GP::Primitive(0, inName),
   mValue(inValue)
 { }
-
-
-/*!
- *  \brief Get the attribute, in this case the ephemeral constant value.
- *  \return Serialized ephemeral constant value, empty string if there is no value.
- */
-template <class T>
-std::string Beagle::GP::EphemeralT<T>::getAttribute() const
-{
-  if(mValue == NULL) return "";
-  std::ostringstream lStringOS;
-  PipedOutputStream lPipedOS(lStringOS, false);
-  mValue->write(lPipedOS);
-  lPipedOS.close();
-  return lStringOS.str();
-}
 
 
 /*!
@@ -176,6 +166,7 @@ Beagle::GP::EphemeralT<T>::giveReference(Beagle::GP::Context& ioContext)
   return this;
 }
 
+
 /*!
  *  \brief Execute the ephemeral constant operation by copying the value.
  *  \param outResult Result of the execution, the value of the constant.
@@ -192,22 +183,33 @@ void Beagle::GP::EphemeralT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP
 
 
 /*!
- *  \brief Set the attribute, in this case the ephemeral constant value.
- *  \param inAttribute Serialized ephemeral constant value.
- *  \throw InternalException If the constant value is missing.
+ *  \brief Read ephemeral constant from XML node.
+ *  \param inNode XML node to read the ephemeral from.
+ *  \throw Beagle::IOException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::setAttribute(std::string inAttribute)
+void Beagle::GP::EphemeralT<T>::read(Beagle::XMLNode::Handle& inNode)
 {
-  if(mValue == NULL ) {
-    if(inAttribute.empty()) return;
-    else throw Beagle_InternalExceptionM(
-     "Could not read the attribute as the constant value is missing!");
+  if(inNode->getType() != XMLNode::eTag)
+    throw Beagle_IOExceptionNodeM(*inNode, "tag expected!");
+
+  if(inNode->getTagName() != getName()) {
+    std::ostringstream lOSS;
+    lOSS << "tag <" << getName() << "> expected, but ";
+    lOSS << "got tag <" << inNode->getTagName() << "> instead!";
+    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
   }
-  std::istringstream lStringIS(inAttribute);
-  PipedInputStream lPipedIS(lStringIS);
-  mValue->read(lPipedIS);
-  lPipedIS.close();
+
+  if(mValue != NULL) {
+    std::string lValue = inNode->getTagAttribute("value");
+    if(lValue.empty())
+      throw Beagle_IOExceptionNodeM(*inNode, "value of ephemeral constant expected!");
+    std::istringstream lISS(lValue);
+    XMLParser lParser;
+    lParser.parse(lISS);
+    XMLNode::Handle lRootNode = lParser.getRootNode();
+    mValue->read(lRootNode);
+  }
 }
 
 
@@ -222,6 +224,22 @@ void Beagle::GP::EphemeralT<T>::setValue(const Beagle::Object& inValue)
   if(!mValue) throw Beagle_InternalExceptionM("Could not execute as the constant value is missing!");
   const T& lValueT = castObjectT<const T&>(inValue);
   *mValue = lValueT;
+}
+
+
+/*!
+ *  \brief Write the value of the ephemeral constant.
+ *  \param ioStreamer XML streamer to write content of ephemeral constant.
+ */
+template <class T>
+void Beagle::GP::EphemeralT<T>::writeContent(Beagle::XMLStreamer& ioStreamer) const
+{
+  if(mValue != NULL) {
+    std::ostringstream lOSS;
+    XMLStreamer lStreamer2(lOSS);
+    mValue->write(lStreamer2);
+    ioStreamer.insertAttribute("value", lOSS.str());
+  }
 }
 
 

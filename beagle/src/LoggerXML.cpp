@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Implementation of class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2003/04/29 19:26:51 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/09/18 20:23:38 $
  */
    
 #include <iomanip>
@@ -35,7 +41,7 @@
 #include "beagle/LoggerXML.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Register.hpp" 
-#include "beagle/PipedOutputStream.hpp"
+#include "beagle/XMLStreamer.hpp"
 
 using namespace Beagle;
 
@@ -49,24 +55,11 @@ LoggerXML::LoggerXML() :
 
 
 /*!
- *  \brief Copy construct a logger.
- *  \param inLoggerXML Logger to copy.
+ *  \brief Copy construct a LoggerXML is undefined.
  */
-LoggerXML::LoggerXML(const LoggerXML& inLoggerXML) :
-  Logger(inLoggerXML),
-  mLogFileName(inLoggerXML.mLogFileName),
-  mConsoleEnabled(inLoggerXML.mConsoleEnabled),
-  mShowLevel(inLoggerXML.mShowLevel),
-  mShowType(inLoggerXML.mShowType),
-  mShowClass(inLoggerXML.mShowClass),
-  mActualFileName(inLoggerXML.mActualFileName),
-  mLogOutStream(NULL)
+LoggerXML::LoggerXML(const LoggerXML& inLoggerXML)
 {
-  if(inLoggerXML.mLogOutStream) {
-    if((mLogFileName != NULL) && (mLogFileName->getWrappedValue().empty() == false)) {
-      mLogOutStream = new std::ofstream(mLogFileName->getWrappedValue().c_str());
-    }
-  }
+  throw Beagle_UndefinedMethodInternalExceptionM("LoggerXML(const LoggerXML&)", "LoggerXML");
 }
 
 
@@ -75,6 +68,18 @@ LoggerXML::LoggerXML(const LoggerXML& inLoggerXML) :
  */
 LoggerXML::~LoggerXML()
 {
+  if(mStreamerFile != NULL) {
+    mStreamerFile->closeTag();
+    mStreamerFile->closeTag();
+    *mLogOutStream << std::endl;
+    mStreamerFile = NULL;
+  }
+  if(mStreamerConsole != NULL) {
+    mStreamerConsole->closeTag();
+    mStreamerConsole->closeTag();
+    std::cout << std::endl;
+    mStreamerConsole = NULL;
+  }
   if(mLogOutStream) {
     mLogOutStream->close();
     delete mLogOutStream;
@@ -84,29 +89,11 @@ LoggerXML::~LoggerXML()
 
 
 /*!
- *  \brief Copy operator.
- *  \param inLoggerXML Logger to copy into actual logger.
- *  \return Reference to the actual logger.
+ *  \brief Copy a LoggerXML is undefined.
  */
 LoggerXML& LoggerXML::operator=(const LoggerXML& inLoggerXML)
 {
-  if(this == &inLoggerXML) return *this;
-  Logger::operator=(inLoggerXML);
-  mLogFileName    = inLoggerXML.mLogFileName;
-  mConsoleEnabled = inLoggerXML.mConsoleEnabled;
-  mShowLevel      = inLoggerXML.mShowLevel;
-  mShowType       = inLoggerXML.mShowType;
-  mShowClass      = inLoggerXML.mShowClass;
-  mActualFileName = inLoggerXML.mActualFileName;
-  if(mLogOutStream) {
-    mLogOutStream->close();
-    delete mLogOutStream;
-    mLogOutStream = NULL;
-  }
-  if((mLogFileName != false) && (mLogFileName->getWrappedValue().empty() == false)) {
-    mLogOutStream = new std::ofstream(mLogFileName->getWrappedValue().c_str());
-  }
-  return *this;
+  throw Beagle_UndefinedMethodInternalExceptionM("operator=","LoggerXML");
 }
 
 
@@ -205,36 +192,55 @@ void LoggerXML::outputMessage(unsigned int inLevel,
 {
   if(mActualFileName != mLogFileName->getWrappedValue()) {
     mActualFileName = mLogFileName->getWrappedValue();
+    if(mStreamerFile != NULL) {
+      mStreamerFile->closeTag();
+      mStreamerFile->closeTag();
+      *mLogOutStream << std::endl;
+      mStreamerFile = NULL;     
+    }
     if(mLogOutStream) {
       mLogOutStream->close();
       delete mLogOutStream;
+      mLogOutStream = NULL;
     }
-    mLogOutStream = NULL;
     if(mLogFileName->getWrappedValue().empty() == false) {
       mLogOutStream = new std::ofstream(mLogFileName->getWrappedValue().c_str());
+      mStreamerFile = new XMLStreamer(*mLogOutStream);
+      mStreamerFile->insertHeader();
+      mStreamerFile->openTag("Beagle");
+      mStreamerFile->insertAttribute("version", BEAGLE_VERSION); 
+      mStreamerFile->openTag("Logger");
     }
   }
-
-  if(mLogOutStream) {
-    PipedOutputStream lPipedOS(*mLogOutStream);
-    lPipedOS.insertStartTag("Log");
-    if(mShowLevel->getWrappedValue()) lPipedOS.insertAttribute("level", uint2str(inLevel));
-    if(mShowType->getWrappedValue())  lPipedOS.insertAttribute("type",  inType);
-    if(mShowClass->getWrappedValue()) lPipedOS.insertAttribute("class", inClass);
-    lPipedOS << inMessage;
-    lPipedOS.insertEndTag();
-    lPipedOS.close();
+  if(mStreamerFile != NULL) {
+    mStreamerFile->openTag("Log");
+    if(mShowLevel->getWrappedValue()) mStreamerFile->insertAttribute("level", uint2str(inLevel));
+    if(mShowType->getWrappedValue())  mStreamerFile->insertAttribute("type",  inType);
+    if(mShowClass->getWrappedValue()) mStreamerFile->insertAttribute("class", inClass);
+    mStreamerFile->insertString(inMessage);
+    mStreamerFile->closeTag(false);
   }
-
+  
   if(mConsoleEnabled->getWrappedValue()) {
-    PipedOutputStream lPipedConsole(std::cout);
-    lPipedConsole.insertStartTag("Log");
-    if(mShowLevel->getWrappedValue()) lPipedConsole.insertAttribute("level", uint2str(inLevel));
-    if(mShowType->getWrappedValue())  lPipedConsole.insertAttribute("type",  inType);
-    if(mShowClass->getWrappedValue()) lPipedConsole.insertAttribute("class", inClass);
-    lPipedConsole << inMessage;
-    lPipedConsole.insertEndTag();
-    lPipedConsole.close();
+    if(mStreamerConsole == NULL) {
+      mStreamerConsole = new XMLStreamer(std::cout);
+      mStreamerConsole->insertHeader();
+      mStreamerConsole->openTag("Beagle");
+      mStreamerConsole->insertAttribute("version", BEAGLE_VERSION); 
+      mStreamerConsole->openTag("Logger");
+    }
+    mStreamerConsole->openTag("Log");
+    if(mShowLevel->getWrappedValue()) mStreamerConsole->insertAttribute("level", uint2str(inLevel));
+    if(mShowType->getWrappedValue())  mStreamerConsole->insertAttribute("type",  inType);
+    if(mShowClass->getWrappedValue()) mStreamerConsole->insertAttribute("class", inClass);
+    mStreamerConsole->insertString(inMessage);
+    mStreamerConsole->closeTag(false);
+  }
+  else if(mStreamerConsole != NULL) {
+    mStreamerConsole->closeTag();
+    mStreamerConsole->closeTag();
+    std::cout << std::endl;
+    mStreamerConsole = NULL;
   }
 }
 
@@ -253,36 +259,55 @@ void LoggerXML::outputObject(unsigned int inLevel,
 {
   if(mActualFileName != mLogFileName->getWrappedValue()) {
     mActualFileName = mLogFileName->getWrappedValue();
+    if(mStreamerFile != NULL) {
+      mStreamerFile->closeTag();
+      mStreamerFile->closeTag();
+      *mLogOutStream << std::endl;
+      mStreamerFile = NULL;
+    }
     if(mLogOutStream) {
       mLogOutStream->close();
       delete mLogOutStream;
+      mLogOutStream = NULL;
     }
-    mLogOutStream = NULL;
     if(mLogFileName->getWrappedValue().empty() == false) {
       mLogOutStream = new std::ofstream(mLogFileName->getWrappedValue().c_str());
+      mStreamerFile = new XMLStreamer(*mLogOutStream);
+      mStreamerFile->insertHeader();
+      mStreamerFile->openTag("Beagle");
+      mStreamerFile->insertAttribute("version", BEAGLE_VERSION); 
+      mStreamerFile->openTag("Logger");
     }
   }
-
-  if(mLogOutStream) {
-    PipedOutputStream lPipedOS(*mLogOutStream);
-    lPipedOS.insertStartTag("Log");
-    if(mShowLevel->getWrappedValue()) lPipedOS.insertAttribute("level", uint2str(inLevel));
-    if(mShowType->getWrappedValue())  lPipedOS.insertAttribute("type",  inType);
-    if(mShowClass->getWrappedValue()) lPipedOS.insertAttribute("class", inClass);
-    lPipedOS << inObject;
-    lPipedOS.insertEndTag();
-    lPipedOS.close();
+  if(mStreamerFile != NULL) {
+    mStreamerFile->openTag("Log");
+    if(mShowLevel->getWrappedValue()) mStreamerFile->insertAttribute("level", uint2str(inLevel));
+    if(mShowType->getWrappedValue())  mStreamerFile->insertAttribute("type",  inType);
+    if(mShowClass->getWrappedValue()) mStreamerFile->insertAttribute("class", inClass);
+    inObject.write(*mStreamerFile);
+    mStreamerFile->closeTag();
   }
 
   if(mConsoleEnabled->getWrappedValue()) {
-    PipedOutputStream lPipedConsole(std::cout);
-    lPipedConsole.insertStartTag("Log");
-    if(mShowLevel->getWrappedValue()) lPipedConsole.insertAttribute("level", uint2str(inLevel));
-    if(mShowType->getWrappedValue())  lPipedConsole.insertAttribute("type",  inType);
-    if(mShowClass->getWrappedValue()) lPipedConsole.insertAttribute("class", inClass);
-    lPipedConsole << inObject;
-    lPipedConsole.insertEndTag();
-    lPipedConsole.close();
+    if(mStreamerConsole == NULL) {
+      mStreamerConsole = new XMLStreamer(std::cout);
+      mStreamerConsole->insertHeader();
+      mStreamerConsole->openTag("Beagle");
+      mStreamerConsole->insertAttribute("version", BEAGLE_VERSION);  
+      mStreamerConsole->openTag("Logger");
+    }
+    mStreamerConsole->openTag("Log");
+    if(mShowLevel->getWrappedValue()) mStreamerConsole->insertAttribute("level", uint2str(inLevel));
+    if(mShowType->getWrappedValue())  mStreamerConsole->insertAttribute("type",  inType);
+    if(mShowClass->getWrappedValue()) mStreamerConsole->insertAttribute("class", inClass);
+    inObject.write(*mStreamerConsole);
+    mStreamerConsole->closeTag();
+  }
+  else if(mStreamerConsole != NULL) {
+    mStreamerConsole->closeTag();
+    mStreamerConsole->closeTag();
+    std::cout << std::endl;
+    mStreamerConsole = NULL;
   }
 }
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Source code of class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.32 $
- *  $Date: 2003/05/28 14:15:36 $
+ *  $Revision: 1.35 $
+ *  $Date: 2003/09/18 15:55:18 $
  */
 
 #include <algorithm>
@@ -37,19 +43,18 @@
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/System.hpp"
 #include "beagle/GP/Individual.hpp"
-#include "beagle/ValidationException.hpp"
 
 using namespace Beagle;
 
 
 /*!
  *  \brief Construct a GP shrink mutation operator.
+ *  \param inMutationPbName Mutation shrink probability.
  *  \param inName Name of the operator.
  */
-GP::MutationShrinkOp::MutationShrinkOp(std::string inName) :
-  Beagle::MutationOp(inName),
-  mNumberAttempts(NULL),
-  mConstrainedTree(NULL)
+GP::MutationShrinkOp::MutationShrinkOp(std::string inMutationPbName,
+                                       std::string inName) :
+  Beagle::MutationOp(inMutationPbName, inName)
 { }
 
 
@@ -60,12 +65,12 @@ GP::MutationShrinkOp::MutationShrinkOp(std::string inName) :
 void GP::MutationShrinkOp::initialize(Beagle::System& ioSystem)
 {
   Beagle::MutationOp::initialize(ioSystem);
-  if(ioSystem.getRegister().isRegistered("ec.mut.prob")) {
-    ioSystem.getRegister().deleteEntry("ec.mut.prob");
+  if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
+    ioSystem.getRegister().deleteEntry(mMutationPbName);
   }
 
-  if(ioSystem.getRegister().isRegistered("gp.mutshrink.indpb")) {
-    mMutationProba = castHandleT<Float>(ioSystem.getRegister()["gp.mutshrink.indpb"]);
+  if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
+    mMutationProba = castHandleT<Float>(ioSystem.getRegister()[mMutationPbName]);
   } else {
     mMutationProba = new Float(float(0.05));
     std::string lLongDescrip = "Shrink mutation probability for an individual. ";
@@ -78,38 +83,7 @@ void GP::MutationShrinkOp::initialize(Beagle::System& ioSystem)
       "0.05",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("gp.mutshrink.indpb", mMutationProba, lProbaDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("gp.try")) {
-    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
-  } else {
-    mNumberAttempts = new UInt(2);
-    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
-    lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
-    lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
-    Register::Description lDescription(
-      "Max number of attempts",
-      "UInt",
-      "2",
-      lLongDescrip
-    );
-    ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("gp.stronglytyped")) {
-    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.stronglytyped"]);
-  } else {
-    mConstrainedTree = new Bool(false);
-    std::string lLongDescription = "Flag indicates whether topologically constrained trees are used. ";
-    lLongDescription += "Set this flag to true when using strongly-typed GP.";
-    Register::Description lDescription(
-      "Constrained tree flag",
-      "Bool",
-      "false",
-      lLongDescription
-    );
-    ioSystem.getRegister().addEntry("gp.stronglytyped", mConstrainedTree, lDescription);
+    ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lProbaDescription);
   }
 }
 
@@ -124,9 +98,6 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
 {
   GP::Individual& lIndividual  = castObjectT<GP::Individual&>(ioIndividual);
   GP::Context& lContext        = castObjectT<GP::Context&>(ioContext);
-  unsigned int lNumberAttempts = mNumberAttempts->getWrappedValue();
-  bool lConstrainedTree        = mConstrainedTree->getWrappedValue();
-  bool lMutationDone           = false;
   
   unsigned int lNbNodes = 0;
   for(unsigned int i=0; i<lIndividual.size(); i++) lNbNodes += lIndividual[i]->size();
@@ -151,112 +122,54 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
   );
            
   lIndividual[lChoosenTree] = castHandleT<GP::Tree>(lIndividual.getTypeAlloc()->allocate());
-  for(unsigned int lAttempt=0; lAttempt<lNumberAttempts; lAttempt++) {
-    while((*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments() == 0) {
-      lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
-    }
-    lIndividual[lChoosenTree]->clear();
-    lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
-                                      lActualTree->begin(),
-                                      lActualTree->begin()+lChoosenNode);
-    unsigned int lChoosenArg =
-      lContext.getSystem().getRandomizer().rollInteger(0,
-        (*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments()-1);
-    unsigned int lChoosenArgIndex = lChoosenNode + 1;
-    for(unsigned int k=0; k<lChoosenArg; k++) {
-      lChoosenArgIndex += (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
-    }
-    unsigned int lChoosenArgSubTreeSize = (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
-    lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
-                                      lActualTree->begin()+lChoosenArgIndex,
-                                      lActualTree->begin()+lChoosenArgIndex+lChoosenArgSubTreeSize);
-    unsigned int lChoosenNodeSubTreeSize = (*lActualTree)[lChoosenNode].mSubTreeSize;
-    lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
-                                      lActualTree->begin()+lChoosenNode+lChoosenNodeSubTreeSize,
-                                      lActualTree->end());
-    lActualTree->setContextToNode(lChoosenNode, lContext);
-    unsigned int lDiffSize =
-      (*lActualTree)[lChoosenNode].mSubTreeSize - (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
-    for(unsigned int l=0; l<(lContext.getCallStackSize()-1); l++) {
-      (*lIndividual[lChoosenTree])[lContext.getCallStackElement(l)].mSubTreeSize -= lDiffSize;
-    }
-
-    Beagle_LogVerboseM(
-      ioContext.getSystem().getLogger(),
-      "mutation", "Beagle::GP::MutationShrinkOp",
-      std::string("Trying to replace the ")+uint2ordinal(lChoosenNode+1)+
-      std::string(" node of the ")+uint2ordinal(lChoosenTree+1)+
-      std::string(" tree with its ")+uint2ordinal(lChoosenArg+1)+
-      std::string(" argument, that is the ")+
-      uint2ordinal(lChoosenArgIndex+1)+std::string(" node")
-    );
-    
-    if(lConstrainedTree) {
-      lContext.setGenotypeHandle(lIndividual[lChoosenTree]);
-      lContext.setGenotypeIndex(lChoosenTree);
-      if(lIndividual[lChoosenTree]->validateSubTree(lChoosenNode, lContext)) {
-        lMutationDone = true;
-        Beagle_LogVerboseM(
-          ioContext.getSystem().getLogger(),
-          "mutation", "Beagle::GP::MutationShrinkOp",
-          "Shrink mutation valid"
-        );
-        break;
-      }
-      else if(lAttempt == (lNumberAttempts-1)) {
-        lIndividual[lChoosenTree] = lActualTree;
-        Beagle_LogVerboseM(
-          ioContext.getSystem().getLogger(),
-          "mutation", "Beagle::GP::MutationShrinkOp",
-          "Shrink mutation invalid"
-        );
-        Beagle_LogVerboseM(
-          ioContext.getSystem().getLogger(),
-          "mutation", "Beagle::GP::MutationShrinkOp",
-          "Unable to shrink mutate the individual"
-        );
-        break;
-      }
-      else {
-        lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
-        Beagle_LogVerboseM(
-          ioContext.getSystem().getLogger(),
-          "mutation", "Beagle::GP::MutationShrinkOp",
-          "Shrink mutation invalid"
-        );
-        continue;
-      }
-    }
-    else {
-      lMutationDone = true;
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "mutation", "Beagle::GP::MutationShrinkOp",
-        "Shrink mutation valid"
-      );
-      break;
-    }
+  while((*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments() == 0) {
+    lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
   }
+  lIndividual[lChoosenTree]->clear();
+  lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
+                                    lActualTree->begin(),
+                                    lActualTree->begin()+lChoosenNode);
+  unsigned int lChoosenArg = lContext.getSystem().getRandomizer().rollInteger(0,
+                               (*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments()-1);
+  unsigned int lChoosenArgIndex = lChoosenNode + 1;
+  for(unsigned int k=0; k<lChoosenArg; k++) {
+    lChoosenArgIndex += (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
+  }
+  unsigned int lChoosenArgSubTreeSize = (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
+  lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
+                                    lActualTree->begin()+lChoosenArgIndex,
+                                    lActualTree->begin()+lChoosenArgIndex+lChoosenArgSubTreeSize);
+  unsigned int lChoosenNodeSubTreeSize = (*lActualTree)[lChoosenNode].mSubTreeSize;
+  lIndividual[lChoosenTree]->insert(lIndividual[lChoosenTree]->end(),
+                                    lActualTree->begin()+lChoosenNode+lChoosenNodeSubTreeSize,
+                                    lActualTree->end());
+  lActualTree->setContextToNode(lChoosenNode, lContext);
+  unsigned int lDiffSize =
+    (*lActualTree)[lChoosenNode].mSubTreeSize - (*lActualTree)[lChoosenArgIndex].mSubTreeSize;
+  for(unsigned int l=0; l<(lContext.getCallStackSize()-1); l++) {
+    (*lIndividual[lChoosenTree])[lContext.getCallStackElement(l)].mSubTreeSize -= lDiffSize;
+  }
+
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "mutation", "Beagle::GP::MutationShrinkOp",
+    std::string("Replacing the ")+uint2ordinal(lChoosenNode+1)+
+    std::string(" node of the ")+uint2ordinal(lChoosenTree+1)+
+    std::string(" tree with its ")+uint2ordinal(lChoosenArg+1)+
+    std::string(" argument, that is the ")+
+    uint2ordinal(lChoosenArgIndex+1)+std::string(" node")
+  );
   
   lContext.setGenotypeHandle(lOldTreeHandle);
   lContext.setGenotypeIndex(lOldTreeIndex);
 
-  if(lMutationDone) {
-    Beagle_LogDebugM(
-      ioContext.getSystem().getLogger(),
-      "mutation", "Beagle::GP::MutationShrinkOp",
-      std::string("Individual after GP shrink mutation: ")+
-      ioIndividual.serialize()
-    );
-  }
-  else {
-    Beagle_LogVerboseM(
-      ioContext.getSystem().getLogger(),
-      "mutation", "Beagle::GP::MutationShrinkOp",
-      "No GP shrink mutation done"
-    );
-  }
-  
-  return lMutationDone;
+  Beagle_LogDebugM(
+    ioContext.getSystem().getLogger(),
+    "mutation", "Beagle::GP::MutationShrinkOp",
+    std::string("Individual after GP shrink mutation: ")+
+    ioIndividual.serialize()
+  );
+
+  return true;
 }
 

@@ -16,6 +16,12 @@
  *  License along with this library; if not, write to the Free Software
  *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1V 4J7
+ *  http://vision.gel.ulaval.ca
+ *
  */
 
 /*!
@@ -23,8 +29,8 @@
  *  \brief  Definition of the class VivariumAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2003/04/29 20:42:56 $
+ *  $Revision: 1.7 $
+ *  $Date: 2003/09/24 15:38:14 $
  */
 
 #ifndef Beagle_VivariumAlloc_hpp
@@ -55,8 +61,6 @@ namespace Beagle {
  *  \warning This is a workaround for MS Visual C++ .NET, which seems to have difficulty
  *    to fall on its feet with the type Vivarium::Bag::Alloc.
  *  \related Beagle::VivariumAlloc
- *  \ingroup ECF
- *  \ingroup Pop
  *  \ingroup Allocs
  */
 typedef Deme::Bag::Alloc 

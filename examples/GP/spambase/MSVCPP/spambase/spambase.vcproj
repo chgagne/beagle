@@ -35,7 +35,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle.lib beagle-GP.lib"
+				AdditionalDependencies="beagle-GP.lib beagle.lib"
 				OutputFile="..\..\spambase\spambase-debug.exe"
 				LinkIncremental="2"
 				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Debug; ..\..\..\..\..\MSVCPP\beagle-GP\Debug"
@@ -72,11 +72,11 @@
 				FavorSizeOrSpeed="1"
 				OmitFramePointers="TRUE"
 				AdditionalIncludeDirectories="..\..\..\spambase;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GP\include"
-				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE"
+				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE;BEAGLE_NDEBUG"
 				StringPooling="TRUE"
 				RuntimeLibrary="4"
 				EnableFunctionLevelLinking="TRUE"
-				DisableLanguageExtensions="TRUE"
+				DisableLanguageExtensions="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="0"
@@ -87,8 +87,8 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle.lib beagle-GP.lib"
-				OutputFile="..\..\spambase\spambase-release.exe"
+				AdditionalDependencies="beagle-GP.lib beagle.lib"
+				OutputFile="..\..\spambase\spambase.exe"
 				LinkIncremental="1"
 				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Release;..\..\..\..\..\MSVCPP\beagle-GP\Release"
 				GenerateDebugInformation="FALSE"
@@ -155,7 +155,7 @@
 			</File>
 		</Filter>
 		<Filter
-			Name="Resource Files"
+			Name="Data Files"
 			Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe">
 			<File
 				RelativePath="..\..\spambase\spambase.cldist">
@@ -170,6 +170,31 @@
 				RelativePath="..\..\spambase\spambase.names">
 			</File>
 		</Filter>
+		<Filter
+			Name="Configuration Files"
+			Filter="">
+			<File
+				RelativePath="..\..\spambase\spambase-debug.conf">
+			</File>
+			<File
+				RelativePath="..\..\spambase\spambase-generational.conf">
+			</File>
+			<File
+				RelativePath="..\..\spambase\spambase-steadystate.conf">
+			</File>
+			<File
+				RelativePath="..\..\spambase\spambase.conf">
+			</File>
+		</Filter>
+		<File
+			RelativePath="..\..\COPYING">
+		</File>
+		<File
+			RelativePath="..\..\INSTALL">
+		</File>
+		<File
+			RelativePath="..\..\README">
+		</File>
 	</Files>
 	<Globals>
 	</Globals>
