@@ -1,0 +1,218 @@
+/*
+ *  Open Beagle v0.16.1
+ *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ */
+
+/*!
+ *  \file    DisplayStatsOp.cpp
+ *  \brief   Source code of class DisplayStatsOp.
+ *  \author  Christian Gagné
+ *  \author  Marc Parizeau
+ *  \version 0.16.1
+ *  \date    February 12, 2002
+ *
+ *  $Id: DisplayStatsOp.cpp,v 1.7 2002/03/13 22:24:48 cgagne Exp cgagne $
+ */
+
+#include <cmath>
+
+#include "beagle/DisplayStatsOp.hpp"
+#include "beagle/IntegerVector.hpp"
+#include "beagle/Deme.hpp"
+#include "beagle/Stats.hpp"
+
+using namespace Beagle;
+
+
+// Static member variable of DisplayStatsOp.
+const char DisplayStatsOp::csmHexaTags[11] = "0123456789";
+
+
+/*!
+ *  \brief Construct stats displayer operator.
+ *  \param inOStream Stream in which stats are displayed.
+ *  \param inName Name of the operator.
+ */
+DisplayStatsOp::DisplayStatsOp(std::ostream& inOStream,
+                               std::string inName) :
+  Operator(inName),
+  mOStream(inOStream)
+{ }
+
+
+/*!
+ *  \brief Display a generationnal stats tableau footer.
+ *  \param ioOS Output stream in which the stats are written.
+ */
+void DisplayStatsOp::displayFooter(std::ostream& ioOS) const
+{
+  ioOS << std::string(80, '-') << std::endl << std::endl << std::flush;
+}
+
+
+/*!
+ *  \brief Display a generationnal stats tableau footer.
+ *  \param inGeneration Generation number of the actual stats.
+ *  \param ioOS Output stream in which the stats are written.
+ */
+void DisplayStatsOp::displayHeader(unsigned int inGeneration, std::ostream& ioOS) const
+{
+  std::string lGenString = uint2str(inGeneration);
+  std::string lHeader(32 - (lGenString.size()/2), '>');
+  lHeader += std::string("  GENERATION: ") + lGenString + std::string("  ") ;
+  lHeader += std::string(32 - (lGenString.size()/2) - (lGenString.size()%2), '<');
+  ioOS << lHeader << std::endl;
+  ioOS << "| ## Fits |  Average   StdError | Maximum  3rdQuart  Median  1stQuart  Minimum |";
+  //      "| 00 Hits | 0.1234567 0.1234567 | 0.123456 0.123456 0.123456 0.123456 0.123456 |"
+  ioOS << std::endl << std::flush;
+}
+
+
+/*!
+ *  \brief Display actual deme/generation stats entry.
+ *  \param inStatsTag Actual deme tag.
+ *  \param inGenStats actual deme/generation stats entry value.
+ *  \param ioOS Output stream in which the stats are written.
+ */
+void DisplayStatsOp::displayStats(std::string inStatsTag,
+                                  const GenerationStats& inGenStats,
+                                  std::ostream& ioOS) const
+{
+  inStatsTag.resize(2, ' ');
+  for(unsigned int i=0; i<inGenStats.size(); i++) {
+    std::string lTag = inGenStats[i]->getTag();
+    lTag.resize(4, ' ');
+    ioOS << "| " << inStatsTag << " " << lTag << " | ";
+    std::string lAverString = dbl2str(inGenStats[i]->getMeasure().mAverage, 8);
+    lAverString.resize(9, ' ');
+    ioOS << lAverString << " ";
+    std::string lStdErrString = dbl2str(inGenStats[i]->getMeasure().mStdError, 8);
+    lStdErrString.resize(9, ' ');
+    ioOS << lStdErrString << " | ";
+    std::string lMaxString = dbl2str(inGenStats[i]->getMeasure().mMaximum, 7);
+    lMaxString.resize(8, ' ');
+    ioOS << lMaxString << " ";
+    std::string l3rdQrtString = dbl2str(inGenStats[i]->getMeasure().m3rdQrt, 7);
+    l3rdQrtString.resize(8, ' ');
+    ioOS << l3rdQrtString << " ";
+    std::string lMedian = dbl2str(inGenStats[i]->getMeasure().mMedian, 7);
+    lMedian.resize(8, ' ');
+    ioOS << lMedian << " ";
+    std::string l1stQrtString = dbl2str(inGenStats[i]->getMeasure().m1stQrt, 7);
+    l1stQrtString.resize(8, ' ');
+    ioOS << l1stQrtString << " ";
+    std::string lMinimum = dbl2str(inGenStats[i]->getMeasure().mMinimum, 7);
+    lMinimum.resize(8, ' ');
+    ioOS << lMinimum << " |";
+    ioOS << std::endl;
+  }
+  ioOS << std::flush;
+}
+
+
+/*!
+ *  \brief Display actual vivarium/generation stats.
+ *  \param inVivarium Vivarium of the evolution.
+ *  \param ioOS Output stream in which the stats are written.
+ */
+void DisplayStatsOp::displayVivaStats(const Vivarium& inVivarium, std::ostream& ioOS) const
+{
+  Beagle_AssertM(inVivarium.size() > 0);
+  Beagle_AssertM(inVivarium[0]->getStats().size() > 0);
+
+  const GenerationStats& lFirstGenStats =
+    *inVivarium[0]->getStats()[inVivarium[0]->getStats().size()-1];
+
+  for(unsigned int i=0; i<lFirstGenStats.size(); i++) {
+    const MeasureStats& lFirstStats = *lFirstGenStats[i];
+
+    std::string lTag  = lFirstStats.getTag();
+    float lSumFitA    = lFirstStats.getMeasure().mAverage * lFirstStats.getPopSize();
+    float lTmpVar1A   = Beagle_Pow2M(lSumFitA) / lFirstStats.getPopSize();
+    float lTmpVar2A   = Beagle_Pow2M(lFirstStats.getMeasure().mStdError) *
+                          (lFirstStats.getPopSize() - 1);
+
+    float lSumXi          = lSumFitA;
+    float lSumXiPow2      = lTmpVar1A + lTmpVar2A;
+    unsigned int lPopSize = lFirstStats.getPopSize();
+    float lMax            = lFirstStats.getMeasure().mMaximum;
+    float lMin            = lFirstStats.getMeasure().mMinimum;
+
+    for(unsigned int j=1; j<inVivarium.size(); j++) {
+      const GenerationStats& lActualGenStats =
+       *inVivarium[j]->getStats()[inVivarium[j]->getStats().size()-1];
+      Beagle_AssertM(lFirstGenStats.size() == lActualGenStats.size());
+      const MeasureStats& lActualStats = *lActualGenStats[i];
+      float lSumFitB  = lActualStats.getMeasure().mAverage * lActualStats.getPopSize();
+      float lTmpVar1B = Beagle_Pow2M(lSumFitB) / lActualStats.getPopSize();
+      float lTmpVar2B = Beagle_Pow2M(lActualStats.getMeasure().mStdError) *
+                          (lActualStats.getPopSize() - 1);
+
+      lSumXi     += lSumFitB;
+      lSumXiPow2 += lTmpVar1B + lTmpVar2B;
+      lPopSize   += lActualStats.getPopSize();
+      lMax       =  Beagle_MaxM(lMax, lActualStats.getMeasure().mMaximum);
+      lMin       =  Beagle_MinM(lMin, lActualStats.getMeasure().mMinimum);
+    }
+
+    float lAverage  = lSumXi / lPopSize;
+    float lVariance = lSumXiPow2 - (Beagle_Pow2M(lAverage*lPopSize) / lPopSize);
+    float lStdError = std::sqrt(lVariance / (lPopSize - 1));
+
+    lTag.resize(4, ' ');
+    ioOS << "| GT " << lTag << " | ";
+    std::string lAverString = dbl2str(lAverage, 8);
+    lAverString.resize(9, ' ');
+    ioOS << lAverString << " ";
+    std::string lStdErrString = dbl2str(lStdError, 8);
+    lStdErrString.resize(9, ' ');
+    ioOS << lStdErrString << " | ";
+    std::string lMaxString = dbl2str(lMax, 7);
+    lMaxString.resize(8, ' ');
+    ioOS << lMaxString << " -------- -------- -------- ";
+    std::string lMinimum = dbl2str(lMin, 7);
+    lMinimum.resize(8, ' ');
+    ioOS << lMinimum << " |";
+    ioOS << std::endl;
+  }
+
+  ioOS << std::flush;
+}
+
+
+/*!
+ *  \brief Display actual deme statistics.
+ *  \param ioDeme Actual deme of the evolution.
+ *  \param ioContext Context of the evolution.
+ */
+void DisplayStatsOp::operate(Deme& ioDeme, Context& ioContext)
+{
+  if(ioContext.getDemeIndex() == 0) displayHeader(ioContext.getGeneration(), mOStream);
+  std::string lDemeTag;
+  lDemeTag.push_back(csmHexaTags[ (ioContext.getDemeIndex() / 10) % 10 ]);
+  lDemeTag.push_back(csmHexaTags[ ioContext.getDemeIndex() % 10 ]);
+  displayStats(lDemeTag, *ioDeme.getStats()[ioDeme.getStats().size()-1], mOStream);
+  IntegerVector::Handle lPopSize =
+    object_cast<IntegerVector>(ioContext.getSystem().getRegister()[std::string("pop.size")]);
+  if(ioContext.getDemeIndex() == (lPopSize->size()-1)) {
+    displayVivaStats(ioContext.getVivarium(), mOStream);
+    displayFooter(mOStream);
+  }
+}
+
+

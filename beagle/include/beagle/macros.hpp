@@ -1,0 +1,177 @@
+/*
+ *  Open Beagle v0.16.1
+ *  Copyright (C) 2001 by Christian Gagné and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ */
+
+/*!
+ *  \file    macros.hpp
+ *  \brief   Contains some general Beagle macros and global functions.
+ *  \author  Christian Gagné
+ *  \author  Marc Parizeau
+ *  \version 0.16.1
+ *  \date    September 20, 2001
+ *
+ *  $Id: macros.hpp,v 1.6 2002/03/20 20:59:53 cgagne Exp cgagne $
+ */
+
+
+#ifndef Beagle_macros_hpp
+#define Beagle_macros_hpp
+
+#include <string>
+#include <sstream>
+
+
+/*!
+ *  \def    Beagle_MinM(X1,X2)
+ *  \brief  Calculate the minimum between two values.
+ *  \param  X1 First value to compare.
+ *  \param  X2 Second value to compare.
+ *  \return Minimum of the two values.
+ */
+#define Beagle_MinM(X1,X2) ( ((X1)<(X2)) ? (X1) : (X2) )
+
+
+/*!
+ *  \def    Beagle_MaxM(X1,X2)
+ *  \brief  Calculate the maximum between two values.
+ *  \param  X1 First value to compare.
+ *  \param  X2 Second value to compare.
+ *  \return Maximum of the two values.
+ */
+#define Beagle_MaxM(X1,X2) ( ((X1)>(X2)) ? (X1) : (X2) )
+
+/*!
+ *  \def    Beagle_Pow2M(X1,X2)
+ *  \brief  Calculate the square of a value.
+ *  \param  X Value to compute the square.
+ *  \return Square of value.
+ */
+#define Beagle_Pow2M(X) ( (X)*(X) )
+
+
+namespace Beagle {
+
+/*!
+ *  \brief  Convert an integer into a std::string.
+ *  \param  inInteger Integer to convert into a string.
+ *  \return std::string containing conversion of the integer.
+ */
+inline std::string int2str(long inInteger)
+{
+  std::ostringstream lStringOS;
+  lStringOS << inInteger;
+  return lStringOS.str();
+}
+
+
+/*!
+ *  \brief  Convert a std::string into a integer.
+ *  \param  inString String to convert into an integer.
+ *  \return Long containing the conversion of the string.
+ */
+inline long str2int(const std::string& inString)
+{
+  std::istringstream lStringIS(inString);
+  long lInteger;
+  lStringIS >> lInteger;
+  return lInteger;
+}
+
+
+/*!
+ *  \brief  Convert an unsigned integer into a std::string.
+ *  \param  inInteger Integer to convert into a string.
+ *  \return std::string containing conversion of the integer.
+ */
+inline std::string uint2str(unsigned long inInteger)
+{
+  std::ostringstream lStringOS;
+  lStringOS << inInteger;
+  return lStringOS.str();
+}
+
+
+/*!
+ *  \brief  Convert a std::string into an unsigned integer.
+ *  \param  inString String to convert into an integer.
+ *  \return Unsigned long containing the conversion of the string.
+ */
+inline unsigned long str2uint(const std::string& inString)
+{
+  std::istringstream lStringIS(inString);
+  unsigned long lInteger;
+  lStringIS >> lInteger;
+  return lInteger;
+}
+
+
+/*!
+ *  \brief  Convert a double into a std::string.
+ *  \param  inDouble Double to convert into a string.
+ *  \param  inPrecision Desired conversion precision.
+ *  \return std::string containing conversion of the double.
+ */
+inline std::string dbl2str(long double inDouble, int inPrecision=6)
+{
+  std::ostringstream lStringOS;
+  lStringOS.precision(inPrecision);
+  lStringOS << inDouble;
+  return lStringOS.str();
+}
+
+
+/*!
+ *  \brief  Convert a std::string into a double.
+ *  \param  inString String to convert into a double.
+ *  \return Double containing the conversion of the string.
+ */
+inline long double str2dbl(const std::string& inString)
+{
+  std::istringstream lStringIS(inString);
+  long double lDouble;
+  lStringIS >> lDouble;
+  return lDouble;
+}
+
+
+/*!
+ *  \brief Wrap a string to fit a given line witdh.
+ *  \param ioString String to wrap.
+ *  \param inLineWidth Line width of the converted string.
+ */
+inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
+{
+  unsigned int lPos = 0;
+  while(lPos+inLineWidth < ioString.size()) {
+    unsigned int lFound = ioString.find_last_of(" \n\t",lPos+inLineWidth-1);
+    if(lFound < lPos) {
+      ioString.insert(lPos+inLineWidth-1, "\n");
+      lPos += inLineWidth;
+    }
+    else {
+      ioString[lFound] = '\n';
+      lPos = lFound+1;
+    }
+  }
+}
+
+}
+
+
+#endif // Beagle_macros_hpp

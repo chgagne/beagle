@@ -1,0 +1,10 @@
+Open BEAGLE change log
+
+0.16.1 (alpha):
+
+ - The makefiles structure              (Christian Gagne)
+ - The generic OO foundations           (Christian Gagne)
+ - The generic EC framework             (Christian Gagne)
+ - The GA framework                     (Christian Gagne)
+ - A simple GA test example             (Christian Gagne)
+ - Initial public release (21/03/2002)  (Christian Gagne)

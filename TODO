@@ -1,0 +1,28 @@
+Open BEAGLE Version 0.16.1 (alpha release)
+
+Copyright (C) 1999-2002
+by  Christian Gagné <cgagne@gel.ulaval.ca>
+and Marc Parizeau <parizeau@gel.ulaval.ca>
+
+What is done:
+- The makefiles structure.
+- The generic OO foundations.
+- The generic EC framework.
+- The GA framework.
+- A simple GA test example.
+
+To do:
+- The GP framework.
+- The Xerces XML parser input/output streams.
+- Some more GA and GP examples.
+- Complete revision/update of the Open BEAGLE manuals.
+- A complete revision of the code comments.
+- Differents OS/Compiler compilation tests (especially MS Visual).
+- Detailled performance tests.
+- Complete memory leaks and corruptions tests.
+- Distributed BEAGLE.
+- BEAGLE Visualizer.
+- An automake/autoconf installation front-end.
+
+ 
+

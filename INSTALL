@@ -1,0 +1,40 @@
+Open BEAGLE Version 0.16.1 (alpha release)
+
+Copyright (C) 1999-2002
+by  Christian Gagné <cgagne@gel.ulaval.ca>
+and Marc Parizeau <parizeau@gel.ulaval.ca>
+
+
+You need a recent C++ compiler with a complete up-to-date STL and C++
+library. gcc version 2.95 or higher is just fine.
+
+To install the distribution, untar/ungzip the library tarball 
+into a local installation directory. Then, edit the file beagle-debug.make 
+(or beagle.make if your are compiling in the optimized mode) by setting 
+the variable BEAGLE_PATH to the local installation path. Thereafter type 
+gmake in the local installation directory.
+
+On Linux with gcc 2.96 or gcc 3.0, it should compile without 
+any problem. On other Unices, you should edit the make variables to be 
+compliant with your OS/compiler. We didn't test it on Win32, but it 
+should work with little efforts.
+
+The makefiles provided need gmake, gcc and perl.
+
+There are few preprocessing flags that you can use to customize your builds.
+
+Beagle_NoDebug
+If set to 1, numerous bound checks and redundant debugging checks 
+will be ignored for efficiency concerns. It is adviced to set this flag 
+only when your application is well tested and known to be stable.
+
+Beagle_UseRTTI
+If set to 1, run-time type identification (RTTI) calls will be 
+enabled. Set this flag if your compiler supports RTTI. 
+(gcc 2.95 and higher implement RTTI.)
+
+Beagle_UseSGISTL
+If set to 1, SGI STL specific features (such hash maps) will be 
+enabled.Set this flag if you are using the SGI STL.
+(The SGI STL is included with gcc 2.95-2.96, but not with gcc 3.0.)
+
