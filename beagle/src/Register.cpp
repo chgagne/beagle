@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Register.cpp
- *  \brief   Source code of class Register.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:22 $
+ *  \file   beagle/src/Register.cpp
+ *  \brief  Source code of class Register.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/17 21:05:42 $
  */
 
 #include <cstdio>
@@ -66,7 +66,7 @@ void Register::FileName::read(InputStream& ioIS)
   std::string lOldName = getWrappedValue();
   String::read(ioIS);
   if(getWrappedValue().empty()) return;
-  if(getWrappedValue() == std::string("")) return;
+  if(getWrappedValue() == "") return;
   if(getWrappedValue() == lOldName) return;
   mRegister.readParametersFile(getWrappedValue());
 }
@@ -91,7 +91,7 @@ void Register::FileDumper::read(InputStream& ioIS)
 {
   String::read(ioIS);
   if((getWrappedValue().empty() == true) || (getWrappedValue().size() == 0))
-    throw ValidationException(std::string("The parameter dump filename must be specified!"));
+    throw ValidationException("The parameter dump filename must be specified!");
   std::ofstream lOFStream(getWrappedValue().c_str());
   PipedOutputStream lPipedOStream(lOFStream);
   mRegister.write(lPipedOStream);
@@ -137,8 +137,8 @@ Register::Description::Description(std::string inBrief,
  *  \brief Construct an empty register.
  */
 Register::Register() :
-  mFileName(new FileName(*this, std::string(""))),
-  mFileDumper(new FileDumper(*this, std::string("")))
+  mFileName(new FileName(*this, "")),
+  mFileDumper(new FileDumper(*this, ""))
 { }
 
 
@@ -151,9 +151,12 @@ Register::Register() :
 void  Register::addDescription(std::string inTag, const Description& inDescription)
 {
   std::map<std::string, Description>::const_iterator lIterDescrip = mDescriptions.find(inTag);
-  if(lIterDescrip != mDescriptions.end())
-    throw ValidationException(std::string("The entry \"")+inTag+
-                              std::string("\" is already described!"));
+  if(lIterDescrip != mDescriptions.end()) {
+    std::string lMessage = "The entry \"";
+    lMessage += inTag;
+    lMessage += "\" is already described!";
+    throw ValidationException(lMessage);
+  }
   mDescriptions[inTag] = inDescription;
 }
 
@@ -169,8 +172,12 @@ void Register::addEntry(std::string inTag, Object::Handle inEntry,
                         const Register::Description& inDescription)
 {
   const_iterator lIterObj = Map::find(inTag);
-  if(lIterObj != end()) throw ValidationException(std::string("The entry \"")+inTag+
-                                                  std::string("\" is already in the register!"));
+  if(lIterObj != end()) {
+    std::string lMessage = "The entry \"";
+    lMessage += inTag;
+    lMessage += "\" is already in the register!";
+    throw ValidationException(lMessage);
+  }
   Map::operator[](inTag) = inEntry;
   addDescription(inTag,inDescription);
 }
@@ -185,13 +192,21 @@ void Register::addEntry(std::string inTag, Object::Handle inEntry,
 Object::Handle Register::deleteEntry(std::string inTag)
 {
   iterator lIterObj = Map::find(inTag);
-  if(lIterObj == end()) throw ValidationException(std::string("The entry \"")+inTag+
-                                                  std::string("\" is not registered!"));
+  if(lIterObj == end()) {
+    std::string lMessage = "The entry \"";
+    lMessage += inTag;
+    lMessage += "\" is not registered!";
+    throw ValidationException(lMessage);
+  }
   Object::Handle lObjHandle = lIterObj->second;
   Map::erase(lIterObj);
   std::map<std::string,Description>::iterator lIterDescrip = mDescriptions.find(inTag);
-  if(lIterDescrip == mDescriptions.end()) throw ValidationException(
-    std::string("No description for entry \"")+inTag+std::string("\"!"));
+  if(lIterDescrip == mDescriptions.end()) {
+    std::string lMessage = "No description for entry \"";
+    lMessage += inTag;
+    lMessage += "\"!";
+    throw ValidationException(lMessage);
+  }
   mDescriptions.erase(lIterDescrip);
   return lObjHandle;
 }
@@ -205,8 +220,12 @@ Object::Handle Register::deleteEntry(std::string inTag)
 const Register::Description& Register::getDescription(std::string inTag) const
 {
   std::map<std::string,Description>::const_iterator lIterDescrip = mDescriptions.find(inTag);
-  if(lIterDescrip == mDescriptions.end()) throw ValidationException(
-    std::string("No description for entry \"")+inTag+std::string("\"!"));
+  if(lIterDescrip == mDescriptions.end()) {
+    std::string lMessage = "No description for entry \"";
+    lMessage += inTag;
+    lMessage += "\"!";
+    throw ValidationException(lMessage);
+  }
   else return lIterDescrip->second;
 }
 
@@ -236,37 +255,38 @@ char* Register::eraseArg(int inN, int& ioArgc, char** ioArgv) const
 void Register::initialize(System& ioSystem)
 {
   Description lUsageDescription(
-    std::string("Show program usage"),
-    std::string(""),
-    std::string(""),
-    std::string("Show program EC-specific usage.")
+    "Show program usage",
+    "",
+    "",
+    "Show program EC-specific usage."
   );
-  addDescription(std::string("usage"), lUsageDescription);
+  addDescription("usage", lUsageDescription);
 
   Description lHelpDescription(
-    std::string("Show program help"),
-    std::string(""),
-    std::string(""),
-    std::string("Show program EC-specific usage and detailed parameters descriptions.")
+    "Show program help",
+    "",
+    "",
+    "Show program EC-specific usage and detailed parameters descriptions."
   );
-  addDescription(std::string("help"), lHelpDescription);
+  addDescription("help", lHelpDescription);
 
   Description lFileNameDescription(
-    std::string("Register file name"),
-    std::string("String"),
-    std::string("\"\""),
-    std::string("Register file name, ignored when the value is \"\".")
+    "Register file name",
+    "String",
+    "\"\"",
+    "Register file name, ignored when the value is \"\"."
   );
-  addEntry(std::string("register.filename"), mFileName, lFileNameDescription);
+  addEntry("register.filename", mFileName, lFileNameDescription);
 
+  std::string lLongDescrip = "The file name in which the register should be dump. ";
+  lLongDescrip += "No dump done when the value is \"\".";
   Description lFileDumperDescription(
-    std::string("Register dumper file name"),
-    std::string("String"),
-    std::string("\"\""),
-    std::string("The file name in which the register should be dump. ")+
-    std::string("No dump done when the value is \"\".")
+    "Register dumper file name",
+    "String",
+    "\"\"",
+    lLongDescrip
   );
-  addEntry(std::string("register.dump"), mFileDumper, lFileDumperDescription);
+  addEntry("register.dump", mFileDumper, lFileDumperDescription);
 }
 
 
@@ -280,18 +300,19 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
   for(int i=1; i<ioArgc; i++) {
     char lPrefix[4] = "???";
     std::strncpy(lPrefix, ioArgv[i], 3);
-    if(std::strcmp(lPrefix,"-EC") == 0) {
+    std::string lPrefixStr = lPrefix;
+    if(lPrefixStr == "-EC") {
       char *lArg = eraseArg(i,ioArgc,ioArgv)+3;
       while(true) {
         std::string lTag(lArg);
 
         char *lDelimiter = std::strchr(lArg, '=');
         if(lDelimiter == NULL) {
-          if(lTag == std::string("usage")) {
+          if(lTag == "usage") {
             showUsage(ioArgv, std::cout);
             std::exit(0);
           }
-          else if(lTag == std::string("help")) {
+          else if(lTag == "help") {
             showHelp(ioArgv, std::cout);
             std::exit(0);
           }
@@ -303,7 +324,7 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
         }
 
         *lDelimiter = '\0';
-        lTag = std::string(lArg);
+        lTag = lArg;
 
         iterator lIterTag = Map::find(lTag);
         if(lIterTag == end()) {
@@ -321,12 +342,11 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
         try {
           lIterTag->second->read(lPipedIStream);
         } catch(Exception& inException) {
-          std::string lMessage =
-            std::string("An exception of the type \"") +
-            inException.getExceptionName() +
-            std::string("\" had been thrown during the command-line parsing. ") +
-            std::string("The reason is: ") +
-            inException.getMessage();
+          std::string lMessage = "An exception of the type \"";
+          lMessage += inException.getExceptionName();
+          lMessage += "\" had been thrown during the command-line parsing. ";
+          lMessage += "The reason is: ";
+          lMessage += inException.getMessage();
           throw ValidationException(lMessage);
         }
         lPipedIStream.close();
@@ -362,8 +382,12 @@ bool Register::isRegistered(std::string inTag) const
 Object::Handle Register::modifyEntry(std::string inTag, Object::Handle inNewEntry)
 {
   iterator lIterObj = Map::find(inTag);
-  if(lIterObj == end()) throw ValidationException(
-    std::string("The entry \"") + inTag + std::string("\" is not registered!"));
+  if(lIterObj == end()) {
+    std::string lMessage = "The entry \"";
+    lMessage += inTag;
+    lMessage += "\" is not registered!";
+    throw ValidationException(lMessage);
+  }
   Object::Handle lObjHandle = lIterObj->second;
   lIterObj->second = inNewEntry;
   return lObjHandle;
@@ -381,8 +405,12 @@ Register::Description Register::modifyDescription(std::string inTag,
                                                   const Register::Description& inNewDescription)
 {
   std::map<std::string,Description>::iterator lIterDescrip = mDescriptions.find(inTag);
-  if(lIterDescrip == mDescriptions.end()) throw ValidationException(
-    std::string("The entry \"") + inTag + std::string("\" is not registered!"));
+  if(lIterDescrip == mDescriptions.end()) {
+    std::string lMessage = "The entry \"";
+    lMessage += inTag;
+    lMessage += "\" is not registered!";
+    throw ValidationException(lMessage);
+  }
   Description lDescription = lIterDescrip->second;
   lIterDescrip->second = inNewDescription;
   return lDescription;
@@ -398,7 +426,8 @@ Register::Description Register::modifyDescription(std::string inTag,
  */
 void Register::parseCommandLine(int& ioArgc, char** ioArgv)
 {
-  std::string lFileName = std::string(ioArgv[0]) + std::string(".conf");
+  std::string lFileName = ioArgv[0];
+  lFileName += ".conf";
   std::ifstream lDefaultParamIS(lFileName.c_str());
   bool lGoodFile = lDefaultParamIS.good();
   lDefaultParamIS.close();
@@ -417,20 +446,23 @@ void Register::parseCommandLine(int& ioArgc, char** ioArgv)
  */
 void Register::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Register"));
+  ioIS.extractStartTag("Register");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of map attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
 
   for(size_type i=0; i<lSizeUInt; ++i) {
     std::string lEntryKey;
-    ioIS.extractStartTag(std::string("Entry"));
-    bool lKeyPresent = ioIS.extractAttribute(std::string("key"), lEntryKey);
+    ioIS.extractStartTag("Entry");
+    bool lKeyPresent = ioIS.extractAttribute("key", lEntryKey);
     if(lKeyPresent == false) throw Beagle_IOExceptionM(ioIS, "No key given for actual entry!");
-    if(find(lEntryKey) == end())
-      throw Beagle_IOExceptionM(ioIS,std::string("Entry \"") + lEntryKey +
-                                     std::string("\" doesn't exist in current map!"));
+    if(find(lEntryKey) == end()) {
+      std::string lMessage = "Entry \"";
+      lMessage += lEntryKey;
+      lMessage += "\" doesn't exist in current map!";
+      throw Beagle_IOExceptionM(ioIS, lMessage);
+    }
     (*this)[lEntryKey]->read(ioIS);
     ioIS.extractEndTag();
   }
@@ -445,9 +477,12 @@ void Register::read(InputStream& ioIS)
 void Register::readParametersFile(std::string inFileName)
 {
   std::ifstream lIFStream(inFileName.c_str());
-  if(lIFStream.good() == false)
-    throw ValidationException(std::string("The filename \"") + inFileName +
-                              std::string("\" doesn't refer to a valid parameter file!"));
+  if(lIFStream.good() == false) {
+    std::string lMessage = "The filename \"";
+    lMessage += inFileName;
+    lMessage += "\" doesn't refer to a valid parameter file!";
+    throw ValidationException(lMessage);
+  }
   PipedInputStream lPipedIStream(lIFStream);
   read(lPipedIStream);
   lPipedIStream.close();
@@ -472,21 +507,24 @@ void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
     ioOs << "  " << lIter->first;
     unsigned int lCountSize = lIter->first.size() + 2;
     Beagle_AssertM(lCountSize <= 46);
-    ioOs << std::string(46-lCountSize, ' ');
+    std::string lTmpStr1(46-lCountSize, ' ');
+    ioOs << lTmpStr1;
     ioOs << lIter->second.mBrief << std::endl;
 
     if(lIter->second.mType.empty() == false) {
       ioOs << "  <" << lIter->second.mType << ">";
       lCountSize = lIter->second.mType.size() + 3;
       Beagle_AssertM(lCountSize <= 46);
-      ioOs << std::string(46-lCountSize, ' ');
+      std::string lTmpStr2(46-lCountSize, ' ');
+      ioOs << lTmpStr2;
       ioOs << "(default: " << lIter->second.mDefaultValue << ")" << std::endl;
     }
     std::string lDescription = lIter->second.mDescription;
     wrapString(lDescription, 74);
-    lDescription = std::string("    ") + lDescription;
+    std::string lBlank("    ");
+    lDescription = lBlank + lDescription;
     for(unsigned int i=0; i<lDescription.size(); i++) {
-      if(lDescription[i] == '\n') lDescription.insert(i+1, std::string("    "));
+      if(lDescription[i] == '\n') lDescription.insert(i+1, "    ");
     }
     ioOs << lDescription << std::endl;
   }
@@ -514,7 +552,8 @@ void Register::showUsage(char** ioArgv, std::ostream& ioOs) const
       lCountSize += lIter->second.mType.size() + 3;
     }
     Beagle_AssertM(lCountSize <= 46);
-    ioOs << std::string(46-lCountSize, ' ');
+    std::string lTmpStr3(46-lCountSize, ' ');
+    ioOs << lTmpStr3;
     ioOs << lIter->second.mBrief << std::endl;
   }
   ioOs << std::endl << std::flush;
@@ -528,13 +567,13 @@ void Register::showUsage(char** ioArgv, std::ostream& ioOs) const
  */
 void Register::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Register"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()-1));
+  ioOS.insertStartTag("Register");
+  ioOS.insertAttribute("size", uint2str(size()-1));
 
   for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
-    if(lIter->first != std::string("register.dump")) {
-      ioOS.insertStartTag(std::string("Entry"));
-      ioOS.insertAttribute(std::string("key"), lIter->first);
+    if(lIter->first != "register.dump") {
+      ioOS.insertStartTag("Entry");
+      ioOS.insertAttribute("key", lIter->first);
       lIter->second->write(ioOS);
       ioOS.insertEndTag();
     }

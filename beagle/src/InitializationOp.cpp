@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/InitializationOp.cpp
- *  \brief   Source code of class InitializationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/InitializationOp.cpp
+ *  \brief  Source code of class InitializationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/18 02:52:29 $
  */
 
 #include "beagle/InitializationOp.hpp"
@@ -49,18 +49,19 @@ InitializationOp::InitializationOp(std::string inName) :
  */
 void InitializationOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("pop.size"))) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry(std::string("pop.size")));
+  if(ioSystem.getRegister().isRegistered("pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("pop.size"));
   } else {
     mPopSize = new IntegerVector(1,100);
+    std::string lLongDescrip = "Size of the population (number of individuals in each deme). ";
+    lLongDescrip += "Format is S1/S2/.../Sn, where Si is the size of the ith deme.";
     Register::Description lDescription(
-      std::string("Size of the population"),
-      std::string("IntegerVector"),
-      std::string("100"),
-      std::string("Size of the population (number of individuals in each deme). ")+
-      std::string("Format is S1/S2/.../Sn, where Si is the size of the ith deme.")
+      "Size of the population",
+      "IntegerVector",
+      "100",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("pop.size"), mPopSize, lDescription);
+    ioSystem.getRegister().addEntry("pop.size", mPopSize, lDescription);
   }
 }
 

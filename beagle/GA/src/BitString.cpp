@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/BitString.cpp
- *  \brief   Source code of class GA::BitString.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:14 $
+ *  \file   beagle/GA/src/BitString.cpp
+ *  \brief  Source code of class GA::BitString.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:35 $
  */
 
 #include <algorithm>
@@ -55,52 +55,56 @@ GA::BitString::BitString(unsigned int inSize, bool inModel) :
  *  \param outVector Vector of floating-point number containing the decoded values.
  */
 void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys,
-                           std::vector<long double>& outVector) const
+                           std::vector<double>& outVector) const
 {
   #if Beagle_NoDebug != 1
   unsigned int lNbBits = 0;
   for(unsigned int i=0; i<inKeys.size(); i++) {
     if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
-      throw ValidationException(
-        std::string("In GA::BitString::decode(): ") +
-        std::string("The lower bound value of the ") + uint2str(i+1) +
-        std::string("th key (") + dbl2str(inKeys[i].mLowerBound) +
-        std::string(") is bigger or equal to the associated upper bound (") +
-        dbl2str(inKeys[i].mUpperBound) + std::string(") !")
-      );
+      std::string lMessage = "In GA::BitString::decode(): ";
+      lMessage += "The lower bound value of the ";
+      lMessage += uint2str(i+1);
+      lMessage += "th key (";
+      lMessage += dbl2str(inKeys[i].mLowerBound);
+      lMessage += ") is bigger or equal to the associated upper bound (";
+      lMessage += dbl2str(inKeys[i].mUpperBound);
+      lMessage += ") !";
+      throw ValidationException(lMessage);
     }
-    if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding > 8*sizeof(unsigned long long))) {
-      throw ValidationException(
-        std::string("In GA::BitString::decode(): ") +
-        std::string("The ") + uint2str(i+1) + std::string("th encoding value (") +
-        uint2str(inKeys[i].mEncoding) +
-        std::string(") is not in the valid interval (which is [1,")+
-        uint2str(8*sizeof(unsigned long long))+std::string("]) !")
-      );
+    if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding > 8*sizeof(unsigned long))) {
+      std::string lMessage = "In GA::BitString::decode(): ";
+      lMessage += "The ";
+      lMessage += uint2str(i+1);
+      lMessage += "th encoding value (";
+      lMessage += uint2str(inKeys[i].mEncoding);
+      lMessage += ") is not in the valid interval (which is [1,";
+      lMessage += uint2str(8*sizeof(unsigned long));
+      lMessage += "]) !";
+      throw ValidationException(lMessage);
     }
     lNbBits += inKeys[i].mEncoding;
   }
 
   if(lNbBits != size()) {
-    throw ValidationException(
-      std::string("In GA::BitString::decode(): ") +
-      std::string("The total number of bits specified by the encoding keys (") +
-      uint2str(lNbBits) +
-      std::string(") is different from the number of bits of the genotype string (") +
-      uint2str(size()) + std::string(") !")
-    );
+    std::string lMessage = "In GA::BitString::decode(): ";
+    lMessage += "The total number of bits specified by the encoding keys (";
+    lMessage += uint2str(lNbBits);
+    lMessage += ") is different from the number of bits of the genotype string (";
+    lMessage += uint2str(size());
+    lMessage += ") !";
+    throw ValidationException(lMessage);
   }
   #endif // Beagle_NoDebug != 1
 
   outVector.resize(inKeys.size());
   const_iterator lBit = begin();
   for(unsigned int j=0; j<inKeys.size(); j++) {
-    unsigned long long lGene=0;
+    unsigned long lGene=0;
     for(unsigned int k=0; k<inKeys[j].mEncoding; ++k, ++lBit) {
       lGene <<= 1;
       lGene |= (*lBit) ? 1 : 0;
     }
-    unsigned long long lDiv = 1;
+    unsigned long lDiv = 1;
     lDiv <<= inKeys[j].mEncoding;
     outVector[j] =
       inKeys[j].mLowerBound +
@@ -110,29 +114,29 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
 
 
 /*!
+ *  \brief  Test if two bit strings are equals.
+ *  \param  inRightObj Second bit string used for the comparison.
+ *  \return True if bit strings are equal, false if not.
+ *
  *  Returns true if the range [ 0, min(end(),inRightObj.end()) )
  *  are identical when compared element-by-element, and otherwise returns false.
- *
- *  \brief Test if two bit strings are equals.
- *  \param inRightObj Second bit string used for the comparison.
- *  \return True if bit strings are equal, false if not.
  */
 bool GA::BitString::isEqual(const Object& inRightObj) const
 {
   const GA::BitString& lRightBS = castObjectT<const GA::BitString&>(inRightObj);
-  unsigned int lSizeCompared = Beagle_MinM(size(),lRightBS.size());
+  unsigned int lSizeCompared = Beagle_MinM(size(), lRightBS.size());
   return std::equal(begin(), begin()+lSizeCompared, lRightBS.begin());
 }
 
 
 /*!
+ *  \brief  Test the ordering of two bit strings.
+ *  \param  inRightObj Second bit string used for the ordering test.
+ *  \return True if the actual bit string is before the second, false if not.
+ *
  *  Returns true if the actual bit string is lexicographically less than the right object
  *  in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
  *  and otherwise returns false.
- *
- *  \brief Test the ordering of two bit strings.
- *  \param inRightObj Second bit string used for the ordering test.
- *  \return True if the actual bit string is before the second, false if not.
  */
 bool GA::BitString::isLess(const Object& inRightObj) const
 {
@@ -152,23 +156,23 @@ void GA::BitString::read(InputStream& ioIS)
 {
   ioIS.extractStartTag("Genotype");
   std::string lTypeStr;
-  bool lTypePresent = ioIS.extractAttribute(std::string("type"), lTypeStr);
+  bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
   if(lTypePresent==false)
-    throw Beagle_IOExceptionM(ioIS, std::string("Bit string type of the genotype is not present!"));
-  if(lTypeStr != std::string("bitstring"))
-    throw Beagle_IOExceptionM(ioIS, std::string("BitString: Type of genotype mismatch!"));
+    throw Beagle_IOExceptionM(ioIS, "Bit string type of the genotype is not present!");
+  if(lTypeStr != "bitstring")
+    throw Beagle_IOExceptionM(ioIS, "BitString: Type of genotype mismatch!");
 
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(lSizePresent==false)
-    throw Beagle_IOExceptionM(ioIS, std::string("Size of the bit string is not present!"));
+    throw Beagle_IOExceptionM(ioIS, "Size of the bit string is not present!");
   resize(str2uint(lSizeStr));
 
   for(unsigned int i=0; i<size(); i++) {
     char lBuf = '\0';
     ioIS >> lBuf;
     if((lBuf != '0') && (lBuf != '1'))
-      throw Beagle_IOExceptionM(ioIS, std::string("Bit string value is not 0 or 1!"));
+      throw Beagle_IOExceptionM(ioIS, "Bit string value is not 0 or 1!");
     (*this)[i] = ((lBuf == '0') ? false : true);
   }
   ioIS.extractEndTag();
@@ -181,9 +185,9 @@ void GA::BitString::read(InputStream& ioIS)
  */
 void GA::BitString::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Genotype"));
-  ioOS.insertAttribute(std::string("type"), std::string("bitstring"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()));
+  ioOS.insertStartTag("Genotype");
+  ioOS.insertAttribute("type", "bitstring");
+  ioOS.insertAttribute("size", uint2str(size()));
   for(unsigned int i=0; i<size(); i++) ioOS << ((*this)[i] ? '1' : '0');
   ioOS.insertEndTag();
 }

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/CrossoverOp.cpp
- *  \brief   Source code of class GP::CrossoverOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/12 21:09:15 $
+ *  \file   beagle/GP/src/CrossoverOp.cpp
+ *  \brief  Source code of class GP::CrossoverOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.15 $
+ *  $Date: 2002/07/18 15:26:44 $
  */
 
 #include <algorithm>
@@ -74,13 +74,14 @@ void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
     mDistributionProba = castHandleT<Float>(ioSystem.getRegister()["gp.crossover.distribproba"]);
   } else {
     mDistributionProba = new Float(0.9);
+    std::string lLongDescrip = "Probability that a crossover point is a branch ";
+    lLongDescrip += "(node with sub-trees). Value of 1.0 means that all crossovers ";
+    lLongDescrip += "points are branches, value of 0.0 means that all crossovers points are leaves.";
     Register::Description lDescription(
       "Crossover distribution probability",
       "Float",
       "0.9",
-      std::string("Probability that a crossover point is a branch (node with sub-trees). ")+
-      std::string("Value of 1.0 means that all crossovers points are branches, ")+
-      std::string("value of 0.0 means that all crossovers points are leaves.")
+      lLongDescrip
     );
     ioSystem.getRegister().addEntry("gp.crossover.distribproba", mDistributionProba, lDescription);
   }
@@ -128,12 +129,13 @@ void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
     mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
   } else {
     mConstrainedTree = new Bool(false);
+    std::string lLongDescrip = "Flag indicates if topologicaly constrained trees are used. ";
+    lLongDescrip += "Set this flag true when using strongly-typed GP.";
     Register::Description lDescription(
       "Constrained tree flag",
       "Bool",
       "false",
-      std::string("Flag indicates if topologicaly constrained trees are used. ")+
-      std::string("Set this flag true when using strongly-typed GP.")
+      lLongDescrip
     );
     ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
   }
@@ -154,23 +156,25 @@ void GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
   Beagle_AssertM(ioIndiv1.size() > 0);
   Beagle_AssertM(ioIndiv1.size() == ioIndiv2.size());
   Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue()>0,"gp.attempts",">0");
-  GP::Individual& lIndiv1 = castObjectT<GP::Individual&>(ioIndiv1);
-  GP::Individual& lIndiv2 = castObjectT<GP::Individual&>(ioIndiv2);
-  GP::Context& lContext1  = castObjectT<GP::Context&>(ioContext1);
-  GP::Context& lContext2  = castObjectT<GP::Context&>(ioContext2);
+
+  // Cast method arguments
+  GP::Individual& lIndiv1   = castObjectT<GP::Individual&>(ioIndiv1);
+  GP::Individual& lIndiv2   = castObjectT<GP::Individual&>(ioIndiv2);
+  GP::Context&    lContext1 = castObjectT<GP::Context&>(ioContext1);
+  GP::Context&    lContext2 = castObjectT<GP::Context&>(ioContext2);
 
   // Get parameters in local values, with the total number of nodes of an individual.
-  float lDistrProba = mDistributionProba->getWrappedValue();
-  unsigned int lMaxTreeDepth = mMaxTreeDepth->getWrappedValue();
-  unsigned int lSizeIndiv1 = 0;
-  for(unsigned int i=0; i<lIndiv1.size(); i++) lSizeIndiv1 += lIndiv1[i]->size();
+  float            lDistrProba     = mDistributionProba->getWrappedValue();
+  unsigned int     lMaxTreeDepth   = mMaxTreeDepth->getWrappedValue();
   GP::Tree::Handle lOldTreeHandle1 = lContext1.getGenotypeHandle();
-  unsigned int lOldTreeIndex1 = lContext1.getGenotypeIndex();
+  unsigned int     lOldTreeIndex1  = lContext1.getGenotypeIndex();
   GP::Tree::Handle lOldTreeHandle2 = lContext2.getGenotypeHandle();
-  unsigned int lOldTreeIndex2 = lContext2.getGenotypeIndex();
+  unsigned int     lOldTreeIndex2  = lContext2.getGenotypeIndex();
+  unsigned int     lSizeIndiv1     = 0;
+  for(unsigned int i=0; i<lIndiv1.size(); i++) lSizeIndiv1 += lIndiv1[i]->size();
 
   // Crossover loop. Try the given number of attempts to mate two individuals.
-  for(unsigned int lAttempt=0; lAttempt<mNumberAttempts->getWrappedValue(); lAttempt++) {
+  for(unsigned int lAttempt=0; lAttempt < mNumberAttempts->getWrappedValue(); lAttempt++) {
 
     // Choose a node in all the individual node.
     unsigned int lChoosenNode1 =
@@ -179,7 +183,7 @@ void GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
     // Get the tree in which the choosen node is. Change the global node index to the tree's index.
     unsigned int lChoosenTree = 0;
     for(; lChoosenTree<lIndiv1.size(); lChoosenTree++) {
-      if(lIndiv1[lChoosenTree]->size() > lChoosenNode1) break;
+      if(lChoosenNode1 < lIndiv1[lChoosenTree]->size()) break;
       Beagle_AssertM(lChoosenNode1 >= lIndiv1[lChoosenTree]->size());
       lChoosenNode1 -= lIndiv1[lChoosenTree]->size();
     }
@@ -189,7 +193,8 @@ void GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
     // node for another node of the same tree if the types mismatch.
     GP::Tree& lTree1 = *lIndiv1[lChoosenTree];
     if(lTree1.size() > 1) {
-      bool lTypeNode1 = (lContext1.getSystem().getRandomizer().rollUniform(0.0, 1.0) < lDistrProba);
+      bool lTypeNode1 =
+        (lContext1.getSystem().getRandomizer().rollUniform(0.0, 1.0) < lDistrProba);
       while((lTree1[lChoosenNode1].mPrimitive->getNumberArguments() != 0) != lTypeNode1) {
         lChoosenNode1 = lContext1.getSystem().getRandomizer().rollInteger(0, lTree1.size()-1);
       }
@@ -198,12 +203,13 @@ void GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
     // Choose a node in the second individual in the corresponding tree.
     GP::Tree& lTree2 = *lIndiv2[lChoosenTree];
     unsigned int lChoosenNode2 =
-      lContext2.getSystem().getRandomizer().rollInteger(0,lTree2.size()-1);
+      lContext2.getSystem().getRandomizer().rollInteger(0, lTree2.size()-1);
 
     // Choose a type of node (branch or leaf) following the distribution probability and change the
     // node for another node of the same tree if the types mismatch.
     if(lTree2.size() > 1) {
-      bool lTypeNode2 = (lContext2.getSystem().getRandomizer().rollUniform(0.0, 1.0) < lDistrProba);
+      bool lTypeNode2 =
+        (lContext2.getSystem().getRandomizer().rollUniform(0.0, 1.0) < lDistrProba);
       while((lTree2[lChoosenNode2].mPrimitive->getNumberArguments() != 0) != lTypeNode2) {
         lChoosenNode2 = lContext2.getSystem().getRandomizer().rollInteger(0, lTree2.size()-1);
       }
@@ -228,7 +234,7 @@ void GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
 
     // If using topologically contrained trees, valid the new trees. If one is not valid,
     // undo the crossover and do a new crossover attempt.
-    if(mConstrainedTree->getWrappedValue()) {
+    if(*mConstrainedTree == true) {
       lContext1.setGenotypeHandle(lIndiv1[lChoosenTree]);
       lContext1.setGenotypeIndex(lChoosenTree);
       lContext2.setGenotypeHandle(lIndiv2[lChoosenTree]);
@@ -263,22 +269,23 @@ void GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
 void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,
                                 GP::Tree& ioTree2, unsigned int inNode2, GP::Context& ioContext2)
 {
+  Beagle_AssertM(&ioTree1 != &ioTree2);
   unsigned int lSwapSize1 = ioTree1[inNode1].mSubTreeSize;
   unsigned int lSwapSize2 = ioTree2[inNode2].mSubTreeSize;
   if(lSwapSize1 <= lSwapSize2) {
     std::swap_ranges<std::vector<GP::Node>::iterator,std::vector<GP::Node>::iterator>(
       ioTree1.begin()+inNode1, ioTree1.begin()+inNode1+lSwapSize1, ioTree2.begin()+inNode2);
-    ioTree1.insert<std::vector<GP::Node>::iterator>(ioTree1.begin()+inNode1+lSwapSize1,
-                                                    ioTree2.begin()+inNode2+lSwapSize1,
-                                                    ioTree2.begin()+inNode2+lSwapSize2);
+    ioTree1.insert(ioTree1.begin()+inNode1+lSwapSize1,
+                   ioTree2.begin()+inNode2+lSwapSize1,
+                   ioTree2.begin()+inNode2+lSwapSize2);
     ioTree2.erase(ioTree2.begin()+inNode2+lSwapSize1, ioTree2.begin()+inNode2+lSwapSize2);
   }
   else {
     std::swap_ranges<std::vector<GP::Node>::iterator,std::vector<GP::Node>::iterator>(
       ioTree1.begin()+inNode1, ioTree1.begin()+inNode1+lSwapSize2, ioTree2.begin()+inNode2);
-    ioTree2.insert<std::vector<GP::Node>::iterator>(ioTree2.begin()+inNode2+lSwapSize2,
-                                                    ioTree1.begin()+inNode1+lSwapSize2,
-                                                    ioTree1.begin()+inNode1+lSwapSize1);
+    ioTree2.insert(ioTree2.begin()+inNode2+lSwapSize2,
+                   ioTree1.begin()+inNode1+lSwapSize2,
+                   ioTree1.begin()+inNode1+lSwapSize1);
     ioTree1.erase(ioTree1.begin()+inNode1+lSwapSize2, ioTree1.begin()+inNode1+lSwapSize1);
   }
   int lDiffSize = lSwapSize1 - lSwapSize2;

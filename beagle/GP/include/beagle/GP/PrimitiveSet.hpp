@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/PrimitiveSet.hpp
- *  \brief   Definition of the type GP::PrimitiveSet.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/06/12 16:47:50 $
+ *  \file   beagle/GP/PrimitiveSet.hpp
+ *  \brief  Definition of the type GP::PrimitiveSet.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.11 $
+ *  $Date: 2002/07/02 20:44:25 $
  */
 
 #ifndef Beagle_PrimitiveSet_hpp
@@ -57,7 +57,6 @@ class PrimitiveSet : public Primitive::Bag {
 
 public:
 
-  // Nested standard Beagle Object types
   //! GP::PrimitiveSet allocator type.
   typedef AllocatorT<PrimitiveSet,Primitive::Bag::Alloc>
           Alloc;
@@ -68,7 +67,7 @@ public:
   typedef ContainerT<PrimitiveSet,Primitive::Bag::Bag>
           Bag;
 
-  explicit PrimitiveSet(std::string inRootType=std::string(""));
+  explicit PrimitiveSet(std::string inRootType="");
   virtual ~PrimitiveSet() { }
 
   /*!

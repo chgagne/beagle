@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/EvaluationOp.cpp
- *  \brief   Source code of class GA::EvaluationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 21:09:14 $
+ *  \file   beagle/GA/src/EvaluationOp.cpp
+ *  \brief  Source code of class GA::EvaluationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/04 19:24:22 $
  */
 
 #include <string>
@@ -44,13 +44,12 @@ GA::EvaluationOp::EvaluationOp(std::string inName) :
 
 
 /*!
- *  \brief Evaluate a GA individual. Coded as a call to evaluateGA.
- *  \param inIndividual Reference to the individual to evaluate.
- *  \param ioContext Context of the evaluation.
- *  \return Handle to the fitness of the evaluated individual.
+ *  \brief Evaluate the fitness of a GA individual.
+ *  \param inIndividual Individual to evaluate.
+ *  \param ioContext Evolutionary context.
  */
-Fitness::Handle GA::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
-                                           Context& ioContext)
+Fitness::Handle GA::EvaluationOp::evaluate(Beagle::Individual& inIndividual, Context& ioContext)
 {
-  return evaluate(castObjectT<Beagle::GA::Individual&>(inIndividual), ioContext);
+  return evaluate(castObjectT<GA::Individual&>(inIndividual), ioContext);
 }
+

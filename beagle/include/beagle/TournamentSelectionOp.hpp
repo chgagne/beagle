@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/TournamentSelectionOp.hpp
- *  \brief   Definition of the class TournamentSelectionOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:48:03 $
+ *  \file   beagle/TournamentSelectionOp.hpp
+ *  \brief  Definition of the class TournamentSelectionOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/02 20:44:36 $
  */
 
 #ifndef Beagle_TournamentSelectionOp_hpp
@@ -51,7 +51,6 @@ class TournamentSelectionOp : public SelectionOp {
 
 public:
 
-  // Standard Beagle Object member types
   //! TournamentSelectionOp allocator type.
   typedef AllocatorT<TournamentSelectionOp,SelectionOp::Alloc>
           Alloc;
@@ -62,7 +61,7 @@ public:
   typedef ContainerT<TournamentSelectionOp,SelectionOp::Bag>
           Bag;
 
-  explicit TournamentSelectionOp(std::string inName=std::string("TournamentSelectionOp"));
+  explicit TournamentSelectionOp(std::string inName="TournamentSelectionOp");
   virtual ~TournamentSelectionOp() { }
 
   virtual void         initialize(System& ioSystem);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/CrossoverOp.hpp
- *  \brief   Definition of the class GA::CrossoverOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:43 $
+ *  \file   beagle/GA/CrossoverOp.hpp
+ *  \brief  Definition of the class GA::CrossoverOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/04 19:24:22 $
  */
 
 #ifndef Beagle_GA_CrossoverOp_hpp
@@ -36,7 +36,7 @@
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
 #include "beagle/CrossoverOp.hpp"
-
+#include "beagle/GA/Individual.hpp"
 
 namespace Beagle {
 namespace GA {
@@ -48,7 +48,6 @@ class CrossoverOp : public Beagle::CrossoverOp {
 
 public:
 
-  // Standard Beagle Object member types
   //! GA::CrossoverOp allocator type.
   typedef AllocatorT<CrossoverOp,Beagle::CrossoverOp::Alloc>
           Alloc;
@@ -59,7 +58,7 @@ public:
   typedef ContainerT<CrossoverOp,Beagle::CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverOp(std::string inName=std::string("GA-CrossoverOp"));
+  explicit CrossoverOp(std::string inName="GA-CrossoverOp");
   virtual ~CrossoverOp() { }
 
   virtual void initialize(System& ioSystem);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/IntegerVector.hpp
- *  \brief   Definition of the class IntegerVector.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:59 $
+ *  \file   beagle/IntegerVector.hpp
+ *  \brief  Definition of the class IntegerVector.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:51 $
  */
 
 #ifndef Beagle_IntegerVector_hpp
@@ -45,12 +45,10 @@ namespace Beagle {
 /*!
  *  \brief Population size parameter class.
  */
-class IntegerVector : public Object,
-                      public std::vector<unsigned int> {
+class IntegerVector : public Object, public std::vector<unsigned int> {
 
 public:
 
-  // Nested standard Beagle Object types
   //! IntegerVector allocator type.
   typedef AllocatorT<IntegerVector,Object::Alloc>
           Alloc;

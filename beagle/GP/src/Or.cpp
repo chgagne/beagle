@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Or.cpp
- *  \brief   Source code of class GP::Or.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:17 $
+ *  \file   beagle/GP/src/Or.cpp
+ *  \brief  Source code of class GP::Or.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/17 21:05:39 $
  */
 
 #include "beagle/GP/Or.hpp"
@@ -57,10 +57,10 @@ std::string GP::Or::getArgType(unsigned int inN) const
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < 2);
-  return std::string(typeid(Bool).name());
+  return typeid(Bool).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Or");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -73,25 +73,24 @@ std::string GP::Or::getArgType(unsigned int inN) const
 std::string Beagle::GP::Or::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(Bool).name());
+  return typeid(Bool).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Or");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
 
 /*!
  *  \brief Execute the characteristic operation of logical OR between two bools.
- *  \param outDatum Result of the logical OR.
+ *  \param outResult Result of the logical OR.
  *  \param ioContext Evolutionary context.
  */
-void GP::Or::execute(GP::Datum& outDatum, GP::Context& ioContext)
+void GP::Or::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
-  Bool& lResult = castObjectT<Bool&>(outDatum);
+  Bool& lResult = castObjectT<Bool&>(outResult);
   Bool lArg2;
   get1stArgument(lResult, ioContext);
   get2ndArgument(lArg2, ioContext);
   lResult = lResult || lArg2;
 }
-

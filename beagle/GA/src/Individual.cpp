@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/Individual.cpp
- *  \brief   Source code of class GA::Individual.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:14 $
+ *  \file   beagle/GA/src/Individual.cpp
+ *  \brief  Source code of class GA::Individual.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/02 20:44:20 $
  */
 
 #include <algorithm>
@@ -33,6 +33,15 @@
 #include "beagle/GA/BitString.hpp"
 
 using namespace Beagle;
+
+
+/*!
+ *  \brief Default constructor of GA individual prohibited!
+ */
+GA::Individual::Individual()
+{
+  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of GA::Individual!");
+}
 
 
 /*!
@@ -45,19 +54,4 @@ GA::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
                            GA::BitString::Alloc::Handle inBitStringAlloc,
                            unsigned int inN) :
   Beagle::Individual(inFitnessAlloc,inBitStringAlloc,inN)
-{ }
-
-
-/*!
- *  \brief Contruct a GA individual.
- *  \param inFitnessAlloc Fitness allocator.
- *  \param inBitStringAlloc Allocator of bit strings.
- *  \param inN Number of bit strings of the GA individual.
- *  \param inModel Bit strings to use as model to the GA individual ones.
- */
-GA::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                           GA::BitString::Alloc::Handle inBitStringAlloc,
-                           unsigned int inN,
-                           const GA::BitString& inModel) :
-  Beagle::Individual(inFitnessAlloc,inBitStringAlloc,inN,inModel)
 { }

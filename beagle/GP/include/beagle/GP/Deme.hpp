@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/Deme.hpp
- *  \brief   Definition of the class GP::Deme.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:47 $
+ *  \file   beagle/GP/Deme.hpp
+ *  \brief  Definition of the class GP::Deme.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/02 20:44:23 $
  */
 
 #ifndef Beagle_GP_Deme_hpp
@@ -50,7 +50,6 @@ class Deme : public Beagle::Deme {
 
 public:
 
-  // Nested standard Beagle Object types
   //! GP::Deme allocator type.
   typedef ContainerAllocatorT<Deme,Beagle::Deme::Alloc,GP::Individual::Alloc>
           Alloc;
@@ -62,9 +61,8 @@ public:
           Bag;
 
   explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN=0);
-  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
-                unsigned int inN,
-                const GP::Individual& inModel);
+  explicit Deme(GP::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
+                GenerationStats::Alloc::Handle inGenStatsAlloc);
   virtual ~Deme() { }
 
   /*!

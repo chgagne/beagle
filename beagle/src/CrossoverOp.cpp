@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/CrossoverOp.cpp
- *  \brief   Source code of class CrossoverOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 21:09:19 $
+ *  \file   beagle/src/CrossoverOp.cpp
+ *  \brief  Source code of class CrossoverOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:41 $
  */
 
 #include "beagle/CrossoverOp.hpp"
@@ -50,18 +50,18 @@ CrossoverOp::CrossoverOp(std::string inName) :
  */
 void CrossoverOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("crossover.proba"))) {
+  if(ioSystem.getRegister().isRegistered("crossover.proba")) {
     mMatingProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("crossover.proba")));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("crossover.proba"));
   } else {
     mMatingProba = new Float(0.5);
     Register::Description lDescription(
-      std::string("Individual crossover probability"),
-      std::string("Float"),
-      std::string("0.5"),
-      std::string("Single individual crossover probability for a generation.")
+      "Individual crossover probability",
+      "Float",
+      "0.5",
+      "Single individual crossover probability for a generation."
     );
-    ioSystem.getRegister().addEntry(std::string("crossover.proba"), mMatingProba, lDescription);
+    ioSystem.getRegister().addEntry("crossover.proba", mMatingProba, lDescription);
   }
 }
 

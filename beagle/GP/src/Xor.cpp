@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Xor.cpp
- *  \brief   Source code of class GP::Xor.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/13 04:07:01 $
+ *  \file   beagle/GP/src/Xor.cpp
+ *  \brief  Source code of class GP::Xor.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/17 21:05:40 $
  */
 
 #include "beagle/GP/Xor.hpp"
@@ -57,10 +57,10 @@ std::string GP::Xor::getArgType(unsigned int inN) const
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < 2);
-  return std::string(typeid(Bool).name());
+  return typeid(Bool).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Xor");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -73,25 +73,24 @@ std::string GP::Xor::getArgType(unsigned int inN) const
 std::string Beagle::GP::Xor::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(Bool).name());
+  return typeid(Bool).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Xor");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
 
 /*!
  *  \brief Execute the characteristic operation of logical AND between two bools.
- *  \param outDatum Result of the logical XOR.
+ *  \param outResult Result of the logical XOR.
  *  \param ioContext Evolutionary context.
  */
-void GP::Xor::execute(GP::Datum& outDatum, GP::Context& ioContext)
+void GP::Xor::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
-  Bool& lResult = castObjectT<Bool&>(outDatum);
+  Bool& lResult = castObjectT<Bool&>(outResult);
   Bool lArg2;
   get1stArgument(lResult, ioContext);
   get2ndArgument(lArg2, ioContext);
-  lResult = lResult.getWrappedValue() != lArg2.getWrappedValue();
+  lResult = lResult != lArg2;
 }
-

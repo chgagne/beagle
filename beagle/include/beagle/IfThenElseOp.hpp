@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/IfThenElseOp.hpp
- *  \brief   Definition of the class IfThenElseOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 16:47:58 $
+ *  \file   beagle/IfThenElseOp.hpp
+ *  \brief  Definition of the class IfThenElseOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/02 20:44:32 $
  */
 
 #ifndef Beagle_IfThenElseOp_hpp
@@ -49,7 +49,6 @@ class IfThenElseOp : public Operator {
 
 public:
 
-  // Nested standard Beagle Object types
   //! IfThenElseOp allocator type
   typedef AllocatorT<IfThenElseOp,Operator::Alloc>
           Alloc;
@@ -60,9 +59,9 @@ public:
   typedef ContainerT<IfThenElseOp,Operator::Bag>
           Bag;
 
-  explicit IfThenElseOp(std::string    inConditionTag=std::string(""),
+  explicit IfThenElseOp(std::string    inConditionTag="",
                         Object::Handle inConditionValue=NULL,
-                        std::string    inName=std::string("IfThenElseOp"));
+                        std::string    inName="IfThenElseOp");
   virtual ~IfThenElseOp() { }
 
   virtual void initialize(System& ioSystem);

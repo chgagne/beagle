@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Char.hpp
- *  \brief   Definition of the type Char and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:47:56 $
+ *  \file   beagle/Char.hpp
+ *  \brief  Definition of the type Char and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/02 20:44:30 $
  */
 
 #ifndef Beagle_Char_hpp
@@ -42,6 +42,90 @@ namespace Beagle {
 typedef WrapperT< char, BasicStreamerT<char> >
         Char;
 
+}
+
+
+/*!
+ *  \brief  Test whether an char is less than another.
+ *  \param  inLeftChar  Left char compared.
+ *  \param  inRightChar Right char compared.
+ *  \return True if left char is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::Char.
+ */
+inline bool operator<(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+{
+  return inLeftChar.isLess(inRightChar);
+}
+
+
+/*!
+ *  \brief  Test whether an char is less than, or equal to another.
+ *  \param  inLeftChar  Left char compared.
+ *  \param  inRightChar Right char compared.
+ *  \return True if left char is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Char.
+ */
+inline bool operator<=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+{
+  return ( inLeftChar.isLess(inRightChar) || inLeftChar.isEqual(inRightChar) );
+}
+
+
+/*!
+ *  \brief  Test whether an char is more than another.
+ *  \param  inLeftChar  Left char compared.
+ *  \param  inRightChar Right char compared.
+ *  \return True if left char is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::Char.
+ */
+inline bool operator>(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+{
+  return inRightChar.isLess(inLeftChar);
+}
+
+
+/*!
+ *  \brief  Test whether an char is more than, or equal to another.
+ *  \param  inLeftChar  Left char compared.
+ *  \param  inRightChar Right char compared.
+ *  \return True if left char is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Char.
+ */
+inline bool operator>=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+{
+  return ( inRightChar.isLess(inLeftChar) || inLeftChar.isEqual(inRightChar) );
+}
+
+
+/*!
+ *  \brief  Test whether an char is equal to another.
+ *  \param  inLeftChar  Left char compared.
+ *  \param  inRightChar Right char compared.
+ *  \return True if left char is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Char.
+ */
+inline bool operator==(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+{
+  return inLeftChar.isEqual(inRightChar);
+}
+
+
+/*!
+ *  \brief  Test whether an char is not equal to another.
+ *  \param  inLeftChar  Left char compared.
+ *  \param  inRightChar Right char compared.
+ *  \return True if left char is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Char.
+ */
+inline bool operator!=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+{
+  return ( inLeftChar.isEqual(inRightChar) == false);
 }
 
 

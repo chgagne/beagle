@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/ValidationException.hpp
- *  \brief   Definition of class ValidationException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:04 $
+ *  \file   beagle/ValidationException.hpp
+ *  \brief  Definition of class ValidationException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/18 02:52:29 $
  */
 
 #ifndef Beagle_ValidationException_hpp
@@ -49,9 +49,7 @@
 #if Beagle_NoDebug != 1
 #define Beagle_ValidateParameterM(COND,PARAM,MESS) \
   if( !(COND) ) throw Beagle::ValidationException( \
-    std::string("The parameter ") + std::string(PARAM) + std::string(" is invalid (") + \
-    std::string(MESS) + std::string(").") \
-  )
+    std::string("The parameter ").append(PARAM).append(" is invalid (").append(MESS).append(")."))
 #else  // Beagle_NoDebug != 1
 #define Beagle_ValidateParameterM(COND,PARAM,MESS)
 #endif // Beagle_NoDebug != 1
@@ -71,7 +69,6 @@ class ValidationException : public Exception {
 
 public:
 
-  // Nested standard Beagle Object types
   //! ValidationException allocator type.
   typedef AllocatorT<ValidationException,Exception::Alloc>
           Alloc;
@@ -82,7 +79,7 @@ public:
   typedef ContainerT<ValidationException,Exception::Bag>
           Bag;
 
-  explicit ValidationException(std::string inMessage=std::string(""));
+  explicit ValidationException(std::string inMessage="");
   virtual ~ValidationException() throw() { }
 
   virtual const char* getExceptionName() const throw();

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/InitializationOp.hpp
- *  \brief   Definition of the class InitializationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:59 $
+ *  \file   beagle/InitializationOp.hpp
+ *  \brief  Definition of the class InitializationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/02 20:44:33 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -51,7 +51,6 @@ class InitializationOp : public Operator {
 
 public:
 
-  // Standard Beagle Object member types
   //! InitializationOp allocator type.
   typedef AbstractAllocT<InitializationOp,Operator::Alloc>
           Alloc;
@@ -62,7 +61,7 @@ public:
   typedef ContainerT<InitializationOp,Operator::Bag>
           Bag;
 
-  explicit InitializationOp(std::string inName=std::string("InitializationOp"));
+  explicit InitializationOp(std::string inName="InitializationOp");
   virtual ~InitializationOp() { }
 
   /*!

@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/InternalException.cpp
- *  \brief   Implementation of class InternalException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/InternalException.cpp
+ *  \brief  Implementation of class InternalException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/27 03:48:33 $
  */
 
 #include "beagle/InternalException.hpp"

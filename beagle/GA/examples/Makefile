@@ -18,48 +18,48 @@
 
 debug:
 	@echo "Building Open Beagle GA examples (debug)..."
-	$(MAKE) -f maxfct-debug.make all
-	$(MAKE) -f maxfctss-debug.make all
+	@cd ./maxfct && $(MAKE) -f maxfct-debug.make all
+	@cd ./maxfct && $(MAKE) -f maxfctss-debug.make all
 	@echo
 
 clean:
 	@echo "Cleaning Open Beagle GA examples (debug)..."
-	$(MAKE) -f maxfct-debug.make clean
-	$(MAKE) -f maxfctss-debug.make clean
+	@cd ./maxfct && $(MAKE) -f maxfct-debug.make clean
+	@cd ./maxfct && $(MAKE) -f maxfctss-debug.make clean
 	@echo
 
 force:
 	@echo "Rebuilding all Open Beagle GA examples (debug)..."
-	$(MAKE) -f maxfct-debug.make force
-	$(MAKE) -f maxfctss-debug.make force
+	@cd ./maxfct && $(MAKE) -f maxfct-debug.make force
+	@cd ./maxfct && $(MAKE) -f maxfctss-debug.make force
 	@echo
 
 link:
 	@echo "Linking all Open Beagle GA examples (debug)..."
-	$(MAKE) -f maxfct-debug.make link
-	$(MAKE) -f maxfctss-debug.make link
+	@cd ./maxfct && $(MAKE) -f maxfct-debug.make link
+	@cd ./maxfct && $(MAKE) -f maxfctss-debug.make link
 	@echo
 
 fast:
 	@echo "Building Open Beagle GA examples..."
-	$(MAKE) -f maxfct.make all
-	$(MAKE) -f maxfctss.make all
+	@cd ./maxfct && $(MAKE) -f maxfct.make all
+	@cd ./maxfct && $(MAKE) -f maxfctss.make all
 	@echo
 
 cleanfast:
 	@echo "Cleaning Open Beagle GA examples..."
-	$(MAKE) -f maxfct.make clean
-	$(MAKE) -f maxfctss.make clean
+	@cd ./maxfct && $(MAKE) -f maxfct.make clean
+	@cd ./maxfct && $(MAKE) -f maxfctss.make clean
 	@echo
 
 forcefast:
 	@echo "Rebuilding all Open Beagle GA examples..."
-	$(MAKE) -f maxfct.make force
-	$(MAKE) -f maxfctss.make force
+	@cd ./maxfct && $(MAKE) -f maxfct.make force
+	@cd ./maxfct && $(MAKE) -f maxfctss.make force
 	@echo
 
 linkfast:
 	@echo "Linking all Open Beagle GA examples..."
-	$(MAKE) -f maxfct.make link
-	$(MAKE) -f maxfctss.make link
+	@cd ./maxfct && $(MAKE) -f maxfct.make link
+	@cd ./maxfct && $(MAKE) -f maxfctss.make link
 	@echo

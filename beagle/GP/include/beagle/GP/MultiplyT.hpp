@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/MultiplyT.hpp
- *  \brief   Definition of the templated class GP::MultiplyT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/13 04:07:00 $
+ *  \file   beagle/GP/MultiplyT.hpp
+ *  \brief  Definition of the templated class GP::MultiplyT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.11 $
+ *  $Date: 2002/07/17 21:05:37 $
  */
 
 #ifndef Beagle_GP_MultiplyT_hpp
@@ -61,7 +61,6 @@ class MultiplyT : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::MultiplyT allocator type.
   typedef AllocatorT<MultiplyT<T>,Primitive::Alloc>
           Alloc;
@@ -72,12 +71,12 @@ public:
   typedef ContainerT<MultiplyT<T>,Primitive::Bag>
           Bag;
 
-  explicit MultiplyT(std::string inName=std::string("*"));
+  explicit MultiplyT(std::string inName="*");
   virtual ~MultiplyT() { }
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outDatum, GP::Context& ioContext);
+  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
 
 };
 
@@ -112,10 +111,10 @@ std::string Beagle::GP::MultiplyT<T>::getArgType(unsigned int inN) const
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < 2);
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::MultiplyT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -129,24 +128,25 @@ template <class T>
 std::string Beagle::GP::MultiplyT<T>::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::MultiplyT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
 
 /*!
- *  operator* must be properly defined for the type T, the type of data added.
  *  \brief Execute the characteristic operation of the multiplication primitive.
  *  \param outDatum Result of the multiplication.
  *  \param ioContext Evolutionary context.
+ *
+ *  operator* must be properly defined for the type T, the type of data added.
  */
 template <class T>
-void Beagle::GP::MultiplyT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext)
+void Beagle::GP::MultiplyT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
-  T& lResult = castObjectT<T&>(outDatum);
+  Double& lResult = castObjectT<Double&>(outResult);
   T lArg2;
   get1stArgument(lResult, ioContext);
   get2ndArgument(lArg2, ioContext);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/MaxGenerationTermOp.hpp
- *  \brief   Definition of the class MaxGenerationTermOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 16:48:00 $
+ *  \file   beagle/MaxGenerationTermOp.hpp
+ *  \brief  Definition of the class MaxGenerationTermOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/02 20:44:33 $
  */
 
 #ifndef Beagle_MaxGenerationTermOp_hpp
@@ -52,7 +52,6 @@ class MaxGenerationTermOp : public TerminationOp {
 
 public:
 
-  // Nested standard Beagle Object types
   //! MaxGenerationTermOp allocator type
   typedef AllocatorT<MaxGenerationTermOp,TerminationOp::Alloc>
           Alloc;
@@ -63,7 +62,7 @@ public:
   typedef ContainerT<MaxGenerationTermOp,TerminationOp::Bag>
           Bag;
 
-  explicit MaxGenerationTermOp(std::string inName=std::string("MaxGenerationTermOp"));
+  explicit MaxGenerationTermOp(std::string inName="MaxGenerationTermOp");
   virtual ~MaxGenerationTermOp() { }
 
   virtual void initialize(System& ioSystem);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/AbstractAllocT.hpp
- *  \brief   Definition of abstract templated class AbstractAllocT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:55 $
+ *  \file   beagle/AbstractAllocT.hpp
+ *  \brief  Definition of abstract templated class AbstractAllocT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/03 20:50:48 $
  */
 
 #ifndef Beagle_AbstractAllocT_hpp
@@ -40,18 +40,16 @@
 namespace Beagle {
 
 /*!
- *  This class is usually used to defined the Alloc type of an abstract Beagle class.
- *
  *  \brief Abstract templated allocator class.
  *  \param T Type (abtsract) of object allocated.
  *  \param BaseType Base type from which the actual allocator type is derived.
+ *
+ *  This class is usually used to define the Alloc type of an abstract Beagle class.
  */
 template <class T, class BaseType>
 class AbstractAllocT : public BaseType {
 
 public:
-
-  // Nested standard Beagle Object types
 
   //! AbstractAllocT allocator type.
   typedef AbstractAllocT<AbstractAllocT<T,BaseType>,typename BaseType::Alloc>
@@ -67,7 +65,7 @@ public:
   virtual ~AbstractAllocT() { }
 
   /*!
-   *  \brief  Allocate a brand new object and the heap.
+   *  \brief  Allocate a new object on the heap.
    *  \return Pointer to the allocated object.
    */
   virtual Object* allocate() const =0;
@@ -80,9 +78,9 @@ public:
   virtual Object* clone(const Object& inOrigObj) const =0;
 
   /*!
-   *  \brief  Copy an object into another.
-   *  \param  inOrigObj Constant reference to the original object to copy.
-   *  \param  outCopyObj Reference to the object that is a copy of the original.
+   *  \brief Copy an object into another.
+   *  \param inOrigObj Constant reference to the original object to copy.
+   *  \param outCopyObj Reference to the object that is a copy of the original.
    */
   virtual void copy(Object& outCopyObj, const Object& inOrigObj) const =0;
 

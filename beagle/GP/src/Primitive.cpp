@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Primitive.cpp
- *  \brief   Implementation of the type GP::Primitive.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/06/12 21:09:17 $
+ *  \file   beagle/GP/src/Primitive.cpp
+ *  \brief  Implementation of the type GP::Primitive.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.17 $
+ *  $Date: 2002/07/17 21:05:39 $
  */
 
 #include "beagle/GP/Primitive.hpp"
@@ -68,7 +68,7 @@ GP::Primitive::Primitive(unsigned int inNumberArguments, std::string inName) :
 std::string GP::Primitive::getArgType(unsigned int inN) const
 {
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Primitive");
-  return std::string("");
+  return "";
 }
 
 /*!
@@ -77,7 +77,7 @@ std::string GP::Primitive::getArgType(unsigned int inN) const
  */
 std::string GP::Primitive::getAttribute() const
 {
-  return std::string("");
+  return "";
 }
 
 
@@ -106,7 +106,7 @@ unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& 
 std::string GP::Primitive::getReturnType() const
 {
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Primitive");
-  return std::string("");
+  return "";
 }
 
 
@@ -147,10 +147,10 @@ void GP::Primitive::initialize(GP::System& ioSystem)
  */
 bool GP::Primitive::isEqual(const Object& inRightObj) const
 {
-  const GP::Primitive& lRightPrimit = castObjectT<const GP::Primitive&>(inRightObj);
-  if((mName != lRightPrimit.mName) ||
-     (mNumberArguments != lRightPrimit.mNumberArguments) ||
-     (getAttribute() != lRightPrimit.getAttribute())) return false;
+  const GP::Primitive& lRightPrimitive = castObjectT<const GP::Primitive&>(inRightObj);
+  if((mName != lRightPrimitive.mName) ||
+     (mNumberArguments != lRightPrimitive.mNumberArguments) ||
+     (getAttribute() != lRightPrimitive.getAttribute())) return false;
   return true;
 }
 
@@ -163,23 +163,31 @@ bool GP::Primitive::isEqual(const Object& inRightObj) const
  */
 void GP::Primitive::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Primitive"));
+  ioIS.extractStartTag("Primitive");
   std::string lBuf;
-  bool lNamePresent = ioIS.extractAttribute(std::string("name"), lBuf);
+  bool lNamePresent = ioIS.extractAttribute("name", lBuf);
   if(lNamePresent == false) throw Beagle_IOExceptionM(ioIS, "No primitive name attribute present!");
-  if(lBuf != mName) throw Beagle_ObjectExceptionM(
-    std::string("The name extracted (\"") + lBuf + std::string("\") does not match the name of ") +
-    std::string("the primitive one (\"") + mName + std::string("\")!")
-  );
-  bool lNbArgsPresent = ioIS.extractAttribute(std::string("nbargs"), lBuf);
+  if(lBuf != mName) {
+    std::string lMessage = "The name extracted (\"";
+    lMessage += lBuf;
+    lMessage += "\") does not match the name of the primitive one (\"";
+    lMessage += mName;
+    lMessage += "\")!";
+    throw Beagle_ObjectExceptionM(lMessage);
+  }
+  bool lNbArgsPresent = ioIS.extractAttribute("nbargs", lBuf);
   if(lNbArgsPresent == false)
     throw Beagle_IOExceptionM(ioIS, "No number of arguments primitive attribute present!");
-  if(str2uint(lBuf) != mNumberArguments) throw Beagle_ObjectExceptionM(
-    std::string("The number of arguments extracted (\"") + lBuf +
-    std::string("\") does not match the number of arguments of ") +
-    std::string("the primitive (\"") + uint2str(mNumberArguments) + std::string("\")!")
-  );
-  bool lAttributePresent = ioIS.extractAttribute(std::string("attribute"), lBuf);
+  if(str2uint(lBuf) != mNumberArguments) {
+    std::string lMessage = "The number of arguments extracted (\"";
+    lMessage +=  lBuf;
+    lMessage += "\") does not match the number of arguments of ";
+    lMessage += "the primitive (\"";
+    lMessage +=  uint2str(mNumberArguments);
+    lMessage += "\")!";
+    throw Beagle_ObjectExceptionM(lMessage);
+  }
+  bool lAttributePresent = ioIS.extractAttribute("attribute", lBuf);
   if(lAttributePresent) setAttribute(lBuf);
   ioIS.extractEndTag();
 }
@@ -242,11 +250,11 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
  */
 void GP::Primitive::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Primitive"));
-  ioOS.insertAttribute(std::string("name"), mName);
-  ioOS.insertAttribute(std::string("nbargs"), uint2str(mNumberArguments));
+  ioOS.insertStartTag("Primitive");
+  ioOS.insertAttribute("name", mName);
+  ioOS.insertAttribute("nbargs", uint2str(mNumberArguments));
   std::string lAttribute = getAttribute();
-  if(lAttribute.empty() == false) ioOS.insertAttribute(std::string("attribute"), lAttribute);
+  if(lAttribute.empty() == false) ioOS.insertAttribute("attribute", lAttribute);
   ioOS.insertEndTag();
 }
 

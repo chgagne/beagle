@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Long.hpp
- *  \brief   Definition of the type Long and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:00 $
+ *  \file   beagle/Long.hpp
+ *  \brief  Definition of the type Long and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.4 $
+ *  $Date: 2002/07/02 20:44:33 $
  */
 
 #ifndef Beagle_Long_hpp
@@ -42,6 +42,90 @@ namespace Beagle {
 typedef WrapperT< long, BasicStreamerT<long> >
         Long;
 
+}
+
+
+/*!
+ *  \brief  Test whether an long is less than another.
+ *  \param  inLeftLong  Left long compared.
+ *  \param  inRightLong Right long compared.
+ *  \return True if left long is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::Long.
+ */
+inline bool operator<(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
+{
+  return inLeftLong.isLess(inRightLong);
+}
+
+
+/*!
+ *  \brief  Test whether an long is less than, or equal to another.
+ *  \param  inLeftLong  Left long compared.
+ *  \param  inRightLong Right long compared.
+ *  \return True if left long is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Long.
+ */
+inline bool operator<=(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
+{
+  return ( inLeftLong.isLess(inRightLong) || inLeftLong.isEqual(inRightLong) );
+}
+
+
+/*!
+ *  \brief  Test whether an long is more than another.
+ *  \param  inLeftLong  Left long compared.
+ *  \param  inRightLong Right long compared.
+ *  \return True if left long is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::Long.
+ */
+inline bool operator>(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
+{
+  return inRightLong.isLess(inLeftLong);
+}
+
+
+/*!
+ *  \brief  Test whether an long is more than, or equal to another.
+ *  \param  inLeftLong  Left long compared.
+ *  \param  inRightLong Right long compared.
+ *  \return True if left long is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Long.
+ */
+inline bool operator>=(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
+{
+  return ( inRightLong.isLess(inLeftLong) || inLeftLong.isEqual(inRightLong) );
+}
+
+
+/*!
+ *  \brief  Test whether an long is equal to another.
+ *  \param  inLeftLong  Left long compared.
+ *  \param  inRightLong Right long compared.
+ *  \return True if left long is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Long.
+ */
+inline bool operator==(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
+{
+  return inLeftLong.isEqual(inRightLong);
+}
+
+
+/*!
+ *  \brief  Test whether an long is not equal to another.
+ *  \param  inLeftLong  Left long compared.
+ *  \param  inRightLong Right long compared.
+ *  \return True if left long is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Long.
+ */
+inline bool operator!=(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
+{
+  return ( inLeftLong.isEqual(inRightLong) == false);
 }
 
 

@@ -1,4 +1,4 @@
-Open BEAGLE 0.16.2 (BETA)
+Open BEAGLE 1.0.0
 
 Copyright (C) 1999-2002
 by  Christian Gagné <cgagne@gel.ulaval.ca>
@@ -16,11 +16,11 @@ genetic algorithms and genetic programming.
 GETTING STARTED
 
 You could experiment with the different examples provided. Go in the
-directory "beagle/GA/examples" and "beagle/GP/examples" and then build
-the examples with the command "gmake force". Thereafter go in the directory
-"bin" and execute some of the examples. The usage of the examples binary
-is provided by executing them with the command-line argument "-ECusage",
-while the detailed help is provided with the command argument "-EChelp".
+directory 'beagle/GA/examples' and 'beagle/GP/examples' and then build
+the examples with the command 'make force'. The usage of the example
+binary is provided by executing them with the command-line argument
+'-ECusage', while the detailed help is provided with the command argument
+'-EChelp'.
 
 
 DOCUMENTATIONS

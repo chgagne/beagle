@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Deme.cpp
- *  \brief   Source code of class Deme.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 21:09:20 $
+ *  \file   beagle/src/Deme.cpp
+ *  \brief  Source code of class Deme.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.14 $
+ *  $Date: 2002/07/17 21:05:41 $
  */
 
 #include <algorithm>
@@ -45,7 +45,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Contruct a deme.
+ *  \brief Construct a deme.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
  *  \param inN Size of deme.
  */
@@ -57,18 +57,65 @@ Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
 
 
 /*!
- *  \brief Contruct a deme.
+ *  \brief Construct a deme.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
  *  \param inN Size of deme.
- *  \param inModel Model to use to construct the deme,
+ *  \param inGenStatsAlloc Generations stats allocator.
  */
-Deme::Deme(Individual::Alloc::Handle inIndividualAlloc,
-           unsigned int inN,
-           const Individual& inModel) :
-   Individual::Bag(inIndividualAlloc,inN,inModel),
+Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
+           GenerationStats::Alloc::Handle inGenStatsAlloc) :
+   Individual::Bag(inIndividualAlloc,inN),
    mHallOfFame(inIndividualAlloc),
-   mStats(new GenerationStats::Alloc(new MeasureStats::Alloc))
+   mStats(inGenStatsAlloc)
 { }
+
+
+/*!
+ *  \brief Copy construct a deme.
+ *  \param inOriginalDeme Original deme to use as original of the actual deme.
+ */
+Deme::Deme(const Deme& inOriginalDeme) :
+  mStats(new GenerationStats::Alloc(new MeasureStats::Alloc))
+{
+  (*this) = inOriginalDeme;
+}
+
+
+/*!
+ *  \brief Copy a deme.
+ *  \param inOriginalDeme Original deme to use as original of the actual deme.
+ */
+Deme& Deme::operator=(const Deme& inOriginalDeme)
+{
+  if(this == &inOriginalDeme) return *this;
+  Individual::Bag::operator=(inOriginalDeme);
+  mHallOfFame.copyData(inOriginalDeme.mHallOfFame);
+  mStats.copyData(inOriginalDeme.mStats);
+  return *this;
+}
+
+
+/*!
+ *  \brief Copy a deme and clone the individuals it haves.
+ *  \param inOrigContainer Original deme to copy.
+ *  \throw BadCastException If the deme received as argument have no type allocator.
+ */
+void Deme::copyData(const Container& inOrigContainer)
+{
+  const Deme& lOrigDeme = castObjectT<const Deme&>(inOrigContainer);
+  if(lOrigDeme.getTypeAlloc() == NULL) {
+    std::string lMessage = "The copyData() method must be call only with as argument a deme";
+    lMessage += " that have a type allocator!";
+    throw Beagle_InternalExceptionM(lMessage);
+  }
+  if(this == &lOrigDeme) return;
+  (*this) = lOrigDeme;
+  clear();
+  for(unsigned int i=0; i<lOrigDeme.size(); ++i) {
+    Beagle_NonNullPointerAssertM(lOrigDeme[i]);
+    push_back(getTypeAlloc()->cloneData(*lOrigDeme[i]));
+  }
+}
 
 
 /*!
@@ -78,24 +125,24 @@ Deme::Deme(Individual::Alloc::Handle inIndividualAlloc,
  */
 void Deme::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Deme"));
+  ioIS.extractStartTag("Deme");
 
-  ioIS.extractStartTag(std::string("Statistics"));
+  ioIS.extractStartTag("Statistics");
   ioIS >> mStats;
   ioIS.extractEndTag();
 
-  ioIS.extractStartTag(std::string("HallOfFame"));
+  ioIS.extractStartTag("HallOfFame");
   std::string lSizeHOFStr;
-  bool lSizeHOFPresent = ioIS.extractAttribute(std::string("size"), lSizeHOFStr);
+  bool lSizeHOFPresent = ioIS.extractAttribute("size", lSizeHOFStr);
   if(!lSizeHOFPresent) throw Beagle_IOExceptionM(ioIS,"Size of Hall-Of-Fame is not present!");
   unsigned int lSizeHOFUInt = str2uint(lSizeHOFStr);
   mHallOfFame.resize(lSizeHOFUInt);
   for(unsigned int j=0; j<mHallOfFame.size(); ++j) ioIS >> *mHallOfFame[j];
   ioIS.extractEndTag();
 
-  ioIS.extractStartTag(std::string("Population"));
+  ioIS.extractStartTag("Population");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of population attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
   resize(lSizeUInt);
@@ -138,7 +185,7 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
         }
       }
       if(lIsIdentical == false) {
-        mHallOfFame.push_back(mHallOfFame.getTypeAlloc()->clone(*lTempPop[0]));
+        mHallOfFame.push_back(mHallOfFame.getTypeAlloc()->cloneData(*lTempPop[0]));
         lHOFModified = true;
       }
       std::pop_heap(lTempPop.begin(), lTempPop.end(), IsLessPointerPredicate());
@@ -158,7 +205,7 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
       }
       if(lIsIdentical == false) {
         std::pop_heap(mHallOfFame.begin(), mHallOfFame.end(), IsMorePointerPredicate());
-        mHallOfFame.back() = mHallOfFame.getTypeAlloc()->clone(*lTempPop[0]);
+        mHallOfFame.back() = mHallOfFame.getTypeAlloc()->cloneData(*lTempPop[0]);
         std::push_heap(mHallOfFame.begin(), mHallOfFame.end(), IsMorePointerPredicate());
         lHOFModified = true;
       }
@@ -189,19 +236,19 @@ void Deme::updateStats(GenerationStats::Handle inNewGenerationStats)
  */
 void Deme::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Deme"));
+  ioOS.insertStartTag("Deme");
 
-  ioOS.insertStartTag(std::string("Statistics"));
+  ioOS.insertStartTag("Statistics");
   ioOS << mStats;
   ioOS.insertEndTag();
 
-  ioOS.insertStartTag(std::string("HallOfFame"));
-  ioOS.insertAttribute(std::string("size"), uint2str(mHallOfFame.size()));
+  ioOS.insertStartTag("HallOfFame");
+  ioOS.insertAttribute("size", uint2str(mHallOfFame.size()));
   for(unsigned int i=0; i<mHallOfFame.size(); ++i) ioOS << *mHallOfFame[i];
   ioOS.insertEndTag();
 
-  ioOS.insertStartTag(std::string("Population"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()));
+  ioOS.insertStartTag("Population");
+  ioOS.insertAttribute("size", uint2str(size()));
   for(unsigned int j=0; j<size(); ++j) ioOS << *(*this)[j];
   ioOS.insertEndTag();
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Exp.cpp
- *  \brief   Source code of class GP::Exp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:15 $
+ *  \file   beagle/GP/src/Exp.cpp
+ *  \brief  Source code of class GP::Exp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/21 19:42:50 $
  */
 
 #include <cmath>
@@ -59,10 +59,10 @@ std::string GP::Exp::getArgType(unsigned int inN) const
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < 1);
-  return std::string(typeid(Double).name());
+  return typeid(Double).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Exp");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -75,23 +75,24 @@ std::string GP::Exp::getArgType(unsigned int inN) const
 std::string Beagle::GP::Exp::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(Double).name());
+  return typeid(Double).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Exp");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
 
 /*!
  *  \brief Execute the characteristic operation of a exponential of number.
- *  \param outDatum Result of the exponential.
+ *  \param outResult Result of the exponential.
  *  \param ioContext Evolutionary context.
  */
-void GP::Exp::execute(GP::Datum& outDatum, GP::Context& ioContext)
+void GP::Exp::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
-  Double& lResult = castObjectT<Double&>(outDatum);
+  Double& lResult = castObjectT<Double&>(outResult);
   get1stArgument(lResult, ioContext);
-  lResult = std::exp(lResult);
+  if(lResult < 80.) lResult = std::exp(lResult);
+  else lResult = 1.;
 }
 

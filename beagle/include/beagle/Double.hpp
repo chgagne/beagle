@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Double.hpp
- *  \brief   Definition of the type Double and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/Double.hpp
+ *  \brief  Definition of the type Double and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/02 20:44:32 $
  */
 
 #ifndef Beagle_Double_hpp
@@ -42,6 +42,90 @@ namespace Beagle {
 typedef WrapperT< double, BasicStreamerT<double> >
         Double;
 
+}
+
+
+/*!
+ *  \brief  Test whether an double is less than another.
+ *  \param  inLeftDouble  Left double compared.
+ *  \param  inRightDouble Right double compared.
+ *  \return True if left double is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::Double.
+ */
+inline bool operator<(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+{
+  return inLeftDouble.isLess(inRightDouble);
+}
+
+
+/*!
+ *  \brief  Test whether an double is less than, or equal to another.
+ *  \param  inLeftDouble  Left double compared.
+ *  \param  inRightDouble Right double compared.
+ *  \return True if left double is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Double.
+ */
+inline bool operator<=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+{
+  return ( inLeftDouble.isLess(inRightDouble) || inLeftDouble.isEqual(inRightDouble) );
+}
+
+
+/*!
+ *  \brief  Test whether an double is more than another.
+ *  \param  inLeftDouble  Left double compared.
+ *  \param  inRightDouble Right double compared.
+ *  \return True if left double is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::Double.
+ */
+inline bool operator>(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+{
+  return inRightDouble.isLess(inLeftDouble);
+}
+
+
+/*!
+ *  \brief  Test whether an double is more than, or equal to another.
+ *  \param  inLeftDouble  Left double compared.
+ *  \param  inRightDouble Right double compared.
+ *  \return True if left double is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::Double.
+ */
+inline bool operator>=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+{
+  return ( inRightDouble.isLess(inLeftDouble) || inLeftDouble.isEqual(inRightDouble) );
+}
+
+
+/*!
+ *  \brief  Test whether an double is equal to another.
+ *  \param  inLeftDouble  Left double compared.
+ *  \param  inRightDouble Right double compared.
+ *  \return True if left double is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Double.
+ */
+inline bool operator==(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+{
+  return inLeftDouble.isEqual(inRightDouble);
+}
+
+
+/*!
+ *  \brief  Test whether an double is not equal to another.
+ *  \param  inLeftDouble  Left double compared.
+ *  \param  inRightDouble Right double compared.
+ *  \return True if left double is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Double.
+ */
+inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+{
+  return ( inLeftDouble.isEqual(inRightDouble) == false);
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/MaxHitsTermOp.cpp
- *  \brief   Implementation of the class MaxHitsTermOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:16 $
+ *  \file   beagle/GP/src/MaxHitsTermOp.cpp
+ *  \brief  Implementation of the class MaxHitsTermOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/04 19:24:28 $
  */
 
 #include <cmath>
@@ -63,7 +63,9 @@ void GP::MaxHitsTermOp::initialize(Beagle::System& ioSystem)
   else {
     mMaxHits = new UInt(mMaxHitsDefault);
     Register::Description lDescription(
-      "Max. hits stop criteria", "UInt", uint2str(mMaxHitsDefault),
+      "Max. hits stop criteria",
+      "UInt",
+      uint2str(mMaxHitsDefault),
       "Number of hits of an individual of any of deme's hall-of-fame to stop the evolution."
     );
     ioSystem.getRegister().addEntry("evol.maxhits", mMaxHits, lDescription);
@@ -77,8 +79,7 @@ void GP::MaxHitsTermOp::initialize(Beagle::System& ioSystem)
  *  \param inContext Actual evolution context.
  *  \return True if the ending criterion is reached, false if not.
  */
-bool GP::MaxHitsTermOp::terminate(const Beagle::Deme& inDeme,
-                                  const Beagle::Context& inContext)
+bool GP::MaxHitsTermOp::terminate(const Beagle::Deme& inDeme, const Beagle::Context& inContext)
 {
   if(MaxGenerationTermOp::terminate(inDeme, inContext)) return true;
   for(unsigned int i=0; i<inDeme.getHallOfFame().size(); i++) {

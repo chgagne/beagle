@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/SubtractT.hpp
- *  \brief   Definition of the templated class GP::SubtractT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/13 04:07:00 $
+ *  \file   beagle/GP/SubtractT.hpp
+ *  \brief  Definition of the templated class GP::SubtractT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.11 $
+ *  $Date: 2002/07/17 21:05:37 $
  */
 
 #ifndef Beagle_GP_SubtractT_hpp
@@ -61,7 +61,6 @@ class SubtractT : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::SubtractT allocator type.
   typedef AllocatorT<SubtractT<T>,Primitive::Alloc>
           Alloc;
@@ -72,12 +71,12 @@ public:
   typedef ContainerT<SubtractT<T>,Primitive::Bag>
           Bag;
 
-  explicit SubtractT(std::string inName=std::string("-"));
+  explicit SubtractT(std::string inName="-");
   virtual ~SubtractT() { }
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outDatum, GP::Context& ioContext);
+  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
 
 };
 
@@ -112,10 +111,10 @@ std::string Beagle::GP::SubtractT<T>::getArgType(unsigned int inN) const
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < 2);
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::SubtractT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -129,10 +128,10 @@ template <class T>
 std::string Beagle::GP::SubtractT<T>::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::SubtractT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -140,13 +139,13 @@ std::string Beagle::GP::SubtractT<T>::getReturnType() const
 /*!
  *  operator- must be properly defined for the type T, the type of data added.
  *  \brief Execute the characteristic operation of the subtraction primitive.
- *  \param outDatum Result of the subtraction.
+ *  \param outResult Result of the subtraction.
  *  \param ioContext Evolutionary context.
  */
 template <class T>
-void Beagle::GP::SubtractT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext)
+void Beagle::GP::SubtractT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
-  T& lResult = castObjectT<T&>(outDatum);
+  Double& lResult = castObjectT<Double&>(outResult);
   T lArg2;
   get1stArgument(lResult, ioContext);
   get2ndArgument(lArg2, ioContext);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/DivideT.hpp
- *  \brief   Definition of the templated class GP::DivideT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/13 04:06:59 $
+ *  \file   beagle/GP/DivideT.hpp
+ *  \brief  Definition of the templated class GP::DivideT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.13 $
+ *  $Date: 2002/07/21 18:44:55 $
  */
 
 #ifndef Beagle_GP_DivideT_hpp
@@ -62,7 +62,6 @@ class DivideT : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::DivideT allocator type.
   typedef AllocatorT<DivideT<T>,Primitive::Alloc>
           Alloc;
@@ -73,12 +72,12 @@ public:
   typedef ContainerT<DivideT<T>,Primitive::Bag>
           Bag;
 
-  explicit DivideT(std::string inName=std::string("/"));
+  explicit DivideT(std::string inName="/");
   virtual ~DivideT() { }
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outDatum, GP::Context& ioContext);
+  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
 
 };
 
@@ -113,10 +112,10 @@ std::string Beagle::GP::DivideT<T>::getArgType(unsigned int inN) const
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < 2);
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::DivideT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -130,31 +129,32 @@ template <class T>
 std::string Beagle::GP::DivideT<T>::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::DivideT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
 
 /*!
+ *  \brief Execute the characteristic operation of the division primitive.
+ *  \param outResult Result of the division.
+ *  \param ioContext Evolutionary context.
+ *
  *  operator/ must be properly defined for the type T, the type of data added.
  *  Type of data must also be automatically castable to the double type.
  *  The DivideT primitive give as result 1 when the denominator is below 0.001.
- *  \brief Execute the characteristic operation of the division primitive.
- *  \param outDatum Result of the division.
- *  \param ioContext Evolutionary context.
  */
 template <class T>
-void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext)
+void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
-  T& lResult = castObjectT<T&>(outDatum);
+  T& lResult = castObjectT<T&>(outResult);
   T lArg2;
   get1stArgument(lResult, ioContext);
   get2ndArgument(lArg2, ioContext);
-  if(std::fabs(lArg2) < 0.001) lResult = 1.;
-  lResult = lResult / lArg2;
+  if(std::fabs(lArg2) > 0.001) lResult = lResult / lArg2;
+  else lResult = 1.;
 }
 
 

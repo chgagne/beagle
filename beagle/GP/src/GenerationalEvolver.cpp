@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/GenerationalEvolver.cpp
- *  \brief   Source code of class GP::GenerationalEvolver.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/12 21:09:16 $
+ *  \file   beagle/GP/src/GenerationalEvolver.cpp
+ *  \brief  Source code of class GP::GenerationalEvolver.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/04 19:24:27 $
  */
 
 #include <string>
@@ -80,8 +80,8 @@ void GP::GenerationalEvolver::build(Beagle::EvaluationOp::Handle inEvalOp,
                                     Beagle::TerminationOp::Handle inTermOp)
 {
   ReadParametersOp::Handle       lReadParam        = new ReadParametersOp;
-  IfThenElseOp::Handle           lIfRestart =
-    new IfThenElseOp(std::string("milestone.restart"), new String);
+  IfThenElseOp::Handle           lIfRestart        = new IfThenElseOp("milestone.restart",
+                                                                      new String);
   GP::ReadMilestoneOp::Handle    lReadMS           = new GP::ReadMilestoneOp;
   GP::InitHalfOp::Handle         lInitGP           = new GP::InitHalfOp;
   CalculateStatsOp::Handle       lCalcStats        = new CalculateStatsOp;

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/WriteMilestoneOp.hpp
- *  \brief   Definition of the class WriteMilestoneOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 16:48:04 $
+ *  \file   beagle/WriteMilestoneOp.hpp
+ *  \brief  Definition of the class WriteMilestoneOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/02 20:44:37 $
  */
 
 #ifndef Beagle_WriteMilestoneOp_hpp
@@ -53,7 +53,6 @@ class WriteMilestoneOp : public Operator {
 
 public:
 
-  // Nested standard Beagle Object types
   //! WriteMilestoneOp allocator type
   typedef AllocatorT<WriteMilestoneOp,Operator::Alloc>
           Alloc;
@@ -64,7 +63,7 @@ public:
   typedef ContainerT<WriteMilestoneOp,Operator::Bag>
           Bag;
 
-  explicit WriteMilestoneOp(std::string inName=std::string("WriteMilestoneOp"));
+  explicit WriteMilestoneOp(std::string inName="WriteMilestoneOp");
   virtual ~WriteMilestoneOp() { }
 
   virtual void initialize(System& ioSystem);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/WriteMilestoneOp.cpp
- *  \brief   Source code of class WriteMilestoneOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/12 21:09:24 $
+ *  \file   beagle/src/WriteMilestoneOp.cpp
+ *  \brief  Source code of class WriteMilestoneOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/18 02:52:31 $
  */
 
 #include <fstream>
@@ -56,83 +56,85 @@ WriteMilestoneOp::WriteMilestoneOp(std::string inName) :
  */
 void WriteMilestoneOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("milestone.prefix"))) {
+  if(ioSystem.getRegister().isRegistered("milestone.prefix")) {
     mMilestonePrefix =
-      castHandleT<String>(ioSystem.getRegister().getEntry(std::string("milestone.prefix")));
+      castHandleT<String>(ioSystem.getRegister().getEntry("milestone.prefix"));
   } else {
-    mMilestonePrefix = new String(std::string(""));
+    mMilestonePrefix = new String("");
+    std::string lLongDescrip = "Prefix to the file containing the evolution milestones. ";
+    lLongDescrip += "When \"\", no milestone is written.";
     Register::Description lPrefixDescription(
-      std::string("Milestone file prefix"),
-      std::string("String"),
-      std::string("\"\""),
-      std::string("Prefix to the file containing the evolution milestones. ")+
-      std::string("When \"\", no milestone is written.")
+      "Milestone file prefix",
+      "String",
+      "\"\"",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("milestone.prefix"),
-                                    mMilestonePrefix, lPrefixDescription);
+    ioSystem.getRegister().addEntry("milestone.prefix", mMilestonePrefix, lPrefixDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("milestone.interval"))) {
+  if(ioSystem.getRegister().isRegistered("milestone.interval")) {
     mWritingInterval =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("milestone.interval")));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("milestone.interval"));
   } else {
     mWritingInterval = new UInt(0);
+    std::string lLongDescrip = "Milestone saving interval (in number of generations). ";
+    lLongDescrip += "When zero, only the last generation milestone is saved.";
     Register::Description lIntervalDescription(
-      std::string("Milestone saving interval"),
-      std::string("UInt"),
-      std::string("0"),
-      std::string("Milestone saving interval (in number of generations). ")+
-      std::string("When zero, only the last generation milestone is saved.")
+      "Milestone saving interval",
+      "UInt",
+      "0",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("milestone.interval"),
-                                    mWritingInterval, lIntervalDescription);
+    ioSystem.getRegister().addEntry("milestone.interval", mWritingInterval, lIntervalDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("milestone.perdeme"))) {
+  if(ioSystem.getRegister().isRegistered("milestone.perdeme")) {
     mPerDemeMilestone =
-      castHandleT<Bool>(ioSystem.getRegister().getEntry(std::string("milestone.perdeme")));
+      castHandleT<Bool>(ioSystem.getRegister().getEntry("milestone.perdeme"));
   } else {
     mPerDemeMilestone = new Bool(false);
+    std::string lLongDescrip = "Flag that indicate if a milestone is written for each deme. ";
+    lLongDescrip += "If true, an evolution milestone is written for each deme. ";
+    lLongDescrip += "If false, one milestone is written per generation interval.";
     Register::Description lPerdemeDescription(
-      std::string("Per deme saving flag"),
-      std::string("Bool"),
-      std::string("0"),
-      std::string("Flag that indicate if a milestone is written for each deme. ")+
-      std::string("If true, an evolution milestone is written for each deme. ")+
-      std::string("If false, one milestone is written per generation interval.")
+      "Per deme saving flag",
+      "Bool",
+      "0",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("milestone.perdeme"),
-                                    mPerDemeMilestone, lPerdemeDescription);
+    ioSystem.getRegister().addEntry("milestone.perdeme", mPerDemeMilestone, lPerdemeDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("milestone.overwrite"))) {
+  if(ioSystem.getRegister().isRegistered("milestone.overwrite")) {
     mOverwriteMilestone =
-      castHandleT<Bool>(ioSystem.getRegister().getEntry(std::string("milestone.overwrite")));
+      castHandleT<Bool>(ioSystem.getRegister().getEntry("milestone.overwrite"));
   } else {
     mOverwriteMilestone = new Bool(true);
+    std::string lLongDescrip = "Flag indicate if the old milestones are over-written. ";
+    lLongDescrip += "If true, milestones are over-written, if false they are not.";
     Register::Description lOverwriteDescription(
-      std::string("Over-writing flag"),
-      std::string("Bool"),
-      std::string("1"),
-      std::string("Flag indicate if the old milestones are over-written. ")+
-      std::string("If true, milestones are over-written, if false they are not.")
+      "Over-writing flag",
+      "Bool",
+      "1",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("milestone.overwrite"),
+    ioSystem.getRegister().addEntry("milestone.overwrite",
                                     mOverwriteMilestone, lOverwriteDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("pop.size"))) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry(std::string("pop.size")));
+  if(ioSystem.getRegister().isRegistered("pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("pop.size"));
   } else {
     mPopSize = new IntegerVector(1,100);
+    std::string lLongDescrip = "Size of the population (number of individuals in each deme). ";
+    lLongDescrip += "Format is S1/S2/.../Sn, where Si is the size of the ith deme.";
     Register::Description lDescription(
-      std::string("Size of the population"),
-      std::string("IntegerVector"),
-      std::string("100"),
-      std::string("Size of the population (number of individuals in each deme). ")+
-      std::string("Format is S1/S2/.../Sn, where Si is the size of the ith deme.")
+      "Size of the population",
+      "IntegerVector",
+      "100",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("pop.size"), mPopSize, lDescription);
+    ioSystem.getRegister().addEntry("pop.size", mPopSize, lDescription);
   }
 }
 
@@ -153,12 +155,14 @@ void WriteMilestoneOp::operate(Deme& ioDeme, Context& ioContext)
   }
   std::string lFilename = mMilestonePrefix->getWrappedValue();
   if(mPerDemeMilestone->getWrappedValue()) {
-    lFilename += std::string(".d") + uint2str(ioContext.getDemeIndex());
+    lFilename += ".d";
+    lFilename += uint2str(ioContext.getDemeIndex());
   }
   if(mOverwriteMilestone->getWrappedValue() == false) {
-    lFilename += std::string(".g") + uint2str(ioContext.getGeneration());
+    lFilename += ".g";
+    lFilename += uint2str(ioContext.getGeneration());
   }
-  lFilename += std::string(".ms");
+  lFilename += ".ms";
   writeMilestone(ioContext.getVivarium(), ioContext, lFilename);
 }
 
@@ -176,9 +180,9 @@ void WriteMilestoneOp::writeMilestone(const Vivarium& inVivarium, const Context&
   unsigned int lDemeIndex  = inContext.getDemeIndex();
   std::ofstream lOFStream(inFilename.c_str());
   PipedOutputStream lPipedOFStream(lOFStream);
-  lPipedOFStream.insertStartTag(std::string("Milestone"));
-  lPipedOFStream.insertAttribute(std::string("generation"), uint2str(lGeneration));
-  lPipedOFStream.insertAttribute(std::string("deme"), uint2str(lDemeIndex));
+  lPipedOFStream.insertStartTag("Milestone");
+  lPipedOFStream.insertAttribute("generation", uint2str(lGeneration));
+  lPipedOFStream.insertAttribute("deme", uint2str(lDemeIndex));
   inContext.getSystem().getRegister().write(lPipedOFStream);
   inVivarium.write(lPipedOFStream);
   lPipedOFStream.insertEndTag();

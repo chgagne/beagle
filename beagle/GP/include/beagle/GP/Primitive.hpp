@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/Primitive.hpp
- *  \brief   Definition of the type GP::Primitive.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/06/12 16:47:50 $
+ *  \file   beagle/GP/Primitive.hpp
+ *  \brief  Definition of the type GP::Primitive.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.17 $
+ *  $Date: 2002/07/17 21:05:37 $
  */
 
 #ifndef Beagle_GP_Primitive_hpp
@@ -57,7 +57,6 @@ class Primitive : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! GP::Primitive allocator type.
   typedef AllocatorT<Primitive,Object::Alloc>
           Alloc;
@@ -128,7 +127,7 @@ protected:
    */
   inline void setName(const char* inName)
   {
-    mName = std::string(inName);
+    mName = inName;
   }
 
   /*!

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/macros.hpp
- *  \brief   Contains some general Beagle macros and global functions.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/06/13 04:23:00 $
+ *  \file   beagle/macros.hpp
+ *  \brief  Contains some general Beagle macros and global functions.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/16 19:44:46 $
  */
 
 
@@ -124,13 +124,28 @@ inline unsigned long str2uint(const std::string& inString)
 /*!
  *  \brief  Convert a double into a std::string.
  *  \param  inDouble Double to convert into a string.
+ *  \return std::string containing conversion of the double.
+ */
+inline std::string dbl2str(double inDouble)
+{
+  std::ostringstream lStringOS;
+  lStringOS << inDouble;
+  return lStringOS.str();
+}
+
+
+/*!
+ *  \brief  Convert a double into a std::string.
+ *  \param  inDouble Double to convert into a string.
  *  \param  inWidth Width of the written double.
  *  \return std::string containing conversion of the double.
  */
-inline std::string dbl2str(long double inDouble, unsigned int inWidth=6)
+inline std::string dbl2str(double inDouble, unsigned int inWidth)
 {
-  std::ostringstream lStringOS;
+  using namespace std;
+  ostringstream lStringOS;
   if(inWidth > 1) lStringOS.precision(inWidth-1);
+  lStringOS.setf(ostringstream::left);
   lStringOS.width(inWidth);
   lStringOS << inDouble << std::flush;
   std::string lString = lStringOS.str();
@@ -152,10 +167,10 @@ inline std::string dbl2str(long double inDouble, unsigned int inWidth=6)
  *  \param  inString String to convert into a double.
  *  \return Double containing the conversion of the string.
  */
-inline long double str2dbl(const std::string& inString)
+inline double str2dbl(const std::string& inString)
 {
   std::istringstream lStringIS(inString);
-  long double lDouble;
+  double lDouble;
   lStringIS >> lDouble;
   return lDouble;
 }

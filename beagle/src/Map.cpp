@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Map.cpp
- *  \brief   Source code of class Map.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/Map.cpp
+ *  \brief  Source code of class Map.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/18 02:52:29 $
  */
 
 #include <algorithm>
@@ -96,20 +96,23 @@ bool Map::isLess(const Object& inRightObj) const
  */
 void Map::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Map"));
+  ioIS.extractStartTag("Map");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of map attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
 
   for(size_type i=0; i<lSizeUInt; ++i) {
     std::string lEntryKey;
-    ioIS.extractStartTag(std::string("Entry"));
-    bool lKeyPresent = ioIS.extractAttribute(std::string("key"), lEntryKey);
+    ioIS.extractStartTag("Entry");
+    bool lKeyPresent = ioIS.extractAttribute("key", lEntryKey);
     if(lKeyPresent == false) throw Beagle_IOExceptionM(ioIS, "No key given for actual entry!");
-    if(find(lEntryKey) == end())
-      throw Beagle_IOExceptionM(ioIS,std::string("Entry \"") + lEntryKey +
-                                     std::string("\" doesn't exist in current map!"));
+    if(find(lEntryKey) == end()) {
+      std::string lMessage = "Entry \"";
+      lMessage += lEntryKey;
+      lMessage += "\" doesn't exist in current map!";
+      throw Beagle_IOExceptionM(ioIS,lMessage);
+    }
     (*this)[lEntryKey]->read(ioIS);
     ioIS.extractEndTag();
   }
@@ -124,12 +127,12 @@ void Map::read(InputStream& ioIS)
  */
 void Map::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Map"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()));
+  ioOS.insertStartTag("Map");
+  ioOS.insertAttribute("size", uint2str(size()));
 
   for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
-    ioOS.insertStartTag(std::string("Entry"));
-    ioOS.insertAttribute(std::string("key"), lIter->first);
+    ioOS.insertStartTag("Entry");
+    ioOS.insertAttribute("key", lIter->first);
     lIter->second->write(ioOS);
     ioOS.insertEndTag();
   }

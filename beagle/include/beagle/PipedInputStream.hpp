@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/PipedInputStream.hpp
- *  \brief   Definition of class PipedInputStream.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/PipedInputStream.hpp
+ *  \brief  Definition of class PipedInputStream.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/17 19:07:46 $
  */
 
 #ifndef Beagle_PipedInputStream_hpp
@@ -58,7 +58,6 @@ public:
     std::string mTag;                              //!< Tag of the current stream entry.
   };
 
-  // Nested standard Beagle Object types
   //! PipedInputStream allocator type.
   typedef AllocatorT<PipedInputStream,InputStream::Alloc>
           Alloc;
@@ -87,7 +86,6 @@ public:
   virtual unsigned long  extractULong();
   virtual float          extractFloat();
   virtual double         extractDouble();
-  virtual long double    extractLongDouble();
   virtual void           extractCharString(char* outCharString);
   virtual void           extractStdString(std::string& outString);
   virtual void           write(OutputStream& ioOS) const;

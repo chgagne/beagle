@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/PrimitiveSet.cpp
- *  \brief   Implementation of the type GP::PrimitiveSet.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/06/12 21:09:17 $
+ *  \file   beagle/GP/src/PrimitiveSet.cpp
+ *  \brief  Implementation of the type GP::PrimitiveSet.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.13 $
+ *  $Date: 2002/07/17 21:05:39 $
  */
 
 #include "beagle/GP/PrimitiveSet.hpp"
@@ -90,10 +90,10 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive)
 {
   Beagle_NonNullPointerAssertM(inPrimitive);
   if(mNameLUT.find(inPrimitive->getName()) != mNameLUT.end()) {
-    throw ValidationException(
-      std::string("A primitive named \"")+inPrimitive->getName()+
-      std::string("\" is already in the primitive set.")
-    );
+    std::string lMessage = "A primitive named \"";
+    lMessage += inPrimitive->getName();
+    lMessage += "\" is already in the primitive set.";
+    throw ValidationException(lMessage);
   }
   mNameLUT[inPrimitive->getName()] = inPrimitive;
   (*this).push_back(inPrimitive);
@@ -162,9 +162,9 @@ GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithoutArgument(GP::Syste
  */
 void GP::PrimitiveSet::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("PrimitiveSet"));
+  ioIS.extractStartTag("PrimitiveSet");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(lSizePresent == false) throw IOException(ioIS, "Size attribute of primitive set not present!");
   if(str2uint(lSizeStr) != size())
    throw IOException(ioIS, "Number of primitives in the set mismatch");
@@ -179,8 +179,8 @@ void GP::PrimitiveSet::read(InputStream& ioIS)
  */
 void GP::PrimitiveSet::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("PrimitiveSet"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()));
+  ioOS.insertStartTag("PrimitiveSet");
+  ioOS.insertAttribute("size", uint2str(size()));
   for(unsigned int i=0; i<size(); i++) (*this)[i]->write(ioOS);
   ioOS.insertEndTag();
 }

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/AssertException.hpp
- *  \brief   Definition of class AssertException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:56 $
+ *  \file   beagle/AssertException.hpp
+ *  \brief  Definition of class AssertException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:40 $
  */
 
 #ifndef Beagle_AssertException_hpp
@@ -44,8 +44,7 @@
  */
 #if Beagle_NoDebug != 1
 #define Beagle_AssertM(COND) \
-  if( !(COND) ) throw Beagle::AssertException(std::string("Assertion failed."), \
-                                              std::string(__FILE__),(__LINE__))
+  if( !(COND) ) throw Beagle::AssertException("Assertion failed.",__FILE__,__LINE__)
 #else// Beagle_NoDebug != 1
 #define Beagle_AssertM(COND)
 #endif // Beagle_NoDebug != 1
@@ -59,8 +58,7 @@
  */
 #if Beagle_NoDebug != 1
 #define Beagle_NonNullPointerAssertM(PTR) \
-  if( !(PTR) ) throw Beagle::AssertException(std::string("Pointer asserted is NULL."), \
-                                             std::string(__FILE__),(__LINE__))
+  if( !(PTR) ) throw Beagle::AssertException("Pointer asserted is NULL.",__FILE__,__LINE__)
 #else  // Beagle_NoDebug != 1
 #define Beagle_NonNullPointerAssertM(PTR)
 #endif // Beagle_NoDebug != 1
@@ -77,11 +75,11 @@
 #if Beagle_NoDebug != 1
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX) \
   if( (VALUE) < (MIN) ) throw Beagle::AssertException( \
-     std::string("Out-of-bound assertion: Value is less than the minimum accepted."), \
-     std::string(__FILE__),(__LINE__)); \
+     "Out-of-bound assertion: Value is less than the minimum accepted.", \
+     __FILE__,__LINE__); \
   if( (VALUE) > (MAX) ) throw Beagle::AssertException( \
-     std::string("Out-of-bound assertion: Value is more than the maximum accepted."), \
-     std::string(__FILE__),(__LINE__))
+     "Out-of-bound assertion: Value is more than the maximum accepted.", \
+     __FILE__,__LINE__)
 #else  // Beagle_NoDebug != 1
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX)
 #endif // Beagle_NoDebug != 1
@@ -101,7 +99,6 @@ class AssertException : public TargetedException {
 
 public:
 
-  // Nested standard Beagle Object types
   //! AssertException allocator type.
   typedef AllocatorT<AssertException,TargetedException::Alloc>
           Alloc;
@@ -112,8 +109,8 @@ public:
   typedef ContainerT<AssertException,TargetedException::Bag>
           Bag;
 
-  explicit AssertException(std::string  inMessage=std::string(""),
-                           std::string  inFileName=std::string(""),
+  explicit AssertException(std::string  inMessage="",
+                           std::string  inFileName="",
                            unsigned int inLineNumber=0);
   virtual ~AssertException() throw() { }
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/ObjectException.cpp
- *  \brief   Implementation of class ObjectException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/ObjectException.cpp
+ *  \brief  Implementation of class ObjectException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/18 02:52:30 $
  */
 
 #include "beagle/ObjectException.hpp"
@@ -85,17 +85,17 @@ void ObjectException::setObjectState(const Object& inObject)
   mObjectRefCounter = inObject.getRefCounter();
 #if Beagle_UseRTTI == 1
   try {
-    mObjectTypeName = std::string(typeid(inObject).name());
+    mObjectTypeName = typeid(inObject).name();
   } catch(...) {
-    mObjectTypeName = std::string("<Failed...>");
+    mObjectTypeName = "<Failed...>";
   }
 #else // Beagle_UseRTTI == 1
-  mObjectTypeName = std::string("<RTTI disable>");
+  mObjectTypeName = "<RTTI disable>";
 #endif // Beagle_UseRTTI == 1
   try {
     mSerializedObject = inObject.serialize();
   } catch(...) {
-    mSerializedObject = std::string("<Failed...>");
+    mSerializedObject = "<Failed...>";
   }
 }
 

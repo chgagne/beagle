@@ -1,4 +1,4 @@
-Open BEAGLE 0.16.2 (BETA)
+Open BEAGLE 1.0.0
 
 Copyright (C) 1999-2002
 by  Christian Gagné <cgagne@gel.ulaval.ca>
@@ -8,8 +8,10 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 To do list:
 
 - Complete revision/update of the Open BEAGLE manuals.
-- Differents OS/Compiler compilation tests (especially MS Visual).
 - A complete revision of the code comments.
+- Pipeline design pattern.
+- Rebuild of GA framework to support variable length representations.
+- Grammatical Evolution framework.
 - Detailled performance tests / profiling.
 - Xerces XML parser I/O streams.
 - More robust milestone reading / writing operators.
@@ -17,9 +19,10 @@ To do list:
 - Some new GA and GP examples.
 - BEAGLE Visualizer.
 - PushGP framework.
-- An automake/autoconf installation front-end.
 - Some esoteric GA/GP operators.
 - ES framework.
+- An automake/autoconf installation front-end.
+
 
  
 

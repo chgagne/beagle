@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/EvaluationOp.hpp
- *  \brief   Definition of the class GA::EvaluationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:43 $
+ *  \file   beagle/GA/EvaluationOp.hpp
+ *  \brief  Definition of the class GA::EvaluationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/04 19:24:22 $
  */
 
 #ifndef Beagle_GA_EvaluationOp_hpp
@@ -52,7 +52,6 @@ class EvaluationOp : public Beagle::EvaluationOp {
 
 public:
 
-  // Standard Beagle Object member types
   //! GA::EvaluationOp allocator type.
   typedef AbstractAllocT<EvaluationOp,Beagle::EvaluationOp::Alloc>
           Alloc;
@@ -63,15 +62,15 @@ public:
   typedef ContainerT<EvaluationOp,Beagle::EvaluationOp::Bag>
           Bag;
 
-  explicit EvaluationOp(std::string inName=std::string("GA-EvaluationOp"));
+  explicit EvaluationOp(std::string inName="GA-EvaluationOp");
   virtual ~EvaluationOp() { }
 
   virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, Context& ioContext);
 
   /*!
-   *  \brief Evaluate the fitness of the given GA individual.
-   *  \param inIndividual Current GA individual to evaluate.
-   *  \param ioContext Evolutionary context.
+   *  \brief  Evaluate the fitness of the given GA individual.
+   *  \param  inIndividual Current GA individual to evaluate.
+   *  \param  ioContext Evolutionary context.
    *  \return Handle to the fitness value of the GA individual.
    */
   virtual Fitness::Handle evaluate(GA::Individual& inIndividual, Context& ioContext) = 0;

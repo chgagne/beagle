@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,17 +19,18 @@
  */
 
 /*!
- *  \file    beagle/src/BadCastException.cpp
- *  \brief   Implementation of class BadCastException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:19 $
+ *  \file   beagle/src/BadCastException.cpp
+ *  \brief  Implementation of class BadCastException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/03 20:50:54 $
  */
 
 #include "beagle/BadCastException.hpp"
 
 using namespace Beagle;
+
 
 /*!
  *  \brief Construct a new BadCastException using data given.

@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<!-- C++Builder XML Project -->
+<PROJECT>
+  <MACROS>
+    <VERSION value="BCB.05.03"/>
+    <PROJECT value="..\beagle\lib\beagle.lib"/>
+    <OBJFILES value="..\beagle\.obj\WriteMilestoneOp.obj ..\beagle\.obj\AssertException.obj 
+      ..\beagle\.obj\BadCastException.obj ..\beagle\.obj\CalculateStatsOp.obj 
+      ..\beagle\.obj\Container.obj ..\beagle\.obj\ContainerAllocator.obj 
+      ..\beagle\.obj\Context.obj ..\beagle\.obj\CrossoverOp.obj 
+      ..\beagle\.obj\Deme.obj ..\beagle\.obj\DisplayStatsOp.obj 
+      ..\beagle\.obj\EvaluationOp.obj ..\beagle\.obj\Evolver.obj 
+      ..\beagle\.obj\Exception.obj ..\beagle\.obj\Fitness.obj 
+      ..\beagle\.obj\GenerationStats.obj ..\beagle\.obj\IfThenElseOp.obj 
+      ..\beagle\.obj\Individual.obj ..\beagle\.obj\IndividualAlloc.obj 
+      ..\beagle\.obj\InitializationOp.obj ..\beagle\.obj\IntegerVector.obj 
+      ..\beagle\.obj\InternalException.obj ..\beagle\.obj\IOException.obj 
+      ..\beagle\.obj\Map.obj ..\beagle\.obj\MaxGenerationTermOp.obj 
+      ..\beagle\.obj\MeasureStats.obj ..\beagle\.obj\MigrationOp.obj 
+      ..\beagle\.obj\MutationOp.obj ..\beagle\.obj\Object.obj 
+      ..\beagle\.obj\ObjectException.obj ..\beagle\.obj\Operator.obj 
+      ..\beagle\.obj\PipedInputStream.obj ..\beagle\.obj\PipedOutputStream.obj 
+      ..\beagle\.obj\PopulationStats.obj ..\beagle\.obj\Randomizer.obj 
+      ..\beagle\.obj\RandomizerNR.obj ..\beagle\.obj\RandomRingMigrationOp.obj 
+      ..\beagle\.obj\ReadMilestoneOp.obj ..\beagle\.obj\ReadParametersOp.obj 
+      ..\beagle\.obj\Register.obj ..\beagle\.obj\SelectionOp.obj 
+      ..\beagle\.obj\SimpleFitness.obj ..\beagle\.obj\SteadyStateOp.obj 
+      ..\beagle\.obj\System.obj ..\beagle\.obj\TargetedException.obj 
+      ..\beagle\.obj\TerminationOp.obj ..\beagle\.obj\TournamentSelectionOp.obj 
+      ..\beagle\.obj\ValidationException.obj ..\beagle\.obj\Vivarium.obj 
+      ..\beagle\.obj\Allocator.obj"/>
+    <RESFILES value=""/>
+    <DEFFILE value=""/>
+    <RESDEPEN value="$(RESFILES)"/>
+    <LIBFILES value=""/>
+    <LIBRARIES value=""/>
+    <PACKAGES value=""/>
+    <PATHCPP value=".;..\beagle\src"/>
+    <PATHPAS value=".;"/>
+    <PATHRC value=".;"/>
+    <PATHASM value=".;"/>
+    <LINKER value="TLib"/>
+    <USERDEFINES value="Beagle_NoDebug=1;Beagle_UseRTTI=1;Beagle_UseGCCEXT=0;Beagle_UseSGISTL=0;Beagle_Version=&quot;1.0.0&quot;"/>
+    <SYSDEFINES value="_RTLDLL;NO_STRICT"/>
+    <MAINSOURCE value="beagle.bpf"/>
+    <INCLUDEPATH value="..\beagle\src;..\beagle\include;$(BCB)\include;$(BCB)\include\vcl"/>
+    <LIBPATH value="..\beagle\src;$(BCB)\lib\obj;$(BCB)\lib"/>
+    <WARNINGS value="-w-rch -w-par -w-8027 -w-8026 -w-ccc"/>
+    <LISTFILE value=""/>
+  </MACROS>
+  <OPTIONS>
+    <CFLAG1 value="-O2 -Vx -Ve -X- -a8 -5 -b- -k- -vi -c -tW -tWM"/>
+    <PFLAGS value="-N2..\beagle\.obj -N0..\beagle\.obj -$Y- -$L- -$D- -v -JPHNE -M"/>
+    <AFLAGS value="/mx /w2 /zn"/>
+    <LFLAGS value="/P4096"/>
+  </OPTIONS>
+  <LINKER>
+    <ALLOBJ value="$(OBJFILES)"/>
+    <ALLLIB value=""/>
+  </LINKER>
+  <IDEOPTIONS>
+[Version Info]
+IncludeVerInfo=0
+AutoIncBuild=0
+MajorVer=1
+MinorVer=0
+Release=0
+Build=0
+Debug=0
+PreRelease=0
+Special=0
+Private=0
+DLL=0
+Locale=3084
+CodePage=1252
+
+[Version Info Keys]
+CompanyName=
+FileDescription=
+FileVersion=1.0.0.0
+InternalName=
+LegalCopyright=
+LegalTrademarks=
+OriginalFilename=
+ProductName=
+ProductVersion=1.0.0.0
+Comments=
+
+[HistoryLists\hlIncludePath]
+Count=3
+Item0=..\beagle\src;..\beagle\include;$(BCB)\include;$(BCB)\include\vcl
+Item1=..\beagle\include;$(BCB)\include;$(BCB)\include\vcl
+Item2=$(BCB)\include;$(BCB)\include\vcl
+
+[HistoryLists\hlLibraryPath]
+Count=2
+Item0=..\beagle\src;$(BCB)\lib\obj;$(BCB)\lib
+Item1=$(BCB)\lib\obj;$(BCB)\lib
+
+[HistoryLists\hlDebugSourcePath]
+Count=1
+Item0=$(BCB)\source\vcl
+
+[HistoryLists\hlConditionals]
+Count=4
+Item0=Beagle_NoDebug=1;Beagle_UseRTTI=1;Beagle_UseGCCEXT=0;Beagle_UseSGISTL=0;Beagle_Version=&quot;1.0.0&quot;
+Item1=Beagle_NoDebug=0;Beagle_UseRTTI=1;Beagle_UseGCCEXT=0;Beagle_UseSGISTL=0;Beagle_Version=&quot;1.0.0-debug&quot;
+Item2=_DEBUG;Beagle_NoDebug=0;Beagle_UseRTTI=1;Beagle_UseGCCEXT=0;Beagle_UseSGISTL=0;Beagle_Version=&quot;1.0.0-debug&quot;
+Item3=_DEBUG
+
+[HistoryLists\hlIntOutputDir]
+Count=3
+Item0=..\beagle\.obj
+Item1=..\beagle\.obj\
+Item2=..\beagle\.objdbg
+
+[HistoryLists\hlFinalOutputDir]
+Count=2
+Item0=..\beagle\lib\
+Item1=..\beagle\lib
+
+[HistoryLists\hlTlibPageSize]
+Count=3
+Item0=0x1000
+Item1=0x0100
+Item2=0x0010
+
+[Debugging]
+DebugSourceDirs=$(BCB)\source\vcl
+
+[Parameters]
+RunParams=
+HostApplication=
+RemoteHost=
+RemotePath=
+RemoteDebug=0
+
+[Compiler]
+ShowInfoMsgs=0
+LinkDebugVcl=0
+LinkCGLIB=0
+
+[Language]
+ActiveLang=
+ProjectLang=
+RootDir=
+  </IDEOPTIONS>
+</PROJECT>

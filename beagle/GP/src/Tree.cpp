@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Tree.cpp
- *  \brief   Implementation of the type GP::Tree.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2002/06/12 21:09:18 $
+ *  \file   beagle/GP/src/Tree.cpp
+ *  \brief  Implementation of the type GP::Tree.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.16 $
+ *  $Date: 2002/07/17 21:05:40 $
  */
 
 #include <algorithm>
@@ -70,7 +70,7 @@ bool GP::Node::operator==(const GP::Node& inRightNode) const
  *  \brief Construct a GP tree of the size given.
  *  \param inSize Size of the tree.
  */
-GP::Tree::Tree(unsigned int inSize=0) :
+GP::Tree::Tree(unsigned int inSize) :
   std::vector<Node>(inSize)
 { }
 
@@ -145,10 +145,9 @@ bool GP::Tree::isEqual(const Object& inRightObj) const
  */
 void GP::Tree::read(InputStream& ioIS)
 {
-  throw Beagle_InternalExceptionM(
-    std::string("Method \"read\" of the class \"GP::Tree\" is not defined. ")+
-    std::string("Use the method \"readWithContext\" instead to read a tree from a stream.")
-  );
+  std::string lMessage = "Method \"read\" of the class \"GP::Tree\" is not defined. ";
+  lMessage += "Use the method \"readWithContext\" instead to read a tree from a stream.";
+  throw Beagle_InternalExceptionM(lMessage);
 }
 
 
@@ -159,9 +158,9 @@ void GP::Tree::read(InputStream& ioIS)
  */
 void GP::Tree::readWithContext(InputStream& ioIS, GP::Context& ioContext)
 {
-  ioIS.extractStartTag(std::string("Tree"));
+  ioIS.extractStartTag("Tree");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(lSizePresent == false) throw IOException(ioIS, "Size attribute not present!");
   unsigned int lSize = str2uint(lSizeStr);
   resize(lSize);
@@ -199,8 +198,12 @@ unsigned int GP::Tree::readSubTree(const std::string& inStr, unsigned int& ioStr
   GP::PrimitiveSet::Handle lPrimitiveSet =
     ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
   GP::Primitive::Handle lPrimitive = lPrimitiveSet->getPrimitiveByName(lName);
-  if(!lPrimitive) throw Beagle_InternalExceptionM(std::string("No primitive named \"")+
-                                                  lName+std::string("\" found!"));
+  if(!lPrimitive) {
+    std::string lMessage = "No primitive named \"";
+    lMessage += lName;
+    lMessage += "\" found!";
+    throw Beagle_InternalExceptionM(lMessage);
+  }
   (*this)[inN].mPrimitive = lPrimitive->giveReference(ioContext);
 
   // Extract the attribute of the primitive, if any are present.
@@ -330,8 +333,8 @@ bool GP::Tree::validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext)
  */
 void GP::Tree::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Tree"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()));
+  ioOS.insertStartTag("Tree");
+  ioOS.insertAttribute("size", uint2str(size()));
   if(size()>0) {
     std::string lStringTree;
     writeTree(lStringTree);
@@ -351,14 +354,18 @@ void GP::Tree::write(OutputStream& ioOS) const
 unsigned int GP::Tree::writeSubTree(std::string& ioStr, unsigned int inN) const {
   ioStr += (*this)[inN].mPrimitive->getName();
   std::string lAttribute = (*this)[inN].mPrimitive->getAttribute();
-  if(lAttribute.empty() == false) ioStr += std::string("[") + lAttribute + std::string("]");
+  if(lAttribute.empty() == false) {
+    ioStr += "[";
+    ioStr += lAttribute;
+    ioStr += "]";
+  }
   unsigned int lNumberArguments = (*this)[inN].mPrimitive->getNumberArguments();
   unsigned int lSubTreeSize = 1;
-  if(lNumberArguments > 0) ioStr += std::string("(");
+  if(lNumberArguments > 0) ioStr += "(";
   for(unsigned int i=0; i<lNumberArguments; i++) {
     lSubTreeSize += writeSubTree(ioStr, (lSubTreeSize+inN));
-    if(i<(lNumberArguments-1)) ioStr += std::string(",");
-    else ioStr += std::string(")");
+    if(i<(lNumberArguments-1)) ioStr += ",";
+    else ioStr += ")";
   }
   Beagle_AssertM(lSubTreeSize == (*this)[inN].mSubTreeSize);
   return lSubTreeSize;
@@ -372,9 +379,9 @@ unsigned int GP::Tree::writeSubTree(std::string& ioStr, unsigned int inN) const 
  */
 unsigned int GP::Tree::writeTree(std::string& ioStr) const
 {
-  ioStr = std::string("(");
+  ioStr = "(";
   unsigned int lTreeSize = writeSubTree(ioStr, 0);
-  ioStr += std::string(")");
+  ioStr += ")";
   Beagle_AssertM(lTreeSize == size());
   return lTreeSize;
 }

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Container.hpp
- *  \brief   Definition of class Container.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:56 $
+ *  \file   beagle/Container.hpp
+ *  \brief  Container class for implementing the Bag data type.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/03 20:50:49 $
  */
 
 #ifndef Beagle_Container_hpp
@@ -52,30 +52,28 @@ template <class T, class BaseType> class ContainerT;
 
 
 /*!
- *  A container have a type allocator handle used to allocate the object contained.
- *  If the type allocator is NULL, the container is an heterogeneous vector of objects.
- *  If the type allocator refer to an allocator instance, the container is said to be typed.
- *  When the container is type, it contains one type of objects, and the resizing of the container
- *  allocate new objects. But note that the uniformity of the container is not insured if mutating
- *  methods of the inheriting std::vector are used on the container (such push_back and insert) in
- *  such way that the content of the container is modified. The user should always use the method
- *  resize to modify the size (to enlarge or shrink it) of a typed container. The user should also
- *  never insert of modify handles of the typed container unless he really knows what he's doing.
+ *  \brief Basic container data structure, implemented as a vector of smart pointers.
  *
- *  \brief Basic Beagle container data structure, which is a vector of smart pointers.
+ *  Containers can have a type allocator for managing new elements.
+ *  If this allocator is NULL, then the container is heterogeneous. It can contain any type
+ *  of object. Otherwise, the container is said to be typed, and resizing will allocate
+ *  new objects of the specified type. Note however, that the uniformity of the container is not
+ *  insured for mutating methods inherited from std::vector (e.g. push_back and insert). The user
+ *  should restrain to method resize to modify (enlarge or reduce) the size of a typed container.
+ *  The user should also never insert of modify handles of the typed container unless he really
+ *  knows what he's doing.
  */
 class Container : public Object, public std::vector<Object::Handle> {
 
 public:
 
-  // Nested standard Beagle Object types
-  //! Container allocator type.
+  //! Container's allocator type.
   typedef ContainerAllocator
           Alloc;
-  //! Container handle type.
+  //! Container's handle type.
   typedef PointerT<Container,Object::Handle>
           Handle;
-  //! Container bag type.
+  //! Container's bag type.
   typedef ContainerT<Container,Object::Bag>
           Bag;
 
@@ -84,15 +82,12 @@ public:
   explicit Container(Object::Alloc::Handle inTypeAlloc,
                      unsigned int inN,
                      const Object& inModel);
-           Container(const Container& inOriginal);
   virtual ~Container() { }
 
-  Container& operator=(const Container& inOriginal);
-
   /*!
-   *  \brief Access to a constant handle to the Nth element of the container.
-   *  \param inN Indice of the constant pointer to get.
-   *  \return Constant pointer at the indice N.
+   *  \brief  Standard const operator for accessing elements by index.
+   *  \param  inN Index of element (first is 0).
+   *  \return Smart pointer to element.
    */
   inline const Object::Handle& operator[](unsigned int inN) const
   {
@@ -101,9 +96,9 @@ public:
   }
 
   /*!
-   *  \brief Acces to an handle the Nth element of the container.
-   *  \param inN Indice of the pointer to get.
-   *  \return Pointer at the indice N.
+   *  \brief Standard  operator for accessing elements by index.
+   *  \param inN Index of element (first is 0).
+   *  \return Smart pointer to element.
    */
   inline Object::Handle& operator[](unsigned int inN)
   {
@@ -112,8 +107,8 @@ public:
   }
 
   /*!
-   *  \brief Get the container data type allocator.
-   *  \return An handle to the type allocator.
+   *  \brief Get the container's data type allocator (const version).
+   *  \return Smart pointer to type allocator.
    */
   inline const Object::Alloc::Handle getTypeAlloc() const
   {
@@ -121,8 +116,8 @@ public:
   }
 
   /*!
-   *  \brief Get the container data type allocator.
-   *  \return An handle to the type allocator.
+   *  \brief Get the container's data type allocator.
+   *  \return Smart pointer to type allocator.
    */
   inline Object::Alloc::Handle getTypeAlloc()
   {
@@ -130,14 +125,15 @@ public:
   }
 
   /*!
-   *  \brief Set the container data type allocator.
-   *  \param An handle to the new type allocator.
+   *  \brief Set the container's data type allocator.
+   *  \param inTypeAlloc Smart pointer to the new type allocator.
    */
   inline void setTypeAlloc(Object::Alloc::Handle inTypeAlloc)
   {
     mTypeAlloc = inTypeAlloc;
   }
 
+  virtual void copyData(const Container& inOriginalContainer);
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
   virtual void read(InputStream& ioIS);
@@ -146,7 +142,7 @@ public:
   virtual void write(OutputStream& ioOS) const;
 
 private:
-  Object::Alloc::Handle mTypeAlloc;  //!< Handle to the allocator of the contained objects.
+  Object::Alloc::Handle mTypeAlloc;  //!< Smart pointer to allocator for new elements.
 
 };
 

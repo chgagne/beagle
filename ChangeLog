@@ -1,19 +1,28 @@
 Open BEAGLE Change Log
 
-0.16.1 (ALPHA):
+1.0.0:                                                      (22/07/2002)
 
- - The makefiles structure.                      (Christian Gagne)
- - The generic OO foundations.                   (Christian Gagne)
- - The generic EC framework.                     (Christian Gagne)
- - The GA framework.                             (Christian Gagne)
- - A simple GA test example.                     (Christian Gagne)
- - Initial public release. (21/03/2002)          (Christian Gagne)
+ - Modification of statistics classes                       (CG)
+ - Modification of copy behavior of bags and bag allocators (CG and MP)
+ - Several minor bug fixes                                  (CG)
+ - Several minor comments revision                          (CG and MP)
+ - Minor changes to compile with Borland C++ Builder        (CG)
 
-0.16.2 (BETA):
+0.16.2 (BETA):                                              (13/06/2002)
 
- - Merge of mixed and uniform bags into unified
-   bags.                                         (Christian Gagne)
- - Several class name changes.                   (Christian Gagne)
- - Several minor bug fixes.                      (Christian Gagne)
- - The GP framework.                             (Christian Gagne)
- - Tree GP test examples.                        (Christian Gagne)
+ - Merge of mixed and uniform bags into unified bags        (CG and MP)
+ - Several class name changes                               (CG and MP)
+ - Several minor bug fixes                                  (CG)
+ - The GP framework                                         (CG)
+ - Tree GP test examples                                    (CG)
+
+0.16.1 (ALPHA):                                             (21/03/2002)
+
+ - The makefiles structure                                  (CG)
+ - The generic OO foundations                               (CG)
+ - The generic EC framework                                 (CG)
+ - The GA framework                                         (CG)
+ - A simple GA test example                                 (CG)
+
+
+

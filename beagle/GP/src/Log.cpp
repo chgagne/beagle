@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Log.cpp
- *  \brief   Source code of class GP::Log.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:16 $
+ *  \file   beagle/GP/src/Log.cpp
+ *  \brief  Source code of class GP::Log.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/21 19:42:50 $
  */
 
 #include <cmath>
@@ -59,10 +59,10 @@ std::string GP::Log::getArgType(unsigned int inN) const
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < 1);
-  return std::string(typeid(Double).name());
+  return typeid(Double).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Log");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -75,26 +75,27 @@ std::string GP::Log::getArgType(unsigned int inN) const
 std::string Beagle::GP::Log::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(Double).name());
+  return typeid(Double).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Log");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
 
 /*!
+ *  \brief Execute the characteristic operation of a protected neperian logarithm of Double.
+ *  \param outResult Result of the neperian logarithm.
+ *  \param ioContext Evolutionary context.
+ *
  *  The Log primitive give as result 1. when the input is 0.0.
  *  The logarithm is calculated on the absolute value of the input.
- *  \brief Execute the characteristic operation of a protected neperian logarithm of Double.
- *  \param outDatum Result of the neperian logarithm.
- *  \param ioContext Evolutionary context.
  */
-void GP::Log::execute(GP::Datum& outDatum, GP::Context& ioContext)
+void GP::Log::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
-  Double& lResult = castObjectT<Double&>(outDatum);
+  Double& lResult = castObjectT<Double&>(outResult);
   get1stArgument(lResult, ioContext);
-  if(lResult == 0.) lResult = 1.;
-  else lResult = std::log(std::fabs(lResult));
+  if(std::fabs(lResult) > 0.000001) lResult = std::log(std::fabs(lResult));
+  else lResult = 1.;
 }
 

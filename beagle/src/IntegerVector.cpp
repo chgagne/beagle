@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/IntegerVector.cpp
- *  \brief   Source code of class IntegerVector.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/IntegerVector.cpp
+ *  \brief  Source code of class IntegerVector.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:55 $
  */
 
 #include <string>
@@ -53,10 +53,10 @@ IntegerVector::IntegerVector(unsigned int inSize, unsigned int inValue) :
  */
 bool IntegerVector::isEqual(const Object& inRightObj) const
 {
-  const IntegerVector& lRightIV = castObjectT<const IntegerVector&>(inRightObj);
-  if(size() != lRightIV.size()) return false;
-  return operator==(static_cast<const std::vector<unsigned int>&>(*this),
-                    static_cast<const std::vector<unsigned int>&>(lRightIV));
+  const IntegerVector& lRightIntVect = castObjectT<const IntegerVector&>(inRightObj);
+  if(size() != lRightIntVect.size()) return false;
+  return operator==(static_cast< std::vector<unsigned int> >(*this),
+                    static_cast< std::vector<unsigned int> >(lRightIntVect));
 }
 
 
@@ -67,9 +67,9 @@ bool IntegerVector::isEqual(const Object& inRightObj) const
  */
 bool IntegerVector::isLess(const Object& inRightObj) const
 {
-  const IntegerVector& lRightIV = castObjectT<const IntegerVector&>(inRightObj);
-  return operator<(static_cast<const std::vector<unsigned int>&>(*this),
-                   static_cast<const std::vector<unsigned int>&>(lRightIV));
+  const IntegerVector& lRightIntVect = castObjectT<const IntegerVector&>(inRightObj);
+  return operator<(static_cast< std::vector<unsigned int> >(*this),
+                   static_cast< std::vector<unsigned int> >(lRightIntVect));
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/OutputStream.hpp
- *  \brief   Definition of class OutputStream.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/OutputStream.hpp
+ *  \brief  Definition of class OutputStream.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 19:07:45 $
  */
 
 #ifndef Beagle_OutputStream_hpp
@@ -40,6 +40,7 @@
 
 namespace Beagle {
 
+// Forward declaration.
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
@@ -51,7 +52,6 @@ class OutputStream : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! OutputStream allocator type.
   typedef AbstractAllocT<OutputStream,Object::Alloc>
           Alloc;
@@ -187,17 +187,6 @@ public:
   }
 
   /*!
-   *  \brief Insert a long double into the actual output stream.
-   *  \param inLongDouble LongDouble inserted.
-   *  \return Actual output stream.
-   */
-  inline OutputStream& operator<<(long double inLongDouble)
-  {
-    insertLongDouble(inLongDouble);
-    return *this;
-  }
-
-  /*!
    *  \brief Insert a NULL terminated char string into the actual output stream.
    *  \param inCharString Char string inserted.
    *  \return Actual output stream.
@@ -320,12 +309,6 @@ public:
    *  \param inDouble Value of the double inserted.
    */
   virtual void insertDouble(double inDouble) =0;
-
-  /*!
-   *  \brief Insert a long double in the actual XML stream.
-   *  \param inLongDouble Value of the long double inserted.
-   */
-  virtual void insertLongDouble(long double inLongDouble) =0;
 
   /*!
    *  \brief Insert a char string in the actual XML stream.

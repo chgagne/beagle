@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/ULong.hpp
- *  \brief   Definition of the type ULong and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:04 $
+ *  \file   beagle/ULong.hpp
+ *  \brief  Definition of the type ULong and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.4 $
+ *  $Date: 2002/07/02 20:44:36 $
  */
 
 #ifndef Beagle_ULong_hpp
@@ -42,6 +42,90 @@ namespace Beagle {
 typedef WrapperT< unsigned long, BasicStreamerT<unsigned long> >
         ULong;
 
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned long is less than another.
+ *  \param  inLeftULong  Left unsigned long compared.
+ *  \param  inRightULong Right unsigned long compared.
+ *  \return True if left unsigned long is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::ULong.
+ */
+inline bool operator<(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
+{
+  return inLeftULong.isLess(inRightULong);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned long is less than, or equal to another.
+ *  \param  inLeftULong  Left unsigned long compared.
+ *  \param  inRightULong Right unsigned long compared.
+ *  \return True if left unsigned long is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::ULong.
+ */
+inline bool operator<=(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
+{
+  return ( inLeftULong.isLess(inRightULong) || inLeftULong.isEqual(inRightULong) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned long is more than another.
+ *  \param  inLeftULong  Left unsigned long compared.
+ *  \param  inRightULong Right unsigned long compared.
+ *  \return True if left unsigned long is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::ULong.
+ */
+inline bool operator>(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
+{
+  return inRightULong.isLess(inLeftULong);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned long is more than, or equal to another.
+ *  \param  inLeftULong  Left unsigned long compared.
+ *  \param  inRightULong Right unsigned long compared.
+ *  \return True if left unsigned long is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::ULong.
+ */
+inline bool operator>=(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
+{
+  return ( inRightULong.isLess(inLeftULong) || inLeftULong.isEqual(inRightULong) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned long is equal to another.
+ *  \param  inLeftULong  Left unsigned long compared.
+ *  \param  inRightULong Right unsigned long compared.
+ *  \return True if left unsigned long is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::ULong.
+ */
+inline bool operator==(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
+{
+  return inLeftULong.isEqual(inRightULong);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned long is not equal to another.
+ *  \param  inLeftULong  Left unsigned long compared.
+ *  \param  inRightULong Right unsigned long compared.
+ *  \return True if left unsigned long is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::ULong.
+ */
+inline bool operator!=(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
+{
+  return ( inLeftULong.isEqual(inRightULong) == false);
 }
 
 

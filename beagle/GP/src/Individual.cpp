@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Individual.cpp
- *  \brief   Source code of class GP::Individual.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 21:09:16 $
+ *  \file   beagle/GP/src/Individual.cpp
+ *  \brief  Source code of class GP::Individual.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:38 $
  */
 
 #include "beagle/GP/Individual.hpp"
@@ -32,6 +32,15 @@
 #include "beagle/GP/Context.hpp"
 
 using namespace Beagle;
+
+
+/*!
+ *  \brief Default constructor of GA individual prohibited!
+ */
+GP::Individual::Individual()
+{
+  throw Beagle_ObjectExceptionM("Illegal call to the default constructor of GP::Individual!");
+}
 
 
 /*!
@@ -49,30 +58,14 @@ GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
 
 
 /*!
- *  \brief Contruct a GP individual.
- *  \param inFitnessAlloc Fitness allocator.
- *  \param inTreeAlloc Allocator of trees.
- *  \param inN Number of trees of the GP individual.
- *  \param inModel Trees to use as model to the GP individual ones.
- */
-GP::Individual::Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                           GP::Tree::Alloc::Handle inTreeAlloc,
-                           unsigned int inN,
-                           const GP::Tree& inModel) :
-  Beagle::Individual(inFitnessAlloc,inTreeAlloc,inN,inModel)
-{ }
-
-
-/*!
  *  \brief This method is not defined for GP::Individual. Use method readWithContext instead.
  *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
  */
 void GP::Individual::read(InputStream& ioIS)
 {
-  throw Beagle_InternalExceptionM(
-    std::string("Method \"read\" of the class \"GP::Individual\" is not defined. ")+
-    std::string("Use the method \"readWithContext\" instead to read a GP individual from a stream.")
-  );
+  std::string lMessage = "Method \"read\" of the class \"GP::Individual\" is not defined. ";
+  lMessage += "Use the method \"readWithContext\" instead to read a GP individual from a stream.";
+  throw Beagle_InternalExceptionM(lMessage);
 }
 
 
@@ -85,9 +78,9 @@ void GP::Individual::read(InputStream& ioIS)
 void GP::Individual::readWithContext(InputStream& ioIS, GP::Context& ioContext)
 {
   mFitness = castObjectT<Fitness*>(mFitnessAlloc->allocate());
-  ioIS.extractStartTag(std::string("Individual"));
+  ioIS.extractStartTag("Individual");
   std::string lSizeGenoString;
-  bool lSizeGenoPresent = ioIS.extractAttribute(std::string("size"), lSizeGenoString);
+  bool lSizeGenoPresent = ioIS.extractAttribute("size", lSizeGenoString);
   if(!lSizeGenoPresent) throw Beagle_IOExceptionM(ioIS,"Number of genotypes not specified!");
   unsigned int lSizeGenoUInt = str2uint(lSizeGenoString);
   resize(lSizeGenoUInt);

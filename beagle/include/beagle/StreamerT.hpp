@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/StreamerT.hpp
- *  \brief   Definition of class template UndefinedStreamerT and BasicStreamerT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:03 $
+ *  \file   beagle/StreamerT.hpp
+ *  \brief  Definition of class template UndefinedStreamerT and BasicStreamerT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/03 20:50:53 $
  */
 
 #ifndef Beagle_StreamerT_hpp
@@ -54,12 +54,13 @@ public:
   UndefinedStreamerT() { }
 
   /*!
-   *  "extract" throw an Beagle::IOException because the extraction operation is not defined
-   *  for the actual type.
    *  \brief Extract a T-type instance from a XML output stream.
    *  \param ioIS Input stream to extract the instance.
    *  \param outInstance Instance to extract.
    *  \throw Beagle::IOException The extraction operation is not defined!
+   *
+   *  "extract" throw an Beagle::IOException because the extraction operation is not defined
+   *  for the actual type.
    */
   inline void extract(Beagle::InputStream& ioIS, T& outInstance)
   {
@@ -69,12 +70,13 @@ public:
   }
 
   /*!
-   *  "insert" throw an Beagle::IOException because the insertion operation is not defined
-   *  for the actual type.
    *  \brief Insert a T-type instance into a XML output stream.
    *  \param ioOS Output stream to insert the instance.
    *  \param inInstance Instance to insert.
    *  \throw Beagle::IOException The insertion operation is not defined!
+   *
+   *  "insert" throw an Beagle::IOException because the insertion operation is not defined
+   *  for the actual type.
    */
   inline void insert(Beagle::OutputStream& ioOS, const T& inInstance)
   {
@@ -87,10 +89,10 @@ public:
 
 
 /*!
- *  The basic streamer uses the << and >> operators to insert/extract the instance.
- *
  *  \brief Functionnal class to stream an object into/from a Beagle XML stream.
  *  \param T Type streamed.
+ *
+ *  The basic streamer uses the << and >> operators to insert/extract the instance.
  */
 template <class T>
 class BasicStreamerT {

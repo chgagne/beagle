@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Pointer.hpp
- *  \brief   Definition of class Pointer.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/Pointer.hpp
+ *  \brief  Definition of class Pointer.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/06/27 03:48:27 $
  */
 
 #ifndef Beagle_Pointer_hpp

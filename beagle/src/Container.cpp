@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Container.cpp
- *  \brief   Source code of class Container.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:19 $
+ *  \file   beagle/src/Container.cpp
+ *  \brief  Source code of class Container.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/17 21:05:41 $
  */
 
 #include <algorithm>
@@ -38,12 +38,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a container.
- *  \param inTypeAlloc Allocator use to fill the container.
- *  \param inN Initial size of the container.
+ *  \brief Default constructor.
+ *  \param inTypeAlloc Allocator for elements.
+ *  \param inN Initial number of elements.
  */
-Container::Container(Object::Alloc::Handle inTypeAlloc,
-                     unsigned int inN) :
+Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN) :
   std::vector<Object::Handle>(inN),
   mTypeAlloc(inTypeAlloc)
 {
@@ -54,13 +53,14 @@ Container::Container(Object::Alloc::Handle inTypeAlloc,
 
 
 /*!
- *  \brief Construct a container.
- *  \param inTypeAlloc Allocator use to fill the container.
- *  \param inN Initial size of the container.
- *  \param inModel Model of object to use to allocate the new value of the container.
+ *  \brief Constructor with cloning initializer.
+ *  \param inTypeAlloc Allocator for elements.
+ *  \param inN Initial number of elements.
+ *  \param inModel Cloning object.
+ *
+ *  Container elements are initialized with a clone of object inModel.
  */
-Container::Container(Object::Alloc::Handle inTypeAlloc,
-                     unsigned int inN, const Object& inModel) :
+Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN, const Object& inModel) :
   std::vector<Object::Handle>(inN),
   mTypeAlloc(inTypeAlloc)
 {
@@ -71,63 +71,56 @@ Container::Container(Object::Alloc::Handle inTypeAlloc,
 
 
 /*!
- *  \brief Copy contruct a container from another.
- *  \param inOriginal Original container to copy.
+ *  \brief Copy a container and clone the values that it haves.
+ *  \param inOriginalContainer Original container to copy.
+ *  \throw BadCastException If the deme received as argument have no type allocator.
  */
-Container::Container(const Container& inOriginal)
+void Container::copyData(const Container& inOriginalContainer)
 {
-  Container::operator=(inOriginal);
-}
-
-
-/*!
- *  \brief Make a copy of a given container into the actual.
- *  \param inOriginal Original container to copy.
- */
-Container& Container::operator=(const Container& inOriginal)
-{
-  if(&inOriginal == this) return *this;
-  mTypeAlloc = inOriginal.mTypeAlloc;
-  if(!mTypeAlloc) std::vector<Object::Handle>::operator=(inOriginal);
-  else {
-    resize(0);
-    for(unsigned int i=0; i<inOriginal.size(); i++) {
-      push_back(mTypeAlloc->clone(*(inOriginal[i])));
-    }
+  if(inOriginalContainer.mTypeAlloc == NULL) {
+    std::string lMessage = "The copyData() method must be call only with as argument a container";
+    lMessage += " that have a type allocator!";
+    throw Beagle_InternalExceptionM(lMessage);
   }
-  return *this;
+  if(this == &inOriginalContainer) return;
+  (*this) = inOriginalContainer;
+  clear();
+  for(unsigned int i=0; i<inOriginalContainer.size(); ++i) {
+    Beagle_NonNullPointerAssertM(inOriginalContainer[i]);
+    push_back(mTypeAlloc->clone(*inOriginalContainer[i]));
+  }
 }
 
 
 /*!
- *  Returns true if the range [ 0, min(end(),inRightObj.end()) )
- *  are identical when compared element-by-element, and otherwise returns false.
- *
  *  \brief Compare equality of two containers.
- *  \param inRightObj container to compare to this.
- *  \return True if containers are equals, false if not.
- *  \throw BadCastException If compared container Objects are not of the same type.
+ *  \param inRightObj Container to compare with *this.
+ *  \return True if containers are equals, false otherwise.
+ *  \throw BadCastException If compared containers are not of the same type.
+ *
+ *  Returns false if the container does not have the same size, returns true if the
+ *  range [ 0, size())  are identical when compared element-by-element, and otherwise returns false.
  */
 bool Container::isEqual(const Object& inRightObj) const
 {
   const Container& lRightContainer = castObjectT<const Container&>(inRightObj);
-  unsigned int lSizeCompared = Beagle_MinM(size(), lRightContainer.size());
+  if(size() != lRightContainer.size()) return false;
   Container::const_iterator lFirstIter1 = begin();
-  Container::const_iterator lLastIter1  = begin() + lSizeCompared;
+  Container::const_iterator lLastIter1  = begin() + size();
   Container::const_iterator lFirstIter2 = lRightContainer.begin();
   return std::equal(lFirstIter1, lLastIter1, lFirstIter2, IsEqualPointerPredicate());
 }
 
 
 /*!
+ *  \brief Evaluate lexicographical order of two containers.
+ *  \param inRightObj Container to compare with *this.
+ *  \return True if left container is less that the right one, false otherwise.
+ *  \throw BadCastException If compared containers are not of the same type.
+ *
  *  Returns true if the actual object is lexicographically less than the right object
  *  in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
  *  and otherwise returns false.
- *
- *  \brief Evaluate lexicographical order of two containers.
- *  \param inRightObj Container to compare to this.
- *  \return True if left container is less that the right one, false if not.
- *  \throw BadCastException If compared container Objects are not of the same type.
  */
 bool Container::isLess(const Object& inRightObj) const
 {
@@ -146,28 +139,29 @@ bool Container::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a container from a Beagle input stream.
- *  \param ioIS Input stream to read the Container from.
- *  \throw Beagle::IOException If reading from the stream problems occured.
+ *  \brief Read container from Beagle input stream.
+ *  \param ioIS Beagle input stream.
+ *  \throw Beagle::IOException If any read error occur.
  */
 void Container::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Bag"));
+  ioIS.extractStartTag("Bag");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of Container attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
   if((!mTypeAlloc) && (lSizeUInt > size())) {
-    throw Beagle_IOExceptionM(ioIS,
-      std::string("Attribute size (") + lSizeStr +
-      std::string(") is bigger than the actual size (") + uint2str(size()) +
-      std::string("), and there is no type allocator to resize the container!")
-    );
+    std::string lMessage = "Attribute size (";
+    lMessage += lSizeStr;
+    lMessage += ") is bigger than the actual size (";
+    lMessage +=  uint2str(size());
+    lMessage += "), and there is no type allocator to resize the container!";
+    throw Beagle_IOExceptionM(ioIS, lMessage);
   }
   resize(lSizeUInt);
   for(size_type i=0; i<size(); ++i) {
     if(!(*this)[i]) {
-      ioIS.extractStartTag(std::string("NullHandle"));
+      ioIS.extractStartTag("NullHandle");
       ioIS.extractEndTag();
     }
     else ioIS >> *(*this)[i];
@@ -177,58 +171,44 @@ void Container::read(InputStream& ioIS)
 
 
 /*!
- *  \brief Resize the container and allocate object when the allocator is non-NULL, if necessary.
- *  \param inN New size of the container.
+ *  \brief Resize container and, if necessary, allocate new elements.
+ *  \param inN New number of elements.
  */
 void Container::resize(unsigned int inN)
 {
-  if(!mTypeAlloc) std::vector<Object::Handle>::resize(inN);
-  else {
-    unsigned int lActualSize = size();
-    if(inN < lActualSize) {
-      for(size_type i=inN; i<lActualSize; i++) (*this)[i] = NULL;
-    }
-    std::vector<Object::Handle>::resize(inN);
-    if(inN > lActualSize) {
-      for(size_type i=lActualSize; i<inN; i++) (*this)[i] = mTypeAlloc->allocate();
-    }
+  unsigned int lActualSize = size();
+  std::vector<Object::Handle>::resize(inN);
+  if(mTypeAlloc != NULL && inN > lActualSize)  {
+    for(size_type i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->allocate();
   }
 }
 
-
 /*!
- *  \brief Resize the container and allocate object when the allocator is non-NULL, if necessary.
- *  \param inN New size of the container.
- *  \param inModel Model of object to use to allocate the new value of the container.
+ *  \brief Resize container and, if necessary, allocate new elements using object clones.
+ *  \param inN New number of elements.
+ *  \param inModel cloning object.
  */
 void Container::resize(unsigned int inN, const Object& inModel)
 {
-  if(!mTypeAlloc) std::vector<Object::Handle>::resize(inN);
-  else {
-    unsigned int lActualSize = size();
-    if(inN < lActualSize) {
-      for(size_type i=inN; i<lActualSize; i++) (*this)[i] = NULL;
-    }
-    std::vector<Object::Handle>::resize(inN);
-    if(inN > lActualSize) {
-      for(size_type i=lActualSize; i<inN; i++) (*this)[i] = mTypeAlloc->clone(inModel);
-    }
+  unsigned int lActualSize = size();
+  std::vector<Object::Handle>::resize(inN);
+  if(mTypeAlloc != NULL && inN > lActualSize)  {
+    for(size_type i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->clone(inModel);
   }
 }
 
-
 /*!
- *  \brief Write a Container into a Beagle output stream.
- *  \param ioOS Output stream to read the Container to.
+ *  \brief Write Container into Beagle output stream.
+ *  \param ioOS Beagle output stream.
  *  \throw Beagle::IOException If writing into the stream problems occured.
  */
 void Container::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Bag"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()));
+  ioOS.insertStartTag("Bag");
+  ioOS.insertAttribute("size", uint2str(size()));
   for(size_type i=0; i<size(); ++i) {
     if(!(*this)[i]) {
-      ioOS.insertStartTag(std::string("NullHandle"));
+      ioOS.insertStartTag("NullHandle");
       ioOS.insertEndTag();
     }
     else ioOS << *(*this)[i];

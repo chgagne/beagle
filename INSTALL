@@ -1,20 +1,46 @@
-Open BEAGLE 0.16.2 (BETA)
+Open BEAGLE 1.0.0
 
 Copyright (C) 1999-2002
 by  Christian Gagné <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
 
-You need a recent C++ compiler with a complete up-to-date STL and C++
-library. On Linux with gcc 2.95-2.96 or gcc 3.0, it should compile
-without any problem. On other Unices, you should edit the make variables
-to be compliant with your OS/compiler. We didn't test it on Win32, but
-it should work with some efforts.
-
-The makefiles provided need gmake, gcc and perl.
+You need a recent ANSI/ISO 3 C++ compiler with a complete up-to-date STL
+and C++ library.
 
 
-INSTRUCTIONS TO INSTALL THE DISTRIBUTION:
+CURRENTLY TESTED COMPILER / OS
+
+|-----------------------------------------------------------------------------|
+| Compiler (OS)        | State  | Comments                                    |
+|----------------------|--------|---------------------------------------------|
+| gcc 3.1 (Mac OS X)   |   OK   | Use make environment beagle.make.gcc3       |
+| gcc 3.0 (Linux 2.4 ) |        | or beagle-debug.make.gcc3.                  |
+|----------------------|--------|---------------------------------------------|
+| gcc 2.96 (Linux 2.4) |   OK   | Use make environment beagle.make.gcc296 or  |
+|                      |        | beagle-debug.make.gcc296.                   |
+|----------------------|--------|---------------------------------------------|
+| gcc 2.95 (Mac OS X)  |        | Use make environment beagle.make.gcc295 or  |
+|                      |   OK   | beagle-debug.make.gcc295.                   |
+|                      |        | Need the addition of file sstream.          |
+|                      |        | See http://gcc.gnu.org/faq.html#2.95sstream |
+|----------------------|--------|---------------------------------------------|
+| egcs 1.1.2           |        | Use make environment beagle.make.egcs112 or |
+| (Linux 2,4)          |   OK   | beagle-debug.make.egcs112.                  |
+|                      |        | Need the addition of file sstream.          |
+|                      |        | See http://gcc.gnu.org/faq.html#2.95sstream |
+|----------------------|--------|---------------------------------------------|
+| Borland              |        | Use project files in directories BCB,       |
+| C++ Builder 5        |   OK   | beagle/GA/examples/BCB and                  |
+| (Windows 2000)       |        | beagle/GP/examples/BCB.                     |
+|----------------------|--------|---------------------------------------------|
+| MS Visual C++ 6      |        | MSVC++ poorly supports templates.           |
+| (Windows 2000)       | FAILED | Use an ANSI/ISO 3 compliant C++ compiler    |
+|                      |        | instead.                                    |
+|-----------------------------------------------------------------------------|
+
+
+INSTRUCTIONS TO INSTALL THE DISTRIBUTION ON UNIX:
 
 1. Untar/ungzip the library tarball into your local installation directory.
 
@@ -25,12 +51,23 @@ INSTRUCTIONS TO INSTALL THE DISTRIBUTION:
 3. Edit the file "beagle-debug.make" (or "beagle.make") by setting the
    variable BEAGLE_PATH to your local installation path.
 
-4. Compile the library with the command "gmake force" (or "gmake forcefast"
+4. Compile the libraries with the command "make force" (or "make forcefast"
    in the optimized mode) in your local installation directory.
 
+The makefiles provided need GNU make, gcc, and perl.
 
 A typical makefile to develop applications with Open BEAGLE is provided as
 file "makes/user_app.make".
+
+
+INSTRUCTIONS TO INSTALL THE DISTRIBUTION ON WINDOWS WITH BORLAND C++ BUILDER 5:
+
+Borland C++ Builder project files are given in the directory BCB for the
+beagle / GA / GP libraries. Project files to compile the examples is provided in
+directories beagle/GA/examples/BCB, and beagle/GP/examples/BCB.
+
+
+PREPROCESSING FLAGS
 
 There are few preprocessing flags that you can use to customize your builds.
 
@@ -41,15 +78,16 @@ only when your application is well tested and known to be stable.
 
 Beagle_UseRTTI
 If set to 1, run-time type identification (RTTI) calls will be 
-enabled. Set this flag if your compiler supports RTTI. 
-(gcc 2.95 and higher implement RTTI.)
+enabled. Set this flag if your compiler supports RTTI.
 
 Beagle_UseSGISTL
 If set to 1, SGI STL specific features (such hash maps) will be 
 enabled.Set this flag if you are using the SGI STL.
-(The SGI STL is included with gcc 2.95-2.96, but not with gcc 3.0.)
+The SGI STL is included with gcc 2.95, gcc 2.96, and and egcs 1.1.2.
 
 Beagle_UseGCCEXT
-If set to 1, GCC extensions will be used. Set this flag if you are
-using gcc 2.95-2.96. gcc 3.0 seems not to correctly support some
-documented GCC extensions such as the macro "isfinite()".
+If set to 1, gcc extensions will be used. Set this flag, in conjunction
+of the flag _GNU_SOURCE, if you are using gcc.
+gcc 2.95 on Mac OS X and gcc 3 seems not to correctly support some
+documented extensions such as the macro "isfinite()".
+

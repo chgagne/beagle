@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/TokenT.hpp
- *  \brief   Definition of the templated class GP::TokenT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/13 04:07:00 $
+ *  \file   beagle/GP/TokenT.hpp
+ *  \brief  Definition of the templated class GP::TokenT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:37 $
  */
 
 #ifndef Beagle_GP_TokenT_hpp
@@ -60,7 +60,6 @@ class TokenT : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types.
   //! GP::TokenT allocator type.
   typedef AllocatorT<TokenT<T>,Primitive::Alloc>
           Alloc;
@@ -71,13 +70,13 @@ public:
   typedef ContainerT<TokenT<T>,Primitive::Bag>
           Bag;
 
-  explicit TokenT(const char* inName="Token");
-  explicit TokenT(const char* inName, const T& inToken);
+  explicit TokenT(std::string inName="TOKEN");
+  explicit TokenT(std::string inName, const T& inToken);
   virtual ~TokenT() { }
 
   virtual std::string getReturnType() const;
   virtual void        getValue(Object& outValue);
-  virtual void        execute(GP::Datum& outDatum, GP::Context& ioContext);
+  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
   virtual void        setValue(const Object& inValue);
 
   /*!
@@ -121,7 +120,7 @@ protected:
  *  \param inName Name of the token terminal primitive.
  */
 template <class T>
-Beagle::GP::TokenT<T>::TokenT(const char* inName) :
+Beagle::GP::TokenT<T>::TokenT(std::string inName) :
   Beagle::GP::Primitive(0, inName)
 { }
 
@@ -132,7 +131,7 @@ Beagle::GP::TokenT<T>::TokenT(const char* inName) :
  *  \param inToken Initial value of the token terminal.
  */
 template <class T>
-Beagle::GP::TokenT<T>::TokenT(const char* inName, const T& inToken) :
+Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
   Beagle::GP::Primitive(0, inName),
   mToken(inToken)
 { }
@@ -147,10 +146,10 @@ template <class T>
 std::string Beagle::GP::TokenT<T>::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::TokenT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -162,20 +161,20 @@ std::string Beagle::GP::TokenT<T>::getReturnType() const
 template <class T>
 void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
 {
-  T& lValue = castObjectT<T&>(outValue);
-  lValue = mToken;
+  T& lValueT = castObjectT<T&>(outValue);
+  lValueT = mToken;
 }
 
 
 /*!
  *  \brief Execute the characteristic operation of the token terminal.
- *  \param outDatum Result of the operation (copy of the token).
+ *  \param outResult Result of the operation (copy of the token).
  *  \param ioContext Evolutionary context.
  */
 template <class T>
-void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext)
+void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
-  T& lResult = castObjectT<T&>(outDatum);
+  T& lResult = castObjectT<T&>(outResult);
   lResult = mToken;
 }
 
@@ -187,8 +186,8 @@ void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Con
 template <class T>
 void Beagle::GP::TokenT<T>::setValue(const Beagle::Object& inValue)
 {
-  const T& lValue = castObjectT<const T&>(inValue);
-  mToken = lValue;
+  const T& lValueT = castObjectT<const T&>(inValue);
+  mToken = lValueT;
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/MutationOp.cpp
- *  \brief   Source code of class MutationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/MutationOp.cpp
+ *  \brief  Source code of class MutationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/18 02:52:30 $
  */
 
 #include "beagle/MutationOp.hpp"
@@ -50,18 +50,18 @@ MutationOp::MutationOp(std::string inName) :
  */
 void MutationOp::initialize(System& ioSystem)
 {
- if(ioSystem.getRegister().isRegistered(std::string("mutation.proba"))) {
+ if(ioSystem.getRegister().isRegistered("mutation.proba")) {
     mMutationProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("mutation.proba")));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("mutation.proba"));
   } else {
     mMutationProba = new Float(0.1);
     Register::Description lDescription(
-      std::string("Individual mutation probability"),
-      std::string("Float"),
-      std::string("0.1"),
-      std::string("Single individual mutation probability for a generation.")
+      "Individual mutation probability",
+      "Float",
+      "0.1",
+      "Single individual mutation probability for a generation."
     );
-    ioSystem.getRegister().addEntry(std::string("mutation.proba"), mMutationProba, lDescription);
+    ioSystem.getRegister().addEntry("mutation.proba", mMutationProba, lDescription);
   }
 }
 

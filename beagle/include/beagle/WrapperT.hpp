@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/WrapperT.hpp
- *  \brief   Definition of class template WrapperT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/12 16:48:04 $
+ *  \file   beagle/WrapperT.hpp
+ *  \brief  Definition of class template WrapperT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.13 $
+ *  $Date: 2002/07/03 20:50:54 $
  */
 
 #ifndef Beagle_WrapperT_hpp
@@ -63,7 +63,6 @@ class WrapperT : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! WrapperT allocator type.
   typedef AllocatorT< WrapperT<T,StreamerType,EqualCompType,LessCompType>,Object::Alloc >
           Alloc;
@@ -150,7 +149,7 @@ bool Beagle::WrapperT<T,StreamerType,EqualCompType,LessCompType>::isEqual(
   const WrapperT<T,StreamerType,EqualCompType,LessCompType>& lRightWrapper =
     castObjectT<const WrapperT<T,StreamerType,EqualCompType,LessCompType>&>(inRightObj);
   EqualCompType lComparator;
-  return lComparator(mWrappedValue,lRightWrapper.mWrappedValue);
+  return lComparator(mWrappedValue, lRightWrapper.mWrappedValue);
 }
 
 
@@ -166,7 +165,7 @@ bool Beagle::WrapperT<T,StreamerType,EqualCompType,LessCompType>::isLess(
   const WrapperT<T,StreamerType,EqualCompType,LessCompType>& lRightWrapper =
     castObjectT<const WrapperT<T,StreamerType,EqualCompType,LessCompType>&>(inRightObj);
   LessCompType lComparator;
-  return lComparator(mWrappedValue,lRightWrapper.mWrappedValue);
+  return lComparator(mWrappedValue, lRightWrapper.mWrappedValue);
 }
 
 

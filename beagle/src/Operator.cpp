@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Operator.cpp
- *  \brief   Source code of class Operator.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:22 $
+ *  \file   beagle/src/Operator.cpp
+ *  \brief  Source code of class Operator.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/18 02:52:30 $
  */
 
 #include <string>
@@ -51,16 +51,19 @@ Operator::Operator(std::string inName) :
  */
 void Operator::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Operator"));
+  ioIS.extractStartTag("Operator");
   std::string lReadName;
-  bool lNamePresent = ioIS.extractAttribute(std::string("name"), lReadName);
+  bool lNamePresent = ioIS.extractAttribute("name", lReadName);
   if(lNamePresent == false)
     throw Beagle_IOExceptionM(ioIS,"Attribute name of the operator not present!");
-  if(lReadName != mName)
-    throw Beagle_IOExceptionM(ioIS,
-      std::string("Name of the operator read (\"") + lReadName +
-      std::string("\") is different from the operator one (\"") + mName +
-      std::string("\")."));
+  if(lReadName != mName) {
+    std::string lMessage = "Name of the operator read (\"";
+    lMessage += lReadName;
+    lMessage += "\") is different from the operator one (\"";
+    lMessage += mName;
+    lMessage += "\").";
+    throw Beagle_IOExceptionM(ioIS,lMessage);
+  }
   ioIS.extractEndTag();
 }
 
@@ -72,8 +75,8 @@ void Operator::read(InputStream& ioIS)
  */
 void Operator::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Operator"));
-  ioOS.insertAttribute(std::string("name"), mName);
+  ioOS.insertStartTag("Operator");
+  ioOS.insertAttribute("name", mName);
   ioOS.insertEndTag();
 }
 

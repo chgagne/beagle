@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Register.hpp
- *  \brief   Definition of the class Register.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:48:02 $
+ *  \file   beagle/Register.hpp
+ *  \brief  Definition of the class Register.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 21:05:41 $
  */
 
 #ifndef Beagle_Register_hpp
@@ -58,8 +58,7 @@ public:
    */
   class FileName : public String {
   public:
-    // Nested standard Beagle Object types.
-    //!< Register::FileName allocator.
+    //! Register::FileName allocator.
     typedef AllocatorT<FileName,String::Alloc>
             Alloc;
     //! Register::FileName handle.
@@ -69,7 +68,7 @@ public:
     typedef ContainerT<FileName,String::Bag>
             Bag;
 
-    explicit FileName(Register& inRegister, std::string inName=std::string(""));
+    explicit FileName(Register& inRegister, std::string inName="");
     virtual ~FileName() { }
 
     virtual void read(InputStream& ioIS);
@@ -84,18 +83,17 @@ public:
    */
   class FileDumper : public String {
   public:
-    // Nested standard Beagle Object types.
-    //!< Register::FileDumper allocator.
+    //! Register::FileDumper allocator.
     typedef AllocatorT<FileDumper,String::Alloc>
             Alloc;
-    //!< Register::FileDumper handle.
+    //! Register::FileDumper handle.
     typedef PointerT<FileDumper,String::Handle>
             Handle;
-    //!< Register::FileDumper bag.
+    //! Register::FileDumper bag.
     typedef ContainerT<FileDumper,String::Bag>
             Bag;
 
-    explicit FileDumper(Register& inRegister, std::string inName=std::string(""));
+    explicit FileDumper(Register& inRegister, std::string inName="");
     virtual ~FileDumper() { }
 
     virtual void read(InputStream& ioIS);
@@ -119,7 +117,6 @@ public:
                          std::string inDefaultValue, std::string inDescription);
   };
 
-  // Nested standard Beagle Object types
   //! Register allocator type.
   typedef AllocatorT<Register,Map::Alloc>
           Alloc;
@@ -167,7 +164,7 @@ public:
    */
   inline Object::Handle operator[](const char* inTag)
   {
-    iterator lIterObj = Map::find(std::string(inTag));
+    iterator lIterObj = Map::find(inTag);
     if(lIterObj == end()) return Object::Handle(NULL);
     else return lIterObj->second;
   }
@@ -180,7 +177,7 @@ public:
    */
   inline const Object::Handle operator[](const char* inTag) const
   {
-    const_iterator lIterObj = Map::find(std::string(inTag));
+    const_iterator lIterObj = Map::find(inTag);
     if(lIterObj == end()) return Object::Handle(NULL);
     else return lIterObj->second;
   }

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/PipedInputStream.cpp
- *  \brief   Implementation of class PipedInputStream.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:22 $
+ *  \file   beagle/src/PipedInputStream.cpp
+ *  \brief  Implementation of class PipedInputStream.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/18 02:52:30 $
  */
 
 #include <string>
@@ -113,14 +113,15 @@ void PipedInputStream::extractEndTag()
     mIStream.getline(lBuf, 2047, '>');
     if(mIStream.gcount() >= 2047) throw Beagle_IOExceptionM(*this,"Out of buffer read (2048 max)!");
     if(!mIStream) throw Beagle_IOExceptionM(*this,"The C++ stream is in a bad state!");
-    if(std::string(lBuf) != mEntryStack.back().mTag)
+    if(mEntryStack.back().mTag != lBuf)
       throw Beagle_IOExceptionM(*this,"The ending tag doesn't match the starting tag!");
 
     mEntryStack.pop_back();
 
   } catch(std::exception& inExcept) {
-    throw Beagle_IOExceptionM(*this,std::string("A std exception occured: ")+
-                                    std::string(inExcept.what()));
+    std::string lMessage = "A std exception occured: ";
+    lMessage += inExcept.what();
+    throw Beagle_IOExceptionM(*this,lMessage);
     return;
   }
 }
@@ -166,7 +167,7 @@ void PipedInputStream::extractStartTag(const std::string& inStartTag)
     // Extracting the attributes.
     while((lAttrPos != lTagValue.end()) && (lAttrPos != (lTagValue.end()-1))) {
       std::string::iterator lAttrBegin = lAttrPos+1;
-      lSearchPattern = std::string(" =/");
+      lSearchPattern = " =/";
       lAttrPos = std::find_first_of(lAttrBegin, lTagValue.end(),
                                     lSearchPattern.begin(), lSearchPattern.end());
       if((lAttrPos != lTagValue.end()) && (*lAttrPos == '/')) mEmptyEntry = true;
@@ -197,8 +198,9 @@ void PipedInputStream::extractStartTag(const std::string& inStartTag)
     mEntryStack.push_back(lEntry);
 
   } catch(std::exception& inExcept) {
-    throw Beagle_IOExceptionM(*this,std::string("A std exception occured: ")+
-                                    std::string(inExcept.what()));
+    std::string lMessage = "A std exception occured: ";
+    lMessage += inExcept.what();
+    throw Beagle_IOExceptionM(*this,lMessage);
     return;
   }
 }
@@ -359,20 +361,6 @@ double PipedInputStream::extractDouble()
 
 
 /*!
- *  \brief Extract a long double from the actual XML input stream.
- *  \return Long double extracted.
- *  \throw Beagle::IOException if an error occured.
- */
-long double PipedInputStream::extractLongDouble()
-{
-  if(!mIStream) throw Beagle_IOExceptionM(*this,"The C++ stream is in a bad state!");
-  long double lLongDouble = 0.0;
-  mIStream >> lLongDouble;
-  return lLongDouble;
-}
-
-
-/*!
  *  \brief Extract a char string from the actual XML input stream.
  *  \param outCharString Char string extracted.
  *  \throw Beagle::IOException if an error occured.
@@ -405,24 +393,24 @@ void PipedInputStream::extractStdString(std::string& outString)
  */
 void PipedInputStream::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("PipedInputStream"));
-  ioOS.insertAttribute(std::string("closed"),((mClosed)?std::string("yes"):std::string("no")));
-  ioOS.insertStartTag(std::string("EntryStack"));
-  ioOS.insertAttribute(std::string("size"),int2str((int)mEntryStack.size()));
+  ioOS.insertStartTag("PipedInputStream");
+  ioOS.insertAttribute("closed",((mClosed)?"yes":"no"));
+  ioOS.insertStartTag("EntryStack");
+  ioOS.insertAttribute("size",int2str((int)mEntryStack.size()));
   ioOS << '\n';
   for(std::list<Entry>::const_iterator lIterStack = mEntryStack.begin();
       lIterStack != mEntryStack.end();
       ++lIterStack) {
-    ioOS << lIterStack->mTag << std::string(" {");
+    ioOS << lIterStack->mTag << " {";
     for(std::map<std::string,std::string>::const_iterator lIterAttr =
           lIterStack->mAttributes.begin();
         lIterAttr != lIterStack->mAttributes.end();
         ++lIterAttr) {
-      if(lIterAttr != lIterStack->mAttributes.begin()) ioOS << std::string(",");
+      if(lIterAttr != lIterStack->mAttributes.begin()) ioOS << ",";
       ioOS << lIterAttr->first;
-      if(!lIterAttr->second.empty()) ioOS << std::string("=") << lIterAttr->second;
+      if(!lIterAttr->second.empty()) ioOS << "=" << lIterAttr->second;
     }
-    ioOS << std::string("}") << '\n';
+    ioOS << "}\n";
   }
   ioOS.insertEndTag();
   ioOS.insertEndTag();

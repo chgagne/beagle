@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/Vivarium.hpp
- *  \brief   Definition of the class GA::Vivarium.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 16:47:44 $
+ *  \file   beagle/GA/Vivarium.hpp
+ *  \brief  Definition of the class GA::Vivarium.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/02 20:44:20 $
  */
 
 #ifndef Beagle_GA_Vivarium_hpp
@@ -46,7 +46,6 @@ class Vivarium : public Beagle::Vivarium {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Vivarium allocator type.
   typedef ContainerAllocatorT<Vivarium,Beagle::Vivarium::Alloc,Deme::Alloc>
           Alloc;
@@ -58,11 +57,7 @@ public:
           Bag;
 
            Vivarium();
-  explicit Vivarium(GA::Deme::Alloc::Handle inDemeAlloc,
-                    unsigned int inN=0);
-  explicit Vivarium(GA::Deme::Alloc::Handle inDemeAlloc,
-                    unsigned int inN,
-                    const GA::Deme& inModel);
+  explicit Vivarium(GA::Deme::Alloc::Handle inDemeAlloc, unsigned int inN=0);
   virtual ~Vivarium() { }
 
   /*!

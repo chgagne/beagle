@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/ReadMilestoneOp.hpp
- *  \brief   Definition of the class GP::ReadMilestoneOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 16:47:50 $
+ *  \file   beagle/GP/ReadMilestoneOp.hpp
+ *  \brief  Definition of the class GP::ReadMilestoneOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/04 19:24:26 $
  */
 
 #ifndef Beagle_GP_ReadMilestoneOp_hpp
@@ -39,13 +39,12 @@ namespace Beagle {
 namespace GP {
 
 /*!
- *  \brief Check for a reprise operator class.
+ *  \brief Read a GP milestone operator class.
  */
 class ReadMilestoneOp : public Beagle::ReadMilestoneOp {
 
 public:
 
-  // Nested standard Beagle Object types
   //! GP::ReadMilestoneOp allocator type
   typedef AllocatorT<ReadMilestoneOp,Beagle::ReadMilestoneOp::Alloc>
           Alloc;
@@ -56,7 +55,7 @@ public:
   typedef ContainerT<ReadMilestoneOp,Beagle::ReadMilestoneOp::Bag>
           Bag;
 
-  explicit ReadMilestoneOp(std::string inName=std::string("GP-ReadMilestoneOp"));
+  explicit ReadMilestoneOp(std::string inName="GP-ReadMilestoneOp");
   virtual ~ReadMilestoneOp() { }
 
   virtual void readMilestone(Beagle::Vivarium& outVivarium,

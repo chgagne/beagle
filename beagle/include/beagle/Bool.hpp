@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Bool.hpp
- *  \brief   Definition of the type Bool and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:47:56 $
+ *  \file   beagle/Bool.hpp
+ *  \brief  Definition of type Bool and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/02 20:44:30 $
  */
 
 #ifndef Beagle_Bool_hpp
@@ -42,6 +42,34 @@ namespace Beagle {
 typedef WrapperT< bool, BasicStreamerT<bool> >
         Bool;
 
+}
+
+
+/*!
+ *  \brief  Test whether an bool is equal to another.
+ *  \param  inLeftBool  Left bool compared.
+ *  \param  inRightBool Right bool compared.
+ *  \return True if left bool is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Bool.
+ */
+inline bool operator==(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRightBool)
+{
+  return inLeftBool.isEqual(inRightBool);
+}
+
+
+/*!
+ *  \brief  Test whether an bool is not equal to another.
+ *  \param  inLeftBool  Left bool compared.
+ *  \param  inRightBool Right bool compared.
+ *  \return True if left bool is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::Bool.
+ */
+inline bool operator!=(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRightBool)
+{
+  return ( inLeftBool.isEqual(inRightBool) == false);
 }
 
 

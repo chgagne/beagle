@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/StandardMutationOp.cpp
- *  \brief   Source code of class GP::StandardMutationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:18 $
+ *  \file   beagle/GP/src/StandardMutationOp.cpp
+ *  \brief  Source code of class GP::StandardMutationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/17 21:05:39 $
  */
 
 #include <algorithm>
@@ -75,27 +75,33 @@ unsigned int GP::StandardMutationOp::initConstrainedSubTreeGrow(GP::Tree& ioTree
     *ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
   GP::Primitive::Handle lPrimit = NULL;
   const unsigned int lNodeIndex = ioTree.size();
-  for(unsigned int lAttempt=0; lAttempt < *mNumberAttempts; lAttempt++) {
+  for(unsigned int lAttempt=0; lAttempt < mNumberAttempts->getWrappedValue(); lAttempt++) {
     if(inMinDepth > 1) {
       lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
-      if(!lPrimit) throw ValidationException(
-        std::string("There is no branch (primitive with arguments) in the ")+
-        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-      );
+      if(!lPrimit) {
+        std::string lMessage = "There is no branch (primitive with arguments) in the ";
+        lMessage += uint2str(ioContext.getGenotypeIndex());
+        lMessage += "th primitive set!";
+        throw ValidationException(lMessage);
+      }
     }
     else if(inMaxDepth == 1) {
       lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
-      if(!lPrimit) throw ValidationException(
-        std::string("There is no leaf (primitive without arguments) in the ")+
-        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-      );
+      if(!lPrimit) {
+        std::string lMessage = "There is no leaf (primitive without arguments) in the ";
+        lMessage += uint2str(ioContext.getGenotypeIndex());
+        lMessage += "th primitive set!";
+        throw ValidationException(lMessage);
+      }
     }
     else {
       lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
-      if(!lPrimit) throw ValidationException(
-        std::string("There is no primitive in the ")+
-        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-      );
+      if(!lPrimit) {
+        std::string lMessage = "There is no primitive in the ";
+        lMessage += uint2str(ioContext.getGenotypeIndex());
+        lMessage += "th primitive set!";
+        throw ValidationException(lMessage);
+      }
     }
     lPrimit = lPrimit->giveReference(ioContext);
     ioTree.push_back(GP::Node(lPrimit, 0));
@@ -138,7 +144,9 @@ void GP::StandardMutationOp::initialize(Beagle::System& ioSystem)
   } else {
     mMutationProba = new Float(0.05);
     Register::Description lProbaDescription(
-      "Individual shrink mutation proba.", "Float", "0.05",
+      "Individual shrink mutation proba.",
+      "Float",
+      "0.05",
       "Single individual shrink mutation probability for a generation."
     );
     ioSystem.getRegister().addEntry("gp.stdmut.proba", mMutationProba, lProbaDescription);
@@ -149,7 +157,9 @@ void GP::StandardMutationOp::initialize(Beagle::System& ioSystem)
   } else {
     mGeneMutateProba = new Float(1.0);
     Register::Description lGeneDescription(
-      "Tree shrink mutation proba.", "Float", "1.0",
+      "Tree shrink mutation proba.",
+      "Float",
+      "1.0",
       "Mutation probability of a GP tree during an individual shrink mutation."
     );
     ioSystem.getRegister().addEntry("gp.shrinkmut.treeproba", mGeneMutateProba, lGeneDescription);
@@ -160,7 +170,9 @@ void GP::StandardMutationOp::initialize(Beagle::System& ioSystem)
   } else {
     mMaxTreeDepth = new UInt(17);
     Register::Description lDescription(
-      "Max. depth of trees", "UInt", "17",
+      "Max. depth of trees",
+      "UInt",
+      "17",
       "Maximum allowed depth of the trees."
     );
     ioSystem.getRegister().addEntry("gp.maxtreedepth", mMaxTreeDepth, lDescription);
@@ -171,7 +183,9 @@ void GP::StandardMutationOp::initialize(Beagle::System& ioSystem)
   } else {
     mMaxRegenerationDepth = new UInt(5);
     Register::Description lDescription(
-      "Maximum regeneration depth", "UInt", "5",
+      "Maximum regeneration depth",
+      "UInt",
+      "5",
       "Maximum standard mutation regeneration depth."
     );
     ioSystem.getRegister().addEntry("gp.stdmut.maxdepthreg", mMaxRegenerationDepth, lDescription);
@@ -182,7 +196,9 @@ void GP::StandardMutationOp::initialize(Beagle::System& ioSystem)
   } else {
     mNumberAttempts = new UInt(50);
     Register::Description lDescription(
-      "Number of modification attempts", "UInt", "50",
+      "Number of modification attempts",
+      "UInt",
+      "50",
       "Number of attempts to modify a tree in a genetic operation before resigning."
     );
     ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
@@ -192,10 +208,13 @@ void GP::StandardMutationOp::initialize(Beagle::System& ioSystem)
     mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
   } else {
     mConstrainedTree = new Bool(false);
+    std::string lLongDescrip = "Flag indicates if topologicaly constrained trees are used. ";
+    lLongDescrip += "Set this flag true when using strongly-typed GP.";
     Register::Description lDescription(
-      "Constrained tree flag", "Bool", "false",
-      std::string("Flag indicates if topologicaly constrained trees are used. ")+
-      std::string("Set this flag true when using strongly-typed GP.")
+      "Constrained tree flag",
+      "Bool",
+      "false",
+      lLongDescrip
     );
     ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
   }
@@ -222,24 +241,30 @@ unsigned int GP::StandardMutationOp::initSubTreeGrow(GP::Tree& ioTree,
   GP::Primitive::Handle lPrimit = NULL;
   if(inMinDepth > 1) {
     lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
-    if(!lPrimit) throw ValidationException(
-      std::string("There is no branch (primitive with arguments) in the ")+
-      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-    );
+    if(!lPrimit) {
+      std::string lMessage = "There is no branch (primitive with arguments) in the ";
+      lMessage += uint2str(ioContext.getGenotypeIndex());
+      lMessage += "th primitive set!";
+      throw ValidationException(lMessage);
+    }
   }
   else if(inMaxDepth == 1) {
     lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
-    if(!lPrimit) throw ValidationException(
-      std::string("There is no leaf (primitive without arguments) in the ")+
-      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-    );
+    if(!lPrimit) {
+      std::string lMessage = "There is no leaf (primitive without arguments) in the ";
+      lMessage += uint2str(ioContext.getGenotypeIndex());
+      lMessage += "th primitive set!";
+      throw ValidationException(lMessage);
+    }
   }
   else {
     lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
-    if(!lPrimit) throw ValidationException(
-      std::string("There is no primitive in the ")+
-      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-    );
+    if(!lPrimit) {
+      std::string lMessage = "There is no primitive in the ";
+      lMessage += uint2str(ioContext.getGenotypeIndex());
+      lMessage += "th primitive set!";
+      throw ValidationException(lMessage);
+    }
   }
   unsigned int lNodeIndex = ioTree.size();
   ioTree.push_back(GP::Node(lPrimit->giveReference(ioContext),1));
@@ -258,8 +283,7 @@ unsigned int GP::StandardMutationOp::initSubTreeGrow(GP::Tree& ioTree,
  *  \param ioIndividual GP individual to standard mutate.
  *  \param ioContext Context of the evolution.
  */
-void GP::StandardMutationOp::mutate(Beagle::Individual& ioIndividual,
-                                    Beagle::Context& ioContext)
+void GP::StandardMutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
   GP::Individual& lIndividual = castObjectT<GP::Individual&>(ioIndividual);
   GP::Context& lContext = castObjectT<GP::Context&>(ioContext);
@@ -291,10 +315,10 @@ void GP::StandardMutationOp::mutate(Beagle::Individual& ioIndividual,
     lContext.setGenotypeHandle(lNewTree);
     if(lConstrainedTree) {
       unsigned int lAttempt=0;
-      for(; lAttempt < *mNumberAttempts; lAttempt++) {
+      for(; lAttempt < mNumberAttempts->getWrappedValue(); lAttempt++) {
         if(initConstrainedSubTreeGrow(*lNewTree, 1, lTreeDepth, lContext) != 0) break;
       }
-      if(lAttempt == *mNumberAttempts) {
+      if(lAttempt == mNumberAttempts->getWrappedValue()) {
         lIndividual[i] = lActualTree;
         continue;
       }

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/InitHalfOp.hpp
- *  \brief   Definition of the class GP::InitHalfOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 16:47:49 $
+ *  \file   beagle/GP/InitHalfOp.hpp
+ *  \brief  Definition of the class GP::InitHalfOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/04 19:24:24 $
  */
 
 #ifndef Beagle_GP_InitHalfOp_hpp
@@ -53,7 +53,6 @@ class InitHalfOp : public InitializationOp {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::InitHalfOp allocator type.
   typedef AllocatorT<InitHalfOp,InitializationOp::Alloc>
           Alloc;
@@ -64,7 +63,7 @@ public:
   typedef ContainerT<InitGrowOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitHalfOp(std::string inName=std::string("GP-InitHalfOp"));
+  explicit InitHalfOp(std::string inName="GP-InitHalfOp");
   virtual ~InitHalfOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

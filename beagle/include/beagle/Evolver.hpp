@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Evolver.hpp
- *  \brief   Definition of the class Evolver.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:58 $
+ *  \file   beagle/Evolver.hpp
+ *  \brief  Definition of the class Evolver.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/02 20:44:32 $
  */
 
 #ifndef Beagle_Evolver_hpp
@@ -55,7 +55,6 @@ class Evolver : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Evolver allocator type.
   typedef AllocatorT<Evolver,Object::Alloc>
           Alloc;

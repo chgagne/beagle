@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/Individual.hpp
- *  \brief   Definition of the class GA::Individual.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/06/12 16:47:43 $
+ *  \file   beagle/GA/Individual.hpp
+ *  \brief  Definition of the class GA::Individual.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/02 20:44:19 $
  */
 
 #ifndef Beagle_GA_Individual_hpp
@@ -46,7 +46,6 @@ class Individual : public Beagle::Individual {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Individual allocator type.
   typedef IndividualAllocT<Beagle::GA::Individual,Beagle::Individual::Alloc,
                            Beagle::GA::BitString::Alloc>
@@ -61,10 +60,6 @@ public:
   explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
                       GA::BitString::Alloc::Handle inBitStringAlloc=NULL,
                       unsigned int inN=0);
-  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                      GA::BitString::Alloc::Handle inBitStringAlloc,
-                      unsigned int inN,
-                      const GA::BitString& inModel);
   virtual ~Individual() { }
 
   /*!
@@ -116,7 +111,7 @@ public:
     Beagle::Individual::setTypeAlloc(inTypeAlloc);
   }
 
-  Individual() { }  //!< Prohibited constructor!
+  Individual();  // Prohibited constructor!
 
 };
 

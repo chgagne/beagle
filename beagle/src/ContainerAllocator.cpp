@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,16 +19,17 @@
  */
 
 /*!
- *  \file    beagle/src/ContainerAllocator.cpp
- *  \brief   Source code of class ContainerAllocator.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:19 $
+ *  \file   beagle/src/ContainerAllocator.cpp
+ *  \brief  Source code of class ContainerAllocator.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/16 19:44:46 $
  */
 
 #include "beagle/ContainerAllocator.hpp"
 #include "beagle/Container.hpp"
+#include "beagle/BadCastException.hpp"
 
 using namespace Beagle;
 
@@ -51,7 +52,7 @@ Object* ContainerAllocator::allocate() const
 {
 #if Beagle_NoDebug == 0
   Container* lContainer = new Container(mContainerTypeAlloc);
-  if(!lContainer) throw Beagle_InternalExceptionM("Out of memory");
+  if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lContainer;
 #else // Beagle_NoDebug == 0
   return new Container(mContainerTypeAlloc);
@@ -60,19 +61,44 @@ Object* ContainerAllocator::allocate() const
 
 
 /*!
- *  \brief  Allocate a new container on the heap that is a clone an existing object.
+ *  \brief  Allocate a new container on the heap that is a clone an existing container.
  *  \param  inOrigObj Constant reference to the original container object to clone.
  *  \return Pointer to the allocated container.
  *  \throw  InternalException When the program goes out of memory.
+ *  \throw  BadCastException If the type of the parameter is not as specified.
  */
 Object* ContainerAllocator::clone(const Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  Container* lContainer = new Container(castObjectT<const Container&>(inOrigObj));
-  if(!lContainer) throw Beagle_InternalExceptionM("Out of memory");
+  const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
+  Container* lContainer = new Container(lOrigContainer);
+  if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lContainer;
 #else // Beagle_NoDebug == 0
-  return new Container(castObjectT<const Container&>(inOrigObj));
+  const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
+  return new Container(lOrigContainer);
+#endif // Beagle_NoDebug == 0
+}
+
+
+/*!
+ *  \brief  Allocate a new container on the heap that is a clone an existing container with a copy
+ *           of its data.
+ *  \param  inOrigObj Constant reference to the original container object to clone.
+ *  \return Pointer to the allocated container.
+ *  \throw  InternalException When the program goes out of memory.
+ */
+Container* ContainerAllocator::cloneData(const Container& inOrigObj) const
+{
+#if Beagle_NoDebug == 0
+  Container* lContainer = new Container(mContainerTypeAlloc);
+  if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
+  lContainer->copyData(inOrigObj);
+  return lContainer;
+#else // Beagle_NoDebug == 0
+  Container* lContainer = new Container(mContainerTypeAlloc);
+  lContainer->copyData(inOrigObj);
+  return lContainer;
 #endif // Beagle_NoDebug == 0
 }
 
@@ -81,11 +107,23 @@ Object* ContainerAllocator::clone(const Object& inOrigObj) const
  *  \brief Copy a container into another.
  *  \param outCopyObj Constant reference to the original container to copy.
  *  \param inOrigObj Reference to the container that is a copy of the original.
+ *  \throw BasCastException If the types of the parameters are not as specified.
  */
 void ContainerAllocator::copy(Object& outCopyObj, const Object& inOrigObj) const
 {
-  Container& lCopyT = castObjectT<Container&>(outCopyObj);
-  const Container& lOrigT = castObjectT<const Container&>(inOrigObj);
-  lCopyT = lOrigT;
+  Container& lCopyContainer = castObjectT<Container&>(outCopyObj);
+  const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
+  lCopyContainer = lOrigContainer;
+}
+
+
+/*!
+ *  \brief Copy a container into another, with a clone of its data.
+ *  \param outCopyObj Constant reference to the original container to copy.
+ *  \param inOrigObj Reference to the container that is a copy of the original.
+ */
+void ContainerAllocator::copyData(Container& outCopyObj, const Container& inOrigObj) const
+{
+  outCopyObj.copyData(inOrigObj);
 }
 

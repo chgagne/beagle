@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/Vivarium.cpp
- *  \brief   Source code of class GA::Vivarium.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 21:09:15 $
+ *  \file   beagle/GA/src/Vivarium.cpp
+ *  \brief  Source code of class GA::Vivarium.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/02 20:44:21 $
  */
 
 #include "beagle/GA/Vivarium.hpp"
@@ -54,15 +54,4 @@ GA::Vivarium::Vivarium(GA::Deme::Alloc::Handle inDemeAlloc, unsigned int inN) :
   Beagle::Vivarium(inDemeAlloc, inN)
 { }
 
-
-/*!
- *  \brief Contruct a vivarium.
- *  \param inDemeAlloc Allocator of demes.
- *  \param inN Number of demes of the vivarium.
- *  \param inModel Model to use to instanciate the demes.
- */
-GA::Vivarium::Vivarium(GA::Deme::Alloc::Handle inDemeAlloc, unsigned int inN,
-                       const GA::Deme& inModel) :
-  Beagle::Vivarium(inDemeAlloc, inN, inModel)
-{ }
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/DisplayStatsOp.hpp
- *  \brief   Definition of the class DisplayStatsOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/DisplayStatsOp.hpp
+ *  \brief  Definition of the class DisplayStatsOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 19:07:45 $
  */
 
 #ifndef Beagle_DisplayStatsOp_hpp
@@ -52,7 +52,6 @@ class DisplayStatsOp : public Operator {
 
 public:
 
-  // Nested standard Beagle Object types
   //! DisplayStatsOp allocator type
   typedef AllocatorT<DisplayStatsOp,Operator::Alloc>
           Alloc;
@@ -63,8 +62,7 @@ public:
   typedef ContainerT<DisplayStatsOp,Operator::Bag>
           Bag;
 
-  explicit DisplayStatsOp(std::ostream& inOStream=std::cout,
-                          std::string inName=std::string("DisplayStatsOp"));
+  explicit DisplayStatsOp(std::ostream& inOStream=std::cout, std::string inName="DisplayStatsOp");
   virtual ~DisplayStatsOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -81,7 +79,6 @@ protected:
   IntegerVector::Handle mPopSize;     //!< Population size for the evolution.
 
 private:
-  static const char csmHexaTags[11];  //!< Decimal integer -> char lookup table.
   std::ostream& mOStream;             //!< C++ stream in which stats are displayed.
 
 };

@@ -35,11 +35,11 @@ modules =
 #
 
 cpp_suffix := cpp
-bin_prefix := ./bin
-obj_prefix := ./.objdbg
-dep_prefix := ./.depdbg
-src_prefix := ./src
-inc_prefix := ./include
+bin_prefix := .
+obj_prefix := .
+dep_prefix := .
+src_prefix := .
+inc_prefix := .
 
 #
 # Compilation flags included from file bellow.

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/EvaluationOp.cpp
- *  \brief   Source code of class EvaluationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 21:09:20 $
+ *  \file   beagle/src/EvaluationOp.cpp
+ *  \brief  Source code of class EvaluationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:42 $
  */
 
 #include <string>
@@ -51,18 +51,18 @@ EvaluationOp::EvaluationOp(std::string inName) :
  */
 void EvaluationOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("hallsoffame.size"))) {
+  if(ioSystem.getRegister().isRegistered("hallsoffame.size")) {
     mHOFSize =
-      castHandleT<UInt>(ioSystem.getRegister().getEntry(std::string("hallsoffame.size")));
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("hallsoffame.size"));
   } else {
     mHOFSize = new UInt(1);
     Register::Description lDescription(
-      std::string("Size of the hall-of-fame"),
-      std::string("UInt"),
-      std::string("1"),
-      std::string("Number of best-of-run individual keeped in each deme's hall-of-fame.")
+      "Size of the hall-of-fame",
+      "UInt",
+      "1",
+      "Number of best-of-run individual keeped in each deme's hall-of-fame."
     );
-    ioSystem.getRegister().addEntry(std::string("hallsoffame.size"), mHOFSize, lDescription);
+    ioSystem.getRegister().addEntry("hallsoffame.size", mHOFSize, lDescription);
   }
 }
 

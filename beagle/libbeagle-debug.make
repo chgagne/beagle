@@ -41,6 +41,7 @@ modules = Allocator \
           Evolver \
           Exception \
           Fitness \
+          GenerationStats \
           IfThenElseOp \
           Individual \
           IndividualAlloc \
@@ -50,6 +51,7 @@ modules = Allocator \
           IOException \
           Map \
           MaxGenerationTermOp \
+          MeasureStats \
           MigrationOp \
           MutationOp \
           Object \
@@ -57,6 +59,7 @@ modules = Allocator \
           Operator \
           PipedInputStream \
           PipedOutputStream \
+          PopulationStats \
           Randomizer \
           RandomizerNR \
           RandomRingMigrationOp \
@@ -65,7 +68,6 @@ modules = Allocator \
           Register \
           SelectionOp \
           SimpleFitness \
-          Stats \
           SteadyStateOp \
           System \
           TargetedException \
@@ -82,7 +84,7 @@ modules = Allocator \
 cpp_suffix := cpp
 lib_prefix := ./lib
 obj_prefix := ./.objdbg
-dep_prefix := ./.depdbg
+dep_prefix := ./.objdbg
 src_prefix := ./src
 inc_prefix := ./include
 

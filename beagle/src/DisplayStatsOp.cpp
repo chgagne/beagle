@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/DisplayStatsOp.cpp
- *  \brief   Source code of class DisplayStatsOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/06/12 21:09:20 $
+ *  \file   beagle/src/DisplayStatsOp.cpp
+ *  \brief  Source code of class DisplayStatsOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.14 $
+ *  $Date: 2002/07/17 21:05:42 $
  */
 
 #include <cmath>
@@ -32,13 +32,9 @@
 #include "beagle/DisplayStatsOp.hpp"
 #include "beagle/IntegerVector.hpp"
 #include "beagle/Deme.hpp"
-#include "beagle/Stats.hpp"
+#include "beagle/GenerationStats.hpp"
 
 using namespace Beagle;
-
-
-// Static member variable of DisplayStatsOp.
-const char DisplayStatsOp::csmHexaTags[11] = "0123456789";
 
 
 /*!
@@ -60,7 +56,8 @@ DisplayStatsOp::DisplayStatsOp(std::ostream& inOStream,
  */
 void DisplayStatsOp::displayFooter(std::ostream& ioOS) const
 {
-  ioOS << std::string(80, '-') << std::endl << std::endl << std::flush;
+  std::string lStrTmp(80, '-');
+  ioOS << lStrTmp << std::endl << std::endl << std::flush;
 }
 
 
@@ -73,8 +70,11 @@ void DisplayStatsOp::displayHeader(unsigned int inGeneration, std::ostream& ioOS
 {
   std::string lGenString = uint2str(inGeneration);
   std::string lHeader(32 - (lGenString.size()/2), '>');
-  lHeader += std::string("  GENERATION: ") + lGenString + std::string("  ") ;
-  lHeader += std::string(32 - (lGenString.size()/2) - (lGenString.size()%2), '<');
+  lHeader += "  GENERATION: ";
+  lHeader += lGenString;
+  lHeader += "  " ;
+  std::string lFiller(32 - (lGenString.size()/2) - (lGenString.size()%2), '<');
+  lHeader += lFiller;
   ioOS << lHeader << std::endl;
   ioOS << "| ## Fits |  Average   StdError | Maximum  3rdQuart  Median  1stQuart  Minimum |";
   //      "| 00 Hits | 0.1234567 0.1234567 | 0.123456 0.123456 0.123456 0.123456 0.123456 |"
@@ -95,7 +95,10 @@ void DisplayStatsOp::displayStats(std::string inStatsTag,
   inStatsTag.resize(2, ' ');
   for(unsigned int i=0; i<inGenStats.size(); i++) {
     std::string lTag = inGenStats[i]->getTag();
-    if(lTag.size()<4) lTag = std::string(4-lTag.size(),' ')+lTag;
+    if(lTag.size()<4) {
+      std::string lBlank(4-lTag.size(),' ');
+      lTag = lBlank + lTag;
+    }
     else if(lTag.size()>4) lTag.resize(4);
     ioOS << "| " << inStatsTag << " " << lTag << " | ";
     std::string lAverString = dbl2str(inGenStats[i]->getMeasure().mAverage, 9);
@@ -167,7 +170,10 @@ void DisplayStatsOp::displayVivaStats(const Vivarium& inVivarium, std::ostream& 
     float lVariance = lSumXiPow2 - (Beagle_Pow2M(lAverage*lPopSize) / lPopSize);
     float lStdError = std::sqrt(lVariance / (lPopSize - 1));
 
-    if(lTag.size()<4) lTag = std::string(4-lTag.size(),' ')+lTag;
+    if(lTag.size()<4) {
+      std::string lBlank(4-lTag.size(),' ');
+      lTag = lBlank + lTag;
+    }
     else if(lTag.size()>4) lTag.resize(4);
     ioOS << "| VV " << lTag << " | ";
     std::string lAverString = dbl2str(lAverage, 9);
@@ -191,18 +197,19 @@ void DisplayStatsOp::displayVivaStats(const Vivarium& inVivarium, std::ostream& 
  */
 void DisplayStatsOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("pop.size"))) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry(std::string("pop.size")));
+  if(ioSystem.getRegister().isRegistered("pop.size")) {
+    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("pop.size"));
   } else {
     mPopSize = new IntegerVector(1,100);
+    std::string lLongDescrip("Size of the population (number of individuals in each deme). ");
+    lLongDescrip += "Format is S1/S2/.../Sn, where Si is the size of the ith deme.";
     Register::Description lDescription(
-      std::string("Size of the population"),
-      std::string("IntegerVector"),
-      std::string("100"),
-      std::string("Size of the population (number of individuals in each deme). ")+
-      std::string("Format is S1/S2/.../Sn, where Si is the size of the ith deme.")
+      "Size of the population",
+      "IntegerVector",
+      "100",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("pop.size"), mPopSize, lDescription);
+    ioSystem.getRegister().addEntry("pop.size", mPopSize, lDescription);
   }
 }
 
@@ -216,8 +223,8 @@ void DisplayStatsOp::operate(Deme& ioDeme, Context& ioContext)
 {
   if(ioContext.getDemeIndex() == 0) displayHeader(ioContext.getGeneration(), mOStream);
   std::string lDemeTag;
-  lDemeTag.push_back(csmHexaTags[ (ioContext.getDemeIndex() / 10) % 10 ]);
-  lDemeTag.push_back(csmHexaTags[ ioContext.getDemeIndex() % 10 ]);
+  lDemeTag += ((ioContext.getDemeIndex() / 10) % 10) + '0';
+  lDemeTag += (ioContext.getDemeIndex() % 10) + '0';
   displayStats(lDemeTag, *ioDeme.getStats()[ioDeme.getStats().size()-1], mOStream);
   if(ioContext.getDemeIndex() == (mPopSize->size()-1)) {
     displayVivaStats(ioContext.getVivarium(), mOStream);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/SteadyStateOp.hpp
- *  \brief   Definition of the class SteadyStateOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:03 $
+ *  \file   beagle/SteadyStateOp.hpp
+ *  \brief  Definition of the class SteadyStateOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.4 $
+ *  $Date: 2002/07/02 20:44:35 $
  */
 
 #ifndef Beagle_SteadyStateOp_hpp
@@ -53,7 +53,6 @@ class SteadyStateOp : public Operator {
 
 public:
 
-  // Nested standard Beagle Object types
   //! SteadyStateOp allocator type
   typedef AllocatorT<SteadyStateOp,Operator::Alloc>
           Alloc;
@@ -66,7 +65,7 @@ public:
 
   explicit SteadyStateOp(EvaluationOp::Handle inEvaluationOp=NULL,
                          SelectionOp::Handle inSelectionOp=NULL,
-                         std::string inName=std::string("SteadyStateOp"));
+                         std::string inName="SteadyStateOp");
   virtual ~SteadyStateOp() { }
 
   /*!

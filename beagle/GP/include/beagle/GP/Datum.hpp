@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/Datum.hpp
- *  \brief   Definition of the type GP::Datum.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 16:47:47 $
+ *  \file   beagle/GP/Datum.hpp
+ *  \brief  Definition of the type GP::Datum.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/02 20:44:23 $
  */
 
 #ifndef Beagle_GP_Datum_hpp
@@ -45,7 +45,7 @@ namespace GP {
 /*!
  *  \brief GP::Datum type. In fact, a Datum is nothing more, nothing less, that an Object!
  */
-typedef Object Datum;
+typedef Beagle::Object Datum;
 
 }
 }

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/SwapMutationOp.cpp
- *  \brief   Source code of class GP::SwapMutationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:18 $
+ *  \file   beagle/GP/src/SwapMutationOp.cpp
+ *  \brief  Source code of class GP::SwapMutationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/17 21:05:40 $
  */
 
 #include <algorithm>
@@ -61,82 +61,78 @@ GP::SwapMutationOp::SwapMutationOp(std::string inName) :
  */
 void GP::SwapMutationOp::initialize(Beagle::System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("gp.swapmut.proba"))) {
+  if(ioSystem.getRegister().isRegistered("gp.swapmut.proba")) {
     mMutationProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("gp.swapmut.proba")));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("gp.swapmut.proba"));
   } else {
     mMutationProba = new Float(0.05);
     Register::Description lProbaDescription(
-      std::string("Individual swap mutation proba."),
-      std::string("Float"),
-      std::string("0.05"),
-      std::string("Single individual swap mutation probability for a generation.")
+      "Individual swap mutation proba.",
+      "Float",
+      "0.05",
+      "Single individual swap mutation probability for a generation."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.swapmut.proba"),
-                                    mMutationProba, lProbaDescription);
+    ioSystem.getRegister().addEntry("gp.swapmut.proba", mMutationProba, lProbaDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("gp.swapmut.treeproba"))) {
-    mGeneMutateProba = castHandleT<Float>(
-      ioSystem.getRegister().getEntry(std::string("gp.swapmut.treeproba")));
+  if(ioSystem.getRegister().isRegistered("gp.swapmut.treeproba")) {
+    mGeneMutateProba = castHandleT<Float>(ioSystem.getRegister().getEntry("gp.swapmut.treeproba"));
   } else {
     mGeneMutateProba = new Float(1.0);
     Register::Description lGeneDescription(
-      std::string("Tree swap mutation probability"),
-      std::string("Float"),
-      std::string("1.0"),
-      std::string("Mutation probability of a GP tree during an individual swap mutation.")
+      "Tree swap mutation probability",
+      "Float",
+      "1.0",
+      "Mutation probability of a GP tree during an individual swap mutation."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.swapmut.treeproba"),
-                                    mGeneMutateProba, lGeneDescription);
+    ioSystem.getRegister().addEntry("gp.swapmut.treeproba", mGeneMutateProba, lGeneDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("gp.swapmut.distribproba"))) {
+  if(ioSystem.getRegister().isRegistered("gp.swapmut.distribproba")) {
     mDistributionProba = castHandleT<Float>(
-      ioSystem.getRegister().getEntry(std::string("gp.swapmut.distribproba")));
+      ioSystem.getRegister().getEntry("gp.swapmut.distribproba"));
   } else {
     mDistributionProba = new Float(0.5);
+    std::string lLongDescrip =
+      "Probability that a swap mutation point is a branch (node with sub-trees). ";
+    lLongDescrip += "Value of 1.0 means that all swap mutation points are branches, ";
+    lLongDescrip += "value of 0.0 means that all swap mutation points are leaves.";
     Register::Description lDistributionDescription(
-      std::string("Swap mutation distribution proba."),
-      std::string("Float"),
-      std::string("0.5"),
-      std::string("Probability that a swap mutation point is a branch (node with sub-trees). ")+
-      std::string("Value of 1.0 means that all swap mutation points are branches, ")+
-      std::string("value of 0.0 means that all swap mutation points are leaves.")
+      "Swap mutation distribution proba.",
+      "Float",
+      "0.5",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("gp.swapmut.distribproba"),
+    ioSystem.getRegister().addEntry("gp.swapmut.distribproba",
                                     mDistributionProba, lDistributionDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("gp.attempts"))) {
-    mNumberAttempts = castHandleT<UInt>(
-      ioSystem.getRegister().getEntry(std::string("gp.attempts")));
+  if(ioSystem.getRegister().isRegistered("gp.attempts")) {
+    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister().getEntry("gp.attempts"));
   } else {
     mNumberAttempts = new UInt(50);
     Register::Description lDescription(
-      std::string("Number of modification attempts"),
-      std::string("UInt"),
-      std::string("50"),
-      std::string("Number of attempts to modify a tree in a genetic operation before resigning.")
+      "Number of modification attempts",
+      "UInt",
+      "50",
+      "Number of attempts to modify a tree in a genetic operation before resigning."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.attempts"),
-                                    mNumberAttempts, lDescription);
+    ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("gp.constrained"))) {
-    mConstrainedTree = castHandleT<Bool>(
-      ioSystem.getRegister().getEntry(std::string("gp.constrained")));
+  if(ioSystem.getRegister().isRegistered("gp.constrained")) {
+    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister().getEntry("gp.constrained"));
   } else {
     mConstrainedTree = new Bool(false);
+    std::string lLongDescrip = "Flag indicates if topologicaly constrained trees are used. ";
+    lLongDescrip += "Set this flag true when using strongly-typed GP.";
     Register::Description lDescription(
-      std::string("Constrained tree flag"),
-      std::string("Bool"),
-      std::string("false"),
-      std::string("Flag indicates if topologicaly constrained trees are used. ")+
-      std::string("Set this flag true when using strongly-typed GP.")
+      "Constrained tree flag",
+      "Bool",
+      "false",
+      lLongDescrip
     );
-    ioSystem.getRegister().addEntry(std::string("gp.constrained"),
-                                    mConstrainedTree, lDescription);
+    ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
   }
 }
 
@@ -171,7 +167,7 @@ void GP::SwapMutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
     PrimitiveSet& lPrimitiveSet = *lContext.getSystem().getPrimitiveSuperSet()[i];
     unsigned int lNbArgsPrimit = lTree[lChoosenNode].mPrimitive->getNumberArguments();
     if(lConstrainedTree) lTree.setContextToNode(lChoosenNode, lContext);
-    for(unsigned int lAttempt=0; lAttempt<lNumberAttempts; lAttempt++) {
+    for(unsigned int lAttempt=0; lAttempt < lNumberAttempts; lAttempt++) {
       Primitive::Handle lChoosenPrimitive =
         lPrimitiveSet.selectPrimitiveWithKArguments(lNbArgsPrimit, lContext.getSystem());
       lTree[lChoosenNode].mPrimitive = lChoosenPrimitive->giveReference(lContext);

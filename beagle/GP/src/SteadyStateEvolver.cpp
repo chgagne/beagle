@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/SteadyStateEvolver.cpp
- *  \brief   Source code of class GP::SteadyStateEvolver.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:18 $
+ *  \file   beagle/GP/src/SteadyStateEvolver.cpp
+ *  \brief  Source code of class GP::SteadyStateEvolver.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/17 21:05:40 $
  */
 
 #include <string>
@@ -82,7 +82,7 @@ void GP::SteadyStateEvolver::build(Beagle::EvaluationOp::Handle inEvalOp,
 {
   ReadParametersOp::Handle       lReadParam        = new ReadParametersOp;
   IfThenElseOp::Handle           lIfRestart =
-    new IfThenElseOp(std::string("milestone.restart"), new String);
+    new IfThenElseOp("milestone.restart", new String);
   GP::ReadMilestoneOp::Handle    lReadMS           = new GP::ReadMilestoneOp;
   GP::InitHalfOp::Handle         lInitGP           = new GP::InitHalfOp;
   CalculateStatsOp::Handle       lCalcStats        = new CalculateStatsOp;

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Randomizer.hpp
- *  \brief   Definition of the class Randomizer.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:48:02 $
+ *  \file   beagle/Randomizer.hpp
+ *  \brief  Definition of the class Randomizer.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:53 $
  */
 
 #ifndef Beagle_Randomizer_hpp
@@ -45,17 +45,16 @@ namespace Beagle {
 // Forward declaration
 class System;
 
-
 /*!
+ *  \brief Abstract interface of the random number generator.
+ *
  *  The random number generator interface. The operator() allow compliance with
  *  the STL random number generator interface.
- *  \brief Abstract interface of the random number generator.
  */
 class Randomizer : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Randomizer allocator type.
   typedef AllocatorT<Randomizer,Object::Alloc>
           Alloc;

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/PipedOutputStream.hpp
- *  \brief   Definition of class PipedOutputStream.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/PipedOutputStream.hpp
+ *  \brief  Definition of class PipedOutputStream.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/17 19:07:46 $
  */
 
 #ifndef Beagle_PipedOutputStream_hpp
@@ -50,11 +50,11 @@ template <class T, class BaseType> class ContainerT;
 
 
 /*!
+ *  \brief Implementation of Beagle output stream class that pipe the output into a C++ stream.
+ *
  *  PipedOutputStream is and adapter class that implement the Beagle OutputStream interface by
  *  piping all the output into a standard C++ stream, in a valid XML format.
  *  The class concept is based upon the adapter design pattern.
- *
- *  \brief Implementation of Beagle output stream class that pipe the output into a C++ stream.
  */
 class PipedOutputStream : public OutputStream {
 
@@ -70,7 +70,6 @@ public:
     bool mNested;                                  //!< If another entry is in between the tags.
   };
 
-  // Nested standard Beagle Object types
   //! PipedOutputStream allocator type.
   typedef AllocatorT<PipedOutputStream,OutputStream::Alloc>
           Alloc;
@@ -99,7 +98,6 @@ public:
   virtual void insertULong(unsigned long inULong);
   virtual void insertFloat(float inFloat);
   virtual void insertDouble(double inDouble);
-  virtual void insertLongDouble(long double inLongDouble);
   virtual void insertCharString(const char* inCharString);
   virtual void insertStdString(const std::string& inStdString);
   virtual void write(OutputStream& ioOS) const;

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/ObjectException.hpp
- *  \brief   Definition of class ObjectException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/ObjectException.hpp
+ *  \brief  Definition of class ObjectException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 21:05:41 $
  */
 
 #ifndef Beagle_ObjectException_hpp
@@ -42,7 +42,7 @@
  *  \param MESS Exception message.
  */
 #define Beagle_ObjectExceptionM(MESS) \
-  Beagle::ObjectException((*this),std::string(MESS),std::string(__FILE__),(__LINE__))
+  Beagle::ObjectException((*this),MESS,__FILE__,__LINE__)
 
 
 namespace Beagle {
@@ -59,7 +59,6 @@ class ObjectException : public TargetedException {
 
 public:
 
-  // Nested standard Beagle Object types
   //! ObjectException allocator type.
   typedef AllocatorT<ObjectException,TargetedException::Alloc>
           Alloc;
@@ -71,8 +70,8 @@ public:
           Bag;
 
   explicit ObjectException(const Object& inObject,
-                           std::string  inMessage=std::string(""),
-                           std::string  inFileName=std::string(""),
+                           std::string  inMessage="",
+                           std::string  inFileName="",
                            unsigned int inLineNumber=0);
   virtual ~ObjectException() throw() { }
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Map.hpp
- *  \brief   Definition of class Map.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:00 $
+ *  \file   beagle/Map.hpp
+ *  \brief  Definition of class Map.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:52 $
  */
 
 #ifndef Beagle_Map_hpp
@@ -75,12 +75,12 @@ public:
 
 
 /*!
+ *  \brief Associative container using a const char* as key accessors to the
+ *          Object::Handle instances.
+ *
  *  The Beagle::Map inherits from std::map<const char*,Object::Handle>, if the
  *  Beagle_UseSGISTL preprocessing flag is define to 0, or from
  *  std::hash_map<const char*,Object::Handle>, if the flag is defined to 1.
- *
- *  \brief Associative container using a const char* as key accessors to the
- *          Object::Handle instances.
  */
 class Map : public Object,
 #if Beagle_UseSGISTL == 1
@@ -91,7 +91,6 @@ class Map : public Object,
 
 public:
 
-  // Nested standard Beagle Object types
   //! Map allocator type.
   typedef AllocatorT<Map,Object::Alloc>
           Alloc;

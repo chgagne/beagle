@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/EvaluationOp.hpp
- *  \brief   Definition of the class EvaluationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/EvaluationOp.hpp
+ *  \brief  Definition of the class EvaluationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/02 20:44:32 $
  */
 
 #ifndef Beagle_EvaluationOp_hpp
@@ -51,7 +51,6 @@ class EvaluationOp : public Operator {
 
 public:
 
-  // Standard Beagle Object member types
   //! EvaluationOp allocator type.
   typedef AbstractAllocT<EvaluationOp,Operator::Alloc>
           Alloc;
@@ -62,8 +61,8 @@ public:
   typedef ContainerT<EvaluationOp,Operator::Bag>
           Bag;
 
-  explicit EvaluationOp(std::string inName=std::string("EvaluationOp"));
-  virtual ~EvaluationOp() { }  //!< \brief Destructor.
+  explicit EvaluationOp(std::string inName="EvaluationOp");
+  virtual ~EvaluationOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);

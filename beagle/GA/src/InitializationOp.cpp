@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/InitializationOp.cpp
- *  \brief   Source code of class GA::InitializationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/12 21:09:14 $
+ *  \file   beagle/GA/src/InitializationOp.cpp
+ *  \brief  Source code of class GA::InitializationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.13 $
+ *  $Date: 2002/07/17 21:05:35 $
  */
 
 #include <sstream>
@@ -59,24 +59,21 @@ void GA::InitializationOp::initialize(System& ioSystem)
 {
   Beagle::InitializationOp::initialize(ioSystem);
 
-  if(ioSystem.getRegister().isRegistered(std::string("ga.init.bitstringsize"))) {
-    mBitStringSize = castHandleT<IntegerVector>(
-      ioSystem.getRegister().getEntry(std::string("ga.init.bitstringsize")));
+  if(ioSystem.getRegister().isRegistered("ga.init.bitstringsize")) {
+    mBitStringSize = castHandleT<IntegerVector>(ioSystem.getRegister()["ga.init.bitstringsize"]);
   } else {
     std::string lDefaultValue;
     for(unsigned int i=0; i<mBitStringSize->size(); i++) {
       lDefaultValue += uint2str((*mBitStringSize)[i]);
-      if(i != (mBitStringSize->size()-1)) lDefaultValue += std::string("/");
+      if(i != (mBitStringSize->size()-1)) lDefaultValue += "/";
     }
     Register::Description lDescription(
-      std::string("Bit string size"),
-      std::string("IntegerVector"),
+      "Bit string size",
+      "IntegerVector",
       lDefaultValue,
-      std::string("Individual bit strings size. ")+
-      std::string("Format is S1/S2/.../Sn, where Si is the size of the ith bit string.")
+      "Individual bit strings size. Format is S1/S2/.../Sn, Si is ith bit string size."
     );
-    ioSystem.getRegister().addEntry(std::string("ga.init.bitstringsize"),
-                                    mBitStringSize, lDescription);
+    ioSystem.getRegister().addEntry("ga.init.bitstringsize", mBitStringSize, lDescription);
   }
 }
 
@@ -86,27 +83,30 @@ void GA::InitializationOp::initialize(System& ioSystem)
  *  \param outIndividual Individual to initialize.
  *  \param ioContext Evolution context.
  */
-void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
-                                          Context& ioContext)
+void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 #if Beagle_NoDebug == 0
-  if(mBitStringSize->size() == 0) throw Beagle::ValidationException(
-    std::string("GA::InitializationOp::initIndividual: Size of the bit string size parameter")+
-    std::string(" is of size zero. ")+
-    std::string("Could not initialize the individuals!")
-  );
+  if(mBitStringSize->size() == 0) {
+    std::string lMessage = "GA::InitializationOp::initIndividual: ";
+    lMessage += "Size of the bit string size parameter is of size zero. ";
+    lMessage += "Could not initialize the individuals!";
+    throw Beagle::ValidationException(lMessage);
+  }
   for(unsigned int k=0; k<mBitStringSize->size(); k++) {
-    if((*mBitStringSize)[k] == 0) throw Beagle::ValidationException(
-      std::string("GA::InitializationOp::initIndividual: Value of the ")+
-      uint2str(k)+std::string("th bit string size parameter is zero. ")+
-      std::string("Could not initialize the individuals!")
-    );
+    if((*mBitStringSize)[k] == 0) {
+      std::string lMessage = "GA::InitializationOp::initIndividual: Value of the ";
+      lMessage += uint2str(k);
+      lMessage += "th bit string size parameter is zero. ";
+      lMessage += "Could not initialize the individuals!";
+      throw Beagle::ValidationException(lMessage);
+    }
   }
 #endif // Beagle_NoDebug == 0
 
-  outIndividual.resize(mBitStringSize->size());
-  for(unsigned int i=0; i<outIndividual.size(); i++) {
-    BitString::Handle lActualBitString = castHandleT<BitString>(outIndividual[i]);
+  GA::Individual& lIndividual = castObjectT<GA::Individual&>(outIndividual);
+  lIndividual.resize(mBitStringSize->size());
+  for(unsigned int i=0; i<lIndividual.size(); i++) {
+    BitString::Handle lActualBitString = lIndividual[i];
     lActualBitString->resize((*mBitStringSize)[i]);
     for(unsigned int j=0; j<lActualBitString->size(); j++) {
       (*lActualBitString)[j] = (ioContext.getSystem().getRandomizer().rollUniform() < 0.5);

@@ -1,0 +1,9 @@
+Compilling Open BEAGLE on egcs 1.1.2 (gcc 2.91.66) and gcc 2.95
+
+You need to copy the file sstream into the directory beagle/include
+if you use egcs 1.1.2 (gcc 2.91.66) or gcc 2.95.
+
+For further details see:
+
+http://gcc.gnu.org/faq.html#2.95sstream
+

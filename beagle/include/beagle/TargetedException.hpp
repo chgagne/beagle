@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/TargetedException.hpp
- *  \brief   Definition of class TargetedException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:03 $
+ *  \file   beagle/TargetedException.hpp
+ *  \brief  Definition of class TargetedException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/03 20:50:53 $
  */
 
 #ifndef Beagle_TargetedException_hpp
@@ -40,6 +40,7 @@
 
 namespace Beagle {
 
+// Forward declaration.
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
@@ -51,7 +52,6 @@ class TargetedException : public Exception {
 
 public:
 
-  // Nested standard Beagle Object types
   //! TargetedException allocator type.
   typedef AbstractAllocT<TargetedException,Exception::Alloc>
           Alloc;
@@ -62,8 +62,8 @@ public:
   typedef ContainerT<TargetedException,Exception::Bag>
           Bag;
 
-  explicit TargetedException(std::string  inMessage=std::string(""),
-                             std::string  inFileName=std::string(""),
+  explicit TargetedException(std::string  inMessage="",
+                             std::string  inFileName="",
                              unsigned int inLineNumber=0);
   virtual ~TargetedException() throw() { }
 

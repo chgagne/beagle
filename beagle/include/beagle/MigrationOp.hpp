@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/MigrationOp.hpp
- *  \brief   Definition of the class MigrationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:48:00 $
+ *  \file   beagle/MigrationOp.hpp
+ *  \brief  Definition of the class MigrationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:52 $
  */
 
 #ifndef Beagle_MigrationOp_hpp
@@ -53,7 +53,6 @@ class MigrationOp : public Operator {
 
 public:
 
-  // Nested standard Beagle Object types
   //! MigrationOp allocator type
   typedef AbstractAllocT<MigrationOp,Operator::Alloc>
           Alloc;
@@ -64,7 +63,7 @@ public:
   typedef ContainerT<MigrationOp,Operator::Bag>
           Bag;
 
-  explicit MigrationOp(std::string inName=std::string("MigrationOp"));
+  explicit MigrationOp(std::string inName="MigrationOp");
   virtual ~MigrationOp() { }
 
   /*!
@@ -73,7 +72,7 @@ public:
    *  \param ioContext Evolution context.
    *  \param inNumberMigrants Number of migrants to use.
    */
-  virtual void migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants) = 0;
+  virtual void migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants) =0;
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/EvaluationOp.cpp
- *  \brief   Source code of class GP::EvaluationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 21:09:15 $
+ *  \file   beagle/GP/src/EvaluationOp.cpp
+ *  \brief  Source code of class GP::EvaluationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:38 $
  */
 
 #include <string>
@@ -45,16 +45,15 @@ GP::EvaluationOp::EvaluationOp(std::string inName) :
 
 
 /*!
- *  \brief Evaluate a GP individual. Coded as a call to evaluateGP.
- *  \param inIndividual Reference to the individual to evaluate.
- *  \param ioContext Context of the evaluation.
- *  \return Handle to the fitness of the evaluated individual.
+ *  \brief Evaluate the fitness of the given GP individual.
+ *  \param inIndividual Current individual to evaluate.
+ *  \param ioContext Evolutionary context.
+ *  \return Handle to the fitness value of the GP individual.
  */
 Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context& ioContext)
 {
-  return evaluate(castObjectT<GP::Individual&>(inIndividual),
-                  castObjectT<GP::Context&>(ioContext));
+  return evaluate(castObjectT<GP::Individual&>(inIndividual), castObjectT<GP::Context&>(ioContext));
 }
 
 
@@ -65,8 +64,7 @@ Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
  *  \param ioContext Context of the evaluation.
  *  \throw Beagle::ValidationException If the named primitive is not found in any sets.
  */
-void GP::EvaluationOp::setValue(std::string inName,
-                                const Object& inValue,
+void GP::EvaluationOp::setValue(std::string inName, const Object& inValue,
                                 GP::Context& ioContext) const
 {
   GP::PrimitiveSuperSet& lSuperSet = ioContext.getSystem().getPrimitiveSuperSet();
@@ -77,10 +75,13 @@ void GP::EvaluationOp::setValue(std::string inName,
     lValueFound = true;
     lPrimitive->setValue(inValue);
   }
-  if(lValueFound == false) throw ValidationException(
-    std::string("The primitive named \"") + inName + std::string("\" was not found in any ") +
-    std::string("of the primitive sets. Maybe the primitive was not properly inserted ") +
-    std::string("or the name is mispelled.")
-  );
+  if(lValueFound == false) {
+    std::string lMessage = "The primitive named \"";
+    lMessage += inName;
+    lMessage += "\" was not found in any ";
+    lMessage += "of the primitive sets. Maybe the primitive was not properly inserted ";
+    lMessage += "or the name is mispelled.";
+    throw ValidationException(lMessage);
+  }
 }
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Object.hpp
- *  \brief   Definition of class Object and related functions/operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/Object.hpp
+ *  \brief  Class Object and related functions/operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:53 $
  */
 
 #ifndef Beagle_Object_hpp
@@ -46,20 +46,22 @@ class Container;
 class InputStream;
 class OutputStream;
 
-
 /*!
- *  \brief Basic class defining common Beagle's object interface.
+ *  \brief Base class for common Beagle objects.
  */
 class Object {
 
 public:
 
+  //! Object allocator type.
   typedef Allocator
-          Alloc;     //!< Object allocator type.
+          Alloc;
+  //! Object handle type.
   typedef Pointer
-          Handle;    //!< Object handle type.
+          Handle;
+  //! Object bag type.
   typedef Container
-          Bag;       //!< Object bag type.
+          Bag;
 
            Object();
            Object(const Object& inOriginal);
@@ -74,7 +76,7 @@ public:
   virtual void        write(OutputStream& ioOS) const;
 
   /*!
-   *  \brief  Gives the number of smart pointer that refer to the actual object.
+   *  \brief  Gives the number of smart pointers that refer to the actual object.
    *  \return Value of the reference counter.
    */
   inline unsigned int getRefCounter() const
@@ -93,7 +95,7 @@ public:
   }
 
   /*!
-   *  \brief  Decrement the reference counter and deletes the actual object it is equal to zero.
+   *  \brief  Decrement the reference counter and deletes the actual object if it reaches zero.
    */
   inline void unrefer()
   {
@@ -101,7 +103,7 @@ public:
   }
 
 private:
-  unsigned int mRefCounter;  //!< Counter of the number of smart pointers to the actual object.
+  unsigned int mRefCounter;  //!< Number of smart pointers that refer to the actual object.
 
 };
 

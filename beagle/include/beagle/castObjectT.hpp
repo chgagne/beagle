@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/castObjectT.hpp
- *  \brief   Implementation of castObjectT templated functions.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:04 $
+ *  \file   beagle/castObjectT.hpp
+ *  \brief  Implementation of castObjectT templated functions.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/18 03:23:02 $
  */
 
 #ifndef Beagle_castObjectT_hpp
@@ -51,7 +51,7 @@ namespace Beagle {
  *  If RTTI is enabled and the typecast is invalid, the function return a NULL pointer.
  */
 template <class CastPointerType>
-inline CastPointerType Beagle::castObjectT(Beagle::Object* inObject)
+inline CastPointerType castObjectT(Beagle::Object* inObject)
 {
 #if ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
   return dynamic_cast<CastPointerType>(inObject);
@@ -69,7 +69,7 @@ inline CastPointerType Beagle::castObjectT(Beagle::Object* inObject)
  *  If RTTI is enabled and the typecast is invalid, the function return a NULL pointer.
  */
 template <class CastPointerType>
-inline CastPointerType Beagle::castObjectT(const Beagle::Object* inObject)
+inline CastPointerType castObjectT(const Beagle::Object* inObject)
 {
 #if ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
   return dynamic_cast<CastPointerType>(inObject);
@@ -86,17 +86,19 @@ inline CastPointerType Beagle::castObjectT(const Beagle::Object* inObject)
  *  \throw  Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  */
 template <class CastRefType>
-inline CastRefType Beagle::castObjectT(Beagle::Object& inObject)
+inline CastRefType castObjectT(Beagle::Object& inObject)
 {
 #if ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
   try {
     return dynamic_cast<CastRefType>(inObject);
   } catch(...) {
     std::string lMessage("Unable to cast object reference into desired type! ");
-    lMessage += std::string("Type of the object to cast: ");
-    lMessage += std::string(typeid(inObject).name()) + std::string(", \t");
-    lMessage += std::string("Desired type cast: ");
-    lMessage += std::string(typeid(CastRefType).name()) + std::string(".");
+    lMessage += "Type of the object to cast: ";
+    lMessage += typeid(inObject).name();
+    lMessage += ", \t";
+    lMessage += "Desired type cast: ";
+    lMessage += typeid(CastRefType).name();
+    lMessage += ".";
     throw Beagle_BadCastExceptionM(lMessage);
   }
 #endif // ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
@@ -111,17 +113,19 @@ inline CastRefType Beagle::castObjectT(Beagle::Object& inObject)
  *  \throw  Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  */
 template <class CastConstRefType>
-inline CastConstRefType Beagle::castObjectT(const Beagle::Object& inObject)
+inline CastConstRefType castObjectT(const Beagle::Object& inObject)
 {
 #if ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
   try {
     return dynamic_cast<CastConstRefType>(inObject);
   } catch(...) {
     std::string lMessage("Unable to cast object reference into desired type! ");
-    lMessage += std::string("Type of the object to cast: ");
-    lMessage += std::string(typeid(inObject).name()) + std::string(", \t");
-    lMessage += std::string("Desired type cast: ");
-    lMessage += std::string(typeid(CastConstRefType).name()) + std::string(".");
+    lMessage += "Type of the object to cast: ";
+    lMessage += typeid(inObject).name();
+    lMessage += ", \t";
+    lMessage += "Desired type cast: ";
+    lMessage += typeid(CastConstRefType).name();
+    lMessage += ".";
     throw Beagle_BadCastExceptionM(lMessage);
   }
 #endif // ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
@@ -136,16 +140,18 @@ inline CastConstRefType Beagle::castObjectT(const Beagle::Object& inObject)
  *  \throw  Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  */
 template <class CastType>
-inline typename CastType::Handle& Beagle::castHandleT(Beagle::Object::Handle& inObject)
+inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
 {
 #if ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
   if(inObject.getPointer()) {
     if( dynamic_cast<CastType*>(inObject.getPointer()) == NULL ) {
       std::string lMessage("Unable to cast object handle into desired type! ");
-      lMessage += std::string("Type of the object to cast: ");
-      lMessage += std::string(typeid(*inObject).name()) + std::string(", \t");
-      lMessage += std::string("Desired type cast: ");
-      lMessage += std::string(typeid(CastType).name()) + std::string(".");
+      lMessage += "Type of the object to cast: ";
+      lMessage += typeid(*inObject).name();
+      lMessage += ", \t";
+      lMessage += "Desired type cast: ";
+      lMessage += typeid(CastType).name();
+      lMessage += ".";
       throw Beagle_BadCastExceptionM(lMessage);
     }
   }
@@ -161,17 +167,18 @@ inline typename CastType::Handle& Beagle::castHandleT(Beagle::Object::Handle& in
  *  \throw  Beagle::BadCastException If RTTI is enabled and the typecast is invalid.
  */
 template <class CastType>
-inline const typename CastType::Handle&
-Beagle::castHandleT(const Beagle::Object::Handle& inObject)
+inline const typename CastType::Handle& castHandleT(const Beagle::Object::Handle& inObject)
 {
 #if ( Beagle_NoDebug == 0 ) & ( Beagle_UseRTTI == 1 )
   if(inObject.getPointer()) {
     if( dynamic_cast<const CastType*>(inObject.getPointer()) == NULL ) {
       std::string lMessage("Unable to cast object handle into desired type! ");
-      lMessage += std::string("Type of the object to cast: ");
-      lMessage += std::string(typeid(*inObject).name()) + std::string(", \t");
-      lMessage += std::string("Desired type cast: ");
-      lMessage += std::string(typeid(CastType).name()) + std::string(".");
+      lMessage += "Type of the object to cast: ";
+      lMessage += typeid(*inObject).name();
+      lMessage += ", \t";
+      lMessage += "Desired type cast: ";
+      lMessage += typeid(CastType).name();
+      lMessage += ".";
       throw Beagle_BadCastExceptionM(lMessage);
     }
   }

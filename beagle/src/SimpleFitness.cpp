@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/SimpleFitness.cpp
- *  \brief   Source code of class SimpleFitness.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/13 04:07:01 $
+ *  \file   beagle/src/SimpleFitness.cpp
+ *  \brief  Source code of class SimpleFitness.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.13 $
+ *  $Date: 2002/07/21 20:23:26 $
  */
 
 #include <cmath>
@@ -78,7 +78,7 @@ GenerationStats::Handle SimpleFitness::calculateStats(const Deme& inDeme,
   std::sort(lPop.begin(), lPop.end(), IsLessPointerPredicate());
 
   GenerationStats::Handle lGenStats = new GenerationStats(new MeasureStats::Alloc, 1);
-  (*lGenStats)[0]->setTag(std::string("SFit"));
+  (*lGenStats)[0]->setTag("SFit");
   (*lGenStats)[0]->setGeneration(inContext.getGeneration());
   (*lGenStats)[0]->setPopSize(inDeme.size());
 
@@ -149,14 +149,12 @@ bool SimpleFitness::isLess(const Object& inRightObj) const
  */
 void SimpleFitness::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Fitness"));
+  ioIS.extractStartTag("Fitness");
   std::string lTypeStr;
-  bool lTypePresent = ioIS.extractAttribute(std::string("type"), lTypeStr);
-  if(lTypePresent==false)
-    throw Beagle_IOExceptionM(ioIS, std::string("Fitness type attribute is not present!"));
-  if(lTypeStr != std::string("simple"))
-    throw Beagle_IOExceptionM(ioIS, std::string("SimpleFitness: Type of fitness mismatch!"));
-
+  bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
+  if(lTypePresent==false) throw Beagle_IOExceptionM(ioIS, "Fitness type attribute is not present!");
+  if(lTypeStr != "simple")
+    throw Beagle_IOExceptionM(ioIS, "SimpleFitness: Type of fitness mismatch!");
   ioIS >> mFitness;
   ioIS.extractEndTag();
 }
@@ -169,14 +167,12 @@ void SimpleFitness::read(InputStream& ioIS)
 void SimpleFitness::setValue(float inFitness)
 {
 #if Beagle_UseGCCEXT == 1
-  if(isfinite(inFitness) && (inFitness > 0.))
-    mFitness = inFitness;
+  if(isfinite(inFitness) && (inFitness > 0.)) mFitness = inFitness;
   else mFitness = 0.;
 #else // Beagle_UseGCCEXT == 1
   if(inFitness > 0.) mFitness = inFitness;
   else mFitness = 0.;
 #endif // Beagle_UseGCCEXT == 1
-  mFitness = inFitness;
   setValid();
 }
 
@@ -187,8 +183,8 @@ void SimpleFitness::setValue(float inFitness)
  */
 void SimpleFitness::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Fitness"));
-  ioOS.insertAttribute(std::string("type"), std::string("simple"));
+  ioOS.insertStartTag("Fitness");
+  ioOS.insertAttribute("type", "simple");
   ioOS << mFitness;
   ioOS.insertEndTag();
 }

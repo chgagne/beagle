@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/InitGrowOp.hpp
- *  \brief   Definition of the class GP::InitGrowOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:49 $
+ *  \file   beagle/GP/InitGrowOp.hpp
+ *  \brief  Definition of the class GP::InitGrowOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/04 19:24:24 $
  */
 
 #ifndef Beagle_GP_InitGrowOp_hpp
@@ -54,7 +54,6 @@ class InitGrowOp : public InitializationOp {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::InitGrowOp allocator type.
   typedef AllocatorT<InitGrowOp,InitializationOp::Alloc>
           Alloc;
@@ -65,7 +64,7 @@ public:
   typedef ContainerT<InitGrowOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitGrowOp(std::string inName=std::string("GP-InitGrowOp"));
+  explicit InitGrowOp(std::string inName="GP-InitGrowOp");
   virtual ~InitGrowOp() { }
 
           void initConstrainedTreeGrow(GP::Tree& outTree,

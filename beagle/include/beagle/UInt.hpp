@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/UInt.hpp
- *  \brief   Definition of the type UInt and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:04 $
+ *  \file   beagle/UInt.hpp
+ *  \brief  Definition of the type UInt and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.4 $
+ *  $Date: 2002/07/02 20:44:36 $
  */
 
 #ifndef Beagle_UInt_hpp
@@ -42,6 +42,90 @@ namespace Beagle {
 typedef WrapperT< unsigned int, BasicStreamerT<unsigned int> >
         UInt;
 
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned int is less than another.
+ *  \param  inLeftUInt  Left unsigned int compared.
+ *  \param  inRightUInt Right unsigned int compared.
+ *  \return True if left unsigned int is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::UInt.
+ */
+inline bool operator<(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+{
+  return inLeftUInt.isLess(inRightUInt);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned int is less than, or equal to another.
+ *  \param  inLeftUInt  Left unsigned int compared.
+ *  \param  inRightUInt Right unsigned int compared.
+ *  \return True if left unsigned int is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UInt.
+ */
+inline bool operator<=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+{
+  return ( inLeftUInt.isLess(inRightUInt) || inLeftUInt.isEqual(inRightUInt) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned int is more than another.
+ *  \param  inLeftUInt  Left unsigned int compared.
+ *  \param  inRightUInt Right unsigned int compared.
+ *  \return True if left unsigned int is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::UInt.
+ */
+inline bool operator>(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+{
+  return inRightUInt.isLess(inLeftUInt);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned int is more than, or equal to another.
+ *  \param  inLeftUInt  Left unsigned int compared.
+ *  \param  inRightUInt Right unsigned int compared.
+ *  \return True if left unsigned int is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UInt.
+ */
+inline bool operator>=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+{
+  return ( inRightUInt.isLess(inLeftUInt) || inLeftUInt.isEqual(inRightUInt) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned int is equal to another.
+ *  \param  inLeftUInt  Left unsigned int compared.
+ *  \param  inRightUInt Right unsigned int compared.
+ *  \return True if left unsigned int is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::UInt.
+ */
+inline bool operator==(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+{
+  return inLeftUInt.isEqual(inRightUInt);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned int is not equal to another.
+ *  \param  inLeftUInt  Left unsigned int compared.
+ *  \param  inRightUInt Right unsigned int compared.
+ *  \return True if left unsigned int is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::UInt.
+ */
+inline bool operator!=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+{
+  return ( inLeftUInt.isEqual(inRightUInt) == false);
 }
 
 

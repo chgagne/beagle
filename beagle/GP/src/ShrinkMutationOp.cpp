@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/ShrinkMutationOp.cpp
- *  \brief   Source code of class GP::ShrinkMutationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:17 $
+ *  \file   beagle/GP/src/ShrinkMutationOp.cpp
+ *  \brief  Source code of class GP::ShrinkMutationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 21:05:39 $
  */
 
 #include <algorithm>
@@ -60,65 +60,58 @@ GP::ShrinkMutationOp::ShrinkMutationOp(std::string inName) :
  */
 void GP::ShrinkMutationOp::initialize(Beagle::System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("gp.shrinkmut.proba"))) {
-    mMutationProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("gp.shrinkmut.proba")));
+  if(ioSystem.getRegister().isRegistered("gp.shrinkmut.proba")) {
+    mMutationProba = castHandleT<Float>(ioSystem.getRegister()["gp.shrinkmut.proba"]);
   } else {
     mMutationProba = new Float(0.05);
     Register::Description lProbaDescription(
-      std::string("Individual shrink mutation proba."),
-      std::string("Float"),
-      std::string("0.05"),
-      std::string("Single individual shrink mutation probability for a generation.")
+      "Individual shrink mutation proba.",
+      "Float",
+      "0.05",
+      "Single individual shrink mutation probability for a generation."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.shrinkmut.proba"),
-                                    mMutationProba, lProbaDescription);
+    ioSystem.getRegister().addEntry("gp.shrinkmut.proba", mMutationProba, lProbaDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("gp.shrinkmut.treeproba"))) {
-    mGeneMutateProba = castHandleT<Float>(
-      ioSystem.getRegister().getEntry(std::string("gp.shrinkmut.treeproba")));
+  if(ioSystem.getRegister().isRegistered("gp.shrinkmut.treeproba")) {
+    mGeneMutateProba = castHandleT<Float>(ioSystem.getRegister()["gp.shrinkmut.treeproba"]);
   } else {
     mGeneMutateProba = new Float(1.0);
     Register::Description lGeneDescription(
-      std::string("Tree shrink mutation proba."),
-      std::string("Float"),
-      std::string("1.0"),
-      std::string("Mutation probability of a GP tree during an individual shrink mutation.")
+      "Tree shrink mutation proba.",
+      "Float",
+      "1.0",
+      "Mutation probability of a GP tree during an individual shrink mutation."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.shrinkmut.treeproba"),
-                                    mGeneMutateProba, lGeneDescription);
+    ioSystem.getRegister().addEntry("gp.shrinkmut.treeproba", mGeneMutateProba, lGeneDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("gp.attempts"))) {
-    mNumberAttempts = castHandleT<UInt>(
-      ioSystem.getRegister().getEntry(std::string("gp.attempts")));
+  if(ioSystem.getRegister().isRegistered("gp.attempts")) {
+    mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.attempts"]);
   } else {
     mNumberAttempts = new UInt(50);
     Register::Description lDescription(
-      std::string("Number of modification attempts"),
-      std::string("UInt"),
-      std::string("50"),
-      std::string("Number of attempts to modify a tree in a genetic operation before resigning.")
+      "Number of modification attempts",
+      "UInt",
+      "50",
+      "Number of attempts to modify a tree in a genetic operation before resigning."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.attempts"),
-                                    mNumberAttempts, lDescription);
+    ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("gp.constrained"))) {
-    mConstrainedTree = castHandleT<Bool>(
-      ioSystem.getRegister().getEntry(std::string("gp.constrained")));
+  if(ioSystem.getRegister().isRegistered("gp.constrained")) {
+    mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
   } else {
     mConstrainedTree = new Bool(false);
+    std::string lLongDescription = "Flag indicates if topologicaly constrained trees are used. ";
+    lLongDescription += "Set this flag true when using strongly-typed GP.";
     Register::Description lDescription(
-      std::string("Constrained tree flag"),
-      std::string("Bool"),
-      std::string("false"),
-      std::string("Flag indicates if topologicaly constrained trees are used. ")+
-      std::string("Set this flag true when using strongly-typed GP.")
+      "Constrained tree flag",
+      "Bool",
+      "false",
+      lLongDescription
     );
-    ioSystem.getRegister().addEntry(std::string("gp.constrained"),
-                                    mConstrainedTree, lDescription);
+    ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
   }
 }
 
@@ -142,7 +135,7 @@ void GP::ShrinkMutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
     GP::Tree::Handle lActualTree = lIndividual[i];
     if(lActualTree->size() < 2) continue;
     lIndividual[i] = castHandleT<GP::Tree>(lIndividual.getTypeAlloc()->allocate());
-    for(unsigned int lAttempt=0; lAttempt<lNumberAttempts; lAttempt++) {
+    for(unsigned int lAttempt=0; lAttempt < lNumberAttempts; lAttempt++) {
       unsigned int lChoosenNode =
         lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
       while((*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments() == 0) {

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/SelectionOp.hpp
- *  \brief   Definition of the class SelectionOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:48:02 $
+ *  \file   beagle/SelectionOp.hpp
+ *  \brief  Definition of the class SelectionOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/02 20:44:35 $
  */
 
 #ifndef Beagle_SelectionOp_hpp
@@ -50,7 +50,6 @@ class SelectionOp : public Operator {
 
 public:
 
-  // Standard Beagle Object member types
   //! SelectionOp allocator type.
   typedef AbstractAllocT<SelectionOp,Operator::Alloc>
           Alloc;
@@ -61,7 +60,7 @@ public:
   typedef ContainerT<SelectionOp,Operator::Bag>
           Bag;
 
-  explicit SelectionOp(std::string inName=std::string("SelectionOp"));
+  explicit SelectionOp(std::string inName="SelectionOp");
   virtual ~SelectionOp() { }
 
   /*!

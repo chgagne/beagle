@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/IndividualAlloc.hpp
- *  \brief   Definition of the class IndividualAlloc.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:58 $
+ *  \file   beagle/IndividualAlloc.hpp
+ *  \brief  Definition of the class IndividualAlloc.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.11 $
+ *  $Date: 2002/07/03 20:50:51 $
  */
 
 #ifndef Beagle_IndividualAlloc_hpp
@@ -53,7 +53,6 @@ class IndividualAlloc : public Container::Alloc {
 
 public:
 
-  // Nested standard Beagle Object types
   //! IndividualAlloc allocator type.
   typedef AllocatorT<IndividualAlloc,Genotype::Bag::Alloc::Alloc>
           Alloc;
@@ -68,9 +67,11 @@ public:
                            Genotype::Alloc::Handle inIndividualAlloc=NULL);
   virtual ~IndividualAlloc() { }
 
-  virtual Object* allocate() const;
-  virtual Object* clone(const Object& inOrigObj) const;
-  virtual void    copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual Object*    allocate() const;
+  virtual Object*    clone(const Object& inOrigObj) const;
+  virtual Container* cloneData(const Container& inOrigContainer) const;
+  virtual void       copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual void       copyData(Container& outCopyContainer, const Container& inOrigContainer) const;
 
   /*!
    *  \brief Get the fitness allocator of the individual.
@@ -130,7 +131,7 @@ protected:
   Fitness::Alloc::Handle mFitnessAlloc;  //!< Fitness allocator.
 
 public:
-  IndividualAlloc();  //!< Prohibited constructor!
+  IndividualAlloc();  // Prohibited constructor!
 
 };
 

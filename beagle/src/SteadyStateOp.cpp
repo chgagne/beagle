@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/SteadyStateOp.cpp
- *  \brief   Source code of class SteadyStateOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:23 $
+ *  \file   beagle/src/SteadyStateOp.cpp
+ *  \brief  Source code of class SteadyStateOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/16 19:44:46 $
  */
 
 #include "beagle/SteadyStateOp.hpp"
@@ -64,19 +64,18 @@ void SteadyStateOp::initialize(System& ioSystem)
   mSelectionOp->initialize(ioSystem);
   mEvaluationOp->initialize(ioSystem);
 
-  if(ioSystem.getRegister().isRegistered(std::string("steadystate.repro.proba"))) {
+  if(ioSystem.getRegister().isRegistered("steadystate.repro.proba")) {
     mReproductionProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("steadystate.repro.proba")));
+      castHandleT<Float>(ioSystem.getRegister().getEntry("steadystate.repro.proba"));
   } else {
     mReproductionProba = new Float(0.1);
     Register::Description lDescription(
-      std::string("Steady-state reproduction proba."),
-      std::string("Float"),
-      std::string("0.1"),
-      std::string("Steady-state reproduction probability.")
+      "Steady-state reproduction proba.",
+      "Float",
+      "0.1",
+      "Steady-state reproduction probability."
     );
-    ioSystem.getRegister().addEntry(std::string("steadystate.repro.proba"),
-                                    mReproductionProba, lDescription);
+    ioSystem.getRegister().addEntry("steadystate.repro.proba", mReproductionProba, lDescription);
   }
 }
 
@@ -151,7 +150,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
       unsigned int lChoosenIndiv = mSelectionOp->selectIndividual(ioDeme, ioContext);
       unsigned int lReplacedIndiv =
         ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
-      ioDeme.getTypeAlloc()->copy(*ioDeme[lReplacedIndiv], *ioDeme[lChoosenIndiv]);
+      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv], *ioDeme[lChoosenIndiv]);
     }
 
     // Crossover
@@ -163,13 +162,15 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
       lFlagForTwoCrossover = false;
       unsigned int lMatedIndividual1 = mSelectionOp->selectIndividual(ioDeme, ioContext);
       unsigned int lMatedIndividual2 = mSelectionOp->selectIndividual(ioDeme, ioContext);
+      while(lMatedIndividual1 == lMatedIndividual2)
+        lMatedIndividual2 = mSelectionOp->selectIndividual(ioDeme, ioContext);
       unsigned int lReplacedIndiv1 =
         ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
       unsigned int lReplacedIndiv2 =
         ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-2);
       if(lReplacedIndiv2 >= lReplacedIndiv1) lReplacedIndiv2++;
-      ioDeme.getTypeAlloc()->copy(*ioDeme[lReplacedIndiv1], *ioDeme[lMatedIndividual1]);
-      ioDeme.getTypeAlloc()->copy(*ioDeme[lReplacedIndiv1], *ioDeme[lMatedIndividual2]);
+      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv1], *ioDeme[lMatedIndividual1]);
+      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv1], *ioDeme[lMatedIndividual2]);
 
       ioContext.setIndividualIndex(lReplacedIndiv1);
       ioContext.setIndividualHandle(ioDeme[lReplacedIndiv1]);
@@ -188,7 +189,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
       unsigned int lMutatedIndividual = mSelectionOp->selectIndividual(ioDeme, ioContext);
       unsigned int lReplacedIndiv =
         ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
-      ioDeme.getTypeAlloc()->copy(*ioDeme[lReplacedIndiv], *ioDeme[lMutatedIndividual]);
+      ioDeme.getTypeAlloc()->copyData(*ioDeme[lReplacedIndiv], *ioDeme[lMutatedIndividual]);
 
       ioContext.setIndividualIndex(lReplacedIndiv);
       ioContext.setIndividualHandle(ioDeme[lReplacedIndiv]);

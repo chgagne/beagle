@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/KozaFitness.hpp
- *  \brief   Definition of the class GP/KozaFitness.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 16:47:49 $
+ *  \file   beagle/GP/KozaFitness.hpp
+ *  \brief  Definition of the class GP/KozaFitness.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/04 19:24:24 $
  */
 
 #ifndef Beagle_GP_KozaFitness_hpp
@@ -36,22 +36,22 @@
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
-#include "beagle/Stats.hpp"
+#include "beagle/GenerationStats.hpp"
 #include "beagle/Fitness.hpp"
 
 namespace Beagle {
 namespace GP {
 
 /*!
+ *  \brief Koza's fitness class.
+ *
  *  Fitness measure express by Koza in Genetic Programming I. Only Normalized fitness is used
  *  in the natural selection process, others fitness are only indications.
- *  \brief Koza's fitness class.
  */
 class KozaFitness : public Fitness {
 
 public:
 
-  // Nested standard Beagle Object types.
   //! GP::KozaFitness allocator type.
   typedef AllocatorT<KozaFitness,Fitness::Alloc>
           Alloc;
@@ -121,7 +121,8 @@ public:
   virtual bool isLess(const Object& inRightObj) const;
   virtual void read(InputStream& ioIS);
           void setFitness(float inNormalizedFitness, float inAdjustedFitness,
-                          float inStandardizedFitness, float inRawFitness, unsigned int inHits);
+                          float inStandardizedFitness, float inRawFitness,
+                          unsigned int inHits);
   virtual void write(OutputStream& ioOS) const;
 
 private:

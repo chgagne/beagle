@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/UShort.hpp
- *  \brief   Definition of the type UShort and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:04 $
+ *  \file   beagle/UShort.hpp
+ *  \brief  Definition of the type UShort and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.4 $
+ *  $Date: 2002/07/02 20:44:36 $
  */
 
 #ifndef Beagle_UShort_hpp
@@ -42,6 +42,90 @@ namespace Beagle {
 typedef WrapperT< unsigned short, BasicStreamerT<unsigned short> >
         UShort;
 
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned short is less than another.
+ *  \param  inLeftUShort  Left unsigned short compared.
+ *  \param  inRightUShort Right unsigned short compared.
+ *  \return True if left unsigned short is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::UShort.
+ */
+inline bool operator<(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+{
+  return inLeftUShort.isLess(inRightUShort);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned short is less than, or equal to another.
+ *  \param  inLeftUShort  Left unsigned short compared.
+ *  \param  inRightUShort Right unsigned short compared.
+ *  \return True if left unsigned short is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
+ */
+inline bool operator<=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+{
+  return ( inLeftUShort.isLess(inRightUShort) || inLeftUShort.isEqual(inRightUShort) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned short is more than another.
+ *  \param  inLeftUShort  Left unsigned short compared.
+ *  \param  inRightUShort Right unsigned short compared.
+ *  \return True if left unsigned short is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::UShort.
+ */
+inline bool operator>(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+{
+  return inRightUShort.isLess(inLeftUShort);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned short is more than, or equal to another.
+ *  \param  inLeftUShort  Left unsigned short compared.
+ *  \param  inRightUShort Right unsigned short compared.
+ *  \return True if left unsigned short is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UShort.
+ */
+inline bool operator>=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+{
+  return ( inRightUShort.isLess(inLeftUShort) || inLeftUShort.isEqual(inRightUShort) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned short is equal to another.
+ *  \param  inLeftUShort  Left unsigned short compared.
+ *  \param  inRightUShort Right unsigned short compared.
+ *  \return True if left unsigned short is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::UShort.
+ */
+inline bool operator==(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+{
+  return inLeftUShort.isEqual(inRightUShort);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned short is not equal to another.
+ *  \param  inLeftUShort  Left unsigned short compared.
+ *  \param  inRightUShort Right unsigned short compared.
+ *  \return True if left unsigned short is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::UShort.
+ */
+inline bool operator!=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+{
+  return ( inLeftUShort.isEqual(inRightUShort) == false);
 }
 
 

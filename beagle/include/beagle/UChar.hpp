@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/UChar.hpp
- *  \brief   Definition of the type UChar and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:03 $
+ *  \file   beagle/UChar.hpp
+ *  \brief  Definition of the type UChar and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.4 $
+ *  $Date: 2002/07/02 20:44:36 $
  */
 
 #ifndef Beagle_UChar_hpp
@@ -42,6 +42,90 @@ namespace Beagle {
 typedef WrapperT< unsigned char, BasicStreamerT<unsigned char> >
         UChar;
 
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned char is less than another.
+ *  \param  inLeftUChar  Left unsigned char compared.
+ *  \param  inRightUChar Right unsigned char compared.
+ *  \return True if left unsigned char is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::UChar.
+ */
+inline bool operator<(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return inLeftUChar.isLess(inRightUChar);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned char is less than, or equal to another.
+ *  \param  inLeftUChar  Left unsigned char compared.
+ *  \param  inRightUChar Right unsigned char compared.
+ *  \return True if left unsigned char is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UChar.
+ */
+inline bool operator<=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return ( inLeftUChar.isLess(inRightUChar) || inLeftUChar.isEqual(inRightUChar) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned char is more than another.
+ *  \param  inLeftUChar  Left unsigned char compared.
+ *  \param  inRightUChar Right unsigned char compared.
+ *  \return True if left unsigned char is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::UChar.
+ */
+inline bool operator>(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return inRightUChar.isLess(inLeftUChar);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned char is more than, or equal to another.
+ *  \param  inLeftUChar  Left unsigned char compared.
+ *  \param  inRightUChar Right unsigned char compared.
+ *  \return True if left unsigned char is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::UChar.
+ */
+inline bool operator>=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return ( inRightUChar.isLess(inLeftUChar) || inLeftUChar.isEqual(inRightUChar) );
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned char is equal to another.
+ *  \param  inLeftUChar  Left unsigned char compared.
+ *  \param  inRightUChar Right unsigned char compared.
+ *  \return True if left unsigned char is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::UChar.
+ */
+inline bool operator==(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return inLeftUChar.isEqual(inRightUChar);
+}
+
+
+/*!
+ *  \brief  Test whether an unsigned char is not equal to another.
+ *  \param  inLeftUChar  Left unsigned char compared.
+ *  \param  inRightUChar Right unsigned char compared.
+ *  \return True if left unsigned char is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::UChar.
+ */
+inline bool operator!=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+{
+  return ( inLeftUChar.isEqual(inRightUChar) == false);
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/InitializationOp.hpp
- *  \brief   Definition of the class GA::InitializationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 16:47:43 $
+ *  \file   beagle/GA/InitializationOp.hpp
+ *  \brief  Definition of the class GA::InitializationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/03 20:50:48 $
  */
 
 #ifndef Beagle_GA_InitializationOp_hpp
@@ -39,6 +39,7 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/InitializationOp.hpp"
+#include "beagle/GA/Individual.hpp"
 
 
 namespace Beagle {
@@ -51,7 +52,6 @@ class InitializationOp : public Beagle::InitializationOp {
 
 public:
 
-  // Standard Beagle Object member types
   //! GA::InitializationOp allocator type.
   typedef AllocatorT<InitializationOp,Beagle::InitializationOp::Alloc>
           Alloc;
@@ -63,12 +63,11 @@ public:
           Bag;
 
   explicit InitializationOp(IntegerVector inBitStringSize=IntegerVector(),
-                            std::string inName=std::string("GA-InitializationOp"));
+                            std::string inName="GA-InitializationOp");
   virtual ~InitializationOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void initIndividual(Beagle::Individual& outIndividual, Context& ioContext);
-
 
 protected:
   IntegerVector::Handle mBitStringSize;  //!< Individual bit string size.

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/Cos.hpp
- *  \brief   Definition of the templated class GP::Cos.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/13 04:06:59 $
+ *  \file   beagle/GP/Cos.hpp
+ *  \brief  Definition of the templated class GP::Cos.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/04 19:24:23 $
  */
 
 #ifndef Beagle_GP_Cos_hpp
@@ -56,7 +56,6 @@ class Cos : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::Cos allocator type.
   typedef AllocatorT<Cos,Primitive::Alloc>
           Alloc;
@@ -67,7 +66,7 @@ public:
   typedef ContainerT<Cos,Primitive::Bag>
           Bag;
 
-  explicit Cos(std::string inName=std::string("COS"));
+  explicit Cos(std::string inName="COS");
   virtual ~Cos() { }
 
   virtual std::string getArgType(unsigned int inN) const;

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/PrimitiveSuperSet.cpp
- *  \brief   Implementation of the type GP::PrimitiveSuperSet.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:17 $
+ *  \file   beagle/GP/src/PrimitiveSuperSet.cpp
+ *  \brief  Implementation of the type GP::PrimitiveSuperSet.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/04 19:24:29 $
  */
 
 #include "beagle/GP/PrimitiveSuperSet.hpp"
@@ -61,9 +61,9 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet)
  */
 void GP::PrimitiveSuperSet::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("PrimitiveSuperSet"));
+  ioIS.extractStartTag("PrimitiveSuperSet");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(lSizePresent == false) throw IOException(ioIS, "Size attribute of primitive set not present!");
   resize(str2uint(lSizeStr));
   for(unsigned int i=0; i<size(); i++) (*this)[i]->read(ioIS);
@@ -77,8 +77,8 @@ void GP::PrimitiveSuperSet::read(InputStream& ioIS)
  */
 void GP::PrimitiveSuperSet::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("PrimitiveSuperSet"));
-  ioOS.insertAttribute(std::string("size"), uint2str(size()));
+  ioOS.insertStartTag("PrimitiveSuperSet");
+  ioOS.insertAttribute("size", uint2str(size()));
   for(unsigned int i=0; i<size(); i++) (*this)[i]->write(ioOS);
   ioOS.insertEndTag();
 }

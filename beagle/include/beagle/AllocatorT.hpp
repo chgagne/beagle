@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/AllocatorT.hpp
- *  \brief   Definition of class template AllocatorT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:56 $
+ *  \file   beagle/AllocatorT.hpp
+ *  \brief  Definition of class template AllocatorT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/03 20:50:49 $
  */
 
 #ifndef Beagle_AllocatorT_hpp
@@ -36,6 +36,7 @@
 #include "beagle/castObjectT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/InternalException.hpp"
+#include "beagle/BadCastException.hpp"
 
 
 namespace Beagle {
@@ -54,7 +55,6 @@ class AllocatorT : public BaseType {
 
 public:
 
-  // Nested standard Beagle Object types
   //! AllocatorT allocator type.
   typedef AllocatorT<AllocatorT<T,BaseType>,typename BaseType::Alloc>
           Alloc;
@@ -86,7 +86,7 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
 {
 #if Beagle_NoDebug == 0
   T* lT = new T;
-  if(!lT) throw Beagle_InternalExceptionM("Out of memory");
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else //  Beagle_NoDebug == 0
   return new T;
@@ -98,16 +98,19 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
  *  \brief  Allocate a new T-type object on the heap that is a clone an existing object.
  *  \param  inOrigObj Constant reference to the original T-type object to clone.
  *  \return Pointer to the allocated T-type object.
+ *  \throw  BasCastException If the type of the parameter is not as specified.
  */
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  T* lT = new T(castObjectT<const T&>(inOrigObj));
-  if(!lT) throw Beagle_InternalExceptionM("Out of memory");
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
+  T* lT = new T(lOrigT);
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // Beagle_NoDebug == 0
-  return new T(castObjectT<const T&>(inOrigObj));
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
+  return new T(lOrigT);
 #endif // Beagle_NoDebug == 0
 }
 
@@ -116,6 +119,7 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOr
  *  \brief Copy a T-type object into another.
  *  \param outCopyObj Constant reference to the original object to copy.
  *  \param inOrigObj  Reference to the object that is a copy of the original.
+ *  \throw BasCastException If the types of the parameters are not as specified.
  */
 template <class T, class BaseType>
 void Beagle::AllocatorT<T,BaseType>::copy(Beagle::Object& outCopyObj,

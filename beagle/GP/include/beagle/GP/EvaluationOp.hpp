@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/EvaluationOp.hpp
- *  \brief   Definition of the class GP::EvaluationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:48 $
+ *  \file   beagle/GP/EvaluationOp.hpp
+ *  \brief  Definition of the class GP::EvaluationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/04 19:24:24 $
  */
 
 #ifndef Beagle_GP_EvaluationOp_hpp
@@ -54,7 +54,6 @@ class EvaluationOp : public Beagle::EvaluationOp {
 
 public:
 
-  // Standard Beagle Object member types.
   //! GP::EvaluationOp allocator type.
   typedef AbstractAllocT<EvaluationOp,Beagle::EvaluationOp::Alloc>
           Alloc;
@@ -65,14 +64,11 @@ public:
   typedef ContainerT<EvaluationOp,Beagle::EvaluationOp::Bag>
           Bag;
 
-  explicit EvaluationOp(std::string inName=std::string("GP-EvaluationOp"));
+  explicit EvaluationOp(std::string inName="GP-EvaluationOp");
   virtual ~EvaluationOp() { }
 
   virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext);
-          void            setValue(std::string inName,
-                                   const Object& inValue,
-                                   GP::Context& ioContext) const;
-
+  void setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
 
   /*!
    *  \brief Evaluate the fitness of the given GP individual.

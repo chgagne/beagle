@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/ReadMilestoneOp.cpp
- *  \brief   Source code of class GP::ReadMilestoneOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:17 $
+ *  \file   beagle/GP/src/ReadMilestoneOp.cpp
+ *  \brief  Source code of class GP::ReadMilestoneOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 21:05:39 $
  */
 
 #include <fstream>
@@ -58,30 +58,32 @@ void GP::ReadMilestoneOp::readMilestone(Beagle::Vivarium& outVivarium,
                                         Beagle::Context& outContext,
                                         std::string inFilename)
 {
+  GP::Vivarium& lVivarium = castObjectT<GP::Vivarium&>(outVivarium);
+  GP::Context& lContext = castObjectT<GP::Context&>(outContext);
+
   std::ifstream lIFStream(inFilename.c_str());
   PipedInputStream lPipedIFStream(lIFStream);
   try {
-    lPipedIFStream.extractStartTag(std::string("Milestone"));
+    lPipedIFStream.extractStartTag("Milestone");
   } catch(IOException& inException) {
-    throw ValidationException(
-      std::string("The evolution milestone file given is an invalid! ") +
-      std::string("(Filename: \"") + inFilename + std::string("\")")
-    );
+    std::string lMessage = "The evolution milestone file given is an invalid! ";
+    lMessage += "(Filename: \"";
+    lMessage += inFilename;
+    lMessage += "\")";
+    throw ValidationException(lMessage);
   }
   std::string lGenString;
-  bool lGenPresent = lPipedIFStream.extractAttribute(std::string("generation"),lGenString);
+  bool lGenPresent = lPipedIFStream.extractAttribute("generation",lGenString);
   if(lGenPresent == false)
     throw Beagle_IOExceptionM(lPipedIFStream, "Generation attribute not present in milestone");
-  outContext.setGeneration(str2uint(lGenString));
+  lContext.setGeneration(str2uint(lGenString));
   std::string lDemeString;
-  bool lDemePresent = lPipedIFStream.extractAttribute(std::string("deme"),lDemeString);
+  bool lDemePresent = lPipedIFStream.extractAttribute("deme",lDemeString);
   if(lDemePresent == false)
     throw Beagle_IOExceptionM(lPipedIFStream, "Deme index attribute not present in milestone");
-  outContext.setDemeIndex(str2uint(lDemeString));
-  outContext.getSystem().getRegister().read(lPipedIFStream);
-  GP::Vivarium& lGPVivarium = castObjectT<GP::Vivarium&>(outVivarium);
-  GP::Context& lGPContext = castObjectT<GP::Context&>(outContext);
-  lGPVivarium.readWithContext(lPipedIFStream, lGPContext);
+  lContext.setDemeIndex(str2uint(lDemeString));
+  lContext.getSystem().getRegister().read(lPipedIFStream);
+  lVivarium.readWithContext(lPipedIFStream, lContext);
   lPipedIFStream.extractEndTag();
   lPipedIFStream.close();
   lIFStream.close();

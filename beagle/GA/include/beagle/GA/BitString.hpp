@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/BitString.hpp
- *  \brief   Definition of the type GA::BitString.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:43 $
+ *  \file   beagle/GA/BitString.hpp
+ *  \brief  Definition of the type GA::BitString.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/04 19:24:22 $
  */
 
 #ifndef Beagle_GA_BitString_hpp
@@ -48,8 +48,7 @@ namespace GA {
 /*!
  *  \brief The GA genotype class, a bit string.
  */
-class BitString : public Genotype,
-                  public std::vector<bool> {
+class BitString : public Genotype, public std::vector<bool> {
 
 public:
 
@@ -57,9 +56,9 @@ public:
    *  \brief Decoding key to tranform a bit string genotype into a vector of numbers.
    */
   struct DecodingKey {
-    long double  mLowerBound;  //!< Lower bound of the encoded value.
-    long double  mUpperBound;  //!< Upper bound of the encoded value.
-    unsigned int mEncoding;    //!< Encoding of the value, in bits.
+    double       mLowerBound;    //!< Lower bound of the encoded value.
+    double       mUpperBound;    //!< Upper bound of the encoded value.
+    unsigned int mEncoding;      //!< Encoding of the value, in bits.
 
     /*!
      *  \brief Construct a decoding key.
@@ -67,8 +66,8 @@ public:
      *  \param inUpperBound Upper bound of the encoded value.
      *  \param inEncoding Encoding of the value (in bits).
      */
-    DecodingKey(long double  inLowerBound=0.0,
-                long double  inUpperBound=1.0,
+    DecodingKey(double       inLowerBound=0.0,
+                double       inUpperBound=1.0,
                 unsigned int inEncoding=1) :
       mLowerBound(inLowerBound),
       mUpperBound(inUpperBound),
@@ -76,7 +75,6 @@ public:
     { }
   };
 
-  // Nested standard Beagle Object types
   //! BitString allocator type.
   typedef AllocatorT<BitString,Genotype::Alloc>
           Alloc;
@@ -91,7 +89,7 @@ public:
   virtual ~BitString() { }
 
           void decode(const std::vector<DecodingKey>& inKeys,
-                      std::vector<long double>& outVector) const;
+                      std::vector<double>& outVector) const;
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
   virtual void read(InputStream& ioIS);

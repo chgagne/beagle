@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/IndividualAllocT.hpp
- *  \brief   Implementation of the class template IndividualAllocT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:59 $
+ *  \file   beagle/IndividualAllocT.hpp
+ *  \brief  Implementation of the class template IndividualAllocT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/04 19:24:30 $
  */
 
 #ifndef Beagle_IndividualAllocT_hpp
@@ -42,6 +42,7 @@
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/Fitness.hpp"
+#include "beagle/BadCastException.hpp"
 
 namespace Beagle {
 
@@ -57,7 +58,6 @@ class IndividualAllocT : public BaseType {
 
 public:
 
-  // Nested standard Beagle Object types
   //! IndividualAllocT allocator type.
   typedef AllocatorT<IndividualAllocT<T,BaseType,GenotypeAllocType>,typename BaseType::Alloc>
           Alloc;
@@ -72,9 +72,11 @@ public:
                             typename GenotypeAllocType::Handle inGenotypeAllocType=NULL);
   virtual ~IndividualAllocT() { }
 
-  virtual Object* allocate() const;
-  virtual Object* clone(const Object& inOrigObj) const;
-  virtual void    copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual Object*    allocate() const;
+  virtual Object*    clone(const Object& inOrigObj) const;
+  virtual Container* cloneData(const Container& inOrigContainer) const;
+  virtual void       copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual void       copyData(Container& outCopyContainer, const Container& inOrigContainer) const;
 
   /*!
    *  \brief Get the genotype allocator.
@@ -132,7 +134,7 @@ Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::allocate
 {
 #if Beagle_NoDebug == 0
   T* lT = new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
-  if(!lT) throw Beagle_InternalExceptionM("Out of memory");
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // Beagle_NoDebug == 0
   return new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
@@ -150,11 +152,38 @@ Beagle::Object* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  T* lT = new T(castObjectT<const T&>(inOrigObj));
-  if(!lT) throw Beagle_InternalExceptionM("Out of memory");
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
+  T* lT = new T(lOrigT);
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // Beagle_NoDebug == 0
-  return new T(castObjectT<const T&>(inOrigObj));
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
+  return new T(lOrigT);
+#endif // Beagle_NoDebug == 0
+}
+
+
+/*!
+ *  \brief  Allocate a new individual on the heap that is a clone an existing individual.
+ *           Make a complete copy of the individuals.
+ *  \param  inOrigContainer Constant reference to the original individual object to clone.
+ *  \return Pointer to the allocated individual.
+ */
+template <class T, class BaseType, class GenotypeAllocType>
+Beagle::Container* Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::cloneData(
+  const Beagle::Container& inOrigContainer) const
+{
+#if Beagle_NoDebug == 0
+  const T& lOrigT = castObjectT<const T&>(inOrigContainer);
+  T* lT = new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
+  lT->copyData(lOrigT);
+  return lT;
+#else // Beagle_NoDebug == 0
+  const T& lOrigT = castObjectT<const T&>(inOrigContainer);
+  T* lT = new T(mFitnessAlloc, castHandleT<GenotypeAllocType>(mContainerTypeAlloc));
+  lT->copyData(lOrigT);
+  return lT;
 #endif // Beagle_NoDebug == 0
 }
 
@@ -171,6 +200,21 @@ void Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::copy(
   T& lCopyT = castObjectT<T&>(outCopyObj);
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
+}
+
+
+/*!
+ *  \brief Copy a individual into another with the contained data.
+ *  \param outCopyContainer Constant reference to the original individual to copy.
+ *  \param inOrigContainer  Reference to the individual that is a copy of the original.
+ */
+template <class T, class BaseType, class GenotypeAllocType>
+void Beagle::IndividualAllocT<T,BaseType,GenotypeAllocType>::copyData(
+  Beagle::Container& outCopyContainer, const Beagle::Container& inOrigContainer) const
+{
+  T& lCopyT = castObjectT<T&>(outCopyContainer);
+  const T& lOrigT = castObjectT<const T&>(inOrigContainer);
+  lCopyT.copyData(lOrigT);
 }
 
 

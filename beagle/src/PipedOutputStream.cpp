@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/PipedOutputStream.cpp
- *  \brief   Implementation of class PipedOutputStream.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:22 $
+ *  \file   beagle/src/PipedOutputStream.cpp
+ *  \brief  Implementation of class PipedOutputStream.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/18 03:23:02 $
  */
 
 #include "beagle/PipedOutputStream.hpp"
@@ -98,34 +98,37 @@ void PipedOutputStream::insertEndTag()
     throw Beagle_IOExceptionM(*this,"There is no current tag entry to end!");
 
   std::string lEntryValue;
-  if(mEntryStack.size() != 2) lEntryValue = std::string("\n");
+  if(mEntryStack.size() != 2) lEntryValue = "\n";
 
-  lEntryValue += std::string(mEntryStack.size()-2,'\t') +
-                 std::string("<") + mEntryStack.back().mTag;
+  std::string lPadding(mEntryStack.size()-2,'\t');
+  lEntryValue += lPadding;
+  lEntryValue += "<";
+  lEntryValue += mEntryStack.back().mTag;
 
   for(std::map<std::string,std::string>::reverse_iterator lIterStack =
         mEntryStack.back().mAttributes.rbegin();
       lIterStack != mEntryStack.back().mAttributes.rend();
       ++lIterStack) {
-    lEntryValue += std::string(" ") +
-                   lIterStack->first +
-                   std::string("=\"") +
-                   lIterStack->second + std::string("\"");
+    lEntryValue += " ";
+    lEntryValue += lIterStack->first;
+    lEntryValue += "=\"";
+    lEntryValue += lIterStack->second;
+    lEntryValue += "\"";
   }
 
-  if(mEntryStack.back().mValue.empty()) lEntryValue += std::string("/>");
+  if(mEntryStack.back().mValue.empty()) lEntryValue += "/>";
   else {
-
-    lEntryValue += std::string("> ") +
-                   mEntryStack.back().mValue;
+    lEntryValue += "> ";
+    lEntryValue += mEntryStack.back().mValue;
     if(mEntryStack.back().mNested) {
-      lEntryValue += std::string("\n") +
-                     std::string(mEntryStack.size()-2,'\t');
+      lEntryValue += "\n";
+      std::string lPadding2(mEntryStack.size()-2,'\t');
+      lEntryValue += lPadding2;
     }
-    else lEntryValue += std::string(" ");
-    lEntryValue += std::string("</") +
-                   mEntryStack.back().mTag +
-                   std::string(">");
+    else lEntryValue += " ";
+    lEntryValue += "</";
+    lEntryValue += mEntryStack.back().mTag;
+    lEntryValue += ">";
   }
   mEntryStack.pop_back();
   mEntryStack.back().mValue += lEntryValue;
@@ -156,7 +159,7 @@ void PipedOutputStream::insertStartTag(const std::string& inStartTag)
 void PipedOutputStream::insertBool(bool inBool)
 {
   if(mClosed) throw Beagle_IOExceptionM(*this,"The PipedOutputStream is closed!");
-  mEntryStack.back().mValue += std::string((inBool)?"1":"0");
+  mEntryStack.back().mValue += ((inBool)?"1":"0");
 }
 
 
@@ -281,18 +284,6 @@ void PipedOutputStream::insertDouble(double inDouble)
 
 
 /*!
- *  \brief Insert a long double in the PipedOutputStream.
- *  \param inLongDouble Long double inserted.
- *  \throw Beagle::IOException if an error occured.
- */
-void PipedOutputStream::insertLongDouble(long double inLongDouble)
-{
-  if(mClosed) throw Beagle_IOExceptionM(*this,"The PipedOutputStream is closed!");
-  mEntryStack.back().mValue += dbl2str(inLongDouble);
-}
-
-
-/*!
  *  \brief Insert a char string in the PipedOutputStream.
  *  \param inCharString Char string inserted.
  *  \throw Beagle::IOException if an error occured.
@@ -300,7 +291,7 @@ void PipedOutputStream::insertLongDouble(long double inLongDouble)
 void PipedOutputStream::insertCharString(const char* inCharString)
 {
   if(mClosed) throw Beagle_IOExceptionM(*this,"The PipedOutputStream is closed!");
-  mEntryStack.back().mValue += std::string(inCharString);
+  mEntryStack.back().mValue += inCharString;
 }
 
 
@@ -323,24 +314,24 @@ void PipedOutputStream::insertStdString(const std::string& inStdString)
  */
 void PipedOutputStream::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("PipedOutputStream"));
-  ioOS.insertAttribute(std::string("closed"),((mClosed)?std::string("yes"):std::string("no")));
-  ioOS.insertStartTag(std::string("EntryStack"));
-  ioOS.insertAttribute(std::string("size"),int2str((int)mEntryStack.size()));
+  ioOS.insertStartTag("PipedOutputStream");
+  ioOS.insertAttribute("closed",((mClosed)?"yes":"no"));
+  ioOS.insertStartTag("EntryStack");
+  ioOS.insertAttribute("size",int2str((int)mEntryStack.size()));
   ioOS << '\n';
   for(std::list<Entry>::const_iterator lIterStack = mEntryStack.begin();
       lIterStack != mEntryStack.end();
       ++lIterStack) {
-    ioOS << lIterStack->mTag << std::string(" {");
+    ioOS << lIterStack->mTag << " {";
     for(std::map<std::string,std::string>::const_iterator lIterAttr =
           lIterStack->mAttributes.begin();
         lIterAttr != lIterStack->mAttributes.end();
         ++lIterAttr) {
-      if(lIterAttr != lIterStack->mAttributes.begin()) ioOS << std::string(",");
+      if(lIterAttr != lIterStack->mAttributes.begin()) ioOS << ",";
       ioOS << lIterAttr->first;
-      if(!lIterAttr->second.empty()) ioOS << std::string("=") << lIterAttr->second;
+      if(!lIterAttr->second.empty()) ioOS << "=" << lIterAttr->second;
     }
-    ioOS << std::string("} ") << lIterStack->mValue << '\n';
+    ioOS << "} " << lIterStack->mValue << '\n';
   }
   ioOS.insertEndTag();
   ioOS.insertEndTag();

@@ -45,7 +45,7 @@ modules = BitString \
 cpp_suffix := cpp
 lib_prefix := ./lib
 obj_prefix := ./.obj
-dep_prefix := ./.dep
+dep_prefix := ./.obj
 src_prefix := ./src
 inc_prefix := ./include
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Deme.hpp
- *  \brief   Definition of the class Deme.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/Deme.hpp
+ *  \brief  Definition of the class Deme.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/03 20:50:49 $
  */
 
 #ifndef Beagle_Deme_hpp
@@ -43,19 +43,18 @@
 #include "beagle/Genotype.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAlloc.hpp"
-#include "beagle/Stats.hpp"
+#include "beagle/PopulationStats.hpp"
 
 namespace Beagle {
 
 
 /*!
- *  \brief An deme is a population of individual + a "hall of fame" and some statistics.
+ *  \brief An deme is a population of individual, a "hall of fame", and some statistics.
  */
 class Deme : public Individual::Bag {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Deme allocator type.
   typedef ContainerAllocatorT<Deme,Individual::Bag::Alloc,Individual::Alloc>
           Alloc;
@@ -67,9 +66,12 @@ public:
           Bag;
 
   explicit Deme(Individual::Alloc::Handle inIndividualAlloc=NULL, unsigned int inN=0);
-  explicit Deme(Individual::Alloc::Handle inIndividualAlloc,
-                unsigned int inN, const Individual& inModel);
+  explicit Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
+                GenerationStats::Alloc::Handle inGenStatsAlloc);
+           Deme(const Deme& inOriginalDeme);
   virtual ~Deme() { }
+
+  Deme& operator=(const Deme& inOriginalDeme);
 
   /*!
    *  \brief Get the current deme Hall-of-Fame.
@@ -89,6 +91,7 @@ public:
     return mStats;
   }
 
+  virtual void copyData(const Container& inOrigContainer);
   virtual void read(InputStream& ioIS);
   virtual bool updateHallOfFame(unsigned int inSizeHOF);
   virtual void updateStats(GenerationStats::Handle inNewGenerationStats);

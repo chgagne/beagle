@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/SteadyStateEvolver.cpp
- *  \brief   Source code of class GA::SteadyStateEvolver.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:14 $
+ *  \file   beagle/GA/src/SteadyStateEvolver.cpp
+ *  \brief  Source code of class GA::SteadyStateEvolver.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/02 20:44:21 $
  */
 
 #include <string>
@@ -66,7 +66,7 @@ GA::SteadyStateEvolver::SteadyStateEvolver(Beagle::EvaluationOp::Handle inEvalOp
  *  \param inTermOp Termination operator used.
  *  \param inBitStringSize Size of the GA bit strings.
  */
-GA::SteadyStateEvolver::SteadyStateEvolver(Beagle::EvaluationOp::Handle inEvalOp,
+GA::SteadyStateEvolver::SteadyStateEvolver(Beagle::EvaluationOp::Handle  inEvalOp,
                                            Beagle::TerminationOp::Handle inTermOp,
                                            const IntegerVector& inBitStringSize)
 {
@@ -85,8 +85,7 @@ void GA::SteadyStateEvolver::build(Beagle::EvaluationOp::Handle inEvalOp,
                                    const IntegerVector& inBitStringSize)
 {
   ReadParametersOp::Handle       lReadParam   = new ReadParametersOp;
-  IfThenElseOp::Handle           lIfRestart =
-    new IfThenElseOp(std::string("milestone.restart"), new String);
+  IfThenElseOp::Handle           lIfRestart   = new IfThenElseOp("milestone.restart", new String);
   ReadMilestoneOp::Handle        lReadMS      = new ReadMilestoneOp;
   GA::InitializationOp::Handle   lInitGA      = new GA::InitializationOp(inBitStringSize);
   CalculateStatsOp::Handle       lCalcStats   = new CalculateStatsOp;

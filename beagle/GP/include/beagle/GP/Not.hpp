@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/Not.hpp
- *  \brief   Definition of the templated class GP::Not.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/13 04:07:00 $
+ *  \file   beagle/GP/Not.hpp
+ *  \brief  Definition of the templated class GP::Not.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/04 19:24:25 $
  */
 
 #ifndef Beagle_GP_Not_hpp
@@ -56,7 +56,6 @@ class Not : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::Not allocator type.
   typedef AllocatorT<Not,Primitive::Alloc>
           Alloc;
@@ -67,12 +66,12 @@ public:
   typedef ContainerT<Not,Primitive::Bag>
           Bag;
 
-  explicit Not(std::string inName=std::string("NOT"));
+  explicit Not(std::string inName="NOT");
   virtual ~Not() { }
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outDatum, GP::Context& ioContext);
+  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
 
 };
 

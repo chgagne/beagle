@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/GenerationalEvolver.hpp
- *  \brief   Definition of the class GP::GenerationalEvolver.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:48 $
+ *  \file   beagle/GP/GenerationalEvolver.hpp
+ *  \brief  Definition of the class GP::GenerationalEvolver.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/04 19:24:24 $
  */
 
 #ifndef Beagle_GP_GenerationalEvolver_hpp
@@ -55,7 +55,6 @@ class GenerationalEvolver : public Beagle::Evolver {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::GenerationalEvolver allocator type.
   typedef AllocatorT<GenerationalEvolver,Beagle::Evolver::Alloc>
           Alloc;
@@ -72,8 +71,7 @@ public:
   virtual ~GenerationalEvolver() { }
 
 protected:
-  void build(Beagle::EvaluationOp::Handle inEvalOp,
-             Beagle::TerminationOp::Handle inTermOp);
+  void build(Beagle::EvaluationOp::Handle inEvalOp, Beagle::TerminationOp::Handle inTermOp);
 
 private:
   GenerationalEvolver() { }

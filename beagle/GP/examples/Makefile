@@ -18,64 +18,64 @@
 
 debug:
 	@echo "Building Open Beagle GP examples (debug)..."
-	$(MAKE) -f symbreg-debug.make all
-	$(MAKE) -f symbregss-debug.make all
-	$(MAKE) -f parity-debug.make all
-	$(MAKE) -f spambase-debug.make all
+	@cd ./symbreg  && $(MAKE) -f symbreg-debug.make all
+	@cd ./symbreg  && $(MAKE) -f symbregss-debug.make all
+	@cd ./parity   && $(MAKE) -f parity-debug.make all
+	@cd ./spambase && $(MAKE) -f spambase-debug.make all
 	@echo
 
 clean:
 	@echo "Cleaning Open Beagle GP examples (debug)..."
-	$(MAKE) -f symbreg-debug.make clean
-	$(MAKE) -f symbregss-debug.make clean
-	$(MAKE) -f parity-debug.make clean
-	$(MAKE) -f spambase-debug.make clean
+	@cd ./symbreg  && $(MAKE) -f symbreg-debug.make clean
+	@cd ./symbreg  && $(MAKE) -f symbregss-debug.make clean
+	@cd ./parity   && $(MAKE) -f parity-debug.make clean
+	@cd ./spambase && $(MAKE) -f spambase-debug.make clean
 	@echo
 
 force:
 	@echo "Rebuilding all Open Beagle GP examples (debug)..."
-	$(MAKE) -f symbreg-debug.make force
-	$(MAKE) -f symbregss-debug.make force
-	$(MAKE) -f parity-debug.make force
-	$(MAKE) -f spambase-debug.make force
+	@cd ./symbreg  && $(MAKE) -f symbreg-debug.make force
+	@cd ./symbreg  && $(MAKE) -f symbregss-debug.make force
+	@cd ./parity   && $(MAKE) -f parity-debug.make force
+	@cd ./spambase && $(MAKE) -f spambase-debug.make force
 	@echo
 
 link:
 	@echo "Linking all Open Beagle GP examples (debug)..."
-	$(MAKE) -f symbreg-debug.make link
-	$(MAKE) -f symbregss-debug.make link
-	$(MAKE) -f parity-debug.make link
-	$(MAKE) -f spambase-debug.make link
+	@cd ./symbreg  && $(MAKE) -f symbreg-debug.make link
+	@cd ./symbreg  && $(MAKE) -f symbregss-debug.make link
+	@cd ./parity   && $(MAKE) -f parity-debug.make link
+	@cd ./spambase && $(MAKE) -f spambase-debug.make link
 	@echo
 
 fast:
 	@echo "Building Open Beagle GP examples..."
-	$(MAKE) -f symbreg.make all
-	$(MAKE) -f symbregss.make all
-	$(MAKE) -f parity.make all
-	$(MAKE) -f spambase.make all
+	@cd ./symbreg  && $(MAKE) -f symbreg.make all
+	@cd ./symbreg  && $(MAKE) -f symbregss.make all
+	@cd ./parity   && $(MAKE) -f parity.make all
+	@cd ./spambase && $(MAKE) -f spambase.make all
 	@echo
 
 cleanfast:
 	@echo "Cleaning Open Beagle GP examples..."
-	$(MAKE) -f symbreg.make clean
-	$(MAKE) -f symbregss.make clean
-	$(MAKE) -f parity.make clean
-	$(MAKE) -f spambase.make clean
+	@cd ./symbreg  && $(MAKE) -f symbreg.make clean
+	@cd ./symbreg  && $(MAKE) -f symbregss.make clean
+	@cd ./parity   && $(MAKE) -f parity.make clean
+	@cd ./spambase && $(MAKE) -f spambase.make clean
 	@echo
 
 forcefast:
 	@echo "Rebuilding all Open Beagle GP examples..."
-	$(MAKE) -f symbreg.make force
-	$(MAKE) -f symbregss.make force
-	$(MAKE) -f parity.make force
-	$(MAKE) -f spambase.make force
+	@cd ./symbreg  && $(MAKE) -f symbreg.make force
+	@cd ./symbreg  && $(MAKE) -f symbregss.make force
+	@cd ./parity   && $(MAKE) -f parity.make force
+	@cd ./spambase && $(MAKE) -f spambase.make force
 	@echo
 
 linkfast:
 	@echo "Linking all Open Beagle GP examples..."
-	$(MAKE) -f symbreg.make link
-	$(MAKE) -f symbregss.make link
-	$(MAKE) -f parity.make link
-	$(MAKE) -f spambase.make link
+	@cd ./symbreg  && $(MAKE) -f symbreg.make link
+	@cd ./symbreg  && $(MAKE) -f symbregss.make link
+	@cd ./parity   && $(MAKE) -f parity.make link
+	@cd ./spambase && $(MAKE) -f spambase.make link
 	@echo

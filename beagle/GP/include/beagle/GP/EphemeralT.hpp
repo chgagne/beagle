@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/EphemeralT.hpp
- *  \brief   Definition of the templated class GP::EphemeralT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/13 04:06:59 $
+ *  \file   beagle/GP/EphemeralT.hpp
+ *  \brief  Definition of the templated class GP::EphemeralT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/17 21:05:36 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -63,7 +63,6 @@ class EphemeralT : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::EphemeralT allocator type.
   typedef AllocatorT<EphemeralT<T>,Primitive::Alloc>
           Alloc;
@@ -74,7 +73,7 @@ public:
   typedef ContainerT<EphemeralT<T>,Primitive::Bag>
           Bag;
 
-  explicit EphemeralT(typename T::Handle inValue=NULL, std::string inName="Eph");
+  explicit EphemeralT(typename T::Handle inValue=NULL, std::string inName="E");
   virtual ~EphemeralT() { }
 
   /*!
@@ -89,7 +88,7 @@ public:
   virtual std::string           getReturnType() const;
   virtual void                  getValue(Object& outValue);
   virtual GP::Primitive::Handle giveReference(GP::Context& ioContext);
-  virtual void                  execute(GP::Datum& outDatum, GP::Context& ioContext);
+  virtual void                  execute(GP::Datum& outResult, GP::Context& ioContext);
   virtual void                  setAttribute(std::string inAttribute);
   virtual void                  setValue(const Object& inValue);
 
@@ -121,7 +120,7 @@ Beagle::GP::EphemeralT<T>::EphemeralT(typename T::Handle inValue, std::string in
 template <class T>
 std::string Beagle::GP::EphemeralT<T>::getAttribute() const
 {
-  if(mValue == NULL) return std::string("");
+  if(mValue == NULL) return "";
   std::ostringstream lStringOS;
   PipedOutputStream lPipedOS(lStringOS);
   mValue->write(lPipedOS);
@@ -139,10 +138,10 @@ template <class T>
 std::string Beagle::GP::EphemeralT<T>::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(T).name());
+  return typeid(T).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::TokenT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -153,11 +152,11 @@ std::string Beagle::GP::EphemeralT<T>::getReturnType() const
  *  \throw InternalException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::getValue(Object& outValue)
+void Beagle::GP::EphemeralT<T>::getValue(Beagle::Object& outValue)
 {
   if(!mValue) throw Beagle_InternalExceptionM("Could not execute as the constant value is missing!");
-  T& lValue = castObjectT<T&>(outValue);
-  lValue = *mValue;
+  T& lValueT = castObjectT<T&>(outValue);
+  lValueT = *mValue;
 }
 
 
@@ -166,7 +165,8 @@ void Beagle::GP::EphemeralT<T>::getValue(Object& outValue)
  *  \return Handle to the actual ephemeral, or a new ephemeral if the value is missing (NULL).
  */
 template <class T>
-Beagle::GP::Primitive::Handle Beagle::GP::EphemeralT<T>::giveReference(Beagle::GP::Context& ioContext)
+Beagle::GP::Primitive::Handle
+Beagle::GP::EphemeralT<T>::giveReference(Beagle::GP::Context& ioContext)
 {
   if(!mValue) return generate(getName(), ioContext);
   return this;
@@ -174,15 +174,15 @@ Beagle::GP::Primitive::Handle Beagle::GP::EphemeralT<T>::giveReference(Beagle::G
 
 /*!
  *  \brief Execute the ephemeral constant operation by copying the value.
- *  \param outDatum Result of the execution, the value of the constant.
+ *  \param outResult Result of the execution, the value of the constant.
  *  \param ioContext Evolutionary context.
  *  \throw InternalException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext)
+void Beagle::GP::EphemeralT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
   if(!mValue) throw Beagle_InternalExceptionM("Could not execute as the constant value is missing!");
-  T& lResult = castObjectT<T&>(outDatum);
+  T& lResult = castObjectT<T&>(outResult);
   lResult = *mValue;
 }
 
@@ -213,11 +213,11 @@ void Beagle::GP::EphemeralT<T>::setAttribute(std::string inAttribute)
  *  \throw InternalException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::setValue(const Object& inValue)
+void Beagle::GP::EphemeralT<T>::setValue(const Beagle::Object& inValue)
 {
   if(!mValue) throw Beagle_InternalExceptionM("Could not execute as the constant value is missing!");
-  const T& lValue = castObjectT<const T&>(inValue);
-  *mValue = lValue;
+  const T& lValueT = castObjectT<const T&>(inValue);
+  *mValue = lValueT;
 }
 
 

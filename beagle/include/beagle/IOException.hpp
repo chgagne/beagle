@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/IOException.hpp
- *  \brief   Definition of class IOException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:58 $
+ *  \file   beagle/IOException.hpp
+ *  \brief  Definition of class IOException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 21:05:40 $
  */
 
 #ifndef Beagle_IOException_hpp
@@ -44,7 +44,7 @@
  *  \param MESS    Exception message.
  */
 #define Beagle_IOExceptionM(STREAM,MESS) \
-  Beagle::IOException(STREAM,std::string(MESS),std::string(__FILE__),(__LINE__))
+  Beagle::IOException(STREAM,MESS,__FILE__,__LINE__)
 
 
 namespace Beagle {
@@ -64,7 +64,6 @@ class IOException : public ObjectException {
 
 public:
 
-  // Nested standard Beagle Object types
   //! IOException allocator type.
   typedef AllocatorT<IOException,ObjectException::Alloc>
           Alloc;
@@ -76,14 +75,14 @@ public:
           Bag;
 
   explicit IOException(const InputStream& inInputStream,
-                       std::string  inMessage=std::string(""),
-                       std::string  inFileName=std::string(""),
+                       std::string  inMessage="",
+                       std::string  inFileName="",
                        unsigned int inLineNumber=0);
   explicit IOException(const OutputStream& inOutputStream,
-                       std::string  inMessage=std::string(""),
-                       std::string  inFileName=std::string(""),
+                       std::string  inMessage="",
+                       std::string  inFileName="",
                        unsigned int inLineNumber=0);
-  virtual ~IOException() throw() { }  //!< \brief Destructor.
+  virtual ~IOException() throw() { }
 
   virtual void        explain(std::ostream& ioES=std::cerr) throw();
   virtual const char* getExceptionName() const throw();

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/InitFullOp.hpp
- *  \brief   Definition of the class GP::InitFullOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:49 $
+ *  \file   beagle/GP/InitFullOp.hpp
+ *  \brief  Definition of the class GP::InitFullOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/04 19:24:24 $
  */
 
 #ifndef Beagle_GP_InitFullOp_hpp
@@ -54,7 +54,6 @@ class InitFullOp : public InitializationOp {
 
 public:
 
-  // Standard Beagle Object member types.
   //! GP::InitFullOp allocator type.
   typedef AllocatorT<InitFullOp,InitializationOp::Alloc>
           Alloc;
@@ -65,7 +64,7 @@ public:
   typedef ContainerT<InitFullOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitFullOp(std::string inName=std::string("GP-InitFullOp"));
+  explicit InitFullOp(std::string inName="GP-InitFullOp");
   virtual ~InitFullOp() { }
 
           void initConstrainedTreeFull(GP::Tree& outTree,

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/SteadyStateEvolver.hpp
- *  \brief   Definition of the class GA::SteadyStateEvolver.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:47:43 $
+ *  \file   beagle/GA/SteadyStateEvolver.hpp
+ *  \brief  Definition of the class GA::SteadyStateEvolver.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.4 $
+ *  $Date: 2002/07/02 20:44:20 $
  */
 
 #ifndef Beagle_GA_SteadyStateEvolver_hpp
@@ -56,7 +56,6 @@ class SteadyStateEvolver : public Beagle::Evolver {
 
 public:
 
-  // Standard Beagle Object member types
   //! GA::SteadyStateEvolver allocator type.
   typedef AllocatorT<SteadyStateEvolver,Beagle::Evolver::Alloc>
           Alloc;
@@ -75,7 +74,7 @@ public:
   virtual ~SteadyStateEvolver() { }
 
 protected:
-  void build(Beagle::EvaluationOp::Handle inEvalOp,
+  void build(Beagle::EvaluationOp::Handle  inEvalOp,
              Beagle::TerminationOp::Handle inTermOp,
              const IntegerVector& inBitStringSize);
 

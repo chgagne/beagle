@@ -24,7 +24,7 @@ endif
 # Open Beagle version number.
 #
 ifeq (,$(BEAGLE_VERSION))
-  BEAGLE_VERSION = 0.16.2-debug
+  BEAGLE_VERSION = 1.0.0-debug
 endif
 
 #
@@ -46,7 +46,7 @@ endif
 #
 # Make compilation flags.
 #
-MAKE        = gmake
+MAKE        = make
 PERL        = perl
 AR          = ar
 CC          = gcc3
@@ -54,7 +54,7 @@ CXX         = g++3
 GPP         = g++3
 CFLAGS      = -pipe -Wall -Wno-conversion \
               -DBeagle_UseRTTI=1 -DBeagle_UseSGISTL=0 -DBeagle_UseGCCEXT=0 \
-              -DBeagle_Path=\"$(BEAGLE_PATH)\" -DBeagle_Version=\"$(BEAGLE_VERSION)\"
+              -DBeagle_Version=\"$(BEAGLE_VERSION)\"
 DCFLAGS     = -g3 -O0 -DBeagle_NoDebug=0
 OCFLAGS     = -g0 -O3 -mcpu=i686 -march=i686 -DNDEBUG -DBeagle_NoDebug=1
 ARFLAGS     = ruv

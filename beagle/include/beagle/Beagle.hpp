@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,17 +19,17 @@
  */
 
 /*!
- *  \file    beagle/Beagle.hpp
- *  \brief   File to include to import all the basic/generic Beagle classes.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/06/12 21:09:18 $
+ *  \file   beagle/Beagle.hpp
+ *  \brief  File to include to import all the basic/generic Beagle classes.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.17 $
+ *  $Date: 2002/06/27 03:48:21 $
  */
 
 /*!
  *  \namespace Beagle
- *  \brief     Namespace of all the classes and global functions of the Open Beagle framework.
+ *  \brief     Namespace of all classes and global functions of the Open Beagle framework.
  */
 
 /*!
@@ -101,14 +101,15 @@
 #include "beagle/ULong.hpp"
 #include "beagle/Float.hpp"
 #include "beagle/Double.hpp"
-#include "beagle/LongDouble.hpp"
 #include "beagle/String.hpp"
 #include "beagle/Map.hpp"
 #include "beagle/IntegerVector.hpp"
 
 // Generic EC framework
 
-#include "beagle/Stats.hpp"
+#include "beagle/MeasureStats.hpp"
+#include "beagle/GenerationStats.hpp"
+#include "beagle/PopulationStats.hpp"
 #include "beagle/Fitness.hpp"
 #include "beagle/SimpleFitness.hpp"
 #include "beagle/Genotype.hpp"

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/Deme.hpp
- *  \brief   Definition of the class GA::Deme.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:43 $
+ *  \file   beagle/GA/Deme.hpp
+ *  \brief  Definition of the class GA::Deme.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/02 20:44:19 $
  */
 
 #ifndef Beagle_GA_Deme_hpp
@@ -49,7 +49,6 @@ class Deme : public Beagle::Deme {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Deme allocator type.
   typedef ContainerAllocatorT<Deme,Beagle::Deme::Alloc,GA::Individual::Alloc>
           Alloc;
@@ -60,9 +59,9 @@ public:
   typedef ContainerT<Deme,Beagle::Deme::Bag>
           Bag;
 
-  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN=0);
-  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc,
-                unsigned int inN, const GA::Individual& inModel);
+  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc=NULL, unsigned int inN=0);
+  explicit Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
+                GenerationStats::Alloc::Handle inGenStatsAlloc);
   virtual ~Deme() { }
 
   /*!

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,17 +19,18 @@
  */
 
 /*!
- *  \file    beagle/src/IndividualAlloc.cpp
- *  \brief   Source code of class IndividualAlloc.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/IndividualAlloc.cpp
+ *  \brief  Source code of class IndividualAlloc.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/04 19:24:30 $
  */
 
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/Genotype.hpp"
+#include "beagle/BadCastException.hpp"
 
 using namespace Beagle;
 
@@ -64,7 +65,7 @@ Object* IndividualAlloc::allocate() const
 #if Beagle_NoDebug == 0
   Individual* lIndividual =
     new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
-  if(!lIndividual) throw Beagle_InternalExceptionM("Out of memory");
+  if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lIndividual;
 #else // Beagle_NoDebug == 0
   return new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
@@ -76,15 +77,45 @@ Object* IndividualAlloc::allocate() const
  *  \brief  Allocate a new individual on the heap that is a clone an existing individual.
  *  \param  inOrigObj Constant reference to the original individual object to clone.
  *  \return Pointer to the allocated individual.
+ *  \throw  InternalException If the program run out of memory.
+ *  \throw  BadCastException If the type asserted is not valid.
  */
 Object* IndividualAlloc::clone(const Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  Individual* lIndividual = new Individual(castObjectT<const Individual&>(inOrigObj));
-  if(!lIndividual) throw Beagle_InternalExceptionM("Out of memory");
+  const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
+  Individual* lIndividual = new Individual(lOrigIndiv);
+  if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lIndividual;
 #else // Beagle_NoDebug == 0
-  return new Individual(castObjectT<const Individual&>(inOrigObj));
+  const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
+  return new Individual(lOrigIndiv);
+#endif // Beagle_NoDebug == 0
+}
+
+
+/*!
+ *  \brief  Allocate a new individual on the heap that is a clone an existing individual.
+ *  \param  inOrigContainer Constant reference to the original individual object to clone.
+ *  \return Pointer to the allocated individual.
+ *  \throw  InternalException If the program run out of memory.
+ *  \throw  BadCastException If the type asserted is not valid.
+ */
+Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const
+{
+#if Beagle_NoDebug == 0
+  const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
+  Individual* lIndividual =
+    new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
+  if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
+  lIndividual->copyData(lOrigIndiv);
+  return lIndividual;
+#else // Beagle_NoDebug == 0
+  const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
+  Individual* lIndividual =
+    new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
+  lIndividual->copyData(lOrigIndiv);
+  return lIndividual;
 #endif // Beagle_NoDebug == 0
 }
 
@@ -93,12 +124,26 @@ Object* IndividualAlloc::clone(const Object& inOrigObj) const
  *  \brief Copy an individual into another.
  *  \param outCopyObj Constant reference to the original individual to copy.
  *  \param inOrigObj  Reference to the individual that is a copy of the original.
+ *  \throw BadCastException If the type asserted is not valid.
  */
 void IndividualAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
 {
-  Individual& lCopyIndividual = castObjectT<Individual&>(outCopyObj);
-  const Individual& lOrigIndividual = castObjectT<const Individual&>(inOrigObj);
-  lCopyIndividual = lOrigIndividual;
+  Individual& lCopyIndiv = castObjectT<Individual&>(outCopyObj);
+  const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
+  lCopyIndiv = lOrigIndiv;
 }
 
+
+/*!
+ *  \brief Copy an individual into another.
+ *  \param outCopyContainer Constant reference to the original individual to copy.
+ *  \param inOrigContainer Reference to the individual that is a copy of the original.
+ *  \throw BadCastException If the type asserted is not valid.
+ */
+void IndividualAlloc::copyData(Container& outCopyContainer, const Container& inOrigContainer) const
+{
+  Individual& lCopyIndiv = castObjectT<Individual&>(outCopyContainer);
+  const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
+  lCopyIndiv.copyData(lOrigIndiv);
+}
 

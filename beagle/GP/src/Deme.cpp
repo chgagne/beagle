@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Deme.cpp
- *  \brief   Source code of class GP::Deme.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:15 $
+ *  \file   beagle/GP/src/Deme.cpp
+ *  \brief  Source code of class GP::Deme.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/17 21:05:38 $
  */
 
 #include "beagle/GP/Deme.hpp"
@@ -49,11 +49,11 @@ GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN
  *  \brief Contruct a deme.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
  *  \param inN Size of deme.
- *  \param inModel Model to use to construct the deme,
+ *  \param inGenStatsAlloc Generations stats allocator.
  */
-GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
-               unsigned int inN, const GP::Individual& inModel) :
-  Beagle::Deme(inIndividualAlloc,inN,inModel)
+GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
+               GenerationStats::Alloc::Handle inGenStatsAlloc) :
+  Beagle::Deme(inIndividualAlloc,inN,inGenStatsAlloc)
 { }
 
 
@@ -63,10 +63,9 @@ GP::Deme::Deme(GP::Individual::Alloc::Handle inIndividualAlloc,
  */
 void GP::Deme::read(InputStream& ioIS)
 {
-  throw Beagle_InternalExceptionM(
-    std::string("Method \"read\" of the class \"GP::Deme\" is not defined. ")+
-    std::string("Use the method \"readWithContext\" instead to read a GP Deme from a stream.")
-  );
+  std::string lMessage = "Method \"read\" of the class \"GP::Deme\" is not defined. ";
+  lMessage += "Use the method \"readWithContext\" instead to read a GP Deme from a stream.";
+  throw Beagle_InternalExceptionM(lMessage);
 }
 
 
@@ -78,15 +77,15 @@ void GP::Deme::read(InputStream& ioIS)
  */
 void GP::Deme::readWithContext(InputStream& ioIS, GP::Context& ioContext)
 {
-  ioIS.extractStartTag(std::string("Deme"));
+  ioIS.extractStartTag("Deme");
 
-  ioIS.extractStartTag(std::string("Statistics"));
+  ioIS.extractStartTag("Statistics");
   ioIS >> mStats;
   ioIS.extractEndTag();
 
-  ioIS.extractStartTag(std::string("HallOfFame"));
+  ioIS.extractStartTag("HallOfFame");
   std::string lSizeHOFStr;
-  bool lSizeHOFPresent = ioIS.extractAttribute(std::string("size"), lSizeHOFStr);
+  bool lSizeHOFPresent = ioIS.extractAttribute("size", lSizeHOFStr);
   if(!lSizeHOFPresent) throw Beagle_IOExceptionM(ioIS,"Size of Hall-Of-Fame is not present!");
   unsigned int lSizeHOFUInt = str2uint(lSizeHOFStr);
   mHallOfFame.resize(lSizeHOFUInt);
@@ -96,9 +95,9 @@ void GP::Deme::readWithContext(InputStream& ioIS, GP::Context& ioContext)
   }
   ioIS.extractEndTag();
 
-  ioIS.extractStartTag(std::string("Population"));
+  ioIS.extractStartTag("Population");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of population attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
   resize(lSizeUInt);

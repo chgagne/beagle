@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/Individual.hpp
- *  \brief   Definition of the class GP::Individual.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/06/12 16:47:49 $
+ *  \file   beagle/GP/Individual.hpp
+ *  \brief  Definition of the class GP::Individual.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.12 $
+ *  $Date: 2002/07/04 19:24:24 $
  */
 
 #ifndef Beagle_GP_Individual_hpp
@@ -46,7 +46,6 @@ class Individual : public Beagle::Individual {
 
 public:
 
-  // Nested standard Beagle Object types.
   //! GP::Individual allocator type.
   typedef IndividualAllocT<GP::Individual,Beagle::Individual::Alloc,GP::Tree::Alloc>
           Alloc;
@@ -58,12 +57,7 @@ public:
           Bag;
 
   explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                      GP::Tree::Alloc::Handle inTreeAlloc=NULL,
-                      unsigned int inN=0);
-  explicit Individual(Fitness::Alloc::Handle inFitnessAlloc,
-                      GP::Tree::Alloc::Handle inTreeAlloc,
-                      unsigned int inN,
-                      const GP::Tree& inModel);
+                      GP::Tree::Alloc::Handle inTreeAlloc=NULL, unsigned int inN=0);
   virtual ~Individual() { }
 
   /*!
@@ -119,7 +113,7 @@ public:
           void run(GP::Datum& outResult, GP::Context& ioContext);
   virtual void readWithContext(InputStream& ioIS, GP::Context& ioContext);
 
-  Individual() { }  //!< Prohibited constructor!
+  Individual();  // Prohibited constructor!
 
 };
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/InternalException.hpp
- *  \brief   Definition of class InternalException.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:59 $
+ *  \file   beagle/InternalException.hpp
+ *  \brief  Definition of class InternalException.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 21:05:41 $
  */
 
 #ifndef Beagle_InternalException_hpp
@@ -44,12 +44,9 @@
  */
 #define Beagle_UndefinedMethodInternalExceptionM(METHOD,OBJECT) \
   Beagle::InternalException( \
-    std::string("Method \"") + \
-    std::string(METHOD) + \
-    std::string("\" of class \"") + \
-    std::string(OBJECT) + \
-    std::string("\" is called but is not properly overdefined in subclass."), \
-    std::string(__FILE__),(__LINE__))
+    std::string("Method \"").append(METHOD).append("\" of class \"").append(OBJECT).append( \
+      "\" is called but is not properly overdefined in subclass."), \
+    __FILE__,__LINE__)
 
 
 /*!
@@ -58,7 +55,7 @@
  *  \param MESS Exception message.
  */
 #define Beagle_InternalExceptionM(MESS) \
-  Beagle::InternalException(std::string(MESS),std::string(__FILE__),(__LINE__))
+  Beagle::InternalException(MESS,__FILE__,__LINE__)
 
 
 namespace Beagle {
@@ -68,7 +65,6 @@ template <class T, class BaseType> class AllocatorT;
 template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
-
 /*!
  *  \brief Indication of an internal Beagle exception.
  */
@@ -76,7 +72,6 @@ class InternalException : public TargetedException {
 
 public:
 
-  // Nested standard Beagle Object types
   //! InternalException allocator type.
   typedef AllocatorT<InternalException,TargetedException::Alloc>
           Alloc;
@@ -87,8 +82,8 @@ public:
   typedef ContainerT<InternalException,TargetedException::Bag>
           Bag;
 
-  explicit InternalException(std::string  inMessage=std::string(""),
-                             std::string  inFileName=std::string(""),
+  explicit InternalException(std::string  inMessage="",
+                             std::string  inFileName="",
                              unsigned int inLineNumber=0);
   virtual ~InternalException() throw() { }
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/CrossoverOp.cpp
- *  \brief   Source code of class GA::CrossoverOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2002/06/12 21:09:14 $
+ *  \file   beagle/GA/src/CrossoverOp.cpp
+ *  \brief  Source code of class GA::CrossoverOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.11 $
+ *  $Date: 2002/07/04 19:24:22 $
  */
 
 #include <algorithm>
@@ -53,33 +53,30 @@ GA::CrossoverOp::CrossoverOp(std::string inName) :
  */
 void GA::CrossoverOp::initialize(System& ioSystem)
 {
-  if(ioSystem.getRegister().isRegistered(std::string("ga.crossover.proba"))) {
-    mMatingProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry(std::string("ga.crossover.proba")));
+  if(ioSystem.getRegister().isRegistered("ga.crossover.proba")) {
+    mMatingProba = castHandleT<Float>(ioSystem.getRegister()["ga.crossover.proba"]);
   } else {
     mMatingProba = new Float(0.5);
     Register::Description lProbaDescription(
-      std::string("Individual crossover probability"),
-      std::string("Float"),
-      std::string("0.5"),
-      std::string("Single individual crossover probability at each generation.")
+      "Individual crossover probability",
+      "Float",
+      "0.5",
+      "Single individual crossover probability at each generation."
     );
-    ioSystem.getRegister().addEntry(std::string("ga.crossover.proba"),
-                                    mMatingProba, lProbaDescription);
+    ioSystem.getRegister().addEntry("ga.crossover.proba", mMatingProba, lProbaDescription);
   }
 
-  if(ioSystem.getRegister().isRegistered(std::string("ga.crossover.bitstringproba"))) {
-    mGeneMatingProba = castHandleT<Float>(
-      ioSystem.getRegister().getEntry(std::string("ga.crossover.bitstringproba")));
+  if(ioSystem.getRegister().isRegistered("ga.crossover.bitstringproba")) {
+    mGeneMatingProba = castHandleT<Float>(ioSystem.getRegister()["ga.crossover.bitstringproba"]);
   } else {
     mGeneMatingProba = new Float(1.0);
     Register::Description lGeneDescription(
-      std::string("Bit string crossover probability"),
-      std::string("Float"),
-      std::string("1.0"),
-      std::string("Mating probability of a bit string during an individual crossover.")
+      "Bit string crossover probability",
+      "Float",
+      "1.0",
+      "Mating probability of a bit string during an individual crossover."
     );
-    ioSystem.getRegister().addEntry(std::string("ga.crossover.bitstringproba"),
+    ioSystem.getRegister().addEntry("ga.crossover.bitstringproba",
                                     mGeneMatingProba, lGeneDescription);
   }
 }
@@ -97,19 +94,19 @@ void GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
 {
   const float lGeneMatingProba = mGeneMatingProba->getWrappedValue();
   Beagle_ValidateParameterM(lGeneMatingProba >= 0.0,"ga.crossover.bitstringproba","<0");
+  GA::Individual& lIndiv1 = castObjectT<GA::Individual&>(ioIndiv1);
+  GA::Individual& lIndiv2 = castObjectT<GA::Individual&>(ioIndiv2);
 
-  const unsigned int lNbGenotypes = Beagle_MinM(ioIndiv1.size(), ioIndiv2.size());
+  const unsigned int lNbGenotypes = Beagle_MinM(lIndiv1.size(), lIndiv2.size());
   for(unsigned int i=0; i<lNbGenotypes; i++) {
     if((lGeneMatingProba >= 1.0) ||
        (ioContext1.getSystem().getRandomizer().rollUniform() <= lGeneMatingProba)) {
-      GA::BitString::Handle lBS1 = castHandleT<GA::BitString>(ioIndiv1[i]);
-      GA::BitString::Handle lBS2 = castHandleT<GA::BitString>(ioIndiv2[i]);
-      const unsigned int lNbBits = Beagle_MinM(lBS1->size(), lBS2->size());
-
+      const unsigned int lNbBits = Beagle_MinM(lIndiv1[i]->size(), lIndiv2[i]->size());
       Beagle_AssertM(lNbBits > 1);
-      unsigned int lMatingPoint =
-        ioContext1.getSystem().getRandomizer().rollInteger(1, lNbBits-1);
-      std::swap_ranges(lBS1->begin(), lBS1->begin()+lMatingPoint, lBS2->begin());
+      unsigned int lMatingPoint = ioContext1.getSystem().getRandomizer().rollInteger(1, lNbBits-1);
+      std::swap_ranges(lIndiv1[i]->begin(),
+                       lIndiv1[i]->begin()+lMatingPoint,
+                       lIndiv2[i]->begin());
     }
   }
 }

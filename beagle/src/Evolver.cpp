@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Evolver.cpp
- *  \brief   Source code of class Evolver.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2002/06/12 21:09:20 $
+ *  \file   beagle/src/Evolver.cpp
+ *  \brief  Source code of class Evolver.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.11 $
+ *  $Date: 2002/07/17 21:05:42 $
  */
 
 #include <set>
@@ -47,10 +47,12 @@ void Evolver::addBootStrapOp(Operator::Handle inOperator)
 {
   Map::iterator lOpIter = mOperatorMap.find(inOperator->getName());
   if(lOpIter != mOperatorMap.end()) {
-    if(lOpIter->second.getPointer() != inOperator.getPointer())
-      throw Beagle_ObjectExceptionM(std::string("A different operator \"")+
-                                    inOperator->getName() +
-                                    std::string("\" is already in the evolver!"));
+    if(lOpIter->second.getPointer() != inOperator.getPointer()) {
+      std::string lMessage("A different operator \"");
+      lMessage += inOperator->getName();
+      lMessage += "\" is already in the evolver!";
+      throw Beagle_ObjectExceptionM(lMessage);
+    }
   }
   else mOperatorMap[inOperator->getName()] = inOperator;
   mBootStrapSet.push_back(inOperator);
@@ -65,10 +67,12 @@ void Evolver::addMainLoopOp(Operator::Handle inOperator)
 {
   Map::iterator lOpIter = mOperatorMap.find(inOperator->getName());
   if(lOpIter != mOperatorMap.end()) {
-    if(lOpIter->second.getPointer() != inOperator.getPointer())
-      throw Beagle_ObjectExceptionM(std::string("A different operator \"")+
-                                    inOperator->getName() +
-                                    std::string("\" is already in the evolver!"));
+    if(lOpIter->second.getPointer() != inOperator.getPointer()) {
+      std::string lMessage("A different operator \"");
+      lMessage += inOperator->getName();
+      lMessage += "\" is already in the evolver!";
+      throw Beagle_ObjectExceptionM(lMessage);
+    }
   }
   else mOperatorMap[inOperator->getName()] = inOperator;
   mMainLoopSet.push_back(inOperator);
@@ -147,7 +151,7 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
 
   // Set correctly the size of the vivarium.
   IntegerVector::Handle lPopSize =
-    castHandleT<IntegerVector>( mSystemHandle->getRegister()[std::string("pop.size")] );
+    castHandleT<IntegerVector>( mSystemHandle->getRegister()["pop.size"] );
   ioVivarium->resize(lPopSize->size());
 
   while( lEvolContext->getContinueFlag() ) {
@@ -196,11 +200,11 @@ void Evolver::evolve(Vivarium::Handle ioVivarium)
  */
 void Evolver::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Evolver"));
+  ioIS.extractStartTag("Evolver");
 
-  ioIS.extractStartTag(std::string("BootStrapSet"));
+  ioIS.extractStartTag("BootStrapSet");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent)
     throw Beagle_IOExceptionM(ioIS,"Size of bootstrap operator set attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
@@ -209,8 +213,8 @@ void Evolver::read(InputStream& ioIS)
   for(unsigned int i=0; i<mBootStrapSet.size(); i++) mBootStrapSet[i]->read(ioIS);
   ioIS.extractEndTag();
 
-  ioIS.extractStartTag(std::string("MainLoopSet"));
-  lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  ioIS.extractStartTag("MainLoopSet");
+  lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent)
     throw Beagle_IOExceptionM(ioIS,"Size of main-loop operator set attribute is not present!");
   lSizeUInt = str2uint(lSizeStr);
@@ -230,15 +234,15 @@ void Evolver::read(InputStream& ioIS)
  */
 void Evolver::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Evolver"));
+  ioOS.insertStartTag("Evolver");
 
-  ioOS.insertStartTag(std::string("BootStrapSet"));
-  ioOS.insertAttribute(std::string("size"), uint2str(mBootStrapSet.size()));
+  ioOS.insertStartTag("BootStrapSet");
+  ioOS.insertAttribute("size", uint2str(mBootStrapSet.size()));
   for(unsigned int i=0; i<mBootStrapSet.size(); i++) mBootStrapSet[i]->write(ioOS);
   ioOS.insertEndTag();
 
-  ioOS.insertStartTag(std::string("MainLoopSet"));
-  ioOS.insertAttribute(std::string("size"), uint2str(mMainLoopSet.size()));
+  ioOS.insertStartTag("MainLoopSet");
+  ioOS.insertAttribute("size", uint2str(mMainLoopSet.size()));
   for(unsigned int j=0; j<mMainLoopSet.size(); j++) mMainLoopSet[j]->write(ioOS);
   ioOS.insertEndTag();
 

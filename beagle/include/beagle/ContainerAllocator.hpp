@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/ContainerAllocator.hpp
- *  \brief   Definition of class ContainerAllocator.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/ContainerAllocator.hpp
+ *  \brief  Definition of class ContainerAllocator.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/03 20:50:49 $
  */
 
 #ifndef Beagle_ContainerAllocator_hpp
@@ -43,9 +43,9 @@
 
 namespace Beagle {
 
+// Forward declarations
 template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
-
 
 /*!
  *  \brief Basic container allocator.
@@ -54,7 +54,6 @@ class ContainerAllocator : public Object::Alloc {
 
 public:
 
-  // Nested standard Beagle Object types
   //! ContainerAllocator allocator type.
   typedef AllocatorT<ContainerAllocator,Object::Alloc::Alloc>
           Alloc;
@@ -68,9 +67,11 @@ public:
   explicit ContainerAllocator(Object::Alloc::Handle inContainerTypeAlloc=NULL);
   virtual ~ContainerAllocator() { }
 
-  virtual Object* allocate() const;
-  virtual Object* clone(const Object& inOrigObj) const;
-  virtual void    copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual Object*    allocate() const;
+  virtual Object*    clone(const Object& inOrigObj) const;
+  virtual Container* cloneData(const Container& inOrigObj) const;
+  virtual void       copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual void       copyData(Container& outCopyObj, const Container& inOrigObj) const;
 
   /*!
    *  \brief Get the container type allocator.

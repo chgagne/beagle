@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/KozaFitness.cpp
- *  \brief   Source code of class KozaFitness.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2002/06/13 04:07:01 $
+ *  \file   beagle/GP/src/KozaFitness.cpp
+ *  \brief  Source code of class KozaFitness.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.16 $
+ *  $Date: 2002/07/21 19:42:50 $
  */
 
 #include <cmath>
@@ -46,7 +46,12 @@ using namespace Beagle;
  *  \brief Default construct a Koza's fitness object.
  */
 GP::KozaFitness::KozaFitness() :
-  Fitness(false)
+  Fitness(false),
+  mNormalizedFitness(0.),
+  mAdjustedFitness(0.),
+  mStandardizedFitness(0.),
+  mRawFitness(0.),
+  mHits(0)
 { }
 
 
@@ -86,19 +91,19 @@ GenerationStats::Handle GP::KozaFitness::calculateStats(const Beagle::Deme& inDe
   std::sort(lPop.begin(), lPop.end(), IsLessPointerPredicate());
 
   GenerationStats::Handle lGenStats = new GenerationStats(new MeasureStats::Alloc, 5);
-  (*lGenStats)[0]->setTag(std::string("NorF"));
+  (*lGenStats)[0]->setTag("NorF");
   (*lGenStats)[0]->setGeneration(inContext.getGeneration());
   (*lGenStats)[0]->setPopSize(inDeme.size());
-  (*lGenStats)[1]->setTag(std::string("AdjF"));
+  (*lGenStats)[1]->setTag("AdjF");
   (*lGenStats)[1]->setGeneration(inContext.getGeneration());
   (*lGenStats)[1]->setPopSize(inDeme.size());
-  (*lGenStats)[2]->setTag(std::string("StdF"));
+  (*lGenStats)[2]->setTag("StdF");
   (*lGenStats)[2]->setGeneration(inContext.getGeneration());
   (*lGenStats)[2]->setPopSize(inDeme.size());
-  (*lGenStats)[3]->setTag(std::string("RawF"));
+  (*lGenStats)[3]->setTag("RawF");
   (*lGenStats)[3]->setGeneration(inContext.getGeneration());
   (*lGenStats)[3]->setPopSize(inDeme.size());
-  (*lGenStats)[4]->setTag(std::string("Hits"));
+  (*lGenStats)[4]->setTag("Hits");
   (*lGenStats)[4]->setGeneration(inContext.getGeneration());
   (*lGenStats)[4]->setPopSize(inDeme.size());
 
@@ -224,26 +229,26 @@ bool GP::KozaFitness::isLess(const Object& inRightObj) const
  */
 void GP::KozaFitness::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Fitness"));
+  ioIS.extractStartTag("Fitness");
   std::string lTypeStr;
-  bool lTypePresent = ioIS.extractAttribute(std::string("type"), lTypeStr);
+  bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
   if(lTypePresent==false)
-    throw Beagle_IOExceptionM(ioIS, std::string("Fitness type attribute is not present!"));
-  if(lTypeStr != std::string("koza"))
-    throw Beagle_IOExceptionM(ioIS, std::string("SimpleFitness: Type of fitness mismatch!"));
-  ioIS.extractStartTag(std::string("Normalized"));
+    throw Beagle_IOExceptionM(ioIS, "Fitness type attribute is not present!");
+  if(lTypeStr != "koza")
+    throw Beagle_IOExceptionM(ioIS, "SimpleFitness: Type of fitness mismatch!");
+  ioIS.extractStartTag("Normalized");
   ioIS >> mNormalizedFitness;
   ioIS.extractEndTag();
-  ioIS.extractStartTag(std::string("Adjusted"));
+  ioIS.extractStartTag("Adjusted");
   ioIS >> mAdjustedFitness;
   ioIS.extractEndTag();
-  ioIS.extractStartTag(std::string("Standardized"));
+  ioIS.extractStartTag("Standardized");
   ioIS >> mStandardizedFitness;
   ioIS.extractEndTag();
-  ioIS.extractStartTag(std::string("Raw"));
+  ioIS.extractStartTag("Raw");
   ioIS >> mRawFitness;
   ioIS.extractEndTag();
-  ioIS.extractStartTag(std::string("Hits"));
+  ioIS.extractStartTag("Hits");
   ioIS >> mHits;
   ioIS.extractEndTag();
   ioIS.extractEndTag();
@@ -277,9 +282,7 @@ void GP::KozaFitness::setFitness(float inNormalizedFitness,
   if(isfinite(inRawFitness) && (inRawFitness > 0.))
     mRawFitness = inRawFitness;
   else mRawFitness = 0.;
-  if(isfinite(inHits) && (inHits > 0))
-    mHits = inHits;
-  else mHits = 0;
+  mHits = inHits;
 #else //Beagle_UseGCCEXT == 1
   if(inNormalizedFitness > 0.) mNormalizedFitness = inNormalizedFitness;
   else mNormalizedFitness = 0.;
@@ -289,8 +292,7 @@ void GP::KozaFitness::setFitness(float inNormalizedFitness,
   else mStandardizedFitness = 0.;
   if(inRawFitness > 0.) mRawFitness = inRawFitness;
   else mRawFitness = 0.;
-  if(inHits > 0) mHits = inHits;
-  else mHits = 0;
+  mHits = inHits;
 #endif // Beagle_UseGCCEXT == 1
   setValid();
 }
@@ -302,21 +304,21 @@ void GP::KozaFitness::setFitness(float inNormalizedFitness,
  */
 void GP::KozaFitness::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Fitness"));
-  ioOS.insertAttribute(std::string("type"), std::string("koza"));
-  ioOS.insertStartTag(std::string("Normalized"));
+  ioOS.insertStartTag("Fitness");
+  ioOS.insertAttribute("type", "koza");
+  ioOS.insertStartTag("Normalized");
   ioOS << mNormalizedFitness;
   ioOS.insertEndTag();
-  ioOS.insertStartTag(std::string("Adjusted"));
+  ioOS.insertStartTag("Adjusted");
   ioOS << mAdjustedFitness;
   ioOS.insertEndTag();
-  ioOS.insertStartTag(std::string("Standardized"));
+  ioOS.insertStartTag("Standardized");
   ioOS << mStandardizedFitness;
   ioOS.insertEndTag();
-  ioOS.insertStartTag(std::string("Raw"));
+  ioOS.insertStartTag("Raw");
   ioOS << mRawFitness;
   ioOS.insertEndTag();
-  ioOS.insertStartTag(std::string("Hits"));
+  ioOS.insertStartTag("Hits");
   ioOS << mHits;
   ioOS.insertEndTag();
   ioOS.insertEndTag();

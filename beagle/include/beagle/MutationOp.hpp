@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/MutationOp.hpp
- *  \brief   Definition of the class MutationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:48:00 $
+ *  \file   beagle/MutationOp.hpp
+ *  \brief  Definition of the class MutationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/02 20:44:34 $
  */
 
 #ifndef Beagle_MutationOp_hpp
@@ -54,7 +54,6 @@ class MutationOp : public Operator {
 
 public:
 
-  // Standard Beagle Object member types
   //! MutationOp allocator type.
   typedef AbstractAllocT<MutationOp,Operator::Alloc>
           Alloc;
@@ -65,7 +64,7 @@ public:
   typedef ContainerT<MutationOp,Operator::Bag>
           Bag;
 
-  explicit MutationOp(std::string inName=std::string("MutationOp"));
+  explicit MutationOp(std::string inName="MutationOp");
   virtual ~MutationOp() { }
 
   /*!

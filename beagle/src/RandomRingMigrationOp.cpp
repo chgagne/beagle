@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/RandomRingMigrationOp.cpp
- *  \brief   Source code of class RandomRingMigrationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:22 $
+ *  \file   beagle/src/RandomRingMigrationOp.cpp
+ *  \brief  Source code of class RandomRingMigrationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/06 23:16:07 $
  */
 
 #include "beagle/RandomRingMigrationOp.hpp"
@@ -46,9 +46,7 @@ RandomRingMigrationOp::RandomRingMigrationOp(std::string inName) :
  *  \param ioDeme Deme to migrate the individuals.
  *  \param inNumberMigrants Number of migrants.
  */
-void RandomRingMigrationOp::migrate(Deme& ioDeme,
-                                    Context& ioContext,
-                                    unsigned int inNumberMigrants)
+void RandomRingMigrationOp::migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants)
 {
   unsigned int lMaxIndex = Beagle_MinM(mMigrationBuffer.size(), inNumberMigrants);
 
@@ -63,11 +61,10 @@ void RandomRingMigrationOp::migrate(Deme& ioDeme,
     mMigrationBuffer.resize(inNumberMigrants);
     // If the buffer size if less than the number of migrants, fill by cloning individuals.
     for(unsigned int j=lMaxIndex; j<inNumberMigrants; j++) {
-      mMigrationBuffer[j] = castObjectT<Individual*>(
-        ioDeme.getTypeAlloc()->clone(
-          *ioDeme[ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1)]
-        )
-      );
+      unsigned int lChoosenIndiv =
+        ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
+      mMigrationBuffer[j] =
+        castObjectT<Individual*>(ioDeme.getTypeAlloc()->cloneData(*ioDeme[lChoosenIndiv]));
     }
   }
 }

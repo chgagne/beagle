@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/String.hpp
- *  \brief   Definition of the type String and related operators.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:48:03 $
+ *  \file   beagle/String.hpp
+ *  \brief  Definition of the type String and related operators.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/21 18:44:56 $
  */
 
 #ifndef Beagle_String_hpp
@@ -48,84 +48,87 @@ typedef WrapperT< std::string, BasicStreamerT<std::string> >
 
 
 /*!
- *  \brief Compare equality of a String with a std::string.
- *  \param inLeftString Left value to compare.
- *  \param inRightString Right value to compare.
- *  \return Result of the comparison.
+ *  \brief  Test whether an string is less than another.
+ *  \param  inLeftString  Left string compared.
+ *  \param  inRightString Right string compared.
+ *  \return True if left string is less than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::String.
  */
-inline
-bool operator==(const Beagle::String& inLeftString, std::string inRightString)
+inline bool operator<(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
-  return inLeftString.getWrappedValue() == inRightString;
+  return inLeftString.isLess(inRightString);
 }
 
 
 /*!
- *  \brief Compare inequality of a String with a std::string.
- *  \param inLeftString Left value to compare.
- *  \param inRightString Right value to compare.
- *  \return Result of the comparison.
+ *  \brief  Test whether an string is less than, or equal to another.
+ *  \param  inLeftString  Left string compared.
+ *  \param  inRightString Right string compared.
+ *  \return True if left string is less than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::String.
  */
-inline
-bool operator!=(const Beagle::String& inLeftString, std::string inRightString)
+inline bool operator<=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
-  return inLeftString.getWrappedValue() != inRightString;
+  return ( inLeftString.isLess(inRightString) || inLeftString.isEqual(inRightString) );
 }
 
 
 /*!
- *  \brief Add two String.
- *  \param inLeftString Left value to add.
- *  \param inRightString Right value to add.
- *  \return Result of the addition.
+ *  \brief  Test whether an string is more than another.
+ *  \param  inLeftString  Left string compared.
+ *  \param  inRightString Right string compared.
+ *  \return True if left string is more than the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isLess of Beagle::String.
  */
-inline
-Beagle::String operator+(const Beagle::String& inLeftString, const Beagle::String& inRightString)
+inline bool operator>(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
-  return inLeftString.getWrappedValue() + inRightString.getWrappedValue();
+  return inRightString.isLess(inLeftString);
 }
 
 
 /*!
- *  \brief Add a String with a std::string.
- *  \param inLeftString Left value to add.
- *  \param inRightString Right value to add.
- *  \return Result of the addition.
+ *  \brief  Test whether an string is more than, or equal to another.
+ *  \param  inLeftString  Left string compared.
+ *  \param  inRightString Right string compared.
+ *  \return True if left string is more than, or equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the functions isLess and isEqual of Beagle::String.
  */
-inline
-Beagle::String operator+(const Beagle::String& inLeftString, std::string inRightString)
+inline bool operator>=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
-  return inLeftString.getWrappedValue() + inRightString;
+  return ( inRightString.isLess(inLeftString) || inLeftString.isEqual(inRightString) );
 }
 
 
 /*!
- *  \brief Add a String to a String.
- *  \param inLeftString Left value to which the right one is added.
- *  \param inRightString Value to add.
- *  \return Result of the addition.
+ *  \brief  Test whether an string is equal to another.
+ *  \param  inLeftString  Left string compared.
+ *  \param  inRightString Right string compared.
+ *  \return True if left string is equal to the right one, false if not.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::String.
  */
-inline
-Beagle::String& operator+=(Beagle::String& inLeftString, const Beagle::String& inRightString)
+inline bool operator==(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
-  inLeftString.getWrappedValue() += inRightString.getWrappedValue();
-  return inLeftString;
+  return inLeftString.isEqual(inRightString);
 }
 
 
 /*!
- *  \brief Add a std::string to a String.
- *  \param inLeftString Left value to which the right one is added.
- *  \param inRightString Value to add.
- *  \return Result of the addition.
+ *  \brief  Test whether an string is not equal to another.
+ *  \param  inLeftString  Left string compared.
+ *  \param  inRightString Right string compared.
+ *  \return True if left string is not equal to the right one, false if it is.
+ *
+ *  The operator is defined relatively to the function isEqual of Beagle::String.
  */
-inline
-Beagle::String& operator+=(Beagle::String& inLeftString, std::string inRightString)
+inline bool operator!=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
-  inLeftString.getWrappedValue() += inRightString;
-  return inLeftString;
+  return ( inLeftString.isEqual(inRightString) == false);
 }
-
 
 #endif // Beagle_String_hpp
 

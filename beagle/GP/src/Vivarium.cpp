@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/Vivarium.cpp
- *  \brief   Source code of class GP::Vivarium.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 21:09:18 $
+ *  \file   beagle/GP/src/Vivarium.cpp
+ *  \brief  Source code of class GP::Vivarium.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.10 $
+ *  $Date: 2002/07/17 21:05:40 $
  */
 
 #include "beagle/GP/Vivarium.hpp"
@@ -41,9 +41,8 @@ using namespace Beagle;
  *  \brief Contruct a vivarium instanciated for standard GP.
  */
 GP::Vivarium::Vivarium() :
-  Beagle::Vivarium(
-    new GP::Deme::Alloc(new GP::Individual::Alloc(new GP::KozaFitness::Alloc,
-                                                  new GP::Tree::Alloc)), 0)
+  Beagle::Vivarium(new GP::Deme::Alloc(new GP::Individual::Alloc(new GP::KozaFitness::Alloc,
+                                                                 new GP::Tree::Alloc)), 0)
 { }
 
 
@@ -58,26 +57,14 @@ GP::Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN) :
 
 
 /*!
- *  \brief Contruct a vivarium.
- *  \param inDemeAlloc Allocator of demes.
- *  \param inN Number of demes of the vivarium.
- *  \param inModel Model to use to instanciate the demes.
- */
-GP::Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc, unsigned int inN, const Deme& inModel) :
-  Beagle::Vivarium(inDemeAlloc, inN, inModel)
-{ }
-
-
-/*!
  *  \brief This method is not defined for GP::Vivarium. Use method readWithContext instead.
  *  \throw Beagle::InternalException As the method is not defined. Use readWithContext instead.
  */
 void GP::Vivarium::read(InputStream& ioIS)
 {
-  throw Beagle_InternalExceptionM(
-    std::string("Method \"read\" of the class \"GP::Vivarium\" is not defined. ")+
-    std::string("Use the method \"readWithContext\" instead to read a GP Vivarium from a stream.")
-  );
+  std::string lMessage = "Method \"read\" of the class \"GP::Vivarium\" is not defined. ";
+  lMessage += "Use the method \"readWithContext\" instead to read a GP Vivarium from a stream.";
+  throw Beagle_InternalExceptionM(lMessage);
 }
 
 
@@ -89,9 +76,9 @@ void GP::Vivarium::read(InputStream& ioIS)
  */
 void GP::Vivarium::readWithContext(InputStream& ioIS, GP::Context& ioContext)
 {
-  ioIS.extractStartTag(std::string("Vivarium"));
+  ioIS.extractStartTag("Vivarium");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size of vivarium attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
   resize(lSizeUInt);

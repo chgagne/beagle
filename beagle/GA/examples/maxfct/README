@@ -1,0 +1,27 @@
+
+Function maximization (maxfct): A simple GA example with Open BEAGLE
+
+
+Objective:
+  Find the maximum a a given 5D function, that is (LaTeX syntax),
+  $f(x) = \frac{161.8}{(u_N^2 \sum_{k=0}^{N-1}(x_k^2 + u_k^2))}$
+  with $x = <x_0, x_1, ..., x_{N-1}>$, $u_{k+1} = x_k + u_k$, $x_k$
+  in $[-200,200]$ for all $k$, $N = 5$ and $u_0 = 10$.
+
+Representation:
+  Bit string of 125 bits, converted into 5 real numbers $x_i$
+  encoded on 25 bits each, on the domain $[-200,200]$.
+
+Fitness:
+  Value of $f(x_1,x_2,x_3,x_4,x_5)$.
+
+Getting started:
+  The binaries named 'maxfct' and 'maxfct-debug' are the generationnal version
+  of the problem, while the binaries 'maxfctss' and 'maxfctss-debug' are the
+  steady-state version. The usage of the example binaries is provided by executing
+  them with the command-line argument '-ECusage', while the detailed help is
+  provided with the command argument '-EChelp'.
+
+Enjoy!
+
+Christian Gagne (July 16, 2002)

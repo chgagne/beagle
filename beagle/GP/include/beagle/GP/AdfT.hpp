@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/AdfT.hpp
- *  \brief   Definition of the templated class GP::AdfT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/13 04:06:59 $
+ *  \file   beagle/GP/AdfT.hpp
+ *  \brief  Definition of the templated class GP::AdfT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/17 21:05:36 $
  */
 
 #ifndef Beagle_GP_AdfT_hpp
@@ -62,7 +62,6 @@ class AdfT : public Primitive {
 
 public:
 
-  // Standard Beagle Object member types
   //! GP::AdfT allocator type.
   typedef AllocatorT<AdfT<ReturnType,ArgsType>,Primitive::Alloc>
           Alloc;
@@ -81,7 +80,7 @@ public:
 
   virtual std::string getArgType(unsigned int inN) const;
   virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outDatum, GP::Context& ioContext);
+  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
 
 protected:
   std::string  mArgsPrefix;  //!< Arguments' name prefixto which is appended an index.
@@ -123,10 +122,10 @@ std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getArgType(unsigned int inN) 
 {
 #if Beagle_UseRTTI == 1
   Beagle_AssertM(inN < getNumberArguments());
-  return std::string(typeid(ArgsType).name());
+  return typeid(ArgsType).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::AdfT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
@@ -140,41 +139,42 @@ template <class ReturnType, class ArgsType>
 std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getReturnType() const
 {
 #if Beagle_UseRTTI == 1
-  return std::string(typeid(ReturnType).name());
+  return typeid(ReturnType).name();
 #else  // Beagle_UseRTTI == 1
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::AdfT");
-  return std::string("");
+  return "";
 #endif // Beagle_UseRTTI == 1
 }
 
 
 /*!
  *  \brief Execute the call to the ADF associated tree with the given parameters.
- *  \param outDatum Result of the addition.
+ *  \param outResult Result of the ADF.
  *  \param ioContext Evolutionary context.
  */
 template <class ReturnType, class ArgsType>
-void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outDatum,
-                                                    Beagle::GP::Context& ioContext)
+void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult,
+                                                    GP::Context& ioContext)
 {
-  // Some preliminary checks.
 #if Beagle_NoDebug != 1
   if(mAdfIndex >= ioContext.getSystem().getPrimitiveSuperSet().size()) {
-   std::string lMessage =
-    std::string("The ADF \"")+getName()+
-    std::string("\" has an index (")+uint2str(mAdfIndex)+
-    std::string(") that is superior or equal to the number of sets (")+
-    uint2str(ioContext.getSystem().getPrimitiveSuperSet().size())+
-    std::string(") in the primitive super set.");
+   std::string lMessage = "The ADF \"";
+   lMessage += getName();
+   lMessage += "\" has an index (";
+   lMessage += uint2str(mAdfIndex);
+   lMessage += ") that is superior or equal to the number of sets (";
+   lMessage += uint2str(ioContext.getSystem().getPrimitiveSuperSet().size());
+   lMessage += ") in the primitive super set.";
    throw ValidationException(lMessage);
   }
   if(mAdfIndex >= ioContext.getIndividual().size()) {
-   std::string lMessage =
-    std::string("The ADF \"")+getName()+
-    std::string("\" has an index (")+uint2str(mAdfIndex)+
-    std::string(") that is superior or equal to the number of trees (")+
-    uint2str(ioContext.getIndividual().size())+
-    std::string(") in the actual individual.");
+   std::string lMessage = "The ADF \"";
+   lMessage += getName();
+   lMessage += "\" has an index (";
+   lMessage += uint2str(mAdfIndex);
+   lMessage += ") that is superior or equal to the number of trees (";
+   lMessage += uint2str(ioContext.getIndividual().size());
+   lMessage += ") in the actual individual.";
    throw ValidationException(lMessage);
   }
 #endif // Beagle_NoDebug != 1
@@ -188,11 +188,12 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outDatum,
     Primitive::Handle lActualArg = lAssocPrimitSet->getPrimitiveByName(lArgName);
 #if Beagle_NoDebug != 1
     if(!lActualArg) {
-      std::string lMessage =
-        std::string("The argument named \"")+lArgName+
-        std::string("composed using the prefix given to the ADF named \"")+
-        getName()+std::string("\" does not refer to a valid primitive in the set")+
-        std::string(" of the tree associated to the ADF.");
+      std::string lMessage = "The argument named \"";
+      lMessage += lArgName;
+      lMessage += "composed using the prefix given to the ADF named \"";
+      lMessage += getName();
+      lMessage += "\" does not refer to a valid primitive in the set";
+      lMessage += " of the tree associated to the ADF.";
       throw ValidationException(lMessage);
     }
 #endif // Beagle_NoDebug != 1
@@ -209,7 +210,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outDatum,
   ioContext.setGenotypeHandle(lAssocTree);
   ioContext.setGenotypeIndex(mAdfIndex);
   ioContext.pushCallStack(0);
-  (*lAssocTree)[0].mPrimitive->execute(outDatum, ioContext);
+  (*lAssocTree)[0].mPrimitive->execute(outResult, ioContext);
   ioContext.popCallStack();
 
   // Reset everything as it was initially.

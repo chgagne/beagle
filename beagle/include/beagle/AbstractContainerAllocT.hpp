@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/AbstractContainerAllocT.hpp
- *  \brief   Definition of the class template AbstractContainerAllocT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:47:55 $
+ *  \file   beagle/AbstractContainerAllocT.hpp
+ *  \brief  Definition of the class template AbstractContainerAllocT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/03 20:50:48 $
  */
 
 #ifndef Beagle_AbstractContainerAllocT_hpp
@@ -55,16 +55,17 @@ class AbstractContainerAllocT : public BaseType {
 
 public:
 
-  // Nested standard Beagle Object types
   //! AbstractContainerAllocT allocator type.
   typedef AbstractAllocT<AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>,
                          typename BaseType::Alloc>
           Alloc;
   //! AbstractContainerAllocT handle type.
-  typedef PointerT<AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>,typename BaseType::Handle>
+  typedef PointerT<AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>,
+                   typename BaseType::Handle>
           Handle;
   //! AbstractContainerAllocT bag type.
-  typedef ContainerT<AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>,typename BaseType::Bag>
+  typedef ContainerT<AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>,
+                     typename BaseType::Bag>
           Bag;
 
   explicit AbstractContainerAllocT(typename ContainerTypeAllocType::Handle inContainerTypeAlloc=NULL);
@@ -84,11 +85,26 @@ public:
   virtual Object* clone(const Object& inOrigObj) const =0;
 
   /*!
-   *  \brief  Copy an container into another.
-   *  \param  inOrigObj Constant reference to the original container to copy.
-   *  \param  outCopyObj Reference to the container that is a copy of the original.
+   *  \brief  Allocate a new container on the heap that is a clone an existing container
+   *           and its data.
+   *  \param  inOrigContainer Constant reference to the original container to clone.
+   *  \return Pointer to the allocated container.
    */
-  virtual void    copy(Object& outCopyObj, const Object& inOrigObj) const =0;
+  virtual Container* cloneData(const Container& inOrigContainer) const =0;
+
+  /*!
+   *  \brief Copy an container into another.
+   *  \param inOrigObj Constant reference to the original container to copy.
+   *  \param outCopyObj Reference to the container that is a copy of the original.
+   */
+  virtual void copy(Object& outCopyObj, const Object& inOrigObj) const =0;
+
+  /*!
+   *  \brief Copy an container into another, with its data.
+   *  \param outCopyContainer Reference to the container that is a copy of the original.
+   *  \param inOrigContainer Constant reference to the original container to copy.
+   */
+  virtual void copyData(Container& outCopyContainer, const Container& inOrigContainer) const =0;
 
   /*!
    *  \brief Get the container type allocator.

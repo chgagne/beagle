@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/ShrinkMutationOp.hpp
- *  \brief   Definition of the class GP::ShrinkMutationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/06/12 16:47:50 $
+ *  \file   beagle/GP/ShrinkMutationOp.hpp
+ *  \brief  Definition of the class GP::ShrinkMutationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/04 19:24:26 $
  */
 
 #ifndef Beagle_GP_ShrinkMutationOp_hpp
@@ -53,7 +53,6 @@ class ShrinkMutationOp : public Beagle::MutationOp {
 
 public:
 
-  // Standard Beagle Object member types.
   //! GP::ShrinkMutationOp allocator type.
   typedef AllocatorT<ShrinkMutationOp,Beagle::MutationOp::Alloc>
           Alloc;
@@ -64,7 +63,7 @@ public:
   typedef ContainerT<ShrinkMutationOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit ShrinkMutationOp(std::string inName=std::string("GP-ShrinkMutationOp"));
+  explicit ShrinkMutationOp(std::string inName="GP-ShrinkMutationOp");
   virtual ~ShrinkMutationOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

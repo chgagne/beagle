@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/src/InitGrowOp.cpp
- *  \brief   Source code of class GP::InitGrowOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/06/12 21:09:16 $
+ *  \file   beagle/GP/src/InitGrowOp.cpp
+ *  \brief  Source code of class GP::InitGrowOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.14 $
+ *  $Date: 2002/07/17 21:05:38 $
  */
 
 #include <sstream>
@@ -73,27 +73,33 @@ unsigned int GP::InitGrowOp::initConstrainedSubTreeGrow(GP::Tree& ioTree,
     *ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
   GP::Primitive::Handle lPrimit = NULL;
   const unsigned int lNodeIndex = ioTree.size();
-  for(unsigned int lAttempt=0; lAttempt < *mNumberAttempts; lAttempt++) {
+  for(unsigned int lAttempt=0; lAttempt < mNumberAttempts->getWrappedValue(); lAttempt++) {
     if(inMinDepth > 1) {
       lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
-      if(!lPrimit) throw ValidationException(
-        std::string("There is no branch (primitive with arguments) in the ")+
-        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-      );
+      if(!lPrimit) {
+        std::string lMessage = "There is no branch (primitive with arguments) in the ";
+        lMessage += uint2str(ioContext.getGenotypeIndex());
+        lMessage += "th primitive set!";
+        throw ValidationException(lMessage);
+      }
     }
     else if(inMaxDepth == 1) {
       lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
-      if(!lPrimit) throw ValidationException(
-        std::string("There is no leaf (primitive without arguments) in the ")+
-        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-      );
+      if(!lPrimit) {
+        std::string lMessage = "There is no leaf (primitive without arguments) in the ";
+        lMessage += uint2str(ioContext.getGenotypeIndex());
+        lMessage += "th primitive set!";
+        throw ValidationException(lMessage);
+      }
     }
     else {
       lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
-      if(!lPrimit) throw ValidationException(
-        std::string("There is no primitive in the ")+
-        uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-      );
+      if(!lPrimit) {
+        std::string lMessage = "There is no primitive in the ";
+        lMessage += uint2str(ioContext.getGenotypeIndex());
+        lMessage += "th primitive set!";
+        throw ValidationException(lMessage);
+      }
     }
     lPrimit = lPrimit->giveReference(ioContext);
     ioTree.push_back(GP::Node(lPrimit, 0));
@@ -158,11 +164,12 @@ void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
   } else {
     mMaxTreeDepth = new UInt(5);
     Register::Description lDescription(
-      "Max. depth of new trees", "UInt", "5",
+      "Max. depth of new trees",
+      "UInt",
+      "5",
       "Maximum depth of the newly initialized trees."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.init.maxtreedepth"),
-                                    mMaxTreeDepth, lDescription);
+    ioSystem.getRegister().addEntry("gp.init.maxtreedepth", mMaxTreeDepth, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("gp.init.mintreedepth")) {
@@ -170,11 +177,12 @@ void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
   } else {
     mMinTreeDepth = new UInt(2);
     Register::Description lDescription(
-      "Min. depth of new trees", "UInt", "2",
+      "Min. depth of new trees",
+      "UInt",
+      "2",
       "Minimum depth of the newly initialized trees."
     );
-    ioSystem.getRegister().addEntry(std::string("gp.init.mintreedepth"),
-                                    mMinTreeDepth, lDescription);
+    ioSystem.getRegister().addEntry("gp.init.mintreedepth", mMinTreeDepth, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("gp.attempts")) {
@@ -182,7 +190,9 @@ void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
   } else {
     mNumberAttempts = new UInt(50);
     Register::Description lDescription(
-      "Number of modification attempts", "UInt", "50",
+      "Number of modification attempts",
+      "UInt",
+      "50",
       "Number of attempts to modify a tree in a genetic operation before resigning."
     );
     ioSystem.getRegister().addEntry("gp.attempts", mNumberAttempts, lDescription);
@@ -192,10 +202,13 @@ void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
     mConstrainedTree = castHandleT<Bool>(ioSystem.getRegister()["gp.constrained"]);
   } else {
     mConstrainedTree = new Bool(false);
+    std::string lLongDescrip = "Flag indicates if topologicaly constrained trees are used. ";
+    lLongDescrip += "Set this flag true when using strongly-typed GP.";
     Register::Description lDescription(
-      "Constrained tree flag", "Bool", "false",
-      std::string("Flag indicates if topologicaly constrained trees are used. ")+
-      std::string("Set this flag true when using strongly-typed GP.")
+      "Constrained tree flag",
+      "Bool",
+      "false",
+      lLongDescrip
     );
     ioSystem.getRegister().addEntry("gp.constrained", mConstrainedTree, lDescription);
   }
@@ -208,36 +221,35 @@ void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
  *  \param ioContext Evolution context.
  *  \throw Beagle::ValidationException If the min/max depths are incorrectly set.
  */
-void GP::InitGrowOp::initIndividual(Beagle::Individual& outIndividual,
-                                    Beagle::Context& ioContext)
+void GP::InitGrowOp::initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext)
 {
 #if Beagle_NoDebug == 0
-  if(mMinTreeDepth->getWrappedValue() > mMaxTreeDepth->getWrappedValue())
-    throw Beagle::ValidationException(
-      std::string("GP::InitGrowOp::initIndividual: Minimum tree depth is superior to the ")+
-      std::string("maximum tree depth. Could not initialize the individuals!")
-    );
+  if(*mMinTreeDepth > *mMaxTreeDepth) {
+    std::string lMessage = "GP::InitGrowOp::initIndividual: Minimum tree depth is superior to the ";
+    lMessage += "maximum tree depth. Could not initialize the individuals!";
+    throw Beagle::ValidationException(lMessage);
+  }
 #endif // Beagle_NoDebug == 0
   Beagle_ValidateParameterM(mMinTreeDepth->getWrappedValue()>0,"gp.init.mintreedepth",">0");
 
-  GP::Individual& lGPIndividual = castObjectT<GP::Individual&>(outIndividual);
-  GP::Context& lGPContext = castObjectT<GP::Context&>(ioContext);
-  lGPIndividual.resize(lGPContext.getSystem().getPrimitiveSuperSet().size());
-  GP::Tree::Handle lOldTreeHandle = lGPContext.getGenotypeHandle();
-  unsigned int lOldTreeIndex = lGPContext.getGenotypeIndex();
-  for(unsigned int i=0; i<lGPIndividual.size(); i++) {
-    lGPContext.setGenotypeHandle(lGPIndividual[i]);
-    lGPContext.setGenotypeIndex(i);
+  GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);
+  GP::Context& lContext = castObjectT<GP::Context&>(ioContext);
+
+  lIndividual.resize(lContext.getSystem().getPrimitiveSuperSet().size());
+  GP::Tree::Handle lOldTreeHandle = lContext.getGenotypeHandle();
+  unsigned int lOldTreeIndex = lContext.getGenotypeIndex();
+  for(unsigned int i=0; i<lIndividual.size(); i++) {
+    lContext.setGenotypeHandle(lIndividual[i]);
+    lContext.setGenotypeIndex(i);
     unsigned int lTreeDepth =
-      lGPContext.getSystem().getRandomizer().rollInteger(mMinTreeDepth->getWrappedValue(),
-                                                         mMaxTreeDepth->getWrappedValue());
+      lContext.getSystem().getRandomizer().rollInteger(mMinTreeDepth->getWrappedValue(),
+                                                       mMaxTreeDepth->getWrappedValue());
     if(mConstrainedTree->getWrappedValue())
-      initConstrainedTreeGrow(*lGPIndividual[i], mMinTreeDepth->getWrappedValue(),
-                              lTreeDepth, lGPContext);
-    else initTreeGrow(*lGPIndividual[i], mMinTreeDepth->getWrappedValue(), lTreeDepth, lGPContext);
+      initConstrainedTreeGrow(*lIndividual[i],mMinTreeDepth->getWrappedValue(),lTreeDepth,lContext);
+    else initTreeGrow(*lIndividual[i], mMinTreeDepth->getWrappedValue(), lTreeDepth, lContext);
   }
-  lGPContext.setGenotypeIndex(lOldTreeIndex);
-  lGPContext.setGenotypeHandle(lOldTreeHandle);
+  lContext.setGenotypeIndex(lOldTreeIndex);
+  lContext.setGenotypeHandle(lOldTreeHandle);
 }
 
 
@@ -261,24 +273,30 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
   GP::Primitive::Handle lPrimit = NULL;
   if(inMinDepth > 1) {
     lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
-    if(!lPrimit) throw ValidationException(
-      std::string("There is no branch (primitive with arguments) in the ")+
-      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-    );
+    if(!lPrimit) {
+      std::string lMessage = "There is no branch (primitive with arguments) in the ";
+      lMessage += uint2str(ioContext.getGenotypeIndex());
+      lMessage += "th primitive set!";
+      throw ValidationException(lMessage);
+    }
   }
   else if(inMaxDepth == 1) {
     lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
-    if(!lPrimit) throw ValidationException(
-      std::string("There is no leaf (primitive without arguments) in the ")+
-      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-    );
+    if(!lPrimit) {
+      std::string lMessage = "There is no leaf (primitive without arguments) in the ";
+      lMessage += uint2str(ioContext.getGenotypeIndex());
+      lMessage += "th primitive set!";
+      throw ValidationException(lMessage);
+    }
   }
   else {
     lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
-    if(!lPrimit) throw ValidationException(
-      std::string("There is no primitive in the ")+
-      uint2str(ioContext.getGenotypeIndex())+std::string("th primitive set!")
-    );
+    if(!lPrimit) {
+      std::string lMessage = "There is no primitive in the ";
+      lMessage += uint2str(ioContext.getGenotypeIndex());
+      lMessage += "th primitive set!";
+      throw ValidationException(lMessage);
+    }
   }
   unsigned int lNodeIndex = ioTree.size();
   ioTree.push_back(GP::Node(lPrimit->giveReference(ioContext),1));

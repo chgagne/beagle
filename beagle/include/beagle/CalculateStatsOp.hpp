@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/CalculateStatsOp.hpp
- *  \brief   Definition of the class CalculateStatsOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:56 $
+ *  \file   beagle/CalculateStatsOp.hpp
+ *  \brief  Definition of the class CalculateStatsOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/02 20:44:30 $
  */
 
 #ifndef Beagle_CalculateStatsOp_hpp
@@ -53,7 +53,6 @@ class CalculateStatsOp : public Operator {
 
 public:
 
-  // Nested standard Beagle Object types
   //! CalculateStatsOp allocator type
   typedef AllocatorT<CalculateStatsOp,Operator::Alloc>
           Alloc;
@@ -64,7 +63,7 @@ public:
   typedef ContainerT<CalculateStatsOp,Operator::Bag>
           Bag;
 
-  explicit CalculateStatsOp(std::string inName=std::string("CalculateStatsOp"));
+  explicit CalculateStatsOp(std::string inName="CalculateStatsOp");
   virtual ~CalculateStatsOp() { }
 
   virtual void operate(Deme& ioDeme, Context& ioContext);

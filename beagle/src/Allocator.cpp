@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Allocator.cpp
- *  \brief   Source code of class Allocator.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 21:09:19 $
+ *  \file   beagle/src/Allocator.cpp
+ *  \brief  Source code of class Allocator.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:54 $
  */
 
 #include "beagle/config.hpp"
@@ -38,14 +38,14 @@ using namespace Beagle;
 
 
 /*!
- *  \brief  Allocate a new Object and the heap.
- *  \return Pointer to the allocated Object.
+ *  \brief  Allocate a new object on the heap.
+ *  \return Pointer to the allocated object.
  */
 Beagle::Object* Beagle::Allocator::allocate() const
 {
 #if Beagle_NoDebug == 0
   Object* lObject = new Object;
-  if(!lObject) throw Beagle_InternalExceptionM("Out of memory");
+  if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lObject;
 #else // Beagle_NoDebug == 0
   return new Object;
@@ -54,15 +54,15 @@ Beagle::Object* Beagle::Allocator::allocate() const
 
 
 /*!
- *  \brief  Allocate a new Object on the heap that is a clone an existing object.
- *  \param  inOrigObj Constant reference to the original Object to clone.
- *  \return Pointer to the allocated Object.
+ *  \brief  Allocate a new object on the heap that is a clone of an existing object.
+ *  \param  inOrigObj Constant reference to the original object to clone.
+ *  \return Pointer to the allocated object.
  */
 Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
   Object* lObject = new Object(inOrigObj);
-  if(!lObject) throw Beagle_InternalExceptionM("Out of memory");
+  if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lObject;
 #else // Beagle_NoDebug == 0
   return new Object(inOrigObj);
@@ -71,7 +71,7 @@ Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const
 
 
 /*!
- *  \brief Copy an Object on another.
+ *  \brief Copy an object to another.
  *  \param outCopyObj Constant reference to the original object to copy.
  *  \param inOrigObj  Reference to the object that is a copy of the original.
  */

@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<!-- C++Builder XML Project -->
+<PROJECT>
+  <MACROS>
+    <VERSION value="BCB.05.03"/>
+    <PROJECT value="..\beagle\GP\lib\beagle_GP_debug.lib"/>
+    <OBJFILES value="..\beagle\GP\.objdbg\And.obj ..\beagle\GP\.objdbg\Cos.obj 
+      ..\beagle\GP\.objdbg\CrossoverOp.obj ..\beagle\GP\.objdbg\Deme.obj 
+      ..\beagle\GP\.objdbg\EphemeralDouble.obj 
+      ..\beagle\GP\.objdbg\EvaluationOp.obj ..\beagle\GP\.objdbg\Exp.obj 
+      ..\beagle\GP\.objdbg\GenerationalEvolver.obj 
+      ..\beagle\GP\.objdbg\Individual.obj ..\beagle\GP\.objdbg\InitFullOp.obj 
+      ..\beagle\GP\.objdbg\InitGrowOp.obj ..\beagle\GP\.objdbg\InitHalfOp.obj 
+      ..\beagle\GP\.objdbg\KozaFitness.obj ..\beagle\GP\.objdbg\Log.obj 
+      ..\beagle\GP\.objdbg\MaxHitsTermOp.obj ..\beagle\GP\.objdbg\Nand.obj 
+      ..\beagle\GP\.objdbg\Nor.obj ..\beagle\GP\.objdbg\Not.obj 
+      ..\beagle\GP\.objdbg\Or.obj ..\beagle\GP\.objdbg\Primitive.obj 
+      ..\beagle\GP\.objdbg\PrimitiveSet.obj 
+      ..\beagle\GP\.objdbg\PrimitiveSuperSet.obj 
+      ..\beagle\GP\.objdbg\ReadMilestoneOp.obj 
+      ..\beagle\GP\.objdbg\ShrinkMutationOp.obj ..\beagle\GP\.objdbg\Sin.obj 
+      ..\beagle\GP\.objdbg\StandardMutationOp.obj 
+      ..\beagle\GP\.objdbg\SteadyStateEvolver.obj 
+      ..\beagle\GP\.objdbg\SwapMutationOp.obj ..\beagle\GP\.objdbg\System.obj 
+      ..\beagle\GP\.objdbg\Tree.obj ..\beagle\GP\.objdbg\Vivarium.obj 
+      ..\beagle\GP\.objdbg\Xor.obj"/>
+    <RESFILES value=""/>
+    <DEFFILE value=""/>
+    <RESDEPEN value="$(RESFILES)"/>
+    <LIBFILES value=""/>
+    <LIBRARIES value=""/>
+    <PACKAGES value=""/>
+    <PATHCPP value=".;..\beagle\GP\src"/>
+    <PATHPAS value=".;"/>
+    <PATHRC value=".;"/>
+    <PATHASM value=".;"/>
+    <LINKER value="TLib"/>
+    <USERDEFINES value="_DEBUG;Beagle_NoDebug=0;Beagle_UseRTTI=1;Beagle_UseGCCEXT=0;Beagle_UseSGISTL=0;Beagle_Version=&quot;1.0.0-debug&quot;"/>
+    <SYSDEFINES value="_RTLDLL;NO_STRICT"/>
+    <MAINSOURCE value="beagle_GP_debug.bpf"/>
+    <INCLUDEPATH value="..\beagle\GP\src;..\beagle\GP\include;..\beagle\include;$(BCB)\include;$(BCB)\include\vcl"/>
+    <LIBPATH value="..\beagle\GP\src;..\beagle\lib;$(BCB)\lib\obj;$(BCB)\lib"/>
+    <WARNINGS value="-w-rch -w-par -w-8027 -w-8026 -w-ccc"/>
+    <LISTFILE value=""/>
+  </MACROS>
+  <OPTIONS>
+    <CFLAG1 value="-Od -Vx -Ve -X- -r- -a8 -b- -k -y -v -vi- -c -tW -tWM"/>
+    <PFLAGS value="-N2..\beagle\GP\.objdbg -N0..\beagle\GP\.objdbg -$YD -$W -$O- -v -JPHNE -M"/>
+    <AFLAGS value="/mx /w2 /zd"/>
+    <LFLAGS value="/P4096"/>
+  </OPTIONS>
+  <LINKER>
+    <ALLOBJ value="$(OBJFILES)"/>
+    <ALLLIB value=""/>
+  </LINKER>
+  <IDEOPTIONS>
+[Version Info]
+IncludeVerInfo=0
+AutoIncBuild=0
+MajorVer=1
+MinorVer=0
+Release=0
+Build=0
+Debug=0
+PreRelease=0
+Special=0
+Private=0
+DLL=0
+Locale=3084
+CodePage=1252
+
+[Version Info Keys]
+CompanyName=
+FileDescription=
+FileVersion=1.0.0.0
+InternalName=
+LegalCopyright=
+LegalTrademarks=
+OriginalFilename=
+ProductName=
+ProductVersion=1.0.0.0
+Comments=
+
+[HistoryLists\hlIncludePath]
+Count=3
+Item0=..\beagle\GP\src;..\beagle\GP\include;..\beagle\include;$(BCB)\include;$(BCB)\include\vcl
+Item1=..\beagle\GP\include;..\beagle\include;$(BCB)\include;$(BCB)\include\vcl
+Item2=$(BCB)\include;$(BCB)\include\vcl
+
+[HistoryLists\hlLibraryPath]
+Count=3
+Item0=..\beagle\GP\src;..\beagle\lib;$(BCB)\lib\obj;$(BCB)\lib
+Item1=..\beagle\lib;$(BCB)\lib\obj;$(BCB)\lib
+Item2=$(BCB)\lib\obj;$(BCB)\lib
+
+[HistoryLists\hlDebugSourcePath]
+Count=1
+Item0=$(BCB)\source\vcl
+
+[HistoryLists\hlConditionals]
+Count=2
+Item0=_DEBUG;Beagle_NoDebug=0;Beagle_UseRTTI=1;Beagle_UseGCCEXT=0;Beagle_UseSGISTL=0;Beagle_Version=&quot;1.0.0-debug&quot;
+Item1=_DEBUG
+
+[HistoryLists\hlIntOutputDir]
+Count=1
+Item0=..\beagle\GP\.objdbg
+
+[HistoryLists\hlFinalOutputDir]
+Count=2
+Item0=..\beagle\GP\lib\
+Item1=..\beagle\GP\lib
+
+[HistoryLists\hlTlibPageSize]
+Count=2
+Item0=0x1000
+Item1=0x0010
+
+[Debugging]
+DebugSourceDirs=$(BCB)\source\vcl
+
+[Parameters]
+RunParams=
+HostApplication=
+RemoteHost=
+RemotePath=
+RemoteDebug=0
+
+[Compiler]
+ShowInfoMsgs=0
+LinkDebugVcl=0
+LinkCGLIB=0
+
+[Language]
+ActiveLang=
+ProjectLang=
+RootDir=
+  </IDEOPTIONS>
+</PROJECT>

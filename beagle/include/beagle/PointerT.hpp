@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/PointerT.hpp
- *  \brief   Definition of class template PointerT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/PointerT.hpp
+ *  \brief  Definition of class template PointerT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/18 15:26:44 $
  */
 
 #ifndef Beagle_PointerT_hpp
@@ -61,7 +61,6 @@ public:
     BaseType(inObjPtr)
   { }
 
-
   /*!
    *  \brief Copy construct a smart pointer.
    *  \param inPointerT  Smart pointer to copy.
@@ -86,7 +85,6 @@ public:
     return *this;
   }
 
-
   /*!
    *  \brief Affect the actual pointer to another smart pointer.
    *  \param inPointerT Smart pointer to copy.
@@ -98,7 +96,6 @@ public:
     return *this;
   }
 
-
   /*!
    *  \brief Get reference the T-type object pointed.
    *  \return Reference to the T-type object pointed.
@@ -108,7 +105,6 @@ public:
   {
     return static_cast<T&>(Beagle::Pointer::operator*());
   }
-
 
   /*!
    *  \brief Get constant reference the T-type object pointed.
@@ -120,7 +116,6 @@ public:
     return static_cast<const T&>(Beagle::Pointer::operator*());
   }
 
-
   /*!
    *  \brief Get reference the T-type object pointed.
    *  \return Pointer to the T-type object pointed.
@@ -130,7 +125,6 @@ public:
   {
     return static_cast<T*>(Beagle::Pointer::operator->());
   }
-
 
   /*!
    *  \brief Get constant reference the T-type object pointed.
@@ -142,7 +136,6 @@ public:
     return static_cast<const T*>(Beagle::Pointer::operator->());
   }
 
-
   /*!
    *  \brief Compare a smart pointer to a T-type object pointer.
    *  \param inObjPtr Object pointer to compare.
@@ -152,7 +145,6 @@ public:
   {
     return Beagle::Pointer::operator==(inObjPtr);
   }
-
 
   /*!
    *  \brief  Compare two T-type smart pointers.
@@ -164,7 +156,6 @@ public:
     return Beagle::Pointer::operator==(inPointerT);
   }
 
-
   /*!
    *  \brief Compare a T-type smart pointer to an T-type object pointer.
    *  \param inObjPtr Object pointer to compare.
@@ -174,7 +165,6 @@ public:
   {
     return Beagle::Pointer::operator!=(inObjPtr);
   }
-
 
   /*!
    *  \brief Compare two T-type smart pointers.
@@ -186,7 +176,6 @@ public:
     return Beagle::Pointer::operator!=(inPointerT);
   }
 
-
   /*!
    *  \brief  Return T-type pointer to the referenced object.
    *  \return C++ pointer to the T-type object.
@@ -195,7 +184,6 @@ public:
   {
     return static_cast<T*>(Beagle::Pointer::getPointer());
   }
-
 
   /*!
    *  \brief  Return constant T-type pointer to the referenced object.

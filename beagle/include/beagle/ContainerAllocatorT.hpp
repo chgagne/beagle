@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/ContainerAllocatorT.hpp
- *  \brief   Definition of the class template ContainerAllocatorT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/ContainerAllocatorT.hpp
+ *  \brief  Definition of the class template ContainerAllocatorT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/04 19:24:30 $
  */
 
 #ifndef Beagle_ContainerAllocatorT_hpp
@@ -39,6 +39,8 @@
 #include "beagle/AllocatorT.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
+#include "beagle/ContainerAllocator.hpp"
+#include "beagle/BadCastException.hpp"
 
 
 namespace Beagle {
@@ -54,7 +56,6 @@ class ContainerAllocatorT : public BaseType {
 
 public:
 
-  // Nested standard Beagle Object types
   //! ContainerAllocatorT allocator type.
   typedef AllocatorT<ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>,typename BaseType::Alloc>
           Alloc;
@@ -68,9 +69,11 @@ public:
   explicit ContainerAllocatorT(typename ContainerTypeAllocType::Handle inContainerTypeAlloc=NULL);
   virtual ~ContainerAllocatorT() { }
 
-  virtual Object* allocate() const;
-  virtual Object* clone(const Object& inOrigObj) const;
-  virtual void    copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual Object*    allocate() const;
+  virtual Object*    clone(const Object& inOrigObj) const;
+  virtual Container* cloneData(const Container& inOrigContainer) const;
+  virtual void       copy(Object& outCopyObj, const Object& inOrigObj) const;
+  virtual void       copyData(Container& outCopyContainer, const Container& inOrigContainer) const;
 
   /*!
    *  \brief Get the container type allocator.
@@ -125,7 +128,7 @@ Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::
 {
 #if Beagle_NoDebug == 0
   T* lT = new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
-  if(!lT) throw Beagle_InternalExceptionM("Out of memory");
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // Beagle_NoDebug == 0
   return new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
@@ -138,17 +141,47 @@ Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::
  *  \param  inOrigObj Constant reference to the original container object to clone.
  *  \return Pointer to the allocated container.
  *  \throw  InternalException When the program goes out of memory.
+ *  \throw  BadCastException If the type of the parameter is not as specified.
  */
 template <class T, class BaseType, class ContainerTypeAllocType>
 Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
 #if Beagle_NoDebug == 0
-  T* lT = new T(castObjectT<const T&>(inOrigObj));
-  if(!lT) throw Beagle_InternalExceptionM("Out of memory");
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
+  T* lT = new T(lOrigT);
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
 #else // Beagle_NoDebug == 0
-  return new T(castObjectT<const T&>(inOrigObj));
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
+  return new T(lOrigT);
+#endif // Beagle_NoDebug == 0
+}
+
+
+/*!
+ *  \brief  Allocate a new container on the heap that is a clone an existing object with a copy
+ *           of the data contained.
+ *  \param  inOrigObj Constant reference to the original container object to clone.
+ *  \return Pointer to the allocated container.
+ *  \throw  InternalException When the program goes out of memory.
+ *  \throw  BadCastException If the type of the parameter is not as specified.
+ */
+template <class T, class BaseType, class ContainerTypeAllocType>
+Beagle::Container* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::cloneData(
+  const Beagle::Container& inOrigContainer) const
+{
+#if Beagle_NoDebug == 0
+  const T& lOrigT = castObjectT<const T&>(inOrigContainer);
+  T* lT = new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
+  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
+  lT->copyData(lOrigT);
+  return lT;
+#else // Beagle_NoDebug == 0
+  const T& lOrigT = castObjectT<const T&>(inOrigContainer);
+  T* lT = new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
+  lT->copyData(lOrigT);
+  return lT;
 #endif // Beagle_NoDebug == 0
 }
 
@@ -157,6 +190,7 @@ Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::
  *  \brief Copy a container into another.
  *  \param outCopyObj Constant reference to the original container to copy.
  *  \param inOrigObj  Reference to the container that is a copy of the original.
+ *  \throw BadCastException If the type of the parameter is not as specified.
  */
 template <class T, class BaseType, class ContainerTypeAllocType>
 void Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copy(
@@ -165,6 +199,22 @@ void Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copy(
   T& lCopyT = castObjectT<T&>(outCopyObj);
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
+}
+
+
+/*!
+ *  \brief Copy a container into another with all the data contained.
+ *  \param outCopyObj Constant reference to the original container to copy.
+ *  \param inOrigObj  Reference to the container that is a copy of the original.
+ *  \throw BadCastException If the type of the parameter is not as specified.
+ */
+template <class T, class BaseType, class ContainerTypeAllocType>
+void Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copyData(
+  Beagle::Container& outCopyObj, const Beagle::Container& inOrigObj) const
+{
+  T& lCopyT = castObjectT<T&>(outCopyObj);
+  const T& lOrigT = castObjectT<const T&>(inOrigObj);
+  lCopyT.copyData(lOrigT);
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/RandomizerNR.cpp
- *  \brief   Source code of class RandomizerNR.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:22 $
+ *  \file   beagle/src/RandomizerNR.cpp
+ *  \brief  Source code of class RandomizerNR.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/18 02:52:31 $
  */
 
 #include <ctime>
@@ -72,20 +72,20 @@ void RandomizerNR::initRandomizer(long inSeed)
  */
 void RandomizerNR::read(InputStream& ioIS)
 {
-  ioIS.extractStartTag(std::string("Randomizer"));
+  ioIS.extractStartTag("Randomizer");
   std::string lTypeStr;
-  bool lTypePresent = ioIS.extractAttribute(std::string("type"), lTypeStr);
+  bool lTypePresent = ioIS.extractAttribute("type", lTypeStr);
   if(!lTypePresent) throw Beagle_IOExceptionM(ioIS,"Type of randomizer attribute is not present!");
-  if(lTypeStr != std::string("NR")) throw Beagle_IOExceptionM(ioIS,"Type of randomizer is not NR!");
-  ioIS.extractStartTag(std::string("IY"));
+  if(lTypeStr != "NR") throw Beagle_IOExceptionM(ioIS,"Type of randomizer is not NR!");
+  ioIS.extractStartTag("IY");
   ioIS >> mIY;
   ioIS.extractEndTag();
-  ioIS.extractStartTag(std::string("IDUM"));
+  ioIS.extractStartTag("IDUM");
   ioIS >> mIDUM;
   ioIS.extractEndTag();
-  ioIS.extractStartTag(std::string("IV"));
+  ioIS.extractStartTag("IV");
   std::string lSizeStr;
-  bool lSizePresent = ioIS.extractAttribute(std::string("size"), lSizeStr);
+  bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
   if(!lSizePresent) throw Beagle_IOExceptionM(ioIS,"Size attribute IV attribute is not present!");
   unsigned int lSizeUInt = str2uint(lSizeStr);
   if(lSizeUInt != Beagle_NTAB) throw Beagle_IOExceptionM(ioIS,"Bad size of IV attribute!");
@@ -124,19 +124,19 @@ double RandomizerNR::rollUniform(double inLower, double inUpper)
  */
 void RandomizerNR::write(OutputStream& ioOS) const
 {
-  ioOS.insertStartTag(std::string("Randomizer"));
-  ioOS.insertAttribute(std::string("type"),std::string("NR"));
-  ioOS.insertStartTag(std::string("Seed"));
+  ioOS.insertStartTag("Randomizer");
+  ioOS.insertAttribute("type","NR");
+  ioOS.insertStartTag("Seed");
   ioOS << *mSeed;
   ioOS.insertEndTag();
-  ioOS.insertStartTag(std::string("IY"));
+  ioOS.insertStartTag("IY");
   ioOS << mIY;
   ioOS.insertEndTag();
-  ioOS.insertStartTag(std::string("IDUM"));
+  ioOS.insertStartTag("IDUM");
   ioOS << mIDUM;
   ioOS.insertEndTag();
-  ioOS.insertStartTag(std::string("IV"));
-  ioOS.insertAttribute(std::string("size"),std::string(uint2str(Beagle_NTAB)));
+  ioOS.insertStartTag("IV");
+  ioOS.insertAttribute("size",uint2str(Beagle_NTAB));
   for(unsigned int i=0; i<Beagle_NTAB-1; i++) ioOS << mIV[i] << " ";
   ioOS << mIV[Beagle_NTAB-1];
   ioOS.insertEndTag();

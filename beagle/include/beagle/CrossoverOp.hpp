@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/CrossoverOp.hpp
- *  \brief   Definition of the class CrossoverOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/CrossoverOp.hpp
+ *  \brief  Definition of the class CrossoverOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/02 20:44:31 $
  */
 
 #ifndef Beagle_CrossoverOp_hpp
@@ -51,7 +51,6 @@ class CrossoverOp : public Operator {
 
 public:
 
-  // Standard Beagle Object member types
   //! CrossoverOp allocator type.
   typedef AbstractAllocT<CrossoverOp,Operator::Alloc>
           Alloc;
@@ -62,8 +61,8 @@ public:
   typedef ContainerT<CrossoverOp,Operator::Bag>
           Bag;
 
-  explicit CrossoverOp(std::string inName=std::string("CrossoverOp"));
-  virtual ~CrossoverOp() { }  //!< \brief Destructor.
+  explicit CrossoverOp(std::string inName="CrossoverOp");
+  virtual ~CrossoverOp() { }
 
   /*!
    *  \brief Return the mating probability of the operator.

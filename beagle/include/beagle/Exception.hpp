@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Exception.hpp
- *  \brief   Definition of class Exception.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:58 $
+ *  \file   beagle/Exception.hpp
+ *  \brief  Definition of class Exception.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.7 $
+ *  $Date: 2002/07/03 20:50:50 $
  */
 
 #ifndef Beagle_Exception_hpp
@@ -40,6 +40,7 @@
 
 namespace Beagle {
 
+// Forward declarations
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
@@ -51,7 +52,6 @@ class Exception : public Object, public std::exception {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Exception allocator type.
   typedef AbstractAllocT<Exception,Object::Alloc>
           Alloc;
@@ -62,7 +62,7 @@ public:
   typedef ContainerT<Exception,Object::Bag>
           Bag;
 
-  explicit Exception(std::string inMessage=std::string(""));
+  explicit Exception(std::string inMessage="");
   virtual ~Exception() throw() { }
 
   /*!

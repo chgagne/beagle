@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Individual.hpp
- *  \brief   Definition of the class Individual.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:58 $
+ *  \file   beagle/Individual.hpp
+ *  \brief  Definition of the class Individual.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/03 20:50:51 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -49,7 +49,6 @@ namespace Beagle {
 // Forward declaration.
 class IndividualAlloc;
 
-
 /*!
  *  \brief An individual inherits from a container of genotypes and has a fitness member.
  */
@@ -57,7 +56,6 @@ class Individual : public Genotype::Bag {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Individual allocator type.
   typedef IndividualAlloc
           Alloc;
@@ -71,10 +69,6 @@ public:
   explicit Individual(Fitness::Alloc::Handle  inFitnessAlloc,
                       Genotype::Alloc::Handle inGenotypeAlloc=NULL,
                       unsigned int inN=0);
-  explicit Individual(Fitness::Alloc::Handle  inFitnessAlloc,
-                      Genotype::Alloc::Handle inGenotypeAlloc,
-                      unsigned int inN,
-                      const Genotype& inModel);
            Individual(const Individual& inRightIndividual);
   virtual ~Individual() { }
 
@@ -134,8 +128,9 @@ public:
     mFitnessAlloc = inFitnessAlloc;
   }
 
+  virtual void copyData(const Container& inOrigContainer);
   virtual bool isEqual(const Object& inRightObj) const;
-  virtual bool isIdentical(const Individual& inRightIndiv) const;
+  virtual bool isIdentical(const Individual& inRightIndividual) const;
   virtual bool isLess(const Object& inRightObj) const;
   virtual void read(InputStream& ioIS);
   virtual void write(OutputStream& ioOS) const;
@@ -145,7 +140,7 @@ protected:
   Fitness::Handle        mFitness;       //!< Fitness value of the current individual.
 
 public:
-  Individual();  //!< Prohibited constructor!
+  Individual();
 
 };
 

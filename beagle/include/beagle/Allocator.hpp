@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Allocator.hpp
- *  \brief   Definition of abstract class Allocator.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:47:56 $
+ *  \file   beagle/Allocator.hpp
+ *  \brief  Definition of abstract class Allocator.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/06/20 20:49:51 $
  */
 
 #ifndef Beagle_Allocator_hpp
@@ -43,13 +43,12 @@ template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
 
 /*!
- *  \brief Basic Beagle allocator abstract class.
+ *  \brief Basic Beagle allocator class.
  */
 class Allocator : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Allocator allocator type.
   typedef AbstractAllocT<Allocator,Object::Alloc>
           Alloc;

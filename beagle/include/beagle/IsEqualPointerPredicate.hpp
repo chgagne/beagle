@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/IsEqualPointerPredicate.hpp
- *  \brief   Definition of class IsEqualPointerPredicate.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:59 $
+ *  \file   beagle/IsEqualPointerPredicate.hpp
+ *  \brief  Definition of class IsEqualPointerPredicate.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/03 20:50:52 $
  */
 
 #ifndef Beagle_IsEqualPointerPredicate_hpp
@@ -41,8 +41,8 @@ namespace Beagle {
 /*!
  *  \brief Binary predicate functor that test if two pointed Objects are equals.
  *
- *  The IsEqualPointerPredicate is compliant with the STL
- *  <A HREF="http://www.sgi.com/tech/stl/BinaryPredicate.html">BinaryPredicate</A> functor.
+ *  The IsEqualPointerPredicate is compliant with the STL BinaryPredicate functor.
+ *  See http://www.sgi.com/tech/stl/BinaryPredicate.html
  */
 class IsEqualPointerPredicate {
 

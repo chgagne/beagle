@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/ContainerT.hpp
- *  \brief   Definition of template ContainerT.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/ContainerT.hpp
+ *  \brief  Definition of template ContainerT.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:49 $
  */
 
 #ifndef Beagle_ContainerT_hpp
@@ -46,26 +46,24 @@ namespace Beagle {
 template <class T, class BaseType, class ContainerTypeAllocType> class ContainerAllocatorT;
 
 /*!
- *  A container have a type allocator handle used to allocate the object contained.
- *  If the type allocator is NULL, the container is an heterogeneous vector of objects.
- *  If the type allocator refer to an allocator instance, the container is said to be typed.
- *  When the container is type, it contains one type of objects, and the resizing of the container
- *  allocate new objects. But note that the uniformity of the container is not insured if mutating
- *  methods of the inheriting std::vector are used on the container (such push_back and insert) in
- *  such way that the content of the container is modified. The user should always use the method
- *  resize to modify the size (to enlarge or shrink it) of a typed container. The user should also
- *  never insert of modify handles of the typed container unless he really knows what he's doing.
- *
  *  \brief Templated class defining a T-type uniform bag, inheriting from BaseType uniform bag.
  *  \param T Type of the values contained.
  *  \param BaseType Base type from which the actual uniform bag type is derived.
+ *
+ *  Containers can have a type allocator for managing new elements.
+ *  If this allocator is NULL, then the container is heterogeneous. It can contain any type
+ *  of object. Otherwise, the container is said to be typed, and resizing will allocate
+ *  new objects of the specified type. Note however, that the uniformity of the container is not
+ *  insured for mutating methods inherited from std::vector (e.g. push_back and insert). The user
+ *  should restrain to method resize to modify (enlarge or reduce) the size of a typed container.
+ *  The user should also never insert of modify handles of the typed container unless he really
+ *  knows what he's doing.
  */
 template <class T, class BaseType>
 class ContainerT : public BaseType {
 
 public:
 
-  // Nested standard Beagle Object types
   //! ContainerT allocator type.
   typedef ContainerAllocatorT<ContainerT<T,BaseType>,typename BaseType::Alloc,typename T::Alloc>
           Alloc;
@@ -81,8 +79,8 @@ public:
   virtual ~ContainerT() { }
 
   /*!
-   *  \brief Access to a constant handle to the Nth element of the ContainerT.
-   *  \param inN Indice of the constant handle (T::Handle) to get.
+   *  \brief  Access to a constant handle to the Nth element of the ContainerT.
+   *  \param  inN Indice of the constant handle (T::Handle) to get.
    *  \return Constant handle (T::Handle) at the indice N.
    */
   inline const typename T::Handle& operator[](unsigned int inN) const
@@ -92,8 +90,8 @@ public:
   }
 
   /*!
-   *  \brief Acces to an handle the Nth element of the ContainerT.
-   *  \param inN Indice of the handle (T::Handle) to get.
+   *  \brief  Acces to an handle the Nth element of the ContainerT.
+   *  \param  inN Indice of the handle (T::Handle) to get.
    *  \return Pointer (T::Handle) at the indice N.
    */
   inline typename T::Handle& operator[](unsigned int inN)
@@ -103,7 +101,7 @@ public:
   }
 
   /*!
-   *  \brief Get the allocator of the instance contained in to container.
+   *  \brief  Get the allocator of the instance contained in the container.
    *  \return An handle to the type allocator.
    */
   inline const typename T::Alloc::Handle getTypeAlloc() const
@@ -112,7 +110,7 @@ public:
   }
 
   /*!
-   *  \brief Get the allocator of the instance contained in to container.
+   *  \brief Get the allocator of the instance contained in the container.
    *  \return An handle to the type allocator.
    */
   inline typename T::Alloc::Handle getTypeAlloc()
@@ -150,8 +148,7 @@ public:
  *  \param inN Initial size of the container.
  */
 template <class T, class BaseType>
-Beagle::ContainerT<T,BaseType>::ContainerT(typename T::Alloc::Handle inTypeAlloc,
-                                           unsigned int inN) :
+Beagle::ContainerT<T,BaseType>::ContainerT(typename T::Alloc::Handle inTypeAlloc, unsigned int inN) :
   BaseType(inTypeAlloc, inN)
 { }
 

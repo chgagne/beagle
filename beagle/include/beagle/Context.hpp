@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Context.hpp
- *  \brief   Definition of the class Context.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2002/06/12 16:47:57 $
+ *  \file   beagle/Context.hpp
+ *  \brief  Definition of the class Context.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.9 $
+ *  $Date: 2002/07/02 20:44:31 $
  */
 
 #ifndef Beagle_Context_hpp
@@ -53,7 +53,6 @@ class Context : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Context allocator type.
   typedef AllocatorT<Context,Object::Alloc>
           Alloc;

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/RandomRingMigrationOp.hpp
- *  \brief   Definition of the class RandomRingMigrationOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:48:02 $
+ *  \file   beagle/RandomRingMigrationOp.hpp
+ *  \brief  Definition of the class RandomRingMigrationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/02 20:44:34 $
  */
 
 #ifndef Beagle_RandomRingMigrationOp_hpp
@@ -49,7 +49,6 @@ class RandomRingMigrationOp : public MigrationOp {
 
 public:
 
-  // Nested standard Beagle Object types
   //! RandomRingMigrationOp allocator type
   typedef AllocatorT<RandomRingMigrationOp,MigrationOp::Alloc>
           Alloc;
@@ -60,7 +59,7 @@ public:
   typedef ContainerT<RandomRingMigrationOp,MigrationOp::Bag>
           Bag;
 
-  explicit RandomRingMigrationOp(std::string inName=std::string("RandomRingMigrationOp"));
+  explicit RandomRingMigrationOp(std::string inName="RandomRingMigrationOp");
   virtual ~RandomRingMigrationOp() { }
 
   virtual void migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants);

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/Operator.hpp
- *  \brief   Definition of the class Operator.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2002/06/12 16:48:01 $
+ *  \file   beagle/Operator.hpp
+ *  \brief  Definition of the class Operator.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/03 20:50:53 $
  */
 
 #ifndef Beagle_Operator_hpp
@@ -58,7 +58,6 @@ class Operator : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! Operator allocator type.
   typedef AbstractAllocT<Operator,Object::Alloc>
           Alloc;
@@ -69,7 +68,7 @@ public:
   typedef ContainerT<Operator,Object::Bag>
           Bag;
 
-  explicit Operator(std::string inName=std::string("Unamed"));
+  explicit Operator(std::string inName="Unnamed");
   virtual ~Operator() { }
 
   /*!

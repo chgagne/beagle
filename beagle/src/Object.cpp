@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/src/Object.cpp
- *  \brief   Source code of class Object.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 21:09:21 $
+ *  \file   beagle/src/Object.cpp
+ *  \brief  Source code of class Object.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/18 02:52:30 $
  */
 
 #include <sstream>
@@ -38,7 +38,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of an Object.
+ *  \brief Default constructor.
  */
 Object::Object() :
   mRefCounter(0)
@@ -46,8 +46,8 @@ Object::Object() :
 
 
 /*!
- *  \brief Copy constructor of an Object.
- *  \param inOriginal Object to use to construct the new Object.
+ *  \brief Copy constructor.
+ *  \param inOriginal Object to copy.
  */
 Object::Object(const Object& inOriginal) :
   mRefCounter(0)
@@ -55,17 +55,18 @@ Object::Object(const Object& inOriginal) :
 
 
 /*!
- *  \brief Destructor of an Object.
- *  \throw Beagle::ObjectException If the reference counter is not equal to zero.
+ *  \brief Destructor.
+ *  \throw Beagle::ObjectException If reference counter is not equal to zero.
  */
 Object::~Object()
 {
 #if Beagle_NoDebug == 0
-  if(mRefCounter != 0) throw
-    Beagle_InternalExceptionM(
-      std::string("Reference counter of actual object is non-zero (value: ") +
-      int2str(mRefCounter) + std::string(")")
-    );
+  if(mRefCounter != 0) {
+    std::string lMessage = "Reference counter of actual object is non-zero (value: ";
+    lMessage += int2str(mRefCounter);
+    lMessage += ")";
+    throw Beagle_InternalExceptionM(lMessage);
+  }
 #endif  // Beagle_NoDebug
 }
 
@@ -85,7 +86,7 @@ Object& Object::operator=(const Object& inOriginal)
  *  \brief  Test if an object is equal to another.
  *  \param  inRightObj Object to be compare to.
  *  \return True if actual object is equal to right object, false if not.
- *  \throw  Beagle::ObjectException If the method is not overdefined is a subclass.
+ *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
  */
 bool Object::isEqual(const Object& inRightObj) const
 {
@@ -98,7 +99,7 @@ bool Object::isEqual(const Object& inRightObj) const
  *  \brief  Test if an object is less than another.
  *  \param  inRightObj Object to be compare to.
  *  \return True if actual object is less than right object, false if not.
- *  \throw  Beagle::ObjectException If the method is not overdefined is a subclass.
+ *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
  */
 bool Object::isLess(const Object& inRightObj) const
 {
@@ -108,10 +109,14 @@ bool Object::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Extract an Object from a Beagle input stream.
+ *  \brief Extract Object from a Beagle input stream.
  *  \param ioIS Input stream to read the object from.
+ *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
  */
-void Object::read(InputStream& ioIS) { }
+void Object::read(InputStream& ioIS)
+{
+	throw Beagle_UndefinedMethodInternalExceptionM("read","Object");
+}
 
 
 /*!
@@ -131,16 +136,20 @@ std::string Object::serialize() const
 /*!
  *  \brief Insert an Object into a Beagle output stream.
  *  \param ioOS Output stream to write the object into.
+ *  \throw  Beagle::ObjectException If the method is not overdefined in a subclass.
  */
-void Object::write(OutputStream& ioOS) const { }
+void Object::write(OutputStream& ioOS) const
+{
+  throw Beagle_UndefinedMethodInternalExceptionM("write","Object");
+}
 
 
 /*!
- *  \brief  Extract an Object from a standard C++ input stream.
- *  \param  ioIS      Standard C++ input stream to read the Object from.
+ *  \brief  Extract Object from standard C++ input stream.
+ *  \param  ioIS      Standard C++ input stream.
  *  \param  outObject Object read from the stream.
  *  \return Reference to the C++ input stream.
- *  \throw  Beagle::IOException If the format is invalid.
+ *  \throw  Beagle::IOException If format is invalid.
  */
 std::istream& operator>>(std::istream& ioIS, Beagle::Object& outObject)
 {
@@ -152,8 +161,8 @@ std::istream& operator>>(std::istream& ioIS, Beagle::Object& outObject)
 
 
 /*!
- *  \brief  Insert an Object into a standard C++ output stream.
- *  \param  ioOS      Standard C++ output stream to write the Object into.
+ *  \brief  Insert Object into standard C++ output stream.
+ *  \param  ioOS      Standard C++ output stream.
  *  \param  inObject  Object written into the stream.
  *  \return Reference to the C++ output stream.
  */

@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GA/src/Deme.cpp
- *  \brief   Source code of class GA::Deme.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 21:09:14 $
+ *  \file   beagle/GA/src/Deme.cpp
+ *  \brief  Source code of class GA::Deme.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.5 $
+ *  $Date: 2002/07/02 20:44:20 $
  */
 
 #include "beagle/GA/Deme.hpp"
@@ -46,10 +46,10 @@ GA::Deme::Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN
  *  \brief Contruct a deme.
  *  \param inIndividualAlloc Handle to the allocator of individuals.
  *  \param inN Size of deme.
- *  \param inModel Model to use to construct the deme,
+ *  \param inGenStatsAlloc Generations stats allocator.
  */
-GA::Deme::Deme(GA::Individual::Alloc::Handle inIndividualAlloc,
-               unsigned int inN, const GA::Individual& inModel) :
-  Beagle::Deme(inIndividualAlloc,inN,inModel)
+GA::Deme::Deme(GA::Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
+               GenerationStats::Alloc::Handle inGenStatsAlloc) :
+  Beagle::Deme(inIndividualAlloc,inN,inGenStatsAlloc)
 { }
 

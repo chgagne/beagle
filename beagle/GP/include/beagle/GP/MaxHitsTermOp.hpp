@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/GP/MaxHitsTermOp.hpp
- *  \brief   Definition of the type MaxHitsTermOp.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2002/06/12 16:47:49 $
+ *  \file   beagle/GP/MaxHitsTermOp.hpp
+ *  \brief  Definition of the type MaxHitsTermOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.6 $
+ *  $Date: 2002/07/04 19:24:25 $
  */
 
 #ifndef Beagle_GP_MaxHitsTermOp_hpp
@@ -49,15 +49,15 @@ namespace Beagle {
 namespace GP {
 
 /*!
+ *  \brief Maximum number of hits and generation termination operator.
+ *
  *  Stop the evolution at after a given number of generations, or when the number of hits
  *  reach the maximum value.
- *  \brief Maximum number of hits and generation termination operator.
  */
 class MaxHitsTermOp : public MaxGenerationTermOp {
 
 public:
 
-  // Nested standard Beagle Object types
   //! MaxHitsTermOp allocator type.
   typedef AllocatorT<MaxHitsTermOp,MaxGenerationTermOp::Alloc>
           Alloc;
@@ -68,8 +68,7 @@ public:
   typedef ContainerT<MaxHitsTermOp,MaxGenerationTermOp::Bag>
           Bag;
 
-  explicit MaxHitsTermOp(unsigned int inMaxHits=1,
-                         std::string  inName="MaxHitsTermOp");
+  explicit MaxHitsTermOp(unsigned int inMaxHits=1, std::string  inName="MaxHitsTermOp");
   virtual ~MaxHitsTermOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

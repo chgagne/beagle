@@ -1,6 +1,6 @@
 /*
  *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagné and Marc Parizeau
+ *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -19,12 +19,12 @@
  */
 
 /*!
- *  \file    beagle/InputStream.hpp
- *  \brief   Definition of class InputStream.
- *  \author  Christian Gagné
- *  \author  Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2002/06/12 16:47:59 $
+ *  \file   beagle/InputStream.hpp
+ *  \brief  Definition of class InputStream.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ *  $Revision: 1.8 $
+ *  $Date: 2002/07/17 19:07:45 $
  */
 
 #ifndef Beagle_InputStream_hpp
@@ -40,10 +40,10 @@
 
 namespace Beagle {
 
+// Forward declarations.
 template <class T, class BaseType> class AbstractAllocT;
 template <class T, class BaseType> class PointerT;
 template <class T, class BaseType> class ContainerT;
-
 
 /*!
  *  \brief Abstract interface of a Beagle input stream class.
@@ -52,7 +52,6 @@ class InputStream : public Object {
 
 public:
 
-  // Nested standard Beagle Object types
   //! InputStream allocator type.
   typedef AbstractAllocT<InputStream,Object::Alloc>
           Alloc;
@@ -189,17 +188,6 @@ public:
   }
 
   /*!
-   *  \brief Extract a long double from the actual input stream.
-   *  \param outLongDouble Long Double extracted.
-   *  \return Actual input stream.
-   */
-  inline InputStream& operator>>(long double& outLongDouble)
-  {
-    outLongDouble = extractLongDouble();
-    return *this;
-  }
-
-  /*!
    *  \brief Extract a string (char*) from the actual input stream.
    *  \param outCharString  Char string extracted.
    *  \return Actual input stream.
@@ -325,12 +313,6 @@ public:
    *  \return Bool extracted.
    */
   virtual double extractDouble() =0;
-
-  /*!
-   *  \brief Extract a long double from the actual XML input stream.
-   *  \return Bool extracted.
-   */
-  virtual long double extractLongDouble() =0;
 
   /*!
    *  \brief Extract a char string from the actual XML input stream.
