@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/01 23:59:00 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/07/10 17:26:09 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -83,6 +83,8 @@ public:
   Individual& operator=(const Individual& inRightIndividual);
 
   virtual void         copyData(const Container& inOrigContainer);
+  virtual double       getDistanceGenotype(const Individual& inRightIndividual) const;
+  virtual double       getDistancePhenotype(const Individual& inRightIndividual) const;
   virtual unsigned int getSize() const;
   virtual bool         isEqual(const Object& inRightObj) const;
   virtual bool         isIdentical(const Individual& inRightIndividual) const;

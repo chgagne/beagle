@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2004/07/27 20:41:38 $
  */
 
 #ifndef Beagle_Deme_hpp
@@ -90,10 +90,12 @@ public:
 
   virtual void copyData(const Container& inOrigContainer);
   virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
+  virtual void readMigrationBuffer(XMLNode::Handle& inNode, Context& ioContext);
   virtual void readPopulation(XMLNode::Handle& inNode, Context& ioContext);
   virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void writeMigrationBuffer(XMLStreamer& ioStreamer) const;
   virtual void writePopulation(XMLStreamer& ioStreamer) const;
-  
+ 
   /*!
    *  \brief Get the current deme Hall-of-Fame.
    *  \return Constant reference to the Hall-of-Fame.
@@ -130,6 +132,24 @@ public:
     return mHOFAlloc;
   }
 
+  /*!
+   *  \brief Get the current deme migration buffer.
+   *  \return Constant reference to the migration buffer.
+   */
+  inline const Individual::Bag& getMigrationBuffer() const
+  {
+    return *mMigrationBuffer;
+  }
+
+  /*!
+   *  \brief Get the current deme migration buffer.
+   *  \return Constant reference to the migration buffer.
+   */
+  inline Individual::Bag& getMigrationBuffer()
+  {
+    return *mMigrationBuffer;
+  }
+  
   /*!
    *  \brief Get the deme evolution statistics.
    *  \return Constant handle to the deme evolution statistics.
@@ -183,7 +203,16 @@ public:
   {
     mHallOfFame = inHallOfFame;
   }
-  
+
+  /*!
+   *  \brief Set the migration buffer.
+   *  \param inMigrationBuffer Migration buffer to use.
+   */
+  inline void setMigrationBuffer(Individual::Bag::Handle inMigrationBuffer)
+  {
+    mMigrationBuffer = inMigrationBuffer;
+  }
+      
   /*!
    *  \brief Set the statistics allocator.
    *  \param inStatsAlloc Statistics allocator.
@@ -203,13 +232,14 @@ public:
   }
   
 protected:
-  HallOfFame::Alloc::Handle  mHOFAlloc;     //!< Hall-of-fame allocator.
-  HallOfFame::Handle         mHallOfFame;   //!< Deme hall-of-fame.
-  Stats::Alloc::Handle       mStatsAlloc;   //!< Statistics allocator.
-  Stats::Handle              mStats;        //!< Deme statistics.
+  HallOfFame::Alloc::Handle  mHOFAlloc;         //!< Hall-of-fame allocator.
+  HallOfFame::Handle         mHallOfFame;       //!< Deme hall-of-fame.
+  Individual::Bag::Handle    mMigrationBuffer;  //!< Migration buffer.
+  Stats::Alloc::Handle       mStatsAlloc;       //!< Statistics allocator.
+  Stats::Handle              mStats;            //!< Deme statistics.
 
 public:
-  virtual void read(XMLNode::Handle&);     // Undefined for Deme!
+  virtual void read(XMLNode::Handle&);          // Undefined for Deme!
   
 };
 

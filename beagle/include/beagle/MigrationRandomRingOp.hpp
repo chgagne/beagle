@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MigrationRandomRingOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/07/27 20:41:38 $
  */
 
 #ifndef Beagle_MigrationRandomRingOp_hpp
@@ -73,9 +73,6 @@ public:
   virtual ~MigrationRandomRingOp() { }
 
   virtual void migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants);
-
-protected:
-  Individual::Bag mMigrationBuffer;   //!< Individual buffer for the ring migration.
 
 };
 

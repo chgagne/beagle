@@ -29,12 +29,13 @@
  *  \brief  Source code of class HierarchicalFairCompetitionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2004/07/04 16:58:23 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/08/03 18:03:46 $
  */
 
 #include "beagle/Beagle.hpp"
 
+#include <cmath>
 #include <algorithm>
 
 using namespace Beagle;
@@ -57,6 +58,25 @@ void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
 {
   ReplacementStrategyOp::initialize(ioSystem);
 
+  if(ioSystem.getRegister().isRegistered("ec.hfc.percentile")) {
+    mHFCPercentile =
+      castHandleT<Float>(ioSystem.getRegister().getEntry("ec.hfc.percentile"));
+  } else {
+    mHFCPercentile = new Float(0.85f);
+    std::string lLongDescrip = "Percentile of fitness measure to use as HFC migration threshold ";
+    lLongDescrip += "of next deme. For example, a threshold of 0.85 means that the fitness ";
+    lLongDescrip += "used as threshold to accept migrant into following deme is taken as the ";
+    lLongDescrip += "fitness of the individual that is better than 85% of the other individuals ";
+    lLongDescrip += "in its deme.";
+    Register::Description lDescrip(
+      "HFC percentile",
+      "Float",
+      "0.85",
+      lLongDescrip
+    );
+    ioSystem.getRegister().addEntry("ec.hfc.percentile", mHFCPercentile, lDescrip);
+  }
+  
   if(ioSystem.getRegister().isRegistered("ec.hfc.interval")) {
     mMigrationInterval =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hfc.interval"));
@@ -117,65 +137,87 @@ void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
  */
 void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  // Verify fitness threshold values.
+  Beagle_AssertM(mPopSize->size()!=0);
+  if(ioContext.getGeneration()==0) mFitnessThresholds.resize(0);
+  if(mFitnessThresholds.size()!=(mPopSize->size()-1)) mFitnessThresholds.resize(mPopSize->size()-1);
+  
   // Situations where HFC migration should not be applied.
+  if(ioDeme.size() == 0) return;
   if(mPopSize->size() < 2) return;
   if(mMigrationInterval->getWrappedValue() == 0) return;
   if((ioContext.getGeneration() % mMigrationInterval->getWrappedValue()) != 0) return;
-  
-  // First deme case.
-  if(ioContext.getDemeIndex() == 0) {
-    Beagle_LogTraceM(
-      ioContext.getSystem().getLogger(),
-      "migration", "Beagle::HierarchicalFairCompetitionOp",
-      std::string("Applying HFC migration by adding ")+
-      uint2str(mNumberMigrants->getWrappedValue())+
-      std::string(" new random individuals in the first deme, and then by migrating out the ")+
-      uint2str(mNumberMigrants->getWrappedValue())+
-      std::string(" best individuals from the first deme")
-    );
 
-    // Generate N random individuals.
-    Individual::Bag lNewIndividuals = generateIndividuals(mNumberMigrants->getWrappedValue(),
-                                                          ioDeme, ioContext);
-    ioDeme.insert(ioDeme.end(), lNewIndividuals.begin(), lNewIndividuals.end());
-    
-    // Make the population a heap with the best individuals on the top.
+  // Log some information.
+  Beagle_LogTraceM(
+    ioContext.getSystem().getLogger(),
+    "migration", "Beagle::HierarchicalFairCompetitionOp",
+    std::string("Applying HFC migration to the ")+uint2ordinal(ioContext.getDemeIndex())+
+    std::string(" deme")
+  );
+
+  // If the deme is changed.
+  bool lChanged = false;
+      
+  // Update fitness threshold.
+  if(ioContext.getDemeIndex() != 0) {
+    Beagle_AssertM(mHFCPercentile->getWrappedValue() < 1.0);
+    const unsigned int lThresholdIndex =
+      (unsigned int)std::ceil((1.0-mHFCPercentile->getWrappedValue()) * float(ioDeme.size()-1));
     std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
-
-    // Get N best individuals of first deme for migrated.
-    mMigrationBuffer.resize(0);
-    for(unsigned int i=0; i<mNumberMigrants->getWrappedValue(); ++i) {
-      std::pop_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
+    for(unsigned int i=0; i<lThresholdIndex; ++i) {
+      std::pop_heap(ioDeme.begin(), ioDeme.end()-i, IsLessPointerPredicate());
+    }
+    mFitnessThresholds[ioContext.getDemeIndex()-1] =
+      castHandleT<Fitness>(ioDeme[0]->getFitnessAlloc()->clone(*ioDeme[0]->getFitness()));
+  }
+  
+  // Insert migrating individuals from previous deme.
+  if(ioContext.getDemeIndex() != 0) {
+    Individual::Bag& lInMigBuffer =
+      ioContext.getVivarium()[ioContext.getDemeIndex()-1]->getMigrationBuffer();
+    for(unsigned int i=0; i<lInMigBuffer.size(); ++i) {
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "migration", "Beagle::HierarchicalFairCompetitionOp",
-        std::string("Individual migrated out from the first deme: ")+
-        ioDeme.back()->serialize()
+        std::string("Individual migrated into the ")+uint2ordinal(ioContext.getDemeIndex())+
+        std::string(" deme: ")+lInMigBuffer->serialize()
       );
-      mMigrationBuffer.push_back(ioDeme.back());
+      ioDeme.push_back(lInMigBuffer[i]);
+      lChanged = true;
+    }
+    lInMigBuffer.resize(0);
+  }
+
+  // Migrating individual out of this deme.
+  if((ioContext.getDemeIndex() != (mPopSize->size()-1)) &&
+     (mFitnessThresholds[ioContext.getDemeIndex()] != NULL)) {
+    Individual::Bag& lOutMigBuffer = ioDeme.getMigrationBuffer();
+    lOutMigBuffer.resize(0);
+    Fitness::Handle lThreshold = mFitnessThresholds[ioContext.getDemeIndex()];
+    std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
+    while(ioDeme.size() > 0) {
+      if(ioDeme[0]->getFitness()->isLess(*lThreshold)) break;
+      std::pop_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
+      lOutMigBuffer.push_back(castHandleT<Individual>(ioDeme.back()));
       ioDeme.pop_back();
+      lChanged = true;
     }
   }
-  // Last deme case.
-  else if(ioContext.getDemeIndex() == (mPopSize->size()-1)) {
-    Beagle_LogTraceM(
-      ioContext.getSystem().getLogger(),
-      "migration", "Beagle::HierarchicalFairCompetitionOp",
-      std::string("Applying HFC migration by moving the ")+
-      uint2str(mNumberMigrants->getWrappedValue())+
-      std::string(" best individuals from the one before last deme into the last one, ")+
-      std::string("and then by erasing the ")+uint2str(mNumberMigrants->getWrappedValue())+
-      std::string(" worst individuals from the last deme")
-    );
-    
-    // Insert migrants from previous deme into current one.
-    Beagle_AssertM(mMigrationBuffer.size() == mNumberMigrants->getWrappedValue());
-    ioDeme.insert(ioDeme.end(), mMigrationBuffer.begin(), mMigrationBuffer.end());
-    mMigrationBuffer.resize(0);
-    
-    // Get N worst individuals out of last deme.
+
+  // Fill the population with randomly generated individuals, if the population is too small.
+  if(ioDeme.size() < (*mPopSize)[ioContext.getDemeIndex()]) {
+    const unsigned int lNbNewInd = (*mPopSize)[ioContext.getDemeIndex()] - ioDeme.size();
+    Individual::Bag lNewIndividuals = generateIndividuals(lNbNewInd, ioDeme, ioContext);
+    ioDeme.insert(ioDeme.end(), lNewIndividuals.begin(), lNewIndividuals.end());
+    lChanged = true;
+  }
+  
+  // Delete worse individuals if the population is too big.
+  if(ioDeme.size() > (*mPopSize)[ioContext.getDemeIndex()]) {
+    const unsigned int lNbDeletedInd = ioDeme.size() - (*mPopSize)[ioContext.getDemeIndex()];
     std::make_heap(ioDeme.begin(), ioDeme.end(), IsMorePointerPredicate());
-    for(unsigned int i=0; i<mNumberMigrants->getWrappedValue(); ++i) {
+    for(unsigned int i=0; i<lNbDeletedInd; ++i) {
       std::pop_heap(ioDeme.begin(), ioDeme.end(), IsMorePointerPredicate());
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
@@ -185,38 +227,13 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
       );
       ioDeme.pop_back();
     }
+    lChanged = true;
   }
-  // Second deme to the one before last deme case.
-  else {
-    Beagle_LogTraceM(
-      ioContext.getSystem().getLogger(),
-      "migration", "Beagle::HierarchicalFairCompetitionOp",
-      std::string("Applying HFC migration by moving the ")+
-      uint2str(mNumberMigrants->getWrappedValue())+
-      std::string(" best individuals from the previous deme into the current one, ")+
-      std::string("and then by migrating out the ")+
-      uint2str(mNumberMigrants->getWrappedValue())+
-      std::string(" best individuals from the current deme")
-    );
-    
-    // Insert migrants from previous deme into current one.
-    Beagle_AssertM(mMigrationBuffer.size() == mNumberMigrants->getWrappedValue());
-    ioDeme.insert(ioDeme.end(), mMigrationBuffer.begin(), mMigrationBuffer.end());
-    mMigrationBuffer.resize(0);
 
-    // Get N best individuals out of actual deme.
-    std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
-    for(unsigned int i=0; i<mNumberMigrants->getWrappedValue(); ++i) {
-      std::pop_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "migration", "Beagle::HierarchicalFairCompetitionOp",
-        std::string("Individual migrated out from the ")+uint2ordinal(ioContext.getDemeIndex())+
-        std::string(" deme: ")+ioDeme.back()->serialize()
-      );
-      mMigrationBuffer.push_back(ioDeme.back());
-      ioDeme.pop_back();
-    }
+  // If changed, reset statistics.
+  if(lChanged) {
+    ioDeme.getStats()->setInvalid();
+    ioContext.getVivarium().getStats()->setInvalid();
   }
 }
 

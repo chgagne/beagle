@@ -25,7 +25,7 @@ path_to_bin_program=symbreg
 AMChanged=false
 author=Christian Gagne
 configure_args=\s--build=i386-linux --host=i386-linux --target=i386-linux\s
-debug_args=-OBec.conf.file=symbreg/symbreg-hfc.conf
+debug_args=-OBec.pop.size=100/100/100/100/100
 dir_where_make_will_be_called=./
 email=cgagne@gel.ulaval.ca
 execute_args=-OBec.conf.file=symbreg-test.conf

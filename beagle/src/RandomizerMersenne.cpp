@@ -75,8 +75,8 @@
  *  \author Takuji Nishimura
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/07/27 20:41:39 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -136,8 +136,19 @@ void RandomizerMersenne::initRandomizer(unsigned long inState)
 {
   inState &= 0xffffffffUL;
   if(inState == 0) {
-    if(mSeed->getWrappedValue() == 0)
+    if(mSeed->getWrappedValue() == 0) {
+#ifdef BEAGLE_HAVE_DEV_URANDOM
+      unsigned long lReadSeed = 0;
+      std::ifstream lDevURandomIFS("/dev/urandom", std::iostream::binary);
+      if(lDevURandomIFS.good()) lDevURandomIFS.read((char*)&lReadSeed, sizeof(unsigned long));
+      if(lDevURandomIFS.good() == false) lReadSeed = 0;
+      lDevURandomIFS.close();
+      if(lReadSeed==0) mStateMT[0] = *mSeed = (hash(std::time(NULL),std::clock()) & 0xffffffffUL);
+      else mStateMT[0] = *mSeed = (lReadSeed & 0xffffffffUL);
+#else // BEAGLE_HAVE_DEV_URANDOM
       mStateMT[0] = *mSeed = (hash(std::time(NULL),std::clock()) & 0xffffffffUL);
+#endif // BEAGLE_HAVE_DEV_URANDOM
+    }
     else mStateMT[0] = (mSeed->getWrappedValue() & 0xffffffffUL);
   }
   else mStateMT[0] = inState;

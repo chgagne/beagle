@@ -29,8 +29,8 @@
  *  \brief  Definition of the class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/07/12 15:55:33 $
  */
 
 #ifndef Beagle_StatsCalculateOp_hpp
@@ -97,8 +97,10 @@ public:
 
 protected:
 
-  IntegerVector::Handle  mPopSize;     //!< Population size for the evolution.
-   
+  IntegerVector::Handle  mPopSize;              //!< Population size for the evolution.
+  unsigned int           mNbDemesCalculated;    //!< Number of demes for which stats is computed.
+  unsigned int           mGenerationCalculated; //!< Actual generation for which stats is computed.
+  
 };
 
 }

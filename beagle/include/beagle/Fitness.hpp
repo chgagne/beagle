@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Fitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/07/12 15:55:33 $
  */
 
 /*!
@@ -72,7 +72,7 @@
  *  \endcode
  *  When the user implements a concrete evaluation class, the method Beagle::EvaluationOp::evaluate 
  *  must returns a fitness object appropriate to the application. There is some of the predefined 
- *  standard fitness measures, such Beagle::SimpleFitness or Beagle::GP::KozaFitness, which defined
+ *  standard fitness measures, such Beagle::FitnessSimple or Beagle::GP::FitnessKoza, which defined
  *  respectively a fitness made of a single float or a more elaborated fitness taken from.
  *  A specialized fitness type could also be defined for more sophisticated evolution.
  *

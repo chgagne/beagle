@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/07/01 23:58:59 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/07/21 13:28:33 $
  */
 
 #include "beagle/GA.hpp"
@@ -182,7 +182,8 @@ void GA::BitString::convertGray2Bin(const std::vector<GA::BitString::DecodingKey
   for(unsigned int i=0; i<inKeys.size(); ++i) {
     for(unsigned int j=0; j<inKeys[i].mEncoding; ++j) {
       if(j==0) outBinBitString[lPosBS] = inGrayBitString[lPosBS];
-      else outBinBitString[lPosBS] = inGrayBitString[lPosBS] != inGrayBitString[lPosBS-1];
+      else outBinBitString[lPosBS] =
+        ((bool)inGrayBitString[lPosBS] != (bool)outBinBitString[lPosBS-1]);
       ++lPosBS;
     }
   }

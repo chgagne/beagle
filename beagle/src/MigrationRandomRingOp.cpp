@@ -29,8 +29,8 @@
  *  \brief  Source code of class MigrationRandomRingOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/07/27 20:41:39 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -55,11 +55,17 @@ MigrationRandomRingOp::MigrationRandomRingOp(std::string inName) :
  */
 void MigrationRandomRingOp::migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants)
 {
-  unsigned int lMaxIndex = minOf<unsigned int>(mMigrationBuffer.size(), inNumberMigrants);
-
+  const unsigned int lInIndex = (ioContext.getDemeIndex()==0) ? (ioContext.getVivarium().size()-1) :
+                                                                (ioContext.getDemeIndex()-1);
+  Individual::Bag& lInBuffer  = ioContext.getVivarium()[lInIndex]->getMigrationBuffer();
+  const unsigned int lInMaxIndex = minOf<unsigned int>(lInBuffer.size(), inNumberMigrants);
+  Individual::Bag& lOutBuffer = ioDeme.getMigrationBuffer();
+  lOutBuffer.resize(0);
+  
   // For the buffer part that is already initialized.
-  for(unsigned int i=0; i<lMaxIndex; i++) {
-    unsigned int lMigInd = ioContext.getSystem().getRandomizer().rollInteger(0,ioDeme.size()-1);
+  for(unsigned int i=0; i<lInMaxIndex; i++) {
+    const unsigned int lMigInd =
+      ioContext.getSystem().getRandomizer().rollInteger(0,ioDeme.size()-1);
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "migration", "Beagle::MigrationRandomRingOp",
@@ -72,34 +78,31 @@ void MigrationRandomRingOp::migrate(Deme& ioDeme, Context& ioContext, unsigned i
       std::string("The individual is: ")+ioDeme[lMigInd]->serialize()
     );
 
-    Individual::Handle lTmp = mMigrationBuffer[i];
-    mMigrationBuffer[i] = ioDeme[lMigInd];
-    ioDeme[lMigInd] = lTmp;
+    lOutBuffer.push_back(ioDeme[lMigInd]);
+    ioDeme[lMigInd] = castHandleT<Individual>(lInBuffer.back());
+    lInBuffer.pop_back();
   }
 
-  // If the buffer size is not equal to the number of migrants.
-  if(inNumberMigrants != mMigrationBuffer.size()) {
-    mMigrationBuffer.resize(inNumberMigrants);
-    // If the buffer size if less than the number of migrants, fill by cloning individuals.
-    for(unsigned int j=lMaxIndex; j<inNumberMigrants; j++) {
-      unsigned int lChoosenIndiv =
-        ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
 
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "migration", "Beagle::MigrationRandomRingOp",
-        std::string("Migrating (copy) the ")+uint2ordinal(lChoosenIndiv+1)+
-        " individual"
-      );
-      Beagle_LogDebugM(
-        ioContext.getSystem().getLogger(),
-        "migration", "Beagle::MigrationRandomRingOp",
-        std::string("The individual is: ")+ioDeme[lChoosenIndiv]->serialize()
-      );
+  // If the buffer size if less than the number of migrants, fill by cloning individuals.
+  for(unsigned int j=lInMaxIndex; j<inNumberMigrants; j++) {
+    const unsigned int lChoosenIndiv =
+      ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "migration", "Beagle::MigrationRandomRingOp",
+      std::string("Migrating (copy) the ")+uint2ordinal(lChoosenIndiv+1)+
+      " individual"
+    );
+    Beagle_LogDebugM(
+      ioContext.getSystem().getLogger(),
+      "migration", "Beagle::MigrationRandomRingOp",
+      std::string("The individual is: ")+ioDeme[lChoosenIndiv]->serialize()
+    );
 
-      mMigrationBuffer[j] =
-        castObjectT<Individual*>(ioDeme.getTypeAlloc()->cloneData(*ioDeme[lChoosenIndiv]));
-    }
+    lOutBuffer.push_back(castHandleT<Individual>(
+      ioDeme.getTypeAlloc()->cloneData(*ioDeme[lChoosenIndiv])));
   }
 }
+
 

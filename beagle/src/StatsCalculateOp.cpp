@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2004/07/12 15:55:34 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -48,7 +48,9 @@ using namespace Beagle;
  */
 StatsCalculateOp::StatsCalculateOp(std::string inName) :
   Operator(inName),
-  mPopSize(NULL)
+  mPopSize(NULL),
+  mNbDemesCalculated(0),
+  mGenerationCalculated(0)
 { }
 
 
@@ -172,6 +174,11 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
+  if(ioContext.getGeneration() != mGenerationCalculated) {
+    mGenerationCalculated = ioContext.getGeneration();
+    mNbDemesCalculated = 0;
+  }
+  
   if(ioDeme.getStats()->isValid() == false) {
     calculateStatsDeme(*ioDeme.getStats(), ioDeme, ioContext);
     ioDeme.getStats()->setValid();
@@ -183,7 +190,7 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
     *ioDeme.getStats()
   );
 
-  if(ioContext.getDemeIndex() == (mPopSize->size()-1)) {
+  if(++mNbDemesCalculated == mPopSize->size()) {
     Beagle_LogTraceM(
       ioContext.getSystem().getLogger(),
       "stats", "Beagle::StatsCalculateOp",

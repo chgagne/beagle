@@ -29,8 +29,8 @@
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/07/01 23:59:01 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/07/10 17:26:09 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -125,6 +125,26 @@ void Individual::copyData(const Container& inOrigContainer)
 }
 
 
+/*!
+ *  \brief Computing two individuals distances in genotype space is actually not implemented.
+ */
+double Individual::getDistanceGenotype(const Individual&) const
+{
+  throw Beagle_UndefinedMethodInternalExceptionM("getDistanceGenotype","Individual");
+  return 0.0;
+}
+
+
+/*!
+ *  \brief Computing two individuals distances in phenotype space is actually not implemented.
+ */
+double Individual::getDistancePhenotype(const Individual&) const
+{
+  throw Beagle_UndefinedMethodInternalExceptionM("getDistancePhenotype","Individual");
+  return 0.0;
+}
+
+  
 /*!
  *  \brief Get size (length) of the individual, summing size of genotypes.
  *  \return Total size of individual.

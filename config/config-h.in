@@ -12,6 +12,9 @@
 /* define if the compiler supports default template parameters */
 #undef HAVE_DEFAULT_TEMPLATE_PARAMETERS
 
+/* define if file /dev/urandom exists. */
+#undef HAVE_DEV_URANDOM
+
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #undef HAVE_DLFCN_H
 

@@ -29,8 +29,8 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.10 $
+ *  $Date: 2004/07/27 20:41:39 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -48,6 +48,7 @@ Deme::Deme(Individual::Alloc::Handle inIndAlloc) :
    Individual::Bag(inIndAlloc),
    mHOFAlloc(new HallOfFame::Alloc),
    mHallOfFame(new HallOfFame(inIndAlloc)),
+   mMigrationBuffer(new Individual::Bag(inIndAlloc)),
    mStatsAlloc(new Stats::Alloc),
    mStats(new Stats)
 { }
@@ -67,6 +68,7 @@ Deme::Deme(Individual::Alloc::Handle inIndAlloc,
    Individual::Bag(inIndAlloc, inN),
    mHOFAlloc(inHOFAlloc),
    mHallOfFame(castObjectT<HallOfFame*>(inHOFAlloc->allocate())),
+   mMigrationBuffer(new Individual::Bag(inIndAlloc)),
    mStatsAlloc(inStatsAlloc),
    mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
 {
@@ -82,6 +84,8 @@ Deme::Deme(Genotype::Alloc::Handle inGenotypeAlloc) :
   Individual::Bag(new Individual::Alloc(inGenotypeAlloc, new FitnessSimple::Alloc)),
   mHOFAlloc(new HallOfFame::Alloc),
   mHallOfFame(new HallOfFame(new Individual::Alloc(inGenotypeAlloc, new FitnessSimple::Alloc))),
+  mMigrationBuffer(new Individual::Bag(new Individual::Alloc(inGenotypeAlloc,
+                                                             new FitnessSimple::Alloc))),
   mStatsAlloc(new Stats::Alloc),
   mStats(new Stats)
 { }
@@ -96,6 +100,7 @@ Deme::Deme(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFit
   Individual::Bag(new Individual::Alloc(inGenotypeAlloc, inFitnessAlloc)),
   mHOFAlloc(new HallOfFame::Alloc),
   mHallOfFame(new HallOfFame(new Individual::Alloc(inGenotypeAlloc, inFitnessAlloc))),
+  mMigrationBuffer(new Individual::Bag(new Individual::Alloc(inGenotypeAlloc, inFitnessAlloc))),
   mStatsAlloc(new Stats::Alloc),
   mStats(new Stats)
 { }
@@ -122,6 +127,7 @@ Deme& Deme::operator=(const Deme& inOriginalDeme)
   Individual::Bag::operator=(inOriginalDeme);
   mHOFAlloc = inOriginalDeme.mHOFAlloc;
   mHallOfFame = castObjectT<HallOfFame*>(mStatsAlloc->clone(*inOriginalDeme.mHallOfFame));
+  mMigrationBuffer->copyData(*inOriginalDeme.mMigrationBuffer);
   mStatsAlloc = inOriginalDeme.mStatsAlloc;
   mStats = castObjectT<Stats*>(mStatsAlloc->clone(*inOriginalDeme.mStats));
   return *this;
@@ -175,9 +181,49 @@ void Deme::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
     if(lChild->getType() == XMLNode::eTag) {
       if(lChild->getTagName() == "Stats") mStats->read(lChild);
       else if(lChild->getTagName() == "HallOfFame") mHallOfFame->readWithContext(lChild, ioContext);
+      else if(lChild->getTagName() == "MigrationBuffer") readMigrationBuffer(lChild, ioContext);
       else if(lChild->getTagName() == "Population") readPopulation(lChild, ioContext);
     }
   }
+}
+
+
+/*!
+ *  \brief Read a deme migration buffer from an XML node.
+ *  \param inNode XML node to read the deme migration buffer from.
+ *  \param ioContext Evolutionary context to use to read the deme migration buffer.
+ *  \throw Beagle::IOException If the format is not respected.
+ */
+void Deme::readMigrationBuffer(XMLNode::Handle& inNode, Context& ioContext)
+{
+  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "MigrationBuffer"))
+    throw Beagle_IOExceptionNodeM(*inNode, "tag <MigrationBuffer> expected!");
+  XMLNode::Handle lChild = inNode->getFirstChild();
+  Individual::Bag::size_type lSize;
+  for(lSize = 0; lChild != NULL; ++lSize) lChild = lChild->getNextSibling();
+  if((mMigrationBuffer->getTypeAlloc()==NULL) && (lSize > mMigrationBuffer->size())) {
+    std::ostringstream lMessageOSS;
+    lMessageOSS << "Deme migration buffer size (" << lSize << ") is bigger than the actual size (";
+    lMessageOSS << mMigrationBuffer->size() << "), and there is no type allocator for resizing!";
+    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
+  }
+  mMigrationBuffer->resize(lSize);
+  lChild = inNode->getFirstChild();
+  unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
+  Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
+  for(Individual::Bag::size_type j=0; lChild != NULL; ++j) {
+    if(lChild->getType() == XMLNode::eTag) {
+      if(lChild->getTagName() == "Individual") {
+        Beagle_NonNullPointerAssertM((*mMigrationBuffer)[j]);
+        ioContext.setIndividualIndex(j);
+        ioContext.setIndividualHandle((*mMigrationBuffer)[j]);
+        (*mMigrationBuffer)[j]->readWithContext(lChild, ioContext);
+        lChild = lChild->getNextSibling();
+      }
+    }
+  }
+  ioContext.setIndividualHandle(lOldIndivHandle);
+  ioContext.setIndividualIndex(lOldIndivIndex);
 }
 
 
@@ -229,7 +275,23 @@ void Deme::write(XMLStreamer& ioStreamer) const
   ioStreamer.openTag("Deme");
   mStats->write(ioStreamer);
   mHallOfFame->write(ioStreamer);
+  writeMigrationBuffer(ioStreamer);
   writePopulation(ioStreamer);
+  ioStreamer.closeTag();
+}
+
+/*!
+ *  \brief Write the actual deme migration buffer in a XML streamer.
+ *  \param ioStreamer XML streamer to write the deme migration buffer into.
+ */
+void Deme::writeMigrationBuffer(XMLStreamer& ioStreamer) const
+{
+  ioStreamer.openTag("MigrationBuffer");
+  ioStreamer.insertAttribute("size", uint2str(mMigrationBuffer->size()));
+  for(Individual::Bag::size_type i=0; i<mMigrationBuffer->size(); ++i) {
+    Beagle_NonNullPointerAssertM((*mMigrationBuffer)[i]);
+    (*mMigrationBuffer)[i]->write(ioStreamer);
+  }
   ioStreamer.closeTag();
 }
 

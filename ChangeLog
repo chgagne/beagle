@@ -1,5 +1,53 @@
 Open BEAGLE Change Log
 
+2.1.5:                                                          (03/08/2004)
+
+- Re-writting of hierachical fair competition operator                  (CG)
+
+  The HFC migration operator has been rewritten in order to use adaptive
+  fitness thresholds to migrate individuals from one deme to another,
+  instead of using inconditional migration policy.
+
+- Major change in deme migration mechanism                              (CG)
+
+  A migration buffer has been added to the deme structure. This buffer
+  should now be used by all migration operators to move individuals
+  between demes. The migration buffer in deme is written in milestone
+  files, which allow reproduction of multiple demes evolutions.
+  MigrationRandomRingOp operator updated according to this change.
+
+- Random number generator now initialized with /dev/urandom on Unix     (CG)
+
+  Seed of random number generator is now taken from system device
+  /dev/urandom on Unix, when available.
+
+- Bug fix in Beagle::MigrationRandomRingOp                              (CG)
+
+  Migration buffer in migration random ring operator was not checked to be
+  emptied when starting a new evolution with a given evolver.
+  (Thanks to Michel Fortin and Leila Dridi)
+
+- Bug fix in GA::BitString::convertGray2Bin                             (MF)
+
+  Bug fix in computation for the conversion of gray code to binary code.
+  (Thanks to Michel Fortin and Leila Dridi)
+
+- Bug fix in statistics computation operator                            (CG)
+
+  Statistics calculation operator now computes vivarium statistics
+  only when all demes of a generation have been processed, with no
+  assumption on the order of the demes. This fix is necessary as
+  Distributed BEAGLE server send demes out-of-order to evolver clients. 
+
+- Genotype/phenotype distance mesure methods                            (CG)
+
+  Two methods have been added to Beagle::Individual to compute distance
+  between two individuals in genotype and phenotype space:
+  getDistanceGenotype and getDistancePhenotype. These methods are
+  implemented by throwing an exception; they must be over defined by the
+  user for his application. (Suggestion of Jianjun Hu)
+
+
 2.1.4:                                                          (04/07/2004)
 
 - Hierarchical Fair Competition (HFC) operator                          (CG)
