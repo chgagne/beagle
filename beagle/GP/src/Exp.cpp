@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::Exp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2002/11/02 16:44:20 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/03/19 21:21:49 $
  */
 
 #include <cmath>
@@ -32,9 +32,9 @@
 #include "beagle/GP/Exp.hpp"
 #include "beagle/Double.hpp"
 
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 
 using namespace Beagle;
 
@@ -57,13 +57,13 @@ GP::Exp::Exp(std::string inName) :
  */
 std::string GP::Exp::getArgType(unsigned int inN) const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   Beagle_AssertM(inN < 1);
   return typeid(Double).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Exp");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 
@@ -74,12 +74,12 @@ std::string GP::Exp::getArgType(unsigned int inN) const
  */
 std::string Beagle::GP::Exp::getReturnType() const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   return typeid(Double).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Exp");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 

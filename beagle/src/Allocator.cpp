@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class Allocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2002/10/15 20:54:56 $
+ *  $Revision: 1.11 $
+ *  $Date: 2003/03/19 21:21:53 $
  */
 
 #include "beagle/config.hpp"
@@ -43,13 +43,13 @@ using namespace Beagle;
  */
 Beagle::Object* Beagle::Allocator::allocate() const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   Object* lObject = new Object;
   if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lObject;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   return new Object;
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -60,13 +60,13 @@ Beagle::Object* Beagle::Allocator::allocate() const
  */
 Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   Object* lObject = new Object(inOrigObj);
   if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lObject;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   return new Object(inOrigObj);
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 

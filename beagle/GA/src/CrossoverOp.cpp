@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2002/11/15 04:03:51 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/03/20 16:40:57 $
  */
 
 #include <algorithm>
@@ -85,10 +85,10 @@ void GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
   GA::Individual& lIndiv1 = castObjectT<GA::Individual&>(ioIndiv1);
   GA::Individual& lIndiv2 = castObjectT<GA::Individual&>(ioIndiv2);
 
-  unsigned int lNbGenotypes = Beagle_MinM(lIndiv1.size(), lIndiv2.size());
+  unsigned int lNbGenotypes = minOf(lIndiv1.size(), lIndiv2.size());
   if(lNbGenotypes == 0) return;
   if(lNbGenotypes == 1) {
-    unsigned int lNbBits = Beagle_MinM(lIndiv1[0]->size(), lIndiv2[0]->size());
+    unsigned int lNbBits = minOf(lIndiv1[0]->size(), lIndiv2[0]->size());
     if(lNbBits < 2) return;
     unsigned int lMatingPoint = ioContext1.getSystem().getRandomizer().rollInteger(1, (lNbBits-1));
     std::swap_ranges(lIndiv1[0]->begin(),
@@ -99,7 +99,7 @@ void GA::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Context& ioContext1,
     unsigned int lNbTotalBits = 0;
     std::vector<unsigned int> lNbBits;
     for(unsigned int i=0; i<lNbGenotypes; i++) {
-      unsigned int lNbBitsI = Beagle_MinM(lIndiv1[i]->size(), lIndiv2[i]->size());
+      unsigned int lNbBitsI = minOf(lIndiv1[i]->size(), lIndiv2[i]->size());
       lNbBits.push_back(lNbBitsI);
       lNbTotalBits += lNbBitsI; 
     }

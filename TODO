@@ -1,8 +1,8 @@
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-Open BEAGLE 1.0.1 'to do' list
+Open BEAGLE 1.0.3 'to do' list
 
-Copyright (C) 1999-2002
+Copyright (C) 1999-2003
 by  Christian Gagné <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
@@ -13,7 +13,7 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 - A complete revision of the code comments.
 - Breeder evolution model.
 - New XML file formats.
-- Xerces XML parser I/O streams.
+- New XML parser.
 - Message logger.
 - Distributed BEAGLE.
 - Multi-objective fitness and selection operators.

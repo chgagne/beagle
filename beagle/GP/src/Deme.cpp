@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/10/30 21:43:25 $
+ *  $Revision: 1.13 $
+ *  $Date: 2003/03/20 16:40:57 $
  */
 
 #include "beagle/GP/Deme.hpp"
@@ -81,6 +81,34 @@ void GP::Deme::read(InputStream& ioIS)
 
 
 /*!
+ *  \brief This method is not defined for GP::Deme. Use method readHallOfFameWithContext instead.
+ *  \throw Beagle::InternalException As the method is not defined. Use readHallOfFameWithContext
+ *         instead.
+ */
+void GP::Deme::readHallOfFame(InputStream& ioIS)
+{
+  std::string lMessage = "Method \"readHallOfFame\" of the class \"GP::Deme\" is not defined. ";
+  lMessage += "Use the method \"readHallOfFameWithContext\" instead to read a GP Deme from a";
+  lMessage += " stream.";
+  throw Beagle_InternalExceptionM(lMessage);
+}
+
+
+/*!
+ *  \brief This method is not defined for GP::Deme. Use method readPopulationWithContext instead.
+ *  \throw Beagle::InternalException As the method is not defined. Use readPopulationWithContext
+ *         instead.
+ */
+void GP::Deme::readPopulation(InputStream& ioIS)
+{
+  std::string lMessage = "Method \"readPopulation\" of the class \"GP::Deme\" is not defined. ";
+  lMessage += "Use the method \"readPopulationWithContext\" instead to read a GP Deme from a";
+  lMessage += " stream.";
+  throw Beagle_InternalExceptionM(lMessage);
+}
+
+
+/*!
  *  \brief Read a GP deme from an input stream.
  *  \param ioIS Input stream to read the deme from.
  *  \param ioContext Context to use to read the deme.
@@ -89,23 +117,43 @@ void GP::Deme::read(InputStream& ioIS)
 void GP::Deme::readWithContext(InputStream& ioIS, GP::Context& ioContext)
 {
   ioIS.extractStartTag("Deme");
-
-  ioIS.extractStartTag("Statistics");
-  ioIS >> mStats;
+  readStats(ioIS);
+  readHallOfFameWithContext(ioIS, ioContext);
+  readPopulationWithContext(ioIS, ioContext);
   ioIS.extractEndTag();
+}
 
+
+/*!
+ *  \brief Read a GP deme hall-of-fame from an input stream.
+ *  \param ioIS Input stream to read the deme from.
+ *  \param ioContext Context to use to read the deme.
+ *  \throw Beagle::IOException If reading from the stream problems occured.
+ */
+void GP::Deme::readHallOfFameWithContext(InputStream& ioIS, GP::Context& ioContext)
+{
   ioIS.extractStartTag("HallOfFame");
   std::string lSizeHOFStr;
   bool lSizeHOFPresent = ioIS.extractAttribute("size", lSizeHOFStr);
   if(!lSizeHOFPresent) throw Beagle_IOExceptionM(ioIS,"Size of Hall-Of-Fame is not present!");
   unsigned int lSizeHOFUInt = str2uint(lSizeHOFStr);
-  mHallOfFame.resize(lSizeHOFUInt);
-  for(unsigned int j=0; j<mHallOfFame.size(); ++j) {
-    GP::Individual::Handle lIndivHOF = castHandleT<GP::Individual>(mHallOfFame[j]);
+  mHallOfFame->resize(lSizeHOFUInt);
+  for(unsigned int j=0; j<mHallOfFame->size(); ++j) {
+    GP::Individual::Handle lIndivHOF = castHandleT<GP::Individual>((*mHallOfFame)[j]);
     lIndivHOF->readWithContext(ioIS, ioContext);
   }
   ioIS.extractEndTag();
+}
 
+
+/*!
+ *  \brief Read a GP deme population from an input stream.
+ *  \param ioIS Input stream to read the deme from.
+ *  \param ioContext Context to use to read the deme.
+ *  \throw Beagle::IOException If reading from the stream problems occured.
+ */
+void GP::Deme::readPopulationWithContext(InputStream& ioIS, GP::Context& ioContext)
+{
   ioIS.extractStartTag("Population");
   std::string lSizeStr;
   bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
@@ -121,8 +169,6 @@ void GP::Deme::readWithContext(InputStream& ioIS, GP::Context& ioContext)
   }
   ioContext.setIndividualIndex(lOldIndividualIndex);
   ioContext.setIndividualHandle(lOldIndividualHandle);
-  ioIS.extractEndTag();
-
   ioIS.extractEndTag();
 }
 

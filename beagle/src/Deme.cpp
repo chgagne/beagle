@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2002/07/17 21:05:41 $
+ *  $Revision: 1.18 $
+ *  $Date: 2003/03/20 17:05:20 $
  */
 
 #include <algorithm>
@@ -51,8 +51,8 @@ using namespace Beagle;
  */
 Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
    Individual::Bag(inIndividualAlloc,inN),
-   mHallOfFame(inIndividualAlloc),
-   mStats(new GenerationStats::Alloc(new MeasureStats::Alloc))
+   mHallOfFame(new Individual::Bag(inIndividualAlloc)),
+   mStats(new PopulationStats(new GenerationStats::Alloc(new MeasureStats::Alloc)))
 { }
 
 
@@ -65,8 +65,8 @@ Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN) :
 Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
            GenerationStats::Alloc::Handle inGenStatsAlloc) :
    Individual::Bag(inIndividualAlloc,inN),
-   mHallOfFame(inIndividualAlloc),
-   mStats(inGenStatsAlloc)
+   mHallOfFame(new Individual::Bag(inIndividualAlloc)),
+   mStats(new PopulationStats(inGenStatsAlloc))
 { }
 
 
@@ -75,7 +75,8 @@ Deme::Deme(Individual::Alloc::Handle inIndividualAlloc, unsigned int inN,
  *  \param inOriginalDeme Original deme to use as original of the actual deme.
  */
 Deme::Deme(const Deme& inOriginalDeme) :
-  mStats(new GenerationStats::Alloc(new MeasureStats::Alloc))
+  mHallOfFame(new Individual::Bag(inOriginalDeme.mHallOfFame->getTypeAlloc())),
+  mStats(new PopulationStats(new GenerationStats::Alloc(new MeasureStats::Alloc)))
 {
   (*this) = inOriginalDeme;
 }
@@ -89,8 +90,10 @@ Deme& Deme::operator=(const Deme& inOriginalDeme)
 {
   if(this == &inOriginalDeme) return *this;
   Individual::Bag::operator=(inOriginalDeme);
-  mHallOfFame.copyData(inOriginalDeme.mHallOfFame);
-  mStats.copyData(inOriginalDeme.mStats);
+  mHallOfFame->setTypeAlloc(inOriginalDeme.mHallOfFame->getTypeAlloc());
+  mHallOfFame->copyData(*inOriginalDeme.mHallOfFame);
+  mStats->setTypeAlloc(inOriginalDeme.mStats->getTypeAlloc()); 
+  mStats->copyData(*inOriginalDeme.mStats);
   return *this;
 }
 
@@ -126,20 +129,38 @@ void Deme::copyData(const Container& inOrigContainer)
 void Deme::read(InputStream& ioIS)
 {
   ioIS.extractStartTag("Deme");
-
-  ioIS.extractStartTag("Statistics");
-  ioIS >> mStats;
+  readStats(ioIS);
+  readHallOfFame(ioIS);
+  readPopulation(ioIS);
   ioIS.extractEndTag();
+}
 
+
+/*!
+ *  \brief Read a deme hall-of-fame from an input stream
+ *  \param ioIS XML input stream to read the deme from
+ *  \throw Beagle::IOException If the format is not respected.
+ */
+void Deme::readHallOfFame(InputStream& ioIS)
+{
   ioIS.extractStartTag("HallOfFame");
   std::string lSizeHOFStr;
   bool lSizeHOFPresent = ioIS.extractAttribute("size", lSizeHOFStr);
   if(!lSizeHOFPresent) throw Beagle_IOExceptionM(ioIS,"Size of Hall-Of-Fame is not present!");
   unsigned int lSizeHOFUInt = str2uint(lSizeHOFStr);
-  mHallOfFame.resize(lSizeHOFUInt);
-  for(unsigned int j=0; j<mHallOfFame.size(); ++j) ioIS >> *mHallOfFame[j];
+  mHallOfFame->resize(lSizeHOFUInt);
+  for(unsigned int j=0; j<mHallOfFame->size(); ++j) ioIS >> *(*mHallOfFame)[j];
   ioIS.extractEndTag();
+}
 
+
+/*!
+ *  \brief Read a deme population from an input stream
+ *  \param ioIS XML input stream to read the deme from
+ *  \throw Beagle::IOException If the format is not respected.
+ */
+void Deme::readPopulation(InputStream& ioIS)
+{
   ioIS.extractStartTag("Population");
   std::string lSizeStr;
   bool lSizePresent = ioIS.extractAttribute("size", lSizeStr);
@@ -148,7 +169,18 @@ void Deme::read(InputStream& ioIS)
   resize(lSizeUInt);
   for(unsigned int i=0; i<size(); ++i) ioIS >> *(*this)[i];
   ioIS.extractEndTag();
+}
 
+
+/*!
+ *  \brief Read a deme statistics from an input stream
+ *  \param ioIS XML input stream to read the deme from
+ *  \throw Beagle::IOException If the format is not respected.
+ */
+void Deme::readStats(InputStream& ioIS)
+{
+  ioIS.extractStartTag("Statistics");
+  ioIS >> *mStats;
   ioIS.extractEndTag();
 }
 
@@ -161,31 +193,31 @@ void Deme::read(InputStream& ioIS)
 bool Deme::updateHallOfFame(unsigned int inSizeHOF)
 {
   if(inSizeHOF == 0) {
-    if(inSizeHOF != mHallOfFame.size()) {
-      mHallOfFame.resize(0);
+    if(inSizeHOF != mHallOfFame->size()) {
+      mHallOfFame->resize(0);
       return true;
     }
     else return false;
   }
 
-  if(mHallOfFame.size() > inSizeHOF) mHallOfFame.resize(inSizeHOF);
+  if(mHallOfFame->size() > inSizeHOF) mHallOfFame->resize(inSizeHOF);
 
   bool lHOFModified = false;
   Individual::Bag lTempPop;
   lTempPop.insert(lTempPop.end(), begin(), end());
   std::make_heap(lTempPop.begin(), lTempPop.end(), IsLessPointerPredicate());
 
-  if(mHallOfFame.size() < inSizeHOF) {
-    while((lTempPop.empty() == false) && (mHallOfFame.size() < inSizeHOF)) {
+  if(mHallOfFame->size() < inSizeHOF) {
+    while((lTempPop.empty() == false) && (mHallOfFame->size() < inSizeHOF)) {
       bool lIsIdentical = false;
-      for(unsigned int i=0; i<mHallOfFame.size(); i++) {
-        if(lTempPop[0]->isIdentical(*mHallOfFame[i]) == true) {
+      for(unsigned int i=0; i<mHallOfFame->size(); i++) {
+        if(lTempPop[0]->isIdentical(*(*mHallOfFame)[i]) == true) {
           lIsIdentical = true;
           break;
         }
       }
       if(lIsIdentical == false) {
-        mHallOfFame.push_back(mHallOfFame.getTypeAlloc()->cloneData(*lTempPop[0]));
+        mHallOfFame->push_back(mHallOfFame->getTypeAlloc()->cloneData(*lTempPop[0]));
         lHOFModified = true;
       }
       std::pop_heap(lTempPop.begin(), lTempPop.end(), IsLessPointerPredicate());
@@ -193,20 +225,20 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
     }
   }
   else {
-    std::make_heap(mHallOfFame.begin(), mHallOfFame.end(), IsMorePointerPredicate());
+    std::make_heap(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
 
-    while((lTempPop.empty() == false) && (mHallOfFame.front()->isLess(*lTempPop.front()))) {
+    while((lTempPop.empty() == false) && (mHallOfFame->front()->isLess(*lTempPop.front()))) {
       bool lIsIdentical = false;
-      for(unsigned int i=0; i<mHallOfFame.size(); i++) {
-        if(lTempPop[0]->isIdentical(*mHallOfFame[i])) {
+      for(unsigned int i=0; i<mHallOfFame->size(); i++) {
+        if(lTempPop[0]->isIdentical(*(*mHallOfFame)[i])) {
           lIsIdentical = true;
           break;
         }
       }
       if(lIsIdentical == false) {
-        std::pop_heap(mHallOfFame.begin(), mHallOfFame.end(), IsMorePointerPredicate());
-        mHallOfFame.back() = mHallOfFame.getTypeAlloc()->cloneData(*lTempPop[0]);
-        std::push_heap(mHallOfFame.begin(), mHallOfFame.end(), IsMorePointerPredicate());
+        std::pop_heap(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+        mHallOfFame->back() = mHallOfFame->getTypeAlloc()->cloneData(*lTempPop[0]);
+        std::push_heap(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
         lHOFModified = true;
       }
       std::pop_heap(lTempPop.begin(), lTempPop.end(), IsLessPointerPredicate());
@@ -214,8 +246,46 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
     }
   }
 
-  if(lHOFModified) std::sort(mHallOfFame.begin(), mHallOfFame.end(), IsMorePointerPredicate());
+  if(lHOFModified) std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
   return lHOFModified;
+}
+
+
+/*!
+ *  \brief Check if an individual should be added to the hall-of-fame, and add it if necessary.
+ *  \param inSizeHOF The desired size of the hall-of-fame.
+ *  \param inIndividual Individual that is checked for addition to the hall-of-fame.
+ *  \return True if the HOF had been modified, false if not.
+ */
+bool Deme::updateHOFWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual)
+{
+  if(inSizeHOF == 0) {
+    if(inSizeHOF != mHallOfFame->size()) {
+      mHallOfFame->resize(0);
+      return true;
+    }
+    else return false;
+  }
+
+  bool lIsBetter    = false;
+  bool lIsIdentical = false;
+  bool lHOFModified = false;
+  for(unsigned int i=0; i<mHallOfFame->size(); i++) {
+    if(inIndividual.isIdentical(*(*mHallOfFame)[i])) lIsIdentical = true;
+    if((*mHallOfFame)[i]->isLess(inIndividual)) lIsBetter = true;
+  } 
+  if((lIsIdentical == false) && (lIsBetter || (mHallOfFame->size() < inSizeHOF))) {
+    mHallOfFame->push_back(mHallOfFame->getTypeAlloc()->cloneData(inIndividual));
+    lHOFModified = true;
+  }
+  if(mHallOfFame->size() > inSizeHOF) {
+    std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+    mHallOfFame->resize(inSizeHOF);
+    lHOFModified = true;
+  } else if(lHOFModified) {
+    std::sort(mHallOfFame->begin(), mHallOfFame->end(), IsMorePointerPredicate());
+  }
+  return lHOFModified; 
 }
 
 
@@ -225,7 +295,7 @@ bool Deme::updateHallOfFame(unsigned int inSizeHOF)
  */
 void Deme::updateStats(GenerationStats::Handle inNewGenerationStats)
 {
-  mStats.push_back(inNewGenerationStats);
+  mStats->push_back(inNewGenerationStats);
 }
 
 
@@ -237,23 +307,53 @@ void Deme::updateStats(GenerationStats::Handle inNewGenerationStats)
 void Deme::write(OutputStream& ioOS) const
 {
   ioOS.insertStartTag("Deme");
-
-  ioOS.insertStartTag("Statistics");
-  ioOS << mStats;
+  writeStats(ioOS);
+  writeHallOfFame(ioOS);
+  writePopulation(ioOS);
   ioOS.insertEndTag();
+}
 
+/*!
+ *  \brief Write the actual deme hall-of-fame in a XML output stream.
+ *  \param ioOS Output stream to write the deme into.
+ *  \throw Beagle::IOException
+ */
+void Deme::writeHallOfFame(OutputStream& ioOS) const
+{
   ioOS.insertStartTag("HallOfFame");
-  ioOS.insertAttribute("size", uint2str(mHallOfFame.size()));
-  for(unsigned int i=0; i<mHallOfFame.size(); ++i) ioOS << *mHallOfFame[i];
+  ioOS.insertAttribute("size", uint2str(mHallOfFame->size()));
+  for(unsigned int i=0; i<mHallOfFame->size(); ++i) ioOS << *(*mHallOfFame)[i];
   ioOS.insertEndTag();
+}
 
+
+/*!
+ *  \brief Write the actual deme population in a XML output stream.
+ *  \param ioOS Output stream to write the deme into.
+ *  \throw Beagle::IOException
+ */
+void Deme::writePopulation(OutputStream& ioOS) const
+{
   ioOS.insertStartTag("Population");
   ioOS.insertAttribute("size", uint2str(size()));
   for(unsigned int j=0; j<size(); ++j) ioOS << *(*this)[j];
   ioOS.insertEndTag();
+}
 
+
+/*!
+ *  \brief Write the actual deme statistics in a XML output stream.
+ *  \param ioOS Output stream to write the deme into.
+ *  \throw Beagle::IOException
+ */
+void Deme::writeStats(OutputStream& ioOS) const
+{
+  ioOS.insertStartTag("Statistics");
+  ioOS << *mStats;
   ioOS.insertEndTag();
 }
+
+
 
 
 

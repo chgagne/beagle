@@ -12,7 +12,6 @@ Bool.hpp \
 CalculateStatsOp.hpp \
 castObjectT.hpp \
 Char.hpp \
-config.hpp \
 ContainerAllocator.hpp \
 ContainerAllocatorT.hpp \
 Container.hpp \

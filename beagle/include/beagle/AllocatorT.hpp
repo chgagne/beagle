@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Definition of class template AllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/10/15 20:54:55 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/03/19 21:21:50 $
  */
 
 #ifndef Beagle_AllocatorT_hpp
@@ -84,13 +84,13 @@ public:
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   T* lT = new T;
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   return new T;
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -103,15 +103,15 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOrigObj) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2002/11/20 17:19:46 $
+ *  $Revision: 1.24 $
+ *  $Date: 2003/03/19 21:21:49 $
  */
 
 #include <sstream>
@@ -210,13 +210,13 @@ void GP::InitFullOp::initialize(Beagle::System& ioSystem)
  */
 void GP::InitFullOp::initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext)
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   if(*mMinTreeDepth > *mMaxTreeDepth) {
     std::string lMessage = "GP::InitFullOp::initIndividual: Minimum tree depth is superior to the ";
     lMessage += "maximum tree depth. Could not initialize the individuals!";
     throw Beagle::ValidationException(lMessage);
   }
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
   Beagle_ValidateParameterM(mMinTreeDepth->getWrappedValue()>0,"gp.init.mindepth",">0");
 
   GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);

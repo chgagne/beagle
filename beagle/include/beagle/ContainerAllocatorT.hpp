@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Definition of the class template ContainerAllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/10/15 20:54:56 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/03/19 21:21:50 $
  */
 
 #ifndef Beagle_ContainerAllocatorT_hpp
@@ -126,13 +126,13 @@ Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::ContainerAllocat
 template <class T, class BaseType, class ContainerTypeAllocType>
 Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::allocate() const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   T* lT = new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   return new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -147,15 +147,15 @@ template <class T, class BaseType, class ContainerTypeAllocType>
 Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lT;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -171,18 +171,18 @@ template <class T, class BaseType, class ContainerTypeAllocType>
 Beagle::Container* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::cloneData(
   const Beagle::Container& inOrigContainer) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   T* lT = new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
   lT->copyData(lOrigT);
   return lT;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   T* lT = new T(castHandleT<ContainerTypeAllocType>(mContainerTypeAlloc));
   lT->copyData(lOrigT);
   return lT;
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 

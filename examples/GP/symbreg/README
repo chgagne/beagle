@@ -2,7 +2,7 @@
 
 Symbolic regression (symbreg): A simple GP example with Open BEAGLE
 
-Copyright (C) 1999-2002
+Copyright (C) 2001-2003
 by  Christian Gagne <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
@@ -12,7 +12,10 @@ and Marc Parizeau <parizeau@gel.ulaval.ca>
 Getting started
 ===============
 
-  Binary 'symbreg' (and 'symbreg-debug) uses a generational evolver while   'symbregss' (and 'symbreg-debug') uses a steady-state model. Usage options   of all binaries is described by executing them with command-line argument   '-OBusage'. The detailed help can also be obtained with argument '-OBhelp'.
+  Binary 'symbreg' (and 'symbreg-debug) uses a generational evolver while 
+  'symbregss' (and 'symbreg-debug') uses a steady-state model. Usage options 
+  of all binaries is described by executing them with command-line argument 
+  '-OBusage'. The detailed help can also be obtained with argument '-OBhelp'.
 
 Objective
 =========

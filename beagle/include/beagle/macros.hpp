@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2002/11/12 19:29:30 $
+ *  $Revision: 1.17 $
+ *  $Date: 2003/03/20 16:40:57 $
  */
 
 
@@ -42,18 +42,18 @@
 /*
  *  Define a spare bool type if it is not define by the compiler.
  */
-#ifndef HAVE_BOOL
+#ifndef BEAGLE_HAVE_BOOL
 enum boolvals {false=0, true=1};
 typedef enum boolvals bool;
-#endif // HAVE_BOOL
+#endif // BEAGLE_HAVE_BOOL
 
 
 /*
  *  Define an dumb explicit keyword if it is not define by the compiler.
  */
-#ifndef HAVE_EXPLICIT
+#ifndef BEAGLE_HAVE_EXPLICIT
 #define explicit
-#endif // HAVE_EXPLICIT
+#endif // BEAGLE_HAVE_EXPLICIT
 
 
 /*!
@@ -85,6 +85,87 @@ typedef enum boolvals bool;
 
 
 namespace Beagle {
+
+
+/*!
+ *  \brief Test if a floating-point number is in a not-a-number state.
+ *  \param T Type of the value evaluated.
+ *  \param inFloat Value to evaluate not-a-number state.
+ *  \return True if the floating-point value is not-a-number, otherwise false.
+ */
+template <class T>
+inline bool isNaN(const T& inFloat)
+{
+  return ((inFloat == inFloat) == false);
+}
+
+
+/*!
+ *  \brief Test if a floating-point number is infinite.
+ *  \param T Type of the value evaluated.
+ *  \param inFloat Value to evaluate finiteness.
+ *  \return True if the floating-point value is equal to infinity, otherwise false.
+ */
+template <class T>
+inline bool isInfinity(const T& inFloat)
+{
+  T lZero(0.0);
+  T lMaxInfinity(1.0 / lZero);
+  T lMinInfinity(-1.0 / lZero);
+  return ((inFloat == lMaxInfinity) || (inFloat == lMinInfinity));
+}
+
+
+/*!
+ *  \brief Test if a floating-point number is finite, that is not NaN or infinite.
+ *  \param T Type of the value evaluated.
+ *  \param inFloat Value to evaluate finiteness.
+ *  \return True if the floating-point value is finite, otherwise false.
+ */
+template <class T>
+inline bool isFinite(const T& inFloat)
+{
+  return ((isNaN<T>(inFloat) == false) && (isInfinity(inFloat) == false));
+}
+
+
+/*!
+ *  \brief Evaluate the maximum of two values.
+ *  \param inValue1 First value from which we want the maximum.
+ *  \param inValue2 Second value from which we want the maximum.
+ *  \return Maximum value between inValue1 and inValue2.
+ */
+template <class T>
+inline T maxOf(const T& inValue1, const T& inValue2)
+{
+  return ((inValue2 < inValue1) ? inValue1 : inValue2);
+}
+
+
+/*!
+ *  \brief Evaluate the minimum of two values.
+ *  \param inValue1 First value from which we want the minimum.
+ *  \param inValue2 Second value from which we want the minimum.
+ *  \return Minimum value between inValue1 and inValue2.
+ */
+template <class T>
+inline T minOf(const T& inValue1, const T& inValue2)
+{
+  return ((inValue1 < inValue2) ? inValue1 : inValue2);
+}
+
+
+/*!
+ *  \brief Evaluate square of a number (X^2).
+ *  \param inValue Value to evaluate the square.
+ *  \return Square of the value.
+ */
+template <class T>
+inline T pow2Of(const T& inValue)
+{
+  return (inValue * inValue);
+}
+
 
 /*!
  *  \brief  Convert an integer into a std::string.

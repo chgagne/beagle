@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::AdfT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/10/15 20:54:53 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/03/19 21:21:47 $
  */
 
 #ifndef Beagle_GP_AdfT_hpp
@@ -44,9 +44,9 @@
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Datum.hpp"
 
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 
 
 namespace Beagle {
@@ -120,13 +120,13 @@ Beagle::GP::AdfT<ReturnType,ArgsType>::AdfT(unsigned int lAdfIndex,
 template <class ReturnType, class ArgsType>
 std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getArgType(unsigned int inN) const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   Beagle_AssertM(inN < getNumberArguments());
   return typeid(ArgsType).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::AdfT");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 
@@ -138,12 +138,12 @@ std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getArgType(unsigned int inN) 
 template <class ReturnType, class ArgsType>
 std::string Beagle::GP::AdfT<ReturnType,ArgsType>::getReturnType() const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   return typeid(ReturnType).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::AdfT");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 
@@ -156,7 +156,7 @@ template <class ReturnType, class ArgsType>
 void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult,
                                                     GP::Context& ioContext)
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   if(mAdfIndex >= ioContext.getSystem().getPrimitiveSuperSet().size()) {
    std::string lMessage = "The ADF \"";
    lMessage += getName();
@@ -177,7 +177,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
    lMessage += ") in the actual individual.";
    throw ValidationException(lMessage);
   }
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 
   // Keep actual arguments value in a buffer and set the arguments to the ADF values.
   GP::PrimitiveSet::Handle lAssocPrimitSet =
@@ -186,7 +186,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
   for(unsigned int i=0; i<lOldArgsValue.size(); i++) {
     std::string lArgName = mArgsPrefix + uint2str(i);
     Primitive::Handle lActualArg = lAssocPrimitSet->getPrimitiveByName(lArgName);
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
     if(!lActualArg) {
       std::string lMessage = "The argument named \"";
       lMessage += lArgName;
@@ -196,7 +196,7 @@ void Beagle::GP::AdfT<ReturnType,ArgsType>::execute(Beagle::GP::Datum& outResult
       lMessage += " of the tree associated to the ADF.";
       throw ValidationException(lMessage);
     }
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
     lActualArg->getValue(lOldArgsValue[i]);
     ArgsType lActualArgValue;
     getArgument(i, lActualArgValue, ioContext);

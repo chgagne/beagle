@@ -35,6 +35,7 @@ examples/GA/maxfct/maxfct.doxygen \
 examples/GA/maxfct/maxfct.kdevprj \
 examples/GA/maxfct/config/config.guess \
 examples/GA/maxfct/config/config.sub \
+examples/GA/maxfct/config/depcomp \
 examples/GA/maxfct/config/install-sh \
 examples/GA/maxfct/config/ltmain.sh \
 examples/GA/maxfct/config/missing \
@@ -66,6 +67,7 @@ examples/GP/symbreg/symbreg.doxygen \
 examples/GP/symbreg/symbreg.kdevprj \
 examples/GP/symbreg/config/config.guess \
 examples/GP/symbreg/config/config.sub \
+examples/GP/symbreg/config/depcomp \
 examples/GP/symbreg/config/install-sh \
 examples/GP/symbreg/config/ltmain.sh \
 examples/GP/symbreg/config/missing \
@@ -97,6 +99,7 @@ examples/GP/parity/parity.doxygen \
 examples/GP/parity/parity.kdevprj \
 examples/GP/parity/config/config.guess \
 examples/GP/parity/config/config.sub \
+examples/GP/parity/config/depcomp \
 examples/GP/parity/config/install-sh \
 examples/GP/parity/config/ltmain.sh \
 examples/GP/parity/config/missing \
@@ -126,6 +129,7 @@ examples/GP/spambase/spambase.doxygen \
 examples/GP/spambase/spambase.kdevprj \
 examples/GP/spambase/config/config.guess \
 examples/GP/spambase/config/config.sub \
+examples/GP/spambase/config/depcomp \
 examples/GP/spambase/config/install-sh \
 examples/GP/spambase/config/ltmain.sh \
 examples/GP/spambase/config/missing \

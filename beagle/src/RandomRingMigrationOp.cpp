@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class RandomRingMigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/11/12 19:29:47 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/03/20 16:40:57 $
  */
 
 #include "beagle/RandomRingMigrationOp.hpp"
@@ -52,7 +52,7 @@ RandomRingMigrationOp::RandomRingMigrationOp(std::string inName) :
  */
 void RandomRingMigrationOp::migrate(Deme& ioDeme, Context& ioContext, unsigned int inNumberMigrants)
 {
-  unsigned int lMaxIndex = Beagle_MinM(mMigrationBuffer.size(), inNumberMigrants);
+  unsigned int lMaxIndex = minOf(mMigrationBuffer.size(), inNumberMigrants);
 
   // For the buffer part that is already initialized.
   for(unsigned int i=0; i<lMaxIndex; i++) {

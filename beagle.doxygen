@@ -2,7 +2,7 @@
 # General configuration options
 #---------------------------------------------------------------------------
 PROJECT_NAME           = "Open BEAGLE"
-PROJECT_NUMBER         = 1.0.1
+PROJECT_NUMBER         = 1.0.3
 OUTPUT_DIRECTORY       = ./api-doc
 OUTPUT_LANGUAGE        = English
 EXTRACT_ALL            = YES

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Definition of the templated class GP::MultiplyT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/10/15 20:54:53 $
+ *  $Revision: 1.14 $
+ *  $Date: 2003/03/19 21:21:48 $
  */
 
 #ifndef Beagle_GP_MultiplyT_hpp
@@ -44,9 +44,9 @@
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Datum.hpp"
 
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
 #include <typeinfo>
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 
 
 namespace Beagle {
@@ -109,13 +109,13 @@ Beagle::GP::MultiplyT<T>::MultiplyT(std::string inName) :
 template <class T>
 std::string Beagle::GP::MultiplyT<T>::getArgType(unsigned int inN) const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   Beagle_AssertM(inN < 2);
   return typeid(T).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::MultiplyT");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 
@@ -127,12 +127,12 @@ std::string Beagle::GP::MultiplyT<T>::getArgType(unsigned int inN) const
 template <class T>
 std::string Beagle::GP::MultiplyT<T>::getReturnType() const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   return typeid(T).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::MultiplyT");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 

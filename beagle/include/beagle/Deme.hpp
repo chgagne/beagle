@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Definition of the class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2002/07/03 20:50:49 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/03/20 16:40:57 $
  */
 
 #ifndef Beagle_Deme_hpp
@@ -79,7 +79,7 @@ public:
    */
   inline const Individual::Bag& getHallOfFame() const
   {
-    return mHallOfFame;
+    return *mHallOfFame;
   }
 
   /*!
@@ -88,18 +88,25 @@ public:
    */
   inline const PopulationStats& getStats() const
   {
-    return mStats;
+    return *mStats;
   }
 
   virtual void copyData(const Container& inOrigContainer);
   virtual void read(InputStream& ioIS);
+  virtual void readHallOfFame(InputStream& ioIS);
+  virtual void readStats(InputStream& ioIS);
+  virtual void readPopulation(InputStream& ioIS);
   virtual bool updateHallOfFame(unsigned int inSizeHOF);
+  virtual bool updateHOFWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual);
   virtual void updateStats(GenerationStats::Handle inNewGenerationStats);
   virtual void write(OutputStream& ioOS) const;
+  virtual void writeHallOfFame(OutputStream& ioOS) const;
+  virtual void writeStats(OutputStream& ioOS) const;
+  virtual void writePopulation(OutputStream& ioOS) const;
 
 protected:
-  Individual::Bag  mHallOfFame;    //!< Best deme's individuals of the run.
-  PopulationStats  mStats;         //!< Deme evolution statistics.
+  Individual::Bag::Handle  mHallOfFame;    //!< Best deme's individuals of the run.
+  PopulationStats::Handle  mStats;         //!< Deme evolution statistics.
 
 };
 

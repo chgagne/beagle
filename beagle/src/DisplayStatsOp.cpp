@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class DisplayStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2002/11/20 17:19:46 $
+ *  $Revision: 1.20 $
+ *  $Date: 2003/03/20 16:40:57 $
  */
 
 #include <cmath>
@@ -139,8 +139,8 @@ void DisplayStatsOp::displayVivaStats(const Vivarium& inVivarium, std::ostream& 
 
     std::string lTag  = lFirstStats.getTag();
     float lSumFitA    = lFirstStats.getMeasure().mAverage * lFirstStats.getPopSize();
-    float lTmpVar1A   = Beagle_Pow2M(lSumFitA) / lFirstStats.getPopSize();
-    float lTmpVar2A   = Beagle_Pow2M(lFirstStats.getMeasure().mStdError) *
+    float lTmpVar1A   = pow2Of(lSumFitA) / lFirstStats.getPopSize();
+    float lTmpVar2A   = pow2Of(lFirstStats.getMeasure().mStdError) *
                           (lFirstStats.getPopSize() - 1);
 
     float lSumXi          = lSumFitA;
@@ -155,19 +155,19 @@ void DisplayStatsOp::displayVivaStats(const Vivarium& inVivarium, std::ostream& 
       Beagle_AssertM(lFirstGenStats.size() == lActualGenStats.size());
       const MeasureStats& lActualStats = *lActualGenStats[i];
       float lSumFitB  = lActualStats.getMeasure().mAverage * lActualStats.getPopSize();
-      float lTmpVar1B = Beagle_Pow2M(lSumFitB) / lActualStats.getPopSize();
-      float lTmpVar2B = Beagle_Pow2M(lActualStats.getMeasure().mStdError) *
+      float lTmpVar1B = pow2Of(lSumFitB) / lActualStats.getPopSize();
+      float lTmpVar2B = pow2Of(lActualStats.getMeasure().mStdError) *
                           (lActualStats.getPopSize() - 1);
 
       lSumXi     += lSumFitB;
       lSumXiPow2 += lTmpVar1B + lTmpVar2B;
       lPopSize   += lActualStats.getPopSize();
-      lMax       =  Beagle_MaxM(lMax, lActualStats.getMeasure().mMaximum);
-      lMin       =  Beagle_MinM(lMin, lActualStats.getMeasure().mMinimum);
+      lMax       =  maxOf(lMax, lActualStats.getMeasure().mMaximum);
+      lMin       =  minOf(lMin, lActualStats.getMeasure().mMinimum);
     }
 
     float lAverage  = lSumXi / lPopSize;
-    float lVariance = lSumXiPow2 - (Beagle_Pow2M(lAverage*lPopSize) / lPopSize);
+    float lVariance = lSumXiPow2 - (pow2Of(lAverage*lPopSize) / lPopSize);
     float lStdError = sqrt(lVariance / (lPopSize - 1));
 
     if(lTag.size()<4) {

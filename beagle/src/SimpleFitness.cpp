@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,14 +23,15 @@
  *  \brief  Source code of class SimpleFitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2002/11/12 19:29:47 $
+ *  $Revision: 1.22 $
+ *  $Date: 2003/03/20 18:16:17 $
  */
 
-#define _GNU_SOURCE
 #include <cmath>
 #include <algorithm>
 
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
 #include "beagle/Fitness.hpp"
 #include "beagle/SimpleFitness.hpp"
 #include "beagle/Deme.hpp"
@@ -85,18 +86,19 @@ GenerationStats::Handle SimpleFitness::calculateStats(const Deme& inDeme,
 
   const SimpleFitness::Handle lFirstIndivFitness =
     castHandleT<SimpleFitness>(lPop[0]->getFitness());
-  float lSum = lFirstIndivFitness->getValue();
-  float lPow2Sum = Beagle_Pow2M(lFirstIndivFitness->getValue());
+  double lSum = (double)lFirstIndivFitness->getValue();
+  double lPow2Sum = pow2Of<double>((double)lFirstIndivFitness->getValue());
   for(unsigned int i=1; i<lPop.size(); i++) {
     const SimpleFitness::Handle lIndivFitness =
       castHandleT<SimpleFitness>(lPop[i]->getFitness());
-    lSum += lIndivFitness->getValue();
-    lPow2Sum += Beagle_Pow2M(lIndivFitness->getValue());
+    lSum += (double)lIndivFitness->getValue();
+    lPow2Sum += pow2Of<double>((double)lIndivFitness->getValue());
   }
 
   MeasureStats::Measure lMeasure;
-  lMeasure.mAverage  = lSum / lPop.size();
-  lMeasure.mStdError = (lPow2Sum - (Beagle_Pow2M(lSum) / lPop.size())) / (lPop.size() - 1);
+  lMeasure.mAverage  = (float)lSum / lPop.size();
+  lMeasure.mStdError =
+    (float)(lPow2Sum - (pow2Of<double>(lSum) / lPop.size())) / (lPop.size() - 1);
   lMeasure.mStdError = sqrt(lMeasure.mStdError);
 
   const SimpleFitness::Handle lMaxFit =
@@ -167,13 +169,8 @@ void SimpleFitness::read(InputStream& ioIS)
  */
 void SimpleFitness::setValue(float inFitness)
 {
-#ifdef HAVE_ISFINITE
-  if(isfinite(inFitness) && (inFitness > 0.)) mFitness = inFitness;
+  if(isFinite(inFitness) && (inFitness > 0.)) mFitness = inFitness;
   else mFitness = 0.;
-#else // HAVE_ISFINITE
-  if(inFitness > 0.) mFitness = inFitness;
-  else mFitness = 0.;
-#endif // HAVE_ISFINITE
   setValid();
 }
 

@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/11/14 22:27:45 $
+ *  $Revision: 1.16 $
+ *  $Date: 2003/03/20 16:40:57 $
  */
 
 #include <algorithm>
@@ -57,13 +57,13 @@ GA::BitString::BitString(unsigned int inSize, bool inModel) :
 void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys,
                            std::vector<double>& outVector) const
 {
-  #ifdef HAVE_LONG_LONG
+  #ifdef BEAGLE_HAVE_LONG_LONG
   typedef unsigned long long EndodingType;
-  #else // HAVE_LONG_LONG
+  #else // BEAGLE_HAVE_LONG_LONG
   typedef unsigned long EndodingType;
-  #endif // HAVE_LONG_LONG
+  #endif // BEAGLE_HAVE_LONG_LONG
 
-  #ifndef NDEBUG
+  #ifndef BEAGLE_NDEBUG
   unsigned int lNbBits = 0;
   for(unsigned int i=0; i<inKeys.size(); i++) {
     if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
@@ -100,7 +100,7 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
     lMessage += ") !";
     throw ValidationException(lMessage);
   }
-  #endif // NDEBUG
+  #endif // BEAGLE_NDEBUG
 
   outVector.resize(inKeys.size());
   const_iterator lBit = begin();
@@ -131,7 +131,7 @@ void GA::BitString::decode(const std::vector<GA::BitString::DecodingKey>& inKeys
 bool GA::BitString::isEqual(const Object& inRightObj) const
 {
   const GA::BitString& lRightBS = castObjectT<const GA::BitString&>(inRightObj);
-  unsigned int lSizeCompared = Beagle_MinM(size(), lRightBS.size());
+  unsigned int lSizeCompared = minOf(size(), lRightBS.size());
   return std::equal(begin(), begin()+lSizeCompared, lRightBS.begin());
 }
 
@@ -148,7 +148,7 @@ bool GA::BitString::isEqual(const Object& inRightObj) const
 bool GA::BitString::isLess(const Object& inRightObj) const
 {
   const GA::BitString& lRightBS = castObjectT<const GA::BitString&>(inRightObj);
-  unsigned int lSizeCompared = Beagle_MinM(size(),lRightBS.size());
+  unsigned int lSizeCompared = minOf(size(),lRightBS.size());
   return std::lexicographical_compare(begin(), begin()+lSizeCompared,
                                       lRightBS.begin(), lRightBS.begin()+lSizeCompared);
 }

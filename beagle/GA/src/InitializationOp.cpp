@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class GA::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2002/11/20 17:19:46 $
+ *  $Revision: 1.21 $
+ *  $Date: 2003/03/19 21:21:47 $
  */
 
 #include <sstream>
@@ -108,7 +108,7 @@ void GA::InitializationOp::initialize(System& ioSystem)
  */
 void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   if(mBitStringSize->size() == 0) {
     std::string lMessage = "GA::InitializationOp::initIndividual: ";
     lMessage += "Size of the bit string size parameter is of size zero. ";
@@ -124,7 +124,7 @@ void GA::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Con
       throw Beagle::ValidationException(lMessage);
     }
   }
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 
   GA::Individual& lIndividual = castObjectT<GA::Individual&>(outIndividual);
   lIndividual.resize(mBitStringSize->size());

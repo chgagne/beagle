@@ -1,8 +1,8 @@
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-Open BEAGLE 1.0.1 installation instructions
+Open BEAGLE 1.0.3 installation instructions
 
-Copyright (C) 1999-2002
+Copyright (C) 1999-2003
 by  Christian Gagne <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
@@ -16,7 +16,7 @@ COMPILER STATUS
 | Compiler    | State  | Comments                                             |
 |-------------|--------|------------------------------------------------------|
 | gcc 3.x     |   OK   | Follow the installation instruction for Unix.        |
-| gcc 2.96    |        |                                                      |
+| gcc 2.96    |        |                                                      | 
 |-------------|--------|------------------------------------------------------|
 | gcc 2.95    |   OK   | Need the addition of file sstream.                   |
 | egcs 1.1.2  |        | See http://gcc.gnu.org/faq.html#2.95sstream          |

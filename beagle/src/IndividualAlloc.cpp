@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2002/10/15 20:54:57 $
+ *  $Revision: 1.15 $
+ *  $Date: 2003/03/19 21:21:54 $
  */
 
 #include "beagle/IndividualAlloc.hpp"
@@ -62,14 +62,14 @@ IndividualAlloc::IndividualAlloc(Fitness::Alloc::Handle inFitnessAlloc,
  */
 Object* IndividualAlloc::allocate() const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   Individual* lIndividual =
     new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lIndividual;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   return new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -82,15 +82,15 @@ Object* IndividualAlloc::allocate() const
  */
 Object* IndividualAlloc::clone(const Object& inOrigObj) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
   Individual* lIndividual = new Individual(lOrigIndiv);
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lIndividual;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
   return new Individual(lOrigIndiv);
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -103,20 +103,20 @@ Object* IndividualAlloc::clone(const Object& inOrigObj) const
  */
 Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   Individual* lIndividual =
     new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
   if(!lIndividual) throw Beagle_InternalExceptionM("Out-of-memory!");
   lIndividual->copyData(lOrigIndiv);
   return lIndividual;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   Individual* lIndividual =
     new Individual(mFitnessAlloc, castHandleT<Genotype::Alloc>(mContainerTypeAlloc));
   lIndividual->copyData(lOrigIndiv);
   return lIndividual;
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 

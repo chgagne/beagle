@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2002/11/20 17:19:47 $
+ *  $Revision: 1.23 $
+ *  $Date: 2003/03/19 21:21:54 $
  */
 
 #include <cstdio>
@@ -293,7 +293,7 @@ Operator::Handle Register::getOperator(std::string inOpName) const
  *  \brief Erase an argument from the command-line.
  *  \param inN Index of the argument to remove.
  *  \param ioArgc Number of elements on the command-line.
- *  \param ioArgv Elements of the comamnd-line.
+ *  \param ioArgv Elements of the command-line.
  *  \return Removed element of the command-line.
  */
 char* Register::eraseArg(int inN, int& ioArgc, char** ioArgv) const
@@ -371,7 +371,7 @@ void Register::interpretArgs(int& ioArgc, char** ioArgv)
         std::cout << "The prefix -EC for Open BEAGLE command-line directives is DEPRECATED.";
         std::cout << std::endl << "Please use the prefix -OB instead." << std::endl << std::endl;
       }
-      char *lArg = eraseArg(i,ioArgc,ioArgv)+3;
+      char *lArg = eraseArg(i--,ioArgc,ioArgv)+3;
       while(true) {
         std::string lTag(lArg);
 
@@ -580,7 +580,7 @@ void Register::readParametersFile(std::string inFileName)
 void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
 {
   ioOs << "Open BEAGLE detailed help  (package: ";
-  ioOs << PACKAGE << ", version: " << VERSION << ")" << std::endl << std::endl;
+  ioOs << BEAGLE_PACKAGE << ", version: " << BEAGLE_VERSION << ")" << std::endl << std::endl;
   ioOs << "usage: " << ioArgv[0] << " [-OBparameter=value] ..." << std::endl;
   ioOs << "       " << ioArgv[0] << " [-OBparam1=value1,param2=value2, ... ,paramN=valueN] ...";
   ioOs << std::endl << std::endl;

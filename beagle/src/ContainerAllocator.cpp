@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class ContainerAllocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2002/10/15 20:54:56 $
+ *  $Revision: 1.12 $
+ *  $Date: 2003/03/19 21:21:53 $
  */
 
 #include "beagle/ContainerAllocator.hpp"
@@ -50,13 +50,13 @@ ContainerAllocator::ContainerAllocator(Object::Alloc::Handle inContainerTypeAllo
  */
 Object* ContainerAllocator::allocate() const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lContainer;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   return new Container(mContainerTypeAlloc);
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -69,15 +69,15 @@ Object* ContainerAllocator::allocate() const
  */
 Object* ContainerAllocator::clone(const Object& inOrigObj) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
   Container* lContainer = new Container(lOrigContainer);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   return lContainer;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
   return new Container(lOrigContainer);
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 
@@ -90,16 +90,16 @@ Object* ContainerAllocator::clone(const Object& inOrigObj) const
  */
 Container* ContainerAllocator::cloneData(const Container& inOrigObj) const
 {
-#ifndef NDEBUG
+#ifndef BEAGLE_NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
   lContainer->copyData(inOrigObj);
   return lContainer;
-#else // NDEBUG
+#else // BEAGLE_NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   lContainer->copyData(inOrigObj);
   return lContainer;
-#endif // NDEBUG
+#endif // BEAGLE_NDEBUG
 }
 
 

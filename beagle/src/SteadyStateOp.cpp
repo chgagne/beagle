@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Source code of class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2002/11/12 19:29:48 $
+ *  $Revision: 1.19 $
+ *  $Date: 2003/03/20 16:40:58 $
  */
 
 #include "beagle/SteadyStateOp.hpp"
@@ -131,6 +131,11 @@ void SteadyStateOp::insertMutationOp(MutationOp::Handle inMutationOp)
  */
 void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  UInt::Handle lHOFSize = NULL;
+  if(ioContext.getSystem().getRegister().isRegistered("ec.hof.size")) {
+    lHOFSize = castHandleT<UInt>(ioContext.getSystem().getRegister().getEntry("ec.hof.size"));
+  }
+
   float lProbaSum = mReproductionProba->getWrappedValue();
   std::vector<float> lOperatorsProba;
   lOperatorsProba.push_back(lProbaSum);
@@ -193,9 +198,15 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
       mCrossoverOpSet[lChoosenOp-1]->mate(*ioDeme[lReplacedIndiv1], ioContext,
                                           *ioDeme[lReplacedIndiv2], *lContext2);
       ioDeme[lReplacedIndiv1]->setFitness(
-        mEvaluationOp->evaluate(*ioDeme[lReplacedIndiv1], ioContext));
+        mEvaluationOp->evaluate(*ioDeme[lReplacedIndiv1], ioContext)); 
       ioDeme[lReplacedIndiv2]->setFitness(
         mEvaluationOp->evaluate(*ioDeme[lReplacedIndiv2], *lContext2));
+      if(lHOFSize != NULL) {
+        ioContext.getDeme().updateHOFWithIndividual(lHOFSize->getWrappedValue(),
+                                                    *ioDeme[lReplacedIndiv1]);
+        ioContext.getDeme().updateHOFWithIndividual(lHOFSize->getWrappedValue(),
+                                                    *ioDeme[lReplacedIndiv2]);
+      }
     }
 
     // Mutation
@@ -211,8 +222,11 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
       lMutationOp->mutate(*ioDeme[lReplacedIndiv], ioContext);
       ioDeme[lReplacedIndiv]->setFitness(
         mEvaluationOp->evaluate(*ioDeme[lReplacedIndiv], ioContext));
+      if(lHOFSize != NULL) ioContext.getDeme().updateHOFWithIndividual(lHOFSize->getWrappedValue(),
+                                                                       *ioDeme[lReplacedIndiv]);   
     }
-  }
+  }    
+  
   ioContext.setIndividualIndex(lOldIndivIndex);
   ioContext.setIndividualHandle(lOldIndivHandle);
 }

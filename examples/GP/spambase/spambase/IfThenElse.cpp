@@ -1,6 +1,6 @@
 /*
- *  Open Beagle
- *  Copyright (C) 2001-2002 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,8 +23,8 @@
  *  \brief  Implementation of the class IfThenElse.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2002/10/15 20:54:57 $
+ *  $Revision: 1.4 $
+ *  $Date: 2003/03/19 21:21:55 $
  */
 
 #include <cmath>
@@ -52,14 +52,14 @@ IfThenElse::IfThenElse(std::string inName) :
  */
 std::string IfThenElse::getArgType(unsigned int inN) const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   Beagle_AssertM(inN < 3);
   if(inN == 0) return typeid(Bool).name();
   return typeid(Double).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getArgType","IfThenElse");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 
@@ -70,12 +70,12 @@ std::string IfThenElse::getArgType(unsigned int inN) const
  */
 std::string IfThenElse::getReturnType() const
 {
-#ifdef HAVE_RTTI
+#ifdef BEAGLE_HAVE_RTTI
   return typeid(Double).name();
-#else  // HAVE_RTTI
+#else  // BEAGLE_HAVE_RTTI
   throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::IfThenElse");
   return "";
-#endif // HAVE_RTTI
+#endif // BEAGLE_HAVE_RTTI
 }
 
 
