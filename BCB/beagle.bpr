@@ -1,0 +1,157 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<!-- C++Builder XML Project -->
+<PROJECT>
+  <MACROS>
+    <VERSION value="BCB.05.03"/>
+    <PROJECT value="beagle.lib"/>
+    <OBJFILES value="..\beagle\src\Allocator.obj ..\beagle\src\AssertException.obj 
+      ..\beagle\src\BadCastException.obj ..\beagle\src\BreederNode.obj 
+      ..\beagle\src\BreederOp.obj ..\beagle\src\ConfigurationDumper.obj 
+      ..\beagle\src\Container.obj ..\beagle\src\ContainerAllocator.obj 
+      ..\beagle\src\Context.obj ..\beagle\src\CrossoverOp.obj 
+      ..\beagle\src\Deme.obj ..\beagle\src\DemeAlloc.obj 
+      ..\beagle\src\EvaluationOp.obj ..\beagle\src\Evolver.obj 
+      ..\beagle\src\Exception.obj ..\beagle\src\Fitness.obj 
+      ..\beagle\src\FitnessMultiObj.obj ..\beagle\src\FitnessMultiObjMin.obj 
+      ..\beagle\src\FitnessSimple.obj ..\beagle\src\FitnessSimpleMin.obj 
+      ..\beagle\src\GenerationalOp.obj ..\beagle\src\Genotype.obj 
+      ..\beagle\src\HallOfFame.obj ..\beagle\src\IOException.obj 
+      ..\beagle\src\IfThenElseOp.obj ..\beagle\src\Individual.obj 
+      ..\beagle\src\IndividualAlloc.obj ..\beagle\src\InitializationOp.obj 
+      ..\beagle\src\IntegerVector.obj ..\beagle\src\InternalException.obj 
+      ..\beagle\src\Logger.obj ..\beagle\src\LoggerXML.obj ..\beagle\src\Map.obj 
+      ..\beagle\src\MigrationOp.obj ..\beagle\src\MigrationRandomRingOp.obj 
+      ..\beagle\src\MilestoneReadOp.obj ..\beagle\src\MilestoneWriteOp.obj 
+      ..\beagle\src\MuCommaLambdaOp.obj ..\beagle\src\MuPlusLambdaOp.obj 
+      ..\beagle\src\MutationOp.obj ..\beagle\src\NPGA2Op.obj 
+      ..\beagle\src\NSGA2Op.obj ..\beagle\src\Object.obj 
+      ..\beagle\src\ObjectException.obj ..\beagle\src\Operator.obj 
+      ..\beagle\src\ParetoFrontCalculateOp.obj ..\beagle\src\ParetoFrontHOF.obj 
+      ..\beagle\src\Randomizer.obj ..\beagle\src\RandomizerMersenne.obj 
+      ..\beagle\src\RandomizerNR.obj ..\beagle\src\Register.obj 
+      ..\beagle\src\RegisterReadOp.obj ..\beagle\src\ReplacementStrategyOp.obj 
+      ..\beagle\src\RunTimeException.obj ..\beagle\src\SelectRandomOp.obj 
+      ..\beagle\src\SelectRouletteOp.obj ..\beagle\src\SelectTournamentOp.obj 
+      ..\beagle\src\SelectionOp.obj ..\beagle\src\Stats.obj 
+      ..\beagle\src\StatsCalcFitnessMultiObjOp.obj 
+      ..\beagle\src\StatsCalcFitnessSimpleOp.obj 
+      ..\beagle\src\StatsCalculateOp.obj ..\beagle\src\SteadyStateOp.obj 
+      ..\beagle\src\System.obj ..\beagle\src\TargetedException.obj 
+      ..\beagle\src\TermMaxEvalsOp.obj ..\beagle\src\TermMaxFitnessOp.obj 
+      ..\beagle\src\TermMaxGenOp.obj ..\beagle\src\TermMinFitnessOp.obj 
+      ..\beagle\src\TerminationOp.obj ..\beagle\src\Tokenizer.obj 
+      ..\beagle\src\ValidationException.obj ..\beagle\src\Vivarium.obj 
+      ..\beagle\src\VivariumAlloc.obj ..\beagle\src\XMLNode.obj 
+      ..\beagle\src\XMLParser.obj ..\beagle\src\XMLStreamer.obj"/>
+    <RESFILES value=""/>
+    <DEFFILE value=""/>
+    <RESDEPEN value="$(RESFILES)"/>
+    <LIBFILES value=""/>
+    <LIBRARIES value=""/>
+    <PACKAGES value=""/>
+    <PATHCPP value=".;..\beagle\src"/>
+    <PATHPAS value=".;"/>
+    <PATHRC value=".;"/>
+    <PATHASM value=".;"/>
+    <LINKER value="TLib"/>
+    <USERDEFINES value="_DEBUG"/>
+    <SYSDEFINES value="_RTLDLL;NO_STRICT"/>
+    <MAINSOURCE value="beagle.bpf"/>
+    <INCLUDEPATH value="..\beagle\Coev\src;..\beagle\GP\src;..\beagle\GA\src;..\beagle\src;$(BCB)\include;$(BCB)\include\vcl;..\beagle\include;..\beagle\GA\include;..\beagle\GP\include;..\beagle\Coev\include"/>
+    <LIBPATH value="$(BCB)\lib\obj;$(BCB)\lib;..\beagle\src;..\beagle\GA\src;..\beagle\GP\src;..\beagle\Coev\src"/>
+    <WARNINGS value="-w-rch -w-par -w-ngu -w-ext -w-ccc"/>
+    <LISTFILE value=""/>
+  </MACROS>
+  <OPTIONS>
+    <CFLAG1 value="-Od -Vx -Ve -X- -A -r- -a8 -b- -k -y -v -vi- -c -tW -tWM"/>
+    <PFLAGS value="-$YD -$W -$O- -v -JPHNE -M"/>
+    <AFLAGS value="/mx /w2 /zd"/>
+    <LFLAGS value="/P4096"/>
+  </OPTIONS>
+  <LINKER>
+    <ALLOBJ value="$(OBJFILES)"/>
+    <ALLLIB value=""/>
+  </LINKER>
+  <IDEOPTIONS>
+[Version Info]
+IncludeVerInfo=0
+AutoIncBuild=0
+MajorVer=1
+MinorVer=0
+Release=0
+Build=0
+Debug=0
+PreRelease=0
+Special=0
+Private=0
+DLL=0
+Locale=3084
+CodePage=1252
+
+[Version Info Keys]
+CompanyName=
+FileDescription=
+FileVersion=1.0.0.0
+InternalName=
+LegalCopyright=
+LegalTrademarks=
+OriginalFilename=
+ProductName=
+ProductVersion=1.0.0.0
+Comments=
+
+[HistoryLists\hlIncludePath]
+Count=8
+Item0=..\beagle\Coev\src;..\beagle\GP\src;..\beagle\GA\src;..\beagle\src;$(BCB)\include;$(BCB)\include\vcl;..\beagle\include;..\beagle\GA\include;..\beagle\GP\include;..\beagle\Coev\include
+Item1=$(BCB)\include;$(BCB)\include\vcl;..\beagle\include;..\beagle\GA\include;..\beagle\GP\include;..\beagle\Coev\include
+Item2=..\beagle\Coev\src;..\beagle\GP\src;..\beagle\GA\src;..\beagle\src;$(BCB)\include;$(BCB)\include\vcl;..\beagle\include
+Item3=..\beagle\src;$(BCB)\include;$(BCB)\include\vcl;..\beagle\include
+Item4=$(BCB)\include;$(BCB)\include\vcl;..\beagle\include
+Item5=..\beagle\src;beagle\src;V:\beagle\src;\\venu\beagle\src;\\venus\beagle\src;\\venus\v\beagle\src;\\venus\vi\beagle\src;\\venus\vis\beagle\src;\\venus\visi\beagle\src;\\venus\visio\beagle\src;\\venus\vision\beagle\src;\\venus\vision\U\beagle\src;\\venus\vision\Us\beagle\src;\\venus\vision\Usa\beagle\src;\\venus\vision\Usag\beagle\src;\\venus\vision\Usage\beagle\src;\\venus\vision\Usager\beagle\src;\\venus\vision\Usagers\beagle\src;\\venus\vision\Usagers\c\beagle\src;\\venus\vision\Usagers\cg\beagle\src;\\venus\vision\Usagers\cga\beagle\src;\\venus\vision\Usagers\cgag\beagle\src;\\venus\vision\Usagers\cgagn\beagle\src;\\venus\vision\Usagers\cgagne\beagle\src;\\venus\vision\Usagers\cgagne\C\beagle\src;\\venus\vision\Usagers\cgagne\C+\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle\src;\\venus\vision\Usagers\cgagne\C++\b\beagle\src;\\venus\vision\Usagers\cgagne\C++\be\beagle\src;\\venus\vision\Usagers\cgagne\C++\bea\beagle\src;\\venus\vision\Usagers\cgagne\C++\beag\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagl\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-b\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-bu\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-bui\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-buil\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-build\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builde\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\b\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\be\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\bea\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beag\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beagl\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beagle\beagle\src;$(BCB)\include;$(BCB)\include\vcl;..\beagle\include
+Item6=$(BCB)\include;$(BCB)\include\vcl;V:\Usagers\cgagne\C++\beagle-builder\beagle\beagle\include
+Item7=$(BCB)\include;$(BCB)\include\vcl
+
+[HistoryLists\hlLibraryPath]
+Count=6
+Item0=$(BCB)\lib\obj;$(BCB)\lib;..\beagle\src;..\beagle\GA\src;..\beagle\GP\src;..\beagle\Coev\src
+Item1=..\beagle\Coev\src;..\beagle\GP\src;..\beagle\GA\src;$(BCB)\lib\obj;$(BCB)\lib;..\beagle\src
+Item2=$(BCB)\lib\obj;$(BCB)\lib;..\beagle\src
+Item3=beagle\src;V:\beagle\src;\\venu\beagle\src;\\venus\beagle\src;\\venus\v\beagle\src;\\venus\vi\beagle\src;\\venus\vis\beagle\src;\\venus\visi\beagle\src;\\venus\visio\beagle\src;\\venus\vision\beagle\src;\\venus\vision\U\beagle\src;\\venus\vision\Us\beagle\src;\\venus\vision\Usa\beagle\src;\\venus\vision\Usag\beagle\src;\\venus\vision\Usage\beagle\src;\\venus\vision\Usager\beagle\src;\\venus\vision\Usagers\beagle\src;\\venus\vision\Usagers\c\beagle\src;\\venus\vision\Usagers\cg\beagle\src;\\venus\vision\Usagers\cga\beagle\src;\\venus\vision\Usagers\cgag\beagle\src;\\venus\vision\Usagers\cgagn\beagle\src;\\venus\vision\Usagers\cgagne\beagle\src;\\venus\vision\Usagers\cgagne\C\beagle\src;\\venus\vision\Usagers\cgagne\C+\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle\src;\\venus\vision\Usagers\cgagne\C++\b\beagle\src;\\venus\vision\Usagers\cgagne\C++\be\beagle\src;\\venus\vision\Usagers\cgagne\C++\bea\beagle\src;\\venus\vision\Usagers\cgagne\C++\beag\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagl\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-b\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-bu\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-bui\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-buil\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-build\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builde\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\b\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\be\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\bea\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beag\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beagl\beagle\src;\\venus\vision\Usagers\cgagne\C++\beagle-builder\beagle\beagle\src;$(BCB)\lib\obj;$(BCB)\lib;..\beagle\src
+Item4=$(BCB)\lib\obj;$(BCB)\lib;V:\Usagers\cgagne\C++\beagle-builder\beagle\beagle\src
+Item5=$(BCB)\lib\obj;$(BCB)\lib
+
+[HistoryLists\hlDebugSourcePath]
+Count=1
+Item0=$(BCB)\source\vcl
+
+[HistoryLists\hlConditionals]
+Count=1
+Item0=_DEBUG
+
+[HistoryLists\hlTlibPageSize]
+Count=3
+Item0=0x1000
+Item1=0x0100
+Item2=0x0010
+
+[Debugging]
+DebugSourceDirs=$(BCB)\source\vcl
+
+[Parameters]
+RunParams=
+HostApplication=
+RemoteHost=
+RemotePath=
+RemoteDebug=0
+
+[Compiler]
+ShowInfoMsgs=0
+LinkDebugVcl=0
+LinkCGLIB=0
+
+[Language]
+ActiveLang=
+ProjectLang=
+RootDir=
+  </IDEOPTIONS>
+</PROJECT>

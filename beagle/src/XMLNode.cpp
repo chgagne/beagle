@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class XMLNode.
  *  \author Marc Parizeau
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2003/10/07 14:31:58 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/01/15 21:08:57 $
  */
 
 #include <stdexcept>
@@ -95,7 +95,7 @@ XMLNode& XMLNode::operator=(const XMLNode& inNode)
 std::string XMLNode::getTagAttribute(const std::string& inName) const
 {
   std::map<std::string,std::string>::const_iterator lAttr = mAttributes.find(inName);
-  return (lAttr != mAttributes.end() ? (*lAttr).second : "");
+  return (lAttr != mAttributes.end() ? (*lAttr).second : std::string(""));
 }
 
 
@@ -112,10 +112,10 @@ XMLNode::Handle XMLNode::parse(Tokenizer& inTokenizer)
   std::string lToken;
   inTokenizer.setWhiteSpace("");
   inTokenizer.setSingleCharTokens("<");
-  if(!inTokenizer.getNextToken(lToken)) return false;
+  if(!inTokenizer.getNextToken(lToken)) return XMLNode::Handle(NULL);
   if(lToken.find_first_not_of(" \t\n\r") == std::string::npos) {
     // flush any leading white space
-    if(!inTokenizer.getNextToken(lToken)) return 0;
+    if(!inTokenizer.getNextToken(lToken)) return XMLNode::Handle(NULL);
   }
   if(lToken == "<") {
     // check for end tag

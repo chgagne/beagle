@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/11/08 21:43:19 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/01/15 21:08:57 $
  */
 
 #include "beagle/config.hpp"
@@ -84,10 +84,12 @@ bool FitnessMultiObj::isDominated(const FitnessMultiObj& inRightFitness) const
   if((isValid()==false) && (inRightFitness.isValid()==false)) return false;
   size_type lMinSize = minOf(size(), inRightFitness.size());
   if(lMinSize == 0) return false;
+  bool lNotEqual = false;
   for(size_type i=0; i<lMinSize; ++i) {
-    if((*this)[i] >= inRightFitness[i]) return false;
+    if((*this)[i] > inRightFitness[i]) return false;
+    else if((*this)[i] < inRightFitness[i]) lNotEqual = true;
   }
-  return true;
+  return lNotEqual;
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/10/23 14:12:06 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/01/15 21:08:56 $
  */
 
 #ifndef Beagle_GP_StatsCalcFitnessKozaOp_hpp
@@ -56,6 +56,7 @@
 
 namespace Beagle {
 
+namespace GP {
 
 /*!
  *  \class StatsCalcFitnessKozaOp beagle/GP/StatsCalcFitnessKozaOp.hpp
@@ -80,9 +81,12 @@ public:
   explicit StatsCalcFitnessKozaOp(std::string inName="GP-StatsCalcFitnessKozaOp");
   virtual ~StatsCalcFitnessKozaOp() { }
 
-  virtual void calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const;
-   
+  virtual void calculateStatsDeme(Beagle::Stats& outStats,
+                                  Beagle::Deme& ioDeme,
+                                  Beagle::Context& ioContext) const;
 };
+
+}
 
 }
 

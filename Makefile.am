@@ -5,6 +5,18 @@ SUBDIRS = beagle
 EXTRA_DIST = \
 bootstrap \
 beagle.doxygen \
+Makefile.cvs \
+BCB/beagle.bpf \
+BCB/beagle.bpg \
+BCB/beagle.bpr \
+BCB/beagle_Coev.bpf \
+BCB/beagle_Coev.bpr \
+BCB/beagle_GA.bpf \
+BCB/beagle_GA.bpr \
+BCB/beagle_GP.bpf \
+BCB/beagle_GP.bpr \
+BCB/threading.bpf \
+BCB/threading.bpr \
 config/config.guess \
 config/config.sub \
 config/depcomp \

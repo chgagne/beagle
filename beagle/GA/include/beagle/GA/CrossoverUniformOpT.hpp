@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverUniformOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2003/12/10 16:41:49 $
+ *  $Revision: 1.7 $
+ *  $Date: 2004/01/15 21:08:56 $
  */
 
 #ifndef Beagle_GA_CrossoverUniformOpT_hpp
@@ -227,8 +227,11 @@ void Beagle::GA::CrossoverUniformOpT<T>::readWithMap(XMLNode::Handle& inNode, Op
   }
   std::string lMatingProbaReadName = inNode->getTagAttribute("matingpb");
   if(lMatingProbaReadName.empty() == false) mMatingProbaName = lMatingProbaReadName;
-  std::string lDistribProbaReadName = inNode->getTagAttribute("mutdistribpb");
+  std::string lDistribProbaReadName = inNode->getTagAttribute("distrpb");
   if(lDistribProbaReadName.empty() == false) mDistribProbaName = lDistribProbaReadName;
+  // For backward compatibility, accept ancient name "mutdistribpb"
+  std::string lDistribProbaReadNameLegacy = inNode->getTagAttribute("mutdistribpb");
+  if(lDistribProbaReadNameLegacy.empty() == false) mDistribProbaName = lDistribProbaReadNameLegacy;
 }
 
 
@@ -240,7 +243,7 @@ template <class T>
 void Beagle::GA::CrossoverUniformOpT<T>::writeContent(XMLStreamer& ioStreamer) const
 {
   CrossoverOp::writeContent(ioStreamer);
-  ioStreamer.insertAttribute("mutdistribpb", mDistribProbaName);
+  ioStreamer.insertAttribute("distrpb", mDistribProbaName);
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class BreederNode.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1.1.1 $
- *  $Date: 2003/09/30 19:43:48 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/17 20:38:02 $
  */
 
 #include "beagle/BreederNode.hpp"
@@ -49,8 +49,8 @@ using namespace Beagle;
  *  \param inNextSibbling Next sibbling breeder node to actual node.
  */
 BreederNode::BreederNode(PointerT<BreederOp,Operator::Handle> inBreederOp,
-                         BreederNode::Handle inFirstChild,
-                         BreederNode::Handle inNextSibbling) :
+                         PointerT<BreederNode,Object::Handle> inFirstChild,
+                         PointerT<BreederNode,Object::Handle> inNextSibbling) :
   mBreederOp(inBreederOp),
   mChild(inFirstChild),
   mSibbling(inNextSibbling)
@@ -143,7 +143,7 @@ void BreederNode::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
       OperatorMap::iterator lIterOp = inOpMap.find(lChild->getTagName());
       if(lIterOp == inOpMap.end()) continue;
       
-      BreederOp::Handle lOp;
+      PointerT<BreederOp,Operator::Handle> lOp;
       try {
         lOp = castHandleT<BreederOp>(lIterOp->second);
       }
@@ -158,7 +158,7 @@ void BreederNode::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
         getFirstChild()->readWithMap(lChild, inOpMap);
       }
       else {
-        BreederNode::Handle lBreederChild;
+        PointerT<BreederNode,Object::Handle> lBreederChild;
         for(lBreederChild = getFirstChild(); lBreederChild->getNextSibbling() != NULL;
             lBreederChild = lBreederChild->getNextSibbling());
         lBreederChild->setNextSibbling(new BreederNode(lOp));

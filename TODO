@@ -2,20 +2,22 @@
 
 Open BEAGLE 'to do' list
 
-Copyright (C) 1999-2003
+Copyright (C) 1999-2004
 by  Christian Gagne <cgagne@gel.ulaval.ca>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
 
-- Complete revision/update of the Open BEAGLE manuals.
-- A complete revision of the code comments.
-- DTD describing the XML file formats.
-- Strongly-typed GP operators.
-- Grammatical Evolution framework.
-- BEAGLE Visualizer.
-- Esoteric GA/GP operators.
+- Distributed BEAGLE
+- BEAGLE Visualizer
+- Real strongly-typed GP operators
+- Linear GP framework
+- Complete revision/update of the Open BEAGLE manuals
+- A complete revision of the code comments
+
+
+
 
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class BreederNode.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1.1.1 $
- *  $Date: 2003/09/30 19:43:47 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/17 20:38:02 $
  */
 
  
@@ -76,10 +76,10 @@ public:
   //! BreederNode bag type.
   typedef ContainerT<BreederNode,Object::Bag>
           Bag;
-
+          
            BreederNode(PointerT<BreederOp,Operator::Handle> inBreederOp=NULL,
-                       BreederNode::Handle inFirstChild=NULL,
-                       BreederNode::Handle inNextSibbling=NULL);
+                       PointerT<BreederNode,Object::Handle> inFirstChild=NULL,
+                       PointerT<BreederNode,Object::Handle> inNextSibbling=NULL);
   virtual ~BreederNode() { }
 
   virtual void initialize(System& ioSystem);
@@ -98,7 +98,7 @@ public:
   /*!
    *  \return First child to the breeder.
    */
-  inline BreederNode::Handle getFirstChild() const
+  inline PointerT<BreederNode,Object::Handle> getFirstChild() const
   {
     return mChild;
   }
@@ -106,7 +106,7 @@ public:
   /*!
    *  \return Next sibbling to the breeder.
    */
-  inline BreederNode::Handle getNextSibbling() const
+  inline PointerT<BreederNode,Object::Handle> getNextSibbling() const
   {
     return mSibbling;
   }
@@ -124,7 +124,7 @@ public:
    *  \brief Set first child of the breeder.
    *  \param inChild New first child.
    */
-  inline void setFirstChild(BreederNode::Handle inChild)
+  inline void setFirstChild(PointerT<BreederNode,Object::Handle> inChild)
   {
     mChild = inChild;
   }
@@ -133,18 +133,18 @@ public:
    *  \brief Set next sibbling of the breeder.
    *  \param inSibbling New next sibbling.
    */
-  inline void setNextSibbling(BreederNode::Handle inSibbling)
+  inline void setNextSibbling(PointerT<BreederNode,Object::Handle> inSibbling)
   {
     mSibbling = inSibbling;
   }
   
 private:
-  PointerT<BreederOp,Operator::Handle>  mBreederOp;      //!< Breeder operator associated to the node.
-  BreederNode::Handle                   mChild;          //!< First breeder node child.
-  BreederNode::Handle                   mSibbling;       //!< Next breeder node sibbling.
+  PointerT<BreederOp,Operator::Handle> mBreederOp;  //!< Breeder operator associated to the node.
+  PointerT<BreederNode,Object::Handle> mChild;      //!< First breeder node child.
+  PointerT<BreederNode,Object::Handle> mSibbling;   //!< Next breeder node sibbling.
 
 public:
-  virtual void read(XMLNode::Handle& inNode);         // Undefined read method!
+  virtual void read(XMLNode::Handle& inNode);       // Undefined read method!
   
 };
 

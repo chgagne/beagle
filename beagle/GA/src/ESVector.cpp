@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,12 +29,13 @@
  *  \brief  Source code of class GA::ESVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2003/12/02 18:02:12 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/01/15 21:08:56 $
  */
 
 #include <algorithm>
 #include <cfloat>
+#include <float.h>    // To get FLT_MAX on Borland C++ Builder
 
 #include "beagle/GA/ESVector.hpp"
 #include "beagle/AssertException.hpp"
@@ -108,7 +109,7 @@ void GA::ESVector::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
   std::string lType = inNode->getTagAttribute("type");
   if(lType.empty())
     throw Beagle_IOExceptionNodeM(*inNode, "ES vector type of the genotype is not present!");
-  if(lType != "ESVector")
+  if((lType != "ESVector") && (lType != "esvector"))
     throw Beagle_IOExceptionNodeM(*inNode, "type of genotype mismatch, expected \"ESVector\"!");
 
   XMLNode::Handle lChild = inNode->getFirstChild();
@@ -137,7 +138,7 @@ void GA::ESVector::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
 void GA::ESVector::write(XMLStreamer& ioStreamer) const
 {
   ioStreamer.openTag("Genotype");
-  ioStreamer.insertAttribute("type", "ESVector");
+  ioStreamer.insertAttribute("type", "esvector");
   ioStreamer.insertAttribute("size", uint2str(size()));
   std::ostringstream lOSS;
   for(size_type i=0; i<size(); i++) {

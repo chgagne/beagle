@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,10 +29,11 @@
  *  \brief  Source code of class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2003/12/10 16:41:49 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/01/17 20:38:02 $
  */
 
+#include <cmath>
 #include <algorithm>
 
 #include "beagle/MuCommaLambdaOp.hpp"

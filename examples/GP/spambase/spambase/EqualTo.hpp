@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of EqualTo primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1.1.1 $
- *  $Date: 2003/09/30 19:43:57 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/15 21:08:59 $
  */
 
 #ifndef EqualTo_hpp
@@ -59,7 +59,7 @@ public:
   typedef Beagle::ContainerT<EqualTo,Beagle::GP::Primitive::Bag>
           Bag;
 
-  explicit EqualTo(std::string inName="==");
+  explicit EqualTo(std::string inName="EQ");
   virtual ~EqualTo() { }
 
   virtual std::string getArgType(unsigned int inN) const;

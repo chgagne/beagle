@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2003/10/16 14:46:54 $
+ *  $Revision: 1.5 $
+ *  $Date: 2004/01/15 21:08:57 $
  */
 
 #include <cmath>
@@ -49,7 +49,7 @@ using namespace Beagle;
  *  \brief Construct a calculate stats operator.
  *  \param inName Name of the operator.
  */
-StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
+GP::StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
   StatsCalculateOp(inName)
 { }
 
@@ -60,9 +60,9 @@ StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
  *  \param ioDeme Deme to evalute the statistics.
  *  \param ioContext Context of the evolution.
  */
-void StatsCalcFitnessKozaOp::calculateStatsDeme(Stats& outStats,
-                                                Deme& ioDeme,
-                                                Context& ioContext) const
+void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
+                                                    Beagle::Deme& ioDeme,
+                                                    Beagle::Context& ioContext) const
 {
   outStats.clear();
   outStats.clearItems();                                 

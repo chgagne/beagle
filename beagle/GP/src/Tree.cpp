@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1.1.1 $
- *  $Date: 2003/09/30 19:43:47 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/15 21:08:57 $
  */
 
 #include <algorithm>
@@ -183,9 +183,6 @@ void GP::Tree::readWithContext(XMLNode::Handle& inNode, Beagle::Context& ioConte
     throw Beagle_IOExceptionNodeM(*inNode, "GP tree type of the genotype is not present!");
   if(lType != "gptree")
     throw Beagle_IOExceptionNodeM(*inNode, "type of genotype mismatch, expected \"gptree\"!");
-
-  std::string lSizeStr = inNode->getTagAttribute("size");
-  unsigned int lSizeRead = str2uint(lSizeStr);
   
   XMLNode::Handle lChild = inNode->getFirstChild();
   if((lChild==NULL) || (lChild->getType()!=XMLNode::eTag))
@@ -194,13 +191,6 @@ void GP::Tree::readWithContext(XMLNode::Handle& inNode, Beagle::Context& ioConte
   GP::Context& lGPContext = castObjectT<GP::Context&>(ioContext);
   clear();
   readSubTree(lChild, lGPContext);
-
-  if(lSizeRead != size()) {
-    std::ostringstream lOSS;
-    lOSS << "size of tree given as attribute (" << lSizeRead << ") mismatch real tree size (";
-    lOSS << size() << ")!";
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
-  }
 }
 
 

@@ -1,7 +1,7 @@
 Begin3
 Title:          Open BEAGLE
-Version:        2.1.0
-Entered-date:   November ??, 2003
+Version:        2.1.1
+Entered-date:   January 17, 2004
 Description:    C++ Evolutionary Computation Framework.
 Keywords:       Evolutionary computation, genetic algorithms,
                 genetic programming

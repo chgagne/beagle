@@ -1,6 +1,6 @@
 /*
  *  Exception.hpp
- *  Copyright (C) 2001-2003 by Marc Parizeau
+ *  Copyright (C) 2001-2004 by Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -52,10 +52,11 @@ class Exception : public std::runtime_error {
 public:
   //! Construct with native error code.
   explicit Exception(int inNativeCode, const std::string& inMessage) :
-    runtime_error(inMessage), mNativeCode(inNativeCode) {mCode = convertNativeError(inNativeCode);}
+    std::runtime_error(inMessage), mNativeCode(inNativeCode) {mCode = convertNativeError(inNativeCode);}
 
   //! Construct with multithreading error code.
-  explicit Exception(Error inCode, const std::string& inMessage) : runtime_error(inMessage), mCode(inCode)
+  explicit Exception(Error inCode, const std::string& inMessage) :
+    std::runtime_error(inMessage), mCode(inCode)
   {
     mNativeCode = 0;
   }

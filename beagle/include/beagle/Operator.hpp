@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1.1.1 $
- *  $Date: 2003/09/30 19:43:48 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/17 20:38:02 $
  */
 
 /*!
@@ -151,9 +151,9 @@ public:
    */
   virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
   
-  virtual Operator::Handle giveReference();
-  virtual void             readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void             write(XMLStreamer& ioStreamer) const;
+  virtual PointerT<Operator,Object::Handle> giveReference();
+  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
+  virtual void write(XMLStreamer& ioStreamer) const;
 
   /*!
    *  \brief Getting the name of the operator.

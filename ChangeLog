@@ -1,5 +1,37 @@
 Open BEAGLE Change Log
 
+2.1.1:                                                          (17/01/2004)
+
+- Several small changes to compile on gcc 2.96.                         (CG)
+
+- StatsCalcFitnessKozaOp class scoped in GP namespace                   (CG)
+
+  This class was misplaced into Beagle namespace while it should be scoped
+  into namespace Beagle::GP.
+
+- Small changes in file format                                          (CG)
+
+  Small changes are made in for file format. More specifically attribute
+  "mutdistribpb" renamed "distribpb" in operator CrossoverUniformOp, and
+  type of genotype for ES, renamed "esvector" instead of "ESVector".
+  Backward compatibility has been retained with old name. Attribute "size"
+  in four standard genotypes is now optional, the same for attribute
+  "depth" of GP tree genotype.
+
+- Bug correction for multiobjective domination computation              (CG)
+
+  Bug fix for Pareto domination computation. When comparing multiobjective
+  fitness measure A with B, fitness A was said not dominated by B in the
+  case where some objective values of A are equal to those of B, but none
+  objective values of A where greater than B.
+
+- Bug correction in spambase example                                    (CG)
+
+  Primitives in spambase example still used symbol as name. This cause
+  problem with new GP tree XML format, especially for LessThan primitive
+  which was using "<" symbol.
+
+  
 2.1.0:                                                          (11/12/2003)
 
 - Move to MS Visual .NET 2003 solution and project files                (CG)

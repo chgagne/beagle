@@ -1,0 +1,14 @@
+//---------------------------------------------------------------------------
+
+#include <vcl.h>
+#pragma hdrstop
+
+USEUNIT("..\beagle\Coev\src\Condition.cpp");
+USEUNIT("..\beagle\Coev\src\Exception.cpp");
+USEUNIT("..\beagle\Coev\src\Mutex.cpp");
+USEUNIT("..\beagle\Coev\src\Semaphore.cpp");
+USEUNIT("..\beagle\Coev\src\Thread.cpp");
+
+#define Library
+
+// Pour ajouter un fichier à la bibliothèque utilisez le menu Projet  

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -75,8 +75,8 @@
  *  \author Takuji Nishimura
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/11/16 16:29:32 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/01/15 21:08:57 $
  */
 
 #include <ctime>
@@ -104,7 +104,7 @@ RandomizerMersenne::RandomizerMersenne() :
  *  \param inClock Clock value.
  *  \return Hash value.
  */
-unsigned long RandomizerMersenne::hash(time_t inTime, clock_t inClock)
+unsigned long RandomizerMersenne::hash(unsigned int inTime, unsigned int inClock)
 {
   // Get a uint32 from t and c
   // Better than uint32(x) in case x is floating point in [0,1]

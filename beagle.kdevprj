@@ -23,14 +23,14 @@ cflags=
 cppflags=
 cxxflags=\s-O0 -g3 -Wall
 ldadd=
-ldflags=\s                       \s
+ldflags=\s                               \s
 libtool_dir=
 path_to_bin_program=.
 
 [General]
 AMChanged=false
 author=Christian Gagné
-configure_args=
+configure_args=\s--build=i386-linux --host=i386-linux --target=i386-linux\s
 debug_args=-OBregister.dump-toto
 dir_where_make_will_be_called=./
 email=cgagne@gel.ulaval.ca
@@ -44,7 +44,7 @@ project_type=normal_empty
 short_info=
 showNonProjectFiles=true
 sub_dir=beagle/
-version=2.1.0
+version=2.1.1
 version_control=CVS
 workspace=1
 

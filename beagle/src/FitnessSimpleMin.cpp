@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,12 +29,13 @@
  *  \brief  Source code of class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1.1.1 $
- *  $Date: 2003/09/30 19:43:48 $
+ *  $Revision: 1.3 $
+ *  $Date: 2004/01/15 21:08:57 $
  */
 
 #include <cmath>
 #include <cfloat>
+#include <float.h>    // To get FLT_MAX on Borland C++ Builder
 #include <algorithm>
 
 #include "beagle/config.hpp"

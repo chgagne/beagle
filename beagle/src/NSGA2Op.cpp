@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2003 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,11 +29,12 @@
  *  \brief  Source code of class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2003/10/14 19:18:16 $
+ *  $Revision: 1.4 $
+ *  $Date: 2004/01/15 21:08:57 $
  */
 
 #include <cfloat>
+#include <float.h>     // To get FLT_MAX on Borland C++ Builder
 #include <algorithm>
 
 #include "beagle/NSGA2Op.hpp"

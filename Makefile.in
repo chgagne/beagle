@@ -93,6 +93,18 @@ SUBDIRS = beagle
 EXTRA_DIST = \
 bootstrap \
 beagle.doxygen \
+Makefile.cvs \
+BCB/beagle.bpf \
+BCB/beagle.bpg \
+BCB/beagle.bpr \
+BCB/beagle_Coev.bpf \
+BCB/beagle_Coev.bpr \
+BCB/beagle_GA.bpf \
+BCB/beagle_GA.bpr \
+BCB/beagle_GP.bpf \
+BCB/beagle_GP.bpr \
+BCB/threading.bpf \
+BCB/threading.bpr \
 config/config.guess \
 config/config.sub \
 config/depcomp \
@@ -656,7 +668,7 @@ distcleancheck_listfiles = find . -type f -print
 distdir: $(DISTFILES)
 	$(am__remove_distdir)
 	mkdir $(distdir)
-	$(mkinstalldirs) $(distdir)/./config $(distdir)/MSVCPP $(distdir)/MSVCPP/Threading $(distdir)/MSVCPP/beagle $(distdir)/MSVCPP/beagle-Coev $(distdir)/MSVCPP/beagle-GA $(distdir)/MSVCPP/beagle-GP $(distdir)/config $(distdir)/examples/Coev/coev_symbreg $(distdir)/examples/Coev/coev_symbreg/MSVCPP $(distdir)/examples/Coev/coev_symbreg/MSVCPP/coev_symbreg $(distdir)/examples/Coev/coev_symbreg/coev_symbreg $(distdir)/examples/Coev/coev_symbreg/config $(distdir)/examples/Coev/ipd $(distdir)/examples/Coev/ipd/MSVCPP $(distdir)/examples/Coev/ipd/MSVCPP/ipd $(distdir)/examples/Coev/ipd/config $(distdir)/examples/Coev/ipd/ipd $(distdir)/examples/GA/knapsack $(distdir)/examples/GA/knapsack/MSVCPP $(distdir)/examples/GA/knapsack/MSVCPP/knapsack $(distdir)/examples/GA/knapsack/config $(distdir)/examples/GA/knapsack/knapsack $(distdir)/examples/GA/maxfct $(distdir)/examples/GA/maxfct/MSVCPP $(distdir)/examples/GA/maxfct/MSVCPP/maxfct $(distdir)/examples/GA/maxfct/config $(distdir)/examples/GA/maxfct/maxfct $(distdir)/examples/GA/maxfctes $(distdir)/examples/GA/maxfctes/MSVCPP $(distdir)/examples/GA/maxfctes/MSVCPP/maxfctes $(distdir)/examples/GA/maxfctes/config $(distdir)/examples/GA/maxfctes/maxfctes $(distdir)/examples/GA/maxfctfloat $(distdir)/examples/GA/maxfctfloat/MSVCPP $(distdir)/examples/GA/maxfctfloat/MSVCPP/maxfctfloat $(distdir)/examples/GA/maxfctfloat/config $(distdir)/examples/GA/maxfctfloat/maxfctfloat $(distdir)/examples/GA/onemax $(distdir)/examples/GA/onemax/MSVCPP $(distdir)/examples/GA/onemax/MSVCPP/onemax $(distdir)/examples/GA/onemax/config $(distdir)/examples/GA/onemax/onemax $(distdir)/examples/GA/zeromin $(distdir)/examples/GA/zeromin/MSVCPP $(distdir)/examples/GA/zeromin/MSVCPP/zeromin $(distdir)/examples/GA/zeromin/config $(distdir)/examples/GA/zeromin/zeromin $(distdir)/examples/GP/parity $(distdir)/examples/GP/parity/MSVCPP $(distdir)/examples/GP/parity/MSVCPP/parity $(distdir)/examples/GP/parity/config $(distdir)/examples/GP/parity/parity $(distdir)/examples/GP/spambase $(distdir)/examples/GP/spambase/MSVCPP $(distdir)/examples/GP/spambase/MSVCPP/spambase $(distdir)/examples/GP/spambase/config $(distdir)/examples/GP/spambase/spambase $(distdir)/examples/GP/symbreg $(distdir)/examples/GP/symbreg/MSVCPP $(distdir)/examples/GP/symbreg/MSVCPP/symbreg $(distdir)/examples/GP/symbreg/config $(distdir)/examples/GP/symbreg/symbreg
+	$(mkinstalldirs) $(distdir)/./config $(distdir)/BCB $(distdir)/MSVCPP $(distdir)/MSVCPP/Threading $(distdir)/MSVCPP/beagle $(distdir)/MSVCPP/beagle-Coev $(distdir)/MSVCPP/beagle-GA $(distdir)/MSVCPP/beagle-GP $(distdir)/config $(distdir)/examples/Coev/coev_symbreg $(distdir)/examples/Coev/coev_symbreg/MSVCPP $(distdir)/examples/Coev/coev_symbreg/MSVCPP/coev_symbreg $(distdir)/examples/Coev/coev_symbreg/coev_symbreg $(distdir)/examples/Coev/coev_symbreg/config $(distdir)/examples/Coev/ipd $(distdir)/examples/Coev/ipd/MSVCPP $(distdir)/examples/Coev/ipd/MSVCPP/ipd $(distdir)/examples/Coev/ipd/config $(distdir)/examples/Coev/ipd/ipd $(distdir)/examples/GA/knapsack $(distdir)/examples/GA/knapsack/MSVCPP $(distdir)/examples/GA/knapsack/MSVCPP/knapsack $(distdir)/examples/GA/knapsack/config $(distdir)/examples/GA/knapsack/knapsack $(distdir)/examples/GA/maxfct $(distdir)/examples/GA/maxfct/MSVCPP $(distdir)/examples/GA/maxfct/MSVCPP/maxfct $(distdir)/examples/GA/maxfct/config $(distdir)/examples/GA/maxfct/maxfct $(distdir)/examples/GA/maxfctes $(distdir)/examples/GA/maxfctes/MSVCPP $(distdir)/examples/GA/maxfctes/MSVCPP/maxfctes $(distdir)/examples/GA/maxfctes/config $(distdir)/examples/GA/maxfctes/maxfctes $(distdir)/examples/GA/maxfctfloat $(distdir)/examples/GA/maxfctfloat/MSVCPP $(distdir)/examples/GA/maxfctfloat/MSVCPP/maxfctfloat $(distdir)/examples/GA/maxfctfloat/config $(distdir)/examples/GA/maxfctfloat/maxfctfloat $(distdir)/examples/GA/onemax $(distdir)/examples/GA/onemax/MSVCPP $(distdir)/examples/GA/onemax/MSVCPP/onemax $(distdir)/examples/GA/onemax/config $(distdir)/examples/GA/onemax/onemax $(distdir)/examples/GA/zeromin $(distdir)/examples/GA/zeromin/MSVCPP $(distdir)/examples/GA/zeromin/MSVCPP/zeromin $(distdir)/examples/GA/zeromin/config $(distdir)/examples/GA/zeromin/zeromin $(distdir)/examples/GP/parity $(distdir)/examples/GP/parity/MSVCPP $(distdir)/examples/GP/parity/MSVCPP/parity $(distdir)/examples/GP/parity/config $(distdir)/examples/GP/parity/parity $(distdir)/examples/GP/spambase $(distdir)/examples/GP/spambase/MSVCPP $(distdir)/examples/GP/spambase/MSVCPP/spambase $(distdir)/examples/GP/spambase/config $(distdir)/examples/GP/spambase/spambase $(distdir)/examples/GP/symbreg $(distdir)/examples/GP/symbreg/MSVCPP $(distdir)/examples/GP/symbreg/MSVCPP/symbreg $(distdir)/examples/GP/symbreg/config $(distdir)/examples/GP/symbreg/symbreg
 	@list='$(DISTFILES)'; for file in $$list; do \
 	  if test -f $$file || test -d $$file; then d=.; else d=$(srcdir); fi; \
 	  dir=`echo "$$file" | sed -e 's,/[^/]*$$,,'`; \
