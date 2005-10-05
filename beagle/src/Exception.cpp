@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -42,7 +42,7 @@ using namespace Beagle;
  *  \brief Construct a Beagle::Exception with the message given.
  *  \param inMessage Message describing the exception.
  */
-Exception::Exception(std::string inMessage) :
+Exception::Exception(Beagle::string inMessage) :
   mMessage(inMessage)
 { }
 
@@ -53,9 +53,21 @@ Exception::Exception(std::string inMessage) :
  */
 void Exception::explain(std::ostream& ioES) throw()
 {
-  std::string lMessage(mMessage);
+  string lMessage = string("\"")+mMessage+string("\"");
+
+#ifndef BEAGLE_NDEBUG
+  if(!mStackTrace.empty()) {
+    lMessage += "\nIn:";
+    for (unsigned int i=0; i<mStackTrace.size(); i++) {
+      lMessage += string("\n")+uint2str(i)+string(": ")+mStackTrace.at(i).mName+
+                  string("\t(")+mStackTrace.at(i).mFilename+string(", line ")+
+                  int2str(mStackTrace.at(i).mLineNumber)+string(")");
+    }
+  }
+#endif // BEAGLE_NDEBUG
+
   wrapString(lMessage);
-  ioES << "\"" << lMessage << "\"" << std::endl << std::flush;
+  ioES << lMessage << std::endl << std::flush;
 }
 
 

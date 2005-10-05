@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the symbolic regression problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/10/26 19:10:00 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/23 09:07:25 $
  */
 
 #include "beagle/GP.hpp"
@@ -68,8 +68,8 @@ int main(int argc, char *argv[]) {
     //lSet->insert(new GP::Exp);
     //lSet->insert(new GP::Log);
     lSet->insert(new GP::TokenT<Double>("X"));
+    lSet->insert(new GP::EphemeralDouble);
     //lSet->insert(new GP::TokenT<Double>("Pi", Double(M_PI)));
-    //lSet->insert(new GP::EphemeralDouble);
     // 2: Build a system.
     GP::System::Handle lSystem = new GP::System(lSet);
     // 3: Build evaluation operator.

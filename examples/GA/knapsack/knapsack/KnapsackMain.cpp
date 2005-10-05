@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the Knapsack problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/10/26 19:06:23 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/06/21 12:50:58 $
  */
 
 #include "beagle/GA.hpp"

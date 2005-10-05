@@ -29,8 +29,8 @@
  *  \brief  Source code of class MuWCommaLambdaCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/10/28 16:50:41 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:09 $
  */
 
 #include "beagle/GA.hpp"
@@ -48,7 +48,8 @@ using namespace Beagle;
  *  \param inLMRatioName Lamda over Mu parameter name used in the register.
  *  \param inName Name of the CMA-ES (Mu_W+Lambda) operator.
  */
-GA::MuWCommaLambdaCMAFltVecOp::MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName, std::string inName) :
+GA::MuWCommaLambdaCMAFltVecOp::MuWCommaLambdaCMAFltVecOp(Beagle::string inLMRatioName, 
+														 Beagle::string inName) :
   MuCommaLambdaOp(inLMRatioName,inName)
 { }
 
@@ -59,6 +60,7 @@ GA::MuWCommaLambdaCMAFltVecOp::MuWCommaLambdaCMAFltVecOp(std::string inLMRatioNa
  */
 void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   MuCommaLambdaOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ga.cmaes.b")) {
@@ -73,7 +75,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ga.cmaes.b", mB, lDescription);
   }
-  
+
   if(ioSystem.getRegister().isRegistered("ga.cmaes.d")) {
     mD = castHandleT<Vector>(ioSystem.getRegister()["ga.cmaes.d"]);
   } else {
@@ -86,7 +88,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ga.cmaes.d", mD, lDescription);
   }
-  
+
   if(ioSystem.getRegister().isRegistered("ga.cmaes.pc")) {
     mPC = castHandleT<Vector>(ioSystem.getRegister()["ga.cmaes.pc"]);
   } else {
@@ -99,7 +101,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ga.cmaes.pc", mPC, lDescription);
   }
-  
+
   if(ioSystem.getRegister().isRegistered("ga.cmaes.ps")) {
     mPS = castHandleT<Vector>(ioSystem.getRegister()["ga.cmaes.ps"]);
   } else {
@@ -112,7 +114,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ga.cmaes.ps", mPS, lDescription);
   }
-  
+
   if(ioSystem.getRegister().isRegistered("ga.cmaes.sigma")) {
     mSigma = castHandleT<Double>(ioSystem.getRegister()["ga.cmaes.sigma"]);
   } else {
@@ -138,11 +140,11 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ga.cmaes.xmean", mXmean, lDescription);
   }
- 
+
   if(ioSystem.getRegister().isRegistered("ga.float.maxvalue")) {
-    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["ga.float.maxvalue"]);
+    mMaxValue = castHandleT<DoubleArray>(ioSystem.getRegister()["ga.float.maxvalue"]);
   } else {
-    mMaxValue = new Vector(1,DBL_MAX);
+    mMaxValue = new DoubleArray(1,DBL_MAX);
     std::ostringstream lOSS;
     lOSS << "Maximum values assigned to vector's floats. ";
     lOSS << "Value can be a scalar, which limit the value for all float ";
@@ -152,17 +154,17 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
     lOSS << "is equal to the last value of the maximum value vector.";
     Register::Description lDescription(
       "Maximum vector values",
-      "Vector",
+      "DoubleArray",
       dbl2str(DBL_MAX),
-      lOSS.str()
+      lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("ga.float.maxvalue", mMaxValue, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("ga.float.minvalue")) {
-    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["ga.float.minvalue"]);
+    mMinValue = castHandleT<DoubleArray>(ioSystem.getRegister()["ga.float.minvalue"]);
   } else {
-    mMinValue = new Vector(1,DBL_MIN);
+    mMinValue = new DoubleArray(1,DBL_MIN);
     std::ostringstream lOSS;
     lOSS << "Minimum  values assigned to vector's floats. ";
     lOSS << "Value can be a scalar, which limit the value for all float ";
@@ -172,12 +174,13 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
     lOSS << "is equal to the last value of the minimum value vector.";
     Register::Description lDescription(
       "Minimum values",
-      "Vector",
+      "DoubleArray",
       dbl2str(DBL_MIN),
-      lOSS.str()
+      lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("ga.float.minvalue", mMinValue, lDescription);
   }
+  Beagle_StackTraceEndM("void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)");
 }
 
 
@@ -195,15 +198,16 @@ void GA::MuWCommaLambdaCMAFltVecOp::initialize(System& ioSystem)
  */
 void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   // Get real popsize and size of float vectors from register.
-  IntegerVector::Handle lPopSize;
+  UIntArray::Handle lPopSize;
   if(ioContext.getSystem().getRegister().isRegistered("ec.pop.size")) {
-    lPopSize = castHandleT<IntegerVector>(ioContext.getSystem().getRegister()["ec.pop.size"]);
+    lPopSize = castHandleT<UIntArray>(ioContext.getSystem().getRegister()["ec.pop.size"]);
   }
   else {
     std::ostringstream lOSS;
     lOSS << "Population size parameter \"ec.pop.size\" is not found in register!";
-    throw ValidationException(lOSS.str());
+    throw ValidationException(lOSS.str().c_str());
   }
   const unsigned int lDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
   UInt::Handle lFloatVectorSize;
@@ -216,7 +220,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
     lOSS << "individuals. Parameter \"ga.init.vectorsize\" is not in register, ";
     lOSS << "while it is needed to set initial size of the different CMA-ES matrices ";
     lOSS << "and vectors.";
-    throw ValidationException(lOSS.str());
+    throw ValidationException(lOSS.str().c_str());
   }
   const unsigned int lN=lFloatVectorSize->getWrappedValue();
 
@@ -233,7 +237,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
     lMuEff += (lWeight[i] * lWeight[i]);
   }
   lMuEff = 1.0 / lMuEff;
-  
+
   // If the replacement strategy possess a breeder tree
   if(getRootNode()!=NULL) {
 
@@ -250,7 +254,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_LogTraceM(
       ioContext.getSystem().getLogger(),
       "replacement-strategy", "Beagle::GA::MuWCommaLambdaCMAFltVecOp",
-      std::string("Using CMA-ES (mu_w,lambda) replacement strategy to process the ")+
+      string("Using CMA-ES (mu_w,lambda) replacement strategy to process the ")+
       uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
     );
     Beagle_LogObjectM(
@@ -272,10 +276,11 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_AssertM(lVecI->size()==lN);
       for(unsigned int j=0; j<lN; ++j) (*lMeanFloatVec)[j] += (lWeight[i] * (*lVecI)[j]);
     }
-    *mXmean = *lMeanFloatVec;
+    mXmean->resize(lN);
+    for(unsigned int i=0; i<lN; ++i) (*mXmean)[i] = (*lMeanFloatVec)[i];
 
     // Generate lambda children with breeder tree, first build breeder roulette
-    std::vector<double> lRoulette;
+    RouletteT<unsigned int> lRoulette;
     buildRoulette(lRoulette, ioContext);
 
     // Keep best individuals if elitism is used
@@ -299,10 +304,10 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
     Individual::Bag lBagWithMeanInd;
     lBagWithMeanInd.push_back(lMeanInd);
     for(unsigned int i=0; i<lLambda; ++i) {
-      unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+      unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
       BreederNode::Handle lSelectedBreeder=getRootNode();
       for(unsigned int j=0; j<lIndexBreeder; ++j)
-        lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+        lSelectedBreeder=lSelectedBreeder->getNextSibling();
       Beagle_NonNullPointerAssertM(lSelectedBreeder);
       Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
       Individual::Handle lBredIndiv =
@@ -319,9 +324,9 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
       // Evaluation will be taken elsewhere (we hope), and actual operator will be recalled.
       if((ioDeme[i]->getFitness()==NULL) || (ioDeme[i]->getFitness()->isValid()==false)) return;
     }
-    
+
   }
-  
+
   // Keep mu best children
   Beagle_AssertM(ioDeme.size() > lDemeSize);
   std::sort(ioDeme.begin(), ioDeme.end(), IsMorePointerPredicate());
@@ -333,7 +338,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
     "replacement-strategy", "Beagle::GA::MuWCommaLambdaCMAFltVecOp",
     "Updating covariance matrix, sigma, and cumulation paths of CMA-ES."
   );
-  
+
   // Compute some constants
   const double lCC = 4.0 / (double(lN) + 4.0);
   const double lCS = (lMuEff+2.0) / (double(lN)+lMuEff+3.0);
@@ -345,7 +350,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
   lDamps = 1.0 + (2.0*maxOf(0.0,lDamps)) + lCS;
   const double lChiN = std::sqrt(double(lN)) *
     (1.0 - (0.25/double(lN)) + (1.0/(21.0*double(lN)*double(lN))));
-  
+
   // Compute new xmean
   Vector lXmean_new(lN, 0.0);
   for(unsigned int i=0; i<ioDeme.size(); ++i) {
@@ -357,8 +362,8 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
   const double lSigma=mSigma->getWrappedValue();
   Vector lZmean(lN,0.0);
   for(unsigned int i=0; i<lN; ++i) lZmean[i] = (lXmean_new[i] - (*mXmean)[i]) / lSigma;
-  Matrix lBt(*mB);
-  lBt.transpose();
+  Matrix lBt;
+  mB->transpose(lBt);
   lZmean = lBt * lZmean;
   for(unsigned int i=0; i<lN; ++i) lZmean[i] /= (*mD)[i];
 
@@ -366,11 +371,12 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
   Matrix lBD(lN,lN,0.0);
   for(unsigned int i=0; i<lN; ++i) lBD(i,i) = (*mD)[i];
   lBD = (*mB) * lBD;
-  Vector lBZm = (*mB) * lZmean;
+  Vector lBZm;
+  mB->multiply((Matrix&)lBZm, lZmean);
   lBZm   *= std::sqrt(lCS * (2.0-lCS) * lMuEff);
   (*mPS) *= (1.0-lCS);
   (*mPS) += lBZm;
-  
+
   double lPSnorm = 0.0;
   for(unsigned int i=0; i<mPS->size(); ++i) lPSnorm += ((*mPS)[i] * (*mPS)[i]);
   lPSnorm = std::sqrt(lPSnorm);
@@ -378,24 +384,26 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
     lPSnorm / std::sqrt(1.0-std::pow(1.0-lCS, 2.0*double(ioContext.getGeneration()+1)));
   const double lHRight = (1.5+(1.0/(double(lN)-0.5))) * lChiN;
   const bool lHSig = (lHLeft<lHRight);
-  
+
   (*mPC) *= (1.0-lCC);
   if(lHSig) {
-    Vector lBDZm = lBD * lZmean;
+    Vector lBDZm;
+    lBD.multiply((Matrix&)lBDZm, lZmean);
     lBDZm *= std::sqrt(lCC * (2.0-lCC) * lMuEff);
     (*mPC) += lBDZm;
   }
 
   // Adapt step size sigma
   mSigma->getWrappedValue() *= std::exp((lCS/lDamps) * ((lPSnorm/lChiN)-1.0));
-  
+
   // Adapt covariance matrix C
-  Matrix lBDt(lBD);
-  lBDt.transpose();
-  Matrix lC = lBD * lBDt;
-  
-  Matrix lR1Upd = *mPC;           // Rank one update
-  lR1Upd.transpose();
+  Matrix lBDt;
+  lBD.transpose(lBDt);
+  Matrix lC;
+  lBD.multiply(lC, lBDt);
+
+  Matrix lR1Upd;           // Rank one update
+  mPC->transpose(lR1Upd);
   lR1Upd = (*mPC) * lR1Upd;
   if(lHSig==false) {
     Matrix lCmod = lC;
@@ -403,20 +411,21 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
     lR1Upd += lCmod;
   }
   lR1Upd *= (lCCov / lMuCov);
-  
+
   Matrix lRMuUpd(lN,lN,0.0);      // Rank Mu update
   for(unsigned int i=0; i<ioDeme.size(); ++i) {
     GA::FloatVector::Handle lVecI = castHandleT<GA::FloatVector>((*ioDeme[i])[0]);
-    Vector lX_I(*lVecI);
+    Vector lX_I(lVecI->size());
+    for(unsigned int j=0; j<lVecI->size(); ++j) lX_I[j] = (*lVecI)[j];
     lX_I -= (*mXmean);
-    lX_I /= lSigma;
-    Matrix lX_It(lX_I);
-    lX_It.transpose();
+    lX_I *= (1.0 / lSigma);
+    Matrix lX_It;
+    lX_I.transpose(lX_It);
     lX_It *= lWeight[i];
     lRMuUpd += (lX_I * lX_It);
   }
   lRMuUpd *= (lCCov * (1.0 - (1.0/lMuCov)));
-  
+
   lC *= (1.0-lCCov);              // Attenuate old matrix
   lC += lR1Upd;                   // Add rank one update
   lC += lRMuUpd;                  // Add rank mu update
@@ -425,13 +434,16 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
   for(unsigned int i=1; i<lN; ++i) {
     for(unsigned int j=0; j<i; ++j) lC(i,j) = lC(j,i);  // Enforce symetry
   }
-  lC.computeEigenSystem(*mD, *mB);                      // Principal component analysis
+  lC.computeEigens(*mD, *mB);                      // Principal component analysis
 
   // Handle too large differences in eigenvalues D
-  const double lMaxD = mD->getMaximum();
-  const double lMinD = mD->getMinimum();
+  const double lMaxD = mD->getMax();
+  double lMinD = (*mD)[0];
+  for(unsigned int i=1; i<mD->size(); ++i) {
+    lMinD = ((*mD)[i] < lMinD) ? (*mD)[i] : lMinD;
+  }
   if(lMaxD > (1e14*lMinD)) (*mD) += ((lMaxD/1e14)-lMinD);
-  
+
   // Adjust D as standard deviation
   for(unsigned int i=0; i<lN; ++i) (*mD)[i] = std::sqrt((*mD)[i]);
 
@@ -439,29 +451,29 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::GA::MuWCommaLambdaCMAFltVecOp",
-    std::string("CMA-ES updated B matrix (principal components): ")+mB->serialize()
+    string("CMA-ES updated B matrix (principal components): ")+mB->serialize()
   );
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::GA::MuWCommaLambdaCMAFltVecOp",
-    std::string("CMA-ES updated D vector (standard deviations): ")+mD->serialize()
+    string("CMA-ES updated D vector (standard deviations): ")+mD->serialize()
   );
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::GA::MuWCommaLambdaCMAFltVecOp",
-    std::string("CMA-ES updated sigma: ")+mSigma->serialize()
+    string("CMA-ES updated sigma: ")+mSigma->serialize()
   );
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::GA::MuWCommaLambdaCMAFltVecOp",
-    std::string("CMA-ES updated p_c vector (covariance cumulation path): ")+mPC->serialize()
+    string("CMA-ES updated p_c vector (covariance cumulation path): ")+mPC->serialize()
   );
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::GA::MuWCommaLambdaCMAFltVecOp",
-    std::string("CMA-ES updated p_s vector (sigma cumulation path): ")+mPS->serialize()
+    string("CMA-ES updated p_s vector (sigma cumulation path): ")+mPS->serialize()
   );
-
+  Beagle_StackTraceEndM("void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
@@ -472,6 +484,7 @@ void GA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
  */
 void GA::MuWCommaLambdaCMAFltVecOp::postInit(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   MuCommaLambdaOp::postInit(ioSystem);
 
   UInt::Handle lFloatVectorSize;
@@ -484,43 +497,52 @@ void GA::MuWCommaLambdaCMAFltVecOp::postInit(System& ioSystem)
     lOSS << "individuals. Parameter \"ga.init.vectorsize\" is not in register, ";
     lOSS << "while it is needed to set initial size of the different CMA-ES matrices ";
     lOSS << "and vectors.";
-    throw ValidationException(lOSS.str());
+    throw ValidationException(lOSS.str().c_str());
   }
   const unsigned int lN=lFloatVectorSize->getWrappedValue();
-  
-  if(mB->size()==0) mB->setIdentity(lN);
-  else if((mB->getNumberRows()!=mB->getNumberColumns()) || (mB->getNumberRows()!=lN)) {
+
+  if((mB->getRows()==0) && (mB->getCols()==0)) mB->setIdentity(lN);
+  else if((mB->getRows()!=mB->getCols()) || (mB->getRows()!=lN)) {
     std::ostringstream lOSS;
     lOSS << "Matrix B given by parameter \"ga.cmaes.b\" must be square ";
     lOSS << "and with a number of rows (and columns) equals to the size ";
     lOSS << "of the float vector individuals.";
-    throw ValidationException(lOSS.str());
+    throw ValidationException(lOSS.str().c_str());
   }
 
-  if(mD->size()==0) mD->resize(lN, 1.0);
+  if(mD->size()==0) {
+    mD->resize(lN);
+    for(unsigned int i=0; i<lN; ++i) (*mD)[i] = 1.0;
+  }
   else if(mD->size()!=lN) {
     std::ostringstream lOSS;
     lOSS << "Vector D given by parameter \"ga.cmaes.d\" must have a size ";
     lOSS << "equals to the size of the float vector individuals.";
-    throw ValidationException(lOSS.str());
+    throw ValidationException(lOSS.str().c_str());
   }
 
-  if(mPC->size()==0) mPC->resize(lN, 0.0);
-  else if(mPC->getNumberRows()!=lN) {
+  if(mPC->size()==0) {
+    mPC->resize(lN);
+    for(unsigned int i=0; i<lN; ++i) (*mPC)[i] = 0.0;
+  }
+  else if(mPC->getRows()!=lN) {
     std::ostringstream lOSS;
     lOSS << "Cumulation path vector p_c given by parameter \"ga.cmaes.pc\" ";
     lOSS << "must have the the size of the float vector individuals.";
-    throw ValidationException(lOSS.str());
+    throw ValidationException(lOSS.str().c_str());
   }
 
-  if(mPS->size()==0) mPS->resize(lN, 0.0);
-  else if(mPS->getNumberRows()!=lN) {
+  if(mPS->size()==0) {
+    mPS->resize(lN);
+    for(unsigned int i=0; i<lN; ++i) (*mPS)[i] = 0.0;
+  }
+  else if(mPS->getRows()!=lN) {
     std::ostringstream lOSS;
     lOSS << "Cumulation path vector p_s given by parameter \"ga.cmaes.ps\" ";
     lOSS << "must have the the size of the float vector individuals.";
-    throw ValidationException(lOSS.str());
+    throw ValidationException(lOSS.str().c_str());
   }
-  
+  Beagle_StackTraceEndM("void GA::MuWCommaLambdaCMAFltVecOp::postInit(System& ioSystem)");
 }
 
 

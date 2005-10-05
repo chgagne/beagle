@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,14 +29,14 @@
  *  \brief  Definition of the class TermBroadcastOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/07/04 22:30:58 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:52 $
  */
 
 #ifndef Beagle_TermBroadcastOp_hpp
 #define Beagle_TermBroadcastOp_hpp
 
-#include "Threading/Threading.hpp"
+#include "Threading.hpp"
 
 #include "beagle/Beagle.hpp"
 
@@ -63,7 +63,7 @@ public:
   typedef ContainerT<TermBroadcastOp,TerminationOp::Bag>
           Bag;
 
-  explicit TermBroadcastOp(std::string inName="Coev-TermBroadcastOp");
+  explicit TermBroadcastOp(string inName="Coev-TermBroadcastOp");
   virtual ~TermBroadcastOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -71,10 +71,10 @@ public:
 
 protected:
 
-  static Threading::Condition smCondition;   //!< Condition for synchronizing threads termination.
-  static unsigned int         smTrigger;     //!< Actual number of threads locked on condition.
-  static unsigned int         smNbrThreads;  //!< Number of threads involved in co-evolution.
-  static bool                 smTermReached; //!< Stopping criterion reached.
+  static PACC::Threading::Condition smCondition;   //!< Condition for synchronizing threads termination.
+  static unsigned int               smTrigger;     //!< Actual number of threads locked on condition.
+  static unsigned int               smNbrThreads;  //!< Number of threads involved in co-evolution.
+  static bool                       smTermReached; //!< Stopping criterion reached.
   
 };
 

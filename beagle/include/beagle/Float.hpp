@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type Float and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Float_hpp
@@ -39,6 +39,7 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/ArrayT.hpp"
 
 
 namespace Beagle {
@@ -49,6 +50,27 @@ namespace Beagle {
  */
 typedef WrapperT< float >
         Float;
+
+/*!
+ *  \brief Beagle array of the atomic float type.
+ *  \ingroup Adapt
+ */
+typedef ArrayT< float >
+        FloatArray;
+
+/*!
+ *  \brief Evaluate absolute value of a Beagle::Float.
+ *  \param inValue Float to evaluate the absolute value.
+ *  \return Absolute value of the input.
+ *  \ingroup Adapt
+ */
+template <>
+inline Float absolute(const Float& inValue)
+{
+  Beagle_StackTraceBeginM();
+  return Float(std::fabs(inValue.getWrappedValue()));
+  Beagle_StackTraceEndM("Float absolute(const Float& inValue)");
+}
 
 }
 
@@ -63,7 +85,9 @@ typedef WrapperT< float >
  */
 inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.isLess(inRightFloat);
+  Beagle_StackTraceEndM("bool operator<(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -77,7 +101,9 @@ inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
  */
 inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftFloat.isLess(inRightFloat) || inLeftFloat.isEqual(inRightFloat) );
+  Beagle_StackTraceEndM("bool operator<=(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -91,7 +117,9 @@ inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  */
 inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inRightFloat.isLess(inLeftFloat);
+  Beagle_StackTraceEndM("bool operator>(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -105,7 +133,9 @@ inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
  */
 inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return ( inRightFloat.isLess(inLeftFloat) || inLeftFloat.isEqual(inRightFloat) );
+  Beagle_StackTraceEndM("bool operator>=(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -119,7 +149,9 @@ inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  */
 inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.isEqual(inRightFloat);
+  Beagle_StackTraceEndM("bool operator==(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -133,7 +165,9 @@ inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  */
 inline bool operator!=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftFloat.isEqual(inRightFloat) == false);
+  Beagle_StackTraceEndM("bool operator!=(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -146,7 +180,9 @@ inline bool operator!=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
 inline
 bool operator==(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() == inRightFloat;
+  Beagle_StackTraceEndM("bool operator==(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -159,7 +195,9 @@ bool operator==(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 bool operator!=(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() != inRightFloat;
+  Beagle_StackTraceEndM("bool operator!=(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -172,7 +210,9 @@ bool operator!=(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 bool operator<(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() < inRightFloat;
+  Beagle_StackTraceEndM("bool operator<(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -185,7 +225,9 @@ bool operator<(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 bool operator<=(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() <= inRightFloat;
+  Beagle_StackTraceEndM("bool operator<=(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -198,7 +240,9 @@ bool operator<=(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 bool operator>(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() > inRightFloat;
+  Beagle_StackTraceEndM("bool operator>(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -211,7 +255,9 @@ bool operator>(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 bool operator>=(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() >= inRightFloat;
+  Beagle_StackTraceEndM("bool operator>=(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -224,7 +270,9 @@ bool operator>=(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator+(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() + inRightFloat.getWrappedValue();
+  Beagle_StackTraceEndM("Float operator+(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -237,7 +285,9 @@ Beagle::Float operator+(const Beagle::Float& inLeftFloat, const Beagle::Float& i
 inline
 Beagle::Float operator+(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() + inRightFloat;
+  Beagle_StackTraceEndM("Float operator+(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -250,8 +300,10 @@ Beagle::Float operator+(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator+=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() += inRightFloat.getWrappedValue();
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator+=(Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -264,8 +316,10 @@ Beagle::Float operator+=(Beagle::Float& inLeftFloat, const Beagle::Float& inRigh
 inline
 Beagle::Float operator+=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() += inRightFloat;
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator+=(Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -278,7 +332,9 @@ Beagle::Float operator+=(Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator-(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() - inRightFloat.getWrappedValue();
+  Beagle_StackTraceEndM("Float operator-(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -291,7 +347,9 @@ Beagle::Float operator-(const Beagle::Float& inLeftFloat, const Beagle::Float& i
 inline
 Beagle::Float operator-(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() - inRightFloat;
+  Beagle_StackTraceEndM("Float operator-(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -304,8 +362,10 @@ Beagle::Float operator-(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator-=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() -= inRightFloat.getWrappedValue();
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator-=(Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -318,8 +378,10 @@ Beagle::Float operator-=(Beagle::Float& inLeftFloat, const Beagle::Float& inRigh
 inline
 Beagle::Float operator-=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() -= inRightFloat;
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator-=(Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -332,7 +394,9 @@ Beagle::Float operator-=(Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator*(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() * inRightFloat.getWrappedValue();
+  Beagle_StackTraceEndM("Float operator*(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -345,7 +409,9 @@ Beagle::Float operator*(const Beagle::Float& inLeftFloat, const Beagle::Float& i
 inline
 Beagle::Float operator*(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() * inRightFloat;
+  Beagle_StackTraceEndM("Float operator*(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -358,8 +424,10 @@ Beagle::Float operator*(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator*=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() *= inRightFloat.getWrappedValue();
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator*=(Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -372,8 +440,10 @@ Beagle::Float operator*=(Beagle::Float& inLeftFloat, const Beagle::Float& inRigh
 inline
 Beagle::Float operator*=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() *= inRightFloat;
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator*=(Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -386,7 +456,9 @@ Beagle::Float operator*=(Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator/(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() / inRightFloat.getWrappedValue();
+  Beagle_StackTraceEndM("Float operator/(const Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -399,7 +471,9 @@ Beagle::Float operator/(const Beagle::Float& inLeftFloat, const Beagle::Float& i
 inline
 Beagle::Float operator/(const Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   return inLeftFloat.getWrappedValue() / inRightFloat;
+  Beagle_StackTraceEndM("Float operator/(const Float& inLeftFloat, float inRightFloat)");
 }
 
 
@@ -412,8 +486,10 @@ Beagle::Float operator/(const Beagle::Float& inLeftFloat, float inRightFloat)
 inline
 Beagle::Float operator/=(Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() /= inRightFloat.getWrappedValue();
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator/=(Float& inLeftFloat, const Float& inRightFloat)");
 }
 
 
@@ -426,8 +502,10 @@ Beagle::Float operator/=(Beagle::Float& inLeftFloat, const Beagle::Float& inRigh
 inline
 Beagle::Float operator/=(Beagle::Float& inLeftFloat, float inRightFloat)
 {
+  Beagle_StackTraceBeginM();
   inLeftFloat.getWrappedValue() /= inRightFloat;
   return inLeftFloat;
+  Beagle_StackTraceEndM("Float operator/=(Float& inLeftFloat, float inRightFloat)");
 }
 
 

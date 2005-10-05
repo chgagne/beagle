@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.15 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -70,7 +70,9 @@ Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc,
   mStatsAlloc(inStatsAlloc),
   mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
 {
+  Beagle_StackTraceBeginM();
   mHallOfFame->setIndivAlloc(inDemeAlloc->getContainerTypeAlloc());
+  Beagle_StackTraceEndM("Vivarium::Vivarium(Deme::Alloc::Handle inDemeAlloc, Stats::Alloc::Handle inStatsAlloc, HallOfFame::Alloc::Handle inHOFAlloc, size_type inN)");
 }
 
 
@@ -109,7 +111,9 @@ Vivarium::Vivarium(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Hand
  */
 Vivarium::Vivarium(const Vivarium& inOrigVivarium)
 {
+  Beagle_StackTraceBeginM();
   (*this) = inOrigVivarium;
+  Beagle_StackTraceEndM("Vivarium::Vivarium(const Vivarium& inOrigVivarium)");
 }
 
 
@@ -119,6 +123,7 @@ Vivarium::Vivarium(const Vivarium& inOrigVivarium)
  */
 Vivarium& Vivarium::operator=(const Vivarium& inOrigVivarium)
 {
+  Beagle_StackTraceBeginM();
   if(this == &inOrigVivarium) return *this;
   Deme::Bag::operator=(inOrigVivarium);
   mHOFAlloc = inOrigVivarium.mHOFAlloc;
@@ -126,6 +131,7 @@ Vivarium& Vivarium::operator=(const Vivarium& inOrigVivarium)
   mStatsAlloc = inOrigVivarium.mStatsAlloc;
   mStats = castObjectT<Stats*>(mStatsAlloc->clone(*inOrigVivarium.mStats));
   return *this;
+  Beagle_StackTraceEndM("Vivarium& Vivarium::operator=(const Vivarium& inOrigVivarium)");
 }
 
 
@@ -136,9 +142,10 @@ Vivarium& Vivarium::operator=(const Vivarium& inOrigVivarium)
  */
 void Vivarium::copyData(const Container& inOrigContainer)
 {
+  Beagle_StackTraceBeginM();
   const Vivarium& lRightVivarium = castObjectT<const Vivarium&>(inOrigContainer);
   if(lRightVivarium.getTypeAlloc() == NULL) {
-    std::string lMessage = "The copyData() method must be call only with as argument a vivarium";
+    string lMessage = "The copyData() method must be call only with as argument a vivarium";
     lMessage += " that have a type allocator!";
     throw Beagle_InternalExceptionM(lMessage);
   }
@@ -149,105 +156,116 @@ void Vivarium::copyData(const Container& inOrigContainer)
     Beagle_NonNullPointerAssertM(lRightVivarium[i]);
     push_back(getTypeAlloc()->cloneData(*lRightVivarium[i]));
   }
+  Beagle_StackTraceEndM("void Vivarium::copyData(const Container& inOrigContainer)");
 }
 
 
 /*!
  *  \brief Reading a vivarium with method read is undefined. Use readWithContext instead.
  */
-void Vivarium::read(XMLNode::Handle&)
+void Vivarium::read(PACC::XML::ConstIterator inIter)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","Vivarium");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Vivarium",getName());
+  Beagle_StackTraceEndM("void Vivarium::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
  *  \brief Read a vivarium from an XML node.
- *  \param inNode XML node to read the vivarium from.
+ *  \param inIter XML iterator to read the vivarium from.
  *  \param ioContext Evolutionary context to use to read the vivarium.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Vivarium::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
+void Vivarium::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Vivarium"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Vivarium> expected!");
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Stats") mStats->read(lChild);
-      else if(lChild->getTagName() == "HallOfFame") mHallOfFame->readWithContext(lChild, ioContext);
-      else if(lChild->getTagName() == "Population") readPopulation(lChild, ioContext);
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Vivarium"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Vivarium> expected!");
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType()==PACC::XML::eData) {
+      if(lChild->getValue() == "Stats") mStats->read(lChild);
+      else if(lChild->getValue() == "HallOfFame") mHallOfFame->readWithContext(lChild, ioContext);
+      else if(lChild->getValue() == "Population") readPopulation(lChild, ioContext);
     }
   }
+  Beagle_StackTraceEndM("void Vivarium::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Read a vivarium population from an XML node.
- *  \param inNode XML node to read the vivarium population from.
+ *  \param inIter XML iterator to read the vivarium population from.
  *  \param ioContext Evolutionary context to use to read the vivarium population.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Vivarium::readPopulation(XMLNode::Handle& inNode, Context& ioContext)
+void Vivarium::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Population"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Population> expected!");
-  XMLNode::Handle lChild = inNode->getFirstChild();
-  size_type lSize;
-  for(lSize = 0; lChild != NULL; ++lSize) lChild = lChild->getNextSibling();
-  if((getTypeAlloc()==NULL) && (lSize > size())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Population"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
+  size_type lSize=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Deme")) ++lSize;
+  }
+  if((getTypeAlloc()==NULL) && (lSize>size())) {
     std::ostringstream lMessageOSS;
     lMessageOSS << "Vivarium population size (" << lSize << ") is bigger than the actual size (";
     lMessageOSS << size() << "), and there is no type allocator for resizing!";
-    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lMessageOSS.str().c_str());
   }
   resize(lSize);
-  lChild = inNode->getFirstChild();
   unsigned int lOldDemeIndex = ioContext.getDemeIndex();
   Deme::Handle lOldDemeHandle = ioContext.getDemeHandle();
-  for(size_type j=0; lChild != NULL; ++j) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Deme") {
-        Beagle_NonNullPointerAssertM((*this)[j]);
-        ioContext.setDemeIndex(j);
-        ioContext.setDemeHandle((*this)[j]);
-        (*this)[j]->readWithContext(lChild, ioContext);
-        lChild = lChild->getNextSibling();
-      }
+  unsigned int lIndex=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Deme")) {
+      Beagle_NonNullPointerAssertM((*this)[lIndex]);
+      ioContext.setDemeIndex(lIndex);
+      ioContext.setDemeHandle((*this)[lIndex]);
+      (*this)[lIndex]->readWithContext(lChild, ioContext);
+      ++lIndex;
     }
   }
   ioContext.setDemeHandle(lOldDemeHandle);
   ioContext.setDemeIndex(lOldDemeIndex);
+  Beagle_StackTraceEndM("void Vivarium::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write the actual vivarium in a XML streamer.
  *  \param ioStreamer XML streamer to write the vivarium into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Vivarium::write(XMLStreamer& ioStreamer) const
+void Vivarium::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Vivarium");
-  mStats->write(ioStreamer);
-  mHallOfFame->write(ioStreamer);
-  writePopulation(ioStreamer);
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Vivarium", inIndent);
+  mStats->write(ioStreamer, inIndent);
+  mHallOfFame->write(ioStreamer, inIndent);
+  writePopulation(ioStreamer, inIndent);
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Vivarium::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 
 /*!
  *  \brief Write the vivarium population in a XML streamer.
  *  \param ioStreamer XML streamer to write the vivarium population into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Vivarium::writePopulation(XMLStreamer& ioStreamer) const
+void Vivarium::writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Population");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Population", inIndent);
   ioStreamer.insertAttribute("size", uint2str(size()));
   for(size_type i=0; i<size(); ++i) {
     Beagle_NonNullPointerAssertM((*this)[i]);
-    (*this)[i]->write(ioStreamer);
+    (*this)[i]->write(ioStreamer, inIndent);
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Vivarium::writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

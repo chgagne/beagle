@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \param inMaxHits Number of hits required to stop the evolution.
  *  \param inName Name of the evaluation operator.
  */
-GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits, std::string inName) :
+GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits, Beagle::string inName) :
   TerminationOp(inName),
   mMaxHits(NULL),
   mMaxHitsDefault(inMaxHits)
@@ -58,6 +58,7 @@ GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits, std::string inName) :
  */
 void GP::TermMaxHitsOp::initialize(Beagle::System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   TerminationOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("gp.term.maxhits")) {
@@ -73,31 +74,34 @@ void GP::TermMaxHitsOp::initialize(Beagle::System& ioSystem)
       "Max hits term criterion",
       "UInt",
       uint2str(mMaxHitsDefault),
-      lOSS.str()
+      lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("gp.term.maxhits", mMaxHits, lDescription);
   }
+  Beagle_StackTraceEndM("void GP::TermMaxHitsOp::initialize(Beagle::System& ioSystem)");
 }
 
 
 /*!
- *  \brief Read a max hits termination operator from an input stream.
- *  \param inNode XML node from which the operator is read.
+ *  \brief Read a max hits termination operator from a XML subtree.
+ *  \param inIter XML iterator from which the operator is read.
  *  \param inOpMap Operator map to use to read operator.
  *  \throw IOException If a reading error occurs.
  */
-void GP::TermMaxHitsOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void GP::TermMaxHitsOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string lHitsStr = inNode->getTagAttribute("hits");
+  string lHitsStr = inIter->getAttribute("hits").c_str();
   if(lHitsStr.empty() == false) {
     mMaxHitsDefault = str2uint(lHitsStr);
     if(mMaxHits != NULL) mMaxHits->getWrappedValue() = mMaxHitsDefault;
   }
+  Beagle_StackTraceEndM("void GP::TermMaxHitsOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
@@ -109,6 +113,7 @@ void GP::TermMaxHitsOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMa
  */
 bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(mMaxHits->getWrappedValue() == 0) return false;
   for(unsigned int i=0; i<inDeme.size(); i++) {
     const GP::FitnessKoza::Handle lFitness =
@@ -117,16 +122,16 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
       Beagle_LogInfoM(
         ioContext.getSystem().getLogger(),
         "termination", "Beagle::GP::TermMaxHitsOp",
-        std::string("Maximum number of hits (") +
+        string("Maximum number of hits (") +
         uint2str(mMaxHits->getWrappedValue()) +
-        std::string(") termination criterion reached")
+        string(") termination criterion reached")
       );
       Beagle_LogInfoM(  
         ioContext.getSystem().getLogger(),
         "termination", "Beagle::GP::TermMaxHitsOp",
-        std::string("The ")+uint2ordinal(i+1) +
-        std::string(" individual of the deme has ") +
-        uint2str(lFitness->getHits())+std::string(" hits")
+        string("The ")+uint2ordinal(i+1) +
+        string(" individual of the deme has ") +
+        uint2str(lFitness->getHits())+string(" hits")
       ); 
       return true;
     }
@@ -134,24 +139,28 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "termination", "Beagle::GP::TermMaxHitsOp",
-    std::string("Maximum number of hits (") +
+    string("Maximum number of hits (") +
     uint2str(mMaxHits->getWrappedValue()) +
-    std::string(") termination criterion not reached")
+    string(") termination criterion not reached")
   ); 
   return false;
+  Beagle_StackTraceEndM("bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext)");
 }
 
 
 /*!
- *  \brief Write an max hits termination operator into an output stream.
- *  \param ioStreamer Output stream in which the operator is written.
+ *  \brief Write an max hits termination operator into a XML stream.
+ *  \param ioStreamer XML streamer in which the operator is written.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GP::TermMaxHitsOp::write(XMLStreamer& ioStreamer) const
+void GP::TermMaxHitsOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(getName());
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
   if(mMaxHits != NULL) ioStreamer.insertAttribute("hits", uint2str(mMaxHits->getWrappedValue()));
   else ioStreamer.insertAttribute("hits", uint2str(mMaxHitsDefault));
-  ioStreamer.closeTag(false);
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void GP::TermMaxHitsOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Class Object and related functions/operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -132,6 +132,8 @@
 #include <iostream>
 #include <string>
 
+#include "XML.hpp"
+
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 
@@ -142,9 +144,6 @@ namespace Beagle {
 class Allocator;
 class Pointer;
 class Container;
-class XMLNode;
-class XMLStreamer;
-template <class T, class BaseType> class PointerT;
 
 /*!
  *  \class Object beagle/Object.hpp "beagle/Object.hpp"
@@ -172,11 +171,12 @@ public:
 
   Object& operator=(const Object& inOriginal);
 
-  virtual bool        isEqual(const Object& inRightObj) const;
-  virtual bool        isLess(const Object& inRightObj) const;
-  virtual void        read(PointerT<XMLNode,Object::Handle>& inNode);
-  virtual std::string serialize() const;
-  virtual void        write(XMLStreamer& ioStreamer) const;
+  virtual const string& getName() const;
+  virtual bool          isEqual(const Object& inRightObj) const;
+  virtual bool          isLess(const Object& inRightObj) const;
+  virtual void          read(PACC::XML::ConstIterator inIter);
+  virtual string        serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
+  virtual void          write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
    *  \brief  Gives the number of smart pointers that refer to the actual object.
@@ -206,6 +206,7 @@ public:
   }
 
 private:
+
   unsigned int mRefCounter;  //!< Number of smart pointers that refer to the actual object.
 
 };

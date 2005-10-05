@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -27,11 +27,11 @@
 /*!
  *  \file   beagle/GP/MutationSwapSubtreeOp.hpp
  *  \brief  Definition of the class GP::MutationSwapSubtreeOp.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
+ *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_MutationSwapSubtreeOp_hpp
@@ -79,24 +79,25 @@ public:
   typedef ContainerT<MutationSwapSubtreeOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationSwapSubtreeOp(std::string inMutationPbName="gp.mutsst.indpb",
-                                 std::string inDistribPbName="gp.mutsst.distrpb",
-                                 std::string inName="GP-MutationSwapSubtreeOp");
+  explicit MutationSwapSubtreeOp(string inMutationPbName="gp.mutsst.indpb",
+                                 string inDistribPbName="gp.mutsst.distrpb",
+                                 string inName="GP-MutationSwapSubtreeOp");
   virtual ~MutationSwapSubtreeOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void writeContent(XMLStreamer& ioStreamer) const;
-  
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
 protected:
+
   void exchangeSubTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,
                         GP::Tree& ioTree2, unsigned int inNode2, GP::Context& ioContext2);
 
   Float::Handle mDistributionProba;  //!< Distribution probability of subtree swap.
   UInt::Handle  mMaxTreeDepth;       //!< Maximum allowed depth of trees.
   UInt::Handle  mNumberAttempts;     //!< Number of attempts in each initialization.
-  std::string   mDistribPbName;      //!< Swap subtree mutation distribution prob. parameter name.
+  string   mDistribPbName;      //!< Swap subtree mutation distribution prob. parameter name.
 
 };
 

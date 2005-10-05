@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -51,6 +51,7 @@ using namespace Beagle;
  */
 bool Map::isEqual(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const Map& lRightMap = castObjectT<const Map&>(inRightObj);
   Map::const_iterator lFirstIter1 = begin();
   unsigned int lSizeCompared = ( (size()<lRightMap.size()) ? size() : lRightMap.size() );
@@ -58,6 +59,7 @@ bool Map::isEqual(const Object& inRightObj) const
   for(unsigned int i=0; i<lSizeCompared; ++i) ++lLastIter1;
   Map::const_iterator lFirstIter2 = lRightMap.begin();
   return std::equal(lFirstIter1, lLastIter1, lFirstIter2, IsEqualMapPairPredicate());
+  Beagle_StackTraceEndM("bool Map::isEqual(const Object& inRightObj) const");
 }
 
 
@@ -73,6 +75,7 @@ bool Map::isEqual(const Object& inRightObj) const
  */
 bool Map::isLess(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const Map& lRightMap = castObjectT<const Map&>(inRightObj);
   Map::const_iterator lFirstIter1 = begin();
   unsigned int lSizeCompared = ( (size()<lRightMap.size()) ? size() : lRightMap.size() );
@@ -86,50 +89,55 @@ bool Map::isLess(const Object& inRightObj) const
                                       lFirstIter2,
                                       lLastIter2,
                                       IsLessMapPairPredicate());
+  Beagle_StackTraceEndM("bool Map::isLess(const Object& inRightObj) const");
 }
 
 
 /*!
  *  \brief Read a map from a XML node.
- *  \param inNode XML node to read the Map from.
+ *  \param inIter XML iterator to read the Map from.
  *  \throw Beagle::IOException If reading from the stream problems occured.
  */
-void Map::read(XMLNode::Handle& inNode)
+void Map::read(PACC::XML::ConstIterator inIter)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Map"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Map> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Map"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Map> expected!");
 
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Entry")) {
-      std::string lKey = lChild->getTagAttribute("key");
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Entry")) {
+      string lKey = lChild->getAttribute("key").c_str();
       if(lKey.empty())
         throw Beagle_IOExceptionNodeM(*lChild, "no key attribute for actual entry!");
       if(find(lKey) == end()) {
         std::ostringstream lOSS;
         lOSS << "entry \"" << lKey << "\" doesn't exist in current map!" << std::flush;
-        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str().c_str());
       }
-      XMLNode::Handle lChild2 = lChild->getFirstChild();
+      PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
       (*this)[lKey]->read(lChild2);
     }
   }
+  Beagle_StackTraceEndM("void Map::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
  *  \brief Write a map into a XML streamer.
  *  \param ioStreamer XML streamer to read the Map to.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Map::write(XMLStreamer& ioStreamer) const
+void Map::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Map");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Map", inIndent);
   for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
-    ioStreamer.openTag("Entry");
+    ioStreamer.openTag("Entry", inIndent);
     ioStreamer.insertAttribute("key", lIter->first);
-    lIter->second->write(ioStreamer);
-    ioStreamer.closeTag(false);
+    lIter->second->write(ioStreamer, inIndent);
+    ioStreamer.closeTag();
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Map::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

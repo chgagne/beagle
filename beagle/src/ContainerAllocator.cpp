@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class ContainerAllocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -54,6 +54,7 @@ ContainerAllocator::ContainerAllocator(Object::Alloc::Handle inContainerTypeAllo
  */
 Object* ContainerAllocator::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
@@ -61,6 +62,7 @@ Object* ContainerAllocator::allocate() const
 #else // BEAGLE_NDEBUG
   return new Container(mContainerTypeAlloc);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* ContainerAllocator::allocate() const");
 }
 
 
@@ -73,6 +75,7 @@ Object* ContainerAllocator::allocate() const
  */
 Object* ContainerAllocator::clone(const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
   Container* lContainer = new Container(lOrigContainer);
@@ -82,6 +85,7 @@ Object* ContainerAllocator::clone(const Object& inOrigObj) const
   const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
   return new Container(lOrigContainer);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* ContainerAllocator::clone(const Object& inOrigObj) const");
 }
 
 
@@ -94,6 +98,7 @@ Object* ContainerAllocator::clone(const Object& inOrigObj) const
  */
 Container* ContainerAllocator::cloneData(const Container& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   Container* lContainer = new Container(mContainerTypeAlloc);
   if(!lContainer) throw Beagle_InternalExceptionM("Out-of-memory!");
@@ -104,6 +109,7 @@ Container* ContainerAllocator::cloneData(const Container& inOrigObj) const
   lContainer->copyData(inOrigObj);
   return lContainer;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Container* ContainerAllocator::cloneData(const Container& inOrigObj) const");
 }
 
 
@@ -115,9 +121,11 @@ Container* ContainerAllocator::cloneData(const Container& inOrigObj) const
  */
 void ContainerAllocator::copy(Object& outCopyObj, const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   Container& lCopyContainer = castObjectT<Container&>(outCopyObj);
   const Container& lOrigContainer = castObjectT<const Container&>(inOrigObj);
   lCopyContainer = lOrigContainer;
+  Beagle_StackTraceEndM("void ContainerAllocator::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 
@@ -128,6 +136,8 @@ void ContainerAllocator::copy(Object& outCopyObj, const Object& inOrigObj) const
  */
 void ContainerAllocator::copyData(Container& outCopyObj, const Container& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   outCopyObj.copyData(inOrigObj);
+  Beagle_StackTraceEndM("void ContainerAllocator::copyData(Container& outCopyObj, const Container& inOrigObj) const");
 }
 

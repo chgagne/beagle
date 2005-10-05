@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class ParetoFrontCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -43,7 +43,7 @@ using namespace Beagle;
 /*!
  *  \brief Construct a Pareto front extractor operator.
  */
-ParetoFrontCalculateOp::ParetoFrontCalculateOp(std::string inName) :
+ParetoFrontCalculateOp::ParetoFrontCalculateOp(Beagle::string inName) :
   Operator(inName),
   mMilestonePrefix(NULL),
   mWritingInterval(NULL),
@@ -58,12 +58,13 @@ ParetoFrontCalculateOp::ParetoFrontCalculateOp(std::string inName) :
  */
 void ParetoFrontCalculateOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(ioSystem.getRegister().isRegistered("ms.write.prefix")) {
     mMilestonePrefix =
       castHandleT<String>(ioSystem.getRegister().getEntry("ms.write.prefix"));
   } else {
     mMilestonePrefix = new String("beagle");
-    std::string lLongDescrip = "Prefix used to name the evolution milestone files. ";
+    string lLongDescrip = "Prefix used to name the evolution milestone files. ";
     lLongDescrip += "An empty string means no milestone.";
     Register::Description lPrefixDescription(
       "Milestone filename prefix",
@@ -73,13 +74,13 @@ void ParetoFrontCalculateOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ms.write.prefix", mMilestonePrefix, lPrefixDescription);
   }
-  
+
   if(ioSystem.getRegister().isRegistered("ms.write.interval")) {
     mWritingInterval =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ms.write.interval"));
   } else {
     mWritingInterval = new UInt(0);
-    std::string lLongDescrip = "Milestone saving interval (in number of generations). ";
+    string lLongDescrip = "Milestone saving interval (in number of generations). ";
     lLongDescrip += "When zero, only the last generation milestone is saved.";
     Register::Description lIntervalDescription(
       "Milestone saving interval",
@@ -95,7 +96,7 @@ void ParetoFrontCalculateOp::initialize(System& ioSystem)
       castHandleT<Bool>(ioSystem.getRegister().getEntry("ms.write.perdeme"));
   } else {
     mPerDemeMilestone = new Bool(false);
-    std::string lLongDescrip = "If true, this flag indicates that separate milestones ";
+    string lLongDescrip = "If true, this flag indicates that separate milestones ";
     lLongDescrip += "should be written after each demes processing. Otherwise milestones are ";
     lLongDescrip += "written after the processing of a complete populations.";
     Register::Description lPerdemeDescription(
@@ -108,22 +109,23 @@ void ParetoFrontCalculateOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+    mPopSize = castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
-    mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
-    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
-    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    mPopSize = new UIntArray(1,100);
+    string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an UIntArray is S1,S2,...,Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the UIntArray is the number of demes present in the ";
     lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
     lLongDescrip += "deme.";
     Register::Description lDescription(
       "Vivarium and demes sizes",
-      "IntegerVector",
+      "UIntArray",
       "100",
       lLongDescrip
     );
     ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
+  Beagle_StackTraceEndM("void ParetoFrontCalculateOp::initialize(System& ioSystem)");
 }
 
 
@@ -134,6 +136,7 @@ void ParetoFrontCalculateOp::initialize(System& ioSystem)
  */
 void ParetoFrontCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(mMilestonePrefix->getWrappedValue().empty()) return;
   if(ioContext.getContinueFlag() == true) {
     if(mWritingInterval->getWrappedValue() == 0) return;
@@ -149,7 +152,7 @@ void ParetoFrontCalculateOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_LogInfoM(
       ioContext.getSystem().getLogger(),
       "hall-of-fame", "Beagle::ParetoFrontCalculateOp",
-      std::string("Computing Pareto front for the ")+uint2ordinal(i+1)+" deme"
+      string("Computing Pareto front for the ")+uint2ordinal(i+1)+" deme"
     );
     ioContext.setDemeIndex(i);
     ioContext.setDemeHandle(ioContext.getVivarium()[i]);
@@ -175,7 +178,8 @@ void ParetoFrontCalculateOp::operate(Deme& ioDeme, Context& ioContext)
   }
   ioContext.getVivarium().setHallOfFameAlloc(new ParetoFrontHOF::Alloc);
   ioContext.getVivarium().setHallOfFame(lParetoFrontViva);
-  
+
   ioContext.setDemeIndex(lOldDemeIndex);
   ioContext.setDemeHandle(lOldDemeHandle);
+  Beagle_StackTraceEndM("void ParetoFrontCalculateOp::operate(Deme& ioDeme, Context& ioContext)");
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Fitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/12 15:55:33 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -41,16 +41,16 @@
  *  The statistics of the fitness measurements of a population is held in the following structure.
  *  \code
  *  struct Measure {
- *    std::string mId; //!< Id of the measure.
- *    float mAvg;      //!< Average of the statistic measure.
- *    float mStd;      //!< Standard deviation of the statistic measure.
- *    float mMax;      //!< Maximum of the statistic measure.
- *    float mMin;      //!< Minimum of the statistic measure.
+ *    string mId;  //!< Id of the measure.
+ *    float mAvg;  //!< Average of the statistic measure.
+ *    float mStd;  //!< Standard deviation of the statistic measure.
+ *    float mMax;  //!< Maximum of the statistic measure.
+ *    float mMin;  //!< Minimum of the statistic measure.
  *  };
  *
  *  class Stats : public Object, public std::vector<Measure> {
  *  protected:
- *    std::string  mId;             //!< Id of the stats.
+ *    string  mId;                  //!< Id of the stats.
  *    unsigned int mGeneration;     //!< Generation at which the measure had been taken.
  *    unsigned int mProcessed;      //!< Number of individual processed in the generation.
  *    unsigned int mTotalProcessed; //!< Total number of individual processed in the evolution.
@@ -119,14 +119,16 @@ public:
 
   explicit Fitness(bool inValid=false);
   virtual ~Fitness() { }
-  
+
   /*!
    *  \brief Return validity of the fitness.
    *  \return True if fitness is valid, false if not.
    */
   inline bool isValid() const
   {
+    Beagle_StackTraceBeginM();
     return mValid;
+    Beagle_StackTraceEndM("bool Fitness::isValid() const");
   }
 
   /*!
@@ -134,7 +136,9 @@ public:
    */
   inline void setInvalid()
   {
+    Beagle_StackTraceBeginM();
     mValid = false;
+    Beagle_StackTraceEndM("void Fitness::setInvalid()");
   }
 
   /*!
@@ -142,10 +146,13 @@ public:
    */
   inline void setValid()
   {
+    Beagle_StackTraceBeginM();
     mValid = true;
+    Beagle_StackTraceEndM("void Fitness::setValid()");
   }
 
 private:
+
   bool mValid;  //!< Flag set if the fitness is valid (unset if not).
 
 };

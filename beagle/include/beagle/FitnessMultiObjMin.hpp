@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class FitnessMultiObjMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_FitnessMultiObjMin_hpp
@@ -71,7 +71,7 @@ public:
           Bag;
 
   explicit FitnessMultiObjMin(unsigned int inSize=0, float inValue=0.0);
-  explicit FitnessMultiObjMin(const std::vector<float>& inFitness);
+  explicit FitnessMultiObjMin(const std::vector< float,BEAGLE_STLALLOCATOR<float> >& inFitness);
   virtual ~FitnessMultiObjMin() { }
 
   virtual bool isDominated(const FitnessMultiObj& inRightFitness) const;

@@ -1,7 +1,227 @@
 dnl
+dnl Initialize an autoconf project that use PACC::Math.
+dnl
+dnl  by Christian Gagne, 09/08/2005
+dnl
+dnl PACC_MATH_INIT(PACC_MATH_PATH
+dnl                [, PACC_MATH_INCLUDEPATH]
+dnl                [, PACC_MATH_LIBPATH])
+dnl
+AC_DEFUN([PACC_MATH_INIT],
+[
+dnl Set headers and libraries path correctly
+AC_ARG_WITH(pacc-math,
+  [  --with-pacc-math=DIR       specify installation path of PACC::Math],
+  [pacc_math_path="$withval"],
+  [pacc_math_path="$1"])
+AC_ARG_WITH(pacc-math-include,
+  [  --with-pacc-math-include=DIR specify exact dir for PACC::Math headers],
+  [pacc_math_path_include="$withval"])
+AC_ARG_WITH(pacc-math-libdir,
+  [  --with-pacc-math-libdir=DIR specify exact dir for PACC::Math libraries],
+  [pacc_math_path_libdir="$withval"])
+if test -z "$pacc_math_path"; then
+  pacc_math_path="$1"
+fi
+if test -z "$pacc_math_path_include"; then
+  if test -z "$2"; then
+    pacc_math_path_include="$pacc_math_path"/include
+  else
+    pacc_math_path_include="$2"
+  fi
+fi
+if test -z "$pacc_math_path_libdir"; then
+  if test -z "$3"; then
+    pacc_math_path_libdir="$pacc_math_path"/lib
+  else
+    pacc_math_path_libdir="$3"
+  fi
+fi
+CPPFLAGS="$CPPFLAGS -I$pacc_math_path_include"
+LIBS="$pacc_math_path_libdir/libpacc-math.la $LIBS"
+dnl Finally, do a little compilation test.
+AC_CACHE_CHECK(if PACC::Math headers are correctly included,
+pacc_math_include_test,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_CPP([Math.hpp],
+            pacc_math_include_test=yes,
+            pacc_math_include_test=no)
+ AC_LANG_RESTORE
+])
+])
+
+
+
+dnl
+dnl Initialize an autoconf project that use PACC::Threading.
+dnl
+dnl  by Christian Gagne, 09/08/2005
+dnl
+dnl PACC_THREADING_INIT(PACC_THREADING_PATH
+dnl                     [, PACC_THREADING_INCLUDEPATH]
+dnl                     [, PACC_THREADING_LIBPATH])
+dnl
+AC_DEFUN([PACC_THREADING_INIT],
+[
+dnl Set headers and libraries path correctly
+AC_ARG_WITH(pacc-threading,
+  [  --with-pacc-threading=DIR       specify installation path of PACC::Threading],
+  [pacc_threading_path="$withval"],
+  [pacc_threading_path="$1"])
+AC_ARG_WITH(pacc-threading-include,
+  [  --with-pacc-threading-include=DIR specify exact dir for PACC::Threading headers],
+  [pacc_threading_path_include="$withval"])
+AC_ARG_WITH(pacc-threading-libdir,
+  [  --with-pacc-threading-libdir=DIR specify exact dir for PACC::Threading libraries],
+  [pacc_threading_path_libdir="$withval"])
+if test -z "$pacc_threading_path"; then
+  pacc_threading_path="$1"
+fi
+if test -z "$pacc_threading_path_include"; then
+  if test -z "$2"; then
+    pacc_threading_path_include="$pacc_threading_path"/include
+  else
+    pacc_threading_path_include="$2"
+  fi
+fi
+if test -z "$pacc_threading_path_libdir"; then
+  if test -z "$3"; then
+    pacc_threading_path_libdir="$pacc_threading_path"/lib
+  else
+    pacc_threading_path_libdir="$3"
+  fi
+fi
+CPPFLAGS="$CPPFLAGS -I$pacc_threading_path_include"
+LIBS="$pacc_threading_path_libdir/libpacc-threading.la $LIBS"
+dnl Finally, do a little compilation test.
+AC_CACHE_CHECK(if PACC::Threading headers are correctly included,
+pacc_threading_include_test,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_CPP([Threading.hpp],
+            pacc_threading_include_test=yes,
+            pacc_threading_include_test=no)
+ AC_LANG_RESTORE
+])
+])
+
+
+
+dnl
+dnl Initialize an autoconf project that use PACC::Util.
+dnl
+dnl  by Christian Gagne, 09/08/2005
+dnl
+dnl PACC_UTIL_INIT(PACC_UTIL_PATH
+dnl                [, PACC_UTIL_INCLUDEPATH]
+dnl                [, PACC_UTIL_LIBPATH])
+dnl
+AC_DEFUN([PACC_UTIL_INIT],
+[
+dnl Set headers and libraries path correctly
+AC_ARG_WITH(pacc-util,
+  [  --with-pacc-util=DIR       specify installation path of PACC::Util],
+  [pacc_util_path="$withval"],
+  [pacc_util_path="$1"])
+AC_ARG_WITH(pacc-util-include,
+  [  --with-pacc-util-include=DIR specify exact dir for PACC::Util headers],
+  [pacc_util_path_include="$withval"])
+AC_ARG_WITH(pacc-util-libdir,
+  [  --with-pacc-util-libdir=DIR specify exact dir for PACC::Util libraries],
+  [pacc_util_path_libdir="$withval"])
+if test -z "$pacc_util_path"; then
+  pacc_util_path="$1"
+fi
+if test -z "$pacc_util_path_include"; then
+  if test -z "$2"; then
+    pacc_util_path_include="$pacc_util_path"/include
+  else
+    pacc_util_path_include="$2"
+  fi
+fi
+if test -z "$pacc_util_path_libdir"; then
+  if test -z "$3"; then
+    pacc_util_path_libdir="$pacc_util_path"/lib
+  else
+    pacc_util_path_libdir="$3"
+  fi
+fi
+CPPFLAGS="$CPPFLAGS -I$pacc_util_path_include"
+LIBS="$pacc_util_path_libdir/libpacc-util.la $LIBS"
+dnl Finally, do a little compilation test.
+AC_CACHE_CHECK(if PACC::Util headers are correctly included,
+pacc_util_include_test,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_CPP([Util.hpp],
+            pacc_util_include_test=yes,
+            pacc_util_include_test=no)
+ AC_LANG_RESTORE
+])
+])
+
+
+
+dnl
+dnl Initialize an autoconf project that use PACC::XML.
+dnl
+dnl  by Christian Gagne, 09/08/2005
+dnl
+dnl PACC_XML_INIT(PACC_XML_PATH
+dnl               [, PACC_XML_INCLUDEPATH]
+dnl               [, PACC_XML_LIBPATH])
+dnl
+AC_DEFUN([PACC_XML_INIT],
+[
+dnl Set headers and libraries path correctly
+AC_ARG_WITH(pacc-xml,
+  [  --with-pacc-xml=DIR       specify installation path of PACC::XML],
+  [pacc_xml_path="$withval"],
+  [pacc_xml_path="$1"])
+AC_ARG_WITH(pacc-xml-include,
+  [  --with-pacc-xml-include=DIR specify exact dir for PACC::XML headers],
+  [pacc_xml_path_include="$withval"])
+AC_ARG_WITH(pacc-xml-libdir,
+  [  --with-pacc-xml-libdir=DIR specify exact dir for PACC::XML libraries],
+  [pacc_xml_path_libdir="$withval"])
+if test -z "$pacc_xml_path"; then
+  pacc_xml_path="$1"
+fi
+if test -z "$pacc_xml_path_include"; then
+  if test -z "$2"; then
+    pacc_xml_path_include="$pacc_xml_path"/include
+  else
+    pacc_xml_path_include="$2"
+  fi
+fi
+if test -z "$pacc_xml_path_libdir"; then
+  if test -z "$3"; then
+    pacc_xml_path_libdir="$pacc_xml_path"/lib
+  else
+    pacc_xml_path_libdir="$3"
+  fi
+fi
+CPPFLAGS="$CPPFLAGS -I$pacc_xml_path_include"
+LIBS="$pacc_xml_path_libdir/libpacc-xml.la $LIBS"
+dnl Finally, do a little compilation test.
+AC_CACHE_CHECK(if PACC::XML headers are correctly included,
+pacc_xml_include_test,
+[AC_LANG_SAVE
+ AC_LANG_CPLUSPLUS
+ AC_TRY_CPP([XML.hpp],
+            pacc_xml_include_test=yes,
+            pacc_xml_include_test=no)
+ AC_LANG_RESTORE
+])
+])
+
+
+
+dnl
 dnl Initialize an autoconf project that use Open BEAGLE.
 dnl
-dnl  by Christian Gagne, 14/10/2002, modified 10/10/2004
+dnl  by Christian Gagne, 14/10/2002, modified 10/10/2004 and 09/08/2005
 dnl
 dnl OB_BEAGLE_INIT(BEAGLE_PATH
 dnl                [, BEAGLE_INCLUDEPATH]
@@ -15,7 +235,6 @@ dnl                [, BEAGLE_COEV_LIBPATH])
 dnl
 AC_DEFUN([OB_BEAGLE_INIT],
 [
-
 dnl Open BEAGLE optimization mode option.
 AC_ARG_ENABLE(optimization,
   [  --enable-optimization    enable optimization mode [default=no]],
@@ -31,7 +250,6 @@ else
   CFLAGS=`echo $CFLAGS | sed 's/\(?*\)-O[[0-9]]\(?*\)/\1\2/'`
   CXXFLAGS=`echo $CXXFLAGS | sed 's/\(?*\)-O[[0-9]]\(?*\)/\1\2/'`
 fi
-
 dnl Set headers and libraries path correctly
 AC_ARG_WITH(beagle,
   [  --with-beagle=DIR       specify installation path of Open BEAGLE],
@@ -121,8 +339,7 @@ if test -z "$ob_beagle_path_coev_libdir"; then
   fi
 fi
 CPPFLAGS="$CPPFLAGS -I$ob_beagle_path_include -I$ob_beagle_path_ga_include -I$ob_beagle_path_gp_include -I$ob_beagle_path_coev_include"
-CFLAGS="$CFLAGS -I$ob_beagle_path_include -I$ob_beagle_path_ga_include -I$ob_beagle_path_gp_include -I$ob_beagle_path_coev_include"
-LIBS="$LIBS $ob_beagle_path_coev_libdir/libbeagle-Coev.la $ob_beagle_path_coev_libdir/libThreading.la $ob_beagle_path_gp_libdir/libbeagle-GP.la $ob_beagle_path_ga_libdir/libbeagle-GA.la $ob_beagle_path_libdir/libbeagle.la"
+LIBS="$ob_beagle_path_coev_libdir/libbeagle-Coev.la $ob_beagle_path_gp_libdir/libbeagle-GP.la $ob_beagle_path_ga_libdir/libbeagle-GA.la $ob_beagle_path_libdir/libbeagle.la $LIBS"
 dnl Finally, do a little compilation test.
 AC_CACHE_CHECK(if Open BEAGLE headers are correctly included,
 ob_beagle_include_test,
@@ -385,5 +602,3 @@ then
         fi
 fi
 ])
-
-

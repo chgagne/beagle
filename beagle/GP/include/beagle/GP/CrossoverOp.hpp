@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_CrossoverOp_hpp
@@ -71,18 +71,17 @@ public:
   typedef ContainerT<CrossoverOp,Beagle::CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverOp(std::string inMatingPbName="gp.cx.indpb",
-                       std::string inDistribPbName="gp.cx.distrpb",
-                       std::string inName="GP-CrossoverOp");
+  explicit CrossoverOp(string inMatingPbName="gp.cx.indpb",
+                       string inDistribPbName="gp.cx.distrpb",
+                       string inName="GP-CrossoverOp");
   virtual ~CrossoverOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                     Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void writeContent(XMLStreamer& ioStreamer) const;
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
-                    
 protected:
   void mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,
                  GP::Tree& ioTree2, unsigned int inNode2, GP::Context& ioContext2);
@@ -90,7 +89,7 @@ protected:
   Float::Handle mDistributionProba;  //!< Distribution probability of crossover.
   UInt::Handle  mMaxTreeDepth;       //!< Maximum allowed depth of trees.
   UInt::Handle  mNumberAttempts;     //!< Number of attempts to mate two individuals.
-  std::string   mDistribPbName;      //!< Distribution probability parameter name.
+  string   mDistribPbName;      //!< Distribution probability parameter name.
 
 };
 

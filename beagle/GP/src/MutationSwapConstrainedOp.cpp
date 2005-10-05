@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationSwapConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -47,9 +47,9 @@ using namespace Beagle;
  *  \param inDistribPbName Swap mutation distribution probability parameter name.
  *  \param inName Name of the operator.
  */
-GP::MutationSwapConstrainedOp::MutationSwapConstrainedOp(std::string inMutationPbName,
-                                                         std::string inDistribPbName,
-                                                         std::string inName) :
+GP::MutationSwapConstrainedOp::MutationSwapConstrainedOp(Beagle::string inMutationPbName,
+                                                         Beagle::string inDistribPbName,
+                                                         Beagle::string inName) :
   MutationSwapOp(inMutationPbName, inDistribPbName, inName)
 { }
 
@@ -60,13 +60,14 @@ GP::MutationSwapConstrainedOp::MutationSwapConstrainedOp(std::string inMutationP
  */
 void GP::MutationSwapConstrainedOp::initialize(Beagle::System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   MutationSwapOp::initialize(ioSystem);
-  
+
   if(ioSystem.getRegister().isRegistered("gp.try")) {
     mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister().getEntry("gp.try"));
   } else {
     mNumberAttempts = new UInt(2);
-    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
+    string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
     lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
     lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
     Register::Description lDescription(
@@ -77,6 +78,7 @@ void GP::MutationSwapConstrainedOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
+  Beagle_StackTraceEndM("void GP::MutationSwapConstrainedOp::initialize(Beagle::System& ioSystem)");
 }
 
 
@@ -88,12 +90,13 @@ void GP::MutationSwapConstrainedOp::initialize(Beagle::System& ioSystem)
  */
 bool GP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   GP::Individual& lIndividual  = castObjectT<GP::Individual&>(ioIndividual);
   GP::Context& lContext        = castObjectT<GP::Context&>(ioContext);
   double lDistrProba           = mDistributionProba->getWrappedValue();
   unsigned int lNumberAttempts = mNumberAttempts->getWrappedValue();
   bool lMutationDone           = false;
-  
+
   unsigned int lNbNodes = 0;
   for(unsigned int i=0; i<lIndividual.size(); i++) lNbNodes += lIndividual[i]->size();
   if(lNbNodes == 0) return false;
@@ -105,16 +108,18 @@ bool GP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Bea
   }
   GP::Tree& lTree = *lIndividual[lChoosenTree];
   if(lTree.size() == 0) return false;
-     
+
   GP::Tree::Handle lOldTreeHandle = lContext.getGenotypeHandle();
   unsigned int lOldTreeIndex = lContext.getGenotypeIndex();
+  lContext.setGenotypeHandle(lIndividual[lChoosenTree]);
+  lContext.setGenotypeIndex(lChoosenTree);
 
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationSwapConstrainedOp",
-    std::string("Individual before constrained GP tree swap mutation: ")+ioIndividual.serialize()
+    string("Individual before constrained GP tree swap mutation: ")+ioIndividual.serialize()
   );
-  
+
   if(lTree.size() > 1) {
     bool lTypeNode = (lContext.getSystem().getRandomizer().rollUniform(0., 1.) < lDistrProba);
     while((lTree[lChoosenNode].mPrimitive->getNumberArguments() != 0) != lTypeNode) {
@@ -126,29 +131,28 @@ bool GP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Bea
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationSwapConstrainedOp",
-    std::string("Trying to constrained GP tree swap mutate the ")+uint2ordinal(lChoosenNode+1)+
-    std::string(" node (primitive: \"")+lOriginalPrimitive->getName()+
-    std::string("\" nb args: ")+uint2str(lOriginalPrimitive->getNumberArguments())+
-    std::string(") of the ")+uint2ordinal(lChoosenTree+1)+std::string(" tree")
+    string("Trying to constrained GP tree swap mutate the ")+uint2ordinal(lChoosenNode+1)+
+    string(" node (primitive: \"")+lOriginalPrimitive->getName()+
+    string("\" nb args: ")+uint2str(lOriginalPrimitive->getNumberArguments())+
+    string(") of the ")+uint2ordinal(lChoosenTree+1)+string(" tree")
   ); 
-  
-  PrimitiveSet& lPrimitiveSet = *lContext.getSystem().getPrimitiveSuperSet()[lChoosenTree];
+
+  GP::PrimitiveSet& lPrimitiveSet = lTree.getPrimitiveSet(lContext);
   unsigned int lNbArgsPrimit = lTree[lChoosenNode].mPrimitive->getNumberArguments();
   lTree.setContextToNode(lChoosenNode, lContext);
-  for(unsigned int lAttempt=0; lAttempt < lNumberAttempts; lAttempt++) {
-    Primitive::Handle lChoosenPrimitive =
-      lPrimitiveSet.selectPrimitiveWithKArguments(lNbArgsPrimit, lContext.getSystem());
-    lTree[lChoosenNode].mPrimitive = lChoosenPrimitive->giveReference(lContext);
+  for(unsigned int lAttempt=0; lAttempt < lNumberAttempts; ++lAttempt) {
+    Primitive::Handle lChoosenPrimitive = lPrimitiveSet.select(lNbArgsPrimit, lContext);
+    if(lChoosenPrimitive==NULL) break;
+
+    lTree[lChoosenNode].mPrimitive = lChoosenPrimitive->giveReference(lNbArgsPrimit, lContext);
 
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationSwapConstrainedOp",
-      std::string("Trying the primitive \"")+lChoosenPrimitive->getName()+
-      std::string("\"")
+      string("Trying the primitive \"")+lChoosenPrimitive->getName()+
+      string("\"")
     );
 
-    lContext.setGenotypeHandle(lIndividual[lChoosenTree]);
-    lContext.setGenotypeIndex(lChoosenTree);
     if(lTree.validateSubTree(lChoosenNode, lContext)) {
       lMutationDone = true;
       Beagle_LogVerboseM(
@@ -167,7 +171,7 @@ bool GP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Bea
       );
     }
   }
-  
+
   lContext.setGenotypeHandle(lOldTreeHandle);
   lContext.setGenotypeIndex(lOldTreeIndex);
 
@@ -175,7 +179,7 @@ bool GP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Bea
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationSwapConstrainedOp",
-      std::string("Individual after constrained GP swap mutation: ")+
+      string("Individual after constrained GP swap mutation: ")+
       ioIndividual.serialize()
     ); 
   }
@@ -186,8 +190,9 @@ bool GP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Bea
       "Unable to swap mutate the constrained individual"
     );
   }
-  
+
   return lMutationDone;
+  Beagle_StackTraceEndM("bool GP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)");
 }
 
 

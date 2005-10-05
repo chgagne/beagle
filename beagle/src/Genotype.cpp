@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Genotype.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/01 23:59:01 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
  
 #include "beagle/Beagle.hpp"
@@ -45,39 +45,48 @@ using namespace Beagle;
  */
 unsigned int Genotype::getSize() const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("getSize","Genotype");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("getSize","Genotype",getName());
   return 0;
+  Beagle_StackTraceEndM("unsigned int Genotype::getSize() const");
 }
 
 
 /*!
  *  \brief Reading a genotype with method read is undefined. Use readWithContext instead.
  */
-void Genotype::read(XMLNode::Handle&)
+void Genotype::read(PACC::XML::ConstIterator inIter)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","Genotype");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Genotype",getName());
+  Beagle_StackTraceEndM("void Genotype::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
  *  \brief Read genotype from a Beagle XML node.
- *  \param inNode XML node to read the genotype from.
+ *  \param inIter XML iterator to read the genotype from.
  *  \param ioContext Evolutionary context to use to read genotype.
  */
-void Genotype::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
+void Genotype::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Genotype"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Genotype> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Genotype"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
+  Beagle_StackTraceEndM("void Genotype::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write a genotype into a XML streamer.
  *  \param ioStreamer XML streamer to use.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Genotype::write(XMLStreamer& ioStreamer) const
+void Genotype::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Genotype");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Genotype", inIndent);
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Genotype::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

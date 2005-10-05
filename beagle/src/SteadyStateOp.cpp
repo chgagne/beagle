@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct a steady state operator.
  *  \param inName Name of the operator.
  */
-SteadyStateOp::SteadyStateOp(std::string inName) :
+SteadyStateOp::SteadyStateOp(Beagle::string inName) :
   ReplacementStrategyOp(inName)
 { }
 
@@ -56,6 +56,7 @@ SteadyStateOp::SteadyStateOp(std::string inName) :
  */
 void SteadyStateOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   ReplacementStrategyOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ec.elite.keepsize")) {
@@ -71,6 +72,7 @@ void SteadyStateOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.elite.keepsize", mElitismKeepSize, lDescription);
   }
+  Beagle_StackTraceEndM("void SteadyStateOp::initialize(System& ioSystem)");
 }
 
 
@@ -81,16 +83,17 @@ void SteadyStateOp::initialize(System& ioSystem)
  */
 void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(getRootNode());
   Beagle_NonNullPointerAssertM(mElitismKeepSize);
   Beagle_ValidateParameterM(mElitismKeepSize->getWrappedValue() <= ioDeme.size(),
                             "ec.elite.keepsize",
                             "The elistism keepsize must be less than the deme size!"); 
-  
+
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::SteadyStateOp",
-    std::string("Processing using steady-state replacement strategy the ")+
+    string("Processing using steady-state replacement strategy the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogObjectM(
@@ -99,26 +102,26 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
     "replacement-strategy", "Beagle::SteadyStateOp",
     (*this)
   );
-  
-  std::vector<double> lRoulette;
+
+  RouletteT<unsigned int> lRoulette;
   buildRoulette(lRoulette, ioContext);
-  
+
   if(mElitismKeepSize->getWrappedValue() > 0) {
     make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
     for(unsigned int i=0; i<mElitismKeepSize->getWrappedValue(); ++i) {
       pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
     }
   }
-  
+
   random_shuffle(ioDeme.begin(),
                  ioDeme.end()-mElitismKeepSize->getWrappedValue(),
                  ioContext.getSystem().getRandomizer());
 
   for(unsigned int i=0; i<(ioDeme.size()-mElitismKeepSize->getWrappedValue()); ++i) {
-    unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+    unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
     BreederNode::Handle lSelectedBreeder=getRootNode();
     for(unsigned int j=0; j<lIndexBreeder; ++j)
-      lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+      lSelectedBreeder=lSelectedBreeder->getNextSibling();
     Beagle_NonNullPointerAssertM(lSelectedBreeder);
     Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
     Individual::Handle lBredIndiv =
@@ -126,6 +129,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_NonNullPointerAssertM(lBredIndiv);
     ioDeme[i] = lBredIndiv;
   }
+  Beagle_StackTraceEndM("void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 

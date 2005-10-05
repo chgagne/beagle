@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class PrimitiveUsageStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2004/08/24 19:23:47 $
+ *  $Revision: 1.4 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_PrimitiveUsageStatsOp_hpp
@@ -53,22 +53,22 @@ namespace GP {
 class PrimitiveUsageStatsOp : public Beagle::Operator {
 
 public:
-   
-   //! GP::PrimitiveUsageStatsOp allocator type.
-   typedef AllocatorT<PrimitiveUsageStatsOp,Beagle::Operator::Alloc>
-           Alloc;
-   //! GP::PrimitiveUsageStatsOp handle type.
-   typedef PointerT<PrimitiveUsageStatsOp,Beagle::Operator::Handle>
-           Handle;
-   //! GP::PrimitiveUsageStatsOp bag type.
-   typedef ContainerT<PrimitiveUsageStatsOp,Beagle::Operator::Bag>
-           Bag;
 
-   explicit PrimitiveUsageStatsOp(std::string inName="GP-PrimitiveUsageStatsOp");
-   virtual  ~PrimitiveUsageStatsOp() { }
-   
-   virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-   
+  //! GP::PrimitiveUsageStatsOp allocator type.
+  typedef AllocatorT<PrimitiveUsageStatsOp,Beagle::Operator::Alloc>
+          Alloc;
+  //! GP::PrimitiveUsageStatsOp handle type.
+  typedef PointerT<PrimitiveUsageStatsOp,Beagle::Operator::Handle>
+          Handle;
+  //! GP::PrimitiveUsageStatsOp bag type.
+  typedef ContainerT<PrimitiveUsageStatsOp,Beagle::Operator::Bag>
+          Bag;
+
+  explicit PrimitiveUsageStatsOp(string inName="GP-PrimitiveUsageStatsOp");
+  virtual  ~PrimitiveUsageStatsOp() { }
+
+  virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+
 };
 
 }

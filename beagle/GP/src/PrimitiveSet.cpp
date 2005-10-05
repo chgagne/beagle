@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,99 +29,38 @@
  *  \brief  Implementation of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/01 23:59:00 $
+ *  $Revision: 1.21 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GP.hpp"
 
-#define ID_ALL      (UINT_MAX)
-#define ID_BRANCHES (UINT_MAX-1)
-
 using namespace Beagle;
 
+
+#ifdef BEAGLE_HAVE_RTTI
 
 /*!
  *  \brief Construct a new primitive set.
  *  \param inRootType Associated tree's root type. Used only with strongly-typed GP.
  */
-GP::PrimitiveSet::PrimitiveSet(std::string inRootType) :
+GP::PrimitiveSet::PrimitiveSet(const std::type_info* inRootType) :
   mRootType(inRootType)
 { }
-
-
-/*!
- *  \brief Computer roulette weight of given number of arguments.
- *  \param outRoulette Roulette weight to compute.
- *  \param inNbArgs Number of arguments of primitives associated to the roulette.
- */
-void GP::PrimitiveSet::computeRoulette(GP::PrimitiveSet::Roulette& outRoulette,
-                                       unsigned int inNbArgs) const
-{
-  outRoulette.resize(0);
-  double lSumWeigths = 0.0;
-  if(inNbArgs == ID_BRANCHES) {
-    for(unsigned int i=0; i<mWeights.size(); ++i) {
-      if(mWeights[i].second->getNumberArguments() != 0) {
-        outRoulette.push_back(mWeights[i]);
-        lSumWeigths += mWeights[i].first;
-      }
-    }
-  }
-  else if(inNbArgs == ID_ALL) {
-    for(unsigned int i=0; i<mWeights.size(); ++i) {
-      outRoulette.push_back(mWeights[i]);
-      lSumWeigths += mWeights[i].first;
-    }
-  }
-  else {
-    for(unsigned int i=0; i<mWeights.size(); ++i) {
-      if(mWeights[i].second->getNumberArguments() == inNbArgs) {
-        outRoulette.push_back(mWeights[i]);
-        lSumWeigths += mWeights[i].first;
-      }
-    }
-  }
-
-  if(outRoulette.size() == 0) return;
-  if(lSumWeigths == 0.0) {
-    const double lNormWeigth = 1.0 / outRoulette.size();
-    outRoulette[0].first = lNormWeigth;
-    for(unsigned int i=1; i<outRoulette.size(); ++i) {
-      outRoulette[i].first = outRoulette[i-1].first + lNormWeigth;
-    }
-  }
-  else {
-    outRoulette[0].first /= lSumWeigths;
-    for(unsigned int i=1; i<outRoulette.size(); ++i) {
-      outRoulette[i].first /= lSumWeigths;
-      outRoulette[i].first += outRoulette[i-1].first;
-    }
-  }
-}
 
 
 /*!
  *  \brief Get the associated tree's root type. Used only with strongly-typed GP.
  *  \return Associated tree's root type.
  */
-std::string GP::PrimitiveSet::getRootType() const
+const std::type_info* GP::PrimitiveSet::getRootType() const
 {
+  Beagle_StackTraceBeginM();
   return mRootType;
+  Beagle_StackTraceEndM("const std::type_info* GP::PrimitiveSet::getRootType() const");
 }
 
-
-/*!
- *  \brief Get the primitive of the name given.
- *  \param inName Name of the primitive to get.
- *  \return Handle to the named primitive, a NULL handle if there is no primitive of the given name.
- */
-GP::Primitive::Handle GP::PrimitiveSet::getPrimitiveByName(std::string inName) const
-{
-  Map::const_iterator lMapIter = mNames.find(inName);
-  if(lMapIter == mNames.end()) return GP::Primitive::Handle(NULL);
-  return castHandleT<GP::Primitive>(lMapIter->second);
-}
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!
@@ -130,138 +69,199 @@ GP::Primitive::Handle GP::PrimitiveSet::getPrimitiveByName(std::string inName) c
  */
 void GP::PrimitiveSet::initialize(GP::System& ioSystem)
 {
-  for(unsigned int i=0; i<size(); i++) (*this)[i]->initialize(ioSystem);
+  Beagle_StackTraceBeginM();
+  Beagle_LogVerboseM(
+    ioSystem.getLogger(),
+    "initialization","Beagle::GP::PrimitiveSet",
+    "Initializing primitive set"
+  );
+  for(unsigned int i=0; i<size(); i++) {
+    Beagle_LogVerboseM(
+      ioSystem.getLogger(),
+      "initialization","Beagle::GP::PrimitiveSet",
+      string("Initializing primitive \"")+(*this)[i]->getName()+string("\"")
+    );
+    (*this)[i]->initialize(ioSystem);
+  }
+  Beagle_LogObjectM(
+    ioSystem.getLogger(),
+    Beagle::Logger::eVerbose,
+    "initialization","Beagle::GP::PrimitiveSet",
+    (*this)
+  );
+  Beagle_StackTraceEndM("void GP::PrimitiveSet::initialize(GP::System& ioSystem)");
 }
 
 
 /*!
  *  \brief Insert a new primitive in the set.
  *  \param inPrimitive Handle to the primitive to insert.
- *  \param inWeight Selection weight associated to primitive.
+ *  \param inBias Selection bias associated to primitive.
  *  \throw AssertException If the given handle is NULL.
  *  \throw RunTimeException If a primitive of the same name is already in the set.
  */
-void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inWeight)
+void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 {
+  Beagle_StackTraceBeginM();
+  // Check if the name is already used
   Beagle_NonNullPointerAssertM(inPrimitive);
   if(mNames.find(inPrimitive->getName()) != mNames.end()) {
-    std::string lMessage = "A primitive named \"";
+    string lMessage = "In GP::PrimitiveSet::insert(Primitive): A primitive named \"";
     lMessage += inPrimitive->getName();
     lMessage += "\" is already in the primitive set.";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
-  mNames[inPrimitive->getName()] = inPrimitive;
+
+  // Insert primitive
   (*this).push_back(inPrimitive);
-  mWeights.push_back(std::pair<float,GP::Primitive::Handle>(inWeight,inPrimitive));
-  mMap[inPrimitive->getNumberArguments()].resize(0);
-  mMap[ID_ALL].resize(0);
-  if(inPrimitive->getNumberArguments()!=0) mMap[ID_BRANCHES].resize(0);
+  mNames[inPrimitive->getName()] = inPrimitive;
+  mSelectionBiases.push_back(inBias);
+  Beagle_StackTraceEndM("void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)");
 }
 
 
 /*!
  *  \brief Select randomly a primitive.
- *  \param ioSystem Reference to the evolution system.
+ *  \param inNumberArguments Number of arguments for selected primitive.
+ *  \param ioContext Reference to the evolutionary context.
  *  \return Handle to the selected primitive.
  */
-GP::Primitive::Handle GP::PrimitiveSet::selectPrimitive(GP::System& ioSystem)
+GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments,
+                                               GP::Context& ioContext)
 {
-  Roulette& lAll = mMap[ID_ALL];
-  if(lAll.size() == 0) computeRoulette(lAll, ID_ALL);
-  return selectWithRoulette(lAll, ioSystem);
-}
-
-
-/*!
- *  \brief Select randomly a primitive with arguments, a branch.
- *  \param ioSystem Reference to the evolution system.
- *  \return Handle to the selected primitive, a NULL handle if no branches are in the set.
- */
-GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithArguments(GP::System& ioSystem) {
-  Roulette& lBranches = mMap[ID_BRANCHES];
-  if(lBranches.size() == 0) computeRoulette(lBranches, ID_BRANCHES);
-  return selectWithRoulette(lBranches, ioSystem);
-}
-
-
-/*!
- *  \brief Select randomly a primitive with exactly k arguments.
- *  \param inK Number of arguments of the primitive to select.
- *  \param ioSystem Reference to the evolution system.
- *  \return Handle to the selected primitive, a NULL handle if there is no primitive with k args.
- */
-GP::Primitive::Handle
-GP::PrimitiveSet::selectPrimitiveWithKArguments(unsigned int inK, GP::System& ioSystem) {
-  Roulette& lRoulette = mMap[inK];
-  if(lRoulette.size() == 0) computeRoulette(lRoulette, inK);
-  return selectWithRoulette(lRoulette, ioSystem);
-}
-
-
-/*!
- *  \brief Select randomly a primitive without arguments, a leaf.
- *  \param ioSystem Reference to the evolution system.
- *  \return Handle to the selected primitive. a NULL handle if there is no leaf in the set.
- */
-GP::Primitive::Handle GP::PrimitiveSet::selectPrimitiveWithoutArgument(GP::System& ioSystem)
-{
-  Roulette& lTerminals = mMap[0];
-  if(lTerminals.size() == 0) computeRoulette(lTerminals, 0);
-  return selectWithRoulette(lTerminals, ioSystem);
-}
-
-
-/*!
- *  \brief Select a primitive from roulette.
- *  \param inRoulette Roulette to select primitive from.
- *  \param ioSystem Evolutionary system.
- */
-GP::Primitive::Handle
-GP::PrimitiveSet::selectWithRoulette(const GP::PrimitiveSet::Roulette& inRoulette,
-                                     GP::System& ioSystem) const
-{
-  if(inRoulette.empty()) return GP::Primitive::Handle(NULL);
-  double lVal = ioSystem.getRandomizer().rollUniform(0.0, 1.0);
-  unsigned int lSel=0;
-  for(; lSel<(inRoulette.size()-1); ++lSel) {
-    if(lVal <= inRoulette[lSel].first) break;
-  }
-  return inRoulette[lSel].second;
-}
-
-
-/*!
- *  \brief Read a primitive set from a XML node.
- *  \param inNode XML node to read the primitive set from.
- *  \throw IOException If size atribute not present or if the size mismatch.
- */
-void GP::PrimitiveSet::read(XMLNode::Handle& inNode)
-{
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "PrimitiveSet"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <PrimitiveSet> expected!");
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      Primitive::Handle lPrimitive = getPrimitiveByName(lChild->getTagName());
-      if(lPrimitive == NULL) {
-        std::ostringstream lOSS;
-        lOSS << "primitive \"" << lChild->getTagName();
-        lOSS << "\" is not in the primitive set!";
-        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+  Beagle_StackTraceBeginM();
+  // Get roulette for inserted primitives.
+  RouletteMap::const_iterator lRouletteIter = mRoulettes.find(inNumberArguments);
+  if((lRouletteIter==mRoulettes.end()) || (lRouletteIter->second.first==false))  {
+    // If the roulette haven't been processed before, evaluate stability flag.
+    if(lRouletteIter==mRoulettes.end()) {
+      RoulettePair& lNewRoulette = mRoulettes[inNumberArguments];
+      lNewRoulette.first = true;
+      for(unsigned int i=0; i<size(); ++i) {
+        if((*this)[i]->isSelectionWeightStable(inNumberArguments) == false) {
+          lNewRoulette.first = false;
+          break;
+        }
       }
-      lPrimitive->read(lChild);
+    }
+    // Build roulette.
+    RoulettePair& lBuiltRoulette = mRoulettes[inNumberArguments];
+    lBuiltRoulette.second.resize(0);
+    for(unsigned int i=0; i<size(); ++i) {
+      const double lSelectionWeight = 
+        (*this)[i]->getSelectionWeight(inNumberArguments,ioContext) * mSelectionBiases[i];
+      Beagle_AssertM(lSelectionWeight >= 0.0);
+      if(lSelectionWeight!=0.0) lBuiltRoulette.second.insert(i, lSelectionWeight);
+    }
+    // Optimize if necessary.
+    if(lBuiltRoulette.first) lBuiltRoulette.second.optimize();
+  }
+
+  // Get primitive from roulette
+  RouletteT<unsigned int>& lRoulette = mRoulettes[inNumberArguments].second;
+  if(lRoulette.empty()) return Primitive::Handle(NULL);
+  return (*this)[lRoulette.select(ioContext.getSystem().getRandomizer())];
+  Beagle_StackTraceEndM("GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments, GP::Context& ioContext)");
+}
+
+
+#ifdef BEAGLE_HAVE_RTTI
+
+/*!
+ *  \brief Select randomly a primitive.
+ *  \param inNumberArguments Number of arguments for selected primitive.
+ *  \param inDesiredType Desired type for selected primitive.
+ *  \param ioContext Reference to the evolutionary context.
+ *  \return Handle to the selected primitive.
+ */
+GP::Primitive::Handle GP::PrimitiveSet::selectWithType(unsigned int inNumberArguments,
+                                                       const std::type_info* inDesiredType,
+                                                       GP::Context& ioContext)
+{
+  Beagle_StackTraceBeginM();
+  // Create roulette of eligible primitives.
+  RouletteT<unsigned int> lRoulette;
+  for(unsigned int i=0; i<size(); ++i) {
+    const std::type_info* lReturnType = (*this)[i]->getReturnType(ioContext);
+    if((inDesiredType==NULL) || (lReturnType==NULL) || ((*inDesiredType)==(*lReturnType))) {
+      const double lSelectionWeight =
+        (*this)[i]->getSelectionWeight(inNumberArguments,ioContext) * mSelectionBiases[i];
+      Beagle_AssertM(lSelectionWeight >= 0.0);
+      if(lSelectionWeight!=0.0) lRoulette.insert(i, lSelectionWeight);
     }
   }
+
+  // Get primitive from roulette
+  if(lRoulette.empty()) return Primitive::Handle(NULL);
+  return (*this)[lRoulette.select(ioContext.getSystem().getRandomizer())];
+  Beagle_StackTraceEndM("GP::Primitive::Handle GP::PrimitiveSet::selectWithType(unsigned int inNumberArguments, const std::type_info* inDesiredType, GP::Context& ioContext)");
+}
+
+#endif // BEAGLE_HAVE_RTTI
+
+
+/*!
+ *  \brief Read a primitive set from a XML subtree.
+ *  \param inIter XML iterator to read the primitive set from.
+ *  \param ioContext Evolutionary context.
+ *  \throw IOException If size atribute not present or if the size mismatch.
+ */
+void GP::PrimitiveSet::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
+{
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="PrimitiveSet"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <PrimitiveSet> expected!");
+
+  // Add existing primitives to the super set's primitive map.
+  GP::PrimitiveSuperSet::Handle lSuperSet =
+    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("PrimitiveSuperSet"));
+  GP::PrimitiveMap lNamesDuplicate;
+  if(lSuperSet==NULL) lNamesDuplicate = mNames;
+  else for(unsigned int i=0; i<size(); ++i) lSuperSet->addPrimitive((*this)[i]);
+  GP::PrimitiveMap& lPrimitMap = (lSuperSet==NULL) ? lNamesDuplicate : lSuperSet->getPrimitiveMap();
+
+  // Clean-up primitive set before reading.
+  resize(0);
+  mSelectionBiases.resize(0);
+  mNames.clear();
+  mRoulettes.clear();
+
+  // Read primitives from XML file.
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Primitive")) {
+      string lPrimitName = lChild->getAttribute("name").c_str();
+      GP::PrimitiveMap::const_iterator lMapIter = lPrimitMap.find(lPrimitName);
+      if(lMapIter == lPrimitMap.end()) {
+        std::ostringstream lOSS;
+        lOSS << "primitive \"" << lPrimitName;
+        lOSS << "\" is not a known primitive of the primitive set!";
+        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str().c_str());
+      }
+      GP::Primitive::Handle lPrimitive = castHandleT<GP::Primitive>(lMapIter->second);
+      string lPrimitBiasStr = lChild->getAttribute("bias").c_str();
+      const double lPrimitBias = lPrimitBiasStr.empty() ? 1.0 : str2dbl(lPrimitBiasStr);
+      insert(lPrimitive, lPrimitBias);
+    }
+  }
+  Beagle_StackTraceEndM("void GP::PrimitiveSet::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write a primitive set into a XML streamer.
  *  \param ioStreamer XML streamer to use to read the primitive set into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GP::PrimitiveSet::write(XMLStreamer& ioStreamer) const
+void GP::PrimitiveSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("PrimitiveSet");
-  for(size_type i=0; i<size(); i++) (*this)[i]->write(ioStreamer);
-  ioStreamer.closeTag();
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("PrimitiveSet", inIndent);
+  for(unsigned int i=0; i<size(); ++i) {
+    ioStreamer.openTag("Primitive", inIndent);
+    ioStreamer.insertAttribute("name", (*this)[i]->getName());
+    ioStreamer.insertAttribute("bias", dbl2str(mSelectionBiases[i]));
+    ioStreamer.closeTag();
+  }
+  ioStreamer.closeTag(); // PrimitiveSet
+  Beagle_StackTraceEndM("void GP::PrimitiveSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }

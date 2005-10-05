@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/08/24 19:23:48 $
+ *  $Revision: 1.15 $
+ *  $Date: 2005/09/22 21:16:56 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,29 +45,11 @@ using namespace Beagle;
  */
 GP::Evolver::Evolver()
 {
-  addOperator(new GP::InitGrowOp);
-  addOperator(new GP::InitFullOp);
-  addOperator(new GP::InitHalfOp);
-  addOperator(new GP::CrossoverOp);
-  addOperator(new GP::MutationStandardOp);
-  addOperator(new GP::MutationShrinkOp);
-  addOperator(new GP::MutationSwapOp);
-  addOperator(new GP::MutationSwapSubtreeOp);
-  addOperator(new GP::InitGrowConstrainedOp);
-  addOperator(new GP::InitFullConstrainedOp);
-  addOperator(new GP::InitHalfConstrainedOp);
-  addOperator(new GP::CrossoverConstrainedOp);
-  addOperator(new GP::MutationStandardConstrainedOp);
-  addOperator(new GP::MutationShrinkConstrainedOp);
-  addOperator(new GP::MutationSwapConstrainedOp);
-  addOperator(new GP::MutationSwapSubtreeConstrainedOp);
-  addOperator(new GP::StatsCalcFitnessKozaOp);
-  addOperator(new GP::StatsCalcFitnessSimpleOp);
-  addOperator(new GP::StatsCalcFitnessSimpleOp("GP-StatsCalcFitnessSimpleMinOp"));
-  addOperator(new GP::PrimitiveUsageStatsOp);
-  addOperator(new GP::TermMaxHitsOp);
+  Beagle_StackTraceBeginM();
+  addBasicOperators();
+  Beagle_StackTraceEndM("GP::Evolver::Evolver()");
 }
-  
+
 
 /*!
  *  \brief Construct a GP Generational evolver.
@@ -75,27 +57,9 @@ GP::Evolver::Evolver()
  */
 GP::Evolver::Evolver(Beagle::EvaluationOp::Handle inEvalOp)
 {
+  Beagle_StackTraceBeginM();
   addOperator(inEvalOp);
-  addOperator(new GP::InitGrowOp);
-  addOperator(new GP::InitFullOp);
-  addOperator(new GP::InitHalfOp);
-  addOperator(new GP::CrossoverOp);
-  addOperator(new GP::MutationStandardOp);
-  addOperator(new GP::MutationShrinkOp);
-  addOperator(new GP::MutationSwapOp);
-  addOperator(new GP::MutationSwapSubtreeOp);
-  addOperator(new GP::InitGrowConstrainedOp);
-  addOperator(new GP::InitFullConstrainedOp);
-  addOperator(new GP::InitHalfConstrainedOp);
-  addOperator(new GP::CrossoverConstrainedOp);
-  addOperator(new GP::MutationStandardConstrainedOp);
-  addOperator(new GP::MutationShrinkConstrainedOp);
-  addOperator(new GP::MutationSwapConstrainedOp);
-  addOperator(new GP::MutationSwapSubtreeConstrainedOp);
-  addOperator(new GP::StatsCalcFitnessKozaOp);
-  addOperator(new GP::StatsCalcFitnessSimpleOp);
-  addOperator(new GP::PrimitiveUsageStatsOp);
-  addOperator(new GP::TermMaxHitsOp);
+  addBasicOperators();
 
   addBootStrapOp("IfThenElseOp");
   IfThenElseOp::Handle lITE = castHandleT<IfThenElseOp>(getBootStrapSet().back());
@@ -119,5 +83,39 @@ GP::Evolver::Evolver(Beagle::EvaluationOp::Handle inEvalOp)
   addMainLoopOp("GP-StatsCalcFitnessSimpleOp");
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
+  Beagle_StackTraceEndM("GP::Evolver::Evolver(Beagle::EvaluationOp::Handle)");
 }
 
+/*!
+ *  \brief Add the basic operators into the operator map.
+ */
+void GP::Evolver::addBasicOperators() 
+{
+  Beagle_StackTraceBeginM();
+  Beagle::Evolver::addBasicOperators();
+  addOperator(new GP::InitGrowOp);
+  addOperator(new GP::InitFullOp);
+  addOperator(new GP::InitHalfOp);
+  addOperator(new GP::CrossoverOp);
+  addOperator(new GP::MutationStandardOp);
+  addOperator(new GP::MutationShrinkOp);
+  addOperator(new GP::MutationSwapOp);
+  addOperator(new GP::MutationSwapSubtreeOp);
+  addOperator(new GP::InitGrowConstrainedOp);
+  addOperator(new GP::InitFullConstrainedOp);
+  addOperator(new GP::InitHalfConstrainedOp);
+  addOperator(new GP::CrossoverConstrainedOp);
+  addOperator(new GP::MutationStandardConstrainedOp);
+  addOperator(new GP::MutationShrinkConstrainedOp);
+  addOperator(new GP::MutationSwapConstrainedOp);
+  addOperator(new GP::MutationSwapSubtreeConstrainedOp);
+  addOperator(new GP::MutationEphemeralDoubleOp);
+  addOperator(new GP::StatsCalcFitnessKozaOp);
+  addOperator(new GP::StatsCalcFitnessSimpleOp);
+  addOperator(new GP::StatsCalcFitnessSimpleOp("GP-StatsCalcFitnessSimpleMinOp"));
+  addOperator(new GP::PrimitiveUsageStatsOp);
+  addOperator(new GP::TermMaxHitsOp);
+  addOperator(new GP::ModuleCompressOp);
+  addOperator(new GP::ModuleExpandOp);
+  Beagle_StackTraceEndM("GP::Evolver::addBasicOperators()");
+}

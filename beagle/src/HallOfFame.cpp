@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -63,9 +63,11 @@ HallOfFame::Member::Member(Individual::Handle inIndividual,
  */
 bool HallOfFame::Member::operator==(const HallOfFame::Member& inRightMember) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(mIndividual);
   Beagle_NonNullPointerAssertM(inRightMember.mIndividual);
   return mIndividual->isEqual(*inRightMember.mIndividual);
+  Beagle_StackTraceEndM("bool HallOfFame::Member::operator==(const HallOfFame::Member& inRightMember) const");
 }
 
 
@@ -76,9 +78,11 @@ bool HallOfFame::Member::operator==(const HallOfFame::Member& inRightMember) con
  */
 bool HallOfFame::Member::operator<(const HallOfFame::Member& inRightMember) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(mIndividual);
   Beagle_NonNullPointerAssertM(inRightMember.mIndividual);
   return mIndividual->isLess(*inRightMember.mIndividual);
+  Beagle_StackTraceEndM("bool HallOfFame::Member::operator<(const HallOfFame::Member& inRightMember) const");
 }
 
 
@@ -89,9 +93,11 @@ bool HallOfFame::Member::operator<(const HallOfFame::Member& inRightMember) cons
  */
 bool HallOfFame::Member::operator>(const HallOfFame::Member& inRightMember) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(mIndividual);
   Beagle_NonNullPointerAssertM(inRightMember.mIndividual);
   return inRightMember.mIndividual->isLess(*mIndividual);
+  Beagle_StackTraceEndM("bool HallOfFame::Member::operator>(const HallOfFame::Member& inRightMember) const");
 }
 
 
@@ -111,71 +117,72 @@ HallOfFame::HallOfFame(Individual::Alloc::Handle inIndivAlloc) :
  */
 void HallOfFame::log(Logger::LogLevel inLogLevel, Context& ioContext) const
 {
-  if(ioContext.getSystem().getLogger().isInitialized() &&
-     (ioContext.getSystem().getLogger().getLogLevel() < (unsigned int)inLogLevel)) return;
-
+  Beagle_StackTraceBeginM();
   for(unsigned int i=0; i<size(); ++i) {
     ioContext.getSystem().getLogger().log(
       inLogLevel, "hall-of-fame", "Beagle::HallOfFame",
-      std::string("Top ")+uint2str(i+1)+std::string(" of the hall-of-fame: ")+
+      string("Top ")+uint2str(i+1)+string(" of the hall-of-fame: ")+
       (*this)[i].mIndividual->serialize()
     );
   }
+  Beagle_StackTraceEndM("void HallOfFame::log(Logger::LogLevel inLogLevel, Context& ioContext) const");
 }
 
 
 /*!
  *  \brief Reading a hall-of-fame with method read is undefined. Use readWithContext instead.
  */
-void HallOfFame::read(XMLNode::Handle&)
+void HallOfFame::read(PACC::XML::ConstIterator)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","HallOfFame");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","HallOfFame",getName());
+  Beagle_StackTraceEndM("void HallOfFame::read(PACC::XML::ConstIterator)");
 }
 
 
 /*!
- *  \brief Read a deme population from an XML node.
- *  \param inNode XML node to read the deme population from.
+ *  \brief Read a deme population from an XML subtree.
+ *  \param inIter XML iterator to read the deme population from.
  *  \param ioContext Evolutionary context to use to read the deme population.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void HallOfFame::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
+void HallOfFame::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "HallOfFame"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <HallOfFame> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="HallOfFame"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <HallOfFame> expected!");
   unsigned int lSize=0;
-  for(XMLNode::Handle lChild=inNode->getFirstChild(); lChild!=NULL;
-      lChild=lChild->getNextSibling()) {
-    if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Member")) ++lSize;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Member")) ++lSize;
   }
-  if((getIndivAlloc()==NULL) && (lSize > size())) {
+  if((getIndivAlloc()==NULL) && (lSize>size())) {
     std::ostringstream lMessageOSS;
     lMessageOSS << "Hall-of-fame size (" << lSize << ") is bigger than the actual size (";
     lMessageOSS << size() << "), and there is no type allocator for resizing!";
-    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lMessageOSS.str().c_str());
   }
   resize(lSize);
   Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
-  unsigned int j=0;
-  for(XMLNode::Handle lChild=inNode->getFirstChild(); lChild!=NULL;
-      lChild=lChild->getNextSibling()) {
-    if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Member")) {
-      std::string lGenerationStr = lChild->getTagAttribute("generation");      
-      if(lGenerationStr.empty()) (*this)[j].mGeneration = 0;
-      else (*this)[j].mGeneration = str2uint(lGenerationStr);
-      std::string lDemeStr = lChild->getTagAttribute("deme");
-      if(lDemeStr.empty()) (*this)[j].mDemeIndex = 0;
-      else (*this)[j].mDemeIndex = str2uint(lDemeStr);
-      XMLNode::Handle lChild2 = lChild->getFirstChild();
-      if((lChild2->getType()==XMLNode::eTag) && (lChild2->getTagName()=="Individual")) {
-        Beagle_NonNullPointerAssertM((*this)[j].mIndividual);
-        ioContext.setIndividualHandle((*this)[j].mIndividual);
-        (*this)[j].mIndividual->readWithContext(lChild2, ioContext);
+  unsigned int lIndex=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Member")) {
+      string lGenerationStr = lChild->getAttribute("generation").c_str();
+      if(lGenerationStr.empty()) (*this)[lIndex].mGeneration = 0;
+      else (*this)[lIndex].mGeneration = str2uint(lGenerationStr);
+      string lDemeStr = lChild->getAttribute("deme").c_str();
+      if(lDemeStr.empty()) (*this)[lIndex].mDemeIndex = 0;
+      else (*this)[lIndex].mDemeIndex = str2uint(lDemeStr);
+      PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+      if(lChild2 && (lChild2->getType()==PACC::XML::eData) && (lChild2->getValue()=="Individual")) {
+        Beagle_NonNullPointerAssertM((*this)[lIndex].mIndividual);
+        ioContext.setIndividualHandle((*this)[lIndex].mIndividual);
+        (*this)[lIndex].mIndividual->readWithContext(lChild2, ioContext);
       }
-      ++j;
+      ++lIndex;
     }
   }
   ioContext.setIndividualHandle(lOldIndivHandle);
+  Beagle_StackTraceEndM("void HallOfFame::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
@@ -183,17 +190,19 @@ void HallOfFame::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
  *  \brief Resize hall-of-fame.
  *  \param inNewSize New size of hall-of-fame.
  */
-void HallOfFame::resize(std::vector<HallOfFame::Member>::size_type inNewSize)
+void HallOfFame::resize(unsigned int inNewSize)
 {
-  std::vector<HallOfFame::Member>::size_type lActualSize = size();
+  Beagle_StackTraceBeginM();
+  unsigned int lActualSize = size();
   mMembers.resize(inNewSize);
   if((mIndivAllocator != NULL) && (inNewSize > lActualSize))  {
-    for(std::vector<HallOfFame::Member>::size_type i=lActualSize; i<inNewSize; ++i) {
+    for(unsigned int i=lActualSize; i<inNewSize; ++i) {
       (*this)[i].mIndividual = castHandleT<Individual>(mIndivAllocator->allocate());
       (*this)[i].mGeneration = 0;
       (*this)[i].mDemeIndex  = 0;
     }
   }
+  Beagle_StackTraceEndM("void HallOfFame::resize(unsigned int inNewSize)");
 }
 
 
@@ -202,13 +211,13 @@ void HallOfFame::resize(std::vector<HallOfFame::Member>::size_type inNewSize)
  *  \param inNewSize New size of hall-of-fame.
  *  \param inModel Individual to use for cloning.
  */
-void HallOfFame::resize(std::vector<HallOfFame::Member>::size_type inNewSize,
-                        const HallOfFame::Member& inModel)
+void HallOfFame::resize(unsigned int inNewSize, const HallOfFame::Member& inModel)
 {
-  std::vector<HallOfFame::Member>::size_type lActualSize = size();
+  Beagle_StackTraceBeginM();
+  unsigned int lActualSize = size();
   mMembers.resize(inNewSize);
   if((mIndivAllocator != NULL) && (inNewSize > lActualSize))  {
-    for(std::vector<HallOfFame::Member>::size_type i=lActualSize; i<inNewSize; ++i) {
+    for(unsigned int i=lActualSize; i<inNewSize; ++i) {
       if(inModel.mIndividual == NULL) (*this)[i].mIndividual = NULL;
       else (*this)[i].mIndividual =
         castHandleT<Individual>(mIndivAllocator->cloneData(*inModel.mIndividual));
@@ -216,6 +225,7 @@ void HallOfFame::resize(std::vector<HallOfFame::Member>::size_type inNewSize,
       (*this)[i].mDemeIndex  = inModel.mDemeIndex;
     }
   }
+  Beagle_StackTraceEndM("void HallOfFame::resize(unsigned int inNewSize, const HallOfFame::Member& inModel)");
 }
 
 
@@ -224,7 +234,9 @@ void HallOfFame::resize(std::vector<HallOfFame::Member>::size_type inNewSize,
  */
 void HallOfFame::sort()
 {
+  Beagle_StackTraceBeginM();
   std::sort(mMembers.begin(), mMembers.end(), std::greater<HallOfFame::Member>());
+  Beagle_StackTraceEndM("void HallOfFame::sort()");
 }
 
 
@@ -237,6 +249,7 @@ void HallOfFame::sort()
  */
 bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   // If new HOF size is zero, so empty the HOF and return.
   if(inSizeHOF == 0) {
     if(inSizeHOF != mMembers.size()) {
@@ -253,7 +266,7 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
 
   bool lHOFModified = false;             // Is the HOF modified?
   unsigned int lAddedIndividuals = 0;    // How many new individuals added to the HOF.
-  
+
   // Make the hall-of-fame a heap with the worse individuals on the top.
   std::make_heap(mMembers.begin(), mMembers.end(), std::greater<HallOfFame::Member>());
 
@@ -263,13 +276,13 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "hall-of-fame", "Beagle::HallOfFame",
-       std::string("Individual removed from hall-of-fame: ")+
+       string("Individual removed from hall-of-fame: ")+
        mMembers.back().mIndividual->serialize()
     );
     mMembers.pop_back();
     lHOFModified = true;
   }
-  
+
   // Temporary buffer of individuals.
   Individual::Bag lTempPop;
   // Insert pointer of all the individuals of the deme in the buffer.
@@ -302,7 +315,7 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "hall-of-fame", "Beagle::HallOfFame",
-        std::string("Individual added to hall-of-fame: ")+lTempPop[0]->serialize()
+        string("Individual added to hall-of-fame: ")+lTempPop[0]->serialize()
       );
       lAddedIndividuals++;
       lHOFModified = true;
@@ -315,7 +328,7 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
 
   // Ok, now the new HOF is of the good size. Let's see if any individuals that are
   // still in the temporary buffer can be added to the new HOF.
-  
+
   // While there is individuals in the temporary buffer that can be added to the new HOF.
   while((lTempPop.empty() == false) && (mMembers[0].mIndividual->isLess(*lTempPop[0]))) {
 
@@ -338,7 +351,7 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "hall-of-fame", "Beagle::HallOfFame",
-        std::string("Individual removed from hall-of-fame: ")+
+        string("Individual removed from hall-of-fame: ")+
         mMembers.back().mIndividual->serialize()
       );
 
@@ -347,11 +360,11 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
         castHandleT<Individual>(getIndivAlloc()->cloneData(*lTempPop[0]));
       mMembers.back().mGeneration = ioContext.getGeneration();
       mMembers.back().mDemeIndex  = ioContext.getDemeIndex();
-      
+
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "hall-of-fame", "Beagle::HallOfFame",
-        std::string("Individual added to hall-of-fame: ")+lTempPop[0]->serialize()
+        string("Individual added to hall-of-fame: ")+lTempPop[0]->serialize()
       );
 
       // STL push heap of the newly added individual.
@@ -371,13 +384,14 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "hall-of-fame", "Beagle::HallOfFame",
-      std::string("There is ")+uint2str(lAddedIndividuals)+
-      std::string(" individuals added to the hall-of-fame")
+      string("There is ")+uint2str(lAddedIndividuals)+
+      string(" individuals added to the hall-of-fame")
     );
   }
 
   // Exit return whether the HOF has been modified.
   return lHOFModified;
+  Beagle_StackTraceEndM("bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext)");
 }
 
 
@@ -392,6 +406,7 @@ bool HallOfFame::updateWithIndividual(unsigned int inSizeHOF,
                                       const Individual& inIndividual,
                                       Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(inSizeHOF == 0) {
     if(inSizeHOF != mMembers.size()) {
       mMembers.clear();
@@ -425,7 +440,7 @@ bool HallOfFame::updateWithIndividual(unsigned int inSizeHOF,
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "hall-of-fame", "Beagle::Deme",
-        std::string("Individual added to hall-of-fame: ")+inIndividual.serialize()
+        string("Individual added to hall-of-fame: ")+inIndividual.serialize()
       );
       HallOfFame::Member lMember(castHandleT<Individual>(getIndivAlloc()->cloneData(inIndividual)),
                                  ioContext.getGeneration(),
@@ -441,7 +456,7 @@ bool HallOfFame::updateWithIndividual(unsigned int inSizeHOF,
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "hall-of-fame", "Beagle::HallOfFame",
-       std::string("Individual removed from hall-of-fame: ")+
+       string("Individual removed from hall-of-fame: ")+
        mMembers.back().mIndividual->serialize()
     );
     mMembers.pop_back();
@@ -449,28 +464,32 @@ bool HallOfFame::updateWithIndividual(unsigned int inSizeHOF,
   }
 
   return lHOFModified;
+  Beagle_StackTraceEndM("bool HallOfFame::updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext");
 }
 
 
 /*!
  *  \brief Write the actual hall-of-fame in a XML streamer.
  *  \param ioStreamer XML streamer to write the hall-of-fame into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void HallOfFame::write(XMLStreamer& ioStreamer) const
+void HallOfFame::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  std::vector<HallOfFame::Member> lTemp(mMembers.begin(), mMembers.end());
+  Beagle_StackTraceBeginM();
+  std::vector< HallOfFame::Member,BEAGLE_STLALLOCATOR<HallOfFame::Member> > lTemp(mMembers.begin(), mMembers.end());
   std::sort(lTemp.begin(), lTemp.end(), std::greater<HallOfFame::Member>());
-  ioStreamer.openTag("HallOfFame");
+  ioStreamer.openTag("HallOfFame", inIndent);
   ioStreamer.insertAttribute("size", uint2str(lTemp.size()));
   for(unsigned int i=0; i<lTemp.size(); ++i) {
-    ioStreamer.openTag("Member");
+    ioStreamer.openTag("Member", inIndent);
     ioStreamer.insertAttribute("generation", uint2str(lTemp[i].mGeneration));
     ioStreamer.insertAttribute("deme", uint2str(lTemp[i].mDemeIndex));
     Beagle_NonNullPointerAssertM(lTemp[i].mIndividual);
-    lTemp[i].mIndividual->write(ioStreamer);
+    lTemp[i].mIndividual->write(ioStreamer, inIndent);
     ioStreamer.closeTag();
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void HallOfFame::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

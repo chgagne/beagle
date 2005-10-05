@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationSwapConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_MutationSwapConstrainedOp_hpp
@@ -74,17 +74,18 @@ public:
   typedef ContainerT<MutationSwapConstrainedOp,MutationSwapOp::Bag>
           Bag;
 
-  explicit MutationSwapConstrainedOp(std::string inMutationPbName="gp.mutswap.indpb",
-                                     std::string inDistribPbName="gp.mutswap.distrpb",
-                                     std::string inName="GP-MutationSwapConstrainedOp");
+  explicit MutationSwapConstrainedOp(string inMutationPbName="gp.mutswap.indpb",
+                                     string inDistribPbName="gp.mutswap.distrpb",
+                                     string inName="GP-MutationSwapConstrainedOp");
   virtual ~MutationSwapConstrainedOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-  
+
 protected:
+
   UInt::Handle  mNumberAttempts;     //!< Number of attempts to swap mutate an individual.
-  
+
 };
 
 }

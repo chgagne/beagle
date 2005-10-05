@@ -1,4 +1,4 @@
-/* config/config-h.in.  Generated from configure.in by autoheader.  */
+/* config/config-h.in.  Generated from configure.ac by autoheader.  */
 
 /* define if full debug mode is active */
 #undef FULL_DEBUG
@@ -27,11 +27,11 @@
 /* define if the compiler supports the explicit keyword */
 #undef HAVE_EXPLICIT
 
-/* define if the compiler has hash_map */
-#undef HAVE_HASH_MAP
+/* define if the compiler has ext/hash_map */
+#undef HAVE_EXT_HASH_MAP
 
-/* define if the compiler has hash_set */
-#undef HAVE_HASH_SET
+/* define if the compiler has ext/hash_set */
+#undef HAVE_EXT_HASH_SET
 
 /* Define to 1 if you have the <inttypes.h> header file. */
 #undef HAVE_INTTYPES_H

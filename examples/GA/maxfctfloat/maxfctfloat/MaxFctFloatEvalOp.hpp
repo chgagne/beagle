@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type MaxFctFloatEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:54 $
  */
 
 /*!
@@ -56,8 +56,8 @@
 #ifndef MaxFctFloatEvalOp_hpp
 #define MaxFctFloatEvalOp_hpp
 
-#include <vector>
 #include "beagle/GA.hpp"
+#include <vector>
 
 
 /*!
@@ -80,7 +80,7 @@ public:
   typedef Beagle::ContainerT<MaxFctFloatEvalOp,Beagle::EvaluationOp::Bag>
           Bag;
 
-  explicit MaxFctFloatEvalOp(std::string inName="MaxFctFloatEvalOp");
+  explicit MaxFctFloatEvalOp();
 
   virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context& ioContext);

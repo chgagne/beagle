@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,9 +28,9 @@
  *  \file   SymGPThread.cpp
  *  \brief  Implementation of the class SymGPThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.7 $
- *  $Date: 2004/04/28 18:02:53 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -54,7 +54,7 @@ using namespace Beagle;
  *  \brief Construct the GP execution thread for the co-evolutionary symbolic regression problem.
  *  \param inConfigFilename Name of the configuration file to use.
  */
-SymGPThread::SymGPThread(std::string inConfigFilename) :
+SymGPThread::SymGPThread(Beagle::string inConfigFilename) :
   mConfigFilename(inConfigFilename)
 { }
 

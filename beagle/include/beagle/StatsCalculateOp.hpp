@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/12 15:55:33 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_StatsCalculateOp_hpp
@@ -51,7 +51,7 @@
 #include "beagle/Stats.hpp"
 #include "beagle/Vivarium.hpp"
 #include "beagle/Context.hpp"
-#include "beagle/IntegerVector.hpp"
+#include "beagle/UInt.hpp"
 
 namespace Beagle {
 
@@ -77,7 +77,7 @@ public:
   typedef ContainerT<StatsCalculateOp,Operator::Bag>
           Bag;
 
-  explicit StatsCalculateOp(std::string inName="StatsCalculateOp");
+  explicit StatsCalculateOp(string inName="StatsCalculateOp");
   virtual ~StatsCalculateOp() { }
 
   /*!
@@ -88,7 +88,7 @@ public:
    *  \return Handle to the generational statistics of the given deme.
    */  
   virtual void calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const =0;
-  
+
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
   virtual void calculateStatsVivarium(Stats& outStats,
@@ -97,10 +97,10 @@ public:
 
 protected:
 
-  IntegerVector::Handle  mPopSize;              //!< Population size for the evolution.
-  unsigned int           mNbDemesCalculated;    //!< Number of demes for which stats is computed.
-  unsigned int           mGenerationCalculated; //!< Actual generation for which stats is computed.
-  
+  UIntArray::Handle  mPopSize;              //!< Population size for the evolution.
+  unsigned int       mNbDemesCalculated;    //!< Number of demes for which stats is computed.
+  unsigned int       mGenerationCalculated; //!< Actual generation for which stats is computed.
+
 };
 
 }

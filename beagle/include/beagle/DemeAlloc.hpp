@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class DemeAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_DemeAlloc_hpp
@@ -50,6 +50,7 @@
 #include "beagle/Stats.hpp"
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/Individual.hpp"
+#include "beagle/IndividualBag.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/HallOfFame.hpp"
 
@@ -63,7 +64,7 @@ namespace Beagle {
  *  \ingroup Allocs
  */
 typedef Individual::Bag::Alloc
-        DemeAllocBaseType;      
+        DemeAllocBaseType;
 
 /*!
  *  \class DemeAlloc beagle/DemeAlloc.hpp "beagle/DemeAlloc.hpp"
@@ -104,7 +105,9 @@ public:
    */
   inline const HallOfFame::Alloc::Handle getHallOfFameAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mHOFAlloc;
+    Beagle_StackTraceEndM("const HallOfFame::Alloc::Handle DemeAlloc::getHallOfFameAlloc() const");
   }
 
   /*!
@@ -113,7 +116,9 @@ public:
    */
   inline HallOfFame::Alloc::Handle getHallOfFameAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mHOFAlloc;
+    Beagle_StackTraceEndM("HallOfFame::Alloc::Handle DemeAlloc::getHallOfFameAlloc()");
   }
 
   /*!
@@ -122,16 +127,20 @@ public:
    */
   inline void setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)
   {
+    Beagle_StackTraceBeginM();
     mHOFAlloc = inHOFAlloc;
+    Beagle_StackTraceEndM("void DemeAlloc::setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)");
   }
-  
+
   /*!
    *  \brief Get the statistics allocator of the deme.
    *  \return Statistics allocator.
    */
   inline const Stats::Alloc::Handle getStatsAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mStatsAlloc;
+    Beagle_StackTraceEndM("const Stats::Alloc::Handle DemeAlloc::getStatsAlloc() const");
   }
 
   /*!
@@ -140,7 +149,9 @@ public:
    */
   inline Stats::Alloc::Handle getStatsAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mStatsAlloc;
+    Beagle_StackTraceEndM("Stats::Alloc::Handle DemeAlloc::getStatsAlloc()");
   }
 
   /*!
@@ -149,7 +160,9 @@ public:
    */
   inline void setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)
   {
+    Beagle_StackTraceBeginM();
     mStatsAlloc = inStatsAlloc;
+    Beagle_StackTraceEndM("void DemeAlloc::setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)");
   }
 
   /*!
@@ -158,7 +171,9 @@ public:
    */
   inline const Individual::Alloc::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const Individual::Alloc>(mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const Individual::Alloc::Handle DemeAlloc::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -167,7 +182,9 @@ public:
    */
   inline Individual::Alloc::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<Individual::Alloc>(mContainerTypeAlloc);
+    Beagle_StackTraceEndM("Individual::Alloc::Handle DemeAlloc::getContainerTypeAlloc()");
   }
 
   /*!
@@ -176,7 +193,9 @@ public:
    */
   inline void setContainerTypeAlloc(Individual::Alloc::Handle inIndividualAlloc)
   {
+    Beagle_StackTraceBeginM();
     mContainerTypeAlloc = inIndividualAlloc;
+    Beagle_StackTraceEndM("void DemeAlloc::setContainerTypeAlloc(Individual::Alloc::Handle inIndividualAlloc)");
   }
 
 protected:

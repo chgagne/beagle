@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_IndividualAlloc_hpp
@@ -100,7 +100,9 @@ public:
    */
   inline const Fitness::Alloc::Handle getFitnessAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mFitnessAlloc;
+    Beagle_StackTraceEndM("const Fitness::Alloc::Handle IndividualAlloc::getFitnessAlloc() const");
   }
 
   /*!
@@ -109,7 +111,9 @@ public:
    */
   inline Fitness::Alloc::Handle getFitnessAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mFitnessAlloc;
+    Beagle_StackTraceEndM("Fitness::Alloc::Handle IndividualAlloc::getFitnessAlloc()");
   }
 
   /*!
@@ -118,7 +122,9 @@ public:
    */
   inline void setFitnessAlloc(Fitness::Alloc::Handle inFitnessAlloc)
   {
+    Beagle_StackTraceBeginM();
     mFitnessAlloc = inFitnessAlloc;
+    Beagle_StackTraceEndM("void IndividualAlloc::setFitnessAlloc(Fitness::Alloc::Handle inFitnessAlloc)");
   }
 
   /*!
@@ -127,7 +133,9 @@ public:
    */
   inline const Genotype::Alloc::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const Genotype::Alloc>(mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const Genotype::Alloc::Handle IndividualAlloc::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -136,7 +144,9 @@ public:
    */
   inline Genotype::Alloc::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<Genotype::Alloc>(mContainerTypeAlloc);
+    Beagle_StackTraceEndM("Genotype::Alloc::Handle IndividualAlloc::getContainerTypeAlloc()");
   }
 
   /*!
@@ -145,10 +155,13 @@ public:
    */
   inline void setContainerTypeAlloc(Genotype::Alloc::Handle inGenotypeAlloc)
   {
+    Beagle_StackTraceBeginM();
     mContainerTypeAlloc = inGenotypeAlloc;
+    Beagle_StackTraceEndM("void IndividualAlloc::setContainerTypeAlloc(Genotype::Alloc::Handle inGenotypeAlloc)");
   }
 
 protected:
+
   Fitness::Alloc::Handle mFitnessAlloc;  //!< Fitness allocator.
 
 };

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalcFitnessMultiObjOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct a calculate stats operator.
  *  \param inName Name of the operator.
  */
-StatsCalcFitnessMultiObjOp::StatsCalcFitnessMultiObjOp(std::string inName) :
+StatsCalcFitnessMultiObjOp::StatsCalcFitnessMultiObjOp(Beagle::string inName) :
   StatsCalculateOp(inName)
 { }
 
@@ -60,6 +60,7 @@ void StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
                                                     Deme& ioDeme,
                                                     Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   outStats.clear();
   outStats.clearItems();
   outStats.addItem("processed", ioContext.getProcessedDeme());
@@ -67,13 +68,13 @@ void StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
 
   if(ioDeme.size() == 0) {
     outStats.clear();
-    outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+    outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                  ioContext.getGeneration(), 0, true);
     return;
   }
 
   outStats.clear();
-  outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+  outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                ioContext.getGeneration(), ioDeme.size(), true);
 
   const FitnessMultiObj::Handle lFirstIndivFitness =
@@ -81,7 +82,7 @@ void StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
 
   for(unsigned int j=0; j<lFirstIndivFitness->size(); ++j) {
     if(ioDeme.size() == 1) {
-      outStats.push_back(Measure(std::string("objective")+uint2str(j),
+      outStats.push_back(Measure(string("objective")+uint2str(j),
                                  (*lFirstIndivFitness)[j],
                                  0.0,
                                  (*lFirstIndivFitness)[j],
@@ -104,8 +105,9 @@ void StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
       double lAverage  = lSum / ioDeme.size();
       double lStdError = (lPow2Sum - (pow2Of<double>(lSum)/ioDeme.size())) / (ioDeme.size()-1);
       lStdError        = sqrt(lStdError);
-      outStats.push_back(Measure(std::string("objective")+uint2str(j),
+      outStats.push_back(Measure(string("objective")+uint2str(j),
                                  lAverage, lStdError, lMax, lMin));
     }
   }
+  Beagle_StackTraceEndM("void StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const");
 }

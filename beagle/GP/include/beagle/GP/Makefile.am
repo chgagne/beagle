@@ -1,8 +1,11 @@
 beagleGPdir = $(includedir)/beagle/GP
 beagleGP_HEADERS = \
+AbsT.hpp \
 AddT.hpp \
-AdfT.hpp \
+ADF.hpp \
 And.hpp \
+Argument.hpp \
+ArgumentT.hpp \
 Context.hpp \
 Cos.hpp \
 CrossoverOp.hpp \
@@ -14,8 +17,10 @@ EphemeralDouble.hpp \
 EphemeralT.hpp \
 EvaluationOp.hpp \
 Evolver.hpp \
+ExecutionException.hpp \
 Exp.hpp \
 FitnessKoza.hpp \
+IfThenElseT.hpp \
 Individual.hpp \
 InitFullOp.hpp \
 InitFullConstrainedOp.hpp \
@@ -23,8 +28,18 @@ InitGrowOp.hpp \
 InitGrowConstrainedOp.hpp \
 InitHalfOp.hpp \
 InitHalfConstrainedOp.hpp \
+InitializationOp.hpp \
+Invoker.hpp \
 Log.hpp \
+MaxNodesExecutionException.hpp \
+MaxTimeExecutionException.hpp \
+Module.hpp \
+ModuleCompressOp.hpp \
+ModuleExpandOp.hpp \
+ModuleVectorComponent.hpp \
 MultiplyT.hpp \
+MutationEphemeralOpT.hpp \
+MutationEphemeralDoubleOp.hpp \
 MutationShrinkOp.hpp \
 MutationShrinkConstrainedOp.hpp \
 MutationStandardOp.hpp \
@@ -39,9 +54,11 @@ Not.hpp \
 Or.hpp \
 Primitive.hpp \
 PrimitiveInline.hpp \
+PrimitiveMap.hpp \
 PrimitiveSet.hpp \
 PrimitiveSuperSet.hpp \
 PrimitiveUsageStatsOp.hpp \
+ResourcesExceededExecutionException.hpp \
 Sin.hpp \
 StatsCalcFitnessKozaOp.hpp \
 StatsCalcFitnessSimpleOp.hpp \
@@ -50,6 +67,7 @@ System.hpp \
 TermMaxHitsOp.hpp \
 TokenT.hpp \
 Tree.hpp \
+ValidateOp.hpp \
 Vivarium.hpp \
 Xor.hpp
 

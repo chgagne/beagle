@@ -21,6 +21,10 @@
 // Revision      : Revision: 1.5
 // Revision_date : Date: 2002/04/26 23:30:15
 // Author(s)     : Deepak Bandyopadhyay, Lutz Kettner
+//
+// Matthew Walker made changes to fix a bug with igzstream.  Previously, if
+// a call was made to igzstream with a filename that disn't exist, no error 
+// would be reported.  This has been fixed.
 // 
 // Standard streambuf implementation following Nicolai Josuttis, "The 
 // Standard C++ Library".
@@ -90,22 +94,22 @@ public:
 // function interface of the zlib. Files are compatible with gzip compression.
 // ----------------------------------------------------------------------------
 
-class igzstream : public gzstreambase, public std::istream {
+class igzstream : public std::istream, public gzstreambase {
 public:
     inline igzstream() : std::istream( &buf) {} 
     inline igzstream( const char* name, int open_mode = std::ios::in)
-        : gzstreambase( name, open_mode), std::istream( &buf) {}  
+        : std::istream( &buf), gzstreambase( name, open_mode) {}  
     inline gzstreambuf* rdbuf() { return gzstreambase::rdbuf(); }
     inline void open( const char* name, int open_mode = std::ios::in) {
         gzstreambase::open( name, open_mode);
     }
 };
 
-class ogzstream : public gzstreambase, public std::ostream {
+class ogzstream : public std::ostream, public gzstreambase {
 public:
     inline ogzstream() : std::ostream( &buf) {}
     inline ogzstream( const char* name, int mode = std::ios::out)
-        : gzstreambase( name, mode), std::ostream( &buf) {}  
+        : std::ostream( &buf), gzstreambase( name, mode) {}  
     inline gzstreambuf* rdbuf() { return gzstreambase::rdbuf(); }
     inline void open( const char* name, int open_mode = std::ios::out) {
         gzstreambase::open( name, open_mode);

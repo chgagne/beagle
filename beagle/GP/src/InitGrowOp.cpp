@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/07/04 21:45:31 $
+ *  $Revision: 1.22 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,97 +45,9 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GP::InitGrowOp::InitGrowOp(std::string inReproProbaName, std::string inName) :
-  Beagle::InitializationOp(inReproProbaName, inName),
-  mMaxTreeDepth(NULL),
-  mMinTreeDepth(NULL)
+GP::InitGrowOp::InitGrowOp(Beagle::string inReproProbaName, Beagle::string inName) :
+  Beagle::GP::InitializationOp(inReproProbaName, inName)
 { }
-
-
-/*!
- *  \brief Initialize the GP "grow" intialization operator.
- *  \param ioSystem System of the evolution.
- */
-void GP::InitGrowOp::initialize(Beagle::System& ioSystem)
-{
-  Beagle::InitializationOp::initialize(ioSystem);
-
-  if(ioSystem.getRegister().isRegistered("gp.init.maxdepth")) {
-    mMaxTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.maxdepth"]);
-  } else {
-    mMaxTreeDepth = new UInt(5);
-    Register::Description lDescription(
-      "Maximum initial tree depth",
-      "UInt",
-      "5",
-      "Maximum depth for newly initialized trees."
-    );
-    ioSystem.getRegister().addEntry("gp.init.maxdepth", mMaxTreeDepth, lDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("gp.init.mindepth")) {
-    mMinTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.mindepth"]);
-  } else {
-    mMinTreeDepth = new UInt(2);
-    Register::Description lDescription(
-      "Minimum initial tree depth",
-      "UInt",
-      "2",
-      "Minimum depth for newly initialized trees."
-    );
-    ioSystem.getRegister().addEntry("gp.init.mindepth", mMinTreeDepth, lDescription);
-  }
-}
-
-
-/*!
- *  \brief Initialize the trees of an individual using the "grow" approach.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
- *  \throw Beagle::RunTimeException If the min/max depths are incorrectly set.
- */
-void GP::InitGrowOp::initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext)
-{
-#ifndef BEAGLE_NDEBUG
-  if(*mMinTreeDepth > *mMaxTreeDepth) {
-    std::string lMessage = "GP::InitGrowOp::initIndividual: Minimum tree depth is superior to the ";
-    lMessage += "maximum tree depth. Could not initialize the individuals!";
-    throw Beagle::ValidationException(lMessage);
-  }
-#endif // BEAGLE_NDEBUG
-  Beagle_ValidateParameterM(mMinTreeDepth->getWrappedValue()>0,"gp.init.mindepth",">0");
-  
-  GP::Individual& lIndividual = castObjectT<GP::Individual&>(outIndividual);
-  GP::Context& lContext = castObjectT<GP::Context&>(ioContext);
-
-  lIndividual.resize(lContext.getSystem().getPrimitiveSuperSet().size());
-  GP::Tree::Handle lOldTreeHandle = lContext.getGenotypeHandle();
-  unsigned int lOldTreeIndex = lContext.getGenotypeIndex();
-  for(unsigned int i=0; i<lIndividual.size(); i++) {
-    lContext.setGenotypeHandle(lIndividual[i]);
-    lContext.setGenotypeIndex(i);
-    unsigned int lTreeDepth =
-      lContext.getSystem().getRandomizer().rollInteger(mMinTreeDepth->getWrappedValue(),
-                                                       mMaxTreeDepth->getWrappedValue());
-    Beagle_LogVerboseM(
-      ioContext.getSystem().getLogger(),
-      "initialization", "Beagle::GP::InitGrowOp",
-      std::string("Initializing \'grow\' method the ")+uint2ordinal(i+1)+
-      std::string(" tree with depth ")+uint2str(lTreeDepth)
-    );
-    
-    initTreeGrow(*lIndividual[i], mMinTreeDepth->getWrappedValue(), lTreeDepth, lContext);
-  }
-
-  Beagle_LogDebugM(
-    ioContext.getSystem().getLogger(),
-    "initialization", "Beagle::GP::InitGrowOp",
-    std::string("Initialized individual: ")+lIndividual.serialize()
-  );
-   
-  lContext.setGenotypeIndex(lOldTreeIndex);
-  lContext.setGenotypeHandle(lOldTreeHandle);
-}
 
 
 /*!
@@ -151,40 +63,43 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
                                              unsigned int inMaxDepth,
                                              GP::Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_AssertM(inMaxDepth >= inMinDepth);
   Beagle_AssertM(inMinDepth>0);
-  GP::PrimitiveSet& lPrimitSet =
-    *ioContext.getSystem().getPrimitiveSuperSet()[ioContext.getGenotypeIndex()];
+  GP::PrimitiveSet& lPrimitSet = ioTree.getPrimitiveSet(ioContext);
   GP::Primitive::Handle lPrimit = NULL;
   if(inMinDepth > 1) {
-    lPrimit = lPrimitSet.selectPrimitiveWithArguments(ioContext.getSystem());
+    lPrimit = lPrimitSet.select(GP::Primitive::eBranch, ioContext);
     if(!lPrimit) {
-      std::string lMessage = "There is no branch (primitive with arguments) in the ";
+      string lMessage = "There is no branch (primitive with arguments) in the ";
       lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
     }
+    lPrimit = lPrimit->giveReference(GP::Primitive::eBranch, ioContext);
   }
   else if(inMaxDepth == 1) {
-    lPrimit = lPrimitSet.selectPrimitiveWithoutArgument(ioContext.getSystem());
+    lPrimit = lPrimitSet.select(GP::Primitive::eTerminal, ioContext);
     if(!lPrimit) {
-      std::string lMessage = "There is no leaf (primitive without arguments) in the ";
+      string lMessage = "There is no leaf (primitive without argument) in the ";
       lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
     }
+    lPrimit = lPrimit->giveReference(GP::Primitive::eTerminal, ioContext);
   }
   else {
-    lPrimit = lPrimitSet.selectPrimitive(ioContext.getSystem());
+    lPrimit = lPrimitSet.select(GP::Primitive::eAny, ioContext);
     if(!lPrimit) {
-      std::string lMessage = "There is no primitive in the ";
+      string lMessage = "There is no primitive in the ";
       lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
     }
+    lPrimit = lPrimit->giveReference(GP::Primitive::eAny, ioContext);
   }
   unsigned int lNodeIndex = ioTree.size();
-  ioTree.push_back(GP::Node(lPrimit->giveReference(ioContext),1));
+  ioTree.push_back(GP::Node(lPrimit, 1));
   unsigned int lSubTreeSize = 1;
   unsigned int lMinDepth = (inMinDepth > 1) ? (inMinDepth-1) : 1;
   for(unsigned int i=0; i<ioTree[lNodeIndex].mPrimitive->getNumberArguments(); i++) {
@@ -192,24 +107,38 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
   }
   ioTree[lNodeIndex].mSubTreeSize = lSubTreeSize;
   return lSubTreeSize;
+  Beagle_StackTraceEndM("unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree, unsigned int inMinDepth, unsigned int inMaxDepth, GP::Context& ioContext) const");
 }
 
 
 /*!
- *  \brief Initialize a GP tree of a specified depth using the "grow" approach.
+ *  \brief Initialize a tree.
  *  \param outTree Tree to initialize.
- *  \param inMinDepth Minimal depth of the tree to initialize.
- *  \param inMaxDepth Maximal depth of the tree to initialize.
- *  \param ioContext Evolutionary context.
+ *  \param inMinDepth Minimum depth of to make tree.
+ *  \param inMaxDepth Maximum depth of to make tree.
+ *  \param ioContext Evolution context.
+ *  \return Size of newly initialized tree.
  */
-void GP::InitGrowOp::initTreeGrow(GP::Tree& outTree,
-                                  unsigned int inMinDepth,
-                                  unsigned int inMaxDepth,
-                                  GP::Context& ioContext) const
+unsigned int GP::InitGrowOp::initTree(GP::Tree& outTree,
+                                      unsigned int inMinDepth,
+                                      unsigned int inMaxDepth,
+                                      GP::Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_AssertM(inMaxDepth >= inMinDepth);
   Beagle_AssertM(inMinDepth>0);
+
+  Beagle_LogVerboseM(
+    ioContext.getSystem().getLogger(),
+    "initialization", "Beagle::GP::InitGrowOp",
+    string("Using the \'grow\' method (with maximum depth ")+uint2str(inMaxDepth)+
+    string(" and minimum depth ")+uint2str(inMinDepth)+string(") to initialize the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+string(" tree")
+  );
+
   outTree.resize(0);
   ioContext.emptyCallStack();
-  initSubTreeGrow(outTree, inMinDepth, inMaxDepth, ioContext);
+  return initSubTreeGrow(outTree, inMinDepth, inMaxDepth, ioContext);
+  Beagle_StackTraceEndM("unsigned int GP::InitGrowOp::initTree(GP::Tree &outTree, unsigned int inMinDepth, unsigned int inMaxDepth, GP::Context& ioContext) const");
 }
+

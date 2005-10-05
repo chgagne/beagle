@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/07/10 17:26:09 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
 #ifndef Beagle_Individual_hpp
@@ -53,6 +53,10 @@
 
 namespace Beagle {
 
+// Forward declaration
+class IndividualBag;
+class System;
+
 /*!
  *  \class Individual beagle/Individual.hpp "beagle/Individual.hpp"
  *  \brief An individual inherits from a container of genotypes and has a fitness member.
@@ -70,13 +74,13 @@ public:
   typedef PointerT<Individual,Genotype::Bag::Handle>
           Handle;
   //! Individual bag type.
-  typedef ContainerT<Individual,Genotype::Bag::Bag>
+  typedef IndividualBag
           Bag;
 
   explicit Individual(Genotype::Alloc::Handle inGenotypeAlloc=NULL);
   explicit Individual(Genotype::Alloc::Handle inGenotypeAlloc,
                       Fitness::Alloc::Handle inFitnessAlloc,
-                      size_type inN=0);
+                      unsigned int inN=0);
            Individual(const Individual& inRightIndividual);
   virtual ~Individual() { }
 
@@ -89,16 +93,19 @@ public:
   virtual bool         isEqual(const Object& inRightObj) const;
   virtual bool         isIdentical(const Individual& inRightIndividual) const;
   virtual bool         isLess(const Object& inRightObj) const;
-  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void         write(XMLStreamer& ioStreamer) const;
-  
+  virtual bool         readFromFile(string inFileName, System& ioSystem);
+  virtual void         readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+  virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
   /*!
    *  \brief Get the fitness value of the individual.
    *  \return Fitness value.
    */
   inline const Fitness::Handle getFitness() const
   {
+    Beagle_StackTraceBeginM();
     return mFitness;
+    Beagle_StackTraceEndM("const Fitness::Handle Individual::getFitness() const");
   }
 
   /*!
@@ -107,7 +114,9 @@ public:
    */
   inline Fitness::Handle getFitness()
   {
+    Beagle_StackTraceBeginM();
     return mFitness;
+    Beagle_StackTraceEndM("Fitness::Handle Individual::getFitness()");
   }
 
   /*!
@@ -116,7 +125,9 @@ public:
    */
   inline const Fitness::Alloc::Handle getFitnessAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mFitnessAlloc;
+    Beagle_StackTraceEndM("const Fitness::Alloc::Handle Individual::getFitnessAlloc() const");
   }
 
   /*!
@@ -125,7 +136,9 @@ public:
    */
   inline Fitness::Alloc::Handle getFitnessAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mFitnessAlloc;
+    Beagle_StackTraceEndM("Fitness::Alloc::Handle Individual::getFitnessAlloc()");
   }
 
   /*!
@@ -134,7 +147,9 @@ public:
    */
   inline void setFitness(Fitness::Handle inFitness)
   {
+    Beagle_StackTraceBeginM();
     mFitness = inFitness;
+    Beagle_StackTraceEndM("void Individual::setFitness(Fitness::Handle inFitness)");
   }
 
   /*!
@@ -143,15 +158,19 @@ public:
    */
   inline void setFitnessAlloc(Fitness::Alloc::Handle inFitnessAlloc)
   {
+    Beagle_StackTraceBeginM();
     mFitnessAlloc = inFitnessAlloc;
+    Beagle_StackTraceEndM("void Individual::setFitnessAlloc(Fitness::Alloc::Handle inFitnessAlloc)");
   }
 
 protected:
+
   Fitness::Alloc::Handle mFitnessAlloc;  //!< Fitness allocator.
   Fitness::Handle        mFitness;       //!< Fitness value of the current individual.
 
 public:
-  virtual void read(XMLNode::Handle& inNode);   // Undefined for Individual!
+
+  virtual void read(PACC::XML::ConstIterator inIter);   // Undefined for Individual!
 
 };
 

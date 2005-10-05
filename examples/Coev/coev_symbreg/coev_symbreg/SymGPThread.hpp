@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,20 +28,17 @@
  *  \file   SymGPThread.hpp
  *  \brief  Declaration of the class SymGPThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #ifndef SymGPThread_hpp
 #define SymGPThread_hpp
 
-#include <vector>
-
-#include "Threading/Threading.hpp"
-#include "beagle/GA.hpp"
-#include "beagle/GP.hpp"
 #include "beagle/Coev.hpp"
+#include "Threading.hpp"
+#include <vector>
 
 
 /*!
@@ -49,17 +46,17 @@
  *  \brief Co-evolution thread class for the GP population.
  *  \ingroup CoSym
  */
-class SymGPThread : public Threading::Thread {
-  
+class SymGPThread : public PACC::Threading::Thread {
+
 public: 
-  SymGPThread(std::string inConfigFilename="symgp-thread.conf");
+  SymGPThread(Beagle::string inConfigFilename="symgp-thread.conf");
   ~SymGPThread();
 
 protected:
   virtual void main();
-  
-  std::string mConfigFilename;   //!< Configuration filename
-  
+
+  Beagle::string mConfigFilename;   //!< Configuration filename
+
 };
 
 #endif // SymGPThread_hpp

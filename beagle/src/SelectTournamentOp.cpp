@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class SelectTournamentOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -43,7 +43,7 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the tournament selection operator.
  */
-SelectTournamentOp::SelectTournamentOp(std::string inReproProbaName, std::string inName) :
+SelectTournamentOp::SelectTournamentOp(Beagle::string inReproProbaName, Beagle::string inName) :
   SelectionOp(inReproProbaName, inName),
   mNumberParticipants(NULL)
 { }
@@ -55,8 +55,9 @@ SelectTournamentOp::SelectTournamentOp(std::string inReproProbaName, std::string
  */
 void SelectTournamentOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   SelectionOp::initialize(ioSystem);
-  
+
   if(ioSystem.getRegister().isRegistered("ec.sel.tournsize")) {
     mNumberParticipants =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.sel.tournsize"));
@@ -70,6 +71,7 @@ void SelectTournamentOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.sel.tournsize", mNumberParticipants, lDescription);
   }
+  Beagle_StackTraceEndM("void SelectTournamentOp::initialize(System& ioSystem)");
 }
 
 
@@ -81,6 +83,7 @@ void SelectTournamentOp::initialize(System& ioSystem)
  */
 unsigned int SelectTournamentOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_ValidateParameterM(mNumberParticipants->getWrappedValue() > 0,
                             "ec.sel.tournsize", ">0");
 
@@ -89,10 +92,10 @@ unsigned int SelectTournamentOp::selectIndividual(Individual::Bag& ioPool, Conte
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectTournamentOp",
-    std::string("Starting by choosing the ")+
+    string("Starting by choosing the ")+
     uint2ordinal(lChoosenIndividual+1)+" individual"
   );
-  
+
   for(unsigned int j=1; j<mNumberParticipants->getWrappedValue(); j++) {
     unsigned int lTriedIndividual =
       ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioPool.size())-1);
@@ -101,7 +104,7 @@ unsigned int SelectTournamentOp::selectIndividual(Individual::Bag& ioPool, Conte
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "selection", "Beagle::SelectTournamentOp",
-        std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+        string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
         " individual -> choosing it"
       );
     }
@@ -109,7 +112,7 @@ unsigned int SelectTournamentOp::selectIndividual(Individual::Bag& ioPool, Conte
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "selection", "Beagle::SelectTournamentOp",
-        std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+        string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
         " individual -> the previously choosen one is better"
       );
     }
@@ -118,15 +121,16 @@ unsigned int SelectTournamentOp::selectIndividual(Individual::Bag& ioPool, Conte
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectTournamentOp",
-    std::string("Selecting the ")+uint2ordinal(lChoosenIndividual+1)+
+    string("Selecting the ")+uint2ordinal(lChoosenIndividual+1)+
     " individual"
   );  
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectTournamentOp",
-    std::string("Selected individual is: ")+
+    string("Selected individual is: ")+
     ioPool[lChoosenIndividual]->serialize()
   );
-  
+
   return lChoosenIndividual;
+  Beagle_StackTraceEndM("unsigned int SelectTournamentOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)");
 }

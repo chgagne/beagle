@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 09:32:56 $
  */
 
 /*!
@@ -100,9 +100,9 @@
 #ifndef SpambaseEvalOp_hpp
 #define SpambaseEvalOp_hpp
 
+#include "beagle/GP.hpp"
 #include <string>
 #include <vector>
-#include "beagle/GP.hpp"
 
 #define Spambase_DataSize 4601
 #define Spambase_TestSize 400
@@ -127,22 +127,21 @@ public:
   typedef Beagle::ContainerT<SpambaseEvalOp,Beagle::GP::EvaluationOp::Bag>
           Bag;
 
-  explicit SpambaseEvalOp(std::string inFilename="spambase.data",
-                          std::string inName="SpambaseEvalOp");
+  explicit SpambaseEvalOp(Beagle::string inFilename="spambase.data");
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
                                            Beagle::GP::Context& ioContext);
   virtual void postInit(Beagle::System& ioSystem);
-          void readData(std::string inFilename, unsigned int inSizeData);
+          void readData(Beagle::string inFilename, unsigned int inSizeData);
 
 protected:
-  Beagle::String::Handle    mFilename;        //!< Name of the file containing the data.
-  std::vector< std::vector<Beagle::Double> > mInputs;  //!< Spambase data inputs.
-  std::vector<Beagle::Bool> mOutputs;         //!< Desired tags of the data (1=spam,0=non-spam).
-  std::vector<unsigned int> mShuffledTable;   //!< Shuffled index table of the data.
-  std::string               mFilenameDefault; //!< Default filename used.
-  
+  Beagle::String::Handle                     mFilename;        //!< Filename containing the data.
+  std::vector< std::vector<Beagle::Double> > mInputs;          //!< Spambase data inputs.
+  std::vector<Beagle::Bool>                  mOutputs;         //!< Desired tags (1=spam,0=non-spam).
+  std::vector<unsigned int>                  mShuffledTable;   //!< Shuffled index table of the data.
+  Beagle::string                             mFilenameDefault; //!< Default filename used.
+
 };
 
 #endif // SpambaseEvalOp_hpp

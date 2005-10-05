@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type UInt and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_UInt_hpp
@@ -39,6 +39,7 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/ArrayT.hpp"
 
 
 namespace Beagle {
@@ -49,6 +50,13 @@ namespace Beagle {
  */
 typedef WrapperT< unsigned int >
         UInt;
+
+/*!
+ *  \brief Beagle array of the atomic unsigned int type.
+ *  \ingroup Adapt
+ */
+typedef ArrayT< unsigned int >
+        UIntArray;
 
 }
 
@@ -63,7 +71,9 @@ typedef WrapperT< unsigned int >
  */
 inline bool operator<(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.isLess(inRightUInt);
+  Beagle_StackTraceEndM("bool operator<(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -77,7 +87,9 @@ inline bool operator<(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRigh
  */
 inline bool operator<=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftUInt.isLess(inRightUInt) || inLeftUInt.isEqual(inRightUInt) );
+  Beagle_StackTraceEndM("bool operator<=(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -91,7 +103,9 @@ inline bool operator<=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  */
 inline bool operator>(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inRightUInt.isLess(inLeftUInt);
+  Beagle_StackTraceEndM("bool operator>(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -105,7 +119,9 @@ inline bool operator>(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRigh
  */
 inline bool operator>=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return ( inRightUInt.isLess(inLeftUInt) || inLeftUInt.isEqual(inRightUInt) );
+  Beagle_StackTraceEndM("bool operator>=(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -119,7 +135,9 @@ inline bool operator>=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  */
 inline bool operator==(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.isEqual(inRightUInt);
+  Beagle_StackTraceEndM("bool operator==(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -133,7 +151,9 @@ inline bool operator==(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  */
 inline bool operator!=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftUInt.isEqual(inRightUInt) == false);
+  Beagle_StackTraceEndM("bool operator!=(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -146,7 +166,9 @@ inline bool operator!=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 inline
 bool operator==(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() == inRightUInt;
+  Beagle_StackTraceEndM("bool operator==(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -159,7 +181,9 @@ bool operator==(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 bool operator!=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() != inRightUInt;
+  Beagle_StackTraceEndM("bool operator!=(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -172,7 +196,9 @@ bool operator!=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 bool operator<(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() < inRightUInt;
+  Beagle_StackTraceEndM("bool operator<(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -185,7 +211,9 @@ bool operator<(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 bool operator<=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() <= inRightUInt;
+  Beagle_StackTraceEndM("bool operator<=(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -198,7 +226,9 @@ bool operator<=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 bool operator>(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() > inRightUInt;
+  Beagle_StackTraceEndM("bool operator>(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -211,7 +241,9 @@ bool operator>(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 bool operator>=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() >= inRightUInt;
+  Beagle_StackTraceEndM("bool operator>=(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -223,8 +255,10 @@ bool operator>=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt& operator++(Beagle::UInt& inUInt)
 {
+  Beagle_StackTraceBeginM();
   inUInt.getWrappedValue()++;
   return inUInt;
+  Beagle_StackTraceEndM("UInt& operator++(UInt& inUInt)");
 }
 
 
@@ -236,9 +270,11 @@ Beagle::UInt& operator++(Beagle::UInt& inUInt)
 inline
 Beagle::UInt operator++(Beagle::UInt& inUInt, int)
 {
+  Beagle_StackTraceBeginM();
   Beagle::UInt lUInt = inUInt;
   inUInt.getWrappedValue()++;
   return lUInt;
+  Beagle_StackTraceEndM("UInt operator++(UInt& inUInt, int)");
 }
 
 
@@ -251,7 +287,9 @@ Beagle::UInt operator++(Beagle::UInt& inUInt, int)
 inline
 Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() + inRightUInt.getWrappedValue();
+  Beagle_StackTraceEndM("UInt operator+(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -264,7 +302,9 @@ Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 inline
 Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() + inRightUInt;
+  Beagle_StackTraceEndM("UInt operator+(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -277,8 +317,10 @@ Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() += inRightUInt.getWrappedValue();
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt& operator+=(UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -291,8 +333,10 @@ Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
 inline
 Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() += inRightUInt;
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt& operator+=(UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -304,8 +348,10 @@ Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt& operator--(Beagle::UInt& inUInt)
 {
+  Beagle_StackTraceBeginM();
   inUInt.getWrappedValue()--;
   return inUInt;
+  Beagle_StackTraceEndM("UInt& operator--(UInt& inUInt)");
 }
 
 
@@ -317,11 +363,12 @@ Beagle::UInt& operator--(Beagle::UInt& inUInt)
 inline
 Beagle::UInt operator--(Beagle::UInt& inUInt, int)
 {
+  Beagle_StackTraceBeginM();
   Beagle::UInt lUInt = inUInt;
   inUInt.getWrappedValue()--;
   return lUInt;
+  Beagle_StackTraceEndM("UInt operator--(UInt& inUInt, int)");
 }
-
 
 
 /*!
@@ -333,7 +380,9 @@ Beagle::UInt operator--(Beagle::UInt& inUInt, int)
 inline
 Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() - inRightUInt.getWrappedValue();
+  Beagle_StackTraceEndM("UInt operator-(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -346,7 +395,9 @@ Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 inline
 Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() - inRightUInt;
+  Beagle_StackTraceEndM("UInt operator-(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -359,8 +410,10 @@ Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() -= inRightUInt.getWrappedValue();
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt& operator-=(UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -373,8 +426,10 @@ Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
 inline
 Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() -= inRightUInt;
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt& operator-=(UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -387,7 +442,9 @@ Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() * inRightUInt.getWrappedValue();
+  Beagle_StackTraceEndM("UInt operator*(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -400,7 +457,9 @@ Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 inline
 Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() * inRightUInt;
+  Beagle_StackTraceEndM("UInt operator*(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -413,8 +472,10 @@ Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() *= inRightUInt.getWrappedValue();
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt& operator*=(UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -427,8 +488,10 @@ Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
 inline
 Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() *= inRightUInt;
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt& operator*=(UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -441,7 +504,9 @@ Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() / inRightUInt.getWrappedValue();
+  Beagle_StackTraceEndM("UInt operator/(const UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -454,7 +519,9 @@ Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 inline
 Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   return inLeftUInt.getWrappedValue() / inRightUInt;
+  Beagle_StackTraceEndM("UInt operator/(const UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 
@@ -467,8 +534,10 @@ Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 inline
 Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() /= inRightUInt.getWrappedValue();
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt& operator/=(UInt& inLeftUInt, const UInt& inRightUInt)");
 }
 
 
@@ -481,8 +550,10 @@ Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
 inline
 Beagle::UInt operator/=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
+  Beagle_StackTraceBeginM();
   inLeftUInt.getWrappedValue() /= inRightUInt;
   return inLeftUInt;
+  Beagle_StackTraceEndM("UInt operator/=(UInt& inLeftUInt, unsigned int inRightUInt)");
 }
 
 

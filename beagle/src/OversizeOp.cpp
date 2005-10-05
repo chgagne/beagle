@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class OversizeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -47,7 +47,7 @@ using namespace Beagle;
  *  \param inOversizeRatioName Oversize ratio parameter name used in the register.
  *  \param inName Name of the oversize operator.
  */
-OversizeOp::OversizeOp(std::string inOversizeRatioName, std::string inName) :
+OversizeOp::OversizeOp(Beagle::string inOversizeRatioName, Beagle::string inName) :
   ReplacementStrategyOp(inName),
   mOversizeRatioName(inOversizeRatioName)
 { }
@@ -59,6 +59,7 @@ OversizeOp::OversizeOp(std::string inOversizeRatioName, std::string inName) :
  */
 void OversizeOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   ReplacementStrategyOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered(mOversizeRatioName)) {
@@ -69,11 +70,12 @@ void OversizeOp::initialize(System& ioSystem)
       "Oversizing ratio",
       "Float",
       "7.0",
-      std::string("Oversizing ratio, which mean how much bigger is the child population from ") +
-      std::string("the parent population.")
+      string("Oversizing ratio, which mean how much bigger is the child population from ") +
+      string("the parent population.")
     );
     ioSystem.getRegister().addEntry(mOversizeRatioName, mOversizeRatio, lDescription);
   }
+  Beagle_StackTraceEndM("void OversizeOp::initialize(System& ioSystem)");
 }
 
 
@@ -84,6 +86,7 @@ void OversizeOp::initialize(System& ioSystem)
  */
 void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(getRootNode());
   Beagle_ValidateParameterM(mOversizeRatio->getWrappedValue() >= 1.0,
                             mOversizeRatioName,
@@ -92,7 +95,7 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::OversizeOp",
-    std::string("Using oversize replacement strategy to process the ")+
+    string("Using oversize replacement strategy to process the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogObjectM(
@@ -102,17 +105,17 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
     (*this)
   );
 
-  std::vector<double> lRoulette;
+  RouletteT<unsigned int> lRoulette;
   buildRoulette(lRoulette, ioContext);
 
   unsigned int lLambda =
     (unsigned int)ceil(mOversizeRatio->getWrappedValue()*float(ioDeme.size()));
   Individual::Bag lOffsprings;
   for(unsigned int i=0; i<lLambda; ++i) {
-    unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+    unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
     BreederNode::Handle lSelectedBreeder=getRootNode();
     for(unsigned int j=0; j<lIndexBreeder; ++j)
-      lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+      lSelectedBreeder=lSelectedBreeder->getNextSibling();
     Beagle_NonNullPointerAssertM(lSelectedBreeder);
     Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
     Individual::Handle lBredIndiv =
@@ -121,40 +124,42 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
     lOffsprings.push_back(lBredIndiv);
   }
   ioDeme.insert(ioDeme.end(), lOffsprings.begin(), lOffsprings.end());
+  Beagle_StackTraceEndM("void OversizeOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Read a OversizeOp operator for XML tree.
- *  \param inNode XML node to use to read OversizeOp operator.
+ *  \param inIter XML iterator to use to read OversizeOp operator.
  *  \param inOpMap Operator map to use to read OversizeOp operator.
  */
-void OversizeOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void OversizeOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string lOversizeRatioReadName = inNode->getTagAttribute("ratio_name");
+  string lOversizeRatioReadName = inIter->getAttribute("ratio_name").c_str();
   if(lOversizeRatioReadName.empty() == false) mOversizeRatioName = lOversizeRatioReadName;
 
-  ReplacementStrategyOp::readWithMap(inNode, inOpMap);
+  ReplacementStrategyOp::readWithMap(inIter, inOpMap);
+  Beagle_StackTraceEndM("void OversizeOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write OversizeOp operator into XML streamer.
  *  \param ioStreamer XML streamer to write OversizeOp operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void OversizeOp::write(XMLStreamer& ioStreamer) const
+void OversizeOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(getName());
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
   ioStreamer.insertAttribute("ratio_name", mOversizeRatioName);
-  if(getRootNode() != NULL) getRootNode()->write(ioStreamer);
+  if(getRootNode() != NULL) getRootNode()->write(ioStreamer, inIndent);
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void OversizeOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
-
-
-
-

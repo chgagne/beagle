@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Allocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,6 +44,7 @@ using namespace Beagle;
  */
 Beagle::Object* Beagle::Allocator::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   Object* lObject = new Object;
   if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
@@ -51,6 +52,7 @@ Beagle::Object* Beagle::Allocator::allocate() const
 #else // BEAGLE_NDEBUG
   return new Object;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Beagle::Object* Beagle::Allocator::allocate() const");
 }
 
 
@@ -61,6 +63,7 @@ Beagle::Object* Beagle::Allocator::allocate() const
  */
 Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   Object* lObject = new Object(inOrigObj);
   if(!lObject) throw Beagle_InternalExceptionM("Out-of-memory!");
@@ -68,6 +71,7 @@ Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const
 #else // BEAGLE_NDEBUG
   return new Object(inOrigObj);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const");
 }
 
 
@@ -79,6 +83,8 @@ Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOrigObj) const
 void Beagle::Allocator::copy(Beagle::Object& outCopyObj,
                              const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   outCopyObj = inOrigObj;
+  Beagle_StackTraceEndM("void Beagle::Allocator::copy(Beagle::Object& outCopyObj, const Beagle::Object& inOrigObj) const");
 }
 

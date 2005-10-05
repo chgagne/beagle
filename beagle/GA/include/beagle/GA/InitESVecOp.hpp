@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::InitESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_InitESVecOp_hpp
@@ -78,8 +78,8 @@ public:
           Bag;
 
   explicit InitESVecOp(unsigned int inESVectorSize=0,
-                       std::string inReproProbaName="ec.repro.prob",
-                       std::string inName="GA-InitESVecOp");
+                       string inReproProbaName="ec.repro.prob",
+                       string inName="GA-InitESVecOp");
   virtual ~InitESVecOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -90,7 +90,9 @@ public:
    */
   unsigned int getESVectorSize() const
   {
+    Beagle_StackTraceBeginM();
     return mESVectorSize->getWrappedValue();
+    Beagle_StackTraceEndM("unsigned int GA::InitESVecOp::getESVectorSize() const");
   }
 
   /*!
@@ -99,16 +101,18 @@ public:
    */
   void setESVectorSize(unsigned int inESVectorSize)
   {
+    Beagle_StackTraceBeginM();
     mESVectorSize->getWrappedValue() = inESVectorSize;
+    Beagle_StackTraceEndM("void GA::InitESVecOp::setESVectorSize(unsigned int inESVectorSize)");
   }
-  
+
 protected:
 
-  Vector::Handle  mMaxValue;           //!< Maximum of ES vector values.
-  Vector::Handle  mMinValue;           //!< Minimum of ES vector values.
-  UInt::Handle    mESVectorSize;       //!< Individual float vectors size.
-  Float::Handle   mInitStrategyValue;  //!< Mutation strategy value at initialization.
-  
+  DoubleArray::Handle  mMaxValue;           //!< Maximum of ES vector values.
+  DoubleArray::Handle  mMinValue;           //!< Minimum of ES vector values.
+  UInt::Handle         mESVectorSize;       //!< Individual float vectors size.
+  Double::Handle       mInitStrategyValue;  //!< Mutation strategy value at initialization.
+
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 /*!
@@ -38,22 +38,30 @@
  *  \ingroup OOF
  *  \brief Miscelaneous utility classes and functions, part of the Object Oriented Foundations.
  */
- 
+
 #ifndef Beagle_macros_hpp
 #define Beagle_macros_hpp
 
+#include <cmath>
+
 #include <string>
+#include <vector>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
 
-#include <beagle/config.hpp>
+#include "beagle/config.hpp"
 
 #ifdef BEAGLE_HAVE_NUMERIC_LIMITS
 #include <limits>
 #endif // BEAGLE_HAVE_NUMERIC_LIMITS
 
-                  
+
+// An example on how to change the STL container allocator used.
+// #include <ext/new_allocator.h>
+// #define BEAGLE_STLALLOCATOR __gnu_cxx::new_allocator
+
+
 /*
  *  Define a spare bool type if it is not defined by the compiler.
  */
@@ -106,49 +114,70 @@ namespace Beagle {
 
 
 /*!
+ *  \def BEAGLE_STLALLOCATOR
+ *  \brief STL allocator used to instanciate STL container elements.
+ *
+ *  The STL allocator type can be redefined by defining the preprocessor flag
+ *  BEAGLE_STLALLOCATOR to the proper STL allocator.
+ */
+#ifndef BEAGLE_STLALLOCATOR
+#define BEAGLE_STLALLOCATOR std::allocator
+#endif // BEAGLE_STLALLOCATOR
+
+
+/*!
+ *  \brief Typedef of the correct STL string to use.
+ *
+ *  By default, if the the STL allocator is used unchanged (std::allocator), this type is a
+ *  synonym of the string type.
+ */
+typedef std::basic_string< char, std::char_traits<char>, BEAGLE_STLALLOCATOR<char> > string;
+
+
+/*!
  *  \brief Test if a floating-point number is in a not-a-number state.
- *  \param inFloat Value to evaluate not-a-number state.
+ *  \param inValue Value to evaluate not-a-number state.
  *  \return True if the floating-point value is not-a-number, otherwise false.
  *  \ingroup Utils
  */
 template <class T>
-inline bool isNaN(const T& inFloat)
+inline bool isNaN(const T& inValue)
 {
-  return ((inFloat == inFloat) == false);
+  return ((inValue == inValue) == false);
 }
 
 
 /*!
  *  \brief Test if a floating-point number is infinite.
- *  \param inFloat Value to evaluate finiteness.
+ *  \param inValue Value to evaluate finiteness.
  *  \return True if the floating-point value is equal to infinity, otherwise false.
  *  \ingroup Utils
  */
 template <class T>
-inline bool isInfinity(const T& inFloat)
+inline bool isInfinity(const T& inValue)
 {
 #ifdef BEAGLE_HAVE_NUMERIC_LIMITS
   if(std::numeric_limits<T>::has_infinity) {
-    return ((inFloat == std::numeric_limits<T>::infinity()) ||
-            (inFloat == -std::numeric_limits<T>::infinity()));
+    return ((inValue == std::numeric_limits<T>::infinity()) ||
+            (inValue == -std::numeric_limits<T>::infinity()));
   }
 #endif // BEAGLE_HAVE_NUMERIC_LIMITS
   T lZero(0.0);
   T lInfinity(1.0 / lZero);
-  return ((inFloat == lInfinity) || (inFloat == -lInfinity));
+  return ((inValue == lInfinity) || (inValue == -lInfinity));
 }
 
 
 /*!
  *  \brief Test if a floating-point number is finite, that is not NaN or infinite.
- *  \param inFloat Value to evaluate finiteness.
+ *  \param inValue Value to evaluate finiteness.
  *  \return True if the floating-point value is finite, otherwise false.
  *  \ingroup Utils
  */
 template <class T>
-inline bool isFinite(const T& inFloat)
+inline bool isFinite(const T& inValue)
 {
-  return ((isNaN<T>(inFloat) == false) && (isInfinity(inFloat) == false));
+  return ((isNaN<T>(inValue) == false) && (isInfinity(inValue) == false));
 }
 
 
@@ -198,28 +227,106 @@ inline T pow2Of(const T& inValue)
 
 
 /*!
- *  \brief  Convert an integer into a std::string.
- *  \param  inInteger Integer to convert into a string.
- *  \return std::string containing conversion of the integer.
+ *  \brief Evaluate absolute value of a number.
+ *  \param inValue Value to evaluate the absolute value.
+ *  \return Absolute value of the input.
  *  \ingroup Utils
  */
-inline std::string int2str(long inInteger)
+template <class T>
+inline T absolute(const T& inValue)
 {
-  std::ostringstream lStringOS;
-  lStringOS << inInteger;
-  return lStringOS.str();
+  return (inValue<0) ? -inValue : inValue;
 }
 
 
 /*!
- *  \brief  Convert a std::string into a integer.
+ *  \brief Evaluate absolute value of a double.
+ *  \param inValue Double to evaluate the absolute value.
+ *  \return Absolute value of the input.
+ *  \ingroup Utils
+ */
+template <>
+inline double absolute(const double& inValue)
+{
+  return std::fabs(inValue);
+}
+
+
+/*!
+ *  \brief Evaluate absolute value of a float.
+ *  \param inValue Float to evaluate the absolute value.
+ *  \return Absolute value of the input.
+ *  \ingroup Utils
+ */
+template <>
+inline float absolute(const float& inValue)
+{
+  return std::fabs(inValue);
+}
+
+
+/*!
+ *  \brief Evaluate absolute value of a long integer.
+ *  \param inValue Long integer to evaluate the absolute value.
+ *  \return Absolute value of the input.
+ *  \ingroup Utils
+ */
+template <>
+inline long absolute(const long& inValue)
+{
+  return std::labs(inValue);
+}
+
+
+/*!
+ *  \brief Evaluate absolute value of a int.
+ *  \param inValue Integer to evaluate the absolute value.
+ *  \return Absolute value of the input.
+ *  \ingroup Utils
+ */
+template <>
+inline int absolute(const int& inValue)
+{
+  return std::abs(inValue);
+}
+
+
+/*!
+ *  \brief Round double to the nearest integer, rounding half-way cases away from 0.
+ *  \param inValue Value to round
+ *  \return Rounded values to nearest integer.
+ *  \ingroup Utils
+ */
+inline double round(double inValue)
+{
+  return (inValue<0.0) ? std::ceil(inValue-0.5) : std::floor(inValue+0.5);
+}
+
+
+/*!
+ *  \brief  Convert an integer into a string.
+ *  \param  inInteger Integer to convert into a string.
+ *  \return string containing conversion of the integer.
+ *  \ingroup Utils
+ */
+inline string int2str(long inInteger)
+{
+  std::ostringstream lStringOS;
+  lStringOS << inInteger;
+  return lStringOS.str().c_str();
+}
+
+
+/*!
+ *  \brief  Convert a string into a integer.
  *  \param  inString String to convert into an integer.
  *  \return Long containing the conversion of the string.
  *  \ingroup Utils
  */
-inline long str2int(const std::string& inString)
+inline long str2int(const string& inString)
 {
-  std::istringstream lStringIS(inString);
+  std::string lStr(inString.c_str());
+  std::istringstream lStringIS(lStr);
   long lInteger;
   lStringIS >> lInteger;
   return lInteger;
@@ -227,28 +334,28 @@ inline long str2int(const std::string& inString)
 
 
 /*!
- *  \brief  Convert an unsigned integer into a std::string.
+ *  \brief  Convert an unsigned integer into a string.
  *  \param  inInteger Integer to convert into a string.
- *  \return std::string containing conversion of the integer.
+ *  \return string containing conversion of the integer.
  *  \ingroup Utils
  */
-inline std::string uint2str(unsigned long inInteger)
+inline string uint2str(unsigned long inInteger)
 {
   std::ostringstream lStringOS;
   lStringOS << inInteger;
-  return lStringOS.str();
+  return lStringOS.str().c_str();
 }
 
 
 /*!
- *  \brief  Convert a std::string into an unsigned integer.
+ *  \brief  Convert a string into an unsigned integer.
  *  \param  inString String to convert into an integer.
  *  \return Unsigned long containing the conversion of the string.
  *  \ingroup Utils
  */
-inline unsigned long str2uint(const std::string& inString)
+inline unsigned long str2uint(const string& inString)
 {
-  std::istringstream lStringIS(inString);
+  std::istringstream lStringIS(inString.c_str());
   unsigned long lInteger;
   lStringIS >> lInteger;
   return lInteger;
@@ -256,12 +363,12 @@ inline unsigned long str2uint(const std::string& inString)
 
 
 /*!
- *  \brief  Convert a double into a std::string.
+ *  \brief  Convert a double into a string.
  *  \param  inDouble Double to convert into a string.
- *  \return std::string containing conversion of the double.
+ *  \return string containing conversion of the double.
  *  \ingroup Utils
  */
-inline std::string dbl2str(double inDouble)
+inline string dbl2str(double inDouble)
 {
   std::ostringstream lStringOS;
   if(isNaN(inDouble)) lStringOS << "nan";
@@ -270,18 +377,18 @@ inline std::string dbl2str(double inDouble)
     else lStringOS << "inf";
   }
   else lStringOS << inDouble;
-  return lStringOS.str();
+  return lStringOS.str().c_str();
 }
 
 
 /*!
- *  \brief  Convert a double into a std::string.
+ *  \brief  Convert a double into a string.
  *  \param  inDouble Double to convert into a string.
  *  \param  inWidth Width of the written double.
- *  \return std::string containing conversion of the double.
+ *  \return string containing conversion of the double.
  *  \ingroup Utils
  */
-inline std::string dbl2str(double inDouble, unsigned int inWidth)
+inline string dbl2str(double inDouble, unsigned int inWidth)
 {
   using namespace std;
   ostringstream lStringOS;
@@ -294,11 +401,11 @@ inline std::string dbl2str(double inDouble, unsigned int inWidth)
     else lStringOS << "inf" << std::flush;
   }
   else lStringOS << inDouble << std::flush;
-  std::string lString = lStringOS.str();
+  string lString = lStringOS.str().c_str();
   if(lString.size() > inWidth) {
-    std::string::size_type lPosE = lString.find('e', 0);
+    string::size_type lPosE = lString.find('e', 0);
     if(lPosE < lString.size()) {
-      std::string lStringE(lString, lPosE, lString.size());
+      string lStringE(lString, lPosE, lString.size());
       if(lStringE.size() < inWidth)
         lString.replace((inWidth-lStringE.size()), inWidth, lStringE);
     }
@@ -309,12 +416,12 @@ inline std::string dbl2str(double inDouble, unsigned int inWidth)
 
 
 /*!
- *  \brief  Convert a std::string into a double.
+ *  \brief  Convert a string into a double.
  *  \param  inString String to convert into a double.
  *  \return Double containing the conversion of the string.
  *  \ingroup Utils
  */
-inline double str2dbl(const std::string& inString)
+inline double str2dbl(const string& inString)
 {
   if(inString == "nan") {
     double lZero(0.0);
@@ -337,9 +444,9 @@ inline double str2dbl(const std::string& inString)
 #endif // BEAGLE_HAVE_NUMERIC_LIMITS
     double lZero(0.0);
     return (-1.0 / lZero);
-  }   
+  }
 
-  std::istringstream lStringIS(inString);
+  std::istringstream lStringIS(inString.c_str());
   double lDouble;
   lStringIS >> lDouble;
   return lDouble;
@@ -354,8 +461,9 @@ inline double str2dbl(const std::string& inString)
  *  \author Christian Gagne
  *  \ingroup Utils
  */
-inline std::string uint2ordinal(unsigned int inNumber) {
-  std::string lSuffix = "th";
+inline string uint2ordinal(unsigned int inNumber)
+{
+  string lSuffix = "th";
   switch(inNumber % 10) {
     case 1: {lSuffix = "st"; break;}
     case 2: {lSuffix = "nd"; break;}
@@ -368,7 +476,7 @@ inline std::string uint2ordinal(unsigned int inNumber) {
   }
   std::ostringstream outStream;
   outStream << inNumber << lSuffix;
-  return outStream.str();
+  return outStream.str().c_str();
 }
 
 
@@ -378,18 +486,79 @@ inline std::string uint2ordinal(unsigned int inNumber) {
  *  \param inLineWidth Line width of the converted string.
  *  \ingroup Utils
  */
-inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
+inline void wrapString(string& ioString, unsigned int inLineWidth=80)
 {
-  std::string::size_type lPos = 0;
-  while(lPos+inLineWidth < ioString.size()) {
-    std::string::size_type lFound = ioString.find_last_of(" \n\t",lPos+inLineWidth-1);
-    if(lFound < lPos) {
-      ioString.insert(lPos+inLineWidth-1, "\n");
-      lPos += inLineWidth;
+  // Can't do a line width of zero.  (Setting to zero equates to turning off this algorithm.)
+  if(inLineWidth==0) return;
+
+  bool lBreakPointValid = false;
+  bool lNewLine = true;
+  unsigned int lBestBreakPoint = 0;
+  unsigned int lFixed = 0;
+
+  // Loop through all the characters in the string
+  for (unsigned int i=0; i<ioString.size(); ++i) {
+
+    // Find next character if this is a new line
+    if(lNewLine) {
+      // Find the next non-whitespace character to start the line.
+      string::size_type lNextChar = ioString.find_first_not_of(" \t", i);
+      if(lNextChar == string::npos) {
+        // The rest of the string is just whitespace. Dump it.
+        ioString.erase(i-1);
+        return;
+      }
+      // Swallow one newline.
+      if(ioString[lNextChar]=='\n') {
+        ++lNextChar;
+      }
+      // Remove the whitespace.
+      if(lNextChar > i) {
+        ioString.erase(i,lNextChar-i);
+      }
+      lNewLine=false;
     }
-    else {
-      ioString[lFound] = '\n';
-      lPos = lFound+1;
+
+    // Check if i has gone over line width (this shouldn't happen).
+    if(i > lFixed+inLineWidth) return;
+
+    // Check if i is at line width
+    if(i == lFixed+inLineWidth) {
+      if(!lBreakPointValid) {
+        // Breaking in the middle of a word.
+        ioString.insert(i,"\n");
+        lFixed = i+1;
+        i = lFixed-1; // because at the continue i will be incremented
+        lBreakPointValid = false;
+        lNewLine = true;
+        continue;
+      }
+      else {
+        // Breakpoint valid
+        if(ioString[lBestBreakPoint]==' ' || ioString[lBestBreakPoint]=='\t') {
+          ioString[lBestBreakPoint] = '\n';
+          lFixed = lBestBreakPoint+1;
+          i = lFixed-1;
+          lBreakPointValid = false;
+          lNewLine = true;
+          continue;
+        }
+      }
+    }
+
+    // Check if current char is a newline
+    const char lCurrentChar = ioString[i];
+    if(lCurrentChar == '\n') {
+      lFixed = i+1;
+      lBreakPointValid = false;
+      lNewLine=true;
+      continue;
+    }
+
+    // Look for whitespace to set breakpoints
+    if(lCurrentChar==' ' || lCurrentChar=='\t') {
+      lBestBreakPoint = i;
+      lBreakPointValid = true;
     }
   }
 }

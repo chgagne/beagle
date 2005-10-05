@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of class ReplacementStrategyOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,7 +44,7 @@ using namespace Beagle;
  *  \brief Build replacement strategy operator.
  *  \param inName Name of the replacement strategy operator.
  */
-ReplacementStrategyOp::ReplacementStrategyOp(std::string inName) :
+ReplacementStrategyOp::ReplacementStrategyOp(Beagle::string inName) :
   Operator(inName)
 { }
 
@@ -54,50 +54,49 @@ ReplacementStrategyOp::ReplacementStrategyOp(std::string inName) :
  *  \param outRoulette Normalized probability tables.
  *  \param ioContext Evolutionary context used.
  */
-void ReplacementStrategyOp::buildRoulette(std::vector<double>& outRoulette, Context& ioContext) const
+void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette,
+                                          Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(getRootNode());
-  outRoulette.clear();
-  
+
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::ReplacementStrategyOp",
     "Building routing tables of the replacement strategy"
   );
 
-  double lSumProba = 0.0;
-  for(BreederNode::Handle lChild=getRootNode(); lChild != NULL;
-      lChild=lChild->getNextSibbling()) {
-    Beagle_NonNullPointerAssertM(lChild->getBreederOp());
-    lSumProba += lChild->getBreederOp()->getBreedingProba(lChild->getFirstChild());
-    outRoulette.push_back(lSumProba);
+  outRoulette.clear();
+  unsigned int i=0;
+  for(BreederNode::Handle lChild=getRootNode(); lChild!=NULL; lChild=lChild->getNextSibling()) {
+    outRoulette.insert(i++, lChild->getBreederOp()->getBreedingProba(lChild->getFirstChild()));
   }
 
-  if(std::fabs(1.0 - outRoulette.back()) > 0.01) {
+  if(std::fabs(1.0 - outRoulette.back().first) > 0.01) {
     Beagle_LogInfoM(
       ioContext.getSystem().getLogger(),
       "replacement-strategy", "Beagle::ReplacementStrategyOp",
-      std::string("Sum of probabilities of breeder operators children to ") +
-      std::string("replacement strategy named \"") + getName() +
-      std::string("\" is different from 1.0 (value: ") + dbl2str(outRoulette.back()) +
-      std::string(")")
-    );
-    Beagle_LogInfoM(
-      ioContext.getSystem().getLogger(),
-      "replacement-strategy", "Beagle::ReplacementStrategyOp",
-      "All probabilities of breeder operators child normalized to get a sum equal to 1.0"
+      string("Sum of probabilities of breeder operators children to ") +
+      string("replacement strategy named \"") + getName() +
+      string("\" is different from 1.0 (value: ") + dbl2str(outRoulette.back().first) +
+      string(")")
     );
   }
+
+  outRoulette.optimize();
+  Beagle_StackTraceEndM("void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette, Context& ioContext) const");
 }
 
-                                        
+
 /*!
  *  \brief Initialize the operator.
  *  \param ioSystem Reference to the evolutionary system.
  */
 void ReplacementStrategyOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(getRootNode() != NULL) getRootNode()->initialize(ioSystem);
+  Beagle_StackTraceEndM("void ReplacementStrategyOp::initialize(System& ioSystem)");
 }
 
 
@@ -107,38 +106,40 @@ void ReplacementStrategyOp::initialize(System& ioSystem)
  */
 void ReplacementStrategyOp::postInit(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(getRootNode() != NULL) getRootNode()->postInit(ioSystem);
+  Beagle_StackTraceEndM("void ReplacementStrategyOp::postInit(System& ioSystem)");
 }
 
 
 /*!
- *  \brief Read a replacement strategy operator for XML tree.
- *  \param inNode XML node to use to read replacement strategy operator.
+ *  \brief Read a replacement strategy operator for XML subtree.
+ *  \param inIter XML iterator to use to read replacement strategy operator.
  *  \param inOpMap Operator map to use to read replacement strategy operator.
  */
-void ReplacementStrategyOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void ReplacementStrategyOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
 
   setRootNode(NULL);
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      OperatorMap::iterator lIterOp = inOpMap.find(lChild->getTagName());
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      OperatorMap::iterator lIterOp = inOpMap.find(lChild->getValue().c_str());
       if(lIterOp == inOpMap.end()) continue;
-      
+
       BreederOp::Handle lOp;
       try {
         lOp = castHandleT<BreederOp>(lIterOp->second);
       }
       catch(BadCastException&) {
         std::ostringstream lOSS;
-        lOSS << "Operator \"" << lChild->getTagName() << "\" is not a breeder operator!";
-        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+        lOSS << "Operator \"" << lChild->getValue() << "\" is not a breeder operator!";
+        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str().c_str());
       }
       lOp = castHandleT<BreederOp>(lOp->giveReference());
 
@@ -148,46 +149,30 @@ void ReplacementStrategyOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& in
       }
       else {
         BreederNode::Handle lBreederChild;
-        for(lBreederChild = getRootNode(); lBreederChild->getNextSibbling() != NULL;
-            lBreederChild = lBreederChild->getNextSibbling());
-        lBreederChild->setNextSibbling(new BreederNode(lOp));
-        lBreederChild->getNextSibbling()->readWithMap(lChild, inOpMap);
+        for(lBreederChild=getRootNode(); lBreederChild->getNextSibling()!=NULL;
+            lBreederChild=lBreederChild->getNextSibling());
+        lBreederChild->setNextSibling(new BreederNode(lOp));
+        lBreederChild->getNextSibling()->readWithMap(lChild, inOpMap);
       }
     }
   }
-}
-
-
-/*!
- *  \brief Select randomly an indice following the probability table.
- *  \param inRoulette Probability table to get an indice.
- *  \param ioContext Evolutionary context to use.
- */
-unsigned int ReplacementStrategyOp::rollRoulette(const std::vector<double>& inRoulette,
-                                                 Context& ioContext) const
-{
-  Beagle_AssertM(inRoulette.size() > 0);
-  double lRandomNumber =
-    ioContext.getSystem().getRandomizer().rollUniform(0.0, inRoulette.back());
-  unsigned int lIndex=(inRoulette.size()-1);
-  for(; lIndex > 0; --lIndex) {
-    if(lRandomNumber > inRoulette[lIndex-1]) break;
-  }
-  return lIndex;
+  Beagle_StackTraceEndM("void ReplacementStrategyOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write replacement strategy operator into XML streamer.
  *  \param ioStreamer XML streamer to write replacement strategy operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void ReplacementStrategyOp::write(XMLStreamer& ioStreamer) const
+void ReplacementStrategyOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(getName());
-  for(BreederNode::Handle lNode=getRootNode(); lNode != NULL;
-      lNode=lNode->getNextSibbling()) {
-    lNode->write(ioStreamer);
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
+  for(BreederNode::Handle lNode=getRootNode(); lNode!=NULL; lNode=lNode->getNextSibling()) {
+    lNode->write(ioStreamer, inIndent);
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void ReplacementStrategyOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

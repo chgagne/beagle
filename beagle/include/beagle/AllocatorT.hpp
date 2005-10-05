@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class template AllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_AllocatorT_hpp
@@ -93,13 +93,15 @@ public:
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   T* lT = new T;
-  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
+  if(!lT) throw Beagle_InternalExceptionM("Out of memory!");
   return lT;
 #else // BEAGLE_NDEBUG
   return new T;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* AllocatorT<T,BaseType>::allocate() const");
 }
 
 
@@ -112,15 +114,17 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
 template <class T, class BaseType>
 Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
-  if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
+  if(!lT) throw Beagle_InternalExceptionM("Out of memory!");
   return lT;
 #else // BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* AllocatorT<T,BaseType>::clone(const Object& inOrigObj) const");
 }
 
 
@@ -134,9 +138,11 @@ template <class T, class BaseType>
 void Beagle::AllocatorT<T,BaseType>::copy(Beagle::Object& outCopyObj,
                                           const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   T& lCopyT = castObjectT<T&>(outCopyObj);
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
+  Beagle_StackTraceEndM("void AllocatorT<T,BaseType>::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 

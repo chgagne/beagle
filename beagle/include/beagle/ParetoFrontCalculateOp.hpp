@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class ParetoFrontCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_ParetoFrontCalculateOp_hpp
@@ -44,7 +44,7 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
-#include "beagle/IntegerVector.hpp"
+#include "beagle/UInt.hpp"
 #include "beagle/String.hpp"
 #include "beagle/Bool.hpp"
 #include "beagle/UInt.hpp"
@@ -78,17 +78,17 @@ public:
   typedef ContainerT<ParetoFrontCalculateOp,Operator::Bag>
           Bag;
 
-  explicit ParetoFrontCalculateOp(std::string inName="ParetoFrontCalculateOp");
+  explicit ParetoFrontCalculateOp(string inName="ParetoFrontCalculateOp");
   virtual ~ParetoFrontCalculateOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
 private:
-  String::Handle        mMilestonePrefix;     //!< Prefix of the milestone filenames.
-  UInt::Handle          mWritingInterval;     //!< Milestone's writing interval (in generation).
-  Bool::Handle          mPerDemeMilestone;    //!< True: write a milestone for every deme.
-  IntegerVector::Handle mPopSize;             //!< Population size for the evolution.
+  String::Handle    mMilestonePrefix;     //!< Prefix of the milestone filenames.
+  UInt::Handle      mWritingInterval;     //!< Milestone's writing interval (in generation).
+  Bool::Handle      mPerDemeMilestone;    //!< True: write a milestone for every deme.
+  UIntArray::Handle mPopSize;             //!< Population size for the evolution.
 
 };
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
 /*!
@@ -51,6 +51,8 @@
 #include "beagle/AssertException.hpp"
 #include "beagle/Context.hpp"
 #include "beagle/GP/PrimitiveSuperSet.hpp"
+#include "beagle/GP/ModuleVectorComponent.hpp"
+
 
 namespace Beagle {
 namespace GP {
@@ -78,24 +80,25 @@ public:
            System();
   explicit System(GP::PrimitiveSuperSet::Handle inSuperSet);
   explicit System(GP::PrimitiveSuperSet::Handle inSuperSet,
-                  Beagle::Context::Alloc::Handle inContextAllocator);
+                  Beagle::Context::Alloc::Handle inGPContextAllocator);
   explicit System(GP::PrimitiveSuperSet::Handle inSuperSet,
-                  Beagle::Context::Alloc::Handle inContextAllocator,
+                  Beagle::Context::Alloc::Handle inGPContextAllocator,
                   Randomizer::Handle inRandomizer,
-                  Register::Handle   inRegister,
-                  Logger::Handle     inLogger);
+                  Register::Handle inRegister,
+                  Logger::Handle inLogger,
+                  GP::ModuleVectorComponent::Handle inModuleVector);
   explicit System(GP::PrimitiveSet::Handle inSet);
   explicit System(GP::PrimitiveSet::Handle inSet,
-                  Beagle::Context::Alloc::Handle inContextAllocator);
+                  Beagle::Context::Alloc::Handle inGPContextAllocator);
   explicit System(GP::PrimitiveSet::Handle inSet,
-                  Beagle::Context::Alloc::Handle inContextAllocator,
+                  Beagle::Context::Alloc::Handle inGPContextAllocator,
                   Randomizer::Handle inRandomizer,
-                  Register::Handle   inRegister,
-                  Logger::Handle     inLogger);
+                  Register::Handle inRegister,
+                  Logger::Handle inLogger,
+                  GP::ModuleVectorComponent::Handle inModuleVector);
   virtual ~System() { }
 
-  virtual void initialize(int& ioArgc, char** ioArgv);
-  virtual void initialize(std::string inRegisterFileName);
+  virtual void read(PACC::XML::ConstIterator inIter);
 
   /*!
    *  \brief Get a constant reference to the GP context allocator of the system.
@@ -103,7 +106,9 @@ public:
    */
   inline const Beagle::Context::Alloc& getContextAllocator() const
   {
+    Beagle_StackTraceBeginM();
     return castObjectT<const Beagle::Context::Alloc&>(*mContextAllocator);
+    Beagle_StackTraceEndM("const Context::Alloc& GP::System::getContextAllocator() const");
   }
 
   /*!
@@ -112,7 +117,9 @@ public:
    */
   inline Beagle::Context::Alloc& getContextAllocator()
   {
+    Beagle_StackTraceBeginM();
     return castObjectT<Beagle::Context::Alloc&>(*mContextAllocator);
+    Beagle_StackTraceEndM("Context::Alloc& GP::System::getContextAllocator()");
   }
 
   /*!
@@ -121,7 +128,9 @@ public:
    */
   inline Beagle::Context::Alloc::Handle getContextAllocatorHandle()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<Beagle::Context::Alloc>(mContextAllocator);
+    Beagle_StackTraceEndM("Context::Alloc::Handle GP::System::getContextAllocatorHandle()");
   }
 
   /*!
@@ -130,7 +139,9 @@ public:
    */
   inline const GP::PrimitiveSuperSet& getPrimitiveSuperSet() const
   {
+    Beagle_StackTraceBeginM();
     return *mPrimitiveSuperSet;
+    Beagle_StackTraceEndM("const GP::PrimitiveSuperSet& GP::System::getPrimitiveSuperSet() const");
   }
 
   /*!
@@ -139,7 +150,9 @@ public:
    */
   inline GP::PrimitiveSuperSet& getPrimitiveSuperSet()
   {
+    Beagle_StackTraceBeginM();
     return *mPrimitiveSuperSet;
+    Beagle_StackTraceEndM("GP::PrimitiveSuperSet& GP::System::getPrimitiveSuperSet()");
   }
 
   /*!
@@ -148,10 +161,13 @@ public:
    */
   inline GP::PrimitiveSuperSet::Handle getPrimitiveSuperSetHandle()
   {
+    Beagle_StackTraceBeginM();
     return mPrimitiveSuperSet;
+    Beagle_StackTraceEndM("GP::PrimitiveSuperSet::Handle GP::System::getPrimitiveSuperSetHandle()");
   }
 
 protected:
+
   GP::PrimitiveSuperSet::Handle mPrimitiveSuperSet;   //!< The super set of primitives
 
 };

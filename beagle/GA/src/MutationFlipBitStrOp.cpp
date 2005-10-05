@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::MutationFlipBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.14 $
+ *  $Date: 2005/10/04 16:25:09 $
  */
 
 #include "beagle/GA.hpp"
@@ -47,9 +47,9 @@ using namespace Beagle;
  *  \param inBitMutatePbName Mutation bit probability parameter name used in register.
  *  \param inName Name of the operator.
  */
-GA::MutationFlipBitStrOp::MutationFlipBitStrOp(std::string inMutationPbName,
-                                               std::string inBitMutatePbName,
-                                               std::string inName) :
+GA::MutationFlipBitStrOp::MutationFlipBitStrOp(Beagle::string inMutationPbName,
+                                               Beagle::string inBitMutatePbName,
+                                               Beagle::string inName) :
   Beagle::MutationOp(inMutationPbName, inName),
   mBitMutatePbName(inBitMutatePbName)
 { }
@@ -61,11 +61,12 @@ GA::MutationFlipBitStrOp::MutationFlipBitStrOp(std::string inMutationPbName,
  */
 void GA::MutationFlipBitStrOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Beagle::MutationOp::initialize(ioSystem);
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
     ioSystem.getRegister().deleteEntry(mMutationPbName);
   }
-  
+
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
     mMutationProba = castHandleT<Float>(ioSystem.getRegister()[mMutationPbName]);
   } else {
@@ -91,6 +92,7 @@ void GA::MutationFlipBitStrOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry(mBitMutatePbName, mBitMutateProba, lBitDescription);
   }
+  Beagle_StackTraceEndM("void GA::MutationFlipBitStrOp::initialize(System& ioSystem)");
 }
 
 
@@ -102,27 +104,28 @@ void GA::MutationFlipBitStrOp::initialize(System& ioSystem)
  */
 bool GA::MutationFlipBitStrOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_ValidateParameterM(mBitMutateProba->getWrappedValue()>=0.0, mBitMutatePbName, "<0");
   bool lMutated = false;
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GA::MutationFlipBitStrOp",
-    std::string("Bit flip mutation probability is: ")+
+    string("Bit flip mutation probability is: ")+
     dbl2str(mBitMutateProba->getWrappedValue())
   );
-  
+
   for(unsigned int i=0; i<ioIndividual.size(); i++) {
     GA::BitString::Handle lBS = castHandleT<GA::BitString>(ioIndividual[i]);
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GA::MutationFlipBitStrOp",
-      std::string("Flip mutating the ")+uint2ordinal(i+1)+" bitstring"
+      string("Flip mutating the ")+uint2ordinal(i+1)+" bitstring"
     );
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GA::MutationFlipBitStrOp",
-      std::string("The bitstring before GA flip bit mutation: ")+lBS->serialize()
-    );   
+      string("The bitstring before GA flip bit mutation: ")+lBS->serialize()
+    );
     for(unsigned int j=0; j<lBS->size(); j++) {
       double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
       if(lRolledPb <= mBitMutateProba->getWrappedValue()) {
@@ -134,54 +137,58 @@ bool GA::MutationFlipBitStrOp::mutate(Beagle::Individual& ioIndividual, Context&
       Beagle_LogVerboseM(
         ioContext.getSystem().getLogger(),
         "mutation", "Beagle::GA::MutationFlipBitStrOp",
-        std::string("The bitstring has been flip mutated")
+        string("The bitstring has been flip mutated")
       );
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "mutation", "Beagle::GA::MutationFlipBitStrOp",
-        std::string("The bitstring after GA flip bit mutation: ")+lBS->serialize()
+        string("The bitstring after GA flip bit mutation: ")+lBS->serialize()
       );
     }
     else {
       Beagle_LogVerboseM(
         ioContext.getSystem().getLogger(),
         "mutation", "Beagle::GA::MutationFlipBitStrOp",
-        std::string("The bitstring has not been mutated")
+        string("The bitstring has not been mutated")
       );
     }
   }
   return lMutated;
+  Beagle_StackTraceEndM("bool GA::MutationFlipBitStrOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)");
 }
 
 
 /*!
- *  \brief Read a bit flip mutation operator from XML tree.
- *  \param inNode XML node to use to read mutation operator.
+ *  \brief Read a bit flip mutation operator from XML subtree.
+ *  \param inIter XML iterator to use to read mutation operator.
  *  \param inOpMap Operator map to use to read mutation operator.
  */
-void GA::MutationFlipBitStrOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void GA::MutationFlipBitStrOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string lMutationPbReadName = inNode->getTagAttribute("mutationpb");
+  string lMutationPbReadName = inIter->getAttribute("mutationpb").c_str();
   if(lMutationPbReadName.empty() == false) mMutationPbName = lMutationPbReadName;
-  std::string lBitMutatePbReadName = inNode->getTagAttribute("mutbitpb");
+  string lBitMutatePbReadName = inIter->getAttribute("mutbitpb").c_str();
   if(lBitMutatePbReadName.empty() == false) mBitMutatePbName = lBitMutatePbReadName;
+  Beagle_StackTraceEndM("void GA::MutationFlipBitStrOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write flip bit mutation operator into XML streamer.
  *  \param ioStreamer XML streamer to write mutation operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GA::MutationFlipBitStrOp::writeContent(XMLStreamer& ioStreamer) const
+void GA::MutationFlipBitStrOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  Beagle::MutationOp::writeContent(ioStreamer);
+  Beagle_StackTraceBeginM();
+  Beagle::MutationOp::writeContent(ioStreamer, inIndent);
   ioStreamer.insertAttribute("mutbitpb", mBitMutatePbName);
+  Beagle_StackTraceEndM("void GA::MutationFlipBitStrOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
-
-  

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class RegisterReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,7 +44,7 @@ using namespace Beagle;
  *  \brief Construct a parameters reading operator.
  *  \param inName Name of the read parameter operator.
  */
-RegisterReadOp::RegisterReadOp(std::string inName) :
+RegisterReadOp::RegisterReadOp(Beagle::string inName) :
   Operator(inName),
   mReadingInterval(NULL)
 { }
@@ -56,12 +56,13 @@ RegisterReadOp::RegisterReadOp(std::string inName) :
  */
 void RegisterReadOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(ioSystem.getRegister().isRegistered("ec.conf.readinterval")) {
     mReadingInterval =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.conf.readinterval"));
   } else {
     mReadingInterval = new UInt(0);
-    std::string lLongDescrip = "Interval between each register read, in number of generations. ";
+    string lLongDescrip = "Interval between each register read, in number of generations. ";
     lLongDescrip += "The name of the register file is specified by parameter ";
     lLongDescrip += "\"rg.read.filename\". When zero, the register is read only once, ";
     lLongDescrip += "during initialization.";
@@ -79,7 +80,7 @@ void RegisterReadOp::initialize(System& ioSystem)
   }
   else {
     mFileName = new String("");
-    std::string lLongDescripFN = "The name of a configuration file containing ";
+    string lLongDescripFN = "The name of a configuration file containing ";
     lLongDescripFN += "evolver and parameter values. A typical configuration file can ";
     lLongDescripFN += "be created with parameter \"ec.conf.dump\".";
     Register::Description lFileNameDescription(
@@ -89,7 +90,8 @@ void RegisterReadOp::initialize(System& ioSystem)
       lLongDescripFN
     );
     ioSystem.getRegister().addEntry("ec.conf.file", mFileName, lFileNameDescription);
-  }  
+  }
+  Beagle_StackTraceEndM("void RegisterReadOp::initialize(System& ioSystem)");
 }
 
 
@@ -100,6 +102,7 @@ void RegisterReadOp::initialize(System& ioSystem)
  */
 void RegisterReadOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(mReadingInterval->getWrappedValue() == 0) return;
   if(ioContext.getGeneration() == 0) return;
   if((ioContext.getGeneration() % mReadingInterval->getWrappedValue()) != 0) return;
@@ -108,4 +111,5 @@ void RegisterReadOp::operate(Deme& ioDeme, Context& ioContext)
   if(mFileName->getWrappedValue() == "") return;
   ioContext.getSystem().getRegister().readParametersFile(mFileName->getWrappedValue(),
                                                          ioContext.getSystem());
+  Beagle_StackTraceEndM("void RegisterReadOp::operate(Deme& ioDeme, Context& ioContext)");
 }

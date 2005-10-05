@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -47,9 +47,9 @@ using namespace Beagle;
  *  \param inDistribPbName Distribution probability parameter name used in register.
  *  \param inName Name of the operator.
  */
-GP::CrossoverOp::CrossoverOp(std::string inMatingPbName,
-                             std::string inDistribPbName,
-                             std::string inName) :
+GP::CrossoverOp::CrossoverOp(Beagle::string inMatingPbName,
+                             Beagle::string inDistribPbName,
+                             Beagle::string inName) :
   Beagle::CrossoverOp(inMatingPbName, inName),
   mDistribPbName(inDistribPbName)
 { }
@@ -61,11 +61,12 @@ GP::CrossoverOp::CrossoverOp(std::string inMatingPbName,
  */
 void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Beagle::CrossoverOp::initialize(ioSystem);
   if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
     ioSystem.getRegister().deleteEntry(mMatingProbaName);
   }
-  
+
   if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
     mMatingProba = castHandleT<Float>(ioSystem.getRegister()[mMatingProbaName]);
   } else {
@@ -83,7 +84,7 @@ void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
     mDistributionProba = castHandleT<Float>(ioSystem.getRegister()[mDistribPbName]);
   } else {
     mDistributionProba = new Float(float(0.9));
-    std::string lLongDescrip = "Probability that a crossover point is a branch ";
+    string lLongDescrip = "Probability that a crossover point is a branch ";
     lLongDescrip += "(node with sub-trees). Value of 1.0 means that all crossover points are ";
     lLongDescrip += "branches, and value of 0.0 means that all crossover points are leaves.";
     Register::Description lDescription(
@@ -112,7 +113,7 @@ void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
     mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   } else {
     mNumberAttempts = new UInt(2);
-    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
+    string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
     lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
     lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
     Register::Description lDescription(
@@ -123,6 +124,7 @@ void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
+  Beagle_StackTraceEndM("void GP::CrossoverOp::initialize(Beagle::System& ioSystem)");
 }
 
 
@@ -137,6 +139,7 @@ void GP::CrossoverOp::initialize(Beagle::System& ioSystem)
 bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                            Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2)
 {
+  Beagle_StackTraceBeginM();
   // Initial parameters checks
   Beagle_AssertM(ioIndiv1.size() > 0);
   Beagle_AssertM(ioIndiv1.size() == ioIndiv2.size());
@@ -162,35 +165,36 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
   Beagle_LogDebugM(  
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GP::CrossoverOp",
-    std::string("First individual to mate (before GP crossover): ")+
+    string("First individual to mate (before GP crossover): ")+
     lIndiv1.serialize()
   );
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GP::CrossoverOp",
-    std::string("Second individual to mate (before GP crossover): ")+
+    string("Second individual to mate (before GP crossover): ")+
     lIndiv2.serialize()
   );
-  
-  // Crossover loop. Try the given number of attempts to mate two individuals.
-  for(unsigned int lAttempt=0; lAttempt < mNumberAttempts->getWrappedValue(); lAttempt++) {
 
-    // Choose a node in all the individual node.
+  // Crossover loop. Try the given number of attempts to mate two individuals.
+  for(unsigned int lAttempt=0; lAttempt<mNumberAttempts->getWrappedValue(); lAttempt++) {
+
+     // Choose a node in all the individual node.
     unsigned int lChoosenNode1 =
       lContext1.getSystem().getRandomizer().rollInteger(0, lSizeIndiv1-1);
 
     // Get the tree in which the choosen node is. Change the global node index to the tree's index.
-    unsigned int lChoosenTree = 0;
-    for(; lChoosenTree<lIndiv1.size(); lChoosenTree++) {
-      if(lChoosenNode1 < lIndiv1[lChoosenTree]->size()) break;
-      Beagle_AssertM(lChoosenNode1 >= lIndiv1[lChoosenTree]->size());
-      lChoosenNode1 -= lIndiv1[lChoosenTree]->size();
+    unsigned int lChoosenTree1 = 0;
+    for(; lChoosenTree1<lIndiv1.size(); lChoosenTree1++) {
+      if(lChoosenNode1 < lIndiv1[lChoosenTree1]->size()) break;
+      Beagle_AssertM(lChoosenNode1 >= lIndiv1[lChoosenTree1]->size());
+      lChoosenNode1 -= lIndiv1[lChoosenTree1]->size();
     }
-    Beagle_AssertM(lChoosenTree < lIndiv1.size());
+    Beagle_AssertM(lChoosenTree1 < lIndiv1.size());
 
     // Choose a type of node (branch or leaf) following the distribution probability and change the
     // node for another node of the same tree if the types mismatch.
-    GP::Tree& lTree1 = *lIndiv1[lChoosenTree];
+    GP::Tree& lTree1 = *lIndiv1[lChoosenTree1];
+    const unsigned int lPrimitiveSetIndex1 = lTree1.getPrimitiveSetIndex();
     if(lTree1.size() > 1) {
       bool lTypeNode1 =
         (lContext1.getSystem().getRandomizer().rollUniform(0.0, 1.0) < lDistrProba);
@@ -199,10 +203,40 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
       }
     }
 
-    // Choose a node in the second individual in the corresponding tree.
-    GP::Tree& lTree2 = *lIndiv2[lChoosenTree];
-    unsigned int lChoosenNode2 =
-      lContext2.getSystem().getRandomizer().rollInteger(0, lTree2.size()-1);
+    // Choose a node in the second individual from a tree with the same primitive set index.
+    unsigned int lSizeIndiv2 = 0;
+    for(unsigned int i=0; i<lIndiv2.size(); i++) {
+      if(lIndiv2[i]->getPrimitiveSetIndex() == lPrimitiveSetIndex1) {
+        lSizeIndiv2 += lIndiv2[i]->size();
+      }
+    }
+
+    // Check to see that there is at least one node that can be selected
+    if(lSizeIndiv2==0) {
+      Beagle_LogVerboseM(
+        ioContext1.getSystem().getLogger(),
+        "crossover", "Beagle::GP::CrossoverConstrainedOp",
+        string("Crossover attempt failed:  The tree chosen from the first individual has a primitive set index of ")+
+        uint2str(lPrimitiveSetIndex1)+
+        string(" and there are no trees in the second individual with that primitive set index")
+      );
+      continue;
+    }
+
+    // Choose a node in the second individual
+    unsigned int lChoosenNode2 = lContext2.getSystem().getRandomizer().rollInteger(0, lSizeIndiv2-1);
+
+    // Find which tree the choosen node is in.
+    unsigned int lChoosenTree2 = 0;
+    for(; lChoosenTree2<lIndiv2.size(); lChoosenTree2++) {
+      if(lIndiv2[lChoosenTree2]->getPrimitiveSetIndex() == lPrimitiveSetIndex1) {
+        if(lChoosenNode2 < lIndiv2[lChoosenTree2]->size()) break;
+        Beagle_AssertM(lChoosenNode2 >= lIndiv2[lChoosenTree2]->size());
+        lChoosenNode2 -= lIndiv2[lChoosenTree2]->size();
+      }
+    }
+    Beagle_AssertM(lChoosenTree2 < lIndiv2.size());
+    GP::Tree& lTree2 = *lIndiv2[lChoosenTree2];
 
     // Choose a type of node (branch or leaf) following the distribution probability and change the
     // node for another node of the same tree if the types mismatch.
@@ -219,30 +253,47 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
     lTree1.setContextToNode(lChoosenNode1, lContext1);
     unsigned int lNewDepthTree1 =
       lContext1.getCallStackSize() + lTree2.getTreeDepth(lChoosenNode2) - 1;
-    if(lNewDepthTree1 > lMaxTreeDepth) continue;
+    if(lNewDepthTree1 > lMaxTreeDepth) {
+      Beagle_LogVerboseM(
+        ioContext1.getSystem().getLogger(),
+        "crossover", "Beagle::GP::CrossoverConstrainedOp",
+        string("Crossover attempt failed because the depth of the resulting tree in the ")+
+        string("first individual would exceed the depth constraint")
+      );
+      continue;
+    }
 
     // Set the first context to the node of the second tree.
     // Check if depth is ok. Do a new crossover attempt if not.
     lTree2.setContextToNode(lChoosenNode2, lContext2);
     unsigned int lNewDepthTree2 =
       lContext2.getCallStackSize() + lTree1.getTreeDepth(lChoosenNode1) - 1;
-    if(lNewDepthTree2 > lMaxTreeDepth) continue;
+    if(lNewDepthTree2 > lMaxTreeDepth) {
+      Beagle_LogVerboseM(
+        ioContext1.getSystem().getLogger(),
+        "crossover", "Beagle::GP::CrossoverConstrainedOp",
+        string("Crossover attempt failed because the depth of the resulting tree in the ")+
+        string("second individual would exceed the depth constraint")
+      );
+      continue;
+    }
 
     // Mate the trees.
     Beagle_LogVerboseM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GP::CrossoverOp",
-      std::string("Trying to mate the ")+uint2ordinal(lChoosenTree+1)+
-      std::string(" trees")
+      string("Trying to mate the ")+uint2ordinal(lChoosenTree1+1)+
+      string(" tree of the first individual with the ")+uint2ordinal(lChoosenTree2+1)+
+      string(" tree of the second individual")
     );
     Beagle_LogVerboseM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GP::CrossoverOp",
-      std::string("Trying to exchange the ")+uint2ordinal(lChoosenNode1+1)+
-      std::string(" node of the first tree with the ")+uint2ordinal(lChoosenNode2+1)+
-      std::string(" node of the second tree")
+      string("Trying to exchange the ")+uint2ordinal(lChoosenNode1+1)+
+      string(" node of the first tree with the ")+uint2ordinal(lChoosenNode2+1)+
+      string(" node of the second tree")
     );
-       
+
     mateTrees(lTree1, lChoosenNode1, lContext1, lTree2, lChoosenNode2, lContext2);
 
     lMatingDone = true;
@@ -251,7 +302,7 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
       "crossover", "Beagle::GP::CrossoverOp",
       "GP crossover valid"
     );
-    break;   // The crossover is valid. 
+    break;   // The crossover is valid.
   }
 
   // Replace the contexts.
@@ -264,13 +315,13 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GP::CrossoverOp",
-      std::string("First individual mated (after GP crossover): ")+
+      string("First individual mated (after GP crossover): ")+
       lIndiv1.serialize()
     );
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GP::CrossoverOp",
-      std::string("Second individual mated (after GP crossover): ")+
+      string("Second individual mated (after GP crossover): ")+
       lIndiv2.serialize()
     );
   }
@@ -281,8 +332,9 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
       "No GP crossover done"
     );
   }
-  
+
   return lMatingDone;
+  Beagle_StackTraceEndM("bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1, Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2)");
 }
 
 
@@ -298,20 +350,19 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
 void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,
                                 GP::Tree& ioTree2, unsigned int inNode2, GP::Context& ioContext2)
 {
+  Beagle_StackTraceBeginM();
   Beagle_AssertM(&ioTree1 != &ioTree2);
   unsigned int lSwapSize1 = ioTree1[inNode1].mSubTreeSize;
   unsigned int lSwapSize2 = ioTree2[inNode2].mSubTreeSize;
   if(lSwapSize1 <= lSwapSize2) {
-    std::swap_ranges<std::vector<GP::Node>::iterator,std::vector<GP::Node>::iterator>(
-      ioTree1.begin()+inNode1, ioTree1.begin()+inNode1+lSwapSize1, ioTree2.begin()+inNode2);
+    std::swap_ranges(ioTree1.begin()+inNode1, ioTree1.begin()+inNode1+lSwapSize1, ioTree2.begin()+inNode2);
     ioTree1.insert(ioTree1.begin()+inNode1+lSwapSize1,
                    ioTree2.begin()+inNode2+lSwapSize1,
                    ioTree2.begin()+inNode2+lSwapSize2);
     ioTree2.erase(ioTree2.begin()+inNode2+lSwapSize1, ioTree2.begin()+inNode2+lSwapSize2);
   }
   else {
-    std::swap_ranges<std::vector<GP::Node>::iterator,std::vector<GP::Node>::iterator>(
-      ioTree1.begin()+inNode1, ioTree1.begin()+inNode1+lSwapSize2, ioTree2.begin()+inNode2);
+    std::swap_ranges(ioTree1.begin()+inNode1, ioTree1.begin()+inNode1+lSwapSize2, ioTree2.begin()+inNode2);
     ioTree2.insert(ioTree2.begin()+inNode2+lSwapSize2,
                    ioTree1.begin()+inNode1+lSwapSize2,
                    ioTree1.begin()+inNode1+lSwapSize1);
@@ -322,35 +373,41 @@ void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Con
     ioTree1[ioContext1.getCallStackElement(i)].mSubTreeSize -= lDiffSize;
   for(unsigned int j=0; j<(ioContext2.getCallStackSize()-1); j++)
     ioTree2[ioContext2.getCallStackElement(j)].mSubTreeSize += lDiffSize;
+  Beagle_StackTraceEndM("void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1, GP::Tree& ioTree2, unsigned int inNode2, GP::Context& ioContext2)");
 }
 
 
 /*!
- *  \brief Read a crossover operator for XML tree.
- *  \param inNode XML node to use to read crossover operator.
+ *  \brief Read a crossover operator for XML subtree.
+ *  \param inIter XML iterator to use to read crossover operator.
  *  \param inOpMap Operator map to use to read crossover operator.
  */
-void GP::CrossoverOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void GP::CrossoverOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string mMatingProbaReadName = inNode->getTagAttribute("matingpb");
+  string mMatingProbaReadName = inIter->getAttribute("matingpb").c_str();
   if(mMatingProbaReadName.empty() == false) mMatingProbaName = mMatingProbaReadName;
-  std::string mDistribPbReadName = inNode->getTagAttribute("distrpb");
+  string mDistribPbReadName = inIter->getAttribute("distrpb").c_str();
   if(mDistribPbReadName.empty() == false) mDistribPbName = mDistribPbReadName;
+  Beagle_StackTraceEndM("void GP::CrossoverOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write crossover operator into XML streamer.
  *  \param ioStreamer XML streamer to write crossover operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GP::CrossoverOp::writeContent(XMLStreamer& ioStreamer) const
+void GP::CrossoverOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  Beagle::CrossoverOp::writeContent(ioStreamer);
+  Beagle_StackTraceBeginM();
+  Beagle::CrossoverOp::writeContent(ioStreamer, inIndent);
   ioStreamer.insertAttribute("distrpb", mDistribPbName);
+  Beagle_StackTraceEndM("void GP::CrossoverOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

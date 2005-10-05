@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class DecimateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -46,7 +46,7 @@ using namespace Beagle;
  *  \param inDecimationRatioName Decimation ratio parameter name.
  *  \param inName Name of the decimation operator.
  */
-DecimateOp::DecimateOp(std::string inDecimationRatioName, std::string inName) :
+DecimateOp::DecimateOp(Beagle::string inDecimationRatioName, Beagle::string inName) :
   Operator(inName),
   mDecimationRatioName(inDecimationRatioName)
 { }
@@ -58,20 +58,21 @@ DecimateOp::DecimateOp(std::string inDecimationRatioName, std::string inName) :
  */
 void DecimateOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Operator::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+    mPopSize = castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
-    mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
-    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
-    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    mPopSize = new UIntArray(1,100);
+    string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an UIntArray is S1,S2,...,Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the UIntArray is the number of demes present in the ";
     lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
     lLongDescrip += "deme.";
     Register::Description lDescription(
       "Vivarium and demes sizes",
-      "IntegerVector",
+      "UIntArray",
       "100",
       lLongDescrip
     );
@@ -86,11 +87,14 @@ void DecimateOp::initialize(System& ioSystem)
       "Decimation ratio",
       "Float",
       "0.125",
-      std::string("Decimation ratio, which mean how much smaller will be the population ") +
-      std::string("resulting from a decimation operation compared to the actual population size.")
+      string("Decimation ratio, which mean how much smaller will be the population ") +
+      string("resulting from a decimation operation compared to the actual population size. ")+
+      string("If the ratio value is -1.0, the deme is resized to the size given in parameter ")+
+      string("'ec.pop.size'.")
     );
     ioSystem.getRegister().addEntry(mDecimationRatioName, mDecimationRatio, lDescription);
   }
+  Beagle_StackTraceEndM("void DecimateOp::initialize(System& ioSystem)");
 }
 
 
@@ -101,25 +105,31 @@ void DecimateOp::initialize(System& ioSystem)
  */
 void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
 {
-  Beagle_ValidateParameterM(mDecimationRatio->getWrappedValue() <= 1.0,
+  Beagle_StackTraceBeginM();
+  Beagle_ValidateParameterM((mDecimationRatio->getWrappedValue()<=1.0),
                             mDecimationRatioName,
-                            "The decimation ratio must be higher or equal to 1.0.");
+                            "The decimation ratio must be lesser or equal to 1.0.");
 
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "decimation", "Beagle::DecimateOp",
-    std::string("Applying decimation operation on the ")+
+    string("Applying decimation operation on the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
-  unsigned int lLambda =
-    (unsigned int)std::ceil(mDecimationRatio->getWrappedValue()*float(ioDeme.size()));
-  Beagle_AssertM(ioContext.getDemeIndex() < mPopSize->size());
-  int lDiffSize = (*mPopSize)[ioContext.getDemeIndex()] - lLambda;
-  if((lDiffSize >= -1) && (lDiffSize <= 1))
+  unsigned int lLambda = 0;
+  if(mDecimationRatio->getWrappedValue() == -1.0) {
+    Beagle_AssertM(ioContext.getDemeIndex() < mPopSize->size());
     lLambda = (*mPopSize)[ioContext.getDemeIndex()];
+  }
+  else {
+    lLambda = (unsigned int)std::ceil(mDecimationRatio->getWrappedValue()*float(ioDeme.size()));
+    Beagle_AssertM(ioContext.getDemeIndex() < mPopSize->size());
+    int lDiffSize = (*mPopSize)[ioContext.getDemeIndex()] - lLambda;
+    if((lDiffSize >= -1) && (lDiffSize <= 1)) lLambda = (*mPopSize)[ioContext.getDemeIndex()];
+  }
   Beagle_AssertM(lLambda <= ioDeme.size());
-    
+
   std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
   Individual::Bag lSurvivors;
   for(unsigned int i=0; i<lLambda; ++i) {
@@ -128,5 +138,6 @@ void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
   }
   ioDeme.resize(0);
   ioDeme.insert(ioDeme.begin(), lSurvivors.begin(), lSurvivors.end());
+  Beagle_StackTraceEndM("void DecimateOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 

@@ -19,7 +19,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GP\include"
+				AdditionalIncludeDirectories="..\..\PACC;..\..\beagle\include;..\..\beagle\GA\include;..\..\beagle\GP\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
@@ -30,7 +30,8 @@
 				PrecompiledHeaderThrough="beagle/GP.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="4"/>
+				DebugInformationFormat="4"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -64,20 +65,21 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="1"
-				OmitFramePointers="TRUE"
-				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GP\include"
+				InlineFunctionExpansion="2"
+				OmitFramePointers="FALSE"
+				AdditionalIncludeDirectories="..\..\PACC;..\..\beagle\include;..\..\beagle\GA\include;..\..\beagle\GP\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
-				StringPooling="TRUE"
+				StringPooling="FALSE"
 				RuntimeLibrary="0"
-				EnableFunctionLevelLinking="TRUE"
+				EnableFunctionLevelLinking="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="2"
 				PrecompiledHeaderThrough="beagle/GP.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="3"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -110,7 +112,16 @@
 			Name="Source Files"
 			Filter="cpp;c;cxx;def;odl;idl;hpj;bat;asm">
 			<File
+				RelativePath="..\..\beagle\Gp\src\ADF.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\src\And.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\Argument.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\Context.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\src\Cos.cpp">
@@ -132,6 +143,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\src\Evolver.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\ExecutionException.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\src\Exp.cpp">
@@ -161,7 +175,31 @@
 				RelativePath="..\..\beagle\Gp\src\InitHalfOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\src\InitializationOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\Invoker.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\src\Log.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\MaxNodesExecutionException.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\MaxTimeExecutionException.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\Module.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\ModuleCompressOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\ModuleExpandOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\src\ModuleVectorComponent.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\src\MutationShrinkConstrainedOp.cpp">
@@ -212,6 +250,9 @@
 				RelativePath="..\..\beagle\Gp\src\PrimitiveUsageStatsOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\src\ResourcesExceededExecutionException.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\src\Sin.cpp">
 			</File>
 			<File
@@ -230,6 +271,9 @@
 				RelativePath="..\..\beagle\Gp\src\Tree.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\src\ValidateOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\src\Vivarium.cpp">
 			</File>
 			<File
@@ -240,13 +284,22 @@
 			Name="Header Files"
 			Filter="h;hpp;hxx;hm;inl;inc">
 			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\AbsT.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\AddT.hpp">
 			</File>
 			<File
-				RelativePath="..\..\beagle\Gp\include\beagle\Gp\AdfT.hpp">
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ADF.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\And.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Argument.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ArgumentT.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Context.hpp">
@@ -282,6 +335,9 @@
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Evolver.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ExecutionException.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Exp.hpp">
 			</File>
 			<File
@@ -289,6 +345,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\GP.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\IfThenElseT.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Individual.hpp">
@@ -312,10 +371,40 @@
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitHalfOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\InitializationOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Invoker.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Log.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MaxNodesExecutionException.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MaxTimeExecutionException.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Module.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ModuleCompressOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ModuleExpandOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ModuleVectorComponent.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MultiplyT.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationEphemeralDoubleOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationEphemeralOpT.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\MutationShrinkConstrainedOp.hpp">
@@ -360,6 +449,9 @@
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveInline.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveMap.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveSet.hpp">
 			</File>
 			<File
@@ -367,6 +459,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\PrimitiveUsageStatsOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ResourcesExceededExecutionException.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Sin.hpp">
@@ -391,6 +486,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Tree.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Gp\include\beagle\Gp\ValidateOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Gp\include\beagle\Gp\Vivarium.hpp">

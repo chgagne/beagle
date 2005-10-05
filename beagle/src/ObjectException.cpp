@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -49,13 +49,15 @@ using namespace Beagle;
  *  \param inFileName   Name of the file where the error state had been detected.
  *  \param inLineNumber Line number in the filename.
  */
-ObjectException::ObjectException(const Object& inObject,
-                                 std::string  inMessage,
-                                 std::string  inFileName,
-                                 unsigned int inLineNumber) :
+ObjectException::ObjectException(const Object&   inObject,
+                                 Beagle::string  inMessage,
+                                 Beagle::string  inFileName,
+                                 unsigned int    inLineNumber) :
   TargetedException(inMessage,inFileName,inLineNumber)
 {
+  Beagle_StackTraceBeginM();
   setObjectState(inObject);
+  Beagle_StackTraceEndM("ObjectException::ObjectException(const Object& inObject, string inMessage, string inFileName, unsigned int inLineNumber)");
 }
 
 
@@ -66,6 +68,7 @@ ObjectException::ObjectException(const Object& inObject,
 void ObjectException::explain(std::ostream& ioES) throw()
 {
   TargetedException::explain(ioES);
+  ioES << "Object name: " << mObjectName << std::endl;
   ioES << "Object RTTI name: " << mObjectTypeName << std::endl;
   ioES << "Object reference counter value: " << mObjectRefCounter << std::endl;
   ioES << "Serialized Object: " << std::endl << mSerializedObject << std::endl << std::flush;
@@ -88,20 +91,23 @@ const char* ObjectException::getExceptionName() const throw()
  */
 void ObjectException::setObjectState(const Object& inObject)
 {
+  Beagle_StackTraceBeginM();
   mObjectRefCounter = inObject.getRefCounter();
+  mObjectName = inObject.getName();
 #ifdef BEAGLE_HAVE_RTTI
   try {
     mObjectTypeName = typeid(inObject).name();
   } catch(...) {
-    mObjectTypeName = "<Failed...>";
+    mObjectTypeName = "<Failed>";
   }
 #else // BEAGLE_HAVE_RTTI
-  mObjectTypeName = "<RTTI disable>";
+  mObjectTypeName = "<RTTI disabled>";
 #endif // BEAGLE_HAVE_RTTI
   try {
     mSerializedObject = inObject.serialize();
   } catch(...) {
-    mSerializedObject = "<Failed...>";
+    mSerializedObject = "<Failed>";
   }
+  Beagle_StackTraceEndM("void ObjectException::setObjectState(const Object& inObject)");
 }
 

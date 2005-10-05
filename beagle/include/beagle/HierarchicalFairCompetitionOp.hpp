@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class HierarchicalFairCompetitionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/07/27 20:41:38 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 
@@ -105,21 +105,22 @@ public:
   typedef ContainerT<HierarchicalFairCompetitionOp,ReplacementStrategyOp::Bag>
           Bag;
 
-           HierarchicalFairCompetitionOp(std::string inName="HierarchicalFairCompetitionOp");
+           HierarchicalFairCompetitionOp(string inName="HierarchicalFairCompetitionOp");
   virtual ~HierarchicalFairCompetitionOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
 protected:
+
   Individual::Bag generateIndividuals(unsigned int inN, Deme& ioDeme, Context& ioContext) const;
 
-  Fitness::Bag          mFitnessThresholds;  //!< Fitness thresholds used for migration.
-  Float::Handle         mHFCPercentile;      //!< HFC percentile used for to select fitness thresholds.
-  UInt::Handle          mMigrationInterval;  //!< Random ring migration interval (in generation).
-  UInt::Handle          mNumberMigrants;     //!< Number of migrants.
-  IntegerVector::Handle mPopSize;            //!< Population size for the evolution.
-  
+  Fitness::Bag      mFitnessThresholds;  //!< Fitness thresholds used for migration.
+  Float::Handle     mHFCPercentile;      //!< HFC percentile used for to select fitness thresholds.
+  UInt::Handle      mMigrationInterval;  //!< Random ring migration interval (in generation).
+  UInt::Handle      mNumberMigrants;     //!< Number of migrants.
+  UIntArray::Handle mPopSize;            //!< Population size for the evolution.
+
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverBlendESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/10/28 16:50:41 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_CrossoverBlendESVecOp_hpp
@@ -81,8 +81,8 @@ public:
   typedef ContainerT<CrossoverBlendESVecOp,CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverBlendESVecOp(std::string inMatingPbName="es.cxblend.prob",
-                                 std::string inName="GA-CrossoverBlendESVecOp");
+  explicit CrossoverBlendESVecOp(string inMatingPbName="es.cxblend.prob",
+                                 string inName="GA-CrossoverBlendESVecOp");
   virtual ~CrossoverBlendESVecOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -91,10 +91,10 @@ public:
 
 protected:
 
-  Vector::Handle  mMaxValue;           //!< Maximum of ES vector values.
-  Vector::Handle  mMinValue;           //!< Minimum of ES vector values.
-  Double::Handle  mAlpha;              //!< Blend crossover alpha parameter.
-                                                                                 
+  DoubleArray::Handle  mMaxValue;      //!< Maximum of ES vector values.
+  DoubleArray::Handle  mMinValue;      //!< Minimum of ES vector values.
+  Double::Handle       mAlpha;         //!< Blend crossover alpha parameter.
+
 };
 
 }

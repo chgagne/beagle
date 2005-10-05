@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverBlendFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/10/28 16:50:41 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_CrossoverBlendFltVecOp_hpp
@@ -78,8 +78,8 @@ public:
   typedef ContainerT<CrossoverBlendFltVecOp,CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverBlendFltVecOp(std::string inMatingPbName="ga.cxblend.prob",
-                                  std::string inName="GA-CrossoverBlendFltVecOp");
+  explicit CrossoverBlendFltVecOp(string inMatingPbName="ga.cxblend.prob",
+                                  string inName="GA-CrossoverBlendFltVecOp");
   virtual ~CrossoverBlendFltVecOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -88,10 +88,11 @@ public:
 
 protected:
 
-  Vector::Handle mMaxValue;  //!< Max value of GA float vectors.
-  Vector::Handle mMinValue;  //!< Min value of GA float vectors.
-  Double::Handle mAlpha;     //!< Blend crossover alpha parameter.
-                                                                                                 
+  DoubleArray::Handle mMaxValue;  //!< Max value of GA float vectors.
+  DoubleArray::Handle mMinValue;  //!< Min value of GA float vectors.
+  DoubleArray::Handle mIncValue;  //!< Increment of valid value of GA float vectors.
+  Double::Handle mAlpha;          //!< Blend crossover alpha parameter.
+
 };
 
 }

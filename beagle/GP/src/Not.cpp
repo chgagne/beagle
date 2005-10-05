@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::Not.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,44 +46,42 @@ using namespace Beagle;
  *  \brief Construct a new boolean NOT primitive.
  *  \param inName Name of the addition primitive.
  */
-GP::Not::Not(std::string inName) :
+GP::Not::Not(Beagle::string inName) :
   Beagle::GP::Primitive(1, inName)
 { }
 
 
-/*!
- *  \brief Return the Bool tag needed as input for the primitive Not.
- *  \param inN Index of the argument to get the tag.
- *  \return String tagging the data type Bool.
- *  \throw AssertException If the index inN given is not 0.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
- */
-std::string GP::Not::getArgType(unsigned int inN) const
-{
 #ifdef BEAGLE_HAVE_RTTI
-  Beagle_AssertM(inN < 1);
-  return typeid(Bool).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Not");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+
+/*!
+ *  \brief  Return the tag of the type of data needed as input for the primitive Not.
+ *  \param  inN Index of the argument to get the type tag.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type needed.
+ *  \throw  AssertException If the index inN given is greater than 1.
+ */
+const std::type_info* GP::Not::getArgType(unsigned int inN, GP::Context& ioContext) const
+{
+  Beagle_StackTraceBeginM();
+  Beagle_AssertM(inN<2);
+  return &typeid(Bool);
+  Beagle_StackTraceEndM("const std::type_info* GP::Not::getArgType(unsigned int inN, GP::Context& ioContext) const");
 }
 
 
 /*!
- *  \brief Return the string tagging the Bool type returned but the primitive Not.
- *  \return String tagging the Bool type returned.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief  Return the tag of the type of data return by primitive Not.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type returned.
  */
-std::string Beagle::GP::Not::getReturnType() const
+const std::type_info* GP::Not::getReturnType(GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
-  return typeid(Bool).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Not");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  Beagle_StackTraceBeginM();
+  return &typeid(Bool);
+  Beagle_StackTraceEndM("const std::type_info* GP::Not::getReturnType(GP::Context& ioContext) const");
 }
+
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!
@@ -93,7 +91,9 @@ std::string Beagle::GP::Not::getReturnType() const
  */
 void GP::Not::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Bool& lResult = castObjectT<Bool&>(outResult);
   get1stArgument(lResult, ioContext);
   lResult = !lResult;
+  Beagle_StackTraceEndM("void GP::Not::execute(GP::Datum& outResult, GP::Context& ioContext)");
 }

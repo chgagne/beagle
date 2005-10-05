@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,11 +29,13 @@
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/07/10 17:26:09 $
+ *  $Revision: 1.20 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
+
+#include <fstream>
 
 using namespace Beagle;
 
@@ -57,7 +59,7 @@ Individual::Individual(Genotype::Alloc::Handle inGenotypeAlloc) :
  */
 Individual::Individual(Genotype::Alloc::Handle inGenotypeAlloc,
                        Fitness::Alloc::Handle inFitnessAlloc,
-                       Individual::size_type inN) :
+                       unsigned int inN) :
   Genotype::Bag(inGenotypeAlloc, inN),
   mFitnessAlloc(inFitnessAlloc),
   mFitness(castObjectT<Fitness*>(inFitnessAlloc->allocate()))
@@ -83,6 +85,7 @@ Individual::Individual(const Individual& inRightIndividual) :
  */
 Individual& Individual::operator=(const Individual& inRightIndividual)
 {
+  Beagle_StackTraceBeginM();
   if(&inRightIndividual == this) return *this;
   Genotype::Bag::operator=(inRightIndividual);
   mFitnessAlloc = inRightIndividual.mFitnessAlloc;
@@ -96,9 +99,10 @@ Individual& Individual::operator=(const Individual& inRightIndividual)
     lMessage << "of the individual to copy. Be sure that you configured the good ";
     lMessage << "fitness allocator in the population allocators, as described in sections ";
     lMessage << "3.4.6 and 4.2 of the user manual.";
-    throw Beagle_RunTimeExceptionM(lMessage.str());
+    throw Beagle_RunTimeExceptionM(lMessage.str().c_str());
   }
   return *this;
+  Beagle_StackTraceEndM("Individual& Individual::operator=(const Individual& inRightIndividual)");
 }
 
 
@@ -109,9 +113,10 @@ Individual& Individual::operator=(const Individual& inRightIndividual)
  */
 void Individual::copyData(const Container& inOrigContainer)
 {
+  Beagle_StackTraceBeginM();
   const Individual& lOrigIndividual = castObjectT<const Individual&>(inOrigContainer);
   if(lOrigIndividual.getTypeAlloc() == NULL) {
-    std::string lMessage = "The copyData() method must be call only with as argument a individual";
+    string lMessage = "The copyData() method must be call only with as argument a individual";
     lMessage += " that have a type allocator!";
     throw Beagle_InternalExceptionM(lMessage);
   }
@@ -122,6 +127,7 @@ void Individual::copyData(const Container& inOrigContainer)
     Beagle_NonNullPointerAssertM(lOrigIndividual[i]);
     push_back(getTypeAlloc()->clone(*lOrigIndividual[i]));
   }
+  Beagle_StackTraceEndM("void Individual::copyData(const Container& inOrigContainer)");
 }
 
 
@@ -130,8 +136,10 @@ void Individual::copyData(const Container& inOrigContainer)
  */
 double Individual::getDistanceGenotype(const Individual&) const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("getDistanceGenotype","Individual");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("getDistanceGenotype","Individual",getName());
   return 0.0;
+  Beagle_StackTraceEndM("double Individual::getDistanceGenotype(const Individual&) const");
 }
 
 
@@ -140,20 +148,24 @@ double Individual::getDistanceGenotype(const Individual&) const
  */
 double Individual::getDistancePhenotype(const Individual&) const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("getDistancePhenotype","Individual");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("getDistancePhenotype","Individual",getName());
   return 0.0;
+  Beagle_StackTraceEndM("double Individual::getDistancePhenotype(const Individual&) const");
 }
 
-  
+
 /*!
  *  \brief Get size (length) of the individual, summing size of genotypes.
  *  \return Total size of individual.
  */
 unsigned int Individual::getSize() const
 {
+  Beagle_StackTraceBeginM();
   unsigned int lSize=0;
   for(unsigned int i=0; i<size(); ++i) lSize += (*this)[i]->getSize();
   return lSize;
+  Beagle_StackTraceEndM("unsigned int Individual::getSize() const");
 }
 
 
@@ -166,10 +178,12 @@ unsigned int Individual::getSize() const
  */
 bool Individual::isEqual(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const Individual& lRightIndividual = castObjectT<const Individual&>(inRightObj);
   if((mFitness == NULL) && (lRightIndividual.mFitness == NULL)) return true;
   if((mFitness == NULL) || (lRightIndividual.mFitness == NULL)) return false;
   return mFitness->isEqual(*lRightIndividual.mFitness);
+  Beagle_StackTraceEndM("bool Individual::isEqual(const Object& inRightObj) const");
 }
 
 
@@ -180,17 +194,28 @@ bool Individual::isEqual(const Object& inRightObj) const
  */
 bool Individual::isIdentical(const Individual& inRightIndividual) const
 {
+  Beagle_StackTraceBeginM();
   if(isEqual(inRightIndividual) == false) return false;
   if(size() != inRightIndividual.size()) return false;
   for(unsigned int i=0; i<size(); ++i) {
     if((*this)[i]->isEqual(*inRightIndividual[i]) == false) return false;
   }
   return true;
+  Beagle_StackTraceEndM("bool Individual::isIdentical(const Individual& inRightIndividual) const");
 }
 
 
 /*!
  *  \brief  Compare the fitness order of two individuals.
+ *
+ *  isLess() is called when two individuals are compared with each
+ *  other.  For example, if we have two Indiviudals, 'A' and 'B', then
+ *  A < B calls operator<(Object, Object), which in
+ *  turn calls Beagle::Individual::isLess().
+ *
+ *  For more information on operator<(Object, Object) and similar
+ *  functions, see the "List of all members" for Beagle::Object.
+ *
  *  \param  inRightObj Individual to compare to this.
  *  \return True if left individual fitness is less that the right one, false if not.
  *  \throw  AssertException When a fitness handle of the individuals is NULL.
@@ -198,60 +223,98 @@ bool Individual::isIdentical(const Individual& inRightIndividual) const
  */
 bool Individual::isLess(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const Individual& lRightIndividual = castObjectT<const Individual&>(inRightObj);
   if((mFitness == NULL) || (lRightIndividual.mFitness == NULL)) return false;
   return mFitness->isLess(*lRightIndividual.mFitness);
+  Beagle_StackTraceEndM("bool Individual::isLess(const Object& inRightObj) const");
 }
 
 
 /*!
  *  \brief Reading an individual with method read is undefined. Use readWithContext instead.
  */
-void Individual::read(XMLNode::Handle&)
+void Individual::read(PACC::XML::ConstIterator inIter)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","Individual");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Individual",getName());
+  Beagle_StackTraceEndM("void Individual::read(PACC::XML::ConstIterator inIter)");
+}
+
+
+/*!
+ *  \brief Read individual from a XML file. If several individuals are in file, read
+ *    first tagged occurence of individual.
+ *  \param inFileName Filename to read individual from.
+ *  \param ioSystem Evolutionary system to read individual.
+ *  \return True if an individual was found and read from file, false if nothing was found.
+ */
+bool Individual::readFromFile(Beagle::string inFileName, System& ioSystem)
+{
+  Beagle_StackTraceBeginM();
+  std::ifstream lIFS(inFileName.c_str());
+  PACC::XML::Document lParser(lIFS, inFileName.c_str());
+  lIFS.close();
+  PACC::XML::ConstFinder lIndivFinder = (PACC::XML::ConstIterator)lParser.getFirstDataTag();
+  PACC::XML::ConstIterator lIndivTag = lIndivFinder.find("//Individual");
+  if(!lIndivTag) return false;
+
+  Context::Handle lContext = castHandleT<Context>(ioSystem.getContextAllocator().allocate());
+  lContext->setSystemHandle(&ioSystem);
+  lContext->setIndividualHandle(this);
+  lContext->setIndividualIndex(0);
+  readWithContext(lIndivTag, *lContext);
+
+  Beagle_LogInfoM(
+    ioSystem.getLogger(),
+    "individual", "Beagle::Individual",
+    string("Read from file \"")+inFileName+string("\" the following individual: ")+
+    serialize()
+  );
+
+  return true;
+  Beagle_StackTraceEndM("bool Individual::readFromFile(string inFileName, System& ioSystem)");
 }
 
 
 /*!
  *  \brief Read an individual from an XML node.
- *  \param inNode XML node to read the individual from.
+ *  \param inIter XML iterator to read the individual from.
  *  \param ioContext Evolutionary context to use to read the individual.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Individual::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
+void Individual::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Individual"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Individual> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Individual"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 
   size_type lSize=0;
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Genotype")) ++lSize;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Genotype")) ++lSize;
   }
-  if((getTypeAlloc()==NULL) && (lSize > size())) {
+  if((getTypeAlloc()==NULL) && (lSize>size())) {
     std::ostringstream lMessageOSS;
     lMessageOSS << "Individual size (" << lSize << ") is bigger than the actual size (";
     lMessageOSS << size() << "), and there is no type allocator for resizing!";
-    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lMessageOSS.str().c_str());
   }
   resize(lSize);
 
   unsigned int lOldGenoIndex = ioContext.getGenotypeIndex();
   Genotype::Handle lOldGenoHandle = ioContext.getGenotypeHandle();
   size_type lIdx = 0;
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Fitness") {
-        std::string lValidity = lChild->getTagAttribute("valid");
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      if(lChild->getValue() == "Fitness") {
+        string lValidity = lChild->getAttribute("valid").c_str();
         if(lValidity != "no") {
           Beagle_NonNullPointerAssertM(mFitness);
           mFitness->read(lChild);
         }
         else if(mFitness != NULL) mFitness->setInvalid();
       }
-      else if(lChild->getTagName() == "Genotype") {
+      else if(lChild->getValue() == "Genotype") {
         Beagle_NonNullPointerAssertM((*this)[lIdx]);
         ioContext.setGenotypeHandle((*this)[lIdx]);
         ioContext.setGenotypeIndex(lIdx);
@@ -262,27 +325,31 @@ void Individual::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
   }
   ioContext.setGenotypeHandle(lOldGenoHandle);
   ioContext.setGenotypeIndex(lOldGenoIndex);
-}  
+  Beagle_StackTraceEndM("void Individual::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)");
+}
 
 
 /*!
  *  \brief Write an individual into a XML streamer.
  *  \param ioStreamer XML streamer to write the individual into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Individual::write(XMLStreamer& ioStreamer) const
+void Individual::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Individual");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Individual", inIndent);
   ioStreamer.insertAttribute("size", uint2str(size()));
   if((mFitness==NULL) || (mFitness->isValid()==false)) {
-    ioStreamer.openTag("Fitness");
+    ioStreamer.openTag("Fitness", false);
     ioStreamer.insertAttribute("valid", "no");
     ioStreamer.closeTag();
   }
-  else mFitness->write(ioStreamer);
+  else mFitness->write(ioStreamer, inIndent);
   for(size_type i=0; i<size(); ++i) {
     Beagle_NonNullPointerAssertM((*this)[i]);
-    (*this)[i]->write(ioStreamer);
+    (*this)[i]->write(ioStreamer, false);
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Individual::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class ContainerAllocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_ContainerAllocator_hpp
@@ -89,7 +89,9 @@ public:
    */
   inline const Object::Alloc::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mContainerTypeAlloc;
+    Beagle_StackTraceEndM("const Object::Alloc::Handle ContainerAllocator::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -98,7 +100,9 @@ public:
    */
   inline Object::Alloc::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mContainerTypeAlloc;
+    Beagle_StackTraceEndM("Object::Alloc::Handle ContainerAllocator::getContainerTypeAlloc()");
   }
 
   /*!
@@ -107,10 +111,13 @@ public:
    */
   inline void setContainerTypeAlloc(Object::Alloc::Handle inContainerTypeAlloc)
   {
+    Beagle_StackTraceBeginM();
     mContainerTypeAlloc = inContainerTypeAlloc;
+    Beagle_StackTraceEndM("void ContainerAllocator::setContainerTypeAlloc(Object::Alloc::Handle inContainerTypeAlloc)");
   }
 
 protected:
+
   Object::Alloc::Handle mContainerTypeAlloc;  //!< Container type allocator handle.
 
 };

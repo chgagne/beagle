@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::Cos.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -48,44 +48,42 @@ using namespace Beagle;
  *  \brief Construct a new cosinus primitive.
  *  \param inName Name of the cosinus primitive.
  */
-GP::Cos::Cos(std::string inName) :
+GP::Cos::Cos(Beagle::string inName) :
   Beagle::GP::Primitive(1, inName)
 { }
 
 
-/*!
- *  \brief Return the Double tag needed as input for the primitive Cos.
- *  \param inN Index of the argument to get the tag.
- *  \return String tagging the data type Double.
- *  \throw AssertException If the index inN given is not 0.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
- */
-std::string GP::Cos::getArgType(unsigned int inN) const
-{
 #ifdef BEAGLE_HAVE_RTTI
-  Beagle_AssertM(inN < 1);
-  return typeid(Double).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Cos");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+
+/*!
+ *  \brief  Return the tag of the type of data needed as input for the primitive Cos.
+ *  \param  inN Index of the argument to get the type tag.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type needed.
+ *  \throw  AssertException If the index inN given is greater than 0.
+ */
+const std::type_info* Beagle::GP::Cos::getArgType(unsigned int inN, GP::Context& ioContext) const
+{
+  Beagle_StackTraceBeginM();
+  Beagle_AssertM(inN<1);
+  return &typeid(Double);
+  Beagle_StackTraceEndM("const std::type_info* GP::Cos::getArgType(unsigned int inN, GP::Context& ioContext) const");
 }
 
 
 /*!
- *  \brief Return the string tagging the Double type returned but the primitive Cos.
- *  \return String tagging the Double type returned.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief  Return the tag of the type of data return by primitive Cos.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type returned.
  */
-std::string Beagle::GP::Cos::getReturnType() const
+const std::type_info* Beagle::GP::Cos::getReturnType(GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
-  return typeid(Double).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Cos");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  Beagle_StackTraceBeginM();
+  return &typeid(Double);
+  Beagle_StackTraceEndM("const std::type_info* GP::Cos::getReturnType(GP::Context& ioContext) const");
 }
+
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!
@@ -95,8 +93,10 @@ std::string Beagle::GP::Cos::getReturnType() const
  */
 void GP::Cos::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Double& lResult = castObjectT<Double&>(outResult);
   get1stArgument(lResult, ioContext);
   lResult = cos(lResult);
+  Beagle_StackTraceEndM("void GP::Cos::execute(GP::Datum& outResult, GP::Context& ioContext)");
 }
 

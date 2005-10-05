@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -27,11 +27,11 @@
 /*!
  *  \file   beagle/GP/src/MutationSwapSubtreeConstrainedOp.cpp
  *  \brief  Source code of class GP::MutationSwapSubtreeConstrainedOp.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
+ *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -48,9 +48,10 @@ using namespace Beagle;
  *  \param inDistribPbName Swap mutation distribution probability parameter name.
  *  \param inName Name of the operator.
  */
-GP::MutationSwapSubtreeConstrainedOp::MutationSwapSubtreeConstrainedOp(std::string inMutationPbName,
-                                                                       std::string inDistribPbName,
-                                                                       std::string inName) :
+GP::MutationSwapSubtreeConstrainedOp::MutationSwapSubtreeConstrainedOp(
+    Beagle::string inMutationPbName,
+    Beagle::string inDistribPbName,
+    Beagle::string inName) :
   MutationSwapSubtreeOp(inMutationPbName, inDistribPbName, inName)
 { }
 
@@ -62,6 +63,7 @@ GP::MutationSwapSubtreeConstrainedOp::MutationSwapSubtreeConstrainedOp(std::stri
  */
 bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   // Initial parameters checks.
   Beagle_AssertM(ioIndividual.size() > 0);
   Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue()>0, "gp.try", ">0");
@@ -86,16 +88,16 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
   Beagle_LogDebugM(
     lContext1.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationSwapSubtreeConstrainedOp",
-    std::string("Individual tried for constrained swap subtree mutation (before): ")+
+    string("Individual tried for constrained swap subtree mutation (before): ")+
     lGPIndiv.serialize()
   );
-  
+
   // Mutation loop. Try the given number of attempts to mutation the individual.
   for(unsigned int lAttempt=0; lAttempt < mNumberAttempts->getWrappedValue(); lAttempt++) {
 
     // Choose a node of the individual to mutate.
     unsigned int lNode1 = lContext1.getSystem().getRandomizer().rollInteger(0, lGPIndiv.size()-1);
-      
+
     // Get the tree in which the choosen node is. Change the global node index to the tree's index.
     unsigned int lChoosenTree = 0;
     for(; lChoosenTree<lGPIndiv.size(); ++lChoosenTree) {
@@ -112,15 +114,15 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
     Beagle_LogVerboseM(
       lContext1.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationSwapSubtreeConstrainedOp",
-      std::string("Trying a constrained swap subtree mutation of the ")+uint2ordinal(lChoosenTree+1)+
-      std::string(" tree")
+      string("Trying a constrained swap subtree mutation of the ")+uint2ordinal(lChoosenTree+1)+
+      string(" tree")
     );
-    
+
     // Make two clones of the choosen tree.
     GP::Tree::Alloc& lTreeAlloc  = castObjectT<GP::Tree::Alloc&>(*lGPIndiv.getTypeAlloc());
     GP::Tree::Handle lTreeClone1 = castHandleT<GP::Tree>(lTreeAlloc.clone(*lGPIndiv[lChoosenTree]));
     GP::Tree::Handle lTreeClone2 = castHandleT<GP::Tree>(lTreeAlloc.clone(*lGPIndiv[lChoosenTree]));
-    
+
     // Now we decide whether the swap subtree mutation is internal or external.
     bool lMutationType = lContext1.getSystem().getRandomizer().rollUniform(0.0, 1.0) < lDistrProba;
 
@@ -133,10 +135,10 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
       if(lTreeClone1->size()==2) continue;   // Cannot do anything here with the tree.
       lMutationType = true;
     }
-    
+
     // lMutationType is true -> internal mutation
     if(lMutationType)  {
-      
+
       // If the selected node is a terminal, or a branch with a subtree made only of terminals,
       // choose another node in the same tree.
       while((*lTreeClone1)[lNode1].mSubTreeSize ==
@@ -168,7 +170,7 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
       // New value of lNode1 and lNode2 for the third exchange.
       unsigned int lNode2Exch3 = lNode1 + lN3OffN2 + lN2OffN1;
       unsigned int lNode3Exch3 = lNode2;
-      
+
       // First exchange.
       lTreeClone1->setContextToNode(lNode1, lContext1);
       lTreeClone2->setContextToNode(lNode2, *lContextHdl2);
@@ -179,7 +181,7 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
       lTreeClone1->setContextToNode(lNode3Exch2, lContext1);
       lTreeClone2->setContextToNode(lNode1Exch2, *lContextHdl2);
       exchangeSubTrees(*lTreeClone1, lNode3Exch2, lContext1,
-                       *lTreeClone2, lNode1Exch2, *lContextHdl2);              
+                       *lTreeClone2, lNode1Exch2, *lContextHdl2);
 
       // Third exchange.
       lTreeClone1->setContextToNode(lNode2Exch3, lContext1);
@@ -196,7 +198,7 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
         );
         continue;
       }
-                       
+
       // As we are using topologically contrained tree, valid the new tree. If it is not valid,
       // do a new mutation attempt.
       lContext1.setGenotypeHandle(lTreeClone1);
@@ -219,9 +221,9 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
           "Constrained GP swap subtree mutation invalid"
         );
         continue;
-      }              
+      }
     }
-    
+
     // lMutationType is false -> external mutation
     else {
 
@@ -236,27 +238,27 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
       if(lNode1 < lMinNodeIndex)
         lNode1 = lContext1.getSystem().getRandomizer().rollInteger(lMinNodeIndex,
                                                                    lTreeClone1->size()-1);
-    
+
       // Choosing second swap subtree mutation point.
-      std::vector<unsigned int> lValidN2;
+      std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> > lValidN2;
       for(unsigned int i=lMinNodeIndex; i<lTreeClone1->size(); ++i) {
         if((i>=lNode1) && (i<lNode1+(*lTreeClone1)[lNode1].mSubTreeSize)) continue;
         else if((lNode1>=i) && (lNode1<(i+(*lTreeClone1)[i].mSubTreeSize))) continue;
         else lValidN2.push_back(i);
       }
       unsigned int lNode2 =
-        lValidN2[lContext1.getSystem().getRandomizer().rollInteger(0, lValidN2.size()-1)];       
-        
+        lValidN2[lContext1.getSystem().getRandomizer().rollInteger(0, lValidN2.size()-1)];
+
       Beagle_LogVerboseM(
         lContext1.getSystem().getLogger(),
         "mutation", "Beagle::GP::MutationSwapSubtreeConstrainedOp",
-        std::string("Trying an external constrained swap subtree mutation of the ")+
-        uint2ordinal(lNode1+1)+std::string(" node with the subtree to the ")+uint2ordinal(lNode2+1)+
-        std::string(" node")
+        string("Trying an external constrained swap subtree mutation of the ")+
+        uint2ordinal(lNode1+1)+string(" node with the subtree to the ")+uint2ordinal(lNode2+1)+
+        string(" node")
       );
 
       // Ok, now we can exchange the subtrees.
-      
+
       // New value of lNode1 and lNode2 for the second exchange.
       unsigned int lNode1Exch2 = lNode1;
       unsigned int lNode2Exch2 = lNode2;
@@ -268,18 +270,18 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
         lNode1Exch2 += (*lTreeClone1)[lNode1].mSubTreeSize;
         lNode1Exch2 -= (*lTreeClone1)[lNode2].mSubTreeSize;
       }
-      
+
       // First exchange.
       lTreeClone1->setContextToNode(lNode1, lContext1);
       lTreeClone2->setContextToNode(lNode2, *lContextHdl2);
       exchangeSubTrees(*lTreeClone1, lNode1, lContext1,
                        *lTreeClone2, lNode2, *lContextHdl2);
-      
-      // Second exchange.          
+
+      // Second exchange
       lTreeClone1->setContextToNode(lNode2Exch2, lContext1);
       lTreeClone2->setContextToNode(lNode1Exch2, *lContextHdl2);
       exchangeSubTrees(*lTreeClone1, lNode2Exch2, lContext1,
-                       *lTreeClone2, lNode1Exch2, *lContextHdl2);                                   
+                       *lTreeClone2, lNode1Exch2, *lContextHdl2);
 
       // Checking if the tree depth is respected. If not, start again.
       if(lTreeClone1->getTreeDepth() > lMaxTreeDepth) {
@@ -328,7 +330,7 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
     Beagle_LogDebugM(
       lContext1.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationSwapSubtreeConstrainedOp",
-      std::string("Individual after constrained swap subtree mutation: ")+
+      string("Individual after constrained swap subtree mutation: ")+
       lGPIndiv.serialize()
     );
   }
@@ -341,6 +343,7 @@ bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividu
   }
 
   return lMatingDone;
+  Beagle_StackTraceEndM("bool GP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)");
 }
 
 

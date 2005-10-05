@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,20 +28,18 @@
  *  \file   SymGPEvalOp.hpp
  *  \brief  Declaration of the class SymGPEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 
 #ifndef SymGPEvalOp_hpp
 #define SymGPEvalOp_hpp
 
-#include <vector>
-#include "beagle/GA.hpp"
-#include "beagle/GP.hpp"
 #include "beagle/Coev.hpp"
 #include "CoSymEvalOp.hpp"
+#include <vector>
 
 
 /*!
@@ -63,7 +61,7 @@ public:
   typedef Beagle::ContainerT<SymGPEvalOp,Beagle::Coev::EvaluationOp::Bag>
           Bag;
 
-  explicit SymGPEvalOp(std::string inName="SymGPEvalOp");
+  explicit SymGPEvalOp();
 
   virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
                         Beagle::Context::Handle ioContext);

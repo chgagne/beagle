@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of type Bool and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Bool_hpp
@@ -39,6 +39,7 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/ArrayT.hpp"
 
 
 namespace Beagle {
@@ -49,6 +50,13 @@ namespace Beagle {
  */
 typedef WrapperT< bool >
         Bool;
+
+/*!
+ *  \brief Beagle array of the atomic bool type.
+ *  \ingroup Adapt
+ */
+typedef ArrayT< bool >
+        BoolArray;
 
 }
 
@@ -63,7 +71,9 @@ typedef WrapperT< bool >
  */
 inline bool operator==(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return inLeftBool.isEqual(inRightBool);
+  Beagle_StackTraceEndM("bool operator==(const Bool& inLeftBool, const Bool& inRightBool)");
 }
 
 
@@ -77,7 +87,9 @@ inline bool operator==(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRig
  */
 inline bool operator!=(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftBool.isEqual(inRightBool) == false);
+  Beagle_StackTraceEndM("bool operator!=(const Bool& inLeftBool, const Bool& inRightBool)");
 }
 
 
@@ -89,7 +101,9 @@ inline bool operator!=(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRig
 inline
 Beagle::Bool operator!(const Beagle::Bool& inBool)
 {
+  Beagle_StackTraceBeginM();
   return !(inBool.getWrappedValue());
+  Beagle_StackTraceEndM("Bool operator!(const Bool& inBool)");
 }
 
 
@@ -102,7 +116,9 @@ Beagle::Bool operator!(const Beagle::Bool& inBool)
 inline
 bool operator==(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return inLeftBool.getWrappedValue() == inRightBool;
+  Beagle_StackTraceEndM("bool operator==(const Bool& inLeftBool, bool inRightBool)");
 }
 
 
@@ -115,7 +131,9 @@ bool operator==(const Beagle::Bool& inLeftBool, bool inRightBool)
 inline
 bool operator!=(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return inLeftBool.getWrappedValue() != inRightBool;
+  Beagle_StackTraceEndM("bool operator!=(const Bool& inLeftBool, bool inRightBool)");
 }
 
 
@@ -129,7 +147,9 @@ inline
 Beagle::Bool operator&&(const Beagle::Bool& inLeftBool,
                         const Beagle::Bool& inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return inLeftBool.getWrappedValue() && inRightBool.getWrappedValue();
+  Beagle_StackTraceEndM("Bool operator&&(const Bool& inLeftBool, const Bool& inRightBool)");
 }
 
 
@@ -142,7 +162,9 @@ Beagle::Bool operator&&(const Beagle::Bool& inLeftBool,
 inline
 Beagle::Bool operator&&(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return inLeftBool.getWrappedValue() && inRightBool;
+  Beagle_StackTraceEndM("Bool operator&&(const Bool& inLeftBool, bool inRightBool)");
 }
 
 
@@ -156,7 +178,9 @@ inline
 Beagle::Bool operator||(const Beagle::Bool& inLeftBool,
                         const Beagle::Bool& inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return inLeftBool.getWrappedValue() || inRightBool.getWrappedValue();
+  Beagle_StackTraceEndM("Bool operator||(const Bool& inLeftBool, const Bool& inRightBool)");
 }
 
 
@@ -169,7 +193,9 @@ Beagle::Bool operator||(const Beagle::Bool& inLeftBool,
 inline
 Beagle::Bool operator||(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
+  Beagle_StackTraceBeginM();
   return inLeftBool.getWrappedValue() || inRightBool;
+  Beagle_StackTraceEndM("Bool operator||(const Bool& inLeftBool, bool inRightBool)");
 }
 
 

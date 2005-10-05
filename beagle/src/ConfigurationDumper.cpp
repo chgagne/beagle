@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class ConfigurationDumper.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/07/01 23:59:01 $
+ *  $Revision: 1.15 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -49,7 +49,9 @@ using namespace Beagle;
  *  \param inEvolver Reference to the associated evolver.
  *  \param inName File name value.
  */
-ConfigurationDumper::ConfigurationDumper(System& inSystem, Evolver& inEvolver, std::string inName) :
+ConfigurationDumper::ConfigurationDumper(System& inSystem, 
+										 Evolver& inEvolver,
+										 Beagle::string inName) :
   String(inName),
   mSystem(inSystem),
   mEvolver(inEvolver)
@@ -58,17 +60,18 @@ ConfigurationDumper::ConfigurationDumper(System& inSystem, Evolver& inEvolver, s
 
 /*!
  *  \brief Read the file name and then dump the configuration in it.
- *  \param inNode XML node to read the file name from.
+ *  \param inIter XML iterator to read the file name from.
  */
-void ConfigurationDumper::read(XMLNode::Handle& inNode)
+void ConfigurationDumper::read(PACC::XML::ConstIterator inIter)
 {
-  if(inNode == NULL) return;
-  if(inNode->getType() != XMLNode::eString)
-    throw Beagle_IOExceptionNodeM(*inNode, "not a string with a filename");
-  getWrappedValue() = inNode->getValue();
+  Beagle_StackTraceBeginM();
+  if(!inIter) return;
+  if(inIter->getType() != PACC::XML::eString)
+    throw Beagle_IOExceptionNodeM(*inIter, "not a string with a filename");
+  getWrappedValue() = inIter->getValue().c_str();
   if(getWrappedValue().empty()) return;
 
-  std::string lFilenameBak = getWrappedValue() + "~";
+  string lFilenameBak = getWrappedValue() + "~";
   std::remove(lFilenameBak.c_str());
   std::rename(getWrappedValue().c_str(), lFilenameBak.c_str());
   mSystem.getRegister().deleteEntry("ec.conf.dump");
@@ -76,19 +79,20 @@ void ConfigurationDumper::read(XMLNode::Handle& inNode)
   std::ofstream lOFStream(getWrappedValue().c_str());
   std::cerr << "A typical configuration file named \"";
   std::cerr << getWrappedValue() << "\" is created." << std::endl << std::flush;
-  XMLStreamer lStreamer(lOFStream);
+  PACC::XML::Streamer lStreamer(lOFStream);
   lStreamer.insertHeader();
   lStreamer.openTag("Beagle");
   lStreamer.insertAttribute("version", BEAGLE_VERSION);
-  lStreamer.insertSpecialTag("!-- Created by a configuration dump --");
-  lStreamer.insertSpecialTag("!-- Evolver: configuration of the algorithm --");
+  lStreamer.insertComment("Created by a configuration dump");
+  lStreamer.insertComment("Evolver: configuration of the algorithm");
   mEvolver.write(lStreamer);
-  lStreamer.insertSpecialTag("!-- Register: parameters of the evolution --");
-  mSystem.getRegister().write(lStreamer);
+  lStreamer.insertComment("System: setting of the evolution");
+  mSystem.write(lStreamer);
   lStreamer.closeTag();
-  lOFStream << std::flush;
+  lOFStream << std::endl;
   lOFStream.close();
   std::cerr << "Exiting..." << std::endl << std::flush;
   exit(0);
+  Beagle_StackTraceEndM("void ConfigurationDumper::read(PACC::XML::ConstIterator inIter)");
 }
 

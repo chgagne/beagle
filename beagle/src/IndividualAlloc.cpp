@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class IndividualAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -66,6 +66,7 @@ IndividualAlloc::IndividualAlloc(Genotype::Alloc::Handle inGenotypeAlloc,
  */
 Object* IndividualAlloc::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   Individual* lIndividual =
     new Individual(castHandleT<Genotype::Alloc>(mContainerTypeAlloc), mFitnessAlloc);
@@ -74,6 +75,7 @@ Object* IndividualAlloc::allocate() const
 #else // BEAGLE_NDEBUG
   return new Individual(castHandleT<Genotype::Alloc>(mContainerTypeAlloc), mFitnessAlloc);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* IndividualAlloc::allocate() const");
 }
 
 
@@ -86,6 +88,7 @@ Object* IndividualAlloc::allocate() const
  */
 Object* IndividualAlloc::clone(const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
   Individual* lIndividual = new Individual(lOrigIndiv);
@@ -95,6 +98,7 @@ Object* IndividualAlloc::clone(const Object& inOrigObj) const
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
   return new Individual(lOrigIndiv);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* IndividualAlloc::clone(const Object& inOrigObj) const");
 }
 
 
@@ -107,6 +111,7 @@ Object* IndividualAlloc::clone(const Object& inOrigObj) const
  */
 Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   Individual* lIndividual =
@@ -121,6 +126,7 @@ Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const
   lIndividual->copyData(lOrigIndiv);
   return lIndividual;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const");
 }
 
 
@@ -132,9 +138,11 @@ Container* IndividualAlloc::cloneData(const Container& inOrigContainer) const
  */
 void IndividualAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   Individual& lCopyIndiv = castObjectT<Individual&>(outCopyObj);
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigObj);
   lCopyIndiv = lOrigIndiv;
+  Beagle_StackTraceEndM("void IndividualAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 
@@ -146,8 +154,10 @@ void IndividualAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
  */
 void IndividualAlloc::copyData(Container& outCopyContainer, const Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
   Individual& lCopyIndiv = castObjectT<Individual&>(outCopyContainer);
   const Individual& lOrigIndiv = castObjectT<const Individual&>(inOrigContainer);
   lCopyIndiv.copyData(lOrigIndiv);
+  Beagle_StackTraceEndM("void IndividualAlloc::copyData(Container& outCopyContainer, const Container& inOrigContainer) const");
 }
 

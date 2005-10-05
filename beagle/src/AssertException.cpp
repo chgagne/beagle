@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of class AssertException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,9 +44,9 @@ using namespace Beagle;
  *  \param inFileName   File name where the exception is detected.
  *  \param inLineNumber Line number in the file where the exception is detected.
  */
-AssertException::AssertException(std::string  inMessage,
-                                 std::string  inFileName,
-                                 unsigned int inLineNumber) :
+AssertException::AssertException(Beagle::string inMessage,
+                                 Beagle::string inFileName,
+                                 unsigned int   inLineNumber) :
   TargetedException(inMessage,inFileName,inLineNumber)
 { }
 

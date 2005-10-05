@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:56 $
  */
 
 #include "beagle/GP.hpp"
@@ -42,10 +42,9 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new symbolic regression evaluation operator.
- *  \param inName Name of the evaluation operator.
  */
-SymbRegEvalOp::SymbRegEvalOp(std::string inName) :
-  GP::EvaluationOp(inName),
+SymbRegEvalOp::SymbRegEvalOp() :
+  GP::EvaluationOp("SymbRegEvalOp"),
   mX(0),
   mY(0)
 { }

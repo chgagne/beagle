@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,8 +44,8 @@ using namespace Beagle;
  *  \brief Construct a new operator.
  *  \param inName Name of the operator.
  */
-Operator::Operator(std::string inName) :
-  mName(inName),
+Operator::Operator(Beagle::string inName) :
+  NamedObject(inName),
   mInitialized(false),
   mPostInitialized(false)
 { }
@@ -55,44 +55,53 @@ Operator::Operator(std::string inName) :
  *  \brief Give a reference to the current operator.
  *  \return Handle to the refered operator.
  */
-PointerT<Operator,Object::Handle> Operator::giveReference()
+PointerT<Operator,NamedObject::Handle> Operator::giveReference()
 {
+  Beagle_StackTraceBeginM();
   return Operator::Handle(this);
+  Beagle_StackTraceEndM("PointerT<Operator,NamedObject::Handle> Operator::giveReference()");
 }
 
 
 /*!
  *  \brief Reading a operator with method read is undefined. Use readWithMap instead.
  */
-void Operator::read(XMLNode::Handle&)
+void Operator::read(PACC::XML::ConstIterator inIter)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","Operator");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Operator",getName());
+  Beagle_StackTraceEndM("void Operator::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
- *  \brief Read an operator from an input stream.
- *  \param inNode XML node from which the operator is read.
+ *  \brief Read an operator from a XML subtree.
+ *  \param inIter XML iterator from which the operator is read.
  *  \param inOpMap Operator map to use to read operator.
  *  \throw IOException If a reading error occurs.
  */
-void Operator::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void Operator::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != mName)) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
-    lOSS << "tag <" << mName << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    lOSS << "tag <" << getName() << "> expected!" << std::flush;
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
+  Beagle_StackTraceEndM("void Operator::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
- *  \brief Write an operator into an output stream.
- *  \param ioStreamer Output stream in which the operator is written.
+ *  \brief Write an operator into an XML stream.
+ *  \param ioStreamer XML stream in which the operator is written.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Operator::write(XMLStreamer& ioStreamer) const
+void Operator::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(mName);
-  ioStreamer.closeTag(false);
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Operator::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

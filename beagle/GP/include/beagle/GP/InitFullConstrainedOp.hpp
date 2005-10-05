@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::InitFullConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_InitFullConstrainedOp_hpp
@@ -76,16 +76,18 @@ public:
   typedef ContainerT<InitFullConstrainedOp,InitFullOp::Bag>
           Bag;
 
-  explicit InitFullConstrainedOp(std::string inReproProbaName="ec.repro.prob",
-                                 std::string inName="GP-InitFullConstrainedOp");
+  explicit InitFullConstrainedOp(string inReproProbaName="ec.repro.prob",
+                                 string inName="GP-InitFullConstrainedOp");
   virtual ~InitFullConstrainedOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
-  virtual void initTreeFull(GP::Tree& outTree,
-                            unsigned int inTreeDepth,
-                            GP::Context& ioContext) const;
+  virtual unsigned int initTree(GP::Tree& outTree,
+                                unsigned int inMinDepth,
+                                unsigned int inMaxDepth,
+                                GP::Context& ioContext) const;
 
 protected:
+
   unsigned int initConstrainedSubTreeFull(GP::Tree& ioTree,
                                           unsigned int inSubTreeDepth,
                                           GP::Context& ioContext) const;

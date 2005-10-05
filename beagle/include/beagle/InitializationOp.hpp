@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/04 16:58:23 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -46,7 +46,7 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/BreederOp.hpp"
-#include "beagle/IntegerVector.hpp"
+#include "beagle/UInt.hpp"
 #include "beagle/String.hpp"
 #include "beagle/Individual.hpp"
 
@@ -74,8 +74,8 @@ public:
   typedef ContainerT<InitializationOp,BreederOp::Bag>
           Bag;
 
-  explicit InitializationOp(std::string inReproProbaName="ec.repro.prob",
-                            std::string inName="InitializationOp");
+  explicit InitializationOp(string inReproProbaName="ec.repro.prob",
+                            string inName="InitializationOp");
   virtual ~InitializationOp() { }
 
   /*!
@@ -84,24 +84,24 @@ public:
    *  \param ioContext Evolution context.
    */
   virtual void initIndividual(Individual& outIndividual, Context& ioContext) = 0;
-  
+
   virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
                                    BreederNode::Handle inChild,
                                    Context& ioContext);
   virtual float        getBreedingProba(BreederNode::Handle inChild);
   virtual void         initialize(System& ioSystem);
   virtual void         operate(Deme& ioDeme, Context& ioContext);
-  virtual unsigned int readSeeds(std::string inFileName, Deme& ioDeme, Context& ioContext);
-  virtual void         readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void         writeContent(XMLStreamer& ioStreamer) const;
+  virtual unsigned int readSeeds(string inFileName, Deme& ioDeme, Context& ioContext);
+  virtual void         readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void         writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
-  
 protected:
-  Float::Handle         mReproductionProba;    //!< Reproduction probability.
-  std::string           mReproProbaName;       //!< Reproduction probability name.
-  IntegerVector::Handle mPopSize;              //!< Population size for the evolution.
-  String::Handle        mSeedsFile;            //!< File to use to seed population.
-  
+
+  Float::Handle     mReproductionProba;    //!< Reproduction probability.
+  string       mReproProbaName;       //!< Reproduction probability name.
+  UIntArray::Handle mPopSize;              //!< Population size for the evolution.
+  String::Handle    mSeedsFile;            //!< File to use to seed population.
+
 };
 
 }

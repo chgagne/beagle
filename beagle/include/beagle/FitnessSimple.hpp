@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_FitnessSimple_hpp
@@ -73,9 +73,9 @@ public:
 
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(XMLNode::Handle& inNode);
+  virtual void read(PACC::XML::ConstIterator inIter);
   virtual void setValue(float inFitness);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
    *  \brief Return fitness value.
@@ -83,9 +83,11 @@ public:
    */
   inline float getValue() const
   {
+    Beagle_StackTraceBeginM();
     return mFitness;
+    Beagle_StackTraceEndM("float FitnessSimple::getValue() const");
   }
-  
+
 protected:
   float mFitness;  //!< Unique measure of the fitness.
 

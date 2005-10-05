@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -48,7 +48,7 @@ using namespace Beagle;
  *  \param inMax Maximum measure.
  *  \param inMin Minimum measure.
  */
-Measure::Measure(std::string inId, double inAvg, double inStd, double inMax, double inMin) :
+Measure::Measure(Beagle::string inId, double inAvg, double inStd, double inMax, double inMin) :
   mId(inId),
   mAvg(inAvg),
   mStd(inStd),
@@ -64,10 +64,10 @@ Measure::Measure(std::string inId, double inAvg, double inStd, double inMax, dou
  *  \param inPopSize Population size associated to the statistics.
  *  \param inValid If the stats are valid or not.
  */
-Stats::Stats(std::string  inId,
-             unsigned int inGeneration,
-             unsigned int inPopSize,
-             bool         inValid) :
+Stats::Stats(Beagle::string  inId,
+             unsigned int    inGeneration,
+             unsigned int    inPopSize,
+             bool            inValid) :
   mId(inId),
   mGeneration(inGeneration),
   mPopSize(inPopSize),
@@ -76,89 +76,86 @@ Stats::Stats(std::string  inId,
 
 
 /*!
- *  \brief Read stats from a Beagle XML node.
- *  \param inNode XML node to read the stats from.
+ *  \brief Read stats from a XML subtree.
+ *  \param inIter XML iterator to read the stats from.
  */
-void Stats::read(XMLNode::Handle& inNode)
+void Stats::read(PACC::XML::ConstIterator inIter)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Stats"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Stats> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Stats"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Stats> expected!");
 
-  std::string lValid = inNode->getTagAttribute("valid");
+  string lValid = inIter->getAttribute("valid").c_str();
   if(lValid.empty() || (lValid == "yes")) {
     mValid = true;
-        
-    mId = inNode->getTagAttribute("id");
-  
-    std::string lGenerationStr = inNode->getTagAttribute("generation");
+    mId = inIter->getAttribute("id").c_str();
+
+    string lGenerationStr = inIter->getAttribute("generation").c_str();
     if(lGenerationStr.empty() == false) mGeneration = str2uint(lGenerationStr);
     else mGeneration = 0;
 
-    std::string lPopSizeStr = inNode->getTagAttribute("popsize");
+    string lPopSizeStr = inIter->getAttribute("popsize").c_str();
     if(lPopSizeStr.empty() == false) mPopSize = str2uint(lPopSizeStr);
     else mPopSize = 0;
-  
+
     size_type lSize=0;
-    for(XMLNode::Handle lChild=inNode->getFirstChild();
-        lChild != NULL; lChild=lChild->getNextSibling()) {
-      if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Measure")) ++lSize;
+    for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+      if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Measure")) ++lSize;
     }
 
     resize(lSize);
     mItemMap.clear();
-      
+
     size_type lIndexMeasure=0;
-    for(XMLNode::Handle lChild=inNode->getFirstChild();
-        lChild != NULL; lChild=lChild->getNextSibling()) {
-      if(lChild->getType() == XMLNode::eTag) {
-        if(lChild->getTagName() == "Item") {
-          std::string lKey = lChild->getTagAttribute("key");
+    for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+      if(lChild->getType() == PACC::XML::eData) {
+        if(lChild->getValue() == "Item") {
+          string lKey = lChild->getAttribute("key").c_str();
           if(lKey.empty()) {
             std::ostringstream lOSS;
             lOSS << "expected a key attribute while reading a statistics item!";
-            throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+            throw Beagle_IOExceptionNodeM(*lChild, lOSS.str().c_str());
           }
-          XMLNode::Handle lChild2 = lChild->getFirstChild();
-          if(lChild2==NULL) {
+          PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+          if(!lChild2) {
             std::ostringstream lOSS;
             lOSS << "expected an item value while reading a statistics item!";
-            throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+            throw Beagle_IOExceptionNodeM(*lChild, lOSS.str().c_str());
           }
-          if(lChild2->getType() != XMLNode::eString) {
+          if(lChild2->getType() != PACC::XML::eString) {
             std::ostringstream lOSS;
             lOSS << "expected an item value while reading a statistics item!";
-            throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
+            throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str().c_str());
           }
-          mItemMap[lKey] = str2dbl(lChild2->getValue());
+          mItemMap[lKey] = str2dbl(lChild2->getValue().c_str());
         }
-        else if(lChild->getTagName() == "Measure") {
-          (*this)[lIndexMeasure].mId  = lChild->getTagAttribute("id");
+        else if(lChild->getValue() == "Measure") {
+          (*this)[lIndexMeasure].mId  = lChild->getAttribute("id").c_str();
           (*this)[lIndexMeasure].mAvg = 0.0;
           (*this)[lIndexMeasure].mStd = 0.0;
           (*this)[lIndexMeasure].mMax = 0.0;
           (*this)[lIndexMeasure].mMin = 0.0;
-          for(XMLNode::Handle lChild2=lChild->getFirstChild();
-              lChild2!=NULL; lChild2=lChild2->getNextSibling()) {
-            if(lChild2->getType() == XMLNode::eTag) {
-              if(lChild2->getTagName() == "Avg") {
-                XMLNode::Handle lChild3 = lChild2->getFirstChild();
-                if(lChild3->getType() != XMLNode::eString) continue;
-                else (*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
+          for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+            if(lChild2->getType() == PACC::XML::eData) {
+              if(lChild2->getValue() == "Avg") {
+                PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != PACC::XML::eString) continue;
+                else (*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue().c_str());
               }
-              else if(lChild2->getTagName() == "Std") {
-                XMLNode::Handle lChild3 = lChild2->getFirstChild();
-                if(lChild3->getType() != XMLNode::eString) continue;
-                else (*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
+              else if(lChild2->getValue() == "Std") {
+                PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != PACC::XML::eString) continue;
+                else (*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue().c_str());
               }
-              else if(lChild2->getTagName() == "Max") {
-                XMLNode::Handle lChild3 = lChild2->getFirstChild();
-                if(lChild3->getType() != XMLNode::eString) continue;
-                else (*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
+              else if(lChild2->getValue() == "Max") {
+                PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != PACC::XML::eString) continue;
+                else (*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue().c_str());
               }
-              else if(lChild2->getTagName() == "Min") {
-                XMLNode::Handle lChild3 = lChild2->getFirstChild();
-                if(lChild3->getType() != XMLNode::eString) continue;
-                else (*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());
+              else if(lChild2->getValue() == "Min") {
+                PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+                if(lChild3->getType() != PACC::XML::eString) continue;
+                else (*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue().c_str());
               }
             }
           }
@@ -168,39 +165,50 @@ void Stats::read(XMLNode::Handle& inNode)
     }
   }
   else if(lValid == "no") mValid = false;
-  else throw Beagle_IOExceptionNodeM((*inNode), "bad stats validity value!");
+  else throw Beagle_IOExceptionNodeM((*inIter), "bad stats validity value!");
+  Beagle_StackTraceEndM("void Stats::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
  *  \brief Write a stats into a XML streamer.
  *  \param ioStreamer XML streamer used to write the stats into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Stats::write(XMLStreamer& ioStreamer) const
+void Stats::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Stats");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Stats", inIndent);
   if(mValid) {
     if(mId.empty() == false) ioStreamer.insertAttribute("id", mId);
     ioStreamer.insertAttribute("generation", uint2str(mGeneration));
     ioStreamer.insertAttribute("popsize", uint2str(mPopSize));
-    for(std::map<std::string,double>::const_iterator lIter=mItemMap.begin();
-        lIter!=mItemMap.end(); ++lIter) {
-      ioStreamer.openTag("Item");
+    for(ItemMap::const_iterator lIter=mItemMap.begin(); lIter!=mItemMap.end(); ++lIter) {
+      ioStreamer.openTag("Item", false);
       ioStreamer.insertAttribute("key", lIter->first);
-      ioStreamer.insertFloat(lIter->second);
-      ioStreamer.closeTag(false);
+      ioStreamer.insertStringContent(dbl2str(lIter->second).c_str());
+      ioStreamer.closeTag();
     }
     for(size_type i=0; i<size(); ++i) {
-      ioStreamer.openTag("Measure");
+      ioStreamer.openTag("Measure", inIndent);
       ioStreamer.insertAttribute("id", (*this)[i].mId);
-      ioStreamer.insertFloat((*this)[i].mAvg, "Avg");
-      ioStreamer.insertFloat((*this)[i].mStd, "Std");
-      ioStreamer.insertFloat((*this)[i].mMax, "Max");
-      ioStreamer.insertFloat((*this)[i].mMin, "Min");
+      ioStreamer.openTag("Avg", false);
+      ioStreamer.insertStringContent(dbl2str((*this)[i].mAvg).c_str());
+      ioStreamer.closeTag();
+      ioStreamer.openTag("Std", false);
+      ioStreamer.insertStringContent(dbl2str((*this)[i].mStd).c_str());
+      ioStreamer.closeTag();
+      ioStreamer.openTag("Max", false);
+      ioStreamer.insertStringContent(dbl2str((*this)[i].mMax).c_str());
+      ioStreamer.closeTag();
+      ioStreamer.openTag("Min", false);
+      ioStreamer.insertStringContent(dbl2str((*this)[i].mMin).c_str());
+      ioStreamer.closeTag();
       ioStreamer.closeTag();
     }
   }
   else ioStreamer.insertAttribute("valid", "no");
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Stats::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

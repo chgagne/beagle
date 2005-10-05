@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_HallOfFame_hpp
@@ -100,27 +100,28 @@ public:
   virtual ~HallOfFame() { }
 
           void log(Logger::LogLevel inLogLevel, Context& ioContext) const;
-  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-          void resize(std::vector<HallOfFame::Member>::size_type inNewSize);
-          void resize(std::vector<HallOfFame::Member>::size_type inNewSize,
-                      const HallOfFame::Member& inModel);
-          void sort();         
+  virtual void readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+          void resize(unsigned int inNewSize);
+          void resize(unsigned int inNewSize, const HallOfFame::Member& inModel);
+          void sort();
   virtual bool updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
   virtual bool updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual,
                                     Context& ioContext);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
-  virtual void read(XMLNode::Handle& inNode);           // Undefined for HallOfFame!
+  virtual void read(PACC::XML::ConstIterator inIter);           // Undefined for HallOfFame!
 
   /*!
    *  \brief  Access to a constant reference to the Nth member of the hall-of-fame.
    *  \param  inN Indice of the member to get.
    *  \return Constant reference to the member at the indice N.
    */
-  inline const HallOfFame::Member& operator[](std::vector<HallOfFame::Member>::size_type inN) const
+  inline const HallOfFame::Member& operator[](unsigned int inN) const
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,mMembers.size()-1);
     return mMembers[inN];
+    Beagle_StackTraceEndM("const HallOfFame::Member& HallOfFame::operator[](unsigned int inN) const");
   }
 
   /*!
@@ -128,19 +129,23 @@ public:
    *  \param  inN Indice of the member to get.
    *  \return Reference to the member at the indice N.
    */
-  inline HallOfFame::Member& operator[](std::vector<HallOfFame::Member>::size_type inN)
+  inline HallOfFame::Member& operator[](unsigned int inN)
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,mMembers.size()-1);
     return mMembers[inN];
+    Beagle_StackTraceEndM("HallOfFame::Member& HallOfFame::operator[](unsigned int inN)");
   }
-  
+
   /*!
    *  \brief  Get the allocator of the individuals contained in the hall-of-fame.
    *  \return An handle to the individuals allocator.
    */
   inline const Individual::Alloc::Handle getIndivAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mIndivAllocator;
+    Beagle_StackTraceEndM("const Individual::Alloc::Handle HallOfFame::getIndivAlloc() const");
   }
 
   /*!
@@ -149,7 +154,9 @@ public:
    */
   inline Individual::Alloc::Handle getIndivAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mIndivAllocator;
+    Beagle_StackTraceEndM("Individual::Alloc::Handle HallOfFame::getIndivAlloc()");
   }
 
   /*!
@@ -158,21 +165,27 @@ public:
    */
   inline void setIndivAlloc(Individual::Alloc::Handle inIndivAlloc)
   {
+    Beagle_StackTraceBeginM();
     mIndivAllocator = inIndivAlloc;
+    Beagle_StackTraceEndM("void HallOfFame::setIndivAlloc(Individual::Alloc::Handle inIndivAlloc)");
   }
-  
+
   /*!
    *  \return Number of members in the hall-of-fame.
    */
-  inline std::vector<HallOfFame::Member>::size_type size() const
+  inline unsigned int size() const
   {
+    Beagle_StackTraceBeginM();
     return mMembers.size();
+    Beagle_StackTraceEndM("unsigned int HallOfFame::size() const");
   }
-  
+
 protected:
-  Individual::Alloc::Handle       mIndivAllocator;  //!< Individuals allocator.
-  std::vector<HallOfFame::Member> mMembers;         //!< Vector of members of the hall-of-fame.
-          
+
+  Individual::Alloc::Handle  mIndivAllocator;  //!< Individuals allocator.
+  std::vector< HallOfFame::Member,BEAGLE_STLALLOCATOR<HallOfFame::Member> > 
+                             mMembers;         //!< Vector of members of the hall-of-fame.
+
 };
 
 }

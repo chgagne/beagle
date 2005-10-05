@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class NPGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/26 19:04:57 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -46,7 +46,7 @@ using namespace Beagle;
  *  \brief Build NPGA2 selection operator.
  *  \param inName Name of the NPGA2 operator.
  */
-NPGA2Op::NPGA2Op(std::string inName) :
+NPGA2Op::NPGA2Op(Beagle::string inName) :
   Operator(inName)
 { }
 
@@ -60,10 +60,11 @@ NPGA2Op::NPGA2Op(std::string inName) :
 float NPGA2Op::evalNicheCount(const Individual& inEvalIndividual,
                               const Individual::Bag& inIndividualPool) const
 {
+  Beagle_StackTraceBeginM();
   double lNicheCount = 0.0;
   const FitnessMultiObj::Handle lEvalFitness =
     castHandleT<FitnessMultiObj>(inEvalIndividual.getFitness());
-  std::vector<float> lScalingFactors = lEvalFitness->getScalingFactors();
+  std::vector< float,BEAGLE_STLALLOCATOR<float> > lScalingFactors = lEvalFitness->getScalingFactors();
   for(unsigned int i=0; i<inIndividualPool.size(); ++i) {
     float lDistance = 0.0;
     const FitnessMultiObj::Handle lFitnessIndI =
@@ -79,6 +80,7 @@ float NPGA2Op::evalNicheCount(const Individual& inEvalIndividual,
     }
   }
   return lNicheCount;
+  Beagle_StackTraceEndM("float NPGA2Op::evalNicheCount(const Individual& inEvalIndividual, const Individual::Bag& inIndividualPool) const");
 }
 
 
@@ -88,6 +90,7 @@ float NPGA2Op::evalNicheCount(const Individual& inEvalIndividual,
  */
 void NPGA2Op::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Operator::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ec.npga2.tournsize")) {
@@ -117,6 +120,7 @@ void NPGA2Op::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.npga2.nicheradius", mNicheRadius, lDescription);
   }
+  Beagle_StackTraceEndM("void NPGA2Op::initialize(System& ioSystem)");
 }
 
 
@@ -127,16 +131,17 @@ void NPGA2Op::initialize(System& ioSystem)
  */
 void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(ioDeme.size() == 0) return;
-  
+
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::NPGA2Op",
-    std::string("Applying NPGA2 multiobjective selection on the ")+
+    string("Applying NPGA2 multiobjective selection on the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
-  std::vector<bool> lAlreadySelectedIndiv(ioDeme.size(), false);
+  std::vector< bool,BEAGLE_STLALLOCATOR<bool> > lAlreadySelectedIndiv(ioDeme.size(), false);
   Individual::Bag   lSelectedIndividual;
 
   // Generate new generation by selection
@@ -145,7 +150,7 @@ void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
     // First participant
     unsigned int lFirstParticipant =
       ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
-    std::vector<unsigned int> lNDParticipants(1, lFirstParticipant);
+    std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> > lNDParticipants(1, lFirstParticipant);
 
     // Following participants to tournament
     for(unsigned int j=1; j<mNumberParticipants->getWrappedValue(); ++j) {
@@ -204,6 +209,7 @@ void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 
   // Copy selected individuals into deme
   for(unsigned int j=0; j<ioDeme.size(); ++j) ioDeme[j] = lSelectedIndividual[j];
+  Beagle_StackTraceEndM("void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
@@ -213,33 +219,33 @@ void NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
  */
 void NPGA2Op::postInit(System& ioSystem)
 {
-  if(ioSystem.getLogger().getLogLevel() >= Logger::eInfo) {
-    if(ioSystem.getRegister().isRegistered("ec.hof.vivasize")) {
-      UInt::Handle lVivaHOFSize =
-        castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.vivasize"));
-      if(lVivaHOFSize->getWrappedValue() > 0) {
-        Beagle_LogInfoM(
-          ioSystem.getLogger(),
-          "selection", "Beagle::NPGA2Op",
-          std::string("Warning: the vivarium hall-of-fame size (parameter \"ec.hof.vivasize\") ")+
-          std::string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ")+
-          std::string("EA context")
-        );
-      }
-    }
-    if(ioSystem.getRegister().isRegistered("ec.hof.demesize")) {
-      UInt::Handle lVivaHOFSize =
-        castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.demesize"));
-      if(lVivaHOFSize->getWrappedValue() > 0) {
-        Beagle_LogInfoM(
-          ioSystem.getLogger(),
-          "selection", "Beagle::NPGA2Op",
-          std::string("Warning: the demes hall-of-fame size (parameter \"ec.hof.demesize\") ")+
-          std::string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ")+
-          std::string("EA context")
-        );
-      }
+  Beagle_StackTraceBeginM();
+  if(ioSystem.getRegister().isRegistered("ec.hof.vivasize")) {
+    UInt::Handle lVivaHOFSize =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.vivasize"));
+    if(lVivaHOFSize->getWrappedValue() > 0) {
+      Beagle_LogInfoM(
+        ioSystem.getLogger(),
+        "selection", "Beagle::NPGA2Op",
+        string("Warning: the vivarium hall-of-fame size (parameter \"ec.hof.vivasize\") ")+
+        string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ")+
+        string("EA context")
+      );
     }
   }
+  if(ioSystem.getRegister().isRegistered("ec.hof.demesize")) {
+    UInt::Handle lVivaHOFSize =
+      castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.demesize"));
+    if(lVivaHOFSize->getWrappedValue() > 0) {
+      Beagle_LogInfoM(
+        ioSystem.getLogger(),
+        "selection", "Beagle::NPGA2Op",
+        string("Warning: the demes hall-of-fame size (parameter \"ec.hof.demesize\") ")+
+        string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ")+
+        string("EA context")
+      );
+    }
+  }
+  Beagle_StackTraceEndM("void NPGA2Op::postInit(System& ioSystem)");
 }
 

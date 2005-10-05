@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:11 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,10 +46,9 @@ using namespace Beagle;
 /*!
  *  \brief Construct a new spambase evaluation operator.
  *  \param inFilename Default filename used.
- *  \param inName Name of the evaluation operator.
  */
-SpambaseEvalOp::SpambaseEvalOp(std::string inFilename, std::string inName) :
-  GP::EvaluationOp(inName),
+SpambaseEvalOp::SpambaseEvalOp(Beagle::string inFilename) :
+  GP::EvaluationOp("SpambaseEvalOp"),
   mFilename(NULL),
   mFilenameDefault(inFilename)
 { }
@@ -85,14 +84,14 @@ void SpambaseEvalOp::initialize(Beagle::System& ioSystem)
  *  \return Handle to the fitness measure,
  */
 Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
-{  
-  unsigned int lGoodOutput    = 0;
+{
+  unsigned int lGoodOutput = 0;
   std::random_shuffle(mShuffledTable.begin(), mShuffledTable.end(),
                       ioContext.getSystem().getRandomizer());
   for(unsigned int i=0; i<Spambase_TestSize; i++) {
     unsigned int lIndex = mShuffledTable[i];
     for(unsigned int j=0; j<mInputs[lIndex].size(); j++) {
-      std::string lName = "IN";
+      Beagle::string lName = "IN";
       lName += uint2str(j);
       setValue(lName, mInputs[lIndex][j], ioContext);
     }
@@ -112,12 +111,12 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 void SpambaseEvalOp::postInit(Beagle::System& ioSystem)
 {
    GP::EvaluationOp::postInit(ioSystem);
-  
+
   if((mFilename!=NULL) && (mFilename->getWrappedValue().empty()==false)) {
     Beagle_LogBasicM(
       ioSystem.getLogger(),
       "evaluation", "SpambaseEvalOp",
-      std::string("Reading spambase data from file \"")+mFilename->getWrappedValue()+"\""
+      Beagle::string("Reading spambase data from file \"")+mFilename->getWrappedValue()+"\""
     );
     readData(mFilename->getWrappedValue(), Spambase_DataSize);
   }
@@ -130,21 +129,21 @@ void SpambaseEvalOp::postInit(Beagle::System& ioSystem)
  *  \param inSizeData Number of entry in the data base.
  *  \throw InternalException When the file format is not valid.
  */
-void SpambaseEvalOp::readData(std::string inFilename, unsigned int inSizeData)
+void SpambaseEvalOp::readData(Beagle::string inFilename, unsigned int inSizeData)
 {
   mInputs.resize(inSizeData);
   mOutputs.resize(inSizeData);
   std::ifstream lDataIS(inFilename.c_str());
   if(!lDataIS) {
-    std::string lMessage = "Could not open spambase data file \"";
+    Beagle::string lMessage = "Could not open spambase data file \"";
     lMessage += inFilename;
     lMessage += "\".";
     throw Beagle_InternalExceptionM(lMessage);
   }
   for(unsigned int i=0; i<inSizeData; i++) {
-    std::string lStringData;
+    Beagle::string lStringData;
     if(!lDataIS) {
-      std::string lMessage = "Could not open spambase data file \"";
+      Beagle::string lMessage = "Could not open spambase data file \"";
       lMessage += inFilename;
       lMessage += "\".";
       throw Beagle_InternalExceptionM(lMessage);
@@ -155,16 +154,16 @@ void SpambaseEvalOp::readData(std::string inFilename, unsigned int inSizeData)
     for(unsigned int j=0; j<mInputs[i].size(); j++) {
       unsigned int lFoundPos = lStringData.find(',', lStringPos);
       if(lFoundPos >= lStringData.size()) {
-        std::string lMessage = "Bad format of spambase data file \"";
+        Beagle::string lMessage = "Bad format of spambase data file \"";
         lMessage += inFilename;
         lMessage += "\".";
         throw Beagle_InternalExceptionM(lMessage);
       }
-      std::string lBuffer(lStringData, lStringPos, lFoundPos-lStringPos);
+      Beagle::string lBuffer(lStringData, lStringPos, lFoundPos-lStringPos);
       mInputs[i][j] = str2dbl(lBuffer);
       lStringPos = lFoundPos + 1;
     }
-    std::string lBuffer2(lStringData, lStringPos, 1);
+    Beagle::string lBuffer2(lStringData, lStringPos, 1);
     mOutputs[i] = (bool)str2uint(lBuffer2);
   }
   lDataIS.close();

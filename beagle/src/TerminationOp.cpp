@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -42,7 +42,7 @@ using namespace Beagle;
  *  \brief Construct a termination check operator.
  *  \param inName Name of the termination operator.
  */
-TerminationOp::TerminationOp(std::string inName) :
+TerminationOp::TerminationOp(Beagle::string inName) :
   Operator(inName)
 { }
 
@@ -54,11 +54,12 @@ TerminationOp::TerminationOp(std::string inName) :
  */
 void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "termination", "Beagle::TerminationOp",
-    std::string("Checking if \"")+getName()+
-    std::string("\" termination criterion reached for the ")+
+    string("Checking if \"")+getName()+
+    string("\" termination criterion reached for the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   if(terminate(ioDeme,ioContext)) {
@@ -69,5 +70,6 @@ void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
     );
     ioContext.setContinueFlag(false);
   }
+  Beagle_StackTraceEndM("void TerminationOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 

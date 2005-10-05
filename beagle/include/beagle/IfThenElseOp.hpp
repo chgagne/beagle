@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class IfThenElseOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_IfThenElseOp_hpp
@@ -68,34 +68,38 @@ public:
   typedef ContainerT<IfThenElseOp,Operator::Bag>
           Bag;
 
-  explicit IfThenElseOp(std::string inConditionTag="",
-                        std::string inConditionValue="",
-                        std::string inName="IfThenElseOp");
+  explicit IfThenElseOp(string inConditionTag="",
+                        string inConditionValue="",
+                        string inName="IfThenElseOp");
   virtual ~IfThenElseOp() { }
 
   virtual Operator::Handle giveReference();  
   virtual void             initialize(System& ioSystem);
-          void             insertPositiveOp(std::string inName, OperatorMap& inOpMap);
-          void             insertNegativeOp(std::string inName, OperatorMap& inOpMap);
+          void             insertPositiveOp(string inName, OperatorMap& inOpMap);
+          void             insertNegativeOp(string inName, OperatorMap& inOpMap);
   virtual void             operate(Deme& ioDeme, Context& ioContext);
   virtual void             postInit(System& ioSystem);
-  virtual void             readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void             write(XMLStreamer& ioStreamer) const;
-  
+  virtual void             readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void             write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
   /*!
    *  \return Parameter tag of condition to test in if-then-else operator.
    */
-  std::string getConditionTag() const
+  inline string getConditionTag() const
   {
+    Beagle_StackTraceBeginM();
     return mConditionTag;
+    Beagle_StackTraceEndM("string IfThenElseOp::getConditionTag() const");
   }
 
   /*!
    *  \return Condition value tested for positive condition in if-then-else operator.
    */
-  std::string getConditionValue() const
+  inline string getConditionValue() const
   {
+    Beagle_StackTraceBeginM();
     return mConditionValue;
+    Beagle_StackTraceEndM("string IfThenElseOp::getConditionValue() const");
   }
 
   /*!
@@ -104,7 +108,9 @@ public:
    */
   inline const Operator::Bag& getPositiveSet() const
   {
+    Beagle_StackTraceBeginM();
     return mPositiveOpSet;
+    Beagle_StackTraceEndM("const Operator::Bag& IfThenElseOp::getPositiveSet() const");
   }
 
   /*!
@@ -113,7 +119,9 @@ public:
    */
   inline Operator::Bag& getPositiveSet()
   {
+    Beagle_StackTraceBeginM();
     return mPositiveOpSet;
+    Beagle_StackTraceEndM("Operator::Bag& IfThenElseOp::getPositiveSet()");
   }
 
   /*!
@@ -122,7 +130,9 @@ public:
    */
   inline const Operator::Bag& getNegativeSet() const
   {
+    Beagle_StackTraceBeginM();
     return mNegativeOpSet;
+    Beagle_StackTraceEndM("const Operator::Bag& IfThenElseOp::getNegativeSet() const");
   }
 
   /*!
@@ -131,30 +141,37 @@ public:
    */
   inline Operator::Bag& getNegativeSet()
   {
+    Beagle_StackTraceBeginM();
     return mNegativeOpSet;
+    Beagle_StackTraceEndM("Operator::Bag& IfThenElseOp::getNegativeSet()");
   }
-  
+
   /*!
    *  \brief Set parameter tag of condition to use.
    */
-  void setConditionTag(std::string inTag)
+  inline void setConditionTag(string inTag)
   {
+    Beagle_StackTraceBeginM();
     mConditionTag = inTag;
+    Beagle_StackTraceEndM("void IfThenElseOp::setConditionTag(string inTag)");
   }
 
   /*!
    *  \brief Set parameter value of condition to use.
    */
-  void setConditionValue(std::string inValue)
+  inline void setConditionValue(string inValue)
   {
+    Beagle_StackTraceBeginM();
     mConditionValue = inValue;
+    Beagle_StackTraceEndM("void IfThenElseOp::setConditionValue(string inValue)");
   }
-      
+
 private:
+
   Operator::Bag  mPositiveOpSet;   //!< Operator set to execute when the condition is true.
   Operator::Bag  mNegativeOpSet;   //!< Operator set to execute when the condition is false.
-  std::string    mConditionTag;    //!< Parameter tag to test.
-  std::string    mConditionValue;  //!< Parameter value for a positive condition.
+  string    mConditionTag;    //!< Parameter tag to test.
+  string    mConditionValue;  //!< Parameter value for a positive condition.
 
 };
 

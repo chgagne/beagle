@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/10/28 16:50:43 $
+ *  $Revision: 1.16 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -46,7 +46,7 @@ using namespace Beagle;
  *  \param inLMRatioName Lamda over Mu parameter name used in the register.
  *  \param inName Name of the (Mu,Lambda) operator.
  */
-MuCommaLambdaOp::MuCommaLambdaOp(std::string inLMRatioName, std::string inName) :
+MuCommaLambdaOp::MuCommaLambdaOp(Beagle::string inLMRatioName, Beagle::string inName) :
   ReplacementStrategyOp(inName),
   mLMRatioName(inLMRatioName)
 { }
@@ -58,6 +58,7 @@ MuCommaLambdaOp::MuCommaLambdaOp(std::string inLMRatioName, std::string inName) 
  */
 void MuCommaLambdaOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   ReplacementStrategyOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ec.elite.keepsize")) {
@@ -73,7 +74,7 @@ void MuCommaLambdaOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.elite.keepsize", mElitismKeepSize, lDescription);
   }
-  
+
   if(ioSystem.getRegister().isRegistered(mLMRatioName)) {
     mLMRatio = castHandleT<Float>(ioSystem.getRegister().getEntry(mLMRatioName));
   } else {
@@ -82,11 +83,13 @@ void MuCommaLambdaOp::initialize(System& ioSystem)
       "(Lambda / Mu) ratio",
       "Float",
       "7.0",
-      std::string("(Lambda / Mu) ratio, which mean how much bigger is the child population from ") +
-      std::string("the parent population during a (Mu+Lambda) or (Mu,Lambda) replacement process.")
+      string("(Lambda / Mu) ratio, which mean how much bigger is the child population from ") +
+      string("the parent population during a (Mu+Lambda), (Mu,Lambda) or NSGA2 ")+
+      string("replacement process.")
     );
     ioSystem.getRegister().addEntry(mLMRatioName, mLMRatio, lDescription);
   }
+  Beagle_StackTraceEndM("void MuCommaLambdaOp::initialize(System& ioSystem)");
 }
 
 
@@ -96,7 +99,8 @@ void MuCommaLambdaOp::initialize(System& ioSystem)
  *  \param ioContext Evolutionary context of the operation.
  */
 void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
-{ 
+{
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(mElitismKeepSize);
   Beagle_ValidateParameterM(mLMRatio->getWrappedValue() >= 1.0,
                             mLMRatioName,
@@ -107,14 +111,14 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 
   // Special case: using the (mu,lambda) only to shrink back the population.
   if(getRootNode()==NULL) {
-    IntegerVector::Handle lPopSize;
+    UIntArray::Handle lPopSize;
     if(ioContext.getSystem().getRegister().isRegistered("ec.pop.size")) {
-      lPopSize = castHandleT<IntegerVector>(ioContext.getSystem().getRegister()["ec.pop.size"]);
+      lPopSize = castHandleT<UIntArray>(ioContext.getSystem().getRegister()["ec.pop.size"]);
     }
     else {
       std::ostringstream lOSS;
       lOSS << "Population size parameter \"ec.pop.size\" is not found in register!";
-      throw ValidationException(lOSS.str());
+      throw ValidationException(lOSS.str().c_str());
     }
     const unsigned int lDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
     Beagle_AssertM(ioDeme.size() > lDemeSize);
@@ -126,11 +130,11 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_AssertM(ioDeme.size()==lDemeSize);
     return;
   }
-                            
+
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::MuCommaLambdaOp",
-    std::string("Using (mu,lambda) replacement strategy to process the ")+
+    string("Using (mu,lambda) replacement strategy to process the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogObjectM(
@@ -140,9 +144,9 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
     (*this)
   );
 
-  std::vector<double> lRoulette;
+  RouletteT<unsigned int> lRoulette;
   buildRoulette(lRoulette, ioContext);
-  
+
   Individual::Bag lOffsprings;
   if(mElitismKeepSize->getWrappedValue() > 0) {
     std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
@@ -156,10 +160,10 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
   unsigned int lLambda =
     (unsigned int)std::ceil(mLMRatio->getWrappedValue()*float(ioDeme.size()));
   for(unsigned int i=0; i<lLambda; ++i) {
-    unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+    unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
     BreederNode::Handle lSelectedBreeder=getRootNode();
     for(unsigned int j=0; j<lIndexBreeder; ++j)
-      lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+      lSelectedBreeder=lSelectedBreeder->getNextSibling();
     Beagle_NonNullPointerAssertM(lSelectedBreeder);
     Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
     Individual::Handle lBredIndiv =
@@ -182,40 +186,43 @@ void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)
     ioDeme[j] = lOffsprings[0];
     std::pop_heap(lOffsprings.begin(), (lOffsprings.end()-j), IsLessPointerPredicate());
   }
+  Beagle_StackTraceEndM("void MuCommaLambdaOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Read a MuCommaLamdaOp operator for XML tree.
- *  \param inNode XML node to use to read MuCommaLamdaOp operator.
+ *  \param inIter XML iterator to use to read MuCommaLamdaOp operator.
  *  \param inOpMap Operator map to use to read MuCommaLamdaOp operator.
  */
-void MuCommaLambdaOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void MuCommaLambdaOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string lLMRatioReadName = inNode->getTagAttribute("ratio_name");
+  string lLMRatioReadName = inIter->getAttribute("ratio_name").c_str();
   if(lLMRatioReadName.empty() == false) mLMRatioName = lLMRatioReadName;
-  
-  ReplacementStrategyOp::readWithMap(inNode, inOpMap);
+
+  ReplacementStrategyOp::readWithMap(inIter, inOpMap);
+  Beagle_StackTraceEndM("void MuCommaLambdaOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write MuCommaLamdaOp operator into XML streamer.
  *  \param ioStreamer XML streamer to write MuCommaLamdaOp operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void MuCommaLambdaOp::write(XMLStreamer& ioStreamer) const
+void MuCommaLambdaOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(getName());
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
   ioStreamer.insertAttribute("ratio_name", mLMRatioName);
-  if(getRootNode() != NULL) getRootNode()->write(ioStreamer);
+  if(getRootNode() != NULL) getRootNode()->write(ioStreamer, inIndent);
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void MuCommaLambdaOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
-
-
-  

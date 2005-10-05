@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class template DemeAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
 #ifndef Beagle_DemeAllocT_hpp
@@ -80,8 +80,8 @@ public:
 
   explicit DemeAllocT(typename IndividualAllocType::Handle inIndividualAlloc=NULL);
   explicit DemeAllocT(typename IndividualAllocType::Handle inIndividualAlloc,
-                      Stats::Alloc::Handle inStatsAlloc,
-                      HallOfFame::Alloc::Handle inHOFAlloc);
+                      Beagle::Stats::Alloc::Handle inStatsAlloc,
+                      Beagle::HallOfFame::Alloc::Handle inHOFAlloc);
   virtual ~DemeAllocT() { }
 
   virtual Object*    allocate() const;
@@ -96,7 +96,9 @@ public:
    */
   inline const typename IndividualAllocType::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const IndividualAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const IndividualAllocType::Handle DemeAllocT<T,BaseType,IndividualAllocType>::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -105,7 +107,9 @@ public:
    */
   inline typename IndividualAllocType::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("IndividualAllocType::Handle DemeAllocT<T,BaseType,IndividualAllocType>::getContainerTypeAlloc()");
   }
 
   /*!
@@ -114,7 +118,9 @@ public:
    */
   inline void setContainerTypeAlloc(typename IndividualAllocType::Handle inIndividualAllocType)
   {
+    Beagle_StackTraceBeginM();
     BaseType::mContainerTypeAlloc = inIndividualAllocType;
+    Beagle_StackTraceEndM("void DemeAllocT<T,BaseType,IndividualAllocType>::setContainerTypeAlloc(IndividualAllocType::Handle inIndividualAllocType)");
   }
 
 };
@@ -155,6 +161,7 @@ Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::DemeAllocT(
 template <class T, class BaseType, class IndividualAllocType>
 Beagle::Object* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   T* lT = new T(castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc),
                 BaseType::mStatsAlloc, BaseType::mHOFAlloc);
@@ -164,6 +171,7 @@ Beagle::Object* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::allocate() c
   return new T(castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc),
                BaseType::mStatsAlloc, BaseType::mHOFAlloc);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* DemeAllocT<T,BaseType,IndividualAllocType>::allocate() const");
 }
 
 
@@ -176,6 +184,7 @@ template <class T, class BaseType, class IndividualAllocType>
 Beagle::Object* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
@@ -185,6 +194,7 @@ Beagle::Object* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::clone(
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* DemeAllocT<T,BaseType,IndividualAllocType>::clone(const Object& inOrigObj) const");
 }
 
 
@@ -198,6 +208,7 @@ template <class T, class BaseType, class IndividualAllocType>
 Beagle::Container* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::cloneData(
   const Beagle::Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   T* lT = new T(castHandleT<IndividualAllocType>(BaseType::mContainerTypeAlloc),
@@ -212,6 +223,7 @@ Beagle::Container* Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::cloneData
   lT->copyData(lOrigT);
   return lT;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Container* DemeAllocT<T,BaseType,IndividualAllocType>::cloneData(const Container& inOrigContainer) const");
 }
 
 
@@ -224,9 +236,11 @@ template <class T, class BaseType, class IndividualAllocType>
 void Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::copy(
   Beagle::Object& outCopyObj, const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   T& lCopyT = castObjectT<T&>(outCopyObj);
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
+  Beagle_StackTraceEndM("void DemeAllocT<T,BaseType,IndividualAllocType>::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 
@@ -239,9 +253,11 @@ template <class T, class BaseType, class IndividualAllocType>
 void Beagle::DemeAllocT<T,BaseType,IndividualAllocType>::copyData(
   Beagle::Container& outCopyContainer, const Beagle::Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
   T& lCopyT = castObjectT<T&>(outCopyContainer);
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   lCopyT.copyData(lOrigT);
+  Beagle_StackTraceEndM("void DemeAllocT<T,BaseType,IndividualAllocType>::copyData(Container& outCopyContainer, const Container& inOrigContainer) const");
 }
 
 

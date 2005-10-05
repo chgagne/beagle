@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of class IOException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,57 +44,32 @@ using namespace Beagle;
  *  \param inFileName    Name of the file where the error state had been detected.
  *  \param inLineNumber  Line number in the filename.
  */
-IOException::IOException(std::string  inMessage,
-                         std::string  inFileName,
-                         unsigned int inLineNumber) :
+IOException::IOException(Beagle::string inMessage,
+                         Beagle::string inFileName,
+                         unsigned int   inLineNumber) :
   TargetedException(inMessage,inFileName,inLineNumber)
 { }
 
 
 /*!
  *  \brief Construct the IOException using given values.
- *  \param inXMLNode     XML node in which the exception occured.
+ *  \param inIter        XML node in which the exception occured.
  *  \param inMessage     Message explaining the exception.
  *  \param inFileName    Name of the file where the error state had been detected.
  *  \param inLineNumber  Line number in the filename.
  */
-IOException::IOException(const XMLNode& inXMLNode,
-                         std::string  inMessage,
-                         std::string  inFileName,
+IOException::IOException(const PACC::XML::Node& inIter,
+                         Beagle::string inMessage,
+                         Beagle::string inFileName,
                          unsigned int inLineNumber) :
   TargetedException("",inFileName,inLineNumber)
 {
+  Beagle_StackTraceBeginM();
   std::ostringstream lOSS;
-  lOSS << "Error with XML node \"" << inXMLNode.getValue();
+  lOSS << "Error with XML node \"" << inIter.getValue();
   lOSS << "\": " << inMessage;
-  setMessage(lOSS.str());
-}
-
-
-/*!
- *  \brief Construct the IOException using given values.
- *  \param inXMLNode     XML node in which the exception occured.
- *  \param inTokenizer   Reference to the tokenizer related to the exception.
- *  \param inMessage     Message explaining the exception.
- *  \param inFileName    Name of the file where the error state had been detected.
- *  \param inLineNumber  Line number in the filename.
- */
-IOException::IOException(const XMLNode& inXMLNode,
-                         const Tokenizer& inTokenizer,
-                         std::string  inMessage,
-                         std::string  inFileName,
-                         unsigned int inLineNumber) :
-  TargetedException("",inFileName,inLineNumber)
-{
-  std::ostringstream lOSS;
-  if(inTokenizer.getStreamName() != "") {
-    lOSS << "Error when reading file \"" << inTokenizer.getStreamName() << "\", at line ";
-  }
-  else {
-    lOSS << "Error when reading line ";
-  }
-  lOSS << inTokenizer.getLineNumber() << ", \"" << inXMLNode.getValue() << "\": " << inMessage;
-  setMessage(lOSS.str());
+  setMessage(lOSS.str().c_str());
+  Beagle_StackTraceEndM("IOException::IOException(const PACC::XML::Node& inIter, string inMessage, string inFileName, unsigned int inLineNumber)");
 }
 
 

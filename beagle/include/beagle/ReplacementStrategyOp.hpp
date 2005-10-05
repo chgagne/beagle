@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class ReplacementStrategyOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_ReplacementStrategyOp_hpp
@@ -78,7 +78,7 @@ public:
   typedef ContainerT<ReplacementStrategyOp,Operator::Bag>
           Bag;
 
-           ReplacementStrategyOp(std::string inName="Unnamed");
+           ReplacementStrategyOp(string inName="Unnamed");
   virtual ~ReplacementStrategyOp() { }
 
   /*!
@@ -90,15 +90,17 @@ public:
 
   virtual void initialize(System& ioSystem);
   virtual void postInit(System& ioSystem);
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
    *  \return Breeder root node.
    */
   inline BreederNode::Handle getRootNode() const
   {
+    Beagle_StackTraceBeginM();
     return mBreederRoot;
+    Beagle_StackTraceEndM("BreederNode::Handle ReplacementStrategyOp::getRootNode() const");
   }
 
   /*!
@@ -107,14 +109,17 @@ public:
    */
   inline void setRootNode(BreederNode::Handle inRootNode)
   {
+    Beagle_StackTraceBeginM();
     mBreederRoot = inRootNode;
+    Beagle_StackTraceEndM("void ReplacementStrategyOp::setRootNode(BreederNode::Handle inRootNode)");
   }
 
 protected:
-  void         buildRoulette(std::vector<double>& outRoulette, Context& ioContext) const;
-  unsigned int rollRoulette(const std::vector<double>& inRoulette, Context& ioContext) const;
-  
+
+  void buildRoulette(RouletteT<unsigned int>& outRoulette, Context& ioContext) const;
+
 private:
+
   BreederNode::Handle mBreederRoot;    //!< Breeder root node.
 
 };

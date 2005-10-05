@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Declaration of file Beagle::Coev::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.17 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_Coev_EvaluationOp_hpp
@@ -38,7 +38,7 @@
 
 #include <string>
 
-#include "Threading/Threading.hpp"
+#include "Threading.hpp"
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -112,8 +112,12 @@ public:
             Beagle::Context::Handle inContext,
             unsigned int inID=0);
   };
-          
-  explicit EvaluationOp(unsigned int inTrigger=1, std::string inName="Coev-EvaluationOp");
+
+  //! Vector of evaluation set.
+  typedef std::vector< EvalSet,BEAGLE_STLALLOCATOR<EvalSet> >
+          EvalSetVector;
+
+  explicit EvaluationOp(unsigned int inTrigger=1, string inName="Coev-EvaluationOp");
   virtual ~EvaluationOp() { }
 
   /*!
@@ -129,7 +133,7 @@ public:
    *  Assign fitness value to individuals using method assignFitness, otherwise
    *  statistics value will be erroneous.
    */
-  virtual void evaluateSets(std::vector<EvalSet>& ioSets) =0;
+  virtual void evaluateSets(EvalSetVector& ioSets) =0;
 
   /*!
    *  \brief Make evaluation sets from given deme.
@@ -155,13 +159,15 @@ public:
   virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 
 protected:
-  static Threading::Condition  smCondition;      //!< Condition of co-evaluation
-  static std::vector<EvalSet>  smEvalSets;       //!< Shared storage of evaluation sets
-  static unsigned int          smTrigger;        //!< Number of sets needed to start an evaluation
-  
+
+  static PACC::Threading::Condition smCondition;      //!< Condition of co-evaluation
+  static EvalSetVector              smEvalSets;       //!< Shared storage of evaluation sets
+  static unsigned int               smTrigger;        //!< Number of sets needed to start an evaluation
+
 private:
+
   virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext);
-  
+
 };
 
 }

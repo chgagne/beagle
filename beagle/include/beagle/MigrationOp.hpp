@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_MigrationOp_hpp
@@ -48,7 +48,7 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/UInt.hpp"
-#include "beagle/IntegerVector.hpp"
+#include "beagle/UInt.hpp"
 
 
 namespace Beagle {
@@ -73,7 +73,7 @@ public:
   typedef ContainerT<MigrationOp,Operator::Bag>
           Bag;
 
-  explicit MigrationOp(std::string inName="MigrationOp");
+  explicit MigrationOp(string inName="MigrationOp");
   virtual ~MigrationOp() { }
 
   /*!
@@ -88,9 +88,10 @@ public:
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
 private:
-  UInt::Handle          mMigrationInterval;  //!< Random ring migration interval (in generation).
-  UInt::Handle          mNumberMigrants;     //!< Number of migrants
-  IntegerVector::Handle mPopSize;            //!< Population size for the evolution.
+
+  UInt::Handle      mMigrationInterval;  //!< Random ring migration interval (in generation).
+  UInt::Handle      mNumberMigrants;     //!< Number of migrants
+  UIntArray::Handle mPopSize;            //!< Population size for the evolution.
 
 };
 

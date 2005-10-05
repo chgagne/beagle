@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::ESVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/10/25 20:45:32 $
+ *  $Revision: 1.15 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GA.hpp"
@@ -60,7 +60,9 @@ GA::ESPair::ESPair(double inValue, double inStrategy) :
  */
 bool GA::ESPair::operator==(const GA::ESPair& inRightPair) const
 {
+  Beagle_StackTraceBeginM();
   return ((mValue == inRightPair.mValue) && (mStrategy == inRightPair.mStrategy));
+  Beagle_StackTraceEndM("bool GA::ESPair::operator==(const GA::ESPair& inRightPair) const");
 }
 
 
@@ -70,7 +72,7 @@ bool GA::ESPair::operator==(const GA::ESPair& inRightPair) const
  *  \param inModel Default ES pair value.
  */
 GA::ESVector::ESVector(unsigned int inSize, GA::ESPair inModel) :
-  std::vector<GA::ESPair>(inSize, inModel)
+  std::vector< GA::ESPair,BEAGLE_STLALLOCATOR<GA::ESPair> >(inSize, inModel)
 { }
 
 
@@ -80,7 +82,9 @@ GA::ESVector::ESVector(unsigned int inSize, GA::ESPair inModel) :
  */
 unsigned int GA::ESVector::getSize() const
 {
+  Beagle_StackTraceBeginM();
   return size();
+  Beagle_StackTraceEndM("unsigned int GA::ESVector::getSize() const");
 }
 
 
@@ -94,55 +98,61 @@ unsigned int GA::ESVector::getSize() const
  */
 bool GA::ESVector::isEqual(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const GA::ESVector& lRightESV = castObjectT<const GA::ESVector&>(inRightObj);
   unsigned int lSizeCompared = minOf<unsigned int>(size(), lRightESV.size());
   return std::equal(begin(), begin()+lSizeCompared, lRightESV.begin());
+  Beagle_StackTraceEndM("bool GA::ESVector::isEqual(const Object& inRightObj) const");
 }
 
 
 /*!
- *  \brief Read an ES vector from an input stream.
- *  \param inNode XML node from which the ES vector is read.
+ *  \brief Read an ES vector from a XML subtree.
+ *  \param inIter XML iterator from which the ES vector is read.
  *  \param ioContext Evolutionary context to use to read the ES vector.
  *  \throw IOException If a reading error occured (generally bad file format)!
  */
-void GA::ESVector::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
+void GA::ESVector::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Genotype"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Genotype> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Genotype"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 
-  std::string lType = inNode->getTagAttribute("type");
+  string lType = inIter->getAttribute("type").c_str();
   if(lType.empty())
-    throw Beagle_IOExceptionNodeM(*inNode, "ES vector type of the genotype is not present!");
+    throw Beagle_IOExceptionNodeM(*inIter, "ES vector type of the genotype is not present!");
   if((lType != "ESVector") && (lType != "esvector"))
-    throw Beagle_IOExceptionNodeM(*inNode, "type of genotype mismatch, expected \"ESVector\"!");
+    throw Beagle_IOExceptionNodeM(*inIter, "type of genotype mismatch, expected \"ESVector\"!");
 
-  XMLNode::Handle lChild = inNode->getFirstChild();
-  if((lChild==NULL) || (lChild->getType()!=XMLNode::eString))
+  PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+  if((!lChild) || (lChild->getType()!=PACC::XML::eString))
     throw Beagle_IOExceptionNodeM(*lChild, "expected content for the ES vector!");
 
   clear();
   std::istringstream lISS(lChild->getValue());
   do {
     char lC1='\0', lC2='\0', lC3='\0';
-    float lValue=FLT_MAX, lStrategy=FLT_MAX;
+    double lValue=DBL_MAX, lStrategy=DBL_MAX;
     lISS >> lC1 >> lValue >> lC2 >> lStrategy >> lC3;
     if((lC1!='(') || (lC2!=',') || (lC3!=')'))
       throw Beagle_IOExceptionNodeM(*lChild, "bad format of ES vector!");
-    if((lValue==FLT_MAX) || (lStrategy==FLT_MAX))
+    if((lValue==DBL_MAX) || (lStrategy==DBL_MAX))
       throw Beagle_IOExceptionNodeM(*lChild, "bad format of ES vector!");
     push_back(ESPair(lValue, lStrategy));
-  } while(lISS.get() == int('/'));
+  } while(lISS.get()==int('/'));
+  Beagle_StackTraceEndM("void GA::ESVector::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write an ES vector into a XML streamer.
- *  \param ioStreamer XML streamer into which the ES vector is writen.
+ *  \param ioStreamer XML streamer into which the ES vector is written.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GA::ESVector::write(XMLStreamer& ioStreamer) const
+void GA::ESVector::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Genotype");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Genotype", false);
   ioStreamer.insertAttribute("type", "esvector");
   ioStreamer.insertAttribute("size", uint2str(size()));
   std::ostringstream lOSS;
@@ -150,7 +160,8 @@ void GA::ESVector::write(XMLStreamer& ioStreamer) const
     lOSS << '(' << (*this)[i].mValue << ',' << (*this)[i].mStrategy << ')';
     if(i!=(size()-1)) lOSS << '/';
   }
-  ioStreamer.insertString(lOSS.str());
-  ioStreamer.closeTag(false);
+  ioStreamer.insertStringContent(lOSS.str());
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void GA::ESVector::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

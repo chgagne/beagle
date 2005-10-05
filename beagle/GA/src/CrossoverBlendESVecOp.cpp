@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::CrossoverBlendFltVec.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/28 00:09:18 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GA.hpp"
@@ -48,8 +48,8 @@ using namespace Beagle;
  *  \param inMatingPbName Mating probability parameter name.
  *  \param inName Name of the operator.
  */
-Beagle::GA::CrossoverBlendESVecOp::CrossoverBlendESVecOp(std::string inMatingPbName,
-                                                         std::string inName) :
+Beagle::GA::CrossoverBlendESVecOp::CrossoverBlendESVecOp(string inMatingPbName,
+                                                         string inName) :
   CrossoverOp(inMatingPbName, inName)
 { }
 
@@ -60,6 +60,7 @@ Beagle::GA::CrossoverBlendESVecOp::CrossoverBlendESVecOp(std::string inMatingPbN
  */
 void Beagle::GA::CrossoverBlendESVecOp::initialize(Beagle::System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   CrossoverOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
@@ -80,9 +81,9 @@ void Beagle::GA::CrossoverBlendESVecOp::initialize(Beagle::System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("es.value.max")) {
-    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.max"]);
+    mMaxValue = castHandleT<DoubleArray>(ioSystem.getRegister()["es.value.max"]);
   } else {
-    mMaxValue = new Vector(1,DBL_MAX);
+    mMaxValue = new DoubleArray(1,DBL_MAX);
     std::ostringstream lOSS;
     lOSS << "ES vector maximum values. This can be a scalar, which limit the values for all ES, ";
     lOSS << "or a vector which limit the values individually. If the maximum value vector size is ";
@@ -90,17 +91,17 @@ void Beagle::GA::CrossoverBlendESVecOp::initialize(Beagle::System& ioSystem)
     lOSS << "is equal to the last value of the maximum value vector.";
     Register::Description lDescription(
       "Maximum ES vector values",
-      "Vector",
+      "DoubleArray",
       dbl2str(DBL_MAX),
-      lOSS.str()
+      lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("es.value.max", mMaxValue, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("es.value.min")) {
-    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.min"]);
+    mMinValue = castHandleT<DoubleArray>(ioSystem.getRegister()["es.value.min"]);
   } else {
-    mMinValue = new Vector(1,DBL_MIN);
+    mMinValue = new DoubleArray(1,DBL_MIN);
     std::ostringstream lOSS;
     lOSS << "ES vector minimum values. This can be a scalar, which limit the values for all ES, ";
     lOSS << "or a vector which limit the values individually. If the minimum value vector size is ";
@@ -108,13 +109,13 @@ void Beagle::GA::CrossoverBlendESVecOp::initialize(Beagle::System& ioSystem)
     lOSS << "is equal to the last value of the minimum value vector.";
     Register::Description lDescription(
       "Minimum ES vector values",
-      "Vector",
+      "DoubleArray",
       dbl2str(DBL_MIN),
-      lOSS.str()
+      lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("es.value.min", mMinValue, lDescription);
   }
-  
+
   if(ioSystem.getRegister().isRegistered("es.cxblend.alpha")) {
     mAlpha = castHandleT<Double>(ioSystem.getRegister()["es.cxblend.alpha"]);
   } else {
@@ -127,6 +128,7 @@ void Beagle::GA::CrossoverBlendESVecOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("es.cxblend.alpha", mAlpha, lDescription);
   }
+  Beagle_StackTraceEndM("void GA::CrossoverBlendESVecOp::initialize(System& ioSystem)");
 }
 
 
@@ -143,19 +145,20 @@ bool Beagle::GA::CrossoverBlendESVecOp::mate(Beagle::Individual& ioIndiv1,
                                              Beagle::Individual& ioIndiv2,
                                              Beagle::Context&    ioContext2)
 {
+  Beagle_StackTraceBeginM();
   unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
   if(lNbGenotypes == 0) return false;
 
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverBlendESVecOp",
-    std::string("The first individual mated is (before ES blend crossover): ")+
+    string("The first individual mated is (before ES blend crossover): ")+
     ioIndiv1.serialize()
   );
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverBlendESVecOp",
-    std::string("The second individual mated is (before ES blend crossover): ")+
+    string("The second individual mated is (before ES blend crossover): ")+
     ioIndiv2.serialize()
   );
 
@@ -188,17 +191,18 @@ bool Beagle::GA::CrossoverBlendESVecOp::mate(Beagle::Individual& ioIndiv1,
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverBlendEsVecOp",
-    std::string("The first individual mated is (after ES blend crossover): ")+
+    string("The first individual mated is (after ES blend crossover): ")+
     ioIndiv1.serialize()
   );
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverBlendEsVecOp",
-    std::string("The second individual mated is (after ES blend crossover): ")+
+    string("The second individual mated is (after ES blend crossover): ")+
     ioIndiv2.serialize()
   );
 
   return true;
+  Beagle_StackTraceEndM("bool GA::CrossoverBlendESVecOp::mate(Individual& ioIndiv1, Context& ioContext1, Individual& ioIndiv2, Context& ioContext2)");
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::InitFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_InitFltVecOp_hpp
@@ -71,19 +71,21 @@ public:
           Bag;
 
   explicit InitFltVecOp(unsigned int inFloatVectorSize=0,
-                        std::string inReproProbaName="ec.repro.prob",
-                        std::string inName="GA-InitFltVecOp");
+                        string inReproProbaName="ec.repro.prob",
+                        string inName="GA-InitFltVecOp");
   virtual ~InitFltVecOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void initIndividual(Individual& outIndividual, Context& ioContext);
-  
+
   /*!
    *  \return Float vector size to use for initialization.
    */
   unsigned int getFloatVectorSize() const
   {
+    Beagle_StackTraceBeginM();
     return mFloatVectorSize->getWrappedValue();
+    Beagle_StackTraceEndM("unsigned int GA::InitFltVecOp::getFloatVectorSize() const");
   }
 
   /*!
@@ -92,15 +94,18 @@ public:
    */
   void getFloatVectorSize(unsigned int inFloatVectorSize)
   {
+    Beagle_StackTraceBeginM();
     mFloatVectorSize->getWrappedValue() = inFloatVectorSize;
+    Beagle_StackTraceEndM("void GA::InitFltVecOp::getFloatVectorSize(unsigned int inFloatVectorSize)");
   }
-  
+
 protected:
 
-  Vector::Handle  mMaxInitValue;     //!< Maximum value used to initialize floats.
-  Vector::Handle  mMinInitValue;     //!< Minimum value used to initialize floats.
-  UInt::Handle    mFloatVectorSize;  //!< Individual float vectors size.
-  
+  DoubleArray::Handle  mMaxInitValue;     //!< Maximum value used to initialize floats.
+  DoubleArray::Handle  mMinInitValue;     //!< Minimum value used to initialize floats.
+  DoubleArray::Handle  mIncValue;         //!< Increment of valid value of GA float vectors.
+  UInt::Handle         mFloatVectorSize;  //!< Individual float vectors size.
+
 };
 
 }

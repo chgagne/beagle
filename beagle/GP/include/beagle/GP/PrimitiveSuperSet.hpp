@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 
@@ -60,27 +60,151 @@ class System;
  *  \ingroup Primit
  *  \ingroup GPSys
  */
-class PrimitiveSuperSet : public PrimitiveSet::Bag {
+class PrimitiveSuperSet : public Component {
 
 public:
 
   //! GP::PrimitiveSuperSet allocator type.
-  typedef AllocatorT<PrimitiveSuperSet,PrimitiveSet::Bag::Alloc>
+  typedef AllocatorT<PrimitiveSuperSet,Component::Alloc>
           Alloc;
   //! GP::PrimitiveSuperSet handle type.
-  typedef PointerT<PrimitiveSuperSet,PrimitiveSet::Bag::Handle>
+  typedef PointerT<PrimitiveSuperSet,Component::Handle>
           Handle;
   //! GP::PrimitiveSuperSet bag type.
-  typedef ContainerT<PrimitiveSuperSet,PrimitiveSet::Bag::Bag>
+  typedef ContainerT<PrimitiveSuperSet,Component::Bag>
           Bag;
 
-           PrimitiveSuperSet() { }
+  explicit PrimitiveSuperSet(GP::PrimitiveSet::Alloc::Handle inPrimitSetAlloc=
+                             new GP::PrimitiveSet::Alloc);
   virtual ~PrimitiveSuperSet() { }
+
+  /*!
+   *  \brief Return primitive set at index inIndex.
+   *  \param inIndex Index of primitive set to get access to.
+   *  \return Reference to primitive set accessed.
+   */
+  inline const PrimitiveSet::Handle& operator[](unsigned int inIndex) const
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitSets[inIndex];
+    Beagle_StackTraceEndM("const PrimitiveSet::Handle& GP::PrimitiveSuperSet::operator[](unsigned int inIndex) const");
+  }
+
+  /*!
+   *  \brief Return primitive set at index inIndex.
+   *  \param inIndex Index of primitive set to get access to.
+   *  \return Reference to primitive set accessed.
+   */
+  inline PrimitiveSet::Handle& operator[](unsigned int inIndex)
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitSets[inIndex];
+    Beagle_StackTraceEndM("PrimitiveSet::Handle& GP::PrimitiveSuperSet::operator[](unsigned int inIndex)");
+  }
 
   virtual void initialize(GP::System& ioSystem);
   virtual void insert(PrimitiveSet::Handle inPrimitiveSet);
-  virtual void read(XMLNode::Handle& inNode);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+  /*!
+   *  \brief Add new primitive to the super set.
+   *  \param inPrimitive Primitive to add to the super set.
+   *
+   *  This primitive is **NOT** necessary used in the primitive sets, it is only available here to
+   *  dynamically configure primitive set, for example when reading a the primitive sets from a 
+   *  configuration file. If a primitive of the same name is already in the super set, the added
+   *  primitive will not be inserted in the super set primitives map.
+   */
+  inline void addPrimitive(GP::Primitive::Handle inPrimitive)
+  {
+    Beagle_StackTraceBeginM();
+    GP::PrimitiveMap::const_iterator lMapIter = mPrimitMap.find(inPrimitive->getName());
+    if(lMapIter == mPrimitMap.end()) mPrimitMap[inPrimitive->getName()] = inPrimitive;
+    Beagle_StackTraceEndM("void GP::PrimitiveSuperSet::addPrimitive(GP::Primitive::Handle inPrimitive)");
+  }
+
+  /*!
+   *  \brief Get the primitive of the name given.
+   *  \param inName Name of the primitive to get.
+   *  \return Handle to the named primitive, a NULL handle if there is none with the given name.
+   */
+  inline GP::Primitive::Handle getPrimitiveByName(string inName) const
+  {
+    Beagle_StackTraceBeginM();
+    GP::PrimitiveMap::const_iterator lMapIter = mPrimitMap.find(inName);
+    if(lMapIter == mPrimitMap.end()) return GP::Primitive::Handle(NULL);
+    GP::Primitive::Handle lPrimitive = castHandleT<GP::Primitive>(lMapIter->second);
+    return lPrimitive;
+    Beagle_StackTraceEndM("GP::Primitive::Handle GP::PrimitiveSuperSet::getPrimitiveByName(string inName) const");
+  }
+
+  /*!
+   *  \return Reference to super set's primitive map.
+   */
+  inline const GP::PrimitiveMap& getPrimitiveMap() const
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitMap;
+    Beagle_StackTraceEndM("const GP::PrimitiveMap& GP::PrimitiveSuperSet::getPrimitiveMap() const");
+  }
+
+  /*!
+   *  \return Reference to super set's primitive map.
+   */
+  inline GP::PrimitiveMap& getPrimitiveMap()
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitMap;
+    Beagle_StackTraceEndM("GP::PrimitiveMap& GP::PrimitiveSuperSet::getPrimitiveMap()");
+  }
+
+  /*!
+   *  \return Return reference to primitive set bag of the super set.
+   */
+  inline const PrimitiveSet::Bag& getPrimitSetBag() const
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitSets;
+    Beagle_StackTraceEndM("const PrimitiveSet::Bag& GP::PrimitiveSuperSet::getPrimitSetBag() const");
+  }
+
+  /*!
+   *  \return Return reference to primitive set bag of the super set.
+   */
+  inline PrimitiveSet::Bag& getPrimitSetBag()
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitSets;
+    Beagle_StackTraceEndM("PrimitiveSet::Bag& GP::PrimitiveSuperSet::getPrimitSetBag()");
+  }
+
+  /*!
+   *  \brief Return number of primitive sets of the super set.
+   */
+  inline unsigned int size() const
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitSets.size();
+    Beagle_StackTraceEndM("unsigned int GP::PrimitiveSuperSet::size() const");
+  }
+
+  /*!
+   *  \brief Return true if the are no primitive sets in the super set.
+   */
+  inline bool empty() const
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitSets.empty();
+    Beagle_StackTraceEndM("bool GP::PrimitiveSuperSet::empty() const");
+  }
+
+protected:
+
+  void addBasicPrimitives();
+
+  GP::PrimitiveSet::Bag mPrimitSets;  //!< Bag of primitive sets.
+  GP::PrimitiveMap      mPrimitMap;   //!< Map of available primitives.
 
 };
 

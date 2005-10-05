@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_InitGrowOp_hpp
@@ -60,7 +60,7 @@ namespace GP {
  *  \ingroup GPOp
  *  \ingroup GPPop
  */
-class InitGrowOp : public InitializationOp {
+class InitGrowOp : public GP::InitializationOp {
 
 public:
 
@@ -74,25 +74,21 @@ public:
   typedef ContainerT<InitGrowOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitGrowOp(std::string inReproProbaName="ec.repro.prob",
-                      std::string inName="GP-InitGrowOp");
+  explicit InitGrowOp(string inReproProbaName="ec.repro.prob",
+                      string inName="GP-InitGrowOp");
   virtual ~InitGrowOp() { }
 
-  virtual void initialize(Beagle::System& ioSystem);
-  virtual void initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext);
-  virtual void initTreeGrow(GP::Tree& outTree,
-                            unsigned int inMinDepth,
-                            unsigned int inMaxDepth,
-                            GP::Context& ioContext) const;
+  virtual unsigned int initTree(GP::Tree &outTree, 
+                                unsigned int inMinDepth,
+                                unsigned int inMaxDepth,
+                                GP::Context &ioContext) const;
 
 protected:
+
   unsigned int initSubTreeGrow(GP::Tree& ioTree,
                                unsigned int inMinDepth,
                                unsigned int inMaxDepth,
                                GP::Context& ioContext) const;
-
-  UInt::Handle mMaxTreeDepth;     //!< Maximum depth of the initialized trees.
-  UInt::Handle mMinTreeDepth;     //!< Minimum depth of the initialized trees.
 
 };
 

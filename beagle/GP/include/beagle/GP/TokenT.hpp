@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::TokenT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/28 16:50:42 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 /*!
@@ -87,15 +87,18 @@ public:
   typedef ContainerT<TokenT<T>,Primitive::Bag>
           Bag;
 
-  explicit TokenT(std::string inName="TOKEN");
-  explicit TokenT(std::string inName, const T& inToken);
+  explicit TokenT(string inName="TOKEN");
+  explicit TokenT(string inName, const T& inToken);
   virtual ~TokenT() { }
 
-  virtual std::string getReturnType() const;
-  virtual void        getValue(Object& outValue);
-  virtual void        execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
-  virtual bool        haveValue() const;
-  virtual void        setValue(const Object& inValue);
+#ifdef BEAGLE_HAVE_RTTI
+  virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
+
+  virtual void getValue(Object& outValue);
+  virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
+  virtual bool haveValue() const;
+  virtual void setValue(const Object& inValue);
 
   /*!
    *  \brief Get the value of the token (const version).
@@ -103,7 +106,9 @@ public:
    */
   inline const T& getToken() const
   {
+    Beagle_StackTraceBeginM();
     return mToken;
+    Beagle_StackTraceEndM("const T& GP::TokenT<T>::getToken() const");
   }
 
   /*!
@@ -112,7 +117,9 @@ public:
    */
   inline T& getToken()
   {
+    Beagle_StackTraceBeginM();
     return mToken;
+    Beagle_StackTraceEndM("T& GP::TokenT<T>::getToken()");
   }
 
   /*!
@@ -121,10 +128,13 @@ public:
    */
   inline void setToken(const T& inToken)
   {
+    Beagle_StackTraceBeginM();
     mToken = inToken;
+    Beagle_StackTraceEndM("void GP::TokenT<T>::setToken(const T& inToken)");
   }
 
 protected:
+
   T mToken;  //!< Value of the token.
 
 };
@@ -138,7 +148,7 @@ protected:
  *  \param inName Name of the token terminal primitive.
  */
 template <class T>
-Beagle::GP::TokenT<T>::TokenT(std::string inName) :
+Beagle::GP::TokenT<T>::TokenT(string inName) :
   Beagle::GP::Primitive(0, inName)
 { }
 
@@ -149,27 +159,28 @@ Beagle::GP::TokenT<T>::TokenT(std::string inName) :
  *  \param inToken Initial value of the token terminal.
  */
 template <class T>
-Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
+Beagle::GP::TokenT<T>::TokenT(string inName, const T& inToken) :
   Beagle::GP::Primitive(0, inName),
   mToken(inToken)
 { }
 
 
+#ifdef BEAGLE_HAVE_RTTI
+
 /*!
- *  \brief Return the string tagging the type of data returned but the primitive TokenT.
- *  \return String tagging the type of data returned.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief  Return the tag of the type of data return by primitive TokenT.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type returned.
  */
 template <class T>
-std::string Beagle::GP::TokenT<T>::getReturnType() const
+const std::type_info* Beagle::GP::TokenT<T>::getReturnType(Beagle::GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
-  return typeid(T).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::TokenT");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  Beagle_StackTraceBeginM();
+  return &typeid(T);
+  Beagle_StackTraceEndM("const std::type_info* GP::TokenT<T>::getReturnType(GP::Context& ioContext) const");
 }
+
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!
@@ -179,8 +190,10 @@ std::string Beagle::GP::TokenT<T>::getReturnType() const
 template <class T>
 void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
 {
+  Beagle_StackTraceBeginM();
   T& lValueT = castObjectT<T&>(outValue);
   lValueT = mToken;
+  Beagle_StackTraceEndM("void GP::TokenT<T>::getValue(Object& outValue)");
 }
 
 
@@ -192,8 +205,10 @@ void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
 template <class T>
 void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   T& lResult = castObjectT<T&>(outResult);
   lResult = mToken;
+  Beagle_StackTraceEndM("void GP::TokenT<T>::execute(GP::Datum& outResult, GP::Context& ioContext)");
 }
 
 
@@ -204,7 +219,9 @@ void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Co
 template <class T>
 bool Beagle::GP::TokenT<T>::haveValue() const
 {
+  Beagle_StackTraceBeginM();
   return true;
+  Beagle_StackTraceEndM("bool GP::TokenT<T>::haveValue() const");
 }
 
 
@@ -215,8 +232,10 @@ bool Beagle::GP::TokenT<T>::haveValue() const
 template <class T>
 void Beagle::GP::TokenT<T>::setValue(const Beagle::Object& inValue)
 {
+  Beagle_StackTraceBeginM();
   const T& lValueT = castObjectT<const T&>(inValue);
   mToken = lValueT;
+  Beagle_StackTraceEndM("void GP::TokenT<T>::setValue(const Object& inValue)");
 }
 
 

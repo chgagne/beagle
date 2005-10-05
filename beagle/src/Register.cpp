@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/07/04 21:45:31 $
+ *  $Revision: 1.23 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -40,6 +40,7 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <stdexcept>
 
 #ifdef BEAGLE_HAVE_LIBZ
 #include "gzstream.h"
@@ -66,14 +67,22 @@ Register::Description::Description() :
  *  \param inDefaultValue Default value of the parameter.
  *  \param inDescription Long description of the parameter.
  */
-Register::Description::Description(std::string inBrief,
-                                   std::string inType,
-                                   std::string inDefaultValue,
-                                   std::string inDescription) :
+Register::Description::Description(Beagle::string inBrief,
+                                   Beagle::string inType,
+                                   Beagle::string inDefaultValue,
+                                   Beagle::string inDescription) :
   mBrief(inBrief),
   mType(inType),
   mDefaultValue(inDefaultValue),
   mDescription(inDescription)
+{ }
+
+
+/*!
+ *  \brief Construct register class instance.
+ */
+Register::Register() :
+  Component("Register")
 { }
 
 
@@ -83,16 +92,18 @@ Register::Description::Description(std::string inBrief,
  *  \param inDescription Description of the entry.
  *  \throw RunTimeException If the entry is already described.
  */
-void Register::addDescription(std::string inTag, const Description& inDescription)
+void Register::addDescription(Beagle::string inTag, const Description& inDescription)
 {
-  std::map<std::string, Description>::const_iterator lIterDescrip = mDescriptions.find(inTag);
+  Beagle_StackTraceBeginM();
+  DescriptionMap::const_iterator lIterDescrip = mDescriptions.find(inTag);
   if(lIterDescrip != mDescriptions.end()) {
-    std::string lMessage = "The entry \"";
+    string lMessage = "The entry \"";
     lMessage += inTag;
     lMessage += "\" is already described!";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
   mDescriptions[inTag] = inDescription;
+  Beagle_StackTraceEndM("void Register::addDescription(string inTag, const Description& inDescription)");
 }
 
 
@@ -103,18 +114,20 @@ void Register::addDescription(std::string inTag, const Description& inDescriptio
  *  \param inDescription Description of the entry.
  *  \throw RunTimeException If the entry is already in the register.
  */
-void Register::addEntry(std::string inTag, Object::Handle inEntry,
+void Register::addEntry(Beagle::string inTag, Object::Handle inEntry,
                         const Register::Description& inDescription)
 {
-  const_iterator lIterObj = Map::find(inTag);
-  if(lIterObj != end()) {
-    std::string lMessage = "The entry \"";
+  Beagle_StackTraceBeginM();
+  Map::const_iterator lIterObj = mParameters.find(inTag);
+  if(lIterObj != mParameters.end()) {
+    string lMessage = "The entry \"";
     lMessage += inTag;
     lMessage += "\" is already in the register!";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
-  Map::operator[](inTag) = inEntry;
+  mParameters[inTag] = inEntry;
   addDescription(inTag,inDescription);
+  Beagle_StackTraceEndM("void Register::addEntry(string inTag, Object::Handle inEntry, const Register::Description& inDescription)");
 }
 
 
@@ -124,44 +137,48 @@ void Register::addEntry(std::string inTag, Object::Handle inEntry,
  *  \return Smart pointer to the deleted object.
  *  \throw RunTimeException If the entry is not in the register.
  */
-Object::Handle Register::deleteEntry(std::string inTag)
+Object::Handle Register::deleteEntry(Beagle::string inTag)
 {
-  iterator lIterObj = Map::find(inTag);
-  if(lIterObj == end()) {
-    std::string lMessage = "The entry \"";
+  Beagle_StackTraceBeginM();
+  Map::iterator lIterObj = mParameters.find(inTag);
+  if(lIterObj == mParameters.end()) {
+    string lMessage = "The entry \"";
     lMessage += inTag;
     lMessage += "\" is not registered!";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
   Object::Handle lObjHandle = lIterObj->second;
-  Map::erase(lIterObj);
-  std::map<std::string,Description>::iterator lIterDescrip = mDescriptions.find(inTag);
+  mParameters.erase(lIterObj);
+  DescriptionMap::iterator lIterDescrip = mDescriptions.find(inTag);
   if(lIterDescrip == mDescriptions.end()) {
-    std::string lMessage = "No description for entry \"";
+    string lMessage = "No description for entry \"";
     lMessage += inTag;
     lMessage += "\"!";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
   mDescriptions.erase(lIterDescrip);
   return lObjHandle;
+  Beagle_StackTraceEndM("Object::Handle Register::deleteEntry(string inTag)");
 }
-  
+
 
 /*!
  *  \brief Get the description of the given entry.
  *  \param inTag Tag name of the entry.
  *  \throw RunTimeException If the tag is not registred.
  */
-const Register::Description& Register::getDescription(std::string inTag) const
+const Register::Description& Register::getDescription(Beagle::string inTag) const
 {
-  std::map<std::string,Description>::const_iterator lIterDescrip = mDescriptions.find(inTag);
+  Beagle_StackTraceBeginM();
+  DescriptionMap::const_iterator lIterDescrip = mDescriptions.find(inTag);
   if(lIterDescrip == mDescriptions.end()) {
-    std::string lMessage = "No description for entry \"";
+    string lMessage = "No description for entry \"";
     lMessage += inTag;
     lMessage += "\"!";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
   return lIterDescrip->second;
+  Beagle_StackTraceEndM("const Register::Description& Register::getDescription(string inTag) const");
 }
 
 
@@ -174,28 +191,30 @@ const Register::Description& Register::getDescription(std::string inTag) const
  */
 char* Register::eraseArg(int inN, int& ioArgc, char** ioArgv) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_BoundCheckAssertM(inN, 1, (ioArgc-1));
   char *lTemp = ioArgv[inN];
   for(int i=inN; i<ioArgc-1; i++) ioArgv[i] = ioArgv[i+1];
   ioArgv[ioArgc-1] = NULL;
   ioArgc--;
   return lTemp;
+  Beagle_StackTraceEndM("char* Register::eraseArg(int inN, int& ioArgc, char** ioArgv) const");
 }
 
 
 /*!
  *  \brief Initialize the register.
  *  \param ioSystem System used.
- *  \param inConfigFileName Configuration file name.
  */
-void Register::initialize(System& ioSystem, std::string inConfigFileName)
+void Register::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogDetailedM(
     ioSystem.getLogger(),
     "register", "Beagle::Register",
     "Initializing register"
   );
-  
+
   Description lUsageDescription(
     "Print program usage",
     "",
@@ -216,21 +235,19 @@ void Register::initialize(System& ioSystem, std::string inConfigFileName)
     mFileName = castHandleT<String>(getEntry("ec.conf.file"));
   }
   else {
-    mFileName = new String(inConfigFileName);
-    std::string lDefaultFileName = std::string("\"") + inConfigFileName + std::string("\"");
-    std::string lLongDescripFN = "The name of a configuration file containing ";
+    mFileName = new String("");
+    string lLongDescripFN = "The name of a configuration file containing ";
     lLongDescripFN += "evolver and parameter values. A typical configuration file can ";
     lLongDescripFN += "be created with parameter \"ec.conf.dump\".";
     Description lFileNameDescription(
       "Configuration filename",
       "String",
-      lDefaultFileName,
+      "",
       lLongDescripFN
     );
     addEntry("ec.conf.file", mFileName, lFileNameDescription);
   }
-
-  if(inConfigFileName.empty() == false) readParametersFile(inConfigFileName, ioSystem);
+  Beagle_StackTraceEndM("void Register::initialize(System& ioSystem)");
 }
 
 
@@ -242,22 +259,23 @@ void Register::initialize(System& ioSystem, std::string inConfigFileName)
  */
 void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)
 {
+  Beagle_StackTraceBeginM();
   for(int i=1; i<ioArgc; i++) {
     char lPrefix[4] = "???";
     strncpy(lPrefix, ioArgv[i], 3);
-    std::string lPrefixStr = lPrefix;
+    string lPrefixStr = lPrefix;
     if((lPrefixStr == "-OB") || (lPrefixStr == "-EC")) {
       if(lPrefixStr == "-EC") {
         Beagle_LogBasicM(
           ioSystem.getLogger(),
           "register", "Beagle::Register",
-          std::string("The prefix -EC for Open BEAGLE command-line directives is DEPRECATED, ")+
-          std::string("please use the prefix -OB instead.")
+          string("The prefix -EC for Open BEAGLE command-line directives is DEPRECATED, ")+
+          string("please use the prefix -OB instead.")
         );
       }
       char *lArg = eraseArg(i--,ioArgc,ioArgv)+3;
       while(true) {
-        std::string lTag(lArg);
+        string lTag(lArg);
 
         char *lDelimiter = strchr(lArg, '=');
         if(lDelimiter == NULL) {
@@ -279,8 +297,8 @@ void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)
         *lDelimiter = '\0';
         lTag = lArg;
 
-        iterator lIterTag = Map::find(lTag);
-        if(lIterTag == end()) {
+        Map::iterator lIterTag = mParameters.find(lTag);
+        if(lIterTag == mParameters.end()) {
           std::cerr << "Bad command-line format!" << std::endl
                     << "The parameter \"" << lTag << "\" is not registred." << std::endl;
           showUsage(ioArgv, std::cerr);
@@ -289,28 +307,33 @@ void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)
 
         char *lNext = strchr(lDelimiter+1,',');
         if(lNext!=NULL) *lNext = '\0';
-        std::string lStringValue(lDelimiter+1);
+        string lStringValue(lDelimiter+1);
         Beagle_LogDetailedM(
           ioSystem.getLogger(),
           "register", "Beagle::Register",
-          std::string("Parameter tag \"")+lTag+std::string("\" with associated value \"")+
+          string("Parameter tag \"")+lTag+string("\" with associated value \"")+
           lStringValue+"\" read on the command-line"
         );
-        
+
         try {
-          std::istringstream lISStream(lStringValue);
-          XMLParser lParser;
-          lParser.parse(lISStream);
-          XMLNode::Handle lRootNode = lParser.getRootNode();
-          lIterTag->second->read(lRootNode);
+          std::istringstream lISStream(lStringValue.c_str());
+          PACC::XML::Document lParser(lISStream);
+          PACC::XML::ConstIterator lRootIter = lParser.getFirstRoot();
+          lIterTag->second->read(lRootIter);
         } catch(Exception& inException) {
           std::ostringstream lOSS;
           lOSS << "An exception of the type \"";
-          lOSS <<  inException.getExceptionName();
-          lOSS <<  "\" had been thrown during the command-line parsing. ";
-          lOSS <<  "The reason is: ";
-          lOSS <<  inException.getMessage();
-          throw Beagle_RunTimeExceptionM(lOSS.str());
+          lOSS << inException.getExceptionName();
+          lOSS << "\" had been thrown during the command-line parsing. ";
+          lOSS << "The reason is: ";
+          lOSS << inException.getMessage();
+          throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
+        } catch(std::runtime_error& inException) {
+          std::ostringstream lOSS;
+          lOSS << "A runtime exception had been thrown during the command-line parsing. ";
+          lOSS << "The reason is: ";
+          lOSS <<  inException.what();
+          throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
         }
 
         // If it is a configuration file name.
@@ -319,12 +342,13 @@ void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)
            (lStringValue != "")) {
           readParametersFile(lStringValue, ioSystem);
         }
-        
+
         if(lNext != NULL) lArg = lNext+1;
         else break;
       }
     }
   }
+  Beagle_StackTraceEndM("void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)");
 }
 
 
@@ -333,10 +357,12 @@ void Register::interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv)
  *  \param inTag Tag of the entry.
  *  \return True if an entry with the given tag is registred, false if not.
  */
-bool Register::isRegistered(std::string inTag) const
+bool Register::isRegistered(Beagle::string inTag) const
 {
-  const_iterator lIterObj = Map::find(inTag);
-  return (lIterObj != end());
+  Beagle_StackTraceBeginM();
+  Map::const_iterator lIterObj = mParameters.find(inTag);
+  return (lIterObj != mParameters.end());
+  Beagle_StackTraceEndM("bool Register::isRegistered(string inTag) const");
 }
 
 
@@ -347,11 +373,12 @@ bool Register::isRegistered(std::string inTag) const
  *  \return Handle to the old entry.
  *  \throw RunTimeException If the entry is not found in the register.
  */
-Object::Handle Register::modifyEntry(std::string inTag, Object::Handle inNewEntry)
+Object::Handle Register::modifyEntry(Beagle::string inTag, Object::Handle inNewEntry)
 {
-  iterator lIterObj = Map::find(inTag);
-  if(lIterObj == end()) {
-    std::string lMessage = "The entry \"";
+  Beagle_StackTraceBeginM();
+  Map::iterator lIterObj = mParameters.find(inTag);
+  if(lIterObj == mParameters.end()) {
+    string lMessage = "The entry \"";
     lMessage += inTag;
     lMessage += "\" is not registered!";
     throw Beagle_RunTimeExceptionM(lMessage);
@@ -359,6 +386,7 @@ Object::Handle Register::modifyEntry(std::string inTag, Object::Handle inNewEntr
   Object::Handle lObjHandle = lIterObj->second;
   lIterObj->second = inNewEntry;
   return lObjHandle;
+  Beagle_StackTraceEndM("Object::Handle Register::modifyEntry(string inTag, Object::Handle inNewEntry)");
 }
 
 
@@ -369,12 +397,13 @@ Object::Handle Register::modifyEntry(std::string inTag, Object::Handle inNewEntr
  *  \return Old description.
  *  \throw RunTimeException If the entry is not found in the register.
  */
-Register::Description Register::modifyDescription(std::string inTag,
+Register::Description Register::modifyDescription(Beagle::string inTag,
                                                   const Register::Description& inNewDescription)
 {
-  std::map<std::string,Description>::iterator lIterDescrip = mDescriptions.find(inTag);
+  Beagle_StackTraceBeginM();
+  DescriptionMap::iterator lIterDescrip = mDescriptions.find(inTag);
   if(lIterDescrip == mDescriptions.end()) {
-    std::string lMessage = "The entry \"";
+    string lMessage = "The entry \"";
     lMessage += inTag;
     lMessage += "\" is not registered!";
     throw Beagle_RunTimeExceptionM(lMessage);
@@ -382,6 +411,7 @@ Register::Description Register::modifyDescription(std::string inTag,
   Description lDescription = lIterDescrip->second;
   lIterDescrip->second = inNewDescription;
   return lDescription;
+  Beagle_StackTraceEndM("Register::Description Register::modifyDescription(string inTag, const Register::Description& inNewDescription)");
 }
 
 
@@ -394,18 +424,17 @@ Register::Description Register::modifyDescription(std::string inTag,
  */
 void Register::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)
 {
-  if(ioSystem.getLogger().getLogLevel() >= (unsigned int)Logger::eInfo) {
-    std::string lCommandLine = ioArgv[0];
-    for(int i=1; i<ioArgc; ++i) lCommandLine += std::string(" ") + ioArgv[i];
-    Beagle_LogInfoM(
-      ioSystem.getLogger(),
-      "register", "Beagle::Register",
-      std::string("Parsing command-line \"")+lCommandLine+std::string("\"")
-    );
-  }
-  std::string lFileName = ioArgv[0];
+  Beagle_StackTraceBeginM();
+  string lCommandLine = ioArgv[0];
+  for(int i=1; i<ioArgc; ++i) lCommandLine += string(" ") + ioArgv[i];
+  Beagle_LogInfoM(
+    ioSystem.getLogger(),
+    "register", "Beagle::Register",
+    string("Parsing command-line \"")+lCommandLine+string("\"")
+  );
+  string lFileName = ioArgv[0];
   if(lFileName.size() > 4) {
-    std::string lSuffix(lFileName.end()-4, lFileName.end());
+    string lSuffix(lFileName.end()-4, lFileName.end());
     if(lSuffix == ".exe") lFileName.resize(lFileName.size()-4);
   }
   lFileName += ".conf";
@@ -414,9 +443,9 @@ void Register::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)
   lDefaultIS.close();
   if(lGoodFile) readParametersFile(lFileName, ioSystem);
 
-  std::string::size_type lLTLibPos = lFileName.find(std::string(".libs/lt-"));
-  if(lLTLibPos != std::string::npos) {
-    std::string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTLibPos);
+  string::size_type lLTLibPos = lFileName.find(string(".libs/lt-"));
+  if(lLTLibPos != string::npos) {
+    string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTLibPos);
     lFilenameNoLT.append(lFileName.begin()+lLTLibPos+9, lFileName.end());
     std::ifstream lDefaultISNoLT(lFilenameNoLT.c_str());
     bool lGoodFileNoLT = lDefaultISNoLT.good();
@@ -424,40 +453,42 @@ void Register::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)
     if(lGoodFileNoLT) readParametersFile(lFilenameNoLT, ioSystem);
   }
 
-  std::string::size_type lLTPos = lFileName.find(std::string("lt-"));
-  if(lLTPos != std::string::npos) {
-    std::string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTPos);
+  string::size_type lLTPos = lFileName.find(string("lt-"));
+  if(lLTPos != string::npos) {
+    string lFilenameNoLT(lFileName.begin(), lFileName.begin()+lLTPos);
     lFilenameNoLT.append(lFileName.begin()+lLTPos+3, lFileName.end());
     std::ifstream lDefaultISNoLT(lFilenameNoLT.c_str());
     bool lGoodFileNoLT = lDefaultISNoLT.good();
     lDefaultISNoLT.close();
     if(lGoodFileNoLT) readParametersFile(lFilenameNoLT, ioSystem);
   }
-      
+
   interpretArgs(ioSystem, ioArgc, ioArgv);
+  Beagle_StackTraceEndM("void Register::parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv)");
 }
 
 
 /*!
- *  \brief Read a register from a Beagle input stream.
- *  \param inNode XML node to read the register from.
+ *  \brief Read a register from a XML subtree.
+ *  \param inIter XML iter to read the register from.
  *  \throw Beagle::IOException If reading from the stream problems occured.
  */
-void Register::read(XMLNode::Handle& inNode)
+void Register::read(PACC::XML::ConstIterator inIter)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Register"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Register> expected!");
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Entry")) {
-      std::string lEntryKey = lChild->getTagAttribute("key");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Register"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Register> expected!");
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Entry")) {
+      string lEntryKey = lChild->getAttribute("key").c_str();
       if(lEntryKey.empty())
         throw Beagle_IOExceptionNodeM(*lChild, "no key given for actual entry!");
-      if(find(lEntryKey) == end()) continue;
-      XMLNode::Handle lChild2 = lChild->getFirstChild();
-      (*this)[lEntryKey]->read(lChild2);
+      if(mParameters.find(lEntryKey) == mParameters.end()) continue;
+      PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+      mParameters[lEntryKey]->read(lChild2);
     }
   }
+  Beagle_StackTraceEndM("void Register::read(PACC::XML::ConstIterator inIter)");
 }
 
 
@@ -466,8 +497,9 @@ void Register::read(XMLNode::Handle& inNode)
  *  \param inFileName File name of the parameters to read.
  *  \param ioSystem Evolutionary system.
  */
-void Register::readParametersFile(std::string inFileName, System& ioSystem)
+void Register::readParametersFile(Beagle::string inFileName, System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   mFileName->setWrappedValue(inFileName);
 #ifdef BEAGLE_HAVE_LIBZ
   igzstream lIFStream(inFileName.c_str());
@@ -475,7 +507,7 @@ void Register::readParametersFile(std::string inFileName, System& ioSystem)
   std::ifstream lIFStream(inFileName.c_str());
 #endif // BEAGLE_HAVE_LIBZ
   if(lIFStream.good() == false) {
-    std::string lMessage = "The filename \"";
+    string lMessage = "The filename \"";
     lMessage += inFileName;
     lMessage += "\" doesn't refer to a valid parameter file!";
     throw Beagle_RunTimeExceptionM(lMessage);
@@ -483,57 +515,65 @@ void Register::readParametersFile(std::string inFileName, System& ioSystem)
   Beagle_LogInfoM(
     ioSystem.getLogger(),
     "register", "Beagle::Register",
-    std::string("Reading parameter file named \"")+inFileName+"\""
+    string("Reading parameter file named \"")+inFileName+"\""
   );
-  XMLParser lParser;
-  lParser.parse(lIFStream, inFileName.c_str());
+  PACC::XML::Document lParser(lIFStream, inFileName.c_str());
   lIFStream.close();
-  for(XMLNode::Handle lNode=lParser.getRootNode();
-      lNode!=NULL; lNode=lNode->getNextSibling()) {
-    if((lNode->getType()==XMLNode::eTag) && (lNode->getTagName()=="Register")) {
-      readWithSystem(lNode, ioSystem);
+  for(PACC::XML::ConstIterator lIter=lParser.getFirstRoot(); lIter; ++lIter) {
+    if((lIter->getType()==PACC::XML::eData) && (lIter->getValue()=="Register")) {
+      readWithSystem(lIter, ioSystem);
     }
-    else if((lNode->getType() == XMLNode::eTag) && (lNode->getTagName() == "Beagle")) {
-      for(XMLNode::Handle lChild = lNode->getFirstChild();
-          lChild!=NULL; lChild=lChild->getNextSibling()) {
-        if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="Register")) {
+    else if((lIter->getType()==PACC::XML::eData) && (lIter->getValue()=="Beagle")) {
+      for(PACC::XML::ConstIterator lChild = lIter->getFirstChild(); lChild; ++lChild) {
+        if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Register")) {
           readWithSystem(lChild, ioSystem);
+        }
+        if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="System")) {
+          ioSystem.read(lChild);
         }
       }
     }
   }
+  Beagle_StackTraceEndM("void Register::readParametersFile(string inFileName, System& ioSystem)");
 }
 
 
 /*!
  *  \brief Read a register from a Beagle input stream.
- *  \param inNode XML node to read the register from.
+ *  \param inIter XML iterator to read the register from.
  *  \param ioSystem Reference to evolutionary system.
  *  \throw Beagle::IOException If reading from the stream problems occured.
  */
-void Register::readWithSystem(XMLNode::Handle& inNode, System& ioSystem)
+void Register::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Register"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Register> expected!");
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if((lChild->getType() == XMLNode::eTag) && (lChild->getTagName() == "Entry")) {
-      std::string lEntryKey = lChild->getTagAttribute("key");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Register"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Register> expected!");
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Entry")) {
+      string lEntryKey = lChild->getAttribute("key").c_str();
       if(lEntryKey.empty())
         throw Beagle_IOExceptionNodeM(*lChild, "no key given for actual entry!");
-      if(find(lEntryKey) == end()) {
+      if(mParameters.find(lEntryKey) == mParameters.end()) {
         Beagle_LogBasicM(
           ioSystem.getLogger(),
           "register", "Beagle::Register",
-          std::string("Warning: error while reading register, parameter named \"")+
+          string("Warning: error while reading register, parameter named \"")+
           lEntryKey+"\" is not registered!"
         );
         continue;
       }
-      XMLNode::Handle lChild2 = lChild->getFirstChild();
-      (*this)[lEntryKey]->read(lChild2);
+      PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+      mParameters[lEntryKey]->read(lChild2);
+      Beagle_LogTraceM(
+        ioSystem.getLogger(),
+        "register", "Beagle::Register",
+        string("Register entry \"")+lEntryKey+string("\" is now ")+
+        mParameters[lEntryKey]->serialize()
+      );
     }
   }
+  Beagle_StackTraceEndM("void Register::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)");
 }
 
 
@@ -544,6 +584,7 @@ void Register::readWithSystem(XMLNode::Handle& inNode, System& ioSystem)
  */
 void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
 {
+  Beagle_StackTraceBeginM();
   ioOs << "Open BEAGLE detailed help  (package: ";
   ioOs << BEAGLE_PACKAGE << ", version: " << BEAGLE_VERSION << ")" << std::endl << std::endl;
   ioOs << "usage: " << ioArgv[0] << " [-OBparameter=value] ..." << std::endl;
@@ -551,23 +592,23 @@ void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
   ioOs << std::endl << std::endl;
 
   ioOs << "Supported parameters:" << std::endl << std::endl;
-  for(std::map<std::string,Description>::const_iterator lIter=mDescriptions.begin();
+  for(DescriptionMap::const_iterator lIter=mDescriptions.begin();
       lIter!=mDescriptions.end(); ++lIter) {
     ioOs << "  " << lIter->first;
 
     if(lIter->second.mType.empty() == false) {
       unsigned int lCountSize = lIter->first.size()+2;
       Beagle_AssertM(lCountSize <= 46);
-      std::string lTmpStr1(46-lCountSize, ' ');
+      string lTmpStr1(46-lCountSize, ' ');
       ioOs << lTmpStr1;
       ioOs << "<" << lIter->second.mType << "> (def: ";
       ioOs << lIter->second.mDefaultValue << ")";
     }
     ioOs << std::endl;
 
-    std::string lDescription = lIter->second.mDescription;
+    string lDescription = lIter->second.mDescription;
     wrapString(lDescription, 74);
-    std::string lBlank("    ");
+    string lBlank("    ");
     lDescription = lBlank + lDescription;
     for(unsigned int i=0; i<lDescription.size(); i++) {
       if(lDescription[i] == '\n') lDescription.insert(i+1, "    ");
@@ -575,6 +616,7 @@ void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
     ioOs << lDescription << std::endl << std::endl;
   }
   ioOs << std::endl << std::flush;
+  Beagle_StackTraceEndM("void Register::showHelp(char** ioArgv, std::ostream& ioOs) const");
 }
 
 
@@ -585,11 +627,12 @@ void Register::showHelp(char** ioArgv, std::ostream& ioOs) const
  */
 void Register::showUsage(char** ioArgv, std::ostream& ioOs) const
 {
+  Beagle_StackTraceBeginM();
   ioOs << "usage: " << ioArgv[0] << " [-OBparameter=value] ..." << std::endl;
   ioOs << "       " << ioArgv[0] << " [-OBparam1=value1,param2=value2, ... ,paramN=valueN] ...";
   ioOs << std::endl << std::endl;
 
-  for(std::map<std::string,Description>::const_iterator lIter=mDescriptions.begin();
+  for(DescriptionMap::const_iterator lIter=mDescriptions.begin();
       lIter!=mDescriptions.end(); ++lIter) {
     ioOs << " -OB" << lIter->first;
     unsigned int lCountSize = lIter->first.size()+4;
@@ -598,36 +641,39 @@ void Register::showUsage(char** ioArgv, std::ostream& ioOs) const
       lCountSize += lIter->second.mType.size()+3;
     }
     Beagle_AssertM(lCountSize <= 46);
-    std::string lTmpStr3(46-lCountSize, ' ');
+    string lTmpStr3(46-lCountSize, ' ');
     ioOs << lTmpStr3;
     ioOs << lIter->second.mBrief << std::endl;
   }
   ioOs << std::endl << std::flush;
+  Beagle_StackTraceEndM("void Register::showUsage(char** ioArgv, std::ostream& ioOs) const");
 }
-  
+
 
 /*!
  *  \brief Write a register into a Beagle output stream.
  *  \param ioStreamer XML streamer to read the register to.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Register::write(XMLStreamer& ioStreamer) const
+void Register::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Register");
-  for(const_iterator lIter=begin(); lIter != end(); ++lIter) {
-    ioStreamer.openTag("Entry");
-    ioStreamer.insertAttribute("key", lIter->first);
-    lIter->second->write(ioStreamer);
-    ioStreamer.closeTag(false);
-    std::map<std::string,Description>::const_iterator lDescription=
-      mDescriptions.find(lIter->first);
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Register", inIndent);
+  for(Map::const_iterator lIter=mParameters.begin(); lIter != mParameters.end(); ++lIter) {
+    DescriptionMap::const_iterator lDescription=mDescriptions.find(lIter->first);
     if(lDescription != mDescriptions.end()) {
       std::ostringstream lOSS;
-      lOSS << "!-- " << lIter->first << " [";
+      lOSS << lIter->first << " [";
       lOSS << lDescription->second.mType << "]: ";
-      lOSS << lDescription->second.mDescription << " --";
-      ioStreamer.insertSpecialTag(lOSS.str(), false);
+      lOSS << lDescription->second.mDescription;
+      ioStreamer.insertComment(lOSS.str());
     }
+    ioStreamer.openTag("Entry", false);
+    ioStreamer.insertAttribute("key", lIter->first);
+    lIter->second->write(ioStreamer, false);
+    ioStreamer.closeTag();
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Register::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

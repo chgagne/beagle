@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_EvaluationOp_hpp
@@ -73,11 +73,11 @@ public:
   typedef ContainerT<EvaluationOp,Beagle::EvaluationOp::Bag>
           Bag;
 
-  explicit EvaluationOp(std::string inName="GP-EvaluationOp");
+  explicit EvaluationOp(string inName="GP-EvaluationOp");
   virtual ~EvaluationOp() { }
 
   virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext);
-  void setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
+  void setValue(string inName, const Object& inValue, GP::Context& ioContext) const;
 
   /*!
    *  \brief Evaluate the fitness of the given GP individual.

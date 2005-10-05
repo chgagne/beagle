@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class AssertException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_AssertException_hpp
@@ -83,12 +83,20 @@
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX) \
-  if( (VALUE) < (MIN) ) throw Beagle::AssertException( \
-     "Out-of-bound assertion: Value is less than the minimum accepted.", \
+  if( (VALUE) < (MIN) ) { \
+    std::ostringstream lOSS; \
+    lOSS << "Out of bound assertion: Value (" << VALUE << ") is less than the minimum accepted (" << MIN << ")."; \
+    throw Beagle::AssertException( \
+      lOSS.str().c_str(), \
      __FILE__,__LINE__); \
-  if( (VALUE) > (MAX) ) throw Beagle::AssertException( \
-     "Out-of-bound assertion: Value is more than the maximum accepted.", \
-     __FILE__,__LINE__)
+  } \
+  if( (VALUE) > (MAX) ) { \
+    std::ostringstream lOSS; \
+    lOSS << "Out of bound assertion: Value (" << VALUE << ") is more than the maximum accepted (" << MAX << ")."; \
+    throw Beagle::AssertException( \
+      lOSS.str().c_str(), \
+     __FILE__,__LINE__); \
+  }
 #else  // BEAGLE_NDEBUG
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX)
 #endif // BEAGLE_NDEBUG
@@ -121,8 +129,8 @@ public:
   typedef ContainerT<AssertException,TargetedException::Bag>
           Bag;
 
-  explicit AssertException(std::string  inMessage="",
-                           std::string  inFileName="",
+  explicit AssertException(string  inMessage="",
+                           string  inFileName="",
                            unsigned int inLineNumber=0);
   virtual ~AssertException() throw() { }
 

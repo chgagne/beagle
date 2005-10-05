@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:54 $
  */
 
 #include "beagle/GA.hpp"
@@ -42,10 +42,9 @@ using namespace Beagle;
 /*!
  *  \brief Construct the individual evaluation operator for maximising the function.
  *  \param inEncoding Encoding of the variables (in bits).
- *  \param inName Name of the operator.
  */
-MaxFctEvalOp::MaxFctEvalOp(IntegerVector inEncoding, std::string inName) :
-  EvaluationOp(inName)
+MaxFctEvalOp::MaxFctEvalOp(UIntArray inEncoding) :
+  EvaluationOp("MaxFctEvalOp")
 {
   if(inEncoding.size() != 5)
   throw ValidationException("Size of the encoding vector is different from 5!");
@@ -66,7 +65,7 @@ Fitness::Handle MaxFctEvalOp::evaluate(Individual& inIndividual, Context& ioCont
 {
   Beagle_AssertM(inIndividual.size() == 1);
   GA::BitString::Handle lBitString = castHandleT<GA::BitString>(inIndividual[0]);
-  std::vector<double> lX;
+  Beagle::DoubleArray lX;
   lBitString->decodeGray(mDecodingKeys, lX);
   double lU   = 10.0;
   double lSum = 0.0;

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the type GP::System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GP.hpp"
@@ -44,7 +44,12 @@ using namespace Beagle;
 GP::System::System() :
   Beagle::System(new GP::Context::Alloc),
   mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
-{ }
+{
+  Beagle_StackTraceBeginM();
+  addComponent(mPrimitiveSuperSet);
+  addComponent(new ModuleVectorComponent);
+  Beagle_StackTraceEndM("GP::System::System()");
+}
 
 
 /*!
@@ -54,37 +59,54 @@ GP::System::System() :
 GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet) :
   Beagle::System(new GP::Context::Alloc),
   mPrimitiveSuperSet(inSuperSet)
-{ }
+{
+  Beagle_StackTraceBeginM();
+  addComponent(mPrimitiveSuperSet);
+  addComponent(new ModuleVectorComponent);
+  Beagle_StackTraceEndM("GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet)");
+}
 
 
 /*!
  *  \brief Construct a new GP system.
  *  \param inSuperSet Handle to the primitive super set to use.
- *  \param inContextAllocator Context allocator to use.
+ *  \param inGPContextAllocator Context allocator to use.
  */
 GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet,
-                   Beagle::Context::Alloc::Handle inContextAllocator) :
-  Beagle::System(inContextAllocator),
+                   Beagle::Context::Alloc::Handle inGPContextAllocator) :
+  Beagle::System(inGPContextAllocator),
   mPrimitiveSuperSet(inSuperSet)
-{ }
+{
+  Beagle_StackTraceBeginM();
+  addComponent(mPrimitiveSuperSet);
+  addComponent(new ModuleVectorComponent);
+  Beagle_StackTraceEndM("GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet, Beagle::Context::Alloc::Handle inGPContextAllocator)");
+}
 
 
 /*!
  *  \brief Construct a new GP system.
  *  \param inSuperSet Handle to the primitive super set to use.
- *  \param inContextAllocator Context allocator to use.
+ *  \param inGPContextAllocator Context allocator to use.
  *  \param inRandomizer Handle to the randomizer used.
  *  \param inRegister Handle to the register used.
  *  \param inLogger Handle to the logger used.
+ *  \param inModuleVector Module vector component to use.
  */
 GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet,
-                   Beagle::Context::Alloc::Handle inContextAllocator,
+                   Beagle::Context::Alloc::Handle inGPContextAllocator,
                    Randomizer::Handle inRandomizer,
                    Register::Handle inRegister,
-                   Logger::Handle     inLogger) :
-  Beagle::System(inContextAllocator, inRandomizer, inRegister, inLogger),
+                   Logger::Handle inLogger,
+                   GP::ModuleVectorComponent::Handle inModuleVector) :
+  Beagle::System(inGPContextAllocator, inRandomizer, inRegister, inLogger),
   mPrimitiveSuperSet(inSuperSet)
-{ }
+{
+  Beagle_StackTraceBeginM();
+  addComponent(mPrimitiveSuperSet);
+  addComponent(inModuleVector);
+  Beagle_StackTraceEndM("GP::System::System(GP::PrimitiveSuperSet::Handle inSuperSet, Beagle::Context::Alloc::Handle inGPContextAllocator, Randomizer::Handle inRandomizer, Register::Handle inRegister, Logger::Handle inLogger, GP::ModuleVectorComponent::Handle inModuleVector)");
+}
 
 
 /*!
@@ -95,98 +117,94 @@ GP::System::System(GP::PrimitiveSet::Handle inSet) :
   Beagle::System(new GP::Context::Alloc),
   mPrimitiveSuperSet(new PrimitiveSuperSet)
 {
+  Beagle_StackTraceBeginM();
+  addComponent(mPrimitiveSuperSet);
   mPrimitiveSuperSet->insert(inSet);
+  addComponent(new ModuleVectorComponent);
+  Beagle_StackTraceEndM("GP::System::System(GP::PrimitiveSet::Handle inSet)");
 }
 
 
 /*!
  *  \brief Construct a new GP system.
  *  \param inSet Handle to the primitive set to use.
- *  \param inContextAllocator Context allocator to use.
+ *  \param inGPContextAllocator Context allocator to use.
  */
 GP::System::System(GP::PrimitiveSet::Handle inSet,
-                   Beagle::Context::Alloc::Handle inContextAllocator) :
-  Beagle::System(inContextAllocator),
+                   Beagle::Context::Alloc::Handle inGPContextAllocator) :
+  Beagle::System(inGPContextAllocator),
   mPrimitiveSuperSet(new PrimitiveSuperSet)
 {
+  Beagle_StackTraceBeginM();
+  addComponent(mPrimitiveSuperSet);
   mPrimitiveSuperSet->insert(inSet);
+  addComponent(new ModuleVectorComponent);
+  Beagle_StackTraceEndM("GP::System::System(GP::PrimitiveSet::Handle inSet, Beagle::Context::Alloc::Handle inGPContextAllocator)");
 }
 
 
 /*!
  *  \brief Construct a new GP system.
  *  \param inSet Handle to the primitive set to use.
- *  \param inContextAllocator Context allocator to use.
+ *  \param inGPContextAllocator Context allocator to use.
  *  \param inRandomizer Handle to the randomizer used.
  *  \param inRegister Handle to the register used.
  *  \param inLogger Handle to the logger used.
+ *  \param inModuleVector Module vector component to use.
  */
 GP::System::System(GP::PrimitiveSet::Handle inSet,
-                   Beagle::Context::Alloc::Handle inContextAllocator,
+                   Beagle::Context::Alloc::Handle inGPContextAllocator,
                    Randomizer::Handle inRandomizer,
                    Register::Handle inRegister,
-                   Logger::Handle     inLogger) :
-  Beagle::System(inContextAllocator, inRandomizer, inRegister, inLogger),
+                   Logger::Handle inLogger,
+                   GP::ModuleVectorComponent::Handle inModuleVector) :
+  Beagle::System(inGPContextAllocator, inRandomizer, inRegister, inLogger),
   mPrimitiveSuperSet(new PrimitiveSuperSet)
 {
+  Beagle_StackTraceBeginM();
+  addComponent(mPrimitiveSuperSet);
   mPrimitiveSuperSet->insert(inSet);
+  addComponent(inModuleVector);
+  Beagle_StackTraceEndM("GP::System::System(GP::PrimitiveSet::Handle inSet, Beagle::Context::Alloc::Handle inGPContextAllocator, Randomizer::Handle inRandomizer, Register::Handle inRegister, Logger::Handle inLogger, GP::ModuleVectorComponent::Handle inModuleVector)");
 }
 
 
 /*!
- *  \brief Initialize the system.
- *  \param ioArgc Number of elements on the command-line.
- *  \param ioArgv Element on the command-line.
+ *  \brief Read evolutionary system from XML subtree.
+ *  \param inIter XML iterator used to read system.
  */
-void GP::System::initialize(int& ioArgc, char** ioArgv)
+void GP::System::read(PACC::XML::ConstIterator inIter)
 {
-  // Initializing the system.
-  Beagle_LogDetailedM(
-    getLogger(),
-    "system", "Beagle::System",
-    "Initializing the system"
-  );
-  mLogger->initialize(*this);
-  mRandomizer->initialize(*this);
-  mRegister->initialize(*this);
-  mPrimitiveSuperSet->initialize(*this);
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="System"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <System> expected!");
 
-  // Parsing the command-line.
-  Beagle_LogTraceM(
-    (*mLogger),
-    "system", "Beagle::System",
-    "Parsing the command-line"
-  );
-  mRegister->parseCommandLine(*this, ioArgc, ioArgv);
-}
-
-
-/*!
- *  \brief Initialize the system.
- *  \param inRegisterFileName Name of the filename containing the system configuration.
- */
-void GP::System::initialize(std::string inRegisterFileName)
-{
-  // Initializing the system.
-  Beagle_LogDetailedM(
-    getLogger(),
-    "system", "Beagle::System",
-    "Initializing the system"
-  );
-  mLogger->initialize(*this);
-  mRandomizer->initialize(*this);
-  mRegister->initialize(*this);
-  mPrimitiveSuperSet->initialize(*this);
-
-  // Reading configuration file.
-  if(inRegisterFileName.empty() == false) {
-    Beagle_LogTraceM(
-      (*mLogger),
-      "system", "Beagle::System",
-      "Reading system configuration file"
-    );
-    mRegister->readParametersFile(inRegisterFileName, *this);
+  // First reading pass, read randomizer, register, logger and primitive super set.
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      if(lChild->getValue() == "Randomizer")    mRandomizer->readWithSystem(lChild, *this);
+      else if(lChild->getValue() == "Register") mRegister->readWithSystem(lChild, *this);
+      else if(lChild->getValue() == "Logger")   mLogger->readWithSystem(lChild, *this);
+      else if(lChild->getValue() == "PrimitiveSuperSet")
+        mPrimitiveSuperSet->readWithSystem(lChild, *this);
+    }
   }
-}
 
+  // Second reading pass, read other components.
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      if((lChild->getValue() != "Randomizer") && 
+         (lChild->getValue() != "Register") &&
+         (lChild->getValue() != "Logger") &&
+         (lChild->getValue() != "PrimitiveSuperSet")) {
+        if(find(lChild->getValue().c_str())==end())
+          throw Beagle_ObjectExceptionM(string("The component named \"")+
+                                        string(lChild->getValue().c_str())+
+                                        string("\" is not present in the system."));
+        (*this)[lChild->getValue().c_str()]->readWithSystem(lChild, *this);
+      }
+    }
+  }
+  Beagle_StackTraceEndM("void GP::System::read(PACC::XML::ConstIterator inIter)");
+}
 

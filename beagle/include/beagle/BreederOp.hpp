@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class BreederOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_BreederOp_hpp
@@ -78,12 +78,12 @@ public:
   typedef ContainerT<BreederOp,Operator::Bag>
           Bag;
 
-           BreederOp(std::string inName="Unnamed");
+           BreederOp(string inName="Unnamed");
   virtual ~BreederOp() { }
 
-  virtual void write(XMLStreamer& ioStreamer) const;
-  virtual void writeContent(XMLStreamer& ioStreamer) const;
-  
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
   /*!
    *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.
    *  \param inBreedingPool Breeding pool to use for the breeding operation.
@@ -94,20 +94,20 @@ public:
   virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
                                    BreederNode::Handle inChild,
                                    Context& ioContext) = 0;
-                                   
+
   /*!
    *  \return Return selection probability of breeder operator.
    *  \param inChild Child node in the breeder tree.
    */
   virtual float getBreedingProba(BreederNode::Handle inChild) = 0;
-  
+
   /*!
    *  \brief Apply the operation on a deme in the given context.
    *  \param ioDeme Reference to the deme on which the operation takes place.
    *  \param ioContext Evolutionary context of the operation.
    */
   virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
-  
+
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Coev::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.18 $
+ *  $Date: 2005/10/04 16:25:09 $
  */
 
 #include "beagle/Coev.hpp"
@@ -43,12 +43,12 @@ using namespace Beagle;
 /*
  *  Initialize static evaluation operator evaluation condition.
  */
-Threading::Condition Coev::EvaluationOp::smCondition;
+PACC::Threading::Condition Coev::EvaluationOp::smCondition;
 
 /*
  *  Initialize static evaluation operator sets stack.
  */
-std::vector<Coev::EvaluationOp::EvalSet> Coev::EvaluationOp::smEvalSets;
+Coev::EvaluationOp::EvalSetVector Coev::EvaluationOp::smEvalSets;
 
 /*
  *  Initialize static evaluation operator trigger.
@@ -83,10 +83,11 @@ Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
  *  \brief Construct a co-evolutionary evaluation operator.
  *  \param inTrigger Number of sets to accumulate before triggering evaluation procedure.
  *  \param inName Name of the co-evolutionary evaluation operator.
- */                              
-Coev::EvaluationOp::EvaluationOp(unsigned int inTrigger, std::string inName) :
+ */
+Coev::EvaluationOp::EvaluationOp(unsigned int inTrigger, Beagle::string inName) :
   Beagle::EvaluationOp(inName)
 {
+  Beagle_StackTraceBeginM();
   smCondition.lock();
   if(smTrigger == 0) smTrigger = inTrigger;
   else if(inTrigger != smTrigger) {
@@ -95,9 +96,10 @@ Coev::EvaluationOp::EvaluationOp(unsigned int inTrigger, std::string inName) :
     lOSS << inTrigger << ") is different from the actual non-zero value of the trigger (";
     lOSS << smTrigger << ")!";
     smCondition.unlock();
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   smCondition.unlock();
+  Beagle_StackTraceEndM("Coev::EvaluationOp::EvaluationOp(unsigned int inTrigger, string inName)");
 }
 
 
@@ -108,6 +110,7 @@ Coev::EvaluationOp::EvaluationOp(unsigned int inTrigger, std::string inName) :
  */
 void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
 {
+  Beagle_StackTraceBeginM();
   smCondition.lock();
   if(smTrigger == 0) {
     smCondition.unlock();
@@ -119,7 +122,7 @@ void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
     lOSS << smEvalSets.size() << ") is equal or bigger than the trigger value (";
     lOSS << smTrigger << ")!";
     smCondition.unlock();
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   // Add evaluation set
   smEvalSets.push_back(inEvalSet);
@@ -134,6 +137,7 @@ void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
     smCondition.wait();
   }
   smCondition.unlock();
+  Beagle_StackTraceEndM("void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)");
 }
 
 
@@ -147,12 +151,14 @@ void Coev::EvaluationOp::assignFitness(Fitness::Handle inFitness,
                                        Individual& ioIndividual,
                                        Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   ioIndividual.setFitness(inFitness);
   inFitness->setValid();
   ioContext.setProcessedDeme(ioContext.getProcessedDeme()+1);
   ioContext.setTotalProcessedDeme(ioContext.getTotalProcessedDeme()+1);
   ioContext.setProcessedVivarium(ioContext.getProcessedVivarium()+1);
   ioContext.setTotalProcessedVivarium(ioContext.getTotalProcessedVivarium()+1);
+  Beagle_StackTraceEndM("void Coev::EvaluationOp::assignFitness(Fitness::Handle inFitness, Individual& ioIndividual, Context& ioContext) const");
 }
 
 
@@ -167,6 +173,7 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
                                              BreederNode::Handle inChild,
                                              Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(inChild);
 
   Deme& lDeme = *ioContext.getDemeHandle();
@@ -209,7 +216,7 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "evaluation", "Beagle::Coev::EvaluationOp",
-      std::string("The individual fitness value is: ")+
+      string("The individual fitness value is: ")+
       lBredIndividual->getFitness()->serialize()
     );
 
@@ -234,6 +241,7 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
   }
 
   return lBredIndividual;
+  Beagle_StackTraceEndM("Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool, BreederNode::Handle inChild, Context& ioContext)");
 }
 
 
@@ -243,8 +251,9 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
  */
 Fitness::Handle Coev::EvaluationOp::evaluate(Individual& inIndividual, Context& ioContext)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("evaluate","Coev::EvaluationOp");
-  return NULL;
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("evaluate","Coev::EvaluationOp",getName());
+  Beagle_StackTraceEndM("Fitness::Handle Coev::EvaluationOp::evaluate(Individual& inIndividual, Context& ioContext)");
 }
 
 
@@ -255,10 +264,11 @@ Fitness::Handle Coev::EvaluationOp::evaluate(Individual& inIndividual, Context& 
  */
 void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "evaluation", "Beagle::Coev::EvaluationOp",
-    std::string("Evaluating the individuals fitness of the ")+
+    string("Evaluating the individuals fitness of the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme in co-evolution mode"
   );
 
@@ -278,11 +288,11 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
     else ioContext.setTotalProcessedVivarium(0);
     lVivaStats.setInvalid();
   }
- 
+
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "evaluation", "Beagle::Coev::EvaluationOp",
-    std::string("Calling co-evolution evaluation hook for the ")+
+    string("Calling co-evolution evaluation hook for the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
@@ -309,6 +319,7 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
                                                            ioDeme, ioContext);
     ioContext.getVivarium().getHallOfFame().log(Logger::eVerbose, ioContext);
   }
+  Beagle_StackTraceEndM("void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 

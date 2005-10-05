@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct a calculate stats operator.
  *  \param inName Name of the operator.
  */
-GP::StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
+GP::StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(Beagle::string inName) :
   StatsCalculateOp(inName)
 { }
 
@@ -60,13 +60,14 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
                                                     Beagle::Deme& ioDeme,
                                                     Beagle::Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   outStats.clear();
-  outStats.clearItems();                                 
+  outStats.clearItems();
   outStats.addItem("processed", ioContext.getProcessedDeme());
   outStats.addItem("total-processed", ioContext.getTotalProcessedDeme());
-                                                    
+
   if(ioDeme.size() == 0) {
-    outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+    outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                  ioContext.getGeneration(), 0, true);
 
     outStats.resize(7);
@@ -119,7 +120,7 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
     castHandleT<GP::FitnessKoza>(lGPDeme[0]->getFitness());
 
   if(ioDeme.size() == 1) {
-    outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+    outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                  ioContext.getGeneration(), 1, true);
 
     outStats.resize(7);
@@ -166,7 +167,7 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
     outStats[6].mMin = outStats[6].mAvg;
     return;
   }
-    
+
   double lSumNrm         = (double)lFirstIndivFitness->getNormalizedFitness();
   double lPow2SumNrm     = pow2Of<double>(lSumNrm);
   float  lMaxNrm         = lFirstIndivFitness->getNormalizedFitness();
@@ -273,7 +274,7 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
     (float)(lPow2SumSize - (pow2Of<double>(lSumSize) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lSizeStdError       = sqrt(lSizeStdError);
 
-  outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+  outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                ioContext.getGeneration(), ioDeme.size(), true);
 
   outStats.resize(7);
@@ -318,6 +319,7 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
   outStats[6].mStd = lSizeStdError;
   outStats[6].mMax = (float)lMaxSize;
   outStats[6].mMin = (float)lMinSize;
+  Beagle_StackTraceEndM("void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats, Beagle::Deme& ioDeme, Beagle::Context& ioContext) const");
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class SelectParsimonyTournOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2004/07/01 23:59:00 $
+ *  $Revision: 1.3 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_SelectParsimonyTournOp_hpp
@@ -77,14 +77,15 @@ public:
   typedef ContainerT<SelectParsimonyTournOp,SelectionOp::Bag>
           Bag;
 
-  explicit SelectParsimonyTournOp(std::string inReproProbaName="ec.repro.prob",
-                                  std::string inName="SelectParsimonyTournOp");
+  explicit SelectParsimonyTournOp(string inReproProbaName="ec.repro.prob",
+                                  string inName="SelectParsimonyTournOp");
   virtual ~SelectParsimonyTournOp() { }
 
   virtual void         initialize(System& ioSystem);
   virtual unsigned int selectIndividual(Individual::Bag& ioPool, Context& ioContext);
 
 protected:
+
   UInt::Handle mNumberParticipants;  //!< Number of participants to each tournament.
 
 };

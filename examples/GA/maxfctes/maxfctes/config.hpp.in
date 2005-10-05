@@ -1,4 +1,4 @@
-/* maxfctes/config.hpp.in.  Generated from configure.in by autoheader.  */
+/* maxfctes/config.hpp.in.  Generated from configure.ac by autoheader.  */
 
 /* Define to 1 if you have the <dlfcn.h> header file. */
 #undef HAVE_DLFCN_H

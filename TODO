@@ -2,21 +2,15 @@
 
 Open BEAGLE 'to do' list
 
-Copyright (C) 1999-2004
-by  Christian Gagne <cgagne@gel.ulaval.ca>
+Copyright (C) 1999-2005
+by  Christian Gagne <cgagne@gmail.com>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-- Real strongly-typed GP operators
-- Linear GP framework
-- Complete revision/update of the Open BEAGLE manuals
+- Artificial ant GP example
+- Linear and stack-based GP framework
+- Graphical interface to generate and modify configuration files
+- Graphical interface to view and analyse evolution output
+- Complete revision/update of the Open BEAGLE manual
 - A complete revision of the code comments
-
-
-
-
-
-
- 
-

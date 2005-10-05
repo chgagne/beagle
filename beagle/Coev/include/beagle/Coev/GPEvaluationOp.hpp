@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Declaration of file Beagle::Coev::GPEvaluation.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_Coev_GPEvaluation_hpp
@@ -38,7 +38,7 @@
 
 #include <string>
 
-#include "Threading/Threading.hpp"
+#include "Threading.hpp"
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -72,8 +72,8 @@ public:
   //! Coev::GPEvaluationOp bag type.
   typedef ContainerT<GPEvaluationOp,Beagle::Coev::EvaluationOp::Bag>
           Bag;
-    
-  explicit GPEvaluationOp(unsigned int inTrigger=1, std::string inName="Coev-GPEvaluationOp");
+
+  explicit GPEvaluationOp(unsigned int inTrigger=1, string inName="Coev-GPEvaluationOp");
   virtual ~GPEvaluationOp() { }
 
   /*!
@@ -89,7 +89,7 @@ public:
    *  Assign fitness value to individuals using method assignFitness, otherwise
    *  statistics value will be erroneous.
    */
-  virtual void evaluateSets(std::vector<EvalSet>& ioSets) =0;
+  virtual void evaluateSets(EvalSetVector& ioSets) =0;
 
   /*!
    *  \brief Make evaluation sets from given deme.
@@ -105,8 +105,8 @@ public:
   virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
                         Beagle::Context::Handle ioContext) =0;
 
-  void setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
-  
+  void setValue(string inName, const Object& inValue, GP::Context& ioContext) const;
+
 };
 
 }

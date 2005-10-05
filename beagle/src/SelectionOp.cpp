@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/07/04 21:45:31 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
+SelectionOp::SelectionOp(Beagle::string inReproProbaName, Beagle::string inName) :
   BreederOp(inName),
   mReproProbaName(inReproProbaName)
 { }
@@ -62,6 +62,7 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
                                       BreederNode::Handle inChild,
                                       Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   unsigned int lSelectedIndiv = selectIndividual(inBreedingPool, ioContext);
   Beagle_AssertM(lSelectedIndiv < inBreedingPool.size());
   Individual& lOriginalIndiv = *inBreedingPool[lSelectedIndiv];
@@ -71,6 +72,7 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
   ioContext.setIndividualIndex(lSelectedIndiv);
   ioContext.setIndividualHandle(lClonedIndiv);
   return lClonedIndiv;
+  Beagle_StackTraceEndM("Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool, BreederNode::Handle inChild, Context& ioContext)");
 }
 
 
@@ -80,7 +82,9 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
  */
 float SelectionOp::getBreedingProba(BreederNode::Handle inChild)
 {
+  Beagle_StackTraceBeginM();
   return mReproductionProba->getWrappedValue();
+  Beagle_StackTraceEndM("float SelectionOp::getBreedingProba(BreederNode::Handle inChild)");
 }
 
 
@@ -90,6 +94,7 @@ float SelectionOp::getBreedingProba(BreederNode::Handle inChild)
  */
 void SelectionOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   BreederOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered(mReproProbaName)) {
@@ -101,12 +106,13 @@ void SelectionOp::initialize(System& ioSystem)
       "Reproduction probability",
       "Float",
       "0.1",
-      std::string("Probability than an individual is reproducted as is, without modification. ")+
-      std::string("This parameter is useful only in selection and initialization operators that ")+
-      std::string("are composing a breeder tree.")
+      string("Probability than an individual is reproducted as is, without modification. ")+
+      string("This parameter is useful only in selection and initialization operators that ")+
+      string("are composing a breeder tree.")
     );
     ioSystem.getRegister().addEntry(mReproProbaName, mReproductionProba, lDescription);
   }
+  Beagle_StackTraceEndM("void SelectionOp::initialize(System& ioSystem)");
 }
 
 
@@ -117,10 +123,11 @@ void SelectionOp::initialize(System& ioSystem)
  */
 void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectionOp",
-    std::string("Applying selection on the ")+
+    string("Applying selection on the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
@@ -128,26 +135,24 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_LogTraceM(
       ioContext.getSystem().getLogger(),
       "selection", "Beagle::SelectionOp",
-      std::string("Note that the reproduction probability parameter named \"") + mReproProbaName +
-      std::string("\" is ignored when no breeder is set in the evolver, as it seems ") +
+      string("Note that the reproduction probability parameter named \"") + mReproProbaName +
+      string("\" is ignored when no breeder is set in the evolver, as it seems ") +
       " actually the case."
     );
   }
-  
-  std::vector<unsigned int> lIndices(ioDeme.size(), 0);
+
+  std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> > lIndices(ioDeme.size(), 0);
   for(unsigned int i=0; i<ioDeme.size(); i++) lIndices[selectIndividual(ioDeme,ioContext)]++;
 
-  if(ioContext.getSystem().getLogger().getLogLevel() >= Logger::eVerbose) {
-    for(unsigned int j=0; j<ioDeme.size(); ++j) {
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "selection", "Beagle::SelectionOp",
-        uint2ordinal(j+1)+std::string(" individual selected ")+
-        uint2str(lIndices[j])+std::string(" times")
-      );
-    }
+  for(unsigned int j=0; j<ioDeme.size(); ++j) {
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "selection", "Beagle::SelectionOp",
+      uint2ordinal(j+1)+string(" individual selected ")+
+      uint2str(lIndices[j])+string(" times")
+    );
   }
-  
+
   unsigned int lNextEmpty  = 0;
   unsigned int lNextFilled = 0;
   while((lNextFilled < ioDeme.size()) && (lIndices[lNextFilled] <= 1)) lNextFilled++;
@@ -160,31 +165,37 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
     }
     while((lNextFilled < ioDeme.size()) && (lIndices[lNextFilled] <= 1)) lNextFilled++;
   }
+  Beagle_StackTraceEndM("void SelectionOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
 /*!
- *  \brief Read a selection operator from XML tree.
- *  \param inNode XML node to use to read selection operator.
+ *  \brief Read a selection operator from a XML subtree.
+ *  \param inIter XML iterator to use to read selection operator.
  *  \param inOpMap Operator map to use to read selection operator.
  */
-void SelectionOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void SelectionOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string mReproProbaReadName = inNode->getTagAttribute("repropb");
+  string mReproProbaReadName = inIter->getAttribute("repropb").c_str();
   if(mReproProbaReadName.empty() == false) mReproProbaName = mReproProbaReadName;
+  Beagle_StackTraceEndM("void SelectionOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write selection operator into XML streamer.
  *  \param ioStreamer XML streamer to write selection operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void SelectionOp::writeContent(XMLStreamer& ioStreamer) const
+void SelectionOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
+  Beagle_StackTraceBeginM();
   ioStreamer.insertAttribute("repropb", mReproProbaName);
+  Beagle_StackTraceEndM("void SelectionOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }

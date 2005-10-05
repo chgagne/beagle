@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/07/27 20:41:39 $
+ *  $Revision: 1.16 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -53,7 +53,7 @@ Deme::Deme(Individual::Alloc::Handle inIndAlloc) :
    mStats(new Stats)
 { }
 
- 
+
 /*!
  *  \brief Construct a deme for an individual allocator and a statistics allocator.
  *  \param inIndAlloc Handle to the allocator of individuals.
@@ -72,10 +72,12 @@ Deme::Deme(Individual::Alloc::Handle inIndAlloc,
    mStatsAlloc(inStatsAlloc),
    mStats(castObjectT<Stats*>(inStatsAlloc->allocate()))
 {
+  Beagle_StackTraceBeginM();
   mHallOfFame->setIndivAlloc(inIndAlloc);
+  Beagle_StackTraceEndM("Deme::Deme(Individual::Alloc::Handle inIndAlloc, Stats::Alloc::Handle inStatsAlloc, HallOfFame::Alloc::Handle inHOFAlloc, size_type inN)");
 }
 
-  
+
 /*!
  *  \brief Construct a deme with a genotype allocator.
  *  \param inGenotypeAlloc Genotype allocator.
@@ -113,7 +115,9 @@ Deme::Deme(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFit
 Deme::Deme(const Deme& inOriginalDeme) :
   mHallOfFame(new HallOfFame(inOriginalDeme.mHallOfFame->getIndivAlloc()))
 {
+  Beagle_StackTraceBeginM();
   (*this) = inOriginalDeme;
+  Beagle_StackTraceEndM("Deme::Deme(const Deme& inOriginalDeme)");
 }
 
 
@@ -123,6 +127,7 @@ Deme::Deme(const Deme& inOriginalDeme) :
  */
 Deme& Deme::operator=(const Deme& inOriginalDeme)
 {
+  Beagle_StackTraceBeginM();
   if(this == &inOriginalDeme) return *this;
   Individual::Bag::operator=(inOriginalDeme);
   mHOFAlloc = inOriginalDeme.mHOFAlloc;
@@ -131,6 +136,7 @@ Deme& Deme::operator=(const Deme& inOriginalDeme)
   mStatsAlloc = inOriginalDeme.mStatsAlloc;
   mStats = castObjectT<Stats*>(mStatsAlloc->clone(*inOriginalDeme.mStats));
   return *this;
+  Beagle_StackTraceEndM("Deme& Deme::operator=(const Deme& inOriginalDeme)");
 }
 
 
@@ -141,9 +147,10 @@ Deme& Deme::operator=(const Deme& inOriginalDeme)
  */
 void Deme::copyData(const Container& inOrigContainer)
 {
+  Beagle_StackTraceBeginM();
   const Deme& lOrigDeme = castObjectT<const Deme&>(inOrigContainer);
   if(lOrigDeme.getTypeAlloc() == NULL) {
-    std::string lMessage = "The copyData() method must be call only with as argument a deme";
+    string lMessage = "The copyData() method must be call only with as argument a deme";
     lMessage += " that have a type allocator!";
     throw Beagle_InternalExceptionM(lMessage);
   }
@@ -154,160 +161,175 @@ void Deme::copyData(const Container& inOrigContainer)
     Beagle_NonNullPointerAssertM(lOrigDeme[i]);
     push_back(getTypeAlloc()->cloneData(*lOrigDeme[i]));
   }
+  Beagle_StackTraceEndM("void Deme::copyData(const Container& inOrigContainer)");
 }
 
 
 /*!
  *  \brief Reading a deme with method read is undefined. Use readWithContext instead.
  */
-void Deme::read(XMLNode::Handle&)
+void Deme::read(PACC::XML::ConstIterator inIter)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","Deme");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","Deme",getName());
+  Beagle_StackTraceEndM("void Deme::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
- *  \brief Read a deme from an XML node.
- *  \param inNode XML node to read the deme from.
+ *  \brief Read a deme from an XML iterator.
+ *  \param inIter XML iterator to read the deme from.
  *  \param ioContext Evolutionary context to use to read the deme.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Deme::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
+void Deme::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Deme"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Deme> expected!");
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Stats") mStats->read(lChild);
-      else if(lChild->getTagName() == "HallOfFame") mHallOfFame->readWithContext(lChild, ioContext);
-      else if(lChild->getTagName() == "MigrationBuffer") readMigrationBuffer(lChild, ioContext);
-      else if(lChild->getTagName() == "Population") readPopulation(lChild, ioContext);
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Deme"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Deme> expected!");
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      if(lChild->getValue() == "Stats") mStats->read(lChild);
+      else if(lChild->getValue() == "HallOfFame") mHallOfFame->readWithContext(lChild, ioContext);
+      else if(lChild->getValue() == "MigrationBuffer") readMigrationBuffer(lChild, ioContext);
+      else if(lChild->getValue() == "Population") readPopulation(lChild, ioContext);
     }
   }
+  Beagle_StackTraceEndM("void Deme::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
- *  \brief Read a deme migration buffer from an XML node.
- *  \param inNode XML node to read the deme migration buffer from.
+ *  \brief Read a deme migration buffer from an XML iterator.
+ *  \param inIter XML iterator to read the deme migration buffer from.
  *  \param ioContext Evolutionary context to use to read the deme migration buffer.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Deme::readMigrationBuffer(XMLNode::Handle& inNode, Context& ioContext)
+void Deme::readMigrationBuffer(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "MigrationBuffer"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <MigrationBuffer> expected!");
-  XMLNode::Handle lChild = inNode->getFirstChild();
-  Individual::Bag::size_type lSize;
-  for(lSize = 0; lChild != NULL; ++lSize) lChild = lChild->getNextSibling();
-  if((mMigrationBuffer->getTypeAlloc()==NULL) && (lSize > mMigrationBuffer->size())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="MigrationBuffer"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <MigrationBuffer> expected!");
+  Individual::Bag::size_type lSize=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Individual")) ++lSize;
+  }
+  if((mMigrationBuffer->getTypeAlloc()==NULL) && (lSize>mMigrationBuffer->size())) {
     std::ostringstream lMessageOSS;
     lMessageOSS << "Deme migration buffer size (" << lSize << ") is bigger than the actual size (";
     lMessageOSS << mMigrationBuffer->size() << "), and there is no type allocator for resizing!";
-    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lMessageOSS.str().c_str());
   }
   mMigrationBuffer->resize(lSize);
-  lChild = inNode->getFirstChild();
   unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
   Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
-  for(Individual::Bag::size_type j=0; lChild != NULL; ++j) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Individual") {
-        Beagle_NonNullPointerAssertM((*mMigrationBuffer)[j]);
-        ioContext.setIndividualIndex(j);
-        ioContext.setIndividualHandle((*mMigrationBuffer)[j]);
-        (*mMigrationBuffer)[j]->readWithContext(lChild, ioContext);
-        lChild = lChild->getNextSibling();
-      }
+  unsigned int lIndex = 0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Individual")) {
+      Beagle_NonNullPointerAssertM((*mMigrationBuffer)[lIndex]);
+      ioContext.setIndividualIndex(lIndex);
+      ioContext.setIndividualHandle((*mMigrationBuffer)[lIndex]);
+      (*mMigrationBuffer)[lIndex]->readWithContext(lChild, ioContext);
+      ++lIndex;
     }
   }
   ioContext.setIndividualHandle(lOldIndivHandle);
   ioContext.setIndividualIndex(lOldIndivIndex);
+  Beagle_StackTraceEndM("void Deme::readMigrationBuffer(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
- *  \brief Read a deme population from an XML node.
- *  \param inNode XML node to read the deme population from.
+ *  \brief Read a deme population from an XML iterator.
+ *  \param inIter XML iterator to read the deme population from.
  *  \param ioContext Evolutionary context to use to read the deme population.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Deme::readPopulation(XMLNode::Handle& inNode, Context& ioContext)
+void Deme::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Population"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Population> expected!");
-  XMLNode::Handle lChild = inNode->getFirstChild();
-  size_type lSize;
-  for(lSize = 0; lChild != NULL; ++lSize) lChild = lChild->getNextSibling();
-  if((getTypeAlloc()==NULL) && (lSize > size())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Population"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
+  size_type lSize=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Individual")) ++lSize;
+  }
+  if((getTypeAlloc()==NULL) && (lSize>size())) {
     std::ostringstream lMessageOSS;
     lMessageOSS << "Deme population size (" << lSize << ") is bigger than the actual size (";
     lMessageOSS << size() << "), and there is no type allocator for resizing!";
-    throw Beagle_IOExceptionNodeM(*inNode, lMessageOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lMessageOSS.str().c_str());
   }
   resize(lSize);
-  lChild = inNode->getFirstChild();
   unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
   Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
-  for(size_type j=0; lChild != NULL; ++j) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Individual") {
-        Beagle_NonNullPointerAssertM((*this)[j]);
-        ioContext.setIndividualIndex(j);
-        ioContext.setIndividualHandle((*this)[j]);
-        (*this)[j]->readWithContext(lChild, ioContext);
-        lChild = lChild->getNextSibling();
-      }
+  unsigned int lIndex=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Individual")) {
+      Beagle_NonNullPointerAssertM((*this)[lIndex]);
+      ioContext.setIndividualIndex(lIndex);
+      ioContext.setIndividualHandle((*this)[lIndex]);
+      (*this)[lIndex]->readWithContext(lChild, ioContext);
+      ++lIndex;
     }
   }
   ioContext.setIndividualHandle(lOldIndivHandle);
   ioContext.setIndividualIndex(lOldIndivIndex);
+  Beagle_StackTraceEndM("void Deme::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write the actual deme in a XML streamer.
  *  \param ioStreamer XML streamer to write the deme into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Deme::write(XMLStreamer& ioStreamer) const
+void Deme::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Deme");
-  mStats->write(ioStreamer);
-  mHallOfFame->write(ioStreamer);
-  writeMigrationBuffer(ioStreamer);
-  writePopulation(ioStreamer);
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Deme", inIndent);
+  mStats->write(ioStreamer, inIndent);
+  mHallOfFame->write(ioStreamer, inIndent);
+  writeMigrationBuffer(ioStreamer, inIndent);
+  writePopulation(ioStreamer, inIndent);
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Deme::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 /*!
  *  \brief Write the actual deme migration buffer in a XML streamer.
  *  \param ioStreamer XML streamer to write the deme migration buffer into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Deme::writeMigrationBuffer(XMLStreamer& ioStreamer) const
+void Deme::writeMigrationBuffer(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("MigrationBuffer");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("MigrationBuffer", inIndent);
   ioStreamer.insertAttribute("size", uint2str(mMigrationBuffer->size()));
   for(Individual::Bag::size_type i=0; i<mMigrationBuffer->size(); ++i) {
     Beagle_NonNullPointerAssertM((*mMigrationBuffer)[i]);
-    (*mMigrationBuffer)[i]->write(ioStreamer);
+    (*mMigrationBuffer)[i]->write(ioStreamer, inIndent);
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Deme::writeMigrationBuffer(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 
 /*!
  *  \brief Write the actual deme population in a XML streamer.
  *  \param ioStreamer XML streamer to write the deme population into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void Deme::writePopulation(XMLStreamer& ioStreamer) const
+void Deme::writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Population");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Population", inIndent);
   ioStreamer.insertAttribute("size", uint2str(size()));
   for(size_type i=0; i<size(); ++i) {
     Beagle_NonNullPointerAssertM((*this)[i]);
-    (*this)[i]->write(ioStreamer);
+    (*this)[i]->write(ioStreamer, inIndent);
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void Deme::writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

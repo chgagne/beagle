@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type Short and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Short_hpp
@@ -39,6 +39,7 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/ArrayT.hpp"
 
 
 namespace Beagle {
@@ -49,6 +50,27 @@ namespace Beagle {
  */
 typedef WrapperT< short >
         Short;
+
+/*!
+ *  \brief Beagle array of the atomic short type.
+ *  \ingroup Adapt
+ */
+typedef ArrayT< short >
+        ShortArray;
+
+/*!
+ *  \brief Evaluate absolute value of a Beagle::Short.
+ *  \param inValue Short to evaluate the absolute value.
+ *  \return Absolute value of the input.
+ *  \ingroup Adapt
+ */
+template <>
+inline Short absolute(const Short& inValue)
+{
+  Beagle_StackTraceBeginM();
+  return Short(std::abs(inValue.getWrappedValue()));
+  Beagle_StackTraceEndM("Short absolute(const Short& inValue)");
+}
 
 }
 
@@ -63,7 +85,9 @@ typedef WrapperT< short >
  */
 inline bool operator<(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.isLess(inRightShort);
+  Beagle_StackTraceEndM("bool operator<(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -77,7 +101,9 @@ inline bool operator<(const Beagle::Short& inLeftShort, const Beagle::Short& inR
  */
 inline bool operator<=(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftShort.isLess(inRightShort) || inLeftShort.isEqual(inRightShort) );
+  Beagle_StackTraceEndM("bool operator<=(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -91,7 +117,9 @@ inline bool operator<=(const Beagle::Short& inLeftShort, const Beagle::Short& in
  */
 inline bool operator>(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inRightShort.isLess(inLeftShort);
+  Beagle_StackTraceEndM("bool operator>(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -105,7 +133,9 @@ inline bool operator>(const Beagle::Short& inLeftShort, const Beagle::Short& inR
  */
 inline bool operator>=(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return ( inRightShort.isLess(inLeftShort) || inLeftShort.isEqual(inRightShort) );
+  Beagle_StackTraceEndM("bool operator>=(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -119,7 +149,9 @@ inline bool operator>=(const Beagle::Short& inLeftShort, const Beagle::Short& in
  */
 inline bool operator==(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.isEqual(inRightShort);
+  Beagle_StackTraceEndM("bool operator==(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -133,7 +165,9 @@ inline bool operator==(const Beagle::Short& inLeftShort, const Beagle::Short& in
  */
 inline bool operator!=(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftShort.isEqual(inRightShort) == false);
+  Beagle_StackTraceEndM("bool operator!=(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -146,7 +180,9 @@ inline bool operator!=(const Beagle::Short& inLeftShort, const Beagle::Short& in
 inline
 bool operator==(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() == inRightShort;
+  Beagle_StackTraceEndM("bool operator==(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -159,7 +195,9 @@ bool operator==(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 bool operator!=(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() != inRightShort;
+  Beagle_StackTraceEndM("bool operator!=(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -172,7 +210,9 @@ bool operator!=(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 bool operator<(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() < inRightShort;
+  Beagle_StackTraceEndM("bool operator<(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -185,7 +225,9 @@ bool operator<(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 bool operator<=(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() <= inRightShort;
+  Beagle_StackTraceEndM("bool operator<=(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -198,7 +240,9 @@ bool operator<=(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 bool operator>(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() > inRightShort;
+  Beagle_StackTraceEndM("bool operator>(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -211,7 +255,9 @@ bool operator>(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 bool operator>=(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() >= inRightShort;
+  Beagle_StackTraceEndM("bool operator>=(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -223,8 +269,10 @@ bool operator>=(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short& operator++(Beagle::Short& inShort)
 {
+  Beagle_StackTraceBeginM();
   inShort.getWrappedValue()++;
   return inShort;
+  Beagle_StackTraceEndM("Short& operator++(Short& inShort)");
 }
 
 
@@ -236,9 +284,11 @@ Beagle::Short& operator++(Beagle::Short& inShort)
 inline
 Beagle::Short operator++(Beagle::Short& inShort, int)
 {
+  Beagle_StackTraceBeginM();
   Beagle::Short lShort = inShort;
   inShort.getWrappedValue()++;
   return lShort;
+  Beagle_StackTraceEndM("Short operator++(Short& inShort, int)");
 }
 
 
@@ -251,7 +301,9 @@ Beagle::Short operator++(Beagle::Short& inShort, int)
 inline
 Beagle::Short operator+(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() + inRightShort.getWrappedValue();
+  Beagle_StackTraceEndM("Short operator+(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -264,7 +316,9 @@ Beagle::Short operator+(const Beagle::Short& inLeftShort, const Beagle::Short& i
 inline
 Beagle::Short operator+(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() + inRightShort;
+  Beagle_StackTraceEndM("Short operator+(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -277,8 +331,10 @@ Beagle::Short operator+(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short& operator+=(Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() += inRightShort.getWrappedValue();
   return inLeftShort;
+  Beagle_StackTraceEndM("Short& operator+=(Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -291,8 +347,10 @@ Beagle::Short& operator+=(Beagle::Short& inLeftShort, const Beagle::Short& inRig
 inline
 Beagle::Short& operator+=(Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() += inRightShort;
   return inLeftShort;
+  Beagle_StackTraceEndM("Short& operator+=(Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -304,8 +362,10 @@ Beagle::Short& operator+=(Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short& operator--(Beagle::Short& inShort)
 {
+  Beagle_StackTraceBeginM();
   inShort.getWrappedValue()--;
   return inShort;
+  Beagle_StackTraceEndM("Short& operator--(Short& inShort)");
 }
 
 
@@ -317,9 +377,11 @@ Beagle::Short& operator--(Beagle::Short& inShort)
 inline
 Beagle::Short operator--(Beagle::Short& inShort, int)
 {
+  Beagle_StackTraceBeginM();
   Beagle::Short lShort = inShort;
   inShort.getWrappedValue()--;
   return lShort;
+  Beagle_StackTraceEndM("Short operator--(Short& inShort, int)");
 }
 
 
@@ -333,7 +395,9 @@ Beagle::Short operator--(Beagle::Short& inShort, int)
 inline
 Beagle::Short operator-(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() - inRightShort.getWrappedValue();
+  Beagle_StackTraceEndM("Short operator-(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -346,7 +410,9 @@ Beagle::Short operator-(const Beagle::Short& inLeftShort, const Beagle::Short& i
 inline
 Beagle::Short operator-(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() - inRightShort;
+  Beagle_StackTraceEndM("Short operator-(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -359,8 +425,10 @@ Beagle::Short operator-(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short& operator-=(Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() -= inRightShort.getWrappedValue();
   return inLeftShort;
+  Beagle_StackTraceEndM("Short& operator-=(Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -373,8 +441,10 @@ Beagle::Short& operator-=(Beagle::Short& inLeftShort, const Beagle::Short& inRig
 inline
 Beagle::Short& operator-=(Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() -= inRightShort;
   return inLeftShort;
+  Beagle_StackTraceEndM("Short& operator-=(Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -387,7 +457,9 @@ Beagle::Short& operator-=(Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short operator*(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() * inRightShort.getWrappedValue();
+  Beagle_StackTraceEndM("Short operator*(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -400,7 +472,9 @@ Beagle::Short operator*(const Beagle::Short& inLeftShort, const Beagle::Short& i
 inline
 Beagle::Short operator*(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() * inRightShort;
+  Beagle_StackTraceEndM("Short operator*(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -413,8 +487,10 @@ Beagle::Short operator*(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short& operator*=(Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() *= inRightShort.getWrappedValue();
   return inLeftShort;
+  Beagle_StackTraceEndM("Short& operator*=(Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -427,8 +503,10 @@ Beagle::Short& operator*=(Beagle::Short& inLeftShort, const Beagle::Short& inRig
 inline
 Beagle::Short& operator*=(Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() *= inRightShort;
   return inLeftShort;
+  Beagle_StackTraceEndM("Short& operator*=(Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -441,7 +519,9 @@ Beagle::Short& operator*=(Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short operator/(const Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() / inRightShort.getWrappedValue();
+  Beagle_StackTraceEndM("Short operator/(const Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -454,7 +534,9 @@ Beagle::Short operator/(const Beagle::Short& inLeftShort, const Beagle::Short& i
 inline
 Beagle::Short operator/(const Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   return inLeftShort.getWrappedValue() / inRightShort;
+  Beagle_StackTraceEndM("Short operator/(const Short& inLeftShort, short inRightShort)");
 }
 
 
@@ -467,8 +549,10 @@ Beagle::Short operator/(const Beagle::Short& inLeftShort, short inRightShort)
 inline
 Beagle::Short& operator/=(Beagle::Short& inLeftShort, const Beagle::Short& inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() /= inRightShort.getWrappedValue();
   return inLeftShort;
+  Beagle_StackTraceEndM("Short& operator/=(Short& inLeftShort, const Short& inRightShort)");
 }
 
 
@@ -481,8 +565,10 @@ Beagle::Short& operator/=(Beagle::Short& inLeftShort, const Beagle::Short& inRig
 inline
 Beagle::Short operator/=(Beagle::Short& inLeftShort, short inRightShort)
 {
+  Beagle_StackTraceBeginM();
   inLeftShort.getWrappedValue() /= inRightShort;
   return inLeftShort;
+  Beagle_StackTraceEndM("Short operator/=(Short& inLeftShort, short inRightShort)");
 }
 
 

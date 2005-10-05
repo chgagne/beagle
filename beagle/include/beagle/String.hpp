@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type String and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_String_hpp
@@ -46,10 +46,10 @@
 namespace Beagle {
 
 /*!
- *  \brief Beagle wrapper of the STL std::string type.
+ *  \brief Beagle wrapper of the STL string type.
  *  \ingroup Adapt
  */
-typedef WrapperT< std::string >
+typedef WrapperT< Beagle::string >
         String;
 
 }
@@ -65,7 +65,9 @@ typedef WrapperT< std::string >
  */
 inline bool operator<(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
+  Beagle_StackTraceBeginM();
   return inLeftString.isLess(inRightString);
+  Beagle_StackTraceEndM("bool operator<(const String& inLeftString, const String& inRightString)");
 }
 
 
@@ -79,7 +81,9 @@ inline bool operator<(const Beagle::String& inLeftString, const Beagle::String& 
  */
 inline bool operator<=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftString.isLess(inRightString) || inLeftString.isEqual(inRightString) );
+  Beagle_StackTraceEndM("bool operator<=(const String& inLeftString, const String& inRightString)");
 }
 
 
@@ -93,7 +97,9 @@ inline bool operator<=(const Beagle::String& inLeftString, const Beagle::String&
  */
 inline bool operator>(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
+  Beagle_StackTraceBeginM();
   return inRightString.isLess(inLeftString);
+  Beagle_StackTraceEndM("bool operator>(const String& inLeftString, const String& inRightString)");
 }
 
 
@@ -107,7 +113,9 @@ inline bool operator>(const Beagle::String& inLeftString, const Beagle::String& 
  */
 inline bool operator>=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
+  Beagle_StackTraceBeginM();
   return ( inRightString.isLess(inLeftString) || inLeftString.isEqual(inRightString) );
+  Beagle_StackTraceEndM("bool operator>=(const String& inLeftString, const String& inRightString)");
 }
 
 
@@ -121,7 +129,9 @@ inline bool operator>=(const Beagle::String& inLeftString, const Beagle::String&
  */
 inline bool operator==(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
+  Beagle_StackTraceBeginM();
   return inLeftString.isEqual(inRightString);
+  Beagle_StackTraceEndM("bool operator==(const String& inLeftString, const String& inRightString)");
 }
 
 
@@ -135,7 +145,9 @@ inline bool operator==(const Beagle::String& inLeftString, const Beagle::String&
  */
 inline bool operator!=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftString.isEqual(inRightString) == false);
+  Beagle_StackTraceEndM("bool operator!=(const String& inLeftString, const String& inRightString)");
 }
 
 #endif // Beagle_String_hpp

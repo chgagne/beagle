@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class VivariumAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -70,6 +70,7 @@ VivariumAlloc::VivariumAlloc(Deme::Alloc::Handle inDemeAlloc,
  */
 Object* VivariumAlloc::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   Vivarium* lVivarium = new Vivarium(castHandleT<Deme::Alloc>(mContainerTypeAlloc),
                                      mStatsAlloc, mHOFAlloc);
@@ -79,6 +80,7 @@ Object* VivariumAlloc::allocate() const
   return new Vivarium(castHandleT<Deme::Alloc>(mContainerTypeAlloc),
                       mStatsAlloc, mHOFAlloc);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* VivariumAlloc::allocate() const");
 }
 
 
@@ -91,6 +93,7 @@ Object* VivariumAlloc::allocate() const
  */
 Object* VivariumAlloc::clone(const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const Vivarium& lOrigIndiv = castObjectT<const Vivarium&>(inOrigObj);
   Vivarium* lVivarium = new Vivarium(lOrigIndiv);
@@ -100,6 +103,7 @@ Object* VivariumAlloc::clone(const Object& inOrigObj) const
   const Vivarium& lOrigIndiv = castObjectT<const Vivarium&>(inOrigObj);
   return new Vivarium(lOrigIndiv);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* VivariumAlloc::clone(const Object& inOrigObj) const");
 }
 
 
@@ -112,6 +116,7 @@ Object* VivariumAlloc::clone(const Object& inOrigObj) const
  */
 Container* VivariumAlloc::cloneData(const Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const Vivarium& lOrigIndiv = castObjectT<const Vivarium&>(inOrigContainer);
   Vivarium* lVivarium = new Vivarium(castHandleT<Deme::Alloc>(mContainerTypeAlloc),
@@ -126,6 +131,7 @@ Container* VivariumAlloc::cloneData(const Container& inOrigContainer) const
   lVivarium->copyData(lOrigIndiv);
   return lVivarium;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Container* VivariumAlloc::cloneData(const Container& inOrigContainer) const");
 }
 
 
@@ -137,9 +143,11 @@ Container* VivariumAlloc::cloneData(const Container& inOrigContainer) const
  */
 void VivariumAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   Vivarium& lCopyIndiv = castObjectT<Vivarium&>(outCopyObj);
   const Vivarium& lOrigIndiv = castObjectT<const Vivarium&>(inOrigObj);
   lCopyIndiv = lOrigIndiv;
+  Beagle_StackTraceEndM("void VivariumAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 
@@ -151,8 +159,10 @@ void VivariumAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
  */
 void VivariumAlloc::copyData(Container& outCopyContainer, const Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
   Vivarium& lCopyIndiv = castObjectT<Vivarium&>(outCopyContainer);
   const Vivarium& lOrigIndiv = castObjectT<const Vivarium&>(inOrigContainer);
   lCopyIndiv.copyData(lOrigIndiv);
+  Beagle_StackTraceEndM("void VivariumAlloc::copyData(Container& outCopyContainer, const Container& inOrigContainer) const");
 }
 

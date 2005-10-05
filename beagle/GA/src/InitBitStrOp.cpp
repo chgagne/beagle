@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::InitBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/10/25 20:45:32 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 16:25:09 $
  */
 
 #include "beagle/GA.hpp"
@@ -47,8 +47,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GA::InitBitStrOp::InitBitStrOp(unsigned int inNumberBits,
-                               std::string inReproProbaName,
-                               std::string inName) :
+                               Beagle::string inReproProbaName,
+                               Beagle::string inName) :
   InitializationOp(inReproProbaName, inName),
   mNumberBits(new UInt(inNumberBits)),
   mBitOneProba(NULL)
@@ -61,12 +61,13 @@ GA::InitBitStrOp::InitBitStrOp(unsigned int inNumberBits,
  */
 void GA::InitBitStrOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   InitializationOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ga.init.numberbits")) {
     mNumberBits = castHandleT<UInt>(ioSystem.getRegister()["ga.init.numberbits"]);
   } else {
-    std::string lLongDescrip("Number of bits used to initialize individuals.");
+    string lLongDescrip("Number of bits used to initialize individuals.");
     Register::Description lDescription(
       "Initial number of bits in strings",
       "UInt",
@@ -80,7 +81,7 @@ void GA::InitBitStrOp::initialize(System& ioSystem)
     mBitOneProba = castHandleT<Float>(ioSystem.getRegister()["ga.init.bitpb"]);
   } else {
     mBitOneProba = new Float(0.5);
-    std::string lLongDescrip = "Distribution probability of bit values. ";
+    string lLongDescrip = "Distribution probability of bit values. ";
     lLongDescrip += "A probability of 1.0 means that the bits values are all initialized to 1, ";
     lLongDescrip += "while a probability of 0.0 means that they are all initialized to 0. ";
     lLongDescrip += "Probability of 0.5 means that the bits are uniformly, ";
@@ -93,6 +94,7 @@ void GA::InitBitStrOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ga.init.bitpb", mBitOneProba, lDescription);
   }
+  Beagle_StackTraceEndM("void GA::InitBitStrOp::initialize(System& ioSystem)");
 }
 
 
@@ -103,9 +105,10 @@ void GA::InitBitStrOp::initialize(System& ioSystem)
  */
 void GA::InitBitStrOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   if(mNumberBits->getWrappedValue() == 0) {
-    std::string lMessage = "GA::InitBitStrOp::initIndividual: number of bits to use to ";
+    string lMessage = "GA::InitBitStrOp::initIndividual: number of bits to use to ";
     lMessage += " initialize individuals parameter is zero. ";
     lMessage += "Could not initialize the individuals!";
     throw Beagle_RunTimeExceptionM(lMessage);
@@ -121,6 +124,7 @@ void GA::InitBitStrOp::initIndividual(Beagle::Individual& outIndividual, Context
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GA::InitBitStrOp",
-    std::string("Bit string initialized as: ")+lActualBitString->serialize()
-  );  
+    string("Bit string initialized as: ")+lActualBitString->serialize()
+  );
+  Beagle_StackTraceEndM("void GA::InitBitStrOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)");
 }

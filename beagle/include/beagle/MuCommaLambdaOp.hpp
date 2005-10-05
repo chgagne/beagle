@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/10/27 20:26:30 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
  
@@ -80,20 +80,20 @@ public:
   typedef ContainerT<MuCommaLambdaOp,ReplacementStrategyOp::Bag>
           Bag;
 
-           MuCommaLambdaOp(std::string inLMRatioName="ec.mulambda.ratio",
-                           std::string inName="MuCommaLambdaOp");
+           MuCommaLambdaOp(string inLMRatioName="ec.mulambda.ratio",
+                           string inName="MuCommaLambdaOp");
   virtual ~MuCommaLambdaOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void write(XMLStreamer& ioStreamer) const;
-  
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
 protected:
 
   UInt::Handle  mElitismKeepSize;      //!< Number of individuals keep with elitism
   Float::Handle mLMRatio;              //!< (Lambda / Mu) ratio to use for replacement operator.
-  std::string   mLMRatioName;          //!< (Lambda / Mu) ratio parameter name used in register.
+  string   mLMRatioName;          //!< (Lambda / Mu) ratio parameter name used in register.
 
 };
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -57,7 +57,9 @@ FitnessSimple::FitnessSimple() :
 FitnessSimple::FitnessSimple(float inFitness) :
   Fitness(true)
 {
+  Beagle_StackTraceBeginM();
   setValue(inFitness);
+  Beagle_StackTraceEndM("FitnessSimple::FitnessSimple(float inFitness)");
 }
 
 
@@ -68,10 +70,12 @@ FitnessSimple::FitnessSimple(float inFitness) :
  */
 bool FitnessSimple::isEqual(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightObj);
   if(isValid() != lRightFitness.isValid()) return false;
   if((isValid()==false) && (lRightFitness.isValid()==false)) return true;
   return mFitness == lRightFitness.mFitness;
+  Beagle_StackTraceEndM("bool FitnessSimple::isEqual(const Object& inRightObj) const");
 }
 
 
@@ -82,38 +86,41 @@ bool FitnessSimple::isEqual(const Object& inRightObj) const
  */
 bool FitnessSimple::isLess(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightObj);
   if(isValid() != lRightFitness.isValid()) return false;
   if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
   return mFitness < lRightFitness.mFitness;
+  Beagle_StackTraceEndM("bool FitnessSimple::isLess(const Object& inRightObj) const");
 }
 
 
 /*!
- *  \brief Read a simple fitness from a XML node.
- *  \param inNode XML  to use to read the fitness value.
+ *  \brief Read a simple fitness from a XML subtree.
+ *  \param inIter XML iterator to use to read the fitness value.
  */
-void FitnessSimple::read(XMLNode::Handle& inNode)
+void FitnessSimple::read(PACC::XML::ConstIterator inIter)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Fitness"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Fitness> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Fitness"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
-  std::string lValid = inNode->getTagAttribute("valid");
+  string lValid = inIter->getAttribute("valid").c_str();
   if(lValid.empty() || (lValid == "yes")) {
-    std::string lType = inNode->getTagAttribute("type");
+    string lType = inIter->getAttribute("type").c_str();
     if(lType != "simple")
-      throw Beagle_IOExceptionNodeM((*inNode), "fitness type mismatch!");
+      throw Beagle_IOExceptionNodeM((*inIter), "fitness type mismatch!");
 
-    XMLNode::Handle lChild = inNode->getFirstChild();
-    if(lChild == NULL)
-      throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
-    if(lChild->getType() != XMLNode::eString)
-      throw Beagle_IOExceptionNodeM(*inNode, "no fitness value present!");
-    mFitness = str2dbl(lChild->getValue());
+    PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+    if(!lChild) throw Beagle_IOExceptionNodeM(*inIter, "no fitness value present!");
+    if(lChild->getType() != PACC::XML::eString)
+      throw Beagle_IOExceptionNodeM(*inIter, "no fitness value present!");
+    mFitness = str2dbl(lChild->getValue().c_str());
     setValid();
   }
   else if(lValid == "no") setInvalid();
-  else throw Beagle_IOExceptionNodeM((*inNode), "bad fitness validity value!");
+  else throw Beagle_IOExceptionNodeM((*inIter), "bad fitness validity value!");
+  Beagle_StackTraceEndM("void FitnessSimple::read(PACC::XML::ConstIterator inIter)");
 }
 
 
@@ -123,22 +130,27 @@ void FitnessSimple::read(XMLNode::Handle& inNode)
  */
 void FitnessSimple::setValue(float inFitness)
 {
+  Beagle_StackTraceBeginM();
   if(isFinite(inFitness)) mFitness = inFitness;
   else mFitness = FLT_MIN;
   setValid();
+  Beagle_StackTraceEndM("void FitnessSimple::setValue(float inFitness)");
 }
 
 
 /*!
  *  \brief Write a simple fitness into an XML streamer.
- *  \param ioStreamer Streamer to use to write the fitness value.
+ *  \param ioStreamer XML streamer to use to write the fitness value.
+ *  \param inIndent Whether XML output should be indented.
  */
-void FitnessSimple::write(XMLStreamer& ioStreamer) const
+void FitnessSimple::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Fitness");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Fitness", false);
   ioStreamer.insertAttribute("type", "simple");
-  if(isValid()) ioStreamer.insertFloat(mFitness);
+  if(isValid()) ioStreamer.insertStringContent(dbl2str(mFitness).c_str());
   else ioStreamer.insertAttribute("valid", "no");
-  ioStreamer.closeTag(false);
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void FitnessSimple::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

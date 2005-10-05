@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class RunTimeException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
  
 #ifndef Beagle_RunTimeException_hpp
@@ -53,7 +53,7 @@
 #define Beagle_RunTimeExceptionM(MESS) \
   Beagle::RunTimeException((MESS),__FILE__,__LINE__)
 
-  
+
 namespace Beagle {
 
 // Forward declarations.
@@ -82,8 +82,8 @@ public:
   typedef ContainerT<RunTimeException,TargetedException::Bag>
           Bag;
 
-  explicit RunTimeException(std::string inMessage="",
-                            std::string inFileName="",
+  explicit RunTimeException(string inMessage="",
+                            string inFileName="",
                             unsigned int inLineNumber=0);
   virtual ~RunTimeException() throw() { }
 

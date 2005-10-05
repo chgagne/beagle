@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_ParetoFrontHOF_hpp
@@ -52,14 +52,14 @@
 #include "beagle/Deme.hpp"
 
 namespace Beagle {
-  
+
 
 /*!
  *  \class ParetoFrontHOF beagle/ParetoFrontHOF.hpp "beagle/ParetoFrontHOF.hpp"
  *  \brief A Pareto front hall-of-fame for multiobjective optimization.
  *  \warning It may be costfull to use this hall-of-fame during an evolution. 
  *    It may be preferable to evaluate the Pareto front at the end of an evolution,
- *    with operator EvalParetoFrontOp.
+ *    with operator ParetoFrontCalculateOp.
  *  \ingroup ECF
  *  \ingroup Pop
  *  \ingroup MultiObj
@@ -80,12 +80,12 @@ public:
 
   explicit ParetoFrontHOF(Individual::Alloc::Handle inIndivAlloc=NULL);
   virtual ~ParetoFrontHOF() { }
-     
+
   virtual bool updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
   virtual bool updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual,
                                     Context& ioContext);
-  virtual void write(XMLStreamer& ioStreamer) const;
-          
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
 };
 
 }

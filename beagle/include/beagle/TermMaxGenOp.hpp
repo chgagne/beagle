@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class TermMaxGenOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_TermMaxGenOp_hpp
@@ -45,7 +45,6 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/TerminationOp.hpp"
-#include "beagle/IntegerVector.hpp"
 #include "beagle/UInt.hpp"
 #include "beagle/Context.hpp"
 #include "beagle/System.hpp"
@@ -73,7 +72,7 @@ public:
   typedef ContainerT<TermMaxGenOp,TerminationOp::Bag>
           Bag;
 
-  explicit TermMaxGenOp(std::string inName="TermMaxGenOp");
+  explicit TermMaxGenOp(string inName="TermMaxGenOp");
   virtual ~TermMaxGenOp() { }
 
   virtual void initialize(System& ioSystem);

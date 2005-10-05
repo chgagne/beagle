@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class NPGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 
@@ -86,7 +86,7 @@ public:
   typedef ContainerT<NPGA2Op,Operator::Bag>
           Bag;
 
-           NPGA2Op(std::string inName="NPGA2Op");
+           NPGA2Op(string inName="NPGA2Op");
   virtual ~NPGA2Op() { }
 
   virtual void initialize(System& ioSystem);
@@ -94,12 +94,13 @@ public:
   virtual void postInit(System& ioSystem);
 
 protected:
+
   float evalNicheCount(const Individual& inEvalIndividual,
                        const Individual::Bag& inIndividualPool) const;
 
   UInt::Handle  mNumberParticipants;  //!< Number of participants to each tournament.
   Float::Handle mNicheRadius;         //!< Minimal distance used for niche counting.
-                       
+
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GA::FloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 /*!
@@ -64,7 +64,8 @@ namespace GA {
  *  \ingroup GAF
  *  \ingroup GAFV
  */
-class FloatVector : public Genotype, public std::vector<double> {
+class FloatVector : public Genotype,
+                    public std::vector< double,BEAGLE_STLALLOCATOR<double> > {
 
 public:
 
@@ -84,9 +85,9 @@ public:
   virtual unsigned int getSize() const;
   virtual bool         isEqual(const Object& inRightObj) const;
   virtual bool         isLess(const Object& inRightObj) const;
-  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void         write(XMLStreamer& ioStreamer) const;
-  
+  virtual void         readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+  virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
 };
 
 }

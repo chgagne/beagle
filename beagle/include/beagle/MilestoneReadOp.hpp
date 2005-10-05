@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MilestoneReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_MilestoneReadOp_hpp
@@ -44,7 +44,6 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
-#include "beagle/IntegerVector.hpp"
 #include "beagle/String.hpp"
 #include "beagle/Vivarium.hpp"
 
@@ -70,12 +69,21 @@ public:
   typedef ContainerT<MilestoneReadOp,Operator::Bag>
           Bag;
 
-  explicit MilestoneReadOp(std::string inName="MilestoneReadOp");
+  enum ParseCommands { 
+    eParseMilestone = 1,
+    eParseSystem    = 2,
+    eParseEvolver   = 4,
+    eParseRegister  = 8,
+    eParseVivarium  = 16,
+    eParseAll = 255 
+  };
+
+  explicit MilestoneReadOp(string inName="MilestoneReadOp");
   virtual ~MilestoneReadOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
-  virtual void readMilestone(std::string inFilename, Context& ioContext);
+  virtual void readMilestone(string inFilename, Context& ioContext, int inCommands=eParseAll);
 
 private:
   String::Handle mMilestoneName;  //!< Name of the milestone to read.

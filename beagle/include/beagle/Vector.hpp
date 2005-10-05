@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -26,99 +26,68 @@
 
 /*!
  *  \file   beagle/Vector.hpp
- *  \brief  Definition of the class Vector.
+ *  \brief  Definition of class Vector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/28 16:50:42 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
+
 
 #ifndef Beagle_Vector_hpp
 #define Beagle_Vector_hpp
 
+#include "Math.hpp"
+
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
-#include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
+#include "beagle/AllocatorT.hpp"
 #include "beagle/ContainerT.hpp"
-#include "beagle/Tokenizer.hpp"
-#include "beagle/XMLNode.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
-#include "beagle/AssertException.hpp"
-#include "beagle/Matrix.hpp"
 
 namespace Beagle {
 
 
 /*!
  *  \class Vector beagle/Vector.hpp "beagle/Vector.hpp"
- *  \brief Real-valued vector class, defined as a special case of a matrix.
+ *  \brief Adapt the PACC::Vector class to the Beagle Object interface.
  *  \ingroup OOF
- *  \ingroup Utils
+ *  \ingroup Adapt
  */
-class Vector : public Matrix {
+class Vector : public Object, public PACC::Vector {
 
 public:
 
   //! Vector allocator type.
-  typedef AllocatorT<Vector,Matrix::Alloc>
+  typedef AllocatorT< Vector, Object::Alloc >
           Alloc;
   //! Vector handle type.
-  typedef PointerT<Vector,Matrix::Handle>
+  typedef PointerT< Vector, Object::Handle >
           Handle;
   //! Vector bag type.
-  typedef ContainerT<Vector,Matrix::Bag>
+  typedef ContainerT< Vector, Object::Bag >
           Bag;
 
   explicit Vector(unsigned int inSize=0, double inValue=0.0);
-           Vector(const std::vector<double>& inDoubleVector);
-           Vector(const Matrix& inMatrix);
-  virtual ~Vector() { }  //!< Vector destructor (do nothing).
+           Vector(const PACC::Matrix& inMatrix);
+           Vector(const PACC::Vector& inVector);
+           Vector(const Beagle::Matrix& inMatrix);
+  virtual ~Vector() { }
 
-  /*!
-   *  \brief Get vector value a index inN.
-   *  \param inN Index of the value to get in the vector.
-   *  \return Value in matrix index inN.
-   *  \throw Beagle::AssertException If the index given is out-of-bound.
-   */
-  inline const double& operator[](unsigned int inN) const
-  {
-    Beagle_BoundCheckAssertM(inN,0,mRows-1);
-    return *(begin()+inN);
-  }
+  Vector& operator=(const PACC::Matrix& inMatrix);
+  Vector& operator=(const PACC::Vector& inVector);
+  Vector& operator=(const Beagle::Matrix& inMatrix);
 
-  /*!
-   *  \brief Get vector value a index inN.
-   *  \param inN Index of the value to get in the vector.
-   *  \return Value in matrix index inN.
-   *  \throw Beagle::AssertException If the index given is out-of-bound.
-   */
-  inline double& operator[](unsigned int inN)
-  {
-    Beagle_BoundCheckAssertM(inN,0,mRows-1);
-    return *(begin()+inN);
-  }
-
-  Vector& operator=(const Matrix& inRightMatrix);
-  Vector& operator=(const std::vector<double>& inRightVector);
-  
-  virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(XMLNode::Handle& inNode);
-          void resize(unsigned int inSize, double inValue=0.0);
-
-protected:
-
-  double computeDeterminant() const;
-  void   computeEigenSystem(Vector&,Matrix&) const;
-  void   inverse();
-  void   resize(unsigned int,unsigned int,double=0.0);
+  virtual void read(PACC::XML::ConstIterator inIter);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 
 }
 
+
 #endif // Beagle_Vector_hpp
+
 
 

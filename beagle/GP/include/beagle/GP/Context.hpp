@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,12 +29,14 @@
  *  \brief  Definition of the type GP::Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_Context_hpp
 #define Beagle_GP_Context_hpp
+
+#include "Util.hpp"
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -49,6 +51,9 @@
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/System.hpp"
+#include "beagle/GP/MaxNodesExecutionException.hpp"
+#include "beagle/GP/MaxTimeExecutionException.hpp"
+
 
 namespace Beagle {
 namespace GP {
@@ -74,7 +79,7 @@ public:
   typedef ContainerT<Context,Beagle::Context::Bag>
           Bag;
 
-           Context() { }
+           Context();
   virtual ~Context() { }
 
   /*!
@@ -85,8 +90,31 @@ public:
    */
   inline unsigned int operator[](unsigned int inN) const
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,mCallStack.size()-1);
     return mCallStack[inN];
+    Beagle_StackTraceEndM("unsigned int GP::Context::operator[](unsigned int inN) const");
+  }
+
+  /*!
+   *  \brief Check if execution time is more or less than allowed execution time. Test is done
+   *    only when allowed execution time is greater than 0.
+   *  \throw Beagle::GP::MaxTimeExecutionException If execution time is more than allowed time.
+   */
+  inline void checkExecutionTime() const
+  {
+    Beagle_StackTraceBeginM();
+    if(mAllowedExecutionTime > 0.0) {
+      const double lTimeElapsed = mExecutionTimer.getValue();
+      if(lTimeElapsed > mAllowedExecutionTime) {
+        throw GP::MaxTimeExecutionException(
+          string("Elapsed for the individual execution is more than allowed time"),
+          lTimeElapsed,
+          mAllowedExecutionTime
+        );
+      }
+    }
+    Beagle_StackTraceEndM("void GP::Context::checkExecutionTime() const");
   }
 
   /*!
@@ -94,25 +122,53 @@ public:
    */
   inline void emptyCallStack()
   {
+    Beagle_StackTraceBeginM();
     mCallStack.clear();
+    Beagle_StackTraceEndM("void GP::Context::emptyCallStack()");
+  }
+
+  /*!
+   *  \brief Return time allowed to individual evaluation, used to interrupt individuals evaluation.
+   *  \return Time allowed to execute a GP individual (in seconds).
+   */
+  inline double getAllowedExecutionTime() const
+  {
+    Beagle_StackTraceBeginM();
+    return mAllowedExecutionTime;
+    Beagle_StackTraceEndM("double GP::Context::getAllowedExecutionTime() const");
+  }
+
+  /*!
+   *  \brief Return value of maximum execution counter, used to interrupt individuals evaluation.
+   *  \return Maximum number of primitives allowed to be evaluated.
+   */
+  inline unsigned int getAllowedNodesExecution() const
+  {
+    Beagle_StackTraceBeginM();
+    return mAllowedNodesExecution;
+    Beagle_StackTraceEndM("unsigned int GP::Context::getAllowedNodesExecution() const");
   }
 
   /*!
    *  \brief Return the call stack.
    *  \return Cosntant reference to the call stack.
    */
-  inline const std::vector<unsigned int>& getCallStack() const
+  inline const std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> >& getCallStack() const
   {
+    Beagle_StackTraceBeginM();
     return mCallStack;
+    Beagle_StackTraceEndM("const std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> >& GP::Context::getCallStack() const");
   }
 
   /*!
    *  \brief Return the call stack.
    *  \return Reference to the call stack.
    */
-  inline std::vector<unsigned int>& getCallStack()
+  inline std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> >& getCallStack()
   {
+    Beagle_StackTraceBeginM();
     return mCallStack;
+    Beagle_StackTraceEndM("std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> >& GP::Context::getCallStack()");
   }
 
   /*!
@@ -123,8 +179,10 @@ public:
    */
   inline unsigned int getCallStackElement(unsigned int inN) const
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,mCallStack.size()-1);
     return mCallStack[inN];
+    Beagle_StackTraceEndM("unsigned int GP::Context::getCallStackElement(unsigned int inN) const");
   }
 
   /*!
@@ -133,7 +191,9 @@ public:
    */
   inline unsigned int getCallStackSize() const
   {
+    Beagle_StackTraceBeginM();
     return mCallStack.size();
+    Beagle_StackTraceEndM("unsigned int GP::Context::getCallStackSize() const");
   }
 
   /*!
@@ -143,62 +203,10 @@ public:
    */
   inline unsigned int getCallStackTop() const
   {
+    Beagle_StackTraceBeginM();
     Beagle_AssertM(mCallStack.empty() == false);
     return mCallStack.back();
-  }
-
-  /*!
-   *  \brief Return a constant reference to the actual GP tree.
-   *  \return Actual GP tree constant reference.
-   */
-  inline const GP::Tree& getGenotype() const
-  {
-    return castObjectT<const GP::Tree&>(*mGenotypeHandle);
-  }
-
-  /*!
-   *  \brief Return a reference to the actual GP tree.
-   *  \return Actual GP tree reference.
-   */
-  inline GP::Tree& getGenotype()
-  {
-    return castObjectT<GP::Tree&>(*mGenotypeHandle);
-  }
-
-  /*!
-   *  \brief Return a handle to the actual GP tree.
-   *  \return Actual GP tree handle.
-   */
-  GP::Tree::Handle getGenotypeHandle()
-  {
-    return castHandleT<GP::Tree>(mGenotypeHandle);
-  }
-
-  /*!
-   *  \brief Return a constant reference to the actual individual.
-   *  \return Actual individual constant reference.
-   */
-  inline const GP::Individual& getIndividual() const
-  {
-    return castObjectT<const GP::Individual&>(*mIndividualHandle);
-  }
-
-  /*!
-   *  \brief Return a reference to the actual GP individual.
-   *  \return Actual GP individual reference.
-   */
-  inline GP::Individual& getIndividual()
-  {
-    return castObjectT<GP::Individual&>(*mIndividualHandle);
-  }
-
-  /*!
-   *  \brief Return a handle to the actual GP individual.
-   *  \return Actual GP individual handle.
-   */
-  inline GP::Individual::Handle getIndividualHandle()
-  {
-    return castHandleT<GP::Individual>(mIndividualHandle);
+    Beagle_StackTraceEndM("unsigned int GP::Context::getCallStackTop() const");
   }
 
   /*!
@@ -207,7 +215,9 @@ public:
    */
   inline const GP::Deme& getDeme() const
   {
-    return castObjectT<const GP::Deme&>(*mDemeHandle);
+    Beagle_StackTraceBeginM();
+    return castObjectT<const GP::Deme&>(Beagle::Context::getDeme());
+    Beagle_StackTraceEndM("const GP::Deme& GP::Context::getDeme() const");
   }
 
   /*!
@@ -216,7 +226,9 @@ public:
    */
   inline GP::Deme& getDeme()
   {
-    return castObjectT<GP::Deme&>(*mDemeHandle);
+    Beagle_StackTraceBeginM();
+    return castObjectT<GP::Deme&>(Beagle::Context::getDeme());
+    Beagle_StackTraceEndM("GP::Deme& GP::Context::getDeme()");
   }
 
   /*!
@@ -225,34 +237,114 @@ public:
    */
   inline GP::Deme::Handle getDemeHandle()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<GP::Deme>(mDemeHandle);
+    Beagle_StackTraceEndM("GP::Deme::Handle GP::Context::getDemeHandle()");
   }
 
   /*!
-   *  \brief Return a constant reference to the actual vivarium.
-   *  \return Actual vivarium constant reference.
+   *  \return Reference to context execution timer, used to time execution time of GP individuals.
    */
-  inline const GP::Vivarium& getVivarium() const
+  inline const PACC::Timer& getExecutionTimer() const
   {
-    return castObjectT<const GP::Vivarium&>(*mVivariumHandle);
+    Beagle_StackTraceBeginM();
+    return mExecutionTimer;
+    Beagle_StackTraceEndM("const PACC::Timer& GP::Context::getExecutionTimer() const");
   }
 
   /*!
-   *  \brief Return a reference to the actual GP vivarium.
-   *  \return Actual GP vivarium reference.
+   *  \return Reference to context execution timer, used to time execution time of GP individuals.
    */
-  inline GP::Vivarium& getVivarium()
+  inline PACC::Timer& getExecutionTimer()
   {
-    return castObjectT<GP::Vivarium&>(*mVivariumHandle);
+    Beagle_StackTraceBeginM();
+    return mExecutionTimer;
+    Beagle_StackTraceEndM("PACC::Timer& GP::Context::getExecutionTimer()");
   }
 
   /*!
-   *  \brief Return a handle to the actual GP vivarium.
-   *  \return Actual GP vivarium handle.
+   *  \brief Return a constant reference to the actual GP tree.
+   *  \return Actual GP tree constant reference.
    */
-  inline GP::Vivarium::Handle getVivariumHandle()
+  inline const GP::Tree& getGenotype() const
   {
-    return castHandleT<GP::Vivarium>(mVivariumHandle);
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mGenotypeHandle == NULL) throw Beagle_RunTimeExceptionM(
+      "The context does not have a handle to a genotype.  Consider Beagle::Context::setGenotypeHandle().");
+#endif // BEAGLE_NDEBUG
+    return castObjectT<const GP::Tree&>(*mGenotypeHandle);
+    Beagle_StackTraceEndM("const GP::Tree& GP::Context::getGenotype() const");
+  }
+
+  /*!
+   *  \brief Return a reference to the actual GP tree.
+   *  \return Actual GP tree reference.
+   */
+  inline GP::Tree& getGenotype()
+  {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mGenotypeHandle == NULL) throw Beagle_RunTimeExceptionM(
+      "The context does not have a handle to a genotype.  Consider Beagle::Context::setGenotypeHandle().");
+#endif // BEAGLE_NDEBUG
+    return castObjectT<GP::Tree&>(*mGenotypeHandle);
+    Beagle_StackTraceEndM("GP::Tree& GP::Context::getGenotype()");
+  }
+
+  /*!
+   *  \brief Return a handle to the actual GP tree.
+   *  \return Actual GP tree handle.
+   */
+  GP::Tree::Handle getGenotypeHandle()
+  {
+    Beagle_StackTraceBeginM();
+    return castHandleT<GP::Tree>(mGenotypeHandle);
+    Beagle_StackTraceEndM("GP::Tree::Handle GP::Context::getGenotypeHandle()");
+  }
+
+  /*!
+   *  \brief Return a constant reference to the actual individual.
+   *  \return Actual individual constant reference.
+   */
+  inline const GP::Individual& getIndividual() const
+  {
+    Beagle_StackTraceBeginM();
+    return castObjectT<const GP::Individual&>(Beagle::Context::getIndividual());
+    Beagle_StackTraceEndM("const GP::Individual& GP::Context::getIndividual() const");
+  }
+
+  /*!
+   *  \brief Return a reference to the actual GP individual.
+   *  \return Actual GP individual reference.
+   */
+  inline GP::Individual& getIndividual()
+  {
+    Beagle_StackTraceBeginM();
+    return castObjectT<GP::Individual&>(Beagle::Context::getIndividual());
+    Beagle_StackTraceEndM("GP::Individual& GP::Context::getIndividual()");
+  }
+
+  /*!
+   *  \brief Return a handle to the actual GP individual.
+   *  \return Actual GP individual handle.
+   */
+  inline GP::Individual::Handle getIndividualHandle()
+  {
+    Beagle_StackTraceBeginM();
+    return castHandleT<GP::Individual>(mIndividualHandle);
+    Beagle_StackTraceEndM("GP::Individual::Handle GP::Context::getIndividualHandle()");
+  }
+
+  /*!
+   *  \brief Return value of execution counter, used to interrupt individuals evaluation.
+   *  \return Number of nodes evaluated.
+   */
+  inline unsigned int getNodesExecutionCount() const
+  {
+    Beagle_StackTraceBeginM();
+    return mNodesExecutionCount;
+    Beagle_StackTraceEndM("unsigned int GP::Context::getNodesExecutionCount() const");
   }
 
   /*!
@@ -261,7 +353,9 @@ public:
    */
   inline const GP::System& getSystem() const
   {
-    return castObjectT<const GP::System&>(*mSystemHandle);
+    Beagle_StackTraceBeginM();
+    return castObjectT<const GP::System&>(Beagle::Context::getSystem());
+    Beagle_StackTraceEndM("const GP::System& GP::Context::getSystem() const");
   }
 
   /*!
@@ -270,7 +364,9 @@ public:
    */
   inline GP::System& getSystem()
   {
-    return castObjectT<GP::System&>(*mSystemHandle);
+    Beagle_StackTraceBeginM();
+    return castObjectT<GP::System&>(Beagle::Context::getSystem());
+    Beagle_StackTraceEndM("GP::System& GP::Context::getSystem()");
   }
 
   /*!
@@ -279,7 +375,59 @@ public:
    */
   inline GP::System::Handle getSystemHandle()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<GP::System>(mSystemHandle);
+    Beagle_StackTraceEndM("GP::System::Handle GP::Context::getSystemHandle()");
+  }
+
+  /*!
+   *  \brief Return a constant reference to the actual vivarium.
+   *  \return Actual vivarium constant reference.
+   */
+  inline const GP::Vivarium& getVivarium() const
+  {
+    Beagle_StackTraceBeginM();
+    return castObjectT<const GP::Vivarium&>(Beagle::Context::getVivarium());
+    Beagle_StackTraceEndM("const GP::Vivarium& GP::Context::getVivarium() const");
+  }
+
+  /*!
+   *  \brief Return a reference to the actual GP vivarium.
+   *  \return Actual GP vivarium reference.
+   */
+  inline GP::Vivarium& getVivarium()
+  {
+    Beagle_StackTraceBeginM();
+    return castObjectT<GP::Vivarium&>(Beagle::Context::getVivarium());
+    Beagle_StackTraceEndM("GP::Vivarium& GP::Context::getVivarium()");
+  }
+
+  /*!
+   *  \brief Return a handle to the actual GP vivarium.
+   *  \return Actual GP vivarium handle.
+   */
+  inline GP::Vivarium::Handle getVivariumHandle()
+  {
+    Beagle_StackTraceBeginM();
+    return castHandleT<GP::Vivarium>(mVivariumHandle);
+    Beagle_StackTraceEndM("GP::Vivarium::Handle GP::Context::getVivariumHandle()");
+  }
+
+  /*!
+   *  \brief Increment executed nodes counter.
+   *  \throw GP::MaxNodesExecutionException If the maximum number of nodes execution is exceeded.
+   */
+  inline void incrementNodesExecuted()
+  {
+    Beagle_StackTraceBeginM();
+    if((++mNodesExecutionCount) > mAllowedNodesExecution) {
+      throw Beagle::GP::MaxNodesExecutionException(
+        string("Number of GP nodes executed exceeded maximum allowed"),
+        mNodesExecutionCount, 
+        mAllowedNodesExecution
+      );
+    }
+    Beagle_StackTraceEndM("void GP::Context::incrementNodesExecuted()");
   }
 
   /*!
@@ -288,8 +436,10 @@ public:
    */
   inline void popCallStack()
   {
+    Beagle_StackTraceBeginM();
     Beagle_AssertM(mCallStack.empty() == false);
     mCallStack.pop_back();
+    Beagle_StackTraceEndM("void GP::Context::popCallStack()");
   }
 
   /*!
@@ -298,25 +448,32 @@ public:
    */
   inline void pushCallStack(unsigned int inNodeIndex)
   {
+    Beagle_StackTraceBeginM();
     mCallStack.push_back(inNodeIndex);
+    Beagle_StackTraceEndM("void GP::Context::pushCallStack(unsigned int inNodeIndex)");
   }
 
   /*!
-   *  \brief Set an handle to the actual GP tree.
-   *  \param inTreeHandle Actual GP tree handle.
+   *  \brief Set the execution time allowed for an individual execution.
+   *    Allowed execution time of 0 means there is no execution time limit.
+   *  \param inAllowedExecutionTime Allowed execution time (in seconds).
    */
-  inline void setGenotypeHandle(GP::Tree::Handle inTreeHandle)
+  inline void setAllowedExecutionTime(double inAllowedExecutionTime)
   {
-    mGenotypeHandle = inTreeHandle;
+    Beagle_StackTraceBeginM();
+    mAllowedExecutionTime = inAllowedExecutionTime;
+    Beagle_StackTraceEndM("void GP::Context::setAllowedExecutionTime(double inAllowedExecutionTime)");
   }
 
   /*!
-   *  \brief Set an handle to the actual GP individual.
-   *  \param inIndividualHandle Actual GP individual handle.
+   *  \brief Set the limits on the number of nodes executed.
+   *  \param inAllowedNodesExecution Maximum number of nodes execution allowed.
    */
-  inline void setIndividualHandle(GP::Individual::Handle inIndividualHandle)
+  inline void setAllowedNodesExecution(unsigned int inAllowedNodesExecution)
   {
-    mIndividualHandle = inIndividualHandle;
+    Beagle_StackTraceBeginM();
+    mAllowedNodesExecution = inAllowedNodesExecution;
+    Beagle_StackTraceEndM("void GP::Context::setAllowedNodesExecution(unsigned int inAllowedNodesExecution)");
   }
 
   /*!
@@ -325,16 +482,42 @@ public:
    */
   inline void setDemeHandle(GP::Deme::Handle inDemeHandle)
   {
+    Beagle_StackTraceBeginM();
     mDemeHandle = inDemeHandle;
+    Beagle_StackTraceEndM("void GP::Context::setDemeHandle(GP::Deme::Handle inDemeHandle)");
   }
 
   /*!
-   *  \brief Set an handle to the actual GP vivarium.
-   *  \param inVivariumHandle Actual GP vivarium handle.
+   *  \brief Set an handle to the actual GP tree.
+   *  \param inTreeHandle Actual GP tree handle.
    */
-  inline void setVivariumHandle(GP::Vivarium::Handle inVivariumHandle)
+  inline void setGenotypeHandle(GP::Tree::Handle inTreeHandle)
   {
-    mVivariumHandle = inVivariumHandle;
+    Beagle_StackTraceBeginM();
+    mGenotypeHandle = inTreeHandle;
+    Beagle_StackTraceEndM("void GP::Context::setGenotypeHandle(GP::Tree::Handle inTreeHandle)");
+  }
+
+  /*!
+   *  \brief Set an handle to the actual GP individual.
+   *  \param inIndividualHandle Actual GP individual handle.
+   */
+  inline void setIndividualHandle(GP::Individual::Handle inIndividualHandle)
+  {
+    Beagle_StackTraceBeginM();
+    mIndividualHandle = inIndividualHandle;
+    Beagle_StackTraceEndM("void GP::Context::setIndividualHandle(GP::Individual::Handle inIndividualHandle)");
+  }
+
+  /*!
+   *  \brief Set number of nodes executed value.
+   *  \param inNodesExecutionCount Count of the number of nodes executed.
+   */
+  inline void setNodesExecutionCount(unsigned int inNodesExecutionCount)
+  {
+    Beagle_StackTraceBeginM();
+    mNodesExecutionCount = inNodesExecutionCount;
+    Beagle_StackTraceEndM("void GP::Context::setNodesExecutionCount(unsigned int inNodesExecutionCount)");
   }
 
   /*!
@@ -343,11 +526,30 @@ public:
    */
   inline void setSystemHandle(GP::System::Handle inSystemHandle)
   {
+    Beagle_StackTraceBeginM();
     mSystemHandle = inSystemHandle;
+    Beagle_StackTraceEndM("void GP::Context::setSystemHandle(GP::System::Handle inSystemHandle)");
+  }
+
+  /*!
+   *  \brief Set an handle to the actual GP vivarium.
+   *  \param inVivariumHandle Actual GP vivarium handle.
+   */
+  inline void setVivariumHandle(GP::Vivarium::Handle inVivariumHandle)
+  {
+    Beagle_StackTraceBeginM();
+    mVivariumHandle = inVivariumHandle;
+    Beagle_StackTraceEndM("void GP::Context::setVivariumHandle(GP::Vivarium::Handle inVivariumHandle)");
   }
 
 protected:
-  std::vector<unsigned int> mCallStack;   //!< The GP execution call stack.
+
+  std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> >
+                     mCallStack;             //!< The GP execution call stack.
+  PACC::Timer        mExecutionTimer;        //!< Individual execution timer.
+  double             mAllowedExecutionTime;  //!< Allowed execution time for ind. execution.
+  unsigned int       mNodesExecutionCount;   //!< Count the number of GP nodes executed.
+  unsigned int       mAllowedNodesExecution; //!< Maximum allowed of GP nodes execution.
 
 };
 
@@ -355,6 +557,3 @@ protected:
 }
 
 #endif // Beagle_GP_Context_hpp
-
-
-

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of castObjectT templated functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_castObjectT_hpp
@@ -60,6 +60,7 @@ namespace Beagle {
 template <class CastPointerType>
 inline CastPointerType castObjectT(Beagle::Object* inObject)
 {
+  Beagle_StackTraceBeginM();
 #ifdef BEAGLE_NDEBUG
   return static_cast<CastPointerType>(inObject);
 #else // BEAGLE_NDEBUG
@@ -69,6 +70,7 @@ inline CastPointerType castObjectT(Beagle::Object* inObject)
   return static_cast<CastPointerType>(inObject);
 #endif // BEAGLE_HAVE_DYNAMIC_CAST
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("CastPointerType castObjectT<CastPointerType>(Object* inObject)");
 }
 
 
@@ -83,6 +85,7 @@ inline CastPointerType castObjectT(Beagle::Object* inObject)
 template <class CastPointerType>
 inline CastPointerType castObjectT(const Beagle::Object* inObject)
 {
+  Beagle_StackTraceBeginM();
 #ifdef BEAGLE_NDEBUG
   return static_cast<CastPointerType>(inObject);
 #else // BEAGLE_NDEBUG
@@ -92,6 +95,7 @@ inline CastPointerType castObjectT(const Beagle::Object* inObject)
   return static_cast<CastPointerType>(inObject);
 #endif // BEAGLE_HAVE_DYNAMIC_CAST
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("CastPointerType castObjectT<CastPointerType>(const Object* inObject)");
 }
 
 
@@ -106,6 +110,7 @@ inline CastPointerType castObjectT(const Beagle::Object* inObject)
 template <class CastRefType>
 inline CastRefType castObjectT(Beagle::Object& inObject)
 {
+  Beagle_StackTraceBeginM();
 #ifdef BEAGLE_NDEBUG
   return static_cast<CastRefType>(inObject);
 #else // BEAGLE_NDEBUG
@@ -113,7 +118,7 @@ inline CastRefType castObjectT(Beagle::Object& inObject)
   try {
     return dynamic_cast<CastRefType>(inObject);
   } catch(...) {
-    std::string lMessage("Unable to cast object reference into desired type! ");
+    string lMessage("Unable to cast object reference into desired type! ");
     lMessage += "Type of the object to cast: ";
     lMessage += typeid(inObject).name();
     lMessage += ", \t";
@@ -127,6 +132,7 @@ inline CastRefType castObjectT(Beagle::Object& inObject)
   return static_cast<CastRefType>(inObject);
 #endif // BEAGLE_HAVE_DYNAMIC_CAST
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("CastRefType castObjectT<CastRefType>(Object& inObject)");
 }
 
 
@@ -141,6 +147,7 @@ inline CastRefType castObjectT(Beagle::Object& inObject)
 template <class CastConstRefType>
 inline CastConstRefType castObjectT(const Beagle::Object& inObject)
 {
+  Beagle_StackTraceBeginM();
 #ifdef BEAGLE_NDEBUG
   return static_cast<CastConstRefType>(inObject);
 #else // BEAGLE_NDEBUG
@@ -148,7 +155,7 @@ inline CastConstRefType castObjectT(const Beagle::Object& inObject)
   try {
     return dynamic_cast<CastConstRefType>(inObject);
   } catch(...) {
-    std::string lMessage("Unable to cast object reference into desired type! ");
+    string lMessage("Unable to cast object reference into desired type! ");
     lMessage += "Type of the object to cast: ";
     lMessage += typeid(inObject).name();
     lMessage += ", \t";
@@ -162,6 +169,7 @@ inline CastConstRefType castObjectT(const Beagle::Object& inObject)
   return static_cast<CastConstRefType>(inObject);
 #endif // BEAGLE_HAVE_DYNAMIC_CAST
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("CastConstRefType castObjectT<CastConstRefType>(const Object& inObject)");
 }
 
 
@@ -176,13 +184,14 @@ inline CastConstRefType castObjectT(const Beagle::Object& inObject)
 template <class CastType>
 inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
 {
+  Beagle_StackTraceBeginM();
 #ifdef BEAGLE_NDEBUG
   return static_cast<typename CastType::Handle&>(inObject);
 #else // BEAGLE_NDEBUG
 #ifdef BEAGLE_HAVE_DYNAMIC_CAST
   if(inObject.getPointer()) {
     if( dynamic_cast<CastType*>(inObject.getPointer()) == NULL ) {
-      std::string lMessage("Unable to cast object handle into desired type! ");
+      string lMessage("Unable to cast object handle into desired type! ");
       lMessage += "Type of the object to cast: ";
       lMessage += typeid(*inObject).name();
       lMessage += ", \t";
@@ -197,6 +206,7 @@ inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
   return static_cast<typename CastType::Handle&>(inObject);
 #endif // BEAGLE_HAVE_DYNAMIC_CAST
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("CastType::Handle& castHandleT<CastType>(Object::Handle& inObject)");
 }
 
 
@@ -211,13 +221,14 @@ inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
 template <class CastType>
 inline const typename CastType::Handle& castHandleT(const Beagle::Object::Handle& inObject)
 {
+  Beagle_StackTraceBeginM();
 #ifdef BEAGLE_NDEBUG
   return static_cast<const typename CastType::Handle&>(inObject);
 #else // BEAGLE_NDEBUG
 #ifdef BEAGLE_HAVE_DYNAMIC_CAST
   if(inObject.getPointer()) {
     if( dynamic_cast<const CastType*>(inObject.getPointer()) == NULL ) {
-      std::string lMessage("Unable to cast object handle into desired type! ");
+      string lMessage("Unable to cast object handle into desired type! ");
       lMessage += "Type of the object to cast: ";
       lMessage += typeid(*inObject).name();
       lMessage += ", \t";
@@ -232,6 +243,7 @@ inline const typename CastType::Handle& castHandleT(const Beagle::Object::Handle
   return static_cast<const typename CastType::Handle&>(inObject);
 #endif // BEAGLE_HAVE_DYNAMIC_CAST
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("const CastType::Handle& castHandleT<CastType>(const Object::Handle& inObject)");
 }
 
 }

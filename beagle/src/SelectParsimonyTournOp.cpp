@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class SelectParsimonyTournOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2004/07/01 23:59:01 $
+ *  $Revision: 1.4 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -43,7 +43,8 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register.
  *  \param inName Name of the tournament selection operator.
  */
-SelectParsimonyTournOp::SelectParsimonyTournOp(std::string inReproProbaName, std::string inName) :
+SelectParsimonyTournOp::SelectParsimonyTournOp(Beagle::string inReproProbaName, 
+											   Beagle::string inName) :
   SelectionOp(inReproProbaName, inName),
   mNumberParticipants(NULL)
 { }
@@ -55,6 +56,7 @@ SelectParsimonyTournOp::SelectParsimonyTournOp(std::string inReproProbaName, std
  */
 void SelectParsimonyTournOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   SelectionOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ec.sel.tournsize")) {
@@ -70,6 +72,7 @@ void SelectParsimonyTournOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.sel.tournsize", mNumberParticipants, lDescription);
   }
+  Beagle_StackTraceEndM("void SelectParsimonyTournOp::initialize(System& ioSystem)");
 }
 
 
@@ -81,6 +84,7 @@ void SelectParsimonyTournOp::initialize(System& ioSystem)
  */
 unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_ValidateParameterM(mNumberParticipants->getWrappedValue() > 0,
                             "ec.sel.tournsize", ">0");
 
@@ -89,7 +93,7 @@ unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, C
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectParsimonyTournOp",
-    std::string("Starting by choosing the ")+
+    string("Starting by choosing the ")+
     uint2ordinal(lChoosenIndividual+1)+" individual"
   );
 
@@ -101,7 +105,7 @@ unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, C
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "selection", "Beagle::SelectParsimonyTournOp",
-        std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+        string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
         " individual -> choosing it"
       );
     }
@@ -111,7 +115,7 @@ unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, C
         Beagle_LogDebugM(
           ioContext.getSystem().getLogger(),
           "selection", "Beagle::SelectParsimonyTournOp",
-          std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+          string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
           " individual -> choosing it as it is smaller (parsimony)"
         );
       }
@@ -119,7 +123,7 @@ unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, C
         Beagle_LogDebugM(
           ioContext.getSystem().getLogger(),
           "selection", "Beagle::SelectParsimonyTournOp",
-          std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+          string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
           " individual -> the previously choosen one is smaller (parsimony)"
         );
       }
@@ -128,7 +132,7 @@ unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, C
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "selection", "Beagle::SelectParsimonyTournOp",
-        std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
+        string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
         " individual -> the previously choosen one is better"
       );
     }
@@ -137,15 +141,16 @@ unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, C
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectParsimonyTournOp",
-    std::string("Selecting the ")+uint2ordinal(lChoosenIndividual+1)+
+    string("Selecting the ")+uint2ordinal(lChoosenIndividual+1)+
     " individual"
   );
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "selection", "Beagle::SelectParsimonyTournOp",
-    std::string("Selected individual is: ")+
+    string("Selected individual is: ")+
     ioPool[lChoosenIndividual]->serialize()
   );
-  
+
   return lChoosenIndividual;
+  Beagle_StackTraceEndM("unsigned int SelectParsimonyTournOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)");
 }

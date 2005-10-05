@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class IPDThread.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/10/26 19:05:40 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Coev.hpp"
@@ -44,7 +44,7 @@ using namespace Beagle;
  *  \brief Construct an execution thread for the IPD problem.
  *  \param inConfigFilename Name of the configuration file to use.
  */
-IPDThread::IPDThread(std::string inConfigFilename) :
+IPDThread::IPDThread(Beagle::string inConfigFilename) :
   mConfigFilename(inConfigFilename)
 { }
 

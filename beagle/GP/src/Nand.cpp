@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::Nand.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,44 +46,42 @@ using namespace Beagle;
  *  \brief Construct a new boolean NAND primitive.
  *  \param inName Name of the addition primitive.
  */
-GP::Nand::Nand(std::string inName) :
+GP::Nand::Nand(Beagle::string inName) :
   Beagle::GP::Primitive(2, inName)
 { }
 
 
-/*!
- *  \brief Return the Bool tag needed as input for the primitive Nand.
- *  \param inN Index of the argument to get the tag.
- *  \return String tagging the data type Bool.
- *  \throw AssertException If the index inN given is > to 1.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
- */
-std::string GP::Nand::getArgType(unsigned int inN) const
-{
 #ifdef BEAGLE_HAVE_RTTI
-  Beagle_AssertM(inN < 2);
-  return typeid(Bool).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::Nand");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+
+/*!
+ *  \brief  Return the tag of the type of data needed as input for the primitive Nand.
+ *  \param  inN Index of the argument to get the type tag.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type needed.
+ *  \throw  AssertException If the index inN given is greater than 1.
+ */
+const std::type_info* GP::Nand::getArgType(unsigned int inN, GP::Context& ioContext) const
+{
+  Beagle_StackTraceBeginM();
+  Beagle_AssertM(inN<2);
+  return &typeid(Bool);
+  Beagle_StackTraceEndM("const std::type_info* GP::Nand::getArgType(unsigned int inN, GP::Context& ioContext) const");
 }
 
 
 /*!
- *  \brief Return the string tagging the Bool type returned but the primitive Nand.
- *  \return String tagging the Bool type returned.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief  Return the tag of the type of data return by primitive Nand.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type returned.
  */
-std::string Beagle::GP::Nand::getReturnType() const
+const std::type_info* GP::Nand::getReturnType(GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
-  return typeid(Bool).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::Nand");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  Beagle_StackTraceBeginM();
+  return &typeid(Bool);
+  Beagle_StackTraceEndM("const std::type_info* GP::Nand::getReturnType(GP::Context& ioContext) const");
 }
+
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!
@@ -93,9 +91,11 @@ std::string Beagle::GP::Nand::getReturnType() const
  */
 void GP::Nand::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Bool& lResult = castObjectT<Bool&>(outResult);
   Bool lArg2;
   get1stArgument(lResult, ioContext);
   get2ndArgument(lArg2, ioContext);
   lResult = !(lResult && lArg2);
+  Beagle_StackTraceEndM("void GP::Nand::execute(GP::Datum& outResult, GP::Context& ioContext)");
 }

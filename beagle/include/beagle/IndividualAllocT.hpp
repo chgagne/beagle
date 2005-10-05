@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class template IndividualAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
 #ifndef Beagle_IndividualAllocT_hpp
@@ -80,7 +80,7 @@ public:
 
   explicit IndividualAllocT(typename GenotypeAllocType::Handle inGenotypeAlloc=NULL);
   explicit IndividualAllocT(typename GenotypeAllocType::Handle inGenotypeAlloc,
-                            Fitness::Alloc::Handle inFitnessAlloc);
+                            Beagle::Fitness::Alloc::Handle inFitnessAlloc);
   virtual ~IndividualAllocT() { }
 
   virtual Object*    allocate() const;
@@ -95,7 +95,9 @@ public:
    */
   inline const typename GenotypeAllocType::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const GenotypeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const GenotypeAllocType::Handle IndividualAllocT<T,BaseType,GenotypeAllocType>::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -104,7 +106,9 @@ public:
    */
   inline typename GenotypeAllocType::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<GenotypeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("GenotypeAllocType::Handle IndividualAllocT<T,BaseType,GenotypeAllocType>getContainerTypeAlloc()");
   }
 
   /*!
@@ -113,7 +117,9 @@ public:
    */
   inline void setContainerTypeAlloc(typename GenotypeAllocType::Handle inGenotypeAllocType)
   {
+    Beagle_StackTraceBeginM();
     BaseType::mContainerTypeAlloc = inGenotypeAllocType;
+    Beagle_StackTraceEndM("void IndividualAllocT<T,BaseType,GenotypeAllocType>setContainerTypeAlloc(GenotypeAllocType::Handle inGenotypeAllocType)");
   }
 
 };

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class IPDEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.14 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -43,10 +43,9 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct the individual evaluation operator for the IPD problem.
- *  \param inName Name of the operator.
  */
-IPDEvalOp::IPDEvalOp(std::string inName) :
-  Coev::EvaluationOp(2, inName)
+IPDEvalOp::IPDEvalOp() :
+  Coev::EvaluationOp(2, "IPDEvalOp")
 { }
 
 
@@ -54,7 +53,7 @@ IPDEvalOp::IPDEvalOp(std::string inName) :
  *  \brief Evaluate fitness with the given evaluation sets.
  *  \param ioSets Sets to evaluate.
  */
-void IPDEvalOp::evaluateSets(std::vector<Beagle::Coev::EvaluationOp::EvalSet>& ioSets)
+void IPDEvalOp::evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets)
 {
   Beagle_AssertM(ioSets.size() == 2);
   Beagle_AssertM(ioSets[0].mIndividuals.size() > 0);
@@ -66,7 +65,7 @@ void IPDEvalOp::evaluateSets(std::vector<Beagle::Coev::EvaluationOp::EvalSet>& i
   if(ioSets[1].mIndividuals.size() > ioSets[0].mIndividuals.size()) {
     std::random_shuffle(ioSets[1].mIndividuals.begin(), ioSets[1].mIndividuals.end(),
                         ioSets[1].mContext->getSystem().getRandomizer());
-  }               
+  }
   // Mate individuals one by one, until all individuals are evaluated.
   unsigned int lMaxSize = maxOf(ioSets[0].mIndividuals.size(), ioSets[1].mIndividuals.size());
   for(unsigned int i=0; i<lMaxSize; ++i) {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Register_hpp
@@ -45,11 +45,13 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/String.hpp"
 #include "beagle/Operator.hpp"
+#include "beagle/Component.hpp"
 
 
 namespace Beagle {
 
 // Forward declaration
+class Context;
 class System;
 
 
@@ -59,7 +61,7 @@ class System;
  *  \ingroup ECF
  *  \ingroup Sys
  */
-class Register : public Map {
+class Register : public Component {
 
 public:
 
@@ -68,54 +70,55 @@ public:
    *  \brief Parameter extensive description.
    */
   struct Description {
-    std::string mBrief;         //!< Brief description of the parameter.
-    std::string mType;          //!< Type of the parameter.
-    std::string mDefaultValue;  //!< Default value of the parameter.
-    std::string mDescription;   //!< Long description of the parameter.
+    string mBrief;         //!< Brief description of the parameter.
+    string mType;          //!< Type of the parameter.
+    string mDefaultValue;  //!< Default value of the parameter.
+    string mDescription;   //!< Long description of the parameter.
 
              Description();
-    explicit Description(std::string inBrief, std::string inType,
-                         std::string inDefaultValue, std::string inDescription);
+    explicit Description(string inBrief, string inType, string inDefaultValue, string inDescription);
   };
 
   //! Register allocator type.
-  typedef AllocatorT<Register,Map::Alloc>
+  typedef AllocatorT<Register,Component::Alloc>
           Alloc;
   //! Register handle type.
-  typedef PointerT<Register,Map::Handle>
+  typedef PointerT<Register,Component::Handle>
           Handle;
   //! Register bag type.
-  typedef ContainerT<Register,Map::Bag>
+  typedef ContainerT<Register,Component::Bag>
           Bag;
 
-           Register() { }
+           Register();
   virtual ~Register() { }
 
-  void               addEntry(std::string inTag, Object::Handle inEntry,
+  void               addEntry(string inTag, Object::Handle inEntry,
                               const Description& inDescription);
-  Object::Handle     deleteEntry(std::string inTag);
-  const Description& getDescription(std::string inTag) const;
-  virtual void       initialize(System& ioSystem, std::string inConfigFileName="");
-  bool               isRegistered(std::string inTag) const;
-  Object::Handle     modifyEntry(std::string inTag, Object::Handle inNewEntry);
-  Description        modifyDescription(std::string inTag, const Description& inNewDescription);
+  Object::Handle     deleteEntry(string inTag);
+  const Description& getDescription(string inTag) const;
+  virtual void       initialize(System& ioSystem);
+  bool               isRegistered(string inTag) const;
+  Object::Handle     modifyEntry(string inTag, Object::Handle inNewEntry);
+  Description        modifyDescription(string inTag, const Description& inNewDescription);
   virtual void       parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv);
-  virtual void       read(XMLNode::Handle& inNode);
-  virtual void       readParametersFile(std::string inFileName, System& ioSystem);
-  virtual void       readWithSystem(XMLNode::Handle& inNode, System& ioSystem);
-  virtual void       write(XMLStreamer& ioStreamer) const;
-  
+  virtual void       read(PACC::XML::ConstIterator inIter);
+  virtual void       readParametersFile(string inFileName, System& ioSystem);
+  virtual void       readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+  virtual void       write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
   /*!
    *  \brief Get an entry of the register.
    *  \param inTag Tag of the parameter.
    *  \return Smart pointer to the entry. Return a NULL pointer if there is no entry
    *     associated with the tag.
    */
-  inline Object::Handle operator[](std::string inTag)
+  inline Object::Handle operator[](string inTag)
   {
-    iterator lIterObj = Map::find(inTag);
-    if(lIterObj == end()) return Object::Handle(NULL);
+    Beagle_StackTraceBeginM();
+    Map::iterator lIterObj = mParameters.find(inTag);
+    if(lIterObj == mParameters.end()) return Object::Handle(NULL);
     else return lIterObj->second;
+    Beagle_StackTraceEndM("Object::Handle Register::operator[](string inTag)");
   }
 
   /*!
@@ -124,11 +127,13 @@ public:
    *  \return Constant smart pointer to the entry. Return a NULL pointer if there is no entry
    *     associated with the tag.
    */
-  inline const Object::Handle operator[](std::string inTag) const
+  inline const Object::Handle operator[](string inTag) const
   {
-    const_iterator lIterObj = Map::find(inTag);
-    if(lIterObj == end()) return Object::Handle(NULL);
+    Beagle_StackTraceBeginM();
+    Map::const_iterator lIterObj = mParameters.find(inTag);
+    if(lIterObj == mParameters.end()) return Object::Handle(NULL);
     else return lIterObj->second;
+    Beagle_StackTraceEndM("const Object::Handle Register::operator[](string inTag) const");
   }
 
   /*!
@@ -137,11 +142,13 @@ public:
    *  \return Smart pointer to the entry. Return a NULL pointer if there is no entry
    *     associated with the tag.
    */
-  inline Object::Handle getEntry(std::string inTag)
+  inline Object::Handle getEntry(string inTag)
   {
-    iterator lIterObj = Map::find(inTag);
-    if(lIterObj == end()) return Object::Handle(NULL);
+    Beagle_StackTraceBeginM();
+    Map::iterator lIterObj = mParameters.find(inTag);
+    if(lIterObj == mParameters.end()) return Object::Handle(NULL);
     else return lIterObj->second;
+    Beagle_StackTraceEndM("Object::Handle Register::getEntry(string inTag)");
   }
 
   /*!
@@ -150,30 +157,33 @@ public:
    *  \return Constant smart pointer to the entry. Return a NULL pointer if there is no entry
    *     associated with the tag.
    */
-  inline const Object::Handle getEntry(std::string inTag) const
+  inline const Object::Handle getEntry(string inTag) const
   {
-    const_iterator lIterObj = Map::find(inTag);
-    if(lIterObj == end()) return Object::Handle(NULL);
+    Beagle_StackTraceBeginM();
+    Map::const_iterator lIterObj = mParameters.find(inTag);
+    if(lIterObj == mParameters.end()) return Object::Handle(NULL);
     else return lIterObj->second;
+    Beagle_StackTraceEndM("const Object::Handle Register::getEntry(string inTag) const");
   }
 
-  /*!
-   *  \brief Calling post-initialization hook of the register.
-   *  \param ioSystem Evolutionary system to use for post-initialization.
-   */
-  virtual void postInit(System& ioSystem) { } 
-  
 protected:
-  void  addDescription(std::string inTag, const Description& inDescription);
+
+  typedef std::map< string,Description,std::less<string>,
+                    BEAGLE_STLALLOCATOR< std::pair<const string,Description > > >
+          DescriptionMap;
+  typedef std::vector< Operator::Handle,BEAGLE_STLALLOCATOR<Operator::Handle> >
+          OperatorVector;
+
+  void  addDescription(string inTag, const Description& inDescription);
   char* eraseArg(int inN, int& ioArgc, char** ioArgv) const;
   void  interpretArgs(System& ioSystem, int& ioArgc, char** ioArgv);
   void  showHelp(char** ioArgv, std::ostream& ioOs=std::cerr) const;
   void  showUsage(char** ioArgv, std::ostream& ioOs=std::cerr) const;
 
-  std::map<std::string, Description>      mDescriptions;   //!< Parameters descriptions.
-  std::map<std::string, Operator::Handle> mOperatorMap;    //!< Operator map.
-  std::vector<Operator::Handle>           mOperatorUsed;   //!< Operator used.
-  String::Handle                          mFileName;       //!< Configuration file name.
+  Map              mParameters;     //!< Param. of the register.
+  DescriptionMap   mDescriptions;   //!< Parameters descriptions.
+  OperatorVector   mOperatorUsed;   //!< Operator used.
+  String::Handle   mFileName;       //!< Configuration file name.
 
 };
 

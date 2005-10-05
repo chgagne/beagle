@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class TermBroadcastOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/07/04 22:30:58 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/10/04 16:25:09 $
  */
 
 #include "beagle/Coev.hpp"
@@ -41,7 +41,7 @@ using namespace Beagle;
 /*
  *  Initialize condition for synchronizing threads termination.
  */
-Threading::Condition Coev::TermBroadcastOp::smCondition;
+PACC::Threading::Condition Coev::TermBroadcastOp::smCondition;
 
 
 /*
@@ -59,13 +59,13 @@ unsigned int Coev::TermBroadcastOp::smNbrThreads(0);
  *  Initialize stopping criterion.
  */
 bool Coev::TermBroadcastOp::smTermReached(false);
-  
+
 
 /*!
  *  \brief Construct a co-evolution broadcast termination stop operator.
  *  \param inName Name of the operator.
  */
-Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
+Coev::TermBroadcastOp::TermBroadcastOp(Beagle::string inName) :
   TerminationOp(inName)
 { }
 
@@ -76,10 +76,12 @@ Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
  */
 void Coev::TermBroadcastOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Beagle::TerminationOp::initialize(ioSystem);
   smCondition.lock();
   ++smNbrThreads;
   smCondition.unlock();
+  Beagle_StackTraceEndM("void Coev::TermBroadcastOp::initialize(System& ioSystem)");
 }
 
 
@@ -91,6 +93,7 @@ void Coev::TermBroadcastOp::initialize(System& ioSystem)
  */
 bool Coev::TermBroadcastOp::terminate(const Deme& inDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   smCondition.lock();
   if(ioContext.getContinueFlag() == false) smTermReached = true;
   if(++smTrigger == smNbrThreads) smCondition.broadcast();
@@ -98,22 +101,23 @@ bool Coev::TermBroadcastOp::terminate(const Deme& inDeme, Context& ioContext)
   bool lTermReached = smTermReached;
   if(--smTrigger == 0) smTermReached = false;
   smCondition.unlock();
-    
+
   if(lTermReached) {
     Beagle_LogInfoM(
       ioContext.getSystem().getLogger(),
       "termination", "Beagle::TermBroadcastOp",
-      std::string("Termination criterion broadcasted/received")
+      string("Termination criterion broadcasted/received")
     );
   }
   else {
     Beagle_LogTraceM(
       ioContext.getSystem().getLogger(),
       "termination", "Beagle::TermBroadcastOp",
-      std::string("No termination criterion broadcasted")
+      string("No termination criterion broadcasted")
     );
   }
   return lTermReached;
+  Beagle_StackTraceEndM("bool Coev::TermBroadcastOp::terminate(const Deme& inDeme, Context& ioContext)");
 }
 
 

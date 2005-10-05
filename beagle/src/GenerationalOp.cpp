@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GenerationalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,7 +44,7 @@ using namespace Beagle;
  *  \brief Build generational operator.
  *  \param inName Name of the generational operator.
  */
-GenerationalOp::GenerationalOp(std::string inName) :
+GenerationalOp::GenerationalOp(Beagle::string inName) :
   ReplacementStrategyOp(inName)
 { }
 
@@ -55,6 +55,7 @@ GenerationalOp::GenerationalOp(std::string inName) :
  */
 void GenerationalOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   ReplacementStrategyOp::initialize(ioSystem); 
 
   if(ioSystem.getRegister().isRegistered("ec.elite.keepsize")) {
@@ -70,6 +71,7 @@ void GenerationalOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.elite.keepsize", mElitismKeepSize, lDescription);
   }
+  Beagle_StackTraceEndM("void GenerationalOp::initialize(System& ioSystem)");
 }
 
 
@@ -80,16 +82,17 @@ void GenerationalOp::initialize(System& ioSystem)
  */
 void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(getRootNode());
   Beagle_NonNullPointerAssertM(mElitismKeepSize);
   Beagle_ValidateParameterM(mElitismKeepSize->getWrappedValue() <= ioDeme.size(),
                             "ec.elite.keepsize",
                             "The elistism keepsize must be less than the deme size!"); 
-  
+
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::GenerationalOp",
-    std::string("Processing using generational replacement strategy the ")+
+    string("Processing using generational replacement strategy the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogObjectM(
@@ -99,9 +102,9 @@ void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
     (*this)
   );
 
-  std::vector<double> lRoulette;
+  RouletteT<unsigned int> lRoulette;
   buildRoulette(lRoulette, ioContext);
-  
+
   Individual::Bag lOffsprings;
   if(mElitismKeepSize->getWrappedValue() > 0) {
     std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
@@ -111,10 +114,10 @@ void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
     }
   }
   for(unsigned int i=mElitismKeepSize->getWrappedValue(); i<ioDeme.size(); ++i) {
-    unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+    unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
     BreederNode::Handle lSelectedBreeder=getRootNode();
     for(unsigned int j=0; j<lIndexBreeder; ++j)
-      lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+      lSelectedBreeder=lSelectedBreeder->getNextSibling();
     Beagle_NonNullPointerAssertM(lSelectedBreeder);
     Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
     Individual::Handle lBredIndiv =
@@ -124,6 +127,7 @@ void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
   }
 
   for(unsigned int j=0; j<lOffsprings.size(); ++j) ioDeme[j] = lOffsprings[j];
+  Beagle_StackTraceEndM("void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 

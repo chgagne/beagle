@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,11 +29,10 @@
  *  \brief  Source code of class Coev::GPEvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 16:25:09 $
  */
 
-#include "beagle/GP.hpp"
 #include "beagle/Coev.hpp"
 
 #include <string>
@@ -45,8 +44,8 @@ using namespace Beagle;
  *  \brief Construct a co-evolutionary GP evaluation operator.
  *  \param inTrigger Number of sets to accumulate before triggering evaluation procedure.
  *  \param inName Name of the co-evolutionary GP evaluation operator.
- */                              
-Coev::GPEvaluationOp::GPEvaluationOp(unsigned int inTrigger, std::string inName) :
+ */
+Coev::GPEvaluationOp::GPEvaluationOp(unsigned int inTrigger, Beagle::string inName) :
   Beagle::Coev::EvaluationOp(inTrigger, inName)
 { }
 
@@ -58,17 +57,18 @@ Coev::GPEvaluationOp::GPEvaluationOp(unsigned int inTrigger, std::string inName)
  *  \param ioContext Context of the evaluation.
  *  \throw Beagle::RunTimeException If the named primitive is not found in any sets.
  */
-void Coev::GPEvaluationOp::setValue(std::string inName,
+void Coev::GPEvaluationOp::setValue(Beagle::string inName,
                                     const Object& inValue,
                                     GP::Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   GP::PrimitiveSuperSet& lSuperSet = ioContext.getSystem().getPrimitiveSuperSet();
   bool lValueFound = false;
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "evaluation", "Beagle::GP::EvaluationOp",
-    std::string("Setting the primitives named \"")+inName+
-    std::string("\" to the value: ")+inValue.serialize()
+    string("Setting the primitives named \"")+inName+
+    string("\" to the value: ")+inValue.serialize()
   );
   for(unsigned int i=0; i<lSuperSet.size(); i++) {
     GP::Primitive::Handle lPrimitive = lSuperSet[i]->getPrimitiveByName(inName);
@@ -77,12 +77,13 @@ void Coev::GPEvaluationOp::setValue(std::string inName,
     lPrimitive->setValue(inValue);
   }
   if(lValueFound == false) {
-    std::string lMessage = "The primitive named \"";
+    string lMessage = "The primitive named \"";
     lMessage += inName;
     lMessage += "\" was not found in any ";
     lMessage += "of the primitive sets. Maybe the primitive was not properly inserted ";
     lMessage += "or the name is mispelled.";
     throw Beagle_RunTimeExceptionM(lMessage);
   }
+  Beagle_StackTraceEndM("void Coev::GPEvaluationOp::setValue(string inName, const Object& inValue, GP::Context& ioContext) const");
 }
 

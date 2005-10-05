@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  */
 FitnessMultiObj::FitnessMultiObj(unsigned int inSize, float inValue) :
   Fitness((inSize != 0)),
-  std::vector<float>(inSize, inValue)
+  std::vector< float,BEAGLE_STLALLOCATOR<float> >(inSize, inValue)
 { }
 
 
@@ -53,9 +53,9 @@ FitnessMultiObj::FitnessMultiObj(unsigned int inSize, float inValue) :
  *  \brief Construct a valid multiobjective fitness object.
  *  \param inFitness Value of the fitness.
  */
-FitnessMultiObj::FitnessMultiObj(const std::vector<float>& inFitness) :
+FitnessMultiObj::FitnessMultiObj(const std::vector< float,BEAGLE_STLALLOCATOR<float> >& inFitness) :
   Fitness(true),
-  std::vector<float>(inFitness)
+  std::vector< float,BEAGLE_STLALLOCATOR<float> >(inFitness)
 { }
 
 
@@ -63,9 +63,11 @@ FitnessMultiObj::FitnessMultiObj(const std::vector<float>& inFitness) :
  *  \brief Return scaling factors, 1.0 for all objectives by default.
  *  \return Scaling factor of the dimensions of the objective space.
  */
-std::vector<float> FitnessMultiObj::getScalingFactors() const
+std::vector< float,BEAGLE_STLALLOCATOR<float> > FitnessMultiObj::getScalingFactors() const
 {
-  return std::vector<float>(size(), 1.0);
+  Beagle_StackTraceBeginM();
+  return std::vector< float,BEAGLE_STLALLOCATOR<float> >(size(), 1.0);
+  Beagle_StackTraceEndM("std::vector< float,BEAGLE_STLALLOCATOR<float> > FitnessMultiObj::getScalingFactors() const");
 }
 
 
@@ -76,6 +78,7 @@ std::vector<float> FitnessMultiObj::getScalingFactors() const
  */
 bool FitnessMultiObj::isDominated(const FitnessMultiObj& inRightFitness) const
 {
+  Beagle_StackTraceBeginM();
   if(isValid() != inRightFitness.isValid()) return false;
   if((isValid()==false) && (inRightFitness.isValid()==false)) return false;
   size_type lMinSize = minOf(size(), inRightFitness.size());
@@ -86,6 +89,7 @@ bool FitnessMultiObj::isDominated(const FitnessMultiObj& inRightFitness) const
     else if((*this)[i] < inRightFitness[i]) lNotEqual = true;
   }
   return lNotEqual;
+  Beagle_StackTraceEndM("bool FitnessMultiObj::isDominated(const FitnessMultiObj& inRightFitness) const");
 }
 
 
@@ -96,6 +100,7 @@ bool FitnessMultiObj::isDominated(const FitnessMultiObj& inRightFitness) const
  */
 bool FitnessMultiObj::isEqual(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const FitnessMultiObj& lRightFitness = castObjectT<const FitnessMultiObj&>(inRightObj);
   if(isValid() != lRightFitness.isValid()) return false;
   if((isValid()==false) && (lRightFitness.isValid()==false)) return true;
@@ -104,6 +109,7 @@ bool FitnessMultiObj::isEqual(const Object& inRightObj) const
     if((*this)[i] != lRightFitness[i]) return false;
   }
   return true;
+  Beagle_StackTraceEndM("bool FitnessMultiObj::isEqual(const Object& inRightObj) const");
 }
 
 
@@ -114,6 +120,7 @@ bool FitnessMultiObj::isEqual(const Object& inRightObj) const
  */
 bool FitnessMultiObj::isLess(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const FitnessMultiObj& lRightFitness = castObjectT<const FitnessMultiObj&>(inRightObj);
   if(isValid() != lRightFitness.isValid()) return false;
   if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
@@ -123,60 +130,64 @@ bool FitnessMultiObj::isLess(const Object& inRightObj) const
     else if((*this)[i] > lRightFitness[i]) return false;
   }
   return false;
+  Beagle_StackTraceEndM("bool FitnessMultiObj::isLess(const Object& inRightObj) const");
 }
 
 
 /*!
- *  \brief Read a multiobjective fitness from a XML node.
- *  \param inNode XML to use to read the fitness value.
+ *  \brief Read a multiobjective fitness from a XML subtree.
+ *  \param inIter XML iterator to use to read the fitness value.
  */
-void FitnessMultiObj::read(XMLNode::Handle& inNode)
+void FitnessMultiObj::read(PACC::XML::ConstIterator inIter)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Fitness"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Fitness> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Fitness"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
-  std::string lValid = inNode->getTagAttribute("valid");
+  string lValid = inIter->getAttribute("valid").c_str();
   if(lValid.empty() || (lValid == "yes")) {
-    std::string lType = inNode->getTagAttribute("type");
+    string lType = inIter->getAttribute("type").c_str();
     if(lType != "multiobj")
-      throw Beagle_IOExceptionNodeM((*inNode), "fitness type mismatch!");
+      throw Beagle_IOExceptionNodeM(*inIter, "fitness type mismatch!");
 
     clear();
-    for(XMLNode::Handle lChild=inNode->getFirstChild();
-        lChild!=NULL; lChild=lChild->getNextSibling()) {
-      if((lChild->getType() != XMLNode::eTag) || (lChild->getTagName() != "Obj")) continue;
-      XMLNode::Handle lChild2 = lChild->getFirstChild();
-      if(lChild2 == NULL)
-        throw Beagle_IOExceptionNodeM((*lChild), "needed a float value in the <Obj> tag!");
-      if(lChild2->getType() != XMLNode::eString)
-        throw Beagle_IOExceptionNodeM((*lChild2), "needed a float value in the <Obj> tag!");
-      push_back(str2dbl(lChild2->getValue()));  
+    for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+      if((lChild->getType()!=PACC::XML::eData) || (lChild->getValue()!="Obj")) continue;
+      PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+      if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "needed a float value in the <Obj> tag!");
+      if(lChild2->getType() != PACC::XML::eString)
+        throw Beagle_IOExceptionNodeM(*lChild2, "needed a float value in the <Obj> tag!");
+      push_back(str2dbl(lChild2->getValue().c_str()));
     }
     setValid();
   }
   else if(lValid == "no") setInvalid();
-  else throw Beagle_IOExceptionNodeM((*inNode), "bad fitness validity value!");
+  else throw Beagle_IOExceptionNodeM(*inIter, "bad fitness validity value!");
+  Beagle_StackTraceEndM("void FitnessMultiObj::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
  *  \brief Write a multiobjective fitness into an XML streamer.
- *  \param ioStreamer Streamer to use to write the fitness value.
+ *  \param ioStreamer XML streamer to use to write the fitness value.
+ *  \param inIndent Whether XML output should be indented.
  */
-void FitnessMultiObj::write(XMLStreamer& ioStreamer) const
+void FitnessMultiObj::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Fitness");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Fitness", inIndent);
   ioStreamer.insertAttribute("type", "multiobj");
   if(isValid()) {
     ioStreamer.insertAttribute("size", uint2str(size()));
     for(size_type i=0; i<size(); ++i) {
       ioStreamer.openTag("Obj", false);
-      ioStreamer.insertFloat((*this)[i]);
-      ioStreamer.closeTag(false);
+      ioStreamer.insertStringContent(dbl2str((*this)[i]).c_str());
+      ioStreamer.closeTag();
     }
   }
   else ioStreamer.insertAttribute("valid", "no"); 
-  ioStreamer.closeTag(false);
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void FitnessMultiObj::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

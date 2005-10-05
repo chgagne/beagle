@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::InitBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/10/25 20:45:31 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_InitBitStrOp_hpp
@@ -71,8 +71,8 @@ public:
           Bag;
 
   explicit InitBitStrOp(unsigned int inNumberBits=0,
-                        std::string inReproProbaName="ec.repro.prob",
-                        std::string inName="GA-InitBitStrOp");
+                        string inReproProbaName="ec.repro.prob",
+                        string inName="GA-InitBitStrOp");
   virtual ~InitBitStrOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -83,23 +83,27 @@ public:
    */
   unsigned int getNumberBits() const
   {
+    Beagle_StackTraceBeginM();
     return mNumberBits->getWrappedValue();
+    Beagle_StackTraceEndM("unsigned int GA::InitBitStrOp::getNumberBits() const");
   }
 
   /*!
    *  \brief Set number of bits in strings used for initialization.
    *  \param inNumberBits Number of bits of individuals.
    */
-  void setNumberBits(unsigned int inNumberBits) 
+  void setNumberBits(unsigned int inNumberBits)
   {
+    Beagle_StackTraceBeginM();
     mNumberBits->getWrappedValue() = inNumberBits;
+    Beagle_StackTraceEndM("void GA::InitBitStrOp::setNumberBits(unsigned int inNumberBits)");
   }
-  
+
 protected:
 
   UInt::Handle  mNumberBits;   //!< Number of bits in string.
   Float::Handle mBitOneProba;  //!< Probability that a bit is initialized to one.
-  
+
 };
 
 }

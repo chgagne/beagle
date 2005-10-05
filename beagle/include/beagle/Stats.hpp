@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,14 +29,16 @@
  *  \brief  Definition of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/10/25 20:45:32 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_Stats_hpp
 #define Beagle_Stats_hpp
 
 #include <string>
+
+#include "XML.hpp"
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -49,8 +51,6 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/AssertException.hpp"
 #include "beagle/RunTimeException.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 namespace Beagle {
 
@@ -62,13 +62,13 @@ namespace Beagle {
  *  \ingroup FitStats
  */
 struct Measure {
-  std::string mId;    //!< Id of the measure.
+  string mId;    //!< Id of the measure.
   double      mAvg;   //!< Average of the statistic measure.
   double      mStd;   //!< Standard deviation of the statistic measure.
   double      mMax;   //!< Maximum of the statistic measure.
   double      mMin;   //!< Minimum of the statistic measure.
 
-  explicit Measure(std::string inId = "",
+  explicit Measure(string inId = "",
                    double inAvg = 0.0,
                    double inStd = 0.0,
                    double inMax = 0.0,
@@ -82,7 +82,8 @@ struct Measure {
  *  \ingroup ECF
  *  \ingroup FitStats
  */
-class Stats : public Object, public std::vector<Measure> {
+class Stats : public Object,
+              public std::vector< Measure,BEAGLE_STLALLOCATOR<Measure> > {
 
 public:
 
@@ -96,14 +97,14 @@ public:
   typedef ContainerT<Stats,Object::Bag>
           Bag;
 
-  explicit Stats(std::string  inId="",          
+  explicit Stats(string  inId="",
                  unsigned int inGeneration=0,
                  unsigned int inPopSize=0,
-                 bool         inValid=false);  
+                 bool         inValid=false);
   virtual ~Stats() { }
 
-  virtual void read(XMLNode::Handle& inNode);
-  virtual void write(XMLStreamer& ioStreamer) const;     
+  virtual void read(PACC::XML::ConstIterator inIter);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
    *  \brief Add an item to the statistics.
@@ -111,12 +112,14 @@ public:
    *  \param inValue Value of item to add.
    *  \throw RunTimeException If the item is already in the stats.
    */
-  inline void addItem(std::string inTag, double inValue)
+  inline void addItem(string inTag, double inValue)
   {
-    std::map<std::string,double>::const_iterator lIterObj = mItemMap.find(inTag);
+    Beagle_StackTraceBeginM();
+    ItemMap::const_iterator lIterObj = mItemMap.find(inTag);
     if(lIterObj != mItemMap.end())
       throw Beagle_RunTimeExceptionM("Could not add item to statistics as it already exist!");
     mItemMap[inTag] = inValue;
+    Beagle_StackTraceEndM("void Stats::addItem(string inTag, double inValue)");
   }
 
   /*!
@@ -124,7 +127,9 @@ public:
    */
   inline void clearItems()
   {
+    Beagle_StackTraceBeginM();
     mItemMap.clear();
+    Beagle_StackTraceEndM("void Stats::clearItems()");
   }
 
   /*!
@@ -133,34 +138,19 @@ public:
    *  \return Value item deleted.
    *  \throw  RunTimeException If the item is not in the stats.
    */
-  inline double deleteItem(std::string inTag)
+  inline double deleteItem(string inTag)
   {
-    std::map<std::string,double>::iterator lIterObj = mItemMap.find(inTag);
+    Beagle_StackTraceBeginM();
+    ItemMap::iterator lIterObj = mItemMap.find(inTag);
     if(lIterObj == mItemMap.end()) {
       std::ostringstream lOSS;
       lOSS << "Item named \"" << inTag << "\" is not in the statistics!";
-      throw Beagle_RunTimeExceptionM(lOSS.str());
+      throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
     }
     double lValue = lIterObj->second;
     mItemMap.erase(lIterObj);
     return lValue;
-  }
-   
-  /*!
-   *  \brief  Get value of an item of the statistics.
-   *  \param  inTag Item of the statistics item.
-   *  \return Value of item.
-   *  \throw  RunTimeException if there is no entry associated with the tag.
-   */
-  inline double& getItem(std::string inTag)
-  {
-    std::map<std::string,double>::iterator lIterObj = mItemMap.find(inTag);
-    if(lIterObj == mItemMap.end()) {
-      std::ostringstream lOSS;
-      lOSS << "Item named \"" << inTag << "\" is not in the statistics!";
-      throw Beagle_RunTimeExceptionM(lOSS.str());
-    }
-    return lIterObj->second;
+    Beagle_StackTraceEndM("double Stats::deleteItem(string inTag)");
   }
 
   /*!
@@ -169,31 +159,56 @@ public:
    *  \return Value of item.
    *  \throw  RunTimeException if there is no entry associated with the tag.
    */
-  inline const double& getItem(std::string inTag) const
+  inline double& getItem(string inTag)
   {
-    std::map<std::string,double>::const_iterator lIterObj = mItemMap.find(inTag);
+    Beagle_StackTraceBeginM();
+    ItemMap::iterator lIterObj = mItemMap.find(inTag);
     if(lIterObj == mItemMap.end()) {
       std::ostringstream lOSS;
       lOSS << "Item named \"" << inTag << "\" is not in the statistics!";
-      throw Beagle_RunTimeExceptionM(lOSS.str());
+      throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
     }
     return lIterObj->second;
+    Beagle_StackTraceEndM("double& Stats::getItem(string inTag)");
   }
-  
+
+  /*!
+   *  \brief  Get value of an item of the statistics.
+   *  \param  inTag Item of the statistics item.
+   *  \return Value of item.
+   *  \throw  RunTimeException if there is no entry associated with the tag.
+   */
+  inline const double& getItem(string inTag) const
+  {
+    Beagle_StackTraceBeginM();
+    ItemMap::const_iterator lIterObj = mItemMap.find(inTag);
+    if(lIterObj == mItemMap.end()) {
+      std::ostringstream lOSS;
+      lOSS << "Item named \"" << inTag << "\" is not in the statistics!";
+      throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
+    }
+    return lIterObj->second;
+    Beagle_StackTraceEndM("const double& Stats::getItem(string inTag) const");
+  }
+
   /*!
    *  \return Id of the stats.
    */
-  inline std::string getId() const
+  inline string getId() const
   {
+    Beagle_StackTraceBeginM();
     return mId;
+    Beagle_StackTraceEndM("string Stats::getId() const");
   }
-      
+
   /*!
    *  \return Generation of the stats.
    */
   inline unsigned int getGeneration() const
   {
+    Beagle_StackTraceBeginM();
     return mGeneration;
+    Beagle_StackTraceEndM("unsigned int Stats::getGeneration() const");
   }
 
   /*!
@@ -201,26 +216,32 @@ public:
    */
   inline unsigned int getPopSize() const
   {
+    Beagle_StackTraceBeginM();
     return mPopSize;
+    Beagle_StackTraceEndM("unsigned int Stats::getPopSize() const");
   }
-  
+
   /*!
    *  \brief Is given item is in the statistics.
    *  \param inTag Tag of the statistics item.
    */
-  inline bool existItem(std::string inTag) const
+  inline bool existItem(string inTag) const
   {
-    std::map<std::string,double>::const_iterator lIterObj = mItemMap.find(inTag);
+    Beagle_StackTraceBeginM();
+    ItemMap::const_iterator lIterObj = mItemMap.find(inTag);
     return (lIterObj != mItemMap.end());
+    Beagle_StackTraceEndM("bool Stats::existItem(string inTag) const");
   }
-  
+
   /*!
    *  \brief Return validity of the stats.
    *  \return True if stats are valid, false if not.
    */
   inline bool isValid() const
   {
+    Beagle_StackTraceBeginM();
     return mValid;
+    Beagle_StackTraceEndM("bool Stats::isValid() const");
   }
 
   /*!
@@ -228,17 +249,21 @@ public:
    *  \param inTag Tag of the statistics item.
    *  \param inValue Value of item to modify.
    */
-  inline void modifyItem(std::string inTag, double inValue)
+  inline void modifyItem(string inTag, double inValue)
   {
+    Beagle_StackTraceBeginM();
     mItemMap[inTag] = inValue;
+    Beagle_StackTraceEndM("void Stats::modifyItem(string inTag, double inValue)");
   }
-  
+
   /*!
    *  \brief Invalidate the stats.
    */
   inline void setInvalid()
   {
+    Beagle_StackTraceBeginM();
     mValid = false;
+    Beagle_StackTraceEndM("void Stats::setInvalid()");
   }
 
   /*!
@@ -246,7 +271,9 @@ public:
    */
   inline void setValid()
   {
+    Beagle_StackTraceBeginM();
     mValid = true;
+    Beagle_StackTraceEndM("void Stats::setValid()");
   }
 
   /*!
@@ -255,25 +282,32 @@ public:
    *  \param inGeneration Generation value.
    *  \param inPopSize Population size.
    *  \param inValid If the stats are valid or not.
-   */  
-  inline void setGenerationValues(std::string inId,
+   */
+  inline void setGenerationValues(string inId,
                                   unsigned int inGeneration,
                                   unsigned int inPopSize,
                                   bool inValid=true)
   {
+    Beagle_StackTraceBeginM();
     mId = inId;
     mGeneration = inGeneration;
     mPopSize = inPopSize;
     mValid = inValid;
+    Beagle_StackTraceEndM("void Stats::setGenerationValues(string inId, unsigned int inGeneration, unsigned int inPopSize, bool inValid)");
   }
-  
+
 protected:
-  std::map<std::string,double>  mItemMap;     //!< Statistics item evaluated.
-  std::string                   mId;          //!< Id of the stats.
-  unsigned int                  mGeneration;  //!< Generation at which the measure had been taken.
-  unsigned int                  mPopSize;     //!< Population size.
-  bool                          mValid;       //!< Flag that indicate whether the stats are valids.
-  
+
+  typedef std::map< string,double,std::less<string>,
+                    BEAGLE_STLALLOCATOR< std::pair<const string,double> > >
+          ItemMap;
+
+  ItemMap         mItemMap;     //!< Statistics item evaluated.
+  string          mId;          //!< Id of the stats.
+  unsigned int    mGeneration;  //!< Generation at which the measure had been taken.
+  unsigned int    mPopSize;     //!< Population size.
+  bool            mValid;       //!< Flag that indicate whether the stats are valids.
+
 };
 
 }

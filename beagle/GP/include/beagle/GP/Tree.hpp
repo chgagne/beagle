@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/01 23:59:00 $
+ *  $Revision: 1.16 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
 #ifndef Beagle_GP_Tree_hpp
@@ -46,10 +46,18 @@
 #include "beagle/Container.hpp"
 #include "beagle/Genotype.hpp"
 #include "beagle/GP/Primitive.hpp"
+#include "beagle/GP/PrimitiveSet.hpp"
+
+#ifdef BEAGLE_HAVE_RTTI
+#include <typeinfo>
+#endif // BEAGLE_HAVE_RTTI
 
 
 namespace Beagle {
 namespace GP {
+
+class Context;  // Forward declaration.
+class System;   // Forward declaration.
 
 /*!
  *  \struct Node beagle/GP/Tree.hpp "beagle/GP/Tree.hpp"
@@ -72,7 +80,8 @@ struct Node {
  *  \ingroup GPF
  *  \ingroup GPPop
  */
-class Tree : public Genotype, public std::vector<Node> {
+class Tree : public Genotype,
+             public std::vector< Node,BEAGLE_STLALLOCATOR<GP::Node> > {
 
 public:
 
@@ -86,24 +95,97 @@ public:
   typedef ContainerT<Tree,Genotype::Bag>
           Bag;
 
-  explicit Tree(unsigned int inSize=0);
+  explicit Tree(unsigned int inSize=0,
+                unsigned int inPrimitiveSetIndex=UINT_MAX,
+                unsigned int inNumberArguments=0);
   virtual ~Tree() { }
 
-  virtual unsigned int getSize() const;
-          unsigned int getTreeDepth(unsigned int inNodeIndex=0) const;
-          void         interpret(GP::Datum& outResult, GP::Context& ioContext);
-  virtual bool         isEqual(const Object& inRightObj) const;
-  virtual void         readWithContext(XMLNode::Handle& inNode, Beagle::Context& ioContext);
-          void         setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext) const;
-          bool         validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext) const;
-  virtual void         write(XMLStreamer& ioStreamer) const;
-          void         writeIndented(XMLStreamer& ioStreamer) const;
+  virtual unsigned int      fixSubTreeSize(unsigned int inNodeIndex=0);
+          GP::PrimitiveSet& getPrimitiveSet(GP::Context& ioContext) const;
+
+#ifdef BEAGLE_HAVE_RTTI
+  virtual const std::type_info* getRootType(GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
+
+  virtual unsigned int      getSize() const;
+          unsigned int      getTreeDepth(unsigned int inNodeIndex=0) const;
+          void              interpret(GP::Datum& outResult, GP::Context& ioContext);
+  virtual bool              isEqual(const Object& inRightObj) const;
+  virtual void              readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext);
+          void              setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext) const;
+          bool              validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext) const;
+  virtual void              write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+  /*!
+   *  \brief Get the number of arguments for this particular tree
+   *  \return Number of arguments
+   */
+  inline unsigned int getNumberArguments() const
+  {
+    Beagle_StackTraceBeginM();
+    return mNumberArguments;
+    Beagle_StackTraceEndM("unsigned int GP::Tree::getNumberArguments() const");
+  }
+
+  /*!
+   *  \brief Get the primitive set index for this particular tree
+   *  \return Primitive set index
+   */
+  inline unsigned int getPrimitiveSetIndex() const
+  {
+    Beagle_StackTraceBeginM();
+    return mPrimitiveSetIndex;
+    Beagle_StackTraceEndM("unsigned int GP::Tree::getPrimitiveSetIndex() const");
+  }
+
+  /*!
+   *  \brief Set the number of arguments for this particular tree
+   *  \param inNumberArguments The new number of arguments
+   */
+  inline void setNumberArguments(unsigned int inNumberArguments)
+  {
+    Beagle_StackTraceBeginM();
+    mNumberArguments = inNumberArguments;
+    Beagle_StackTraceEndM("void GP::Tree::setNumberArguments(unsigned int inNumberArguments)");
+  }
+
+  /*!
+   *  \brief Set the primitive set index for this particular tree
+   *  \param inIndex The new primitive set index
+   */
+  inline void setPrimitiveSetIndex(unsigned int inIndex)
+  {
+    Beagle_StackTraceBeginM();
+    mPrimitiveSetIndex = inIndex;
+    Beagle_StackTraceEndM("void GP::Tree::setPrimitiveSetIndex(unsigned int inIndex)");
+  }
+
+#ifdef BEAGLE_HAVE_RTTI
+  /*!
+   *  \brief Set desired type of the tree root.
+   *  \param inRootType Desired tree root type.
+   */
+  inline void setRootType(const std::type_info* inRootType)
+  {
+    Beagle_StackTraceBeginM();
+    mRootType = inRootType;
+    Beagle_StackTraceEndM("void GP::Tree::setRootType(const std::type_info* inRootType)");
+  }
+#endif // BEAGLE_HAVE_RTTI
 
 protected:
-  unsigned int readSubTree(XMLNode::Handle& inNode, GP::Context& ioContext);
-  unsigned int writeSubTree(XMLStreamer& ioStreamer,
+
+  unsigned int readSubTree(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
+  unsigned int writeSubTree(PACC::XML::Streamer& ioStreamer,
                             unsigned int inN,
-                            bool inIndent=false) const;
+                            bool inIndent=true) const;
+
+  unsigned int mPrimitiveSetIndex;   //!< Primitive set index associated to current GP tree.
+  unsigned int mNumberArguments;     //!< Number of ADF arguments to the GP tree.
+
+#ifdef BEAGLE_HAVE_RTTI
+  const std::type_info* mRootType;            //!< Desired type as the tree's root.
+#endif // BEAGLE_HAVE_RTTI
 
 };
 

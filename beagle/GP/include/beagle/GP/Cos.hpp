@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::Cos.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_Cos_hpp
@@ -50,6 +50,10 @@
 #include "beagle/GP/PrimitiveInline.hpp"
 #include "beagle/GP/Context.hpp"
 #include "beagle/GP/Datum.hpp"
+
+#ifdef BEAGLE_HAVE_RTTI
+#include <typeinfo>
+#endif // BEAGLE_HAVE_RTTI
 
 
 namespace Beagle {
@@ -76,12 +80,15 @@ public:
   typedef ContainerT<Cos,Primitive::Bag>
           Bag;
 
-  explicit Cos(std::string inName="COS");
+  explicit Cos(string inName="COS");
   virtual ~Cos() { }
 
-  virtual std::string getArgType(unsigned int inN) const;
-  virtual std::string getReturnType() const;
-  virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
+#ifdef BEAGLE_HAVE_RTTI
+  virtual const std::type_info* getArgType(unsigned int inN, GP::Context& ioContext) const;
+  virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
+
+  virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
 
 };
 

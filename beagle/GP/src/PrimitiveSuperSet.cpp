@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #include "beagle/GP.hpp"
@@ -39,11 +39,82 @@ using namespace Beagle;
 
 
 /*!
+ *  \brief Construct primitive super set.
+ */
+GP::PrimitiveSuperSet::PrimitiveSuperSet(GP::PrimitiveSet::Alloc::Handle inPrimitSetAlloc) :
+  Component("PrimitiveSuperSet"),
+  mPrimitSets(inPrimitSetAlloc)
+{
+  Beagle_StackTraceBeginM();
+  addBasicPrimitives();
+  Beagle_StackTraceEndM("GP::PrimitiveSuperSet::PrimitiveSuperSet(GP::PrimitiveSet::Alloc::Handle inPrimitSetAlloc)");
+}
+
+
+/*!
+ *  \brief Add common primitives to the primitive super set. 
+ */
+void GP::PrimitiveSuperSet::addBasicPrimitives()
+{
+  Beagle_StackTraceBeginM();
+  addPrimitive(new GP::ADF);
+  addPrimitive(new GP::ADF(GP::Invoker::eGenerator, GP::Primitive::eAny, "ADFI", "ARGI"));
+  addPrimitive(new GP::ADF(GP::Invoker::eGenerator, GP::Primitive::eAny, "ADFB", "ARGB"));
+  addPrimitive(new GP::Module);
+  addPrimitive(new GP::Module(GP::Invoker::eGenerator, GP::Primitive::eAny, "MODULEI", "ARGI"));
+  addPrimitive(new GP::Module(GP::Invoker::eGenerator, GP::Primitive::eAny, "MODULEB", "ARGB"));
+  addPrimitive(new GP::ArgumentT<Double>);
+  addPrimitive(new GP::ArgumentT<Int>(GP::Argument::eCaching, GP::Argument::eGenerator, "ARGI"));
+  addPrimitive(new GP::ArgumentT<Bool>(GP::Argument::eCaching, GP::Argument::eGenerator, "ARGB"));
+  addPrimitive(new GP::IfThenElseT<Double>("IFTE"));
+  addPrimitive(new GP::IfThenElseT<Int>("IFTEI"));
+  addPrimitive(new GP::IfThenElseT<Bool>("IFTEB"));
+  addPrimitive(new GP::AbsT<Double>("ABS"));
+  addPrimitive(new GP::AbsT<Int>("ABSI"));
+  addPrimitive(new GP::Add);
+  addPrimitive(new GP::AddT<Int>("ADDI"));
+  addPrimitive(new GP::Subtract);
+  addPrimitive(new GP::SubtractT<Int>("SUBI"));
+  addPrimitive(new GP::Multiply);
+  addPrimitive(new GP::MultiplyT<Int>("MULI"));
+  addPrimitive(new GP::Divide);
+  addPrimitive(new GP::Sin);
+  addPrimitive(new GP::Cos);
+  addPrimitive(new GP::Exp);
+  addPrimitive(new GP::Log);
+  addPrimitive(new GP::EphemeralDouble);
+  addPrimitive(new GP::And);
+  addPrimitive(new GP::Or);
+  addPrimitive(new GP::Not);
+  addPrimitive(new GP::Nand);
+  addPrimitive(new GP::Nor);
+  addPrimitive(new GP::Xor);
+  Beagle_StackTraceEndM("void GP::PrimitiveSuperSet::addBasicPrimitives()");
+}
+
+
+/*!
  *  \brief Initialize the super set of primitive.
  */
 void GP::PrimitiveSuperSet::initialize(GP::System& ioSystem)
 {
-  for(unsigned int i=0; i<size(); i++) (*this)[i]->initialize(ioSystem);
+  Beagle_StackTraceBeginM();
+  Component::initialize(ioSystem);
+
+  Beagle_LogDetailedM(
+    ioSystem.getLogger(),
+    "initialization","Beagle::GP::PrimitiveSet",
+    "Initializing primitive super set"
+  );
+  for(unsigned int i=0; i<mPrimitSets.size(); i++) {
+    Beagle_LogVerboseM(
+      ioSystem.getLogger(),
+      "initialization","Beagle::GP::PrimitiveSet",
+      string("Initializing ")+uint2ordinal(i+1)+string(" primitive set")
+    );
+    mPrimitSets[i]->initialize(ioSystem);
+  }
+  Beagle_StackTraceEndM("void GP::PrimitiveSuperSet::initialize(GP::System& ioSystem)");
 }
 
 
@@ -53,35 +124,54 @@ void GP::PrimitiveSuperSet::initialize(GP::System& ioSystem)
  */
 void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet)
 {
-  push_back(inPrimitiveSet);
+  Beagle_StackTraceBeginM();
+  mPrimitSets.push_back(inPrimitiveSet);
+  for(unsigned int i=0; i<inPrimitiveSet->size(); ++i) addPrimitive((*inPrimitiveSet)[i]);
+  Beagle_StackTraceEndM("void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet)");
 }
 
+
 /*!
- *  \brief Read a primitive super set from a Beagle XML stream.
- *  \param inNode XML node used to read the super set from.
+ *  \brief Read a primitive super set from a XML subtree.
+ *  \param inIter XML iterator used to read the super set from.
+ *  \param ioSystem Evolutionary system.
  *  \throw Beagle::IOException If size atribute not present.
  */
-void GP::PrimitiveSuperSet::read(XMLNode::Handle& inNode)
+void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "PrimitiveSuperSet"))
-    throw Beagle_IOExceptionNodeM((*inNode), "tag <PrimitiveSuperSet> expected!");
-  size_type lPSIndex = 0;
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if((lChild->getType()==XMLNode::eTag) && (lChild->getTagName()=="PrimitiveSet")) {
-      (*this)[lPSIndex++]->read(lChild);
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="PrimitiveSuperSet"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <PrimitiveSuperSet> expected!");
+  GP::Context::Handle lGPContext =
+    castHandleT<GP::Context>(ioSystem.getContextAllocator().allocate());
+  GP::System& lGPSystem = castObjectT<GP::System&>(ioSystem);
+  lGPContext->setSystemHandle(&lGPSystem);
+  unsigned int lNbPrimitSet=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="PrimitiveSet")) ++lNbPrimitSet;
+  }
+  mPrimitSets.resize(lNbPrimitSet);
+  unsigned int lPSIndex=0;
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="PrimitiveSet")) {
+      mPrimitSets[lPSIndex++]->readWithContext(lChild, *lGPContext);
     }
   }
+  Beagle_StackTraceEndM("void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem)");
 }
 
 
 /*!
  *  \brief Write a primitive super set into a Beagle XML stream.
  *  \param ioStreamer XMl streamer to write the super set into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GP::PrimitiveSuperSet::write(XMLStreamer& ioStreamer) const
+void GP::PrimitiveSuperSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("PrimitiveSuperSet");
-  for(size_type i=0; i<size(); i++) (*this)[i]->write(ioStreamer);
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("PrimitiveSuperSet", inIndent);
+  for(unsigned int i=0; i<mPrimitSets.size(); i++) mPrimitSets[i]->write(ioStreamer, inIndent);
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void GP::PrimitiveSuperSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
+

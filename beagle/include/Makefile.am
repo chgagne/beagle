@@ -1,3 +1,3 @@
 gzstreamdir = $(includedir)
-gzstream_HEADERS = gzstream.h 
+gzstream_HEADERS = gzstream.h
 SUBDIRS = beagle

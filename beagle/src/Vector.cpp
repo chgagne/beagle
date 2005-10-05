@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,157 +29,138 @@
  *  \brief  Source code of class Vector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/10/28 16:50:43 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
-#include <cfloat>
 #include "beagle/Beagle.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Construct a real-valued vector of size inSize, with default value inValue.
- *  \param inSize Size of vector.
- *  \param inValue Default value of data in vector.
+ *  \brief Construct a Beagle Vector.
+ *  \param inSize Size of the vector.
+ *  \param inValue Default value of vector elements.
  */
 Vector::Vector(unsigned int inSize, double inValue) :
-  Matrix(inSize,1,inValue)
+  Beagle::Object(),
+  PACC::Vector(inSize, inValue)
 { }
 
 
 /*!
- *  \brief Construct a Beagle real-valued vector from a STL vector of double.
- *  \param inDoubleVector STL vector of double used to construct the STL vector.
+ *  \brief Construct a Beagle vector from a PACC matrix.
+ *  \param inMatrix PACC matrix model.
  */
-Vector::Vector(const std::vector<double>& inDoubleVector) :
-  Matrix(inDoubleVector)
+Vector::Vector(const PACC::Matrix& inMatrix) :
+  Beagle::Object(),
+  PACC::Vector(inMatrix)
 { }
 
 
 /*!
- *  \brief Construct a vector from a column matrix.
- *  \param inMatrix Matrix used to construct the vector.
- *  \throw Beagle::RunTimeException If the matrix given has more than one column.
+ *  \brief Construct a Beagle vector from a PACC vector.
+ *  \param inVector PACC vector model.
  */
-Vector::Vector(const Matrix& inMatrix) :
-  Matrix(inMatrix)
-{
-  if(getNumberColumns() > 1) {
-    throw Beagle_RunTimeExceptionM("Matrix used to construct Vector has more than one column!");
-  }
-}
+Vector::Vector(const PACC::Vector& inVector) :
+  Beagle::Object(),
+  PACC::Vector(inVector)
+{ }
 
 
 /*!
- *  \brief Assign a matrix to a vector
- *  \param inRightMatrix Matrix assigned to vector.
- *  \throw Beagle::RunTimeException If the matrix given has more than one column.
+ *  \brief Construct a Beagle vector from a Beagle matrix.
+ *  \param inMatrix Beagle matrix model.
  */
-Vector& Vector::operator=(const Matrix& inRightMatrix)
+Vector::Vector(const Beagle::Matrix& inMatrix) :
+  Beagle::Object(),
+  PACC::Vector(inMatrix)
+{ }
+
+
+/*!
+ *  \brief Operator=, copy a PACC matrix into a Beagle vector.
+ *  \param inMatrix PACC matrix to copy.
+ *  \return Reference to actual vector.
+ */
+Vector& Vector::operator=(const PACC::Matrix& inMatrix)
 {
-  if(this==&inRightMatrix) return *this;
-  if(inRightMatrix.getNumberColumns() > 1) {
-    throw Beagle_RunTimeExceptionM("Matrix assigned Vector has more than one column!");
-  }
-  Matrix::operator=(inRightMatrix);
+  Beagle_StackTraceBeginM();
+  Beagle_AssertM(inMatrix.getCols() <= 1);
+  PACC::Matrix::operator=(inMatrix);
   return *this;
+  Beagle_StackTraceEndM("Vector& Vector::operator=(const PACC::Matrix& inMatrix)");
 }
 
 
 /*!
- *  \brief Assign a STL double vector to a vector.
- *  \param inRightVector STL double vector assigned to vector.
+ *  \brief Operator=, copy a PACC vector into a Beagle vector.
+ *  \param inVector PACC vector to copy.
+ *  \return Reference to actual vector.
  */
-Vector& Vector::operator=(const std::vector<double>& inRightVector)
+Vector& Vector::operator=(const PACC::Vector& inVector)
 {
-  if(this==&inRightVector) return *this;
-  Matrix::operator=(inRightVector);
+  Beagle_StackTraceBeginM();
+  PACC::Vector::operator=(inVector);
   return *this;
-}
-
-  
-/*!
- *  \brief Invalid method for class Beagle::Vector.
- *  \throw Beagle::InternalException Unless the method is properly overdefined.
- */
-double Vector::computeDeterminant() const
-{
-  throw Beagle_UndefinedMethodInternalExceptionM("computeDeterminant","Vector");
-  return 0.0;
+  Beagle_StackTraceEndM("Vector& Vector::operator=(const PACC::Vector& inVector)");
 }
 
 
 /*!
- *  \brief Invalid method for class Beagle::Vector.
- *  \throw Beagle::InternalException Unless the method is properly overdefined.
+ *  \brief Operator=, copy a Beagle matrix into a Beagle vector.
+ *  \param inMatrix Beagle matrix to copy.
+ *  \return Reference to actual vector.
  */
-void Vector::computeEigenSystem(Vector&,Matrix&) const
+Vector& Vector::operator=(const Beagle::Matrix& inMatrix)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("computeEigenSystem","Vector");
+  Beagle_StackTraceBeginM();
+  Beagle_AssertM(inMatrix.getCols() <= 1);
+  PACC::Matrix::operator=(inMatrix);
+  return *this;
+  Beagle_StackTraceEndM("Vector& Vector::operator=(const Beagle::Matrix& inMatrix)");
 }
 
 
 /*!
- *  \brief Invalid method for class Beagle::Vector.
- *  \throw Beagle::InternalException Unless the method is properly overdefined.
+ *  \brief Read vector from a XML subtree.
+ *  \param inIter XML iterator to read the vector from.
  */
-void Vector::inverse()
+void Vector::read(PACC::XML::ConstIterator inIter)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("inverse","Vector");
+  Beagle_StackTraceBeginM();
+  if(inIter->getType()!=PACC::XML::eString)
+    throw Beagle_IOExceptionNodeM(*inIter,"expected string to read vector!");
+  resize(0);
+  std::istringstream lISS(inIter->getValue());
+  while(lISS.good()) {
+    double lValue;
+    lISS >> lValue;
+    resize(size()+1);
+    (*this)[size()-1] = lValue;
+    if(lISS.good()==false) break;
+    int lDelim=lISS.get();
+    if((lISS.good()==false) || (lDelim==-1)) break;
+  }
+  Beagle_StackTraceEndM("void Vector::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
- *  \brief Compare rank of two Beagle Vectors.
- *  \param inRightObj Right vector to compare to the actual one.
- *  \return True if actual vector rank comes before right one, false if equal or more.
+ *  \brief Write a matrix into a XML streamer.
+ *  \param ioStreamer XML streamer to use.
+ *  \param inIndent Whether XML output should be indented.
  */
-bool Vector::isLess(const Object& inRightObj) const
+void Vector::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  const Matrix& lRightMatrix = castObjectT<const Matrix&>(inRightObj);
-  const std::vector<double>& lLeft = *this;
-  const std::vector<double>& lRight = lRightMatrix;
-  return (lLeft < lRight);
+  Beagle_StackTraceBeginM();
+  std::ostringstream lOSS;
+  const unsigned int lSize = size();
+  for(unsigned int i=0; i<lSize; ++i) {
+    lOSS << (*this)[i];
+    if(i!=(lSize-1)) lOSS << ';';
+  }
+  ioStreamer.insertStringContent(lOSS.str());
+  Beagle_StackTraceEndM("void Vector::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
-
-
-/*!
- *  \brief Read Beagle Vector from XML node.
- *  \param inNode XML node to read the Beagle Vector from.
- *  \throw Beagle::RunTimeException If read vector got more than one column.
- *
- *  Format of matrix written is simply a text string composed of the floating-point numbers
- *  each separated by one delimiter character. Delimiters characters can be anything except
- *  whitespaces, ';', '.', and number characters.
- *
- */
-void Vector::read(XMLNode::Handle& inNode)
-{
-  Matrix::read(inNode);
-  if(getNumberColumns()>1) throw Beagle_RunTimeExceptionM("Vector read has more than one column!");
-}
-
-
-/*!
- *  \brief Resize Beagle Vector.
- *  \param inSize New size of vector.
- *  \param inValue Default value to use to initialize new data.
- */
-void Vector::resize(unsigned int inSize, double inValue)
-{
-  std::vector<double>::resize(inSize, inValue);
-  mRows=inSize;
-}
-
-
-/*!
- *  \brief Invalid method for class Beagle::Vector.
- *  \throw Beagle::InternalException Unless the method is properly overdefined.
- */
-void Vector::resize(unsigned int, unsigned int, double)
-{
-  throw Beagle_UndefinedMethodInternalExceptionM("resize","Vector");
-}
-

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class RegisterReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_RegisterReadOp_hpp
@@ -71,16 +71,17 @@ public:
   typedef ContainerT<RegisterReadOp,Operator::Bag>
           Bag;
 
-  explicit RegisterReadOp(std::string inName="RegisterReadOp");
+  explicit RegisterReadOp(string inName="RegisterReadOp");
   virtual ~RegisterReadOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
 
 private:
+
   UInt::Handle   mReadingInterval;  //!< Parameters reading interval (in generation).
   String::Handle mFileName;         //!< Configuration file name.
-  
+
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class StatsCalcFitnessMultiObjOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_StatsCalcFitnessMultiObjOp_hpp
@@ -51,7 +51,6 @@
 #include "beagle/Stats.hpp"
 #include "beagle/Vivarium.hpp"
 #include "beagle/Context.hpp"
-#include "beagle/IntegerVector.hpp"
 #include "beagle/StatsCalculateOp.hpp"
 
 namespace Beagle {
@@ -81,7 +80,7 @@ public:
   typedef ContainerT<StatsCalcFitnessMultiObjOp,StatsCalculateOp::Bag>
           Bag;
 
-  explicit StatsCalcFitnessMultiObjOp(std::string inName="StatsCalcFitnessMultiObjOp");
+  explicit StatsCalcFitnessMultiObjOp(string inName="StatsCalcFitnessMultiObjOp");
   virtual ~StatsCalcFitnessMultiObjOp() { }
 
   virtual void calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const;

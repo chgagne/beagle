@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
  
 #ifndef Beagle_LoggerXML_hpp
@@ -48,7 +48,7 @@ namespace Beagle {
  *  \ingroup ECF
  */
 class LoggerXML : public Logger {
-  
+
 public:
 
   //! LoggerXML allocator type.
@@ -66,32 +66,36 @@ public:
 
   virtual void initialize(System& ioSystem);
   virtual void outputMessage(unsigned int inLevel,
-                             std::string inType,
-                             std::string inClass,
-                             std::string inMessage);
+                             string inType,
+                             string inClass,
+                             string inMessage);
   virtual void outputObject(unsigned int inLevel,
-                            std::string inType,
-                            std::string inClass,
+                            string inType,
+                            string inClass,
                             const Object& inObject);
+  virtual void postInit(System& ioSystem);
   virtual void terminate();
-                            
-  
+
+
 protected:
-  String::Handle      mLogFileName;     //!< File name to log output into.
-  Bool::Handle        mConsoleEnabled;  //!< Flag whether console logging is enabled.
-  Bool::Handle        mShowLevel;       //!< Show log level in logs.
-  Bool::Handle        mShowType;        //!< Show type of message in logs.
-  Bool::Handle        mShowClass;       //!< Show class that output the message in logs.
-  std::string         mActualFileName;  //!< Actual filename used to log message.
-  XMLStreamer::Handle mStreamerFile;    //!< Streamer used to output messages in file.
-  std::ofstream*      mLogOutStream;    //!< Pointer to stream to log output.
-  XMLStreamer::Handle mStreamerConsole; //!< Streamer used to output messages at standard output.
-  bool                mTerminated;      //!< Flag whether logger is terminated or not.
-  
+
+  UInt::Handle         mLogConsoleLevel;  //!< Console log level.
+  UInt::Handle         mLogFileLevel;     //!< XML log level used.
+  String::Handle       mLogFileName;      //!< File name to log output into.
+  Bool::Handle         mShowLevel;        //!< Show log level in logs.
+  Bool::Handle         mShowType;         //!< Show type of message in logs.
+  Bool::Handle         mShowClass;        //!< Show class that output the message in logs.
+  string          mActualFileName;   //!< Actual filename used to log message.
+  PACC::XML::Streamer* mStreamerFile;     //!< Streamer used to output messages in file.
+  std::ofstream*       mLogOutStream;     //!< Pointer to stream to log output.
+  PACC::XML::Streamer* mStreamerConsole;  //!< Streamer used to output messages at standard output.
+  bool                 mTerminated;       //!< Flag whether logger is terminated or not.
+
 public:
+
   LoggerXML(const LoggerXML& inLoggerXML);              // Copy constructor prohibited!
   LoggerXML& operator=(const LoggerXML& inLoggerXML);   // operator= prohibited!
-  
+
 };
 
 }

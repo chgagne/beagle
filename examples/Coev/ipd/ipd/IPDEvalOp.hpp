@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type IPDEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.14 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 /*!
@@ -60,9 +60,9 @@
 #ifndef IPDEvalOp_hpp
 #define IPDEvalOp_hpp
 
-#include <vector>
-#include "beagle/GA.hpp"
 #include "beagle/Coev.hpp"
+#include <vector>
+
 
 
 /*!
@@ -84,17 +84,17 @@ public:
   typedef Beagle::ContainerT<IPDEvalOp,Beagle::Coev::EvaluationOp::Bag>
           Bag;
 
-  explicit IPDEvalOp(std::string inName="IPDEvalOp");
+  explicit IPDEvalOp();
 
-  virtual void evaluateSets(std::vector<Beagle::Coev::EvaluationOp::EvalSet>& ioSets);
+  virtual void evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets);
   virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
                         Beagle::Context::Handle ioContext);
-  
+
 protected:
 
   void playIPD(const Beagle::Individual& inInd1, const Beagle::Individual& inInd2,
                unsigned int& outScoreInd1, unsigned int& outScoreInd2) const;
-  
+
 };
 
 #endif // IPDEvalOp_hpp

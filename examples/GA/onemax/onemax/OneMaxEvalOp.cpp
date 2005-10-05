@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class OneMaxEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/09/22 19:39:33 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:54 $
  */
 
 #include "beagle/GA.hpp"
@@ -42,10 +42,9 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct the individual evaluation operator for the OneMax problem.
- *  \param inName Name of the operator.
  */
-OneMaxEvalOp::OneMaxEvalOp(std::string inName) :
-  EvaluationOp(inName)
+OneMaxEvalOp::OneMaxEvalOp() :
+  EvaluationOp("OneMaxEvalOp")
 { }
 
 

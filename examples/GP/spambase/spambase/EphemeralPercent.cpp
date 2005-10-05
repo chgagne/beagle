@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class EphemeralPercent.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:56 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,10 +45,9 @@ using namespace Beagle;
 /*!
  *  \brief Construct a new EphemeralPercent primitive.
  *  \param inValue Value of the ephemeral.
- *  \param inName Name of the ephemeral primitive.
  */
-EphemeralPercent::EphemeralPercent(Double::Handle inValue, std::string inName) :
-  GP::EphemeralT<Double>(inValue, inName)
+EphemeralPercent::EphemeralPercent(Beagle::Double::Handle inValue) :
+  GP::EphemeralT<Double>(inValue, "EPR")
 { }
 
 
@@ -58,10 +57,10 @@ EphemeralPercent::EphemeralPercent(Double::Handle inValue, std::string inName) :
  *  \param  ioContext Context to use to generate the value.
  *  \return Handle to the ephemeral Double constant generated.
  */
-GP::Primitive::Handle EphemeralPercent::generate(std::string inName, GP::Context& ioContext)
+GP::Primitive::Handle EphemeralPercent::generate(Beagle::string inName, GP::Context& ioContext)
 {
   Double::Handle lValue = new Double(ioContext.getSystem().getRandomizer().rollUniform(0.,100.));
-  return new EphemeralPercent(lValue, inName);
+  return new EphemeralPercent(lValue);
 }
 
 

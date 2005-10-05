@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationGaussianFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_GA_MutationGaussianFltVecOp_hpp
@@ -68,28 +68,29 @@ public:
   typedef ContainerT<MutationGaussianFltVecOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationGaussianFltVecOp(std::string inMutationPbName="ga.mutgauss.indpb",
-                                    std::string inMutateFloatPbName="ga.mutgauss.floatpb",
-                                    std::string inMutateGaussMuName="ga.mutgauss.mu",
-                                    std::string inMutateGaussSigmaName="ga.mutgauss.sigma",
-                                    std::string inName="GA-MutationGaussianFltVecOp");
+  explicit MutationGaussianFltVecOp(string inMutationPbName="ga.mutgauss.indpb",
+                                    string inMutateFloatPbName="ga.mutgauss.floatpb",
+                                    string inMutateGaussMuName="ga.mutgauss.mu",
+                                    string inMutateGaussSigmaName="ga.mutgauss.sigma",
+                                    string inName="GA-MutationGaussianFltVecOp");
   virtual ~MutationGaussianFltVecOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void writeContent(XMLStreamer& ioStreamer) const;
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 
-  Vector::Handle mMaxValue;             //!< Max value of GA float vectors.
-  Vector::Handle mMinValue;             //!< Min value of GA float vectors.
-  Float::Handle  mMutateFloatPb;        //!< Single value mutation probability.
-  Double::Handle mMutateGaussMu;        //!< Gaussian mutation mean.
-  Double::Handle mMutateGaussSigma;     //!< Gaussian mutation standard deviation.
-  std::string    mMutateFloatPbName;    //!< Single value mutation probability parameter name.
-  std::string    mMutateGaussMuName;    //!< Gaussian mutation mean parameter name.
-  std::string    mMutateGaussSigmaName; //!< Gaussian mutation std deviation parameter name.
+  DoubleArray::Handle mMaxValue;             //!< Max value of GA float vectors.
+  DoubleArray::Handle mMinValue;             //!< Min value of GA float vectors.
+  DoubleArray::Handle mIncValue;             //!< Increment of valid value of GA float vectors.
+  Float::Handle       mMutateFloatPb;        //!< Single value mutation probability.
+  DoubleArray::Handle mMutateGaussMu;        //!< Gaussian mutation mean.
+  DoubleArray::Handle mMutateGaussSigma;     //!< Gaussian mutation standard deviation.
+  string              mMutateFloatPbName;    //!< Single value mutation probability parameter name.
+  string              mMutateGaussMuName;    //!< Gaussian mutation mean parameter name.
+  string              mMutateGaussSigmaName; //!< Gaussian mutation std deviation parameter name.
   
 };
 

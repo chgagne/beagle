@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/26 19:04:57 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 
@@ -51,6 +51,7 @@
 #include "beagle/Operator.hpp"
 #include "beagle/ReplacementStrategyOp.hpp"
 #include "beagle/FitnessMultiObj.hpp"
+
 
 namespace Beagle {
 
@@ -83,26 +84,34 @@ public:
   typedef ContainerT<NSGA2Op,ReplacementStrategyOp::Bag>
           Bag;
 
-           NSGA2Op(std::string inName="NSGA2Op");
+           NSGA2Op(string inLMRatioName="ec.mulambda.ratio",
+                   string inName="NSGA2Op");
   virtual ~NSGA2Op() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
   virtual void postInit(System& ioSystem);
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 
+  typedef std::vector< std::vector<unsigned int,BEAGLE_STLALLOCATOR<unsigned int> >,
+                       BEAGLE_STLALLOCATOR< std::vector<unsigned int,BEAGLE_STLALLOCATOR<unsigned int> > > >
+          Fronts;
+  typedef std::vector< std::pair<double,unsigned int>,BEAGLE_STLALLOCATOR< std::pair<double,unsigned int> > >
+          Distances;
+
   void applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext);
   void applyAsStandardOperator(Deme& ioDeme, Context& ioContext);
-  void evalCrowdingDistance(std::vector< std::pair<double,unsigned int> >& outDistances,
-                            const Individual::Bag& inIndividualPool) const;                            
-  void sortFastND(std::vector< std::vector<unsigned int> >& outParetoFronts,
-                  unsigned int inSortStop,
-                  const Individual::Bag& inIndividualPool,
-                  Context& ioContext) const;
+  void evalCrowdingDistance(Distances& outDistances, const Individual::Bag& inIndividualPool) const;
+  void sortFastND(Fronts& outParetoFronts, unsigned int inSortStop,
+                  const Individual::Bag& inIndividualPool, Context& ioContext) const;
 
-  IntegerVector::Handle mPopSize;   //!< Population size for the evolution.
-                  
+  UIntArray::Handle mPopSize;      //!< Population size for the evolution.
+  Float::Handle     mLMRatio;      //!< (Lambda / Mu) ratio to use for replacement operator.
+  string            mLMRatioName;  //!< (Lambda / Mu) ratio parameter name used in register.
+
 public:
 
   //! CrowdingPair is used internally in the evalCrowdingDistance method.
@@ -115,14 +124,16 @@ public:
     ~IsLessCrowdingPairPredicate() { }
     inline bool operator()(const CrowdingPair& inLeftPair, const CrowdingPair& inRightPair) const
     {
+      Beagle_StackTraceBeginM();
       Beagle_AssertM(mSortingObj < inLeftPair.second->size());
       Beagle_AssertM(mSortingObj < inRightPair.second->size());
       return (*inLeftPair.second)[mSortingObj] < (*inRightPair.second)[mSortingObj];
+      Beagle_StackTraceEndM("bool operator()(const CrowdingPair& inLeftPair, const CrowdingPair& inRightPair) const");
     }
   private:
     unsigned int mSortingObj;
   };
-  
+
 };
 
 }

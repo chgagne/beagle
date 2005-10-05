@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,12 +29,14 @@
  *  \brief  Definition of the type Genotype.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/01 23:59:00 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Genotype_hpp
 #define Beagle_Genotype_hpp
+
+#include "XML.hpp"
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -45,8 +47,6 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerAllocator.hpp"
 #include "beagle/Container.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 
 namespace Beagle {
@@ -78,11 +78,11 @@ public:
            Genotype() { }
   virtual ~Genotype() { }
 
-  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void         write(XMLStreamer& ioStreamer) const;
+  virtual void         readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+  virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
-  virtual unsigned int getSize() const;                 // Undefined for Genotype!       
-  virtual void         read(XMLNode::Handle& inNode);   // Undefined for Genotype!          
+  virtual unsigned int getSize() const;                         // Undefined for Genotype!
+  virtual void         read(PACC::XML::ConstIterator inIter);   // Undefined for Genotype!
 
 };
 

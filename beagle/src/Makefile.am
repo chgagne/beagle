@@ -1,12 +1,13 @@
 lib_LTLIBRARIES      = libbeagle.la
-INCLUDES             = -I$(top_srcdir)/beagle/include
-libbeagle_la_LDFLAGS = -release @VERSION@
+INCLUDES             = -I$(top_srcdir)/PACC -I$(top_srcdir)/beagle/include
+libbeagle_la_LDFLAGS = -no-undefined -release @VERSION@
 libbeagle_la_SOURCES = \
 Allocator.cpp \
 AssertException.cpp \
 BadCastException.cpp \
 BreederNode.cpp \
 BreederOp.cpp \
+Component.cpp \
 ConfigurationDumper.cpp \
 Container.cpp \
 ContainerAllocator.cpp \
@@ -16,6 +17,7 @@ DecimateOp.cpp \
 Deme.cpp \
 DemeAlloc.cpp \
 EvaluationOp.cpp \
+EvaluationMultipleOp.cpp \
 Evolver.cpp \
 Exception.cpp \
 Fitness.cpp \
@@ -30,9 +32,11 @@ HierarchicalFairCompetitionOp.cpp \
 IfThenElseOp.cpp \
 Individual.cpp \
 IndividualAlloc.cpp \
+IndividualBag.cpp \
+IndividualSizeFrequencyStatsOp.cpp \
 InitializationOp.cpp \
-IntegerVector.cpp \
 InternalException.cpp \
+InvalidateFitnessOp.cpp \
 IOException.cpp \
 Logger.cpp \
 LoggerXML.cpp \
@@ -45,6 +49,7 @@ MilestoneWriteOp.cpp \
 MuCommaLambdaOp.cpp \
 MuPlusLambdaOp.cpp \
 MutationOp.cpp \
+NamedObject.cpp \
 NPGA2Op.cpp \
 NSGA2Op.cpp \
 Object.cpp \
@@ -55,7 +60,6 @@ ParetoFrontHOF.cpp \
 ParetoFrontCalculateOp.cpp \
 RandomShuffleDemeOp.cpp \
 Randomizer.cpp \
-RandomizerMersenne.cpp \
 Register.cpp \
 RegisterReadOp.cpp \
 ReplacementStrategyOp.cpp \
@@ -77,11 +81,7 @@ TermMaxEvalsOp.cpp \
 TermMaxFitnessOp.cpp \
 TermMaxGenOp.cpp \
 TermMinFitnessOp.cpp \
-Tokenizer.cpp \
 ValidationException.cpp \
 Vector.cpp \
 Vivarium.cpp \
-VivariumAlloc.cpp \
-XMLNode.cpp \
-XMLParser.cpp \
-XMLStreamer.cpp 
+VivariumAlloc.cpp

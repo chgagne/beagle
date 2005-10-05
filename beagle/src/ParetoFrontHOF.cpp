@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/06/27 22:47:15 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -59,6 +59,7 @@ ParetoFrontHOF::ParetoFrontHOF(Individual::Alloc::Handle inIndivAlloc) :
  */
 bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(inSizeHOF == 0) {
     if(mMembers.size() != 0) {
       mMembers.clear();
@@ -66,10 +67,10 @@ bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, 
     }
     return false;
   }
-  
+
   unsigned int lIndividualsAdded=0;
   unsigned int lIndividualsRemoved=0;
-    
+
   for(unsigned int i=0; i<inDeme.size(); ++i) {
     bool lIsDominated=false;
     FitnessMultiObj::Handle lIndivFitness =
@@ -85,7 +86,7 @@ bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, 
         Beagle_LogDebugM(
           ioContext.getSystem().getLogger(),
           "hall-of-fame", "Beagle::ParetoFrontHOF",
-          std::string("Individual removed from Pareto front: ")+
+          string("Individual removed from Pareto front: ")+
           mMembers[j].mIndividual->serialize()
         );
         mMembers.erase(mMembers.begin()+j);
@@ -93,7 +94,7 @@ bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, 
         ++lIndividualsRemoved;
       }
     }
-    
+
     if(lIsDominated==false) {
       // Test if the individual is unique, and if so add it to the Pareto front.
       bool lIsIdentical = false;
@@ -110,7 +111,7 @@ bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, 
         Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
           "hall-of-fame", "Beagle::ParetoFrontHOF",
-          std::string("Individual added to Pareto front: ")+inDeme[i]->serialize()
+          string("Individual added to Pareto front: ")+inDeme[i]->serialize()
         );
         ++lIndividualsAdded;
       }
@@ -121,8 +122,8 @@ bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, 
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "hall-of-fame", "Beagle::ParetoFrontHOF",
-      std::string("There is ")+uint2str(lIndividualsAdded)+
-      std::string(" individuals added to the Pareto front")
+      string("There is ")+uint2str(lIndividualsAdded)+
+      string(" individuals added to the Pareto front")
     );
   }
 
@@ -130,13 +131,14 @@ bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, 
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "hall-of-fame", "Beagle::ParetoFrontHOF",
-      std::string("There is ")+uint2str(lIndividualsRemoved)+
-      std::string(" individuals removed from the Pareto front")
+      string("There is ")+uint2str(lIndividualsRemoved)+
+      string(" individuals removed from the Pareto front")
     );
   }
-  
+
   // Return if Pareto front has changed.
   return (lIndividualsAdded == 0) && (lIndividualsRemoved == 0);
+  Beagle_StackTraceEndM("bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext)");
 }
 
 
@@ -152,6 +154,7 @@ bool ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
                                           const Individual& inIndividual,
                                           Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(inSizeHOF == 0) {
     if(mMembers.size() != 0) {
       mMembers.clear();
@@ -159,7 +162,7 @@ bool ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
     }
     return false;
   }
-  
+
   bool lParetoFrontModified=false;
   bool lIsDominated=false;
   FitnessMultiObj::Handle lIndivFitness = castHandleT<FitnessMultiObj>(inIndividual.getFitness());
@@ -174,7 +177,7 @@ bool ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "hall-of-fame", "Beagle::ParetoFrontHOF",
-        std::string("Individual removed from Pareto front: ")+
+        string("Individual removed from Pareto front: ")+
         mMembers[i].mIndividual->serialize()
       );
       mMembers.erase(mMembers.begin()+i);
@@ -197,7 +200,7 @@ bool ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "hall-of-fame", "Beagle::ParetoFrontHOF",
-        std::string("Individual added to Pareto front: ")+inIndividual.serialize()
+        string("Individual added to Pareto front: ")+inIndividual.serialize()
       );
       lParetoFrontModified = true;
     }
@@ -205,29 +208,34 @@ bool ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
 
   // Return if Pareto front has been modified.
   return lParetoFrontModified;
+  Beagle_StackTraceEndM("bool ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write the actual Pareto front hall-of-fame in a XML streamer.
  *  \param ioStreamer XML streamer to write the Pareto front hall-of-fame into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void ParetoFrontHOF::write(XMLStreamer& ioStreamer) const
+void ParetoFrontHOF::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  std::vector<ParetoFrontHOF::Member> lTemp(mMembers.begin(), mMembers.end());
+  Beagle_StackTraceBeginM();
+  std::vector< ParetoFrontHOF::Member,BEAGLE_STLALLOCATOR<ParetoFrontHOF::Member> >
+    lTemp(mMembers.begin(), mMembers.end());
   std::sort(lTemp.begin(), lTemp.end(), std::greater<HallOfFame::Member>());
-  ioStreamer.openTag("HallOfFame");
+  ioStreamer.openTag("HallOfFame", inIndent);
   ioStreamer.insertAttribute("type", "paretofront");
   ioStreamer.insertAttribute("size", uint2str(lTemp.size()));
   for(unsigned int i=0; i<lTemp.size(); ++i) {
-    ioStreamer.openTag("Member");
+    ioStreamer.openTag("Member", inIndent);
     ioStreamer.insertAttribute("generation", uint2str(lTemp[i].mGeneration));
     ioStreamer.insertAttribute("deme", uint2str(lTemp[i].mDemeIndex));
     Beagle_NonNullPointerAssertM(lTemp[i].mIndividual);
-    lTemp[i].mIndividual->write(ioStreamer);
+    lTemp[i].mIndividual->write(ioStreamer, inIndent);
     ioStreamer.closeTag();
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void ParetoFrontHOF::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

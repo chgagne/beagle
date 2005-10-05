@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::EphemeralDouble.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -43,7 +43,7 @@ using namespace Beagle;
  *  \param inValue Value of the ephemeral constant. When NULL, act a an ephemeral generator.
  *  \param inName Name of the ephemeral primitive.
  */
-GP::EphemeralDouble::EphemeralDouble(Double::Handle inValue, std::string inName) :
+GP::EphemeralDouble::EphemeralDouble(Double::Handle inValue, Beagle::string inName) :
   EphemeralT<Double>(inValue, inName)
 { }
 
@@ -54,9 +54,11 @@ GP::EphemeralDouble::EphemeralDouble(Double::Handle inValue, std::string inName)
  *  \param  ioContext Context to use to generate the value.
  *  \return Handle to the ephemeral Double constant generated.
  */
-GP::Primitive::Handle GP::EphemeralDouble::generate(std::string inName, GP::Context& ioContext)
+GP::Primitive::Handle GP::EphemeralDouble::generate(Beagle::string inName, GP::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Double::Handle lValue = new Double(ioContext.getSystem().getRandomizer().rollUniform(-1.,1.));
   return new EphemeralDouble(lValue, inName);
+  Beagle_StackTraceEndM("GP::Primitive::Handle GP::EphemeralDouble::generate(string inName, GP::Context& ioContext)");
 }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type Double and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Double_hpp
@@ -39,6 +39,7 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/ArrayT.hpp"
 
 
 namespace Beagle {
@@ -49,6 +50,27 @@ namespace Beagle {
  */
 typedef WrapperT< double >
         Double;
+
+/*!
+ *  \brief Beagle array of the atomic double type.
+ *  \ingroup Adapt
+ */
+typedef ArrayT< double >
+        DoubleArray;
+
+/*!
+ *  \brief Evaluate absolute value of a Beagle::Double.
+ *  \param inValue Double to evaluate the absolute value.
+ *  \return Absolute value of the input.
+ *  \ingroup Adapt
+ */
+template <>
+inline Double absolute(const Double& inValue)
+{
+  Beagle_StackTraceBeginM();
+  return Double(std::fabs(inValue.getWrappedValue()));
+  Beagle_StackTraceEndM("Double absolute(const Double& inValue)");
+}
 
 }
 
@@ -63,7 +85,9 @@ typedef WrapperT< double >
  */
 inline bool operator<(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.isLess(inRightDouble);
+  Beagle_StackTraceEndM("bool operator<(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -77,7 +101,9 @@ inline bool operator<(const Beagle::Double& inLeftDouble, const Beagle::Double& 
  */
 inline bool operator<=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftDouble.isLess(inRightDouble) || inLeftDouble.isEqual(inRightDouble) );
+  Beagle_StackTraceEndM("bool operator<=(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -91,7 +117,9 @@ inline bool operator<=(const Beagle::Double& inLeftDouble, const Beagle::Double&
  */
 inline bool operator>(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inRightDouble.isLess(inLeftDouble);
+  Beagle_StackTraceEndM("bool operator>(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -105,7 +133,9 @@ inline bool operator>(const Beagle::Double& inLeftDouble, const Beagle::Double& 
  */
 inline bool operator>=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return ( inRightDouble.isLess(inLeftDouble) || inLeftDouble.isEqual(inRightDouble) );
+  Beagle_StackTraceEndM("bool operator>=(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -119,7 +149,9 @@ inline bool operator>=(const Beagle::Double& inLeftDouble, const Beagle::Double&
  */
 inline bool operator==(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.isEqual(inRightDouble);
+  Beagle_StackTraceEndM("bool operator==(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -133,7 +165,9 @@ inline bool operator==(const Beagle::Double& inLeftDouble, const Beagle::Double&
  */
 inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return ( inLeftDouble.isEqual(inRightDouble) == false);
+  Beagle_StackTraceEndM("bool operator!=(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -146,7 +180,9 @@ inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double&
 inline
 bool operator==(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() == inRightDouble;
+  Beagle_StackTraceEndM("bool operator==(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -159,7 +195,9 @@ bool operator==(const Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 bool operator!=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() != inRightDouble;
+  Beagle_StackTraceEndM("bool operator!=(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -172,7 +210,9 @@ bool operator!=(const Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 bool operator<(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() < inRightDouble;
+  Beagle_StackTraceEndM("ool operator<(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -185,7 +225,9 @@ bool operator<(const Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 bool operator<=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() <= inRightDouble;
+  Beagle_StackTraceEndM("bool operator<=(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -198,7 +240,9 @@ bool operator<=(const Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 bool operator>(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() > inRightDouble;
+  Beagle_StackTraceEndM("bool operator>(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -211,7 +255,9 @@ bool operator>(const Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 bool operator>=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() >= inRightDouble;
+  Beagle_StackTraceEndM("bool operator>=(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -224,7 +270,9 @@ bool operator>=(const Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 Beagle::Double operator+(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() + inRightDouble.getWrappedValue();
+  Beagle_StackTraceEndM("Double operator+(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -237,7 +285,9 @@ Beagle::Double operator+(const Beagle::Double& inLeftDouble, const Beagle::Doubl
 inline
 Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() + inRightDouble;
+  Beagle_StackTraceEndM("Double operator+(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -250,8 +300,10 @@ Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRightDoubl
 inline
 Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() += inRightDouble.getWrappedValue();
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator+=(Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -264,8 +316,10 @@ Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& in
 inline
 Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() += inRightDouble;
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator+=(Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -278,7 +332,9 @@ Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 Beagle::Double operator-(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() - inRightDouble.getWrappedValue();
+  Beagle_StackTraceEndM("Double operator-(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -291,7 +347,9 @@ Beagle::Double operator-(const Beagle::Double& inLeftDouble, const Beagle::Doubl
 inline
 Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() - inRightDouble;
+  Beagle_StackTraceEndM("Double operator-(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -304,8 +362,10 @@ Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRightDoubl
 inline
 Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() -= inRightDouble.getWrappedValue();
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator-=(Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -318,8 +378,10 @@ Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& in
 inline
 Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() -= inRightDouble;
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator-=(Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -332,7 +394,9 @@ Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 Beagle::Double operator*(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() * inRightDouble.getWrappedValue();
+  Beagle_StackTraceEndM("Double operator*(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -345,7 +409,9 @@ Beagle::Double operator*(const Beagle::Double& inLeftDouble, const Beagle::Doubl
 inline
 Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() * inRightDouble;
+  Beagle_StackTraceEndM("Double operator*(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -358,8 +424,10 @@ Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRightDoubl
 inline
 Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() *= inRightDouble.getWrappedValue();
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator*=(Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -372,8 +440,10 @@ Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& in
 inline
 Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() *= inRightDouble;
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator*=(Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -386,7 +456,9 @@ Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
 inline
 Beagle::Double operator/(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() / inRightDouble.getWrappedValue();
+  Beagle_StackTraceEndM("Double operator/(const Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -399,7 +471,9 @@ Beagle::Double operator/(const Beagle::Double& inLeftDouble, const Beagle::Doubl
 inline
 Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   return inLeftDouble.getWrappedValue() / inRightDouble;
+  Beagle_StackTraceEndM("Double operator/(const Double& inLeftDouble, double inRightDouble)");
 }
 
 
@@ -412,8 +486,10 @@ Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRightDoubl
 inline
 Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() /= inRightDouble.getWrappedValue();
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator/=(Double& inLeftDouble, const Double& inRightDouble)");
 }
 
 
@@ -426,8 +502,10 @@ Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& in
 inline
 Beagle::Double operator/=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
+  Beagle_StackTraceBeginM();
   inLeftDouble.getWrappedValue() /= inRightDouble;
   return inLeftDouble;
+  Beagle_StackTraceEndM("Double operator/=(Double& inLeftDouble, double inRightDouble)");
 }
 
 

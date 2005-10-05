@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/10/27 20:26:30 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_MutationCMAFltVecOp_hpp
@@ -76,8 +76,8 @@ public:
   typedef ContainerT<MutationCMAFltVecOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationCMAFltVecOp(std::string inMutationPbName="ga.cmaes.mutpb",
-                               std::string inName="GA-MutationCMAFltVecOp");
+  explicit MutationCMAFltVecOp(string inMutationPbName="ga.cmaes.mutpb",
+                               string inName="GA-MutationCMAFltVecOp");
   virtual ~MutationCMAFltVecOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -85,12 +85,12 @@ public:
 
 protected:
 
-  Matrix::Handle mB;           //!< CMA-ES B matrix.
-  Vector::Handle mD;           //!< CMA-ES D vector.
-  Double::Handle mSigma;       //!< CMA-ES sigma value.
-  Vector::Handle mMaxValue;    //!< Max value of GA float vectors.
-  Vector::Handle mMinValue;    //!< Min value of GA float vectors.
-  
+  Matrix::Handle      mB;           //!< CMA-ES B matrix.
+  Vector::Handle      mD;           //!< CMA-ES D vector.
+  Double::Handle      mSigma;       //!< CMA-ES sigma value.
+  DoubleArray::Handle mMaxValue;    //!< Max value of GA float vectors.
+  DoubleArray::Handle mMinValue;    //!< Min value of GA float vectors.
+
 };
 
 }

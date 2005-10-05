@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:56 $
  */
 
 /*!
@@ -77,9 +77,9 @@
 #ifndef SymbRegEvalOp_hpp
 #define SymbRegEvalOp_hpp
 
+#include "beagle/GP.hpp"
 #include <string>
 #include <vector>
-#include "beagle/GP.hpp"
 
 
 /*!
@@ -101,13 +101,14 @@ public:
   typedef Beagle::ContainerT<SymbRegEvalOp,Beagle::GP::EvaluationOp::Bag>
           Bag;
 
-  explicit SymbRegEvalOp(std::string inName="SymbRegEvalOp");
+  explicit SymbRegEvalOp();
 
   virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
                                            Beagle::GP::Context& ioContext);
   virtual void postInit(Beagle::System& ioSystem);
-  
+
 protected:
+
   std::vector<Beagle::Double> mX;
   std::vector<Beagle::Double> mY;
 

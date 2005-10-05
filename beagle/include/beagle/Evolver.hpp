@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Evolver_hpp
@@ -53,7 +53,7 @@
 #include "beagle/OperatorMap.hpp"
 #include "beagle/Vivarium.hpp"
 #include "beagle/ConfigurationDumper.hpp"
-#include "beagle/IntegerVector.hpp"
+#include "beagle/UInt.hpp"
 
 namespace Beagle {
 
@@ -80,26 +80,28 @@ public:
            Evolver();
   virtual ~Evolver() { }
 
-  void                   addBootStrapOp(std::string inName);
-  void                   addMainLoopOp(std::string inName);
+  void                   addBootStrapOp(string inName);
+  void                   addMainLoopOp(string inName);
   void                   addOperator(Operator::Handle inOperator);
-  const Operator::Handle getOperator(std::string inName) const;
-  Operator::Handle       getOperator(std::string inName);
+  const Operator::Handle getOperator(string inName) const;
+  Operator::Handle       getOperator(string inName);
   virtual void           initialize(System::Handle ioSystem, int& ioArgc, char** ioArgv);
-  virtual void           initialize(System::Handle ioSystem, std::string inConfigFilename);
+  virtual void           initialize(System::Handle ioSystem, string inConfigFilename);
   virtual void           evolve(Vivarium::Handle ioVivarium);
-  virtual void           read(XMLNode::Handle& inNode);
-  virtual void           readEvolverFile(std::string inFilename);
-  Operator::Handle       removeOperator(std::string inName);
-  virtual void           write(XMLStreamer& ioStreamer) const;
-  
+  virtual void           read(PACC::XML::ConstIterator inIter);
+  virtual void           readEvolverFile(string inFilename);
+  Operator::Handle       removeOperator(string inName);
+  virtual void           write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
   /*!
    *  \brief Return a constant reference to the bootstrap operator set.
    *  \return Bootstrap operator set constant reference.
    */
   inline const Operator::Bag& getBootStrapSet() const
   {
+    Beagle_StackTraceBeginM();
     return mBootStrapSet;
+    Beagle_StackTraceEndM("const Operator::Bag& Evolver::getBootStrapSet() const");
   }
 
   /*!
@@ -108,7 +110,9 @@ public:
    */
   inline Operator::Bag& getBootStrapSet()
   {
+    Beagle_StackTraceBeginM();
     return mBootStrapSet;
+    Beagle_StackTraceEndM("Operator::Bag& Evolver::getBootStrapSet()");
   }
 
   /*!
@@ -117,7 +121,9 @@ public:
    */
   inline const Operator::Bag& getMainLoopSet() const
   {
+    Beagle_StackTraceBeginM();
     return mMainLoopSet;
+    Beagle_StackTraceEndM("const Operator::Bag& Evolver::getMainLoopSet() const");
   }
 
   /*!
@@ -126,7 +132,9 @@ public:
    */
   inline Operator::Bag& getMainLoopSet()
   {
+    Beagle_StackTraceBeginM();
     return mMainLoopSet;
+    Beagle_StackTraceEndM("Operator::Bag& Evolver::getMainLoopSet()");
   }
 
   /*!
@@ -134,7 +142,9 @@ public:
    */
   inline OperatorMap& getOperatorMap()
   {
+    Beagle_StackTraceBeginM();
     return mOperatorMap;
+    Beagle_StackTraceEndM("OperatorMap& Evolver::getOperatorMap()");
   }
 
   /*!
@@ -142,11 +152,15 @@ public:
    */
   inline const OperatorMap& getOperatorMap() const
   {
+    Beagle_StackTraceBeginM();
     return mOperatorMap;
+    Beagle_StackTraceEndM("const OperatorMap& Evolver::getOperatorMap() const");
   }
-      
+
 protected:
+  virtual void addBasicOperators();
   virtual void initializeOperators(System& ioSystem);
+  virtual void logWelcomeMessages();
   virtual void parseCommandLine(System& ioSystem, int& ioArgc, char** ioArgv);
   virtual void postInitOperators(System& ioSystem);
 
@@ -156,8 +170,8 @@ protected:
   OperatorMap                 mOperatorMap;   //!< Operator map.
   ConfigurationDumper::Handle mConfigDumper;  //!< Configuration dumper to file parameter.
   String::Handle              mFileName;      //!< Configuration file name.
-  IntegerVector::Handle       mPopSize;       //!< Population size for the evolution.
-  
+  UIntArray::Handle           mPopSize;       //!< Population size for the evolution.
+
 };
 
 }

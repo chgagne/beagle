@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,9 @@
  *  \brief  Definition of the class System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Matthew Walker
+ *  $Revision: 1.16 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -125,7 +126,8 @@
 #include "beagle/Randomizer.hpp"
 #include "beagle/Register.hpp"
 #include "beagle/Logger.hpp"
-
+#include "beagle/Component.hpp"
+#include "beagle/ComponentMap.hpp"
 
 namespace Beagle {
 
@@ -138,18 +140,18 @@ class Context;
  *  \ingroup ECF
  *  \ingroup Sys
  */
-class System : public Object {
+class System : public ComponentMap {
 
 public:
 
   //! System allocator type.
-  typedef AllocatorT<System,Object::Alloc>
+  typedef AllocatorT<System,ComponentMap::Alloc>
           Alloc;
   //! System handle type.
-  typedef PointerT<System,Object::Handle>
+  typedef PointerT<System,ComponentMap::Handle>
           Handle;
   //! System bag type.
-  typedef ContainerT<System,Object::Bag>
+  typedef ContainerT<System,ComponentMap::Bag>
           Bag;
 
            System();
@@ -160,9 +162,16 @@ public:
                   Logger::Handle     inLogger);
   virtual ~System() { }
 
-  virtual void initialize(int& ioArgc, char** ioArgv);
-  virtual void initialize(std::string inConfigFileName);
-  virtual void postInit();
+  virtual void                    addComponent(Component::Handle inComponent);
+  virtual const Component::Handle getComponent(const string inName) const;
+  virtual Component::Handle       getComponent(const string inName);
+  virtual const Component::Handle haveComponent(const string inName) const;
+  virtual Component::Handle       haveComponent(const string inName);
+  virtual void                    initialize(int& ioArgc, char** ioArgv);
+  virtual void                    initialize(string inConfigFileName);
+  virtual void                    postInit();
+  virtual void                    read(PACC::XML::ConstIterator inIter);
+  virtual void                    write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
    *  \brief Get a constant reference to the context allocator of the system.
@@ -170,7 +179,9 @@ public:
    */
   inline const Allocator& getContextAllocator() const
   {
+    Beagle_StackTraceBeginM();
     return *mContextAllocator;
+    Beagle_StackTraceEndM("const Allocator& System::getContextAllocator() const");
   }
 
   /*!
@@ -179,7 +190,9 @@ public:
    */
   inline Allocator& getContextAllocator()
   {
+    Beagle_StackTraceBeginM();
     return *mContextAllocator;
+    Beagle_StackTraceEndM("Allocator& System::getContextAllocator()");
   }
 
   /*!
@@ -188,7 +201,9 @@ public:
    */
   inline Allocator::Handle getContextAllocatorHandle()
   {
+    Beagle_StackTraceBeginM();
     return mContextAllocator;
+    Beagle_StackTraceEndM("Allocator::Handle System::getContextAllocatorHandle()");
   }
 
 
@@ -198,7 +213,9 @@ public:
    */
   inline const Logger& getLogger() const
   {
+    Beagle_StackTraceBeginM();
     return *mLogger;
+    Beagle_StackTraceEndM("const Logger& System::getLogger() const");
   }
 
   /*!
@@ -207,7 +224,9 @@ public:
    */
   inline Logger& getLogger()
   {
+    Beagle_StackTraceBeginM();
     return *mLogger;
+    Beagle_StackTraceEndM("Logger& System::getLogger()");
   }
 
   /*!
@@ -216,16 +235,20 @@ public:
    */
   inline Logger::Handle getLoggerHandle()
   {
+    Beagle_StackTraceBeginM();
     return mLogger;
+    Beagle_StackTraceEndM("Logger::Handle System::getLoggerHandle()");
   }
-  
+
   /*!
    *  \brief Return a constant reference to the randomizer.
    *  \return Evolution randomizer constant reference.
    */
   inline const Randomizer& getRandomizer() const
   {
+    Beagle_StackTraceBeginM();
     return *mRandomizer;
+    Beagle_StackTraceEndM("const Randomizer& System::getRandomizer() const");
   }
 
   /*!
@@ -234,7 +257,9 @@ public:
    */
   inline Randomizer& getRandomizer()
   {
+    Beagle_StackTraceBeginM();
     return *mRandomizer;
+    Beagle_StackTraceEndM("Randomizer& System::getRandomizer()");
   }
 
   /*!
@@ -243,7 +268,9 @@ public:
    */
   inline Randomizer::Handle getRandomizerHandle()
   {
+    Beagle_StackTraceBeginM();
     return mRandomizer;
+    Beagle_StackTraceEndM("Randomizer::Handle System::getRandomizerHandle()");
   }
 
   /*!
@@ -252,7 +279,9 @@ public:
    */
   inline const Register& getRegister() const
   {
+    Beagle_StackTraceBeginM();
     return *mRegister;
+    Beagle_StackTraceEndM("const Register& System::getRegister() const");
   }
 
   /*!
@@ -261,7 +290,9 @@ public:
    */
   inline Register& getRegister()
   {
+    Beagle_StackTraceBeginM();
     return *mRegister;
+    Beagle_StackTraceEndM("Register& System::getRegister()");
   }
 
   /*!
@@ -270,10 +301,13 @@ public:
    */
   inline Register::Handle getRegisterHandle()
   {
+    Beagle_StackTraceBeginM();
     return mRegister;
+    Beagle_StackTraceEndM("Register::Handle System::getRegisterHandle()");
   }
-  
+
 protected:
+
   Allocator::Handle   mContextAllocator; //!< Allocator of context.
   Randomizer::Handle  mRandomizer;       //!< Randomizer of the system.
   Register::Handle    mRegister;         //!< Register of the system.

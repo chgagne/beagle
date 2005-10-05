@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class IfThenElse.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 09:32:56 $
  */
 
 #include "beagle/GP.hpp"
@@ -44,47 +44,40 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new IfThenElse primitive.
- *  \param inName Name of the conditinal primitive.
  */
-IfThenElse::IfThenElse(std::string inName) :
-  Beagle::GP::Primitive(3, inName)
+IfThenElse::IfThenElse() :
+  Beagle::GP::Primitive(3, "IF")
 { }
 
+
+#ifdef BEAGLE_HAVE_RTTI
 
 /*!
  *  \brief Return the type tag needed as input for the primitive (0=Bool, {1,2}=Double).
  *  \param inN Index of the argument to get the tag.
- *  \return String tagging the data type.
+ *  \param ioContext Evolutionary context.
+ *  \return RTTI type_info tagging the data type.
  *  \throw AssertException If the index inN given is > to 2.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
  */
-std::string IfThenElse::getArgType(unsigned int inN) const
+const std::type_info* IfThenElse::getArgType(unsigned int inN, Beagle::GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
   Beagle_AssertM(inN < 3);
-  if(inN == 0) return typeid(Bool).name();
-  return typeid(Double).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getArgType","IfThenElse");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  if(inN == 0) return &typeid(Bool);
+  return &typeid(Double);
 }
 
 
 /*!
  *  \brief Return the string tagging the Double type returned but the primitive IfThenElse.
- *  \return String tagging the Double type returned.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \param ioContext Evolutionary context.
+ *  \return RTTI type_info tagging the Double type returned.
  */
-std::string IfThenElse::getReturnType() const
+const std::type_info* IfThenElse::getReturnType(Beagle::GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
-  return typeid(Double).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::IfThenElse");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  return &typeid(Double);
 }
+
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!

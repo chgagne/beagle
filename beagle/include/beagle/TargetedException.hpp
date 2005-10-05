@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class TargetedException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_TargetedException_hpp
@@ -71,8 +71,8 @@ public:
   typedef ContainerT<TargetedException,Exception::Bag>
           Bag;
 
-  explicit TargetedException(std::string  inMessage="",
-                             std::string  inFileName="",
+  explicit TargetedException(string  inMessage="",
+                             string  inFileName="",
                              unsigned int inLineNumber=0);
   virtual ~TargetedException() throw() { }
 
@@ -88,7 +88,7 @@ public:
    *  \brief  Getting the file name where the exception is detected (throwed).
    *  \return File name where the exception is detected (throwed).
    */
-  inline const std::string& getFileName() const throw()
+  inline const string& getFileName() const throw()
   {
     return mFileName;
   }
@@ -106,9 +106,11 @@ public:
    *  \brief Set the file name where the exception is detected (throwed).
    *  \param inFileName File name where the exception is detected.
    */
-  inline void setFileName(const std::string& inFileName)
+  inline void setFileName(const string& inFileName)
   {
+    Beagle_StackTraceBeginM();
     mFileName = inFileName;
+    Beagle_StackTraceEndM("void TargetedException::setFileName(const string& inFileName)");
   }
 
   /*!
@@ -117,11 +119,14 @@ public:
    */
   inline void setLineNumber(unsigned int inLineNumber)
   {
+    Beagle_StackTraceBeginM();
     mLineNumber = inLineNumber;
+    Beagle_StackTraceEndM("void TargetedException::setLineNumber(unsigned int inLineNumber)");
   }
 
 private:
-  std::string  mFileName;    //!< Name of the file where the error is targeted.
+
+  string  mFileName;    //!< Name of the file where the error is targeted.
   unsigned int mLineNumber;  //!< Line number in the file where the error is targeted.
 
 };

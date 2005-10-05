@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::FloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.17 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GA.hpp"
@@ -48,7 +48,7 @@ using namespace Beagle;
  *  \param inModel Default values of the floats.
  */
 GA::FloatVector::FloatVector(unsigned int inSize, float inModel) :
-  std::vector<double>(inSize, inModel)
+  std::vector< double,BEAGLE_STLALLOCATOR<double> >(inSize, inModel)
 { }
 
 
@@ -58,7 +58,9 @@ GA::FloatVector::FloatVector(unsigned int inSize, float inModel) :
  */
 unsigned int GA::FloatVector::getSize() const
 {
+  Beagle_StackTraceBeginM();
   return size();
+  Beagle_StackTraceEndM("unsigned int GA::FloatVector::getSize() const");
 }
 
 
@@ -72,11 +74,13 @@ unsigned int GA::FloatVector::getSize() const
  */
 bool GA::FloatVector::isEqual(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const GA::FloatVector& lRightVector = castObjectT<const GA::FloatVector&>(inRightObj);
   if(size()!=lRightVector.size()) return false;
-  const std::vector<double>& lLeft = *this;
-  const std::vector<double>& lRight = lRightVector;
+  const std::vector< double,BEAGLE_STLALLOCATOR<double> >& lLeft = *this;
+  const std::vector< double,BEAGLE_STLALLOCATOR<double> >& lRight = lRightVector;
   return (lLeft == lRight);
+  Beagle_StackTraceEndM("bool GA::FloatVector::isEqual(const Object& inRightObj) const");
 }
 
 
@@ -91,33 +95,36 @@ bool GA::FloatVector::isEqual(const Object& inRightObj) const
  */
 bool GA::FloatVector::isLess(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const GA::FloatVector& lRightVector = castObjectT<const GA::FloatVector&>(inRightObj);
   if(size()!=lRightVector.size()) return false;
-  const std::vector<double>& lLeft = *this;
-  const std::vector<double>& lRight = lRightVector;
+  const std::vector< double,BEAGLE_STLALLOCATOR<double> >& lLeft = *this;
+  const std::vector< double,BEAGLE_STLALLOCATOR<double> >& lRight = lRightVector;
   return (lLeft < lRight);
+  Beagle_StackTraceEndM("bool GA::FloatVector::isLess(const Object& inRightObj) const");
 }
 
 
 /*!
- *  \brief Read a float vector from an input stream.
- *  \param inNode XML node from which the float vector is read.
+ *  \brief Read a float vector from a XML subtree.
+ *  \param inIter XML iterator from which the float vector is read.
  *  \param ioContext Evolutionary context to use to read the float vector.
  *  \throw Beagle::IOException If a reading error occured (generally bad file format)!
  */
-void GA::FloatVector::readWithContext(XMLNode::Handle& inNode, Context& ioContext)
+void GA::FloatVector::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Genotype"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Genotype> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Genotype"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 
-  std::string lType = inNode->getTagAttribute("type");
+  string lType = inIter->getAttribute("type").c_str();
   if(lType.empty())
-    throw Beagle_IOExceptionNodeM(*inNode, "float vector type of the genotype is not present!");
+    throw Beagle_IOExceptionNodeM(*inIter, "float vector type of the genotype is not present!");
   if(lType != "floatvector")
-    throw Beagle_IOExceptionNodeM(*inNode, "type of genotype mismatch, expected \"floatvector\"!");
+    throw Beagle_IOExceptionNodeM(*inIter, "type of genotype mismatch, expected \"floatvector\"!");
 
-  XMLNode::Handle lChild = inNode->getFirstChild();
-  if((lChild==NULL) || (lChild->getType()!=XMLNode::eString))
+  PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+  if((!lChild) || (lChild->getType()!=PACC::XML::eString))
     throw Beagle_IOExceptionNodeM(*lChild, "expected content for the float vector!");
 
   resize(0);
@@ -130,23 +137,27 @@ void GA::FloatVector::readWithContext(XMLNode::Handle& inNode, Context& ioContex
     int lDelim=lISS.get();
     if((lISS.good()==false) || (lDelim==-1)) break;
   }
+  Beagle_StackTraceEndM("void GA::FloatVector::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write a float vector into a XML streamer.
  *  \param ioStreamer XML streamer into which the float vector is written.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GA::FloatVector::write(XMLStreamer& ioStreamer) const
+void GA::FloatVector::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Genotype");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Genotype", false);
   ioStreamer.insertAttribute("type", "floatvector");
   ioStreamer.insertAttribute("size", uint2str(size()));
   std::ostringstream lOSS;
   for(size_type i=0; i<size(); ++i) {
     lOSS << (*this)[i];
-    if(i!=(size()-1)) lOSS << ',';
+    if(i!=(size()-1)) lOSS << ';';
   }
-  ioStreamer.insertString(lOSS.str());
-  ioStreamer.closeTag(false);
+  ioStreamer.insertStringContent(lOSS.str());
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void GA::FloatVector::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }

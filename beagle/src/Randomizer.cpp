@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -23,14 +23,14 @@
  *  http://vision.gel.ulaval.ca
  *
  */
- 
+
 /*!
  *  \file   beagle/src/Randomizer.cpp
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/26 16:54:00 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -43,10 +43,13 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a randomizer.
+ *  \param inSeed Random number generator seed, can be overwritten by the registered seed.
  */
-Randomizer::Randomizer() :
-  mSeed(NULL),
-  mState(NULL)
+Randomizer::Randomizer(unsigned long inSeed) :
+  Component("Randomizer"),
+  PACC::Randomizer(inSeed),
+  mRegisteredSeed(NULL),
+  mSeed(*state)
 { }
 
 
@@ -56,44 +59,32 @@ Randomizer::Randomizer() :
  */
 void Randomizer::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogDetailedM(
     ioSystem.getLogger(),
     "random", "Beagle::Randomizer",
     "Initializing randomizer"
   );
-  
+
  if(ioSystem.getRegister().isRegistered("ec.rand.seed")) {
-    mSeed = castHandleT<ULong>(ioSystem.getRegister().getEntry("ec.rand.seed"));
+    mRegisteredSeed = castHandleT<ULong>(ioSystem.getRegister().getEntry("ec.rand.seed"));
   } else {
-    mSeed = new ULong(0);
-    std::string lLongDescrip = "Randomizer seed. A zero value means that ";
-    lLongDescrip += "the seed should be initialized using the current system time.";
+    mRegisteredSeed = new ULong(0);
+    string lLongDescrip = "Randomizer seed. A zero value means that ";
+#ifdef BEAGLE_HAVE_DEV_URANDOM
+    lLongDescrip += "the seed will be initialized using the /dev/urandom device.";
+#else // BEAGLE_HAVE_DEV_URANDOM
+    lLongDescrip += "the seed will be initialized using the current system time.";
+#endif // BEAGLE_HAVE_DEV_URANDOM
     Register::Description lDescription(
       "Randomizer seed",
       "ULong",
       "0",
       lLongDescrip
     );
-    ioSystem.getRegister().addEntry("ec.rand.seed", mSeed, lDescription);
+    ioSystem.getRegister().addEntry("ec.rand.seed", mRegisteredSeed, lDescription);
   }
-
-  if(ioSystem.getRegister().isRegistered("ec.rand.state")) {
-    mState = castHandleT<ULong>(ioSystem.getRegister().getEntry("ec.rand.state"));
-  } else {
-    mState = new ULong(0);
-    std::string lLongDescrip = "Actual randomizer internal state. ";
-    lLongDescrip += "The state changes at every function call to the random number generator. ";
-    lLongDescrip += "This parameter is useful to get the correct randomizer state when an ";
-    lLongDescrip += "evolution is restarted from a milestone. The state must be set to 0 ";
-    lLongDescrip += "before starting a new evolution.";
-    Register::Description lDescription(
-      "Randomizer internal state",
-      "ULong",
-      "0",
-      lLongDescrip
-    );
-    ioSystem.getRegister().addEntry("ec.rand.state", mState, lDescription);
-  }
+  Beagle_StackTraceEndM("void Randomizer::initialize(System& ioSystem)");
 }
 
 
@@ -103,28 +94,64 @@ void Randomizer::initialize(System& ioSystem)
  */
 void Randomizer::postInit(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogDetailedM(
     ioSystem.getLogger(),
     "random", "Beagle::Randomizer",
     "Post-initializing randomizer"
   );
-  initRandomizer(0);
+
+  if(mRegisteredSeed->getWrappedValue() == 0) {
+#ifdef BEAGLE_HAVE_DEV_URANDOM
+    std::ifstream lURandom("/dev/urandom", std::ios::binary);
+    lURandom.read((char*)&mSeed, sizeof(unsigned long));
+    lURandom.close();
+#else // BEAGLE_HAVE_DEV_URANDOM
+    mSeed = MTRand::hash(time(NULL), clock());
+#endif // BEAGLE_HAVE_DEV_URANDOM
+    MTRand::seed(mSeed);
+    mRegisteredSeed->getWrappedValue() = mSeed;
+  }
+  else if(mRegisteredSeed->getWrappedValue() != mSeed) {
+    seed(mRegisteredSeed->getWrappedValue());
+    mSeed = mRegisteredSeed->getWrappedValue();
+  }
+  Beagle_StackTraceEndM("void Randomizer::postInit(System& ioSystem)");
 }
 
 
 /*!
- *  \brief Generate a floating-point number following a Gaussian distribution.
- *  \param inMu Mean of the Gaussain distribution.
- *  \param inSigma Standard-error of the Gaussian distribution.
+ *  \brief Read the state of the randomizer from a XML subtree.
+ *  \param inIter XML iterator to read the mersenne twister randomizer from.
+ *  \param ioSystem Evolutionary system used to read randomizer.
  */
-double Randomizer::rollGaussian(double inMu, double inSigma)
+void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 {
-  double lFact,lRSQ,lV1,lV2;
-  do {
-    lV1  = rollUniform(-1.0, 1.0);
-    lV2  = rollUniform(-1.0, 1.0);
-    lRSQ = (lV1*lV1) + (lV2*lV2);
-  } while(lRSQ >= 1.0 || lRSQ == 0.0);
-  lFact = sqrt(-2.0 * log(lRSQ) / lRSQ);
-  return lV2*lFact*inSigma + inMu;
+  Beagle_StackTraceBeginM();
+ if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Randomizer"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Randomizer> expected!");
+
+  string lSeedStr = inIter->getAttribute("seed").c_str();
+  if(lSeedStr.empty())
+    throw Beagle_IOExceptionNodeM(*inIter, "expected randomizer seed!");
+
+  PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+  if((!lChild) || (lChild->getType()!=PACC::XML::eString))
+    throw Beagle_IOExceptionNodeM(*lChild, "expected randomizer state!");
+  setState(lChild->getValue());
+  Beagle_StackTraceEndM("void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)");
+}
+
+
+/*!
+ *  \brief Write the state of the randomizer into a XML streamer.
+ *  \param ioStreamer XML streamer to write the randomizer into.
+ *  \param inIndent Whether XML output should be indented.
+ */
+void Randomizer::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+{
+  Beagle_StackTraceBeginM();
+  ioStreamer.insertAttribute("seed", uint2str(mSeed));
+  ioStreamer.insertStringContent(getState());
+  Beagle_StackTraceEndM("void Randomizer::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }

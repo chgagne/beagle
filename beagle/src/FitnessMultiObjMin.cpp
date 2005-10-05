@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class FitnessMultiObjMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -52,7 +52,7 @@ FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, float inValue) :
  *  \brief Construct a valid minimization multiobjective fitness object.
  *  \param inFitness Value of the fitness.
  */
-FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<float>& inFitness) :
+FitnessMultiObjMin::FitnessMultiObjMin(const std::vector< float,BEAGLE_STLALLOCATOR<float> >& inFitness) :
   FitnessMultiObj(inFitness)
 { }
 
@@ -64,6 +64,7 @@ FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<float>& inFitness) :
  */
 bool FitnessMultiObjMin::isDominated(const FitnessMultiObj& inRightFitness) const
 {
+  Beagle_StackTraceBeginM();
   if(isValid() != inRightFitness.isValid()) return false;
   if((isValid()==false) && (inRightFitness.isValid()==false)) return false;
   size_type lMinSize = minOf(size(), inRightFitness.size());
@@ -74,6 +75,7 @@ bool FitnessMultiObjMin::isDominated(const FitnessMultiObj& inRightFitness) cons
     else if((*this)[i] > inRightFitness[i]) lNotEqual = true;
   }
   return lNotEqual;
+  Beagle_StackTraceEndM("bool FitnessMultiObjMin::isDominated(const FitnessMultiObj& inRightFitness) const");
 }
 
 
@@ -84,6 +86,7 @@ bool FitnessMultiObjMin::isDominated(const FitnessMultiObj& inRightFitness) cons
  */
 bool FitnessMultiObjMin::isLess(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const FitnessMultiObjMin& lRightFitness = castObjectT<const FitnessMultiObjMin&>(inRightObj);
   if(isValid() != lRightFitness.isValid()) return false;
   if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
@@ -93,5 +96,6 @@ bool FitnessMultiObjMin::isLess(const Object& inRightObj) const
     else if((*this)[i] < lRightFitness[i]) return false;
   }
   return false;
+  Beagle_StackTraceEndM("bool FitnessMultiObjMin::isLess(const Object& inRightObj) const");
 }
 

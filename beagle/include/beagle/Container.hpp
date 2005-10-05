@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Container class for implementing the Bag data type.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 /*!
@@ -119,7 +119,7 @@
  *
  */
 
-  
+
 #ifndef Beagle_Container_hpp
 #define Beagle_Container_hpp
 
@@ -139,8 +139,6 @@ namespace Beagle {
 
 // Forward declarations.
 class ContainerAllocator;
-class XMLNode;
-class XMLStreamer;
 template <class T, class BaseType> class ContainerT;
 template <class T, class BaseType> class PointerT;
 
@@ -158,7 +156,8 @@ template <class T, class BaseType> class PointerT;
  *    The user should also never insert of modify handles of the typed container unless he really
  *    knows what he's doing.
  */
-class Container : public Object, public std::vector<Object::Handle> {
+class Container : public Object,
+                  public std::vector< Object::Handle,BEAGLE_STLALLOCATOR<Object::Handle> > {
 
 public:
 
@@ -173,29 +172,31 @@ public:
           Bag;
 
   explicit Container(Object::Alloc::Handle inTypeAlloc=NULL,
-                     size_type inN=0);
+                     unsigned int inN=0);
   explicit Container(Object::Alloc::Handle inTypeAlloc,
-                     size_type inN,
+                     unsigned int inN,
                      const Object& inModel);
   virtual ~Container() { }
 
   virtual void copyData(const Container& inOriginalContainer);
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(PointerT<XMLNode,Object::Handle>& inNode);
-          void resize(size_type inN);
-          void resize(size_type inN, const Object& inModel);
-  virtual void write(XMLStreamer& ioStreamer) const;
-  
+  virtual void read(PACC::XML::ConstIterator inIter);
+          void resize(unsigned int inN);
+          void resize(unsigned int inN, const Object& inModel);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
   /*!
    *  \brief  Standard const operator for accessing elements by index.
    *  \param  inN Index of element (first is 0).
    *  \return Smart pointer to element.
    */
-  inline const Object::Handle& operator[](size_type inN) const
+  inline const Object::Handle& operator[](unsigned int inN) const
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return std::vector<Pointer>::operator[](inN);
+    return std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN);
+    Beagle_StackTraceEndM("const Object::Handle& Container::operator[](size_type inN) const");
   }
 
   /*!
@@ -203,10 +204,12 @@ public:
    *  \param inN Index of element (first is 0).
    *  \return Smart pointer to element.
    */
-  inline Object::Handle& operator[](size_type inN)
+  inline Object::Handle& operator[](unsigned int inN)
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return std::vector<Pointer>::operator[](inN);
+    return std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN);
+    Beagle_StackTraceEndM("Object::Handle& Container::operator[](size_type inN)");
   }
 
   /*!
@@ -215,7 +218,9 @@ public:
    */
   inline const Object::Alloc::Handle getTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mTypeAlloc;
+    Beagle_StackTraceEndM("const Object::Alloc::Handle Container::getTypeAlloc() const");
   }
 
   /*!
@@ -224,7 +229,9 @@ public:
    */
   inline Object::Alloc::Handle getTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mTypeAlloc;
+    Beagle_StackTraceEndM("Object::Alloc::Handle Container::getTypeAlloc()");
   }
 
   /*!
@@ -233,7 +240,9 @@ public:
    */
   inline void setTypeAlloc(Object::Alloc::Handle inTypeAlloc)
   {
+    Beagle_StackTraceBeginM();
     mTypeAlloc = inTypeAlloc;
+    Beagle_StackTraceEndM("void Container::setTypeAlloc(Object::Alloc::Handle inTypeAlloc)");
   }
 
 private:

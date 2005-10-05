@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,9 +28,9 @@
  *  \file   CoevSymbregMain.cpp
  *  \brief  Implementation of the main routine of co-evolutionary symbolic regression.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -60,30 +60,24 @@ using namespace Beagle;
 int main(int argc, char** argv) {
   try {
     // Deduce configuration filename from argv[0].
-    std::string lConfigFilename1 = "symgp-thread.conf";
-    std::string lConfigFilename2 = "trainset-thread.conf";
-    std::string lProgramName = argv[0];
-    std::string::size_type lLibsPos  = lProgramName.find(std::string(".libs"));
-    std::string::size_type lSlashPos = lProgramName.find_last_of(std::string("/\\"), lLibsPos);
-    if(lSlashPos != std::string::npos) {
+    Beagle::string lConfigFilename1 = "symgp-thread.conf";
+    Beagle::string lConfigFilename2 = "trainset-thread.conf";
+    Beagle::string lProgramName = argv[0];
+    Beagle::string::size_type lLibsPos  = lProgramName.find(Beagle::string(".libs"));
+    Beagle::string::size_type lSlashPos = lProgramName.find_last_of(Beagle::string("/\\"), lLibsPos);
+    if(lSlashPos != Beagle::string::npos) {
       lConfigFilename1.insert(0, lProgramName, 0, lSlashPos+1);
       lConfigFilename2.insert(0, lProgramName, 0, lSlashPos+1);
     }
     // Creates and starts first thread/population for co-evolution.
-    std::cout << "Starting first thread for co-evolution with configuration file \"";
-    std::cout << lConfigFilename1 << "\"" << std::endl;
     SymGPThread lThread1(lConfigFilename1);
     lThread1.run();
     // Creates and starts second thread/population for co-evolution.
-    std::cout << "Starting second thread for co-evolution with configuration file \"";
-    std::cout << lConfigFilename2 << "\"" << std::endl;
     TrainSetThread lThread2(lConfigFilename2);
     lThread2.run();
     // Wait for the threads to finish.
-    std::cout << "Waiting for the threads to finish" << std::endl;
     lThread1.wait();
     lThread2.wait();
-    std::cout << "Threads finished, exiting" << std::endl;
   }
   catch(std::exception& inException) {
     std::cerr << "Standard exception catched:" << std::endl << std::flush;

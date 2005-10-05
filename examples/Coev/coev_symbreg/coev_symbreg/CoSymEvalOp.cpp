@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,9 +28,9 @@
  *  \file   CoSymEvalOp.cpp
  *  \brief  Implementation of the class CoSymEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -54,7 +54,7 @@ using namespace Beagle;
  *    regression problem.
  *  \param inName Name of the operator.
  */
-CoSymEvalOp::CoSymEvalOp(std::string inName) :
+CoSymEvalOp::CoSymEvalOp(Beagle::string inName) :
   Coev::GPEvaluationOp(4, inName)
 { }
 
@@ -100,7 +100,7 @@ double CoSymEvalOp::evaluateRMS(GA::FloatVector& inTrainSet,
  *  \brief Evaluate fitness with the given evaluation sets.
  *  \param ioSets Sets to evaluate.
  */
-void CoSymEvalOp::evaluateSets(std::vector<Beagle::Coev::EvaluationOp::EvalSet>& ioSets)
+void CoSymEvalOp::evaluateSets(Beagle::Coev::GPEvaluationOp::EvalSetVector& ioSets)
 {
   Beagle_AssertM(ioSets.size() == 4);
 
@@ -142,14 +142,14 @@ void CoSymEvalOp::evaluateSets(std::vector<Beagle::Coev::EvaluationOp::EvalSet>&
   Beagle_AssertM(ioSets[lTrainSet].mIndividuals.size() > 0);
   Beagle_AssertM(ioSets[lBestTrainSet].mIndividuals.size() == 1);
   Beagle_AssertM(ioSets[lBestGPSet].mIndividuals.size() == 1);
-  
+
   // Match GP equations set with best training set
   Individual& lBestTrainIndiv = *ioSets[lBestTrainSet].mIndividuals[0];
   Beagle_AssertM(lBestTrainIndiv.size() == 1);
   GA::FloatVector::Handle lFVBestTrain = castHandleT<GA::FloatVector>(lBestTrainIndiv[0]);
   Beagle_AssertM(lFVBestTrain->size() == 20);
   GP::Context& lGPContext = castObjectT<GP::Context&>(*ioSets[lGPSet].mContext);
-    
+
   unsigned int lGPSetSize = ioSets[lGPSet].mIndividuals.size();
   for(unsigned int i=0; i<lGPSetSize; ++i) {
     GP::Individual& lGPIndividual =
@@ -162,14 +162,14 @@ void CoSymEvalOp::evaluateSets(std::vector<Beagle::Coev::EvaluationOp::EvalSet>&
   GP::Individual& lBestGPIndiv =
     castObjectT<GP::Individual&>(*ioSets[lBestGPSet].mIndividuals[0]);
   GP::Context& lGPContext2 = castObjectT<GP::Context&>(*ioSets[lBestGPSet].mContext);
-   
+
   unsigned int lTrainSetSize = ioSets[lTrainSet].mIndividuals.size();
   for(unsigned int i=0; i<lTrainSetSize; ++i) {
     Individual& lTrainIndiv = *ioSets[lTrainSet].mIndividuals[i];
     Beagle_AssertM(lTrainIndiv.size() == 1);
     GA::FloatVector::Handle lFVTrain = castHandleT<GA::FloatVector>(lTrainIndiv[0]);
     Beagle_AssertM(lFVTrain->size() == 20);
-      
+
     double lRMS = evaluateRMS(*lFVTrain, lBestGPIndiv, lGPContext2);
     assignFitness(new FitnessSimple(lRMS), lTrainIndiv, *ioSets[lTrainSet].mContext);
   }

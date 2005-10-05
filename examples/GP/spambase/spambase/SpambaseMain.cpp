@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:56 $
  */
 
 #include "beagle/GP.hpp"
@@ -61,7 +61,7 @@ using namespace Beagle;
 int main(int argc, char *argv[]) {
   try {
     // 1: Build primitives.
-    GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet(typeid(Bool).name());
+    GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet(&typeid(Bool));
     lSet->insert(new GP::And);
     lSet->insert(new GP::Or);
     lSet->insert(new GP::Not);
@@ -140,7 +140,7 @@ int main(int argc, char *argv[]) {
     std::string::size_type lLibsPos  = lProgramName.find(std::string(".libs"));
     std::string::size_type lSlashPos = lProgramName.find_last_of(std::string("/\\"), lLibsPos);
     if(lSlashPos != std::string::npos) lSpambaseFilename.insert(0, lProgramName, 0, lSlashPos+1);
-    SpambaseEvalOp::Handle lEvalOp = new SpambaseEvalOp(lSpambaseFilename);
+    SpambaseEvalOp::Handle lEvalOp = new SpambaseEvalOp(lSpambaseFilename.c_str());
     // 4: Build an evolver and a vivarium.
     Evolver::Handle lEvolver = new GP::Evolver(lEvalOp);
     GP::Vivarium::Handle lVivarium = new GP::Vivarium;

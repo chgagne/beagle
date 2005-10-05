@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class VivariumAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_VivariumAlloc_hpp
@@ -106,7 +106,9 @@ public:
    */
   inline const HallOfFame::Alloc::Handle getHallOfFameAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mHOFAlloc;
+    Beagle_StackTraceEndM("const HallOfFame::Alloc::Handle VivariumAlloc::getHallOfFameAlloc() const");
   }
 
   /*!
@@ -115,7 +117,9 @@ public:
    */
   inline HallOfFame::Alloc::Handle getHallOfFameAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mHOFAlloc;
+    Beagle_StackTraceEndM("HallOfFame::Alloc::Handle VivariumAlloc::getHallOfFameAlloc()");
   }
 
   /*!
@@ -124,16 +128,20 @@ public:
    */
   inline void setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)
   {
+    Beagle_StackTraceBeginM();
     mHOFAlloc = inHOFAlloc;
+    Beagle_StackTraceEndM("void VivariumAlloc::setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)");
   }
-  
+
   /*!
    *  \brief Get the statistics allocator of the vivarium.
    *  \return Statistics allocator.
    */
   inline const Stats::Alloc::Handle getStatsAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mStatsAlloc;
+    Beagle_StackTraceEndM("const Stats::Alloc::Handle VivariumAlloc::getStatsAlloc() const");
   }
 
   /*!
@@ -142,7 +150,9 @@ public:
    */
   inline Stats::Alloc::Handle getStatsAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mStatsAlloc;
+    Beagle_StackTraceEndM("Stats::Alloc::Handle VivariumAlloc::getStatsAlloc()");
   }
 
   /*!
@@ -151,7 +161,9 @@ public:
    */
   inline void setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)
   {
+    Beagle_StackTraceBeginM();
     mStatsAlloc = inStatsAlloc;
+    Beagle_StackTraceEndM("void VivariumAlloc::setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)");
   }
 
   /*!
@@ -160,7 +172,9 @@ public:
    */
   inline const Deme::Alloc::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const Deme::Alloc>(mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const Deme::Alloc::Handle VivariumAlloc::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -169,7 +183,9 @@ public:
    */
   inline Deme::Alloc::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<Deme::Alloc>(mContainerTypeAlloc);
+    Beagle_StackTraceEndM("Deme::Alloc::Handle VivariumAlloc::getContainerTypeAlloc()");
   }
 
   /*!
@@ -178,10 +194,13 @@ public:
    */
   inline void setContainerTypeAlloc(Deme::Alloc::Handle inDemeAlloc)
   {
+    Beagle_StackTraceBeginM();
     mContainerTypeAlloc = inDemeAlloc;
+    Beagle_StackTraceEndM("void VivariumAlloc::setContainerTypeAlloc(Deme::Alloc::Handle inDemeAlloc)");
   }
 
 protected:
+
   HallOfFame::Alloc::Handle mHOFAlloc;    //!< Hall-of-fame allocator.
   Stats::Alloc::Handle      mStatsAlloc;  //!< Statistics allocator.
 

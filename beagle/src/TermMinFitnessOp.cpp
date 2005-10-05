@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class TermMinFitnessOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -43,7 +43,7 @@ using namespace Beagle;
  *  \param inMinFitness Default minimum fitness value.
  *  \param inName Name of the operator.
  */
-TermMinFitnessOp::TermMinFitnessOp(float inMinFitness, std::string inName) :
+TermMinFitnessOp::TermMinFitnessOp(float inMinFitness, Beagle::string inName) :
   TerminationOp(inName),
   mMinFitnessDefault(inMinFitness)
 { }
@@ -55,6 +55,7 @@ TermMinFitnessOp::TermMinFitnessOp(float inMinFitness, std::string inName) :
  */
 void TermMinFitnessOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(ioSystem.getRegister().isRegistered("ec.term.minfitness")) {
     mMinFitness =
       castHandleT<Float>(ioSystem.getRegister().getEntry("ec.term.minfitness"));
@@ -68,27 +69,30 @@ void TermMinFitnessOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.term.minfitness", mMinFitness, lDescription);
   }
+  Beagle_StackTraceEndM("void TermMinFitnessOp::initialize(System& ioSystem)");
 }
 
 
 /*!
- *  \brief Read a min fitness termination operator from an input stream.
- *  \param inNode XML node from which the operator is read.
+ *  \brief Read a min fitness termination operator from an XML subtree.
+ *  \param inIter XML iterator from which the operator is read.
  *  \param inOpMap Operator map to use to read operator.
  *  \throw IOException If a reading error occurs.
  */
-void TermMinFitnessOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void TermMinFitnessOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string lFitnessStr = inNode->getTagAttribute("fitness");
+  string lFitnessStr = inIter->getAttribute("fitness").c_str();
   if(lFitnessStr.empty() == false) {
     mMinFitnessDefault = str2dbl(lFitnessStr);
     if(mMinFitness != NULL) mMinFitness->getWrappedValue() = mMinFitnessDefault;
   }
+  Beagle_StackTraceEndM("void TermMinFitnessOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
@@ -99,7 +103,8 @@ void TermMinFitnessOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap
  *  \return True if the ending criterion is reached, false if not.
  */
 bool TermMinFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
-{ 
+{
+  Beagle_StackTraceBeginM();
   for(unsigned int i=0; i<inDeme.size(); ++i) {
     FitnessSimple::Handle lFitness =
       castHandleT<FitnessSimple>(inDeme[i]->getFitness());
@@ -107,11 +112,11 @@ bool TermMinFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
       Beagle_LogInfoM(
         ioContext.getSystem().getLogger(),
         "termination", "Beagle::TermMinFitnessOp",
-        std::string("Minimum fitness value (") +
+        string("Minimum fitness value (") +
         dbl2str(mMinFitness->getWrappedValue()) +
-        std::string(") termination criterion reached by the ") +
-        uint2ordinal(i+1) + std::string(" individual (") +
-        dbl2str(lFitness->getValue()) + std::string(")")
+        string(") termination criterion reached by the ") +
+        uint2ordinal(i+1) + string(" individual (") +
+        dbl2str(lFitness->getValue()) + string(")")
       );
       return true;
     }
@@ -120,23 +125,27 @@ bool TermMinFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "termination", "Beagle::TermMinFitnessOp",
-    std::string("Minimum fitness value (") +
+    string("Minimum fitness value (") +
     dbl2str(mMinFitness->getWrappedValue()) +
-    std::string(") termination criterion not reached ")  
+    string(") termination criterion not reached ")  
   );
   return false;
+  Beagle_StackTraceEndM("bool TermMinFitnessOp::terminate(const Deme& inDeme, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Write a min fitness termination operator into an output stream.
  *  \param ioStreamer Output stream in which the operator is written.
+ *  \param inIndent Whether XML output should be indented.
  */
-void TermMinFitnessOp::write(XMLStreamer& ioStreamer) const
+void TermMinFitnessOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(getName());
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
   if(mMinFitness != NULL)
     ioStreamer.insertAttribute("fitness", dbl2str(mMinFitness->getWrappedValue()));
   else ioStreamer.insertAttribute("fitness", dbl2str(mMinFitnessDefault));
-  ioStreamer.closeTag(false);
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void TermMinFitnessOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }

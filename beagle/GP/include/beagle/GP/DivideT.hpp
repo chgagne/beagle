@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::DivideT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/10/28 16:50:42 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_DivideT_hpp
@@ -82,19 +82,22 @@ public:
   typedef ContainerT<DivideT<T>,Primitive::Bag>
           Bag;
 
-  explicit DivideT(std::string inName="DIV");
+  explicit DivideT(string inName="DIV");
   virtual ~DivideT() { }
 
-  virtual std::string getArgType(unsigned int inN) const;
-  virtual std::string getReturnType() const;
-  virtual void        execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
+#ifdef BEAGLE_HAVE_RTTI
+  virtual const std::type_info* getArgType(unsigned int inN, GP::Context& ioContext) const;
+  virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
+
+  virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
 
 };
 
 
 /*!
  *  \brief Divide primitive for the double type. Min divide value is 0.001.
- */ 
+ */
 typedef DivideT<Double>
         Divide;
 
@@ -107,65 +110,66 @@ typedef DivideT<Double>
  *  \param inName Name of the division primitive.
  */
 template <class T>
-Beagle::GP::DivideT<T>::DivideT(std::string inName) :
+Beagle::GP::DivideT<T>::DivideT(string inName) :
   Beagle::GP::Primitive(2, inName)
 { }
 
 
+#ifdef BEAGLE_HAVE_RTTI
+
 /*!
- *  \brief Return the tag of the type of data needed as input for the primitive DivideT.
- *  \param inN Index of the argument to get the type tag.
- *  \return String tagging the data type needed.
- *  \throw AssertException If the index inN given is > to 1.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief  Return the tag of the type of data needed as input for the primitive DivideT.
+ *  \param  inN Index of the argument to get the type tag.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type needed.
+ *  \throw  AssertException If the index inN given is greater than 1.
  */
 template <class T>
-std::string Beagle::GP::DivideT<T>::getArgType(unsigned int inN) const
+const std::type_info* Beagle::GP::DivideT<T>::getArgType(unsigned int inN,
+                                                         Beagle::GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
-  Beagle_AssertM(inN < 2);
-  return typeid(T).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getArgType","GP::DivideT");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  Beagle_StackTraceBeginM();
+  Beagle_AssertM(inN<2);
+  return &typeid(T);
+  Beagle_StackTraceEndM("const std::type_info* GP::DivideT<T>::getArgType(unsigned int inN, GP::Context& ioContext) const");
 }
 
 
 /*!
- *  \brief Return the string tagging the type of data returned but the primitive DivideT.
- *  \return String tagging the type of data returned.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief  Return the tag of the type of data return by primitive DivideT.
+ *  \param  ioContext Evolutionary context.
+ *  \return Type_info (RTTI) tagging the data type returned.
  */
 template <class T>
-std::string Beagle::GP::DivideT<T>::getReturnType() const
+const std::type_info* Beagle::GP::DivideT<T>::getReturnType(Beagle::GP::Context& ioContext) const
 {
-#ifdef BEAGLE_HAVE_RTTI
-  return typeid(T).name();
-#else  // BEAGLE_HAVE_RTTI
-  throw Beagle_UndefinedMethodInternalExceptionM("getReturnType","GP::DivideT");
-  return "";
-#endif // BEAGLE_HAVE_RTTI
+  Beagle_StackTraceBeginM();
+  return &typeid(T);
+  Beagle_StackTraceEndM("const std::type_info* GP::DivideT<T>::getReturnType(GP::Context& ioContext) const");
 }
+
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!
  *  \brief Execute the characteristic operation of the division primitive.
  *  \param outResult Result of the division.
  *  \param ioContext Evolutionary context.
- *  \warning operator/ must be properly defined for the type T, the type of data added.
- *    Type of data must also be automatically castable to the double type.
+ *  \warning operator/= and operator< must be properly defined for the type T, the type of data added.
+ *    Type of data must be compatible with real value comparisions.
  *    The DivideT primitive give as result 1 when the denominator is below 0.001.
  */
 template <class T>
 void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   T& lResult = castObjectT<T&>(outResult);
   T lArg2;
   get1stArgument(lResult, ioContext);
   get2ndArgument(lArg2, ioContext);
-  if(std::fabs(lArg2) > 0.001) lResult = lResult / lArg2;
-  else lResult = 1.;
+  if((lArg2 < T(0.001)) && (T(-0.001) < lArg2)) lResult = T(1.0);
+  else lResult /= lArg2;
+  Beagle_StackTraceEndM("void GP::DivideT<T>::execute(GP::Datum& outResult, GP::Context& ioContext)");
 }
 
 

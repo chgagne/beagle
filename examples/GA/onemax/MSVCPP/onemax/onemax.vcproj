@@ -19,7 +19,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
+				AdditionalIncludeDirectories="..\..\..\..\..\PACC;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_CONSOLE"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
@@ -30,15 +30,16 @@
 				PrecompiledHeaderThrough="beagle/GA.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="4"/>
+				DebugInformationFormat="3"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle-GA.lib beagle.lib"
+				AdditionalDependencies="beagle-GA.lib beagle.lib pacc-math.lib pacc-xml.lib pacc-util.lib"
 				OutputFile="..\..\onemax\onemax.exe"
 				LinkIncremental="2"
-				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Debug;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Debug&quot;"
+				AdditionalLibraryDirectories="&quot;..\..\..\..\..\MSVCPP\pacc-util\Debug&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-xml\Debug&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-math\Debug&quot;;..\..\..\..\..\MSVCPP\beagle\Debug;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Debug&quot;"
 				GenerateDebugInformation="TRUE"
 				ProgramDatabaseFile="$(OutDir)/onemax.pdb"
 				SubSystem="1"
@@ -73,28 +74,29 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="1"
-				OmitFramePointers="TRUE"
-				AdditionalIncludeDirectories="..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
+				InlineFunctionExpansion="2"
+				OmitFramePointers="FALSE"
+				AdditionalIncludeDirectories="..\..\..\..\..\PACC;..\..\..\..\..\beagle\include;..\..\..\..\..\beagle\GA\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE;BEAGLE_NDEBUG"
-				StringPooling="TRUE"
+				StringPooling="FALSE"
 				RuntimeLibrary="0"
-				EnableFunctionLevelLinking="TRUE"
+				EnableFunctionLevelLinking="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="2"
 				PrecompiledHeaderThrough="beagle/GA.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="3"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle-GA.lib beagle.lib"
+				AdditionalDependencies="beagle-GA.lib beagle.lib pacc-math.lib pacc-xml.lib pacc-util.lib"
 				OutputFile="..\..\onemax\onemax.exe"
 				LinkIncremental="1"
-				AdditionalLibraryDirectories="..\..\..\..\..\MSVCPP\beagle\Release;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Release&quot;"
+				AdditionalLibraryDirectories="&quot;..\..\..\..\..\MSVCPP\pacc-util\Release&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-xml\Release&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-math\Release&quot;;..\..\..\..\..\MSVCPP\beagle\Release;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Release&quot;"
 				GenerateDebugInformation="TRUE"
 				SubSystem="1"
 				OptimizeReferences="2"

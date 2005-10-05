@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,9 +28,9 @@
  *  \file   CoSymEvalOp.hpp
  *  \brief  Declaration of the class CoSymEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.9 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.14 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 /*!
@@ -76,10 +76,8 @@
 #ifndef CoSymEvalOp_hpp
 #define CoSymEvalOp_hpp
 
-#include <vector>
-#include "beagle/GA.hpp"
-#include "beagle/GP.hpp"
 #include "beagle/Coev.hpp"
+#include <vector>
 
 /*!
  *  \class CoSymEvalOp CoSymEvalOp.hpp "CoSymEvalOp.hpp"
@@ -101,12 +99,13 @@ public:
   typedef Beagle::ContainerT<CoSymEvalOp,Beagle::Coev::GPEvaluationOp::Bag>
           Bag;
 
-  explicit CoSymEvalOp(std::string inName="CoSymEvalOp");
+  explicit CoSymEvalOp(Beagle::string inName="CoSymEvalOp");
 
-  virtual void evaluateSets(std::vector<Beagle::Coev::EvaluationOp::EvalSet>& ioSets);
+  virtual void evaluateSets(Beagle::Coev::GPEvaluationOp::EvalSetVector& ioSets);
   virtual void makeSets(Beagle::Individual::Bag& ioIndivBag, Beagle::Context::Handle ioContext) =0;
 
 protected:
+
   double evaluateRMS(Beagle::GA::FloatVector& inTrainSet,
                      Beagle::GP::Individual& inExpression,
                      Beagle::GP::Context& ioContext) const;

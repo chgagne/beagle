@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::InitHalfConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/04 16:58:22 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_InitHalfConstrainedOp_hpp
@@ -60,7 +60,7 @@ namespace GP {
  *  \ingroup GPOp
  *  \ingroup GPPop
  */
-class InitHalfConstrainedOp : public InitializationOp {
+class InitHalfConstrainedOp : public GP::InitializationOp {
 
 public:
 
@@ -74,14 +74,18 @@ public:
   typedef ContainerT<InitHalfConstrainedOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitHalfConstrainedOp(std::string inReproProbaName="ec.repro.prob",
-                                 std::string inName="GP-InitHalfConstrainedOp");
+  explicit InitHalfConstrainedOp(string inReproProbaName="ec.repro.prob",
+                                 string inName="GP-InitHalfConstrainedOp");
   virtual ~InitHalfConstrainedOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
-  virtual void initIndividual(Beagle::Individual& outIndividual, Beagle::Context& ioContext);
+  virtual unsigned int initTree(GP::Tree &outTree, 
+                                unsigned int inMinDepth,
+                                unsigned int inMaxDepth,
+                                GP::Context &ioContext) const;
 
 protected:
+
   InitFullConstrainedOp mInitFullOp;  //!< Full initialization operator.
   InitGrowConstrainedOp mInitGrowOp;  //!< Grow initialization operator.
 

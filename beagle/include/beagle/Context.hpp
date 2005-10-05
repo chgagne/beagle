@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Context_hpp
@@ -49,6 +49,7 @@
 #include "beagle/Vivarium.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Evolver.hpp"
+#include "beagle/RunTimeException.hpp"
 
 namespace Beagle {
 
@@ -81,7 +82,9 @@ public:
    */
   inline bool getContinueFlag() const
   {
+    Beagle_StackTraceBeginM();
     return mContinueFlag;
+    Beagle_StackTraceEndM("bool Context::getContinueFlag() const");
   }
 
   /*!
@@ -90,7 +93,14 @@ public:
    */
   inline const Deme& getDeme() const
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mDemeHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a deme. ")+
+      string("Consider Beagle::Context::setDemeHandle() and setDemeIndex()."));
+#endif // BEAGLE_NDEBUG
     return *mDemeHandle;
+    Beagle_StackTraceEndM("const Deme& Context::getDeme() const");
   }
 
   /*!
@@ -99,7 +109,14 @@ public:
    */
   inline Deme& getDeme()
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mDemeHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a deme. ")+
+      string("Consider Beagle::Context::setDemeHandle() and setDemeIndex()."));
+#endif // BEAGLE_NDEBUG
     return *mDemeHandle;
+    Beagle_StackTraceEndM("Deme& Context::getDeme()");
   }
 
   /*!
@@ -108,7 +125,9 @@ public:
    */
   inline Deme::Handle getDemeHandle()
   {
+    Beagle_StackTraceBeginM();
     return mDemeHandle;
+    Beagle_StackTraceEndM("Deme::Handle Context::getDemeHandle()");
   }
 
   /*!
@@ -117,7 +136,9 @@ public:
    */
   inline unsigned int getDemeIndex() const
   {
+    Beagle_StackTraceBeginM();
     return mDemeIndex;
+    Beagle_StackTraceEndM("unsigned int Context::getDemeIndex() const");
   }
 
   /*!
@@ -126,7 +147,14 @@ public:
    */
   inline const Evolver& getEvolver() const
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mEvolverHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to an evolver. ")+
+      string("Consider Beagle::Context::setEvolverHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mEvolverHandle;
+    Beagle_StackTraceEndM("const Evolver& Context::getEvolver() const");
   }
 
   /*!
@@ -135,7 +163,14 @@ public:
    */
   inline Evolver& getEvolver()
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mEvolverHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to an evolver. ")+
+      string("Consider Beagle::Context::setEvolverHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mEvolverHandle;
+    Beagle_StackTraceEndM("Evolver& Context::getEvolver()");
   }
 
   /*!
@@ -144,16 +179,25 @@ public:
    */
   inline Evolver::Handle getEvolverHandle()
   {
+    Beagle_StackTraceBeginM();
     return mEvolverHandle;
+    Beagle_StackTraceEndM("Evolver::Handle Context::getEvolverHandle()");
   }
-  
+
   /*!
    *  \brief Return a constant reference to the actual individual.
    *  \return Actual individual constant reference.
    */
   inline const Individual& getIndividual() const
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mIndividualHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to an individual. ")+
+      string("Consider Beagle::Context::setIndividualHandle() and setIndividualIndex()."));
+#endif // BEAGLE_NDEBUG
     return *mIndividualHandle;
+    Beagle_StackTraceEndM("const Individual& Context::getIndividual() const");
   }
 
   /*!
@@ -162,7 +206,14 @@ public:
    */
   inline Individual& getIndividual()
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mIndividualHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to an individual. ")+
+      string("Consider Beagle::Context::setIndividualHandle() and setIndividualIndex()."));
+#endif // BEAGLE_NDEBUG
     return *mIndividualHandle;
+    Beagle_StackTraceEndM("Individual& Context::getIndividual()");
   }
 
   /*!
@@ -171,7 +222,9 @@ public:
    */
   inline Individual::Handle getIndividualHandle()
   {
+    Beagle_StackTraceBeginM();
     return mIndividualHandle;
+    Beagle_StackTraceEndM("Individual::Handle Context::getIndividualHandle()");
   }
 
   /*!
@@ -180,7 +233,9 @@ public:
    */
   inline unsigned int getIndividualIndex() const
   {
+    Beagle_StackTraceBeginM();
     return mIndividualIndex;
+    Beagle_StackTraceEndM("unsigned int Context::getIndividualIndex() const");
   }
 
   /*!
@@ -189,7 +244,14 @@ public:
    */
   inline const Genotype& getGenotype() const
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mGenotypeHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a genotype. ")+
+      string("Consider Beagle::Context::setGenotypeHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mGenotypeHandle;
+    Beagle_StackTraceEndM("const Genotype& Context::getGenotype() const");
   }
 
   /*!
@@ -198,7 +260,14 @@ public:
    */
   inline Genotype& getGenotype()
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mGenotypeHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a genotype. ")+
+      string("Consider Beagle::Context::setGenotypeHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mGenotypeHandle;
+    Beagle_StackTraceEndM("Genotype& Context::getGenotype()");
   }
 
   /*!
@@ -207,7 +276,9 @@ public:
    */
   inline Genotype::Handle getGenotypeHandle()
   {
+    Beagle_StackTraceBeginM();
     return mGenotypeHandle;
+    Beagle_StackTraceEndM("Genotype::Handle Context::getGenotypeHandle()");
   }
 
   /*!
@@ -216,7 +287,9 @@ public:
    */
   inline unsigned int getGenotypeIndex() const
   {
+    Beagle_StackTraceBeginM();
     return mGenotypeIndex;
+    Beagle_StackTraceEndM("unsigned int Context::getGenotypeIndex() const");
   }
 
   /*!
@@ -225,7 +298,9 @@ public:
    */
   inline unsigned int getGeneration() const
   {
+    Beagle_StackTraceBeginM();
     return mGeneration;
+    Beagle_StackTraceEndM("unsigned int Context::getGeneration() const");
   }
 
   /*!
@@ -233,7 +308,9 @@ public:
    */
   inline unsigned int getProcessedDeme() const
   {
+    Beagle_StackTraceBeginM();
     return mProcessedDeme;
+    Beagle_StackTraceEndM("unsigned int Context::getProcessedDeme() const");
   }
 
   /*!
@@ -241,7 +318,9 @@ public:
    */
   inline unsigned int getTotalProcessedDeme() const
   {
+    Beagle_StackTraceBeginM();
     return mTotalProcDeme;
+    Beagle_StackTraceEndM("unsigned int Context::getTotalProcessedDeme() const");
   }
 
   /*!
@@ -249,7 +328,9 @@ public:
    */
   inline unsigned int getProcessedVivarium() const
   {
+    Beagle_StackTraceBeginM();
     return mProcessedViva;
+    Beagle_StackTraceEndM("unsigned int Context::getProcessedVivarium() const");
   }
 
   /*!
@@ -257,16 +338,25 @@ public:
    */
   inline unsigned int getTotalProcessedVivarium() const
   {
+    Beagle_StackTraceBeginM();
     return mTotalProcViva;
+    Beagle_StackTraceEndM("unsigned int Context::getTotalProcessedVivarium() const");
   }
-                  
+
   /*!
    *  \brief Return a constant reference to the system.
    *  \return Evolution system constant reference.
    */
   inline const System& getSystem() const
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mSystemHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a system. ")+
+      string("Consider Beagle::Context::setSystemHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mSystemHandle;
+    Beagle_StackTraceEndM("const System& Context::getSystem() const");
   }
 
   /*!
@@ -274,8 +364,15 @@ public:
    *  \return Evolution system reference.
    */
   inline System& getSystem()
-  {  
+  {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mSystemHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a system. ")+
+      string("Consider Beagle::Context::setSystemHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mSystemHandle;
+    Beagle_StackTraceEndM("System& Context::getSystem()");
   }
 
   /*!
@@ -284,7 +381,9 @@ public:
    */
   inline System::Handle getSystemHandle()
   {
+    Beagle_StackTraceBeginM();
     return mSystemHandle;
+    Beagle_StackTraceEndM("System::Handle Context::getSystemHandle()");
   }
 
   /*!
@@ -293,7 +392,14 @@ public:
    */
   inline const Vivarium& getVivarium() const
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mVivariumHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a vivarium. ")+
+      string("Consider Beagle::Context::setVivariumHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mVivariumHandle;
+    Beagle_StackTraceEndM("const Vivarium& Context::getVivarium() const");
   }
 
   /*!
@@ -302,7 +408,14 @@ public:
    */
   inline Vivarium& getVivarium()
   {
+    Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+    if(mVivariumHandle == NULL) throw Beagle_RunTimeExceptionM(
+      string("The context does not have a handle to a vivarium. ")+
+      string("Consider Beagle::Context::setVivariumHandle()."));
+#endif // BEAGLE_NDEBUG
     return *mVivariumHandle;
+    Beagle_StackTraceEndM("Vivarium& Context::getVivarium()");
   }
 
   /*!
@@ -311,7 +424,9 @@ public:
    */
   inline Vivarium::Handle getVivariumHandle()
   {
+    Beagle_StackTraceBeginM();
     return mVivariumHandle;
+    Beagle_StackTraceEndM("Vivarium::Handle Context::getVivariumHandle()");
   }
 
   /*!
@@ -320,7 +435,9 @@ public:
    */
   inline void setContinueFlag(bool inContinueFlag)
   {
+    Beagle_StackTraceBeginM();
     mContinueFlag = inContinueFlag;
+    Beagle_StackTraceEndM("void Context::setContinueFlag(bool inContinueFlag)");
   }
 
   /*!
@@ -329,7 +446,9 @@ public:
    */
   inline void setDemeHandle(Deme::Handle inDemeHandle)
   {
+    Beagle_StackTraceBeginM();
     mDemeHandle = inDemeHandle;
+    Beagle_StackTraceEndM("void Context::setDemeHandle(Deme::Handle inDemeHandle)");
   }
 
   /*!
@@ -338,7 +457,9 @@ public:
    */
   inline void setDemeIndex(unsigned int inDemeIndex)
   {
+    Beagle_StackTraceBeginM();
     mDemeIndex = inDemeIndex;
+    Beagle_StackTraceEndM("void Context::setDemeIndex(unsigned int inDemeIndex)");
   }
 
   /*!
@@ -347,16 +468,20 @@ public:
    */
   inline void setEvolverHandle(Evolver::Handle inEvolverHandle)
   {
+    Beagle_StackTraceBeginM();
     mEvolverHandle = inEvolverHandle;
+    Beagle_StackTraceEndM("void Context::setEvolverHandle(Evolver::Handle inEvolverHandle)");
   }
-  
+
   /*!
    *  \brief Set an handle to the actual individual.
    *  \param inIndividualHandle Actual individual handle.
    */
   inline void setIndividualHandle(Individual::Handle inIndividualHandle)
   {
+    Beagle_StackTraceBeginM();
     mIndividualHandle = inIndividualHandle;
+    Beagle_StackTraceEndM("void Context::setIndividualHandle(Individual::Handle inIndividualHandle)");
   }
 
   /*!
@@ -365,7 +490,9 @@ public:
    */
   inline void setIndividualIndex(unsigned int inIndividualIndex)
   {
+    Beagle_StackTraceBeginM();
     mIndividualIndex = inIndividualIndex;
+    Beagle_StackTraceEndM("void Context::setIndividualIndex(unsigned int inIndividualIndex)");
   }
 
   /*!
@@ -374,7 +501,9 @@ public:
    */
   inline void setGenotypeHandle(Genotype::Handle inGenotypeHandle)
   {
+    Beagle_StackTraceBeginM();
     mGenotypeHandle = inGenotypeHandle;
+    Beagle_StackTraceEndM("void Context::setGenotypeHandle(Genotype::Handle inGenotypeHandle)");
   }
 
   /*!
@@ -383,7 +512,9 @@ public:
    */
   inline void setGenotypeIndex(unsigned int inGenotypeIndex)
   {
+    Beagle_StackTraceBeginM();
     mGenotypeIndex = inGenotypeIndex;
+    Beagle_StackTraceEndM("void Context::setGenotypeIndex(unsigned int inGenotypeIndex)");
   }
 
   /*!
@@ -392,7 +523,9 @@ public:
    */
   inline void setGeneration(unsigned int inGeneration)
   {
+    Beagle_StackTraceBeginM();
     mGeneration = inGeneration;
+    Beagle_StackTraceEndM("void Context::setGeneration(unsigned int inGeneration)");
   }
 
   /*!
@@ -401,7 +534,9 @@ public:
    */
   inline void setProcessedDeme(unsigned int inProcessedDeme)
   {
+    Beagle_StackTraceBeginM();
     mProcessedDeme = inProcessedDeme;
+    Beagle_StackTraceEndM("void Context::setProcessedDeme(unsigned int inProcessedDeme)");
   }
 
   /*!
@@ -410,7 +545,9 @@ public:
    */
   inline void setTotalProcessedDeme(unsigned int inTotalProcDeme)
   {
+    Beagle_StackTraceBeginM();
     mTotalProcDeme = inTotalProcDeme;
+    Beagle_StackTraceEndM("void Context::setTotalProcessedDeme(unsigned int inTotalProcDeme)");
   }
 
 
@@ -420,7 +557,9 @@ public:
    */
   inline void setProcessedVivarium(unsigned int inProcessedViva)
   {
+    Beagle_StackTraceBeginM();
     mProcessedViva = inProcessedViva;
+    Beagle_StackTraceEndM("void Context::setProcessedVivarium(unsigned int inProcessedViva)");
   }
 
   /*!
@@ -429,16 +568,20 @@ public:
    */
   inline void setTotalProcessedVivarium(unsigned int inTotalProcViva)
   {
+    Beagle_StackTraceBeginM();
     mTotalProcViva = inTotalProcViva;
+    Beagle_StackTraceEndM("void Context::setTotalProcessedVivarium(unsigned int inTotalProcViva)");
   }
-      
+
   /*!
    *  \brief Set the system handle.
    *  \param inSystemHandle Handle to the system.
    */
   inline void setSystemHandle(System::Handle inSystemHandle)
   {
+    Beagle_StackTraceBeginM();
     mSystemHandle = inSystemHandle;
+    Beagle_StackTraceEndM("void Context::setSystemHandle(System::Handle inSystemHandle)");
   }
 
   /*!
@@ -447,7 +590,9 @@ public:
    */
   inline void setVivariumHandle(Vivarium::Handle inVivariumHandle)
   {
+    Beagle_StackTraceBeginM();
     mVivariumHandle = inVivariumHandle;
+    Beagle_StackTraceEndM("void Context::setVivariumHandle(Vivarium::Handle inVivariumHandle)");
   }
 
 protected:
@@ -466,7 +611,7 @@ protected:
   unsigned int       mProcessedViva;      //!< # of indiv. processed by vivarium during actual gen.
   unsigned int       mTotalProcViva;      //!< Total # of indiv. processed by the vivarium.
   bool               mContinueFlag;       //!< Flag set if the evolution must continue.
-  
+
 };
 
 }

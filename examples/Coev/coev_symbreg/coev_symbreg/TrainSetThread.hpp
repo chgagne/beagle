@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,20 +28,17 @@
  *  \file   TrainSetThread.hpp
  *  \brief  Definition of the type TrainSetThread.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #ifndef TrainSetThread_hpp
 #define TrainSetThread_hpp
 
-#include <vector>
-
-#include "Threading/Threading.hpp"
-#include "beagle/GA.hpp"
-#include "beagle/GP.hpp"
 #include "beagle/Coev.hpp"
+#include "Threading.hpp"
+#include <vector>
 
 
 /*!
@@ -49,17 +46,18 @@
  *  \brief Thread class for the training set population.
  *  \ingroup TrainSet
  */
-class TrainSetThread : public Threading::Thread {
-  
-public: 
-  TrainSetThread(std::string inConfigFilename="trainset-thread.conf");
+class TrainSetThread : public PACC::Threading::Thread {
+
+public:
+
+  TrainSetThread(Beagle::string inConfigFilename="trainset-thread.conf");
   ~TrainSetThread();
 
 protected:
   virtual void main();
 
-  std::string mConfigFilename;   //!< Configuration filename
-  
+  Beagle::string mConfigFilename;   //!< Configuration filename
+
 };
 
 #endif // TrainSetThread_hpp

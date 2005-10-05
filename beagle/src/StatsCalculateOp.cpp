@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/07/12 15:55:34 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -46,7 +46,7 @@ using namespace Beagle;
  *  \brief Construct a calculate stats operator.
  *  \param inName Name of the operator.
  */
-StatsCalculateOp::StatsCalculateOp(std::string inName) :
+StatsCalculateOp::StatsCalculateOp(Beagle::string inName) :
   Operator(inName),
   mPopSize(NULL),
   mNbDemesCalculated(0),
@@ -64,9 +64,10 @@ void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
                                               Vivarium& ioVivarium,
                                               Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   outStats.clear();
   outStats.clearItems();
-  
+
   unsigned int lPopSize = 0;
   unsigned int lProcessed = 0;
   unsigned int lTotalProcessed = 0;
@@ -82,16 +83,16 @@ void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
   outStats.setGenerationValues("vivarium", ioContext.getGeneration(), lPopSize, true);
   outStats.addItem("processed", lProcessed);
   outStats.addItem("total-processed", lTotalProcessed);
-  
+
   if(ioVivarium.size() == 0) return;
-  
+
   outStats.resize(ioVivarium[0]->getStats()->size());
   for(unsigned int i=0; i<outStats.size(); ++i) {
     double lSumXi     = 0.0;
     double lSumXiPow2 = 0.0;
     double lMax       = (*ioVivarium[0]->getStats())[i].mMax;
     double lMin       = (*ioVivarium[0]->getStats())[i].mMin;
-    
+
     for(unsigned int j=0; j<ioVivarium.size(); ++j) {
       Beagle_AssertM(outStats.size() == ioVivarium[j]->getStats()->size());
       const Measure& lMeasure  = (*ioVivarium[j]->getStats())[i];
@@ -131,32 +132,35 @@ void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
       outStats[i].mMin = lMin;
     }
   }
+  Beagle_StackTraceEndM("void StatsCalculateOp::calculateStatsVivarium(Stats& outStats, Vivarium& ioVivarium, Context& ioContext) const");
 }
 
-                                      
+
 /*!
  *  \brief Initialize the calculate statistics operator.
  *  \param ioSystem Reference to the system to use for the initialization.
  */
 void StatsCalculateOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+    mPopSize = castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
-    mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
-    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
-    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    mPopSize = new UIntArray(1,100);
+    string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an UIntArray is S1,S2,...,Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the UIntArray is the number of demes present in the ";
     lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
     lLongDescrip += "deme.";
     Register::Description lDescription(
       "Vivarium and demes sizes",
-      "IntegerVector",
+      "UIntArray",
       "100",
       lLongDescrip
     );
     ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
+  Beagle_StackTraceEndM("void StatsCalculateOp::initialize(System& ioSystem)");
 }
 
 
@@ -167,10 +171,11 @@ void StatsCalculateOp::initialize(System& ioSystem)
  */
 void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "stats", "Beagle::StatsCalculateOp",
-    std::string("Calculating stats for the ")+
+    string("Calculating stats for the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
@@ -178,7 +183,7 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
     mGenerationCalculated = ioContext.getGeneration();
     mNbDemesCalculated = 0;
   }
-  
+
   if(ioDeme.getStats()->isValid() == false) {
     calculateStatsDeme(*ioDeme.getStats(), ioDeme, ioContext);
     ioDeme.getStats()->setValid();
@@ -207,5 +212,6 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
       *ioContext.getVivarium().getStats()
     );
   }
+  Beagle_StackTraceEndM("void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 

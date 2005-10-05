@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the co-evolution specific classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/28 18:02:51 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/09/09 13:15:38 $
  */
 
 /*!
@@ -75,10 +75,12 @@
 // Beagle generic components
 
 #include "beagle/Beagle.hpp"
+#include "beagle/GA.hpp"
+#include "beagle/GP.hpp"
 
 // Mutli-threading classes
 
-#include "Threading/Threading.hpp"
+#include "Threading.hpp"
 
 // Co-evolution classes
 

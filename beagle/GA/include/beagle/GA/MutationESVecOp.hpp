@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_GA_MutationESVecOp_hpp
@@ -78,21 +78,23 @@ public:
   typedef ContainerT<MutationESVecOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationESVecOp(std::string inMutationPbName="es.mut.prob",
-                           std::string inMinStrategyName="es.mut.minstrategy",
-                           std::string inName="GA-MutationESVecOp");
+  explicit MutationESVecOp(string inMutationPbName="es.mut.prob",
+                           string inMinStrategyName="es.mut.minstrategy",
+                           string inName="GA-MutationESVecOp");
   virtual ~MutationESVecOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 
-  Vector::Handle  mMaxValue;           //!< Maximum of ES vector values.
-  Vector::Handle  mMinValue;           //!< Minimum of ES vector values.
-  Double::Handle  mMinStrategy;        //!< Minimun strategy parameter value.
-  std::string     mMinStrategyName;    //!< Minimum strategy parameter parameter name.
-  
+  DoubleArray::Handle  mMaxValue;           //!< Maximum of ES vector values.
+  DoubleArray::Handle  mMinValue;           //!< Minimum of ES vector values.
+  Double::Handle       mMinStrategy;        //!< Minimun strategy parameter value.
+  string               mMinStrategyName;    //!< Minimum strategy parameter parameter name.
+
 };
 
 }

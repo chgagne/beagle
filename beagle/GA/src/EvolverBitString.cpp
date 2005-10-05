@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::EvolverBitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2004/10/25 20:45:32 $
+ *  $Revision: 1.14 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GA.hpp"
@@ -46,11 +46,13 @@ using namespace Beagle;
  */
 GA::EvolverBitString::EvolverBitString(unsigned int inInitSize)
 {
+  Beagle_StackTraceBeginM();
   addOperator(new GA::InitBitStrOp(inInitSize));
   addOperator(new GA::CrossoverOnePointBitStrOp);
   addOperator(new GA::CrossoverTwoPointsBitStrOp);
   addOperator(new GA::CrossoverUniformBitStrOp);
   addOperator(new GA::MutationFlipBitStrOp);
+  Beagle_StackTraceEndM("GA::EvolverBitString::EvolverBitString(unsigned int inInitSize)");
 }
 
 
@@ -61,6 +63,7 @@ GA::EvolverBitString::EvolverBitString(unsigned int inInitSize)
  */
 GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)
 {
+  Beagle_StackTraceBeginM();
   addOperator(inEvalOp);
   addOperator(new GA::InitBitStrOp(inInitSize));
   addOperator(new GA::CrossoverOnePointBitStrOp);
@@ -87,6 +90,7 @@ GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, unsigned i
   addMainLoopOp("StatsCalcFitnessSimpleOp");
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
+  Beagle_StackTraceEndM("GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)");
 }
 
 
@@ -96,8 +100,9 @@ GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, unsigned i
  *  \deprecated Use EvolverBitString(EvaluationOp::Handle,unsigned int) constructor instead.
  *  \throw Beagle::RunTimeException If init size vector has more than one value.
  */
-GA::EvolverBitString::EvolverBitString(IntegerVector inInitSize)
+GA::EvolverBitString::EvolverBitString(UIntArray inInitSize)
 {
+  Beagle_StackTraceBeginM();
   if(inInitSize.size()==0) addOperator(new GA::InitBitStrOp(0));
   else if(inInitSize.size()==1) addOperator(new GA::InitBitStrOp(inInitSize[0]));
   else {
@@ -105,12 +110,13 @@ GA::EvolverBitString::EvolverBitString(IntegerVector inInitSize)
     lOSS << "Initialization of bit string individuals with more than one bit string ";
     lOSS << "is no more valid. You should use individuals made of one bit string, or ";
     lOSS << "define your own bit string initialization operator.";
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   addOperator(new GA::CrossoverOnePointBitStrOp);
   addOperator(new GA::CrossoverTwoPointsBitStrOp);
   addOperator(new GA::CrossoverUniformBitStrOp);
   addOperator(new GA::MutationFlipBitStrOp);
+  Beagle_StackTraceEndM("GA::EvolverBitString::EvolverBitString(UIntArray inInitSize)");
 }
 
 
@@ -121,8 +127,9 @@ GA::EvolverBitString::EvolverBitString(IntegerVector inInitSize)
  *  \deprecated Use EvolverBitString(EvaluationOp::Handle,unsigned int) constructor instead.
  *  \throw Beagle::RunTimeException If init size vector has more than one value.
  */
-GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize) 
+GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, UIntArray inInitSize)
 {
+  Beagle_StackTraceBeginM();
   addOperator(inEvalOp);
   if(inInitSize.size()==0) addOperator(new GA::InitBitStrOp(0));
   else if(inInitSize.size()==1) addOperator(new GA::InitBitStrOp(inInitSize[0]));
@@ -131,7 +138,7 @@ GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVec
     lOSS << "Initialization of bit string individuals with more than one bit string ";
     lOSS << "is no more valid. You should use individuals made of one bit string, or ";
     lOSS << "define your own bit string initialization operator.";
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   addOperator(new GA::CrossoverOnePointBitStrOp);
   addOperator(new GA::CrossoverTwoPointsBitStrOp);
@@ -157,5 +164,6 @@ GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, IntegerVec
   addMainLoopOp("StatsCalcFitnessSimpleOp");
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
+  Beagle_StackTraceEndM("GA::EvolverBitString::EvolverBitString(EvaluationOp::Handle inEvalOp, UIntArray inInitSize)");
 }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,19 +28,18 @@
  *  \file   TrainSetEvalOp.hpp
  *  \brief  Declaration of the class TrainSetEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #ifndef TrainSetEvalOp_hpp
 #define TrainSetEvalOp_hpp
 
-#include <vector>
-#include "beagle/GP.hpp"
-#include "beagle/GA.hpp"
 #include "beagle/Coev.hpp"
 #include "CoSymEvalOp.hpp"
+#include <vector>
+
 
 class TrainSetEvalOp : public CoSymEvalOp {
 
@@ -56,14 +55,15 @@ public:
   typedef Beagle::ContainerT<TrainSetEvalOp,CoSymEvalOp::Bag>
           Bag;
 
-  explicit TrainSetEvalOp(std::string inName="TrainSetEvalOp");
+  explicit TrainSetEvalOp();
 
   virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
                         Beagle::Context::Handle ioContext);
 
 protected:
+
   Beagle::Individual::Handle mLastGenBestIndividual;   //!< Copy of last gen. best individual.
-                        
+
 };
 
 #endif // TrainSetEvalOp_hpp

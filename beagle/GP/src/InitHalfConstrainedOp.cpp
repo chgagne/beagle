@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitHalfConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/07/04 21:45:31 $
+ *  $Revision: 1.14 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,9 +45,9 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GP::InitHalfConstrainedOp::InitHalfConstrainedOp(std::string inReproProbaName,
-                                                 std::string inName) :
-  Beagle::InitializationOp(inReproProbaName, inName),
+GP::InitHalfConstrainedOp::InitHalfConstrainedOp(Beagle::string inReproProbaName,
+                                                 Beagle::string inName) :
+  Beagle::GP::InitializationOp(inReproProbaName, inName),
   mInitFullOp(inReproProbaName),
   mInitGrowOp(inReproProbaName)
 { }
@@ -59,22 +59,29 @@ GP::InitHalfConstrainedOp::InitHalfConstrainedOp(std::string inReproProbaName,
  */
 void GP::InitHalfConstrainedOp::initialize(Beagle::System& ioSystem)
 {
-  Beagle::InitializationOp::initialize(ioSystem);
+  Beagle_StackTraceBeginM();
+  Beagle::GP::InitializationOp::initialize(ioSystem);
   mInitFullOp.initialize(ioSystem);
   mInitGrowOp.initialize(ioSystem);
+  Beagle_StackTraceEndM("void GP::InitHalfConstrainedOp::initialize(Beagle::System& ioSystem)");
 }
 
 
 /*!
- *  \brief Initialize the constrained trees of an individual using the "half-and-half" approach.
- *  \param outIndividual Individual to initialize.
+ *  \brief Initialize a tree.
+ *  \param outTree Tree to initialize.
+ *  \param inMinDepth Minimum depth to make tree.
+ *  \param inMaxDepth Maximum depth to make tree.
  *  \param ioContext Evolution context.
  */
-void GP::InitHalfConstrainedOp::initIndividual(Beagle::Individual& outIndividual,
-                                               Beagle::Context& ioContext)
+unsigned int GP::InitHalfConstrainedOp::initTree(GP::Tree &outTree, 
+                                                 unsigned int inMinDepth,
+                                                 unsigned int inMaxDepth,
+                                                 GP::Context &ioContext) const
 {
+  Beagle_StackTraceBeginM();
   if(ioContext.getSystem().getRandomizer().rollUniform(0.0, 1.0) < 0.5)
-    mInitFullOp.initIndividual(outIndividual, ioContext);
-  else mInitGrowOp.initIndividual(outIndividual, ioContext);
+    return mInitFullOp.initTree(outTree, inMinDepth, inMaxDepth, ioContext);
+  return mInitGrowOp.initTree(outTree, inMinDepth, inMaxDepth, ioContext);
+  Beagle_StackTraceEndM("unsigned int GP::InitHalfConstrainedOp::initTree(GP::Tree &outTree, unsigned int inMinDepth, unsigned int inMaxDepth, GP::Context &ioContext) const");
 }
-

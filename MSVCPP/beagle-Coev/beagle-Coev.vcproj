@@ -19,7 +19,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include;..\..\beagle\GP\include;..\..\beagle\Coev\include"
+				AdditionalIncludeDirectories="..\..\PACC;..\..\beagle\include;..\..\beagle\GA\include;..\..\beagle\GP\include;..\..\beagle\Coev\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
@@ -30,7 +30,8 @@
 				PrecompiledHeaderThrough="beagle/Coev.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="4"/>
+				DebugInformationFormat="4"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -64,20 +65,21 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="1"
-				OmitFramePointers="TRUE"
-				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include;..\..\beagle\GP\include;..\..\beagle\Coev\include"
+				InlineFunctionExpansion="2"
+				OmitFramePointers="FALSE"
+				AdditionalIncludeDirectories="..\..\PACC;..\..\beagle\include;..\..\beagle\GA\include;..\..\beagle\GP\include;..\..\beagle\Coev\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
-				StringPooling="TRUE"
+				StringPooling="FALSE"
 				RuntimeLibrary="0"
-				EnableFunctionLevelLinking="TRUE"
+				EnableFunctionLevelLinking="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="2"
 				PrecompiledHeaderThrough="beagle/Coev.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="3"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool

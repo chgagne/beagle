@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,18 +29,16 @@
  *  \brief  Definition of the type IPDThread.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
  
 #ifndef IPDThread_hpp
 #define IPDThread_hpp
 
-#include <vector>
-
-#include "Threading/Threading.hpp"
-#include "beagle/GA.hpp"
 #include "beagle/Coev.hpp"
+#include "Threading.hpp"
+#include <vector>
 
 
 /*!
@@ -48,18 +46,18 @@
  *  \brief Co-evolution thread class for the iterated prisoner's dilemma.
  *  \ingroup IPD
  */
-class IPDThread : public Threading::Thread {
-  
+class IPDThread : public PACC::Threading::Thread {
+
 public: 
-  IPDThread(std::string inConfigFilename="ipd.conf");
+  IPDThread(Beagle::string inConfigFilename="ipd.conf");
   ~IPDThread();
 
 protected:
 
   virtual void main();
 
-  std::string mConfigFilename;   //!< Configuration filename
-  
+  Beagle::string mConfigFilename;   //!< Configuration filename
+
 };
 
 #endif // IPDThread_hpp

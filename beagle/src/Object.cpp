@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Object.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/25 20:45:32 $
+ *  $Revision: 1.16 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -38,6 +38,7 @@
 #include <sstream>
 
 using namespace Beagle;
+
 
 
 /*!
@@ -63,14 +64,16 @@ Object::Object(const Object& inOriginal) :
  */
 Object::~Object()
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   if(mRefCounter != 0) {
-    std::string lMessage = "Reference counter of actual object is non-zero (value: ";
+    string lMessage = "Reference counter of actual object is non-zero (value: ";
     lMessage += int2str(mRefCounter);
     lMessage += ")";
     throw Beagle_InternalExceptionM(lMessage);
   }
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object::~Object()");
 }
 
 
@@ -81,7 +84,21 @@ Object::~Object()
  */
 Object& Object::operator=(const Object& inOriginal)
 {
+  Beagle_StackTraceBeginM();
   return *this;
+  Beagle_StackTraceEndM("Object& Object::operator=(const Object& inOriginal)");
+}
+
+
+/*!
+ *  \brief Returns the name of the object, in this case "Non-named Object".
+ */
+const Beagle::string& Object::getName() const
+{
+  Beagle_StackTraceBeginM();
+  const static string mName("Non-named Object");
+  return mName;
+  Beagle_StackTraceEndM("const string& Object::getName() const");
 }
 
 
@@ -93,8 +110,9 @@ Object& Object::operator=(const Object& inOriginal)
  */
 bool Object::isEqual(const Object& inRightObj) const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("isEqual","Object");
-  return false;
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("isEqual","Object",getName());
+  Beagle_StackTraceEndM("bool Object::isEqual(const Object& inRightObj) const");
 }
 
 
@@ -106,43 +124,54 @@ bool Object::isEqual(const Object& inRightObj) const
  */
 bool Object::isLess(const Object& inRightObj) const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("isLess","Object");
-  return false;
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("isLess","Object",getName());
+  Beagle_StackTraceEndM("bool Object::isLess(const Object& inRightObj) const");
 }
 
 
 /*!
- *  \brief Extract Object from a Beagle input stream.
- *  \param inNode XML node to read the object from.
+ *  \brief Extract Object from a XML tree.
+ *  \param inIter XML iterator to read the object from.
  *  \throw Beagle::InternalException If the method is not overdefined in a subclass.
  */
-void Object::read(PointerT<XMLNode,Object::Handle>& inNode)
+void Object::read(PACC::XML::ConstIterator inIter)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","Object");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read", "Object", getName());
+  Beagle_StackTraceEndM("void Object::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
  *  \brief Transform an Object into a linear string (using write method).
+ *  \param inIndent Whether serialized output should be indented.
+ *  \param inIndentWidth Number of spaces for each indent. Supplying a value of zero
+ *         will produce the data without indentation and without any newlines.
  *  \return String representing the Object.
  */
-std::string Object::serialize() const
+Beagle::string Object::serialize(bool inIndent, unsigned int inIndentWidth) const
 {
+  Beagle_StackTraceBeginM();
   std::ostringstream lOSS;
-  XMLStreamer lStreamer(lOSS, 0);
-  write(lStreamer);
-  return lOSS.str();
+  PACC::XML::Streamer lStreamer(lOSS, inIndentWidth);
+  write(lStreamer, inIndent);
+  return lOSS.str().c_str();
+  Beagle_StackTraceEndM("string Object::serialize(bool inIndent, unsigned int inIndentWidth) const");
 }
 
 
 /*!
- *  \brief Insert an Object into a Beagle output stream.
+ *  \brief Insert an Object into a XML streamer.
  *  \param ioStreamer XML streamer to write the object into.
+ *  \param inIndent Whether XML output should be indented.
  *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
-void Object::write(XMLStreamer& ioStreamer) const
+void Object::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("write","Object");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("write", "Object", getName());
+  Beagle_StackTraceEndM("void Object::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

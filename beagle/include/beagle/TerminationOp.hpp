@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_TerminationOp_hpp
@@ -44,7 +44,6 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
 #include "beagle/Operator.hpp"
-#include "beagle/IntegerVector.hpp"
 
 
 namespace Beagle {
@@ -73,7 +72,7 @@ public:
   typedef ContainerT<TerminationOp,Operator::Bag>
           Bag;
 
-  explicit TerminationOp(std::string inName="TerminationOp");
+  explicit TerminationOp(string inName="TerminationOp");
   virtual ~TerminationOp() { }
 
   /*!

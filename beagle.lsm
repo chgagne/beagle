@@ -1,13 +1,13 @@
 Begin3
 Title:          Open BEAGLE
-Version:        2.2.0
-Entered-date:   October 28, 2004
+Version:        3.0.0
+Entered-date:   October 04, 2005
 Description:    C++ Evolutionary Computation Framework.
 Keywords:       Evolutionary computation, genetic algorithms,
                 genetic programming, evolution strategy
-Author:         Christian Gagne <cgagne@gel.ulaval.ca>
+Author:         Christian Gagne <cgagne@gmail.com>
                 Marc Parizeau <parizeau@gel.ulaval.ca>
-Maintained-by:  Christian Gagne <cgagne@gel.ulaval.ca> 
+Maintained-by:  Christian Gagne <cgagne@gmail.com>
 Primary-site:   http://beagle.gel.ulaval.ca
 Home-page:      http://beagle.gel.ulaval.ca
 Original-site:  http://beagle.gel.ulaval.ca

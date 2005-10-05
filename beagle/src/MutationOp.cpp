@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -43,8 +43,8 @@ using namespace Beagle;
  *  \param inMutationPbName Mutation probability parameter name used in register.
  *  \param inName Name of the mutation operator.
  */
-MutationOp::MutationOp(std::string inMutationPbName,
-                       std::string inName) :
+MutationOp::MutationOp(Beagle::string inMutationPbName,
+                       Beagle::string inName) :
   BreederOp(inName),
   mMutationPbName(inMutationPbName)
 { }
@@ -61,19 +61,21 @@ Individual::Handle MutationOp::breed(Individual::Bag& inBreedingPool,
                                      BreederNode::Handle inChild,
                                      Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(inChild);
   Beagle_NonNullPointerAssertM(inChild->getBreederOp());
   Individual::Handle lIndiv =
     inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
-  
+
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::MutationOp",
-    std::string("Mutating the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+" individual"
+    string("Mutating the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+" individual"
   );
   bool lMutated = mutate(*lIndiv, ioContext);
   if(lMutated && (lIndiv->getFitness() != NULL)) lIndiv->getFitness()->setInvalid();
   return lIndiv;
+  Beagle_StackTraceEndM("Individual::Handle MutationOp::breed(Individual::Bag& inBreedingPool, BreederNode::Handle inChild, Context& ioContext)");
 }
 
 
@@ -83,7 +85,9 @@ Individual::Handle MutationOp::breed(Individual::Bag& inBreedingPool,
  */
 float MutationOp::getBreedingProba(BreederNode::Handle inChild)
 {
+  Beagle_StackTraceBeginM();
   return mMutationProba->getWrappedValue();
+  Beagle_StackTraceEndM("float MutationOp::getBreedingProba(BreederNode::Handle inChild)");
 }
 
 
@@ -93,8 +97,9 @@ float MutationOp::getBreedingProba(BreederNode::Handle inChild)
  */
 void MutationOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   BreederOp::initialize(ioSystem);
-  
+
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
     mMutationProba =
       castHandleT<Float>(ioSystem.getRegister().getEntry(mMutationPbName));
@@ -108,6 +113,7 @@ void MutationOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lDescription);
   }
+  Beagle_StackTraceEndM("void MutationOp::initialize(System& ioSystem)");
 }
 
 
@@ -118,18 +124,19 @@ void MutationOp::initialize(System& ioSystem)
  */
 void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::MutationOp",
-    std::string("Mutating individuals of the ")+
+    string("Mutating individuals of the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::MutationOp",
-    std::string("Mutating individuals with probability ")+
+    string("Mutating individuals with probability ")+
     dbl2str(mMutationProba->getWrappedValue())
   );
 
@@ -140,7 +147,7 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogVerboseM(
         ioContext.getSystem().getLogger(),
         "mutation", "Beagle::MutationOp",
-        std::string("Mutating the ")+uint2ordinal(i+1)+" individual"
+        string("Mutating the ")+uint2ordinal(i+1)+" individual"
       );
       bool lMutated = mutate(*ioDeme[i], ioContext);
       if(lMutated && (ioDeme[i]->getFitness() != NULL))
@@ -149,32 +156,38 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
   }
   ioContext.setIndividualIndex(lOldIndividualIndex);
   ioContext.setIndividualHandle(lOldIndividualHandle);
+  Beagle_StackTraceEndM("void MutationOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Read a mutation operator from XML tree.
- *  \param inNode XML node to use to read crossover operator.
+ *  \param inIter XML iterator to use to read crossover operator.
  *  \param inOpMap Operator map to use to read crossover operator.
  */
-void MutationOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void MutationOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string mMutationPbReadName = inNode->getTagAttribute("mutationpb");
+  string mMutationPbReadName = inIter->getAttribute("mutationpb").c_str();
   if(mMutationPbReadName.empty() == false) mMutationPbName = mMutationPbReadName;
+  Beagle_StackTraceEndM("void MutationOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write mutation operator content into XML streamer.
  *  \param ioStreamer XML streamer to write mutation operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void MutationOp::writeContent(XMLStreamer& ioStreamer) const
+void MutationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
+  Beagle_StackTraceBeginM();
   ioStreamer.insertAttribute("mutationpb", mMutationPbName);
+  Beagle_StackTraceEndM("void MutationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

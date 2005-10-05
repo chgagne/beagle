@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,13 +29,14 @@
  *  \brief  Definition of the class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/10/26 16:54:00 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Randomizer_hpp
 #define Beagle_Randomizer_hpp
 
+#include "Util.hpp"
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
@@ -43,8 +44,8 @@
 #include "beagle/AllocatorT.hpp"
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
+#include "beagle/Component.hpp"
 #include "beagle/WrapperT.hpp"
-#include "beagle/Long.hpp"
 #include "beagle/ULong.hpp"
 
 
@@ -55,41 +56,45 @@ class System;
 
 /*!
  *  \class Randomizer beagle/Randomizer.hpp "beagle/Randomizer.hpp"
- *  \brief Abstract random number generator class.
+ *  \brief Random number generator class.
  *  \note The operator() allow compliance with the STL random number generator interface.
  *  \ingroup ECF
  *  \ingroup Sys
  */
-class Randomizer : public Object {
+class Randomizer : public Component, public PACC::Randomizer {
 
 public:
 
   //! Randomizer allocator type.
-  typedef AllocatorT<Randomizer,Object::Alloc>
+  typedef AllocatorT<Randomizer,Component::Alloc>
           Alloc;
   //! Randomizer handle type.
-  typedef PointerT<Randomizer,Object::Handle>
+  typedef PointerT<Randomizer,Component::Handle>
           Handle;
   //! Randomizer bag type.
-  typedef ContainerT<Randomizer,Object::Bag>
+  typedef ContainerT<Randomizer,Component::Bag>
           Bag;
 
-           Randomizer();
+           Randomizer(unsigned long inSeed=0);
   virtual ~Randomizer() { }
 
-  /*!
-   *  \brief Return an randomly generated integer in the range [0,inN).
-   */
-  inline unsigned long operator()(unsigned long inN)
-  {
-    return rollInteger(0, inN-1);
-  }
+  virtual void initialize(System& ioSystem);
+  virtual void postInit(System& ioSystem);
+  virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
-   *  \brief Initialize the randomizer state.
-   *  \param inState Value of the state. If 0, set to seed value (if seed 0, set to timer value).
+   *  \brief Generate a floating-point number following a Gaussian distribution.
+   *  \param inMean Mean of the Gaussain distribution.
+   *  \param inStdDev Standard-error of the Gaussian distribution.
    */
-  virtual void initRandomizer(unsigned long inState) =0;
+  inline double rollGaussian(double inMean=0.0, double inStdDev=1.0)
+  {
+    Beagle_StackTraceBeginM();
+    Beagle_AssertM(inStdDev >= 0.0);
+    return randNorm(inMean, inStdDev);
+    Beagle_StackTraceEndM("double Randomizer::rollGaussian(double inMean, double inStdDev)");
+  }
 
   /*!
    *  \brief Generate an positive integer following an uniform discrete distribution.
@@ -97,7 +102,13 @@ public:
    *  \param inUpper Upper bound of the distribution.
    *  \return Random positive integer generated in [inLower, inUpper].
    */
-  virtual unsigned long rollInteger(unsigned long inLower=0, unsigned long inUpper=ULONG_MAX) =0;
+  inline unsigned long rollInteger(unsigned long inLower=0, unsigned long inUpper=ULONG_MAX)
+  {
+    Beagle_StackTraceBeginM();
+    Beagle_AssertM(inLower <= inUpper);
+    return randInt(inUpper-inLower)+inLower;
+    Beagle_StackTraceEndM("unsigned long Randomizer::rollInteger(unsigned long inLower, unsigned long inUpper)");
+  }
 
   /*!
    *  \brief Generate a number following a uniform distribution in the interval [inLower,inUpper).
@@ -105,18 +116,19 @@ public:
    *  \param inUpper Upper bound of the uniform distribution.
    *  \return Random number generated in [inLower,inUpper).
    */
-  virtual double rollUniform(double inLower=0.0, double inUpper=1.0) =0;
-      
-  virtual void   initialize(System& ioSystem);
-  virtual void   postInit(System& ioSystem);
-          double rollGaussian(double inMu=0.0, double inSigma=1.0);
+  inline double rollUniform(double inLower=0.0, double inUpper=1.0)
+  {
+    Beagle_StackTraceBeginM();
+    Beagle_AssertM(inLower <= inUpper);
+    return (randExc() * (inUpper-inLower)) + inLower;
+    Beagle_StackTraceEndM("double Randomizer::rollUniform(double inLower, double inUpper)");
+  }
 
 protected:
 
-  ULong::Handle  mSeed;        //!< Seed of the random number generator.
-  ULong::Handle  mState;       //!< Value of the state of the random number generator.
+  ULong::Handle mRegisteredSeed;  //!< Registered seed of the random number generator.
+  unsigned long mSeed;            //!< Seed used to initialize the random number generator.
 
-  
 };
 
 }

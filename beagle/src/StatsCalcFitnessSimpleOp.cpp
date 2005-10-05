@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -46,7 +46,7 @@ using namespace Beagle;
  *  \brief Construct a calculate stats operator.
  *  \param inName Name of the operator.
  */
-StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
+StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(Beagle::string inName) :
   StatsCalculateOp(inName)
 { }
 
@@ -61,13 +61,14 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
                                                   Deme& ioDeme,
                                                   Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   outStats.clear();
   outStats.clearItems();
   outStats.addItem("processed", ioContext.getProcessedDeme());
   outStats.addItem("total-processed", ioContext.getTotalProcessedDeme());
 
   if(ioDeme.size() == 0) {
-    outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+    outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                  ioContext.getGeneration(), 0, true);
     outStats.resize(1);
     outStats.back().mId  = "fitness";
@@ -82,7 +83,7 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
     castHandleT<FitnessSimple>(ioDeme[0]->getFitness());
 
   if(ioDeme.size() == 1) {
-    outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+    outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                  ioContext.getGeneration(), 1, true);
     outStats.resize(1);
     outStats.back().mId  = "fitness";
@@ -92,12 +93,12 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
     outStats.back().mMin = lFirstIndivFitness->getValue();
     return;
   }
-    
+
   double lSum = (double)lFirstIndivFitness->getValue();
   double lPow2Sum = pow2Of<double>((double)lFirstIndivFitness->getValue());
   double lMax = lFirstIndivFitness->getValue();
   double lMin = lFirstIndivFitness->getValue();
-  
+
   for(unsigned int i=1; i<ioDeme.size(); i++) {
     const FitnessSimple::Handle lIndivFitness =
       castHandleT<FitnessSimple>(ioDeme[i]->getFitness());
@@ -111,7 +112,7 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
   double lStdError = (lPow2Sum - (pow2Of<double>(lSum)/ioDeme.size())) / (ioDeme.size()-1);
   lStdError        = sqrt(lStdError);
 
-  outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+  outStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                ioContext.getGeneration(),
                                ioDeme.size(),
                                true);
@@ -121,8 +122,7 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
   outStats.back().mStd = lStdError;
   outStats.back().mMax = lMax;
   outStats.back().mMin = lMin;
+  Beagle_StackTraceEndM("void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const");
 }
-
-                                                    
 
 

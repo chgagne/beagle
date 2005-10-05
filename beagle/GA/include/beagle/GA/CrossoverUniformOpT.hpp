@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverUniformOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_GA_CrossoverUniformOpT_hpp
@@ -70,21 +70,21 @@ public:
   typedef ContainerT<CrossoverUniformOpT<T>,CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverUniformOpT(std::string inMatingPbName="ga.cxunif.prob",
-                               std::string inDistribPbName="ga.cxunif.distribprob",
-                               std::string inName="GA-CrossoverUniformOpT");
+  explicit CrossoverUniformOpT(string inMatingPbName="ga.cxunif.prob",
+                               string inDistribPbName="ga.cxunif.distribprob",
+                               string inName="GA-CrossoverUniformOpT");
   virtual ~CrossoverUniformOpT() { }
 
   virtual void initialize(System& ioSystem);
   virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
                     Individual& ioIndiv2, Context& ioContext2);
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void writeContent(XMLStreamer& ioStreamer) const;
-                    
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
 protected:
   Float::Handle mDistribProba;      //!< Distribution probability of the uniform crossover.
-  std::string   mDistribProbaName;  //!< Name used in the register for the distribution probability.
-                                 
+  string   mDistribProbaName;  //!< Name used in the register for the distribution probability.
+
 };
 
 }
@@ -98,9 +98,9 @@ protected:
  *  \param inName Name of the operator.
  */
 template <class T>
-Beagle::GA::CrossoverUniformOpT<T>::CrossoverUniformOpT(std::string inMatingPbName,
-                                                        std::string inDistribPbName,
-                                                        std::string inName) :
+Beagle::GA::CrossoverUniformOpT<T>::CrossoverUniformOpT(string inMatingPbName,
+                                                        string inDistribPbName,
+                                                        string inName) :
   Beagle::CrossoverOp(inMatingPbName, inName),
   mDistribProbaName(inDistribPbName)
 { }
@@ -113,6 +113,7 @@ Beagle::GA::CrossoverUniformOpT<T>::CrossoverUniformOpT(std::string inMatingPbNa
 template <class T>
 void Beagle::GA::CrossoverUniformOpT<T>::initialize(Beagle::System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   CrossoverOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
@@ -140,14 +141,15 @@ void Beagle::GA::CrossoverUniformOpT<T>::initialize(Beagle::System& ioSystem)
       "Uniform crossover distribution prob.",
       "Float",
       "0.5",
-      std::string("Uniform GA crossover distribution probability of a single individual. ")+
-      std::string("Value of 0.5 means equal distribution of individuals elements during ")+
-      std::string("crossover. Value of 0.25 means that individuals are composed by 25% ")+
-      std::string("of elements of one individual, and 75% of the elements of the other mated ")+
-      std::string("individuals.")
+      string("Uniform GA crossover distribution probability of a single individual. ")+
+      string("Value of 0.5 means equal distribution of individuals elements during ")+
+      string("crossover. Value of 0.25 means that individuals are composed by 25% ")+
+      string("of elements of one individual, and 75% of the elements of the other mated ")+
+      string("individuals.")
     );
     ioSystem.getRegister().addEntry(mDistribProbaName, mDistribProba, lDescription);
   }
+  Beagle_StackTraceEndM("void GA::CrossoverUniformOpT<T>::initialize(System& ioSystem)");
 }
 
 
@@ -165,22 +167,23 @@ bool Beagle::GA::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
                                               Beagle::Individual& ioIndiv2,
                                               Beagle::Context&    ioContext2)
 {
+  Beagle_StackTraceBeginM();
   unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
   if(lNbGenotypes == 0) return false;
 
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverUniformOpT",
-    std::string("The first individual mated is (before GA uniform crossover): ")+
+    string("The first individual mated is (before GA uniform crossover): ")+
     ioIndiv1.serialize()
   );
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverUniformOpT",
-    std::string("The second individual mated is (before GA uniform crossover): ")+
+    string("The second individual mated is (before GA uniform crossover): ")+
     ioIndiv2.serialize()
   );
-    
+
   for(unsigned int i=0; i<lNbGenotypes; ++i) {
     typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[i]);
     typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[i]);
@@ -198,52 +201,59 @@ bool Beagle::GA::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverUniformOpT",
-    std::string("The first individual mated is (after GA uniform crossover): ")+
+    string("The first individual mated is (after GA uniform crossover): ")+
     ioIndiv1.serialize()
   );
   Beagle_LogDebugM(
     ioContext1.getSystem().getLogger(),
     "crossover", "Beagle::GA::CrossoverUniformOpT",
-    std::string("The second individual mated is (after GA uniform crossover): ")+
+    string("The second individual mated is (after GA uniform crossover): ")+
     ioIndiv2.serialize()
   );
-  
+
   return true;
+  Beagle_StackTraceEndM("bool GA::CrossoverUniformOpT<T>::mate(Individual& ioIndiv1, Context& ioContext1, Individual& ioIndiv2, Context& ioContext2)");
 }
 
 
 /*!
- *  \brief Read a uniform crossover operator from XML tree.
- *  \param inNode XML node to use to read crossover operator.
+ *  \brief Read a uniform crossover operator from XML iterator.
+ *  \param inIter XML iterator to use to read crossover operator.
  *  \param inOpMap Operator map to use to read crossover operator.
  */
 template <class T>
-void Beagle::GA::CrossoverUniformOpT<T>::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void Beagle::GA::CrossoverUniformOpT<T>::readWithMap(PACC::XML::ConstIterator inIter,
+                                                     OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string lMatingProbaReadName = inNode->getTagAttribute("matingpb");
+  string lMatingProbaReadName = inIter->getAttribute("matingpb").c_str();
   if(lMatingProbaReadName.empty() == false) mMatingProbaName = lMatingProbaReadName;
-  std::string lDistribProbaReadName = inNode->getTagAttribute("distrpb");
+  string lDistribProbaReadName = inIter->getAttribute("distrpb").c_str();
   if(lDistribProbaReadName.empty() == false) mDistribProbaName = lDistribProbaReadName;
   // For backward compatibility, accept ancient name "mutdistribpb"
-  std::string lDistribProbaReadNameLegacy = inNode->getTagAttribute("mutdistribpb");
+  string lDistribProbaReadNameLegacy = inIter->getAttribute("mutdistribpb").c_str();
   if(lDistribProbaReadNameLegacy.empty() == false) mDistribProbaName = lDistribProbaReadNameLegacy;
+  Beagle_StackTraceEndM("void GA::CrossoverUniformOpT<T>::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write uniform crossover operator into XML streamer.
  *  \param ioStreamer XML streamer to write crossover operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
 template <class T>
-void Beagle::GA::CrossoverUniformOpT<T>::writeContent(XMLStreamer& ioStreamer) const
+void Beagle::GA::CrossoverUniformOpT<T>::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  CrossoverOp::writeContent(ioStreamer);
+  Beagle_StackTraceBeginM();
+  CrossoverOp::writeContent(ioStreamer, inIndent);
   ioStreamer.insertAttribute("distrpb", mDistribProbaName);
+  Beagle_StackTraceEndM("void GA::CrossoverUniformOpT<T>::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

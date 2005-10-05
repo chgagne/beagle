@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -107,12 +107,12 @@ public:
   virtual ~Vivarium() { }
 
   Vivarium& operator=(const Vivarium& inOrigVivarium);
-  
+
   virtual void copyData(const Container& inOrigContainer);
-  virtual void readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void readPopulation(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void write(XMLStreamer& ioStreamer) const;
-  virtual void writePopulation(XMLStreamer& ioStreamer) const;
+  virtual void readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+  virtual void readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+  virtual void writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
    *  \brief Get the current deme Hall-of-Fame.
@@ -120,7 +120,9 @@ public:
    */
   inline const HallOfFame& getHallOfFame() const
   {
+    Beagle_StackTraceBeginM();
     return *mHallOfFame;
+    Beagle_StackTraceEndM("const HallOfFame& Vivarium::getHallOfFame() const");
   }
 
   /*!
@@ -129,7 +131,9 @@ public:
    */
   inline HallOfFame& getHallOfFame()
   {
+    Beagle_StackTraceBeginM();
     return *mHallOfFame;
+    Beagle_StackTraceEndM("HallOfFame& Vivarium::getHallOfFame()");
   }
 
   /*!
@@ -138,7 +142,9 @@ public:
    */
   inline const HallOfFame::Alloc::Handle getHallOfFameAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mHOFAlloc;
+    Beagle_StackTraceEndM("const HallOfFame::Alloc::Handle Vivarium::getHallOfFameAlloc() const");
   }
 
   /*!
@@ -147,16 +153,20 @@ public:
    */
   inline HallOfFame::Alloc::Handle getHallOfFameAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mHOFAlloc;
+    Beagle_StackTraceEndM("HallOfFame::Alloc::Handle Vivarium::getHallOfFameAlloc()");
   }
-  
+
   /*!
    *  \brief Get the vivarium evolution statistics.
    *  \return Constant handle to the vivarium evolution statistics.
    */
   inline const Stats::Handle getStats() const
   {
+    Beagle_StackTraceBeginM();
     return mStats;
+    Beagle_StackTraceEndM("const Stats::Handle Vivarium::getStats() const");
   }
 
   /*!
@@ -165,7 +175,9 @@ public:
    */
   inline Stats::Handle getStats()
   {
+    Beagle_StackTraceBeginM();
     return mStats;
+    Beagle_StackTraceEndM("Stats::Handle Vivarium::getStats()");
   }
 
   /*!
@@ -174,7 +186,9 @@ public:
    */
   inline const Stats::Alloc::Handle getStatsAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return mStatsAlloc;
+    Beagle_StackTraceEndM("const Stats::Alloc::Handle Vivarium::getStatsAlloc() const");
   }
 
   /*!
@@ -183,7 +197,9 @@ public:
    */
   inline Stats::Alloc::Handle getStatsAlloc()
   {
+    Beagle_StackTraceBeginM();
     return mStatsAlloc;
+    Beagle_StackTraceEndM("Stats::Alloc::Handle Vivarium::getStatsAlloc()");
   }
 
   /*!
@@ -192,7 +208,9 @@ public:
    */
   inline void setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)
   {
+    Beagle_StackTraceBeginM();
     mHOFAlloc = inHOFAlloc;
+    Beagle_StackTraceEndM("void Vivarium::setHallOfFameAlloc(HallOfFame::Alloc::Handle inHOFAlloc)");
   }
 
   /*!
@@ -201,16 +219,20 @@ public:
    */
   inline void setHallOfFame(HallOfFame::Handle inHallOfFame)
   {
+    Beagle_StackTraceBeginM();
     mHallOfFame = inHallOfFame;
+    Beagle_StackTraceEndM("void Vivarium::setHallOfFame(HallOfFame::Handle inHallOfFame)");
   }
-  
+
   /*!
    *  \brief Set the statistics allocator.
    *  \param inStatsAlloc Statistics allocator.
    */
   inline void setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)
   {
+    Beagle_StackTraceBeginM();
     mStatsAlloc = inStatsAlloc;
+    Beagle_StackTraceEndM("void Vivarium::setStatsAlloc(Stats::Alloc::Handle inStatsAlloc)");
   }
 
   /*!
@@ -219,18 +241,22 @@ public:
    */
   inline void setStats(Stats::Handle inStats)
   {
+    Beagle_StackTraceBeginM();
     mStats = inStats;
+    Beagle_StackTraceEndM("void Vivarium::setStats(Stats::Handle inStats)");
   }
-                                                      
+
 protected:
+
   HallOfFame::Alloc::Handle  mHOFAlloc;     //!< Hall-of-fame allocator.
   HallOfFame::Handle         mHallOfFame;   //!< Vivarium's hall-of-fame.
   Stats::Alloc::Handle       mStatsAlloc;   //!< Statistics allocator.
   Stats::Handle              mStats;        //!< Vivarium statistics.
 
-public:                            
-  virtual void read(XMLNode::Handle&);      // Undefined for Vivarium!
-  
+public:
+
+  virtual void read(PACC::XML::ConstIterator inIter);    // Undefined for Vivarium!
+
 };
 
 }

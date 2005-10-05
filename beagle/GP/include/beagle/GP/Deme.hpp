@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_Deme_hpp
@@ -88,8 +88,10 @@ public:
    */
   inline const GP::Individual::Handle& operator[](unsigned int inN) const
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return castHandleT<GP::Individual>(std::vector<Pointer>::operator[](inN));
+    return castHandleT<GP::Individual>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
+    Beagle_StackTraceEndM("const GP::Individual::Handle& GP::Deme::operator[](unsigned int inN) const");
   }
 
   /*!
@@ -99,8 +101,10 @@ public:
    */
   inline GP::Individual::Handle& operator[](unsigned int inN)
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return castHandleT<GP::Individual>(std::vector<Pointer>::operator[](inN));
+    return castHandleT<GP::Individual>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
+    Beagle_StackTraceEndM("GP::Individual::Handle& GP::Deme::operator[](unsigned int inN)");
   }
 
   /*!
@@ -109,7 +113,9 @@ public:
    */
   inline const GP::Individual::Alloc::Handle getTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<GP::Individual::Alloc>(Beagle::Deme::getTypeAlloc());
+    Beagle_StackTraceEndM("const GP::Individual::Alloc::Handle GP::Deme::getTypeAlloc() const");
   }
 
   /*!
@@ -118,7 +124,9 @@ public:
    */
   inline GP::Individual::Alloc::Handle getTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<GP::Individual::Alloc>(Beagle::Deme::getTypeAlloc());
+    Beagle_StackTraceEndM("GP::Individual::Alloc::Handle GP::Deme::getTypeAlloc()");
   }
 
   /*!
@@ -127,7 +135,9 @@ public:
    */
   inline void setTypeAlloc(GP::Individual::Alloc::Handle inTypeAlloc)
   {
+    Beagle_StackTraceBeginM();
     Beagle::Deme::setTypeAlloc(inTypeAlloc);
+    Beagle_StackTraceEndM("");
   }
 
 };

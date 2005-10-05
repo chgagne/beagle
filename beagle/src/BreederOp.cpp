@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,12 +29,12 @@
  *  \brief  Source code of class BreederOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
-      
+
 using namespace Beagle;
 
 
@@ -42,7 +42,7 @@ using namespace Beagle;
  *  \brief Build breeder operator.
  *  \param inName Name of the breeder operator.
  */
-BreederOp::BreederOp(std::string inName) :
+BreederOp::BreederOp(Beagle::string inName) :
   Operator(inName)
 { }
 
@@ -50,20 +50,24 @@ BreederOp::BreederOp(std::string inName) :
 /*!
  *  \brief Write breeder operator into XML streamer.
  *  \param ioStreamer XML streamer to write breeder operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void BreederOp::write(XMLStreamer& ioStreamer) const
+void BreederOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(getName());
-  writeContent(ioStreamer);
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
+  writeContent(ioStreamer, inIndent);
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void BreederOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 
 /*!
  *  \brief Write breeder operator content into XML streamer, without opening/closing tags.
  *  \param ioStreamer XML streamer to write breeder operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void BreederOp::writeContent(XMLStreamer& ioStreamer) const
+void BreederOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 { }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class template VivariumAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/10/28 16:50:42 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
 #ifndef Beagle_VivariumAllocT_hpp
@@ -80,8 +80,8 @@ public:
 
   explicit VivariumAllocT(typename DemeAllocType::Handle inDemeAlloc=NULL);
   explicit VivariumAllocT(typename DemeAllocType::Handle inDemeAlloc,
-                          Stats::Alloc::Handle inStatsAlloc,
-                          HallOfFame::Alloc::Handle inHOFAlloc);
+                          Beagle::Stats::Alloc::Handle inStatsAlloc,
+                          Beagle::HallOfFame::Alloc::Handle inHOFAlloc);
   virtual ~VivariumAllocT() { }
 
   virtual Object*    allocate() const;
@@ -96,7 +96,9 @@ public:
    */
   inline const typename DemeAllocType::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const DemeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const DemeAllocType::Handle VivariumAllocT<T,BaseType,DemeAllocType>::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -105,7 +107,9 @@ public:
    */
   inline typename DemeAllocType::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<DemeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("DemeAllocType::Handle VivariumAllocT<T,BaseType,DemeAllocType>::getContainerTypeAlloc()");
   }
 
   /*!
@@ -114,7 +118,9 @@ public:
    */
   inline void setContainerTypeAlloc(typename DemeAllocType::Handle inDemeAllocType)
   {
+    Beagle_StackTraceBeginM();
     BaseType::mContainerTypeAlloc = inDemeAllocType;
+    Beagle_StackTraceEndM("void VivariumAllocT<T,BaseType,DemeAllocType>::setContainerTypeAlloc(DemeAllocType::Handle inDemeAllocType)");
   }
 
 };
@@ -143,7 +149,7 @@ template <class T, class BaseType, class DemeAllocType>
 Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::VivariumAllocT(
   typename DemeAllocType::Handle inDemeAlloc,
   Beagle::Stats::Alloc::Handle inStatsAlloc,
-  HallOfFame::Alloc::Handle inHOFAlloc) :
+  Beagle::HallOfFame::Alloc::Handle inHOFAlloc) :
   BaseType(inDemeAlloc, inStatsAlloc, inHOFAlloc)
 { }
 
@@ -155,6 +161,7 @@ Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::VivariumAllocT(
 template <class T, class BaseType, class DemeAllocType>
 Beagle::Object* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   T* lT = new T(castHandleT<DemeAllocType>(BaseType::mContainerTypeAlloc),
                 BaseType::mStatsAlloc, BaseType::mHOFAlloc);
@@ -164,6 +171,7 @@ Beagle::Object* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::allocate() con
   return new T(castHandleT<DemeAllocType>(BaseType::mContainerTypeAlloc),
                BaseType::mStatsAlloc, BaseType::mHOFAlloc);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* VivariumAllocT<T,BaseType,DemeAllocType>::allocate() const");
 }
 
 
@@ -176,6 +184,7 @@ template <class T, class BaseType, class DemeAllocType>
 Beagle::Object* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
@@ -185,6 +194,7 @@ Beagle::Object* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::clone(
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* VivariumAllocT<T,BaseType,DemeAllocType>::clone(const Object& inOrigObj) const");
 }
 
 
@@ -198,6 +208,7 @@ template <class T, class BaseType, class DemeAllocType>
 Beagle::Container* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::cloneData(
   const Beagle::Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   T* lT = new T(castHandleT<DemeAllocType>(BaseType::mContainerTypeAlloc),
@@ -212,6 +223,7 @@ Beagle::Container* Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::cloneData(
   lT->copyData(lOrigT);
   return lT;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Container* VivariumAllocT<T,BaseType,DemeAllocType>::cloneData(const Container& inOrigContainer) const");
 }
 
 
@@ -224,9 +236,11 @@ template <class T, class BaseType, class DemeAllocType>
 void Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::copy(
   Beagle::Object& outCopyObj, const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   T& lCopyT = castObjectT<T&>(outCopyObj);
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
+  Beagle_StackTraceEndM("void VivariumAllocT<T,BaseType,DemeAllocType>::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 
@@ -239,9 +253,11 @@ template <class T, class BaseType, class DemeAllocType>
 void Beagle::VivariumAllocT<T,BaseType,DemeAllocType>::copyData(
   Beagle::Container& outCopyContainer, const Beagle::Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
   T& lCopyT = castObjectT<T&>(outCopyContainer);
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   lCopyT.copyData(lOrigT);
+  Beagle_StackTraceEndM("void VivariumAllocT<T,BaseType,DemeAllocType>::copyData(Container& outCopyContainer, const Container& inOrigContainer) const");
 }
 
 

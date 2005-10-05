@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class template ContainerAllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_ContainerAllocatorT_hpp
@@ -91,7 +91,9 @@ public:
    */
   inline const typename ContainerTypeAllocType::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const ContainerTypeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const ContainerTypeAllocType::Handle ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -100,7 +102,9 @@ public:
    */
   inline typename ContainerTypeAllocType::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<ContainerTypeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("ContainerTypeAllocType::Handle ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::getContainerTypeAlloc()");
   }
 
   /*!
@@ -109,7 +113,9 @@ public:
    */
   inline void setContainerTypeAlloc(typename ContainerTypeAllocType::Handle inContainerTypeAlloc)
   {
+    Beagle_StackTraceBeginM();
     BaseType::mContainerTypeAlloc = inContainerTypeAlloc;
+    Beagle_StackTraceEndM("void ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::setContainerTypeAlloc(ContainerTypeAllocType::Handle inContainerTypeAlloc)");
   }
 
 };
@@ -136,6 +142,7 @@ Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::ContainerAllocat
 template <class T, class BaseType, class ContainerTypeAllocType>
 Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   T* lT = new T(castHandleT<ContainerTypeAllocType>(BaseType::mContainerTypeAlloc));
   if(!lT) throw Beagle_InternalExceptionM("Out-of-memory!");
@@ -143,6 +150,7 @@ Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::
 #else // BEAGLE_NDEBUG
   return new T(castHandleT<ContainerTypeAllocType>(BaseType::mContainerTypeAlloc));
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::allocate() const");
 }
 
 
@@ -157,6 +165,7 @@ template <class T, class BaseType, class ContainerTypeAllocType>
 Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::clone(
   const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   T* lT = new T(lOrigT);
@@ -166,6 +175,7 @@ Beagle::Object* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   return new T(lOrigT);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::clone(const Object& inOrigObj) const");
 }
 
 
@@ -181,6 +191,7 @@ template <class T, class BaseType, class ContainerTypeAllocType>
 Beagle::Container* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::cloneData(
   const Beagle::Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const T& lOrigT = castObjectT<const T&>(inOrigContainer);
   T* lT = new T(castHandleT<ContainerTypeAllocType>(BaseType::mContainerTypeAlloc));
@@ -193,6 +204,7 @@ Beagle::Container* Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType
   lT->copyData(lOrigT);
   return lT;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Container* ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::cloneData(const Container& inOrigContainer) const");
 }
 
 
@@ -206,9 +218,11 @@ template <class T, class BaseType, class ContainerTypeAllocType>
 void Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copy(
   Beagle::Object& outCopyObj, const Beagle::Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   T& lCopyT = castObjectT<T&>(outCopyObj);
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT = lOrigT;
+  Beagle_StackTraceEndM("void ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 
@@ -222,9 +236,11 @@ template <class T, class BaseType, class ContainerTypeAllocType>
 void Beagle::ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copyData(
   Beagle::Container& outCopyObj, const Beagle::Container& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   T& lCopyT = castObjectT<T&>(outCopyObj);
   const T& lOrigT = castObjectT<const T&>(inOrigObj);
   lCopyT.copyData(lOrigT);
+  Beagle_StackTraceEndM("void ContainerAllocatorT<T,BaseType,ContainerTypeAllocType>::copyData(Container& outCopyObj, const Container& inOrigObj) const");
 }
 
 

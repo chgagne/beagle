@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
  
 #ifndef Beagle_Logger_hpp
@@ -44,9 +44,11 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
+#include "beagle/Component.hpp"
 #include "beagle/UInt.hpp"
 #include "beagle/String.hpp"
 #include "beagle/Bool.hpp"
+
 
 /*!
  *  \def Beagle_LogBasicM
@@ -59,11 +61,10 @@
  */
 #define Beagle_LogBasicM(ioLogger,inType,inClass,inMessage) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eBasic,std::string(inType), \
-                       std::string(inClass),std::string(inMessage)); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eBasic) \
-  ioLogger.outputMessage(Beagle::Logger::eBasic,std::string(inType), \
-                         std::string(inClass),std::string(inMessage))
+  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eBasic,Beagle::string(inType), \
+                       Beagle::string(inClass),Beagle::string(inMessage)); \
+else ioLogger.outputMessage(Beagle::Logger::eBasic,Beagle::string(inType), \
+                            Beagle::string(inClass),Beagle::string(inMessage))
 
 /*!
  *  \def Beagle_LogStatsM
@@ -76,11 +77,10 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eBasic) \
  */
 #define Beagle_LogStatsM(ioLogger,inType,inClass,inMessage) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eStats,std::string(inType), \
-                       std::string(inClass),std::string(inMessage)); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eStats) \
-  ioLogger.outputMessage(Beagle::Logger::eStats,std::string(inType), \
-                         std::string(inClass),std::string(inMessage))
+  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eStats,Beagle::string(inType), \
+                       Beagle::string(inClass),Beagle::string(inMessage)); \
+else ioLogger.outputMessage(Beagle::Logger::eStats,Beagle::string(inType), \
+                            Beagle::string(inClass),Beagle::string(inMessage))
 
 /*!
  *  \def Beagle_LogInfoM
@@ -93,11 +93,10 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eStats) \
  */
 #define Beagle_LogInfoM(ioLogger,inType,inClass,inMessage) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eInfo,std::string(inType), \
-                       std::string(inClass),std::string(inMessage)); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eInfo) \
-  ioLogger.outputMessage(Beagle::Logger::eInfo,std::string(inType), \
-                         std::string(inClass),std::string(inMessage))
+  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eInfo,Beagle::string(inType), \
+                       Beagle::string(inClass),Beagle::string(inMessage)); \
+else ioLogger.outputMessage(Beagle::Logger::eInfo,Beagle::string(inType), \
+                            Beagle::string(inClass),Beagle::string(inMessage))
 
 /*!
  *  \def Beagle_LogDetailedM
@@ -110,11 +109,10 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eInfo) \
  */
 #define Beagle_LogDetailedM(ioLogger,inType,inClass,inMessage) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eDetailed,std::string(inType),\
-                       std::string(inClass),std::string(inMessage)); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eDetailed) \
-  ioLogger.outputMessage(Beagle::Logger::eDetailed,std::string(inType), \
-                         std::string(inClass),std::string(inMessage))
+  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eDetailed,Beagle::string(inType),\
+                       Beagle::string(inClass),Beagle::string(inMessage)); \
+else ioLogger.outputMessage(Beagle::Logger::eDetailed,Beagle::string(inType), \
+                            Beagle::string(inClass),Beagle::string(inMessage))
 
 /*!
  *  \def Beagle_LogTraceM
@@ -127,11 +125,10 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eDetailed) \
  */
 #define Beagle_LogTraceM(ioLogger,inType,inClass,inMessage) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eTrace,std::string(inType), \
-                       std::string(inClass),std::string(inMessage)); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eTrace) \
-  ioLogger.outputMessage(Beagle::Logger::eTrace,std::string(inType), \
-                         std::string(inClass),std::string(inMessage))
+  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eTrace,Beagle::string(inType), \
+                       Beagle::string(inClass),Beagle::string(inMessage)); \
+else ioLogger.outputMessage(Beagle::Logger::eTrace,Beagle::string(inType), \
+                            Beagle::string(inClass),Beagle::string(inMessage))
 
 /*!
  *  \def Beagle_LogVerboseM
@@ -146,11 +143,10 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eTrace) \
 #ifndef BEAGLE_NDEBUG
 #define Beagle_LogVerboseM(ioLogger,inType,inClass,inMessage) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eVerbose,std::string(inType), \
-                       std::string(inClass),std::string(inMessage)); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eVerbose) \
-  ioLogger.outputMessage(Beagle::Logger::eVerbose,std::string(inType), \
-                         std::string(inClass),std::string(inMessage))
+  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eVerbose,Beagle::string(inType), \
+                       Beagle::string(inClass),Beagle::string(inMessage)); \
+else ioLogger.outputMessage(Beagle::Logger::eVerbose,Beagle::string(inType), \
+                            Beagle::string(inClass),Beagle::string(inMessage))
 #else  // BEAGLE_NDEBUG
 #define Beagle_LogVerboseM(ioLogger,inType,inClass,inMessage)
 #endif // BEAGLE_NDEBUG
@@ -169,11 +165,10 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eVerbose) \
 #if defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
 #define Beagle_LogDebugM(ioLogger,inType,inClass,inMessage) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eDebug,std::string(inType), \
-                       std::string(inClass),std::string(inMessage)); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eDebug) \
-  ioLogger.outputMessage((unsigned int)Beagle::Logger::eDebug,std::string(inType), \
-                         std::string(inClass),std::string(inMessage))
+  ioLogger.addToBuffer((unsigned int)Beagle::Logger::eDebug,Beagle::string(inType), \
+                       Beagle::string(inClass),Beagle::string(inMessage)); \
+else ioLogger.outputMessage((unsigned int)Beagle::Logger::eDebug,Beagle::string(inType), \
+                            Beagle::string(inClass),Beagle::string(inMessage))
 #else  // defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
 #define Beagle_LogDebugM(ioLogger,inType,inClass,inMessage)
 #endif // defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
@@ -190,11 +185,10 @@ else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eDebug) \
  */
 #define Beagle_LogObjectM(ioLogger,inLogLevel,inType,inClass,inObject) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer((unsigned int)inLogLevel,std::string(inType), \
-                       std::string(inClass),(inObject).serialize()); \
-else if(ioLogger.getLogLevel()>=(unsigned int)inLogLevel) \
-  ioLogger.outputObject((unsigned int)inLogLevel,std::string(inType), \
-                        std::string(inClass),inObject)
+  ioLogger.addToBuffer((unsigned int)inLogLevel,Beagle::string(inType), \
+                       Beagle::string(inClass),(inObject).serialize()); \
+else ioLogger.outputObject((unsigned int)inLogLevel,Beagle::string(inType), \
+                           Beagle::string(inClass),inObject)
 
 /*!
  *  \def Beagle_LogObjectDebugM
@@ -202,11 +196,7 @@ else if(ioLogger.getLogLevel()>=(unsigned int)inLogLevel) \
  *    Executed only when the framework is compiled with full debug mode activated,
  *    and optimisation mode off.
  *  \param ioLogger Logger to log message into.
- *  \param inType Type of the messa  Beagle_LogDetailedM(
-    ioSystem.getLogger(),
-    "random", "Beagle::Randomizer",
-    "Initializing the randomizer"
-  );ge to log.
+ *  \param inType Type of the message to log.
  *  \param inClass Class name associated to the message to log.
  *  \param inObject Beagle object to log.
  *  \ingroup Sys
@@ -214,16 +204,15 @@ else if(ioLogger.getLogLevel()>=(unsigned int)inLogLevel) \
 #if defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
 #define Beagle_LogObjectDebugM(ioLogger,inType,inClass,inObject) \
 if(ioLogger.isInitialized()==false) \
-  ioLogger.addToBuffer(Beagle::Logger::eDebug,std::string(inType), \
-                       std::string(inClass),(inObject).serialize()); \
-else if(ioLogger.getLogLevel()>=(unsigned int)Beagle::Logger::eDebug) \
-  ioLogger.outputObject(Beagle::Logger::eDebug,std::string(inType), \
-                        std::string(inClass),inObject)
+  ioLogger.addToBuffer(Beagle::Logger::eDebug,Beagle::string(inType), \
+                       Beagle::string(inClass),(inObject).serialize()); \
+else ioLogger.outputObject(Beagle::Logger::eDebug,Beagle::string(inType), \
+                           Beagle::string(inClass),inObject)
 #else  // defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
 #define Beagle_LogObjectDebugM(ioLogger,inType,inClass,inObject)
 #endif // defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
 
-            
+
 namespace Beagle {
 
 // Forward declaration
@@ -235,7 +224,7 @@ class System;
  *  \ingroup ECF
  *  \ingroup Sys
  */
-class Logger : public Object {
+class Logger : public Component {
 
 public:
 
@@ -254,21 +243,21 @@ public:
   };
 
   //! Logger allocator type.
-  typedef AllocatorT<Logger,Object::Alloc>
+  typedef AllocatorT<Logger,Component::Alloc>
           Alloc;
   //! Logger handle type.
-  typedef PointerT<Logger,Object::Handle>
+  typedef PointerT<Logger,Component::Handle>
           Handle;
   //! Logger bag type.
-  typedef ContainerT<Logger,Object::Bag>
+  typedef ContainerT<Logger,Component::Bag>
           Bag;
 
            Logger();
   virtual ~Logger() { }
-  
+
   virtual void initialize(System& ioSystem);
-  virtual void postInit(System& ioSystem);
-  
+  virtual void postInit(System& ioSystem) { }
+
   /*!
    *  \brief Write message to the output device.
    *  \param inLevel Log level of the message
@@ -277,9 +266,9 @@ public:
    *  \param inMessage Message to log in the output device.
    */
   virtual void outputMessage(unsigned int inLevel,
-                             std::string inType,
-                             std::string inClass,
-                             std::string inMessage) =0;
+                             string inType,
+                             string inClass,
+                             string inMessage) =0;
 
   /*!
    *  \brief Write Beagle object to the output device.
@@ -289,10 +278,10 @@ public:
    *  \param inObject Beagle object to log in the output device.
    */
   virtual void outputObject(unsigned int inLevel,
-                            std::string inType,
-                            std::string inClass,
-                            const Object& inObject) =0;    
-                            
+                            string inType,
+                            string inClass,
+                            const Object& inObject) =0;
+
   /*!
    *  \brief Add message to buffer for output when logger will be initialized.
    *  \param inLevel Log level of the message.
@@ -301,20 +290,11 @@ public:
    *  \param inMessage Message to log.
    */
   inline void addToBuffer(unsigned int inLevel,
-                          std::string inType,
-                          std::string inClass,
-                          std::string inMessage)
+                          string inType,
+                          string inClass,
+                          string inMessage)
   {
     mBuffer.push_back(Message(inLevel,inType,inClass,inMessage));
-  }
-                            
-  /*!
-   *  \brief Return current log level used.
-   *  \return Current log level used.
-   */
-  inline unsigned int getLogLevel() const
-  {
-    return mLogLevel->getWrappedValue();
   }
 
   /*!
@@ -324,7 +304,7 @@ public:
   {
     return mInitialized;
   }
-            
+
   /*!
    *  \brief Log given message if log level is greater or equal than the level associated.
    *  \param inLevel Log level of the message.
@@ -333,28 +313,31 @@ public:
    *  \param inMessage Message to log.
    */
   inline void log(unsigned int inLevel,
-                  std::string inType,
-                  std::string inClass, 
-                  std::string inMessage)
+                  string inType,
+                  string inClass,
+                  string inMessage)
   {
+    Beagle_StackTraceBeginM();
     if(mInitialized==false) addToBuffer(inLevel,inType,inClass,inMessage);
-    else if(mLogLevel->getWrappedValue()>=inLevel) outputMessage(inLevel,inType,inClass,inMessage);
+    else outputMessage(inLevel,inType,inClass,inMessage);
+    Beagle_StackTraceEndM("void log(unsigned int inLevel, string inType, string inClass, string inMessage)");
   }
-  
+
   /*!
    *  \brief Log current time if log level is equal to than the level associated.
    *  \param inLevel Log level of the message.
    */
   inline void logCurrentTime(unsigned int inLevel)
   {
-    if(mInitialized && (mLogLevel->getWrappedValue()<inLevel)) return; 
+    Beagle_StackTraceBeginM();
     std::time_t lTime = std::time(NULL);
     std::tm* lTM = std::localtime(&lTime);
     char lFormatedTime[512];
     std::strftime(lFormatedTime, 512, "%X %d %b %Y", lTM);
-    std::string lMessage = std::string("Current date and time: ")+std::string(lFormatedTime);
+    string lMessage = string("Current date and time: ")+string(lFormatedTime);
     if(mInitialized) outputMessage(inLevel, "logger", "Beagle::Logger", lMessage);
     else addToBuffer(inLevel, "logger", "Beagle::Logger", lMessage);
+    Beagle_StackTraceEndM("void logCurrentTime(unsigned int inLevel)");
   }
 
   /*!
@@ -365,44 +348,45 @@ public:
    *  \param inObject Beagle object to log.
    */
   inline void logObject(unsigned int inLevel,
-                        std::string inType,
-                        std::string inClass,
+                        string inType,
+                        string inClass,
                         const Object& inObject)
   {
+    Beagle_StackTraceBeginM();
     if(mInitialized==false) addToBuffer(inLevel,inType,inClass,inObject.serialize());
-    else if(mLogLevel->getWrappedValue()>=inLevel) outputObject(inLevel,inType,inClass,inObject);
+    else outputObject(inLevel,inType,inClass,inObject);
+    Beagle_StackTraceEndM("void logObject(unsigned int inLevel, string inType, string inClass, const Object& inObject)");
   }
 
   /*!
    *  \brief Terminate logger.
    */
   virtual void terminate() { }
-      
+
 protected:
 
   struct Message {
     unsigned int mLogLevel;
-    std::string  mType;
-    std::string  mClass;
-    std::string  mMessage;
+    string  mType;
+    string  mClass;
+    string  mMessage;
 
     Message(unsigned int inLogLevel=0,
-            std::string  inType="unknown",
-            std::string  inClass="unknown",
-            std::string  inMessage="") :
+            string  inType="unknown",
+            string  inClass="unknown",
+            string  inMessage="") :
       mLogLevel(inLogLevel),
       mType(inType),
       mClass(inClass),
       mMessage(inMessage)
     { }
 
-    friend class std::list<Beagle::Logger::Message>;
+    friend class std::list< Beagle::Logger::Message,BEAGLE_STLALLOCATOR<Beagle::Logger::Message> >;
   };
 
-  UInt::Handle       mLogLevel;       //!< Current log level used.
-  std::list<Message> mBuffer;         //!< Messages buffer.
+  std::list< Message,BEAGLE_STLALLOCATOR<Message> > mBuffer;  //!< Messages buffer.
   bool               mInitialized;    //!< Flag whether the logger is initialized or not.
-    
+
 };
 
 }

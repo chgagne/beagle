@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverSBXFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/10/28 16:50:41 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_CrossoverSBXFltVecOp_hpp
@@ -80,8 +80,8 @@ public:
   typedef ContainerT<CrossoverSBXFltVecOp,CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverSBXFltVecOp(std::string inMatingPbName="ga.cxsbx.prob",
-                                std::string inName="GA-CrossoverSBXFltVecOp");
+  explicit CrossoverSBXFltVecOp(string inMatingPbName="ga.cxsbx.prob",
+                                string inName="GA-CrossoverSBXFltVecOp");
   virtual ~CrossoverSBXFltVecOp() { }
 
   virtual void initialize(System& ioSystem);
@@ -90,10 +90,10 @@ public:
 
 protected:
 
-  Vector::Handle mMaxValue;  //!< Max value of GA float vectors.
-  Vector::Handle mMinValue;  //!< Min value of GA float vectors.
-  Double::Handle mNu;        //!< SBX Nu parameter.
-  
+  DoubleArray::Handle mMaxValue;  //!< Max value of GA float vectors.
+  DoubleArray::Handle mMinValue;  //!< Min value of GA float vectors.
+  Double::Handle mNu;             //!< SBX Nu parameter.
+
 };
 
 }

@@ -1,1 +1,1 @@
-SUBDIRS = beagle Threading
+SUBDIRS = beagle

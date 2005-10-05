@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct a new evaluation operator.
  *  \param inName Name of the operator.
  */
-EvaluationOp::EvaluationOp(std::string inName) :
+EvaluationOp::EvaluationOp(Beagle::string inName) :
   BreederOp(inName)
 { }
 
@@ -61,33 +61,17 @@ Individual::Handle EvaluationOp::breed(Individual::Bag& inBreedingPool,
                                        BreederNode::Handle inChild,
                                        Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(inChild);
 
   Deme& lDeme = *ioContext.getDemeHandle();
-  if(lDeme.getStats()->isValid()) {
-    ioContext.setProcessedDeme(0);
-    if((ioContext.getGeneration()!=0) && (lDeme.getStats()->existItem("total-processed"))) {
-      ioContext.setTotalProcessedDeme((unsigned int)lDeme.getStats()->getItem("total-processed"));
-    }
-    else ioContext.setTotalProcessedDeme(0);
-    lDeme.getStats()->setInvalid();
-
-    if(ioContext.getDemeIndex()==0) {
-      Stats& lVivaStats = *ioContext.getVivarium().getStats();
-      ioContext.setProcessedVivarium(0);
-      if((ioContext.getGeneration()!=0) && (lVivaStats.existItem("total-processed"))) {
-        ioContext.setTotalProcessedVivarium((unsigned int)lVivaStats.getItem("total-processed"));
-      }
-      else ioContext.setTotalProcessedVivarium(0);
-      lVivaStats.setInvalid();
-    }
-  }
+  if(lDeme.getStats()->isValid()) prepareStats(lDeme, ioContext);
 
   Beagle_NonNullPointerAssertM(inChild);
   Beagle_NonNullPointerAssertM(inChild->getBreederOp());
   Individual::Handle lBredIndividual =
     inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
-    
+
   if((lBredIndividual->getFitness()==NULL) || (lBredIndividual->getFitness()->isValid()==false)) {
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
@@ -106,31 +90,15 @@ Individual::Handle EvaluationOp::breed(Individual::Bag& inBreedingPool,
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "evaluation", "Beagle::EvaluationOp",
-      std::string("The individual fitness value is: ")+
+      string("The individual fitness value is: ")+
       lBredIndividual->getFitness()->serialize()
     );
 
-    if(mDemeHOFSize->getWrappedValue() > 0) {
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "evaluation", "Beagle::EvaluationOp",
-        "Updating the deme hall-of-fame"
-      );
-      lDeme.getHallOfFame().updateWithIndividual(mDemeHOFSize->getWrappedValue(),
-                                                 *lBredIndividual, ioContext);
-    }
-    if(mVivaHOFSize->getWrappedValue() > 0) {
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "evaluation", "Beagle::EvaluationOp",
-        "Updating the vivarium hall-of-fame"
-      );
-      ioContext.getVivarium().getHallOfFame().updateWithIndividual(mVivaHOFSize->getWrappedValue(),
-                                                                   *lBredIndividual, ioContext);
-    }
+    updateHallOfFameWithIndividual(*lBredIndividual, ioContext);
   }
-  
+
   return lBredIndividual;
+  Beagle_StackTraceEndM("Individual::Handle EvaluationOp::breed(Individual::Bag&,BreederNode::Handle,Context&)");
 }
 
 
@@ -140,9 +108,11 @@ Individual::Handle EvaluationOp::breed(Individual::Bag& inBreedingPool,
  */
 float EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(inChild);
   Beagle_NonNullPointerAssertM(inChild->getBreederOp());
   return inChild->getBreederOp()->getBreedingProba(inChild->getFirstChild());
+  Beagle_StackTraceEndM("float EvaluationOp::getBreedingProba(BreederNode::Handle)");
 }
 
 
@@ -152,14 +122,15 @@ float EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
  */
 void EvaluationOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   BreederOp::initialize(ioSystem);
-  
+
   if(ioSystem.getRegister().isRegistered("ec.hof.vivasize")) {
     mVivaHOFSize =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.vivasize"));
   } else {
     mVivaHOFSize = new UInt(1);
-    std::string lLongDescript = "Number of individuals kept in vivarium's hall-of-fame ";
+    string lLongDescript = "Number of individuals kept in vivarium's hall-of-fame ";
     lLongDescript += "(best individuals so far). Note that a hall-of-fame contains only ";
     lLongDescript += "copies of the best individuals so far and is not used by the evolution ";
     lLongDescript += "process.";
@@ -177,7 +148,7 @@ void EvaluationOp::initialize(System& ioSystem)
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.demesize"));
   } else {
     mDemeHOFSize = new UInt(0);
-    std::string lLongDescript = "Number of individuals kept in each deme's hall-of-fame ";
+    string lLongDescript = "Number of individuals kept in each deme's hall-of-fame ";
     lLongDescript += "(best individuals so far). Note that a hall-of-fame contains only ";
     lLongDescript += "copies of the best individuals so far and is not used by the evolution ";
     lLongDescript += "process.";
@@ -189,6 +160,7 @@ void EvaluationOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.hof.demesize", mDemeHOFSize, lDescription);
   }
+  Beagle_StackTraceEndM("void EvaluationOp::initialize(System&)");
 }
 
 
@@ -199,16 +171,63 @@ void EvaluationOp::initialize(System& ioSystem)
  */
 void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "evaluation", "Beagle::EvaluationOp",
-    std::string("Evaluating the individuals fitness of the ")+
+    string("Evaluating the fitness of the individuals in the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
 
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();    
 
+  prepareStats(ioDeme,ioContext);
+
+  for(unsigned int i=0; i<ioDeme.size(); i++) {
+    if((ioDeme[i]->getFitness() == NULL) ||
+       (ioDeme[i]->getFitness()->isValid() == false)) {
+
+      Beagle_LogVerboseM(   
+        ioContext.getSystem().getLogger(),
+        "evaluation", "Beagle::EvaluationOp",
+        string("Evaluating the fitness of the ")+uint2ordinal(i+1)+
+        " individual"
+      );
+
+      ioContext.setIndividualIndex(i);
+      ioContext.setIndividualHandle(ioDeme[i]);
+
+      ioDeme[i]->setFitness(evaluate(*ioDeme[i], ioContext));
+      ioDeme[i]->getFitness()->setValid();
+
+      updateStats(1,ioContext);
+
+      Beagle_LogVerboseM(
+        ioContext.getSystem().getLogger(),
+        "evaluation", "Beagle::EvaluationOp",
+        string("The individual\'s fitness is: ")+
+        ioDeme[i]->getFitness()->serialize()
+      );
+    }
+  }
+
+  ioContext.setIndividualIndex(lOldIndividualIndex);
+  ioContext.setIndividualHandle(lOldIndividualHandle);
+
+  updateHallOfFameWithDeme(ioDeme,ioContext);
+  Beagle_StackTraceEndM("void EvaluationOp::operate(Deme&,Context&)");
+}
+
+
+/*!
+ *  \brief Prepare statistics to be processed.
+ *  \param ioDeme Deme for which statistics will be processed.
+ *  \param ioContext Evolutionary context.
+ */
+void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext) 
+{
+  Beagle_StackTraceBeginM();
   ioContext.setProcessedDeme(0);
   if((ioContext.getGeneration()!=0) && (ioDeme.getStats()->existItem("total-processed"))) {
     ioContext.setTotalProcessedDeme((unsigned int)ioDeme.getStats()->getItem("total-processed"));
@@ -225,61 +244,7 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
     else ioContext.setTotalProcessedVivarium(0);
     lVivaStats.setInvalid();
   }
-    
-  for(unsigned int i=0; i<ioDeme.size(); i++) {
-    if((ioDeme[i]->getFitness() == NULL) ||
-       (ioDeme[i]->getFitness()->isValid() == false)) {
-
-      Beagle_LogVerboseM(   
-        ioContext.getSystem().getLogger(),
-        "evaluation", "Beagle::EvaluationOp",
-        std::string("Evaluating the fitness of the ")+uint2ordinal(i+1)+
-        " individual"
-      );
-
-      ioContext.setIndividualIndex(i);
-      ioContext.setIndividualHandle(ioDeme[i]);
-
-      ioDeme[i]->setFitness(evaluate(*ioDeme[i], ioContext));
-      ioDeme[i]->getFitness()->setValid();
-      
-      ioContext.setProcessedDeme(ioContext.getProcessedDeme()+1);
-      ioContext.setTotalProcessedDeme(ioContext.getTotalProcessedDeme()+1);
-      ioContext.setProcessedVivarium(ioContext.getProcessedVivarium()+1);
-      ioContext.setTotalProcessedVivarium(ioContext.getTotalProcessedVivarium()+1);    
-  
-      Beagle_LogVerboseM(
-        ioContext.getSystem().getLogger(),
-        "evaluation", "Beagle::EvaluationOp",
-        std::string("The individual\'s fitness is: ")+
-        ioDeme[i]->getFitness()->serialize()
-      );
-    }
-  }
-  
-  ioContext.setIndividualIndex(lOldIndividualIndex);
-  ioContext.setIndividualHandle(lOldIndividualHandle);
-  
-  if(mDemeHOFSize->getWrappedValue() > 0) {
-    Beagle_LogDetailedM(
-      ioContext.getSystem().getLogger(),
-      "evaluation", "Beagle::EvaluationOp",
-      "Updating the deme's hall-of-fame"
-    );
-    ioDeme.getHallOfFame().updateWithDeme(mDemeHOFSize->getWrappedValue(), ioDeme, ioContext);
-    ioDeme.getHallOfFame().log(Logger::eVerbose, ioContext);
-  }
-
-  if(mVivaHOFSize->getWrappedValue() > 0) {
-    Beagle_LogDetailedM(
-      ioContext.getSystem().getLogger(),
-      "evaluation", "Beagle::EvaluationOp",
-      "Updating the vivarium's hall-of-fame"
-    );
-    ioContext.getVivarium().getHallOfFame().updateWithDeme(mVivaHOFSize->getWrappedValue(),
-                                                           ioDeme, ioContext);
-    ioContext.getVivarium().getHallOfFame().log(Logger::eVerbose, ioContext);
-  }
+  Beagle_StackTraceEndM("void EvaluationOp::prepareStats(Deme&,Context&)");
 }
 
 
@@ -292,12 +257,13 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
  */
 Fitness::Handle EvaluationOp::test(Individual::Handle inIndividual, System::Handle ioSystem)
 {
+  Beagle_StackTraceBeginM();
   Beagle_LogInfoM(
     ioSystem->getLogger(),
     "evaluation", "Beagle::EvaluationOp",
-    std::string("Testing the following individual: ")+inIndividual->serialize()
+    string("Testing the following individual: ")+inIndividual->serialize()
   );
-    
+
   Context::Alloc::Handle lContextAlloc =
     castHandleT<Context::Alloc>(ioSystem->getContextAllocatorHandle());
   Context::Handle lContext = castHandleT<Context>(lContextAlloc->allocate());
@@ -308,11 +274,88 @@ Fitness::Handle EvaluationOp::test(Individual::Handle inIndividual, System::Hand
   Beagle_LogInfoM(
     ioSystem->getLogger(),
     "evaluation", "Beagle::EvaluationOp",
-    std::string("New fitness of the individual: ")+lFitness->serialize()
+    string("New fitness of the individual: ")+lFitness->serialize()
   );
-    
+
   return lFitness;
+  Beagle_StackTraceEndM("Fitness::Handle EvaluationOp::test(Individual::Handle, System::Handle)");
 }
 
+
+/*!
+ *  \brief Update the hall of fame with current deme.
+ *  \param ioDeme Deme to use to update the hall-of-fame.
+ *  \param ioContext Evolutionary context.
+ */
+void EvaluationOp::updateHallOfFameWithDeme(Deme& ioDeme, Context& ioContext)
+{
+  Beagle_StackTraceBeginM();
+  if(mDemeHOFSize->getWrappedValue() > 0) {
+    Beagle_LogDetailedM(
+      ioContext.getSystem().getLogger(),
+      "evaluation", "Beagle::EvaluationOp",
+      "Updating the deme's hall-of-fame"
+    );
+    ioDeme.getHallOfFame().updateWithDeme(mDemeHOFSize->getWrappedValue(), ioDeme, ioContext);
+    ioDeme.getHallOfFame().log(Logger::eVerbose, ioContext);
+  }
+  if(mVivaHOFSize->getWrappedValue() > 0) {
+    Beagle_LogDetailedM(
+      ioContext.getSystem().getLogger(),
+      "evaluation", "Beagle::EvaluationOp",
+      "Updating the vivarium's hall-of-fame"
+    );
+    ioContext.getVivarium().getHallOfFame().updateWithDeme(mVivaHOFSize->getWrappedValue(),
+                                                           ioDeme, ioContext);
+    ioContext.getVivarium().getHallOfFame().log(Logger::eVerbose, ioContext);
+  }
+  Beagle_StackTraceEndM("void EvaluationOp::updateHallOfFameWithDeme(Deme&,Context&)");
+}
+
+
+/*!
+ *  \brief Update the hall of fame with the current individual.
+ *  \param ioIndividual Individual to update the hall-of-fame.
+ *  \param ioContext Evolutionary context.
+ */
+void EvaluationOp::updateHallOfFameWithIndividual(Individual& ioIndividual, Context& ioContext)
+{
+  Beagle_StackTraceBeginM();
+  if(mDemeHOFSize->getWrappedValue() > 0) {
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "evaluation", "Beagle::EvaluationOp",
+      "Updating the deme hall-of-fame"
+    );
+    ioContext.getDeme().getHallOfFame().updateWithIndividual(mDemeHOFSize->getWrappedValue(),
+                                                             ioIndividual, ioContext);
+  }
+  if(mVivaHOFSize->getWrappedValue() > 0) {
+    Beagle_LogVerboseM(
+      ioContext.getSystem().getLogger(),
+      "evaluation", "Beagle::EvaluationOp",
+      "Updating the vivarium hall-of-fame"
+    );
+    ioContext.getVivarium().getHallOfFame().updateWithIndividual(mVivaHOFSize->getWrappedValue(),
+                                                                 ioIndividual, ioContext);
+  }
+  Beagle_StackTraceEndM("void EvaluationOp::updateHallOfFameWithIndividual(Individual&,Context&)");
+}
+
+
+/*!
+ *  \brief Update the stats on processed individuals
+ *  \param inNumProcessed The number of individuals processed since the last update.
+ *  \param ioContext Evolutionary context.
+ */
+void EvaluationOp::updateStats(unsigned int inNumProcessed, Context& ioContext)
+{
+  Beagle_StackTraceBeginM();
+  ioContext.setProcessedDeme(ioContext.getProcessedDeme()+1);
+  ioContext.setTotalProcessedDeme(ioContext.getTotalProcessedDeme()+1);
+  ioContext.setProcessedVivarium(ioContext.getProcessedVivarium()+1);
+  ioContext.setTotalProcessedVivarium(ioContext.getTotalProcessedVivarium()+1);    
+  Beagle_StackTraceEndM("void EvaluationOp::updateStats(unsigned int,Context&)");
+}
 
 

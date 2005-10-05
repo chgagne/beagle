@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class MigrationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -42,7 +42,7 @@ using namespace Beagle;
  *  \brief Construct a migration operator.
  *  \param inName Name of the migration operator.
  */
-MigrationOp::MigrationOp(std::string inName) :
+MigrationOp::MigrationOp(Beagle::string inName) :
   Operator(inName),
   mMigrationInterval(NULL),
   mNumberMigrants(NULL),
@@ -56,12 +56,13 @@ MigrationOp::MigrationOp(std::string inName) :
  */
 void MigrationOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(ioSystem.getRegister().isRegistered("ec.mig.interval")) {
     mMigrationInterval =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.mig.interval"));
   } else {
     mMigrationInterval = new UInt(1);
-    std::string lLongDescrip = "Interval between each migration, in number of generations. ";
+    string lLongDescrip = "Interval between each migration, in number of generations. ";
     lLongDescrip += "An interval of 0 disables migration.";
     Register::Description lIntervalDescrip(
       "Interval between migrations",
@@ -87,22 +88,23 @@ void MigrationOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+    mPopSize = castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
-    mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
-    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
-    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    mPopSize = new UIntArray(1,100);
+    string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an UIntArray is S1,S2,...,Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the UIntArray is the number of demes present in the ";
     lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
     lLongDescrip += "deme.";
     Register::Description lDescription(
       "Vivarium and demes sizes",
-      "IntegerVector",
+      "UIntArray",
       "100",
       lLongDescrip
     );
     ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
+  Beagle_StackTraceEndM("void MigrationOp::initialize(System& ioSystem)");
 }
 
 
@@ -113,17 +115,35 @@ void MigrationOp::initialize(System& ioSystem)
  */
 void MigrationOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
+#ifndef BEAGLE_NDEBUG
+  if(mMigrationInterval==NULL) 
+    throw Beagle_RunTimeExceptionM(string("The migration interval of the migration operator ")+
+                                   string("has not been initialized. It is most likely that ")+
+                                   string("you need to call the migration operator's ")+
+                                   string("initialize() method."));
+#endif // BEAGLE_NDEBUG
   unsigned int lMigrationInterval = mMigrationInterval->getWrappedValue();
   if((lMigrationInterval == 0) || (ioContext.getGeneration() == 0)) return;
   if((ioContext.getGeneration() % lMigrationInterval) != 0) return;
-  if(mPopSize->size() < 2) return;
+  if(mPopSize->size() < 2) {
+    Beagle_LogBasicM(
+      ioContext.getSystem().getLogger(),
+      "migration", "Beagle::MigrationOp",
+      string("Warning: Migration can't occur because there are fewer than two demes. Consider")+
+      string(" either, removing the migration operator by editing your configuration file, or")+
+      string(" adding demes to the vivarium through the register variable 'ec.pop.size'.")
+    );
+    return;
+  }
   unsigned int lNbMigrants = minOf<unsigned int>(mNumberMigrants->getWrappedValue(),ioDeme.size());
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "migration", "Beagle::MigrationOp",
-    std::string("Migrating ")+uint2str(lNbMigrants)+
-    std::string(" individuals from the ")+uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
+    string("Migrating ")+uint2str(lNbMigrants)+
+    string(" individuals from the ")+uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   migrate(ioDeme, ioContext, lNbMigrants);
+  Beagle_StackTraceEndM("void MigrationOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 

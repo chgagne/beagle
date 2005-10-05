@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class OperatorMap.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_OperatorMap_hpp
@@ -42,7 +42,7 @@
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Map.hpp"
-#include "beagle/OperatorMap.hpp"
+#include "beagle/Operator.hpp"
 
 
 namespace Beagle {
@@ -50,7 +50,7 @@ namespace Beagle {
 
 /*!
  *  \class OperatorMap beagle/OperatorMap.hpp "beagle/OperatorMap.hpp"
- *  \brief Associative container using a std::string as key accessors to the
+ *  \brief Associative container using a string as key accessors to the
  *    Operator::Handle instances.
  *  \ingroup ECF
  *  \ingroup Op
@@ -71,15 +71,17 @@ public:
 
            OperatorMap() { }
   virtual ~OperatorMap() { }
-  
+
   /*!
    *  \brief Get operator from the map.
    *  \param inKey Key associated to the operator.
-   *  \return Smart pointer to the operator, a NULL pointer if the operator wasn't in the map.
+   *  \return Smart pointer to the operator.
    */
-  inline Operator::Handle& operator[](std::string inKey)
+  inline Operator::Handle& operator[](string inKey)
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<Operator>(Map::operator[](inKey));
+    Beagle_StackTraceEndM("Operator::Handle& OperatorMap::operator[](string inKey)");
   }
 
 };

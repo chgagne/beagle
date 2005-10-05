@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,15 +29,19 @@
  *  \brief  Definition of LessThan primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 09:32:56 $
  */
 
 #ifndef LessThan_hpp
 #define LessThan_hpp
 
-#include <string>
 #include "beagle/GP.hpp"
+#include <string>
+
+#ifdef BEAGLE_HAVE_RTTI
+#include <typeinfo>
+#endif // BEAGLE_HAVE_RTTI
 
 
 /*!
@@ -59,12 +63,15 @@ public:
   typedef Beagle::ContainerT<LessThan,Beagle::GP::Primitive::Bag>
           Bag;
 
-  explicit LessThan(std::string inName="LT");
+  explicit LessThan();
   virtual ~LessThan() { }
 
-  virtual std::string getArgType(unsigned int inN) const;
-  virtual std::string getReturnType() const;
-  virtual void        execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
+#ifdef BEAGLE_HAVE_RTTI
+  virtual const std::type_info* getArgType(unsigned int inN, Beagle::GP::Context& ioContext) const;
+  virtual const std::type_info* getReturnType(Beagle::GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
+
+  virtual void                  execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
 
 };
 

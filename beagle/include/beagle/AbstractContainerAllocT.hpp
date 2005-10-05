@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class template AbstractContainerAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/10/28 00:09:18 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_AbstractContainerAllocT_hpp
@@ -122,7 +122,9 @@ public:
    */
   inline const typename ContainerTypeAllocType::Handle getContainerTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<const ContainerTypeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("const ContainerTypeAllocType::Handle AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>::getContainerTypeAlloc() const");
   }
 
   /*!
@@ -131,7 +133,9 @@ public:
    */
   inline typename ContainerTypeAllocType::Handle getContainerTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<ContainerTypeAllocType>(BaseType::mContainerTypeAlloc);
+    Beagle_StackTraceEndM("ContainerTypeAllocType::Handle AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>::getContainerTypeAlloc()");
   }
 
   /*!
@@ -140,7 +144,9 @@ public:
    */
   inline void setContainerTypeAlloc(typename ContainerTypeAllocType::Handle inContainerTypeAlloc)
   {
+    Beagle_StackTraceBeginM();
     BaseType::mContainerTypeAlloc = inContainerTypeAlloc;
+    Beagle_StackTraceEndM("void AbstractContainerAllocT<T,BaseType,ContainerTypeAllocType>::setContainerTypeAlloc(ContainerTypeAllocType::Handle inContainerTypeAlloc)");
   }
 
 };

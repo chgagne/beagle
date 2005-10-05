@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 09:32:54 $
  */
 
 /*!
@@ -55,8 +55,9 @@
 #ifndef MaxFctEvalOp_hpp
 #define MaxFctEvalOp_hpp
 
-#include <vector>
 #include "beagle/GA.hpp"
+
+#include <vector>
 
 
 /*!
@@ -78,14 +79,14 @@ public:
   typedef Beagle::ContainerT<MaxFctEvalOp,Beagle::EvaluationOp::Bag>
           Bag;
 
-  explicit MaxFctEvalOp(Beagle::IntegerVector inEncoding=Beagle::IntegerVector(5,25),
-                        std::string inName="MaxFctEvalOp");
+  explicit MaxFctEvalOp(Beagle::UIntArray inEncoding=Beagle::UIntArray(5,25));
 
   virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context& ioContext);
 
 protected:
-  std::vector<Beagle::GA::BitString::DecodingKey> mDecodingKeys; //!< Decoding keys.
+
+  Beagle::GA::BitString::DecodingKeyVector mDecodingKeys;   //!< Decoding keys.
 
 };
 

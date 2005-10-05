@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,9 @@
  *  \brief  Definition of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/10/28 16:50:42 $
+ *  \author Matthew Walker
+ *  $Revision: 1.15 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 /*!
@@ -46,13 +47,17 @@
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
-#include "beagle/Object.hpp"
+#include "beagle/NamedObject.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AbstractAllocT.hpp"
 #include "beagle/Pointer.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/System.hpp"
 #include "beagle/GP/Datum.hpp"
+
+#ifdef BEAGLE_HAVE_RTTI
+#include <typeinfo>
+#endif // BEAGLE_HAVE_RTTI
 
 namespace Beagle {
 namespace GP {
@@ -69,9 +74,12 @@ class System;
  *  \ingroup GPF
  *  \ingroup Primit
  */
-class Primitive : public Object {
+class Primitive : public NamedObject {
 
 public:
+
+  //! Specify the constants for specific kind of primitive arguments.
+  enum ArgumentKind {eTerminal=0, eBranch=(UINT_MAX-1), eAny=UINT_MAX};
 
   //! GP::Primitive allocator type.
   typedef AbstractAllocT<Primitive,Object::Alloc>
@@ -83,69 +91,43 @@ public:
   typedef ContainerT<Primitive,Object::Bag>
           Bag;
 
-  explicit Primitive(unsigned int inNumberArguments=0, const char* inName="");
-  explicit Primitive(unsigned int inNumberArguments, std::string inName);
+  explicit Primitive(unsigned int inNumberArguments=GP::Primitive::eAny,
+                     string inName="UnnamedPrimitive");
   virtual ~Primitive() { }
 
-  virtual std::string  getArgType(unsigned int inN) const;
-          unsigned int getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const;
-  virtual std::string  getReturnType() const;
-  virtual void         getValue(Object& outValue);
-  virtual bool         haveValue() const;
-  virtual Handle       giveReference(GP::Context& ioContext);
-  virtual bool         isEqual(const Object& inRightObj) const;
-  virtual void         initialize(GP::System& ioSystem);
-  virtual void         read(XMLNode::Handle& inNode);
-  virtual void         setValue(const Object& inValue);
-  virtual bool         validate(GP::Context& ioContext) const;
-  virtual void         write(XMLStreamer& ioStreamer) const;
-  virtual void         writeContent(XMLStreamer& ioStreamer) const;
-    
   /*!
    *  \brief Execute the caracteristic primitive operation.
    *  \param outDatum Result of the execution.
    *  \param ioContext Evolutionary context.
    */
-  virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext) =0;
+  virtual void execute(GP::Datum& outDatum, GP::Context& ioContext) =0;
 
-  /*!
-   *  \brief Get the name of the primitive.
-   *  \return Name of the primitive.
-   */
-  inline std::string getName() const
-  {
-    return mName;
-  }
+#ifdef BEAGLE_HAVE_RTTI
+  virtual const std::type_info* getArgType(unsigned int inN, GP::Context& ioContext) const;
+  virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
 
-  /*!
-   *  \brief Get the number of arguments of the primitive.
-   *  \return Number of arguments of the primitive.
-   */
-  inline unsigned int getNumberArguments() const
-  {
-    return mNumberArguments;
-  }
+          unsigned int getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const;
+  inline  unsigned int getNumberArguments() const;
+  virtual double       getSelectionWeight(unsigned int inNumberArguments,
+                                          GP::Context& ioContext) const;
+  virtual void         getValue(Object& outValue);
+  virtual bool         haveValue() const;
+  virtual Handle       giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
+  virtual bool         isEqual(const Object& inRightObj) const;
+  virtual bool         isSelectionWeightStable(unsigned int inNumberArguments) const;
+  virtual void         initialize(GP::System& ioSystem);
+  virtual void         readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
+  inline  void         setNumberArguments(unsigned int inNumberArguments);
+  virtual void         setValue(const Object& inValue);
+  virtual bool         validate(GP::Context& ioContext) const;
+  virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+  virtual void         writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 
-  /*!
-   *  \brief Set the name of the primitive.
-   *  \param inName Name of the primitive.
-   */
-  inline void setName(std::string inName)
-  {
-    mName = inName;
-  }
-
-  /*!
-   *  \brief Set the number of arguments of the primitive.
-   *  \param inNumberArguments Number of arguments of the primitive.
-   */
-  inline void setNumberArguments(unsigned int inNumberArguments)
-  {
-    mNumberArguments = inNumberArguments;
-  }
-
+  inline unsigned int getArgumentIndex(unsigned int inN,
+                                       Beagle::GP::Context& ioContext) const;
   inline void getArgument(unsigned int inN,
                           Beagle::GP::Datum& outResult,
                           Beagle::GP::Context& ioContext);
@@ -157,7 +139,7 @@ protected:
   inline void get3rdArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
 
 private:
-  std::string  mName;             //!< Name of the primitive.
+
   unsigned int mNumberArguments;  //!< Number of arguments of the primitive.
 
 };

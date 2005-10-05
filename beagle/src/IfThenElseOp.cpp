@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class IfThenElseOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,9 +44,9 @@ using namespace Beagle;
  *  \param inConditionValue Value the test of the value.
  *  \param inName Name of the operator.
  */
-IfThenElseOp::IfThenElseOp(std::string inConditionTag,
-                           std::string inConditionValue,
-                           std::string inName) :
+IfThenElseOp::IfThenElseOp(Beagle::string inConditionTag,
+                           Beagle::string inConditionValue,
+                           Beagle::string inName) :
   Operator(inName),
   mConditionTag(inConditionTag),
   mConditionValue(inConditionValue)
@@ -59,7 +59,9 @@ IfThenElseOp::IfThenElseOp(std::string inConditionTag,
  */
 Operator::Handle IfThenElseOp::giveReference()
 {
+  Beagle_StackTraceBeginM();
   return new IfThenElseOp;
+  Beagle_StackTraceEndM("Operator::Handle IfThenElseOp::giveReference()");
 }
 
 
@@ -69,12 +71,13 @@ Operator::Handle IfThenElseOp::giveReference()
  */
 void IfThenElseOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   for(unsigned int i=0; i<mPositiveOpSet.size(); i++) {
     if(mPositiveOpSet[i]->isInitialized() == false) {
       Beagle_LogTraceM(
         ioSystem.getLogger(),
         "if-then-else", "Beagle::Evolver",
-        std::string("Initializing operator \"") + mPositiveOpSet[i]->getName() + "\""
+        string("Initializing operator \"") + mPositiveOpSet[i]->getName() + "\""
       );
       mPositiveOpSet[i]->initialize(ioSystem);
       mPositiveOpSet[i]->setInitialized();
@@ -85,12 +88,13 @@ void IfThenElseOp::initialize(System& ioSystem)
       Beagle_LogTraceM(
         ioSystem.getLogger(),
         "if-then-else", "Beagle::IfThenElseOp",
-        std::string("Initializing operator \"") + mNegativeOpSet[j]->getName() + "\""
+        string("Initializing operator \"") + mNegativeOpSet[j]->getName() + "\""
       );
       mNegativeOpSet[j]->initialize(ioSystem);
       mNegativeOpSet[j]->setInitialized();
     }
   }
+  Beagle_StackTraceEndM("void IfThenElseOp::initialize(System& ioSystem)");
 }
 
 
@@ -101,16 +105,18 @@ void IfThenElseOp::initialize(System& ioSystem)
  *  \throw RunTimeOperator If named operator is not found in operator map.
  *  \warning Insert your operators before the initialization!
  */
-void IfThenElseOp::insertPositiveOp(std::string inName, OperatorMap& inOpMap)
+void IfThenElseOp::insertPositiveOp(Beagle::string inName, OperatorMap& inOpMap)
 {
+  Beagle_StackTraceBeginM();
   OperatorMap::iterator lIterOp = inOpMap.find(inName);
   if(lIterOp == inOpMap.end()) {
     std::ostringstream lOSS;
     lOSS << "Operator \"" << inName << "\" not found in operator map!";
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   Operator::Handle lOpHdl = castHandleT<Operator>(lIterOp->second);
   mPositiveOpSet.push_back(lOpHdl->giveReference());
+  Beagle_StackTraceEndM("void IfThenElseOp::insertPositiveOp(string inName, OperatorMap& inOpMap)");
 }
 
 
@@ -121,16 +127,18 @@ void IfThenElseOp::insertPositiveOp(std::string inName, OperatorMap& inOpMap)
  *  \throw RunTimeOperator If named operator is not found in operator map.
  *  \warning Insert your operators before the initialization!
  */
-void IfThenElseOp::insertNegativeOp(std::string inName, OperatorMap& inOpMap)
+void IfThenElseOp::insertNegativeOp(Beagle::string inName, OperatorMap& inOpMap)
 {
+  Beagle_StackTraceBeginM();
   OperatorMap::iterator lIterOp = inOpMap.find(inName);
   if(lIterOp == inOpMap.end()) {
     std::ostringstream lOSS;
     lOSS << "Operator \"" << inName << "\" not found in operator map!";
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   Operator::Handle lOpHdl = castHandleT<Operator>(lIterOp->second);
   mNegativeOpSet.push_back(lOpHdl->giveReference());
+  Beagle_StackTraceEndM("void IfThenElseOp::insertNegativeOp(string inName, OperatorMap& inOpMap)");
 }
 
 
@@ -147,18 +155,21 @@ void IfThenElseOp::insertNegativeOp(std::string inName, OperatorMap& inOpMap)
  */
 void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(ioContext.getSystem().getRegister().isRegistered(mConditionTag) == false) {
     std::ostringstream lOSS;
     lOSS << "Tag \"" << mConditionTag << "\" does not refer to a registered parameter!";
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
-  Object::Handle lTestedValue = ioContext.getSystem().getRegister().getEntry(mConditionTag);
-  if(lTestedValue->serialize() == mConditionValue) {
+  Object::Handle lTestedObject = ioContext.getSystem().getRegister().getEntry(mConditionTag);
+  string lTestedValue = lTestedObject->serialize();
+
+  if(lTestedValue == mConditionValue) {
     Beagle_LogTraceM(
       ioContext.getSystem().getLogger(),
       "if-then-else", "Beagle::IfThenElseOp",
-      std::string("Value of Boolean parameter \"")+
-      mConditionTag + std::string("\" is equal to the condition \"")+
+      string("Value of Boolean parameter \"")+
+      mConditionTag + string("\" is equal to the condition \"")+
       mConditionValue + "\""
     );
     Beagle_LogDetailedM(
@@ -170,7 +181,7 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogDetailedM(
         ioContext.getSystem().getLogger(),
         "if-then-else", "Beagle::IfThenElseOp",
-        std::string("Applying \"")+mPositiveOpSet[i]->getName()+std::string("\"")
+        string("Applying \"")+mPositiveOpSet[i]->getName()+string("\"")
       ); 
       mPositiveOpSet[i]->operate(ioDeme, ioContext);
     }
@@ -179,9 +190,9 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
     Beagle_LogTraceM(
       ioContext.getSystem().getLogger(),
       "if-then-else", "Beagle::IfThenElseOp",
-      std::string("Value of Boolean parameter \"")+mConditionTag+
-      std::string("\" is not equal to the condition (")+
-      mConditionValue + ")"
+      string("Value of Boolean parameter \"")+mConditionTag+
+      string("\", which is \"")+lTestedValue+
+      string("\", is not equal to the condition (")+mConditionValue + ")"
     );
     Beagle_LogDetailedM(
       ioContext.getSystem().getLogger(),
@@ -192,11 +203,12 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogDetailedM(
         ioContext.getSystem().getLogger(),
         "if-then-else", "Beagle::IfThenElseOp",
-        std::string("Applying \"")+mNegativeOpSet[i]->getName()+std::string("\"")
+        string("Applying \"")+mNegativeOpSet[i]->getName()+string("\"")
       ); 
       mNegativeOpSet[i]->operate(ioDeme, ioContext);
     }
   }
+  Beagle_StackTraceEndM("void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
@@ -206,12 +218,13 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
  */
 void IfThenElseOp::postInit(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   for(unsigned int i=0; i<mPositiveOpSet.size(); i++) {
     if(mPositiveOpSet[i]->isPostInitialized() == false) {
       Beagle_LogTraceM(
         ioSystem.getLogger(),
         "if-then-else", "Beagle::IfThenElseOp",
-        std::string("Calling post-initialization hook of operator \"") +
+        string("Calling post-initialization hook of operator \"") +
         mPositiveOpSet[i]->getName() + "\""
       );
       mPositiveOpSet[i]->postInit(ioSystem);
@@ -223,50 +236,56 @@ void IfThenElseOp::postInit(System& ioSystem)
       Beagle_LogTraceM(
         ioSystem.getLogger(),
         "if-then-else", "Beagle::IfThenElseOp",
-        std::string("Calling post-initialization hook of operator \"") +
+        string("Calling post-initialization hook of operator \"") +
         mNegativeOpSet[j]->getName() + "\""
       );
       mNegativeOpSet[j]->postInit(ioSystem);
       mNegativeOpSet[j]->setPostInitialized();
     }
   }
+  Beagle_StackTraceEndM("void IfThenElseOp::postInit(System& ioSystem)");
 }
 
 
 /*!
- *  \brief Read if-then-else operator from XML node and operator map.
- *  \param inNode XML node from which the operator is read.
+ *  \brief Read if-then-else operator from XML subtree and operator map.
+ *  \param inIter XML iterator from which the operator is read.
  *  \param inOpMap Operator map to use to read operator.
  *  \throw IOException If a reading error occurs.
  */
-void IfThenElseOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void IfThenElseOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  mConditionTag = inNode->getTagAttribute("parameter");
+  mConditionTag = inIter->getAttribute("parameter").c_str();
   if(mConditionTag.empty()) {
     std::ostringstream lOSS;
     lOSS << "attribute \"parameter\" for operator " << getName() << " expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  mConditionValue = inNode->getTagAttribute("value");
-  
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "PositiveOpSet") {
+  mConditionValue = inIter->getAttribute("value").c_str();
+
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      if(lChild->getValue() == "PositiveOpSet") {
         mPositiveOpSet.clear();
-        for(XMLNode::Handle lChild2=lChild->getFirstChild();
-            lChild2 != NULL; lChild2=lChild2->getNextSibling()) {
-          if(lChild2->getType() == XMLNode::eTag) {
-            OperatorMap::iterator lIterOp = inOpMap.find(lChild2->getTagName());
+        for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+          if(lChild2->getType() == PACC::XML::eData) {
+            OperatorMap::iterator lIterOp = inOpMap.find(lChild2->getValue().c_str());
             if(lIterOp == inOpMap.end()) {
               std::ostringstream lOSS;
-              lOSS << "Operator \"" << lChild2->getTagName() << "\" not found in operator map!";
-              throw Beagle_RunTimeExceptionM(lOSS.str());
+              lOSS << "Operator \"" << lChild2->getValue() << "\" not found in operator map.\n";
+              lOSS << "The operators that do exist in the operator map are:";
+              // Go through operators in the map, listing their keys
+              OperatorMap::iterator lItr;
+              for (lItr=inOpMap.begin(); lItr!=inOpMap.end(); ++lItr) {
+                lOSS << "\n- " << lItr->first;
+              }
+              throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
             }
             Operator::Handle lOp = castHandleT<Operator>(lIterOp->second);
             lOp = lOp->giveReference();
@@ -275,16 +294,15 @@ void IfThenElseOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
           }
         }
       }
-      else if(lChild->getTagName() == "NegativeOpSet") {
+      else if(lChild->getValue() == "NegativeOpSet") {
         mNegativeOpSet.clear();
-        for(XMLNode::Handle lChild2=lChild->getFirstChild();
-            lChild2 != NULL; lChild2=lChild2->getNextSibling()) {
-          if(lChild2->getType() == XMLNode::eTag) {
-            OperatorMap::iterator lIterOp = inOpMap.find(lChild2->getTagName());
+        for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+          if(lChild2->getType() == PACC::XML::eData) {
+            OperatorMap::iterator lIterOp = inOpMap.find(lChild2->getValue().c_str());
             if(lIterOp == inOpMap.end()) {
               std::ostringstream lOSS;
-              lOSS << "Operator \"" << lChild2->getTagName() << "\" not found in operator map!";
-              throw Beagle_RunTimeExceptionM(lOSS.str());
+              lOSS << "Operator \"" << lChild2->getValue() << "\" not found in operator map!";
+              throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
             }
             Operator::Handle lOp = castHandleT<Operator>(lIterOp->second);
             lOp = lOp->giveReference();
@@ -295,25 +313,29 @@ void IfThenElseOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
       }
     }
   }
+  Beagle_StackTraceEndM("void IfThenElseOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
- *  \brief Write if-then-else operator into an output stream.
- *  \param ioStreamer Output stream in which the operator is written.
+ *  \brief Write if-then-else operator into an XML stream.
+ *  \param ioStreamer XML stream in which the operator is written.
+*  \param inIndent Whether XML output should be indented.
  */
-void IfThenElseOp::write(XMLStreamer& ioStreamer) const
+void IfThenElseOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag(getName());
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag(getName().c_str(), inIndent);
   ioStreamer.insertAttribute("parameter", mConditionTag);
   ioStreamer.insertAttribute("value", mConditionValue);
-  ioStreamer.openTag("PositiveOpSet");
-  for(unsigned int i=0; i<mPositiveOpSet.size(); ++i) mPositiveOpSet[i]->write(ioStreamer);
+  ioStreamer.openTag("PositiveOpSet", inIndent);
+  for(unsigned int i=0; i<mPositiveOpSet.size(); ++i) mPositiveOpSet[i]->write(ioStreamer, inIndent);
   ioStreamer.closeTag();
-  ioStreamer.openTag("NegativeOpSet");
-  for(unsigned int i=0; i<mNegativeOpSet.size(); ++i) mNegativeOpSet[i]->write(ioStreamer);
+  ioStreamer.openTag("NegativeOpSet", inIndent);
+  for(unsigned int i=0; i<mNegativeOpSet.size(); ++i) mNegativeOpSet[i]->write(ioStreamer, inIndent);
   ioStreamer.closeTag();
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void IfThenElseOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

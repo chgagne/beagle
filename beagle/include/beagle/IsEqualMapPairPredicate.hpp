@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class IsEqualMapPairPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_IsEqualMapPairPredicate_hpp
@@ -50,7 +50,7 @@ namespace Beagle {
 /*!
  *  \class IsEqualMapPairPredicate beagle/IsEqualMapPairPredicate.hpp
  *    "beagle/IsEqualMapPairPredicate.hpp"
- *  \brief Binary predicate functor that test if two std::pair<std::string,Object::Handle> are
+ *  \brief Binary predicate functor that test if two std::pair<string,Object::Handle> are
  *    equals.
  *  \ingroup OOF
  *  \ingroup Utils
@@ -69,13 +69,15 @@ public:
    *  \param inLeftPair Left map pair object to compare.
    *  \param inRightPair Right map pair to compare.
    */
-  inline bool operator()(const std::pair<std::string,Object::Handle>& inLeftPair,
-                         const std::pair<std::string,Object::Handle>& inRightPair) const
+  inline bool operator()(const std::pair<string,Object::Handle>& inLeftPair,
+                         const std::pair<string,Object::Handle>& inRightPair) const
   {
+    Beagle_StackTraceBeginM();
     if(inLeftPair.first != inRightPair.first) return false;
     if( (!inLeftPair.second) && (!inRightPair.second) ) return true;
     else if( (!inLeftPair.second) || (!inRightPair.second) ) return false;
     return inLeftPair.second->isEqual(*inRightPair.second);
+    Beagle_StackTraceEndM("bool operator()(const std::pair<string,Object::Handle>& inLeftPair, const std::pair<string,Object::Handle>& inRightPair) const");
   }
 
 };

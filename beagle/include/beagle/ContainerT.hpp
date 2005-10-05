@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of template ContainerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_ContainerT_hpp
@@ -45,6 +45,7 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerAllocator.hpp"
 #include "beagle/ContainerAllocatorT.hpp"
+#include "beagle/RunTimeException.hpp"
 
 
 namespace Beagle {
@@ -96,8 +97,10 @@ public:
    */
   inline const typename T::Handle& operator[](typename BaseType::size_type inN) const
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
-    return castHandleT<T>( std::vector<Pointer>::operator[](inN) );
+    return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
+    Beagle_StackTraceEndM("const T::Handle& ContainerT<T,BaseType>::operator[](BaseType::size_type inN) const");
   }
 
   /*!
@@ -107,8 +110,66 @@ public:
    */
   inline typename T::Handle& operator[](typename BaseType::size_type inN)
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
-    return castHandleT<T>( std::vector<Pointer>::operator[](inN) );
+    return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
+    Beagle_StackTraceEndM("T::Handle& ContainerT<T,BaseType>::operator[](BaseType::size_type inN)");
+  }
+
+  /*!
+   *  \brief  Access to a handle to the Nth element of the ContainerT.
+   *  \param  inN Index of the handle (T::Handle) to get.
+   *  \return Pointer (T::Handle) at the index N.
+   */
+  inline typename T::Handle& at(typename BaseType::size_type inN)
+  {
+    Beagle_StackTraceBeginM();
+    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
+    return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::at(inN));
+    Beagle_StackTraceEndM("T::Handle& ContainerT<T,BaseType>::at(BaseType::size_type inN)");
+  }
+
+  /*!
+   *  \brief  Access to a handle to the Nth element of the ContainerT.
+   *  \param  inN Index of the handle (T::Handle) to get.
+   *  \return const Pointer (T::Handle) at the index N.
+   */
+  inline const typename T::Handle& at(typename BaseType::size_type inN) const
+  {
+    Beagle_StackTraceBeginM();
+    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
+    return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::at(inN));
+    Beagle_StackTraceEndM("const T::Handle& ContainerT<T,BaseType>::at(BaseType::size_type inN) const");
+  }
+
+  /*!
+   *  \brief  Access to a handle to the last element of the ContainerT.
+   *  \return Pointer (T::Handle) at the index N.
+   */
+  inline typename T::Handle& back()
+  {
+    Beagle_StackTraceBeginM();
+    if(BaseType::empty()) {
+      throw Beagle_RunTimeExceptionM(string("Container named \"")+BaseType::getName()+
+        string("\" is empty. You've called the back() method but there is nothing to return."));
+    }
+    return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::back());
+    Beagle_StackTraceEndM("T::Handle& ContainerT<T,BaseType>::back()");
+  }
+
+  /*!
+   *  \brief  Access to a handle to the last element of the ContainerT.
+   *  \return Pointer (T::Handle) at the index N.
+   */
+  inline const typename T::Handle& back() const
+  {
+    Beagle_StackTraceBeginM();
+    if(BaseType::empty()) {
+      throw Beagle_RunTimeExceptionM(string("Container named \"")+BaseType::getName()+
+        string("\" is empty. You've called the back() method but there is nothing to return."));
+    }
+    return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::back());
+    Beagle_StackTraceEndM("const T::Handle& ContainerT<T,BaseType>::back() const");
   }
 
   /*!
@@ -117,7 +178,9 @@ public:
    */
   inline const typename T::Alloc::Handle getTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<typename T::Alloc>(Beagle::Container::getTypeAlloc());
+    Beagle_StackTraceEndM("const T::Alloc::Handle ContainerT<T,BaseType>::getTypeAlloc() const");
   }
 
   /*!
@@ -126,7 +189,9 @@ public:
    */
   inline typename T::Alloc::Handle getTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<typename T::Alloc>(Container::getTypeAlloc());
+    Beagle_StackTraceEndM("T::Alloc::Handle ContainerT<T,BaseType>::getTypeAlloc()");
   }
 
   /*!
@@ -135,7 +200,9 @@ public:
    */
   inline void resize(typename BaseType::size_type inN)
   {
+    Beagle_StackTraceBeginM();
     Container::resize(inN);
+    Beagle_StackTraceEndM("void ContainerT<T,BaseType>::resize(typename BaseType::size_type inN)");
   }
 
   /*!
@@ -145,7 +212,9 @@ public:
    */
   inline void resize(typename BaseType::size_type inN, const T& inModel)
   {
+    Beagle_StackTraceBeginM();
     Container::resize(inN,inModel);
+    Beagle_StackTraceEndM("void ContainerT<T,BaseType>::resize(typename BaseType::size_type inN, const T& inModel)");
   }
 
 };

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class HierarchicalFairCompetitionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/09/22 17:29:41 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \brief Build generational operator.
  *  \param inName Name of the generational operator.
  */
-HierarchicalFairCompetitionOp::HierarchicalFairCompetitionOp(std::string inName) :
+HierarchicalFairCompetitionOp::HierarchicalFairCompetitionOp(Beagle::string inName) :
   ReplacementStrategyOp(inName)
 { }
 
@@ -56,6 +56,7 @@ HierarchicalFairCompetitionOp::HierarchicalFairCompetitionOp(std::string inName)
  */
 void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   ReplacementStrategyOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("ec.hfc.percentile")) {
@@ -63,7 +64,7 @@ void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
       castHandleT<Float>(ioSystem.getRegister().getEntry("ec.hfc.percentile"));
   } else {
     mHFCPercentile = new Float(0.85f);
-    std::string lLongDescrip = "Percentile of fitness measure to use as HFC migration threshold ";
+    string lLongDescrip = "Percentile of fitness measure to use as HFC migration threshold ";
     lLongDescrip += "of next deme. For example, a threshold of 0.85 means that the fitness ";
     lLongDescrip += "used as threshold to accept migrant into following deme is taken as the ";
     lLongDescrip += "fitness of the individual that is better than 85% of the other individuals ";
@@ -76,13 +77,13 @@ void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.hfc.percentile", mHFCPercentile, lDescrip);
   }
-  
+
   if(ioSystem.getRegister().isRegistered("ec.hfc.interval")) {
     mMigrationInterval =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hfc.interval"));
   } else {
     mMigrationInterval = new UInt(1);
-    std::string lLongDescrip = "Interval between each hierarchical fair competition ";
+    string lLongDescrip = "Interval between each hierarchical fair competition ";
     lLongDescrip += "migration, in number of generations. ";
     lLongDescrip += "An interval of 0 disables HFC migrations.";
     Register::Description lIntervalDescrip(
@@ -99,7 +100,7 @@ void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hfc.size"));
   } else {
     mNumberMigrants = new UInt(5);
-    std::string lLongDescrip = "Number of individuals migrating between each deme, at a each ";
+    string lLongDescrip = "Number of individuals migrating between each deme, at a each ";
     lLongDescrip += "hierarchical fair competition migration.";
     Register::Description lSizeDescrip(
       "Size of each HFC migration",
@@ -111,22 +112,23 @@ void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+    mPopSize = castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
-    mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
-    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
-    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    mPopSize = new UIntArray(1,100);
+    string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an UIntArray is S1,S2,...,Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the UIntArray is the number of demes present in the ";
     lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
     lLongDescrip += "deme.";
     Register::Description lDescription(
       "Vivarium and demes sizes",
-      "IntegerVector",
+      "UIntArray",
       "100",
       lLongDescrip
     );
     ioSystem.getRegister().addEntry("ec.pop.size", mPopSize, lDescription);
   }
+  Beagle_StackTraceEndM("void HierarchicalFairCompetitionOp::initialize(System& ioSystem)");
 }
 
 
@@ -137,11 +139,12 @@ void HierarchicalFairCompetitionOp::initialize(System& ioSystem)
  */
 void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   // Verify fitness threshold values.
   Beagle_AssertM(mPopSize->size()!=0);
   if(ioContext.getGeneration()==0) mFitnessThresholds.resize(0);
   if(mFitnessThresholds.size()!=(mPopSize->size()-1)) mFitnessThresholds.resize(mPopSize->size()-1);
-  
+
   // Situations where HFC migration should not be applied.
   if(ioDeme.size() == 0) return;
   if(mPopSize->size() < 2) return;
@@ -152,13 +155,13 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "migration", "Beagle::HierarchicalFairCompetitionOp",
-    std::string("Applying HFC migration to the ")+uint2ordinal(ioContext.getDemeIndex())+
-    std::string(" deme")
+    string("Applying HFC migration to the ")+uint2ordinal(ioContext.getDemeIndex())+
+    string(" deme")
   );
 
   // If the deme is changed.
   bool lChanged = false;
-      
+
   // Update fitness threshold.
   if(ioContext.getDemeIndex() != 0) {
     Beagle_AssertM(mHFCPercentile->getWrappedValue() < 1.0);
@@ -171,7 +174,7 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
     mFitnessThresholds[ioContext.getDemeIndex()-1] =
       castHandleT<Fitness>(ioDeme[0]->getFitnessAlloc()->clone(*ioDeme[0]->getFitness()));
   }
-  
+
   // Insert migrating individuals from previous deme.
   if(ioContext.getDemeIndex() != 0) {
     Individual::Bag& lInMigBuffer =
@@ -180,8 +183,8 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "migration", "Beagle::HierarchicalFairCompetitionOp",
-        std::string("Individual migrated into the ")+uint2ordinal(ioContext.getDemeIndex())+
-        std::string(" deme: ")+lInMigBuffer[i]->serialize()
+        string("Individual migrated into the ")+uint2ordinal(ioContext.getDemeIndex())+
+        string(" deme: ")+lInMigBuffer[i]->serialize()
       );
       ioDeme.push_back(lInMigBuffer[i]);
       lChanged = true;
@@ -212,7 +215,7 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
     ioDeme.insert(ioDeme.end(), lNewIndividuals.begin(), lNewIndividuals.end());
     lChanged = true;
   }
-  
+
   // Delete worse individuals if the population is too big.
   if(ioDeme.size() > (*mPopSize)[ioContext.getDemeIndex()]) {
     const unsigned int lNbDeletedInd = ioDeme.size() - (*mPopSize)[ioContext.getDemeIndex()];
@@ -222,7 +225,7 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
       Beagle_LogDebugM(
         ioContext.getSystem().getLogger(),
         "migration", "Beagle::HierarchicalFairCompetitionOp",
-        std::string("Individual erased from the last deme: ")+
+        string("Individual erased from the last deme: ")+
         ioDeme.back()->serialize()
       );
       ioDeme.pop_back();
@@ -235,6 +238,7 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
     ioDeme.getStats()->setInvalid();
     ioContext.getVivarium().getStats()->setInvalid();
   }
+  Beagle_StackTraceEndM("void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
@@ -249,11 +253,12 @@ Individual::Bag
 HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,
                                                    Deme& ioDeme, Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   Beagle_NonNullPointerAssertM(getRootNode());
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "replacement-strategy", "Beagle::HierarchicalFairCompetitionOp",
-    std::string("Processing using HFC replacement strategy the ")+
+    string("Processing using HFC replacement strategy the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogObjectM(
@@ -263,14 +268,14 @@ HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,
     (*this)
   );
 
-  std::vector<double> lRoulette;
+  RouletteT<unsigned int> lRoulette;
   buildRoulette(lRoulette, ioContext);
   Individual::Bag lNewIndividuals;
   for(unsigned int i=0; i<inN; ++i) {
-    unsigned int lIndexBreeder = rollRoulette(lRoulette, ioContext);
+    unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
     BreederNode::Handle lSelectedBreeder=getRootNode();
     for(unsigned int j=0; j<lIndexBreeder; ++j)
-      lSelectedBreeder=lSelectedBreeder->getNextSibbling();
+      lSelectedBreeder=lSelectedBreeder->getNextSibling();
     Beagle_NonNullPointerAssertM(lSelectedBreeder);
     Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
     Individual::Handle lBredIndiv =
@@ -279,11 +284,12 @@ HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "migration", "Beagle::HierarchicalFairCompetitionOp",
-      std::string("Randomly generated individual to be inserted in first deme: ")+
+      string("Randomly generated individual to be inserted in first deme: ")+
       lBredIndiv->serialize()
     );
   }
   return lNewIndividuals;
+  Beagle_StackTraceEndM("Individual::Bag HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN, Deme& ioDeme, Context& ioContext) const");
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -110,7 +110,7 @@
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/WrapperT.hpp"
-
+#include "beagle/NamedObject.hpp"
 
 namespace Beagle {
 
@@ -127,21 +127,21 @@ class OperatorMap;
  *  \ingroup ECF
  *  \ingroup Op
  */
-class Operator : public Object {
+class Operator : public NamedObject {
 
 public:
 
   //! Operator allocator type.
-  typedef AbstractAllocT<Operator,Object::Alloc>
+  typedef AbstractAllocT<Operator,NamedObject::Alloc>
           Alloc;
   //! Operator handle type.
-  typedef PointerT<Operator,Object::Handle>
+  typedef PointerT<Operator,NamedObject::Handle>
           Handle;
   //! Operator bag type.
-  typedef ContainerT<Operator,Object::Bag>
+  typedef ContainerT<Operator,NamedObject::Bag>
           Bag;
 
-  explicit Operator(std::string inName="Unnamed");
+  explicit Operator(string inName="UnnamedOperator");
   virtual ~Operator() { }
 
   /*!
@@ -150,32 +150,25 @@ public:
    *  \param ioContext Evolutionary context of the operation.
    */
   virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
-  
-  virtual PointerT<Operator,Object::Handle> giveReference();
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void write(XMLStreamer& ioStreamer) const;
 
-  /*!
-   *  \brief Getting the name of the operator.
-   *  \return Name of the operator.
-   */
-  inline std::string getName() const
-  {
-    return mName;
-  }
+  virtual PointerT<Operator,NamedObject::Handle> giveReference();
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
   /*!
    *  \brief Initialize the operator.
    *  \param ioSystem Reference to the evolutionary system.
    */
   virtual void initialize(System& ioSystem) { }
-  
+
   /*!
    *  \return Whether the operator has been initialized or not.
-   */  
+   */
   inline bool isInitialized() const
   {
+    Beagle_StackTraceBeginM();
     return mInitialized;
+    Beagle_StackTraceEndM("bool Operator::isInitialized() const");
   }
 
   /*!
@@ -183,7 +176,9 @@ public:
    */
   inline bool isPostInitialized() const
   {
+    Beagle_StackTraceBeginM();
     return mPostInitialized;
+    Beagle_StackTraceEndM("bool Operator::isPostInitialized() const");
   }
 
   /*!
@@ -198,16 +193,9 @@ public:
    */
   inline void setInitialized(bool inInitialized=true)
   {
+    Beagle_StackTraceBeginM();
     mInitialized = inInitialized;
-  }
-                                                
-  /*!
-   *  \brief Set the name of the operator.
-   *  \param inName Name of the operator.
-   */
-  inline void setName(std::string inName)
-  {
-    mName = inName;
+    Beagle_StackTraceEndM("void Operator::setInitialized(bool inInitialized)");
   }
 
   /*!
@@ -216,16 +204,19 @@ public:
    */
   inline void setPostInitialized(bool inPostInitialized=true)
   {
+    Beagle_StackTraceBeginM();
     mPostInitialized = inPostInitialized;
+    Beagle_StackTraceEndM("void Operator::setPostInitialized(bool inPostInitialized)");
   }
-  
+
 private:
-  std::string mName;             //!< Name of the operator.
-  bool        mInitialized;      //!< Operator initialized.
-  bool        mPostInitialized;  //!< Operator post-initialized.
+
+  bool  mInitialized;      //!< Operator initialized.
+  bool  mPostInitialized;  //!< Operator post-initialized.
 
 public:
-  virtual void read(XMLNode::Handle& inNode);     // Undefined read method!
+
+  virtual void read(PACC::XML::ConstIterator inIter);     // Undefined read method!
 
 };
 

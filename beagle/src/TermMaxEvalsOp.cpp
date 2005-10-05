@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class TermMaxEvalsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -42,7 +42,7 @@ using namespace Beagle;
  *  \brief Construct a termination check operator based on a maximum number of evalutions.
  *  \param inName Name of the operator.
  */
-TermMaxEvalsOp::TermMaxEvalsOp(std::string inName) :
+TermMaxEvalsOp::TermMaxEvalsOp(Beagle::string inName) :
   TerminationOp(inName)
 { }
 
@@ -53,12 +53,13 @@ TermMaxEvalsOp::TermMaxEvalsOp(std::string inName) :
  */
 void TermMaxEvalsOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(ioSystem.getRegister().isRegistered("ec.term.maxevals")) {
     mMaxEvaluations =
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.term.maxevals"));
   } else {
     mMaxEvaluations = new UInt(5000);
-    std::string lLongDescrip = "Maximum number of fitness evaluations for the evolution. ";
+    string lLongDescrip = "Maximum number of fitness evaluations for the evolution. ";
     lLongDescrip += "A zero value means that there is no evaluation limits.";
     Register::Description lDescription(
       "Max evaluations term criterion",
@@ -68,6 +69,7 @@ void TermMaxEvalsOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry("ec.term.maxevals", mMaxEvaluations, lDescription);
   }
+  Beagle_StackTraceEndM("void TermMaxEvalsOp::initialize(System& ioSystem)");
 }
 
 
@@ -79,19 +81,20 @@ void TermMaxEvalsOp::initialize(System& ioSystem)
  */
 bool TermMaxEvalsOp::terminate(const Deme& inDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(mMaxEvaluations->getWrappedValue() == 0) return false;
   if(ioContext.getTotalProcessedVivarium() >= mMaxEvaluations->getWrappedValue()) {
     Beagle_LogInfoM(
       ioContext.getSystem().getLogger(),
       "termination", "Beagle::TermMaxEvalsOp",
-      std::string("Maximum number of fitness evaluations (") +
+      string("Maximum number of fitness evaluations (") +
       uint2str(mMaxEvaluations->getWrappedValue()) +
-      std::string(") termination criterion reached")
+      string(") termination criterion reached")
     );
     Beagle_LogDetailedM(
       ioContext.getSystem().getLogger(),
       "termination", "Beagle::TermMaxEvalsOp",
-      std::string("Actual number of fitness evaluations is: ")+
+      string("Actual number of fitness evaluations is: ")+
       uint2str(ioContext.getTotalProcessedVivarium())
     );   
     return true;
@@ -99,11 +102,12 @@ bool TermMaxEvalsOp::terminate(const Deme& inDeme, Context& ioContext)
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "termination", "Beagle::TermMaxEvalsOp",
-    std::string("Maximum number of fitness evaluations (") +
+    string("Maximum number of fitness evaluations (") +
     uint2str(mMaxEvaluations->getWrappedValue()) +
-    std::string(") termination criterion not reached ")  
+    string(") termination criterion not reached ")  
   );
   return false;
+  Beagle_StackTraceEndM("bool TermMaxEvalsOp::terminate(const Deme& inDeme, Context& ioContext)");
 }
 
 

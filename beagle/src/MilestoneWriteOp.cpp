@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/07/01 23:59:01 $
+ *  $Revision: 1.15 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -48,7 +48,7 @@ using namespace Beagle;
 /*!
  *  \brief Construct a milestone writer operator.
  */
-MilestoneWriteOp::MilestoneWriteOp(std::string inName) :
+MilestoneWriteOp::MilestoneWriteOp(Beagle::string inName) :
   Operator(inName),
   mMilestonePrefix(NULL),
   mWritingInterval(NULL),
@@ -64,12 +64,13 @@ MilestoneWriteOp::MilestoneWriteOp(std::string inName) :
  */
 void MilestoneWriteOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if(ioSystem.getRegister().isRegistered("ms.write.prefix")) {
     mMilestonePrefix =
       castHandleT<String>(ioSystem.getRegister().getEntry("ms.write.prefix"));
   } else {
     mMilestonePrefix = new String("beagle");
-    std::string lLongDescrip = "Prefix used to name the evolution milestone files. ";
+    string lLongDescrip = "Prefix used to name the evolution milestone files. ";
     lLongDescrip += "An empty string means no milestone.";
     Register::Description lPrefixDescription(
       "Milestone filename prefix",
@@ -85,7 +86,7 @@ void MilestoneWriteOp::initialize(System& ioSystem)
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ms.write.interval"));
   } else {
     mWritingInterval = new UInt(0);
-    std::string lLongDescrip = "Milestone saving interval (in number of generations). ";
+    string lLongDescrip = "Milestone saving interval (in number of generations). ";
     lLongDescrip += "When zero, only the last generation milestone is saved.";
     Register::Description lIntervalDescription(
       "Milestone saving interval",
@@ -101,7 +102,7 @@ void MilestoneWriteOp::initialize(System& ioSystem)
       castHandleT<Bool>(ioSystem.getRegister().getEntry("ms.write.perdeme"));
   } else {
     mPerDemeMilestone = new Bool(false);
-    std::string lLongDescrip = "If true, this flag indicates that separate milestones ";
+    string lLongDescrip = "If true, this flag indicates that separate milestones ";
     lLongDescrip += "should be written after each demes processing. Otherwise milestones are ";
     lLongDescrip += "written after the processing of a complete populations.";
     Register::Description lPerdemeDescription(
@@ -118,7 +119,7 @@ void MilestoneWriteOp::initialize(System& ioSystem)
       castHandleT<Bool>(ioSystem.getRegister().getEntry("ms.write.over"));
   } else {
     mOverwriteMilestone = new Bool(true);
-    std::string lLongDescrip = "If true, this flag indicates that old milestones should ";
+    string lLongDescrip = "If true, this flag indicates that old milestones should ";
     lLongDescrip += "be over-written. Otherwise, each milestone has a different suffix.";
     Register::Description lOverwriteDescription(
       "Milestone over-writing flag",
@@ -131,17 +132,17 @@ void MilestoneWriteOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-    mPopSize = castHandleT<IntegerVector>(ioSystem.getRegister().getEntry("ec.pop.size"));
+    mPopSize = castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
   } else {
-    mPopSize = new IntegerVector(1,100);
-    std::string lLongDescrip("Number of demes and size of each deme of the population. ");
-    lLongDescrip += "The format of an IntegerVector is S1/S2/.../Sn, where Si is the ith value. ";
-    lLongDescrip += "The size of the IntegerVector is the number of demes present in the ";
+    mPopSize = new UIntArray(1,100);
+    string lLongDescrip("Number of demes and size of each deme of the population. ");
+    lLongDescrip += "The format of an UIntArray is S1,S2,...,Sn, where Si is the ith value. ";
+    lLongDescrip += "The size of the UIntArray is the number of demes present in the ";
     lLongDescrip += "vivarium, while each value of the vector is the size of the corresponding ";
     lLongDescrip += "deme.";
     Register::Description lDescription(
       "Vivarium and demes sizes",
-      "IntegerVector",
+      "UIntArray",
       "100",
       lLongDescrip
     );
@@ -154,7 +155,7 @@ void MilestoneWriteOp::initialize(System& ioSystem)
       castHandleT<Bool>(ioSystem.getRegister().getEntry("ms.write.compress"));
   } else {
     mCompressMilestone = new Bool(true);
-    std::string lLongDescrip = "If true, this flag indicates that milestones will be ";
+    string lLongDescrip = "If true, this flag indicates that milestones will be ";
     lLongDescrip += "compressed with gzip. Otherwise, each milestone are kept plain text.";
     Register::Description lCompressDescription(
       "Milestone compression flag",
@@ -166,6 +167,7 @@ void MilestoneWriteOp::initialize(System& ioSystem)
                                     mCompressMilestone, lCompressDescription);
   }
 #endif // BEAGLE_HAVE_LIBZ
+  Beagle_StackTraceEndM("void MilestoneWriteOp::initialize(System& ioSystem)");
 }
 
 
@@ -176,6 +178,7 @@ void MilestoneWriteOp::initialize(System& ioSystem)
  */
 void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(mMilestonePrefix->getWrappedValue().empty()) return;
   if(ioContext.getContinueFlag() == true) {
     if(mWritingInterval->getWrappedValue() == 0) return;
@@ -183,7 +186,7 @@ void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
     if((mPerDemeMilestone->getWrappedValue() == false) &&
        (ioContext.getDemeIndex() != (mPopSize->size()-1))) return;
   }
-  std::string lFilename = mMilestonePrefix->getWrappedValue();
+  string lFilename = mMilestonePrefix->getWrappedValue();
   if(mPerDemeMilestone->getWrappedValue()) {
     lFilename += "_d";
     lFilename += uint2str(ioContext.getDemeIndex()+1);
@@ -199,9 +202,10 @@ void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
   Beagle_LogBasicM(
     ioContext.getSystem().getLogger(),
     "milestone", "Beagle::MilestoneWriteOp",
-    std::string("Writing milestone file \"")+lFilename+"\""
+    string("Writing milestone file \"")+lFilename+"\""
   );
   writeMilestone(lFilename, ioContext);
+  Beagle_StackTraceEndM("void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
@@ -210,9 +214,10 @@ void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inFilename Filename of the milestone.
  *  \param ioContext  Context of the evolution,
  */
-void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext)
+void MilestoneWriteOp::writeMilestone(Beagle::string inFilename, Context& ioContext)
 {
-  std::string lFilenameBak = inFilename + "~";
+  Beagle_StackTraceBeginM();
+  string lFilenameBak = inFilename + "~";
   std::remove(lFilenameBak.c_str());
   std::rename(inFilename.c_str(), lFilenameBak.c_str());
 #ifdef BEAGLE_HAVE_LIBZ
@@ -222,26 +227,24 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
 #else
   std::ostream* lOS = new std::ofstream(inFilename.c_str());
 #endif
-  XMLStreamer lStreamer(*lOS);
+  PACC::XML::Streamer lStreamer(*lOS);
   lStreamer.insertHeader();
   lStreamer.openTag("Beagle");
   lStreamer.insertAttribute("version", BEAGLE_VERSION);
-  lStreamer.insertSpecialTag("!-- Created by MilestoneWriteOp operator --");
-  lStreamer.insertSpecialTag("!-- Milestone: snapshot of the evolution --");  
-  lStreamer.openTag("Milestone");
-  lStreamer.insertInteger(ioContext.getGeneration(), "Generation");
-  lStreamer.insertInteger(ioContext.getDemeIndex(), "Deme");
-  lStreamer.closeTag();
-  lStreamer.insertSpecialTag("!-- Evolver: configuration of the algorithm --"); 
+  lStreamer.insertAttribute("generation", uint2str(ioContext.getGeneration()));
+  lStreamer.insertAttribute("deme", uint2str(ioContext.getDemeIndex()));
+  lStreamer.insertComment("Created by MilestoneWriteOp operator");
+  lStreamer.insertComment("System: configuration of the system"); 
+  ioContext.getSystem().write(lStreamer);
+  lStreamer.insertComment("Evolver: configuration of the algorithm"); 
   ioContext.getEvolver().write(lStreamer);
-  lStreamer.insertSpecialTag("!-- Register: parameters of the evolution --");
-  ioContext.getSystem().getRegister().write(lStreamer);
-  lStreamer.insertSpecialTag("!-- Vivarium: evolved population --");
+  lStreamer.insertComment("Vivarium: evolved population");
   ioContext.getVivarium().write(lStreamer);
   lStreamer.closeTag();
-  *lOS << std::flush;
+  *lOS << std::endl;
   delete lOS;
   lOS = NULL;
+  Beagle_StackTraceEndM("void MilestoneWriteOp::writeMilestone(string inFilename, Context& ioContext)");
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class DemeAlloc.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -70,6 +70,7 @@ DemeAlloc::DemeAlloc(Individual::Alloc::Handle inIndividualAlloc,
  */
 Object* DemeAlloc::allocate() const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   Deme* lDeme = new Deme(castHandleT<Individual::Alloc>(mContainerTypeAlloc),
                          mStatsAlloc, mHOFAlloc);
@@ -79,6 +80,7 @@ Object* DemeAlloc::allocate() const
   return new Deme(castHandleT<Individual::Alloc>(mContainerTypeAlloc),
                   mStatsAlloc, mHOFAlloc);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* DemeAlloc::allocate() const");
 }
 
 
@@ -91,6 +93,7 @@ Object* DemeAlloc::allocate() const
  */
 Object* DemeAlloc::clone(const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const Deme& lOrigIndiv = castObjectT<const Deme&>(inOrigObj);
   Deme* lDeme = new Deme(lOrigIndiv);
@@ -100,6 +103,7 @@ Object* DemeAlloc::clone(const Object& inOrigObj) const
   const Deme& lOrigIndiv = castObjectT<const Deme&>(inOrigObj);
   return new Deme(lOrigIndiv);
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Object* DemeAlloc::clone(const Object& inOrigObj) const");
 }
 
 
@@ -112,6 +116,7 @@ Object* DemeAlloc::clone(const Object& inOrigObj) const
  */
 Container* DemeAlloc::cloneData(const Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   const Deme& lOrigIndiv = castObjectT<const Deme&>(inOrigContainer);
   Deme* lDeme = new Deme(castHandleT<Individual::Alloc>(mContainerTypeAlloc),
@@ -126,6 +131,7 @@ Container* DemeAlloc::cloneData(const Container& inOrigContainer) const
   lDeme->copyData(lOrigIndiv);
   return lDeme;
 #endif // BEAGLE_NDEBUG
+  Beagle_StackTraceEndM("Container* DemeAlloc::cloneData(const Container& inOrigContainer) const");
 }
 
 
@@ -137,9 +143,11 @@ Container* DemeAlloc::cloneData(const Container& inOrigContainer) const
  */
 void DemeAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
 {
+  Beagle_StackTraceBeginM();
   Deme& lCopyIndiv = castObjectT<Deme&>(outCopyObj);
   const Deme& lOrigIndiv = castObjectT<const Deme&>(inOrigObj);
   lCopyIndiv = lOrigIndiv;
+  Beagle_StackTraceEndM("void DemeAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const");
 }
 
 
@@ -151,8 +159,10 @@ void DemeAlloc::copy(Object& outCopyObj, const Object& inOrigObj) const
  */
 void DemeAlloc::copyData(Container& outCopyContainer, const Container& inOrigContainer) const
 {
+  Beagle_StackTraceBeginM();
   Deme& lCopyIndiv = castObjectT<Deme&>(outCopyContainer);
   const Deme& lOrigIndiv = castObjectT<const Deme&>(inOrigContainer);
   lCopyIndiv.copyData(lOrigIndiv);
+  Beagle_StackTraceEndM("void DemeAlloc::copyData(Container& outCopyContainer, const Container& inOrigContainer) const");
 }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/10/25 20:45:32 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Map_hpp
@@ -39,6 +39,8 @@
 #include <string>
 #include <map>
 
+#include "XML.hpp"
+
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
@@ -46,22 +48,20 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/ContainerT.hpp"
-#include "beagle/Tokenizer.hpp"
-#include "beagle/XMLNode.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 
 namespace Beagle {
 
 
 /*!
  *  \class Map beagle/Map.hpp "beagle/Map.hpp"
- *  \brief Associative container using a std::string as key accessors to the
+ *  \brief Associative container using a string as key accessors to the
  *    Object::Handle instances.
  *  \ingroup OOF
  *  \ingroup DataStruct
  */
-class Map : public Object, public std::map<std::string,Object::Handle> {
+class Map : public Object,
+            public std::map< string,Object::Handle,std::less<string>,
+                             BEAGLE_STLALLOCATOR< std::pair<const string,Object::Handle> > > {
 
 public:
 
@@ -80,8 +80,8 @@ public:
 
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(XMLNode::Handle& inNode);
-  virtual void write(XMLStreamer& ioStreamer) const;
+  virtual void read(PACC::XML::ConstIterator inIter);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

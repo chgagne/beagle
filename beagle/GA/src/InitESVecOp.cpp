@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::InitESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 16:25:09 $
  */
 
 #include "beagle/GA.hpp"
@@ -49,8 +49,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GA::InitESVecOp::InitESVecOp(unsigned int inESVectorSize,
-                             std::string inReproProbaName,
-                             std::string inName) :
+                             Beagle::string inReproProbaName,
+                             Beagle::string inName) :
   InitializationOp(inReproProbaName, inName),
   mESVectorSize(new UInt(inESVectorSize))
 { }
@@ -62,6 +62,7 @@ GA::InitESVecOp::InitESVecOp(unsigned int inESVectorSize,
  */
 void GA::InitESVecOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   InitializationOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered("es.init.vectorsize")) {
@@ -77,9 +78,9 @@ void GA::InitESVecOp::initialize(System& ioSystem)
   }
 
   if(ioSystem.getRegister().isRegistered("es.value.max")) {
-    mMaxValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.max"]);
+    mMaxValue = castHandleT<DoubleArray>(ioSystem.getRegister()["es.value.max"]);
   } else {
-    mMaxValue = new Vector(1,DBL_MAX);
+    mMaxValue = new DoubleArray(1,DBL_MAX);
     std::ostringstream lOSS;
     lOSS << "ES vector maximum values. This can be a scalar, which limit the values for all ES, ";
     lOSS << "or a vector which limit the values individually. If the maximum value vector size is ";
@@ -87,17 +88,17 @@ void GA::InitESVecOp::initialize(System& ioSystem)
     lOSS << "is equal to the last value of the maximum value vector.";
     Register::Description lDescription(
       "Maximum ES vector values",
-      "Vector",
+      "DoubleArray",
       dbl2str(DBL_MAX),
-      lOSS.str()
+      lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("es.value.max", mMaxValue, lDescription);
   }
 
   if(ioSystem.getRegister().isRegistered("es.value.min")) {
-    mMinValue = castHandleT<Vector>(ioSystem.getRegister()["es.value.min"]);
+    mMinValue = castHandleT<DoubleArray>(ioSystem.getRegister()["es.value.min"]);
   } else {
-    mMinValue = new Vector(1,DBL_MIN);
+    mMinValue = new DoubleArray(1,DBL_MIN);
     std::ostringstream lOSS;
     lOSS << "ES vector minimum values. This can be a scalar, which limit the values for all ES, ";
     lOSS << "or a vector which limit the values individually. If the minimum value vector size is ";
@@ -105,25 +106,26 @@ void GA::InitESVecOp::initialize(System& ioSystem)
     lOSS << "is equal to the last value of the minimum value vector.";
     Register::Description lDescription(
       "Minimum ES vector values",
-      "Vector",
+      "DoubleArray",
       dbl2str(DBL_MIN),
-      lOSS.str()
+      lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("es.value.min", mMinValue, lDescription);
   }
   
   if(ioSystem.getRegister().isRegistered("es.init.strategy")) {
-    mInitStrategyValue = castHandleT<Float>(ioSystem.getRegister()["es.init.strategy"]);
+    mInitStrategyValue = castHandleT<Double>(ioSystem.getRegister()["es.init.strategy"]);
   } else {
-    mInitStrategyValue = new Float(1.0);
+    mInitStrategyValue = new Double(1.0);
     Register::Description lDescription(
       "Initial strategy parameter value",
-      "Float",
+      "Double",
       "1.0",
       "Initial strategy parameter value used to initialize ES vectors."
     );
     ioSystem.getRegister().addEntry("es.init.strategy", mInitStrategyValue, lDescription);
   }
+  Beagle_StackTraceEndM("void GA::InitESVecOp::initialize(System& ioSystem)");
 }
 
 
@@ -139,9 +141,10 @@ void GA::InitESVecOp::initialize(System& ioSystem)
  */
 void GA::InitESVecOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   if(mESVectorSize->getWrappedValue() == 0) {
-    std::string lMessage = "GA::InitESVecOp::initIndividual: ";
+    string lMessage = "GA::InitESVecOp::initIndividual: ";
     lMessage += "ES vector size parameter is zero; ";
     lMessage += "could not initialize the individuals!";
     throw Beagle_RunTimeExceptionM(lMessage);
@@ -163,7 +166,8 @@ void GA::InitESVecOp::initIndividual(Beagle::Individual& outIndividual, Context&
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GA::InitESVecOp",
-    std::string("ES vector is initialized as: ")+lESVector->serialize()
+    string("ES vector is initialized as: ")+lESVector->serialize()
   );
+  Beagle_StackTraceEndM("void GA::InitESVecOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)");
 }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -36,44 +36,54 @@ using namespace Beagle;
 // This restrict the scope of the class to the actual file only.
 namespace {
 
+typedef std::map< Beagle::string,unsigned int,std::less<Beagle::string>,
+                  BEAGLE_STLALLOCATOR<std::pair<const Beagle::string,unsigned int> > >
+        CountMap;
+
 /*!
  *  \brief Internal class used to log primitive usage.
  */
-class UsageCount : public Beagle::Object, public std::map<std::string,unsigned int>
+class PrimitUsageCount : public Beagle::Object,
+                   public CountMap
 {
 public:
-           UsageCount(unsigned int inDemeID=0, unsigned int inGeneration=0);
-  virtual ~UsageCount() { }
-  void write(Beagle::XMLStreamer& ioStreamer) const;
+  explicit PrimitUsageCount(unsigned int inDemeID=0, unsigned int inGeneration=0);
+  virtual ~PrimitUsageCount() { }
+  void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
   unsigned int mDemeID;
   unsigned int mGeneration;
 };
 
+
 /*!
  *  \brief Construct usage count class.
  */
-UsageCount::UsageCount(unsigned int inDemeID,
+PrimitUsageCount::PrimitUsageCount(unsigned int inDemeID,
                        unsigned int inGeneration) :
   mDemeID(inDemeID),
   mGeneration(inGeneration)
 { }
 
+
 /*!
  *  \brief Write usage count to the streamer.
  *  \param ioStreamer XML streamer to write usage count to.
+ *  \param inIndent Whether XML output should be indented.
  */
-void UsageCount::write(Beagle::XMLStreamer& ioStreamer) const
+void PrimitUsageCount::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("PrimitiveUsageStats");
-  ioStreamer.insertAttribute("deme", int2str(mDemeID+1));
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("PrimitiveUsageStats", inIndent);
+  ioStreamer.insertAttribute("deme", int2str(mDemeID));
   ioStreamer.insertAttribute("generation", int2str(mGeneration));
   for(const_iterator lIter=begin(); lIter!=end(); ++lIter) {
-    ioStreamer.openTag("Primitive");
+    ioStreamer.openTag("Primitive", inIndent);
+    ioStreamer.insertAttribute("name", lIter->first);
     ioStreamer.insertAttribute("count", int2str(lIter->second));
-    ioStreamer.insertString(lIter->first);
-    ioStreamer.closeTag(false);
+    ioStreamer.closeTag();
   }
   ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void PrimitUsageCount::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 }
@@ -83,30 +93,33 @@ void UsageCount::write(Beagle::XMLStreamer& ioStreamer) const
  *  \brief Construct primitive usage display operator.
  *  \param inName Name of the primitive.
  */
-GP::PrimitiveUsageStatsOp::PrimitiveUsageStatsOp(std::string inName) :
+GP::PrimitiveUsageStatsOp::PrimitiveUsageStatsOp(Beagle::string inName) :
   Operator(inName)
 { }
 
 
 /*!
  *  \brief Compute primitive usage statistics from deme.
- *unsigned
+ *  \param ioDeme Deme to compute primitive usage on.
+ *  \param ioContext Evolutionary context.
  */
 void GP::PrimitiveUsageStatsOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   // Compute usage statistics
-  UsageCount lCounter(ioContext.getDemeIndex(), ioContext.getGeneration());
-  for(unsigned int i=1; i<ioDeme.size(); ++i) {
+  PrimitUsageCount lCounter(ioContext.getDemeIndex(), ioContext.getGeneration());
+  for(unsigned int i=0; i<ioDeme.size(); ++i) {
     GP::Individual::Handle lIndi = castHandleT<GP::Individual>(ioDeme[i]);
     // Loop through trees
     for(unsigned int j=0; j<lIndi->size(); ++j) {
       GP::Tree::Handle lTree = castHandleT<GP::Tree>((*lIndi)[j]);
       // Loop through nodes of the tree
-      for(unsigned int k=0; k<lTree->size(); ++k) {    
+      for(unsigned int k=0; k<lTree->size(); ++k) {
         GP::Node& lNode = (*lTree)[k];
-        std::string lSerialNode = lNode.mPrimitive->serialize();
-        if(lCounter.find(lSerialNode) == lCounter.end()) lCounter[lSerialNode] = 1;
-        else ++(lCounter[lSerialNode]);
+        string lPrimitName = lNode.mPrimitive->getName();
+        CountMap::iterator lIter = lCounter.find(lPrimitName);
+        if(lIter == lCounter.end()) lCounter[lPrimitName] = 1;
+        else ++(lIter->second);
       }
     }
   }
@@ -118,6 +131,7 @@ void GP::PrimitiveUsageStatsOp::operate(Beagle::Deme& ioDeme, Beagle::Context& i
     "stats", "Beagle::GP::PrimitiveUsageStatsOp",
     lCounter
   );
+  Beagle_StackTraceEndM("void GP::PrimitiveUsageStatsOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)");
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the iterated prisoner's dilemma problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 #include "beagle/Coev.hpp"
@@ -55,12 +55,12 @@ using namespace Beagle;
 int main(int argc, char** argv) {
   try {
     // Deduce configuration filename from argv[0].
-    std::string lConfigFilename1 = "ipd-thread1.conf";
-    std::string lConfigFilename2 = "ipd-thread2.conf";
-    std::string lProgramName = argv[0];
-    std::string::size_type lLibsPos  = lProgramName.find(std::string(".libs"));
-    std::string::size_type lSlashPos = lProgramName.find_last_of(std::string("/\\"), lLibsPos);
-    if(lSlashPos != std::string::npos) {
+    Beagle::string lConfigFilename1 = "ipd-thread1.conf";
+    Beagle::string lConfigFilename2 = "ipd-thread2.conf";
+    Beagle::string lProgramName = argv[0];
+    Beagle::string::size_type lLibsPos  = lProgramName.find(Beagle::string(".libs"));
+    Beagle::string::size_type lSlashPos = lProgramName.find_last_of(Beagle::string("/\\"), lLibsPos);
+    if(lSlashPos != Beagle::string::npos) {
       lConfigFilename1.insert(0, lProgramName, 0, lSlashPos+1);
       lConfigFilename2.insert(0, lProgramName, 0, lSlashPos+1);
     }

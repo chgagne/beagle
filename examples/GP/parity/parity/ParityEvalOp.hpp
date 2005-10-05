@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,13 +29,13 @@
  *  \brief  Definition of the type ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:55 $
  */
 
 /*!
  *  \defgroup Parity Even-6 Parity Example
- *  \brief Even 6-parity (parity): A GP example using ADFs with Open BEAGLE.
+ *  \brief Even 6-parity (parity): A GP example working on booleans with Open BEAGLE.
  *
  *  \par Objective
  *  Find a program that produces the value of the Boolean even 6-parity given
@@ -73,9 +73,9 @@
 #ifndef ParityEvalOp_hpp
 #define ParityEvalOp_hpp
 
+#include "beagle/GP.hpp"
 #include <string>
 #include <vector>
-#include "beagle/GP.hpp"
 
 
 /*!
@@ -97,7 +97,7 @@ public:
   typedef Beagle::ContainerT<ParityEvalOp,Beagle::GP::EvaluationOp::Bag>
           Bag;
 
-  explicit ParityEvalOp(std::string inName="ParityEvalOp");
+  explicit ParityEvalOp();
 
   virtual void initialize(Beagle::System& ioSystem);
   virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,

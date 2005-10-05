@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_MutationShrinkOp_hpp
@@ -55,6 +55,18 @@ namespace GP {
 /*!
  *  \class MutationShrinkOp beagle/GP/MutationShrinkOp.hpp "beagle/GP/MutationShrinkOp.hpp"
  *  \brief GP Shrink mutation operator class.
+ *
+ *  This operator shrinks the individuals that are subjected to it.
+ *  The operator randomly chooses a branch in the individual and
+ *  replaces it with one of the branch's arguments (also randomly
+ *  chosen).
+ *
+ *  For example, let's start with the tree 
+ *  \code <ADD><X/><Y/></ADD> \endcode
+ *  If node 1 is selected, and node 1's second argument is
+ *  selected, then the tree becomes just 
+ *  \code <Y/> \endcode
+ *
  *  \ingroup GPF
  *  \ingroup GPOp
  */
@@ -72,8 +84,8 @@ public:
   typedef ContainerT<MutationShrinkOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationShrinkOp(std::string inMutationPbName="gp.mutshrink.indpb",
-                            std::string inName="GP-MutationShrinkOp");
+  explicit MutationShrinkOp(string inMutationPbName="gp.mutshrink.indpb",
+                            string inName="GP-MutationShrinkOp");
   virtual ~MutationShrinkOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

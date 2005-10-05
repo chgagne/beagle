@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class Pointer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_Pointer_hpp
@@ -83,8 +83,10 @@ public:
    */
   inline ~Pointer()
   {
+    Beagle_StackTraceBeginM();
     if(mObjectPointer!=NULL) mObjectPointer->unrefer();
     mObjectPointer = NULL;
+    Beagle_StackTraceEndM("Pointer::~Pointer()");
   }
 
   /*!
@@ -94,11 +96,13 @@ public:
    */
   inline Pointer& operator=(const Object* inObjPtr)
   {
+    Beagle_StackTraceBeginM();
     if(mObjectPointer==inObjPtr) return *this;
     if(mObjectPointer!=NULL) mObjectPointer->unrefer();
     if(inObjPtr) mObjectPointer = const_cast<Object*>(inObjPtr)->refer();
     else mObjectPointer = NULL;
     return *this;
+    Beagle_StackTraceEndM("Pointer& Pointer::operator=(const Object* inObjPtr)");
   }
 
   /*!
@@ -108,13 +112,14 @@ public:
    */
   inline Pointer& operator=(const Pointer& inPointer)
   {
-    if(this==&inPointer) return *this;
+    Beagle_StackTraceBeginM();
     if(mObjectPointer==inPointer.getPointer()) return *this;
     if(mObjectPointer) mObjectPointer->unrefer();
     if(inPointer.getPointer()!=NULL)
       mObjectPointer = const_cast<Object*>(inPointer.getPointer())->refer();
     else mObjectPointer = NULL;
     return *this;
+    Beagle_StackTraceEndM("Pointer& Pointer::operator=(const Pointer& inPointer)");
   }
 
   /*!
@@ -124,8 +129,10 @@ public:
    */
   inline Object& operator*()
   {
+    Beagle_StackTraceBeginM();
     Beagle_NonNullPointerAssertM(mObjectPointer);
     return *mObjectPointer;
+    Beagle_StackTraceEndM("Object& Pointer::operator*()");
   }
 
   /*!
@@ -135,8 +142,10 @@ public:
    */
   inline const Object& operator*() const
   {
+    Beagle_StackTraceBeginM();
     Beagle_NonNullPointerAssertM(mObjectPointer);
     return *mObjectPointer;
+    Beagle_StackTraceEndM("const Object& Pointer::operator*() const");
   }
 
   /*!
@@ -146,8 +155,10 @@ public:
    */
   inline Object* operator->()
   {
+    Beagle_StackTraceBeginM();
     Beagle_NonNullPointerAssertM(mObjectPointer);
     return mObjectPointer;
+    Beagle_StackTraceEndM("Object* Pointer::operator->()");
   }
 
   /*!
@@ -157,8 +168,10 @@ public:
    */
   inline const Object* operator->() const
   {
+    Beagle_StackTraceBeginM();
     Beagle_NonNullPointerAssertM(mObjectPointer);
     return mObjectPointer;
+    Beagle_StackTraceEndM("const Object* Pointer::operator->() const");
   }
 
   /*!
@@ -167,7 +180,9 @@ public:
    */
   inline bool operator!() const
   {
+    Beagle_StackTraceBeginM();
     return (!mObjectPointer);
+    Beagle_StackTraceEndM("bool Pointer::operator!() const");
   }
 
   /*!
@@ -177,7 +192,9 @@ public:
    */
   inline bool operator==(const Object* inObjPtr) const
   {
+    Beagle_StackTraceBeginM();
     return (mObjectPointer == inObjPtr);
+    Beagle_StackTraceEndM("bool Pointer::operator==(const Object* inObjPtr) const");
   }
 
   /*!
@@ -187,7 +204,9 @@ public:
    */
   inline bool operator==(const Pointer& inPointer) const
   {
+    Beagle_StackTraceBeginM();
     return (mObjectPointer == inPointer.getPointer());
+    Beagle_StackTraceEndM("bool Pointer::operator==(const Pointer& inPointer) const");
   }
 
   /*!
@@ -197,7 +216,9 @@ public:
    */
   inline bool operator!=(const Object* inObjPtr) const
   {
+    Beagle_StackTraceBeginM();
     return (mObjectPointer != inObjPtr);
+    Beagle_StackTraceEndM("bool Pointer::operator!=(const Object* inObjPtr) const");
   }
 
   /*!
@@ -207,7 +228,9 @@ public:
    */
   inline bool operator!=(const Pointer& inPointer) const
   {
+    Beagle_StackTraceBeginM();
     return (mObjectPointer != inPointer.getPointer());
+    Beagle_StackTraceEndM("bool Pointer::operator!=(const Pointer& inPointer) const");
   }
 
   /*!
@@ -216,7 +239,9 @@ public:
    */
   inline Object* getPointer()
   {
+    Beagle_StackTraceBeginM();
     return mObjectPointer;
+    Beagle_StackTraceEndM("Object* Pointer::getPointer()");
   }
 
   /*!
@@ -225,10 +250,13 @@ public:
    */
   inline const Object* getPointer() const
   {
+    Beagle_StackTraceBeginM();
     return mObjectPointer;
+    Beagle_StackTraceEndM("const Object* Pointer::getPointer() const");
   }
 
 private:
+
   Object* mObjectPointer;  //!< Pointer to the object refered.
 
 };

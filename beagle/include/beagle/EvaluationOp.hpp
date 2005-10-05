@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_EvaluationOp_hpp
@@ -75,7 +75,7 @@ public:
   typedef ContainerT<EvaluationOp,BreederOp::Bag>
           Bag;
 
-  explicit EvaluationOp(std::string inName="EvaluationOp");
+  explicit EvaluationOp(string inName="EvaluationOp");
   virtual ~EvaluationOp() { }
 
   /*!
@@ -85,7 +85,7 @@ public:
    *  \return Handle to the fitness value of the individual.
    */
   virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext) = 0;
-  
+
   virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
                                    BreederNode::Handle inChild,
                                    Context& ioContext);
@@ -95,9 +95,15 @@ public:
   virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);
 
 protected:
+
+  virtual void prepareStats(Deme& ioDeme, Context& ioContext);
+  virtual void updateHallOfFameWithDeme(Deme& ioDeme, Context& ioContext);
+  virtual void updateHallOfFameWithIndividual(Individual& ioIndividual, Context& ioContext);
+  virtual void updateStats(unsigned int inNumProcessed, Context& ioContext);
+
   UInt::Handle mVivaHOFSize;
   UInt::Handle mDemeHOFSize;
-    
+
 };
 
 }

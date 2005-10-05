@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -46,7 +46,7 @@ using namespace Beagle;
  *  \param inMatingPbName Mating probability parameter name used in register.
  *  \param inName Name of the crossover operator.
  */
-CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
+CrossoverOp::CrossoverOp(Beagle::string inMatingPbName, Beagle::string inName) :
   BreederOp(inName),
   mMatingProbaName(inMatingPbName)
 { }
@@ -63,26 +63,27 @@ Individual::Handle CrossoverOp::breed(Individual::Bag& inBreedingPool,
                                       BreederNode::Handle inChild,
                                       Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Context::Handle lContext2 =
     castObjectT<Context*>(ioContext.getSystem().getContextAllocator().clone(ioContext));
-  
+
   Beagle_NonNullPointerAssertM(inChild);
   Beagle_NonNullPointerAssertM(inChild->getBreederOp());
   Individual::Handle lIndiv1 = inChild->getBreederOp()->breed(inBreedingPool,
                                                               inChild->getFirstChild(), 
                                                               ioContext);
 
-  Beagle_NonNullPointerAssertM(inChild->getNextSibbling());
-  Beagle_NonNullPointerAssertM(inChild->getNextSibbling()->getBreederOp());                                                            
+  Beagle_NonNullPointerAssertM(inChild->getNextSibling());
+  Beagle_NonNullPointerAssertM(inChild->getNextSibling()->getBreederOp());
   Individual::Handle lIndiv2 =
-    inChild->getNextSibbling()->getBreederOp()->breed(inBreedingPool,
-                                                      inChild->getNextSibbling()->getFirstChild(),
-                                                      *lContext2);
+    inChild->getNextSibling()->getBreederOp()->breed(inBreedingPool,
+                                                     inChild->getNextSibling()->getFirstChild(),
+                                                     *lContext2);
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "crossover", "Beagle::CrossoverOp",
-    std::string("Mating the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
-    std::string(" individual with the ")+uint2ordinal(lContext2->getIndividualIndex()+1)+
+    string("Mating the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
+    string(" individual with the ")+uint2ordinal(lContext2->getIndividualIndex()+1)+
     " individual"
   );
 
@@ -90,8 +91,9 @@ Individual::Handle CrossoverOp::breed(Individual::Bag& inBreedingPool,
     bool lMated = mate(*lIndiv1, ioContext, *lIndiv2, *lContext2);
     if(lMated && (lIndiv1->getFitness() != NULL)) lIndiv1->getFitness()->setInvalid();
   }
-  
+
   return lIndiv1;
+  Beagle_StackTraceEndM("Individual::Handle CrossoverOp::breed(Individual::Bag& inBreedingPool, BreederNode::Handle inChild, Context& ioContext)");
 }
 
 
@@ -101,7 +103,9 @@ Individual::Handle CrossoverOp::breed(Individual::Bag& inBreedingPool,
  */
 float CrossoverOp::getBreedingProba(BreederNode::Handle inChild)
 {
+  Beagle_StackTraceBeginM();
   return mMatingProba->getWrappedValue();
+  Beagle_StackTraceEndM("float CrossoverOp::getBreedingProba(BreederNode::Handle inChild)");
 }
 
 
@@ -111,8 +115,9 @@ float CrossoverOp::getBreedingProba(BreederNode::Handle inChild)
  */
 void CrossoverOp::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   BreederOp::initialize(ioSystem);
-  
+
   if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
     mMatingProba = castHandleT<Float>(ioSystem.getRegister().getEntry(mMatingProbaName));
   } else {
@@ -125,6 +130,7 @@ void CrossoverOp::initialize(System& ioSystem)
     );
     ioSystem.getRegister().addEntry(mMatingProbaName, mMatingProba, lDescription);
   }
+  Beagle_StackTraceEndM("void CrossoverOp::initialize(System& ioSystem)");
 }
 
 
@@ -135,27 +141,28 @@ void CrossoverOp::initialize(System& ioSystem)
  */
 void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, mMatingProbaName, "<0");
-  
+
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "crossover", "Beagle::CrossoverOp",
-    std::string("Mating individuals of the ")+
+    string("Mating individuals of the ")+
     uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
   );
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "crossover", "Beagle::CrossoverOp",
-    std::string("Mating individuals with probability ")+
+    string("Mating individuals with probability ")+
     dbl2str(mMatingProba->getWrappedValue())
   );
-  
+
   Context::Handle lContext2 =
     castObjectT<Context*>(ioContext.getSystem().getContextAllocator().clone(ioContext));
   Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
   unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
 
-  std::vector<unsigned int> lMateVector;
+  std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> > lMateVector;
   for(unsigned int i=0; i<ioDeme.size(); i++) {
     if(ioContext.getSystem().getRandomizer().rollUniform() <= mMatingProba->getWrappedValue()) {
       lMateVector.push_back(i);
@@ -165,7 +172,7 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
   std::random_shuffle(lMateVector.begin(), lMateVector.end(),
                       ioContext.getSystem().getRandomizer());
   if((lMateVector.size() % 2) != 0) lMateVector.pop_back();
-               
+
   for(unsigned int j=0; j<lMateVector.size(); j+=2) {
     unsigned int lFirstMate  = lMateVector[j];
     unsigned int lSecondMate = lMateVector[j+1];
@@ -173,12 +180,12 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
     ioContext.setIndividualHandle(ioDeme[lFirstMate]);
     lContext2->setIndividualIndex(lSecondMate);
     lContext2->setIndividualHandle(ioDeme[lSecondMate]);
-    
+
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "crossover", "Beagle::CrossoverOp",
-      std::string("Mating the ")+uint2ordinal(lFirstMate+1)+
-      std::string(" individual with the ")+uint2ordinal(lSecondMate+1)+" individual"
+      string("Mating the ")+uint2ordinal(lFirstMate+1)+
+      string(" individual with the ")+uint2ordinal(lSecondMate+1)+" individual"
     );
 
     bool lMated = mate(*ioDeme[lFirstMate], ioContext, *ioDeme[lSecondMate], *lContext2);
@@ -187,37 +194,41 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
     if(lMated && (ioDeme[lSecondMate]->getFitness() != NULL))
       ioDeme[lSecondMate]->getFitness()->setInvalid();
   }
-  
+
   ioContext.setIndividualIndex(lOldIndividualIndex);
   ioContext.setIndividualHandle(lOldIndividualHandle);
+  Beagle_StackTraceEndM("void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)");
 }
 
 
 /*!
  *  \brief Read a crossover operator from XML tree.
- *  \param inNode XML node to use to read crossover operator.
+ *  \param inIter XML iterator to use to read crossover operator.
  *  \param inOpMap Operator map to use to read crossover operator.
  */
-void CrossoverOp::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void CrossoverOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != getName())) {
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
   }
-  std::string mMatingProbaReadName = inNode->getTagAttribute("matingpb");
-  if(mMatingProbaReadName.empty() == false) mMatingProbaName = mMatingProbaReadName;
+  string mMatingProbaReadName = inIter->getAttribute("matingpb").c_str();
+  if(mMatingProbaReadName.empty()==false) mMatingProbaName = mMatingProbaReadName;
+  Beagle_StackTraceEndM("void CrossoverOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write crossover operator content into XML streamer.
  *  \param ioStreamer XML streamer to write crossover operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void CrossoverOp::writeContent(XMLStreamer& ioStreamer) const
+void CrossoverOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
+  Beagle_StackTraceBeginM();
   ioStreamer.insertAttribute("matingpb", mMatingProbaName);
+  Beagle_StackTraceEndM("void CrossoverOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
-
-  

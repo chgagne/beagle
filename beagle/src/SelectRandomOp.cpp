@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class SelectRandomOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/27 20:26:30 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -43,7 +43,7 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register.
  *  \param inName Name of the random selection operator.
  */
-SelectRandomOp::SelectRandomOp(std::string inReproProbaName, std::string inName) :
+SelectRandomOp::SelectRandomOp(Beagle::string inReproProbaName, Beagle::string inName) :
   SelectionOp(inReproProbaName, inName)
 { }
 
@@ -55,8 +55,10 @@ SelectRandomOp::SelectRandomOp(std::string inReproProbaName, std::string inName)
  */
 unsigned int SelectRandomOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   if(ioPool.size() < 2) return 0;
   return ioContext.getSystem().getRandomizer().rollInteger(0, ioPool.size()-1);
+  Beagle_StackTraceEndM("unsigned int SelectRandomOp::selectIndividual(Individual::Bag& ioPool, Context& ioContext)");
 }
 
 

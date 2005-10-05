@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::MutationFlipBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #ifndef Beagle_GA_MutationFlipBitStrOp_hpp
@@ -67,21 +67,21 @@ public:
   typedef ContainerT<MutationFlipBitStrOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationFlipBitStrOp(std::string inMutationPbName="ga.mutflip.indpb",
-                                std::string inBitMutatePbName="ga.mutflip.bitpb",
-                                std::string inName="GA-MutationFlipBitStrOp");
+  explicit MutationFlipBitStrOp(string inMutationPbName="ga.mutflip.indpb",
+                                string inBitMutatePbName="ga.mutflip.bitpb",
+                                string inName="GA-MutationFlipBitStrOp");
   virtual ~MutationFlipBitStrOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
-  virtual void readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap);
-  virtual void writeContent(XMLStreamer& ioStreamer) const;
+  virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
+  virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 
   Float::Handle mBitMutateProba;   //!< Single bit mutation probability.
-  std::string   mBitMutatePbName;  //!< Single bit mutation probability parameter name.
-  
+  string        mBitMutatePbName;  //!< Single bit mutation probability parameter name.
+
 };
 
 }

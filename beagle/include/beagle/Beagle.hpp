@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the basic/generic Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2004/10/26 16:54:00 $
+ *  $Revision: 1.27 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -66,22 +66,30 @@
  *  implementing evolutionary algorithms. It is composed of a generic structure for populations,
  *  an evolution system and a set of operators packed in an evolver.
  */
- 
+
 
 #ifndef Beagle_Beagle_hpp
 #define Beagle_Beagle_hpp
+
+// PACC classes
+
+#include "Math.hpp"
+#include "Util.hpp"
+#include "XML.hpp"
 
 // Object Oriented Foundation
 
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
+#include "beagle/NamedObject.hpp"
 #include "beagle/Pointer.hpp"
 #include "beagle/PointerT.hpp"
 #include "beagle/castObjectT.hpp"
 #include "beagle/Allocator.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/AbstractAllocT.hpp"
+#include "beagle/NamedObject.hpp"
 #include "beagle/Exception.hpp"
 #include "beagle/TargetedException.hpp"
 #include "beagle/ValidationException.hpp"
@@ -91,10 +99,6 @@
 #include "beagle/ObjectException.hpp"
 #include "beagle/IOException.hpp"
 #include "beagle/RunTimeException.hpp"
-#include "beagle/Tokenizer.hpp"
-#include "beagle/XMLNode.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 #include "beagle/IsEqualPointerPredicate.hpp"
 #include "beagle/IsLessPointerPredicate.hpp"
 #include "beagle/IsMorePointerPredicate.hpp"
@@ -105,7 +109,10 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/ContainerAllocatorT.hpp"
 #include "beagle/AbstractContainerAllocT.hpp"
+#include "beagle/Map.hpp"
+#include "beagle/RouletteT.hpp"
 #include "beagle/WrapperT.hpp"
+#include "beagle/ArrayT.hpp"
 #include "beagle/Bool.hpp"
 #include "beagle/Char.hpp"
 #include "beagle/Short.hpp"
@@ -118,8 +125,6 @@
 #include "beagle/Float.hpp"
 #include "beagle/Double.hpp"
 #include "beagle/String.hpp"
-#include "beagle/Map.hpp"
-#include "beagle/IntegerVector.hpp"
 #include "beagle/Matrix.hpp"
 #include "beagle/Vector.hpp"
 
@@ -135,6 +140,7 @@
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAlloc.hpp"
 #include "beagle/IndividualAllocT.hpp"
+#include "beagle/IndividualBag.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/DemeAlloc.hpp"
 #include "beagle/DemeAllocT.hpp"
@@ -150,8 +156,9 @@
 #include "beagle/Logger.hpp"
 #include "beagle/LoggerXML.hpp"
 #include "beagle/Randomizer.hpp"
-#include "beagle/RandomizerMersenne.hpp"
 #include "beagle/Context.hpp"
+#include "beagle/Component.hpp"
+#include "beagle/ComponentMap.hpp"
 #include "beagle/System.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/OperatorMap.hpp"
@@ -180,6 +187,7 @@
 #include "beagle/MigrationRandomRingOp.hpp"
 #include "beagle/HierarchicalFairCompetitionOp.hpp"
 #include "beagle/EvaluationOp.hpp"
+#include "beagle/EvaluationMultipleOp.hpp"
 #include "beagle/InitializationOp.hpp"
 #include "beagle/SelectionOp.hpp"
 #include "beagle/SelectParsimonyTournOp.hpp"
@@ -192,6 +200,10 @@
 #include "beagle/DecimateOp.hpp"
 #include "beagle/OversizeOp.hpp"
 #include "beagle/RandomShuffleDemeOp.hpp"
+#include "beagle/Randomizer.hpp"
+#include "beagle/RouletteT.hpp"
+#include "beagle/InvalidateFitnessOp.hpp"
+#include "beagle/IndividualSizeFrequencyStatsOp.hpp"
 
 #endif // Beagle_Beagle_hpp
 

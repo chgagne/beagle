@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,12 +29,12 @@
  *  \brief  Definition of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/07/01 23:59:00 $
+ *  $Revision: 1.14 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
-#ifndef Beagle_PrimitiveSet_hpp
-#define Beagle_PrimitiveSet_hpp
+#ifndef Beagle_GP_PrimitiveSet_hpp
+#define Beagle_GP_PrimitiveSet_hpp
 
 #include <string>
 
@@ -45,7 +45,13 @@
 #include "beagle/Pointer.hpp"
 #include "beagle/Container.hpp"
 #include "beagle/System.hpp"
+#include "beagle/RouletteT.hpp"
 #include "beagle/GP/Primitive.hpp"
+#include "beagle/GP/PrimitiveMap.hpp"
+
+#ifdef BEAGLE_HAVE_RTTI
+#include <typeinfo>
+#endif // BEAGLE_HAVE_RTTI
 
 
 namespace Beagle {
@@ -77,45 +83,78 @@ public:
   typedef ContainerT<PrimitiveSet,Primitive::Bag::Bag>
           Bag;
 
-  explicit PrimitiveSet(std::string inRootType="");
+#ifdef BEAGLE_HAVE_RTTI
+  explicit PrimitiveSet(const std::type_info* inRootType=NULL);
+#else  // BEAGLE_HAVE_RTTI
+           PrimitiveSet() { }
+#endif // BEAGLE_HAVE_RTTI
+
   virtual ~PrimitiveSet() { }
 
+#ifdef BEAGLE_HAVE_RTTI
+  virtual const std::type_info* getRootType() const;
+#endif // BEAGLE_HAVE_RTTI
+
+  virtual void              initialize(GP::System& ioSystem);
+  virtual void              insert(Primitive::Handle inPrimitive, double inBias=1.0);
+  virtual Primitive::Handle select(unsigned int inNumberArguments, GP::Context& ioContext);
+
+#ifdef BEAGLE_HAVE_RTTI
+  virtual Primitive::Handle selectWithType(unsigned int inNumberArguments,
+                                           const std::type_info* inDesiredType,
+                                           GP::Context& ioContext);
+#endif // BEAGLE_HAVE_RTTI
+
+  virtual void              readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
+  virtual void              write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+  /*!
+   *  \brief Get the primitive of the name given.
+   *  \param inName Name of the primitive to get.
+   *  \return Handle to the named primitive, a NULL handle if there is no primitive of the given name.
+   */
+  inline GP::Primitive::Handle getPrimitiveByName(string inName) const
+  {
+    Beagle_StackTraceBeginM();
+    GP::PrimitiveMap::const_iterator lMapIter = mNames.find(inName);
+    if(lMapIter == mNames.end()) return GP::Primitive::Handle(NULL);
+    GP::Primitive::Handle lPrimitive = castHandleT<GP::Primitive>(lMapIter->second);
+    return lPrimitive;
+    Beagle_StackTraceEndM("GP::Primitive::Handle GP::PrimitiveSet::getPrimitiveByName(string inName) const");
+  }
+
+#ifdef BEAGLE_HAVE_RTTI
   /*!
    *  \brief Set the associated tree's root type.
    *  \param inRootType Root type.
    */
-  inline void setRootType(std::string inRootType)
+  inline void setRootType(const std::type_info* inRootType)
   {
+    Beagle_StackTraceBeginM();
     mRootType = inRootType;
+    Beagle_StackTraceEndM("void GP::PrimitiveSet::setRootType(const std::type_info* inRootType)");
   }
-
-  virtual std::string       getRootType() const;
-          Primitive::Handle getPrimitiveByName(std::string inName) const;
-  virtual void              initialize(GP::System& ioSystem);
-  virtual void              insert(Primitive::Handle inPrimitive, double inWeight=1.0);
-  virtual Primitive::Handle selectPrimitive(GP::System& ioSystem);
-  virtual Primitive::Handle selectPrimitiveWithArguments(GP::System& ioSystem);
-  virtual Primitive::Handle selectPrimitiveWithKArguments(unsigned int inK, GP::System& ioSystem);
-  virtual Primitive::Handle selectPrimitiveWithoutArgument(GP::System& ioSystem);
-  virtual void              read(XMLNode::Handle& inNode);
-  virtual void              write(XMLStreamer& ioStreamer) const;
+#endif // BEAGLE_HAVE_RTTI
 
 protected:
 
-  typedef std::vector< std::pair<double,Primitive::Handle> > Roulette;
+  typedef std::pair<bool,RouletteT<unsigned int> > RoulettePair;
+  typedef std::map< unsigned int,RoulettePair,std::less<unsigned int>,
+                    BEAGLE_STLALLOCATOR< std::pair<const unsigned int,RoulettePair> > >
+          RouletteMap;
 
-  void              computeRoulette(Roulette& outRoulette, unsigned int inNbArgs) const;
-  Primitive::Handle selectWithRoulette(const Roulette& inRoulette, GP::System& ioSystem) const;
-  
-  Roulette                        mWeights;      //!< Weigths of primitives.
-  Map                             mNames;        //!< Look-up table (by name) of the primitives.
-  std::map<unsigned int,Roulette> mMap;          //!< Nb. args -> weigths map.
-  std::string                     mRootType;     //!< Associated root type. Used only with STGP.
+  std::vector< double,BEAGLE_STLALLOCATOR<double> > mSelectionBiases;  //!< Selection biases.
+  GP::PrimitiveMap                                  mNames;            //!< Look-up table (by name).
+  RouletteMap                                       mRoulettes;        //!< Nb. args -> roulette map.
+
+#ifdef BEAGLE_HAVE_RTTI
+  const std::type_info* mRootType;         //!< Associated root type. Used only with STGP.
+#endif // BEAGLE_HAVE_RTTI
 
 };
 
 }
 }
 
-#endif // Beagle_PrimitiveSet_hpp
+#endif // Beagle_GP_PrimitiveSet_hpp
 

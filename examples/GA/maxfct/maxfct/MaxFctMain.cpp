@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2004/10/26 19:06:48 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/08 12:59:56 $
  */
 
 #include "beagle/GA.hpp"
@@ -55,7 +55,7 @@ using namespace Beagle;
 int main(int argc, char** argv) {
   try {
     // 1. Encoding values.
-    IntegerVector lEncodingOfX;
+    UIntArray lEncodingOfX;
     lEncodingOfX.resize(5,25);
     const unsigned int lNumberOfBits = std::accumulate(lEncodingOfX.begin(), lEncodingOfX.end(), 0);
     // 2. Build the system.

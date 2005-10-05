@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -87,7 +87,8 @@ namespace Beagle {
  *  \ingroup FitStats
  *  \ingroup MultiObj
  */
-class FitnessMultiObj : public Fitness, public std::vector<float> {
+class FitnessMultiObj : public Fitness,
+                        public std::vector< float,BEAGLE_STLALLOCATOR<float> > {
 
 public:
 
@@ -102,15 +103,15 @@ public:
           Bag;
 
   explicit FitnessMultiObj(unsigned int inSize=0, float inValue=0.0);
-  explicit FitnessMultiObj(const std::vector<float>& inFitness);
+  explicit FitnessMultiObj(const std::vector< float,BEAGLE_STLALLOCATOR<float> >& inFitness);
   virtual ~FitnessMultiObj() { }
 
-  virtual std::vector<float> getScalingFactors() const;
-  virtual bool               isDominated(const FitnessMultiObj& inRightFitness) const;
-  virtual bool               isEqual(const Object& inRightObj) const;
-  virtual bool               isLess(const Object& inRightObj) const;
-  virtual void               read(XMLNode::Handle& inNode);
-  virtual void               write(XMLStreamer& ioStreamer) const;
+  virtual std::vector< float,BEAGLE_STLALLOCATOR<float> > getScalingFactors() const;
+  virtual bool isDominated(const FitnessMultiObj& inRightFitness) const;
+  virtual bool isEqual(const Object& inRightObj) const;
+  virtual bool isLess(const Object& inRightObj) const;
+  virtual void read(PACC::XML::ConstIterator inIter);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

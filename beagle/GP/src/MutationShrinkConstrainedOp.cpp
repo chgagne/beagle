@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationShrinkConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,8 +46,8 @@ using namespace Beagle;
  *  \param inMutationPbName Mutation shrink probability.
  *  \param inName Name of the operator.
  */
-GP::MutationShrinkConstrainedOp::MutationShrinkConstrainedOp(std::string inMutationPbName,
-                                                             std::string inName) :
+GP::MutationShrinkConstrainedOp::MutationShrinkConstrainedOp(Beagle::string inMutationPbName,
+                                                             Beagle::string inName) :
   MutationShrinkOp(inMutationPbName, inName)
 { }
 
@@ -58,14 +58,15 @@ GP::MutationShrinkConstrainedOp::MutationShrinkConstrainedOp(std::string inMutat
  */
 void GP::MutationShrinkConstrainedOp::initialize(Beagle::System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   MutationShrinkOp::initialize(ioSystem);
- 
+
   if(ioSystem.getRegister().isRegistered("gp.try")) {
     mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   }
   else {
     mNumberAttempts = new UInt(2);
-    std::string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
+    string lLongDescrip = "Maximum number of attempts to modify a GP tree in a genetic ";
     lLongDescrip += "operation. As there is topological constraints on GP trees (i.e. tree ";
     lLongDescrip += "depth limit), it is often necessary to try a genetic operation several times.";
     Register::Description lDescription(
@@ -76,6 +77,7 @@ void GP::MutationShrinkConstrainedOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
+  Beagle_StackTraceEndM("void GP::MutationShrinkConstrainedOp::initialize(Beagle::System& ioSystem)");
 }
 
 
@@ -87,11 +89,12 @@ void GP::MutationShrinkConstrainedOp::initialize(Beagle::System& ioSystem)
  */
 bool GP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   GP::Individual& lIndividual  = castObjectT<GP::Individual&>(ioIndividual);
   GP::Context& lContext        = castObjectT<GP::Context&>(ioContext);
   unsigned int lNumberAttempts = mNumberAttempts->getWrappedValue();
   bool lMutationDone           = false;
-  
+
   unsigned int lNbNodes = 0;
   for(unsigned int i=0; i<lIndividual.size(); i++) lNbNodes += lIndividual[i]->size();
   if(lNbNodes == 0) return false;
@@ -110,11 +113,14 @@ bool GP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, B
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationShrinkConstrainedOp",
-    std::string("Individual before constrained GP tree shrink mutation: ")+
+    string("Individual before constrained GP tree shrink mutation: ")+
     ioIndividual.serialize()
   );
-           
+
   lIndividual[lChoosenTree] = castHandleT<GP::Tree>(lIndividual.getTypeAlloc()->allocate());
+  lIndividual[lChoosenTree]->setPrimitiveSetIndex(lActualTree->getPrimitiveSetIndex());
+  lIndividual[lChoosenTree]->setNumberArguments(lActualTree->getNumberArguments());
+
   for(unsigned int lAttempt=0; lAttempt<lNumberAttempts; lAttempt++) {
     while((*lActualTree)[lChoosenNode].mPrimitive->getNumberArguments() == 0) {
       lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lActualTree->size()-1);
@@ -148,13 +154,13 @@ bool GP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, B
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationShrinkConstrainedOp",
-      std::string("Trying to replace the ")+uint2ordinal(lChoosenNode+1)+
-      std::string(" node of the ")+uint2ordinal(lChoosenTree+1)+
-      std::string(" tree with its ")+uint2ordinal(lChoosenArg+1)+
-      std::string(" argument, that is the ")+
-      uint2ordinal(lChoosenArgIndex+1)+std::string(" node")
+      string("Trying to replace the ")+uint2ordinal(lChoosenNode+1)+
+      string(" node of the ")+uint2ordinal(lChoosenTree+1)+
+      string(" tree with its ")+uint2ordinal(lChoosenArg+1)+
+      string(" argument, that is the ")+
+      uint2ordinal(lChoosenArgIndex+1)+string(" node")
     );
-    
+
     lContext.setGenotypeHandle(lIndividual[lChoosenTree]);
     lContext.setGenotypeIndex(lChoosenTree);
     if(lIndividual[lChoosenTree]->validateSubTree(lChoosenNode, lContext)) {
@@ -190,7 +196,7 @@ bool GP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, B
       continue;
     }
   }
-  
+
   lContext.setGenotypeHandle(lOldTreeHandle);
   lContext.setGenotypeIndex(lOldTreeIndex);
 
@@ -198,7 +204,7 @@ bool GP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, B
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationShrinkConstrainedOp",
-      std::string("Individual after constrained GP tree shrink mutation: ")+
+      string("Individual after constrained GP tree shrink mutation: ")+
       ioIndividual.serialize()
     );
   }
@@ -209,7 +215,8 @@ bool GP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, B
       "No constrained GP tree shrink mutation done"
     );
   }
-  
+
   return lMutationDone;
+  Beagle_StackTraceEndM("bool GP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)");
 }
 

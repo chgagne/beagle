@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverUniformBitStrOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_CrossoverUniformBitStrOp_hpp
@@ -75,12 +75,12 @@ public:
    *  \param inDistribPbName Name of the distribution probability parameter used in the register.
    *  \param inName Name of the bit string GA uniform crossover operator.
    */
-  explicit CrossoverUniformBitStrOp(std::string inMatingPbName="ga.cxunif.prob",
-                                    std::string inDistribPbName="ga.cxunif.distribprob",
-                                    std::string inName="GA-CrossoverUniformBitStrOp") :
+  explicit CrossoverUniformBitStrOp(string inMatingPbName="ga.cxunif.prob",
+                                    string inDistribPbName="ga.cxunif.distribprob",
+                                    string inName="GA-CrossoverUniformBitStrOp") :
     GA::CrossoverUniformOpT<GA::BitString>(inMatingPbName, inDistribPbName, inName)
   { }
-  
+
   virtual ~CrossoverUniformBitStrOp() { }
 
 };

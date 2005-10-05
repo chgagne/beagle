@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_Individual_hpp
@@ -41,6 +41,7 @@
 #include "beagle/Individual.hpp"
 #include "beagle/IndividualAllocT.hpp"
 #include "beagle/GP/Tree.hpp"
+
 
 namespace Beagle {
 namespace GP {
@@ -72,8 +73,13 @@ public:
                       size_type inN=0);
   virtual ~Individual() { }
 
-  void run(GP::Datum& outResult, GP::Context& ioContext);
-  
+  unsigned int chooseRandomTree(Beagle::Context& ioContext) const;
+  unsigned int chooseRandomNode(unsigned int inTree, Beagle::Context& ioContext) const;
+  unsigned int chooseRandomNodeWithArgs(unsigned int inTree, Beagle::Context& ioContext) const;
+  unsigned int chooseRandomNodeWithoutArgs(unsigned int inTree, Beagle::Context& ioContext) const;
+  void         run(GP::Datum& outResult, GP::Context& ioContext);
+  bool         validate(GP::Context& ioContext);
+
   /*!
    *  \brief Acces to a constant handle the nth tree of the GP::Individual.
    *  \param inN Indice of the GP::Tree to get
@@ -81,8 +87,10 @@ public:
    */
   inline const GP::Tree::Handle& operator[](unsigned int inN) const
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return castHandleT<GP::Tree>(std::vector<Pointer>::operator[](inN));
+    return castHandleT<GP::Tree>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
+    Beagle_StackTraceEndM("const GP::Tree::Handle& GP::Individual::operator[](unsigned int inN) const");
   }
 
   /*!
@@ -92,8 +100,10 @@ public:
    */
   inline GP::Tree::Handle& operator[](unsigned int inN)
   {
+    Beagle_StackTraceBeginM();
     Beagle_BoundCheckAssertM(inN,0,size()-1);
-    return castHandleT<GP::Tree>(std::vector<Pointer>::operator[](inN));
+    return castHandleT<GP::Tree>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
+    Beagle_StackTraceEndM("GP::Tree::Handle& GP::Individual::operator[](unsigned int inN)");
   }
 
   /*!
@@ -101,9 +111,11 @@ public:
    */
   inline unsigned int getMaxTreeDepth() const
   {
+    Beagle_StackTraceBeginM();
     unsigned int lDepth = 0;
     for(unsigned int i=0; i<size(); ++i) lDepth = maxOf(lDepth, (*this)[i]->getTreeDepth());
     return lDepth;
+    Beagle_StackTraceEndM("unsigned int GP::Individual::getMaxTreeDepth() const");
   }
 
   /*!
@@ -111,18 +123,22 @@ public:
    */
   inline unsigned int getTotalNodes() const
   {
+    Beagle_StackTraceBeginM();
     unsigned int lNumberNodes = 0;
     for(unsigned int i=0; i<size(); ++i) lNumberNodes += (*this)[i]->size();
     return lNumberNodes;
+    Beagle_StackTraceEndM("unsigned int GP::Individual::getTotalNodes() const");
   }
-      
+
   /*!
    *  \brief Get the tree data type allocator.
    *  \return An handle to the tree type allocator.
    */
   inline const GP::Tree::Alloc::Handle getTypeAlloc() const
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<GP::Tree::Alloc>(Beagle::Individual::getTypeAlloc());
+    Beagle_StackTraceEndM("const GP::Tree::Alloc::Handle GP::Individual::getTypeAlloc() const");
   }
 
   /*!
@@ -131,7 +147,9 @@ public:
    */
   inline GP::Tree::Alloc::Handle getTypeAlloc()
   {
+    Beagle_StackTraceBeginM();
     return castHandleT<GP::Tree::Alloc>(Beagle::Individual::getTypeAlloc());
+    Beagle_StackTraceEndM("GP::Tree::Alloc::Handle GP::Individual::getTypeAlloc()");
   }
 
   /*!
@@ -140,7 +158,9 @@ public:
    */
   inline void setTypeAlloc(GP::Tree::Alloc::Handle inTypeAlloc)
   {
+    Beagle_StackTraceBeginM();
     Beagle::Individual::setTypeAlloc(inTypeAlloc);
+    Beagle_StackTraceEndM("void GP::Individual::setTypeAlloc(GP::Tree::Alloc::Handle inTypeAlloc)");
   }
 
 };

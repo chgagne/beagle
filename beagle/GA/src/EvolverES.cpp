@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::EvolverES.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2004/10/26 16:53:59 $
+ *  $Revision: 1.13 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GA.hpp"
@@ -46,12 +46,14 @@ using namespace Beagle;
  */
 GA::EvolverES::EvolverES(unsigned int inInitSize)
 {
+  Beagle_StackTraceBeginM();
   addOperator(new GA::InitESVecOp(inInitSize));
   addOperator(new GA::CrossoverOnePointESVecOp);
   addOperator(new GA::CrossoverTwoPointsESVecOp);
   addOperator(new GA::CrossoverUniformESVecOp);
   addOperator(new GA::CrossoverBlendESVecOp);
   addOperator(new GA::MutationESVecOp);
+  Beagle_StackTraceEndM("GA::EvolverES::EvolverES(unsigned int inInitSize)");
 }
 
 
@@ -62,6 +64,7 @@ GA::EvolverES::EvolverES(unsigned int inInitSize)
  */
 GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)
 {
+  Beagle_StackTraceBeginM();
   addOperator(inEvalOp);
   addOperator(new GA::InitESVecOp(inInitSize));
   addOperator(new GA::CrossoverOnePointESVecOp);
@@ -96,6 +99,7 @@ GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)
   addMainLoopOp("StatsCalcFitnessSimpleOp");
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
+  Beagle_StackTraceEndM("GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)");
 }
 
 
@@ -105,8 +109,9 @@ GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, unsigned int inInitSize)
  *  \deprecated Use EvolverES(unsigned int) constructor instead.
  *  \throw Beagle::RunTimeException If init size vector has more than one value.
  */
-GA::EvolverES::EvolverES(IntegerVector inInitSize)
+GA::EvolverES::EvolverES(UIntArray inInitSize)
 {
+  Beagle_StackTraceBeginM();
   if(inInitSize.size()==0) addOperator(new GA::InitESVecOp(0));
   else if(inInitSize.size()==1) addOperator(new GA::InitESVecOp(inInitSize[0]));
   else {
@@ -114,13 +119,14 @@ GA::EvolverES::EvolverES(IntegerVector inInitSize)
     lOSS << "Initialization of ES vector individuals with more than one vector ";
     lOSS << "is no more valid. You should use individuals made of one vector, or ";
     lOSS << "define your own ES vector initialization operator.";
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   addOperator(new GA::CrossoverOnePointESVecOp);
   addOperator(new GA::CrossoverTwoPointsESVecOp);
   addOperator(new GA::CrossoverUniformESVecOp);
   addOperator(new GA::CrossoverBlendESVecOp);
   addOperator(new GA::MutationESVecOp);
+  Beagle_StackTraceEndM("GA::EvolverES::EvolverES(UIntArray inInitSize)");
 }
 
 
@@ -131,8 +137,9 @@ GA::EvolverES::EvolverES(IntegerVector inInitSize)
  *  \deprecated Use EvolverES(EvaluationOp::Handle,unsigned int) constructor instead.
  *  \throw Beagle::RunTimeException If init size vector has more than one value.
  */
-GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize)
+GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, UIntArray inInitSize)
 {
+  Beagle_StackTraceBeginM();
   addOperator(inEvalOp);
   if(inInitSize.size()==0) addOperator(new GA::InitESVecOp(0));
   else if(inInitSize.size()==1) addOperator(new GA::InitESVecOp(inInitSize[0]));
@@ -141,7 +148,7 @@ GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize
     lOSS << "Initialization of ES vector individuals with more than one vector ";
     lOSS << "is no more valid. You should use individuals made of one vector, or ";
     lOSS << "define your own ES vector initialization operator.";
-    throw Beagle_RunTimeExceptionM(lOSS.str());
+    throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
   }
   addOperator(new GA::CrossoverOnePointESVecOp);
   addOperator(new GA::CrossoverTwoPointsESVecOp);
@@ -175,7 +182,5 @@ GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, IntegerVector inInitSize
   addMainLoopOp("StatsCalcFitnessSimpleOp");
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
+  Beagle_StackTraceEndM("GA::EvolverES::EvolverES(EvaluationOp::Handle inEvalOp, UIntArray inInitSize)");
 }
-
-
-

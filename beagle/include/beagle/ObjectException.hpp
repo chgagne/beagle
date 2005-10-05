@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_ObjectException_hpp
@@ -80,14 +80,23 @@ public:
           Bag;
 
   explicit ObjectException(const Object& inObject,
-                           std::string  inMessage="",
-                           std::string  inFileName="",
+                           string  inMessage="",
+                           string  inFileName="",
                            unsigned int inLineNumber=0);
   virtual ~ObjectException() throw() { }
 
   virtual void        explain(std::ostream& ioES=std::cerr) throw();
   virtual const char* getExceptionName() const throw();
           void        setObjectState(const Object& inObject);
+
+  /*!
+   *  \brief Getting the name of the object related to the exception.
+   *  \return Name of the object related to the exception.
+   */
+  inline const string& getObjectName() const throw()
+  {
+    return mObjectName;
+  }
 
   /*!
    *  \brief Getting the value of the reference counter of the object related to the exception.
@@ -104,7 +113,7 @@ public:
    *  \warning The RTTI name of the Object is determined only when the preprocessing flag
    *    BEAGLE_HAVE_RTTI is defined.
    */
-  inline const std::string& getObjectTypeName() const throw()
+  inline const string& getObjectTypeName() const throw()
   {
     return mObjectTypeName;
   }
@@ -113,7 +122,7 @@ public:
    *  \brief Getting the serialization of the object related to the exception.
    *  \return String containing the serialization of the object related to the exception.
    */
-  inline const std::string& getSerializedObject() const throw()
+  inline const string& getSerializedObject() const throw()
   {
     return mSerializedObject;
   }
@@ -122,8 +131,10 @@ protected:
   ObjectException() { }            //!< Prohibited constructor!
 
 private:
-  std::string  mObjectTypeName;    //!< RTTI name of the erroneous Object.
-  std::string  mSerializedObject;  //!< Serialize representation of the erroneous Object.
+
+  string  mObjectName;        //!< Name of the erroneous Object.
+  string  mObjectTypeName;    //!< RTTI name of the erroneous Object.
+  string  mSerializedObject;  //!< Serialize representation of the erroneous Object.
   unsigned int mObjectRefCounter;  //!< Value of the reference counter of the Object.
 
 };

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP/FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.8 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 /*!
@@ -88,21 +88,23 @@ public:
 
 
   virtual void calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioContext) const;
-  virtual void read(XMLNode::Handle& inNode);
+  virtual void read(PACC::XML::ConstIterator inIter);
   virtual void setFitness(float inNormalizedFitness,
                           float inAdjustedFitness,
                           float inStandardizedFitness,
                           float inRawFitness,
                           unsigned int inHits);
-  virtual void write(XMLStreamer& ioStreamer) const;
-  
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
   /*!
    *  \brief Return normalized fitness value.
    *  \return Normalized fitness value.
    */
   inline float getNormalizedFitness() const
   {
+    Beagle_StackTraceBeginM();
     return mFitness;
+    Beagle_StackTraceEndM("float GP::FitnessKoza::getNormalizedFitness() const");
   }
 
   /*!
@@ -111,7 +113,9 @@ public:
    */
   inline float getAdjustedFitness() const
   {
+    Beagle_StackTraceBeginM();
     return mAdjustedFitness;
+    Beagle_StackTraceEndM("float GP::FitnessKoza::getAdjustedFitness() const");
   }
 
   /*!
@@ -120,7 +124,9 @@ public:
    */
   inline float getStandardizedFitness() const
   {
+    Beagle_StackTraceBeginM();
     return mStandardizedFitness;
+    Beagle_StackTraceEndM("float GP::FitnessKoza::getStandardizedFitness() const");
   }
 
   /*!
@@ -129,7 +135,9 @@ public:
    */
   inline float getRawFitness() const
   {
+    Beagle_StackTraceBeginM();
     return mRawFitness;
+    Beagle_StackTraceEndM("float GP::FitnessKoza::getRawFitness() const");
   }
 
   /*!
@@ -138,10 +146,13 @@ public:
    */
   inline unsigned int getHits() const
   {
+    Beagle_StackTraceBeginM();
     return mHits;
+    Beagle_StackTraceEndM("unsigned int GP::FitnessKoza::getHits() const");
   }
 
 private:
+
   float        mAdjustedFitness;      //!< Adjusted fitness measure.
   float        mStandardizedFitness;  //!< Standardized fitness measure.
   float        mRawFitness;           //!< Standardized fitness measure.

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::CrossoverConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GP_CrossoverConstrainedOp_hpp
@@ -48,6 +48,10 @@
 #include "beagle/GP/Tree.hpp"
 #include "beagle/GP/Individual.hpp"
 #include "beagle/GP/CrossoverOp.hpp"
+
+#ifdef BEAGLE_HAVE_RTTI
+#include <typeinfo>
+#endif // BEAGLE_HAVE_RTTI
 
 namespace Beagle {
 namespace GP {
@@ -73,13 +77,54 @@ public:
   typedef ContainerT<CrossoverConstrainedOp,Beagle::GP::CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverConstrainedOp(std::string inMatingPbName="gp.cx.indpb",
-                                  std::string inDistribPbName="gp.cx.distrpb",
-                                  std::string inName="GP-CrossoverConstrainedOp");
+  explicit CrossoverConstrainedOp(string inMatingPbName="gp.cx.indpb",
+                                  string inDistribPbName="gp.cx.distrpb",
+                                  string inName="GP-CrossoverConstrainedOp");
   virtual ~CrossoverConstrainedOp() { }
 
   virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                     Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
+
+protected:
+
+
+  unsigned int buildRoulette(RouletteT< std::pair<unsigned int,unsigned int> >& ioRoulette,
+                             bool inSelectABranch,
+                             unsigned int inMaxSubTreeDepth,
+                             unsigned int inMaxSubTreeSize,
+                             unsigned int inActualIndex,
+                             GP::Tree& inTree,
+                             GP::Context& ioContext) const;
+
+  bool selectNodeToMate(unsigned int& outSelectTreeIndex,
+                        unsigned int& outSelectNodeIndex,
+                        bool inSelectABranch,
+                        unsigned int inPrimitSetIndex,
+                        unsigned int inMaxSubTreeDepth,
+                        unsigned int inMaxSubTreeSize,
+                        GP::Individual& inIndividual,
+                        GP::Context& ioContext) const;
+
+#ifdef BEAGLE_HAVE_RTTI
+  unsigned int buildRouletteWithType(RouletteT< std::pair<unsigned int,unsigned int> >& ioRoulette,
+                                     bool inSelectABranch,
+                                     const std::type_info* inNodeReturnType,
+                                     unsigned int inMaxSubTreeDepth,
+                                     unsigned int inMaxSubTreeSize,
+                                     unsigned int inActualIndex,
+                                     GP::Tree& inTree,
+                                     GP::Context& ioContext) const;
+
+  bool selectNodeToMateWithType(unsigned int& outSelectTreeIndex,
+                                unsigned int& outSelectNodeIndex,
+                                bool inSelectABranch,
+                                const std::type_info* inNodeReturnType,
+                                unsigned int inPrimitSetIndex,
+                                unsigned int inMaxSubTreeDepth,
+                                unsigned int inMaxSubTreeSize,
+                                GP::Individual& inIndividual,
+                                GP::Context& ioContext) const;
+#endif // BEAGLE_HAVE_RTTI
 
 };
 

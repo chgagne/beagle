@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class BreederNode.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.11 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -42,16 +42,16 @@ using namespace Beagle;
  *  \brief Construct breeder node.
  *  \param inBreederOp Breeder operator associated to node.
  *  \param inFirstChild First breeder node child to actual node.
- *  \param inNextSibbling Next sibbling breeder node to actual node.
+ *  \param inNextSibling Next sibling breeder node to actual node.
  */
 BreederNode::BreederNode(PointerT<BreederOp,Operator::Handle> inBreederOp,
                          PointerT<BreederNode,Object::Handle> inFirstChild,
-                         PointerT<BreederNode,Object::Handle> inNextSibbling) :
+                         PointerT<BreederNode,Object::Handle> inNextSibling) :
   mBreederOp(inBreederOp),
   mChild(inFirstChild),
-  mSibbling(inNextSibbling)
+  mSibling(inNextSibling)
 { }
-                         
+
 
 /*!
  *  \brief Initialize breeder node structure.
@@ -59,17 +59,19 @@ BreederNode::BreederNode(PointerT<BreederOp,Operator::Handle> inBreederOp,
  */
 void BreederNode::initialize(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if((mBreederOp != NULL) && (mBreederOp->isInitialized() == false)) {
     Beagle_LogTraceM(
       ioSystem.getLogger(),
       "breeder", "Beagle::BreederNode",
-      std::string("Initializing operator \"") + mBreederOp->getName() + "\""
+      string("Initializing operator \"") + mBreederOp->getName() + "\""
     );
     mBreederOp->initialize(ioSystem);
     mBreederOp->setInitialized();
   }
   if(mChild != NULL) mChild->initialize(ioSystem);
-  if(mSibbling != NULL) mSibbling->initialize(ioSystem);
+  if(mSibling != NULL) mSibling->initialize(ioSystem);
+  Beagle_StackTraceEndM("void BreederNode::initialize(System& ioSystem)");
 }
 
 
@@ -79,74 +81,78 @@ void BreederNode::initialize(System& ioSystem)
  */
 void BreederNode::postInit(System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   if((mBreederOp != NULL) && (mBreederOp->isPostInitialized() == false)) {
     Beagle_LogTraceM(
       ioSystem.getLogger(),
       "breeder", "Beagle::BreederNode",
-      std::string("Calling post-initialization hook of operator \"") +
+      string("Calling post-initialization hook of operator \"") +
       mBreederOp->getName() + "\""
     );
     mBreederOp->postInit(ioSystem);
     mBreederOp->setPostInitialized();
   }
   if(mChild != NULL) mChild->postInit(ioSystem);
-  if(mSibbling != NULL) mSibbling->postInit(ioSystem);
+  if(mSibling != NULL) mSibling->postInit(ioSystem);
+  Beagle_StackTraceEndM("void BreederNode::postInit(System& ioSystem)");
 }
 
 
 /*!
  *  \brief Reading a breeder node with method read is undefined. Use readWithMap instead.
  */
-void BreederNode::read(XMLNode::Handle&)
+void BreederNode::read(PACC::XML::ConstIterator)
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("read","BreederNode");
+  Beagle_StackTraceBeginM();
+  throw Beagle_UndefinedMethodInternalExceptionM("read","BreederNode",getName());
+  Beagle_StackTraceEndM("void BreederNode::read(PACC::XML::ConstIterator)");
 }
 
 
 /*!
  *  \brief Read a breeder tree for XML tree.
- *  \param inNode XML node to use to read breeder node.
+ *  \param inIter XML iterator to use to read breeder node.
  *  \param inOpMap Operator map to use to read breeder node.
  */
-void BreederNode::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
+void BreederNode::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
+  Beagle_StackTraceBeginM();
   setBreederOp(NULL);
   setFirstChild(NULL);
-  setNextSibbling(NULL);
-  
-  if(inNode->getType() == XMLNode::eTag) {
-    OperatorMap::iterator lIterOp = inOpMap.find(inNode->getTagName());
+  setNextSibling(NULL);
+
+  if(inIter->getType() == PACC::XML::eData) {
+    OperatorMap::iterator lIterOp = inOpMap.find(inIter->getValue().c_str());
     if(lIterOp == inOpMap.end()) {
       std::ostringstream lOSS;
-      lOSS << "Operator \"" << inNode->getTagName() << "\" is not a breeder operator!";
-      throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+      lOSS << "Operator \"" << inIter->getValue() << "\" is not a breeder operator!";
+      throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
     }
     try {
       mBreederOp = castHandleT<BreederOp>(lIterOp->second);
     }
     catch(BadCastException&) {
       std::ostringstream lOSS;
-      lOSS << "Operator \"" << inNode->getTagName() << "\" is not a breeder operator!";
-      throw Beagle_IOExceptionNodeM(*inNode, lOSS.str());
+      lOSS << "Operator \"" << inIter->getValue() << "\" is not a breeder operator!";
+      throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
     }
     mBreederOp = castHandleT<BreederOp>(mBreederOp->giveReference());
-    mBreederOp->readWithMap(inNode, inOpMap);
+    mBreederOp->readWithMap(inIter, inOpMap);
   }
-  
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      OperatorMap::iterator lIterOp = inOpMap.find(lChild->getTagName());
+
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      OperatorMap::iterator lIterOp = inOpMap.find(lChild->getValue().c_str());
       if(lIterOp == inOpMap.end()) continue;
-      
+
       PointerT<BreederOp,Operator::Handle> lOp;
       try {
         lOp = castHandleT<BreederOp>(lIterOp->second);
       }
       catch(BadCastException&) {
         std::ostringstream lOSS;
-        lOSS << "Operator \"" << lChild->getTagName() << "\" is not a breeder operator!";
-        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+        lOSS << "Operator \"" << lChild->getValue() << "\" is not a breeder operator!";
+        throw Beagle_IOExceptionNodeM(*lChild, lOSS.str().c_str());
       }
       lOp = castHandleT<BreederOp>(lOp->giveReference());
       if(getFirstChild() == NULL) {
@@ -155,30 +161,34 @@ void BreederNode::readWithMap(XMLNode::Handle& inNode, OperatorMap& inOpMap)
       }
       else {
         PointerT<BreederNode,Object::Handle> lBreederChild;
-        for(lBreederChild = getFirstChild(); lBreederChild->getNextSibbling() != NULL;
-            lBreederChild = lBreederChild->getNextSibbling());
-        lBreederChild->setNextSibbling(new BreederNode(lOp));
-        lBreederChild->getNextSibbling()->readWithMap(lChild, inOpMap);
+        for(lBreederChild=getFirstChild(); lBreederChild->getNextSibling()!=NULL;
+            lBreederChild=lBreederChild->getNextSibling());
+        lBreederChild->setNextSibling(new BreederNode(lOp));
+        lBreederChild->getNextSibling()->readWithMap(lChild, inOpMap);
       }
     }
   }
+  Beagle_StackTraceEndM("void BreederNode::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }
 
 
 /*!
  *  \brief Write breeder operator into XML streamer.
  *  \param ioStreamer XML streamer to write breeder operator into.
+ *  \param inIndent Whether XML output should be indented.
  */
-void BreederNode::write(XMLStreamer& ioStreamer) const
+void BreederNode::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
+  Beagle_StackTraceBeginM();
   if(mBreederOp != NULL) {
-    ioStreamer.openTag(mBreederOp->getName());
-    mBreederOp->writeContent(ioStreamer);
+    ioStreamer.openTag(mBreederOp->getName().c_str(), inIndent);
+    mBreederOp->writeContent(ioStreamer, inIndent);
   }
-  for(BreederNode::Handle lChild=getFirstChild(); lChild != NULL;
-      lChild=lChild->getNextSibbling()) {
-    lChild->write(ioStreamer);
+  for(BreederNode::Handle lChild=getFirstChild(); lChild!=NULL;
+      lChild=lChild->getNextSibling()) {
+    lChild->write(ioStreamer, inIndent);
   }
   if(mBreederOp != NULL) ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void BreederNode::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

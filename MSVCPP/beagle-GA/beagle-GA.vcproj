@@ -19,7 +19,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include"
+				AdditionalIncludeDirectories="..\..\PACC;..\..\beagle\include;..\..\beagle\GA\include"
 				PreprocessorDefinitions="WIN32;_DEBUG;_LIB"
 				MinimalRebuild="TRUE"
 				BasicRuntimeChecks="3"
@@ -30,7 +30,8 @@
 				PrecompiledHeaderThrough="beagle/GA.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="4"/>
+				DebugInformationFormat="4"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -64,20 +65,21 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				InlineFunctionExpansion="1"
-				OmitFramePointers="TRUE"
-				AdditionalIncludeDirectories="..\..\beagle\include;..\..\beagle\GA\include"
+				InlineFunctionExpansion="2"
+				OmitFramePointers="FALSE"
+				AdditionalIncludeDirectories="..\..\PACC;..\..\beagle\include;..\..\beagle\GA\include"
 				PreprocessorDefinitions="WIN32;NDEBUG;_LIB;BEAGLE_NDEBUG"
-				StringPooling="TRUE"
+				StringPooling="FALSE"
 				RuntimeLibrary="0"
-				EnableFunctionLevelLinking="TRUE"
+				EnableFunctionLevelLinking="FALSE"
 				ForceConformanceInForLoopScope="TRUE"
 				RuntimeTypeInfo="TRUE"
 				UsePrecompiledHeader="2"
 				PrecompiledHeaderThrough="beagle/GA.hpp"
 				WarningLevel="2"
 				Detect64BitPortabilityProblems="TRUE"
-				DebugInformationFormat="3"/>
+				DebugInformationFormat="3"
+				DisableSpecificWarnings="4146;4180;4503"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool
@@ -119,6 +121,9 @@
 				RelativePath="..\..\beagle\Ga\src\CrossoverBlendFltVecOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\src\CrossoverIndicesIntVecOp.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\src\CrossoverSBXFltVecOp.cpp">
 			</File>
 			<File
@@ -134,6 +139,9 @@
 				RelativePath="..\..\beagle\Ga\src\EvolverFloatVector.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\src\EvolverIntegerVector.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\src\FloatVector.cpp">
 			</File>
 			<File
@@ -146,6 +154,15 @@
 				RelativePath="..\..\beagle\Ga\src\InitFltVecOp.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\src\InitIndicesIntVecOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\InitIntVecOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\IntegerVector.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\src\MutationCMAFltVecOp.cpp">
 			</File>
 			<File
@@ -156,6 +173,12 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\src\MutationGaussianFltVecOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\MutationShuffleIntVecOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\MutationUniformIntVecOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\src\MuWCommaLambdaCMAFltVecOp.cpp">
@@ -174,6 +197,9 @@
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverBlendFltVecOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverIndicesIntVecOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointBitStrOp.hpp">
 			</File>
 			<File
@@ -181,6 +207,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointFltVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointIntVecOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverOnePointOpT.hpp">
@@ -198,6 +227,9 @@
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverTwoPointsFltVecOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverTwoPointsIntVecOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverTwoPointsOpT.hpp">
 			</File>
 			<File
@@ -208,6 +240,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverUniformFltVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverUniformIntVecOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverUniformOpT.hpp">
@@ -225,6 +260,9 @@
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\EvolverFloatVector.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\EvolverIntegerVector.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\FloatVector.hpp">
 			</File>
 			<File
@@ -240,6 +278,15 @@
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitFltVecOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitIndicesIntVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitIntVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\IntegerVector.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MutationCMAFltVecOp.hpp">
 			</File>
 			<File
@@ -250,6 +297,12 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MutationGaussianFltVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MutationShuffleIntVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MutationUniformIntVecOp.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MuWCommaLambdaCMAFltVecOp.hpp">

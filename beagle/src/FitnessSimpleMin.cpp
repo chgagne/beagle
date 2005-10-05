@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.7 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -49,7 +49,9 @@ using namespace Beagle;
  */
 FitnessSimpleMin::FitnessSimpleMin(float inFitness)
 {
+  Beagle_StackTraceBeginM();
   setValue(inFitness);
+  Beagle_StackTraceEndM("FitnessSimpleMin::FitnessSimpleMin(float inFitness)");
 }
 
 
@@ -64,10 +66,12 @@ FitnessSimpleMin::FitnessSimpleMin(float inFitness)
  */
 bool FitnessSimpleMin::isLess(const Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const FitnessSimpleMin& lRightFitness = castObjectT<const FitnessSimpleMin&>(inRightObj);
   if(isValid() != lRightFitness.isValid()) return false;
   if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
   return mFitness > lRightFitness.mFitness;
+  Beagle_StackTraceEndM("bool FitnessSimpleMin::isLess(const Object& inRightObj) const");
 }
 
 
@@ -77,7 +81,9 @@ bool FitnessSimpleMin::isLess(const Object& inRightObj) const
  */
 void FitnessSimpleMin::setValue(float inFitness)
 {
+  Beagle_StackTraceBeginM();
   if(isFinite(inFitness)) mFitness = inFitness;
   else mFitness = FLT_MAX;
   setValid();
+  Beagle_StackTraceEndM("void FitnessSimpleMin::setValue(float inFitness)");
 }

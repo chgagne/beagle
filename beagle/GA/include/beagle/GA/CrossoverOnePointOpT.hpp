@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::CrossoverOnePointOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2004/04/25 23:12:19 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 #ifndef Beagle_GA_CrossoverOnePointOpT_hpp
@@ -70,8 +70,8 @@ public:
   typedef ContainerT<CrossoverOnePointOpT<T>,CrossoverOp::Bag>
           Bag;
 
-  explicit CrossoverOnePointOpT(std::string inMatingPbName="ga.cx1p.prob",
-                                std::string inName="GA-CrossoverOnePointOpT");
+  explicit CrossoverOnePointOpT(string inMatingPbName="ga.cx1p.prob",
+                                string inName="GA-CrossoverOnePointOpT");
   virtual ~CrossoverOnePointOpT() { }
 
   virtual void initialize(System& ioSystem);
@@ -90,8 +90,8 @@ public:
  *  \param inName Name of the operator.
  */
 template <class T>
-Beagle::GA::CrossoverOnePointOpT<T>::CrossoverOnePointOpT(std::string inMatingPbName,
-                                                          std::string inName) :
+Beagle::GA::CrossoverOnePointOpT<T>::CrossoverOnePointOpT(string inMatingPbName,
+                                                          string inName) :
   Beagle::CrossoverOp(inMatingPbName, inName)
 { }
 
@@ -103,6 +103,7 @@ Beagle::GA::CrossoverOnePointOpT<T>::CrossoverOnePointOpT(std::string inMatingPb
 template <class T>
 void Beagle::GA::CrossoverOnePointOpT<T>::initialize(Beagle::System& ioSystem)
 {
+  Beagle_StackTraceBeginM();
   CrossoverOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered(mMatingProbaName)) {
@@ -121,6 +122,7 @@ void Beagle::GA::CrossoverOnePointOpT<T>::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry(mMatingProbaName, mMatingProba, lProbaDescription);
   }
+  Beagle_StackTraceEndM("void GA::CrossoverOnePointOpT<T>::initialize(System& ioSystem)");
 }
 
 
@@ -138,6 +140,7 @@ bool Beagle::GA::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
                                                Beagle::Individual& ioIndiv2,
                                                Beagle::Context&    ioContext2)
 {
+  Beagle_StackTraceBeginM();
   unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
   if(lNbGenotypes == 0) return false;
   if(lNbGenotypes == 1) {
@@ -150,20 +153,20 @@ bool Beagle::GA::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The first genotype mated is (before GA one point crossover): ")+
+      string("The first genotype mated is (before GA one point crossover): ")+
       lGenotype1->serialize()
     );
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The second genotype mated is (before GA one point crossover): ")+
+      string("The second genotype mated is (before GA one point crossover): ")+
       lGenotype2->serialize()
     );
     Beagle_LogVerboseM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOnePointOpT",
-      std::string("Mating individuals before the ")+
-      uint2ordinal(lMatingPoint+1)+std::string(" element")
+      string("Mating individuals before the ")+
+      uint2ordinal(lMatingPoint+1)+string(" element")
     );
 
     for(unsigned int i=0; i<lMatingPoint; ++i) {
@@ -175,19 +178,19 @@ bool Beagle::GA::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The first genotype mated is (after GA one point crossover): ")+
+      string("The first genotype mated is (after GA one point crossover): ")+
       lGenotype1->serialize()
     );
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The second genotype mated is (after GA one point crossover): ")+
+      string("The second genotype mated is (after GA one point crossover): ")+
       lGenotype2->serialize()
     );
   }
   else {
     unsigned int lTotalSize = 0;
-    std::vector<unsigned int> lSizes;
+    std::vector< unsigned int,BEAGLE_STLALLOCATOR<unsigned int> > lSizes;
     for(unsigned int i=0; i<lNbGenotypes; i++) {
       typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[i]);
       typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[i]);
@@ -207,23 +210,23 @@ bool Beagle::GA::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
     Beagle_LogVerboseM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOnePointOpT",
-      std::string("Mating the ")+uint2ordinal(lMatingGenotype+1)+
-      std::string(" genotypes before the ")+uint2ordinal(lMatingPoint+1)+std::string(" element")
+      string("Mating the ")+uint2ordinal(lMatingGenotype+1)+
+      string(" genotypes before the ")+uint2ordinal(lMatingPoint+1)+string(" element")
     );
 
     typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[lMatingGenotype]);
     typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[lMatingGenotype]);
-    
+
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover", "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The first genotype mated is (before GA one point crossover): ")+
+      string("The first genotype mated is (before GA one point crossover): ")+
       lGenotype1->serialize()
     );
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover",  "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The second genotype mated is (before GA one point crossover): ")+
+      string("The second genotype mated is (before GA one point crossover): ")+
       lGenotype2->serialize()
     );
 
@@ -236,18 +239,20 @@ bool Beagle::GA::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover",  "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The first genotype mated is (after GA one point crossover): ")+
+      string("The first genotype mated is (after GA one point crossover): ")+
       lGenotype1->serialize()
     );
     Beagle_LogDebugM(
       ioContext1.getSystem().getLogger(),
       "crossover",  "Beagle::GA::CrossoverOnePointOpT",
-      std::string("The second genotype mated is (after GA one point crossover): ")+
+      string("The second genotype mated is (after GA one point crossover): ")+
       lGenotype2->serialize()
     );
   }
 
   return true;
+  Beagle_StackTraceEndM("bool GA::CrossoverOnePointOpT<T>::mate(Individual& ioIndiv1, Context& ioContext1, Individual& ioIndiv2, Context& ioContext2)");
 }
+
 
 #endif // Beagle_GA_CrossoverOnePointOpT_hpp

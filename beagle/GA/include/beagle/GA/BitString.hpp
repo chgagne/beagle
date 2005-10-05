@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GA::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/07/01 23:58:58 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 21:33:13 $
  */
 
 /*!
@@ -63,7 +63,8 @@ namespace GA {
  *  \ingroup GAF
  *  \ingroup GABS
  */
-class BitString : public Genotype, public std::vector<bool> {
+class BitString : public Genotype,
+                  public std::vector< bool,BEAGLE_STLALLOCATOR<bool> > {
 
 public:
 
@@ -91,6 +92,10 @@ public:
     { }
   };
 
+  //!< Decoding key vector.
+  typedef std::vector< GA::BitString::DecodingKey,BEAGLE_STLALLOCATOR<GA::BitString::DecodingKey> >
+          DecodingKeyVector;
+
   //! BitString allocator type.
   typedef AllocatorT<BitString,Genotype::Alloc>
           Alloc;
@@ -104,24 +109,24 @@ public:
   explicit BitString(unsigned int inSize=0, bool inModel=false);
   virtual ~BitString() { }
 
-          void decode(const std::vector<DecodingKey>& inKeys,
-                      std::vector<double>& outVector) const;
-          void decodeGray(const std::vector<DecodingKey>& inKeys,
-                          std::vector<double>& outVector) const;
-  virtual unsigned int getSize() const;                        
+          void decode(const DecodingKeyVector& inKeys,
+                      std::vector< double,BEAGLE_STLALLOCATOR<double> >& outVector) const;
+          void decodeGray(const DecodingKeyVector& inKeys,
+                          std::vector< double,BEAGLE_STLALLOCATOR<double> >& outVector) const;
+  virtual unsigned int getSize() const;
   virtual bool         isEqual(const Object& inRightObj) const;
   virtual bool         isLess(const Object& inRightObj) const;
-  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void         write(XMLStreamer& ioStreamer) const;
+  virtual void         readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+  virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
-  void convertBin2Dec(const std::vector<DecodingKey>& inKeys,
-                      const std::vector<bool>& inBitString,
-                      std::vector<double>& outVector) const;
-  void convertGray2Bin(const std::vector<DecodingKey>& inKeys,
-                       const std::vector<bool>& inGrayBitString,
-                       std::vector<bool>& outBinBitString) const;
-  
+  void convertBin2Dec(const DecodingKeyVector& inKeys,
+                      const std::vector< bool,BEAGLE_STLALLOCATOR<bool> >& inBitString,
+                      std::vector< double,BEAGLE_STLALLOCATOR<double> >& outVector) const;
+  void convertGray2Bin(const DecodingKeyVector& inKeys,
+                       const std::vector< bool,BEAGLE_STLALLOCATOR<bool> >& inGrayBitString,
+                       std::vector< bool,BEAGLE_STLALLOCATOR<bool> >& outBinBitString) const;
+
 };
 
 }

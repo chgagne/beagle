@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:23 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/04 16:25:11 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,10 +46,9 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a new parity-6 evaluation operator.
- *  \param inName Name of the evaluation operator.
  */
-ParityEvalOp::ParityEvalOp(std::string inName) :
-  GP::EvaluationOp(inName),
+ParityEvalOp::ParityEvalOp() :
+  GP::EvaluationOp("ParityEvalOp"),
   mInputs(ParitySizeM),
   mOutputs(ParitySizeM)
 { }
@@ -94,7 +93,7 @@ Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context
   unsigned int lGood = 0;
   for(unsigned int i=0; i<ParitySizeM; i++) {
     for(unsigned int j=0; j<ParityFanInM; j++) {
-      std::string lName = "IN";
+      Beagle::string lName = "IN";
       lName += uint2str(j);
       setValue(lName, mInputs[i][j], ioContext);
     }

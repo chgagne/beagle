@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type KnapsackEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2004/04/25 23:12:22 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/04 09:32:53 $
  */
 
 /*!
@@ -54,8 +54,9 @@
 #ifndef KnapsackEvalOp_hpp
 #define KnapsackEvalOp_hpp
 
-#include <vector>
 #include "beagle/GA.hpp"
+
+#include <vector>
 
 
 /*!
@@ -77,15 +78,18 @@ public:
   typedef Beagle::ContainerT<KnapsackEvalOp,Beagle::EvaluationOp::Bag>
           Bag;
 
-  explicit KnapsackEvalOp(std::string inName="KnapsackEvalOp");
+  explicit KnapsackEvalOp();
 
   virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context& ioContext);
+  virtual void initialize(Beagle::System& ioSystem);
   virtual void postInit(Beagle::System& ioSystem);
 
 protected:
-  std::vector< std::pair<float,float> > mObjects;
-  float mMaxKnapsackWeight;
+  Beagle::Vector::Handle mObjectValues;    //!< Knapsack objects value.
+  Beagle::Vector::Handle mObjectWeights;   //!< Knapsack objects weight.
+  Beagle::UInt::Handle   mIntVectorSize;   //!< Individual integer vectors size.
+  float                  mSumWeight;       //!< Sum of objects weight that can be in knapsack.
 
 };
 

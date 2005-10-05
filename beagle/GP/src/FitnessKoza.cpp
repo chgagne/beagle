@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.12 $
+ *  $Date: 2005/10/04 09:32:52 $
  */
 
 #include "beagle/GP.hpp"
@@ -68,11 +68,13 @@ GP::FitnessKoza::FitnessKoza(float inNormalizedFitness,
                              float inRawFitness,
                              unsigned int inHits)
 {
+  Beagle_StackTraceBeginM();
   setFitness(inNormalizedFitness,
              inAdjustedFitness,
              inStandardizedFitness,
              inRawFitness,
              inHits);
+  Beagle_StackTraceEndM("GP::FitnessKoza::FitnessKoza(float inNormalizedFitness, float inAdjustedFitness, float inStandardizedFitness, float inRawFitness, unsigned int inHits)");
 }
 
 
@@ -84,9 +86,10 @@ GP::FitnessKoza::FitnessKoza(float inNormalizedFitness,
  */
 void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioContext) const
 {
+  Beagle_StackTraceBeginM();
   if(ioDeme.size() == 0) {
     Stats& lStats = *ioDeme.getStats();
-    lStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+    lStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                                ioContext.getGeneration(),
                                0,
                                true);
@@ -214,7 +217,7 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
   double lNrmStdError = 
     (lPow2SumNrm - (pow2Of<double>(lSumNrm) / lGPDeme.size())) / (lGPDeme.size() - 1);
   lNrmStdError       = sqrt(lNrmStdError);
-  
+
   double lAdjAverage  = (lSumAdj / lGPDeme.size());
   double lAdjStdError = 
     (lPow2SumAdj - (pow2Of<double>(lSumAdj) / lGPDeme.size())) / (lGPDeme.size() - 1);
@@ -246,11 +249,11 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
   lSizeStdError       = sqrt(lSizeStdError);  
 
   Stats& lStats = *ioDeme.getStats();
-  lStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()+1),
+  lStats.setGenerationValues(string("deme")+uint2str(ioContext.getDemeIndex()+1),
                              ioContext.getGeneration(),
                              ioDeme.size(),
                              true);
-  
+
   lStats.resize(7);
   lStats[0].mId = "normalized";
   lStats[0].mAvg = lNrmAverage;
@@ -293,66 +296,63 @@ void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioCo
   lStats[6].mStd = lSizeStdError;
   lStats[6].mMax = (float)lMaxSize;
   lStats[6].mMin = (float)lMinSize;
+  Beagle_StackTraceEndM("void GP::FitnessKoza::calculateStats(Beagle::Deme& ioDeme, Beagle::Context& ioContext) const");
 }
 
 
 /*!
- *  \brief Read a Koza's fitness from a Beagle input stream.
- *  \param inNode XML streamer to use to read the fitness values.
+ *  \brief Read a Koza's fitness from a XML subtree.
+ *  \param inIter XML iterator to use to read the fitness values.
  */
-void GP::FitnessKoza::read(XMLNode::Handle& inNode)
+void GP::FitnessKoza::read(PACC::XML::ConstIterator inIter)
 {
-  if((inNode->getType() != XMLNode::eTag) || (inNode->getTagName() != "Fitness"))
-    throw Beagle_IOExceptionNodeM(*inNode, "tag <Fitness> expected!");
+  Beagle_StackTraceBeginM();
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Fitness"))
+    throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
-  std::string lType = inNode->getTagAttribute("type");
-  if(lType != "koza") throw Beagle_IOExceptionNodeM(*inNode, "fitness type mismatch!");
-  
-  for(XMLNode::Handle lChild=inNode->getFirstChild();
-      lChild != NULL; lChild=lChild->getNextSibling()) {
-    if(lChild->getType() == XMLNode::eTag) {
-      if(lChild->getTagName() == "Normalized") {
-        XMLNode::Handle lChild2 = lChild->getFirstChild();
-        if(lChild2 == NULL)
-          throw Beagle_IOExceptionNodeM(*lChild, "no normalized fitness value present!");
-        if(lChild2->getType() != XMLNode::eString)
+  string lType = inIter->getAttribute("type").c_str();
+  if(lType != "koza") throw Beagle_IOExceptionNodeM(*inIter, "fitness type mismatch!");
+
+  for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+    if(lChild->getType() == PACC::XML::eData) {
+      if(lChild->getValue() == "Normalized") {
+        PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+        if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no normalized fitness value present!");
+        if(lChild2->getType() != PACC::XML::eString)
           throw Beagle_IOExceptionNodeM(*lChild2, "no normalized fitness value present!");
-        mFitness = str2dbl(lChild2->getValue());
+        mFitness = str2dbl(lChild2->getValue().c_str());
       }
-      else if(lChild->getTagName() == "Adjusted") {
-        XMLNode::Handle lChild2 = lChild->getFirstChild();
-        if(lChild2 == NULL)
-          throw Beagle_IOExceptionNodeM(*lChild, "no adjusted fitness value present!");
-        if(lChild2->getType() != XMLNode::eString)
+      else if(lChild->getValue() == "Adjusted") {
+        PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+        if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no adjusted fitness value present!");
+        if(lChild2->getType() != PACC::XML::eString)
           throw Beagle_IOExceptionNodeM(*lChild2, "no adjusted fitness value present!");
-        mAdjustedFitness = str2dbl(lChild2->getValue());
+        mAdjustedFitness = str2dbl(lChild2->getValue().c_str());
       }
-      else if(lChild->getTagName() == "Standardized") {
-        XMLNode::Handle lChild2 = lChild->getFirstChild();
-        if(lChild2 == NULL)
-          throw Beagle_IOExceptionNodeM(*lChild, "no standardized fitness value present!");
-        if(lChild2->getType() != XMLNode::eString)
+      else if(lChild->getValue() == "Standardized") {
+        PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+        if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no standardized fitness value present!");
+        if(lChild2->getType() != PACC::XML::eString)
           throw Beagle_IOExceptionNodeM(*lChild2, "no standardized fitness value present!");
-        mStandardizedFitness = str2dbl(lChild2->getValue());
+        mStandardizedFitness = str2dbl(lChild2->getValue().c_str());
       }
-      else if(lChild->getTagName() == "Raw") {
-        XMLNode::Handle lChild2 = lChild->getFirstChild();
-        if(lChild2 == NULL)
-          throw Beagle_IOExceptionNodeM(*lChild, "no raw fitness value present!");
-        if(lChild2->getType() != XMLNode::eString)
+      else if(lChild->getValue() == "Raw") {
+        PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+        if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no raw fitness value present!");
+        if(lChild2->getType() != PACC::XML::eString)
           throw Beagle_IOExceptionNodeM(*lChild2, "no raw fitness value present!");
-        mRawFitness = str2dbl(lChild2->getValue());
+        mRawFitness = str2dbl(lChild2->getValue().c_str());
       }
-      else if(lChild->getTagName() == "Hits") {
-        XMLNode::Handle lChild2 = lChild->getFirstChild();
-        if(lChild2 == NULL)
-          throw Beagle_IOExceptionNodeM(*lChild, "no hits value present!");
-        if(lChild2->getType() != XMLNode::eString)
+      else if(lChild->getValue() == "Hits") {
+        PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+        if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no hits value present!");
+        if(lChild2->getType() != PACC::XML::eString)
           throw Beagle_IOExceptionNodeM(*lChild2, "no hits value present!");
-        mHits = str2uint(lChild2->getValue());
+        mHits = str2uint(lChild2->getValue().c_str());
       }
     }
   }
+  Beagle_StackTraceEndM("void GP::FitnessKoza::read(PACC::XML::ConstIterator inIter)");
 }
 
 
@@ -370,6 +370,7 @@ void GP::FitnessKoza::setFitness(float inNormalizedFitness,
                                  float inRawFitness,
                                  unsigned int inHits)
 {
+  Beagle_StackTraceBeginM();
   if(isFinite(inNormalizedFitness)) mFitness = inNormalizedFitness;
   else mFitness = FLT_MIN;
   if(isFinite(inAdjustedFitness)) mAdjustedFitness = inAdjustedFitness;
@@ -380,22 +381,36 @@ void GP::FitnessKoza::setFitness(float inNormalizedFitness,
   else mRawFitness = 0.;
   mHits = inHits;
   setValid();
+  Beagle_StackTraceEndM("void GP::FitnessKoza::setFitness(float inNormalizedFitness, float inAdjustedFitness, float inStandardizedFitness, float inRawFitness, unsigned int inHits)");
 }
 
 
 /*!
  *  \brief Write a Koza's fitness into a Beagle XML streamer.
  *  \param ioStreamer XML streamer to use to write the fitness values.
+ *  \param inIndent Whether XML output should be indented.
  */
-void GP::FitnessKoza::write(XMLStreamer& ioStreamer) const
+void GP::FitnessKoza::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
-  ioStreamer.openTag("Fitness");
+  Beagle_StackTraceBeginM();
+  ioStreamer.openTag("Fitness", inIndent);
   ioStreamer.insertAttribute("type", "koza");
-  ioStreamer.insertFloat(mFitness, "Normalized");
-  ioStreamer.insertFloat(mAdjustedFitness, "Adjusted");
-  ioStreamer.insertFloat(mStandardizedFitness, "Standardized");
-  ioStreamer.insertFloat(mRawFitness, "Raw");
-  ioStreamer.insertInteger(mHits, "Hits");
+  ioStreamer.openTag("Normalized", false);
+  ioStreamer.insertStringContent(dbl2str(mFitness).c_str());
   ioStreamer.closeTag();
+  ioStreamer.openTag("Adjusted", false);
+  ioStreamer.insertStringContent(dbl2str(mAdjustedFitness).c_str());
+  ioStreamer.closeTag();
+  ioStreamer.openTag("Standardized", false);
+  ioStreamer.insertStringContent(dbl2str(mStandardizedFitness).c_str());
+  ioStreamer.closeTag();
+  ioStreamer.openTag("Raw", false);
+  ioStreamer.insertStringContent(dbl2str(mRawFitness).c_str());
+  ioStreamer.closeTag();
+  ioStreamer.openTag("Hits", false);
+  ioStreamer.insertStringContent(uint2str(mHits).c_str());
+  ioStreamer.closeTag();
+  ioStreamer.closeTag();
+  Beagle_StackTraceEndM("void GP::FitnessKoza::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class RandomShuffleDemeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.2 $
- *  $Date: 2004/08/24 19:23:49 $
+ *  $Revision: 1.5 $
+ *  $Date: 2005/10/04 16:25:10 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -44,7 +44,7 @@ using namespace Beagle;
 /*!
  *  \brief Construct a random shuffle deme operator.
  */
-RandomShuffleDemeOp::RandomShuffleDemeOp(std::string inName) :
+RandomShuffleDemeOp::RandomShuffleDemeOp(Beagle::string inName) :
   Operator(inName)
 { }
 
@@ -56,6 +56,8 @@ RandomShuffleDemeOp::RandomShuffleDemeOp(std::string inName) :
  */
 void RandomShuffleDemeOp::operate(Deme& ioDeme, Context& ioContext)
 {
+  Beagle_StackTraceBeginM();
   std::random_shuffle(ioDeme.begin(), ioDeme.end(),
                       ioContext.getSystem().getRandomizer());
+  Beagle_StackTraceEndM("void RandomShuffleDemeOp::operate(Deme& ioDeme, Context& ioContext)");
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -26,11 +26,11 @@
 
 /*!
  *  \file   beagle/WrapperT.hpp
- *  \brief  Definition of class template WrapperT.
+ *  \brief  Definition and implementation of template WrapperT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2004/04/25 23:12:21 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 /*!
@@ -54,22 +54,23 @@
  *
  */
 
- 
+
 #ifndef Beagle_WrapperT_hpp
 #define Beagle_WrapperT_hpp
 
 #include <functional>
 #include <string>
 
+#include "XML.hpp"
+
 #include "beagle/config.hpp"
 #include "beagle/macros.hpp"
 #include "beagle/Object.hpp"
+#include "beagle/Exception.hpp"
 #include "beagle/castObjectT.hpp"
 #include "beagle/PointerT.hpp"
 #include "beagle/AllocatorT.hpp"
 #include "beagle/ContainerT.hpp"
-#include "beagle/XMLParser.hpp"
-#include "beagle/XMLStreamer.hpp"
 #include "beagle/IOException.hpp"
 
 namespace Beagle {
@@ -109,16 +110,18 @@ public:
 
   virtual bool isEqual(const Object& inRightObj) const;
   virtual bool isLess(const Object& inRightObj) const;
-  virtual void read(XMLNode::Handle& inNode);
-  virtual void write(XMLStreamer& ioStreamer) const;
-  
+  virtual void read(PACC::XML::ConstIterator inIter);
+  virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent) const;
+
   /*!
    *  \brief Cast the actual wrapper type into the wrapped type.
    *  \return A reference to the wrapped value.
    */
   inline operator T() const
   {
+    Beagle_StackTraceBeginM();
     return mWrappedValue;
+    Beagle_StackTraceEndM("WrapperT<T>::operator T() const");
   }
 
   /*!
@@ -127,7 +130,9 @@ public:
    */
   inline T& getWrappedValue()
   {
+    Beagle_StackTraceBeginM();
     return mWrappedValue;
+    Beagle_StackTraceEndM("T& WrapperT<T>::getWrappedValue()");
   }
 
   /*!
@@ -136,7 +141,9 @@ public:
    */
   inline const T& getWrappedValue() const
   {
+    Beagle_StackTraceBeginM();
     return mWrappedValue;
+    Beagle_StackTraceEndM("const T& WrapperT<T>::getWrappedValue() const");
   }
 
 
@@ -146,7 +153,9 @@ public:
    */
   inline void setWrappedValue(const T& inNewValue)
   {
+    Beagle_StackTraceBeginM();
     mWrappedValue = inNewValue;
+    Beagle_StackTraceEndM("void WrapperT<T>::setWrappedValue(const T& inNewValue)");
   }
 
 private:
@@ -175,8 +184,10 @@ Beagle::WrapperT<T>::WrapperT(const T& inWrappedValue) :
 template <class T>
 bool Beagle::WrapperT<T>::isEqual(const Beagle::Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const WrapperT<T>& lRightWrapper = castObjectT<const WrapperT<T>&>(inRightObj);
   return mWrappedValue == lRightWrapper.mWrappedValue;
+  Beagle_StackTraceEndM("bool WrapperT<T>::isEqual(const Object& inRightObj) const");
 }
 
 
@@ -188,39 +199,49 @@ bool Beagle::WrapperT<T>::isEqual(const Beagle::Object& inRightObj) const
 template <class T>
 bool Beagle::WrapperT<T>::isLess(const Beagle::Object& inRightObj) const
 {
+  Beagle_StackTraceBeginM();
   const WrapperT<T>& lRightWrapper = castObjectT<const WrapperT<T>&>(inRightObj);
   return mWrappedValue < lRightWrapper.mWrappedValue;
+  Beagle_StackTraceEndM("bool WrapperT<T>::isLess(const Object& inRightObj) const");
 }
 
 
 /*!
- *  \brief Read a wrapper from a Beagle XML node.
- *  \param inNode Beagle XML node from which the wrapper is read.
+ *  \brief Read a wrapper from a XML iterator.
+ *  \param inIter XML iterator from which the wrapper is read.
  *  \throw Beagle::IOException If a problem occured during the operation (usually bad format).
  */
 template <class T>
-void Beagle::WrapperT<T>::read(Beagle::XMLNode::Handle& inNode)
+void Beagle::WrapperT<T>::read(PACC::XML::ConstIterator inIter)
 {
-  if(inNode == NULL) mWrappedValue = T();
+  Beagle_StackTraceBeginM();
+  if(!inIter) mWrappedValue = T();
   else {
-    if(inNode->getType() != XMLNode::eString)
-      throw Beagle_IOExceptionNodeM(*inNode, "value of wrapper not found");
-    std::istringstream lISS(inNode->getValue());
-    lISS >> mWrappedValue;
+    if(inIter->getType() != PACC::XML::eString)
+      throw Beagle_IOExceptionNodeM(*inIter, "value of wrapper not found");
+    if(inIter->getValue().empty()) mWrappedValue = T();
+    else {
+      std::istringstream lISS(inIter->getValue());
+      lISS >> mWrappedValue;
+    }
   }
+  Beagle_StackTraceEndM("void WrapperT<T>::read(PACC::XML::ConstIterator inIter)");
 }
 
 
 /*!
- *  \brief Write a wrapper into a Beagle XML streamer.
- *  \param ioStreamer Beagle XML streamer into which the wrapper is written.
+ *  \brief Write a wrapper into a XML streamer.
+ *  \param ioStreamer XML streamer into which the wrapper is written.
+ *  \param inIndent Whether XML output should be indented.
  */
 template <class T>
-void Beagle::WrapperT<T>::write(Beagle::XMLStreamer& ioStreamer) const
+void Beagle::WrapperT<T>::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
+  Beagle_StackTraceBeginM();
   std::ostringstream lOSS;
   lOSS << mWrappedValue << std::flush;
-  ioStreamer.insertString(lOSS.str());
+  ioStreamer.insertStringContent(lOSS.str());
+  Beagle_StackTraceEndM("void WrapperT<T>::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }
 
 

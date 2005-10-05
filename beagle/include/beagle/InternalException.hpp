@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class InternalException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.3 $
- *  $Date: 2004/04/25 23:12:20 $
+ *  $Revision: 1.6 $
+ *  $Date: 2005/09/30 15:04:54 $
  */
 
 #ifndef Beagle_InternalException_hpp
@@ -47,12 +47,13 @@
  *  \brief Construct a Beagle::InternalException using the message given.
  *  \param METHOD Name of the method undefined.
  *  \param OBJECT Name of the object where the method is declared but undefined.
+ *  \param NAME   Name of the instance that generated this exception.
  *  \ingroup Except
  */
-#define Beagle_UndefinedMethodInternalExceptionM(METHOD,OBJECT) \
+#define Beagle_UndefinedMethodInternalExceptionM(METHOD,OBJECT,NAME) \
   Beagle::InternalException( \
-    std::string("Method \"").append(METHOD).append("\" of class \"").append(OBJECT).append( \
-      "\" is called but is not properly overdefined in subclass."), \
+    string("Method \"").append(METHOD).append("\" of class \"").append(OBJECT).append( \
+      "\" is called but is not properly overdefined in subclass with name \"").append(NAME).append("\"."), \
     __FILE__,__LINE__)
 
 
@@ -93,8 +94,8 @@ public:
   typedef ContainerT<InternalException,TargetedException::Bag>
           Bag;
 
-  explicit InternalException(std::string  inMessage="",
-                             std::string  inFileName="",
+  explicit InternalException(string  inMessage="",
+                             string  inFileName="",
                              unsigned int inLineNumber=0);
   virtual ~InternalException() throw() { }
 

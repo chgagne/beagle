@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GA::ESVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2004/10/25 20:45:31 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/09/30 15:04:53 $
  */
 
 /*!
@@ -72,7 +72,7 @@ namespace GA {
 struct ESPair {
   double mValue;      //!< Value of the element of the ES vector.
   double mStrategy;   //!< Strategy parameter to use for ES mutation of the value.
-  
+
   ESPair(double inValue=0.0, double inStrategy=1.0);
   bool operator==(const ESPair& inRightPair) const;
 };
@@ -84,7 +84,8 @@ struct ESPair {
  *  \ingroup GAF
  *  \ingroup GAES
  */
-class ESVector : public Genotype, public std::vector<ESPair> {
+class ESVector : public Genotype,
+                 public std::vector< ESPair,BEAGLE_STLALLOCATOR<ESPair> > {
 
 public:
 
@@ -103,8 +104,8 @@ public:
 
   virtual unsigned int getSize() const;
   virtual bool         isEqual(const Object& inRightObj) const;
-  virtual void         readWithContext(XMLNode::Handle& inNode, Context& ioContext);
-  virtual void         write(XMLStreamer& ioStreamer) const;
+  virtual void         readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+  virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 
