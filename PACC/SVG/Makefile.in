@@ -59,7 +59,11 @@ am__strip_dir = `echo $$p | sed -e 's|^.*/||'`;
 am__installdirs = "$(DESTDIR)$(libdir)" "$(DESTDIR)$(paccsvgdir)"
 libLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(lib_LTLIBRARIES)
-libpacc_svg_la_LIBADD =
+libpacc_svg_la_DEPENDENCIES =  \
+	$(top_srcdir)/PACC/Socket/libpacc-socket.la \
+	$(top_srcdir)/PACC/Threading/libpacc-threading.la \
+	$(top_srcdir)/PACC/XML/libpacc-xml.la \
+	$(top_srcdir)/PACC/Util/libpacc-util.la
 am_libpacc_svg_la_OBJECTS = Canvas.lo Styles.lo Types.lo
 libpacc_svg_la_OBJECTS = $(am_libpacc_svg_la_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)/config
@@ -194,6 +198,12 @@ Types.hpp
 
 lib_LTLIBRARIES = libpacc-svg.la
 INCLUDES = -I$(top_srcdir)/PACC
+libpacc_svg_la_LIBADD = \
+$(top_srcdir)/PACC/Socket/libpacc-socket.la \
+$(top_srcdir)/PACC/Threading/libpacc-threading.la \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
+
 libpacc_svg_la_LDFLAGS = -no-undefined -release @PACC_VERSION@
 libpacc_svg_la_SOURCES = \
 Canvas.cpp \

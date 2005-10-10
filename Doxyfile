@@ -4,7 +4,7 @@
 # Project related configuration options
 #---------------------------------------------------------------------------
 PROJECT_NAME           = "Open BEAGLE"
-PROJECT_NUMBER         = 3.0.0
+PROJECT_NUMBER         = 3.0.1
 OUTPUT_DIRECTORY       = refman/beagle
 CREATE_SUBDIRS         = YES
 OUTPUT_LANGUAGE        = English

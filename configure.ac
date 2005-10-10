@@ -1,8 +1,8 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT([Open BEAGLE],[3.0.0],[cgagne@gmail.com],[beagle])
+AC_INIT([Open BEAGLE],[3.0.1],[cgagne@gmail.com],[beagle])
 AC_CONFIG_SRCDIR([beagle/src/Allocator.cpp])
 AC_CONFIG_AUX_DIR([config])
-AC_REVISION([$Revision: 1.31 $])
+AC_REVISION([$Revision: 1.33 $])
 AM_INIT_AUTOMAKE
 AM_CONFIG_HEADER([config/config-h:config/config-h.in])
 AX_PREFIX_CONFIG_H([beagle/include/beagle/config.hpp],[BEAGLE],[config/config-h])
@@ -158,8 +158,11 @@ AC_CONFIG_FILES([Makefile
                  tests/GP/FitnessTestGPIndividual/Makefile
                  tests/GP/ReadGPIndividual/Makefile
                  tests/GP/WriteRandomGPIndividual/Makefile
-                 tests/Matrix/Makefile
-                 tests/Matrix/Test1/Makefile
+                 tests/LinGP/Makefile
+                 tests/LinGP/include/Makefile
+                 tests/LinGP/include/beagle/Makefile
+                 tests/LinGP/include/beagle/LinGP/Makefile
+                 tests/LinGP/src/Makefile
                  tests/Roulette/Makefile
                  tests/Thread/Makefile
                  tests/TransportTCPIPOp/Makefile])

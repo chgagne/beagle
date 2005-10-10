@@ -57,7 +57,12 @@ am__strip_dir = `echo $$p | sed -e 's|^.*/||'`;
 am__installdirs = "$(DESTDIR)$(libdir)"
 libLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(lib_LTLIBRARIES)
-libbeagle_GP_la_LIBADD =
+libbeagle_GP_la_DEPENDENCIES =  \
+	$(top_srcdir)/beagle/GA/src/libbeagle-GA.la \
+	$(top_srcdir)/beagle/src/libbeagle.la \
+	$(top_srcdir)/PACC/Math/libpacc-math.la \
+	$(top_srcdir)/PACC/XML/libpacc-xml.la \
+	$(top_srcdir)/PACC/Util/libpacc-util.la
 am_libbeagle_GP_la_OBJECTS = ADF.lo And.lo Argument.lo Context.lo \
 	Cos.lo CrossoverOp.lo CrossoverConstrainedOp.lo Deme.lo \
 	EphemeralDouble.lo EvaluationOp.lo Evolver.lo \
@@ -197,7 +202,19 @@ sharedstatedir = @sharedstatedir@
 sysconfdir = @sysconfdir@
 target_alias = @target_alias@
 lib_LTLIBRARIES = libbeagle-GP.la
-INCLUDES = -I$(top_srcdir)/PACC -I$(top_srcdir)/beagle/include -I$(top_srcdir)/beagle/GA/include -I$(top_srcdir)/beagle/GP/include
+INCLUDES = \
+-I$(top_srcdir)/PACC \
+-I$(top_srcdir)/beagle/include \
+-I$(top_srcdir)/beagle/GA/include \
+-I$(top_srcdir)/beagle/GP/include
+
+libbeagle_GP_la_LIBADD = \
+$(top_srcdir)/beagle/GA/src/libbeagle-GA.la \
+$(top_srcdir)/beagle/src/libbeagle.la \
+$(top_srcdir)/PACC/Math/libpacc-math.la \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
+
 libbeagle_GP_la_LDFLAGS = -no-undefined -release @VERSION@
 libbeagle_GP_la_SOURCES = \
 ADF.cpp \

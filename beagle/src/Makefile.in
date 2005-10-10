@@ -57,7 +57,9 @@ am__strip_dir = `echo $$p | sed -e 's|^.*/||'`;
 am__installdirs = "$(DESTDIR)$(libdir)"
 libLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(lib_LTLIBRARIES)
-libbeagle_la_LIBADD =
+libbeagle_la_DEPENDENCIES = $(top_srcdir)/PACC/Math/libpacc-math.la \
+	$(top_srcdir)/PACC/XML/libpacc-xml.la \
+	$(top_srcdir)/PACC/Util/libpacc-util.la
 am_libbeagle_la_OBJECTS = Allocator.lo AssertException.lo \
 	BadCastException.lo BreederNode.lo BreederOp.lo Component.lo \
 	ConfigurationDumper.lo Container.lo ContainerAllocator.lo \
@@ -204,6 +206,11 @@ sysconfdir = @sysconfdir@
 target_alias = @target_alias@
 lib_LTLIBRARIES = libbeagle.la
 INCLUDES = -I$(top_srcdir)/PACC -I$(top_srcdir)/beagle/include
+libbeagle_la_LIBADD = \
+$(top_srcdir)/PACC/Math/libpacc-math.la \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
+
 libbeagle_la_LDFLAGS = -no-undefined -release @VERSION@
 libbeagle_la_SOURCES = \
 Allocator.cpp \

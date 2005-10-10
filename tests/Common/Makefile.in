@@ -51,7 +51,10 @@ mkinstalldirs = $(SHELL) $(top_srcdir)/config/mkinstalldirs
 CONFIG_HEADER = $(top_builddir)/config/config-h
 CONFIG_CLEAN_FILES =
 LTLIBRARIES = $(noinst_LTLIBRARIES)
-libtest_la_LIBADD =
+libtest_la_DEPENDENCIES = $(top_srcdir)/beagle/src/libbeagle.la \
+	$(top_srcdir)/PACC/Math/libpacc-math.la \
+	$(top_srcdir)/PACC/XML/libpacc-xml.la \
+	$(top_srcdir)/PACC/Util/libpacc-util.la
 am_libtest_la_OBJECTS = BeagleTest.lo Pass.lo GenotypeString.lo \
 	InitializationStringOp.lo
 libtest_la_OBJECTS = $(am_libtest_la_OBJECTS)
@@ -174,7 +177,19 @@ sharedstatedir = @sharedstatedir@
 sysconfdir = @sysconfdir@
 target_alias = @target_alias@
 noinst_LTLIBRARIES = libtest.la
-INCLUDES = -I. -I$(top_srcdir)/PACC -I$(top_srcdir)/beagle/include -I$(top_srcdir)/beagle/GA/include -I$(top_srcdir)/beagle/GP/include
+INCLUDES = \
+-I. \
+-I$(top_srcdir)/PACC \
+-I$(top_srcdir)/beagle/include \
+-I$(top_srcdir)/beagle/GA/include \
+-I$(top_srcdir)/beagle/GP/include
+
+libtest_la_LIBADD = \
+$(top_srcdir)/beagle/src/libbeagle.la \
+$(top_srcdir)/PACC/Math/libpacc-math.la \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
+
 libtest_la_LDFLAGS = -no-undefined
 noinst_HEADERS = \
 BeagleTest.hpp \

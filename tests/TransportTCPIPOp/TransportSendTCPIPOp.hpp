@@ -2,9 +2,8 @@
 #define Beagle_TransportSendTCPIPOp_hpp
 
 #include "TransportSendOp.hpp"
-
-#include "beagle/Beagle.hpp" // fixme this needs to be replaced
 #include "Socket.hpp"
+
 
 namespace Beagle {
 
@@ -25,14 +24,17 @@ public:
 
   virtual void initialize(System& ioSystem);
   virtual void send(const Individual::Bag& inIndividuals, Context &ioContext);
-  virtual bool send(const PACC::Socket::Address& inAddress, 
-		    const string& inMessage,
-		    Context &ioContext);
+  virtual bool send(const PACC::Socket::Address& inAddress,
+                    const std::string& inMessage,
+                    Context &ioContext);
   virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
 protected:
+
   virtual void readAddress(PACC::XML::ConstIterator inIter);
 
   std::vector< PACC::Socket::Address > mAddresses;
+
 };
 
 

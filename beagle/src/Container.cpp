@@ -29,8 +29,8 @@
  *  \brief  Source code of class Container.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.10 $
+ *  $Date: 2005/10/10 14:11:45 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -45,15 +45,15 @@ using namespace Beagle;
  *  \param inTypeAlloc Allocator for elements.
  *  \param inN Initial number of elements.
  */
-Container::Container(Object::Alloc::Handle inTypeAlloc, size_type inN) :
+Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN) :
   std::vector< Object::Handle, BEAGLE_STLALLOCATOR<Object::Handle> >(inN),
   mTypeAlloc(inTypeAlloc)
 {
   Beagle_StackTraceBeginM();
   if(mTypeAlloc != NULL) {
-    for(size_type i=0; i<inN; i++) (*this)[i] = mTypeAlloc->allocate();
+    for(unsigned int i=0; i<inN; i++) (*this)[i] = mTypeAlloc->allocate();
   }
-  Beagle_StackTraceEndM("Container::Container(Object::Alloc::Handle inTypeAlloc, size_type inN)");
+  Beagle_StackTraceEndM("Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN)");
 }
 
 
@@ -65,15 +65,15 @@ Container::Container(Object::Alloc::Handle inTypeAlloc, size_type inN) :
  *  \par Note:
  *    Container elements are initialized with a clone of object inModel.
  */
-Container::Container(Object::Alloc::Handle inTypeAlloc, size_type inN, const Object& inModel) :
+Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN, const Object& inModel) :
   std::vector< Object::Handle,BEAGLE_STLALLOCATOR<Object::Handle> >(inN),
   mTypeAlloc(inTypeAlloc)
 {
   Beagle_StackTraceBeginM();
   if(mTypeAlloc != NULL) {
-    for(size_type i=0; i<inN; i++) (*this)[i] = mTypeAlloc->clone(inModel);
+    for(unsigned int i=0; i<inN; i++) (*this)[i] = mTypeAlloc->clone(inModel);
   }
-  Beagle_StackTraceEndM("Container::Container(Object::Alloc::Handle inTypeAlloc, size_type inN, const Object& inModel)");
+  Beagle_StackTraceEndM("Container::Container(Object::Alloc::Handle inTypeAlloc, unsigned int inN, const Object& inModel)");
 }
 
 
@@ -93,7 +93,7 @@ void Container::copyData(const Container& inOriginalContainer)
   if(this == &inOriginalContainer) return;
   (*this) = inOriginalContainer;
   clear();
-  for(size_type i=0; i<inOriginalContainer.size(); ++i) {
+  for(unsigned int i=0; i<inOriginalContainer.size(); ++i) {
     Beagle_NonNullPointerAssertM(inOriginalContainer[i]);
     push_back(mTypeAlloc->clone(*inOriginalContainer[i]));
   }
@@ -137,7 +137,7 @@ bool Container::isLess(const Object& inRightObj) const
 {
   Beagle_StackTraceBeginM();
   const Container& lRightContainer = castObjectT<const Container&>(inRightObj);
-  size_type lSizeCompared = minOf<size_type>(size(), lRightContainer.size());
+  unsigned int lSizeCompared = minOf<unsigned int>(size(), lRightContainer.size());
   Container::const_iterator lFirstIter1 = begin();
   Container::const_iterator lLastIter1  = begin() + lSizeCompared;
   Container::const_iterator lFirstIter2 = lRightContainer.begin();
@@ -162,7 +162,7 @@ void Container::read(PACC::XML::ConstIterator inIter)
   if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Bag"))
     throw Beagle_IOExceptionNodeM(*inIter, "tag <Bag> expected!");
   PACC::XML::ConstIterator lChild = inIter->getFirstChild();
-  size_type lSize;
+  unsigned int lSize;
   for(lSize = 0; lChild; ++lSize) ++lChild;
   if((!mTypeAlloc) && (lSize > size())) {
     std::ostringstream lMessageOSS;
@@ -172,7 +172,7 @@ void Container::read(PACC::XML::ConstIterator inIter)
   }
   resize(lSize);
   lChild = inIter->getFirstChild();
-  for(size_type j=0; lChild; ++j) {
+  for(unsigned int j=0; lChild; ++j) {
     if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="NullHandle")) {
       (*this)[j] = NULL;
     }
@@ -190,15 +190,15 @@ void Container::read(PACC::XML::ConstIterator inIter)
  *  \brief Resize container and, if necessary, allocate new elements.
  *  \param inN New number of elements.
  */
-void Container::resize(size_type inN)
+void Container::resize(unsigned int inN)
 {
   Beagle_StackTraceBeginM();
-  size_type lActualSize = size();
+  unsigned int lActualSize = size();
   std::vector< Object::Handle,BEAGLE_STLALLOCATOR<Object::Handle> >::resize(inN);
   if(mTypeAlloc != NULL && inN > lActualSize)  {
-    for(size_type i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->allocate();
+    for(unsigned int i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->allocate();
   }
-  Beagle_StackTraceEndM("void Container::resize(size_type inN)");
+  Beagle_StackTraceEndM("void Container::resize(unsigned int inN)");
 }
 
 /*!
@@ -206,15 +206,15 @@ void Container::resize(size_type inN)
  *  \param inN New number of elements.
  *  \param inModel cloning object.
  */
-void Container::resize(size_type inN, const Object& inModel)
+void Container::resize(unsigned int inN, const Object& inModel)
 {
   Beagle_StackTraceBeginM();
-  size_type lActualSize = size();
+  unsigned int lActualSize = size();
   std::vector< Object::Handle,BEAGLE_STLALLOCATOR<Object::Handle> >::resize(inN);
   if(mTypeAlloc != NULL && inN > lActualSize)  {
-    for(size_type i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->clone(inModel);
+    for(unsigned int i=lActualSize; i<inN; ++i) (*this)[i] = mTypeAlloc->clone(inModel);
   }
-  Beagle_StackTraceEndM("void Container::resize(size_type inN, const Object& inModel)");
+  Beagle_StackTraceEndM("void Container::resize(unsigned int inN, const Object& inModel)");
 }
 
 /*!
@@ -226,7 +226,7 @@ void Container::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
   Beagle_StackTraceBeginM();
   ioStreamer.openTag("Bag", inIndent);
-  for(size_type i=0; i<size(); ++i) {
+  for(unsigned int i=0; i<size(); ++i) {
     if((*this)[i] == NULL) {
       ioStreamer.openTag("NullHandle");
       ioStreamer.closeTag();

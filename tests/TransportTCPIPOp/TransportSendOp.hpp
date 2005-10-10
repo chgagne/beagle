@@ -1,10 +1,21 @@
 #ifndef Beagle_TransportSendOp_hpp
 #define Beagle_TransportSendOp_hpp
 
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/Object.hpp"
+#include "beagle/AllocatorT.hpp"
+#include "beagle/PointerT.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/Operator.hpp"
+#include "beagle/Float.hpp"
+
 namespace Beagle {
 
 class TransportSendOp : public Operator {
+
 public:
+
   //! TransportSendOp allocator type.
   typedef AllocatorT<TransportSendOp,Operator::Alloc>
           Alloc;
@@ -24,9 +35,11 @@ public:
   virtual void readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap);
 
 protected:
-  Float::Handle mProportionToSend;
 
   virtual void readAddress(PACC::XML::ConstIterator inIter)=0;
+
+  Float::Handle mProportionToSend;
+
 };
 
 

@@ -2,7 +2,7 @@ SUBDIRS = \
 Common \
 Exception \
 GP \
-Matrix \
+LinGP \
 Roulette \
 Thread \
 TransportTCPIPOp

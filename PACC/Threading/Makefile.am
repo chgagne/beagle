@@ -9,6 +9,7 @@ Thread.hpp \
 ThreadPool.hpp
 lib_LTLIBRARIES = libpacc-threading.la
 INCLUDES = -I$(top_srcdir)/PACC
+libpacc_threading_la_LIBADD  = $(top_srcdir)/PACC/Util/libpacc-util.la
 libpacc_threading_la_LDFLAGS = -no-undefined -release @PACC_VERSION@
 libpacc_threading_la_SOURCES = \
 Condition.cpp \

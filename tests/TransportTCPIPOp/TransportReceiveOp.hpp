@@ -1,10 +1,22 @@
 #ifndef Beagle_TransportReceiveOp_hpp
 #define Beagle_TransportReceiveOp_hpp
 
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/Object.hpp"
+#include "beagle/AllocatorT.hpp"
+#include "beagle/PointerT.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/Operator.hpp"
+#include "beagle/UInt.hpp"
+
+
 namespace Beagle {
 
 class TransportReceiveOp : public Operator {
+
 public:
+
   //! TransportReceiveOp allocator type.
   typedef AllocatorT<TransportReceiveOp,Operator::Alloc>
           Alloc;
@@ -23,7 +35,9 @@ public:
   virtual void receive(Individual::Bag& outIndividuals, Context &ioContext)=0;
 
 protected:
+
   UInt::Handle mReceiveFrequency;
+
 };
 
 

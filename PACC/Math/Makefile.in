@@ -59,7 +59,8 @@ am__strip_dir = `echo $$p | sed -e 's|^.*/||'`;
 am__installdirs = "$(DESTDIR)$(libdir)" "$(DESTDIR)$(paccmathdir)"
 libLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(lib_LTLIBRARIES)
-libpacc_math_la_LIBADD =
+libpacc_math_la_DEPENDENCIES = $(top_srcdir)/PACC/XML/libpacc-xml.la \
+	$(top_srcdir)/PACC/Util/libpacc-util.la
 am_libpacc_math_la_OBJECTS = Matrix.lo Vector.lo
 libpacc_math_la_OBJECTS = $(am_libpacc_math_la_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)/config
@@ -188,6 +189,10 @@ Vector.hpp
 
 lib_LTLIBRARIES = libpacc-math.la
 INCLUDES = -I$(top_srcdir)/PACC
+libpacc_math_la_LIBADD = \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
+
 libpacc_math_la_LDFLAGS = -no-undefined -release @PACC_VERSION@
 libpacc_math_la_SOURCES = \
 Matrix.cpp \

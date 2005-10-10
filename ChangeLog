@@ -1,5 +1,12 @@
 Open BEAGLE Change Log
 
+3.0.1:                                                          (11/10/2005)
+
+- Several fixes to allow compilation on Mac OS X                   (CG + MP)
+
+- Fixes in headers inclusion to allow precompiled headers               (CG)
+
+
 3.0.0:                                                          (04/10/2005)
 
 - Customizable allocator for STL containers                             (CG)

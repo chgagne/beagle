@@ -60,7 +60,8 @@ am__installdirs = "$(DESTDIR)$(libdir)" \
 	"$(DESTDIR)$(paccthreadingdir)"
 libLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(lib_LTLIBRARIES)
-libpacc_threading_la_LIBADD =
+libpacc_threading_la_DEPENDENCIES =  \
+	$(top_srcdir)/PACC/Util/libpacc-util.la
 am_libpacc_threading_la_OBJECTS = Condition.lo Exception.lo Mutex.lo \
 	Semaphore.lo Thread.lo ThreadPool.lo
 libpacc_threading_la_OBJECTS = $(am_libpacc_threading_la_OBJECTS)
@@ -195,6 +196,7 @@ ThreadPool.hpp
 
 lib_LTLIBRARIES = libpacc-threading.la
 INCLUDES = -I$(top_srcdir)/PACC
+libpacc_threading_la_LIBADD = $(top_srcdir)/PACC/Util/libpacc-util.la
 libpacc_threading_la_LDFLAGS = -no-undefined -release @PACC_VERSION@
 libpacc_threading_la_SOURCES = \
 Condition.cpp \

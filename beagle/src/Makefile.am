@@ -1,5 +1,9 @@
 lib_LTLIBRARIES      = libbeagle.la
 INCLUDES             = -I$(top_srcdir)/PACC -I$(top_srcdir)/beagle/include
+libbeagle_la_LIBADD  = \
+$(top_srcdir)/PACC/Math/libpacc-math.la \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
 libbeagle_la_LDFLAGS = -no-undefined -release @VERSION@
 libbeagle_la_SOURCES = \
 Allocator.cpp \

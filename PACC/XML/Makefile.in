@@ -59,7 +59,7 @@ am__strip_dir = `echo $$p | sed -e 's|^.*/||'`;
 am__installdirs = "$(DESTDIR)$(libdir)" "$(DESTDIR)$(paccxmldir)"
 libLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(lib_LTLIBRARIES)
-libpacc_xml_la_LIBADD =
+libpacc_xml_la_DEPENDENCIES = $(top_srcdir)/PACC/Util/libpacc-util.la
 am_libpacc_xml_la_OBJECTS = Document.lo Finder.lo Node.lo Streamer.lo
 libpacc_xml_la_OBJECTS = $(am_libpacc_xml_la_OBJECTS)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)/config
@@ -192,6 +192,7 @@ Streamer.hpp
 
 lib_LTLIBRARIES = libpacc-xml.la
 INCLUDES = -I$(top_srcdir)/PACC
+libpacc_xml_la_LIBADD = $(top_srcdir)/PACC/Util/libpacc-util.la
 libpacc_xml_la_LDFLAGS = -no-undefined -release @PACC_VERSION@
 libpacc_xml_la_SOURCES = \
 Document.cpp \

@@ -59,7 +59,9 @@ am__strip_dir = `echo $$p | sed -e 's|^.*/||'`;
 am__installdirs = "$(DESTDIR)$(libdir)" "$(DESTDIR)$(paccsocketdir)"
 libLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(lib_LTLIBRARIES)
-libpacc_socket_la_LIBADD =
+libpacc_socket_la_DEPENDENCIES =  \
+	$(top_srcdir)/PACC/Threading/libpacc-threading.la \
+	$(top_srcdir)/PACC/Util/libpacc-util.la
 am_libpacc_socket_la_OBJECTS = Address.lo Cafe.lo ConnectedUDP.lo \
 	Exception.lo Port.lo TCP.lo TCPServer.lo UDP.lo UDPServer.lo
 libpacc_socket_la_OBJECTS = $(am_libpacc_socket_la_OBJECTS)
@@ -196,6 +198,10 @@ UDPServer.hpp
 
 lib_LTLIBRARIES = libpacc-socket.la
 INCLUDES = -I$(top_srcdir)/PACC
+libpacc_socket_la_LIBADD = \
+$(top_srcdir)/PACC/Threading/libpacc-threading.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
+
 libpacc_socket_la_LDFLAGS = -no-undefined -release @PACC_VERSION@
 libpacc_socket_la_SOURCES = \
 Address.cpp \

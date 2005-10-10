@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 
-<!-- $Id: beagle.xsd,v 1.5 2005/10/04 09:32:52 raspingoo Exp $ -->
+<!-- $Id: beagle.xsd,v 1.6 2005/10/06 14:01:40 raspingoo Exp $ -->
 <!-- W3C XML Schema for Open BEAGLE files, by Christian Gagne, originally created April 2004, last updated October 2005 -->
 <!-- See the W3C XML Schema standard at: http://www.w3.org/XML/Schema --> 
 <!-- A good on-line reference on W3C XML Schema: http://www.w3schools.com/schema/default.asp -->
@@ -221,7 +221,8 @@
               <xs:attribute name="bias" type="xs:float" use="optional"/>
             </xs:complexType>
           </xs:element>
-      </xs:sequence>
+        </xs:sequence>
+      </xs:complexType>
     </xs:complexType>
   </xs:element>
 

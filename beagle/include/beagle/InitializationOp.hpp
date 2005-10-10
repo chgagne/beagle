@@ -29,8 +29,8 @@
  *  \brief  Definition of the class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2005/09/30 15:04:54 $
+ *  $Revision: 1.9 $
+ *  $Date: 2005/10/06 15:50:26 $
  */
 
 #ifndef Beagle_InitializationOp_hpp
@@ -48,6 +48,7 @@
 #include "beagle/BreederOp.hpp"
 #include "beagle/UInt.hpp"
 #include "beagle/String.hpp"
+#include "beagle/Float.hpp"
 #include "beagle/Individual.hpp"
 
 
@@ -98,7 +99,7 @@ public:
 protected:
 
   Float::Handle     mReproductionProba;    //!< Reproduction probability.
-  string       mReproProbaName;       //!< Reproduction probability name.
+  string            mReproProbaName;       //!< Reproduction probability name.
   UIntArray::Handle mPopSize;              //!< Population size for the evolution.
   String::Handle    mSeedsFile;            //!< File to use to seed population.
 

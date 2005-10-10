@@ -220,7 +220,7 @@
 
 /* Version number of package */
 #ifndef BEAGLE_VERSION 
-#define BEAGLE_VERSION  "3.0.0" 
+#define BEAGLE_VERSION  "3.0.1" 
 #endif
 
 /* Disable irritating warnings under MS VC++ */

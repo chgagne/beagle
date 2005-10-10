@@ -5,7 +5,6 @@
 #include "TransportTCPIPReceiver.hpp"
 #include "DefaultSignalHandler.hpp"
 
-#include "beagle/Beagle.hpp" // fixme this needs to be replaced
 
 namespace Beagle {
 

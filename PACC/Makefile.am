@@ -5,4 +5,4 @@ doc:
 
 paccdir = $(includedir)
 pacc_HEADERS = Math.hpp Socket.hpp SVG.hpp Threading.hpp Util.hpp XML.hpp
-SUBDIRS = Math Socket SVG Threading Util XML
+SUBDIRS = Util XML Math Threading Socket SVG

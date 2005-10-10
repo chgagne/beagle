@@ -4,9 +4,18 @@
 #include <string>
 #include <vector>
 
-#include "beagle/Beagle.hpp"
-#include "Socket.hpp"
+#include "beagle/config.hpp"
+#include "beagle/macros.hpp"
+#include "beagle/Object.hpp"
+#include "beagle/AllocatorT.hpp"
+#include "beagle/PointerT.hpp"
+#include "beagle/ContainerT.hpp"
+#include "beagle/Operator.hpp"
+#include "beagle/UInt.hpp"
+
 #include "Threading.hpp"
+#include "Socket.hpp"
+
 
 namespace Beagle {
 
@@ -19,7 +28,8 @@ public:
   unsigned int getPortNumber() { return mPortNumber; }
 
 protected:
-  const static unsigned int QueueMax;
+
+  static const unsigned int QueueMax;
   typedef std::map< const string,string > DataType;
   DataType mData; // Address -> Individual data
   PACC::Threading::Mutex mWriteDataMutex;

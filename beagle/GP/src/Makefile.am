@@ -1,5 +1,15 @@
-lib_LTLIBRARIES         = libbeagle-GP.la
-INCLUDES                = -I$(top_srcdir)/PACC -I$(top_srcdir)/beagle/include -I$(top_srcdir)/beagle/GA/include -I$(top_srcdir)/beagle/GP/include
+lib_LTLIBRARIES = libbeagle-GP.la
+INCLUDES = \
+-I$(top_srcdir)/PACC \
+-I$(top_srcdir)/beagle/include \
+-I$(top_srcdir)/beagle/GA/include \
+-I$(top_srcdir)/beagle/GP/include
+libbeagle_GP_la_LIBADD  = \
+$(top_srcdir)/beagle/GA/src/libbeagle-GA.la \
+$(top_srcdir)/beagle/src/libbeagle.la \
+$(top_srcdir)/PACC/Math/libpacc-math.la \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
 libbeagle_GP_la_LDFLAGS = -no-undefined -release @VERSION@
 libbeagle_GP_la_SOURCES = \
 ADF.cpp \
