@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  File to include to import all the GA specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2005/09/17 11:03:58 $
+ *  $Revision: 1.21.2.2 $
+ *  $Date: 2007/05/11 19:13:08 $
  */
 
 /*!
@@ -65,6 +65,7 @@
 // GA framework
 
 #include "beagle/GA/BitString.hpp"
+#include "beagle/GA/CMAHolder.hpp"
 #include "beagle/GA/FloatVector.hpp"
 #include "beagle/GA/ESVector.hpp"
 #include "beagle/GA/IntegerVector.hpp"
@@ -88,6 +89,7 @@
 #include "beagle/GA/CrossoverUniformIntVecOp.hpp"
 #include "beagle/GA/CrossoverUniformOpT.hpp"
 #include "beagle/GA/InitBitStrOp.hpp"
+#include "beagle/GA/InitCMAFltVecOp.hpp"
 #include "beagle/GA/InitESVecOp.hpp"
 #include "beagle/GA/InitFltVecOp.hpp"
 #include "beagle/GA/InitIndicesIntVecOp.hpp"
@@ -99,6 +101,7 @@
 #include "beagle/GA/MutationShuffleIntVecOp.hpp"
 #include "beagle/GA/MutationUniformIntVecOp.hpp"
 #include "beagle/GA/MuWCommaLambdaCMAFltVecOp.hpp"
+#include "beagle/GA/TermCMAOp.hpp"
 #include "beagle/GA/EvolverBitString.hpp"
 #include "beagle/GA/EvolverES.hpp"
 #include "beagle/GA/EvolverFloatVector.hpp"

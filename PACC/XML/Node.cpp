@@ -29,8 +29,8 @@
  * \file PACC/XML/Node.cpp
  * \brief Class methods for the %XML parse tree node.
  * \author Marc Parizeau, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.7 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.7.2.2 $
+ * $Date: 2007/09/10 18:24:10 $
  */
 
 #include "XML/Node.hpp"
@@ -43,30 +43,32 @@
 using namespace std;
 using namespace PACC;
 
+map<string,char> XML::Node::smMap;
+
 /*!
 */
 XML::Node::Node(void) : mType(eRoot) {
-	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = 0;
+	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = NULL;
 }
 
 /*!
 */
 XML::Node::Node(const string& inValue, XML::NodeType inType) : mType(inType) {
 	(*this)[""] = inValue; 
-	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = 0;
+	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = NULL;
 }
 
 /*!
 */
 XML::Node::Node(const string& inValue, const XML::AttributeList& inAttrList) : AttributeList(inAttrList), mType(eData) {
 	(*this)[""] = inValue;
-	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = 0;
+	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = NULL;
 }
 
 /*!
 */
-XML::Node::Node(const XML::Node& inNode) {
-	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = 0;
+XML::Node::Node(const XML::Node& inNode) : AttributeList() {
+	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = NULL;
 	operator=(inNode);
 }
 
@@ -79,7 +81,7 @@ XML::Node::~Node(void) {
 	// detach from parent and siblings
 	detachFromSiblingsAndParent();
 	// cleanup node pointers
-	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = 0;
+	mParent = mFirstChild = mLastChild = mPrevSibling = mNextSibling = NULL;
 }
 
 /*! 
@@ -94,50 +96,49 @@ XML::Node& XML::Node::operator=(const Node& inRoot)
 	XML::Iterator lChild = getFirstChild();
 	while(lChild) delete &(*(lChild++));
 	// fix child pointers
-	mFirstChild = mLastChild = 0;
+	mFirstChild = mLastChild = NULL;
 	// assign type and attributes
 	mType = inRoot.mType;
 	map<string,string>::operator=(inRoot);
 	// copy all children of inRoot
 	for(XML::ConstIterator lNode = inRoot.getFirstChild(); lNode; ++lNode) {
 		// allocate and copy node
-		Node* lChild = new Node(*lNode);
+		Node* lChildNode = new Node(*lNode);
 		// is this the first child?
-		if(mFirstChild == 0) mFirstChild = mLastChild = lChild;
+		if(mFirstChild == NULL) mFirstChild = mLastChild = lChildNode;
 		else {
 			//adjust sibling pointers
-			mLastChild->mNextSibling = lChild;
-			lChild->mPrevSibling = mLastChild;
-			mLastChild = lChild;
+			mLastChild->mNextSibling = lChildNode;
+			lChildNode->mPrevSibling = mLastChild;
+			mLastChild = lChildNode;
 		}
 		// adjust parent pointer
-		lChild->mParent = this;
+		lChildNode->mParent = this;
 	}
 	return *this;
 }
 
 /*! 
 \return A reference to the converted string.
-The supported quotes are "&amp;", "&lt;", "&gt;", "&apos;", and "&quot;".
+The default quotes are "&amp;", "&lt;", "&gt;", "&apos;", and "&quot;". Argument \c ioMap can be used to specify any conversion table. 
 */
-string& XML::Node::convertFromQuotes(string& ioString)
+string& XML::Node::convertFromQuotes(string& ioString, map<string,char>& ioMap)
 {
-	static map<string,char> lMap;
-	if(lMap.empty()) {
+	if(ioMap.empty()) {
 		// initialize quote list
-		lMap["amp"] = '&';
-		lMap["lt"] = '<';
-		lMap["gt"] = '>';
-		lMap["apos"] = '\'';
-		lMap["quot"] = '"';
+		ioMap["amp"] = '&';
+		ioMap["lt"] = '<';
+		ioMap["gt"] = '>';
+		ioMap["apos"] = '\'';
+		ioMap["quot"] = '"';
 	}
 	string::size_type lStart, lEnd = 0;
 	while((lStart = ioString.find('&', lEnd)) < ioString.size() && 
 				(lEnd = ioString.find(';', lStart)) < ioString.size())
 	{
 		string lToken = ioString.substr(lStart+1, lEnd-lStart-1);
-		if(lMap.find(lToken) != lMap.end()) {
-			ioString[lStart] = lMap[lToken];
+		if(ioMap.find(lToken) != ioMap.end()) {
+			ioString[lStart] = ioMap[lToken];
 			ioString.erase(lStart+1, lEnd-lStart);
 			lEnd = lStart+1;
 		}
@@ -157,7 +158,7 @@ XML::Node* XML::Node::detachFromSiblingsAndParent(void) {
 		if(mParent->mFirstChild == this) mParent->mFirstChild = mNextSibling;
 		if(mParent->mLastChild == this) mParent->mLastChild = mPrevSibling;
 	}
-	mPrevSibling = mNextSibling = mParent = 0;
+	mPrevSibling = mNextSibling = mParent = NULL;
 	return this;
 }
 
@@ -184,7 +185,7 @@ XML::Node* XML::Node::insertAsLastChild(XML::Node* inChild) {
 	PACC_AssertM(inChild, "Cannot add null pointer node");
 	PACC_AssertM(!inChild->mParent && !inChild->mPrevSibling && !inChild->mNextSibling, "Node must be detached before it can be added!");
 	// is this new child the first?
-	if(mFirstChild == 0) mFirstChild = inChild;
+	if(mFirstChild == NULL) mFirstChild = inChild;
 	else {
 		// insert after last
 		inChild->mPrevSibling = mLastChild;
@@ -202,7 +203,7 @@ XML::Node* XML::Node::insertAsPreviousSibling(XML::Node* inSibling) {
 	PACC_AssertM(inSibling, "Cannot insert null pointer node");
 	PACC_AssertM(!inSibling->mParent && !inSibling->mPrevSibling && !inSibling->mNextSibling, "Node must be detached before it can be inserted!");
 	// is this new sibling the first?
-	if(mPrevSibling == 0) {
+	if(mPrevSibling == NULL) {
 		inSibling->mNextSibling = this;
 		mPrevSibling = inSibling;
 		// adjust first child of parent
@@ -224,7 +225,7 @@ Any tag name defined in \c inNoParseTags will be treated as if its content is a 
 */
 XML::Node* XML::Node::parse(PACC::Tokenizer& inTokenizer, const set<string>& inNoParseTags)
 {
-	Node* lNode = 0;
+	Node* lNode = NULL;
 	// look for start tag
 	string lToken;
 	inTokenizer.setDelimiters("", "<");
@@ -257,7 +258,7 @@ XML::Node* XML::Node::parse(PACC::Tokenizer& inTokenizer, const set<string>& inN
 			} else {
 				Node* lChild;
 				// parse all child
-				while(lChild = parse(inTokenizer, inNoParseTags)) lNode->insertAsLastChild(lChild);
+				while((lChild=parse(inTokenizer, inNoParseTags)) != NULL) lNode->insertAsLastChild(lChild);
 				// test for valid end tag
 				inTokenizer.setDelimiters("", " \t\n\r>");
 				if(!inTokenizer.getNextToken(lToken)) lNode->throwError(inTokenizer, "unexpected eof");
@@ -275,7 +276,8 @@ XML::Node* XML::Node::parse(PACC::Tokenizer& inTokenizer, const set<string>& inN
 		lNode->mType = eString;
 		// remove any ending white space
 		lPos = lToken.find_last_not_of(" \t\r\n");
-		if(lPos != lToken.size()-1) lToken.resize(lPos+1);
+		PACC_AssertM(lPos != string::npos, "Internal error!");
+		if(lPos < lToken.size()-1) lToken.resize(lPos+1);
 		// convert basic quotes
 		(*lNode)[""] = convertFromQuotes(lToken);
 	}
@@ -363,7 +365,7 @@ void XML::Node::parseStartTag(PACC::Tokenizer& inTokenizer, string& outToken)
 				inTokenizer.setDelimiters("", ">");
 				do {
 					int lSize = outToken.size();
-					if(lSize > 2 && outToken[lSize-2] == ']' && outToken[lSize-1] == ']') {
+					if(lSize >= 2 && outToken[lSize-2] == ']' && outToken[lSize-1] == ']') {
 						lValue += outToken.erase(lSize-2, 2);
 						break;
 					} else lValue += outToken;
@@ -421,7 +423,7 @@ void XML::Node::readContentAsString(PACC::Tokenizer& inTokenizer)
 	// create child node
 	Node* lChild = new Node;
 	insertAsLastChild(lChild);
-	lChild->setType(eString);
+	lChild->setType(eNoParse);
 	// parse until end tag
 	inTokenizer.setDelimiters("", "<>");
 	string lToken;
@@ -443,10 +445,18 @@ void XML::Node::readContentAsString(PACC::Tokenizer& inTokenizer)
 	}
 	// remove any leading white space
 	size_type lPos = lString.find_first_not_of(" \t\r\n");
-	if(lPos > 0) lString.erase(0, lPos);
-	// remove any ending white space
-	lPos = lString.find_last_not_of(" \t\r\n");	
-	if(lPos != lString.size()-1) lString.resize(lPos+1);
+	if(lPos == string::npos) {
+		// string is all white space
+		lString.clear();
+	} else {
+		// erase leading white space
+		lString.erase(0, lPos);
+		// remove any ending white space
+		lPos = lString.find_last_not_of(" \t\r\n");	
+		PACC_AssertM(lPos != string::npos, "Internal error!");
+		// erase trailing white space
+		if(lPos < lString.size()-1) lString.resize(lPos+1);
+	}
 }
 
 /*!
@@ -481,25 +491,30 @@ void XML::Node::serialize(XML::Streamer& outStream, bool inIndent) const
 				if(i->first != "") outStream.insertAttribute(i->first, i->second);
 			}
 			// serialize child nodes
-			for(ConstIterator lChild = getFirstChild(); lChild; ++lChild) lChild->serialize(outStream, inIndent);
+			while(lChild) (lChild++)->serialize(outStream, inIndent);
 			outStream.closeTag();
+			break;
+		}
+		case eNoParse:
+		{
+			outStream.insertStringContent(getValue(), false);
 			break;
 		}
 		case ePI: 
 		{
 			string lValue = string("<?") + getValue() + string("?>");
-			outStream.insertStringContent(lValue);
+			outStream.insertStringContent(lValue, false);
 			break;
 		}
 		case eSpecial:
 		{
 			string lValue = string("<!") + getValue() + string(">");
-			outStream.insertStringContent(lValue);
+			outStream.insertStringContent(lValue, false);
 			break;
 		}
 		case eString:
 		{
-			outStream.insertStringContent(getValue());
+			outStream.insertStringContent(getValue(), true);
 			break;
 		}
 		case eDecl: 
@@ -510,7 +525,7 @@ void XML::Node::serialize(XML::Streamer& outStream, bool inIndent) const
 			lValue += "\"";
 			if(isDefined("encoding")) lValue += " encoding=\"" + getAttribute("encoding") + "\"";
 			lValue += "?>";
-			outStream.insertStringContent(lValue);
+			outStream.insertStringContent(lValue, false);
 			break;
 		}
 		default:

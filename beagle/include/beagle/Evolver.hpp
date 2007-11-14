@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2005/09/30 15:04:54 $
+ *  $Revision: 1.8.2.1 $
+ *  $Date: 2007/05/09 01:51:10 $
  */
 
 #ifndef Beagle_Evolver_hpp

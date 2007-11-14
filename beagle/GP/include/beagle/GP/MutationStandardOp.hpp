@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.9.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #ifndef Beagle_GP_MutationStandardOp_hpp
@@ -75,9 +75,9 @@ public:
           Bag;
 
   explicit MutationStandardOp(GP::InitializationOp::Handle inInitOp=new Beagle::GP::InitGrowOp,
-                              string inMutationPbName="gp.mutstd.indpb",
-                              string inMaxRegenDepthName="gp.mutstd.maxdepth",
-                              string inName="GP-MutationStandardOp");
+                              std::string inMutationPbName="gp.mutstd.indpb",
+                              std::string inMaxRegenDepthName="gp.mutstd.maxdepth",
+                              std::string inName="GP-MutationStandardOp");
   virtual ~MutationStandardOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
@@ -91,7 +91,7 @@ protected:
   GP::InitializationOp::Handle mInitOp;                //!< Initialization operator used to mutate
   UInt::Handle                 mMaxRegenerationDepth;  //!< Maximum depth of regeneration.
   UInt::Handle                 mMaxTreeDepth;          //!< Maximum allowed depth of trees.
-  string                  mMaxRegenDepthName;     //!< Maximum depth of regeneration parameter name.
+  std::string                  mMaxRegenDepthName;     //!< Maximum depth of regeneration parameter name.
 
 };
 

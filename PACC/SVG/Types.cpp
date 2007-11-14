@@ -29,8 +29,8 @@
  * \file PACC/SVG/Types.cpp
  * \brief Class methods for miscellaneous %SVG data types.
  * \author Marc Parizeau and Michel Fortin, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.6 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2007/09/10 18:24:09 $
  */
 
 #include "SVG/Types.hpp"

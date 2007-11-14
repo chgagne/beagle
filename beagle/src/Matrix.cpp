@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Matrix.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.20.2.2 $
+ *  $Date: 2007/08/21 02:07:24 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -134,9 +134,10 @@ Matrix& Matrix::operator=(const Beagle::Vector& inVector)
 void Matrix::read(PACC::XML::ConstIterator inIter)
 {
   Beagle_StackTraceBeginM();
+  resize(0,0);
+  if(!inIter) return;
   if(inIter->getType() != PACC::XML::eString)
     throw Beagle_IOExceptionNodeM(*inIter, "expected string to read matrix!");
-  resize(0,0);
   std::istringstream lISS(inIter->getValue());
   std::vector< double,BEAGLE_STLALLOCATOR<double> > lTmpVec;
   while(lISS.good()) {

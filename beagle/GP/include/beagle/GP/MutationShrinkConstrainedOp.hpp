@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationShrinkConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.5.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #ifndef Beagle_GP_MutationShrinkConstrainedOp_hpp
@@ -74,8 +74,8 @@ public:
   typedef ContainerT<MutationShrinkConstrainedOp,MutationShrinkOp::Bag>
           Bag;
 
-  explicit MutationShrinkConstrainedOp(string inMutationPbName="gp.mutshrink.indpb",
-                                       string inName="GP-MutationShrinkConstrainedOp");
+  explicit MutationShrinkConstrainedOp(std::string inMutationPbName="gp.mutshrink.indpb",
+                                       std::string inName="GP-MutationShrinkConstrainedOp");
   virtual ~MutationShrinkConstrainedOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

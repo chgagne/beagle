@@ -1,4 +1,4 @@
-# beagledir = $(includedir)/beagle
-# beagle_HEADERS = LinGP.hpp
-noinst_HEADERS = LinGP.hpp
 SUBDIRS = LinGP
+if COMPILE_TESTS
+noinst_HEADERS = LinGP.hpp
+endif COMPILE_TESTS

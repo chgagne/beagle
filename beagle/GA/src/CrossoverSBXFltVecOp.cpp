@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::CrossoverSBXFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.6.2.2 $
+ *  $Date: 2007/05/11 19:18:44 $
  */
 
 #include "beagle/GA.hpp"
@@ -104,7 +104,7 @@ void Beagle::GA::CrossoverSBXFltVecOp::initialize(Beagle::System& ioSystem)
   if(ioSystem.getRegister().isRegistered("ga.float.minvalue")) {
     mMinValue = castHandleT<DoubleArray>(ioSystem.getRegister()["ga.float.minvalue"]);
   } else {
-    mMinValue = new DoubleArray(1,DBL_MIN);
+    mMinValue = new DoubleArray(1,-DBL_MAX);
     std::ostringstream lOSS;
     lOSS << "Minimum  values assigned to vector's floats. ";
     lOSS << "Value can be a scalar, which limit the value for all float ";
@@ -115,7 +115,7 @@ void Beagle::GA::CrossoverSBXFltVecOp::initialize(Beagle::System& ioSystem)
     Register::Description lDescription(
       "Minimum values",
       "DoubleArray",
-      dbl2str(DBL_MIN),
+      dbl2str(-DBL_MAX),
       lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("ga.float.minvalue", mMinValue, lDescription);

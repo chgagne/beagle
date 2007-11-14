@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,8 +28,8 @@
  *  \file   beagle/EvaluationMultipleOp.hpp
  *  \brief  Definition of the class EvaluationMultipleOp.
  *  \author Matthew Walker
- *  $Revision: 1.10 $
- *  $Date: 2005/09/30 21:33:13 $
+ *  $Revision: 1.10.2.1 $
+ *  $Date: 2007/05/09 01:51:10 $
  */
 
 #ifndef Beagle_EvaluationMultipleOp_hpp

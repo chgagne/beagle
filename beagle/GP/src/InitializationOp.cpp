@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -31,16 +31,16 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a plain new initialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register. 
+ *  \param inReproProbaName Reproduction probability parameter name used in register.
  *  \param inName Name of the initialization operator.
  */
-GP::InitializationOp::InitializationOp(Beagle::string inReproProbaName, Beagle::string inName) :
+GP::InitializationOp::InitializationOp(std::string inReproProbaName, std::string inName) :
   Beagle::InitializationOp(inReproProbaName, inName)
 { }
 
 
 /*!
- *  \brief Initialize the generic GP intialization operator.
+ *  \brief Register the parameters of the generic GP intialization operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::InitializationOp::initialize(Beagle::System& ioSystem)
@@ -60,7 +60,6 @@ void GP::InitializationOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.init.maxdepth", mMaxTreeDepth, lDescription);
   }
-
   if(ioSystem.getRegister().isRegistered("gp.init.mindepth")) {
     mMinTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.init.mindepth"]);
   } else {
@@ -73,67 +72,71 @@ void GP::InitializationOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.init.mindepth", mMinTreeDepth, lDescription);
   }
-
   if(ioSystem.getRegister().isRegistered("gp.init.maxtree")) {
     mMaxNumberTrees = castHandleT<UInt>(ioSystem.getRegister()["gp.init.maxtree"]);
   } else {
     mMaxNumberTrees = new UInt(1);
+    std::ostringstream lOSS;
+    lOSS << "Maximum number of GP tree in newly initialized individuals. More than one tree ";
+    lOSS << "is usually useful with ADFs (and other ADx).";
     Register::Description lDescription(
       "Maximum number of trees",
       "UInt",
       "1",
-      string("Maximum number of GP tree in newly initialized individuals. More than one tree ")+
-      string("is usually useful with ADFs (and other ADx).")
+      lOSS.str()
     );
     ioSystem.getRegister().addEntry("gp.init.maxtree", mMaxNumberTrees, lDescription);
   }
-
   if(ioSystem.getRegister().isRegistered("gp.init.mintree")) {
     mMinNumberTrees = castHandleT<UInt>(ioSystem.getRegister()["gp.init.mintree"]);
   } else {
     mMinNumberTrees = new UInt(1);
+    std::ostringstream lOSS;
+    lOSS << "Minimum number of GP tree in newly initialized individuals. More than one tree ";
+    lOSS << "is usually useful with ADFs (and other ADx).";
     Register::Description lDescription(
       "Minimum number of trees",
       "UInt",
       "1",
-      string("Minimum number of GP tree in newly initialized individuals. More than one tree ")+
-      string("is usually useful with ADFs (and other ADx).")
+      lOSS.str()
     );
     ioSystem.getRegister().addEntry("gp.init.mintree", mMinNumberTrees, lDescription);
   }
-
-  if(ioSystem.getRegister().isRegistered("gp.tree.maxargs")) {
-    mMaxTreeArgs = castHandleT<UIntArray>(ioSystem.getRegister()["gp.tree.maxargs"]);
+  if(ioSystem.getRegister().isRegistered("gp.init.maxargs")) {
+    mMaxTreeArgs = castHandleT<UIntArray>(ioSystem.getRegister()["gp.init.maxargs"]);
   } else {
     mMaxTreeArgs = new UIntArray;
     mMaxTreeArgs->push_back(0);
     mMaxTreeArgs->push_back(2);
+    std::ostringstream lOSS;
+    lOSS << "Maximum number of arguments in GP tree. Tree arguments are ";
+    lOSS << "is usually useful with ADFs (and similar stuff).";
     Register::Description lDescription(
       "Max. number of tree arguments",
       "UIntArray",
       "0/2",
-      string("Maximum number of arguments in GP tree. Tree arguments are ")+
-      string("is usually useful with ADFs (and similar stuff).")
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry("gp.tree.maxargs", mMaxTreeArgs, lDescription);
+    ioSystem.getRegister().addEntry("gp.init.maxargs", mMaxTreeArgs, lDescription);
   }
-
-  if(ioSystem.getRegister().isRegistered("gp.tree.minargs")) {
-    mMinTreeArgs = castHandleT<UIntArray>(ioSystem.getRegister()["gp.tree.minargs"]);
+  if(ioSystem.getRegister().isRegistered("gp.init.minargs")) {
+    mMinTreeArgs = castHandleT<UIntArray>(ioSystem.getRegister()["gp.init.minargs"]);
   } else {
     mMinTreeArgs = new UIntArray;
     mMinTreeArgs->push_back(0);
     mMinTreeArgs->push_back(2);
+    std::ostringstream lOSS;
+    lOSS << "Minimum number of arguments in GP tree. Tree arguments are ";
+    lOSS << "is usually useful with ADFs a(nd similar stuff).";
     Register::Description lDescription(
       "Min. number of tree arguments",
       "UIntArray",
       "0/2",
-      string("Minimum number of arguments in GP tree. Tree arguments are ")+
-      string("is usually useful with ADFs a(nd similar stuff).")
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry("gp.tree.minargs", mMinTreeArgs, lDescription);
+    ioSystem.getRegister().addEntry("gp.init.minargs", mMinTreeArgs, lDescription);
   }
-  Beagle_StackTraceEndM("void GP::InitializationOp::initialize(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::InitializationOp::registerParams(Beagle::System&)");
 }
 
 
@@ -143,16 +146,16 @@ void GP::InitializationOp::initialize(Beagle::System& ioSystem)
  *  \param ioContext Evolution context.
  *  \throw Beagle::RunTimeException If the min/max depths are incorrectly set.
  */
-void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual, 
+void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
                                           Beagle::Context& ioContext)
 {
   Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
   if (mMinTreeDepth==NULL || mMaxTreeDepth==NULL)
-    throw Beagle_RunTimeExceptionM(string("GP::InitializationOp has not been initialized.").
-      append(" Consider the GP::InitializationOp::initialize() method."));
+    throw Beagle_RunTimeExceptionM(std::string("GP::InitializationOp has not been initialized.").
+      append(" Consider the GP::InitializationOp::registerParams() method."));
   if(*mMinTreeDepth > *mMaxTreeDepth) {
-    string lMessage = "GP::InitializationOp::initIndividual: Minimum tree depth is superior ";
+    std::string lMessage = "GP::InitializationOp::initIndividual: Minimum tree depth is superior ";
     lMessage += "to the maximum tree depth. Could not initialize the individuals!";
     throw Beagle::ValidationException(lMessage);
   }
@@ -165,7 +168,7 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
   const unsigned int lPrimitiveSuperSetSize = lContext.getSystem().getPrimitiveSuperSet().size();
 #ifndef BEAGLE_NDEBUG
   if(lPrimitiveSuperSetSize == 0)
-    throw Beagle_RunTimeExceptionM(string("GP::InitializationOp::initIndividual(): There ").
+    throw Beagle_RunTimeExceptionM(std::string("GP::InitializationOp::initIndividual(): There ").
       append(" are no PrimitiveSets in the PrimitiveSuperSet.  There needs to be at least one").
       append(" PrimitiveSet. See the examples that are included with Beagle to learn how").
       append(" to create a PrimitiveSet, add Primitives to it, and then construct a System based").
@@ -178,7 +181,7 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
   const unsigned int lMaxNbTrees = mMaxNumberTrees->getWrappedValue();
   const unsigned int lMinNbTrees = mMinNumberTrees->getWrappedValue();
   Beagle_AssertM(lMaxNbTrees >= lMinNbTrees);
-  const unsigned int lNbTrees = 
+  const unsigned int lNbTrees =
     ioContext.getSystem().getRandomizer().rollInteger(lMinNbTrees,lMaxNbTrees);
   lIndividual.resize(lNbTrees);
   GP::Tree::Handle lOldTreeHandle = lContext.getGenotypeHandle();
@@ -186,12 +189,12 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
   for(unsigned int i=0; i<lIndividual.size(); ++i) {
     if(i<lPrimitiveSuperSetSize) lIndividual[i]->setPrimitiveSetIndex(i);
     else lIndividual[i]->setPrimitiveSetIndex(lPrimitiveSuperSetSize-1);
-    const unsigned int lMaxArgs = 
+    const unsigned int lMaxArgs =
       (i<mMaxTreeArgs->size()) ? (*mMaxTreeArgs)[i] : mMaxTreeArgs->back();
-    const unsigned int lMinArgs = 
+    const unsigned int lMinArgs =
       (i<mMinTreeArgs->size()) ? (*mMinTreeArgs)[i] : mMinTreeArgs->back();
     Beagle_AssertM(lMaxArgs >= lMinArgs);
-    const unsigned int lNbArgs = 
+    const unsigned int lNbArgs =
       ioContext.getSystem().getRandomizer().rollInteger(lMinArgs,lMaxArgs);
     lIndividual[i]->setNumberArguments(lNbArgs);
   }
@@ -200,13 +203,15 @@ void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
     lContext.setGenotypeIndex(i);
     const unsigned int lTreeDepth =
       lContext.getSystem().getRandomizer().rollInteger(lMinDepth,lMaxDepth);
+    lContext.emptyCallStack();
+    lIndividual[i]->resize(0);
     initTree(*lIndividual[i], lMinDepth, lTreeDepth, lContext);
   }
 
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GP::InitializationOp",
-    string("Initialized individual: ")+lIndividual.serialize()
+    std::string("Initialized individual: ")+lIndividual.serialize()
   );
 
   lContext.setGenotypeIndex(lOldTreeIndex);

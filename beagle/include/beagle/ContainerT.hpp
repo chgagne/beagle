@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of template ContainerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2005/09/30 15:04:54 $
+ *  $Revision: 1.7.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 #ifndef Beagle_ContainerT_hpp
@@ -98,7 +98,7 @@ public:
   inline const typename T::Handle& operator[](typename BaseType::size_type inN) const
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
     return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
     Beagle_StackTraceEndM("const T::Handle& ContainerT<T,BaseType>::operator[](BaseType::size_type inN) const");
   }
@@ -111,7 +111,7 @@ public:
   inline typename T::Handle& operator[](typename BaseType::size_type inN)
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
     return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN));
     Beagle_StackTraceEndM("T::Handle& ContainerT<T,BaseType>::operator[](BaseType::size_type inN)");
   }
@@ -124,7 +124,7 @@ public:
   inline typename T::Handle& at(typename BaseType::size_type inN)
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
     return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::at(inN));
     Beagle_StackTraceEndM("T::Handle& ContainerT<T,BaseType>::at(BaseType::size_type inN)");
   }
@@ -137,7 +137,7 @@ public:
   inline const typename T::Handle& at(typename BaseType::size_type inN) const
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,BaseType::size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
     return castHandleT<T>(std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::at(inN));
     Beagle_StackTraceEndM("const T::Handle& ContainerT<T,BaseType>::at(BaseType::size_type inN) const");
   }

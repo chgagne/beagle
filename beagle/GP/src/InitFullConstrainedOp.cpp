@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitFullConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.17.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,11 +46,11 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a constrained GP tree "full" intialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register. 
+ *  \param inReproProbaName Reproduction probability parameter name used in register.
  *  \param inName Name of the operator.
  */
-GP::InitFullConstrainedOp::InitFullConstrainedOp(Beagle::string inReproProbaName,
-                                                 Beagle::string inName) :
+GP::InitFullConstrainedOp::InitFullConstrainedOp(std::string inReproProbaName,
+                                                 std::string inName) :
   InitFullOp(inReproProbaName, inName),
   mNumberAttempts(NULL)
 { }
@@ -80,7 +80,7 @@ unsigned int GP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree& ioT
     else {
       const unsigned int lParentIndex = ioContext.getCallStackTop();
       unsigned int lArgsIndexChild = 0;
-      for(unsigned int lChildIndex=(lParentIndex+1); 
+      for(unsigned int lChildIndex=(lParentIndex+1);
           lChildIndex!=lNodeIndex; lChildIndex += ioTree[lChildIndex].mSubTreeSize) {
         Beagle_AssertM(lChildIndex <= ioTree.size());
         ++lArgsIndexChild;
@@ -150,14 +150,13 @@ unsigned int GP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree& ioT
 
 
 /*!
- *  \brief Initialize the GP "full" intialization operator.
+ *  \brief Register the parameters of the GP "full" intialization operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::InitFullConstrainedOp::initialize(Beagle::System& ioSystem)
 {
   Beagle_StackTraceBeginM();
   InitFullOp::initialize(ioSystem);
-
   if(ioSystem.getRegister().isRegistered("gp.try")) {
     mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   } else {
@@ -173,7 +172,7 @@ void GP::InitFullConstrainedOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
-  Beagle_StackTraceEndM("void GP::InitFullConstrainedOp::initialize(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::InitFullConstrainedOp::registerParams(Beagle::System&)");
 }
 
 
@@ -184,29 +183,26 @@ void GP::InitFullConstrainedOp::initialize(Beagle::System& ioSystem)
  *  \param inMaxDepth Maximum depth to make tree.
  *  \param ioContext Evolutionary context.
  */
-unsigned int GP::InitFullConstrainedOp::initTree(GP::Tree& outTree, 
-                                                 unsigned int inMinDepth, 
+unsigned int GP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
+                                                 unsigned int inMinDepth,
                                                  unsigned int inMaxDepth,
                                                  GP::Context &ioContext) const
 {
   Beagle_StackTraceBeginM();
   Beagle_AssertM(inMaxDepth >= inMinDepth);
   Beagle_AssertM(inMinDepth > 0);
-  const unsigned int lDepth = 
+  const unsigned int lDepth =
     ioContext.getSystem().getRandomizer().rollInteger(inMinDepth, inMaxDepth);
 
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GP::InitFullConstrainedOp",
-    string("Using the constrained \'full\' method (with depth ")+
-    uint2str(lDepth)+string(") to initialize the ")+
-    uint2ordinal(ioContext.getGenotypeIndex()+1)+string(" tree.")
+    std::string("Using the constrained \'full\' method (with depth ")+
+    uint2str(lDepth)+std::string(") to initialize the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+std::string(" tree.")
   );
 
   Beagle_AssertM(lDepth>0);
-  outTree.resize(0);
-  ioContext.emptyCallStack();
-
   unsigned int lSubTreeSize;
   do {
     lSubTreeSize = initConstrainedSubTreeFull(outTree, lDepth, ioContext);

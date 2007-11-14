@@ -124,6 +124,9 @@
 				RelativePath="..\..\Pacc\Math\Matrix.cpp">
 			</File>
 			<File
+				RelativePath="..\..\Pacc\Math\QRandSequencer.cpp">
+			</File>
+			<File
 				RelativePath="..\..\Pacc\Math\Vector.cpp">
 			</File>
 		</Filter>
@@ -133,6 +136,9 @@
 			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}">
 			<File
 				RelativePath="..\..\Pacc\Math\Matrix.hpp">
+			</File>
+			<File
+				RelativePath="..\..\Pacc\Math\QRandSequencer.hpp">
 			</File>
 			<File
 				RelativePath="..\..\Pacc\Math\Vector.hpp">

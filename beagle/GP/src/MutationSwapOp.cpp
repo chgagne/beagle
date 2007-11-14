@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.16.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -47,64 +47,58 @@ using namespace Beagle;
  *  \param inDistribPbName Swap mutation distribution probability parameter name.
  *  \param inName Name of the operator.
  */
-GP::MutationSwapOp::MutationSwapOp(Beagle::string inMutationPbName,
-                                   Beagle::string inDistribPbName,
-                                   Beagle::string inName) :
+GP::MutationSwapOp::MutationSwapOp(std::string inMutationPbName,
+                                   std::string inDistribPbName,
+                                   std::string inName) :
   Beagle::MutationOp(inMutationPbName, inName),
   mDistribPbName(inDistribPbName)
 { }
 
 
 /*!
- *  \brief Initialize the GP swap mutation operator.
+ *  \brief Register the parameters of this operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::MutationSwapOp::initialize(Beagle::System& ioSystem)
 {
   Beagle_StackTraceBeginM();
-  Beagle::MutationOp::initialize(ioSystem);
 
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
-    ioSystem.getRegister().deleteEntry(mMutationPbName);
-  }
-
-  if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
-    mMutationProba =
-      castHandleT<Float>(ioSystem.getRegister().getEntry(mMutationPbName));
+    mMutationProba = castHandleT<Float>(ioSystem.getRegister()[mMutationPbName]);
   } else {
-    mMutationProba = new Float(float(0.05));
-    string lLongDescrip = "Swap mutation probability for an individual. ";
-    lLongDescrip += "Swap mutation consists in exchanging the primitive associated to a ";
-    lLongDescrip += "node by one having the same number of arguments.";
-    Register::Description lProbaDescription(
+    mMutationProba = new Float(0.05f);
+    std::ostringstream lOSS;
+    lOSS << "Swap mutation probability for an individual. ";
+    lOSS << "Swap mutation consists in exchanging the primitive associated to a ";
+    lOSS << "node by one having the same number of arguments.";
+    Register::Description lDescription(
       "Individual swap mutation prob.",
       "Float",
       "0.05",
-      lLongDescrip
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lProbaDescription);
+    ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lDescription);
   }
-
+  Beagle::MutationOp::initialize(ioSystem);
   if(ioSystem.getRegister().isRegistered(mDistribPbName)) {
-    mDistributionProba = castHandleT<Float>(
-      ioSystem.getRegister().getEntry(mDistribPbName));
+    mDistributionProba = castHandleT<Float>(ioSystem.getRegister()[mDistribPbName]);
   } else {
-    mDistributionProba = new Float(float(0.5));
-    string lLongDescrip =
-      "Probability that a swap mutation point is a branch (node with sub-trees). ";
-    lLongDescrip += "Value of 1.0 means that all swap mutation points are branches, ";
-    lLongDescrip += "and value of 0.0 means that all swap mutation points are leaves. ";
-    lLongDescrip += "Swap mutation consists in exchanging the primitive associated to a ";
-    lLongDescrip += "node by one having the same number of arguments.";
-    Register::Description lDistributionDescription(
+    mDistributionProba = new Float(0.5f);
+    std::ostringstream lOSS;
+    lOSS << "Probability that a swap mutation point is a branch (node with sub-trees). ";
+    lOSS << "Value of 1.0 means that all swap mutation points are branches, ";
+    lOSS << "and value of 0.0 means that all swap mutation points are leaves. ";
+    lOSS << "Swap mutation consists in exchanging the primitive associated to a ";
+    lOSS << "node by one having the same number of arguments.";
+    Register::Description lDescription(
       "Swap mutation distrib. prob.",
       "Float",
       "0.5",
-      lLongDescrip
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry(mDistribPbName, mDistributionProba, lDistributionDescription);
+    ioSystem.getRegister().addEntry(mDistribPbName, mDistributionProba, lDescription);
   }
-  Beagle_StackTraceEndM("void GP::MutationSwapOp::initialize(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::MutationSwapOp::registerParams(Beagle::System&)");
 }
 
 
@@ -138,14 +132,14 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
   GP::Tree& lTree = *lIndividual[lChosenTree];
   if(lTree.size() == 0) return false;
 
-  // Store the new values     
+  // Store the new values
   lContext.setGenotypeHandle(lIndividual[lChosenTree]);
   lContext.setGenotypeIndex(lChosenTree);
 
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationSwapOp",
-    string("Individual before GP swap mutation: ")+ioIndividual.serialize()
+    std::string("Individual before GP swap mutation: ")+ioIndividual.serialize()
   );
 
   // Choose the node to mutate.
@@ -160,11 +154,11 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationSwapOp",
-    string("Swap mutating the ")+uint2ordinal(lChosenNode+1)+
-    string(" node (primitive: \"")+lOriginalPrimitive->getName()+
-    string("\" nb args: ")+uint2str(lOriginalPrimitive->getNumberArguments())+
-    string(") of the ")+uint2ordinal(lChosenTree+1)+string(" tree")
-  ); 
+    std::string("Swap mutating the ")+uint2ordinal(lChosenNode+1)+
+    std::string(" node (primitive: \"")+lOriginalPrimitive->getName()+
+    std::string("\" nb args: ")+uint2str(lOriginalPrimitive->getNumberArguments())+
+    std::string(") of the ")+uint2ordinal(lChosenTree+1)+std::string(" tree")
+  );
 
   GP::PrimitiveSet& lPrimitiveSet = lTree.getPrimitiveSet(lContext);
   unsigned int lNbArgsPrimit = lTree[lChosenNode].mPrimitive->getNumberArguments();
@@ -175,17 +169,17 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
     Beagle_LogVerboseM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationSwapOp",
-      string("Swap mutation failed because no primitive could be found that had ")+
-      uint2str(lNbArgsPrimit)+string(" arguments")
-    ); 
+      std::string("Swap mutation failed because no primitive could be found that had ")+
+      uint2str(lNbArgsPrimit)+std::string(" arguments")
+    );
     return false;
   }
   else {
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationSwapOp",
-      string("Swap mutation chose primitive \"")+lChosenPrimitive->getName()+string("\"")
-    ); 
+      std::string("Swap mutation chose primitive \"")+lChosenPrimitive->getName()+std::string("\"")
+    );
   }
 
   // Replace choose primitive.
@@ -198,9 +192,9 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationSwapOp",
-    string("Individual after GP swap mutation: ")+
+    std::string("Individual after GP swap mutation: ")+
     ioIndividual.serialize()
-  ); 
+  );
 
   return true;
   Beagle_StackTraceEndM("bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)");
@@ -210,19 +204,19 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
 /*!
  *  \brief Read a mutation operator from XML subtree.
  *  \param inIter XML iterator to use to read crossover operator.
- *  \param inOpMap Operator map to use to read crossover operator.
+ *  \param inOpMap
  */
 void GP::MutationSwapOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
   Beagle_StackTraceBeginM();
-  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
   }
-  string mMutationPbReadName = inIter->getAttribute("mutationpb").c_str();
+  std::string mMutationPbReadName = inIter->getAttribute("mutationpb");
   if(mMutationPbReadName.empty() == false) mMutationPbName = mMutationPbReadName;
-  string mDistribPbReadName = inIter->getAttribute("distrpb").c_str();
+  std::string mDistribPbReadName = inIter->getAttribute("distrpb");
   if(mDistribPbReadName.empty() == false) mDistribPbName = mDistribPbReadName;
   Beagle_StackTraceEndM("void GP::MutationSwapOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }

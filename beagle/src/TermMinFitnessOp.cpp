@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class TermMinFitnessOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.10.2.2 $
+ *  $Date: 2007/08/21 02:07:24 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -108,7 +108,7 @@ bool TermMinFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
   for(unsigned int i=0; i<inDeme.size(); ++i) {
     FitnessSimple::Handle lFitness =
       castHandleT<FitnessSimple>(inDeme[i]->getFitness());
-    if(lFitness->getValue() <= mMinFitness->getWrappedValue()) {
+    if(lFitness->isValid() && (lFitness->getValue() <= mMinFitness->getWrappedValue())) {
       Beagle_LogInfoM(
         ioContext.getSystem().getLogger(),
         "termination", "Beagle::TermMinFitnessOp",

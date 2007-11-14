@@ -29,8 +29,8 @@
  *  \brief  Definition of the class LinGP::Individual.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.1 $
- *  $Date: 2005/10/06 15:43:44 $
+ *  $Revision: 1.1.2.1 $
+ *  $Date: 2007/09/10 18:24:21 $
  */
 
 #ifndef Beagle_LinGP_Individual_hpp
@@ -81,7 +81,7 @@ public:
    */
   inline const LinGP::Program::Handle& operator[](unsigned int inN) const
   {
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,size()-1);
     return castHandleT<LinGP::Program>(std::vector<Pointer>::operator[](inN));
   }
 
@@ -92,7 +92,7 @@ public:
    */
   inline LinGP::Program::Handle& operator[](unsigned int inN)
   {
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,size()-1);
     return castHandleT<LinGP::Program>(std::vector<Pointer>::operator[](inN));
   }
 

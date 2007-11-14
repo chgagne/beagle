@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.30 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.30.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 #include "beagle/GP.hpp"
@@ -177,7 +177,7 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
   // Check if there aren't any nodes in the tree
   if(size()==0) return 0;
 
-  Beagle_BoundCheckAssertM(inNodeIndex, 0, size()-1);
+  Beagle_UpperBoundCheckAssertM(inNodeIndex,size()-1);
   unsigned int lDepth = 1;
   unsigned int lChildNodeIndex = inNodeIndex + 1;
   for(unsigned int i=0; i<(*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.12.2.2 $
+ *  $Date: 2007/05/11 19:13:09 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -128,17 +128,20 @@ void Randomizer::postInit(System& ioSystem)
 void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 {
   Beagle_StackTraceBeginM();
- if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Randomizer"))
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Randomizer"))
     throw Beagle_IOExceptionNodeM(*inIter, "tag <Randomizer> expected!");
 
-  string lSeedStr = inIter->getAttribute("seed").c_str();
+  string lSeedStr = inIter->getAttribute("seed");
   if(lSeedStr.empty())
     throw Beagle_IOExceptionNodeM(*inIter, "expected randomizer seed!");
+  mSeed = str2uint(lSeedStr);
 
-  PACC::XML::ConstIterator lChild = inIter->getFirstChild();
-  if((!lChild) || (lChild->getType()!=PACC::XML::eString))
-    throw Beagle_IOExceptionNodeM(*lChild, "expected randomizer state!");
-  setState(lChild->getValue());
+  if(mSeed!=0) {
+    PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+    if((!lChild) || (lChild->getType()!=PACC::XML::eString))
+      throw Beagle_IOExceptionNodeM(*lChild, "expected randomizer state!");
+    setState(lChild->getValue());
+  }
   Beagle_StackTraceEndM("void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)");
 }
 
@@ -152,6 +155,6 @@ void Randomizer::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) co
 {
   Beagle_StackTraceBeginM();
   ioStreamer.insertAttribute("seed", uint2str(mSeed));
-  ioStreamer.insertStringContent(getState());
+  if(mSeed!=0) ioStreamer.insertStringContent(getState());
   Beagle_StackTraceEndM("void Randomizer::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }

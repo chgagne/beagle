@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class TermMaxGenOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.9.2.2 $
+ *  $Date: 2007/05/11 20:04:32 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -59,13 +59,11 @@ void TermMaxGenOp::initialize(System& ioSystem)
       castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.term.maxgen"));
   } else {
     mMaxGeneration = new UInt(50);
-    string lLongDescrip = "Maximum number of generations for the evolution. ";
-    lLongDescrip += "A zero value means that there is no generation limit.";
     Register::Description lDescription(
       "Max generation term criterion",
       "UInt",
       "50",
-      lLongDescrip
+      "Maximum number of generations for the evolution."
     );
     ioSystem.getRegister().addEntry("ec.term.maxgen", mMaxGeneration, lDescription);
   }
@@ -82,19 +80,18 @@ void TermMaxGenOp::initialize(System& ioSystem)
 bool TermMaxGenOp::terminate(const Deme& inDeme, Context& ioContext)
 {
   Beagle_StackTraceBeginM();
-  if(mMaxGeneration->getWrappedValue() == 0) return false;
   if(ioContext.getGeneration() > mMaxGeneration->getWrappedValue()) {
     Beagle_LogInfoM(
       ioContext.getSystem().getLogger(),
       "termination", "Beagle::TermMaxGenOp",
-      string("Maximum number of generations (") +
+      std::string("Maximum number of generations (") +
       uint2str(mMaxGeneration->getWrappedValue()) +
-      string(") termination criterion overpassed")
+      std::string(") termination criterion overpassed")
     );
     Beagle_LogDetailedM(
       ioContext.getSystem().getLogger(),
       "termination", "Beagle::TermMaxGenOp",
-      string("Actual generation number is: ")+uint2str(ioContext.getGeneration())
+      std::string("Actual generation number is: ")+uint2str(ioContext.getGeneration())
     );
     return true;
   }
@@ -103,18 +100,18 @@ bool TermMaxGenOp::terminate(const Deme& inDeme, Context& ioContext)
     Beagle_LogInfoM(
       ioContext.getSystem().getLogger(),
       "termination", "Beagle::TermMaxGenOp",
-      string("Maximum number of generations (") +
+      std::string("Maximum number of generations (") +
       uint2str(mMaxGeneration->getWrappedValue()) +
-      string(") termination criterion reached")
+      std::string(") termination criterion reached")
     );
     return true;
   }
   Beagle_LogTraceM(
     ioContext.getSystem().getLogger(),
     "termination", "Beagle::TermMaxGenOp",
-    string("Maximum number of generations (") +
+    std::string("Maximum number of generations (") +
     uint2str(mMaxGeneration->getWrappedValue()) +
-    string(") termination criterion not reached ")  
+    std::string(") termination criterion not reached ")
   );
   return false;
   Beagle_StackTraceEndM("bool TermMaxGenOp::terminate(const Deme& inDeme, Context& ioContext)");

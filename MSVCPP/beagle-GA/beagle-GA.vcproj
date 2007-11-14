@@ -115,6 +115,9 @@
 				RelativePath="..\..\beagle\Ga\src\BitString.cpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\src\CMAHolder.cpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\src\CrossoverBlendESVecOp.cpp">
 			</File>
 			<File
@@ -146,6 +149,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\src\InitBitStrOp.cpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\InitCMAFltVecOp.cpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\src\InitESVecOp.cpp">
@@ -183,12 +189,18 @@
 			<File
 				RelativePath="..\..\beagle\Ga\src\MuWCommaLambdaCMAFltVecOp.cpp">
 			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\src\TermCMAOp.cpp">
+			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"
 			Filter="h;hpp;hxx;hm;inl;inc">
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\BitString.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CMAHolder.hpp">
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\CrossoverBlendESVecOp.hpp">
@@ -272,6 +284,9 @@
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitBitStrOp.hpp">
 			</File>
 			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitCMAFltVecOp.hpp">
+			</File>
+			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\InitESVecOp.hpp">
 			</File>
 			<File
@@ -306,6 +321,9 @@
 			</File>
 			<File
 				RelativePath="..\..\beagle\Ga\include\beagle\Ga\MuWCommaLambdaCMAFltVecOp.hpp">
+			</File>
+			<File
+				RelativePath="..\..\beagle\Ga\include\beagle\Ga\TermCMAOp.hpp">
 			</File>
 		</Filter>
 	</Files>

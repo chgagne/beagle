@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.7.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #ifndef Beagle_GP_MutationSwapOp_hpp
@@ -85,9 +85,9 @@ public:
   typedef ContainerT<MutationSwapOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationSwapOp(string inMutationPbName="gp.mutswap.indpb",
-                          string inDistribPbName="gp.mutswap.distrpb",
-                          string inName="GP-MutationSwapOp");
+  explicit MutationSwapOp(std::string inMutationPbName="gp.mutswap.indpb",
+                          std::string inDistribPbName="gp.mutswap.distrpb",
+                          std::string inName="GP-MutationSwapOp");
   virtual ~MutationSwapOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
@@ -98,7 +98,7 @@ public:
 protected:
 
   Float::Handle mDistributionProba;  //!< Swap mutation distribution probability.
-  string   mDistribPbName;      //!< Swap mutation distribution prob. parameter name.
+  std::string   mDistribPbName;      //!< Swap mutation distribution prob. parameter name.
 
 };
 

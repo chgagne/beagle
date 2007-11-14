@@ -1,5 +1,4 @@
-# beagleLinGPdir = $(includedir)/beagle/LinGP
-# beagleLinGP_HEADERS =
+if COMPILE_TESTS
 noinst_HEADERS = \
 Context.hpp \
 CrossoverOnePointOp.hpp \
@@ -17,4 +16,4 @@ Memory.hpp \
 MutationOp.hpp \
 Program.hpp \
 System.hpp
-
+endif COMPILE_TESTS

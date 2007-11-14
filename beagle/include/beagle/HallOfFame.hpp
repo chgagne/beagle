@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2005/09/30 15:04:54 $
+ *  $Revision: 1.9.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 #ifndef Beagle_HallOfFame_hpp
@@ -119,7 +119,7 @@ public:
   inline const HallOfFame::Member& operator[](unsigned int inN) const
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,mMembers.size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,mMembers.size()-1);
     return mMembers[inN];
     Beagle_StackTraceEndM("const HallOfFame::Member& HallOfFame::operator[](unsigned int inN) const");
   }
@@ -132,7 +132,7 @@ public:
   inline HallOfFame::Member& operator[](unsigned int inN)
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,mMembers.size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,mMembers.size()-1);
     return mMembers[inN];
     Beagle_StackTraceEndM("HallOfFame::Member& HallOfFame::operator[](unsigned int inN)");
   }

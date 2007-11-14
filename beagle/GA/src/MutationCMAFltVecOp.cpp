@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::MutationCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2005/10/04 16:25:09 $
+ *  $Revision: 1.8.2.1 $
+ *  $Date: 2007/05/11 19:13:09 $
  */
 
 #include "beagle/GA.hpp"
@@ -46,64 +46,23 @@ using namespace Beagle;
  *  \param inMutationPbName CMA-ES mutation probability parameter name used in register.
  *  \param inName Name of the CMA-ES operator.
  */
-GA::MutationCMAFltVecOp::MutationCMAFltVecOp(Beagle::string inMutationPbName,
-											 Beagle::string inName) :
+GA::MutationCMAFltVecOp::MutationCMAFltVecOp(std::string inMutationPbName,
+                                             std::string inName) :
   MutationOp(inMutationPbName, inName)
 { }
 
 
 /*!
- *  \brief Initialize the CMA-ES mutation operator.
+ *  \brief Register the parameters of the CMA-ES mutation operator.
  *  \param ioSystem System of the evolution.
  */
 void GA::MutationCMAFltVecOp::initialize(System& ioSystem)
 {
   Beagle_StackTraceBeginM();
   MutationOp::initialize(ioSystem);
-
-  if(ioSystem.getRegister().isRegistered("ga.cmaes.b")) {
-    mB = castHandleT<Matrix>(ioSystem.getRegister()["ga.cmaes.b"]);
-  } else {
-    mB = new Matrix;
-    Register::Description lDescription(
-      "CMA-ES B matrix",
-      "Matrix",
-      "",
-      "CMA-ES B matrix containing the covariance matrix eigenvectors."
-    );
-    ioSystem.getRegister().addEntry("ga.cmaes.b", mB, lDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("ga.cmaes.d")) {
-    mD = castHandleT<Vector>(ioSystem.getRegister()["ga.cmaes.d"]);
-  } else {
-    mD = new Vector;
-    Register::Description lDescription(
-      "CMA-ES D vector",
-      "Vector",
-      "",
-      "CMA-ES D vector containing the square root of the covariance matrix eigenvalues."
-    );
-    ioSystem.getRegister().addEntry("ga.cmaes.d", mD, lDescription);
-  }
-
-  if(ioSystem.getRegister().isRegistered("ga.cmaes.sigma")) {
-    mSigma = castHandleT<Double>(ioSystem.getRegister()["ga.cmaes.sigma"]);
-  } else {
-    mSigma = new Double(0.5);
-    Register::Description lDescription(
-      "CMA-ES sigma value",
-      "Double",
-      "0.5",
-      "CMA-ES sigma value moduling the mutation step size."
-    );
-    ioSystem.getRegister().addEntry("ga.cmaes.sigma", mSigma, lDescription);
-  }
-
   if(ioSystem.getRegister().isRegistered("ga.float.maxvalue")) {
     mMaxValue = castHandleT<DoubleArray>(ioSystem.getRegister()["ga.float.maxvalue"]);
   } else {
-    mMaxValue = new DoubleArray(1,DBL_MAX);
     std::ostringstream lOSS;
     lOSS << "Maximum values assigned to vector's floats. ";
     lOSS << "Value can be a scalar, which limit the value for all float ";
@@ -115,15 +74,14 @@ void GA::MutationCMAFltVecOp::initialize(System& ioSystem)
       "Maximum vector values",
       "DoubleArray",
       dbl2str(DBL_MAX),
-      lOSS.str().c_str()
+      lOSS.str()
     );
+    mMaxValue = new DoubleArray(1,DBL_MAX);
     ioSystem.getRegister().addEntry("ga.float.maxvalue", mMaxValue, lDescription);
   }
-
   if(ioSystem.getRegister().isRegistered("ga.float.minvalue")) {
     mMinValue = castHandleT<DoubleArray>(ioSystem.getRegister()["ga.float.minvalue"]);
   } else {
-    mMinValue = new DoubleArray(1,DBL_MIN);
     std::ostringstream lOSS;
     lOSS << "Minimum  values assigned to vector's floats. ";
     lOSS << "Value can be a scalar, which limit the value for all float ";
@@ -134,12 +92,13 @@ void GA::MutationCMAFltVecOp::initialize(System& ioSystem)
     Register::Description lDescription(
       "Minimum values",
       "DoubleArray",
-      dbl2str(DBL_MIN),
-      lOSS.str().c_str()
+      dbl2str(-DBL_MAX),
+      lOSS.str()
     );
+    mMinValue = new DoubleArray(1,-DBL_MAX);
     ioSystem.getRegister().addEntry("ga.float.minvalue", mMinValue, lDescription);
   }
-  Beagle_StackTraceEndM("void GA::MutationCMAFltVecOp::initialize(System& ioSystem)");
+  Beagle_StackTraceEndM("void GA::MutationCMAFltVecOp::registerParams(System&)");
 }
 
 
@@ -155,20 +114,51 @@ bool GA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioContex
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GA::MutationCMAFltVecOp",
-    string("Applying CMA-ES mutation")
+    std::string("Applying CMA-ES mutation")
   );
 
   if(ioIndividual.size()!=1) throw Beagle_RunTimeExceptionM(
     "CMA-ES mutation can't be applied on individuals composed by more than one float vector");
 
+  // Get the appropriate CMA values from the CMA holder component.
+  Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
+  if(lHolderComponent==NULL)
+    throw Beagle_RunTimeExceptionM("No CMA holder component found in the system!");
+  GA::CMAHolder::Handle lCMAHolder = castHandleT<GA::CMAHolder>(lHolderComponent);
+  if(lCMAHolder==NULL)
+    throw Beagle_RunTimeExceptionM("Component named \"CMAHolder\" found is not of the good type!");
+  GA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
+  if(lIterVal == lCMAHolder->end()) {
+    std::ostringstream lOSS;
+    lOSS << "CMA values of index \"" << ioContext.getDemeIndex() << "\" not found in CMA holder ";
+    lOSS << "component. Consider having a breeding pipeline with an appropriate CMA replacement ";
+    lOSS << "strategy that would correctly initialize the CMA values at the given index.";
+    throw Beagle_RunTimeExceptionM(lOSS.str());
+  }
+  GA::CMAValues& lValues = lIterVal->second;
+
   GA::FloatVector::Handle lVector=castHandleT<GA::FloatVector>(ioIndividual[0]);
-  Beagle_AssertM(lVector->size()==mD->size());
-  const double lSigma=mSigma->getWrappedValue();
+  Beagle_AssertM(lVector->size()==lValues.mD.size());
+  const double lSigma=lValues.mSigma.getWrappedValue();
   Vector lArz(lVector->size());
-  for(unsigned int i=0; i<lArz.size(); ++i)
-    lArz[i]=ioContext.getSystem().getRandomizer().rollGaussian(0.0, lSigma * (*mD)[i]);
+  for(unsigned int i=0; i<lArz.size(); ++i) {
+    double lStdErr = lSigma * lValues.mD[i];
+    if(isNaN(lStdErr) || (lStdErr<0.)) {
+      lArz[i] = 0.0;
+      std::ostringstream lOSS;
+      lOSS << "Warning: standard deviation for CMA-ES mutation over the " << uint2ordinal(i+1);
+      lOSS << " principal component is NaN or negative (" << lStdErr << "). ";
+      lOSS << "Mutation of this component has been cancelled.";
+      Beagle_LogBasicM(
+        ioContext.getSystem().getLogger(),
+        "mutation", "Beagle::GA::MutationCMAFltVecOp",
+        lOSS.str()
+      );
+    }
+    else lArz[i] = ioContext.getSystem().getRandomizer().rollGaussian(0.0, lStdErr);
+  }
   Vector lMutFactor;
-  mB->multiply((Matrix&)lMutFactor, lArz);
+  lValues.mB.multiply((Matrix&)lMutFactor, lArz);
   Beagle_AssertM(lMutFactor.size()==lVector->size());
   for(unsigned int i=0; i<lVector->size(); ++i) {
     const double lMaxVal = i<mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();
@@ -181,7 +171,7 @@ bool GA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioContex
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GA::MutationCMAFltVecOp",
-    string("Float vector generated by CMA-ES mutation: ")+lVector->serialize()
+    std::string("Float vector generated by CMA-ES mutation: ")+lVector->serialize()
   );
   return true;
   Beagle_StackTraceEndM("bool GA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioContext)");

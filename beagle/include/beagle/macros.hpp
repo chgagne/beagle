@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.13.2.2 $
+ *  $Date: 2007/05/11 21:49:00 $
  */
 
 /*!
@@ -463,7 +463,25 @@ inline double str2dbl(const string& inString)
  */
 inline string uint2ordinal(unsigned int inNumber)
 {
-  string lSuffix = "th";
+  // Write number to string
+  std::ostringstream outStream;
+  outStream << inNumber;
+  std::string lString = outStream.str();
+
+  // Insert commas for easier reading
+  if(inNumber>9999) {
+    unsigned int lCount=0;
+    for(unsigned int i=lString.length(); i>1; --i) {
+      ++lCount;
+      if(lCount==3) {
+        lString.insert(i-1,",");
+        lCount=0;
+      }
+    }
+  }
+
+  // Choose appropriate suffix
+  std::string lSuffix = "th";
   switch(inNumber % 10) {
     case 1: {lSuffix = "st"; break;}
     case 2: {lSuffix = "nd"; break;}
@@ -474,9 +492,9 @@ inline string uint2ordinal(unsigned int inNumber)
     case 12:
     case 13: {lSuffix = "th"; break;}
   }
-  std::ostringstream outStream;
-  outStream << inNumber << lSuffix;
-  return outStream.str().c_str();
+  lString.append(lSuffix);
+
+  return lString;
 }
 
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -30,8 +30,8 @@
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.6 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.6.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #ifndef Beagle_GP_MutationSwapSubtreeOp_hpp
@@ -79,9 +79,9 @@ public:
   typedef ContainerT<MutationSwapSubtreeOp,Beagle::MutationOp::Bag>
           Bag;
 
-  explicit MutationSwapSubtreeOp(string inMutationPbName="gp.mutsst.indpb",
-                                 string inDistribPbName="gp.mutsst.distrpb",
-                                 string inName="GP-MutationSwapSubtreeOp");
+  explicit MutationSwapSubtreeOp(std::string inMutationPbName="gp.mutsst.indpb",
+                                 std::string inDistribPbName="gp.mutsst.distrpb",
+                                 std::string inName="GP-MutationSwapSubtreeOp");
   virtual ~MutationSwapSubtreeOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
@@ -97,7 +97,7 @@ protected:
   Float::Handle mDistributionProba;  //!< Distribution probability of subtree swap.
   UInt::Handle  mMaxTreeDepth;       //!< Maximum allowed depth of trees.
   UInt::Handle  mNumberAttempts;     //!< Number of attempts in each initialization.
-  string   mDistribPbName;      //!< Swap subtree mutation distribution prob. parameter name.
+  std::string   mDistribPbName;      //!< Swap subtree mutation distribution prob. parameter name.
 
 };
 

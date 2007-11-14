@@ -1,8 +1,8 @@
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-Even 6-parity (parity): A GP example using ADFs with Open BEAGLE
+Even-6 parity (parity): A GP example using ADFs with Open BEAGLE
 
-Copyright (C) 2001-2003
+Copyright (C) 2001-2007
 by  Christian Gagne <cgagne@gmail.com>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
@@ -33,8 +33,8 @@ Function set
 
   AND
   OR
-  NOT
-  XOR    (to make the problem harder, don't use this one)
+  NAND
+  NOR
 
 Automatically defined functions
 ===============================

@@ -29,8 +29,8 @@
  * \file PACC/XML/Finder.cpp
  * \brief Class methods for the %XML tag finder.
  * \author Marc Parizeau, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.6 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2007/09/10 18:24:10 $
  */
 
 #include "XML/Finder.hpp"
@@ -103,7 +103,7 @@ Document lDocument;
 ...
 Finder lFinder(lDocument.getFirstDataTag());
 // find all instances of tag
-for(Iterator lTag = lDocument.find("//Mytag"); lTag; lTag = lDocument.findNext())
+for(Iterator lTag = lFinder.find("//Mytag"); lTag; lTag = lFinder.findNext())
 {
 	// process each instance
 	...

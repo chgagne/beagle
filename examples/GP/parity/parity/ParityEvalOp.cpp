@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of the class ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2005/10/04 16:25:11 $
+ *  $Revision: 1.9.2.2 $
+ *  $Date: 2007/05/11 20:04:33 $
  */
 
 #include "beagle/GP.hpp"
@@ -38,14 +38,11 @@
 
 #include <cmath>
 
-#define ParitySizeM  64
-#define ParityFanInM 6
-
 using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new parity-6 evaluation operator.
+ *  \brief Construct a new even-6 parity evaluation operator.
  */
 ParityEvalOp::ParityEvalOp() :
   GP::EvaluationOp("ParityEvalOp"),
@@ -55,10 +52,10 @@ ParityEvalOp::ParityEvalOp() :
 
 
 /*!
- * \brief Initialize the parity-6 evaluation operator by creating the test tables.
+ * \brief Initialize the even-6 parity evaluation operator by creating the test tables.
  * \param ioSystem System to use to initialize the operator.
  */
-void ParityEvalOp::initialize(System& ioSystem)
+void ParityEvalOp::postInit(System& ioSystem)
 {
   GP::EvaluationOp::initialize(ioSystem);
   mInputs.resize(ParitySizeM);
@@ -83,7 +80,7 @@ void ParityEvalOp::initialize(System& ioSystem)
 
 
 /*!
- *  \brief Evaluate the individual fitness for the parity-6 problem.
+ *  \brief Evaluate the individual fitness for the even-6 parity problem.
  *  \param inIndividual Individual to evaluate.
  *  \param ioContext Evolutionary context.
  *  \return Handle to the fitness measure,
@@ -104,4 +101,3 @@ Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context
   double lFitness = double(lGood) / ParitySizeM;
   return new FitnessSimple(lFitness);
 }
-

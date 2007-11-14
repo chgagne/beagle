@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.15.2.2 $
+ *  $Date: 2007/09/10 18:24:13 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -109,7 +109,8 @@ Vivarium::Vivarium(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Hand
  *  \brief Copy-construct a vivarium.
  *  \param inOrigVivarium Vivarium to copy.
  */
-Vivarium::Vivarium(const Vivarium& inOrigVivarium)
+Vivarium::Vivarium(const Vivarium& inOrigVivarium) :
+  Deme::Bag()
 {
   Beagle_StackTraceBeginM();
   (*this) = inOrigVivarium;

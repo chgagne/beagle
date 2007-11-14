@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class MuWCommaLambdaCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.5.2.2 $
+ *  $Date: 2007/05/11 19:13:08 $
  */
 
 
@@ -85,24 +85,36 @@ public:
   typedef ContainerT<MuWCommaLambdaCMAFltVecOp,MuCommaLambdaOp::Bag>
           Bag;
 
-  explicit MuWCommaLambdaCMAFltVecOp(string inLMRatioName="ga.cmaes.mulambdaratio",
-                                     string inName="GA-MuWCommaLambdaCMAFltVecOp");
+  explicit MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName="ga.cmaes.mulambdaratio",
+                                     std::string inName="GA-MuWCommaLambdaCMAFltVecOp");
   virtual ~MuWCommaLambdaCMAFltVecOp() { }
 
   virtual void initialize(System& ioSystem);
   virtual void operate(Deme& ioDeme, Context& ioContext);
-  virtual void postInit(System& ioSystem);
 
 protected:
 
-  Matrix::Handle       mB;                //!< CMA-ES B matrix.
-  Vector::Handle       mD;                //!< CMA-ES D matrix.
-  Vector::Handle       mPC;               //!< CMA-ES P_c cumulation path.
-  Vector::Handle       mPS;               //!< CMA-ES P_s cumulation path.
-  Double::Handle       mSigma;            //!< CMA-ES sigma value.
-  Vector::Handle       mXmean;            //!< Mean float vector individual.
-  DoubleArray::Handle  mMaxValue;         //!< Maximum float vector values.
-  DoubleArray::Handle  mMinValue;         //!< Minimum float vector values.
+  virtual void           generateChildren(Deme& ioDeme,
+                                          Context& ioContext,
+                                          unsigned int inNbChildren,
+                                          unsigned int inN,
+                                          GA::CMAValues& ioCMAValues,
+                                          const Vector& inSelectionWeights) const;
+  virtual double         generateSelectionWeights(unsigned int inPopSize,
+                                                  Vector& outSelectionWeights) const;
+  virtual GA::CMAValues& getCMAValues(unsigned int inIndex,
+                                      unsigned int inN, 
+                                      Context& ioContext) const;
+  virtual void           updateValues(Deme& ioDeme,
+                                      Context& ioContext,
+                                      unsigned int inN,
+                                      double inMuEff,
+                                      const Vector& inSelectionWeights,
+                                      GA::CMAValues& ioCMAValues) const;
+
+  Double::Handle       mSigma;       //!< Initial CMA-ES sigma value.
+  DoubleArray::Handle  mMaxValue;    //!< Maximum float vector values.
+  DoubleArray::Handle  mMinValue;    //!< Minimum float vector values.
 
 };
 

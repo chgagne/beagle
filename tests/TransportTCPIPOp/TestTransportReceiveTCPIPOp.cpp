@@ -4,6 +4,7 @@
 #include "Test.hpp"
 
 #include "Socket.hpp"
+#include "Threading.hpp"
 #include "TransportReceiveTCPIPOp.hpp"
 
 using namespace std;
@@ -29,7 +30,7 @@ int main(int argc, char** argv) {
     lTransportOp->readWithMap( lNode, lEmptyMap );
 
     // Wait for individuals to be sent
-    sleep(10);
+    PACC::Threading::Thread::sleep(10.);
 
     // Test the operator
     Deme::Handle lDeme = lBeagleTest.getDeme();

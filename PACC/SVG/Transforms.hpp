@@ -29,8 +29,8 @@
  * \file PACC/SVG/Transforms.hpp
  * \brief Class definition for the SVG transform.
  * \author Marc Parizeau and Michel Fortin, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.5 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.5.2.1 $
+ * $Date: 2007/09/10 18:24:09 $
  */
 
 #ifndef PACC_SVG_Transforms_hpp_
@@ -46,21 +46,22 @@ namespace PACC {
 		using namespace std;
 		
 		/*!\brief Coordinate tranform for graphic elements.
-		* \ingroup SVG
-		*/
+		 * \ingroup SVG
+		 */
 		class Transform : public string {
-			public:
+		 public:
 			//! Return the transform which results from the concatenation of this transform with \c inTranform.
 			Transform operator+(const Transform& inTransform) {
 				return Transform(*this) += inTransform;
 			}
+			
 			//! Append transform \c inTranform to this transform.
 			Transform& operator+=(const Transform& inTransform) {
 				string::operator+=(string(" ")+inTransform);
 				return *this;
 			}
 			
-			protected:
+		 protected:
 			//! Make transform with name \c inName and value \c inValue.
 			Transform(const string &inName, const string &inValue) : string(inName+"("+inValue+")") {}
 		};
@@ -68,23 +69,25 @@ namespace PACC {
 		//! \brief Rotation tranform.
 		//! \ingroup SVG
 		class Rotate : public Transform {
-			public:
+		 public:
 			//! Make a rotation transform of angle \c inAngle.
 			Rotate(float inAngle) : Transform("rotate", String::convert(inAngle)) {}
+			
 			//! make a rotation transform of angle \c inAngle from point \c inPoint.
 			Rotate(float inAngle, const Point &inPoint) : Transform("rotate", String::convert(inAngle) + " " + String::convert(inPoint.x) + " " + String::convert(inPoint.y)) {}
+			
 			//! make a rotation transform of angle \c inAngle from coordinates \c inX and \c inY.
 			Rotate(float inAngle, float inX, float inY) : Transform("rotate", String::convert(inAngle) + " " + String::convert(inX) + " " + String::convert(inY)) {}
 		};
 		
 		/*!\brief Translation tranform.
-			* \ingroup SVG
-			*
-			* If you want to set a new origin, you can use the translation. As an 
-			* example, to put the origin at (1,1), translate by (-1,-1).
-			*/
+		 * \ingroup SVG
+		 *
+		 * If you want to set a new origin, you can use the translation. As an 
+		 * example, to put the origin at (1,1), translate by (-1,-1).
+		 */
 		class Translate : public Transform {
-			public:
+		 public:
 			//! Make a translation transform to point \c inPoint.
 			Translate(const Point &inPoint) : Transform("translate", String::convert(inPoint.x) + " " + String::convert(inPoint.y)) {}
 			
@@ -95,37 +98,34 @@ namespace PACC {
 		//! \brief Scaling tranform.
 		//! \ingroup SVG
 		class Scale : public Transform {
-			public:
+		 public:
 			//! Make a scaling transform of scale \c inScale.
 			Scale(float inScale) : Transform("scale", String::convert(inScale)) {}
 			
 			//! make a scaling transformm of scale \c inX and \c inY.
 			Scale(float inX, float inY) : Transform("scale", String::convert(inX) + " " + String::convert(inY)) {}
-			
 		};
 		
 		//! \brief Horizontal skewing tranform.
 		//! \ingroup SVG
 		class SkewX : public Transform {
-			public:
+		 public:
 			//! Make a horizontal skewing transform of angle \c inAngle. 
 			SkewX(float inAngle) : Transform("skewX", String::convert(inAngle)) {}
-			
 		};
 		
 		//! \brief Vertical skewing tranform.
 		//! \ingroup SVG
 		class SkewY : public Transform {
-			public:
+		 public:
 			//! Make a vertical skewing transform of angle \c inAngle.
 			SkewY(float inAngle) : Transform("skewY", String::convert(inAngle)) {}
-			
 		};
 		
 		//! \brief General matrix transformation.
 		//! \ingroup SVG
 		class MatrixTransform : public Transform {
-			public:
+		 public:
 			/*!\brief  Construct a matrix transform from the six upper values of 
 			*         the matrix.
 			* \param  inA  .
@@ -143,7 +143,6 @@ namespace PACC {
 			*/
 			MatrixTransform(float inA, float inB, float inC, float inD, float inE, float inF) 
 			: Transform("matrix", String::convert(inA) + " " + String::convert(inB) + " " + String::convert(inC) + " " + String::convert(inD) + " " + String::convert(inE) + " " + String::convert(inF)) {}
-			
 		};
 		
 	} // end of SVG namespace

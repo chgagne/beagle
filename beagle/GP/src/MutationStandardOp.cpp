@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.20.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -49,9 +49,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GP::MutationStandardOp::MutationStandardOp(GP::InitializationOp::Handle inInitOp,
-                                           Beagle::string inMutationPbName,
-                                           Beagle::string inMaxRegenDepthName,
-                                           Beagle::string inName) :
+                                           std::string inMutationPbName,
+                                           std::string inMaxRegenDepthName,
+                                           std::string inName) :
   Beagle::MutationOp(inMutationPbName, inName),
   mInitOp(inInitOp),
   mMaxRegenDepthName(inMaxRegenDepthName)
@@ -59,35 +59,30 @@ GP::MutationStandardOp::MutationStandardOp(GP::InitializationOp::Handle inInitOp
 
 
 /*!
- *  \brief Initialize the GP standard mutation operator.
+ *  \brief Register the parameters of the GP standard mutation operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::MutationStandardOp::initialize(Beagle::System& ioSystem)
 {
   Beagle_StackTraceBeginM();
-  // Initialize initialization operator
+
   mInitOp->initialize(ioSystem);
-
-  Beagle::MutationOp::initialize(ioSystem);
-  if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
-    ioSystem.getRegister().deleteEntry(mMutationPbName);
-  }
-
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
     mMutationProba = castHandleT<Float>(ioSystem.getRegister()[mMutationPbName]);
   } else {
-    mMutationProba = new Float(float(0.05));
-    string lLongDescrip = "Standard mutation probability for an individual. ";
-    lLongDescrip += "A standard mutation replaces a sub-tree with a randomly generated one.";
-    Register::Description lProbaDescription(
+    mMutationProba = new Float(0.05f);
+    std::ostringstream lOSS;
+    lOSS << "Standard mutation probability for an individual. ";
+    lOSS << "A standard mutation replaces a sub-tree with a randomly generated one.";
+    Register::Description lDescription(
       "Individual std mutation prob.",
       "Float",
       "0.05",
-      lLongDescrip
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lProbaDescription);
+    ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lDescription);
   }
-
+  Beagle::MutationOp::initialize(ioSystem);
   if(ioSystem.getRegister().isRegistered("gp.tree.maxdepth")) {
     mMaxTreeDepth = castHandleT<UInt>(ioSystem.getRegister()["gp.tree.maxdepth"]);
   } else {
@@ -100,22 +95,22 @@ void GP::MutationStandardOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.tree.maxdepth", mMaxTreeDepth, lDescription);
   }
-
   if(ioSystem.getRegister().isRegistered(mMaxRegenDepthName)) {
     mMaxRegenerationDepth = castHandleT<UInt>(ioSystem.getRegister()[mMaxRegenDepthName]);
   } else {
     mMaxRegenerationDepth = new UInt(5);
-    string lLongDescrip = "Maximum depth for standard mutation. ";
-    lLongDescrip += "A standard mutation replaces a sub-tree with a randomly generated one.";
+    std::ostringstream lOSS;
+    lOSS << "Maximum depth for standard mutation. ";
+    lOSS << "A standard mutation replaces a sub-tree with a randomly generated one.";
     Register::Description lDescription(
       "Maximum regeneration depth",
       "UInt",
       "5",
-      lLongDescrip
+      lOSS.str()
     );
     ioSystem.getRegister().addEntry(mMaxRegenDepthName, mMaxRegenerationDepth, lDescription);
   }
-  Beagle_StackTraceEndM("void GP::MutationStandardOp::initialize(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::MutationStandardOp::registerParams(Beagle::System&)");
 }
 
 
@@ -131,7 +126,7 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogDetailedM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Mutating individual with GP::MutationStandardOp")
+    std::string("Mutating individual with GP::MutationStandardOp")
   );
 
   GP::Individual& lIndividual        = castObjectT<GP::Individual&>(ioIndividual);
@@ -146,7 +141,7 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Individual before GP standard mutation: ")+
+    std::string("Individual before GP standard mutation: ")+
     ioIndividual.serialize()
   );
 
@@ -170,10 +165,10 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationStandardOp",
-      string("Chosen node's depth (")+uint2str(lChosenNodeDepth)+
-      string(") is greater than the maximum depth allowed for a tree (")+
-      uint2str(lMaxTreeDepth)+string("; specified by the register variable ")+
-      string("'gp.tree.maxdepth').  Mutation attempt failed")
+      std::string("Chosen node's depth (")+uint2str(lChosenNodeDepth)+
+      std::string(") is greater than the maximum depth allowed for a tree (")+
+      uint2str(lMaxTreeDepth)+std::string("; specified by the register variable ")+
+      std::string("'gp.tree.maxdepth').  Mutation attempt failed")
     );
     return false;
   }
@@ -183,10 +178,10 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Chosen node's depth is ")+uint2str(lChosenNodeDepth)+
-    string(" and a tree's maximum depth is ")+uint2str(lMaxTreeDepth)+
-    string(" (specified by the register variable 'gp.tree.maxdepth'), ")+
-    string("hence the maximum depth for the mutation tree is ")+uint2str(lMaxMutationDepth)
+    std::string("Chosen node's depth is ")+uint2str(lChosenNodeDepth)+
+    std::string(" and a tree's maximum depth is ")+uint2str(lMaxTreeDepth)+
+    std::string(" (specified by the register variable 'gp.tree.maxdepth'), ")+
+    std::string("hence the maximum depth for the mutation tree is ")+uint2str(lMaxMutationDepth)
   );
 
   // Ensure maximum mutation depth is not larger than maximum regeneration depth
@@ -194,10 +189,10 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationStandardOp",
-      string("Maximum mutation depth (")+uint2str(lMaxMutationDepth)+
-      string(") is greater than the maximum regeneration depth (")+
-      uint2str(lMaxRegenerationDepth)+string("; as specified by the register variable '")+
-      mMaxRegenDepthName+string("').  Reducing maximum mutation depth to ")+
+      std::string("Maximum mutation depth (")+uint2str(lMaxMutationDepth)+
+      std::string(") is greater than the maximum regeneration depth (")+
+      uint2str(lMaxRegenerationDepth)+std::string("; as specified by the register variable '")+
+      mMaxRegenDepthName+std::string("').  Reducing maximum mutation depth to ")+
       uint2str(lMaxRegenerationDepth)
     );
     lMaxMutationDepth = lMaxRegenerationDepth;
@@ -208,17 +203,17 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("GP standard mutate the ")+uint2ordinal(lChosenNode+1)+
-    string(" node of the ")+uint2ordinal(lChosenTree+1)+
-    string(" tree with maximum depth ")+uint2str(lMaxMutationDepth)
-  ); 
+    std::string("GP standard mutate the ")+uint2ordinal(lChosenNode+1)+
+    std::string(" node of the ")+uint2ordinal(lChosenTree+1)+
+    std::string(" tree with maximum depth ")+uint2str(lMaxMutationDepth)
+  );
 
   // Create new tree
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Creating new tree")
-  ); 
+    std::string("Creating new tree")
+  );
   GP::Tree::Handle lNewTree = castHandleT<GP::Tree>(lIndividual.getTypeAlloc()->allocate());
   lNewTree->setPrimitiveSetIndex(lOriginalTree->getPrimitiveSetIndex());
   lNewTree->setNumberArguments(lOriginalTree->getNumberArguments());
@@ -235,31 +230,31 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Mutation is: ")+lInitTree->serialize()
-  ); 
+    std::string("Mutation is: ")+lInitTree->serialize()
+  );
 
   // Copy start of original tree into new tree
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Copying unchanged part of original tree to new tree")
-  ); 
+    std::string("Copying unchanged part of original tree to new tree")
+  );
   lNewTree->insert(lNewTree->end(), lOriginalTree->begin(), lOriginalTree->begin()+lChosenNode);
 
   // Append mutation to new tree
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Appending mutation to new tree")
-  ); 
+    std::string("Appending mutation to new tree")
+  );
   lNewTree->insert(lNewTree->end(), lInitTree->begin(), lInitTree->end());
 
   // Append the rest of the original tree
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Appending the remainder of the original tree to new tree")
-  ); 
+    std::string("Appending the remainder of the original tree to new tree")
+  );
   lNewTree->insert(lNewTree->end(),
     lOriginalTree->begin()+lChosenNode+lChosenNodeSubTreeSize,
     lOriginalTree->end());
@@ -268,8 +263,8 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Correcting the 'mSubTreeSize' fields of tree")
-  ); 
+    std::string("Correcting the 'mSubTreeSize' fields of tree")
+  );
   lNewTree->fixSubTreeSize();
 
   // Restore original context values
@@ -279,7 +274,7 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardOp",
-    string("Individual after GP standard mutation: ")+
+    std::string("Individual after GP standard mutation: ")+
     ioIndividual.serialize()
   );
 
@@ -289,33 +284,33 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
 
 
 /*!
- *  \brief Call post-initialize hook of the GP standard mutation operator.
+ *  \brief Initialize this operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::MutationStandardOp::postInit(Beagle::System& ioSystem)
 {
   Beagle_StackTraceBeginM();
   mInitOp->postInit(ioSystem);
-  Beagle_StackTraceEndM("void GP::MutationStandardOp::postInit(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::MutationStandardOp::init(Beagle::System&)");
 }
 
 
 /*!
  *  \brief Read a mutation operator from XML subtree.
  *  \param inIter XML iterator to use to read crossover operator.
- *  \param inOpMap Operator map to use to read crossover operator.
+ *  \param inOpMap
  */
 void GP::MutationStandardOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)
 {
   Beagle_StackTraceBeginM();
-  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName().c_str())) {
+  if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected!" << std::flush;
-    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
   }
-  string lMutationPbReadName = inIter->getAttribute("mutationpb").c_str();
+  std::string lMutationPbReadName = inIter->getAttribute("mutationpb");
   if(lMutationPbReadName.empty() == false) mMutationPbName = lMutationPbReadName;
-  string lMaxRegenDepthReadName = inIter->getAttribute("maxdepth").c_str();
+  std::string lMaxRegenDepthReadName = inIter->getAttribute("maxdepth");
   if(lMaxRegenDepthReadName.empty() == false) mMaxRegenDepthName = lMaxRegenDepthReadName;
   Beagle_StackTraceEndM("void GP::MutationStandardOp::readWithMap(PACC::XML::ConstIterator inIter, OperatorMap& inOpMap)");
 }

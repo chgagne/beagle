@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationStandardConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.13.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -49,22 +49,21 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GP::MutationStandardConstrainedOp::MutationStandardConstrainedOp(GP::InitializationOp::Handle inInitOp,
-                                                                 Beagle::string inMutationPbName,
-                                                                 Beagle::string inMaxRegenDepthName,
-                                                                 Beagle::string inName) :
+                                                                 std::string inMutationPbName,
+                                                                 std::string inMaxRegenDepthName,
+                                                                 std::string inName) :
   MutationStandardOp(inInitOp, inMutationPbName, inMaxRegenDepthName, inName)
 { }
 
 
 /*!
- *  \brief Initialize the constrained GP tree standard mutation operator.
+ *  \brief Register the parameters of the constrained GP tree standard mutation operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::MutationStandardConstrainedOp::initialize(Beagle::System& ioSystem)
 {
   Beagle_StackTraceBeginM();
   MutationStandardOp::initialize(ioSystem);
-
   if(ioSystem.getRegister().isRegistered("gp.try")) {
     mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   } else {
@@ -80,7 +79,7 @@ void GP::MutationStandardConstrainedOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
-  Beagle_StackTraceEndM("void GP::MutationStandardConstrainedOp::initialize(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::MutationStandardConstrainedOp::registerParams(Beagle::System&)");
 }
 
 
@@ -98,7 +97,7 @@ bool GP::MutationStandardConstrainedOp::mutate(Beagle::Individual& ioIndividual,
   unsigned int lMaxTreeDepth         = mMaxTreeDepth->getWrappedValue();
   unsigned int lMaxRegenerationDepth = mMaxRegenerationDepth->getWrappedValue();
 
-  unsigned int lNbNodes = 0;  
+  unsigned int lNbNodes = 0;
   for(unsigned int i=0; i<lIndividual.size(); i++) lNbNodes += lIndividual[i]->size();
   if(lNbNodes == 0) return false;
   unsigned int lChoosenNode = lContext.getSystem().getRandomizer().rollInteger(0, lNbNodes-1);
@@ -114,7 +113,7 @@ bool GP::MutationStandardConstrainedOp::mutate(Beagle::Individual& ioIndividual,
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardConstrainedOp",
-    string("Individual before GP standard mutation: ")+
+    std::string("Individual before GP standard mutation: ")+
     ioIndividual.serialize()
   );
 
@@ -129,7 +128,7 @@ bool GP::MutationStandardConstrainedOp::mutate(Beagle::Individual& ioIndividual,
   lContext.emptyCallStack();
   lActualTree->setContextToNode(lChoosenNode, lContext);
   lContext.popCallStack();
-  const unsigned int lMaxSubTreeDepth = 
+  const unsigned int lMaxSubTreeDepth =
     minOf<unsigned int>(lMaxTreeDepth - lContext.getCallStackSize(), lMaxRegenerationDepth);
   lIndividual[lChoosenTree] = lNewTree;
   lContext.setGenotypeHandle(lNewTree);
@@ -153,10 +152,10 @@ bool GP::MutationStandardConstrainedOp::mutate(Beagle::Individual& ioIndividual,
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardConstrainedOp",
-    string("GP standard mutate the ")+uint2ordinal(lChoosenNode+1)+
-    string(" node of the ")+uint2ordinal(lChoosenTree+1)+
-    string(" tree with max depth ")+uint2str(lMaxSubTreeDepth)
-  ); 
+    std::string("GP standard mutate the ")+uint2ordinal(lChoosenNode+1)+
+    std::string(" node of the ")+uint2ordinal(lChoosenTree+1)+
+    std::string(" tree with max depth ")+uint2str(lMaxSubTreeDepth)
+  );
 
   lNewTree->insert(lNewTree->end(),
                    lActualTree->begin()+lChoosenNode+lChoosenNodeSubTreeSize,
@@ -173,7 +172,7 @@ bool GP::MutationStandardConstrainedOp::mutate(Beagle::Individual& ioIndividual,
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationStandardConstrainedOp",
-    string("Individual after GP standard mutation: ")+
+    std::string("Individual after GP standard mutation: ")+
     ioIndividual.serialize()
   );
 

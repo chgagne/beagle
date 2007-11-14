@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::EvolverFloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.18.2.3 $
+ *  $Date: 2007/09/10 18:24:10 $
  */
 
 #include "beagle/GA.hpp"
@@ -48,6 +48,7 @@ GA::EvolverFloatVector::EvolverFloatVector(unsigned int inInitSize)
 {
   Beagle_StackTraceBeginM();
   addOperator(new GA::InitFltVecOp(inInitSize));
+  addOperator(new GA::InitCMAFltVecOp(inInitSize));
   addOperator(new GA::CrossoverBlendFltVecOp);
   addOperator(new GA::CrossoverSBXFltVecOp);
   addOperator(new GA::CrossoverOnePointFltVecOp);
@@ -58,6 +59,7 @@ GA::EvolverFloatVector::EvolverFloatVector(unsigned int inInitSize)
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
                                                 "GA-MuWCommaLambdaCMAFltVecOp-2"));
+  addOperator(new GA::TermCMAOp);
   Beagle_StackTraceEndM("GA::EvolverFloatVector::EvolverFloatVector(unsigned int inInitSize)");
 }
 
@@ -72,6 +74,7 @@ GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, unsign
   Beagle_StackTraceBeginM();
   addOperator(inEvalOp);
   addOperator(new GA::InitFltVecOp(inInitSize));
+  addOperator(new GA::InitCMAFltVecOp(inInitSize));
   addOperator(new GA::CrossoverBlendFltVecOp);
   addOperator(new GA::CrossoverSBXFltVecOp);
   addOperator(new GA::CrossoverOnePointFltVecOp);
@@ -82,6 +85,7 @@ GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, unsign
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
                                                 "GA-MuWCommaLambdaCMAFltVecOp-2"));
+  addOperator(new GA::TermCMAOp);
 
   addBootStrapOp("IfThenElseOp");
   IfThenElseOp::Handle lITE = castHandleT<IfThenElseOp>(getBootStrapSet().back());
@@ -115,8 +119,14 @@ GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, unsign
 GA::EvolverFloatVector::EvolverFloatVector(UIntArray inInitSize)
 {
   Beagle_StackTraceBeginM();
-  if(inInitSize.size()==0) addOperator(new GA::InitFltVecOp(0));
-  else if(inInitSize.size()==1) addOperator(new GA::InitFltVecOp(inInitSize[0]));
+  if(inInitSize.size()==0) {
+    addOperator(new GA::InitFltVecOp(0));
+    addOperator(new GA::InitCMAFltVecOp(0));
+  }
+  else if(inInitSize.size()==1) {
+    addOperator(new GA::InitFltVecOp(inInitSize[0]));
+    addOperator(new GA::InitCMAFltVecOp(inInitSize[0]));
+  }
   else {
     std::ostringstream lOSS;
     lOSS << "Initialization of float vector individuals with more than one float vector ";
@@ -134,6 +144,8 @@ GA::EvolverFloatVector::EvolverFloatVector(UIntArray inInitSize)
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
                                                 "GA-MuWCommaLambdaCMAFltVecOp-2"));
+  addOperator(new GA::TermCMAOp);
+
   Beagle_StackTraceEndM("GA::EvolverFloatVector::EvolverFloatVector(UIntArray inInitSize)");
 }
 
@@ -149,8 +161,14 @@ GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, UIntAr
 {
   Beagle_StackTraceBeginM();
   addOperator(inEvalOp);
-  if(inInitSize.size()==0) addOperator(new GA::InitFltVecOp(0));
-  else if(inInitSize.size()==1) addOperator(new GA::InitFltVecOp(inInitSize[0]));
+  if(inInitSize.size()==0) {
+    addOperator(new GA::InitFltVecOp(0));
+    addOperator(new GA::InitCMAFltVecOp(0));
+  }
+  else if(inInitSize.size()==1) {
+    addOperator(new GA::InitFltVecOp(inInitSize[0]));
+    addOperator(new GA::InitCMAFltVecOp(inInitSize[0]));
+  }
   else {
     std::ostringstream lOSS;
     lOSS << "Initialization of float vector individuals with more than one float vector ";
@@ -168,6 +186,7 @@ GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, UIntAr
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp);
   addOperator(new GA::MuWCommaLambdaCMAFltVecOp("ga.cmaes.mulambdaratio",
                                                 "GA-MuWCommaLambdaCMAFltVecOp-2"));
+  addOperator(new GA::TermCMAOp);
 
   addBootStrapOp("IfThenElseOp");
   IfThenElseOp::Handle lITE = castHandleT<IfThenElseOp>(getBootStrapSet().back());
@@ -189,4 +208,33 @@ GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, UIntAr
   addMainLoopOp("TermMaxGenOp");
   addMainLoopOp("MilestoneWriteOp");
   Beagle_StackTraceEndM("GA::EvolverFloatVector::EvolverFloatVector(EvaluationOp::Handle inEvalOp, UIntArray inInitSize)");
+}
+
+
+/*!
+ *  \brief Initialize the evolver, its operators and the system.
+ *  \param ioSystem Handle to the system of the evolution.
+ *  \param ioArgc Number of elements on the command-line.
+ *  \param ioArgv Element on the command-line.
+ */
+void GA::EvolverFloatVector::initialize(Beagle::System::Handle ioSystem, int ioArgc, char** ioArgv)
+{
+  Beagle_StackTraceBeginM();
+  ioSystem->addComponent(new GA::CMAHolder);
+  Beagle::Evolver::initialize(ioSystem, ioArgc, ioArgv);
+  Beagle_StackTraceEndM("void GA::EvolverFloatVector::initialize(System::Handle ioSystem, int, char**)");
+}
+
+
+/*!
+ *  \brief Initialize the evolver, its operators and the system.
+ *  \param ioSystem Handle to the system of the evolution.
+ *  \param inConfigFilename Configuration file from which system and evolver are read.
+ */
+void GA::EvolverFloatVector::initialize(Beagle::System::Handle ioSystem, std::string inConfigFilename)
+{
+  Beagle_StackTraceBeginM();
+  ioSystem->addComponent(new GA::CMAHolder);
+  Beagle::Evolver::initialize(ioSystem, inConfigFilename);
+  Beagle_StackTraceEndM("void GA::EvolverFloatVector::initialize(System::Handle ioSystem, std::string)");
 }

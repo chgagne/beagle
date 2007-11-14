@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.16.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -113,6 +113,7 @@ Deme::Deme(Genotype::Alloc::Handle inGenotypeAlloc, Fitness::Alloc::Handle inFit
  *  \param inOriginalDeme Original deme to use as original of the actual deme.
  */
 Deme::Deme(const Deme& inOriginalDeme) :
+  IndividualBag(),
   mHallOfFame(new HallOfFame(inOriginalDeme.mHallOfFame->getIndivAlloc()))
 {
   Beagle_StackTraceBeginM();

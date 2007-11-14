@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::EphemeralT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.16.2.3 $
+ *  $Date: 2007/11/13 15:22:02 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -102,7 +102,7 @@ public:
   virtual bool                  haveValue() const;
   virtual GP::Primitive::Handle giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
   virtual void                  execute(GP::Datum& outDatum, GP::Context& ioContext);
-  virtual void                  read(PACC::XML::ConstIterator inIter);
+  virtual void                  readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext);
   virtual void                  setValue(const Object& inValue);
   virtual void                  writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
@@ -210,27 +210,32 @@ bool Beagle::GP::EphemeralT<T>::haveValue() const
 /*!
  *  \brief Read ephemeral constant from XML node.
  *  \param inIter XML iterator to read the ephemeral from.
+ *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::read(PACC::XML::ConstIterator inIter)
+void Beagle::GP::EphemeralT<T>::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext)
 {
   Beagle_StackTraceBeginM();
   if(inIter->getType() != PACC::XML::eData)
     throw Beagle_IOExceptionNodeM(*inIter, "tag expected!");
 
-  if(inIter->getValue() != getName().c_str()) {
+  if(inIter->getValue() != getName()) {
     std::ostringstream lOSS;
     lOSS << "tag <" << getName() << "> expected, but ";
     lOSS << "got tag <" << inIter->getValue() << "> instead!";
-    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str().c_str());
+    throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
   }
 
-  if(mValue != NULL) {
-    std::string lValue = inIter->getAttribute("value");
-    if(lValue.empty())
-      throw Beagle_IOExceptionNodeM(*inIter, "value of ephemeral constant expected!");
-    std::istringstream lISS(lValue.c_str());
+  std::string lValue = inIter->getAttribute("value");
+  if(lValue.empty()) mValue = NULL;
+  else {
+    if(mValue == NULL) {
+      std::ostringstream lOSS;
+      lOSS << "Could not read ephemeral value when the value member is NULL.";
+      throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
+    }
+    std::istringstream lISS(lValue);
     PACC::XML::Document lParser;
     lParser.parse(lISS);
     mValue->read(lParser.getFirstRoot());

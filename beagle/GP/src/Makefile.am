@@ -1,17 +1,4 @@
-lib_LTLIBRARIES = libbeagle-GP.la
-INCLUDES = \
--I$(top_srcdir)/PACC \
--I$(top_srcdir)/beagle/include \
--I$(top_srcdir)/beagle/GA/include \
--I$(top_srcdir)/beagle/GP/include
-libbeagle_GP_la_LIBADD  = \
-$(top_srcdir)/beagle/GA/src/libbeagle-GA.la \
-$(top_srcdir)/beagle/src/libbeagle.la \
-$(top_srcdir)/PACC/Math/libpacc-math.la \
-$(top_srcdir)/PACC/XML/libpacc-xml.la \
-$(top_srcdir)/PACC/Util/libpacc-util.la
-libbeagle_GP_la_LDFLAGS = -no-undefined -release @VERSION@
-libbeagle_GP_la_SOURCES = \
+BEAGLE_GP_SRC_VAR = \
 ADF.cpp \
 And.cpp \
 Argument.cpp \
@@ -68,3 +55,30 @@ Tree.cpp \
 ValidateOp.cpp \
 Vivarium.cpp \
 Xor.cpp
+lib_LTLIBRARIES = libbeagle-GP.la
+INCLUDES = \
+-I$(top_srcdir)/PACC \
+-I$(top_srcdir)/beagle/include \
+-I$(top_srcdir)/beagle/GA/include \
+-I$(top_srcdir)/beagle/GP/include
+libbeagle_GP_la_LIBADD  = \
+$(top_srcdir)/beagle/GA/src/libbeagle-GA.la \
+$(top_srcdir)/beagle/src/libbeagle.la \
+$(top_srcdir)/PACC/Math/libpacc-math.la \
+$(top_srcdir)/PACC/XML/libpacc-xml.la \
+$(top_srcdir)/PACC/Util/libpacc-util.la
+libbeagle_GP_la_LDFLAGS = -no-undefined -release @VERSION@
+if FAST_COMPILATION
+libbeagle-GP.cpp:
+	rm -f libbeagle-GP.cpp
+	echo "// Generated automatically by make" > libbeagle-GP.cpp
+	echo >> libbeagle-GP.cpp
+	echo $(BEAGLE_GP_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-GP.cpp
+
+clean-generic:
+	rm -f libbeagle-GP.cpp
+
+nodist_libbeagle_GP_la_SOURCES = libbeagle-GP.cpp
+else
+libbeagle_GP_la_SOURCES = $(BEAGLE_GP_SRC_VAR)
+endif

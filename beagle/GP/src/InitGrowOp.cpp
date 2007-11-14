@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.22.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GP::InitGrowOp::InitGrowOp(Beagle::string inReproProbaName, Beagle::string inName) :
+GP::InitGrowOp::InitGrowOp(std::string inReproProbaName, std::string inName) :
   Beagle::GP::InitializationOp(inReproProbaName, inName)
 { }
 
@@ -71,7 +71,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
   if(inMinDepth > 1) {
     lPrimit = lPrimitSet.select(GP::Primitive::eBranch, ioContext);
     if(!lPrimit) {
-      string lMessage = "There is no branch (primitive with arguments) in the ";
+      std::string lMessage = "There is no branch (primitive with arguments) in the ";
       lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
@@ -81,7 +81,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
   else if(inMaxDepth == 1) {
     lPrimit = lPrimitSet.select(GP::Primitive::eTerminal, ioContext);
     if(!lPrimit) {
-      string lMessage = "There is no leaf (primitive without argument) in the ";
+      std::string lMessage = "There is no leaf (primitive without argument) in the ";
       lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
@@ -91,7 +91,7 @@ unsigned int GP::InitGrowOp::initSubTreeGrow(GP::Tree& ioTree,
   else {
     lPrimit = lPrimitSet.select(GP::Primitive::eAny, ioContext);
     if(!lPrimit) {
-      string lMessage = "There is no primitive in the ";
+      std::string lMessage = "There is no primitive in the ";
       lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
@@ -131,13 +131,11 @@ unsigned int GP::InitGrowOp::initTree(GP::Tree& outTree,
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GP::InitGrowOp",
-    string("Using the \'grow\' method (with maximum depth ")+uint2str(inMaxDepth)+
-    string(" and minimum depth ")+uint2str(inMinDepth)+string(") to initialize the ")+
-    uint2ordinal(ioContext.getGenotypeIndex()+1)+string(" tree")
+    std::string("Using the \'grow\' method (with maximum depth ")+uint2str(inMaxDepth)+
+    std::string(" and minimum depth ")+uint2str(inMinDepth)+std::string(") to initialize the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+std::string(" tree")
   );
 
-  outTree.resize(0);
-  ioContext.emptyCallStack();
   return initSubTreeGrow(outTree, inMinDepth, inMaxDepth, ioContext);
   Beagle_StackTraceEndM("unsigned int GP::InitGrowOp::initTree(GP::Tree &outTree, unsigned int inMinDepth, unsigned int inMaxDepth, GP::Context& ioContext) const");
 }

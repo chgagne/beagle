@@ -30,8 +30,8 @@
  *  \brief  Definition of class Matrix.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2005/10/05 13:38:26 $
+ *  $Revision: 1.8.2.1 $
+ *  $Date: 2007/09/10 18:24:08 $
  */
 
 #ifndef PACC_Matrix_hpp
@@ -50,26 +50,31 @@ namespace PACC {
 	class Vector;
 	
 	/*! \brief %Matrix of floating point numbers.
-		\author Marc Parizeau and Christian Gagn&eacute;, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
+		\author Marc Parizeau and Christian Gagn&eacute;, Laboratoire de vision et 
+		syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
 		\ingroup Math
 		\ingroup MLP
 		
-		This class encapsulates a vector of floating point numbers (double) as a matrix. It contains operators and methods for sum, difference, and product of matrices, as well as product with a scalar. It also includes matrix transposition and inversion methods, as well as computation of eigenvalues and eigenvectors for symetric matrices. Matrices can read and write themselves in %XML.
+		This class encapsulates a vector of floating point numbers (double) as a matrix. 
+		It contains operators and methods for sum, difference, and product of matrices, 
+		as well as product with a scalar. It also includes matrix transposition and 
+		inversion methods, as well as computation of eigenvalues and eigenvectors 
+		for symetric matrices. Matrices can read and write themselves in %XML.
 		
 		\attention Row and column indices start at 0.
     */
 	class Matrix : protected vector<double> {
-		public:		
+	 public:		
 		//! Construct an empty matrix with name \c inName.
-		Matrix(const string& inName="") : mRows(0), mCols(0), mName(inName) {}
+		Matrix(const string& inName="") : mRows(0), mCols(0), mPrec(15), mName(inName) {}
 		
 		//! Construct a matrix of size \c inRows rows by \c inColumns columns, initialized with 0, and with name \c inName.
 		explicit Matrix(unsigned int inRows, unsigned int inCols, const string& inName="") 
-		: vector<double>(inRows*inCols, 0), mRows(inRows), mCols(inCols), mName(inName) {}
+		: vector<double>(inRows*inCols, 0), mRows(inRows), mCols(inCols), mPrec(15), mName(inName) {}
 		
 		//! Construct a matrix of size \c inRows rows by \c inColumns columns, initialized with value \c inValue, and with name \c inName.
 		explicit Matrix(unsigned int inRows, unsigned int inCols, double inValue, const string& inName="") 
-		: vector<double>(inRows*inCols, inValue), mRows(inRows), mCols(inCols), mName(inName) {}
+		: vector<double>(inRows*inCols, inValue), mRows(inRows), mCols(inCols), mPrec(15), mName(inName) {}
 		
 		//! Delete this matrix.
 		virtual ~Matrix() {mRows = mCols = 0;}
@@ -109,17 +114,17 @@ namespace PACC {
 		//! Add matrix \c inMatrix to this matrix, and assign result to this matrix.
 		inline Matrix& operator+=(const Matrix& inMatrix) {return add(*this, inMatrix);}
 		
-		//! Substract scalar \c inScalar from this matrix, and return new matrix.
-		inline Matrix operator-(double inScalar) const {Matrix lMatrix; return substract(lMatrix, inScalar);}
+		//! Subtract scalar \c inScalar from this matrix, and return new matrix.
+		inline Matrix operator-(double inScalar) const {Matrix lMatrix; return subtract(lMatrix, inScalar);}
 		
-		//! Substract scalar \c inScalar from this matrix, and assign result to this matrix.
-		inline Matrix& operator-=(double inScalar) {return substract(*this, inScalar);}
+		//! Subtract scalar \c inScalar from this matrix, and assign result to this matrix.
+		inline Matrix& operator-=(double inScalar) {return subtract(*this, inScalar);}
 		
-		//! Substract matrix \c inMatrix from this matrix, and return new matrix.
-		inline Matrix operator-(const Matrix& inMatrix) const {Matrix lMatrix; return substract(lMatrix, inMatrix);}
+		//! Subtract matrix \c inMatrix from this matrix, and return new matrix.
+		inline Matrix operator-(const Matrix& inMatrix) const {Matrix lMatrix; return subtract(lMatrix, inMatrix);}
 		
-		//! Substract matrix \c inMatrix from this matrix, and assign result to this matrix.
-		inline Matrix& operator-=(const Matrix& inMatrix) {return substract(*this, inMatrix);}
+		//! Subtract matrix \c inMatrix from this matrix, and assign result to this matrix.
+		inline Matrix& operator-=(const Matrix& inMatrix) {return subtract(*this, inMatrix);}
 		
 		//! Multiply scalar \c inScalar with this matrix, and return new matrix.
 		inline Matrix operator*(double inScalar) const {Matrix lMatrix; return multiply(lMatrix, inScalar);}
@@ -171,11 +176,11 @@ namespace PACC {
 		//! Multiply this matrix with matrix \c inMatrix and return result through matrix \c outMatrix.
 		Matrix& multiply(Matrix& outMatrix, const Matrix& inMatrix) const;
 		
-		//! Substract this matrix with scalar \c inScalar and return result through matrix \c outMatrix.
-		Matrix& substract(Matrix& outMatrix, double inScalar) const;
+		//! Subtract this matrix with scalar \c inScalar and return result through matrix \c outMatrix.
+		Matrix& subtract(Matrix& outMatrix, double inScalar) const;
 		
-		//! Substract this matrix with matrix \c inMatrix and return result through matrix \c outMatrix.
-		Matrix& substract(Matrix& outMatrix, const Matrix& inMatrix) const;
+		//! Subtract this matrix with matrix \c inMatrix and return result through matrix \c outMatrix.
+		Matrix& subtract(Matrix& outMatrix, const Matrix& inMatrix) const;
 		
 		//! Return the transpose of this matrix.
 		Matrix transpose(void) const;
@@ -201,16 +206,20 @@ namespace PACC {
 		//! Write this matrix into streamer \c outStream using tag name \c inTag.
 		void write(XML::Streamer& outStream, const string& inTag="Matrix") const;
 		
-		protected:
+		//! Set output write precision to \c inPrecision number of digits.
+		void setPrecision(unsigned int inPrecision) {mPrec = inPrecision;}
+		
+	 protected:
 		unsigned int mRows; //!< Number of rows.
 		unsigned int mCols; //!< Number of columns.
+		unsigned int mPrec; //!< Output precision.
 		string mName; //!< Name of matrix.
 		
 		//! Compute back substitution for the L-U decomposition.
 		void computeBackSubLU(const vector<unsigned int>& inIndexes, Matrix& ioMatrixB) const;
 		
 		//! Compute L-U decomposition.
-		void decomposeLU(Matrix& outDecompose, vector<unsigned int>& outIndexes, int& outD) const;
+		void decomposeLU(vector<unsigned int>& outIndexes, int& outD);
 		
 		//! Return sqrt(a^2 + b^2) without under/overflow (used internally by method tql2).
 		double hypot(double a, double b) const;
@@ -233,16 +242,16 @@ namespace PACC {
 		//! Throw runtime error with message \c inMessage using parse tree node \c inNode.
 		void throwError(const string& inMessage, const XML::Iterator& inNode) const;
 		
-		private:
-			// disabled methods
+	 private:
+		// disabled methods
 		Matrix& add(Vector&, double) const;
 		Matrix& add(Vector&, const Matrix&) const;
 		void computeEigens(Vector&, Vector&) const;
 		Matrix& extract(Vector&, unsigned int, unsigned int, unsigned int, unsigned int) const;
 		Matrix& extractRow(Vector&, unsigned int) const;
 		Matrix& invert(Vector&) const;
-		Matrix& substract(Vector&, double) const;
-		Matrix& substract(Vector&, const Matrix&) const;
+		Matrix& subtract(Vector&, double) const;
+		Matrix& subtract(Vector&, const Matrix&) const;
 		Matrix& multiply(Vector&, double) const;
 		Matrix& multiply(Vector&, const Matrix&) const;
 		Matrix& transpose(Vector&) const;

@@ -29,8 +29,8 @@
  * \file PACC/Socket/ConnectedUDP.cpp
  * \brief Class methods for the portable connected %UDP client.
  * \author Marc Parizeau, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.6 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2007/09/10 18:24:09 $
  */
 
 #include "Socket/ConnectedUDP.hpp"
@@ -44,9 +44,9 @@ This function waits for a datagram from the connected peer socket, or until time
 */
 void Socket::ConnectedUDP::receiveDatagram(std::string& outDatagram)
 {
-   outDatagram.resize((unsigned int) getSockOpt(eRecvBufSize));
-   unsigned int lRecv = receive((char*)outDatagram.data(), outDatagram.size());
-   outDatagram.resize(lRecv);
+	outDatagram.resize((unsigned int) getSockOpt(eRecvBufSize));
+	unsigned int lRecv = receive(&outDatagram[0], outDatagram.size());
+	outDatagram.resize(lRecv);
 }
 
 /*! \brief Send datagram message to connected (UDP) server.
@@ -56,5 +56,5 @@ This function sends datagram string \c inDatagram to the connected peer socket. 
 */
 void Socket::ConnectedUDP::sendDatagram(const string& inDatagram)
 {
-   send(inDatagram.data(), inDatagram.size());
+	send(inDatagram.data(), inDatagram.size());
 }

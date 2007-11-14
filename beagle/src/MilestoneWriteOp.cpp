@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.15.2.2 $
+ *  $Date: 2007/05/11 21:49:00 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -217,7 +217,7 @@ void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
 void MilestoneWriteOp::writeMilestone(Beagle::string inFilename, Context& ioContext)
 {
   Beagle_StackTraceBeginM();
-  string lFilenameBak = inFilename + "~";
+  std::string lFilenameBak = inFilename + "~";
   std::remove(lFilenameBak.c_str());
   std::rename(inFilename.c_str(), lFilenameBak.c_str());
 #ifdef BEAGLE_HAVE_LIBZ
@@ -227,21 +227,27 @@ void MilestoneWriteOp::writeMilestone(Beagle::string inFilename, Context& ioCont
 #else
   std::ostream* lOS = new std::ofstream(inFilename.c_str());
 #endif
-  PACC::XML::Streamer lStreamer(*lOS);
-  lStreamer.insertHeader();
-  lStreamer.openTag("Beagle");
-  lStreamer.insertAttribute("version", BEAGLE_VERSION);
-  lStreamer.insertAttribute("generation", uint2str(ioContext.getGeneration()));
-  lStreamer.insertAttribute("deme", uint2str(ioContext.getDemeIndex()));
-  lStreamer.insertComment("Created by MilestoneWriteOp operator");
-  lStreamer.insertComment("System: configuration of the system"); 
-  ioContext.getSystem().write(lStreamer);
-  lStreamer.insertComment("Evolver: configuration of the algorithm"); 
-  ioContext.getEvolver().write(lStreamer);
-  lStreamer.insertComment("Vivarium: evolved population");
-  ioContext.getVivarium().write(lStreamer);
-  lStreamer.closeTag();
-  *lOS << std::endl;
+  try {
+    PACC::XML::Streamer lStreamer(*lOS);
+    lStreamer.insertHeader();
+    lStreamer.openTag("Beagle");
+    lStreamer.insertAttribute("version", BEAGLE_VERSION);
+    lStreamer.insertAttribute("generation", uint2str(ioContext.getGeneration()));
+    lStreamer.insertAttribute("deme", uint2str(ioContext.getDemeIndex()));
+    lStreamer.insertComment("Created by MilestoneWriteOp operator");
+    lStreamer.insertComment("System: configuration of the system");
+    ioContext.getSystem().write(lStreamer);
+    lStreamer.insertComment("Evolver: configuration of the algorithm");
+    ioContext.getEvolver().write(lStreamer);
+    lStreamer.insertComment("Vivarium: evolved population");
+    ioContext.getVivarium().write(lStreamer);
+    lStreamer.closeTag();
+    *lOS << std::endl;
+  }
+  catch (...) {
+    delete lOS;
+    throw;
+  }
   delete lOS;
   lOS = NULL;
   Beagle_StackTraceEndM("void MilestoneWriteOp::writeMilestone(string inFilename, Context& ioContext)");

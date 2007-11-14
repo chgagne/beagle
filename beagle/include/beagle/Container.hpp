@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Container class for implementing the Bag data type.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.7.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 /*!
@@ -194,7 +194,7 @@ public:
   inline const Object::Handle& operator[](unsigned int inN) const
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,size()-1);
     return std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN);
     Beagle_StackTraceEndM("const Object::Handle& Container::operator[](size_type inN) const");
   }
@@ -207,7 +207,7 @@ public:
   inline Object::Handle& operator[](unsigned int inN)
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,size()-1);
     return std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN);
     Beagle_StackTraceEndM("Object::Handle& Container::operator[](size_type inN)");
   }

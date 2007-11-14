@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,8 +28,8 @@
  *  \file   beagle/GP/src/ValidateOp.cpp
  *  \brief  Implementation of the type GP::ValidateOp.
  *  \author Matthew Walker
- *  $Revision: 1.4 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.4.2.1 $
+ *  $Date: 2007/05/09 01:51:07 $
  */
  
 #include "beagle/GP/ValidateOp.hpp"

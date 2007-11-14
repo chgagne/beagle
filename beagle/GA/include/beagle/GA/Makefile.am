@@ -1,6 +1,7 @@
 beagleGAdir = $(includedir)/beagle/GA
 beagleGA_HEADERS = \
 BitString.hpp \
+CMAHolder.hpp \
 CrossoverBlendESVecOp.hpp \
 CrossoverBlendFltVecOp.hpp \
 CrossoverIndicesIntVecOp.hpp \
@@ -27,6 +28,7 @@ EvolverFloatVector.hpp \
 EvolverIntegerVector.hpp \
 FloatVector.hpp \
 InitBitStrOp.hpp \
+InitCMAFltVecOp.hpp \
 InitESVecOp.hpp \
 InitFltVecOp.hpp \
 InitIndicesIntVecOp.hpp \
@@ -38,4 +40,5 @@ MutationFlipBitStrOp.hpp \
 MutationGaussianFltVecOp.hpp \
 MutationShuffleIntVecOp.hpp \
 MutationUniformIntVecOp.hpp \
-MuWCommaLambdaCMAFltVecOp.hpp
+MuWCommaLambdaCMAFltVecOp.hpp \
+TermCMAOp.hpp

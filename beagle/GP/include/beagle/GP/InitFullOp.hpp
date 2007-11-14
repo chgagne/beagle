@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.11.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #ifndef Beagle_GP_InitFullOp_hpp
@@ -74,12 +74,12 @@ public:
   typedef ContainerT<InitFullOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitFullOp(string inReproProbaName="ec.repro.prob",
-                      string inName="GP-InitFullOp");
+  explicit InitFullOp(std::string inReproProbaName="ec.repro.prob",
+                      std::string inName="GP-InitFullOp");
   virtual ~InitFullOp() { }
 
-  virtual unsigned int initTree(GP::Tree &outTree, 
-                                unsigned int inMinDepth, 
+  virtual unsigned int initTree(GP::Tree &outTree,
+                                unsigned int inMinDepth,
                                 unsigned int inMaxDepth,
                                 GP::Context &ioContext) const;
 

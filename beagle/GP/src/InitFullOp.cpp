@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.20.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GP::InitFullOp::InitFullOp(Beagle::string inReproProbaName, Beagle::string inName) :
+GP::InitFullOp::InitFullOp(std::string inReproProbaName, std::string inName) :
   Beagle::GP::InitializationOp(inReproProbaName, inName)
 { }
 
@@ -68,7 +68,7 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree& ioTree,
   if(inSubTreeDepth == 1) {
     lPrimit = lPrimitSet.select(GP::Primitive::eTerminal, ioContext);
     if(!lPrimit) {
-      string lMessage = "There is no leaf (primitive without argument) in the ";
+      std::string lMessage = "There is no leaf (primitive without argument) in the ";
       lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
@@ -78,7 +78,7 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree& ioTree,
   else {
     lPrimit = lPrimitSet.select(GP::Primitive::eBranch, ioContext);
     if(!lPrimit) {
-      string lMessage = "There is no branch (primitive with arguments) in the ";
+      std::string lMessage = "There is no branch (primitive with arguments) in the ";
       lMessage += uint2ordinal(ioTree.getPrimitiveSetIndex()+1);
       lMessage += " primitive set!";
       throw Beagle_RunTimeExceptionM(lMessage);
@@ -112,20 +112,18 @@ unsigned int GP::InitFullOp::initTree(GP::Tree& outTree,
   Beagle_StackTraceBeginM();
   Beagle_AssertM(inMaxDepth >= inMinDepth);
   Beagle_AssertM(inMinDepth > 0);
-  const unsigned int lDepth = 
+  const unsigned int lDepth =
     ioContext.getSystem().getRandomizer().rollInteger(inMinDepth, inMaxDepth);
 
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GP::InitFullOp",
-    string("Using the \'full\' method (with depth ")+
-    uint2str(lDepth)+string(") to initialize the ")+
-    uint2ordinal(ioContext.getGenotypeIndex()+1)+string(" tree.")
+    std::string("Using the \'full\' method (with depth ")+
+    uint2str(lDepth)+std::string(") to initialize the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+std::string(" tree.")
   );
 
   Beagle_AssertM(lDepth>0);
-  outTree.resize(0);
-  ioContext.emptyCallStack();
   return initSubTreeFull(outTree, lDepth, ioContext);
   Beagle_StackTraceEndM("unsigned int GP::InitFullOp::initTree(GP::Tree& outTree, unsigned int inMinDepth, unsigned int inMaxDepth, GP::Context &ioContext) const");
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.11.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,41 +46,38 @@ using namespace Beagle;
  *  \param inMutationPbName Mutation shrink probability.
  *  \param inName Name of the operator.
  */
-GP::MutationShrinkOp::MutationShrinkOp(Beagle::string inMutationPbName,
-                                       Beagle::string inName) :
+GP::MutationShrinkOp::MutationShrinkOp(std::string inMutationPbName,
+                                       std::string inName) :
   Beagle::MutationOp(inMutationPbName, inName)
 { }
 
 
 /*!
- *  \brief Initialize the GP shrink mutation operator.
+ *  \brief Register the parameters of the GP shrink mutation operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::MutationShrinkOp::initialize(Beagle::System& ioSystem)
 {
   Beagle_StackTraceBeginM();
-  Beagle::MutationOp::initialize(ioSystem);
-  if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
-    ioSystem.getRegister().deleteEntry(mMutationPbName);
-  }
-
   if(ioSystem.getRegister().isRegistered(mMutationPbName)) {
     mMutationProba = castHandleT<Float>(ioSystem.getRegister()[mMutationPbName]);
   } else {
-    mMutationProba = new Float(float(0.05));
-    string lLongDescrip = "Shrink mutation probability for an individual. ";
-    lLongDescrip += "Shrink mutation consists in replacing a branch (a node with one ";
-    lLongDescrip += "or more arguments) with one of his child node. This erases ";
-    lLongDescrip += "the chosen node and the other child nodes.";
-    Register::Description lProbaDescription(
+    mMutationProba = new Float(2);
+    std::ostringstream lOSS;
+    lOSS << "Shrink mutation probability for an individual. ";
+    lOSS << "Shrink mutation consists in replacing a branch (a node with one ";
+    lOSS << "or more arguments) with one of his child node. This erases ";
+    lOSS << "the chosen node and the other child nodes.";
+    Register::Description lDescription(
       "Individual shrink mutation prob.",
       "Float",
       "0.05",
-      lLongDescrip
+      lOSS.str()
     );
-    ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lProbaDescription);
+    ioSystem.getRegister().addEntry(mMutationPbName, mMutationProba, lDescription);
   }
-  Beagle_StackTraceEndM("void GP::MutationShrinkOp::initialize(Beagle::System& ioSystem)");
+  Beagle::MutationOp::initialize(ioSystem);
+  Beagle_StackTraceEndM("void GP::MutationShrinkOp::registerParams(Beagle::System&)");
 }
 
 
@@ -99,7 +96,7 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationShrinkOp",
-    string("Individual before GP shrink mutation: ")+
+    std::string("Individual before GP shrink mutation: ")+
     lIndividual.serialize()
   );
 
@@ -107,7 +104,7 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
   Beagle_LogDetailedM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationShrinkOp",
-    string("Applying shrink mutation to ")+uint2ordinal(lChosenTree+1)+string(" tree")
+    std::string("Applying shrink mutation to ")+uint2ordinal(lChosenTree+1)+std::string(" tree")
   );
 
   GP::Tree::Handle lActualTree = lIndividual[lChosenTree];
@@ -115,7 +112,7 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
     Beagle_LogDebugM(
       ioContext.getSystem().getLogger(),
       "mutation", "Beagle::GP::MutationShrinkOp",
-      string("Shrink mutation failed because the chosen tree has a size less than two (hence it doesn't have any primitives with arguments).")
+      std::string("Shrink mutation failed because the chosen tree has a size less than two (hence it doesn't have any primitives with arguments).")
     );
     return false;
   }
@@ -158,11 +155,11 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationShrinkOp",
-    string("Replacing the ")+uint2ordinal(lChosenNode+1)+
-    string(" node of the ")+uint2ordinal(lChosenTree+1)+
-    string(" tree with its ")+uint2ordinal(lChosenArg+1)+
-    string(" argument, that is the ")+
-    uint2ordinal(lChosenArgIndex+1)+string(" node")
+    std::string("Replacing the ")+uint2ordinal(lChosenNode+1)+
+    std::string(" node of the ")+uint2ordinal(lChosenTree+1)+
+    std::string(" tree with its ")+uint2ordinal(lChosenArg+1)+
+    std::string(" argument, that is the ")+
+    uint2ordinal(lChosenArgIndex+1)+std::string(" node")
   );
 
   lContext.setGenotypeHandle(lOldTreeHandle);
@@ -171,7 +168,7 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
   Beagle_LogDebugM(
     ioContext.getSystem().getLogger(),
     "mutation", "Beagle::GP::MutationShrinkOp",
-    string("Individual after GP shrink mutation: ")+
+    std::string("Individual after GP shrink mutation: ")+
     ioIndividual.serialize()
   );
 

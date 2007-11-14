@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of GP::Invoker.
  *  \author Christian Gagne
  *  \author Matthew Walker
- *  $Revision: 1.9 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.9.2.2 $
+ *  $Date: 2007/05/11 20:04:32 $
  */
 
 #include "beagle/GP.hpp"
@@ -175,20 +175,25 @@ void GP::Invoker::execute(GP::Datum& outResult, GP::Context& ioContext)
   Beagle_StackTraceBeginM();
   GP::Tree::Handle lTree = getInvokedTree(ioContext);
   Beagle_AssertM(lTree->getNumberArguments() == getNumberArguments());
-  GP::Argument::Handle lArg =
-    castHandleT<GP::Argument>(lTree->getPrimitiveSet(ioContext).getPrimitiveByName(mArgsName));
-  if(lArg==NULL) {
-    string lMessage = "The argument named \"";
-    lMessage += mArgsName;
-    lMessage += " associated to the invoker named \"";
-    lMessage += getName();
-    lMessage += "\" does not refer to a valid primitive in the set";
-    lMessage += " of the tree associated to the invoker.";
-    throw Beagle_RunTimeExceptionM(lMessage);
+  if(getNumberArguments() == 0) {
+    invoke(outResult, lTree, ioContext);
   }
-  lArg->pushExecutionContext(getNumberArguments(), ioContext);
-  invoke(outResult, lTree, ioContext);
-  lArg->popExecutionContext();
+  else {
+    GP::Argument::Handle lArg =
+      castHandleT<GP::Argument>(lTree->getPrimitiveSet(ioContext).getPrimitiveByName(mArgsName));
+    if(lArg==NULL) {
+      std::string lMessage = "The argument named \"";
+      lMessage += mArgsName;
+      lMessage += " associated to the invoker named \"";
+      lMessage += getName();
+      lMessage += "\" does not refer to a valid primitive in the set";
+      lMessage += " of the tree associated to the invoker.";
+      throw Beagle_RunTimeExceptionM(lMessage);
+    }
+    lArg->pushExecutionContext(getNumberArguments(), ioContext);
+    invoke(outResult, lTree, ioContext);
+    lArg->popExecutionContext();
+  }
   Beagle_StackTraceEndM("void GP::Invoker::execute(GP::Datum& outResult, GP::Context& ioContext)");
 }
 

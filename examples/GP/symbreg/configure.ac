@@ -1,8 +1,8 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT([GP symbolic regression example],[3.0.0],[cgagne@gmail.com],[symbreg])
+AC_INIT([GP symbolic regression example], 3.0.2,[cgagne@gmail.com],[symbreg])
 AC_CONFIG_SRCDIR([symbreg/SymbRegEvalOp.cpp])
 AC_CONFIG_AUX_DIR([config])
-AC_REVISION([$Revision: 1.4 $])
+AC_REVISION([$Revision: 1.4.2.1 $])
 AM_INIT_AUTOMAKE
 AM_CONFIG_HEADER([symbreg/config.hpp:symbreg/config.hpp.in])
 

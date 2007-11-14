@@ -2,7 +2,7 @@
 
 Open BEAGLE
 
-Copyright (C) 1999-2005
+Copyright (C) 1999-2007
 by  Christian Gagne <cgagne@gmail.com>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
 
@@ -25,7 +25,8 @@ COMPILATION STATUS
 |-----------------------------------------------------------------------------|
 | Compiler    | State  | Comments                                             |
 |-------------|--------|------------------------------------------------------|
-| gcc 3.x     |   OK   | Follow the installation instruction for Unix.        |
+| gcc 4.x     |        | Follow the installation instruction for Unix.        |                                                     |
+| gcc 3.x     |   OK   |                                                      |
 | gcc 2.96    |        |                                                      |
 |-------------|--------|------------------------------------------------------|
 | gcc 2.95    |   OK   | Need the addition of file sstream.                   |
@@ -82,16 +83,24 @@ giving the option '--prefix=PATH' to the 'configure' script.
      Disable the build of the static framework libraries.
 
 '--enable-optimization'
-     Enable the 'optimization' mode by setting the optimization flags
-     of the compiler and disabling of some useful, but not essential,
-     debugging statements. Use this flag to compile a version of the
-     framework libraries that are linked with EC applications that are
-     fully debugged.
+     Enable the 'optimization' mode by disabling of some useful, but
+     not essential, debugging statements. Use this flag to compile a
+     version of the framework libraries that are linked with EC applications
+     that are fully debugged.
 
 '--enable-full-debug'
      Enable the 'full debug' mode of the code by enabling some validation and
      logging statements. Use this flag to compile a version of the framework
      for special debugging requirements.
+
+'--disable-fast-compilation'
+     Disable the 'fast compilation' mode of the code, which proceeds by compiling
+     one big file include other source files necessary to compile a library. This
+     mode may need to be disabled in some specific circumtances.
+
+'--enable-tests'
+     Enable the compilation of various testing programs found under the 'tests'
+     directory.
 
 
 INSTRUCTIONS TO BUILD THE DISTRIBUTION ON MS VISUAL C++ .NET 2003

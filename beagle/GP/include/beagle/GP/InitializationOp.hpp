@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -66,8 +66,8 @@ public:
   typedef ContainerT<InitializationOp,InitializationOp::Bag>
           Bag;
 
-  explicit InitializationOp(string inReproProbaName="ec.repro.prob",
-                            string inName="GP-InitializationOp");
+  explicit InitializationOp(std::string inReproProbaName="ec.repro.prob",
+                            std::string inName="GP-InitializationOp");
   virtual ~InitializationOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);
@@ -79,9 +79,9 @@ public:
    *  \param inMinDepth Minimum depth to make tree.
    *  \param inMaxDepth Maximum depth to make tree.
    *  \param ioContext Evolution context.
-   *  \return The size of the initilaized tree.
+   *  \return The size of the initialized tree.
    */
-  virtual unsigned int initTree(GP::Tree& outTree, 
+  virtual unsigned int initTree(GP::Tree& outTree,
                                 unsigned int inMinDepth,
                                 unsigned int inMaxDepth,
                                 GP::Context &ioContext) const =0;

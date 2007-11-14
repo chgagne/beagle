@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GA::MutationESVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2005/10/04 16:25:09 $
+ *  $Revision: 1.13.2.2 $
+ *  $Date: 2007/05/11 19:18:44 $
  */
 
 #include "beagle/GA.hpp"
@@ -116,7 +116,7 @@ void GA::MutationESVecOp::initialize(System& ioSystem)
   if(ioSystem.getRegister().isRegistered("es.value.min")) {
     mMinValue = castHandleT<DoubleArray>(ioSystem.getRegister()["es.value.min"]);
   } else {
-    mMinValue = new DoubleArray(1,DBL_MIN);
+    mMinValue = new DoubleArray(1,-DBL_MAX);
     std::ostringstream lOSS;
     lOSS << "ES vector minimum values. This can be a scalar, which limit the values for all ES, ";
     lOSS << "or a vector which limit the values individually. If the minimum value vector size is ";
@@ -125,7 +125,7 @@ void GA::MutationESVecOp::initialize(System& ioSystem)
     Register::Description lDescription(
       "Minimum ES vector values",
       "DoubleArray",
-      dbl2str(DBL_MIN),
+      dbl2str(-DBL_MAX),
       lOSS.str().c_str()
     );
     ioSystem.getRegister().addEntry("es.value.min", mMinValue, lDescription);

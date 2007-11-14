@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::MutationStandardConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.8.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #ifndef Beagle_GP_MutationStandardConstrainedOp_hpp
@@ -77,9 +77,9 @@ public:
 
   explicit MutationStandardConstrainedOp(GP::InitializationOp::Handle inInitOp=
                                            new Beagle::GP::InitGrowConstrainedOp,
-                                         string inMutationPbName="gp.mutstd.indpb",
-                                         string inMaxRegenDepthName="gp.mutstd.maxdepth",
-                                         string inName="GP-MutationStandardConstrainedOp");
+                                         std::string inMutationPbName="gp.mutstd.indpb",
+                                         std::string inMaxRegenDepthName="gp.mutstd.maxdepth",
+                                         std::string inName="GP-MutationStandardConstrainedOp");
   virtual ~MutationStandardConstrainedOp() { }
 
   virtual void initialize(Beagle::System& ioSystem);

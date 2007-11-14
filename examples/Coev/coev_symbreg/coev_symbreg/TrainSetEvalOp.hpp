@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Declaration of the class TrainSetEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.8 $
- *  $Date: 2005/10/04 09:32:53 $
+ *  $Revision: 1.8.2.1 $
+ *  $Date: 2007/05/09 01:51:22 $
  */
 
 #ifndef TrainSetEvalOp_hpp

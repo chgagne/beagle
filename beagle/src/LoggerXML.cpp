@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Implementation of class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.16.2.2 $
+ *  $Date: 2007/09/10 18:24:12 $
  */
 
 #include "beagle/Beagle.hpp"
@@ -56,7 +56,8 @@ LoggerXML::LoggerXML() :
 /*!
  *  \brief Copy construct a LoggerXML is undefined.
  */
-LoggerXML::LoggerXML(const LoggerXML& inLoggerXML)
+LoggerXML::LoggerXML(const LoggerXML& inLoggerXML) :
+  Logger()
 {
   Beagle_StackTraceBeginM();
   throw Beagle_UndefinedMethodInternalExceptionM("LoggerXML(const LoggerXML&)", "LoggerXML", getName());

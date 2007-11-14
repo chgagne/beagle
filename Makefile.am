@@ -507,6 +507,8 @@ m4/ax_prefix_config_h.m4 \
 m4/check_zlib.m4 \
 m4/ob_cxx_have_isinfinite.m4 \
 m4/ob_cxx_long_long.m4 \
+m4/ob_have_hash_map.m4 \
+m4/ob_have_hash_set.m4 \
 MSVCPP/beagle.sln \
 MSVCPP/beagle.suo \
 MSVCPP/beagle/beagle.vcproj \

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the type GP::Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.9.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 #ifndef Beagle_GP_Context_hpp
@@ -91,7 +91,7 @@ public:
   inline unsigned int operator[](unsigned int inN) const
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,mCallStack.size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,mCallStack.size()-1);
     return mCallStack[inN];
     Beagle_StackTraceEndM("unsigned int GP::Context::operator[](unsigned int inN) const");
   }
@@ -180,7 +180,7 @@ public:
   inline unsigned int getCallStackElement(unsigned int inN) const
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,mCallStack.size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,mCallStack.size()-1);
     return mCallStack[inN];
     Beagle_StackTraceEndM("unsigned int GP::Context::getCallStackElement(unsigned int inN) const");
   }

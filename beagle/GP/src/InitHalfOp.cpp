@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitHalfOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.14.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register. 
  *  \param inName Name of the operator.
  */
-GP::InitHalfOp::InitHalfOp(Beagle::string inReproProbaName, Beagle::string inName) :
+GP::InitHalfOp::InitHalfOp(std::string inReproProbaName, std::string inName) :
   Beagle::GP::InitializationOp(inReproProbaName, inName),
   mInitFullOp(inReproProbaName),
   mInitGrowOp(inReproProbaName)
@@ -53,7 +53,7 @@ GP::InitHalfOp::InitHalfOp(Beagle::string inReproProbaName, Beagle::string inNam
 
 
 /*!
- *  \brief Initialize the GP "half-and-half" intialization operator.
+ *  \brief Register the parameters of the GP "half-and-half" intialization operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::InitHalfOp::initialize(Beagle::System& ioSystem)
@@ -62,7 +62,7 @@ void GP::InitHalfOp::initialize(Beagle::System& ioSystem)
   Beagle::GP::InitializationOp::initialize(ioSystem);
   mInitFullOp.initialize(ioSystem);
   mInitGrowOp.initialize(ioSystem);
-  Beagle_StackTraceEndM("void GP::InitHalfOp::initialize(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::InitHalfOp::registerParams(Beagle::System&)");
 }
 
 

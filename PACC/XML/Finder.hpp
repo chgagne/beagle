@@ -29,8 +29,8 @@
 * \file PACC/XML/Finder.hpp
  * \brief Class definition for the %XML tag finder.
  * \author Marc Parizeau, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.6 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2007/09/10 18:24:10 $
  */
 
 #ifndef PACC_XML_Finder_hpp_
@@ -67,7 +67,7 @@ namespace PACC {
 		//! .
 		//! There can be no spaces in a search path.
 		class Finder : private Iterator {
-			public:   
+		 public:
 			//! Construct a finder for the sub-tree rooted on \c inRoot.
 			Finder(const Iterator& inRoot) : Iterator(inRoot) {}
 			
@@ -90,7 +90,7 @@ namespace PACC {
 		//!	
 		//! This class is for finding markup tags in a document sub-tree using const iterators (see class Finder for more details).
 		class ConstFinder : private ConstIterator {
-			public:   
+		 public:
 			//! Construct a const finder for the sub-tree rooted on \c inRoot.
 			ConstFinder(const ConstIterator& inRoot) : ConstIterator(inRoot) {}
 			

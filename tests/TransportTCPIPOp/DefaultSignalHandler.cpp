@@ -2,15 +2,22 @@
 
 DefaultSignalHandler::DefaultSignalHandler() 
 {
-  setAsHandler( eSigInt);
-  setAsHandler( eSigTerm);
+  setCustomAction(eSigInt);
+  setCustomAction(eSigTerm);
 }
 
 DefaultSignalHandler::~DefaultSignalHandler() 
 {}
 
 void 
-DefaultSignalHandler::handleSignal(int inSignalNumber)
+DefaultSignalHandler::main(SignalType inSignalNumber)
 {
-  throw "This is the default signal handler cleaning things up.";
+  switch(inSignalNumber) {
+    case eSigInt:
+    case eSigTerm:
+      throw "This is the default signal handler cleaning things up.";
+      break;
+    default:
+      break;
+  }
 }

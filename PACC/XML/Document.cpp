@@ -29,8 +29,8 @@
  * \file PACC/XML/Document.cpp
  * \brief Class methods for the %XML document.
  * \author Marc Parizeau, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.7 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.7.2.2 $
+ * $Date: 2007/09/10 18:24:10 $
  */
 
 #include "XML/Document.hpp"
@@ -220,7 +220,7 @@ void XML::Document::parse(const string& inFileName)
 {
 	// open file
 	ifstream lStream(inFileName.c_str());
-	if(!lStream.good()) throw runtime_error(string("<Document::parse> unable to open file ")+inFileName);
+	if(!lStream.good()) throw runtime_error(string("Document::parse() unable to open file ")+inFileName);
 	// parse file content
 	parse(lStream, inFileName);
 }
@@ -234,7 +234,7 @@ void XML::Document::parse(istream& inStream, const string& inName)
 	eraseRoots();
 	Node* lNode = 0;
 	// parse all elements
-	while(lNode = Node::parse(lTokenizer, mNoParseTags)) insertAsLastChild(lNode);
+	while((lNode=Node::parse(lTokenizer, mNoParseTags)) != NULL) insertAsLastChild(lNode);
 	if(lTokenizer.peekNextChar() != -1) {
 		// stream contains bad markup
 		lTokenizer.setDelimiters("", "\n\r");
@@ -263,6 +263,9 @@ void XML::Document::serialize(ostream& outStream, int inWidth, bool inIndentAttr
 }
 
 /*!
+The content of noparse markups will not be parsed, but simply read as a string. Noparse tags are useful for not wasting time parsing markup that is uninteresting for a given application. It is a compromise between the DOM and SAX models of XML parsers.
+ 
+ \attention The node type for noparse markup is NodeType::eNoParse. Such a node is similar to NodeType::eString, but may embed some unparsed markup.
 */
 void XML::Document::setNoParse(const string& inTag)
 {

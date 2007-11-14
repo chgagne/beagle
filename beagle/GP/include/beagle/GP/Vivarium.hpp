@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GP::Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2005/09/30 15:04:53 $
+ *  $Revision: 1.7.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 /*!
@@ -91,7 +91,7 @@ public:
   inline const GP::Deme::Handle& operator[](unsigned int inN) const
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,size()-1);
     return castHandleT<GP::Deme>( std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN) );
     Beagle_StackTraceEndM("const GP::Deme::Handle& GP::Vivarium::operator[](unsigned int inN) const");
   }
@@ -104,7 +104,7 @@ public:
   inline GP::Deme::Handle& operator[](unsigned int inN)
   {
     Beagle_StackTraceBeginM();
-    Beagle_BoundCheckAssertM(inN,0,size()-1);
+    Beagle_UpperBoundCheckAssertM(inN,size()-1);
     return castHandleT<GP::Deme>( std::vector< Pointer,BEAGLE_STLALLOCATOR<Pointer> >::operator[](inN) );
     Beagle_StackTraceEndM("GP::Deme::Handle& GP::Vivarium::operator[](unsigned int inN)");
   }

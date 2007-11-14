@@ -36,7 +36,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle-Coev.lib beagle-GP.lib beagle-GA.lib beagle.lib pacc-threading.lib pacc-math.lib pacc-xml.lib pacc-util.lib"
+				AdditionalDependencies="beagle-Coev.lib beagle-GP.lib beagle-GA.lib beagle.lib pacc-threading.lib pacc-math.lib pacc-xml.lib pacc-util.lib ws2_32.lib"
 				OutputFile="..\..\ipd\ipd.exe"
 				LinkIncremental="2"
 				AdditionalLibraryDirectories="&quot;..\..\..\..\..\MSVCPP\pacc-util\Debug&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-xml\Debug&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-math\Debug&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-threading\Debug&quot;;..\..\..\..\..\MSVCPP\beagle\Debug;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Debug&quot;;&quot;..\..\..\..\..\MSVCPP\beagle-GP\Debug&quot;;&quot;..\..\..\..\..\MSVCPP\beagle-Coev\Debug&quot;"
@@ -91,7 +91,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="beagle-Coev.lib beagle-GP.lib beagle-GA.lib beagle.lib pacc-threading.lib pacc-math.lib pacc-xml.lib pacc-util.lib"
+				AdditionalDependencies="beagle-Coev.lib beagle-GP.lib beagle-GA.lib beagle.lib pacc-threading.lib pacc-math.lib pacc-xml.lib pacc-util.lib ws2_32.lib"
 				OutputFile="..\..\ipd\ipd.exe"
 				LinkIncremental="1"
 				AdditionalLibraryDirectories="&quot;..\..\..\..\..\MSVCPP\pacc-util\Release&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-xml\Release&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-math\Release&quot;;&quot;..\..\..\..\..\MSVCPP\pacc-threading\Release&quot;;..\..\..\..\..\MSVCPP\beagle\Release;&quot;..\..\..\..\..\MSVCPP\beagle-GA\Release&quot;;&quot;..\..\..\..\..\MSVCPP\beagle-GP\Release&quot;;&quot;..\..\..\..\..\MSVCPP\beagle-Coev\Release&quot;"

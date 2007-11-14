@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,27 +29,26 @@
  *  \brief  Definition of the type ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2005/10/04 09:32:55 $
+ *  $Revision: 1.9.2.2 $
+ *  $Date: 2007/05/11 20:04:33 $
  */
 
 /*!
  *  \defgroup Parity Even-6 Parity Example
- *  \brief Even 6-parity (parity): A GP example working on booleans with Open BEAGLE.
+ *  \brief Even-6 parity (parity): A GP example using ADFs with Open BEAGLE.
  *
  *  \par Objective
- *  Find a program that produces the value of the Boolean even 6-parity given
+ *  Find a program that produces the value of the Boolean parity problem given
  *  six independent Boolean inputs.
  *
  *  \par Terminal set
  *  - IN0, IN1, IN2, IN3, IN4, and IN5, the inputs of the function.
- *  - 0 and 1, two Boolean constants.
  *
  *  \par Function set
  *  - AND
  *  - OR
- *  - NOT
- *  - XOR    (to make the problem harder, don't use this one)
+ *  - NAND
+ *  - NOR
  *
  *  \par Automatically defined functions
  *  Two ADFs used, each with two arguments inputs.
@@ -77,10 +76,13 @@
 #include <string>
 #include <vector>
 
+#define ParitySizeM  64
+#define ParityFanInM 6
+
 
 /*!
  *  \class ParityEvalOp ParityEvalOp.hpp "ParityEvalOp.hpp"
- *  \brief The individual evaluation class operator for the parity-6 problem.
+ *  \brief The individual evaluation class operator for the even-6 parity problem.
  *  \ingroup Parity
  */
 class ParityEvalOp : public Beagle::GP::EvaluationOp {
@@ -99,7 +101,7 @@ public:
 
   explicit ParityEvalOp();
 
-  virtual void initialize(Beagle::System& ioSystem);
+  virtual void postInit(Beagle::System& ioSystem);
   virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
                                            Beagle::GP::Context& ioContext);
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -26,11 +26,11 @@
 
 /*!
  *  \file   ParityMain.cpp
- *  \brief  Implementation of the main routine for the parity-6 problem.
+ *  \brief  Implementation of the main routine for the even-6 parity problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2005/08/25 11:51:13 $
+ *  $Revision: 1.8.2.2 $
+ *  $Date: 2007/05/11 20:04:33 $
  */
 
 #include "beagle/GP.hpp"
@@ -59,16 +59,11 @@ int main(int argc, char *argv[]) {
     GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
     lSet->insert(new GP::And);
     lSet->insert(new GP::Or);
-    lSet->insert(new GP::Xor);
-    lSet->insert(new GP::Not);
-    lSet->insert(new GP::TokenT<Bool>("IN0"));
-    lSet->insert(new GP::TokenT<Bool>("IN1"));
-    lSet->insert(new GP::TokenT<Bool>("IN2"));
-    lSet->insert(new GP::TokenT<Bool>("IN3"));
-    lSet->insert(new GP::TokenT<Bool>("IN4"));
-    lSet->insert(new GP::TokenT<Bool>("IN5"));
-    lSet->insert(new GP::TokenT<Bool>("0", Bool(false)));
-    lSet->insert(new GP::TokenT<Bool>("1", Bool(true)));
+    lSet->insert(new GP::Nand);
+    lSet->insert(new GP::Nor);
+    for (unsigned int i=0; i<ParityFanInM; i++) {
+      lSet->insert(new GP::TokenT<Bool>(std::string("IN")+uint2str(i)));
+    }
     // 2: Build a system.
     GP::System::Handle lSystem = new GP::System(lSet);
     // 3: Build operators.

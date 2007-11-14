@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of class AssertException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2005/10/04 09:32:52 $
+ *  $Revision: 1.8.2.2 $
+ *  $Date: 2007/09/10 18:24:11 $
  */
 
 #ifndef Beagle_AssertException_hpp
@@ -99,6 +99,28 @@
   }
 #else  // BEAGLE_NDEBUG
 #define Beagle_BoundCheckAssertM(VALUE,MIN,MAX)
+#endif // BEAGLE_NDEBUG
+
+
+/*!
+ *  \def   Beagle_UpperBoundCheckAssertM
+ *  \brief Assert the upper bound of an index value.
+ *  \param INDEX Index value to test.
+ *  \param UPBOUND Upper bound.
+ *  \throw Beagle::AssertException If the value is out of bound.
+ *  \ingroup Except
+ */
+#ifndef BEAGLE_NDEBUG
+#define Beagle_UpperBoundCheckAssertM(INDEX,UPBOUND) \
+  if( (INDEX) > (UPBOUND) ) { \
+    std::ostringstream lOSS; \
+    lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
+    throw Beagle::AssertException( \
+      lOSS.str(), \
+     __FILE__,__LINE__); \
+  }
+#else  // BEAGLE_NDEBUG
+#define Beagle_UpperBoundCheckAssertM(INDEX,UPBOUND)
 #endif // BEAGLE_NDEBUG
 
 

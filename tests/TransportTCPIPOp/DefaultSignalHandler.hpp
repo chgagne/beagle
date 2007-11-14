@@ -10,7 +10,7 @@ public:
   DefaultSignalHandler();
   virtual ~DefaultSignalHandler();
 
-  virtual void handleSignal(int inSignalNumber);
+  virtual void main(SignalType inSignalNumber);
 
 };
 

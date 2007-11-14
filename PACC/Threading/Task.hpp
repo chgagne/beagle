@@ -29,8 +29,8 @@
  * \file PACC/Threading/Task.hpp
  * \brief Class definition for the abstract task of the portable thread pool.
  * \author Marc Parizeau, Laboratoire de vision et syst&egrave;mes num&eacute;riques, Universit&eacute; Laval
- * $Revision: 1.5 $
- * $Date: 2005/10/05 13:38:27 $
+ * $Revision: 1.5.2.1 $
+ * $Date: 2007/09/10 18:24:10 $
  */
 
 #ifndef PACC_Threading_Task_hpp_

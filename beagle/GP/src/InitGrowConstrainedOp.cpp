@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Source code of class GP::InitGrowConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2005/10/04 16:25:10 $
+ *  $Revision: 1.17.2.2 $
+ *  $Date: 2007/05/11 21:32:36 $
  */
 
 #include "beagle/GP.hpp"
@@ -46,11 +46,11 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a constrained GP tree "grow" intialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register. 
+ *  \param inReproProbaName Reproduction probability parameter name used in register.
  *  \param inName Name of the operator.
  */
-GP::InitGrowConstrainedOp::InitGrowConstrainedOp(Beagle::string inReproProbaName,
-                                                 Beagle::string inName) :
+GP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
+                                                 std::string inName) :
   InitGrowOp(inReproProbaName, inName),
   mNumberAttempts(NULL)
 { }
@@ -82,7 +82,7 @@ unsigned int GP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree& ioT
     else {
       const unsigned int lParentIndex = ioContext.getCallStackTop();
       unsigned int lArgsIndexChild = 0;
-      for(unsigned int lChildIndex=(lParentIndex+1); 
+      for(unsigned int lChildIndex=(lParentIndex+1);
           lChildIndex!=lNodeIndex; lChildIndex += ioTree[lChildIndex].mSubTreeSize) {
         Beagle_AssertM(lChildIndex <= ioTree.size());
         ++lArgsIndexChild;
@@ -168,14 +168,13 @@ unsigned int GP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree& ioT
 
 
 /*!
- *  \brief Initialize the constrained GP tree "grow" intialization operator.
+ *  \brief Register the parameters of the constrained GP tree "grow" intialization operator.
  *  \param ioSystem System of the evolution.
  */
 void GP::InitGrowConstrainedOp::initialize(Beagle::System& ioSystem)
 {
   Beagle_StackTraceBeginM();
   InitGrowOp::initialize(ioSystem);
-
   if(ioSystem.getRegister().isRegistered("gp.try")) {
     mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister()["gp.try"]);
   } else {
@@ -191,7 +190,7 @@ void GP::InitGrowConstrainedOp::initialize(Beagle::System& ioSystem)
     );
     ioSystem.getRegister().addEntry("gp.try", mNumberAttempts, lDescription);
   }
-  Beagle_StackTraceEndM("void GP::InitGrowConstrainedOp::initialize(Beagle::System& ioSystem)");
+  Beagle_StackTraceEndM("void GP::InitGrowConstrainedOp::registerParams(Beagle::System&)");
 }
 
 
@@ -201,6 +200,7 @@ void GP::InitGrowConstrainedOp::initialize(Beagle::System& ioSystem)
  *  \param inMinDepth Minimal depth of the tree to initialize.
  *  \param inMaxDepth Maximal depth of the tree to initialize.
  *  \param ioContext Evolutionary context.
+ *  \return Size of newly initialized tree.
  */
 unsigned int GP::InitGrowConstrainedOp::initTree(GP::Tree& outTree,
                                                  unsigned int inMinDepth,
@@ -214,18 +214,16 @@ unsigned int GP::InitGrowConstrainedOp::initTree(GP::Tree& outTree,
   Beagle_LogVerboseM(
     ioContext.getSystem().getLogger(),
     "initialization", "Beagle::GP::InitGrowConstrainedOp",
-    string("Using the constrained \'grow\' method (with maximum depth ")+uint2str(inMaxDepth)+
-    string(" and minimum depth ")+uint2str(inMinDepth)+string(") to initialize the ")+
-    uint2ordinal(ioContext.getGenotypeIndex()+1)+string(" tree")
+    std::string("Using the constrained \'grow\' method (with maximum depth ")+uint2str(inMaxDepth)+
+    std::string(" and minimum depth ")+uint2str(inMinDepth)+std::string(") to initialize the ")+
+    uint2ordinal(ioContext.getGenotypeIndex()+1)+std::string(" tree")
   );
 
-  outTree.resize(0);
-  ioContext.emptyCallStack();
   unsigned int lSubTreeSize;
   do {
     lSubTreeSize = initConstrainedSubTreeGrow(outTree, inMinDepth, inMaxDepth, ioContext);
   } while(lSubTreeSize == 0);
-  return 0;
+  return lSubTreeSize;
   Beagle_StackTraceEndM("unsigned int GP::InitGrowConstrainedOp::initTree(GP::Tree& outTree, unsigned int inMinDepth, unsigned int inMaxDepth, GP::Context& ioContext) const");
 }
 

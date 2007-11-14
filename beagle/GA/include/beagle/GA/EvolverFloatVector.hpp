@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2005 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,8 +29,8 @@
  *  \brief  Definition of the class GA::EvolverFloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2005/09/08 12:59:55 $
+ *  $Revision: 1.7.2.3 $
+ *  $Date: 2007/09/10 18:24:10 $
  */
  
 #ifndef Beagle_GA_EvolverFloatVector_hpp
@@ -79,6 +79,9 @@ public:
   explicit EvolverFloatVector(UIntArray inInitSize);
   explicit EvolverFloatVector(EvaluationOp::Handle inEvalOp, UIntArray inInitSize);
   virtual ~EvolverFloatVector() { }
+
+  virtual void initialize(System::Handle ioSystem, int ioArgc, char** ioArgv);
+  virtual void initialize(System::Handle ioSystem, std::string inConfigFilename);
 
 };
 
