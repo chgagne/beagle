@@ -29,8 +29,8 @@
  *  \brief  Definition of the templated class GP::EphemeralT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16.2.3 $
- *  $Date: 2007/11/13 15:22:02 $
+ *  $Revision: 1.16.2.4 $
+ *  $Date: 2007/11/29 16:37:06 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -102,12 +102,12 @@ public:
   virtual bool                  haveValue() const;
   virtual GP::Primitive::Handle giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
   virtual void                  execute(GP::Datum& outDatum, GP::Context& ioContext);
-  virtual void                  readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext);
+  virtual void                  readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
   virtual void                  setValue(const Object& inValue);
   virtual void                  writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
-  typename T::Handle mValue;     //!< Value of the ephemeral.
+  typename T::Handle mValue;    //!< Value of the ephemeral.
 
 };
 
@@ -214,7 +214,7 @@ bool Beagle::GP::EphemeralT<T>::haveValue() const
  *  \throw Beagle::IOException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext)
+void Beagle::GP::EphemeralT<T>::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
 {
   Beagle_StackTraceBeginM();
   if(inIter->getType() != PACC::XML::eData)

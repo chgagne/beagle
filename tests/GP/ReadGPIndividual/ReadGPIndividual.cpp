@@ -14,6 +14,7 @@ int main(int argc, char** argv) {
     lSet->insert(new GP::Multiply);
     lSet->insert(new GP::Divide);
     lSet->insert(new GP::TokenT<Double>("X"));
+    lSet->insert(new GP::EphemeralDouble);
 
     // Create and initialize the system
     Beagle::GP::System::Handle lSystem = new Beagle::GP::System(lSet); 

@@ -529,7 +529,7 @@ uninstall-am: uninstall-info-am uninstall-libLTLIBRARIES
 @FAST_COMPILATION_TRUE@	rm -f libbeagle-Coev.cpp
 @FAST_COMPILATION_TRUE@	echo "// Generated automatically by make" > libbeagle-Coev.cpp
 @FAST_COMPILATION_TRUE@	echo >> libbeagle-Coev.cpp
-@FAST_COMPILATION_TRUE@	echo $(BEAGLE_COEV_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-Coev.cpp
+@FAST_COMPILATION_TRUE@	echo $(BEAGLE_COEV_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle-Coev.cpp
 
 @FAST_COMPILATION_TRUE@clean-generic:
 @FAST_COMPILATION_TRUE@	rm -f libbeagle-Coev.cpp

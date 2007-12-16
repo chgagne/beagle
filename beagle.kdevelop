@@ -3,7 +3,7 @@
   <general>
     <author>Christian Gagne</author>
     <email>cgagne@gel.ulaval.ca</email>
-    <version>3.0.0</version>
+    <version>3.0.3</version>
     <projectmanagement>KDevAutoProject</projectmanagement>
     <primarylanguage>C++</primarylanguage>
     <keywords>
@@ -19,6 +19,7 @@
     <secondaryLanguages/>
     <versioncontrol>kdevcvsservice</versioncontrol>
     <projectname>beagle</projectname>
+    <defaultencoding/>
   </general>
   <kdevautoproject>
     <general>
@@ -198,6 +199,11 @@
       <designer>/usr/bin/designer</designer>
       <designerpluginpaths/>
     </qt>
+    <splitheadersource>
+      <enabled>false</enabled>
+      <synchronize>true</synchronize>
+      <orientation>Vertical</orientation>
+    </splitheadersource>
   </kdevcppsupport>
   <cppsupportpart>
     <filetemplates>
@@ -216,6 +222,7 @@
       <breakonloadinglibs>true</breakonloadinglibs>
       <separatetty>false</separatetty>
       <floatingtoolbar>false</floatingtoolbar>
+      <raiseGDBOnStart>false</raiseGDBOnStart>
     </general>
     <display>
       <staticmembers>false</staticmembers>

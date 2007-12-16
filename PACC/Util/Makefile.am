@@ -23,7 +23,7 @@ libpacc-util.cpp:
 	rm -f libpacc-util.cpp
 	echo "// Generated automatically by make" > libpacc-util.cpp
 	echo >> libpacc-util.cpp
-	echo $(PACC_UTIL_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-util.cpp
+	echo $(PACC_UTIL_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-util.cpp
 
 clean-generic:
 	rm -f libpacc-util.cpp

@@ -550,7 +550,7 @@ uninstall-am: uninstall-info-am uninstall-libLTLIBRARIES \
 @FAST_COMPILATION_TRUE@	rm -f libpacc-threading.cpp
 @FAST_COMPILATION_TRUE@	echo "// Generated automatically by make" > libpacc-threading.cpp
 @FAST_COMPILATION_TRUE@	echo >> libpacc-threading.cpp
-@FAST_COMPILATION_TRUE@	echo $(PACC_THREADING_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-threading.cpp
+@FAST_COMPILATION_TRUE@	echo $(PACC_THREADING_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-threading.cpp
 
 @FAST_COMPILATION_TRUE@clean-generic:
 @FAST_COMPILATION_TRUE@	rm -f libpacc-threading.cpp

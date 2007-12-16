@@ -29,7 +29,7 @@ libbeagle-LinGP.cpp:
 	rm -f libbeagle-LinGP.cpp
 	echo "// Generated automatically by make" > libbeagle-LinGP.cpp
 	echo >> libbeagle-LinGP.cpp
-	echo $(BEAGLE_LINGP_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-LinGP.cpp
+	echo $(BEAGLE_LINGP_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle-LinGP.cpp
 
 clean-generic:
 	rm -f libbeagle-LinGP.cpp

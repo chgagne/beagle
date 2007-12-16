@@ -546,7 +546,7 @@ uninstall-am: uninstall-info-am uninstall-libLTLIBRARIES \
 @FAST_COMPILATION_TRUE@	rm -f libpacc-util.cpp
 @FAST_COMPILATION_TRUE@	echo "// Generated automatically by make" > libpacc-util.cpp
 @FAST_COMPILATION_TRUE@	echo >> libpacc-util.cpp
-@FAST_COMPILATION_TRUE@	echo $(PACC_UTIL_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-util.cpp
+@FAST_COMPILATION_TRUE@	echo $(PACC_UTIL_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-util.cpp
 
 @FAST_COMPILATION_TRUE@clean-generic:
 @FAST_COMPILATION_TRUE@	rm -f libpacc-util.cpp

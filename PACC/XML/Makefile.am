@@ -20,7 +20,7 @@ libpacc-xml.cpp:
 	rm -f libpacc-xml.cpp
 	echo "// Generated automatically by make" > libpacc-xml.cpp
 	echo >> libpacc-xml.cpp
-	echo $(PACC_XML_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-xml.cpp
+	echo $(PACC_XML_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-xml.cpp
 
 clean-generic:
 	rm -f libpacc-xml.cpp

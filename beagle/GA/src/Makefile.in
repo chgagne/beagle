@@ -610,7 +610,7 @@ uninstall-am: uninstall-info-am uninstall-libLTLIBRARIES
 @FAST_COMPILATION_TRUE@	rm -f libbeagle-GA.cpp
 @FAST_COMPILATION_TRUE@	echo "// Generated automatically by make" > libbeagle-GA.cpp
 @FAST_COMPILATION_TRUE@	echo >> libbeagle-GA.cpp
-@FAST_COMPILATION_TRUE@	echo $(BEAGLE_GA_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-GA.cpp
+@FAST_COMPILATION_TRUE@	echo $(BEAGLE_GA_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle-GA.cpp
 
 @FAST_COMPILATION_TRUE@clean-generic:
 @FAST_COMPILATION_TRUE@	rm -f libbeagle-GA.cpp

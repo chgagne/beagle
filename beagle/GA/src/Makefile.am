@@ -42,7 +42,7 @@ libbeagle-GA.cpp:
 	rm -f libbeagle-GA.cpp
 	echo "// Generated automatically by make" > libbeagle-GA.cpp
 	echo >> libbeagle-GA.cpp
-	echo $(BEAGLE_GA_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-GA.cpp
+	echo $(BEAGLE_GA_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle-GA.cpp
 
 clean-generic:
 	rm -f libbeagle-GA.cpp

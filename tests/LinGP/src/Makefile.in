@@ -525,7 +525,7 @@ uninstall-am: uninstall-info-am
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	rm -f libbeagle-LinGP.cpp
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo "// Generated automatically by make" > libbeagle-LinGP.cpp
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo >> libbeagle-LinGP.cpp
-@COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo $(BEAGLE_LINGP_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-LinGP.cpp
+@COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo $(BEAGLE_LINGP_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle-LinGP.cpp
 
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@clean-generic:
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	rm -f libbeagle-LinGP.cpp

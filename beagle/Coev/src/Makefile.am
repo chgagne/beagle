@@ -23,7 +23,7 @@ libbeagle-Coev.cpp:
 	rm -f libbeagle-Coev.cpp
 	echo "// Generated automatically by make" > libbeagle-Coev.cpp
 	echo >> libbeagle-Coev.cpp
-	echo $(BEAGLE_COEV_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-Coev.cpp
+	echo $(BEAGLE_COEV_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle-Coev.cpp
 
 clean-generic:
 	rm -f libbeagle-Coev.cpp

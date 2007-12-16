@@ -29,7 +29,7 @@ libtest.cpp:
 	rm -f libtest.cpp
 	echo "// Generated automatically by make" > libtest.cpp
 	echo >> libtest.cpp
-	echo $(TEST_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libtest.cpp
+	echo $(TEST_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libtest.cpp
 
 clean-generic:
 	rm -f libtest.cpp

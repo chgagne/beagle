@@ -25,7 +25,7 @@ libpacc-svg.cpp:
 	rm -f libpacc-svg.cpp
 	echo "// Generated automatically by make" > libpacc-svg.cpp
 	echo >> libpacc-svg.cpp
-	echo $(PACC_SVG_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-svg.cpp
+	echo $(PACC_SVG_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-svg.cpp
 
 clean-generic:
 	rm -f libpacc-svg.cpp

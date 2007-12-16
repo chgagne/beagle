@@ -23,7 +23,7 @@ libpacc-threading.cpp:
 	rm -f libpacc-threading.cpp
 	echo "// Generated automatically by make" > libpacc-threading.cpp
 	echo >> libpacc-threading.cpp
-	echo $(PACC_THREADING_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-threading.cpp
+	echo $(PACC_THREADING_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-threading.cpp
 
 clean-generic:
 	rm -f libpacc-threading.cpp

@@ -517,7 +517,7 @@ uninstall-am: uninstall-info-am
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	rm -f libtest.cpp
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo "// Generated automatically by make" > libtest.cpp
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo >> libtest.cpp
-@COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo $(TEST_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libtest.cpp
+@COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	echo $(TEST_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libtest.cpp
 
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@clean-generic:
 @COMPILE_TESTS_TRUE@@FAST_COMPILATION_TRUE@	rm -f libtest.cpp

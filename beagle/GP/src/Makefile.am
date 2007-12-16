@@ -73,7 +73,7 @@ libbeagle-GP.cpp:
 	rm -f libbeagle-GP.cpp
 	echo "// Generated automatically by make" > libbeagle-GP.cpp
 	echo >> libbeagle-GP.cpp
-	echo $(BEAGLE_GP_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle-GP.cpp
+	echo $(BEAGLE_GP_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle-GP.cpp
 
 clean-generic:
 	rm -f libbeagle-GP.cpp

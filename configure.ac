@@ -1,8 +1,8 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT([Open BEAGLE],[3.0.2],[cgagne@gmail.com],[beagle])
+AC_INIT([Open BEAGLE], 3.0.3,[cgagne@gmail.com],[beagle])
 AC_CONFIG_SRCDIR([beagle/src/Allocator.cpp])
 AC_CONFIG_AUX_DIR([config])
-AC_REVISION([$Revision: 1.33.2.6 $])
+AC_REVISION([$Revision: 1.33.2.7 $])
 AM_INIT_AUTOMAKE
 AM_CONFIG_HEADER([config/config-h:config/config-h.in])
 AX_PREFIX_CONFIG_H([beagle/include/beagle/config.hpp],[BEAGLE],[config/config-h])

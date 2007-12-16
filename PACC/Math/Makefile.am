@@ -18,7 +18,7 @@ libpacc-math.cpp:
 	rm -f libpacc-math.cpp
 	echo "// Generated automatically by make" > libpacc-math.cpp
 	echo >> libpacc-math.cpp
-	echo $(PACC_MATH_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-math.cpp
+	echo $(PACC_MATH_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-math.cpp
 
 clean-generic:
 	rm -f libpacc-math.cpp

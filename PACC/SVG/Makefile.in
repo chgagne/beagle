@@ -545,7 +545,7 @@ uninstall-am: uninstall-info-am uninstall-libLTLIBRARIES \
 @FAST_COMPILATION_TRUE@	rm -f libpacc-svg.cpp
 @FAST_COMPILATION_TRUE@	echo "// Generated automatically by make" > libpacc-svg.cpp
 @FAST_COMPILATION_TRUE@	echo >> libpacc-svg.cpp
-@FAST_COMPILATION_TRUE@	echo $(PACC_SVG_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-svg.cpp
+@FAST_COMPILATION_TRUE@	echo $(PACC_SVG_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-svg.cpp
 
 @FAST_COMPILATION_TRUE@clean-generic:
 @FAST_COMPILATION_TRUE@	rm -f libpacc-svg.cpp

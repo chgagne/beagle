@@ -30,7 +30,7 @@ libpacc-socket.cpp:
 	rm -f libpacc-socket.cpp
 	echo "// Generated automatically by make" > libpacc-socket.cpp
 	echo >> libpacc-socket.cpp
-	echo $(PACC_SOCKET_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libpacc-socket.cpp
+	echo $(PACC_SOCKET_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libpacc-socket.cpp
 
 clean-generic:
 	rm -f libpacc-socket.cpp

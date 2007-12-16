@@ -94,7 +94,7 @@ libbeagle.cpp:
 	rm -f libbeagle.cpp
 	echo "// Generated automatically by make" > libbeagle.cpp
 	echo >> libbeagle.cpp
-	echo $(BEAGLE_SRC_VAR) | sed -e 's/\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"\n/g' | sed -e 's/^ //g' >> libbeagle.cpp
+	echo $(BEAGLE_SRC_VAR) | sed -e 's/ *\([a-zA-Z0-9_\-]*\.cpp\)/\#include \"\1\"=/g' | tr '=' '\n' >> libbeagle.cpp
 
 clean-generic:
 	rm -f libbeagle.cpp
