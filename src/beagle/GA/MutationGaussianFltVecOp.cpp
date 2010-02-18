@@ -75,12 +75,12 @@ void GA::MutationGaussianFltVecOp::registerParams(System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Indiv. Gaussian mutation prob.",
-		    "Float",
+		    "Double",
 		    "1.0",
 		    "Gaussian mutation probability for each real-valued GA individual."
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(1.0f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
 	}
 	MutationOp::registerParams(ioSystem);
 	{

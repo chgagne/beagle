@@ -267,6 +267,21 @@ const std::string& GP::Tree::getType() const
 
 
 /*!
+ *  \brief Swap the gene at inI with the gene at inJ.
+ *	\param inI is the index of the first gene to swap.
+ *	\param inJ is the index of the second gene to swap.
+ */
+void GP::Tree::swap(unsigned int inI, unsigned int inJ)
+{
+	Beagle_StackTraceBeginM();
+	Beagle_BoundCheckAssertM(inI, 0, size() -1);
+	Beagle_BoundCheckAssertM(inJ, 0, size() -1);
+	std::swap((*this)[inI], (*this)[inJ]);
+	Beagle_StackTraceEndM("const std::string& GP::Tree::swap(unsigned int, unsigned int) const")
+}
+
+
+/*!
  *  \brief Interpret the GP tree.
  *  \param outResult Datum containing the result of the interpretation.
  *  \param ioContext GP evolutionary context.

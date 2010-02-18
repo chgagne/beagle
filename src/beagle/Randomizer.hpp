@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2009 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -48,6 +48,9 @@
 #include "beagle/WrapperT.hpp"
 #include "beagle/ULong.hpp"
 
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif //BEAGLE_HAVE_OPENMP
 
 namespace Beagle
 {
@@ -129,9 +132,12 @@ public:
 
 protected:
 
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	ULongArray::Handle mRegisteredSeed;
+#else
 	ULong::Handle mRegisteredSeed;  //!< Registered seed of the random number generator.
+#endif
 	unsigned long mSeed;            //!< Seed used to initialize the random number generator.
-
 };
 
 }

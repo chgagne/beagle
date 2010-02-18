@@ -81,7 +81,7 @@ int main(int argc, char** argv)
 	} catch(Exception& inException) {
 		inException.terminate(cerr);
 	} catch(std::exception& inException) {
-		cerr << "Standard exception catched:" << endl << flush;
+		cerr << "Standard exception caught:" << endl << flush;
 		cerr << inException.what() << endl << flush;
 		return 1;
 	}

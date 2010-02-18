@@ -53,13 +53,13 @@
 #include "beagle/AssertException.hpp"
 #include "beagle/RunTimeException.hpp"
 
-#if defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-#include <hash_map>
-#endif // defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-
-#ifdef BEAGLE_HAVE_GNUCXX_HASHMAP
-#include <ext/hash_map>
-#endif // BEAGLE_HAVE_GNUCXX_HASHMAP
+#ifdef BEAGLE_HAVE_STDTR1_UNORDEREDMAP
+  #include <tr1/unordered_map>
+#else
+  #ifdef BEAGLE_HAVE_STD_UNORDEREDMAP
+    #include <unordered_map>
+  #endif // BEAGLE_HAVE_STD_UNORDEREDMAP
+#endif //BEAGLE_HAVE_STDTR1_UNORDEREDMAP
 
 namespace Beagle
 {
@@ -311,12 +311,10 @@ public:
 
 protected:
 
-#if defined(BEAGLE_HAVE_STD_HASHMAP)
-	typedef std::hash_map< std::string,double,HashString,std::less<std::string> > ItemMap;
-#elif defined(BEAGLE_HAVE_GNUCXX_HASHMAP)
-	typedef __gnu_cxx::hash_map< std::string,double,HashString,std::less<std::string> > ItemMap;
-#elif defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-	typedef stdext::hash_map< std::string,double,HashString,std::less<std::string> > ItemMap;
+#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
+	typedef std::tr1::unordered_map< std::string,double,HashString > ItemMap;
+#elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
+	typedef std::unordered_map< std::string,double,HashString> > ItemMap;
 #else // No hash_map found
 	typedef std::map< std::string,double,std::less<std::string> > ItemMap;
 #endif

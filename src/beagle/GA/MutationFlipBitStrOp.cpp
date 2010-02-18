@@ -65,12 +65,12 @@ void GA::MutationFlipBitStrOp::registerParams(System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual flip mutation prob.",
-		    "Float",
+		    "Double",
 		    "1.0",
 		    "Bit flip mutation probability for each GA individual."
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(1.0f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
 	}
 	Beagle::MutationOp::registerParams(ioSystem);
 	{

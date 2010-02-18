@@ -66,12 +66,12 @@ void GP::MutationShrinkOp::registerParams(Beagle::System& ioSystem)
 	lOSS << "the chosen node and the other child nodes.";
 	Register::Description lProbaDescription(
 	    "Individual shrink mutation prob.",
-	    "Float",
+	    "Double",
 	    "0.05",
 	    lOSS.str()
 	);
-	mMutationProba = castHandleT<Float>(
-	                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.05f), lProbaDescription));
+	mMutationProba = castHandleT<Double>(
+	                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lProbaDescription));
 	Beagle::MutationOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM("void GP::MutationShrinkOp::registerParams(Beagle::System&)");
 }

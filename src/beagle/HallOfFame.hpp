@@ -29,7 +29,7 @@
  *  \brief  Definition of the class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
+ *  $Revision: $
  *  $Date: 2007/09/12 14:23:47 $
  */
 

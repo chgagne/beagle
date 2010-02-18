@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/LoggerXML.cpp
+ *  \file   beagle/LoggerXML.cpp
  *  \brief  Implementation of class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -34,6 +34,10 @@
  */
 
 #include "beagle/Beagle.hpp"
+
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif //BEAGLE_HAVE_OPENMP
 
 using namespace Beagle;
 
@@ -132,22 +136,30 @@ void LoggerXML::outputMessage(const std::string& inMessage, unsigned int inLevel
 
 	// log to console
 	if(mConsoleLevel->getWrappedValue() >= inLevel) {
-		mStreamerConsole.openTag("Log", false);
-		if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
-		if(mShowType->getWrappedValue())  mStreamerConsole.insertAttribute("type",  inType);
-		if(mShowClass->getWrappedValue()) mStreamerConsole.insertAttribute("class", inClass);
-		mStreamerConsole.insertStringContent(inMessage, false);
-		mStreamerConsole.closeTag();
+		#pragma omp critical (Beagle_Logger_Log_Console)
+		{
+			mStreamerConsole.openTag("Log", false);
+			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
+			if(mShowType->getWrappedValue())  mStreamerConsole.insertAttribute("type",  inType);
+			if(mShowClass->getWrappedValue()) mStreamerConsole.insertAttribute("class", inClass);
+			if(mShowTime->getWrappedValue())  mStreamerConsole.insertAttribute("time", PACC::Date().get("%X"));
+			mStreamerConsole.insertStringContent(inMessage, false);
+			mStreamerConsole.closeTag();
+		}
 	}
 
 	// log to file
 	if(mFileLevel->getWrappedValue() >= inLevel && !mFileName->getWrappedValue().empty()) {
-		mStreamerFile.openTag("Log", false);
-		if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
-		if(mShowType->getWrappedValue())  mStreamerFile.insertAttribute("type",  inType);
-		if(mShowClass->getWrappedValue()) mStreamerFile.insertAttribute("class", inClass);
-		mStreamerFile.insertStringContent(inMessage, false);
-		mStreamerFile.closeTag();
+		#pragma omp critical (Beagle_Logger_Log_File)
+		{
+			mStreamerFile.openTag("Log", false);
+			if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
+			if(mShowType->getWrappedValue())  mStreamerFile.insertAttribute("type",  inType);
+			if(mShowClass->getWrappedValue()) mStreamerFile.insertAttribute("class", inClass);
+                        if(mShowTime->getWrappedValue())  mStreamerFile.insertAttribute("time", PACC::Date().get("%X"));
+			mStreamerFile.insertStringContent(inMessage, false);
+			mStreamerFile.closeTag();
+		}
 	}
 
 	Beagle_StackTraceEndM("void LoggerXML::outputMessage(cons std::string&, unsigned int, const std::string&, const std::string&)");
@@ -168,22 +180,30 @@ void LoggerXML::outputObject(const Object& inObject, unsigned int inLevel, const
 
 	// log to console
 	if(mConsoleLevel->getWrappedValue() >= inLevel) {
-		mStreamerConsole.openTag("Log", true);
-		if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
-		if(mShowType->getWrappedValue())  mStreamerConsole.insertAttribute("type",  inType);
-		if(mShowClass->getWrappedValue()) mStreamerConsole.insertAttribute("class", inClass);
-		inObject.write(mStreamerConsole, true);
-		mStreamerConsole.closeTag();
+		#pragma omp critical (Beagle_Logger_Log_Console)
+		{
+			mStreamerConsole.openTag("Log", true);
+			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
+			if(mShowType->getWrappedValue())  mStreamerConsole.insertAttribute("type",  inType);
+			if(mShowClass->getWrappedValue()) mStreamerConsole.insertAttribute("class", inClass);
+                        if(mShowTime->getWrappedValue())  mStreamerConsole.insertAttribute("time", PACC::Date().get("%X"));
+			inObject.write(mStreamerConsole, true);
+			mStreamerConsole.closeTag();
+		}
 	}
 
-	// log to file
+	// log to file	
 	if(mFileLevel->getWrappedValue() >= inLevel && !mFileName->getWrappedValue().empty()) {
-		mStreamerFile.openTag("Log", true);
-		if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
-		if(mShowType->getWrappedValue())  mStreamerFile.insertAttribute("type",  inType);
-		if(mShowClass->getWrappedValue()) mStreamerFile.insertAttribute("class", inClass);
-		inObject.write(mStreamerFile, true);
-		mStreamerFile.closeTag();
+		#pragma omp critical (Beagle_Logger_Log_File)
+		{
+			mStreamerFile.openTag("Log", true);
+			if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
+			if(mShowType->getWrappedValue())  mStreamerFile.insertAttribute("type",  inType);
+			if(mShowClass->getWrappedValue()) mStreamerFile.insertAttribute("class", inClass);
+                        if(mShowTime->getWrappedValue())  mStreamerFile.insertAttribute("time", PACC::Date().get("%X"));
+			inObject.write(mStreamerFile, true);
+			mStreamerFile.closeTag();
+		}
 	}
 
 	Beagle_StackTraceEndM("void LoggerXML::outputObject(const Object& inObject, unsigned int inLevel, const std::string& inType, const std::string& inClass)");
@@ -196,15 +216,16 @@ void LoggerXML::terminate(void)
 {
 	Beagle_StackTraceBeginM();
 
-	if((mConsoleLevel != NULL) && (mConsoleLevel->getWrappedValue() != 0)) {
-		mStreamerConsole.closeAll();
-	}
+	if((*this).isInitialized()){
+		if((mConsoleLevel != NULL) && (mConsoleLevel->getWrappedValue() != 0)) {
+			mStreamerConsole.closeAll();
+		}
 
-	if((mFileName != NULL) && (mFileName->getWrappedValue().empty() == false)) {
-		mStreamerFile.closeAll();
-		mStream.close();
+		if((mFileName != NULL) && (mFileName->getWrappedValue().empty() == false)) {
+			mStreamerFile.closeAll();
+			mStream.close();
+		}
 	}
-
 	Beagle_StackTraceEndM("void LoggerXML::terminate(void)");
 }
 

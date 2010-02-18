@@ -37,6 +37,10 @@
 
 #include <vector>
 
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif // BEAGLE_HAVE_OPENMP
+
 using namespace Beagle;
 
 
@@ -121,11 +125,11 @@ void SelectionOp::convertToList(unsigned int inN, std::vector<unsigned int>& ioS
 /*!
  *  \return Return selection probability of breeder operator.
  */
-float SelectionOp::getBreedingProba(BreederNode::Handle)
+double SelectionOp::getBreedingProba(BreederNode::Handle)
 {
 	Beagle_StackTraceBeginM();
 	return mReproductionProba->getWrappedValue();
-	Beagle_StackTraceEndM("float SelectionOp::getBreedingProba(BreederNode::Handle)");
+	Beagle_StackTraceEndM("double SelectionOp::getBreedingProba(BreederNode::Handle)");
 }
 
 
@@ -148,8 +152,8 @@ void SelectionOp::registerParams(System& ioSystem)
 	    "0.1",
 	    lOSS.str()
 	);
-	mReproductionProba = castHandleT<Float>(
-	                         ioSystem.getRegister().insertEntry(mReproProbaName, new Float(0.1f), lDescription));
+	mReproductionProba = castHandleT<Double>(
+	                         ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1f), lDescription));
 
 	Beagle_StackTraceEndM("void SelectionOp::registerParams(System&)");
 }
@@ -181,8 +185,40 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 
 	// Select individuals
-	std::vector<unsigned int> lIndices;
+	std::vector<unsigned int> lIndices(ioDeme.size(), 0);
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	static OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	int lNumThreads = lOpenMP->getMaxNumThreads();
+	int lSize = ioDeme.size();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const std::string& lContextName = lFactory.getConceptTypeName("Context");
+	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
+	Context::Bag lContexts(lNumThreads);
+	for(int i = 0; i < lNumThreads; ++i)
+		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+	
+	unsigned int lNbIndividualInt = ioDeme.size() / lNumThreads;
+	unsigned int lNbIndividualFrac = ioDeme.size() % lNumThreads;
+//	lIndices.resize(ioDeme.size(), 0);
+
+#pragma omp parallel shared(lIndices, lContexts, lNumThreads)
+{
+	std::vector<unsigned int> lIndicesVector(lSize, 0);
+	unsigned int lNbIndividual = lNbIndividualInt;
+	if(lOpenMP->getThreadNum() < lNbIndividualFrac)
+		++lNbIndividual;
+	selectNIndividuals(lNbIndividual, ioDeme, *lContexts[lOpenMP->getThreadNum()], lIndicesVector);
+	
+#pragma omp critical (Beagle_SelectionOp_Reduce_Indices)
+	{
+		for(int i = 0; i < lSize; ++i)
+			lIndices[i] += lIndicesVector[i];
+	}
+}
+			
+#else
 	selectNIndividuals(ioDeme.size(),ioDeme,ioContext,lIndices);
+#endif
 
 	// Output selection counts to log
 	for(unsigned int j=0; j<ioDeme.size(); ++j) {
@@ -207,7 +243,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 	while(lNextFilled < ioDeme.size()) {
 		while(lIndices[lNextFilled] > 1) {
 			while(lIndices[lNextEmpty] != 0) lNextEmpty++;
-			// This is an 'active copy' : selected individuals replace unselected individuals
+// This is an 'active copy' : selected individuals replace unselected individuals
 			ioDeme[lNextEmpty]->copy(*ioDeme[lNextFilled], ioContext.getSystem());
 			Beagle_LogDebugM(
 			    ioContext.getSystem().getLogger(),
@@ -215,6 +251,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 			    uint2ordinal(lNextFilled+1)+" individual has replaced the "+
 			    uint2ordinal(lNextEmpty+1)+" individual"
 			);
+
 			if(lHistory != NULL) {
 				HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[lNextEmpty]->getMember("HistoryID"));
 				std::vector<HistoryID> lParent;

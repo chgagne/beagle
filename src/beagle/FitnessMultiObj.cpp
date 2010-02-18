@@ -43,9 +43,9 @@ using namespace Beagle;
  *  \param inSize Size of the multiobjective fitness value.
  *  \param inValue Default initial value of the multiobjective fitness measures.
  */
-FitnessMultiObj::FitnessMultiObj(unsigned int inSize, float inValue) :
+FitnessMultiObj::FitnessMultiObj(unsigned int inSize, double inValue) :
 		Fitness(inSize != 0),
-		std::vector<float>(inSize, inValue)
+		std::vector<double>(inSize, inValue)
 { }
 
 
@@ -53,9 +53,9 @@ FitnessMultiObj::FitnessMultiObj(unsigned int inSize, float inValue) :
  *  \brief Construct a valid multiobjective fitness object.
  *  \param inFitness Value of the fitness.
  */
-FitnessMultiObj::FitnessMultiObj(const std::vector<float>& inFitness) :
+FitnessMultiObj::FitnessMultiObj(const std::vector<double>& inFitness) :
 		Fitness(true),
-		std::vector<float>(inFitness)
+		std::vector<double>(inFitness)
 { }
 
 
@@ -78,7 +78,7 @@ void FitnessMultiObj::copy(const Member& inOriginal, System& ioSystem)
  *  \param inRightFitness Fitness used to compute distance.
  *  \return Euclidean distance between the fitnesses using all the objectives.
  */
-float FitnessMultiObj::getDistance(const Fitness& inRightFitness) const
+double FitnessMultiObj::getDistance(const Fitness& inRightFitness) const
 {
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObj& lRightFitness = castObjectT<const FitnessMultiObj&>(inRightFitness);
@@ -122,7 +122,7 @@ unsigned int FitnessMultiObj::getNumberOfObjectives() const
  *  \param  inObjIndex Objective index to get value.
  *  \return Fitness objective value.
  */
-float FitnessMultiObj::getObjective(unsigned int inObjIndex) const
+double FitnessMultiObj::getObjective(unsigned int inObjIndex) const
 {
 	Beagle_StackTraceBeginM();
 	if(isValid() == false) {
@@ -136,7 +136,7 @@ float FitnessMultiObj::getObjective(unsigned int inObjIndex) const
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	return (*this)[inObjIndex];
-	Beagle_StackTraceEndM("float FitnessMultiObj::getObjective(unsigned int) const");
+	Beagle_StackTraceEndM("double FitnessMultiObj::getObjective(unsigned int) const")
 }
 
 
@@ -226,11 +226,11 @@ void FitnessMultiObj::read(PACC::XML::ConstIterator inIter)
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Fitness"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
-	std::string lValid = inIter->getAttribute("valid");
+	const std::string& lValid = inIter->getAttribute("valid");
 	if(lValid.empty() || (lValid == "yes")) {
 	
 		// Check type of fitness read
-		std::string lType = inIter->getAttribute("type");
+		const std::string& lType = inIter->getAttribute("type");
 		if((lType.empty() == false) && (lType != getType())) {
 			std::ostringstream lOSS;
 			lOSS << "type given '" << lType << "' mismatch type of the fitness '";
@@ -243,9 +243,9 @@ void FitnessMultiObj::read(PACC::XML::ConstIterator inIter)
 		for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
 			if((lChild->getType() != PACC::XML::eData) || (lChild->getValue() != "Obj")) continue;
 			PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
-			if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "needed a float value in the <Obj> tag!");
+			if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "needed a double value in the <Obj> tag!");
 			if(lChild2->getType() != PACC::XML::eString)
-				throw Beagle_IOExceptionNodeM(*lChild2, "needed a float value in the <Obj> tag!");
+				throw Beagle_IOExceptionNodeM(*lChild2, "needed a double value in the <Obj> tag!");
 			push_back(str2dbl(lChild2->getValue()));
 		}
 		setValid();

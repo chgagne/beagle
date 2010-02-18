@@ -46,7 +46,7 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
 #include "beagle/BreederOp.hpp"
-#include "beagle/Float.hpp"
+#include "beagle/Double.hpp"
 
 
 namespace Beagle
@@ -93,7 +93,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context& ioContext);
-	virtual float              getBreedingProba(BreederNode::Handle inChild);
+	virtual double             getBreedingProba(BreederNode::Handle inChild);
 	virtual void               registerParams(System& ioSystem);
 	virtual void               operate(Deme& ioDeme, Context& ioContext);
 	virtual void               readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
@@ -101,7 +101,7 @@ public:
 
 protected:
 
-	Float::Handle mReproductionProba;    //!< Reproduction probability.
+	Double::Handle mReproductionProba;    //!< Reproduction probability.
 	std::string   mReproProbaName;       //!< Reproduction probability name.
 
 };

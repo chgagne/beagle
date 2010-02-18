@@ -88,6 +88,27 @@ void StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
 			double lPow2Sum = pow2Of<double>(lFirstIndObjJ);
 			double lMax = lFirstIndObjJ;
 			double lMin = lFirstIndObjJ;
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+			int lSize = ioDeme.size();
+			#pragma omp parallel 
+			{
+				double lMaxThread = lMax;
+				double lMinThread = lMin;
+				#pragma omp for reduction(+:lSum, lPow2Sum)
+				for(int i=1; i < lSize; ++i) {
+					Beagle_AssertM(lNbObjectives == ioDeme[i]->getFitness()->getNumberOfObjectives());
+					const double lIndivObjJ = ioDeme[i]->getFitness()->getObjective(j);
+					lSum     += lIndivObjJ;
+					lPow2Sum += pow2Of<double>(lIndivObjJ);
+					lMaxThread =  maxOf<double>(lMaxThread,lIndivObjJ);
+					lMinThread =  minOf<double>(lMinThread,lIndivObjJ);
+				}
+				#pragma omp critical (Beagle_StatsCalcFitnessMultiObjOp_Max)
+				lMax = maxOf<double>(lMax, lMaxThread);
+				#pragma omp critical (Beagle_StatsCalcFitnessMultiObjOp_Min)
+				lMin = minOf<double>(lMin, lMinThread);
+			}
+#else
 			for(unsigned int i=1; i<ioDeme.size(); i++) {
 				Beagle_AssertM(lNbObjectives == ioDeme[i]->getFitness()->getNumberOfObjectives());
 				const double lIndivObjJ = ioDeme[i]->getFitness()->getObjective(j);
@@ -96,6 +117,7 @@ void StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
 				lMax     =  maxOf<double>(lMax,lIndivObjJ);
 				lMin     =  minOf<double>(lMin,lIndivObjJ);
 			}
+#endif
 			double lAverage  = lSum / ioDeme.size();
 			double lStdError = (lPow2Sum - (pow2Of<double>(lSum)/ioDeme.size())) / (ioDeme.size()-1);
 			lStdError        = sqrt(lStdError);

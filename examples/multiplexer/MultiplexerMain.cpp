@@ -98,11 +98,11 @@ int main(int argc, char *argv[])
 	} catch(Exception& inException) {
 		inException.terminate();
 	} catch(exception& inException) {
-		cerr << "Standard exception catched:" << endl;
+		cerr << "Standard exception caught:" << endl;
 		cerr << inException.what() << endl << flush;
 		return 1;
 	} catch(...) {
-		cerr << "Unknown exception catched!" << endl << flush;
+		cerr << "Unknown exception caught!" << endl << flush;
 		return 1;
 	}
 	return 0;

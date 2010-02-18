@@ -82,6 +82,7 @@ public:
 
 	virtual const std::string&  getName() const;
 	virtual unsigned int        getSize() const;
+	virtual void				swap(unsigned int inI, unsigned int inJ);
 	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
 	virtual void                write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;

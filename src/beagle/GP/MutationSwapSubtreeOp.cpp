@@ -71,12 +71,12 @@ void GP::MutationSwapSubtreeOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "individual.";
 		Register::Description lProbaDescription(
 		    "Swap subtree mutation prob.",
-		    "Float",
+		    "Double",
 		    "0.0",
 		    lOSS.str()
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.0f), lProbaDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.0f), lProbaDescription));
 	}
 	Beagle::MutationOp::registerParams(ioSystem);
 	{

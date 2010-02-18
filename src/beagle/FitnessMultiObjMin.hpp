@@ -69,8 +69,8 @@ public:
 	//! FitnessMultiObjMin bag type.
 	typedef ContainerT<FitnessMultiObj,FitnessMultiObj::Bag> Bag;
 
-	explicit FitnessMultiObjMin(unsigned int inSize=0, float inValue=0.f);
-	explicit FitnessMultiObjMin(const std::vector<float>& inFitness);
+	explicit FitnessMultiObjMin(unsigned int inSize=0, double inValue=0.f);
+	explicit FitnessMultiObjMin(const std::vector<double>& inFitness);
 	virtual ~FitnessMultiObjMin()
 	{ }
 

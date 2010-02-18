@@ -106,7 +106,9 @@ void TSPDistanceMap::readWithSystem(PACC::XML::ConstIterator inIter, System& ioS
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "TSPDistanceMap"))
 		throw Beagle_IOExceptionNodeM(*inIter, "invalid node type or tag name!");
-	mDistancesMatrix.read(inIter);
+	for(PACC::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild)
+		if(lChild->getValue() == "TSPDistanceMatrix")
+			mDistancesMatrix.read(lChild);
 	Beagle_StackTraceEndM("void TSPDistanceMap::readWithSystem(PACC::XML::ConstIterator, System&)");
 }
 
@@ -141,6 +143,6 @@ void TSPDistanceMap::registerParams(System& ioSystem)
 void TSPDistanceMap::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
-	mDistancesMatrix.write(ioStreamer, "TSPDistanceMap");
+	mDistancesMatrix.write(ioStreamer, "TSPDistanceMatrix");
 	Beagle_StackTraceEndM("void TSPDistanceMap::writeContent(PACC::XML::Streamer&, bool) const");
 }

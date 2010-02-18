@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Evolver.cpp
+ *  \file   beagle/Evolver.cpp
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -36,6 +36,7 @@
 #include "beagle/Beagle.hpp"
 
 #include <set>
+#include <cstring>
 
 #ifdef BEAGLE_HAVE_LIBZ
 #include "gzstream.h"
@@ -294,6 +295,9 @@ void Evolver::initialize(System::Handle ioSystem, int inArgc, char** inArgv)
 {
 	Beagle_StackTraceBeginM();
 
+	// replace system components by factory concepts
+	ioSystem->replaceComponentsByConcepts();
+
 	// register system component parameters
 	ioSystem->registerComponentParams();
 
@@ -334,6 +338,9 @@ void Evolver::initialize(System::Handle ioSystem, int inArgc, char** inArgv)
 void Evolver::initialize(System::Handle ioSystem, const std::string& inFilename)
 {
 	Beagle_StackTraceBeginM();
+
+	// replace system components by factory concepts
+	ioSystem->replaceComponentsByConcepts();
 
 	// register system component parameters
 	ioSystem->registerComponentParams();
@@ -627,11 +634,11 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	// read milestone data
 	PACC::XML::ConstFinder lFinderMS(lDocument.getFirstDataTag());
 	PACC::XML::ConstIterator lPosMS = lFinderMS.find("/Beagle");
-	std::string lGenerationStr = lPosMS->getAttribute("generation");
+	const std::string& lGenerationStr = lPosMS->getAttribute("generation");
 	if(lGenerationStr.empty() == false) {
 		mGeneration = str2int(lGenerationStr);
 	}
-	std::string lDemeIndexStr = lPosMS->getAttribute("deme");
+	const std::string& lDemeIndexStr = lPosMS->getAttribute("deme");
 	if(lDemeIndexStr.empty() == false) {
 		mDemeIndex = str2int(lDemeIndexStr);
 	}

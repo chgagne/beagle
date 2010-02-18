@@ -148,12 +148,6 @@ void AlgoNSGA2::configure(Evolver& ioEvolver, System& ioSystem)
 	lSelectMutNode->setBreederOp(castHandleT<SelectionOp>(lSelectOpAlloc->allocate()));
 	lSelectMutNode->getBreederOp()->setName(lSelectOpName);
 
-	// Set reproduction branch
-	BreederNode::Handle lReproBranchNode = new BreederNode;
-	lMutBranchNode->setNextSibling(lReproBranchNode);
-	lReproBranchNode->setBreederOp(castHandleT<SelectionOp>(lSelectOpAlloc->allocate()));
-	lReproBranchNode->getBreederOp()->setName(lSelectOpName);
-
 	// Set remaining operators of mainloop
 	MigrationOp::Handle lMigOpML = castHandleT<MigrationOp>(lMigOpAlloc->allocate());
 	lMigOpML->setName(lMigOpName);

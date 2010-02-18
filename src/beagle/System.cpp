@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/System.cpp
+ *  \file   beagle/System.cpp
  *  \brief  Source code of class System.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -34,6 +34,8 @@
  *  $Date: 2007/09/17 17:25:49 $
  */
 
+#include <cstring>
+
 #include "beagle/Beagle.hpp"
 
 #ifdef BEAGLE_HAVE_LIBZ
@@ -41,6 +43,10 @@
 #else // BEAGLE_HAVE_LIBZ
 #include <fstream>
 #endif // BEAGLE_HAVE_LIBZ
+
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif
 
 using namespace std;
 using namespace Beagle;
@@ -52,16 +58,24 @@ using namespace Beagle;
 System::System(void) :
 		mFactory(new Factory),
 		mLogger(new LoggerXML),
+#if defined(BEAGLE_USE_OMP_NR) ||  defined(BEAGLE_USE_OMP_R)
+		mRandomizer(new RandomizerMulti),
+		mOpenMP(new OpenMP),
+#else
 		mRandomizer(new Randomizer),
+#endif
 		mRegister(new Register)
 {
 	Beagle_StackTraceBeginM();
-
 	// Install basic components
-	addComponent(mFactory);
 	addComponent(mLogger);
+	addComponent(mFactory);
 	addComponent(mRandomizer);
 	addComponent(mRegister);
+
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	addComponent(mOpenMP);
+#endif
 
 	Beagle_StackTraceEndM("System::System(void)");
 }
@@ -76,25 +90,57 @@ System::System(void) :
  */
 System::System(Factory::Handle    inFactory,
                Logger::Handle     inLogger,
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	       RandomizerMulti::Handle inRandomizer,
+		   OpenMP::Handle inOpenMP,
+#else
                Randomizer::Handle inRandomizer,
+#endif
                Register::Handle   inRegister) :
 		mFactory(inFactory),
 		mLogger(inLogger),
 		mRandomizer(inRandomizer),
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+		mOpenMP(inOpenMP),
+#endif
 		mRegister(inRegister)
-
 {
 	Beagle_StackTraceBeginM();
-
 	// Install basic components
-	addComponent(mFactory);
 	addComponent(mLogger);
+	addComponent(mFactory);
 	addComponent(mRandomizer);
 	addComponent(mRegister);
+
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	addComponent(mOpenMP);
+#endif
 
 	Beagle_StackTraceEndM("System::System(Factory::Handle,Logger::Handle,Randomizer::Handle,Register::Handle)");
 }
 
+void System::replaceComponentsByConcepts(void)
+{
+	Beagle_StackTraceBeginM();
+	const std::string& lLoggerName = mFactory->getConceptTypeName("Logger");
+	if(lLoggerName != "LoggerXML"){
+		Logger::Alloc::Handle lLoggerAlloc = castHandleT<Logger::Alloc>(mFactory->getAllocator(lLoggerName));
+		Logger::Handle lNewLogger = castHandleT<Logger>(lLoggerAlloc->allocate());
+		lNewLogger->copyBuffer(*mLogger);
+		mLogger = lNewLogger;
+		(*this)["Logger"] = mLogger;
+	}
+#if !defined(BEAGLE_USE_OMP_NR) &&  !defined(BEAGLE_USE_OMP_R)
+	const std::string& lRandomizerName = mFactory->getConceptTypeName("Randomizer");
+	if(lRandomizerName != "Randomizer"){
+		Randomizer::Alloc::Handle lRandomizerAlloc = castHandleT<Randomizer::Alloc>(mFactory->getAllocator(lRandomizerName));
+		Randomizer::Handle lNewRandomizer = castHandleT<Randomizer>(lRandomizerAlloc->allocate());
+		mRandomizer = lNewRandomizer;
+		(*this)["Randomizer"] = mRandomizer;
+	}
+#endif
+	Beagle_StackTraceEndM("System::replaceComponentsByConcepts(void)");
+}
 
 /*!
  *  \brief Add a new component to the system.
@@ -261,6 +307,12 @@ void System::initComponents(void)
 	mLogger->init(*this);
 	mLogger->setInitializedFlag(true);
 
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	// OpenMP component has to be initialised before the randomizer
+	mOpenMP->init(*this);
+	mOpenMP->setInitializedFlag(true);
+#endif
+
 	// Randomizer should be initialized second
 	mRandomizer->init(*this);
 	mRandomizer->setInitializedFlag(true);
@@ -292,6 +344,9 @@ void System::initialize(int inArgc, char** inArgv)
 {
 	Beagle_StackTraceBeginM();
 
+	// replace component by their equivalent factory concept 
+	replaceComponentsByConcepts();
+
 	// register component parameters.
 	registerComponentParams();
 
@@ -317,6 +372,9 @@ void System::initialize(int inArgc, char** inArgv)
 void System::initialize(const std::string& inFileName)
 {
 	Beagle_StackTraceBeginM();
+
+	// replace component by their equivalent factory concept 
+	replaceComponentsByConcepts();
 
 	// register component parameters
 	registerComponentParams();
@@ -641,9 +699,13 @@ void System::write(PACC::XML::Streamer& outStreamer, bool inIndent) const
 	Beagle_StackTraceBeginM();
 
 	outStreamer.openTag("System", inIndent);
+	std::map<string, Component::Handle> lOrderedMap;
 	for(ComponentMap::const_iterator lItr = begin(); lItr != end(); ++lItr) {
+		lOrderedMap[lItr->first] = castHandleT<const Component>(lItr->second);
+	}
+	for(std::map<string, Component::Handle>::const_iterator lItr = lOrderedMap.begin(); 
+		   lItr != lOrderedMap.end(); ++lItr) {
 		const Component::Handle lComponent = castHandleT<const Component>(lItr->second);
-		;
 		lComponent->write(outStreamer, inIndent);
 	}
 	outStreamer.closeTag();

@@ -34,9 +34,13 @@
  */
 
 #include "beagle/Beagle.hpp"
-
 #include <algorithm>
 #include <string>
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif //BEAGLE_HAVE_OPENMP
+
+
 
 using namespace Beagle;
 
@@ -114,13 +118,13 @@ Individual::Handle EvaluationOp::breed(Individual::Bag& inBreedingPool,
  *  \return Return selection probability of breeder operator.
  *  \param inChild Child node in the breeder tree.
  */
-float EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
+double EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	return inChild->getBreederOp()->getBreedingProba(inChild->getFirstChild());
-	Beagle_StackTraceEndM("float EvaluationOp::getBreedingProba(BreederNode::Handle)");
+	Beagle_StackTraceEndM("double EvaluationOp::getBreedingProba(BreederNode::Handle)");
 }
 
 
@@ -145,11 +149,27 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	prepareStats(ioDeme,ioContext);
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
-	bool lNoEvaluations = true; // Used to flag whether this operator has done anything
+	int lNbrEvaluations = 0; // Used to count how many evaluations have been done.
+	const int lSize = ioDeme.size();
 
-	for(unsigned int i=0; i<ioDeme.size(); i++) {
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	static OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const std::string& lContextName = lFactory.getConceptTypeName("Context");
+	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
+	Context::Bag lContexts(lOpenMP->getMaxNumThreads());
+	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i)
+		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+#if defined(BEAGLE_USE_OMP_NR)
+	#pragma omp parallel for reduction(+:lNbrEvaluations) schedule(dynamic)
+#elif defined(BEAGLE_USE_OMP_R) 
+	const int lChunkSize = std::max((int)(lSize / lOpenMP->getMaxNumThreads()), 1);
+	#pragma omp parallel for reduction(+:lNbrEvaluations) schedule(static, lChunkSize)
+#endif
+#endif
+	for(int i=0; i < lSize; ++i) {
 		if((ioDeme[i]->getFitness() == NULL) ||
-		        (ioDeme[i]->getFitness()->isValid() == false)) {
+			(ioDeme[i]->getFitness()->isValid() == false)) {
 
 			Beagle_LogVerboseM(
 			    ioContext.getSystem().getLogger(),
@@ -158,19 +178,30 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 			    " individual"
 			);
 
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+			lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
+			lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
+			ioDeme[i]->setFitness(evaluate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()]));
+#else 
 			ioContext.setIndividualIndex(i);
 			ioContext.setIndividualHandle(ioDeme[i]);
-
 			ioDeme[i]->setFitness(evaluate(*ioDeme[i], ioContext));
-			ioDeme[i]->getFitness()->setValid();
-
+#endif
+			ioDeme[i]->getFitness()->setValid();	
 			if(lHistory != NULL) {
-				lHistory->allocateID(*ioDeme[i]);
-				lHistory->trace(ioContext, std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
+				#pragma omp critical (Beagle_History)
+				{
+					lHistory->allocateID(*ioDeme[i]);
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+					lHistory->trace(*lContexts[lOpenMP->getThreadNum()], std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
+#else 
+					lHistory->trace(ioContext, std::vector<HistoryID>(), ioDeme[i], getName(), "evaluation");
+#endif
+				}
 			}
+			
 
-			updateStats(1,ioContext);
-			lNoEvaluations = false;
+			++lNbrEvaluations;
 
 			Beagle_LogObjectM(
 			    ioContext.getSystem().getLogger(),
@@ -185,10 +216,11 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	ioContext.setIndividualIndex(lOldIndividualIndex);
 	ioContext.setIndividualHandle(lOldIndividualHandle);
 
+	updateStats(lNbrEvaluations,ioContext);
 	updateHallOfFameWithDeme(ioDeme,ioContext);
 
 	// Warn if the operator has not evaluated anything
-	if (lNoEvaluations) {
+	if(lNbrEvaluations == 0) {
 		Beagle_LogBasicM(
 		    ioContext.getSystem().getLogger(),
 		    "evaluation", "Beagle::EvaluationOp",

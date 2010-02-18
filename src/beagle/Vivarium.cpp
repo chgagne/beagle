@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Vivarium.cpp
+ *  \file   beagle/Vivarium.cpp
  *  \brief  Source code of class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -85,7 +85,7 @@ void Vivarium::copy(const Vivarium& inOriginal, System& ioSystem)
 	for(MemberMap::const_iterator lIterMap=inOriginal.mMemberMap.begin();
 	    lIterMap!=inOriginal.mMemberMap.end(); ++lIterMap) {
 	    Member::Handle lOrigMember = castHandleT<Member>(lIterMap->second);
-		std::string lMemberType = lOrigMember->getType();
+		const std::string& lMemberType = lOrigMember->getType();
 		Member::Alloc::Handle lMemberAlloc =
 			castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
 		Member::Handle lMember = castHandleT<Member>(lMemberAlloc->allocate());
@@ -96,7 +96,7 @@ void Vivarium::copy(const Vivarium& inOriginal, System& ioSystem)
 	// Copy demes
 	resize(inOriginal.size());
 	for(unsigned int i=0; i<inOriginal.size(); ++i) {
-		std::string lDemeTypeName = inOriginal[i]->getType();
+		const std::string& lDemeTypeName = inOriginal[i]->getType();
 		Deme::Alloc::Handle lDemeAlloc =
 			castHandleT<Deme::Alloc>(lFactory.getAllocator(lDemeTypeName));
 		Deme::Handle lDeme = castHandleT<Deme>(lDemeAlloc->allocate());
@@ -155,12 +155,12 @@ void Vivarium::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
 		if(lIter->getType() != PACC::XML::eData) continue;
 		if(lIter->getValue() == "Population") continue;
-		std::string lMemberName = lIter->getValue();
-		std::string lMemberType = lIter->getAttribute("type");
+		const std::string& lMemberName = lIter->getValue();
+		const std::string& lMemberType = lIter->getAttribute("type");
 		Member::Alloc::Handle lMemberAlloc = NULL;
 		if(lMemberType.empty()) {
 			lMemberAlloc = castHandleT<Member::Alloc>(lFactory.getConceptAllocator(lMemberName));
@@ -201,13 +201,13 @@ void Vivarium::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContex
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Population")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
 	}
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	unsigned int lPrevDemeIndex = ioContext.getDemeIndex();
 	Deme::Handle lPrevDemeHandle = ioContext.getDemeHandle();
 	clear();
 	for(PACC::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
 		if((lIter->getType()!=PACC::XML::eData) || (lIter->getValue()!="Deme")) continue;
-		std::string lDemeType = lIter->getAttribute("type");
+		const std::string& lDemeType = lIter->getAttribute("type");
 		Deme::Alloc::Handle lDemeAlloc = NULL;
 		if(lDemeType.empty()) {
 			Deme::Alloc::Handle lDemeAlloc =
@@ -254,7 +254,7 @@ void Vivarium::readWithContext(PACC::XML::ConstIterator inIter, Context& ioConte
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Vivarium> expected!");
 	}
 	// Be sure that the types are corresponding
-	std::string lVivariumType = inIter->getAttribute("type");
+	const std::string& lVivariumType = inIter->getAttribute("type");
 	if((lVivariumType.empty()==false) && (lVivariumType!=getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lVivariumType << "' mismatch type of the vivarium '";

@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/FitnessMultiObjMin.cpp
+ *  \file   beagle/FitnessMultiObjMin.cpp
  *  \brief  Source code of class FitnessMultiObjMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -43,7 +43,7 @@ using namespace Beagle;
  *  \param inSize Size of the multiobjective fitness value.
  *  \param inValue Default initial value of the multiobjective fitness measures.
  */
-FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, float inValue) :
+FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, double inValue) :
 		FitnessMultiObj(inSize, inValue)
 { }
 
@@ -52,7 +52,7 @@ FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, float inValue) :
  *  \brief Construct a valid minimization multiobjective fitness object.
  *  \param inFitness Value of the fitness.
  */
-FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<float>& inFitness) :
+FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<double>& inFitness) :
 		FitnessMultiObj(inFitness)
 { }
 
@@ -80,7 +80,7 @@ const std::string& FitnessMultiObjMin::getType() const
 	Beagle_StackTraceBeginM();
 	const static std::string lType("FitnessMultiObjMin");
 	return lType;
-	Beagle_StackTraceEndM("const std::string& FitnessMultiObjMin::getType() const")
+	Beagle_StackTraceEndM("const std::string& FitnessMultiObjMin::getType() const");
 }
 
 

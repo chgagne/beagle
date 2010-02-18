@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/FitnessSimpleMin.cpp
+ *  \file   beagle/FitnessSimpleMin.cpp
  *  \brief  Source code of class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -47,11 +47,11 @@ using namespace Beagle;
  *  \brief Construct a valid simple fitness (minimization) object.
  *  \param inFitness Value of the fitness.
  */
-FitnessSimpleMin::FitnessSimpleMin(float inFitness)
+FitnessSimpleMin::FitnessSimpleMin(double inFitness)
 {
 	Beagle_StackTraceBeginM();
 	setValue(inFitness);
-	Beagle_StackTraceEndM("FitnessSimpleMin::FitnessSimpleMin(float)");
+	Beagle_StackTraceEndM("FitnessSimpleMin::FitnessSimpleMin(double)");
 }
 
 
@@ -122,11 +122,11 @@ bool FitnessSimpleMin::isLess(const Object& inRightObj) const
  *  \brief Set the fitness value and validity.
  *  \param inValue New fitness value.
  */
-void FitnessSimpleMin::setValue(float inValue)
+void FitnessSimpleMin::setValue(double inValue)
 {
 	Beagle_StackTraceBeginM();
 	if(isFinite(inValue)) mValue = inValue;
-	else mValue = FLT_MAX;
+	else mValue = DBL_MAX;
 	setValid();
-	Beagle_StackTraceEndM("void FitnessSimpleMin::setValue(float)");
+	Beagle_StackTraceEndM("void FitnessSimpleMin::setValue(double)");
 }

@@ -25,11 +25,11 @@
  */
 
 /*!
- *  \file   beagle/src/ParetoFrontHOF.cpp
+ *  \file   beagle/ParetoFrontHOF.cpp
  *  \brief  Source code of class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
+ *  $Revision:  $
  *  $Date: 2007/08/17 18:09:14 $
  */
 
@@ -122,7 +122,7 @@ bool ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, 
 			}
 			if(lIsIdentical == false) {
 				const Factory& lFactory = ioContext.getSystem().getFactory();
-				std::string lIndividualType = inDeme[i]->getType();
+				const std::string& lIndividualType = inDeme[i]->getType();
 				Individual::Alloc::Handle lIndividualAlloc =
 					castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 				if(lIndividualAlloc == NULL) {

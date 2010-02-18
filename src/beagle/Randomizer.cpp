@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2009 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Randomizer.cpp
+ *  \file   beagle/Randomizer.cpp
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -60,8 +60,12 @@ Randomizer::Randomizer(unsigned long inSeed) :
 void Randomizer::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
+	if((*mRegisteredSeed)[lOpenMP->getThreadNum()] == 0) {
+#else
 	if(mRegisteredSeed->getWrappedValue() == 0) {
+#endif
 #ifdef BEAGLE_HAVE_DEV_URANDOM
 		std::ifstream lURandom("/dev/urandom", std::ios::binary);
 		lURandom.read((char*)&mSeed, sizeof(unsigned long));
@@ -70,17 +74,29 @@ void Randomizer::init(System& ioSystem)
 		mSeed = MTRand::hash(time(NULL), clock());
 #endif // BEAGLE_HAVE_DEV_URANDOM
 		MTRand::seed(mSeed);
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+		(*mRegisteredSeed)[lOpenMP->getThreadNum()] = mSeed;
+	} else if((*mRegisteredSeed)[lOpenMP->getThreadNum()] != mSeed) {
+		seed((*mRegisteredSeed)[lOpenMP->getThreadNum()]);
+		mSeed = (*mRegisteredSeed)[lOpenMP->getThreadNum()];
+	}
+	Beagle_LogBasicM(
+		ioSystem.getLogger(),
+		"randomizer", "Beagle::Randomizer",
+		std::string("Randomizer (")+uint2str(lOpenMP->getThreadNum())+std::string(") seed used: ")+uint2str(mSeed)
+	);
+#else
 		mRegisteredSeed->getWrappedValue() = mSeed;
 	} else if(mRegisteredSeed->getWrappedValue() != mSeed) {
 		seed(mRegisteredSeed->getWrappedValue());
 		mSeed = mRegisteredSeed->getWrappedValue();
 	}
-
 	Beagle_LogBasicM(
 		ioSystem.getLogger(),
 		"randomizer", "Beagle::Randomizer",
 		std::string("Randomizer seed used: ")+uint2str(mSeed)
 	);
+#endif
 
 	Beagle_StackTraceEndM("void Randomizer::init(System&)");
 }
@@ -127,6 +143,17 @@ void Randomizer::registerParams(System& ioSystem)
 #else // BEAGLE_HAVE_DEV_URANDOM
 	lStream << "the seed will be initialized using the current system time.";
 #endif // BEAGLE_HAVE_DEV_URANDOM
+
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	Register::Description lDescription(
+	    "Randomizer seed",
+	    "ULongArray",
+	    "0",
+	    lStream.str()
+	);
+	mRegisteredSeed = castHandleT<ULongArray>(
+	                      ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1,0), lDescription));
+#else 
 	Register::Description lDescription(
 	    "Randomizer seed",
 	    "ULong",
@@ -135,7 +162,7 @@ void Randomizer::registerParams(System& ioSystem)
 	);
 	mRegisteredSeed = castHandleT<ULong>(
 	                      ioSystem.getRegister().insertEntry("ec.rand.seed", new ULong(0), lDescription));
-
+#endif
 	Beagle_StackTraceEndM("void Randomizer::registerParams(System&)");
 }
 

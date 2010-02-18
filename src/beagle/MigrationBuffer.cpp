@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/MigrationBuffer.cpp
+ *  \file   beagle/MigrationBuffer.cpp
  *  \brief  Definition of the class MigrationBuffer.
  *  \author Matthew Walker
  *  \author Christian Gagne
@@ -61,7 +61,7 @@ void MigrationBuffer::copy(const Member& inOriginal, System& ioSystem)
 	mEmigrants.resize(lOriginal.mEmigrants.size());
 	const Factory& lFactory = ioSystem.getFactory();
 	for(unsigned int i=0; i<lOriginal.mEmigrants.size(); ++i) {
-		std::string lIndivTypeName = lOriginal.mEmigrants[i]->getType();
+		const std::string& lIndivTypeName = lOriginal.mEmigrants[i]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
 			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		mEmigrants[i] = castHandleT<Individual>(lIndivAlloc->allocate());
@@ -69,7 +69,7 @@ void MigrationBuffer::copy(const Member& inOriginal, System& ioSystem)
 	}
 	mImmigrants.resize(lOriginal.mImmigrants.size());
 	for(unsigned int i=0; i<lOriginal.mImmigrants.size(); ++i) {
-		std::string lIndivTypeName = lOriginal.mImmigrants[i]->getType();
+		const std::string& lIndivTypeName = lOriginal.mImmigrants[i]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
 			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		mImmigrants[i] = castHandleT<Individual>(lIndivAlloc->allocate());
@@ -124,7 +124,7 @@ void MigrationBuffer::insertEmigrants(const std::vector<unsigned int>& inEmigran
 	for(unsigned int i=0; i<inEmigrantIndices.size(); ++i) {
 		Beagle_AssertM(inEmigrantIndices[i] < ioDeme.size());
 		Beagle_NonNullPointerAssertM(ioDeme[inEmigrantIndices[i]]);
-		std::string lIndivTypeName = ioDeme[inEmigrantIndices[i]]->getType();
+		const std::string& lIndivTypeName = ioDeme[inEmigrantIndices[i]]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
 			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		Individual::Handle lIndivCopy = castHandleT<Individual>(lIndivAlloc->allocate());
@@ -242,7 +242,7 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
 	}
 
 	// Be sure that the types are corresponding
-	std::string lIndivType = inIter->getAttribute("type");
+	const std::string& lIndivType = inIter->getAttribute("type");
 	if((lIndivType.empty()==false) && (lIndivType!=getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lIndivType << "' mismatch type of the migration buffer '";
@@ -258,7 +258,7 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
 	clear();
 
 	// Loop through <MigrationBuffer> elements.
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
 		// Read emigrants
 		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Emigrants")) {
@@ -266,7 +266,7 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
 				if((lChild2->getType()!=PACC::XML::eData) || (lChild2->getValue()=="Individual")) {
 					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 				}
-				std::string lIndividualType = lChild2->getAttribute("type");
+				const std::string& lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;
 				if(lIndividualType.empty()) {
 					lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
@@ -300,7 +300,7 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
 				if((lChild2->getType()!=PACC::XML::eData) || (lChild2->getValue()=="Individual")) {
 					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 				}
-				std::string lIndividualType = lChild2->getAttribute("type");
+				const std::string& lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;
 				if(lIndividualType.empty()) {
 					lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));

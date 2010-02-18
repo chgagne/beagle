@@ -70,12 +70,12 @@ void GP::MutationSwapOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "node by one having the same number of arguments.";
 		Register::Description lDescription(
 		    "Individual swap mutation prob.",
-		    "Float",
+		    "Double",
 		    "0.05",
 		    lOSS.str()
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.05f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lDescription));
 	}
 	Beagle::MutationOp::registerParams(ioSystem);
 	{

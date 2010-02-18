@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/FitnessSimple.cpp
+ *  \file   beagle/FitnessSimple.cpp
  *  \brief  Source code of class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -47,7 +47,7 @@ using namespace Beagle;
  */
 FitnessSimple::FitnessSimple() :
 		Fitness(false),
-		mValue(-FLT_MAX)
+		mValue(-DBL_MAX)
 { }
 
 
@@ -55,9 +55,9 @@ FitnessSimple::FitnessSimple() :
  *  \brief Construct a valid simple fitness object.
  *  \param inValue Value of the fitness.
  */
-FitnessSimple::FitnessSimple(float inValue) :
+FitnessSimple::FitnessSimple(double inValue) :
 		Fitness(true),
-		mValue(isFinite(inValue) ? inValue : -FLT_MAX)
+		mValue(isFinite(inValue) ? inValue : -DBL_MAX)
 { }
 
 
@@ -80,7 +80,7 @@ void FitnessSimple::copy(const Member& inOriginal, System& ioSystem)
  *  \param  inRightFitness Right fitness to compare.
  *  \return Absolute difference value between the simple measures.
  */
-float FitnessSimple::getDistance(const Fitness& inRightFitness) const
+double FitnessSimple::getDistance(const Fitness& inRightFitness) const
 {
 	Beagle_StackTraceBeginM();
 	const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightFitness);
@@ -91,7 +91,7 @@ float FitnessSimple::getDistance(const Fitness& inRightFitness) const
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	return std::fabs(mValue - lRightFitness.mValue);
-	Beagle_StackTraceEndM("float FitnessSimple::getDistance(const Fitness& inRightFitness) const");
+	Beagle_StackTraceEndM("double FitnessSimple::getDistance(const Fitness& inRightFitness) const");
 }
 
 
@@ -112,7 +112,7 @@ unsigned int FitnessSimple::getNumberOfObjectives() const
  *  \param  inObjective Objective index to get value (should be 0).
  *  \return Simple fitness objective value.
  */
-float FitnessSimple::getObjective(unsigned int inObjIndex) const
+double FitnessSimple::getObjective(unsigned int inObjIndex) const
 {
 	Beagle_StackTraceBeginM();
 	if(inObjIndex != 0) {
@@ -127,7 +127,7 @@ float FitnessSimple::getObjective(unsigned int inObjIndex) const
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	return mValue;
-	Beagle_StackTraceEndM("float FitnessSimple::getObjective(unsigned int inObjIndex) const");
+	Beagle_StackTraceEndM("double FitnessSimple::getObjective(unsigned int inObjIndex) const");
 }
 
 
@@ -202,11 +202,11 @@ void FitnessSimple::read(PACC::XML::ConstIterator inIter)
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Fitness"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
-	std::string lValid = inIter->getAttribute("valid");
+	const std::string& lValid = inIter->getAttribute("valid");
 	if(lValid.empty() || (lValid == "yes")) {
 	
 		// Check type of fitness read
-		std::string lType = inIter->getAttribute("type");
+		const std::string& lType = inIter->getAttribute("type");
 		if((lType.empty() == false) && (lType != getType())) {
 			std::ostringstream lOSS;
 			lOSS << "type given '" << lType << "' mismatch type of the fitness '";
@@ -237,13 +237,13 @@ void FitnessSimple::read(PACC::XML::ConstIterator inIter)
  *  \brief Set the fitness value and validity.
  *  \param inValue New fitness value.
  */
-void FitnessSimple::setValue(float inValue)
+void FitnessSimple::setValue(double inValue)
 {
 	Beagle_StackTraceBeginM();
 	if(isFinite(inValue)) mValue = inValue;
-	else mValue = -FLT_MAX;
+	else mValue = -DBL_MAX;
 	setValid();
-	Beagle_StackTraceEndM("void FitnessSimple::setValue(float)");
+	Beagle_StackTraceEndM("void FitnessSimple::setValue(double)");
 }
 
 

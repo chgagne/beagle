@@ -99,6 +99,28 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
 	double lMax = lFirstIndivFitness->getValue();
 	double lMin = lFirstIndivFitness->getValue();
 
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	int lSize = ioDeme.size();
+	#pragma omp parallel 
+	{
+		double lMaxThread = lMax;
+		double lMinThread = lMin;
+	
+		#pragma omp for reduction(+:lSum, lPow2Sum)
+		for(int i=1; i < lSize; ++i) {
+			const double lIndFitnessValue  = 
+			    castHandleT<FitnessSimple>(ioDeme[i]->getFitness())->getValue();
+			lSum     += lIndFitnessValue;
+			lPow2Sum += pow2Of<double>(lIndFitnessValue);
+			lMaxThread =  maxOf<double>(lMaxThread, lIndFitnessValue);
+			lMinThread =  minOf<double>(lMinThread, lIndFitnessValue);
+		}
+		#pragma omp critical (Beagle_StatsCalcFitnessSimpleOp_Max)
+		lMax = maxOf<double>(lMax, lMaxThread);
+		#pragma omp critical (Beagle_StatsCalcFitnessSimpleOp_Min)
+		lMin = minOf<double>(lMin, lMinThread);
+	}
+#else
 	for(unsigned int i=1; i<ioDeme.size(); i++) {
 		const FitnessSimple::Handle lIndivFitness =
 		    castHandleT<FitnessSimple>(ioDeme[i]->getFitness());
@@ -107,7 +129,7 @@ void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats& outStats,
 		lMax     =  maxOf<double>(lMax, (double)lIndivFitness->getValue());
 		lMin     =  minOf<double>(lMin, (double)lIndivFitness->getValue());
 	}
-
+#endif
 	double lAverage  = lSum / ioDeme.size();
 	double lStdError = (lPow2Sum - (pow2Of<double>(lSum)/ioDeme.size())) / (ioDeme.size()-1);
 	lStdError        = sqrt(lStdError);

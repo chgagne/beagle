@@ -29,7 +29,7 @@
  *  \brief  Definition of the class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
+ *  $Revision:  $
  *  $Date: 2007/08/17 18:09:13 $
  */
 

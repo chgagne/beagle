@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Logger.cpp
+ *  \file   beagle/Logger.cpp
  *  \brief  Implementation of class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -74,7 +74,6 @@ void Logger::init(System& ioSystem)
 
 	Beagle_StackTraceEndM("void Logger::init(System&)");
 }
-
 
 /*!
  *  \brief Log string message to console and file.
@@ -130,8 +129,7 @@ void Logger::logCurrentTime(unsigned int inLevel)
 {
 	Beagle_StackTraceBeginM();
 
-	PACC::Date lDate;
-	std::string lMessage = std::string("Current date and time: ")+lDate.get("%X %d %b %Y");
+	std::string lMessage = std::string("Current date and time: ")+PACC::Date().get("%X %d %b %Y");
 	log(lMessage, inLevel, "logger", "Beagle::Logger");
 
 	Beagle_StackTraceEndM("void Logger::logCurrentTime(unsigned int)");
@@ -148,6 +146,7 @@ void Logger::logCurrentTime(unsigned int inLevel)
  *   - lg.show.level
  *   - lg.show.type
  *   - lg.show.class
+ *   - lg.show.time
  */
 void Logger::registerParams(System& ioSystem)
 {
@@ -196,6 +195,13 @@ void Logger::registerParams(System& ioSystem)
 	                                     "Indicates whether class names should be included in messages."
 	                                    );
 	mShowClass = castHandleT<Bool>(ioSystem.getRegister().insertEntry("lg.show.class", new Bool(false), lDescription));
+
+        lDescription = Register::Description("Show message's time in logs",
+                                             "Bool",
+                                             "0",
+                                             "Indicates whether message's time should be included in messages."
+                                            );
+        mShowTime = castHandleT<Bool>(ioSystem.getRegister().insertEntry("lg.show.time", new Bool(false), lDescription));
 
 	Beagle_StackTraceEndM("void Logger::registerParams(System&)");
 }

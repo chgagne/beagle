@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Exception.cpp
+ *  \file   beagle/Exception.cpp
  *  \brief  Implementation of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau

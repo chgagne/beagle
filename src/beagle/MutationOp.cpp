@@ -35,6 +35,10 @@
 
 #include "beagle/Beagle.hpp"
 
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif //BEAGLE_HAVE_OPENMP
+
 using namespace Beagle;
 
 
@@ -95,13 +99,13 @@ Individual::Handle MutationOp::breed(Individual::Bag& inBreedingPool,
 /*!
  *  \return Return selection probability of breeder operator.
  */
-float MutationOp::getBreedingProba(BreederNode::Handle)
+double MutationOp::getBreedingProba(BreederNode::Handle)
 {
 	Beagle_StackTraceBeginM();
 
 	return mMutationProba->getWrappedValue();
 
-	Beagle_StackTraceEndM("float MutationOp::getBreedingProba(BreederNode::Handle)");
+	Beagle_StackTraceEndM("double MutationOp::getBreedingProba(BreederNode::Handle)");
 }
 
 
@@ -117,12 +121,12 @@ void MutationOp::registerParams(System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual mutation probability",
-		    "Float",
+		    "Double",
 		    "0.1",
 		    "Mutation probability for a single individual."
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.1f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
 	}
 
 	Beagle_StackTraceEndM("void MutationOp::registerParams(System&)");
@@ -154,27 +158,60 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
-	for(unsigned int i=0; i<ioDeme.size(); i++) {
+	const int lSize = ioDeme.size();
+
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	static OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const std::string& lContextName = lFactory.getConceptTypeName("Context");
+	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
+	Context::Bag lContexts(lOpenMP->getMaxNumThreads());
+	for(unsigned int i = 0; i <  lOpenMP->getMaxNumThreads(); ++i)
+		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
+#ifdef BEAGLE_USE_OMP_NR
+	#pragma omp parallel for schedule(dynamic)
+#elif defined(BEAGLE_USE_OMP_R)
+	const int lChunkSize = std::max((int)(lSize / lOpenMP->getMaxNumThreads()), 1);
+	#pragma omp parallel for schedule(static, lChunkSize)
+#endif
+#endif
+	for(int i=0; i<lSize; ++i) {
 		if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+			lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
+			lContexts[lOpenMP->getThreadNum()]->setIndividualHandle(ioDeme[i]);
+#else 
 			ioContext.setIndividualIndex(i);
 			ioContext.setIndividualHandle(ioDeme[i]);
+#endif
+
 			Beagle_LogVerboseM(
 			    ioContext.getSystem().getLogger(),
 			    "mutation", "Beagle::MutationOp",
 			    std::string("Mutating the ")+uint2ordinal(i+1)+" individual"
 			);
 
-			bool lMutated = mutate(*ioDeme[i], ioContext);
-			if(lMutated) {
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+			if(mutate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()])) {
+#else
+			if(mutate(*ioDeme[i], ioContext)) {
+#endif
 				if(ioDeme[i]->getFitness() != NULL) {
 					ioDeme[i]->getFitness()->setInvalid();
 				}
 				if(lHistory != NULL) {
-					std::vector<HistoryID> lParent;
-					HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
-					if(lHID != NULL) lParent.push_back(*lHID);
-					lHistory->incrementHistoryVar(*ioDeme[i]);
-					lHistory->trace(ioContext, lParent, ioDeme[i], getName(), "mutation");
+					#pragma omp critical (Beagle_History)
+					{
+						std::vector<HistoryID> lParent;
+						HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
+						if(lHID != NULL) lParent.push_back(*lHID);
+						lHistory->incrementHistoryVar(*ioDeme[i]);
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+						lHistory->trace(*lContexts[lOpenMP->getThreadNum()], lParent, ioDeme[i], getName(), "mutation");
+#else
+						lHistory->trace(ioContext, lParent, ioDeme[i], getName(), "mutation");
+#endif
+					}
 				}
 			}
 		}

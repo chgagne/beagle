@@ -51,6 +51,7 @@
 #include "beagle/Context.hpp"
 #include "beagle/Logger.hpp"
 #include "beagle/BreederOp.hpp"
+#include "beagle/Double.hpp"
 
 namespace Beagle
 {
@@ -92,7 +93,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context& ioContext);
-	virtual float              getBreedingProba(BreederNode::Handle inChild);
+	virtual double             getBreedingProba(BreederNode::Handle inChild);
 	virtual void               registerParams(System& ioSystem);
 	virtual void               operate(Deme& ioDeme, Context& ioContext);
 	virtual Fitness::Handle    test(Individual::Handle inIndividual, System::Handle ioSystem);

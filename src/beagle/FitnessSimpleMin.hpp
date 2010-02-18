@@ -68,7 +68,7 @@ public:
 	typedef ContainerT<FitnessSimpleMin,FitnessSimple::Bag> Bag;
 
 	FitnessSimpleMin() { }
-	explicit FitnessSimpleMin(float inFitness);
+	explicit FitnessSimpleMin(double inFitness);
 	virtual ~FitnessSimpleMin()
 	{ }
 
@@ -76,7 +76,7 @@ public:
 	virtual const std::string&  getType() const;
 	virtual bool                isDominated(const Fitness& inRightFitness) const;
 	virtual bool                isLess(const Object& inRightObj) const;
-	virtual void                setValue(float inFitness);
+	virtual void                setValue(double inFitness);
 
 };
 

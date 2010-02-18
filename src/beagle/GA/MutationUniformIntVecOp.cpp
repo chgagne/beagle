@@ -65,12 +65,12 @@ void GA::MutationUniformIntVecOp::registerParams(System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual unif. mutation prob.",
-		    "Float",
+		    "Double",
 		    "0.1",
 		    "Integer vector uniform mutation probability for each GA individual."
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.1f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
 	}
 	Beagle::MutationOp::registerParams(ioSystem);
 	{

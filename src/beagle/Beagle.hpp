@@ -225,4 +225,9 @@
 #include "beagle/HistoryID.hpp"
 #include "beagle/HistoryMarkOp.hpp"
 
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+#include "beagle/RandomizerMulti.hpp"
+#include "beagle/OpenMP.hpp"
+#endif
+
 #endif // Beagle_Beagle_hpp

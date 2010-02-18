@@ -68,7 +68,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context& ioContext);
-	virtual float              getBreedingProba(BreederNode::Handle inChild);
+	virtual double             getBreedingProba(BreederNode::Handle inChild);
 	virtual void               operate(Deme& ioDeme, Context& ioContext);
 
 };

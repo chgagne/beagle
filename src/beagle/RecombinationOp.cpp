@@ -129,11 +129,11 @@ Individual::Handle RecombinationOp::breed(Individual::Bag& inBreedingPool,
  *  \return Return selection probability of breeder operator.
  *  \param inChild Child node in the breeder tree.
  */
-float RecombinationOp::getBreedingProba(BreederNode::Handle)
+double RecombinationOp::getBreedingProba(BreederNode::Handle)
 {
 	Beagle_StackTraceBeginM();
 	return mRecombProba->getWrappedValue();
-	Beagle_StackTraceEndM("float RecombinationOp::getBreedingProba(BreederNode::Handle)");
+	Beagle_StackTraceEndM("double RecombinationOp::getBreedingProba(BreederNode::Handle)");
 }
 
 
@@ -166,8 +166,8 @@ void RecombinationOp::registerParams(System& ioSystem)
 		    "0.5",
 		    "Single individual recombination probability for a generation."
 		);
-		mRecombProba = castHandleT<Float>(
-		                   ioSystem.getRegister().insertEntry(mRecombProbaName, new Float(0.5f), lDescription));
+		mRecombProba = castHandleT<Double>(
+		                   ioSystem.getRegister().insertEntry(mRecombProbaName, new Double(0.5f), lDescription));
 	}
 
 	Beagle_StackTraceEndM("void RecombinationOp::registerParams(System&)");

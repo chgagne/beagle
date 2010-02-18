@@ -235,6 +235,21 @@ const std::string& GA::BitString::getType() const
 
 
 /*!
+ *  \brief Swap the gene at inI with the gene at inJ.
+ *	\param inI is the index of the first gene to swap.
+ *	\param inJ is the index of the second gene to swap.
+ */
+void GA::BitString::swap(unsigned int inI, unsigned int inJ)
+{
+	Beagle_StackTraceBeginM();
+	Beagle_BoundCheckAssertM(inI, 0, size() -1);
+	Beagle_BoundCheckAssertM(inJ, 0, size() -1);
+	this->swap((*this)[inI], (*this)[inJ]);
+	Beagle_StackTraceEndM("const std::string& GA::BitString::swap(unsigned int, unsigned int)")
+}
+
+
+/*!
  *  \brief  Test if two bit strings are equals.
  *  \param  inRightObj Second bit string used for the comparison.
  *  \return True if bit strings are equal and of same size, false if not.

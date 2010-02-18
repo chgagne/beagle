@@ -97,7 +97,7 @@ namespace Beagle
  *  \ingroup FitStats
  *  \ingroup MultiObj
  */
-class FitnessMultiObj : public Fitness, public std::vector<float>
+class FitnessMultiObj : public Fitness, public std::vector<double>
 {
 
 public:
@@ -109,15 +109,15 @@ public:
 	//! FitnessMultiObj bag type.
 	typedef ContainerT<FitnessMultiObj,Fitness::Bag> Bag;
 
-	explicit FitnessMultiObj(unsigned int inSize=0, float inValue=0.f);
-	explicit FitnessMultiObj(const std::vector<float>& inFitness);
+	explicit FitnessMultiObj(unsigned int inSize=0, double inValue=0.f);
+	explicit FitnessMultiObj(const std::vector<double>& inFitness);
 	virtual ~FitnessMultiObj()
 	{ }
 
 	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual float               getDistance(const Fitness& inRightFitness) const;
+	virtual double              getDistance(const Fitness& inRightFitness) const;
 	virtual unsigned int        getNumberOfObjectives() const;
-	virtual float               getObjective(unsigned int inObjIndex) const;
+	virtual double              getObjective(unsigned int inObjIndex) const;
 	virtual const std::string&  getType() const;
 	virtual bool                isDominated(const Fitness& inRightFitness) const;
 	virtual bool                isEqual(const Object& inRightObj) const;

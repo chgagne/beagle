@@ -45,7 +45,7 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
-#include "beagle/Float.hpp"
+#include "beagle/Double.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/Context.hpp"
@@ -97,7 +97,7 @@ public:
 	virtual ~AdaptBreedingProbaOp()
 	{ }
 
-	virtual float getBreedingProba(BreederNode::Handle inChild);
+	virtual double getBreedingProba(BreederNode::Handle inChild);
 	virtual void  registerParams(System& ioSystem);
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,

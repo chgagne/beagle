@@ -112,6 +112,7 @@ public:
 	void                        decodeGray(const DecodingKeyVector& inKeys, std::vector<double>& outVector) const;
 	virtual unsigned int        getSize() const;
 	virtual const std::string&  getType() const;
+	virtual void				swap(unsigned int inI, unsigned int inJ);
 	virtual bool                isEqual(const Object& inRightObj) const;
 	virtual bool                isLess(const Object& inRightObj) const;
 	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);

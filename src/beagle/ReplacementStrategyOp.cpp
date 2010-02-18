@@ -72,7 +72,7 @@ void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette,
 		outRoulette.insert(i++, lChild->getBreederOp()->getBreedingProba(lChild->getFirstChild()));
 	}
 
-	if(std::fabs(1.0 - outRoulette.back().first) > 0.01) {
+	if(std::fabs(1.0 - outRoulette.back().first) > 0.0001) {
 		Beagle_LogInfoM(
 		    ioContext.getSystem().getLogger(),
 		    "replacement-strategy", "Beagle::ReplacementStrategyOp",

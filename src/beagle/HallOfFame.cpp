@@ -25,11 +25,11 @@
  */
 
 /*!
- *  \file   beagle/src/HallOfFame.cpp
+ *  \file   beagle/HallOfFame.cpp
  *  \brief  Source code of class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
+ *  $Revision: $
  *  $Date: 2007/09/12 14:23:47 $
  */
 
@@ -132,7 +132,7 @@ void HallOfFame::copy(const Member& inOriginal, System& ioSystem)
 	const Factory& lFactory = ioSystem.getFactory();
 	mEntries.resize(lOriginal.size());
 	for(unsigned int i=0; i<lOriginal.size(); ++i) {
-		std::string lIndivTypeName = lOriginal[i].mIndividual->getType();
+		const std::string& lIndivTypeName = lOriginal[i].mIndividual->getType();
 		Individual::Alloc::Handle lIndivAlloc =
 			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		Individual::Handle lIndividual = castHandleT<Individual>(lIndivAlloc->allocate());
@@ -208,7 +208,7 @@ void HallOfFame::readWithContext(PACC::XML::ConstIterator inIter, Context& ioCon
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <HallOfFame> expected!");
 	}
 	// Be sure that the types are corresponding
-	std::string lIndivType = inIter->getAttribute("type");
+	const std::string& lIndivType = inIter->getAttribute("type");
 	if((lIndivType.empty()==false) && (lIndivType!=getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lIndivType << "' mismatch type of the hall-of-fame '";
@@ -218,19 +218,19 @@ void HallOfFame::readWithContext(PACC::XML::ConstIterator inIter, Context& ioCon
 	
 	Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
 	clear();
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Member")) {
 			HallOfFame::Entry lEntry;
 			const std::string lGenerationAttr = lChild->getAttribute("generation");
 			if(lGenerationAttr.empty()) lEntry.mGeneration = 0;
 			else lEntry.mGeneration = str2uint(lGenerationAttr);
-			std::string lDemeAttr = lChild->getAttribute("deme");
+			const std::string& lDemeAttr = lChild->getAttribute("deme");
 			if(lDemeAttr.empty()) lEntry.mDemeIndex = 0;
 			else lEntry.mDemeIndex = str2uint(lDemeAttr);
 			PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
 			if(lChild2 && (lChild2->getType()==PACC::XML::eData) && (lChild2->getValue()=="Individual")) {
-				std::string lIndividualType = lChild2->getAttribute("type");
+				const std::string& lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;
 				if(lIndividualType.empty()) {
 					lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
@@ -349,7 +349,7 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
 		// new HOF.
 		if(lIsIdentical == false) {
 			const Factory& lFactory = ioContext.getSystem().getFactory();
-			std::string lIndividualType = lTempPop[0]->getType();
+			const std::string& lIndividualType = lTempPop[0]->getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			if(lIndividualAlloc == NULL) {
@@ -419,7 +419,7 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
 
 			// Replace the popped individual with the best of the temporary buffer.
 			const Factory& lFactory = ioContext.getSystem().getFactory();
-			std::string lIndividualType = lTempPop[0]->getType();
+			const std::string& lIndividualType = lTempPop[0]->getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			if(lIndividualAlloc == NULL) {
@@ -525,7 +525,7 @@ bool HallOfFame::updateWithIndividual(unsigned int inSizeHOF,
 			);
 
 			const Factory& lFactory = ioContext.getSystem().getFactory();
-			std::string lIndividualType = inIndividual.getType();
+			const std::string& lIndividualType = inIndividual.getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			if(lIndividualAlloc == NULL) {

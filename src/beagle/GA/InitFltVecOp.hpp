@@ -96,7 +96,7 @@ public:
 	 *  \brief Set Float vector size to use for initialization.
 	 *  \param inFloatVectorSize New float vector size.
 	 */
-	void getFloatVectorSize(unsigned int inFloatVectorSize)
+	void setFloatVectorSize(unsigned int inFloatVectorSize)
 	{
 		Beagle_StackTraceBeginM();
 		mFloatVectorSize->getWrappedValue() = inFloatVectorSize;

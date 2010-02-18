@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Map.cpp
+ *  \file   beagle/Map.cpp
  *  \brief  Source code of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -73,7 +73,7 @@ bool Map::isLess(const Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
 	const Map& lRightMap = castObjectT<const Map&>(inRightObj);
-#if defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_GNUCXX_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
+#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
 	typedef std::map< std::string, Object::Handle, std::less<std::string> > RBTreeMap;
 	RBTreeMap lLeftRBTMap, lRightRBTMap;
 	for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
@@ -87,13 +87,13 @@ bool Map::isLess(const Object& inRightObj) const
 	                                    lRightRBTMap.begin(),
 	                                    lRightRBTMap.end(),
 	                                    IsLessMapPairPredicate());
-#else // defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_GNUCXX_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
+#else // defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
 	return std::lexicographical_compare(begin(),
 										end(),
 										lRightMap.begin(),
 										lRightMap.end(),
 										IsLessMapPairPredicate());
-#endif // defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_GNUCXX_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
+#endif // defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
 	Beagle_StackTraceEndM("bool Map::isLess(const Object& inRightObj) const");
 }
 
@@ -111,7 +111,7 @@ void Map::read(PACC::XML::ConstIterator inIter)
 
 	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Entry")) {
-			std::string lKey = lChild->getAttribute("key");
+			const std::string& lKey = lChild->getAttribute("key");
 			if(lKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "no key attribute for actual entry!");
 			if(find(lKey) == end()) {
@@ -136,7 +136,7 @@ void Map::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Map", inIndent);
-#if defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_GNUCXX_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
+#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
 	typedef std::map< std::string, Object::Handle, std::less<std::string> > RBTreeMap;
 	RBTreeMap lRBTMap;
 	for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
@@ -148,14 +148,14 @@ void Map::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 		lIter->second->write(ioStreamer, inIndent);
 		ioStreamer.closeTag();
 	}
-#else // defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_GNUCXX_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
+#else // defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
 	for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
 		ioStreamer.openTag("Entry", inIndent);
 		ioStreamer.insertAttribute("key", lIter->first);
 		lIter->second->write(ioStreamer, inIndent);
 		ioStreamer.closeTag();
 	}
-#endif // defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_GNUCXX_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
+#endif // defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM("void Map::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const");
 }

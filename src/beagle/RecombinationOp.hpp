@@ -44,7 +44,7 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
-#include "beagle/Float.hpp"
+#include "beagle/Double.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/Context.hpp"
@@ -89,7 +89,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context& ioContext);
-	virtual float              getBreedingProba(BreederNode::Handle inChild);
+	virtual double             getBreedingProba(BreederNode::Handle inChild);
 	virtual void               registerParams(System& ioSystem);
 	virtual void               operate(Deme& ioDeme, Context& ioContext);
 	virtual void               readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
@@ -97,7 +97,7 @@ public:
 
 protected:
 
-	Float::Handle mRecombProba;       //!< Single individual recombination probability.
+	Double::Handle mRecombProba;       //!< Single individual recombination probability.
 	std::string   mRecombProbaName;   //!< Single individual recombination probability parameter name.
 	UInt::Handle  mNumberRecomb;      //!< Number of individuals recombined.
 	std::string   mNumberRecombName;  //!< Number of individuals recombined parameter name.

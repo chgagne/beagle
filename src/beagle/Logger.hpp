@@ -240,6 +240,8 @@ public:
 	virtual ~Logger()
 	{ }
 
+	inline void copyBuffer(const Logger& inLogger) { mBuffer = inLogger.mBuffer; }
+
 	virtual void registerParams(System& ioSystem);
 
 	void log(const std::string& inMessage, unsigned int inLevel, const std::string& inType="",
@@ -311,6 +313,7 @@ protected:
 	Bool::Handle       mShowLevel;        //!< Show log level in messages.
 	Bool::Handle       mShowType;         //!< Show type of messages.
 	Bool::Handle       mShowClass;        //!< Show class that produce messages.
+	Bool::Handle       mShowTime;         //!< Show messages log time.
 	std::list<Message> mBuffer;           //!< Messages buffer.
 
 };

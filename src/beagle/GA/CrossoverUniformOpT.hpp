@@ -86,7 +86,7 @@ public:
 	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
-	Float::Handle mDistribProba;      //!< Distribution probability of the uniform crossover.
+	Double::Handle mDistribProba;      //!< Distribution probability of the uniform crossover.
 	std::string   mDistribProbaName;  //!< Name used in the register for the distribution probability.
 
 };
@@ -121,12 +121,12 @@ void Beagle::GA::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem
 	{
 		Register::Description lDescription(
 		    "Individual uniform crossover pb.",
-		    "Float",
+		    "Double",
 		    "0.3",
 		    "GA uniform crossover probability of a single individual."
 		);
-		mMatingProba = castHandleT<Float>(
-		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Float(0.3f), lDescription));
+		mMatingProba = castHandleT<Double>(
+		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
 	{
@@ -142,8 +142,8 @@ void Beagle::GA::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem
 		    "0.5",
 		    lOSS.str()
 		);
-		mDistribProba = castHandleT<Float>(
-		                    ioSystem.getRegister().insertEntry(mDistribProbaName, new Float(0.5f), lDescription));
+		mDistribProba = castHandleT<Double>(
+		                    ioSystem.getRegister().insertEntry(mDistribProbaName, new Double(0.5), lDescription));
 	}
 	Beagle_StackTraceEndM("void GA::CrossoverUniformOpT<T>::registerParams(System&)");
 }

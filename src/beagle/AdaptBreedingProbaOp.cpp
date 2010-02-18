@@ -50,7 +50,7 @@ AdaptBreedingProbaOp::AdaptBreedingProbaOp(std::string inName) :
  *  \return Return selection probability of breeder operator.
  *  \param inChild Child node in the breeder tree.
  */
-float AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle inChild)
+double AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle inChild)
 {
 	Beagle_StackTraceBeginM();
 	double lSum=0.;
@@ -59,7 +59,7 @@ float AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle inChild)
 		lSum += lNode->getBreederOp()->getBreedingProba(lNode->getFirstChild());
 	}
 	return lSum;
-	Beagle_StackTraceEndM("float AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle)");
+	Beagle_StackTraceEndM("double AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle)");
 }
 
 

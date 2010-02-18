@@ -95,7 +95,9 @@ public:
 
 	virtual void migrate(Deme& ioDeme, Context& ioContext);
 	virtual void init(System& ioSystem);
+	virtual void registerParams(System& ioSystem);
 	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 	virtual void writeContent(PACC::XML::Streamer &ioStreamer, bool inIndent=true) const;
 
 protected:

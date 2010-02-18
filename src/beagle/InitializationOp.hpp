@@ -48,7 +48,7 @@
 #include "beagle/BreederOp.hpp"
 #include "beagle/UInt.hpp"
 #include "beagle/String.hpp"
-#include "beagle/Float.hpp"
+#include "beagle/Double.hpp"
 #include "beagle/Individual.hpp"
 
 
@@ -92,7 +92,7 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context& ioContext);
-	virtual float        getBreedingProba(BreederNode::Handle inChild);
+	virtual double       getBreedingProba(BreederNode::Handle inChild);
 	virtual void         registerParams(System& ioSystem);
 	virtual void         operate(Deme& ioDeme, Context& ioContext);
 	virtual unsigned int readSeeds(std::string inFileName, Deme& ioDeme, Context& ioContext);
@@ -101,7 +101,7 @@ public:
 
 protected:
 
-	Float::Handle     mReproductionProba;    //!< Reproduction probability.
+	Double::Handle    mReproductionProba;    //!< Reproduction probability.
 	std::string       mReproProbaName;       //!< Reproduction probability name.
 	UIntArray::Handle mPopSize;              //!< Population size for the evolution.
 	String::Handle    mSeedsFile;            //!< File to use to seed population.

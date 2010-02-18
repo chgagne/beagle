@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Individual.cpp
+ *  \file   beagle/Individual.cpp
  *  \brief  Source code of class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -85,7 +85,7 @@ void Individual::copy(const Individual& inOriginal, System& ioSystem)
 	for(MemberMap::const_iterator lIterMap=inOriginal.mMemberMap.begin();
 	    lIterMap!=inOriginal.mMemberMap.end(); ++lIterMap) {
 	    Member::Handle lOrigMember = castHandleT<Member>(lIterMap->second);
-		std::string lMemberType = lOrigMember->getType();
+		const std::string& lMemberType = lOrigMember->getType();
 		Member::Alloc::Handle lMemberAlloc =
 			castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
 		Member::Handle lMember = castHandleT<Member>(lMemberAlloc->allocate());
@@ -98,7 +98,7 @@ void Individual::copy(const Individual& inOriginal, System& ioSystem)
 		mFitness = NULL;
 	}
 	else {
-		std::string lFitnessType = inOriginal.getFitness()->getType();
+		const std::string& lFitnessType = inOriginal.getFitness()->getType();
 		Fitness::Alloc::Handle lFitnessAlloc =
 			castHandleT<Fitness::Alloc>(lFactory.getAllocator(lFitnessType));
 		mFitness = castHandleT<Fitness>(lFitnessAlloc->allocate());
@@ -108,7 +108,7 @@ void Individual::copy(const Individual& inOriginal, System& ioSystem)
 	// Copy genotypes
 	resize(inOriginal.size());
 	for(unsigned int i=0; i<inOriginal.size(); ++i) {
-		std::string lGenotypeType = inOriginal[i]->getType();
+		const std::string& lGenotypeType = inOriginal[i]->getType();
 		Genotype::Alloc::Handle lGenotypeAlloc =
 			castHandleT<Genotype::Alloc>(lFactory.getAllocator(lGenotypeType));
 		(*this)[i] = castHandleT<Genotype>(lGenotypeAlloc->allocate());
@@ -296,13 +296,13 @@ bool Individual::readFromFile(std::string inFileName, System& ioSystem)
 void Individual::readFitness(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
 		if((lIter->getType() != PACC::XML::eData) || (lIter->getValue() != "Fitness")) continue;
-		std::string lFitnessType = lIter->getAttribute("type");
+		const std::string& lFitnessType = lIter->getAttribute("type");
 		Fitness::Alloc::Handle lFitnessAlloc = NULL;
 		if(lFitnessType.empty()) {
-			std::string lFitnessValid = lIter->getAttribute("valid");
+			const std::string& lFitnessValid = lIter->getAttribute("valid");
 			if(lFitnessValid == "no") {
 				mFitness = NULL;
 				break;
@@ -342,13 +342,13 @@ void Individual::readFitness(PACC::XML::ConstIterator inIter, Context& ioContext
 void Individual::readGenotypes(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	unsigned int lPrevGenoIndex = ioContext.getGenotypeIndex();
 	Genotype::Handle lPrevGenoHandle = ioContext.getGenotypeHandle();
 	clear();
 	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
 		if((lIter->getType() != PACC::XML::eData) || (lIter->getValue() != "Genotype")) continue;
-		std::string lGenotypeType = lIter->getAttribute("type");
+		const std::string& lGenotypeType = lIter->getAttribute("type");
 		Genotype::Alloc::Handle lGenotypeAlloc = NULL;
 		if(lGenotypeType.empty()) {
 			lGenotypeAlloc = castHandleT<Genotype::Alloc>(lFactory.getConceptAllocator("Genotype"));
@@ -391,12 +391,12 @@ void Individual::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext
 {
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
 		if(lIter->getType() != PACC::XML::eData) continue;
 		if((lIter->getValue() == "Genotype") || (lIter->getValue() == "Fitness")) continue;
-		std::string lMemberName = lIter->getValue();
-		std::string lMemberType = lIter->getAttribute("type");
+		const std::string& lMemberName = lIter->getValue();
+		const std::string& lMemberType = lIter->getAttribute("type");
 		Member::Alloc::Handle lMemberAlloc = NULL;
 		if(lMemberType.empty()) {
 			lMemberAlloc = castHandleT<Member::Alloc>(lFactory.getConceptAllocator(lMemberName));
@@ -438,7 +438,7 @@ void Individual::readWithContext(PACC::XML::ConstIterator inIter, Context& ioCon
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 	}
 	// Be sure that the types are corresponding
-	std::string lIndivType = inIter->getAttribute("type");
+	const std::string& lIndivType = inIter->getAttribute("type");
 	if((lIndivType.empty() == false) && (lIndivType != getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lIndivType << "' mismatch type of the individual '";

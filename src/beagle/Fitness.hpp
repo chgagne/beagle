@@ -120,10 +120,10 @@ public:
 	virtual ~Fitness()
 	{ }
 
-	virtual float               getDistance(const Fitness& inRightFitness) const;
+	virtual double              getDistance(const Fitness& inRightFitness) const;
 	virtual const std::string&  getName() const;
 	virtual unsigned int        getNumberOfObjectives() const;
-	virtual float               getObjective(unsigned int inObjIndex) const;
+	virtual double              getObjective(unsigned int inObjIndex) const;
 	virtual bool                isDominated(const Fitness& inRightFitness) const;
 	virtual void                read(PACC::XML::ConstIterator inIter);
 	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);

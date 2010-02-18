@@ -67,36 +67,36 @@ public:
 	typedef ContainerT<FitnessSimple,Fitness::Bag> Bag;
 
 	FitnessSimple();
-	explicit FitnessSimple(float inValue);
+	explicit FitnessSimple(double inValue);
 	virtual ~FitnessSimple()
 	{ }
 
 	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual float               getDistance(const Fitness& inRightFitness) const;
+	virtual double              getDistance(const Fitness& inRightFitness) const;
 	virtual unsigned int        getNumberOfObjectives() const;
-	virtual float               getObjective(unsigned int inObjIndex) const;
+	virtual double              getObjective(unsigned int inObjIndex) const;
 	virtual const std::string&  getType() const;
 	virtual bool                isDominated(const Fitness& inRightFitness) const;
 	virtual bool                isEqual(const Object& inRightObj) const;
 	virtual bool                isLess(const Object& inRightObj) const;
 	virtual void                read(PACC::XML::ConstIterator inIter);
-	virtual void                setValue(float inValue);
+	virtual void                setValue(double inValue);
 	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Return fitness value.
 	 *  \return Fitness value.
 	 */
-	inline float getValue() const
+	inline double getValue() const
 	{
 		Beagle_StackTraceBeginM();
 		return mValue;
-		Beagle_StackTraceEndM("float FitnessSimple::getValue() const");
+		Beagle_StackTraceEndM("double FitnessSimple::getValue() const");
 	}
 
 protected:
 
-	float mValue;  //!< Unique measure of the fitness.
+	double mValue;  //!< Unique measure of the fitness.
 
 };
 

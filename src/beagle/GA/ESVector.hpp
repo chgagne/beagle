@@ -104,6 +104,7 @@ public:
 	virtual void                copy(const Member& inOriginal, System& ioSystem);
 	virtual unsigned int        getSize() const;
 	virtual const std::string&  getType() const;
+	virtual void				swap(unsigned int inI, unsigned inJ);
 	virtual bool                isEqual(const Object& inRightObj) const;
 	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
 	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;

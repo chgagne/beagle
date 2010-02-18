@@ -132,12 +132,12 @@ void Beagle::GP::MutationEphemeralOpT<T>::registerParams(Beagle::System& ioSyste
 		lOSS << "A ephemeral mutation change the value of a specific primitive.";
 		Register::Description lDescription(
 		    "Ephemeral mutation probability",
-		    "Float",
+		    "Double",
 		    "0.05",
 		    lOSS.str()
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.05f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lDescription));
 	}
 	Beagle::MutationOp::registerParams(ioSystem);
 	{

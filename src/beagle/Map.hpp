@@ -50,14 +50,13 @@
 #include "beagle/ContainerT.hpp"
 #include "beagle/HashString.hpp"
 
-#if defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-#include <hash_map>
-#endif // defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-
-#ifdef BEAGLE_HAVE_GNUCXX_HASHMAP
-#include <ext/hash_map>
-#endif // BEAGLE_HAVE_GNUCXX_HASHMAP
-
+#ifdef BEAGLE_HAVE_STDTR1_UNORDEREDMAP
+  #include <tr1/unordered_map>
+#else
+  #ifdef BEAGLE_HAVE_STD_UNORDEREDMAP
+    #include <unordered_map>
+  #endif // BEAGLE_HAVE_STD_UNORDEREDMAP
+#endif //BEAGLE_HAVE_STDTR1_UNORDEREDMAP
 
 namespace Beagle
 {
@@ -70,12 +69,10 @@ namespace Beagle
  *  \ingroup DataStruct
  */
 
-#if defined(BEAGLE_HAVE_STD_HASHMAP)
-class Map : public Object, public std::hash_map<std::string,Object::Handle,HashString>
-#elif defined(BEAGLE_HAVE_GNUCXX_HASHMAP)
-class Map : public Object, public __gnu_cxx::hash_map<std::string,Object::Handle,HashString>
-#elif defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-class Map : public Object, public stdext::hash_map< std::string,Object::Handle,HashString>
+#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
+class Map : public Object, public std::tr1::unordered_map<std::string,Object::Handle,HashString>
+#elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
+class Map : public Object, public std::unordered_map<std::string,Object::Handle,HashString>
 #else // No hash_map found
 class Map : public Object, public std::map< std::string,Object::Handle,std::less<std::string> >
 #endif

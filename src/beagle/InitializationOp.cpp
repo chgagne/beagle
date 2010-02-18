@@ -85,11 +85,11 @@ Individual::Handle InitializationOp::breed(Individual::Bag& inBreedingPool,
 /*!
  *  \return Return selection probability of breeder operator.
  */
-float InitializationOp::getBreedingProba(BreederNode::Handle)
+double InitializationOp::getBreedingProba(BreederNode::Handle)
 {
 	Beagle_StackTraceBeginM();
 	return mReproductionProba->getWrappedValue();
-	Beagle_StackTraceEndM("float InitializationOp::getBreedingProba(BreederNode::Handle)");
+	Beagle_StackTraceEndM("double InitializationOp::getBreedingProba(BreederNode::Handle)");
 }
 
 
@@ -112,8 +112,8 @@ void InitializationOp::registerParams(System& ioSystem)
 		    "0.1",
 		    lOSS.str()
 		);
-		mReproductionProba = castHandleT<Float>(
-		                         ioSystem.getRegister().insertEntry(mReproProbaName, new Float(0.1f), lDescription));
+		mReproductionProba = castHandleT<Double>(
+		                         ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1f), lDescription));
 	}
 	{
 		std::ostringstream lOSS;

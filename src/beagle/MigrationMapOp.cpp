@@ -223,6 +223,21 @@ void MigrationMapOp::init(System& ioSystem)
 
 
 /*!
+ *  \brief Register the parameters of this operator.
+ *  \param ioSystem Reference to the evolutionary system.
+ */
+void MigrationMapOp::registerParams(System& ioSystem){
+	Beagle_StackTraceBeginM();
+	MigrationOp::registerParams(ioSystem);
+	if(mSelectionOp!=NULL)
+		mSelectionOp->registerParams(ioSystem);
+	if(mReplacementOp!=NULL)
+		mReplacementOp->registerParams(ioSystem);
+	Beagle_StackTraceEndM("void MigrationMapOp::registerParams(System&)");
+}
+
+
+/*!
  *  \brief Read migration map classes from configuration file.
  *  \param inIter XML iterator from which the operator is read.
  *  \param ioSystem Evolutionary system.
@@ -317,6 +332,20 @@ void MigrationMapOp::validateMap(const std::vector< std::vector<unsigned int> >&
 	}
 
 	Beagle_StackTraceEndM("void MigrationMapOp::validateMap(const std::vector< std::vector<unsigned int> >&,System&) const");
+}
+
+
+/*!
+ *  \brief Write breeder operator into XML streamer.
+ *  \param ioStreamer XML streamer to write breeder operator into.
+ *  \param inIndent Whether XML output should be indented.
+ */
+void MigrationMapOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const{
+	Beagle_StackTraceBeginM();
+	ioStreamer.openTag(getName(), inIndent);
+	writeContent(ioStreamer, inIndent);
+	ioStreamer.closeTag();
+	Beagle_StackTraceEndM("write(PACC::XML::Streamer&,bool) const");
 }
 
 

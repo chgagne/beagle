@@ -49,6 +49,7 @@
 #include "beagle/Operator.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/BreederNode.hpp"
+#include "beagle/Double.hpp"
 
 
 namespace Beagle
@@ -101,7 +102,7 @@ public:
 	 *  \return Return selection probability of breeder operator.
 	 *  \param inChild Child node in the breeder tree.
 	 */
-	virtual float getBreedingProba(BreederNode::Handle inChild) = 0;
+	virtual double getBreedingProba(BreederNode::Handle inChild) = 0;
 
 	/*!
 	 *  \brief Apply the operation on a deme in the given context.

@@ -62,12 +62,12 @@ void Beagle::GA::CrossoverIndicesIntVecOp::registerParams(Beagle::System& ioSyst
 	{
 		Register::Description lDescription(
 		    "Indices int. crossover prob.",
-		    "Float",
+		    "Double",
 		    "0.3",
 		    "Indices integer vector crossover probability of a single individual."
 		);
-		mMatingProba = castHandleT<Float>(
-		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Float(0.3f), lDescription));
+		mMatingProba = castHandleT<Double>(
+		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM("void GA::CrossoverIndicesIntVecOp::registerParams(System&)");

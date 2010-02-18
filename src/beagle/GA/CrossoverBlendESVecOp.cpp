@@ -64,12 +64,12 @@ void Beagle::GA::CrossoverBlendESVecOp::registerParams(Beagle::System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual blend crossover prob.",
-		    "Float",
+		    "Double",
 		    "0.3",
 		    "ES blend crossover probability of a single individual."
 		);
-		mMatingProba = castHandleT<Float>(
-		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Float(0.3f), lDescription));
+		mMatingProba = castHandleT<Double>(
+		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
 	{

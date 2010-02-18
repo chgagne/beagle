@@ -86,7 +86,7 @@ Individual::Handle InvalidateFitnessOp::breed(Individual::Bag& inBreedingPool,
  *  \return Return selection probability of breeder operator.
  *  \param inChild Child node in the breeder tree.
  */
-float InvalidateFitnessOp::getBreedingProba(BreederNode::Handle inChild)
+double InvalidateFitnessOp::getBreedingProba(BreederNode::Handle inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);

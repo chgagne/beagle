@@ -68,7 +68,10 @@ void GA::PackageFloatVector::configure(System& ioSystem)
 	lFactory.insertAllocator("Beagle::GA::InitFltVecOp", new GA::InitFltVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::InitQRFltVecOp", new GA::InitQRFltVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::MutationGaussianFltVecOp", new GA::MutationGaussianFltVecOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationMoveSequenceOp", new GA::MutationMoveSequenceOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::MutationQRGaussianFltVecOp", new GA::MutationQRGaussianFltVecOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationReverseSequenceOp", new GA::MutationReverseSequenceOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationShuffleSequenceOp", new GA::MutationShuffleSequenceOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::PackageFloatVector", new GA::PackageFloatVector::Alloc);
 	lFactory.insertAllocator("Beagle::GA::RecombinationFltVecOp", new GA::RecombinationFltVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::RecombinationWeightedFltVecOp", new GA::RecombinationWeightedFltVecOp::Alloc);
@@ -85,7 +88,10 @@ void GA::PackageFloatVector::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::GA::InitFltVecOp", "GA-InitFltVecOp");
 	lFactory.aliasAllocator("Beagle::GA::InitQRFltVecOp", "GA-InitQRFltVecOp");
 	lFactory.aliasAllocator("Beagle::GA::MutationGaussianFltVecOp", "GA-MutationGaussianFltVecOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationMoveSequenceOp", "GA-MutationMoveSequenceOp");
 	lFactory.aliasAllocator("Beagle::GA::MutationQRGaussianFltVecOp", "GA-MutationQRGaussianFltVecOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationReverseSequenceOp", "GA-MutationReverseSequenceOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationShuffleSequenceOp", "GA-MutationShuffleSequenceOp");
 	lFactory.aliasAllocator("Beagle::GA::PackageFloatVector", "GA-PackageFloatVector");
 	lFactory.aliasAllocator("Beagle::GA::RecombinationFltVecOp", "GA-RecombinationFltVecOp");
 	lFactory.aliasAllocator("Beagle::GA::RecombinationWeightedFltVecOp", "GA-RecombinationWeightedFltVecOp");

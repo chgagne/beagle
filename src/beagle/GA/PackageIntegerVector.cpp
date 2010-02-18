@@ -57,30 +57,48 @@ void GA::PackageIntegerVector::configure(System& ioSystem)
 	Factory& lFactory = ioSystem.getFactory();
 
 	// Add available basic types to the factory
+	lFactory.insertAllocator("Beagle::GA::CrossoverCycleOp", new GA::CrossoverCycleOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::CrossoverIndicesIntVecOp", new GA::CrossoverIndicesIntVecOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::CrossoverNonAbelOp", new GA::CrossoverNonAbelOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::CrossoverNWOXOp", new GA::CrossoverNWOXOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::CrossoverOnePointIntVecOp", new GA::CrossoverOnePointIntVecOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::CrossoverOrderedOp", new GA::CrossoverOrderedOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::CrossoverPMXOp", new GA::CrossoverPMXOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::CrossoverTwoPointsIntVecOp", new GA::CrossoverTwoPointsIntVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::CrossoverUniformIntVecOp", new GA::CrossoverUniformIntVecOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::CrossoverUPMXOp", new GA::CrossoverUPMXOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::InitIndicesIntVecOp", new GA::InitIndicesIntVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::InitIntVecOp", new GA::InitIntVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::InitQRIntVecOp", new GA::InitQRIntVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::IntegerVector", new GA::IntegerVector::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationMoveSequenceOp", new GA::MutationMoveSequenceOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::MutationQRUniformIntVecOp", new GA::MutationQRUniformIntVecOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationReverseSequenceOp", new GA::MutationReverseSequenceOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::MutationShuffleIntVecOp", new GA::MutationShuffleIntVecOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationShuffleSequenceOp", new GA::MutationShuffleSequenceOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::MutationUniformIntVecOp", new GA::MutationUniformIntVecOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::PackageIntegerVector", new GA::PackageIntegerVector::Alloc);
 
 	// Aliases to short name of operators
+	lFactory.aliasAllocator("Beagle::GA::CrossoverCycleOp", "GA-CrossoverCycleOp");
 	lFactory.aliasAllocator("Beagle::GA::CrossoverIndicesIntVecOp", "GA-CrossoverIndicesIntVecOp");
+	lFactory.aliasAllocator("Beagle::GA::CrossoverNonAbelOp", "GA-CrossoverNonAbelOp");
+	lFactory.aliasAllocator("Beagle::GA::CrossoverNWOXOp", "GA-CrossoverNWOXOp");
 	lFactory.aliasAllocator("Beagle::GA::CrossoverOnePointIntVecOp", "GA-CrossoverOnePointIntVecOp");
+	lFactory.aliasAllocator("Beagle::GA::CrossoverOrderedOp", "GA-CrossoverOrderedOp");
+	lFactory.aliasAllocator("Beagle::GA::CrossoverPMXOp", "GA-CrossoverPMXOp");
 	lFactory.aliasAllocator("Beagle::GA::CrossoverTwoPointsIntVecOp", "GA-CrossoverTwoPointsIntVecOp");
 	lFactory.aliasAllocator("Beagle::GA::CrossoverUniformIntVecOp", "GA-CrossoverUniformIntVecOp");
+	lFactory.aliasAllocator("Beagle::GA::CrossoverUPMXOp", "GA-CrossoverUPMXOp");
 	lFactory.aliasAllocator("Beagle::GA::InitIndicesIntVecOp", "GA-InitIndicesIntVecOp");
 	lFactory.aliasAllocator("Beagle::GA::InitIntVecOp", "GA-InitIntVecOp");
 	lFactory.aliasAllocator("Beagle::GA::InitQRIntVecOp", "GA-InitQRIntVecOp");
 	lFactory.aliasAllocator("Beagle::GA::IntegerVector", "GA-IntegerVector");
+	lFactory.aliasAllocator("Beagle::GA::MutationMoveSequenceOp", "GA-MutationMoveSequenceOp");
 	lFactory.aliasAllocator("Beagle::GA::MutationQRUniformIntVecOp", "GA-MutationQRUniformIntVecOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationReverseSequenceOp", "GA-MutationReverseSequenceOp");
 	lFactory.aliasAllocator("Beagle::GA::MutationShuffleIntVecOp", "GA-MutationShuffleIntVecOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationShuffleSequenceOp", "GA-MutationShuffleSequenceOp");
 	lFactory.aliasAllocator("Beagle::GA::MutationUniformIntVecOp", "GA-MutationUniformIntVecOp");
 	lFactory.aliasAllocator("Beagle::GA::PackageIntegerVector", "GA-PackageIntegerVector");
 

@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Fitness.cpp
+ *  \file   beagle/Fitness.cpp
  *  \brief  Source code of class Fitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -53,7 +53,7 @@ Fitness::Fitness(bool inValid) :
  *  \return Distance between two fitnesses.
  *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
-float Fitness::getDistance(const Fitness& inRightFitness) const
+double Fitness::getDistance(const Fitness& inRightFitness) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("getDistance", "Fitness", getType());
@@ -95,12 +95,12 @@ unsigned int Fitness::getNumberOfObjectives() const
  *  \return Objective value of the fitness.
  *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
-float Fitness::getObjective(unsigned int inObjIndex) const
+double Fitness::getObjective(unsigned int inObjIndex) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("getObjective", "Fitness", getType());
 	return 0.;
-	Beagle_StackTraceEndM("float Fitness::getObjective(unsigned int) const");
+	Beagle_StackTraceEndM("double Fitness::getObjective(unsigned int) const");
 }
 
 
@@ -132,14 +132,14 @@ void Fitness::read(PACC::XML::ConstIterator inIter)
 		lOSS << inIter->getValue() << "'!";
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
-	std::string lType = inIter->getAttribute("type");
+	const std::string& lType = inIter->getAttribute("type");
 	if((lType.empty() == false) && (lType != getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lType << "' mismatch type of the member '";
 		lOSS << getType() << "'!";
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
-	std::string lValid = inIter->getAttribute("valid");
+	const std::string& lValid = inIter->getAttribute("valid");
 	if(lValid == "yes") setValid();
 	else setInvalid();
 	Beagle_StackTraceEndM("void Fitness::read(PACC::XML::ConstIterator)");

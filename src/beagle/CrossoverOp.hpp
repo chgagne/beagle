@@ -45,7 +45,7 @@
 #include "beagle/PointerT.hpp"
 #include "beagle/ContainerT.hpp"
 #include "beagle/Operator.hpp"
-#include "beagle/Float.hpp"
+#include "beagle/Double.hpp"
 #include "beagle/Individual.hpp"
 #include "beagle/Deme.hpp"
 #include "beagle/Context.hpp"
@@ -95,14 +95,14 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context& ioContext);
-	virtual float              getBreedingProba(BreederNode::Handle inChild);
+	virtual double             getBreedingProba(BreederNode::Handle inChild);
 	virtual void               registerParams(System& ioSystem);
 	virtual void               operate(Deme& ioDeme, Context& ioContext);
 	virtual void               readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
 	virtual void               writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
-	Float::Handle mMatingProba;      //!< Single individual mating probability
+	Double::Handle mMatingProba;      //!< Single individual mating probability
 	std::string   mMatingProbaName;  //!< Single individual mating probability parameter name
 
 };

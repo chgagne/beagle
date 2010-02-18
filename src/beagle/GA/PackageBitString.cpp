@@ -64,6 +64,9 @@ void GA::PackageBitString::configure(System& ioSystem)
 	lFactory.insertAllocator("Beagle::GA::InitBitStrOp", new GA::InitBitStrOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::InitBitStrRampedOp", new GA::InitBitStrRampedOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::MutationFlipBitStrOp", new GA::MutationFlipBitStrOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationMoveSequenceOp", new GA::MutationMoveSequenceOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationReverseSequenceOp", new GA::MutationReverseSequenceOp::Alloc);
+	lFactory.insertAllocator("Beagle::GA::MutationShuffleSequenceOp", new GA::MutationShuffleSequenceOp::Alloc);
 	lFactory.insertAllocator("Beagle::GA::PackageBitString", new GA::PackageBitString::Alloc);
 
 	// Aliases to short name of operators
@@ -74,6 +77,9 @@ void GA::PackageBitString::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::GA::InitBitStrOp", "GA-InitBitStrOp");
 	lFactory.aliasAllocator("Beagle::GA::InitBitStrRampedOp", "GA-InitBitStrRampedOp");
 	lFactory.aliasAllocator("Beagle::GA::MutationFlipBitStrOp", "GA-MutationFlipBitStrOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationMoveSequenceOp", "GA-MutationMoveSequenceOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationReverseSequenceOp", "GA-MutationReverseSequenceOp");
+	lFactory.aliasAllocator("Beagle::GA::MutationShuffleSequenceOp", "GA-MutationShuffleSequenceOp");
 	lFactory.aliasAllocator("Beagle::GA::PackageBitString", "GA-PackageBitString");
 
 	// Set some basic concept-type associations in factory

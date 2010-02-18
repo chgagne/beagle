@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/Deme.cpp
+ *  \file   beagle/Deme.cpp
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -85,7 +85,7 @@ void Deme::copy(const Deme& inOriginal, System& ioSystem)
 	for(MemberMap::const_iterator lIterMap=inOriginal.mMemberMap.begin();
 	    lIterMap!=inOriginal.mMemberMap.end(); ++lIterMap) {
 		const Member::Handle lOrigMember = castHandleT<Member>(lIterMap->second);
-		std::string lMemberType = lOrigMember->getType();
+		const std::string& lMemberType = lOrigMember->getType();
 		Member::Alloc::Handle lMemberAlloc =
 			castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
 		Member::Handle lMember = castHandleT<Member>(lMemberAlloc->allocate());
@@ -96,7 +96,7 @@ void Deme::copy(const Deme& inOriginal, System& ioSystem)
 	// Copy individuals
 	resize(inOriginal.size());
 	for(unsigned int i=0; i<inOriginal.size(); ++i) {
-		std::string lIndivTypeName = inOriginal[i]->getType();
+		const std::string& lIndivTypeName = inOriginal[i]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
 			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		Individual::Handle lIndividual = castHandleT<Individual>(lIndivAlloc->allocate());
@@ -155,12 +155,12 @@ void Deme::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
 		if(lIter->getType() != PACC::XML::eData) continue;
 		if(lIter->getValue() == "Population") continue;
-		std::string lMemberName = lIter->getValue();
-		std::string lMemberType = lIter->getAttribute("type");
+		const std::string& lMemberName = lIter->getValue();
+		const std::string& lMemberType = lIter->getAttribute("type");
 		Member::Alloc::Handle lMemberAlloc = NULL;
 		if(lMemberType.empty()) {
 			lMemberAlloc = castHandleT<Member::Alloc>(lFactory.getConceptAllocator(lMemberName));
@@ -201,13 +201,13 @@ void Deme::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Population")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
 	}
-	Factory lFactory = ioContext.getSystem().getFactory();
+	const Factory& lFactory = ioContext.getSystem().getFactory();
 	unsigned int lPrevIndividualIndex = ioContext.getIndividualIndex();
 	Individual::Handle lPrevIndividualHandle = ioContext.getIndividualHandle();
 	clear();
 	for(PACC::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
 		if((lIter->getType()!=PACC::XML::eData) || (lIter->getValue()!="Individual")) continue;
-		std::string lIndividualType = lIter->getAttribute("type");
+		const std::string& lIndividualType = lIter->getAttribute("type");
 		Individual::Alloc::Handle lIndividualAlloc = NULL;
 		if(lIndividualType.empty()) {
 			lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
@@ -253,7 +253,7 @@ void Deme::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Deme> expected!");
 	}
 	// Be sure that the types are corresponding
-	std::string lDemeType = inIter->getAttribute("type");
+	const std::string& lDemeType = inIter->getAttribute("type");
 	if((lDemeType.empty()==false) && (lDemeType!=getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lDemeType << "' mismatch type of the deme '";

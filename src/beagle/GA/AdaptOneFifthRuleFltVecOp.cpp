@@ -55,13 +55,13 @@ GA::AdaptOneFifthRuleFltVecOp::AdaptOneFifthRuleFltVecOp(std::string inSigmaName
  *  \return Return selection probability of breeder operator.
  *  \param inChild Child node in the breeder tree.
  */
-float GA::AdaptOneFifthRuleFltVecOp::getBreedingProba(BreederNode::Handle inChild)
+double GA::AdaptOneFifthRuleFltVecOp::getBreedingProba(BreederNode::Handle inChild)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	return inChild->getBreederOp()->getBreedingProba(inChild->getFirstChild());
-	Beagle_StackTraceEndM("float GA::AdaptOneFifthRuleFltVecOp::getBreedingProba(BreederNode::Handle)");
+	Beagle_StackTraceEndM("double GA::AdaptOneFifthRuleFltVecOp::getBreedingProba(BreederNode::Handle)");
 }
 
 

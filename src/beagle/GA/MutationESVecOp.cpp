@@ -67,12 +67,12 @@ void GA::MutationESVecOp::registerParams(System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual ES mutation prob.",
-		    "Float",
+		    "Double",
 		    "1.0",
 		    "ES mutation probability for each individual."
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(1.0f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
 	}
 	MutationOp::registerParams(ioSystem);
 	{

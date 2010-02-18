@@ -116,6 +116,21 @@ const std::string& GA::ESVector::getType() const
 
 
 /*!
+ *  \brief Swap the gene at inI with the gene at inJ.
+ *	\param inI is the index of the first gene to swap.
+ *	\param inJ is the index of the second gene to swap.
+ */
+void GA::ESVector::swap(unsigned int inI, unsigned int inJ)
+{
+	Beagle_StackTraceBeginM();
+	Beagle_BoundCheckAssertM(inI, 0, size() -1);
+	Beagle_BoundCheckAssertM(inJ, 0, size() -1);
+	std::swap((*this)[inI], (*this)[inJ]);
+	Beagle_StackTraceEndM("const std::string& GA::ESVector::swap(unsigned int, unsigned int) const")
+}
+
+
+/*!
  *  \brief  Test if two ES vectors are equals.
  *  \param  inRightObj Second ES vector used for the comparison.
  *  \return True if ES vectors are equal and of same size, false if not.

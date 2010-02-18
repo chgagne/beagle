@@ -75,7 +75,7 @@ public:
 	virtual ~AdaptOneFifthRuleFltVecOp()
 	{ }
 
-	virtual float getBreedingProba(BreederNode::Handle inChild);
+	virtual double getBreedingProba(BreederNode::Handle inChild);
 	virtual void  registerParams(System& ioSystem);
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,

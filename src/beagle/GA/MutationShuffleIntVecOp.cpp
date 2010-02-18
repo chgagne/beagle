@@ -65,12 +65,12 @@ void GA::MutationShuffleIntVecOp::registerParams(System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual shuffle mutation prob.",
-		    "Float",
+		    "Double",
 		    "0.1",
 		    "Integer vector shuffle mutation probability for each GA individual."
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.1f), lDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
 	}
 	Beagle::MutationOp::registerParams(ioSystem);
 	{

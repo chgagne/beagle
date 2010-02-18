@@ -87,13 +87,13 @@ public:
 	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	//! Return whether the parameters of this component have been registered.
-	bool hasRegisteredParams(void)
+	bool hasRegisteredParams(void) const
 	{
 		return mRegistered;
 	}
 
 	//! Return whether this component has been initialized.
-	bool isInitialized(void)
+	bool isInitialized(void) const 
 	{
 		return mInitialized;
 	}

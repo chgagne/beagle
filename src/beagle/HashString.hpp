@@ -55,17 +55,15 @@
 #define get16bits(d) (*((const uint16_t *) (d)))
 #endif // BEAGLE_WORDS_BIGENDIAN
 
-
-#if defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-#include <hash_map>
-#endif // defined(BEAGLE_HAVE_STD_HASHMAP) | defined(BEAGLE_HAVE_STDEXT_HASHMAP)
-
-#ifdef BEAGLE_HAVE_GNUCXX_HASHMAP
-#include <ext/hash_map>
-#endif // BEAGLE_HAVE_GNUCXX_HASHMAP
-
-
-
+/*
+#ifdef BEAGLE_HAVE_STDTR1_UNORDEREDMAP
+  #include <tr1/unordered_map>
+#else
+  #ifdef BEAGLE_HAVE_STD_UNORDEREDMAP
+    #include <unordered_map>
+  #endif // BEAGLE_HAVE_STD_UNORDEREDMAP
+#endif //BEAGLE_HAVE_STDTR1_UNORDEREDMAP
+*/
 namespace Beagle
 {
 

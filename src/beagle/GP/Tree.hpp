@@ -108,6 +108,7 @@ public:
 
 	virtual unsigned int        getSize() const;
 	virtual const std::string&  getType() const;
+	virtual void				swap(unsigned int inI, unsigned int inJ);
 	unsigned int                getTreeDepth(unsigned int inNodeIndex=0) const;
 	void                        interpret(GP::Datum& outResult, GP::Context& ioContext);
 	virtual bool                isEqual(const Object& inRightObj) const;

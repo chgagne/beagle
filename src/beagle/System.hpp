@@ -139,14 +139,17 @@
 #include "beagle/ComponentMap.hpp"
 #include "beagle/Package.hpp"
 
-#if defined(BEAGLE_HAVE_STD_HASHSET) | defined(BEAGLE_HAVE_STDEXT_HASHSET)
-#include <hash_set>
-#endif // defined(BEAGLE_HAVE_STD_HASHSET) | defined(BEAGLE_HAVE_STDEXT_HASHSET)
+#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDSET)
+  #include <tr1/unordered_set>
+#elif defined(BEAGLE_HAVE_STD_UNORDEREDSET)
+  #include <unordered_set>
+#endif //BEAGLE_HAVE_STDTR1_UNORDEREDSET
 
-#ifdef BEAGLE_HAVE_GNUCXX_HASHSET
-#include <ext/hash_set>
-#endif // BEAGLE_HAVE_GNUCXX_HASHSET
-
+#ifdef BEAGLE_HAVE_OPENMP
+#include "beagle/OpenMP.hpp"
+#include "beagle/RandomizerMulti.hpp"
+#include <omp.h>
+#endif
 
 namespace Beagle
 {
@@ -178,7 +181,12 @@ public:
 	System(void);
 	explicit System(Factory::Handle inFactory,
 	                Logger::Handle inLogger,
-	                Randomizer::Handle inRandomizer,
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+		 	RandomizerMulti::Handle inRandomizer,
+			OpenMP::Handle inOpenMP,
+#else 
+			Randomizer::Handle inRandomizer,
+#endif
 	                Register::Handle inRegister);
 	virtual ~System()
 	{ }
@@ -189,14 +197,14 @@ public:
 	virtual Component::Handle       getComponent(const std::string& inName);
 	virtual const Component::Handle haveComponent(const std::string& inName) const;
 	virtual Component::Handle       haveComponent(const std::string& inName);
+	virtual void			replaceComponentsByConcepts(void);
 	virtual void                    initComponents(void);
 	virtual void                    initialize(int inArgc, char** inArgv);
 	virtual void                    initialize(const std::string& inFileName);
 	virtual void                    read(PACC::XML::ConstIterator inIter);
 	virtual void                    readFromFile(const std::string& inFilename);
 	virtual void                    registerComponentParams(void);
-	virtual void                    setEvaluationOp(const std::string& inName,
-	        Allocator::Handle inEvalOpAlloc);
+	virtual void                    setEvaluationOp(const std::string& inName, Allocator::Handle inEvalOpAlloc);
 	virtual void                    write(PACC::XML::Streamer& outStreamer, bool inIndent=true) const;
 
 	//! Return a const reference to the factory.
@@ -251,7 +259,11 @@ public:
 	inline const Randomizer& getRandomizer(void) const
 	{
 		Beagle_StackTraceBeginM();
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+		return *((*mRandomizer)[mOpenMP->getThreadNum()]);
+#else 
 		return *mRandomizer;
+#endif
 		Beagle_StackTraceEndM("const Randomizer& System::getRandomizer(void) const");
 	}
 
@@ -259,7 +271,11 @@ public:
 	inline Randomizer& getRandomizer(void)
 	{
 		Beagle_StackTraceBeginM();
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+		return *((*mRandomizer)[mOpenMP->getThreadNum()]);
+#else 
 		return *mRandomizer;
+#endif
 		Beagle_StackTraceEndM("Randomizer& System::getRandomizer(void)");
 	}
 
@@ -267,7 +283,11 @@ public:
 	inline Randomizer::Handle getRandomizerHandle(void)
 	{
 		Beagle_StackTraceBeginM();
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+		return (*mRandomizer)[mOpenMP->getThreadNum()];
+#else 
 		return mRandomizer;
+#endif
 		Beagle_StackTraceEndM("Randomizer::Handle System::getRandomizerHandle(void)");
 	}
 
@@ -303,20 +323,26 @@ protected:
 	void showHelp(const std::string& inProgram, std::ostream& outStream=std::cerr) const;
 	void showUsage(const std::string& inProgram, std::ostream& outStream=std::cerr) const;
 
-#if defined(BEAGLE_HAVE_STD_HASHSET)
-	typedef std::hash_set<std::string,HashString> StringSet;
-#elif defined(BEAGLE_HAVE_GNUCXX_HASHSET)
-	typedef __gnu_cxx::hash_set<std::string,HashString> StringSet;
-#elif defined(BEAGLE_HAVE_STDEXT_HASHSET)
-	typedef stdext::hash_set<std::string,HashString> StringSet;
-#else // No hash_map found
+
+#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDSET)
+	typedef std::tr1::unordered_set<std::string,HashString> StringSet;
+#elif defined(BEAGLE_HAVE_STD_UNORDEREDSET)
+	typedef std::unordered_set<std::string,HashString> StringSet;
+#else // No unordered_set found
 	typedef std::set<std::string> StringSet;
 #endif
 
 	StringSet           mPackages;    //!< Packages that have been added in.
 	Factory::Handle     mFactory;     //!< Object factory system component.
 	Logger::Handle      mLogger;      //!< Logger system component.
+
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	RandomizerMulti::Handle  mRandomizer;  //!< Randomizer system component.
+	OpenMP::Handle			 mOpenMP;
+#else 
 	Randomizer::Handle  mRandomizer;  //!< Randomizer system component.
+#endif
+
 	Register::Handle    mRegister;    //!< Register system component.
 
 };

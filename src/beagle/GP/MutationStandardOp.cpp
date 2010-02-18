@@ -73,12 +73,12 @@ void GP::MutationStandardOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "A standard mutation replaces a sub-tree with a randomly generated one.";
 		Register::Description lProbaDescription(
 		    "Individual std mutation prob.",
-		    "Float",
+		    "Double",
 		    "0.05",
 		    lOSS.str()
 		);
-		mMutationProba = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Float(0.05f), lProbaDescription));
+		mMutationProba = castHandleT<Double>(
+		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lProbaDescription));
 	}
 	Beagle::MutationOp::registerParams(ioSystem);
 	{

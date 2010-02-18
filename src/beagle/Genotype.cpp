@@ -66,6 +66,20 @@ unsigned int Genotype::getSize() const
 
 
 /*!
+ *  \brief Swap the gene at inI with the gene at inJ.
+ *	\param inI is the index of the first gene to swap.
+ *	\param inJ is the index of the second gene to swap.
+ *	\warning This method is undefined for a basic genotype, it should be implemented in order to be used in an explicit genotype.
+ */
+void Genotype::swap(unsigned int inI, unsigned int inJ)
+{
+	Beagle_StackTraceBeginM();
+	throw Beagle_UndefinedMethodInternalExceptionM("swap", "Genotype", getType());
+	Beagle_StackTraceEndM("unsigned int Genotype::swap()");
+}
+
+
+/*!
  *  \brief Read genotype from a Beagle XML node.
  *  \param inIter XML iterator to read the genotype from.
  *  \param ioContext Evolutionary context.
