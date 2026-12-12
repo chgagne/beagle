@@ -52,7 +52,7 @@ TurnLeft::TurnLeft() :
  *  \param outDatum GP datum, in the actual case a reference to the ant simulator.
  *  \param ioContext Evolutionary context.
  */
-void TurnLeft::execute(GP::Datum& outDatum, GP::Context& ioContext)
+void TurnLeft::execute(GP::Datum& outDatum, GP::Context& /*ioContext*/)
 {
 	AntSimulator& lSimulator = castObjectT<AntSimulator&>(outDatum);
 	if(lSimulator.getMovesDone() >= lSimulator.getMaxMoves()) return;

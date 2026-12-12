@@ -58,7 +58,7 @@ EphemeralPercent::EphemeralPercent(Beagle::Double::Handle inValue) :
  *  \param  ioContext Context to use to generate the value.
  *  \return Handle to the ephemeral Double constant generated.
  */
-GP::Primitive::Handle EphemeralPercent::generate(std::string inName, GP::Context& ioContext)
+GP::Primitive::Handle EphemeralPercent::generate(std::string /*inName*/, GP::Context& ioContext)
 {
 	Double::Handle lValue = new Double(ioContext.getSystem().getRandomizer().rollUniform(0.,100.));
 	return new EphemeralPercent(lValue);

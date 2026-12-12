@@ -57,7 +57,7 @@ MaxFctESEvalOp::MaxFctESEvalOp() :
  *  \param ioContext Evolutionary context.
  *  \return Handle to the fitness value of the individual.
  */
-Fitness::Handle MaxFctESEvalOp::evaluate(Individual& inIndividual, Context& ioContext)
+Fitness::Handle MaxFctESEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {
 	Beagle_AssertM(inIndividual.size() == 1);
 	SAES::PairVector::Handle lESVector = castHandleT<SAES::PairVector>(inIndividual[0]);

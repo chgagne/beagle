@@ -57,7 +57,7 @@ OneMaxEvalOp::OneMaxEvalOp() :
  *  \param ioContext Evolutionary context.
  *  \return Handle to the fitness value of the individual.
  */
-Fitness::Handle OneMaxEvalOp::evaluate(Individual& inIndividual, Context& ioContext)
+Fitness::Handle OneMaxEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {
 	Beagle_AssertM(inIndividual.size() == 1);
 	BitStr::BitString::Handle lBitString = castHandleT<BitStr::BitString>(inIndividual[0]);

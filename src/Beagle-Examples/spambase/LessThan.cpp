@@ -60,7 +60,7 @@ LessThan::LessThan() :
  *  \return RTTO type_info tagging the data type Double.
  *  \throw AssertException If the index inN given is > to 1.
  */
-const std::type_info* LessThan::getArgType(unsigned int inN, Beagle::GP::Context& ioContext) const
+const std::type_info* LessThan::getArgType(unsigned int /*inN*/, Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_AssertM(inN < 2);
 	return &typeid(Double);
@@ -72,7 +72,7 @@ const std::type_info* LessThan::getArgType(unsigned int inN, Beagle::GP::Context
  *  \param ioContext Evolutionary context.
  *  \return RTTI type_info tagging the Bool type returned.
  */
-const std::type_info* LessThan::getReturnType(Beagle::GP::Context& ioContext) const
+const std::type_info* LessThan::getReturnType(Beagle::GP::Context& /*ioContext*/) const
 {
 
 	return &typeid(Bool);

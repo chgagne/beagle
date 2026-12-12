@@ -57,7 +57,7 @@ MaxFctFloatEvalOp::MaxFctFloatEvalOp() :
  *  \param ioContext Evolutionary context.
  *  \return Handle to the fitness value of the individual.
  */
-Fitness::Handle MaxFctFloatEvalOp::evaluate(Individual& inIndividual, Context& ioContext)
+Fitness::Handle MaxFctFloatEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {
 	Beagle_AssertM(inIndividual.size() == 1);
 	FltVec::FloatVector::Handle lFloatVector = castHandleT<FltVec::FloatVector>(inIndividual[0]);

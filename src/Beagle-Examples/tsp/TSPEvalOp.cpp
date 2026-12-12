@@ -59,7 +59,7 @@ TSPEvalOp::TSPEvalOp() :
  *  \param ioContext Evolutionary context.
  *  \return Handle to the fitness value of the individual.
  */
-Fitness::Handle TSPEvalOp::evaluate(Individual& inIndividual, Context& ioContext)
+Fitness::Handle TSPEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inIndividual.size() == 1);
