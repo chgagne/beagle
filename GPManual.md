@@ -116,7 +116,7 @@ To make a concrete primitive that is usable to compose GP trees, the user needs 
 
 Once the primitives used for a genetic evolution of programs are determined, they must be packed into sets that are given to the GP system. In Open BEAGLE, the process is straightforward: the user directly creates the set of primitives by inserting references to primitives. The primitives set is implemented in the class `GP::PrimitiveSet`, a bag of `GP::Primitive`. When the primitives sets are made, they are put into the super set of primitives, implemented in the class `GP::PrimitiveSuperSet`. A `GP::PrimitiveSuperSet` is a bag of `GP::PrimitiveSet`. Finally, this super set of primitives is given to the system of GP. When only one set of primitives is used, which is usual when there is no use of automatically defined structures, the user could directly pass the simple primitive set as reference to the system. Then, the system build a super set of primitives that wraps the simple set. Each set is associated with corresponding trees of each individual, as presented in figure below.
 
-![http://wiki.beagle.googlecode.com/hg/images/primit-set.png](http://wiki.beagle.googlecode.com/hg/images/primit-set.png)
+![primit-set](images/primit-set.png)
 
 **NOTE: Lot of improvements have been made to the GP framework concerning the individuals. For example, primitives with variable number of arguments, variable selection weight of primitives in primitive set, dynamic ADFs, and evolutionary module acquisition should be detailed.**
 

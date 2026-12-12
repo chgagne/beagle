@@ -4,7 +4,7 @@
 
 This page presents the global class architecture of Open BEAGLE. The framework has a three levels architecture, as illustrated below.
 
-![http://wiki.beagle.googlecode.com/hg/images/architecture.png](http://wiki.beagle.googlecode.com/hg/images/architecture.png)
+![architecture](images/architecture.png)
 
 The foundations are located at the bottom, as an object oriented extension of the C++ language and STL. The EC generic framework is built on these foundations and is composed of features that are common to all Evolutionary Algorithms (EA). Finally, different independent modules specialize this generic framework, each module implementing a specific EA.
 
@@ -56,7 +56,7 @@ An Open BEAGLE smart pointer acts like a standard C++ pointer that manage the me
 
 Exceptionally, the `Pointer` class and its subclasses do not inherit from superclass `Object`. Like a C++ pointer, an Open BEAGLE pointer can be assigned to a null pointer. The class also provides the two usual dereferencing operators, `operator*` and `operator->`, which return a reference to the pointed object. There is also two comparison operators (`operator==` and `operator!=`) between two `Pointer`, between a `Pointer` and an `Object*` and the null pointer testing operator (`operator!`). The relation between the objects and the smart pointers is presented in figure below.
 
-![http://wiki.beagle.googlecode.com/hg/images/pointer.png](http://wiki.beagle.googlecode.com/hg/images/pointer.png)
+![pointer](images/pointer.png)
 
 Since any instance are concrete objects and smart pointers give references to the abstract `Object` type, each access to methods or attributes that are not declared in the object interface needs a cast of the reference given by the smart pointer to the desired derived type. This could lead to inelegant code, or even type inconsistencies if old C-style casts were used. To avoid these problems, there is a templated class, `PointerT`, that defines the pointer unreferencing operators to the desired type.
 ```
@@ -246,14 +246,14 @@ Some other exceptions classes are defined into Open BEAGLE for different type of
 
 Figure below summarizes the Open BEAGLE OO foundation in [UML (Unified Modeling Language)](http://en.wikipedia.org/wiki/Unified_Modeling_Language). It presents the different entities that compose the generic part of the framework. The most important of them is the class `Object`, the basic class from which most others Open BEAGLE class inherits. Any object subtype could be smart pointed by a Open BEAGLE pointer, which managed the deallocation of the object when it is appropriate. The allocators are objects that allocate, clone, and copy Open BEAGLE objects. The container is a flexible data structures tightly related with the objects, smart pointers and allocators. The Open BEAGLE XML parser and output streamer are objects to insert and extract objects into/from C++ streams. They allow a transparent reading and writing of Open BEAGLE object the powerful XML file format. There is some templates related to these entities that exploit great concepts of generic programming and make the programmer's life easier. Finally, a short discussion of the error handling mechanism deployed in Open BEAGLE terminates the section.
 
-![http://wiki.beagle.googlecode.com/hg/images/foundations.png](http://wiki.beagle.googlecode.com/hg/images/foundations.png)
+![foundations](images/foundations.png)
 **TODO: The image above should be updated, especially on the XML I/O and ContainerAlloc classes.**
 
 ## Generic EC Framework ##
 
 The generic EC framework is the extension of OO foundations. It offers a solid basis for implementing Evolutionary Algorithms (EA). It is composed of a generic structure for _populations_, an _evolution system_ and a set of _operators_ packed in an _evolver_. All components of the generic EC framework are integrated together as modules that can be replaced or specialized independently. This modular design gives much versatility to the framework and simplifies the implementation of any EA.
 
-![http://wiki.beagle.googlecode.com/hg/images/relations.png](http://wiki.beagle.googlecode.com/hg/images/relations.png)
+![relations](images/relations.png)
 
 The following discussion explains this generic framework and is divided into three sections: the populations and statistics, the internal system, and the operators and evolvers.
 
@@ -303,7 +303,7 @@ In Open BEAGLE, the population is structured into four layers: a vivarium, the d
 
 The next underlying layer, the individual, is defined in class `Individual`. It is a bag of genotypes, the parts that compose a genome. The genotypes are tightly related to the representation of the individuals for a given EC algorithm. The genotype interface is declared in the abstract class `Genotype`. This hierarchical organization of the population is illustrated below.
 
-![http://wiki.beagle.googlecode.com/hg/images/popstruct.png](http://wiki.beagle.googlecode.com/hg/images/popstruct.png)
+![popstruct](images/popstruct.png)
 **TODO: update the previous figure by adding the Factory, Algorithm, and Package classes.**
 
 ### Internal System ###
@@ -337,7 +337,7 @@ Class `Randomizer` provides a common pseudo-random numbers generator. The random
 
 The entry point to these resources is given by an extensible central repository: the system. This is simply an entry point that possessed some vital resources of the EC engine: a context allocator, a reference to the register, a reference to the logger, a reference to the factory, and a reference to the randomizer. This general system is implemented in the class `System`. The system is accessible by any context of a given evolution. The relations between the different constituents of the internal system is presented in figure below.
 
-![http://wiki.beagle.googlecode.com/hg/images/system.png](http://wiki.beagle.googlecode.com/hg/images/system.png)
+![system](images/system.png)
 
 **TODO: Previous figure should be updated by adding the Factory.**
 
