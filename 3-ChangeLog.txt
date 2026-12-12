@@ -22,6 +22,20 @@ Open BEAGLE Change Log
 - Continuous integration
   GitHub Actions builds and tests on Linux and macOS.
 
+- Warning-free build, BEAGLE_WERROR option
+  Open BEAGLE's libraries, examples and unit tests now build without
+  warnings under -Wall -Wextra with GCC and clang (unused parameters are
+  commented out in definitions, two dead variables removed). The flags are
+  private to those targets: they do not reach programs that link Open
+  BEAGLE. New option BEAGLE_WERROR (default OFF) adds -Werror; the Ubuntu
+  gcc and clang CI jobs use it. Without OpenMP (BEAGLE_OMP_MODE=NONE),
+  -Wno-unknown-pragmas is added, as the "#pragma omp" lines stay in the
+  code. The PACC include directory is a SYSTEM one, and the vendored
+  PACC::Matrix declares its copy constructor, so that -Wdeprecated-copy no
+  longer fires in programs that use it. EvaluationMultipleOp::Case now
+  brings Object::getName into scope (using-declaration), so that the const
+  overload is no longer hidden. No change of behaviour.
+
 - Native Windows builds no longer supported
   This covers MSVC, MinGW, MSYS2 and clang-cl. On Windows, build Open BEAGLE
   in WSL (Windows Subsystem for Linux). Configuring natively on Windows

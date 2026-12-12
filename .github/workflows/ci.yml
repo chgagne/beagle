@@ -19,11 +19,13 @@ jobs:
             os: ubuntu-latest
             cc: gcc
             cxx: g++
+            extra: -DBEAGLE_WERROR=ON
             extended: true
           - name: ubuntu clang
             os: ubuntu-latest
             cc: clang
             cxx: clang++
+            extra: -DBEAGLE_WERROR=ON
           - name: ubuntu gcc shared libs
             os: ubuntu-latest
             cc: gcc
