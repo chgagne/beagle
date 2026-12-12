@@ -161,8 +161,8 @@ void GP::Argument::execute(GP::Datum& outResult, GP::Context& ioContext)
 	switch (mSharedData->mEvalMode) {
 	case ePreCompute:
 		// The result of evaluating the argument has already been calculated.
-		Beagle_AssertM(mIndex < mSharedData->mCaches.back()->size());
-		mSharedData->mTypeAllocator->copy(outResult, *(*mSharedData->mCaches.back())[mIndex]);
+		Beagle_AssertM(mIndex < mSharedData->mCaches.local().back()->size());
+		mSharedData->mTypeAllocator->copy(outResult, *(*mSharedData->mCaches.local().back())[mIndex]);
 		break;
 	case eJustInTime:
 		// Evaluate the argument because we're not caching them.
@@ -171,18 +171,18 @@ void GP::Argument::execute(GP::Datum& outResult, GP::Context& ioContext)
 	case eCaching:
 		// Check first if the argument has been evaluated (i.e. is it in the cache?)
 		// If it has been evaluated then get it from the cache; otherwise evaluate it.
-		Beagle_AssertM(mIndex < mSharedData->mCaches.back()->size());
-		if((*mSharedData->mCaches.back())[mIndex]!=NULL) {
+		Beagle_AssertM(mIndex < mSharedData->mCaches.local().back()->size());
+		if((*mSharedData->mCaches.local().back())[mIndex]!=NULL) {
 			Beagle_LogDebugM(
 			    ioContext.getSystem().getLogger(),
 			    "Getting result from the cache"
 			);
-			mSharedData->mTypeAllocator->copy(outResult, *(*mSharedData->mCaches.back())[mIndex]);
+			mSharedData->mTypeAllocator->copy(outResult, *(*mSharedData->mCaches.local().back())[mIndex]);
 		} else {
-			Object::Bag::Handle lCurrentCache = mSharedData->mCaches.back();
-			mSharedData->mCaches.pop_back();
+			Object::Bag::Handle lCurrentCache = mSharedData->mCaches.local().back();
+			mSharedData->mCaches.local().pop_back();
 			forceEvaluation(outResult, ioContext);
-			mSharedData->mCaches.push_back(lCurrentCache);
+			mSharedData->mCaches.local().push_back(lCurrentCache);
 			(*lCurrentCache)[mIndex] = mSharedData->mTypeAllocator->clone(outResult);
 			Beagle_LogDebugM(
 			    ioContext.getSystem().getLogger(),
@@ -205,8 +205,8 @@ void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 	    std::string("Evaluating the ")+uint2ordinal(mIndex+1)+" argument"
 	);
 
-	GP::Context::Handle lActualContext = mSharedData->mEvalContext.back();
-	mSharedData->mEvalContext.pop_back();
+	GP::Context::Handle lActualContext = mSharedData->mEvalContext.local().back();
+	mSharedData->mEvalContext.local().pop_back();
 	lActualContext->setAllowedNodesExecution(ioContext.getAllowedNodesExecution());
 	lActualContext->setAllowedExecutionTime(ioContext.getAllowedExecutionTime());
 	lActualContext->setNodesExecutionCount(ioContext.getNodesExecutionCount());
@@ -216,7 +216,7 @@ void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 	ioContext.setNodesExecutionCount(lActualContext->getNodesExecutionCount());
 	ioContext.setAllowedExecutionTime(lActualContext->getAllowedExecutionTime());
 	ioContext.setAllowedNodesExecution(lActualContext->getAllowedNodesExecution());
-	mSharedData->mEvalContext.push_back(lActualContext);
+	mSharedData->mEvalContext.local().push_back(lActualContext);
 }
 
 
@@ -247,12 +247,12 @@ void GP::Argument::pushExecutionContext(unsigned int inNumberArguments, GP::Cont
 	switch(mSharedData->mEvalMode) {
 	case eCaching: {
 		Object::Bag::Handle lNewCache = new Object::Bag(inNumberArguments, NULL);
-		mSharedData->mCaches.push_back(lNewCache);
+		mSharedData->mCaches.local().push_back(lNewCache);
 		Context::Alloc::Handle lContextAlloc =
 			castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
 		GP::Context::Handle lNewEvalContext =
 			castHandleT<GP::Context>(lContextAlloc->clone(ioContext));
-		mSharedData->mEvalContext.push_back(lNewEvalContext);
+		mSharedData->mEvalContext.local().push_back(lNewEvalContext);
 		break;
 	}
 	case eJustInTime: {
@@ -260,7 +260,7 @@ void GP::Argument::pushExecutionContext(unsigned int inNumberArguments, GP::Cont
 		    castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
 		GP::Context::Handle lNewEvalContext =
 		    castHandleT<GP::Context>(lContextAlloc->clone(ioContext));
-		mSharedData->mEvalContext.push_back(lNewEvalContext);
+		mSharedData->mEvalContext.local().push_back(lNewEvalContext);
 		break;
 	}
 	case ePreCompute: {
@@ -271,7 +271,7 @@ void GP::Argument::pushExecutionContext(unsigned int inNumberArguments, GP::Cont
 			getArgument(i, *lArgI, ioContext);
 			(*lNewCache)[i] = lArgI;
 		}
-		mSharedData->mCaches.push_back(lNewCache);
+		mSharedData->mCaches.local().push_back(lNewCache);
 		break;
 	}
 	default: {
@@ -291,16 +291,16 @@ void GP::Argument::popExecutionContext()
 	Beagle_StackTraceBeginM();
 	switch(mSharedData->mEvalMode) {
 	case eCaching: {
-		mSharedData->mCaches.pop_back();
-		mSharedData->mEvalContext.pop_back();
+		mSharedData->mCaches.local().pop_back();
+		mSharedData->mEvalContext.local().pop_back();
 		break;
 	}
 	case eJustInTime: {
-		mSharedData->mEvalContext.pop_back();
+		mSharedData->mEvalContext.local().pop_back();
 		break;
 	}
 	case ePreCompute: {
-		mSharedData->mCaches.pop_back();
+		mSharedData->mCaches.local().pop_back();
 		break;
 	}
 	default: {
@@ -308,6 +308,21 @@ void GP::Argument::popExecutionContext()
 		                                uint2str(mSharedData->mEvalMode)+std::string(") for the arguments!"));
 	}
 	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Set the number of threads that will execute the arguments.
+ *  \param inCount Number of threads of the coming parallel evaluations.
+ *
+ *  Resizes the evaluation context and cache stacks of the data shared by all arguments
+ *  generated from the same generator. Call only outside parallel regions.
+ */
+void GP::Argument::setNumberOfThreads(unsigned int inCount)
+{
+	Beagle_StackTraceBeginM();
+	mSharedData->resize(inCount);
 	Beagle_StackTraceEndM();
 }
 

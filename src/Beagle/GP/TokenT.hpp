@@ -51,6 +51,7 @@
 #include "Beagle/Core/AllocatorT.hpp"
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
+#include "Beagle/Core/PerThreadT.hpp"
 #include "Beagle/GP/Primitive.hpp"
 #include "Beagle/GP/PrimitiveInline.hpp"
 #include "Beagle/GP/Context.hpp"
@@ -103,44 +104,45 @@ public:
 	virtual void        getValue(Object& outValue);
 	virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
 	virtual bool        haveValue() const;
+	virtual void        setNumberOfThreads(unsigned int inCount);
 	virtual void        setValue(const Object& inValue);
 
 	/*!
-	 *  \brief Get the value of the token (const version).
+	 *  \brief Get the value of the token for the calling thread (const version).
 	 *  \return The token value.
 	 */
 	inline const T& getToken() const
 	{
 		Beagle_StackTraceBeginM();
-		return mToken;
+		return mToken.local();
 		Beagle_StackTraceEndM();
 	}
 
 	/*!
-	 *  \brief Get the value of the token.
+	 *  \brief Get the value of the token for the calling thread.
 	 *  \return The token value.
 	 */
 	inline T& getToken()
 	{
 		Beagle_StackTraceBeginM();
-		return mToken;
+		return mToken.local();
 		Beagle_StackTraceEndM();
 	}
 
 	/*!
-	 *  \brief Set the value of the token.
+	 *  \brief Set the value of the token for the calling thread.
 	 *  \param inToken Value of the token.
 	 */
 	inline void setToken(const T& inToken)
 	{
 		Beagle_StackTraceBeginM();
-		mToken = inToken;
+		mToken.local() = inToken;
 		Beagle_StackTraceEndM();
 	}
 
 protected:
 
-	T mToken;  //!< Value of the token.
+	PerThreadT<T> mToken;  //!< Value of the token, one per thread.
 
 };
 
@@ -176,7 +178,7 @@ Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
 template <class T>
 std::string Beagle::GP::TokenT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
-	return mToken.serialize();
+	return mToken.local().serialize();
 }
 
 
@@ -207,7 +209,7 @@ void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
 {
 	Beagle_StackTraceBeginM();
 	T& lValueT = castObjectT<T&>(outValue);
-	lValueT = mToken;
+	lValueT = mToken.local();
 	Beagle_StackTraceEndM();
 }
 
@@ -222,7 +224,7 @@ void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Co
 {
 	Beagle_StackTraceBeginM();
 	T& lResult = castObjectT<T&>(outResult);
-	lResult = mToken;
+	lResult = mToken.local();
 	Beagle_StackTraceEndM();
 }
 
@@ -241,6 +243,21 @@ bool Beagle::GP::TokenT<T>::haveValue() const
 
 
 /*!
+ *  \brief Set the number of threads that will execute this token.
+ *  \param inCount Number of threads of the coming parallel evaluations.
+ *
+ *  New slots copy the value of slot 0. Call only outside parallel regions.
+ */
+template <class T>
+void Beagle::GP::TokenT<T>::setNumberOfThreads(unsigned int inCount)
+{
+	Beagle_StackTraceBeginM();
+	mToken.resize(inCount);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Set the value of the variable, in this case the value of the token.
  *  \param inValue Value of the variable.
  */
@@ -249,7 +266,7 @@ void Beagle::GP::TokenT<T>::setValue(const Beagle::Object& inValue)
 {
 	Beagle_StackTraceBeginM();
 	const T& lValueT = castObjectT<const T&>(inValue);
-	mToken = lValueT;
+	mToken.local() = lValueT;
 	Beagle_StackTraceEndM();
 }
 

@@ -90,6 +90,22 @@ void GP::PrimitiveSet::registerParams(System& ioSystem)
 
 
 /*!
+ *  \brief Set the number of threads that will execute the primitives of the set.
+ *  \param inCount Number of threads of the coming parallel evaluations.
+ *
+ *  Forwards to every primitive of the set. Call only outside parallel regions.
+ */
+void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
+{
+	Beagle_StackTraceBeginM();
+	for(unsigned int i=0; i<size(); ++i) {
+		(*this)[i]->setNumberOfThreads(inCount);
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Insert a new primitive in the set.
  *  \param inPrimitive Handle to the primitive to insert.
  *  \param inBias Selection bias associated to primitive.

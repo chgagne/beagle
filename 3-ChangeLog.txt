@@ -520,6 +520,30 @@ Open BEAGLE Change Log
   handled separately. A new unit test copies and drops handles from eight
   threads.
 
+- Per-thread values for GP primitives under OpenMP (issue #23, in progress)
+  GP evaluation under OpenMP no longer shares primitive state between
+  threads. New header-only class template Beagle::PerThreadT<T>
+  (Beagle/Core/PerThreadT.hpp) holds one value per OpenMP thread: local()
+  is the calling thread's slot (slot 0 without OpenMP), resize() is called
+  outside parallel regions only and fills new slots with copies of slot 0.
+  GP::TokenT keeps its value in a PerThreadT, so getToken, setToken,
+  getValue, setValue (and so GP::EvaluationOp::setValue) and execute act
+  on the calling thread's value. GP::Argument keeps one stack of
+  evaluation contexts and argument caches per thread (ADF and module
+  arguments). New virtual method GP::Primitive::setNumberOfThreads
+  (default: does nothing), forwarded to every primitive by
+  GP::PrimitiveSet and GP::PrimitiveSuperSet. GP::EvaluationOp now
+  overrides operate: before evaluating a deme it calls
+  setNumberOfThreads on the primitive super set and on itself (new
+  virtual GP::EvaluationOp::setNumberOfThreads, default does nothing),
+  with OpenMP::getMaxNumThreads() (parameter ec.omp.threads in STATIC
+  mode), or 1 without OpenMP. The ant example's AntEvalOp keeps one
+  AntSimulator per thread (clones of the system's component). User GP
+  primitives or evaluation operators with state written during
+  evaluation must hold it in a PerThreadT and override
+  setNumberOfThreads to resize it (see the OpenMP section of the
+  documentation). Without OpenMP, seeded outputs are unchanged.
+
 4.0.0-alpha1:                                                   (16/02/2009)
 
 - Complete rewrite of build system                                      (CG)

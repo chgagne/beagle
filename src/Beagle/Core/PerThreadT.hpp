@@ -1,0 +1,144 @@
+/*
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *  Contact:
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  http://vision.gel.ulaval.ca/~cgagne
+ *  christian.gagne@gel.ulaval.ca
+ *
+ */
+
+/*!
+ *  \file   Beagle/Core/PerThreadT.hpp
+ *  \brief  Definition of the class template PerThreadT.
+ */
+
+#ifndef Beagle_Core_PerThreadT_hpp
+#define Beagle_Core_PerThreadT_hpp
+
+#include <vector>
+
+#include "Beagle/config.hpp"
+#include "Beagle/macros.hpp"
+#include "Beagle/Core/AssertException.hpp"
+
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif // BEAGLE_HAVE_OPENMP
+
+
+namespace Beagle
+{
+
+/*!
+ *  \class PerThreadT Beagle/Core/PerThreadT.hpp "Beagle/Core/PerThreadT.hpp"
+ *  \brief One value per OpenMP thread.
+ *  \param T Type of the values held.
+ *  \ingroup Core
+ *
+ *  A PerThreadT holds one slot by default. local() returns the slot of the calling
+ *  thread (omp_get_thread_num() with OpenMP, slot 0 without). Call resize() only
+ *  outside parallel regions, with the number of threads of the coming parallel
+ *  regions; it keeps slot 0 and fills new slots with copies of slot 0.
+ */
+template <class T>
+class PerThreadT
+{
+
+public:
+
+	//! Construct with one default-constructed slot.
+	PerThreadT() :
+		mSlots(1)
+	{ }
+
+	//! Construct with one slot holding \c inValue.
+	explicit PerThreadT(const T& inValue) :
+		mSlots(1, inValue)
+	{ }
+
+	/*!
+	 *  \brief Set the number of slots. Call only outside parallel regions.
+	 *  \param inCount Number of slots (at least 1). Slot 0 is kept, new slots copy it.
+	 */
+	void resize(unsigned int inCount)
+	{
+		Beagle_AssertM(inCount > 0);
+		if(inCount == 0) inCount = 1;
+		if(inCount == mSlots.size()) return;
+		const T lFirst = mSlots.front();
+		mSlots.resize(inCount, lFirst);
+	}
+
+	//! \return Number of slots.
+	unsigned int size() const
+	{
+		return mSlots.size();
+	}
+
+	//! \return Slot of the calling thread.
+	T& local()
+	{
+		const unsigned int lIndex = getThreadIndex();
+		Beagle_AssertM(lIndex < mSlots.size());
+		return mSlots[lIndex];
+	}
+
+	//! \return Slot of the calling thread (const version).
+	const T& local() const
+	{
+		const unsigned int lIndex = getThreadIndex();
+		Beagle_AssertM(lIndex < mSlots.size());
+		return mSlots[lIndex];
+	}
+
+	//! \return Slot \c inIndex.
+	T& operator[](unsigned int inIndex)
+	{
+		Beagle_AssertM(inIndex < mSlots.size());
+		return mSlots[inIndex];
+	}
+
+	//! \return Slot \c inIndex (const version).
+	const T& operator[](unsigned int inIndex) const
+	{
+		Beagle_AssertM(inIndex < mSlots.size());
+		return mSlots[inIndex];
+	}
+
+private:
+
+	static unsigned int getThreadIndex()
+	{
+#ifdef BEAGLE_HAVE_OPENMP
+		return omp_get_thread_num();
+#else // BEAGLE_HAVE_OPENMP
+		return 0;
+#endif // BEAGLE_HAVE_OPENMP
+	}
+
+	std::vector<T> mSlots;  //!< One value per thread.
+
+};
+
+}
+
+#endif // Beagle_Core_PerThreadT_hpp

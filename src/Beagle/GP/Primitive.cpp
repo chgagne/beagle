@@ -249,6 +249,19 @@ void GP::Primitive::readWithContext(PACC::XML::ConstIterator inIter, GP::Context
 
 
 /*!
+ *  \brief Set the number of threads that will execute this primitive.
+ *  \param inCount Number of threads of the coming parallel evaluations.
+ *
+ *  Primitives with state written during execution (terminal values, stacks) keep it in
+ *  a Beagle::PerThreadT and override this method to resize it. GP::EvaluationOp calls it,
+ *  through the primitive super set, before each evaluation of a deme, outside parallel
+ *  regions. The default does nothing.
+ */
+void GP::Primitive::setNumberOfThreads(unsigned int /*inCount*/)
+{ }
+
+
+/*!
  *  \brief Set the value of a primitive.
  *  \param inValue Value of the primitive.
  *  \throw Beagle::ObjectException If the method is not overdefined is a subclass.

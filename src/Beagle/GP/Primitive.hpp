@@ -121,6 +121,7 @@ public:
 	virtual void         registerParams(System& ioSystem);
 	virtual void         readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
 	inline  void         setNumberArguments(unsigned int inNumberArguments);
+	virtual void         setNumberOfThreads(unsigned int inCount);
 	virtual void         setValue(const Object& inValue);
 	virtual bool         validate(GP::Context& ioContext) const;
 	virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;

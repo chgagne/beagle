@@ -13,7 +13,8 @@ add_executable(beagle_unit_tests
   test_bitstring.cpp
   test_gp_argument.cpp
   test_roulette.cpp
-  test_object.cpp)
+  test_object.cpp
+  test_perthread.cpp)
 target_include_directories(beagle_unit_tests PRIVATE
   "${PROJECT_SOURCE_DIR}/third_party/doctest")
 target_compile_definitions(beagle_unit_tests PRIVATE

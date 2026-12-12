@@ -124,6 +124,26 @@ void GP::PrimitiveSuperSet::registerParams(Beagle::System& ioSystem)
 
 
 /*!
+ *  \brief Set the number of threads that will execute the primitives.
+ *  \param inCount Number of threads of the coming parallel evaluations.
+ *
+ *  Forwards to every primitive set and to every primitive of the super set's map
+ *  (setting the same count twice is harmless). Call only outside parallel regions.
+ */
+void GP::PrimitiveSuperSet::setNumberOfThreads(unsigned int inCount)
+{
+	Beagle_StackTraceBeginM();
+	for(unsigned int i=0; i<mPrimitSets.size(); ++i) {
+		mPrimitSets[i]->setNumberOfThreads(inCount);
+	}
+	for(GP::PrimitiveMap::iterator lIter=mPrimitMap.begin(); lIter!=mPrimitMap.end(); ++lIter) {
+		castHandleT<GP::Primitive>(lIter->second)->setNumberOfThreads(inCount);
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Insert a nes set of primitives in the super set.
  *  \param inPrimitiveSet Inserted primitive set.
  */

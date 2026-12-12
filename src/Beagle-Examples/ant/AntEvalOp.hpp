@@ -102,13 +102,14 @@ public:
 	        Beagle::GP::Context& ioContext);
 	virtual void init(Beagle::System& ioSystem);
 	virtual void registerParams(Beagle::System& ioSystem);
+	virtual void setNumberOfThreads(unsigned int inCount);
 
 	/*!
 	 *  \return Constant reference to ant simulator.
 	 */
 	inline AntSimulator& getSimulator()
 	{
-		return *mSimulator;
+		return *mSimulator.local();
 	}
 
 	/*!
@@ -117,12 +118,15 @@ public:
 	 */
 	inline void setSimulator(AntSimulator::Handle inSimulator)
 	{
-		mSimulator = inSimulator;
+		const unsigned int lCount = mSimulator.size();
+		mSimulator.resize(1);
+		mSimulator[0] = inSimulator;
+		setNumberOfThreads(lCount);
 	}
 
 protected:
 
-	AntSimulator::Handle   mSimulator;      //!< Ant simulator used to evaluate the fitnesses.
+	Beagle::PerThreadT<AntSimulator::Handle> mSimulator;  //!< Ant simulators used to evaluate the fitnesses, one per thread.
 	Beagle::String::Handle mTrailFileName;  //!< File from which the simulator is initialized.
 
 
