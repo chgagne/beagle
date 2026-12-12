@@ -1,4 +1,4 @@
-BEAGLE Puppy is a C++ library for Genetic Programming (GP). It is a stripped-down version of the [Open BEAGLE](http://code.google.com/p/beagle/) Evolutionary Computations (EC) framework.
+BEAGLE Puppy is a C++ library for Genetic Programming (GP). It is a stripped-down version of the [Open BEAGLE](https://github.com/chgagne/beagle) Evolutionary Computations (EC) framework.
 
 Open BEAGLE is a versatile generic object oriented environment for EC that supports a lot of nice features. Every part of it can be replaced dynamically, without modifications in the core libraries. In that sense it is very useful for graduate students and researchers that are experimenting with EC and are developing new algorithms and methods. But this genericity and versatility come with the cost of an important base code and some training efforts needed for mastering it.
 
@@ -10,7 +10,7 @@ BEAGLE Puppy supports tree-based GP with sub-tree crossover, standard (Koza's) a
 
 ## Documentation ##
 
-A [Reference Manual](http://code.google.com/p/beagle/downloads/detail?name=puppy-refmanual-0.1.tar.gz) generated from the source code is available.
+A [Reference Manual](https://github.com/chgagne/puppy/releases/download/v0.1/puppy-refmanual-0.1.tar.gz) generated from the source code is available.
 
 Another good starting point is to take a look into the code. As it is made to be minimal and simple, this is probably the best way to master the library.
 
@@ -18,7 +18,7 @@ Another good starting point is to take a look into the code. As it is made to be
 
 ## Download ##
 
-The current stable version is [0.1](http://code.google.com/p/beagle/downloads/detail?name=puppy-0.1.tar.gz) (release on February 11, 2004).
+The current stable version is [0.1](https://github.com/chgagne/puppy/releases/download/v0.1/puppy-0.1.tar.gz) (release on February 11, 2004).
 
 ## Building the library ##
 

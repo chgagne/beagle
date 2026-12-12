@@ -34,16 +34,16 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 ## Download ##
 
-The current stable version is [3.0.3](http://code.google.com/p/beagle/downloads/detail?name=beagle-3.0.3.tar.gz), released on November 29, 2007. See the [Open BEAGLE Compilation HOWTO](http://code.google.com/p/beagle/downloads/detail?name=beagle-compil-howto-3.0.1-r1.pdf) for building instructions.
+The current stable version is [3.0.3](https://github.com/chgagne/beagle/releases/download/v3.0.3/beagle-3.0.3.tar.gz), released on November 29, 2007. See the [Open BEAGLE Compilation HOWTO](https://github.com/chgagne/beagle/releases/download/v3.0.1/beagle-compil-howto-3.0.1-r1.pdf) for building instructions.
 
-The current development version is [4.0.0-alpha2](http://code.google.com/p/beagle/downloads/detail?name=OpenBEAGLE-4.0.0-alpha2-Source.tar.gz), released on February 18, 2010.
+The current development version is [4.0.0-alpha2](https://github.com/chgagne/beagle/releases/download/v4.0.0-alpha2/OpenBEAGLE-4.0.0-alpha2-Source.tar.gz), released on February 18, 2010.
 
-With version 4.x, build system has been changed for [CMake](http://www.cmake.org), which provide a more elegant and portable building environment than the autotools. You also need to install [PACC version 1.4.1](http://code.google.com/p/beagle/downloads/detail?name=pacc-1.4.1-Source.tar.gz) beforehand, as it is no more included with the source distribution.
+With version 4.x, build system has been changed for [CMake](http://www.cmake.org), which provide a more elegant and portable building environment than the autotools. You also need to install [PACC version 1.4.1](https://github.com/chgagne/pacc/releases/download/v1.4.1/pacc-1.4.1-Source.tar.gz) beforehand, as it is no more included with the source distribution.
 
 ## Documentation ##
 
   * Overview paper [Genericity in Evolutionary Computation Software Tools: Principles and Case Study](http://vision.gel.ulaval.ca/en/publications/Id_605/PublDetails.php) is a good introduction paper on generic EC software in general, and on Open BEAGLE in particular.
-  * The [Wiki](http://code.google.com/p/beagle/w/list) includes a variety a documents on the framework. See the [Documentation Overview](DocOverview.md) page for more details.
+  * The [Wiki](https://github.com/chgagne/beagle/tree/wiki) includes a variety a documents on the framework. See the [Documentation Overview](DocOverview.md) page for more details.
   * [Open BEAGLE Reference Manual](http://beagle.gel.ulaval.ca/refmanual/current) is providing specific information on the code.
 
 ## Mailing lists ##
@@ -56,7 +56,7 @@ The [Open BEAGLE Developers List](https://groups.google.com/forum/#!forum/openbe
 
 ## Other libraries ##
 
-  * [DEAP](http://code.google.com/p/deap): an evolutionary computation framework in Python, for rapid prototyping and testing of ideas. Done by the same team than Open BEAGLE!
+  * [DEAP](https://github.com/DEAP/deap): an evolutionary computation framework in Python, for rapid prototyping and testing of ideas. Done by the same team than Open BEAGLE!
   * [BEAGLE Puppy](Puppy.md): a minimalist GP library in C++, based on the Open BEAGLE architecture.
   * [ECJ](http://cs.gmu.edu/~eclab/projects/ecj/): probably the most used generic EC framework in Java.
   * [Evolving Objects](http://eodev.sourceforge.net/): another widely used EC framework in C++, but design with a different design philosophy.
