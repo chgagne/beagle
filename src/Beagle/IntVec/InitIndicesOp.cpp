@@ -100,7 +100,7 @@ void IntVec::InitIndicesOp::initIndividual(Beagle::Individual& outIndividual, Co
 	outIndividual.clear();
 	outIndividual.push_back(lIntegerVector);
 	for(unsigned int j=0; j<lIntegerVector->size(); ++j) (*lIntegerVector)[j] = (int)j;
-	std::random_shuffle(lIntegerVector->begin(),lIntegerVector->end(),ioContext.getSystem().getRandomizer());
+	PACC::randomShuffle(lIntegerVector->begin(),lIntegerVector->end(),ioContext.getSystem().getRandomizer());
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),
 	    "Integer vector initialized as: " << *lIntegerVector

@@ -105,7 +105,7 @@ void BitStr::InitRampedOp::initIndividual(Individual& outIndividual, Context& io
 	    ioContext.getSystem().getRandomizer().rollInteger(0, mNumberBits->getWrappedValue());
 	std::vector<unsigned int> lIndices(mNumberBits->getWrappedValue());
 	for(unsigned int i=0; i<lIndices.size(); ++i) lIndices[i] = i;
-	std::random_shuffle(lIndices.begin(), lIndices.end(), ioContext.getSystem().getRandomizer());
+	PACC::randomShuffle(lIndices.begin(), lIndices.end(), ioContext.getSystem().getRandomizer());
 	for(unsigned int i=0; i<lNumberTrueBits; ++i) {
 		(*lBitString)[lIndices[i]] = true;
 	}

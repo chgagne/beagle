@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [master, devel]
+  pull_request:
+    branches: [master, devel]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu gcc
+            os: ubuntu-latest
+            cc: gcc
+            cxx: g++
+            slow: true
+          - name: ubuntu clang
+            os: ubuntu-latest
+            cc: clang
+            cxx: clang++
+          - name: ubuntu gcc shared libs
+            os: ubuntu-latest
+            cc: gcc
+            cxx: g++
+            extra: -DBUILD_SHARED_LIBS=ON
+          - name: macos AppleClang
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        shell: bash
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release ${{ matrix.extra }}
+
+      - name: Build
+        shell: bash
+        run: cmake --build "build dir" --config Release --parallel
+
+      - name: Test
+        shell: bash
+        run: ctest --test-dir "build dir" -C Release --output-on-failure -LE slow
+
+      - name: Test (slow)
+        if: matrix.slow
+        shell: bash
+        run: ctest --test-dir "build dir" -C Release --output-on-failure -L slow
+
+  cmake-minimum:
+    name: ubuntu gcc, CMake 3.16
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CMake 3.16
+        uses: jwlawson/actions-setup-cmake@0d6a7d60b009d01c9e7523be22153ff8f19460d3 # v2.2.0
+        with:
+          cmake-version: '3.16.x'
+
+      - name: Check CMake and compiler versions
+        run: |
+          cmake --version | head -1 | grep -q ' 3\.16\.' || { cmake --version; exit 1; }
+          cmake --version
+          g++ --version
+
+      - name: Configure
+        env:
+          CC: gcc
+          CXX: g++
+        run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build "build dir" --parallel
+
+      - name: Test
+        run: cd "build dir" && ctest --output-on-failure -LE slow

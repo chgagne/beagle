@@ -34,11 +34,46 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 ## Download
 
-The current stable version is [3.0.3](http://code.google.com/p/beagle/downloads/detail?name=beagle-3.0.3.tar.gz), released on November 29, 2007. See the [Open BEAGLE Compilation HOWTO](http://code.google.com/p/beagle/downloads/detail?name=beagle-compil-howto-3.0.1-r1.pdf) for building instructions.
+**Releases.** Historical releases, from 0.16.1 to 4.0.0-alpha2, are listed at [github.com/chgagne/beagle/releases](https://github.com/chgagne/beagle/releases). Their sources are on the branch `legacy`, with one tag per release.
 
-The current development version is [4.0.0-alpha2](http://code.google.com/p/beagle/downloads/detail?name=OpenBEAGLE-4.0.0-alpha2-Source.tar.gz), released on February 18, 2010.
+**Development version.** The version 4.0.0-dev is on the branch `devel`.
 
-With version 4.x, build system has been changed for [CMake](http://www.cmake.org), which provide a more elegant and portable building environment than the autotools. You also need to install [PACC version 1.4.1](http://code.google.com/p/beagle/downloads/detail?name=pacc-1.4.1-Source.tar.gz) beforehand, as it is no more included with the source distribution. 
+## Building
+
+Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler. PACC is no longer installed separately.
+
+Supported platforms: Linux and macOS with a C++17 compiler (GCC, Clang, AppleClang). On Windows, use WSL (Windows Subsystem for Linux); native Windows (MSVC) builds are not supported.
+
+Upgrading from the 2009-2017 build? See "Upgrading from the 2009-2017 build" in the 4.0.0 entry of [3-ChangeLog.txt](3-ChangeLog.txt).
+
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure -LE slow
+```
+
+(`ctest --test-dir` needs CMake 3.20; with an older CMake, run `ctest` from inside the build directory.)
+
+To install, run `cmake --install build --prefix <dir>`. A downstream project then uses the installed package like this:
+
+```cmake
+find_package(OpenBEAGLE 4 REQUIRED)
+target_link_libraries(my_program PRIVATE Beagle::GP)
+```
+
+When configuring the downstream project, add `<dir>` to `CMAKE_PREFIX_PATH`.
+
+### Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `BEAGLE_BUILD_EXAMPLES` | ON when top-level | Build the examples |
+| `BEAGLE_BUILD_TESTS` | ON when top-level | Build the tests |
+| `BEAGLE_INSTALL` | ON when top-level | Generate install and export rules |
+| `BEAGLE_USE_ZLIB` | ON | Use zlib for compressed milestones and registers, if found |
+| `BEAGLE_OMP_MODE` | `NONE` | OpenMP parallel evaluation: `NONE` (off), `STATIC` (reproducible results) or `DYNAMIC` (non-reproducible results) |
+| `BEAGLE_FULL_DEBUG` | OFF | Enable Open BEAGLE full debug checks |
+| `BUILD_SHARED_LIBS` | OFF | Build shared libraries (standard CMake option) |
 
 ## Documentation
 
@@ -57,7 +92,7 @@ The [Open BEAGLE Developers List](https://groups.google.com/forum/#!forum/openbe
 ## Other libraries
 
 * [DEAP](http://code.google.com/p/deap): an evolutionary computation framework in Python, for rapid prototyping and testing of ideas. Done by the same team than Open BEAGLE!
-* [Puppy BEAGLE](https://code.google.com/p/beagle/wiki/Puppy): a minimalist GP library in C++, based on the Open BEAGLE architecture.
+* [Puppy BEAGLE](https://github.com/chgagne/puppy): a minimalist GP library in C++, based on the Open BEAGLE architecture.
 * [ECJ](http://cs.gmu.edu/~eclab/projects/ecj/): probably the most used generic EC framework in Java.
 * [Evolving Objects](http://eodev.sourceforge.net/): another widely used EC framework in C++, but design with a different design philosophy.
 * [GPLab](http://gplab.sourceforge.net/): for those who want to do GP in Matlab.

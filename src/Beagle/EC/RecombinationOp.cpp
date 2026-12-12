@@ -79,7 +79,7 @@ Individual::Handle RecombinationOp::breed(Individual::Bag& inBreedingPool,
 		else {
 			std::vector<unsigned int> lIndices(inBreedingPool.size());
 			for(unsigned int i=0; i<lIndices.size(); ++i) lIndices[i] = i;
-			std::random_shuffle(lIndices.begin(), lIndices.end(),
+			PACC::randomShuffle(lIndices.begin(), lIndices.end(),
 			                    ioContext.getSystem().getRandomizer());
 			for(unsigned int i=0; i<lNbGenerated; ++i) {
 				lParents->push_back(inBreedingPool[lIndices[i]]);
@@ -209,7 +209,7 @@ void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
 			else {
 				std::vector<unsigned int> lIndices(ioDeme.size());
 				for(unsigned int j=0; j<lIndices.size(); ++j) lIndices[j] = j;
-				std::random_shuffle(lIndices.begin(), lIndices.end(),
+				PACC::randomShuffle(lIndices.begin(), lIndices.end(),
 				                    ioContext.getSystem().getRandomizer());
 				for(unsigned int j=0; j<lNbGenerated; ++j) {
 					lParents->push_back(ioDeme[lIndices[j]]);

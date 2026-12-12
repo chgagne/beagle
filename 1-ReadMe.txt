@@ -22,21 +22,8 @@ strategies.
 INSTRUCTIONS TO BUILD THE FRAMEWORK
 ===================================
 
-New build system of Open BEAGLE is based on CMake. For building it,
-follow usual CMake method by running CMake command-line or GUI using
-as source directory the main directory of the archive. CMake will 
-generate the appropriate build system according to the generator 
-selected.
-
-There are several important CMake variables that you may which
-to set. The most important being:
-
-- PACC_DIR: Setting path where an installation of PACC can be
-  found (default: /usr/local).
-- CMAKE_BUILD_TYPE: Type of build made, with possible values being
-  Debug or Release (default: Debug).
-- CMAKE_INSTALL_PREFIX: Where the library is installed
-  (default: /usr/local).
+See the Building section of README.md. PACC no longer needs to be
+installed separately: it is built with Open BEAGLE.
 
 
 GETTING STARTED

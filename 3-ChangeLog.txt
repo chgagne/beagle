@@ -1,5 +1,59 @@
 Open BEAGLE Change Log
 
+4.0.0 (unreleased)
+
+- Build system rewritten as modern CMake
+  Requires CMake 3.16 or later and a C++17 compiler. The build installs an
+  exported OpenBEAGLE package, used with find_package(OpenBEAGLE 4).
+
+- PACC 1.4.1 vendored as an internal library
+  PACC is built with Open BEAGLE and no longer installed separately. This is
+  temporary.
+
+- First test suite
+  Doctest unit tests, smoke tests for the examples, and tests that build
+  a downstream project as a subproject and against the installed package.
+
+- Continuous integration
+  GitHub Actions builds and tests on Linux and macOS.
+
+- Native Windows (MSVC) builds no longer supported
+  On Windows, build Open BEAGLE in WSL (Windows Subsystem for Linux).
+  Configuring natively on Windows stops with an error.
+
+- std::random_shuffle replaced
+  std::random_shuffle, removed in C++17, is replaced for portability. The
+  library (EC, GP, BitStr and IntVec) now calls PACC::randomShuffle, which
+  keeps the libstdc++ draw order. The spambase example is changed likewise.
+  Seeded runs from older macOS (libc++) builds will differ, because the
+  shuffle now follows the libstdc++ order.
+
+- Issue #6 fixed
+
+- Issue #21 (building PACC with Visual Studio) resolved as unsupported:
+  native Windows builds are no longer supported. On supported platforms,
+  PACC is built by the project's own CMake.
+
+- Upgrading from the 2009-2017 build
+  * Native Windows (MSVC) builds are no longer supported: use WSL.
+  * LIBRARY_TYPE=shared is now BUILD_SHARED_LIBS=ON.
+  * HPC and Island are no longer built, even when MPI is found. Master and
+    Coev are not built either. Their headers are not installed.
+  * Installed examples moved from bin/<name>/ to
+    share/OpenBEAGLE/examples/<name>/.
+  * gzstream.h is no longer installed.
+  * Removed options: BEAGLE_MSVC_NOWARNINGS, BEAGLE_USE_C0x,
+    CMAKE_FAST_COMPILATION, BEAGLE_CREATE_* and PACC_DIR. Instead of
+    CMAKE_FAST_COMPILATION, use the standard CMAKE_UNITY_BUILD.
+  * PACC is now bundled. Installing writes include/PACC/* and
+    libbeagle_pacc. These headers can overwrite those of a separately
+    installed PACC 1.4.1 under the same prefix, so install Open BEAGLE to
+    a separate prefix.
+  * BEAGLE_OMP_MODE keeps its 2017 meaning: NONE (default, no OpenMP),
+    STATIC (reproducible results) or DYNAMIC (non-reproducible results).
+  * Downstream projects use find_package(OpenBEAGLE) and the Beagle::
+    targets (for example Beagle::GP).
+
 4.0.0-alpha1:                                                   (16/02/2009)
 
 - Complete rewrite of build system                                      (CG)

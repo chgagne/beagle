@@ -188,7 +188,7 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 		}
 	}
 
-	std::random_shuffle(lMateVector.begin(), lMateVector.end(),
+	PACC::randomShuffle(lMateVector.begin(), lMateVector.end(),
 	                    ioContext.getSystem().getRandomizer());
 	if((lMateVector.size() % 2) != 0) lMateVector.pop_back();
 
