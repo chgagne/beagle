@@ -63,13 +63,14 @@ beagle_add_example(zeromin LIBS Beagle::BitStr DATA ${_data})
 
 # --- Smoke tests known to fail today ---------------------------------------
 if(BEAGLE_BUILD_TESTS)
-  # Phase 2: stale factory name, "Type name 'CMA-AlgoCMAES' is not present in
-  # factory's allocator map" (RunTimeException, Factory.cpp:233).
+  # Phase 2: the factory names are fixed (CMA-AlgoCMAES now registered,
+  # beagle.conf uses FltVec-* names), but the run now stops at generation 0:
+  # the float vector size is 0 (SIGSEGV in Release; in Debug, "float vector
+  # size parameter is zero" from FltVec/InitUniformOp.cpp). Register
+  # parameter names diverged in the 2015 refactoring: FltVec::Package sets
+  # the default of fltvec.init.vectorsize, CMA::PackageCMAES that of
+  # ga.init.vectorsize, but FltVec::InitUniformOp reads
+  # fltvec.initunif.vectorsize. beagle.conf also sets ga.init.minvalue and
+  # ga.init.maxvalue, which no operator registers.
   set_tests_properties(example_maxfctfloat PROPERTIES DISABLED TRUE)
-  # Phase 2: stale factory name, "Operator named 'GA-InitBitStrOp' is unknown
-  # to the object factory!", then a segmentation fault.
-  set_tests_properties(example_knapsack PROPERTIES DISABLED TRUE)
-  # Phase 2: stale factory name, "Type name 'GA-InitIndicesIntVecOp' is not
-  # present in factory's allocator map" (RunTimeException, Factory.cpp:233).
-  set_tests_properties(example_tsp PROPERTIES DISABLED TRUE)
 endif()

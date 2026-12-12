@@ -58,6 +58,17 @@ Open BEAGLE Change Log
   The 2015 refactoring dropped them from the core package, so the History
   and HistoryID names did not resolve, although both classes are in use.
 
+- Shipped configuration files use the 4.0 names
+  The example configuration files (including maxfctes, knapsack-hpc and
+  tsp-hpc, which are not built) and the tsp example program now use the
+  2015 factory names. The shipped_files_use_current_names test fails if a
+  legacy name appears in them again; the HPC names (HPC-*, SwitchTypeOp)
+  left in knapsack-hpc and tsp-hpc have no replacement and are not checked
+  there. The knapsack
+  and tsp smoke tests run again. maxfctfloat still fails at generation 0:
+  its register parameter names (vector size, initialization bounds) do not
+  match those the 2015 operators read.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
