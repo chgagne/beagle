@@ -102,6 +102,29 @@ void IntVec::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::IntVec::MutationUniformOp", "IntVec-MutationUniformOp");
 	lFactory.aliasAllocator("Beagle::IntVec::Package", "IntVec-Package");
 
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("IntVec-IntegerVector", "GA-IntegerVector");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverCycleOp", "GA-CrossoverCycleOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverNonAbelOp", "GA-CrossoverNonAbelOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverNWOXOp", "GA-CrossoverNWOXOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverOrderedOp", "GA-CrossoverOrderedOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverPMXOp", "GA-CrossoverPMXOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverUPMXOp", "GA-CrossoverUPMXOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverIndicesOp", "GA-CrossoverIndicesIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverOnePointOp", "GA-CrossoverOnePointIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverTwoPointsOp", "GA-CrossoverTwoPointsIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverUniformOp", "GA-CrossoverUniformIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-InitIndicesOp", "GA-InitIndicesIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-InitializationOp", "GA-InitIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-InitializationQROp", "GA-InitQRIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationMoveSequenceOp", "GA-MutationMoveSequenceOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationReverseSequenceOp", "GA-MutationReverseSequenceOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationShuffleSequenceOp", "GA-MutationShuffleSequenceOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationShuffleOp", "GA-MutationShuffleIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationUniformOp", "GA-MutationUniformIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationUniformQROp", "GA-MutationQRUniformIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-Package", "GA-PackageIntegerVector");
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("CrossoverOp", "IntVec-CrossoverUniformOp");
 	lFactory.setConcept("Genotype", "IntVec-IntegerVector");

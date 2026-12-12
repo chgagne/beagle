@@ -82,7 +82,7 @@ void SAES::Algorithm::configure(Evolver& ioEvolver, System& ioSystem)
 	std::string lMsWriteOpName = "MilestoneWriteOp";
 	EC::MilestoneWriteOp::Alloc::Handle lMsWriteOpAlloc =
 	    castHandleT<EC::MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
-	std::string lMCLOpName = "EC-MuCommaLambdaOp";
+	std::string lMCLOpName = "MuCommaLambdaOp";
 	EC::MuCommaLambdaOp::Alloc::Handle lMCLOpAlloc =
 	    castHandleT<EC::MuCommaLambdaOp::Alloc>(lFactory.getAllocator(lMCLOpName));
 

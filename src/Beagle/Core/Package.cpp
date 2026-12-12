@@ -72,6 +72,8 @@ void Package::configure(System& ioSystem)
 	lFactory.insertAllocator("Beagle::Float", new Float::Alloc);
 	lFactory.insertAllocator("Beagle::FloatArray", new FloatArray::Alloc);
 	lFactory.insertAllocator("Beagle::HallOfFame", new HallOfFame::Alloc);
+	lFactory.insertAllocator("Beagle::History", new History::Alloc);
+	lFactory.insertAllocator("Beagle::HistoryID", new HistoryID::Alloc);
 	lFactory.insertAllocator("Beagle::Individual", new Individual::Alloc);
 	lFactory.insertAllocator("Beagle::Int", new Int::Alloc);
 	lFactory.insertAllocator("Beagle::IntArray", new IntArray::Alloc);
@@ -115,6 +117,8 @@ void Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::Float", "Float");
 	lFactory.aliasAllocator("Beagle::FloatArray", "FloatArray");
 	lFactory.aliasAllocator("Beagle::HallOfFame", "HallOfFame");
+	lFactory.aliasAllocator("Beagle::History", "History");
+	lFactory.aliasAllocator("Beagle::HistoryID", "HistoryID");
 	lFactory.aliasAllocator("Beagle::Individual", "Individual");
 	lFactory.aliasAllocator("Beagle::Int", "Int");
 	lFactory.aliasAllocator("Beagle::IntArray", "IntArray");
@@ -141,6 +145,37 @@ void Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::UShortArray", "UShortArray");
 	lFactory.aliasAllocator("Beagle::Vector", "Vector");
 	lFactory.aliasAllocator("Beagle::Vivarium", "Vivarium");
+
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("Package", "PackageBase");
+
+	// Names removed in Open BEAGLE 4.0, whatever the packages loaded
+	const std::string lNoHPC = "the HPC module is not built.";
+	lFactory.markRemoved("HPC-AlgoNSGA2", lNoHPC);
+	lFactory.markRemoved("HPC-AlgoSequential", lNoHPC);
+	lFactory.markRemoved("HPC-DistributeDemeToEvaluatorsOp", lNoHPC);
+	lFactory.markRemoved("HPC-LoggerXMLD", lNoHPC);
+	lFactory.markRemoved("HPC-Randomizer", lNoHPC);
+	lFactory.markRemoved("HPC-RecvDemeFromEvolverOp", lNoHPC);
+	lFactory.markRemoved("HPC-RecvDemeFromSupervisorOp", lNoHPC);
+	lFactory.markRemoved("HPC-RecvFitnessFromEvaluatorOp", lNoHPC);
+	lFactory.markRemoved("HPC-RecvIndividualsFromEvolverOp", lNoHPC);
+	lFactory.markRemoved("HPC-RecvProcessedFromEvolverOp", lNoHPC);
+	lFactory.markRemoved("HPC-SendDemeToEvolverOp", lNoHPC);
+	lFactory.markRemoved("HPC-SendDemeToSupervisorOp", lNoHPC);
+	lFactory.markRemoved("HPC-SendFitnessToEvolverOp", lNoHPC);
+	lFactory.markRemoved("HPC-SendProcessedToSupervisorOp", lNoHPC);
+	lFactory.markRemoved("SwitchTypeOp", lNoHPC);
+	lFactory.markRemoved("GA-AlgoSAESPlus",
+	    "there is no (mu+lambda) SA-ES algorithm; use SAES-Algorithm, a (mu,lambda) SA-ES, "
+	    "with MuPlusLambdaOp in place of MuCommaLambdaOp in the evolver.");
+	const std::string lNoESVecCrossover =
+	    "SA-ES vectors have no crossover operators; "
+	    "use SAES-RecombinationOp or SAES-RecombinationWeightedOp.";
+	lFactory.markRemoved("GA-CrossoverBlendESVecOp", lNoESVecCrossover);
+	lFactory.markRemoved("GA-CrossoverOnePointESVecOp", lNoESVecCrossover);
+	lFactory.markRemoved("GA-CrossoverTwoPointsESVecOp", lNoESVecCrossover);
+	lFactory.markRemoved("GA-CrossoverUniformESVecOp", lNoESVecCrossover);
 
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("Vivarium", "Vivarium");

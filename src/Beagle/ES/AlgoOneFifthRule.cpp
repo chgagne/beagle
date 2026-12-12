@@ -86,7 +86,7 @@ void ES::AlgoOneFifthRule::configure(Evolver& ioEvolver, System& ioSystem)
 	std::string lMsWriteOpName = "MilestoneWriteOp";
 	EC::MilestoneWriteOp::Alloc::Handle lMsWriteOpAlloc =
 	    castHandleT<EC::MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
-	std::string lMPLOpName = "EC-MuPlusLambdaOp";
+	std::string lMPLOpName = "MuPlusLambdaOp";
 	EC::MuPlusLambdaOp::Alloc::Handle lMPLOpAlloc =
 	    castHandleT<EC::MuPlusLambdaOp::Alloc>(lFactory.getAllocator(lMPLOpName));
 

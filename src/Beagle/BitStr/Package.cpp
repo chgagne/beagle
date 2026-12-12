@@ -76,6 +76,16 @@ void BitStr::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::BitStr::MutationFlipBitOp", "BitStr-MutationFlipBitOp");
 	lFactory.aliasAllocator("Beagle::BitStr::Package", "BitStr-Package");
 
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("BitStr-BitString", "GA-BitString");
+	lFactory.aliasLegacyAllocator("BitStr-CrossoverOnePointOp", "GA-CrossoverOnePointBitStrOp");
+	lFactory.aliasLegacyAllocator("BitStr-CrossoverTwoPointsOp", "GA-CrossoverTwoPointsBitStrOp");
+	lFactory.aliasLegacyAllocator("BitStr-CrossoverUniformOp", "GA-CrossoverUniformBitStrOp");
+	lFactory.aliasLegacyAllocator("BitStr-InitUniformOp", "GA-InitBitStrOp");
+	lFactory.aliasLegacyAllocator("BitStr-InitRampedOp", "GA-InitBitStrRampedOp");
+	lFactory.aliasLegacyAllocator("BitStr-MutationFlipBitOp", "GA-MutationFlipBitStrOp");
+	lFactory.aliasLegacyAllocator("BitStr-Package", "GA-PackageBitString");
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("CrossoverOp", "BitStr-CrossoverUniformOp");
 	lFactory.setConcept("Genotype", "BitStr-BitString");

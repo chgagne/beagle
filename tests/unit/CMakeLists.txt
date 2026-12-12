@@ -6,10 +6,15 @@ add_executable(beagle_unit_tests
   test_random.cpp
   test_xml.cpp
   test_matrix.cpp
-  test_logger.cpp)
+  test_logger.cpp
+  test_factory.cpp)
 target_include_directories(beagle_unit_tests PRIVATE
   "${PROJECT_SOURCE_DIR}/third_party/doctest")
-target_link_libraries(beagle_unit_tests PRIVATE Beagle::GP Beagle::CMA)
+target_compile_definitions(beagle_unit_tests PRIVATE
+  "BEAGLE_TEST_DATA_DIR=\"${PROJECT_SOURCE_DIR}/tests/data\"")
+target_link_libraries(beagle_unit_tests PRIVATE
+  Beagle::BitStr Beagle::IntVec Beagle::FltVec Beagle::ES Beagle::SAES Beagle::CMA
+  Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP)
 set_target_properties(beagle_unit_tests PROPERTIES CXX_EXTENSIONS OFF)
 
 add_test(NAME unit COMMAND beagle_unit_tests)

@@ -68,6 +68,12 @@ void ES::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::ES::RecombinationOp", "ES-RecombinationOp");
 	lFactory.aliasAllocator("Beagle::ES::RecombinationWeightedOp", "ES-RecombinationWeightedOp");
 
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("ES-AdaptOneFifthRuleOp", "GA-AdaptOneFifthRuleFltVecOp");
+	lFactory.aliasLegacyAllocator("ES-AlgoOneFifthRule", "GA-AlgoESOneFifthRule");
+	lFactory.aliasLegacyAllocator("ES-RecombinationOp", "GA-RecombinationFltVecOp");
+	lFactory.aliasLegacyAllocator("ES-RecombinationWeightedOp", "GA-RecombinationWeightedFltVecOp");
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("Algorithm", "ES-AlgoOneFifthRule");
 	lFactory.setConcept("Genotype", "FltVec-FloatVector");

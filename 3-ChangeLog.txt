@@ -29,6 +29,35 @@ Open BEAGLE Change Log
   Seeded runs from older macOS (libc++) builds will differ, because the
   shuffle now follows the libstdc++ order.
 
+- Pre-2015 factory names kept as deprecated aliases
+  Since the 2015 refactoring, classes are registered in the factory as
+  Beagle::<Module>::<Class> with the short name <Module>-<Class> (Core and
+  EC keep bare short names, such as SelectTournamentOp). Configuration files
+  and programs written for 4.0.0-alpha2 and earlier use the older short
+  names (GA-*, PackageBase). These names now resolve to the current class;
+  the first use of each in a process logs, at level basic, "Name '<old>' is
+  deprecated since Open BEAGLE 4.0; use '<new>'." A concept set with an old
+  name stores the new one. The names of classes that no longer exist raise
+  an error that says they were removed in 4.0 and why, instead of an
+  "unknown" error. New Factory methods: aliasLegacyAllocator, markRemoved,
+  setSystem (called by the System constructors, so that the factory can log).
+
+- Factory names fixed in the CMA, ES and SAES libraries
+  The CMA package registered its classes as GA-* but set its concepts with
+  CMA-* names, so adding it to a system threw; it now registers the CMA-*
+  names, and the GA-* names are legacy aliases. CMA::AlgoCMAES,
+  ES::AlgoOneFifthRule and SAES::Algorithm looked up names no package
+  registers
+  (GA-MutationCMAFltVecOp, GA-MuWCommaLambdaCMAFltVecOp, EC-MuPlusLambdaOp,
+  EC-MuCommaLambdaOp); the SAES package set the SelectionOp concept to
+  EC-SelectRandomOp, which does not exist, so adding it threw. They now use
+  the registered names. The SAES package now registers itself
+  (SAES-Package), like the other packages.
+
+- History and HistoryID registered in the factory again
+  The 2015 refactoring dropped them from the core package, so the History
+  and HistoryID names did not resolve, although both classes are in use.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
@@ -59,6 +88,81 @@ Open BEAGLE Change Log
     invalid; the 2017 build silently fell back to NONE.
   * Downstream projects use find_package(OpenBEAGLE) and the Beagle::
     targets (for example Beagle::GP).
+  * Pre-2015 factory names (4.0.0-alpha2 and earlier) still work but log a
+    deprecation message. Replace them as follows:
+
+      GA-AdaptOneFifthRuleFltVecOp      ES-AdaptOneFifthRuleOp
+      GA-AlgoCMAES                      CMA-AlgoCMAES
+      GA-AlgoESOneFifthRule             ES-AlgoOneFifthRule
+      GA-AlgoSAESComma                  SAES-Algorithm
+      GA-BitString                      BitStr-BitString
+      GA-CMAHolder                      CMA-CMAHolder
+      GA-CrossoverBlendFltVecOp         FltVec-CrossoverBlendOp
+      GA-CrossoverCycleOp               IntVec-CrossoverCycleOp
+      GA-CrossoverIndicesIntVecOp       IntVec-CrossoverIndicesOp
+      GA-CrossoverNWOXOp                IntVec-CrossoverNWOXOp
+      GA-CrossoverNonAbelOp             IntVec-CrossoverNonAbelOp
+      GA-CrossoverOnePointBitStrOp      BitStr-CrossoverOnePointOp
+      GA-CrossoverOnePointFltVecOp      FltVec-CrossoverOnePointOp
+      GA-CrossoverOnePointIntVecOp      IntVec-CrossoverOnePointOp
+      GA-CrossoverOrderedOp             IntVec-CrossoverOrderedOp
+      GA-CrossoverPMXOp                 IntVec-CrossoverPMXOp
+      GA-CrossoverSBXFltVecOp           FltVec-CrossoverSBXOp
+      GA-CrossoverTwoPointsBitStrOp     BitStr-CrossoverTwoPointsOp
+      GA-CrossoverTwoPointsFltVecOp     FltVec-CrossoverTwoPointsOp
+      GA-CrossoverTwoPointsIntVecOp     IntVec-CrossoverTwoPointsOp
+      GA-CrossoverUPMXOp                IntVec-CrossoverUPMXOp
+      GA-CrossoverUniformBitStrOp       BitStr-CrossoverUniformOp
+      GA-CrossoverUniformFltVecOp       FltVec-CrossoverUniformOp
+      GA-CrossoverUniformIntVecOp       IntVec-CrossoverUniformOp
+      GA-ESVector                       SAES-PairVector
+      GA-FloatVector                    FltVec-FloatVector
+      GA-InitBitStrOp                   BitStr-InitUniformOp
+      GA-InitBitStrRampedOp             BitStr-InitRampedOp
+      GA-InitCMAFltVecOp                CMA-InitCMAFltVecOp
+      GA-InitESVecOp                    SAES-InitializationOp
+      GA-InitFltVecOp                   FltVec-InitUniformOp
+      GA-InitIndicesIntVecOp            IntVec-InitIndicesOp
+      GA-InitIntVecOp                   IntVec-InitializationOp
+      GA-InitQRESVecOp                  SAES-InitializationQROp
+      GA-InitQRFltVecOp                 FltVec-InitUniformQROp
+      GA-InitQRIntVecOp                 IntVec-InitializationQROp
+      GA-IntegerVector                  IntVec-IntegerVector
+      GA-MuWCommaLambdaCMAFltVecOp      CMA-MuWCommaLambdaCMAFltVecOp
+      GA-MutationCMAFltVecOp            CMA-MutationCMAFltVecOp
+      GA-MutationESVecOp                SAES-MutationOp
+      GA-MutationFlipBitStrOp           BitStr-MutationFlipBitOp
+      GA-MutationGaussianFltVecOp       FltVec-MutationGaussianOp
+      GA-MutationMoveSequenceOp         IntVec-MutationMoveSequenceOp
+      GA-MutationQRCMAFltVecOp          CMA-MutationQRCMAFltVecOp
+      GA-MutationQRESVecOp              SAES-MutationQROp
+      GA-MutationQRGaussianFltVecOp     FltVec-MutationGaussianQROp
+      GA-MutationQRUniformIntVecOp      IntVec-MutationUniformQROp
+      GA-MutationReverseSequenceOp      IntVec-MutationReverseSequenceOp
+      GA-MutationShuffleIntVecOp        IntVec-MutationShuffleOp
+      GA-MutationShuffleSequenceOp      IntVec-MutationShuffleSequenceOp
+      GA-MutationUniformIntVecOp        IntVec-MutationUniformOp
+      GA-PackageBitString               BitStr-Package
+      GA-PackageCMAES                   CMA-PackageCMAES
+      GA-PackageES                      SAES-Package
+      GA-PackageFloatVector             FltVec-Package
+      GA-PackageIntegerVector           IntVec-Package
+      GA-RecombinationESVecOp           SAES-RecombinationOp
+      GA-RecombinationFltVecOp          ES-RecombinationOp
+      GA-RecombinationWeightedESVecOp   SAES-RecombinationWeightedOp
+      GA-RecombinationWeightedFltVecOp  ES-RecombinationWeightedOp
+      GA-TermCMAOp                      CMA-TermCMAOp
+      PackageBase                       Package
+
+    The following names were removed in 4.0 and raise an error:
+      GA-AlgoSAESPlus: there is no (mu+lambda) SA-ES algorithm; use
+        SAES-Algorithm, a (mu,lambda) SA-ES, with MuPlusLambdaOp in place
+        of MuCommaLambdaOp in the evolver.
+      GA-CrossoverBlendESVecOp, GA-CrossoverOnePointESVecOp,
+      GA-CrossoverTwoPointsESVecOp, GA-CrossoverUniformESVecOp: SA-ES
+        vectors have no crossover operators; use SAES-RecombinationOp or
+        SAES-RecombinationWeightedOp.
+      HPC-* and SwitchTypeOp: the HPC module is not part of 4.0.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

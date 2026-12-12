@@ -191,7 +191,10 @@ public:
 #endif
 	                Register::Handle inRegister);
 	virtual ~System()
-	{ }
+	{
+		// The factory may outlive the system: detach it
+		if(mFactory != NULL) mFactory->setSystem(NULL);
+	}
 
 	virtual void                    addComponent(Component::Handle inComponent);
 	virtual void                    addPackage(PackageAbstract::Handle inPackage);

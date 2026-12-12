@@ -86,6 +86,19 @@ void FltVec::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::FltVec::MutationGaussianQROp", "FltVec-MutationGaussianQROp");
 	lFactory.aliasAllocator("Beagle::FltVec::Package", "FltVec-Package");
 
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("FltVec-FloatVector", "GA-FloatVector");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverBlendOp", "GA-CrossoverBlendFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverSBXOp", "GA-CrossoverSBXFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverOnePointOp", "GA-CrossoverOnePointFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverTwoPointsOp", "GA-CrossoverTwoPointsFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverUniformOp", "GA-CrossoverUniformFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-InitUniformOp", "GA-InitFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-InitUniformQROp", "GA-InitQRFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-MutationGaussianOp", "GA-MutationGaussianFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-MutationGaussianQROp", "GA-MutationQRGaussianFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-Package", "GA-PackageFloatVector");
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("CrossoverOp", "FltVec-CrossoverSBXOp");
 	lFactory.setConcept("Genotype", "FltVec-FloatVector");

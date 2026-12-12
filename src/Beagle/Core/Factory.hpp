@@ -104,7 +104,9 @@ public:
 	{ }
 
 	void              aliasAllocator(const std::string& inTypeName, const std::string& inAlias);
+	void              aliasLegacyAllocator(const std::string& inName, const std::string& inLegacyName);
 	void              insertAllocator(const std::string& inTypeName, Allocator::Handle inAllocator);
+	void              markRemoved(const std::string& inLegacyName, const std::string& inReason);
 	virtual void      read(PACC::XML::ConstIterator inIter);
 	virtual void      readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
 	Allocator::Handle removeAllocator(const std::string& inTypeName);
@@ -113,14 +115,28 @@ public:
 	virtual void      write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
+	 *  \brief Set the system whose logger receives the factory's messages.
+	 *  \param inSystem System owning this factory, NULL to detach it.
+	 *
+	 *  Called by the System constructors; the factory does not own the system.
+	 */
+	inline void setSystem(System* inSystem) {
+		mSystem = inSystem;
+	}
+
+	/*!
 	 *  \brief Obtain allocator associated to the given type.
 	 *  \param inTypeName Name of the type to obtain the allocator.
 	 *  \return Allocator handle to the type allocator, NULL pointer if the type is unknown.
+	 *  \throw Beagle::RunTimeException If the name was removed in Open BEAGLE 4.0.
+	 *
+	 *  A legacy (pre-2015) name resolves to the allocator of its current name,
+	 *  see aliasLegacyAllocator.
 	 */
 	inline Allocator::Handle getAllocator(const std::string& inTypeName) const {
 		Beagle_StackTraceBeginM();
 		Factory::AllocatorMap::const_iterator lIterAllocMap = mAllocatorMap.find(inTypeName);
-		if(lIterAllocMap == mAllocatorMap.end()) return NULL;
+		if(lIterAllocMap == mAllocatorMap.end()) return getLegacyAllocator(inTypeName);
 		return lIterAllocMap->second;
 		Beagle_StackTraceEndM();
 	}
@@ -164,6 +180,9 @@ public:
 
 protected:
 
+	Allocator::Handle getLegacyAllocator(const std::string& inLegacyName) const;
+	std::string       resolveTypeName(const std::string& inTypeName) const;
+
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
 	typedef std::tr1::unordered_map<std::string,Allocator::Handle,HashString> AllocatorMap;
 	typedef std::tr1::unordered_map<std::string,std::string,HashString> ConceptMap;
@@ -176,6 +195,9 @@ protected:
 #endif
 	AllocatorMap mAllocatorMap;  //!< Map of stored allocators.
 	ConceptMap   mConceptMap;    //!< Type-concept associations.
+	std::map<std::string,std::string> mLegacyNames;  //!< Legacy name to current name.
+	std::map<std::string,std::string> mRemovedNames; //!< Removed name to reason of removal.
+	System*      mSystem;        //!< System whose logger is used (not owned), may be NULL.
 
 };
 

@@ -1,0 +1,186 @@
+// Factory: the pre-2015 short names (as registered by 4.0.0-alpha2) keep
+// resolving in 4.0, either as deprecated aliases of the 2015 names or, for
+// classes that no longer exist, with an explicit "removed in 4.0" error.
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/BitStr.hpp"
+#include "Beagle/IntVec.hpp"
+#include "Beagle/FltVec.hpp"
+#include "Beagle/ES.hpp"
+#include "Beagle/SAES.hpp"
+#include "Beagle/CMA.hpp"
+#include "Beagle/EMO.hpp"
+#include "Beagle/GP.hpp"
+#include "Beagle/STGP.hpp"
+#include "Beagle/LinGP.hpp"
+
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace {
+
+// One System holding every package the built module libraries provide.
+Beagle::System::Handle makeSystemWithAllPackages()
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::Package);
+	lSystem->addPackage(new Beagle::EC::Package);
+	lSystem->addPackage(new Beagle::BitStr::Package(8));
+	lSystem->addPackage(new Beagle::IntVec::Package(8));
+	lSystem->addPackage(new Beagle::FltVec::Package(8));
+	lSystem->addPackage(new Beagle::ES::Package);
+	lSystem->addPackage(new Beagle::SAES::Package(8));
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(8));
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	lSystem->addPackage(new Beagle::GP::PackageBase);
+	lSystem->addPackage(new Beagle::STGP::PackageConstrained);
+	lSystem->addPackage(new Beagle::LinGP::Package);
+	return lSystem;
+}
+
+// Initialize the system with console logging only, capturing nothing itself.
+void initSystemConsoleOnly(Beagle::System& ioSystem)
+{
+	ioSystem.registerComponentParams();
+	Beagle::Object::Handle lFileName = ioSystem.getRegister().getEntry("lg.file.name");
+	Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+	ioSystem.initComponents();
+}
+
+std::string::size_type countOccurrences(const std::string& inText, const std::string& inPattern)
+{
+	std::string::size_type lCount = 0;
+	for(std::string::size_type lPos = inText.find(inPattern); lPos != std::string::npos;
+	        lPos = inText.find(inPattern, lPos + inPattern.size())) {
+		++lCount;
+	}
+	return lCount;
+}
+
+}
+
+// Declared first: the deprecation message is logged once per name per
+// process, so GA-InitBitStrOp must not have been resolved by an earlier case.
+TEST_CASE("A legacy name logs its deprecation once")
+{
+	std::ostringstream lCapture;
+	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+		initSystemConsoleOnly(*lSystem);
+		CHECK((lSystem->getFactory().getAllocator("GA-InitBitStrOp") != NULL));
+		CHECK((lSystem->getFactory().getAllocator("GA-InitBitStrOp") != NULL));
+		lSystem->getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+
+	const std::string lOut = lCapture.str();
+	INFO(lOut);
+	CHECK(countOccurrences(lOut, "Name 'GA-InitBitStrOp' is deprecated since Open BEAGLE 4.0; "
+	                             "use 'BitStr-InitUniformOp'.") == 1);
+}
+
+TEST_CASE("Every 4.0.0-alpha2 short name resolves or is marked removed")
+{
+	std::ifstream lFile(BEAGLE_TEST_DATA_DIR "/alpha2-short-names.txt");
+	REQUIRE(lFile.good());
+	std::vector<std::string> lNames;
+	for(std::string lLine; std::getline(lFile, lLine);) {
+		if(!lLine.empty()) lNames.push_back(lLine);
+	}
+	REQUIRE(lNames.size() == 226);
+
+	// The logger is not initialized: deprecation messages stay in its buffer.
+	std::vector<std::string> lUnknown, lBadError;
+	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+	const Beagle::Factory& lFactory = lSystem->getFactory();
+	for(const std::string& lName : lNames) {
+		try {
+			if(lFactory.getAllocator(lName) == NULL) lUnknown.push_back(lName);
+		} catch(Beagle::RunTimeException& inException) {
+			const std::string lMessage = inException.getMessage();
+			if((lMessage.find("'" + lName + "'") == std::string::npos) ||
+			        (lMessage.find("removed in Open BEAGLE 4.0") == std::string::npos)) {
+				lBadError.push_back(lName + ": " + lMessage);
+			}
+		}
+	}
+
+	std::ostringstream lUnknownList;
+	for(const std::string& lName : lUnknown) lUnknownList << lName << "\n";
+	INFO("Unknown names:\n" << lUnknownList.str());
+	CHECK(lUnknown.empty());
+	std::ostringstream lBadList;
+	for(const std::string& lEntry : lBadError) lBadList << lEntry << "\n";
+	INFO("Unexpected errors:\n" << lBadList.str());
+	CHECK(lBadError.empty());
+}
+
+TEST_CASE("Legacy and canonical names give the same allocator")
+{
+	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+	const Beagle::Factory& lFactory = lSystem->getFactory();
+	const char* lPairs[][2] = {
+		{"GA-CrossoverOnePointBitStrOp", "BitStr-CrossoverOnePointOp"},
+		{"GA-MutationGaussianFltVecOp", "FltVec-MutationGaussianOp"},
+		{"GA-InitIntVecOp", "IntVec-InitializationOp"},
+		{"GA-MutationESVecOp", "SAES-MutationOp"},
+		{"GA-AlgoCMAES", "CMA-AlgoCMAES"},
+		{"PackageBase", "Package"},
+	};
+	for(const auto& lPair : lPairs) {
+		INFO(lPair[0] << " -> " << lPair[1]);
+		Beagle::Allocator::Handle lCanonical = lFactory.getAllocator(lPair[1]);
+		REQUIRE((lCanonical != NULL));
+		CHECK((lFactory.getAllocator(lPair[0]) == lCanonical));
+	}
+}
+
+TEST_CASE("A removed name throws, and setConcept stores the current name")
+{
+	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+	Beagle::Factory& lFactory = lSystem->getFactory();
+	CHECK_THROWS_WITH_AS(lFactory.getAllocator("HPC-AlgoSequential"),
+	                     doctest::Contains("Name 'HPC-AlgoSequential' was removed in Open BEAGLE 4.0: "),
+	                     Beagle::RunTimeException);
+	lFactory.setConcept("Genotype", "GA-FloatVector");
+	CHECK(lFactory.getConceptTypeName("Genotype") == "FltVec-FloatVector");
+	CHECK((lFactory.getConceptAllocator("Genotype") == lFactory.getAllocator("FltVec-FloatVector")));
+}
+
+TEST_CASE("tests/data/legacy-names.txt matches the factory")
+{
+	std::ifstream lFile(BEAGLE_TEST_DATA_DIR "/legacy-names.txt");
+	REQUIRE(lFile.good());
+	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+	const Beagle::Factory& lFactory = lSystem->getFactory();
+	unsigned int lCount = 0;
+	for(std::string lLine; std::getline(lFile, lLine);) {
+		if(lLine.empty() || (lLine[0] == '#')) continue;
+		const std::string::size_type lTab = lLine.find('\t');
+		REQUIRE(lTab != std::string::npos);
+		const std::string lLegacy = lLine.substr(0, lTab);
+		const std::string lCurrent = lLine.substr(lTab + 1);
+		INFO(lLegacy << " -> " << lCurrent);
+		++lCount;
+		if(lCurrent == "-") {
+			CHECK_THROWS_WITH_AS(lFactory.getAllocator(lLegacy),
+			                     doctest::Contains("removed in Open BEAGLE 4.0"),
+			                     Beagle::RunTimeException);
+		} else {
+			Beagle::Allocator::Handle lCanonical = lFactory.getAllocator(lCurrent);
+			REQUIRE((lCanonical != NULL));
+			CHECK((lFactory.getAllocator(lLegacy) == lCanonical));
+		}
+	}
+	CHECK(lCount == 82);
+}
