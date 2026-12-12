@@ -108,7 +108,7 @@ void Randomizer::init(System& ioSystem)
  *  \param inIter XML iterator to read the mersenne twister randomizer from.
  *  \param ioSystem
  */
-void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Randomizer"))
@@ -173,7 +173,7 @@ void Randomizer::registerParams(System& ioSystem)
  *  \param ioStreamer XML streamer to write the randomizer into.
  *  \param inIndent Whether output should be indented.
  */
-void Randomizer::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Randomizer::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("seed", uint2str(mSeed));

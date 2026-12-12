@@ -79,7 +79,7 @@ void Logger::copyBuffer(const Logger& inLogger) {
  *  \brief Initialize this logger.
  *  \param ioSystem System reference.
  */
-void Logger::init(System& ioSystem)
+void Logger::init(System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 

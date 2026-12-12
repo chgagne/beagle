@@ -46,7 +46,7 @@ Beagle::OpenMP::OpenMP() :
 {}
 
 //!	\brief Initialize the OpenMP component.
-void Beagle::OpenMP::init(Beagle::System& ioSystem)
+void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_R)
@@ -56,7 +56,7 @@ void Beagle::OpenMP::init(Beagle::System& ioSystem)
 	Beagle_StackTraceEndM();
 }
 
-void Beagle::OpenMP::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem)
+void Beagle::OpenMP::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_R)
@@ -94,7 +94,7 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceEndM();
 }
 
-void Beagle::OpenMP::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent /*=true*/) const
+void Beagle::OpenMP::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/ /*=true*/) const
 {
 	Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_R)

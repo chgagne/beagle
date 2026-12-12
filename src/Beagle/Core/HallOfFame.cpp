@@ -274,7 +274,7 @@ bool HallOfFame::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Cont
 	}
 
 	bool lHOFModified = false;             // Is the HOF modified?
-	unsigned int lAddedIndividuals = 0;    // How many new individuals added to the HOF.
+	[[maybe_unused]] unsigned int lAddedIndividuals = 0;    // How many new individuals added to the HOF.
 
 	// Make the hall-of-fame a heap with the worse individuals on the top.
 	std::make_heap(mEntries.begin(), mEntries.end(), std::greater<HallOfFame::Entry>());

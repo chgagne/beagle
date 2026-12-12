@@ -492,7 +492,7 @@ void Individual::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the individual into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Individual::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Individual::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	// Write members of the individual

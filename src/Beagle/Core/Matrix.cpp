@@ -159,7 +159,7 @@ std::string Matrix::serialize(bool inIndent, unsigned int inIndentWidth) const
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether output should be indented.
  */
-void Matrix::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Matrix::write(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertStringContent(PACC::Matrix::serialize());

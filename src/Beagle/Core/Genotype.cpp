@@ -73,7 +73,7 @@ unsigned int Genotype::getSize() const
  *	\param inJ is the index of the second gene to swap.
  *	\warning This method is undefined for a basic genotype, it should be implemented in order to be used in an explicit genotype.
  */
-void Genotype::swap(unsigned int inI, unsigned int inJ)
+void Genotype::swap(unsigned int /*inI*/, unsigned int /*inJ*/)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("swap", "Genotype", getType());
@@ -86,7 +86,7 @@ void Genotype::swap(unsigned int inI, unsigned int inJ)
  *  \param inIter XML iterator to read the genotype from.
  *  \param ioContext Evolutionary context.
  */
-void Genotype::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Genotype::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
@@ -124,5 +124,5 @@ void Genotype::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether XML output should be indented.
  */
-void Genotype::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Genotype::writeContent(PACC::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 { }

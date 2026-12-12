@@ -55,7 +55,7 @@ Fitness::Fitness(bool inValid) :
  *  \return Distance between two fitnesses.
  *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
-double Fitness::getDistance(const Fitness& inRightFitness) const
+double Fitness::getDistance(const Fitness& /*inRightFitness*/) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("getDistance", "Fitness", getType());
@@ -97,7 +97,7 @@ unsigned int Fitness::getNumberOfObjectives() const
  *  \return Objective value of the fitness.
  *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
-double Fitness::getObjective(unsigned int inObjIndex) const
+double Fitness::getObjective(unsigned int /*inObjIndex*/) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("getObjective", "Fitness", getType());
@@ -112,7 +112,7 @@ double Fitness::getObjective(unsigned int inObjIndex) const
  *  \return True if actual fitness is dominated by the right fitness, false if not.
  *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
-bool Fitness::isDominated(const Fitness& inRightFitness) const
+bool Fitness::isDominated(const Fitness& /*inRightFitness*/) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("isDominated", "Fitness", getType());
@@ -153,7 +153,7 @@ void Fitness::read(PACC::XML::ConstIterator inIter)
  *  \param inIter Iterator to XML node to read component from.
  *  \param ioContext Evolutionary context.
  */
-void Fitness::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Fitness::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	read(inIter);

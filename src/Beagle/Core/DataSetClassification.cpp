@@ -91,7 +91,7 @@ void DataSetClassification::readCSV(std::istream& ioIS)
  *  \param inIter XML iterator to use to read the set.
  *  \param ioSystem Evolutionary system.
  */
-void DataSetClassification::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void DataSetClassification::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != getName()))
@@ -143,7 +143,7 @@ void DataSetClassification::readWithSystem(PACC::XML::ConstIterator inIter, Syst
  *  \param ioStreamer XML streamer.
  *  \param inIndent Indent (or not) XML output.
  */
-void DataSetClassification::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void DataSetClassification::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));

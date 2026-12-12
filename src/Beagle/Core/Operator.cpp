@@ -57,7 +57,7 @@ Operator::Operator(std::string inName) : NamedObject(inName), mRegistered(false)
  *  register their parameters, so that they can now proceed with their proper
  *  initialization.
  */
-void Operator::init(System& ioSystem)
+void Operator::init(System& /*ioSystem*/)
 {}
 
 
@@ -80,7 +80,7 @@ void Operator::read(PACC::XML::ConstIterator)
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void Operator::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Operator::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 
@@ -100,7 +100,7 @@ void Operator::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
  *  This method is called prior to method Operator::init in order
  *  for the operator to register all of its parameters.
  */
-void Operator::registerParams(System& ioSystem)
+void Operator::registerParams(System& /*ioSystem*/)
 {}
 
 

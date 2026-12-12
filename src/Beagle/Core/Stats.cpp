@@ -82,7 +82,7 @@ Stats::Stats(std::string  inID,
  *  \param inOriginal Stats to copy.
  *  \param ioSystem Evolutionary system.
  */
-void Stats::copy(const Member& inOriginal, System& ioSystem)
+void Stats::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const Stats& lOriginal = castObjectT<const Stats&>(inOriginal);
@@ -122,7 +122,7 @@ const std::string& Stats::getType() const
  *  \param inIter XML iterator to read the stats from.
  *  \param ioContext Evolutionary context to use to read the hall-of-fame.
  */
-void Stats::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Stats::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Stats"))
