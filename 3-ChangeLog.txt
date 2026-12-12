@@ -544,6 +544,17 @@ Open BEAGLE Change Log
   setNumberOfThreads to resize it (see the OpenMP section of the
   documentation). Without OpenMP, seeded outputs are unchanged.
 
+- GP::PrimitiveSet::select is serialized under OpenMP (issue #23, in progress)
+  select rebuilds the shared roulette of a primitive set on each call when
+  the selection weights are not stable (ADF, module and argument
+  primitives), and the GP mutation and crossover operators call it from
+  several OpenMP threads. Concurrent rebuilds corrupted the heap (crashes
+  in symbreg-adfs, symbreg-ema, ant and spambase under OpenMP, sometimes
+  in a later evaluation). The roulette update and the draw now run in a
+  named critical section (Beagle_GP_PrimitiveSet_select). The draw still
+  uses the calling thread's randomizer, so results do not change; without
+  OpenMP the pragma is ignored.
+
 4.0.0-alpha1:                                                   (16/02/2009)
 
 - Complete rewrite of build system                                      (CG)
