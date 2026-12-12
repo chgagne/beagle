@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [master, devel]
+  pull_request:
+    branches: [master, devel]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu gcc
+            os: ubuntu-latest
+            cc: gcc
+            cxx: g++
+            experimental: false
+            slow: true
+          - name: ubuntu clang
+            os: ubuntu-latest
+            cc: clang
+            cxx: clang++
+            experimental: false
+          - name: ubuntu gcc shared libs
+            os: ubuntu-latest
+            cc: gcc
+            cxx: g++
+            experimental: false
+            extra: -DBUILD_SHARED_LIBS=ON
+          - name: macos AppleClang
+            os: macos-latest
+            experimental: false
+          - name: windows MSVC
+            os: windows-latest
+            experimental: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        shell: bash
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release ${{ matrix.extra }}
+
+      - name: Build
+        shell: bash
+        run: cmake --build "build dir" --config Release --parallel
+
+      - name: Test
+        shell: bash
+        run: ctest --test-dir "build dir" -C Release --output-on-failure -LE slow
+
+      - name: Test (slow)
+        if: matrix.slow
+        shell: bash
+        run: ctest --test-dir "build dir" -C Release --output-on-failure -L slow
+
+  cmake-minimum:
+    name: ubuntu gcc, CMake 3.16
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install CMake 3.16
+        run: python3 -m pip install "cmake==3.16.*"
+
+      - name: Show versions
+        run: |
+          cmake --version
+          g++ --version
+
+      - name: Configure
+        env:
+          CC: gcc
+          CXX: g++
+        run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build "build dir" --parallel
+
+      - name: Test
+        run: cd "build dir" && ctest --output-on-failure -LE slow
