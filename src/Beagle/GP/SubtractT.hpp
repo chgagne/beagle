@@ -143,7 +143,7 @@ std::string Beagle::GP::SubtractT<T>::deparse(std::vector<std::string>& lSubTree
  *  \throw  AssertException If the index inN given is greater than 1.
  */
 template <class T>
-const std::type_info* Beagle::GP::SubtractT<T>::getArgType(unsigned int /*inN*/,
+const std::type_info* Beagle::GP::SubtractT<T>::getArgType([[maybe_unused]] unsigned int inN,
         Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();

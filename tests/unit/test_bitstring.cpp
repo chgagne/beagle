@@ -7,8 +7,9 @@
 
 TEST_CASE("BitString::swap exchanges two bits")
 {
-	Beagle::BitStr::BitString lBits;
-	lBits.resize(4);
+	// Sized by the constructor (compiled in the library): an inlined vector<bool>::resize
+	// here triggers a gcc 13 -Warray-bounds false positive at -O2.
+	Beagle::BitStr::BitString lBits(4);
 	lBits[0] = true;
 	lBits[1] = false;
 	lBits[2] = false;

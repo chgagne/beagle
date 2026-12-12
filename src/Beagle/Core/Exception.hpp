@@ -99,6 +99,20 @@
 #endif // BEAGLE_NDEBUG
 
 
+// Destructors (implicitly noexcept) may contain a Beagle_StackTraceBeginM/EndM pair: the
+// rethrow ends in std::terminate there, as it always did. GCC warns about it
+// (-Wterminate); the warning is silenced for the rethrow statement only.
+#if defined(__GNUC__) && !defined(__clang__)
+#define BEAGLE_RETHROW_M \
+  _Pragma("GCC diagnostic push") \
+  _Pragma("GCC diagnostic ignored \"-Wterminate\"") \
+  throw; \
+  _Pragma("GCC diagnostic pop")
+#else
+#define BEAGLE_RETHROW_M throw;
+#endif
+
+
 /*!
  *  \def   Beagle_StackTraceEndM
  *  \brief Used to declare the end of a section of code that will
@@ -111,7 +125,7 @@
   } \
   catch (Beagle::Exception& inException) { \
     inException.pushStackTrace(__PRETTY_FUNCTION__,__FILE__,__LINE__); \
-    throw; \
+    BEAGLE_RETHROW_M \
   }
 #else // BEAGLE_NDEBUG
 #define Beagle_StackTraceEndM()

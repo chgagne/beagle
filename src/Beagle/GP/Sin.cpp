@@ -62,7 +62,7 @@ GP::Sin::Sin(std::string inName) :
  *  \return Type_info (RTTI) tagging the data type needed.
  *  \throw  AssertException If the index inN given is greater than 0.
  */
-const std::type_info* GP::Sin::getArgType(unsigned int /*inN*/, GP::Context& /*ioContext*/) const
+const std::type_info* GP::Sin::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN<1);

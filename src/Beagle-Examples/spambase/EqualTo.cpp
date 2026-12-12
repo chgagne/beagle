@@ -60,7 +60,7 @@ EqualTo::EqualTo() :
  *  \return RTTI type_info of the data type Double.
  *  \throw AssertException If the index inN given is > to 1.
  */
-const std::type_info* EqualTo::getArgType(unsigned int /*inN*/, Beagle::GP::Context& /*ioContext*/) const
+const std::type_info* EqualTo::getArgType([[maybe_unused]] unsigned int inN, Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_AssertM(inN < 2);
 	return &typeid(Double);

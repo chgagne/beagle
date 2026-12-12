@@ -60,7 +60,7 @@ LessThan::LessThan() :
  *  \return RTTO type_info tagging the data type Double.
  *  \throw AssertException If the index inN given is > to 1.
  */
-const std::type_info* LessThan::getArgType(unsigned int /*inN*/, Beagle::GP::Context& /*ioContext*/) const
+const std::type_info* LessThan::getArgType([[maybe_unused]] unsigned int inN, Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_AssertM(inN < 2);
 	return &typeid(Double);

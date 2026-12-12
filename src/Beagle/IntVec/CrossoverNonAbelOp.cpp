@@ -79,7 +79,7 @@ void Beagle::IntVec::CrossoverNonAbelOp::registerParams(Beagle::System& ioSystem
  *  \return True if the individuals are effectively mated, false if not.
  */
 bool Beagle::IntVec::CrossoverNonAbelOp::mate(Beagle::Individual& ioIndiv1,
-                                              Beagle::Context&    /*ioContext1*/,
+                                              [[maybe_unused]] Beagle::Context&    ioContext1,
                                               Beagle::Individual& ioIndiv2,
                                               Beagle::Context&    /*ioContext2*/)
 {

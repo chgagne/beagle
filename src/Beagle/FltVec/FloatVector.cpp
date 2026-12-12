@@ -99,8 +99,8 @@ const std::string& FltVec::FloatVector::getType() const
 void FltVec::FloatVector::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_BoundCheckAssertM(inI, 0, size() -1);
-	Beagle_BoundCheckAssertM(inJ, 0, size() -1);
+	Beagle_UpperBoundCheckAssertM(inI, size() -1);
+	Beagle_UpperBoundCheckAssertM(inJ, size() -1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM()
 }

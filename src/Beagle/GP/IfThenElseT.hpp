@@ -119,7 +119,7 @@ Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::IfThenElseT(std::string in
  */
 template <class ProcessedType,class ConditionType>
 const std::type_info*
-Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::getArgType(unsigned int /*inN*/,
+Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::getArgType([[maybe_unused]] unsigned int inN,
         Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();

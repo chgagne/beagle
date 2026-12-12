@@ -65,7 +65,7 @@ GP::Invoker::Invoker(unsigned int inIndex,
  *  \throw AssertException If the index inN given is > to 1.
  *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
  */
-const std::type_info* GP::Invoker::getArgType(unsigned int /*inN*/, GP::Context& ioContext) const
+const std::type_info* GP::Invoker::getArgType([[maybe_unused]] unsigned int inN, GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN < getNumberArguments());
