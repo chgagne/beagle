@@ -125,11 +125,21 @@ beagle_add_library(LinGP  DEPENDS Beagle::EC)
 # OpenBEAGLETargets export set by beagle_add_library() and third_party/pacc.
 # ---------------------------------------------------------------------------
 if(BEAGLE_INSTALL)
-  # All headers (including the umbrella headers of header-only modules such as
-  # Coev, HPC, Island, Master); config.hpp.in is not matched by "*.hpp".
+  # Headers of the built modules only. Coev, HPC, Island and Master are not
+  # built in 4.0 Phase 1 (Coev and Island return in later phases), so neither
+  # their directories nor their umbrella headers are installed.
+  # config.hpp.in is not matched by "*.hpp".
   install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
-    FILES_MATCHING PATTERN "*.hpp")
+    FILES_MATCHING PATTERN "*.hpp"
+    PATTERN "Coev" EXCLUDE
+    PATTERN "HPC" EXCLUDE
+    PATTERN "Island" EXCLUDE
+    PATTERN "Master" EXCLUDE
+    PATTERN "Coev.hpp" EXCLUDE
+    PATTERN "HPC.hpp" EXCLUDE
+    PATTERN "Island.hpp" EXCLUDE
+    PATTERN "Master.hpp" EXCLUDE)
   install(FILES "${PROJECT_BINARY_DIR}/include/Beagle/config.hpp"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")
 
