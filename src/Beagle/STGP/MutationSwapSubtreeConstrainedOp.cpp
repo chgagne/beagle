@@ -85,8 +85,6 @@ bool STGP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndivi
 	unsigned int     lMaxTreeDepth   = mMaxTreeDepth->getWrappedValue();
 	GP::Tree::Handle lOldTreeHandle1 = lContext1.getGenotypeHandle();
 	unsigned int     lOldTreeIndex1  = lContext1.getGenotypeIndex();
-	unsigned int     lSizeIndiv      = 0;
-	for(unsigned int i=0; i<lGPIndiv.size(); ++i) lSizeIndiv += lGPIndiv[i]->size();
 
 	// Some outputs.
 	Beagle_LogDebugM(
