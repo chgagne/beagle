@@ -321,3 +321,108 @@ TEST_CASE("An unregistered key still gets the unknown-parameter warning")
 	    "<Entry key=\"no.such.key\">1</Entry>");
 	CHECK(countOccurrences(lOut, "WARNING: unknown parameter 'no.such.key'; not registered!") == 1);
 }
+
+namespace {
+
+// Command-line arguments as the char** that main receives.
+class Arguments
+{
+public:
+	explicit Arguments(const std::vector<std::string>& inArgs) : mArgs(inArgs) {
+		for(std::string& lArg : mArgs) mPointers.push_back(&lArg[0]);
+		mPointers.push_back(NULL);
+	}
+	int argc() const {
+		return int(mArgs.size());
+	}
+	char** argv() {
+		return &mPointers[0];
+	}
+private:
+	std::vector<std::string> mArgs;
+	std::vector<char*> mPointers;
+};
+
+// parseCommandLine is protected in System and Evolver; a derived class can
+// name it, and the member pointer it returns is usable on any instance.
+class SystemAccess : public Beagle::System
+{
+public:
+	static void parse(Beagle::System& ioSystem, Arguments& ioArgs) {
+		void (Beagle::System::*lParse)(int, char**) = &SystemAccess::parseCommandLine;
+		(ioSystem.*lParse)(ioArgs.argc(), ioArgs.argv());
+	}
+};
+
+class EvolverAccess : public Beagle::Evolver
+{
+public:
+	static void parse(Beagle::Evolver& ioEvolver, Beagle::System& ioSystem, Arguments& ioArgs) {
+		void (Beagle::Evolver::*lParse)(Beagle::System&, int, char**) = &EvolverAccess::parseCommandLine;
+		(ioEvolver.*lParse)(ioSystem, ioArgs.argc(), ioArgs.argv());
+	}
+};
+
+}
+
+TEST_CASE("A legacy key on the command line sets the current key (System)")
+{
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	Arguments lArgs({"program", "-OBga.mutflip.indpb=0.5", "-OBga.cx1p.prob=0.25,ga.cmaes.sigma=0.75"});
+	SystemAccess::parse(*lSystem, lArgs);
+	const Beagle::Register& lRegister = lSystem->getRegister();
+	CHECK(lRegister["bitstr.mutflip.indpb"]->serialize() == "0.5");
+	// A shared legacy key sets the key of every vector type
+	CHECK(lRegister["bitstr.cx1p.prob"]->serialize() == "0.25");
+	CHECK(lRegister["intvec.cx1p.prob"]->serialize() == "0.25");
+	CHECK(lRegister["fltvec.cx1p.prob"]->serialize() == "0.25");
+	CHECK(lRegister["cma.sigma"]->serialize() == "0.75");
+}
+
+TEST_CASE("A legacy key on the command line sets the current key (Evolver)")
+{
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
+	Arguments lArgs({"program", "-OBga.mutgauss.sigma=0.375", "-OBga.cmaes.tolval=0.5,ec.pop.size=12"});
+	EvolverAccess::parse(*lEvolver, *lSystem, lArgs);
+	const Beagle::Register& lRegister = lSystem->getRegister();
+	CHECK(lRegister["fltvec.mutgauss.sigma"]->serialize() == "0.375");
+	CHECK(lRegister["cma.tolval"]->serialize() == "0.5");
+	CHECK(lRegister["ec.pop.size"]->serialize() == "12");
+}
+
+TEST_CASE("A legacy key whose current keys are not registered says so")
+{
+	// Legacy and current keys no other test case uses: the deprecation is
+	// logged once per key per process.
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	lSystem->getRegister().aliasLegacyKey("test.hint.current", "test.hint.legacy");
+	initSystemConsoleOnly(*lSystem);
+	const std::string lOut = readRegisterText(*lSystem,
+	    "<Entry key=\"test.hint.legacy\">3</Entry>");
+	INFO(lOut);
+	CHECK(countOccurrences(lOut, "Parameter 'test.hint.legacy' is deprecated since Open BEAGLE 4.0 "
+	                             "(now 'test.hint.current', not used by this program).") == 1);
+	CHECK(countOccurrences(lOut, "use 'test.hint.current'") == 0);
+	CHECK(countOccurrences(lOut, "WARNING: unknown parameter 'test.hint.legacy'; not registered!") == 1);
+}
+
+TEST_CASE("A shared legacy bound sets the integer and the real key")
+{
+	// ga.init.minvalue and ga.init.maxvalue were shared by the integer and
+	// float vector initializations. The integer keys are IntArray, whose
+	// reader takes any non-digit as a separator: a fractional value becomes
+	// two components (3.5 is the array 3,5), not a truncated value. Pinned
+	// here and documented in 3-ChangeLog.txt.
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	initSystemConsoleOnly(*lSystem);
+	const std::string lOut = readRegisterText(*lSystem,
+	    "<Entry key=\"ga.init.minvalue\">-2.75</Entry>"
+	    "<Entry key=\"ga.init.maxvalue\">3.5</Entry>");
+	INFO(lOut);
+	const Beagle::Register& lRegister = lSystem->getRegister();
+	CHECK(lRegister["fltvec.initunif.minvalue"]->serialize() == "-2.75");
+	CHECK(lRegister["fltvec.initunif.maxvalue"]->serialize() == "3.5");
+	CHECK(lRegister["intvec.init.minvalue"]->serialize() == "-2,75");
+	CHECK(lRegister["intvec.init.maxvalue"]->serialize() == "3,5");
+}

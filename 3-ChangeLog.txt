@@ -64,14 +64,18 @@ Open BEAGLE Change Log
   defaults. An old key in a configuration file or on the command line
   (-OB<key>=<value>) now sets its current key; the first use of each in a
   process logs, at level basic, "Parameter '<old>' is deprecated since Open
-  BEAGLE 4.0; use '<new>'." Keys that were shared by the bit string,
-  integer and float vector operators (ga.cx1p.prob, ga.init.vectorsize,
-  ...) set the current key of every such operator present. An old key
-  with no 4.0 equivalent logs "Parameter '<old>' was removed in Open BEAGLE
-  4.0: <reason>." and is ignored in a configuration file; on the command
-  line it stops the program with that message, as an unknown key does. New
-  Register methods: aliasLegacyKey, markKeyRemoved, resolveKey,
-  getLegacyKeys, getRemovedKeys.
+  BEAGLE 4.0; use '<new>'." If none of its current keys is registered in
+  the program (no operator in the evolver uses it), the message reads
+  "Parameter '<old>' is deprecated since Open BEAGLE 4.0 (now '<new>', not
+  used by this program)." and the key is then handled as an unknown key.
+  Keys that were shared by the bit string, integer and float vector
+  operators (ga.cx1p.prob, ga.init.vectorsize, ...) set the current key of
+  every such operator present. An old key with no 4.0 equivalent logs
+  "Parameter '<old>' was removed in Open BEAGLE 4.0: <reason>." and is
+  ignored in a configuration file; on the command line it stops the
+  program with that message, as an unknown key does. New Register methods:
+  aliasLegacyKey, markKeyRemoved, resolveKey, getLegacyKeys,
+  getRemovedKeys.
 
 - Register keys made consistent in the FltVec, IntVec, ES, SAES and CMA
   libraries
@@ -109,6 +113,14 @@ Open BEAGLE Change Log
     while their factory names are CMA-*. The keys are now cma.mulambdaratio,
     cma.mutpb, cma.sigma, cma.tolcond and cma.tolval, and the ga.cmaes.*
     keys are legacy aliases (see the key table below).
+  The keys these fixes replaced in the FltVec and ES libraries existed only
+  in unreleased development code written after 4.0.0-alpha2, so they are
+  not aliased (the aliases cover keys of released versions):
+  fltvec.initunif.vectorsize, fltvec.initgauss.vectorsize and
+  ES.rec.nbrind are now unknown parameters. es.rec.prob, which
+  ES::RecombinationWeightedOp used in that code, is also a 4.0.0-alpha2 key
+  of the SA-ES recombination: it now sets saes.recomb.prob, not
+  es.recomb.prob.
 
 - History and HistoryID registered in the factory again
   The 2015 refactoring dropped them from the core package, so the History
@@ -337,6 +349,14 @@ Open BEAGLE Change Log
       float initialization (FltVec-InitUniformOp). The CMA-ES
       initialization (CMA-InitCMAFltVecOp) is now Gaussian
       (fltvec.initgauss.*), so these keys do not apply to it.
+    * In a program that loads both the integer and the float vector
+      packages, ga.init.minvalue and ga.init.maxvalue set both the integer
+      key (intvec.init.*) and the real key (fltvec.initunif.*). The integer
+      keys are integer arrays, read as components separated by any
+      non-digit character: a fractional value such as 3.5 is not truncated
+      to 3 but read as the two components 3 and 5 (the first vector
+      component gets 3, the others 5). In such programs, use the current
+      keys or integer values.
     * intvec.mutshuf.intpb and intvec.mutunif.intpb are now Double (were
       Float); saes.init.strategy and saes.mut.minstrategy are now
       DoubleArray (were Double), and a single value applies to every

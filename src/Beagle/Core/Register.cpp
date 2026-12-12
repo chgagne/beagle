@@ -344,7 +344,9 @@ void Register::markKeyRemoved(const std::string& inLegacyTag, const std::string&
  *     registered current keys of a legacy key; none for a removed or unknown key.
  *
  *  The first translation of each legacy key in the process logs a deprecation
- *  message that names its current keys. A removed key logs that it was removed
+ *  message that names its registered current keys; if none is registered, the
+ *  message names all its current keys and says they are not used by this
+ *  program, and the caller reports the key as unknown. A removed key logs that it was removed
  *  and why, each time. An unknown key logs nothing: the caller reports it.
  */
 std::vector<std::string> Register::resolveKey(const std::string& inTag, System& ioSystem) const
@@ -363,12 +365,16 @@ std::vector<std::string> Register::resolveKey(const std::string& inTag, System& 
 			}
 		}
 		if(firstLegacyKeyResolution(inTag)) {
+			// With no current key registered, the legacy key does not apply to
+			// this program: name its current keys without suggesting them.
+			const std::string lMessage = lTags.empty() ?
+			    std::string(" (now ")+joinKeys(lIterLegacy->second)+std::string(", not used by this program).") :
+			    std::string("; use ")+joinKeys(lTags)+std::string(".");
 			Beagle_AddToLogBufferM(
 			    ioSystem.getLogger(),
 			    Logger::eBasic,
 			    std::string("Parameter '")+inTag+
-			    std::string("' is deprecated since Open BEAGLE 4.0; use ")+
-			    joinKeys(lTags.empty() ? lIterLegacy->second : lTags)+std::string(".")
+			    std::string("' is deprecated since Open BEAGLE 4.0")+lMessage
 			);
 		}
 		return lTags;
