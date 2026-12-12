@@ -508,7 +508,7 @@ Open BEAGLE Change Log
     (SAES-PairVector) in Beagle/SAES.hpp, and Beagle::FitnessSimple is now
     Beagle::EC::FitnessSimple (FitnessSimple) in Beagle/EC.hpp.
 
-- Object reference count is atomic (issue #23, in progress)
+- Object reference count is atomic (issue #23)
   Object::mRefCounter is now std::atomic<unsigned int>: refer() uses a
   relaxed fetch_add, unrefer() an acq_rel fetch_sub and deletes at zero.
   Copying and dropping handles (Pointer) to one object from several
@@ -520,7 +520,7 @@ Open BEAGLE Change Log
   handled separately. A new unit test copies and drops handles from eight
   threads.
 
-- Per-thread values for GP primitives under OpenMP (issue #23, in progress)
+- Per-thread values for GP primitives under OpenMP (issue #23)
   GP evaluation under OpenMP no longer shares primitive state between
   threads. New header-only class template Beagle::PerThreadT<T>
   (Beagle/Core/PerThreadT.hpp) holds one value per OpenMP thread: local()
@@ -547,7 +547,7 @@ Open BEAGLE Change Log
   setNumberOfThreads to resize it (see the OpenMP section of the
   documentation). Without OpenMP, seeded outputs are unchanged.
 
-- GP::PrimitiveSet::select is serialized under OpenMP (issue #23, in progress)
+- GP::PrimitiveSet::select is serialized under OpenMP (issue #23)
   select rebuilds the shared roulette of a primitive set on each call when
   the selection weights are not stable (ADF, module and argument
   primitives), and the GP mutation and crossover operators call it from
@@ -561,7 +561,7 @@ Open BEAGLE Change Log
   critical section, so it still reaches the caller instead of terminating
   the program.
 
-- QuasiRandom draws guarded, OpenMP handles no longer static (issue #23, in progress)
+- QuasiRandom draws guarded, OpenMP handles no longer static (issue #23)
   The QuasiRandom component is one low-discrepancy sequence by design, shared
   by every thread, so each draw (getUniformVector, getGaussianVector,
   getIntegerSequence in the IntVec, FltVec, SAES and CMA quasi-random
