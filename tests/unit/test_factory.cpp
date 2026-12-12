@@ -65,17 +65,19 @@ std::string::size_type countOccurrences(const std::string& inText, const std::st
 
 }
 
-// Declared first: the deprecation message is logged once per name per
-// process, so GA-InitBitStrOp must not have been resolved by an earlier case.
+// The deprecation message is logged once per name per process, so this case
+// uses a legacy name of its own, which no other case resolves: the result
+// does not depend on the order in which the cases run.
 TEST_CASE("A legacy name logs its deprecation once")
 {
 	std::ostringstream lCapture;
 	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+		lSystem->getFactory().aliasLegacyAllocator("BitStr-InitUniformOp", "Test-OnceInitBitStrOp");
 		initSystemConsoleOnly(*lSystem);
-		CHECK((lSystem->getFactory().getAllocator("GA-InitBitStrOp") != NULL));
-		CHECK((lSystem->getFactory().getAllocator("GA-InitBitStrOp") != NULL));
+		CHECK((lSystem->getFactory().getAllocator("Test-OnceInitBitStrOp") != NULL));
+		CHECK((lSystem->getFactory().getAllocator("Test-OnceInitBitStrOp") != NULL));
 		lSystem->getLogger().terminate();
 	} catch(...) {
 		std::cout.rdbuf(lOldBuf);
@@ -85,7 +87,7 @@ TEST_CASE("A legacy name logs its deprecation once")
 
 	const std::string lOut = lCapture.str();
 	INFO(lOut);
-	CHECK(countOccurrences(lOut, "Name 'GA-InitBitStrOp' is deprecated since Open BEAGLE 4.0; "
+	CHECK(countOccurrences(lOut, "Name 'Test-OnceInitBitStrOp' is deprecated since Open BEAGLE 4.0; "
 	                             "use 'BitStr-InitUniformOp'.") == 1);
 }
 
@@ -183,4 +185,36 @@ TEST_CASE("tests/data/legacy-names.txt matches the factory")
 		}
 	}
 	CHECK(lCount == 82);
+}
+
+TEST_CASE("Destroying a System detaches only its own factory link")
+{
+	// Two systems share one factory; the factory logs through the last one
+	// constructed. Destroying the other one must not detach it.
+	Beagle::Factory::Handle lFactory = new Beagle::Factory;
+	Beagle::System::Handle lFirst = new Beagle::System(
+	    lFactory,
+	    new Beagle::LoggerXML,
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	    new Beagle::RandomizerMulti,
+	    new Beagle::OpenMP,
+#else
+	    new Beagle::Randomizer,
+#endif
+	    new Beagle::Register);
+	Beagle::System::Handle lSecond = new Beagle::System(
+	    lFactory,
+	    new Beagle::LoggerXML,
+#if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
+	    new Beagle::RandomizerMulti,
+	    new Beagle::OpenMP,
+#else
+	    new Beagle::Randomizer,
+#endif
+	    new Beagle::Register);
+	REQUIRE((lFactory->getSystem() == lSecond.getPointer()));
+	lFirst = NULL;
+	CHECK((lFactory->getSystem() == lSecond.getPointer()));
+	lSecond = NULL;
+	CHECK((lFactory->getSystem() == NULL));
 }

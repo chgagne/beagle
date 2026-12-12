@@ -115,6 +115,14 @@ public:
 	virtual void      write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
+	 *  \brief Get the system whose logger receives the factory's messages.
+	 *  \return System set with setSystem, NULL if none.
+	 */
+	inline System* getSystem() const {
+		return mSystem;
+	}
+
+	/*!
 	 *  \brief Set the system whose logger receives the factory's messages.
 	 *  \param inSystem System owning this factory, NULL to detach it.
 	 *

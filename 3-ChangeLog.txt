@@ -40,7 +40,9 @@ Open BEAGLE Change Log
   name stores the new one. The names of classes that no longer exist raise
   an error that says they were removed in 4.0 and why, instead of an
   "unknown" error. New Factory methods: aliasLegacyAllocator, markRemoved,
-  setSystem (called by the System constructors, so that the factory can log).
+  setSystem (called by the System constructors, so that the factory can log)
+  and getSystem. A System being destroyed detaches itself from the factory
+  only if the factory still logs through it.
 
 - Factory names fixed in the CMA, ES and SAES libraries
   The CMA package registered its classes as GA-* but set its concepts with

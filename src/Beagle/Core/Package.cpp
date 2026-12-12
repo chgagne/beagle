@@ -150,7 +150,7 @@ void Package::configure(System& ioSystem)
 	lFactory.aliasLegacyAllocator("Package", "PackageBase");
 
 	// Names removed in Open BEAGLE 4.0, whatever the packages loaded
-	const std::string lNoHPC = "the HPC module is not built.";
+	const std::string lNoHPC = "the HPC module is not part of 4.0.";
 	lFactory.markRemoved("HPC-AlgoNSGA2", lNoHPC);
 	lFactory.markRemoved("HPC-AlgoSequential", lNoHPC);
 	lFactory.markRemoved("HPC-DistributeDemeToEvaluatorsOp", lNoHPC);

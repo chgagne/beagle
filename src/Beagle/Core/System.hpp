@@ -192,8 +192,9 @@ public:
 	                Register::Handle inRegister);
 	virtual ~System()
 	{
-		// The factory may outlive the system: detach it
-		if(mFactory != NULL) mFactory->setSystem(NULL);
+		// The factory may outlive the system: detach it, unless another
+		// system sharing it has taken over
+		if((mFactory != NULL) && (mFactory->getSystem() == this)) mFactory->setSystem(NULL);
 	}
 
 	virtual void                    addComponent(Component::Handle inComponent);
