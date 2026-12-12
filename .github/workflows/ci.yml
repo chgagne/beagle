@@ -47,7 +47,7 @@ jobs:
 
       - name: Test
         shell: bash
-        run: ctest --test-dir "build dir" -C Release --output-on-failure -L 'unit|example|conf|consumer' -LE slow
+        run: ctest --test-dir "build dir" -C Release --output-on-failure -LE 'slow|result'
 
       - name: Test (result and slow)
         if: matrix.extended
@@ -81,4 +81,4 @@ jobs:
         run: cmake --build "build dir" --parallel 4
 
       - name: Test
-        run: cd "build dir" && ctest --output-on-failure -L 'unit|example|conf|consumer' -LE slow
+        run: cd "build dir" && ctest --output-on-failure -LE 'slow|result'
