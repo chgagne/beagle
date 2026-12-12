@@ -14,7 +14,7 @@ The current effort is the **4.0 release**: C++17, no external PACC dependency, e
 ## Where things are
 
 - `src/Beagle/<Module>/`: one library per module, CMake target `Beagle::<Module>`. Built: Core, EC, BitStr, IntVec, FltVec, ES, SAES, CMA, EMO, GP, STGP, LinGP. **Not built:** Coev, Island (return in phases 7-8), HPC, Master, and `src/DAGS` (deferred past 4.0).
-- `src/Beagle-Examples/<name>/`: examples with their `.conf` and data files. maxfctes, knapsack-hpc and tsp-hpc are not built.
+- `src/Beagle-Examples/<name>/`: examples with their `.conf` and data files. knapsack-hpc and tsp-hpc are not built.
 - `third_party/pacc/`: PACC 1.4.1, vendored temporarily (local modifications listed in `third_party/README.md`). Phases 4-6 replace it piece by piece (standard library, pugixml, Eigen 5), then delete it.
 - `third_party/doctest/`: unit-test framework (version and checksum in `third_party/README.md`).
 - `tests/unit/`: characterization tests that pin current behaviour (random sequences, XML round trip, matrix and eigen results, shuffle order). If one breaks, that is a behaviour change: say so, never just update the literal.

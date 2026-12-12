@@ -2,8 +2,7 @@
 # BEAGLE_BUILD_EXAMPLES is ON. Libraries and data files follow the 2017 build;
 # beagle_add_example() is defined in cmake/BeagleHelpers.cmake.
 #
-# Not built in Phase 1: maxfctes (commented out in 2017), knapsack-hpc and
-# tsp-hpc (need the HPC module).
+# Not built: knapsack-hpc and tsp-hpc (need the HPC module).
 #
 # Each example gets a smoke test (example_<name>) and one per .conf file in
 # its DATA (conf_<name>_<stem>), both run with -OBec.term.maxgen=3. A test
@@ -38,6 +37,10 @@ beagle_add_example(maxfct LIBS Beagle::BitStr DATA ${_data})
 # maxfctfloat
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/maxfctfloat/*.conf" "${_src}/maxfctfloat/ReadMe.txt")
 beagle_add_example(maxfctfloat LIBS Beagle::CMA Beagle::ES Beagle::FltVec DATA ${_data})
+
+# maxfctes
+file(GLOB _data CONFIGURE_DEPENDS "${_src}/maxfctes/*.conf" "${_src}/maxfctes/ReadMe.txt")
+beagle_add_example(maxfctes LIBS Beagle::SAES DATA ${_data})
 
 # multiplexer
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/multiplexer/*.conf" "${_src}/multiplexer/ReadMe.txt")

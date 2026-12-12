@@ -128,8 +128,8 @@ Open BEAGLE Change Log
   and HistoryID names did not resolve, although both classes are in use.
 
 - Shipped configuration files use the 4.0 names and keys
-  The example configuration files (including maxfctes, knapsack-hpc and
-  tsp-hpc, which are not built) and the tsp example program now use the
+  The example configuration files (including knapsack-hpc and tsp-hpc,
+  which are not built) and the tsp example program now use the
   2015 factory names, and the configuration files and example programs use
   the 4.0 register keys. The shipped_files_use_current_names test fails if
   a legacy name or key appears in them again; the HPC names (HPC-*,
@@ -158,6 +158,13 @@ Open BEAGLE Change Log
   population did not evolve. The program now loads the ES package (before
   the CMA-ES package, whose concepts stay the defaults); the other
   maxfctfloat runs are unchanged.
+
+- The maxfctes example is built again
+  It was left out of the build in 2017: it still used GA::ESVector and
+  GA::PackageES, which the 2015 refactoring replaced. It now uses the
+  self-adaptive ES module (SAES::PairVector, SAES::Package) and is tested
+  like the other examples, with a smoke test and one test per
+  configuration file.
 
 - Unknown operators in breeder trees are an error
   An operator name the factory does not know, inside the breeder tree of a

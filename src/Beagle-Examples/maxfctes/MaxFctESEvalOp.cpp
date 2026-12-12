@@ -36,7 +36,7 @@
  */
 
 #include "Beagle/EC.hpp"
-#include "Beagle/ES.hpp"
+#include "Beagle/SAES.hpp"
 #include "MaxFctESEvalOp.hpp"
 
 #include <cmath>
@@ -60,7 +60,7 @@ MaxFctESEvalOp::MaxFctESEvalOp() :
 Fitness::Handle MaxFctESEvalOp::evaluate(Individual& inIndividual, Context& ioContext)
 {
 	Beagle_AssertM(inIndividual.size() == 1);
-	GA::ESVector::Handle lESVector = castHandleT<GA::ESVector>(inIndividual[0]);
+	SAES::PairVector::Handle lESVector = castHandleT<SAES::PairVector>(inIndividual[0]);
 	Beagle_AssertM(lESVector->size() == 5);
 	double lU   = 10.0;
 	double lSum = 0.0;
@@ -73,5 +73,5 @@ Fitness::Handle MaxFctESEvalOp::evaluate(Individual& inIndividual, Context& ioCo
 	}
 	lSum += (lU*lU);
 	double lF = 161.8 / lSum;
-	return new FitnessSimple(lF);
+	return new EC::FitnessSimple(lF);
 }
