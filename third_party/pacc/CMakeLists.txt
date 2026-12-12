@@ -41,6 +41,10 @@ target_compile_features(beagle_pacc PUBLIC cxx_std_17)
 set_target_properties(beagle_pacc PROPERTIES
   CXX_EXTENSIONS OFF
   POSITION_INDEPENDENT_CODE ON)
+# Upstream PACC defined PACC_NDEBUG in every non-Debug build type, compiling its
+# asserts out. A per-configuration generator expression (not config.hpp) keeps
+# this correct for multi-config generators such as Visual Studio.
+target_compile_definitions(beagle_pacc PUBLIC $<$<NOT:$<CONFIG:Debug>>:PACC_NDEBUG>)
 target_link_libraries(beagle_pacc PUBLIC Threads::Threads)
 if(WIN32)
   target_link_libraries(beagle_pacc PUBLIC ws2_32)
