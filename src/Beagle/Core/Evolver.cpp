@@ -811,6 +811,8 @@ void Evolver::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 						lOp->setName(lOpName);
 						mBootStrapSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
+						// Read under the name as written, keep the current name
+						lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 						mConfigChanged = true;
 					}
 				}
@@ -831,6 +833,8 @@ void Evolver::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 						lOp->setName(lOpName);
 						mMainLoopSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
+						// Read under the name as written, keep the current name
+						lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 						mConfigChanged = true;
 					}
 				}

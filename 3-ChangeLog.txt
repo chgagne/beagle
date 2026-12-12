@@ -62,9 +62,12 @@ Open BEAGLE Change Log
   deprecated since Open BEAGLE 4.0; use '<new>'." A concept set with an old
   name stores the new one. The names of classes that no longer exist raise
   an error that says they were removed in 4.0 and why, instead of an
-  "unknown" error. New Factory methods: aliasLegacyAllocator, markRemoved,
-  setSystem (called by the System constructors, so that the factory can log)
-  and getSystem. A System being destroyed detaches itself from the factory
+  "unknown" error. An operator read from a configuration file under an old
+  name takes the new name, so milestones, logs and -OBdump write the new
+  name. New Factory methods: aliasLegacyAllocator, markRemoved, setSystem
+  (called by the System constructors, so that the factory can log) and
+  getSystem; resolveTypeName, which gives the current name of a name, is
+  now public. A System being destroyed detaches itself from the factory
   only if the factory still logs through it.
 
 - Factory names fixed in the CMA, ES and SAES libraries

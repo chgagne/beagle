@@ -178,9 +178,12 @@ void Factory::markRemoved(const std::string& inLegacyName, const std::string& in
  *  \return Current name if inTypeName is a legacy name, inTypeName otherwise.
  *  \throw Beagle::RunTimeException If the name was marked removed.
  *
- *  A name present in the allocator map is returned as is. The first translation of
- *  each legacy name in the process logs a deprecation message, through the logger of
- *  the system set with setSystem (none if no system is set).
+ *  A name present in the allocator map is returned as is. The deprecation message of
+ *  a legacy name is logged once, at first use in the process, through the logger of
+ *  the system set with setSystem (none if no system is set). Code that names an
+ *  object after the type name it was allocated with (such as the operators read
+ *  from a configuration file) uses this method, so that the object carries the
+ *  current name.
  */
 std::string Factory::resolveTypeName(const std::string& inTypeName) const
 {

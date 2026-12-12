@@ -77,3 +77,31 @@ TEST_CASE("An unknown operator inside a breeder tree stops the read")
 	    "<MuPlusLambdaOp><BitStr-MutationFlipBitOp><NoSuchSelectOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>");
 	CHECK(lError.find("Operator named 'NoSuchSelectOp' is unknown to the object factory!") != std::string::npos);
 }
+
+TEST_CASE("Operators read under a legacy name take the current name")
+{
+	// The name an operator is read with is the name it is written back with
+	// (milestones, -OBdump, logs): a legacy name read from a configuration
+	// must not be written back.
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	Beagle::ReplacementStrategyOp::Handle lOp = readStrategy(*lSystem,
+	    "<MuPlusLambdaOp><GA-MutationFlipBitStrOp>"
+	    "<GA-CrossoverOnePointBitStrOp><SelectRandomOp/><SelectRandomOp/></GA-CrossoverOnePointBitStrOp>"
+	    "</GA-MutationFlipBitStrOp></MuPlusLambdaOp>");
+	Beagle::BreederNode::Handle lRoot = lOp->getRootNode();
+	REQUIRE(lRoot.getPointer() != nullptr);
+	CHECK(lRoot->getBreederOp()->getName() == "BitStr-MutationFlipBitOp");
+	REQUIRE(lRoot->getFirstChild().getPointer() != nullptr);
+	CHECK(lRoot->getFirstChild()->getBreederOp()->getName() == "BitStr-CrossoverOnePointOp");
+
+	Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
+	std::istringstream lStream(
+	    "<Evolver><BootStrapSet><GA-InitBitStrOp/></BootStrapSet>"
+	    "<MainLoopSet><GA-MutationFlipBitStrOp/></MainLoopSet></Evolver>");
+	PACC::XML::Document lDocument(lStream);
+	lEvolver->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+	REQUIRE(lEvolver->getBootStrapSet().size() == 1);
+	CHECK(lEvolver->getBootStrapSet()[0]->getName() == "BitStr-InitUniformOp");
+	REQUIRE(lEvolver->getMainLoopSet().size() == 1);
+	CHECK(lEvolver->getMainLoopSet()[0]->getName() == "BitStr-MutationFlipBitOp");
+}

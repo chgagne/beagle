@@ -111,6 +111,7 @@ public:
 	virtual void      readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
 	Allocator::Handle removeAllocator(const std::string& inTypeName);
 	std::string       removeConcept(const std::string& inConcept);
+	std::string       resolveTypeName(const std::string& inTypeName) const;
 	void              setConcept(const std::string& inConcept, const std::string& inTypeName);
 	virtual void      write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
@@ -189,7 +190,6 @@ public:
 protected:
 
 	Allocator::Handle getLegacyAllocator(const std::string& inLegacyName) const;
-	std::string       resolveTypeName(const std::string& inTypeName) const;
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
 	typedef std::tr1::unordered_map<std::string,Allocator::Handle,HashString> AllocatorMap;

@@ -138,6 +138,8 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 		}
 		mBreederOp->setName(lOpName);
 		mBreederOp->readWithSystem(inIter, ioSystem);
+		// Read under the name as written, keep the current name
+		mBreederOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 	}
 
 	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
@@ -159,7 +161,7 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 				lOSS << "Operator '" << lOpName << "' is not a breeder operator!";
 				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 			}
-			lOp->setName(lOpName);
+			lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 			if(getFirstChild() == NULL) {
 				setFirstChild(new BreederNode(lOp));
 				getFirstChild()->readWithSystem(lChild, ioSystem);

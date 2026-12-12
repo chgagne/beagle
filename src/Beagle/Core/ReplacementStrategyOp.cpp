@@ -152,7 +152,7 @@ void ReplacementStrategyOp::readWithSystem(PACC::XML::ConstIterator inIter, Syst
 				lOSS << "Operator '" << lChild->getValue() << "' is not a breeder operator!";
 				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 			}
-			lOp->setName(lOpName);
+			lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 
 			if(getRootNode() == NULL) {
 				setRootNode(new BreederNode(lOp));

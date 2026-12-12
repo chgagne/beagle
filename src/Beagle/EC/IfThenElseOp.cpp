@@ -190,6 +190,8 @@ void IfThenElseOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSys
 						lOp->setName(lOpName);
 						mPositiveOpSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
+						// Read under the name as written, keep the current name
+						lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 					}
 				}
 			} else if(lChild->getValue() == "NegativeOpSet") {
@@ -208,6 +210,8 @@ void IfThenElseOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSys
 						lOp->setName(lOpName);
 						mNegativeOpSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
+						// Read under the name as written, keep the current name
+						lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 					}
 				}
 			}
