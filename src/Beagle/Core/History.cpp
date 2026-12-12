@@ -157,8 +157,9 @@ void History::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 void History::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_LogDetailedM(
+	Beagle_AddToLogBufferM(
 	    ioSystem.getLogger(),
+	    Beagle::Logger::eDetailed,
 	    "Initializing history component"
 	);
 	{

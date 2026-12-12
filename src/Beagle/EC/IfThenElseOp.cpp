@@ -227,14 +227,16 @@ void IfThenElseOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 
 	// register positive set parameters
-	Beagle_LogTraceM(
+	Beagle_AddToLogBufferM(
 	    ioSystem.getLogger(),
+	    Beagle::Logger::eTrace,
 	    "Registering positive set operator parameters"
 	);
 	for(unsigned int i = 0; i < mPositiveOpSet.size(); i++) {
 		if(mPositiveOpSet[i]->hasRegisteredParams() == false) {
-			Beagle_LogTraceM(
+			Beagle_AddToLogBufferM(
 			    ioSystem.getLogger(),
+			    Beagle::Logger::eTrace,
 			    std::string("Registering '") + mPositiveOpSet[i]->getName() + "' parameters"
 			);
 			mPositiveOpSet[i]->registerParams(ioSystem);
@@ -243,14 +245,16 @@ void IfThenElseOp::registerParams(System& ioSystem)
 	}
 
 	// register negative set parameters
-	Beagle_LogTraceM(
+	Beagle_AddToLogBufferM(
 	    ioSystem.getLogger(),
+	    Beagle::Logger::eTrace,
 	    "Registering negative set operator parameters"
 	);
 	for(unsigned int i = 0; i < mNegativeOpSet.size(); i++) {
 		if(mNegativeOpSet[i]->hasRegisteredParams() == false) {
-			Beagle_LogTraceM(
+			Beagle_AddToLogBufferM(
 			    ioSystem.getLogger(),
+			    Beagle::Logger::eTrace,
 			    std::string("Registering '") + mNegativeOpSet[i]->getName() + "' parameters"
 			);
 			mNegativeOpSet[i]->registerParams(ioSystem);

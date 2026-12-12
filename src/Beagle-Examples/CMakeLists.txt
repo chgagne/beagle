@@ -72,17 +72,9 @@ if(BEAGLE_BUILD_TESTS)
   # Phase 2: stale factory name, "Type name 'GA-InitIndicesIntVecOp' is not
   # present in factory's allocator map" (RunTimeException, Factory.cpp:233).
   set_tests_properties(example_tsp PROPERTIES DISABLED TRUE)
-  # Phase 2: GP crash at startup, SIGSEGV in Beagle::Logger::Entry::Entry.
-  set_tests_properties(example_symbreg PROPERTIES DISABLED TRUE)
-  # Phase 2: GP crash at startup, SIGSEGV in Beagle::Logger::Entry::Entry.
-  set_tests_properties(example_parity PROPERTIES DISABLED TRUE)
-  # Phase 2: GP crash at startup, SIGSEGV in Beagle::Logger::Entry::Entry
-  # (classified 2026-12-11 with the new build; not tried with the 2017 build).
-  set_tests_properties(example_parity-fast PROPERTIES DISABLED TRUE)
-  # Phase 2: GP crash at startup, SIGSEGV in Beagle::Logger::Entry::Entry.
-  set_tests_properties(example_multiplexer PROPERTIES DISABLED TRUE)
-  # Phase 2: GP crash at startup, SIGSEGV in Beagle::Logger::Entry::Entry.
+  # Phase 2: crash after the last generation (SIGBUS/SIGSEGV), when logging the
+  # hall-of-fame: AntMain.cpp:110 casts an Individual::Handle (a Pointer, not
+  # an Object) to const Beagle::Object&, so LoggerXML::logObject calls write()
+  # through an invalid vtable.
   set_tests_properties(example_ant PROPERTIES DISABLED TRUE)
-  # Phase 2: GP crash at startup, SIGSEGV in Beagle::Logger::Entry::Entry.
-  set_tests_properties(example_spambase PROPERTIES DISABLED TRUE)
 endif()

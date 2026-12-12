@@ -71,13 +71,15 @@ void GP::PrimitiveSet::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	Beagle_LogVerboseM(
+	Beagle_AddToLogBufferM(
 	    ioSystem.getLogger(),
+	    Beagle::Logger::eVerbose,
 	    "Registering parameters of primitive set"
 	);
 	for(unsigned int i=0; i<size(); i++) {
-		Beagle_LogVerboseM(
+		Beagle_AddToLogBufferM(
 		    ioSystem.getLogger(),
+		    Beagle::Logger::eVerbose,
 		    std::string("Registering parameters of primitive '")+(*this)[i]->getName()+std::string("'")
 		);
 		(*this)[i]->registerParams(ioSystem);

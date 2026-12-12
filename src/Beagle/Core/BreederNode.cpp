@@ -63,8 +63,9 @@ void BreederNode::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	if(mBreederOp != NULL) {
-		Beagle_LogTraceM(
+		Beagle_AddToLogBufferM(
 		    ioSystem.getLogger(),
+		    Beagle::Logger::eTrace,
 		    std::string("Initializing operator '") + mBreederOp->getName() + "'"
 		);
 		mBreederOp->registerParams(ioSystem);
