@@ -33,6 +33,8 @@
  *  $Date: 2007/08/17 18:09:11 $
  */
 
+#include <exception>
+
 #include "Beagle/GP.hpp"
 
 using namespace Beagle;
@@ -144,42 +146,50 @@ GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments,
 	Beagle_StackTraceBeginM();
 	bool lEmpty = false;
 	unsigned int lSelected = 0;
+	std::exception_ptr lException;
 	// The roulettes are shared and rebuilt here when the weights are not stable; the
-	// mutation and crossover operators call select from several OpenMP threads.
+	// mutation and crossover operators call select from several OpenMP threads. An
+	// exception must not leave the critical section (an OpenMP structured block): it is
+	// caught and rethrown after the block.
 #pragma omp critical (Beagle_GP_PrimitiveSet_select)
 	{
-		// Get roulette for inserted primitives.
-		RouletteMap::const_iterator lRouletteIter = mRoulettes.find(inNumberArguments);
-		if((lRouletteIter==mRoulettes.end()) || (lRouletteIter->second.first==false))  {
-			// If the roulette haven't been processed before, evaluate stability flag.
-			if(lRouletteIter==mRoulettes.end()) {
-				RoulettePair& lNewRoulette = mRoulettes[inNumberArguments];
-				lNewRoulette.first = true;
-				for(unsigned int i=0; i<size(); ++i) {
-					if((*this)[i]->isSelectionWeightStable(inNumberArguments) == false) {
-						lNewRoulette.first = false;
-						break;
+		try {
+			// Get roulette for inserted primitives.
+			RouletteMap::const_iterator lRouletteIter = mRoulettes.find(inNumberArguments);
+			if((lRouletteIter==mRoulettes.end()) || (lRouletteIter->second.first==false))  {
+				// If the roulette haven't been processed before, evaluate stability flag.
+				if(lRouletteIter==mRoulettes.end()) {
+					RoulettePair& lNewRoulette = mRoulettes[inNumberArguments];
+					lNewRoulette.first = true;
+					for(unsigned int i=0; i<size(); ++i) {
+						if((*this)[i]->isSelectionWeightStable(inNumberArguments) == false) {
+							lNewRoulette.first = false;
+							break;
+						}
 					}
 				}
+				// Build roulette.
+				RoulettePair& lBuiltRoulette = mRoulettes[inNumberArguments];
+				lBuiltRoulette.second.clear();
+				for(unsigned int i=0; i<size(); ++i) {
+					const double lSelectionWeight =
+					    (*this)[i]->getSelectionWeight(inNumberArguments,ioContext) * mSelectionBiases[i];
+					Beagle_AssertM(lSelectionWeight >= 0.0);
+					if(lSelectionWeight!=0.0) lBuiltRoulette.second.insert(i, lSelectionWeight);
+				}
+				// Optimize if necessary.
+				if(lBuiltRoulette.first) lBuiltRoulette.second.optimize();
 			}
-			// Build roulette.
-			RoulettePair& lBuiltRoulette = mRoulettes[inNumberArguments];
-			lBuiltRoulette.second.clear();
-			for(unsigned int i=0; i<size(); ++i) {
-				const double lSelectionWeight =
-				    (*this)[i]->getSelectionWeight(inNumberArguments,ioContext) * mSelectionBiases[i];
-				Beagle_AssertM(lSelectionWeight >= 0.0);
-				if(lSelectionWeight!=0.0) lBuiltRoulette.second.insert(i, lSelectionWeight);
-			}
-			// Optimize if necessary.
-			if(lBuiltRoulette.first) lBuiltRoulette.second.optimize();
-	}
 
-	// Get primitive from roulette
-	RouletteT<unsigned int>& lRoulette = mRoulettes[inNumberArguments].second;
-	lEmpty = lRoulette.empty();
-	if(!lEmpty) lSelected = lRoulette.select(ioContext.getSystem().getRandomizer());
+			// Get primitive from roulette
+			RouletteT<unsigned int>& lRoulette = mRoulettes[inNumberArguments].second;
+			lEmpty = lRoulette.empty();
+			if(!lEmpty) lSelected = lRoulette.select(ioContext.getSystem().getRandomizer());
+		} catch(...) {
+			lException = std::current_exception();
+		}
 	}
+	if(lException) std::rethrow_exception(lException);
 	if(lEmpty) return Primitive::Handle(NULL);
 	return (*this)[lSelected];
 	Beagle_StackTraceEndM();

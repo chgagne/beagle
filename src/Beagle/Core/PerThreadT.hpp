@@ -34,6 +34,8 @@
 #ifndef Beagle_Core_PerThreadT_hpp
 #define Beagle_Core_PerThreadT_hpp
 
+#include <cstdio>
+#include <cstdlib>
 #include <vector>
 
 #include "Beagle/config.hpp"
@@ -94,19 +96,24 @@ public:
 		return mSlots.size();
 	}
 
-	//! \return Slot of the calling thread.
+	/*!
+	 *  \return Slot of the calling thread.
+	 *
+	 *  The range check is done in every build: a thread without a slot aborts with a
+	 *  message (an exception could not leave a parallel region).
+	 */
 	T& local()
 	{
 		const unsigned int lIndex = getThreadIndex();
-		Beagle_AssertM(lIndex < mSlots.size());
+		if(lIndex >= mSlots.size()) abortOutOfRange(lIndex, mSlots.size());
 		return mSlots[lIndex];
 	}
 
-	//! \return Slot of the calling thread (const version).
+	//! \return Slot of the calling thread (const version), range checked as local().
 	const T& local() const
 	{
 		const unsigned int lIndex = getThreadIndex();
-		Beagle_AssertM(lIndex < mSlots.size());
+		if(lIndex >= mSlots.size()) abortOutOfRange(lIndex, mSlots.size());
 		return mSlots[lIndex];
 	}
 
@@ -125,6 +132,17 @@ public:
 	}
 
 private:
+
+	[[noreturn]] static void abortOutOfRange(unsigned int inIndex, std::size_t inSize)
+	{
+		std::fprintf(stderr,
+		             "Open BEAGLE: PerThreadT::local() called by thread %u, but there are only %u "
+		             "slot(s). Per-thread state must be resized with setNumberOfThreads() before a "
+		             "parallel region uses it (GP::EvaluationOp::operate does it for GP primitives "
+		             "and evaluation operators).\n",
+		             inIndex, static_cast<unsigned int>(inSize));
+		std::abort();
+	}
 
 	static unsigned int getThreadIndex()
 	{

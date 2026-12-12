@@ -1,6 +1,7 @@
 // Per-thread value slots (issue #23): GP primitives keep one value per
 // OpenMP thread, so that individuals evaluated in parallel do not overwrite
-// each other's terminal values.
+// each other's terminal values. Also: exceptions from GP::PrimitiveSet::select,
+// which runs in an OpenMP critical section.
 
 #include "doctest.h"
 
@@ -81,3 +82,37 @@ TEST_CASE("TokenT keeps one value per thread")
 	CHECK(lFailures == 0);
 }
 #endif // BEAGLE_HAVE_OPENMP
+
+namespace {
+
+// A terminal whose selection weight cannot be computed.
+class ThrowingWeight : public Beagle::GP::Primitive
+{
+public:
+	ThrowingWeight() : Beagle::GP::Primitive(0, "THROWS") { }
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+	virtual double getSelectionWeight(unsigned int, Beagle::GP::Context&) const
+	{
+		throw Beagle_RunTimeExceptionM("selection weight unavailable");
+	}
+	virtual bool isSelectionWeightStable(unsigned int) const
+	{
+		return false;
+	}
+};
+
+}
+
+// PrimitiveSet::select updates its roulettes in an OpenMP critical section. An
+// exception thrown there must still reach the caller (not std::terminate), and the
+// critical section must be released (the second call would hang otherwise).
+TEST_CASE("An exception from PrimitiveSet::select called serially propagates")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	Beagle::GP::PrimitiveSet lSet;
+	lSet.insert(new ThrowingWeight);
+	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
+}

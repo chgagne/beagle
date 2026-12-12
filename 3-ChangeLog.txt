@@ -526,6 +526,9 @@ Open BEAGLE Change Log
   (Beagle/Core/PerThreadT.hpp) holds one value per OpenMP thread: local()
   is the calling thread's slot (slot 0 without OpenMP), resize() is called
   outside parallel regions only and fills new slots with copies of slot 0.
+  local() checks the slot index in every build, Release included: a thread
+  without a slot prints a message naming setNumberOfThreads and calls
+  std::abort().
   GP::TokenT keeps its value in a PerThreadT, so getToken, setToken,
   getValue, setValue (and so GP::EvaluationOp::setValue) and execute act
   on the calling thread's value. GP::Argument keeps one stack of
@@ -553,7 +556,10 @@ Open BEAGLE Change Log
   in a later evaluation). The roulette update and the draw now run in a
   named critical section (Beagle_GP_PrimitiveSet_select). The draw still
   uses the calling thread's randomizer, so results do not change; without
-  OpenMP the pragma is ignored.
+  OpenMP the pragma is ignored. An exception thrown inside (for example by
+  a primitive's getSelectionWeight) is caught and rethrown after the
+  critical section, so it still reaches the caller instead of terminating
+  the program.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 
