@@ -51,7 +51,8 @@ function(beagle_add_library name)
   # Headers are installed by the top-level CMakeLists.txt.
 endfunction()
 
-# beagle_add_example(<name> LIBS <targets...> [SOURCES <files...>] [DATA <files...>])
+# beagle_add_example(<name> LIBS <targets...> [SOURCES <files...>] [DATA <files...>]
+#                    [CONF_ARGS <stem>:<argument>...])
 #
 # Builds example <name> from SOURCES (default: every *.cpp in
 # ${CMAKE_CURRENT_SOURCE_DIR}/<name>/) into ${PROJECT_BINARY_DIR}/bin/<name>/,
@@ -63,8 +64,11 @@ endfunction()
 # with a fixed seed, run in the example's directory. It also registers one test
 # conf_<name>_<stem> (label "conf") per <stem>.conf file in DATA, beagle.conf
 # included, which runs the example with -OBconf=<stem>.conf in the same way.
+# Each CONF_ARGS entry <stem>:<argument> appends <argument> to the command of
+# test conf_<name>_<stem> (one entry per argument; <stem> must name a .conf
+# file in DATA).
 function(beagle_add_example name)
-  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "LIBS;SOURCES;DATA")
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "LIBS;SOURCES;DATA;CONF_ARGS")
   if(arg_UNPARSED_ARGUMENTS)
     message(FATAL_ERROR "beagle_add_example(${name}): unknown arguments ${arg_UNPARSED_ARGUMENTS}")
   endif()
@@ -124,12 +128,40 @@ function(beagle_add_example name)
     foreach(file IN LISTS arg_DATA)
       get_filename_component(file_name "${file}" NAME)
       if(file_name MATCHES "^(.+)\\.conf$")
-        set(test_name "conf_${name}_${CMAKE_MATCH_1}")
+        set(stem "${CMAKE_MATCH_1}")
+        set(extra_args "")
+        foreach(entry IN LISTS arg_CONF_ARGS)
+          if(entry MATCHES "^([^:]+):(.+)$")
+            if(CMAKE_MATCH_1 STREQUAL stem)
+              list(APPEND extra_args "${CMAKE_MATCH_2}")
+            endif()
+          endif()
+        endforeach()
+        set(test_name "conf_${name}_${stem}")
         add_test(NAME ${test_name}
           COMMAND ${name} -OBconf=${file_name} -OBec.term.maxgen=3 -OBec.rand.seed=1
+                  ${extra_args}
           WORKING_DIRECTORY "${bin_dir}")
         set_tests_properties(${test_name} PROPERTIES TIMEOUT 120 LABELS conf)
       endif()
     endforeach()
   endif()
+
+  # Check CONF_ARGS even without tests, so that a typo is caught in any build.
+  foreach(entry IN LISTS arg_CONF_ARGS)
+    if(NOT entry MATCHES "^([^:]+):(.+)$")
+      message(FATAL_ERROR "beagle_add_example(${name}): CONF_ARGS entry '${entry}' is not <stem>:<argument>")
+    endif()
+    set(stem "${CMAKE_MATCH_1}")
+    set(found FALSE)
+    foreach(file IN LISTS arg_DATA)
+      get_filename_component(file_name "${file}" NAME)
+      if(file_name STREQUAL "${stem}.conf")
+        set(found TRUE)
+      endif()
+    endforeach()
+    if(NOT found)
+      message(FATAL_ERROR "beagle_add_example(${name}): CONF_ARGS names '${stem}', which is not a .conf file in DATA")
+    endif()
+  endforeach()
 endfunction()

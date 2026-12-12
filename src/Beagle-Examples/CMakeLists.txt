@@ -6,9 +6,19 @@
 # tsp-hpc (need the HPC module).
 #
 # Each example gets a smoke test (example_<name>) and one per .conf file in
-# its DATA (conf_<name>_<stem>). A test that cannot run is registered, then
-# DISABLED with set_tests_properties() and a one-line cause here (it shows as
-# "Not Run (Disabled)"). None is disabled today.
+# its DATA (conf_<name>_<stem>), both run with -OBec.term.maxgen=3. A test
+# that cannot run is registered, then DISABLED with a one-line cause here, by
+# set_tests_properties(<test> PROPERTIES DISABLED TRUE) placed inside
+# if(BEAGLE_BUILD_TESTS) (the tests do not exist otherwise, and
+# set_tests_properties on a missing test stops the configure). It then shows
+# as "Not Run (Disabled)". None is disabled today.
+#
+# Exception: spambase-hillclimbing.conf and symbreg-hillclimbing.conf end only
+# on ec.term.maxevals (25000), so ec.term.maxgen has no effect and the
+# spambase run takes over a minute. Their conf tests add
+# -OBec.term.maxevals=500 (CONF_ARGS), about 40 generations and under 2 s.
+# Only those two: the other programs do not register ec.term.maxevals, and an
+# unknown key on the command line stops the program.
 
 set(_src "${CMAKE_CURRENT_SOURCE_DIR}")
 
@@ -49,11 +59,13 @@ beagle_add_example(parity-fast LIBS Beagle::STGP
 # spambase
 file(GLOB _data CONFIGURE_DEPENDS
   "${_src}/spambase/*.conf" "${_src}/spambase/spambase.data" "${_src}/spambase/ReadMe.txt")
-beagle_add_example(spambase LIBS Beagle::STGP DATA ${_data})
+beagle_add_example(spambase LIBS Beagle::STGP DATA ${_data}
+  CONF_ARGS "spambase-hillclimbing:-OBec.term.maxevals=500")
 
 # symbreg
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/symbreg/*.conf" "${_src}/symbreg/ReadMe.txt")
-beagle_add_example(symbreg LIBS Beagle::STGP DATA ${_data})
+beagle_add_example(symbreg LIBS Beagle::STGP DATA ${_data}
+  CONF_ARGS "symbreg-hillclimbing:-OBec.term.maxevals=500")
 
 # tsp
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/tsp/*.conf" "${_src}/tsp/ReadMe.txt")
