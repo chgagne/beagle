@@ -109,9 +109,9 @@ void Factory::aliasAllocator(const std::string& inTypeName, const std::string& i
  *  \throw Beagle::RunTimeException If the current name is not in the factory
  *     or if the legacy name is already in the factory.
  *
- *  Unlike aliasAllocator, the legacy name is resolved when it is looked up, and the
- *  first resolution of each legacy name in the process logs a deprecation message
- *  (level basic) naming the current name.
+ *  Unlike aliasAllocator, the legacy name is resolved when it is looked up. Its
+ *  deprecation message (level basic), naming the current name, is logged once, at
+ *  first use in the process.
  */
 void Factory::aliasLegacyAllocator(const std::string& inName, const std::string& inLegacyName)
 {

@@ -155,8 +155,10 @@ void Register::addDescription(const std::string& inTag, const Description& inDes
  *  now each have their own. Packages call this method for their own keys, in
  *  their configure method; the current key need not be registered yet.
  *  Reading a legacy key from a configuration file or the command line sets
- *  every registered current key it stands for, see resolveKey. A legacy key
- *  that is itself registered is read as is.
+ *  every registered current key it stands for, see resolveKey; its deprecation
+ *  message is logged once, at first use in the process. A legacy key that is
+ *  itself registered is read as is. C++ calls with a legacy key are not
+ *  translated, see warnLegacyKey.
  */
 void Register::aliasLegacyKey(const std::string& inTag, const std::string& inLegacyTag)
 {
@@ -350,8 +352,8 @@ void Register::markKeyRemoved(const std::string& inLegacyTag, const std::string&
  *  \return Registered keys to set: inTag itself if it is registered; the
  *     registered current keys of a legacy key; none for a removed or unknown key.
  *
- *  The first translation of each legacy key in the process logs a deprecation
- *  message that names its registered current keys; if none is registered, the
+ *  The deprecation message of a legacy key is logged once, at first use in the
+ *  process, and names its registered current keys; if none is registered, the
  *  message names all its current keys and says they are not used by this
  *  program, and the caller reports the key as unknown. A removed key logs that it was removed
  *  and why, each time. An unknown key logs nothing: the caller reports it.

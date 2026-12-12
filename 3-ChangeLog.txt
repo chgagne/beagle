@@ -57,18 +57,20 @@ Open BEAGLE Change Log
   Beagle::<Module>::<Class> with the short name <Module>-<Class> (Core and
   EC keep bare short names, such as SelectTournamentOp). Configuration files
   and programs written for 4.0.0-alpha2 and earlier use the older short
-  names (GA-*, PackageBase). These names now resolve to the current class;
-  the first use of each in a process logs, at level basic, "Name '<old>' is
-  deprecated since Open BEAGLE 4.0; use '<new>'." A concept set with an old
-  name stores the new one. The names of classes that no longer exist raise
-  an error that says they were removed in 4.0 and why, instead of an
-  "unknown" error. An operator read from a configuration file under an old
-  name takes the new name, so milestones, logs and -OBdump write the new
-  name. New Factory methods: aliasLegacyAllocator, markRemoved, setSystem
-  (called by the System constructors, so that the factory can log) and
-  getSystem; resolveTypeName, which gives the current name of a name, is
-  now public. A System being destroyed detaches itself from the factory
-  only if the factory still logs through it.
+  names (GA-*, PackageBase). These names now resolve to the current class
+  and log, at level basic, "Name '<old>' is deprecated since Open BEAGLE
+  4.0; use '<new>'." (logged once, at first use in the process). A concept
+  set with an old name stores the new one. An operator read from a
+  configuration file under an old name takes the new name, so milestones,
+  logs and -OBdump write the new name. The names of classes that no longer
+  exist raise an error that says they were removed in 4.0 and why, instead
+  of an "unknown" error. New Factory methods: aliasLegacyAllocator,
+  markRemoved, setSystem (called by the System constructors, so that the
+  factory can log) and getSystem; resolveTypeName, which gives the current
+  name of a name, is now public. Factory::getAllocator now throws a
+  RunTimeException for a removed name (it used to return NULL). A System
+  being destroyed detaches itself from the factory only if the factory
+  still logs through it.
 
 - Factory names fixed in the CMA, ES and SAES libraries
   The CMA package registered its classes as GA-* but set its concepts with
@@ -80,7 +82,10 @@ Open BEAGLE Change Log
   EC-MuCommaLambdaOp); the SAES package set the SelectionOp concept to
   EC-SelectRandomOp, which does not exist, so adding it threw. They now use
   the registered names. The SAES package now registers itself
-  (SAES-Package), like the other packages.
+  (SAES-Package), like the other packages. The CMA package
+  (PackageCMAES.cpp) checked for its component under the name
+  CMA-CMAHolder, while the component is named CMAHolder; it now checks
+  CMAHolder.
 
 - Pre-2015 register parameter keys kept as deprecated aliases
   The 2015 refactoring also renamed register keys (ga.cx1p.prob became
@@ -88,10 +93,11 @@ Open BEAGLE Change Log
   saes.*, and so on). Until now a configuration file using the old keys
   logged "unknown parameter" for each of them and the run went on with the
   defaults. An old key in a configuration file or on the command line
-  (-OB<key>=<value>) now sets its current key; the first use of each in a
-  process logs, at level basic, "Parameter '<old>' is deprecated since Open
-  BEAGLE 4.0; use '<new>'." If none of its current keys is registered in
-  the program (no operator in the evolver uses it), the message reads
+  (-OB<key>=<value>) now sets its current key and logs, at level basic,
+  "Parameter '<old>' is deprecated since Open BEAGLE 4.0; use '<new>'."
+  (logged once, at first use in the process). If none of its current keys
+  is registered in the program (no operator in the evolver uses it), the
+  message reads
   "Parameter '<old>' is deprecated since Open BEAGLE 4.0 (now '<new>', not
   used by this program)." and the key is then handled as an unknown key.
   Keys that were shared by the bit string, integer and float vector
@@ -255,7 +261,8 @@ Open BEAGLE Change Log
   * Downstream projects use find_package(OpenBEAGLE) and the Beagle::
     targets (for example Beagle::GP).
   * Pre-2015 factory names (4.0.0-alpha2 and earlier) are still accepted
-    but log a deprecation message. Replace them as follows:
+    but log a deprecation message (logged once, at first use in the
+    process). Replace them as follows:
 
       GA-AdaptOneFifthRuleFltVecOp      ES-AdaptOneFifthRuleOp
       GA-AlgoCMAES                      CMA-AlgoCMAES
@@ -332,10 +339,11 @@ Open BEAGLE Change Log
 
   * Pre-2015 register parameter keys (4.0.0-alpha2 and earlier) are still
     accepted in configuration files and on the command line, but log a
-    deprecation message. Replace them as follows. A key with several
-    current keys was shared by vector types: use the key of the vector
-    type the program uses (bitstr.* for bit strings, intvec.* for integer
-    vectors, fltvec.* for float vectors).
+    deprecation message (logged once, at first use in the process).
+    Replace them as follows. A key with several current keys was shared by
+    vector types: use the key of the vector type the program uses
+    (bitstr.* for bit strings, intvec.* for integer vectors, fltvec.* for
+    float vectors).
 
       ec.rec.nbrind           ec.recomb.nbrind
       ec.rec.prob             ec.recomb.prob
@@ -430,7 +438,8 @@ Open BEAGLE Change Log
       DoubleArray (were Double), and a single value applies to every
       component. Values written for the old types read unchanged.
 
-    The following keys were removed in 4.0 and are ignored with a message:
+    The following keys were removed in 4.0 and are ignored with a message
+    (on the command line, the program stops):
       es.cx1p.prob, es.cx2p.prob, es.cxblend.alpha, es.cxblend.prob,
       es.cxunif.distribprob, es.cxunif.prob: SA-ES vectors have no
         crossover operators; use SAES-RecombinationOp or
