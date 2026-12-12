@@ -42,6 +42,7 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler. PACC is no longer installed separately.
 
+Upgrading from the 2009-2017 build? See "Upgrading from the 2009-2017 build" in the 4.0.0 entry of [3-ChangeLog.txt](3-ChangeLog.txt).
 
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
