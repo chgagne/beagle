@@ -442,7 +442,7 @@ void GP::ModuleCompressOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 	// Apply compression operation
 	std::vector<unsigned int> lIndivIndex(ioDeme.size());
 	for(unsigned int i=0; i<lIndivIndex.size(); ++i) lIndivIndex[i] = i;
-	std::random_shuffle(lIndivIndex.begin(), lIndivIndex.end(), ioContext.getSystem().getRandomizer());
+	PACC::randomShuffle(lIndivIndex.begin(), lIndivIndex.end(), ioContext.getSystem().getRandomizer());
 	for(unsigned int i=0; i<lIndivIndex.size(); ++i) {
 		if(lEmptyModules.empty() && (lModuleVectorComponent->size()>=lMaxModuleVecSize)) break;
 		if(ioContext.getSystem().getRandomizer().rollUniform() <= lCompressPb) {

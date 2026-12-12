@@ -60,7 +60,7 @@ RandomShuffleDemeOp::RandomShuffleDemeOp(std::string inName) :
 void RandomShuffleDemeOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	std::random_shuffle(ioDeme.begin(), ioDeme.end(),
+	PACC::randomShuffle(ioDeme.begin(), ioDeme.end(),
 	                    ioContext.getSystem().getRandomizer());
 	Beagle_StackTraceEndM();
 }
