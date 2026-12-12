@@ -51,3 +51,35 @@ TEST_CASE("A message logged before the logger is initialized is buffered, not a 
 	CHECK(lBuffered < lRegistered);
 	CHECK(lRegistered < lAfter);
 }
+
+TEST_CASE("Beagle_AddToLogBufferM after the logger is initialized logs directly")
+{
+	std::ostringstream lCapture;
+	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		Beagle::System::Handle lSystem = new Beagle::System;
+		lSystem->registerComponentParams();
+		Beagle::Object::Handle lFileName = lSystem->getRegister().getEntry("lg.file.name");
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+		lSystem->initComponents();
+
+		CHECK_NOTHROW(Beagle_AddToLogBufferM(lSystem->getLogger(), Beagle::Logger::eBasic, "late"));
+		// Above the console level (2): filtered like any other message.
+		CHECK_NOTHROW(Beagle_AddToLogBufferM(lSystem->getLogger(), Beagle::Logger::eTrace, "hidden"));
+		Beagle_LogBasicM(lSystem->getLogger(), "after");
+		lSystem->getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+
+	const std::string lOut = lCapture.str();
+	const std::string::size_type lLate = lOut.find("<Log>late</Log>");
+	const std::string::size_type lAfter = lOut.find("<Log>after</Log>");
+	INFO(lOut);
+	REQUIRE(lLate != std::string::npos);
+	REQUIRE(lAfter != std::string::npos);
+	CHECK(lLate < lAfter);
+	CHECK(lOut.find("hidden") == std::string::npos);
+}

@@ -42,6 +42,8 @@ using namespace Beagle;
 
 /*!
  *  \brief Add a message in the log buffer, required to log before the logger gets initialized.
+ *
+ *  Once the logger is initialized, the message is logged directly instead.
  *  \param inMessage Message to log.
  *  \param inLevel Log level used for message.
  *  \param inFile Filename where message is created.
@@ -53,7 +55,10 @@ void Logger::addToBuffer(std::string inMessage,
                          std::string inFunction)
 {
 	Beagle_StackTraceBeginM();
-	if(isInitialized()) throw Beagle_InternalExceptionM("Cannot add to log buffer once the logger is initialized!");
+	if(isInitialized()) {
+		logMessage(inMessage, inLevel, inFile, inFunction);
+		return;
+	}
 	mBuffer.push_back(Logger::Message(inMessage,inLevel,inFile,inFunction));
 	Beagle_StackTraceEndM();
 }
