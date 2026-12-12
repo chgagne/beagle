@@ -18,3 +18,13 @@ Local modifications:
 3. PACC's own `CMakeLists.txt` and `CMakeMacros/` are not used. `pacc/CMakeLists.txt` is new and
    generates `PACC/config.hpp` from `PACC/config.hpp.in` into the build directory
    (this also avoids upstream issue #21).
+
+## doctest 2.5.3 (`doctest/`)
+
+- Source: release v2.5.3 of https://github.com/doctest/doctest (latest release on 2026-12-11).
+- `doctest/doctest.h`: https://raw.githubusercontent.com/doctest/doctest/v2.5.3/doctest/doctest.h
+  (single header), SHA-256 `cfd518a3ef90f67e1f3ba514df23fb3627437de1a2feeba78cf5062a40021421`.
+- `doctest/LICENSE.txt`: https://raw.githubusercontent.com/doctest/doctest/v2.5.3/LICENSE.txt
+  (MIT), SHA-256 `0fe0b331fa1513dcce8604ff1fa925f32d1cea17d8aeb1c2471fad40d291adc5`.
+- Downloaded once at development time; configuring the build never touches the network.
+- Status: used only by `tests/unit` (`beagle_unit_tests`). No local modifications.

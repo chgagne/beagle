@@ -158,10 +158,15 @@ if(BEAGLE_INSTALL)
 endif()
 
 # ---------------------------------------------------------------------------
-# Examples (BEAGLE_BUILD_EXAMPLES): Task 4, via add_subdirectory() here.
-# Tests (BEAGLE_BUILD_TESTS)
+# Examples (BEAGLE_BUILD_EXAMPLES) and tests (BEAGLE_BUILD_TESTS). Testing is
+# enabled first so that the examples can register their smoke tests.
 # ---------------------------------------------------------------------------
 if(BEAGLE_BUILD_TESTS)
   enable_testing()
+endif()
+if(BEAGLE_BUILD_EXAMPLES)
+  add_subdirectory(src/Beagle-Examples)
+endif()
+if(BEAGLE_BUILD_TESTS)
   add_subdirectory(tests)
 endif()

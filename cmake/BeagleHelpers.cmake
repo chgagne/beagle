@@ -52,3 +52,70 @@ function(beagle_add_library name)
   endif()
   # Headers are installed by the top-level CMakeLists.txt.
 endfunction()
+
+# beagle_add_example(<name> LIBS <targets...> [SOURCES <files...>] [DATA <files...>])
+#
+# Builds example <name> from SOURCES (default: every *.cpp in
+# ${CMAKE_CURRENT_SOURCE_DIR}/<name>/) into ${PROJECT_BINARY_DIR}/bin/<name>/,
+# links LIBS, and copies the DATA files next to it with configure_file(COPYONLY),
+# so that editing one in the source tree updates the copy at the next build.
+# With BEAGLE_INSTALL, the executable and its data files are installed to
+# ${CMAKE_INSTALL_DATADIR}/OpenBEAGLE/examples/<name>/. With BEAGLE_BUILD_TESTS,
+# registers the smoke test example_<name> (label "example"): three generations
+# with a fixed seed, run in the example's directory.
+function(beagle_add_example name)
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "LIBS;SOURCES;DATA")
+  if(arg_UNPARSED_ARGUMENTS)
+    message(FATAL_ERROR "beagle_add_example(${name}): unknown arguments ${arg_UNPARSED_ARGUMENTS}")
+  endif()
+  if(NOT arg_LIBS)
+    message(FATAL_ERROR "beagle_add_example(${name}): LIBS is required")
+  endif()
+
+  set(sources ${arg_SOURCES})
+  if(NOT sources)
+    file(GLOB sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${name}/*.cpp")
+  endif()
+
+  set(bin_dir "${PROJECT_BINARY_DIR}/bin/${name}")
+  add_executable(${name} ${sources})
+  target_link_libraries(${name} PRIVATE ${arg_LIBS})
+  set_target_properties(${name} PROPERTIES
+    CXX_EXTENSIONS OFF
+    # The generator expression stops multi-config generators from appending a
+    # per-configuration subdirectory: the data files must sit next to the program.
+    RUNTIME_OUTPUT_DIRECTORY "$<1:${bin_dir}>")
+  # Shared builds run from the build tree through CMake's default build RPATH,
+  # which lists the directories of the linked Beagle libraries.
+
+  foreach(file IN LISTS arg_DATA)
+    get_filename_component(file_name "${file}" NAME)
+    configure_file("${file}" "${bin_dir}/${file_name}" COPYONLY)
+  endforeach()
+
+  if(BEAGLE_INSTALL)
+    set(install_dir "${CMAKE_INSTALL_DATADIR}/OpenBEAGLE/examples/${name}")
+    if(BUILD_SHARED_LIBS)
+      # Find the Beagle shared libraries relative to the installed program.
+      file(RELATIVE_PATH rel_libdir
+        "${CMAKE_INSTALL_FULL_DATADIR}/OpenBEAGLE/examples/${name}"
+        "${CMAKE_INSTALL_FULL_LIBDIR}")
+      if(APPLE)
+        set_property(TARGET ${name} PROPERTY INSTALL_RPATH "@loader_path/${rel_libdir}")
+      elseif(UNIX)
+        set_property(TARGET ${name} PROPERTY INSTALL_RPATH "$ORIGIN/${rel_libdir}")
+      endif()
+    endif()
+    install(TARGETS ${name} RUNTIME DESTINATION "${install_dir}")
+    if(arg_DATA)
+      install(FILES ${arg_DATA} DESTINATION "${install_dir}")
+    endif()
+  endif()
+
+  if(BEAGLE_BUILD_TESTS)
+    add_test(NAME example_${name}
+      COMMAND ${name} -OBec.term.maxgen=3 -OBec.rand.seed=1
+      WORKING_DIRECTORY "${bin_dir}")
+    set_tests_properties(example_${name} PROPERTIES TIMEOUT 60 LABELS example)
+  endif()
+endfunction()
