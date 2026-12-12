@@ -305,8 +305,7 @@ inline std::string int2str(long inInteger)
  */
 inline long str2int(const std::string& inString)
 {
-	std::string lStr(inString);
-	std::istringstream lStringIS(lStr);
+	std::istringstream lStringIS(inString);
 	long lInteger;
 	lStringIS >> lInteger;
 	return lInteger;

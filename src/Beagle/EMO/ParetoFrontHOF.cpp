@@ -197,7 +197,7 @@ bool EMO::ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
 		}
 		if(lIsIdentical == false) {
 			const Factory& lFactory = ioContext.getSystem().getFactory();
-			std::string lIndividualType = inIndividual.getType();
+			const std::string& lIndividualType = inIndividual.getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			if(lIndividualAlloc == NULL) {

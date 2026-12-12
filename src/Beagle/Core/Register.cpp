@@ -695,7 +695,6 @@ void Register::showHelp(std::ostream& outStream) const
 		if(lIter->second.mType.empty() == false) {
 			unsigned int lCountSize = lIter->first.size()+2;
 			Beagle_AssertM(lCountSize <= 46);
-			std::string lTmpStr1(46-lCountSize, ' ');
 			outStream << std::string(46-lCountSize, ' ');
 			outStream << "<" << lIter->second.mType << "> (def: ";
 			outStream << lIter->second.mDefaultValue << ")";

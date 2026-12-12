@@ -1,0 +1,26 @@
+---
+# One-off curated pass (Phase 3, Task 8). Not a CI gate.
+# Run: run-clang-tidy -p <build with CMAKE_EXPORT_COMPILE_COMMANDS=ON> 'src/Beagle/'
+# Everything is off except the groups below.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  performance-unnecessary-copy-initialization,
+  performance-for-range-copy,
+  performance-move-const-arg,
+  performance-inefficient-string-concatenation,
+  cert-err58-cpp,
+  cert-oop54-cpp,
+  -bugprone-signed-bitwise,
+  -bugprone-macro-parentheses,
+  -bugprone-derived-method-shadowing-base-method,
+  -bugprone-switch-missing-default-case
+# easily-swappable-parameters: every (int, int) signature in a 2010-era public API; not actionable.
+# narrowing-conversions: size_t/int/double mixes across the whole library; mostly intentional, rewrite would be mechanical.
+# signed-bitwise: GP bitwise primitives and the vendored SuperFastHash use signed operands on purpose; changing the hash changes seeded runs.
+# macro-parentheses: the Logger macros take stream expressions (a << b); parenthesizing breaks them.
+# derived-method-shadowing-base-method: deliberate covariant overloads (getIndividual, operator[], ...) in the public API.
+# switch-missing-default-case: hundreds of hits from one macro and one hash switch; harmless.
+HeaderFilterRegex: 'src/Beagle/'
