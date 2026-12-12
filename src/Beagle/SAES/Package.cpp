@@ -106,6 +106,17 @@ void SAES::Package::configure(System& ioSystem)
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
 
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("saes.init.strategy", "es.init.strategy");
+	lRegister.aliasLegacyKey("saes.init.vectorsize", "es.init.vectorsize");
+	lRegister.aliasLegacyKey("saes.mut.minstrategy", "es.mut.minstrategy");
+	lRegister.aliasLegacyKey("saes.mut.prob", "es.mut.prob");
+	lRegister.aliasLegacyKey("saes.recomb.nbind", "es.rec.nbrind");
+	lRegister.aliasLegacyKey("saes.recomb.prob", "es.rec.prob");
+	lRegister.aliasLegacyKey("saes.value.max", "es.value.max");
+	lRegister.aliasLegacyKey("saes.value.min", "es.value.min");
+
 	Beagle_StackTraceEndM();
 }
 

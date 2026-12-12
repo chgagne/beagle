@@ -259,7 +259,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("ga.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
+		                ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -276,7 +276,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("ga.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+		                ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -305,12 +305,12 @@ void CMA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
 
 	const unsigned int lDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
 	UInt::Handle lFloatVectorSize;
-	if(ioContext.getSystem().getRegister().isRegistered("ga.init.vectorsize")) {
-		lFloatVectorSize = castHandleT<UInt>(ioContext.getSystem().getRegister()["ga.init.vectorsize"]);
+	if(ioContext.getSystem().getRegister().isRegistered("fltvec.init.vectorsize")) {
+		lFloatVectorSize = castHandleT<UInt>(ioContext.getSystem().getRegister()["fltvec.init.vectorsize"]);
 	} else {
 		std::ostringstream lOSS;
 		lOSS << "GA::MuWCommaLambdaCMAFltVecOp must be used in fixed-lenght float vector ";
-		lOSS << "individuals. Parameter 'ga.init.vectorsize' is not in register, ";
+		lOSS << "individuals. Parameter 'fltvec.init.vectorsize' is not in register, ";
 		lOSS << "while it is needed to set initial size of the different CMA-ES matrices ";
 		lOSS << "and vectors.";
 		throw ValidationException(lOSS.str());

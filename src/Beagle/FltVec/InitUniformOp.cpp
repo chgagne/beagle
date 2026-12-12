@@ -72,7 +72,7 @@ void FltVec::InitUniformOp::registerParams(System& ioSystem)
 		    "Float vector size of initialized individuals."
 		);
 		mFloatVectorSize = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("fltvec.initunif.vectorsize", mFloatVectorSize, lDescription));
+		                       ioSystem.getRegister().insertEntry("fltvec.init.vectorsize", mFloatVectorSize, lDescription));
 	}
 	{
 		std::ostringstream lOSS;

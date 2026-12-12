@@ -7,7 +7,8 @@ add_executable(beagle_unit_tests
   test_xml.cpp
   test_matrix.cpp
   test_logger.cpp
-  test_factory.cpp)
+  test_factory.cpp
+  test_register.cpp)
 target_include_directories(beagle_unit_tests PRIVATE
   "${PROJECT_SOURCE_DIR}/third_party/doctest")
 target_compile_definitions(beagle_unit_tests PRIVATE

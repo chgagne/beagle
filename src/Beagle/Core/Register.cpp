@@ -42,6 +42,8 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <mutex>
+#include <set>
 #include <stdexcept>
 
 #ifdef BEAGLE_HAVE_LIBZ
@@ -49,6 +51,37 @@
 #endif // BEAGLE_HAVE_LIBZ
 
 using namespace Beagle;
+
+
+namespace {
+
+/*!
+ *  \brief Tell whether a legacy key is translated for the first time in this process.
+ *  \param inLegacyTag Legacy key being translated.
+ *  \return True the first time a given key is passed, false afterwards.
+ */
+bool firstLegacyKeyResolution(const std::string& inLegacyTag)
+{
+	static std::mutex lMutex;
+	static std::set<std::string> lSeen;
+	std::lock_guard<std::mutex> lLock(lMutex);
+	return lSeen.insert(inLegacyTag).second;
+}
+
+/*!
+ *  \brief Quote and join keys: 'a', 'a' or 'b', 'a', 'b' or 'c'.
+ */
+std::string joinKeys(const std::vector<std::string>& inKeys)
+{
+	std::string lJoined;
+	for(unsigned int i = 0; i < inKeys.size(); ++i) {
+		if(i > 0) lJoined += (i + 1 == inKeys.size()) ? " or " : ", ";
+		lJoined += "'" + inKeys[i] + "'";
+	}
+	return lJoined;
+}
+
+}
 
 
 /*!
@@ -106,6 +139,29 @@ void Register::addDescription(const std::string& inTag, const Description& inDes
 	}
 	mDescriptions[inTag] = inDescription;
 
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Make a legacy (pre-2015) key stand for a current key.
+ *  \param inTag Current key.
+ *  \param inLegacyTag Legacy key, as used before Open BEAGLE 4.0.
+ *
+ *  A legacy key may stand for several current keys: before 2015, some keys
+ *  were shared by the bit string, integer and float vector operators, which
+ *  now each have their own. Packages call this method for their own keys, in
+ *  their configure method; the current key need not be registered yet.
+ *  Reading a legacy key from a configuration file or the command line sets
+ *  every registered current key it stands for, see resolveKey. A legacy key
+ *  that is itself registered is read as is.
+ */
+void Register::aliasLegacyKey(const std::string& inTag, const std::string& inLegacyTag)
+{
+	Beagle_StackTraceBeginM();
+	mRemovedKeys.erase(inLegacyTag);
+	std::vector<std::string>& lTags = mLegacyKeys[inLegacyTag];
+	if(std::find(lTags.begin(), lTags.end(), inTag) == lTags.end()) lTags.push_back(inTag);
 	Beagle_StackTraceEndM();
 }
 
@@ -266,6 +322,72 @@ bool Register::isRegistered(const std::string& inTag) const
 
 
 /*!
+ *  \brief Mark a legacy key as removed, with no current equivalent.
+ *  \param inLegacyTag Legacy key, as used before Open BEAGLE 4.0.
+ *  \param inReason One-line reason of the removal, given in the message logged
+ *     when the key is read (see resolveKey). A registered key is not affected.
+ */
+void Register::markKeyRemoved(const std::string& inLegacyTag, const std::string& inReason)
+{
+	Beagle_StackTraceBeginM();
+	mLegacyKeys.erase(inLegacyTag);
+	mRemovedKeys[inLegacyTag] = inReason;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Translate a key read from a configuration file or the command line.
+ *  \param inTag Key read.
+ *  \param ioSystem System whose logger receives the messages.
+ *  \return Registered keys to set: inTag itself if it is registered; the
+ *     registered current keys of a legacy key; none for a removed or unknown key.
+ *
+ *  The first translation of each legacy key in the process logs a deprecation
+ *  message that names its current keys. A removed key logs that it was removed
+ *  and why, each time. An unknown key logs nothing: the caller reports it.
+ */
+std::vector<std::string> Register::resolveKey(const std::string& inTag, System& ioSystem) const
+{
+	Beagle_StackTraceBeginM();
+	std::vector<std::string> lTags;
+	if(mParameters.find(inTag) != mParameters.end()) {
+		lTags.push_back(inTag);
+		return lTags;
+	}
+	std::map< std::string,std::vector<std::string> >::const_iterator lIterLegacy = mLegacyKeys.find(inTag);
+	if(lIterLegacy != mLegacyKeys.end()) {
+		for(unsigned int i = 0; i < lIterLegacy->second.size(); ++i) {
+			if(mParameters.find(lIterLegacy->second[i]) != mParameters.end()) {
+				lTags.push_back(lIterLegacy->second[i]);
+			}
+		}
+		if(firstLegacyKeyResolution(inTag)) {
+			Beagle_AddToLogBufferM(
+			    ioSystem.getLogger(),
+			    Logger::eBasic,
+			    std::string("Parameter '")+inTag+
+			    std::string("' is deprecated since Open BEAGLE 4.0; use ")+
+			    joinKeys(lTags.empty() ? lIterLegacy->second : lTags)+std::string(".")
+			);
+		}
+		return lTags;
+	}
+	std::map<std::string,std::string>::const_iterator lIterRemoved = mRemovedKeys.find(inTag);
+	if(lIterRemoved != mRemovedKeys.end()) {
+		Beagle_AddToLogBufferM(
+		    ioSystem.getLogger(),
+		    Logger::eBasic,
+		    std::string("Parameter '")+inTag+
+		    std::string("' was removed in Open BEAGLE 4.0: ")+lIterRemoved->second
+		);
+	}
+	return lTags;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Modify the smart pointer of an entry in the register.
  *  \param inTag Tag of the entry.
  *  \param inNewEntry New entry that will replace to old one.
@@ -333,6 +455,15 @@ void Register::read(PACC::XML::ConstIterator inNode)
 				throw Beagle_IOExceptionNodeM(*lChild, "missing key attribute for this entry!");
 			if(mParameters.find(lEntryKey) != mParameters.end()) {
 				mParameters[lEntryKey]->read(lChild->getFirstChild());
+				continue;
+			}
+			// Legacy key: set its registered current keys, with no message (no logger here)
+			std::map< std::string,std::vector<std::string> >::const_iterator lIterLegacy =
+			    mLegacyKeys.find(lEntryKey);
+			if(lIterLegacy == mLegacyKeys.end()) continue;
+			for(unsigned int i = 0; i < lIterLegacy->second.size(); ++i) {
+				Map::iterator lIterParam = mParameters.find(lIterLegacy->second[i]);
+				if(lIterParam != mParameters.end()) lIterParam->second->read(lChild->getFirstChild());
 			}
 		}
 	}
@@ -409,21 +540,27 @@ void Register::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 			std::string lEntryKey = lChild->getAttribute("key");
 			if(lEntryKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "no key given for actual entry!");
-			if(mParameters.find(lEntryKey) == mParameters.end()) {
-				Beagle_AddToLogBufferM(
-				    ioSystem.getLogger(),
-				    Beagle::Logger::eBasic,
-				    std::string("WARNING: unknown parameter '")+lEntryKey+"'; not registered!"
-				);
+			const std::vector<std::string> lTags = resolveKey(lEntryKey, ioSystem);
+			if(lTags.empty()) {
+				// A removed key was reported by resolveKey
+				if(mRemovedKeys.find(lEntryKey) == mRemovedKeys.end()) {
+					Beagle_AddToLogBufferM(
+					    ioSystem.getLogger(),
+					    Beagle::Logger::eBasic,
+					    std::string("WARNING: unknown parameter '")+lEntryKey+"'; not registered!"
+					);
+				}
 				continue;
 			}
-			mParameters[lEntryKey]->read(lChild->getFirstChild());
-			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
-			    Beagle::Logger::eTrace,
-			    std::string("Register entry '")+lEntryKey+std::string("' is now ")+
-			    mParameters[lEntryKey]->serialize()
-			);
+			for(unsigned int i = 0; i < lTags.size(); ++i) {
+				mParameters[lTags[i]]->read(lChild->getFirstChild());
+				Beagle_AddToLogBufferM(
+				    ioSystem.getLogger(),
+				    Beagle::Logger::eTrace,
+				    std::string("Register entry '")+lTags[i]+std::string("' is now ")+
+				    mParameters[lTags[i]]->serialize()
+				);
+			}
 		}
 	}
 

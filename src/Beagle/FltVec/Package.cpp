@@ -115,6 +115,27 @@ void FltVec::Package::configure(System& ioSystem)
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
 
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("fltvec.cx1p.prob", "ga.cx1p.prob");
+	lRegister.aliasLegacyKey("fltvec.cx2p.prob", "ga.cx2p.prob");
+	lRegister.aliasLegacyKey("fltvec.cxblend.alpha", "ga.cxblend.alpha");
+	lRegister.aliasLegacyKey("fltvec.cxblend.prob", "ga.cxblend.prob");
+	lRegister.aliasLegacyKey("fltvec.cxsbx.nu", "ga.cxsbx.nu");
+	lRegister.aliasLegacyKey("fltvec.cxsbx.prob", "ga.cxsbx.prob");
+	lRegister.aliasLegacyKey("fltvec.cxunif.distribprob", "ga.cxunif.distribprob");
+	lRegister.aliasLegacyKey("fltvec.cxunif.prob", "ga.cxunif.prob");
+	lRegister.aliasLegacyKey("fltvec.float.inc", "ga.float.inc");
+	lRegister.aliasLegacyKey("fltvec.float.maxvalue", "ga.float.maxvalue");
+	lRegister.aliasLegacyKey("fltvec.float.minvalue", "ga.float.minvalue");
+	lRegister.aliasLegacyKey("fltvec.initunif.maxvalue", "ga.init.maxvalue");
+	lRegister.aliasLegacyKey("fltvec.initunif.minvalue", "ga.init.minvalue");
+	lRegister.aliasLegacyKey("fltvec.init.vectorsize", "ga.init.vectorsize");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.floatpb", "ga.mutgauss.floatpb");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.indpb", "ga.mutgauss.indpb");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.mu", "ga.mutgauss.mu");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.sigma", "ga.mutgauss.sigma");
+
 	Beagle_StackTraceEndM();
 }
 

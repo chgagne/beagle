@@ -132,8 +132,8 @@ void Logger::logCurrentTime(unsigned int inLevel)
  *   - lg.file.level
  *   - lg.file.name
  *   - lg.show.level
- *   - lg.show.type
- *   - lg.show.class
+ *   - lg.show.file
+ *   - lg.show.function
  *   - lg.show.time
  */
 void Logger::registerParams(System& ioSystem)

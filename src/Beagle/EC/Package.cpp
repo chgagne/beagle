@@ -151,6 +151,11 @@ void Beagle::EC::Package::configure(System& ioSystem)
 	lFactory.setConcept("TerminationOp", "TermMaxGenOp");
 	lFactory.setConcept("Algorithm", "AlgoSequential");
 
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("ec.recomb.nbrind", "ec.rec.nbrind");
+	lRegister.aliasLegacyKey("ec.recomb.prob", "ec.rec.prob");
+
 	Beagle_StackTraceEndM();
 }
 

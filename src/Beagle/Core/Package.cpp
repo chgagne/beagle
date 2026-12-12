@@ -177,6 +177,23 @@ void Package::configure(System& ioSystem)
 	lFactory.markRemoved("GA-CrossoverTwoPointsESVecOp", lNoESVecCrossover);
 	lFactory.markRemoved("GA-CrossoverUniformESVecOp", lNoESVecCrossover);
 
+	// Register keys removed in Open BEAGLE 4.0, whatever the packages loaded
+	Register& lRegister = ioSystem.getRegister();
+	const std::string lNoLogType =
+	    "log messages no longer carry a type or a class; "
+	    "use 'lg.show.file' or 'lg.show.function' to show where they come from.";
+	lRegister.markKeyRemoved("lg.show.class", lNoLogType);
+	lRegister.markKeyRemoved("lg.show.type", lNoLogType);
+	const std::string lNoESVecCrossoverKey =
+	    "SA-ES vectors have no crossover operators; "
+	    "use SAES-RecombinationOp or SAES-RecombinationWeightedOp ('saes.recomb.prob').";
+	lRegister.markKeyRemoved("es.cx1p.prob", lNoESVecCrossoverKey);
+	lRegister.markKeyRemoved("es.cx2p.prob", lNoESVecCrossoverKey);
+	lRegister.markKeyRemoved("es.cxblend.alpha", lNoESVecCrossoverKey);
+	lRegister.markKeyRemoved("es.cxblend.prob", lNoESVecCrossoverKey);
+	lRegister.markKeyRemoved("es.cxunif.distribprob", lNoESVecCrossoverKey);
+	lRegister.markKeyRemoved("es.cxunif.prob", lNoESVecCrossoverKey);
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("Vivarium", "Vivarium");
 	lFactory.setConcept("Deme", "Deme");

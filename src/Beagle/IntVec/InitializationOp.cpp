@@ -110,7 +110,7 @@ void IntVec::InitializationOp::registerParams(System& ioSystem)
 		    "Integer vector size of initialized individuals."
 		);
 		mIntVectorSize = castHandleT<UInt>(
-		                     ioSystem.getRegister().insertEntry("ga.init.vectorsize", mIntVectorSize, lDescription));
+		                     ioSystem.getRegister().insertEntry("intvec.init.vectorsize", mIntVectorSize, lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -127,7 +127,7 @@ void IntVec::InitializationOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMaxInitValue = castHandleT<IntArray>(
-		                    ioSystem.getRegister().insertEntry("ga.init.maxvalue", new IntArray(1,INT_MAX), lDescription));
+		                    ioSystem.getRegister().insertEntry("intvec.init.maxvalue", new IntArray(1,INT_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -144,7 +144,7 @@ void IntVec::InitializationOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMinInitValue = castHandleT<IntArray>(
-		                    ioSystem.getRegister().insertEntry("ga.init.minvalue", new IntArray(1,INT_MIN), lDescription));
+		                    ioSystem.getRegister().insertEntry("intvec.init.minvalue", new IntArray(1,INT_MIN), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }

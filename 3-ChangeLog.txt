@@ -54,6 +54,56 @@ Open BEAGLE Change Log
   the registered names. The SAES package now registers itself
   (SAES-Package), like the other packages.
 
+- Pre-2015 register parameter keys kept as deprecated aliases
+  The 2015 refactoring also renamed register keys (ga.cx1p.prob became
+  bitstr.cx1p.prob, ga.mutgauss.* became fltvec.mutgauss.*, es.* became
+  saes.*, and so on). Until now a configuration file using the old keys
+  logged "unknown parameter" for each of them and the run went on with the
+  defaults. An old key in a configuration file or on the command line
+  (-OB<key>=<value>) now sets its current key; the first use of each in a
+  process logs, at level basic, "Parameter '<old>' is deprecated since Open
+  BEAGLE 4.0; use '<new>'." Keys that were shared by the bit string,
+  integer and float vector operators (ga.cx1p.prob, ga.init.vectorsize,
+  ...) set the current key of every such operator present. An old key
+  with no 4.0 equivalent logs "Parameter '<old>' was removed in Open BEAGLE
+  4.0: <reason>." and is ignored in a configuration file; on the command
+  line it stops the program with that message, as an unknown key does. New
+  Register methods: aliasLegacyKey, markKeyRemoved, resolveKey,
+  getLegacyKeys, getRemovedKeys.
+
+- Register keys made consistent in the FltVec, IntVec, ES, SAES and CMA
+  libraries
+  Some operators registered or read keys that the rest of their library
+  had renamed, so a value set in a configuration file or by a package did
+  not reach them:
+  * FltVec::InitUniformOp and FltVec::InitGaussianOp registered the float
+    vector size as fltvec.initunif.vectorsize and
+    fltvec.initgauss.vectorsize, while FltVec::Package, the CMA package,
+    FltVec::MutationGaussianQROp and the CMA operators used
+    fltvec.init.vectorsize or ga.init.vectorsize. All now use
+    fltvec.init.vectorsize, so the vector size given to the package is used
+    (it was 0, which crashed maxfctfloat).
+  * FltVec::CrossoverBlendOp and the CMA operators used ga.float.inc,
+    ga.float.maxvalue and ga.float.minvalue, while the other FltVec
+    operators used fltvec.float.*. All now use fltvec.float.*; the blend
+    crossover alpha is now fltvec.cxblend.alpha.
+  * FltVec::InitGaussianOp registered its lower bound as
+    fltvec.initunif.minvalue, the key of the uniform initialization, with
+    another default. It is now fltvec.initgauss.minvalue.
+  * IntVec::InitializationOp registered ga.init.vectorsize,
+    ga.init.minvalue and ga.init.maxvalue, while IntVec::Package and
+    IntVec::InitIndicesOp use intvec.init.vectorsize. They are now
+    intvec.init.vectorsize, intvec.init.minvalue and intvec.init.maxvalue.
+    IntVec::MutationUniformOp's ga.int.minvalue and ga.int.maxvalue are now
+    intvec.int.minvalue and intvec.int.maxvalue.
+  * ES::RecombinationWeightedOp used es.rec.prob and ES.rec.nbrind, unlike
+    ES::RecombinationOp; both now use es.recomb.prob and es.recomb.nbind.
+  * SAES::MutationQROp read es.init.vectorsize instead of
+    saes.init.vectorsize.
+  * SAES::InitializationOp::registerParams called itself instead of the
+    EC::InitializationOp version, an endless recursion that crashed any
+    program using it.
+
 - History and HistoryID registered in the factory again
   The 2015 refactoring dropped them from the core package, so the History
   and HistoryID names did not resolve, although both classes are in use.
@@ -99,8 +149,8 @@ Open BEAGLE Change Log
     invalid; the 2017 build silently fell back to NONE.
   * Downstream projects use find_package(OpenBEAGLE) and the Beagle::
     targets (for example Beagle::GP).
-  * Pre-2015 factory names (4.0.0-alpha2 and earlier) still work but log a
-    deprecation message. Replace them as follows:
+  * Pre-2015 factory names (4.0.0-alpha2 and earlier) are still accepted
+    but log a deprecation message. Replace them as follows:
 
       GA-AdaptOneFifthRuleFltVecOp      ES-AdaptOneFifthRuleOp
       GA-AlgoCMAES                      CMA-AlgoCMAES
@@ -174,6 +224,102 @@ Open BEAGLE Change Log
         vectors have no crossover operators; use SAES-RecombinationOp or
         SAES-RecombinationWeightedOp.
       HPC-* and SwitchTypeOp: the HPC module is not part of 4.0.
+
+  * Pre-2015 register parameter keys (4.0.0-alpha2 and earlier) are still
+    accepted in configuration files and on the command line, but log a
+    deprecation message. Replace them as follows. A key with several
+    current keys was shared by vector types: use the key of the vector
+    type the program uses (bitstr.* for bit strings, intvec.* for integer
+    vectors, fltvec.* for float vectors).
+
+      ec.rec.nbrind           ec.recomb.nbrind
+      ec.rec.prob             ec.recomb.prob
+      es.init.strategy        saes.init.strategy
+      es.init.vectorsize      saes.init.vectorsize
+      es.mut.minstrategy      saes.mut.minstrategy
+      es.mut.prob             saes.mut.prob
+      es.rec.nbrind           saes.recomb.nbind
+      es.rec.prob             saes.recomb.prob
+      es.value.max            saes.value.max
+      es.value.min            saes.value.min
+      ga.adapt.alpha          es.adapt.alpha
+      ga.adapt.count          es.adapt.count
+      ga.adapt.period         es.adapt.period
+      ga.adapt.success        es.adapt.success
+      ga.cx1p.prob            bitstr.cx1p.prob,
+                              fltvec.cx1p.prob,
+                              intvec.cx1p.prob
+      ga.cx2p.prob            bitstr.cx2p.prob,
+                              fltvec.cx2p.prob,
+                              intvec.cx2p.prob
+      ga.cxblend.alpha        fltvec.cxblend.alpha
+      ga.cxblend.prob         fltvec.cxblend.prob
+      ga.cxc.prob             intvec.cxc.prob
+      ga.cxind.prob           intvec.cxind.prob
+      ga.cxna.prob            intvec.cxna.prob
+      ga.cxnwo.prob           intvec.cxnwo.prob
+      ga.cxo.prob             intvec.cxo.prob
+      ga.cxpm.prob            intvec.cxpm.prob
+      ga.cxsbx.nu             fltvec.cxsbx.nu
+      ga.cxsbx.prob           fltvec.cxsbx.prob
+      ga.cxunif.distribprob   bitstr.cxunif.distribprob,
+                              fltvec.cxunif.distribprob,
+                              intvec.cxunif.distribprob
+      ga.cxunif.prob          bitstr.cxunif.prob,
+                              fltvec.cxunif.prob,
+                              intvec.cxunif.prob
+      ga.cxupm.distribprob    intvec.cxupm.distribprob
+      ga.cxupm.prob           intvec.cxupm.prob
+      ga.float.inc            fltvec.float.inc
+      ga.float.maxvalue       fltvec.float.maxvalue
+      ga.float.minvalue       fltvec.float.minvalue
+      ga.init.bitpb           bitstr.init.bitpb
+      ga.init.maxvalue        fltvec.initunif.maxvalue,
+                              intvec.init.maxvalue
+      ga.init.minvalue        fltvec.initunif.minvalue,
+                              intvec.init.minvalue
+      ga.init.numberbits      bitstr.init.numberbits
+      ga.init.vectorsize      fltvec.init.vectorsize,
+                              intvec.init.vectorsize
+      ga.int.maxvalue         intvec.int.maxvalue
+      ga.int.minvalue         intvec.int.minvalue
+      ga.mutflip.bitpb        bitstr.mutflip.bitpb
+      ga.mutflip.indpb        bitstr.mutflip.indpb
+      ga.mutgauss.floatpb     fltvec.mutgauss.floatpb
+      ga.mutgauss.indpb       fltvec.mutgauss.indpb
+      ga.mutgauss.mu          fltvec.mutgauss.mu
+      ga.mutgauss.sigma       fltvec.mutgauss.sigma
+      ga.mutmov.indpb         intvec.mutmov.indpb
+      ga.mutrev.indpb         intvec.mutrev.indpb
+      ga.mutshf.indpb         intvec.mutshf.indpb
+      ga.mutshuf.indpb        intvec.mutshuf.indpb
+      ga.mutshuf.intpb        intvec.mutshuf.intpb
+      ga.mutunif.indpb        intvec.mutunif.indpb
+      ga.mutunif.intpb        intvec.mutunif.intpb
+      ga.rec.nbrind           es.recomb.nbind
+      ga.rec.prob             es.recomb.prob
+
+    Notes on this table:
+    * es.* keys of the SA-ES operators are now saes.*; es.* is kept for
+      the (1+1)-ES one-fifth rule (es.adapt.*) and the float vector
+      recombination (es.recomb.*) of the ES library.
+    * ga.init.minvalue and ga.init.maxvalue set the bounds of the uniform
+      float initialization (FltVec-InitUniformOp). The CMA-ES
+      initialization (CMA-InitCMAFltVecOp) is now Gaussian
+      (fltvec.initgauss.*), so these keys do not apply to it.
+    * intvec.mutshuf.intpb and intvec.mutunif.intpb are now Double (were
+      Float); saes.init.strategy and saes.mut.minstrategy are now
+      DoubleArray (were Double), and a single value applies to every
+      component. Values written for the old types read unchanged.
+
+    The following keys were removed in 4.0 and are ignored with a message:
+      es.cx1p.prob, es.cx2p.prob, es.cxblend.alpha, es.cxblend.prob,
+      es.cxunif.distribprob, es.cxunif.prob: SA-ES vectors have no
+        crossover operators; use SAES-RecombinationOp or
+        SAES-RecombinationWeightedOp ('saes.recomb.prob').
+      lg.show.class, lg.show.type: log messages no longer carry a type or
+        a class; use 'lg.show.file' or 'lg.show.function' to show where
+        they come from.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

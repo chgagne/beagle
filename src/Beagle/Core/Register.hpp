@@ -39,6 +39,7 @@
 #define Beagle_Core_Register_hpp
 
 #include <map>
+#include <vector>
 #include <string>
 
 #include "Beagle/config.hpp"
@@ -97,17 +98,36 @@ public:
 	{ }
 
 	void               addEntry(const std::string& inTag, Object::Handle inEntry, const Description& inDescription);
+	void               aliasLegacyKey(const std::string& inTag, const std::string& inLegacyTag);
 	Object::Handle     deleteEntry(const std::string& inTag);
 	const Description& getDescription(const std::string& inTag) const;
 	Object::Handle     insertEntry(const std::string& inTag, Object::Handle inEntry, const Description& inDescription);
 	bool               isRegistered(const std::string& inTag) const;
+	void               markKeyRemoved(const std::string& inLegacyTag, const std::string& inReason);
 	Object::Handle     modifyEntry(const std::string& inTag, Object::Handle inNewEntry);
 	Description        modifyDescription(const std::string& inTag, const Description& inNewDescription);
 	virtual void       read(PACC::XML::ConstIterator inIter);
 	virtual void       readFromFile(const std::string& inFileName, System& ioSystem);
 	virtual void       readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	std::vector<std::string> resolveKey(const std::string& inTag, System& ioSystem) const;
 	void               setEntryDefaultValue(const std::string& inTag, Object::Handle inValue, const std::string& inValueStr);
 	virtual void       write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+	/*!
+	 *  \brief Get the legacy (pre-2015) keys and the current keys they stand for.
+	 *  \return Map of legacy key to current keys, see aliasLegacyKey.
+	 */
+	inline const std::map< std::string,std::vector<std::string> >& getLegacyKeys() const {
+		return mLegacyKeys;
+	}
+
+	/*!
+	 *  \brief Get the legacy keys that were removed, with the reason of removal.
+	 *  \return Map of removed key to reason, see markKeyRemoved.
+	 */
+	inline const std::map<std::string,std::string>& getRemovedKeys() const {
+		return mRemovedKeys;
+	}
 
 	/*!
 	 *  \brief Get an entry of the register.
@@ -180,6 +200,8 @@ protected:
 	DefaultValuesMap mDefaultValues;  //!< Map of parameters default values.
 	DescriptionMap   mDescriptions;   //!< Parameters descriptions.
 	OperatorVector   mOperatorUsed;   //!< Operator used.
+	std::map< std::string,std::vector<std::string> > mLegacyKeys; //!< Legacy key to current keys.
+	std::map<std::string,std::string> mRemovedKeys;               //!< Removed key to reason of removal.
 
 	friend class System;
 	friend class Evolver;

@@ -99,7 +99,7 @@ void FltVec::MutationGaussianQROp::init(System& ioSystem)
 			std::ostringstream lOSS;
 			lOSS << "Could not post-initialize operator '" << getName() << "'. Looking for ";
 			lOSS << "setting up the QuasiRandom component with a dimensionality equal to ";
-			lOSS << "initial vector size parameter ('ga.init.vectorsize'), but this parameter ";
+			lOSS << "initial vector size parameter ('fltvec.init.vectorsize'), but this parameter ";
 			lOSS << "is not present in the register.";
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}

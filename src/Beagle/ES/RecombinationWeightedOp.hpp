@@ -69,8 +69,8 @@ public:
 	typedef ContainerT<RecombinationWeightedOp,EC::RecombinationOp::Bag>
 	Bag;
 
-	explicit RecombinationWeightedOp(std::string inRecombPbName="es.rec.prob",
-	                                 std::string inNumberRecombName="ES.rec.nbrind",
+	explicit RecombinationWeightedOp(std::string inRecombPbName="es.recomb.prob",
+	                                 std::string inNumberRecombName="es.recomb.nbind",
 	                                 std::string inName="ES-RecombinationWeightedOp");
 	virtual ~RecombinationWeightedOp()
 	{ }

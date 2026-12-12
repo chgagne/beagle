@@ -141,6 +141,33 @@ void IntVec::Package::configure(System& ioSystem)
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
 
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("intvec.cx1p.prob", "ga.cx1p.prob");
+	lRegister.aliasLegacyKey("intvec.cx2p.prob", "ga.cx2p.prob");
+	lRegister.aliasLegacyKey("intvec.cxc.prob", "ga.cxc.prob");
+	lRegister.aliasLegacyKey("intvec.cxind.prob", "ga.cxind.prob");
+	lRegister.aliasLegacyKey("intvec.cxna.prob", "ga.cxna.prob");
+	lRegister.aliasLegacyKey("intvec.cxnwo.prob", "ga.cxnwo.prob");
+	lRegister.aliasLegacyKey("intvec.cxo.prob", "ga.cxo.prob");
+	lRegister.aliasLegacyKey("intvec.cxpm.prob", "ga.cxpm.prob");
+	lRegister.aliasLegacyKey("intvec.cxunif.distribprob", "ga.cxunif.distribprob");
+	lRegister.aliasLegacyKey("intvec.cxunif.prob", "ga.cxunif.prob");
+	lRegister.aliasLegacyKey("intvec.cxupm.distribprob", "ga.cxupm.distribprob");
+	lRegister.aliasLegacyKey("intvec.cxupm.prob", "ga.cxupm.prob");
+	lRegister.aliasLegacyKey("intvec.init.maxvalue", "ga.init.maxvalue");
+	lRegister.aliasLegacyKey("intvec.init.minvalue", "ga.init.minvalue");
+	lRegister.aliasLegacyKey("intvec.init.vectorsize", "ga.init.vectorsize");
+	lRegister.aliasLegacyKey("intvec.int.maxvalue", "ga.int.maxvalue");
+	lRegister.aliasLegacyKey("intvec.int.minvalue", "ga.int.minvalue");
+	lRegister.aliasLegacyKey("intvec.mutmov.indpb", "ga.mutmov.indpb");
+	lRegister.aliasLegacyKey("intvec.mutrev.indpb", "ga.mutrev.indpb");
+	lRegister.aliasLegacyKey("intvec.mutshf.indpb", "ga.mutshf.indpb");
+	lRegister.aliasLegacyKey("intvec.mutshuf.indpb", "ga.mutshuf.indpb");
+	lRegister.aliasLegacyKey("intvec.mutshuf.intpb", "ga.mutshuf.intpb");
+	lRegister.aliasLegacyKey("intvec.mutunif.indpb", "ga.mutunif.indpb");
+	lRegister.aliasLegacyKey("intvec.mutunif.intpb", "ga.mutunif.intpb");
+
 	Beagle_StackTraceEndM();
 }
 

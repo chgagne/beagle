@@ -63,7 +63,7 @@ SAES::InitializationOp::InitializationOp(unsigned int inVectorSize,
 void SAES::InitializationOp::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	InitializationOp::registerParams(ioSystem);
+	EC::InitializationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
 		    "Initial SA-ES vectors size",

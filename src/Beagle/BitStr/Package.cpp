@@ -97,6 +97,17 @@ void BitStr::Package::configure(System& ioSystem)
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
 
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("bitstr.cx1p.prob", "ga.cx1p.prob");
+	lRegister.aliasLegacyKey("bitstr.cx2p.prob", "ga.cx2p.prob");
+	lRegister.aliasLegacyKey("bitstr.cxunif.distribprob", "ga.cxunif.distribprob");
+	lRegister.aliasLegacyKey("bitstr.cxunif.prob", "ga.cxunif.prob");
+	lRegister.aliasLegacyKey("bitstr.init.bitpb", "ga.init.bitpb");
+	lRegister.aliasLegacyKey("bitstr.init.numberbits", "ga.init.numberbits");
+	lRegister.aliasLegacyKey("bitstr.mutflip.bitpb", "ga.mutflip.bitpb");
+	lRegister.aliasLegacyKey("bitstr.mutflip.indpb", "ga.mutflip.indpb");
+
 	Beagle_StackTraceEndM();
 }
 

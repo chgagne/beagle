@@ -73,7 +73,7 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 		    "Float vector size of initialized individuals."
 		);
 		mFloatVectorSize = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("fltvec.initgauss.vectorsize", mFloatVectorSize, lDescription));
+		                       ioSystem.getRegister().insertEntry("fltvec.init.vectorsize", mFloatVectorSize, lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -107,7 +107,7 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMinInitValue = castHandleT<DoubleArray>(
-		                    ioSystem.getRegister().insertEntry("fltvec.initunif.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+		                    ioSystem.getRegister().insertEntry("fltvec.initgauss.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;

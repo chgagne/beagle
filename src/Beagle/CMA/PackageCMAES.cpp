@@ -98,7 +98,7 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 	}
 
 	// Set default initialization size
-	ioSystem.getRegister().setEntryDefaultValue("ga.init.vectorsize",
+	ioSystem.getRegister().setEntryDefaultValue("fltvec.init.vectorsize",
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
 

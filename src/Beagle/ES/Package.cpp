@@ -86,6 +86,15 @@ void ES::Package::configure(System& ioSystem)
 		ioSystem.addComponent(new QuasiRandom);
 	}
 
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("es.adapt.alpha", "ga.adapt.alpha");
+	lRegister.aliasLegacyKey("es.adapt.count", "ga.adapt.count");
+	lRegister.aliasLegacyKey("es.adapt.period", "ga.adapt.period");
+	lRegister.aliasLegacyKey("es.adapt.success", "ga.adapt.success");
+	lRegister.aliasLegacyKey("es.recomb.nbind", "ga.rec.nbrind");
+	lRegister.aliasLegacyKey("es.recomb.prob", "ga.rec.prob");
+
 	Beagle_StackTraceEndM();
 }
 
