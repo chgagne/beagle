@@ -95,7 +95,7 @@ void CMA::TermCMAOp::registerParams(System& ioSystem)
  *  \param ioContext Actual evolution context.
  *  \return True if the ending criterion is reached, false if not.
  */
-bool CMA::TermCMAOp::terminate(const Deme& ioDeme, Context& ioContext)
+bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 

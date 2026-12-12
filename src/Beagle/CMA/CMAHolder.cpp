@@ -52,7 +52,7 @@ CMA::CMAHolder::CMAHolder() :
  *  \param inIter Iterator to read CMA holder from.
  *  \param ioSystem Evolutionary system.
  */
-void CMA::CMAHolder::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void CMA::CMAHolder::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="CMAHolder"))
