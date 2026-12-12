@@ -11,7 +11,6 @@ jobs:
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
@@ -20,25 +19,18 @@ jobs:
             os: ubuntu-latest
             cc: gcc
             cxx: g++
-            experimental: false
             slow: true
           - name: ubuntu clang
             os: ubuntu-latest
             cc: clang
             cxx: clang++
-            experimental: false
           - name: ubuntu gcc shared libs
             os: ubuntu-latest
             cc: gcc
             cxx: g++
-            experimental: false
             extra: -DBUILD_SHARED_LIBS=ON
           - name: macos AppleClang
             os: macos-latest
-            experimental: false
-          - name: windows MSVC
-            os: windows-latest
-            experimental: true
     steps:
       - uses: actions/checkout@v4
 

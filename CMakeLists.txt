@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.16...3.31)
 
 project(OpenBEAGLE VERSION 4.0.0 LANGUAGES CXX)
 
+if(WIN32 AND NOT CYGWIN)
+  message(FATAL_ERROR "Open BEAGLE 4 does not support native Windows builds. On Windows, build it in WSL (Windows Subsystem for Linux).")
+endif()
+
 # Top-level detection (PROJECT_IS_TOP_LEVEL is CMake 3.21+).
 if(DEFINED PROJECT_IS_TOP_LEVEL)
   set(BEAGLE_IS_TOP_LEVEL ${PROJECT_IS_TOP_LEVEL})

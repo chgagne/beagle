@@ -32,9 +32,7 @@ function(beagle_add_library name)
     CXX_EXTENSIONS OFF
     EXPORT_NAME ${name}
     VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}
-    # The sources carry no dllexport annotations.
-    WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    SOVERSION ${PROJECT_VERSION_MAJOR})
 
   if(BEAGLE_INSTALL)
     # All Beagle libraries sit in the same directory: find sibling shared

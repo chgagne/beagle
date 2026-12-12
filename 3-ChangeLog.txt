@@ -15,7 +15,11 @@ Open BEAGLE Change Log
   a downstream project as a subproject and against the installed package.
 
 - Continuous integration
-  GitHub Actions builds and tests on Linux, macOS and Windows.
+  GitHub Actions builds and tests on Linux and macOS.
+
+- Native Windows (MSVC) builds no longer supported
+  On Windows, build Open BEAGLE in WSL (Windows Subsystem for Linux).
+  Configuring natively on Windows stops with an error.
 
 - std::random_shuffle replaced
   std::random_shuffle, removed in C++17, is replaced for portability. The
@@ -26,11 +30,12 @@ Open BEAGLE Change Log
 
 - Issue #6 fixed
 
-- Issue #21: the CMake problem it reports is gone, because PACC is now
-  built by the project's own CMake. Confirmation on Windows (Visual Studio)
-  is pending the first CI run.
+- Issue #21 (building PACC with Visual Studio) resolved as unsupported:
+  native Windows builds are no longer supported. On supported platforms,
+  PACC is built by the project's own CMake.
 
 - Upgrading from the 2009-2017 build
+  * Native Windows (MSVC) builds are no longer supported: use WSL.
   * LIBRARY_TYPE=shared is now BUILD_SHARED_LIBS=ON.
   * HPC and Island are no longer built, even when MPI is found. Master and
     Coev are not built either. Their headers are not installed.

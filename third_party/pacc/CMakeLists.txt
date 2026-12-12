@@ -14,15 +14,10 @@ if(BEAGLE_USE_ZLIB)
   endif()
 endif()
 
-if(WIN32)
-  set(PACC_USE_WINDOWS 1)
-  set(PACC_THREADS_WIN32 1)
-  set(PACC_SOCKET_WIN32 1)
-else()
-  set(PACC_USE_UNIX 1)
-  set(PACC_THREADS_POSIX 1)
-  set(PACC_SOCKET_UNIX 1)
-endif()
+# Native Windows is not supported (the top-level CMakeLists.txt stops it).
+set(PACC_USE_UNIX 1)
+set(PACC_THREADS_POSIX 1)
+set(PACC_SOCKET_UNIX 1)
 if(BEAGLE_PACC_ZLIB)
   set(PACC_ZLIB 1)
 endif()
@@ -51,12 +46,9 @@ set_target_properties(beagle_pacc PROPERTIES
   POSITION_INDEPENDENT_CODE ON)
 # Upstream PACC defined PACC_NDEBUG in every non-Debug build type, compiling its
 # asserts out. A per-configuration generator expression (not config.hpp) keeps
-# this correct for multi-config generators such as Visual Studio.
+# this correct for multi-config generators such as Xcode and Ninja Multi-Config.
 target_compile_definitions(beagle_pacc PUBLIC $<$<NOT:$<CONFIG:Debug>>:PACC_NDEBUG>)
 target_link_libraries(beagle_pacc PUBLIC Threads::Threads)
-if(WIN32)
-  target_link_libraries(beagle_pacc PUBLIC ws2_32)
-endif()
 if(BEAGLE_PACC_ZLIB)
   target_link_libraries(beagle_pacc PUBLIC ZLIB::ZLIB)
 endif()
