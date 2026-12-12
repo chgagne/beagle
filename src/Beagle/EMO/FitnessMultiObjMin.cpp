@@ -62,7 +62,7 @@ EMO::FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<double>& inFitness
  *  \param inOriginal Fitness to copy.
  *  \param ioSystem Evolutionary system to use for making the copy.
  */
-void EMO::FitnessMultiObjMin::copy(const Member& inOriginal, System& ioSystem)
+void EMO::FitnessMultiObjMin::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObjMin& lOriginal = castObjectT<const FitnessMultiObjMin&>(inOriginal);
