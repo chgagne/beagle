@@ -43,7 +43,7 @@ jobs:
 
       - name: Build
         shell: bash
-        run: cmake --build "build dir" --config Release --parallel
+        run: cmake --build "build dir" --config Release --parallel 4
 
       - name: Test
         shell: bash
@@ -78,7 +78,7 @@ jobs:
         run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build "build dir" --parallel
+        run: cmake --build "build dir" --parallel 4
 
       - name: Test
         run: cd "build dir" && ctest --output-on-failure -LE slow
