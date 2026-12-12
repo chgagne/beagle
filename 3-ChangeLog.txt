@@ -105,6 +105,10 @@ Open BEAGLE Change Log
   * SAES::InitializationOp::registerParams called itself instead of the
     EC::InitializationOp version, an endless recursion that crashed any
     program using it.
+  * The CMA package and operators registered their keys as ga.cmaes.*,
+    while their factory names are CMA-*. The keys are now cma.mulambdaratio,
+    cma.mutpb, cma.sigma, cma.tolcond and cma.tolval, and the ga.cmaes.*
+    keys are legacy aliases (see the key table below).
 
 - History and HistoryID registered in the factory again
   The 2015 refactoring dropped them from the core package, so the History
@@ -267,6 +271,11 @@ Open BEAGLE Change Log
       ga.adapt.count          es.adapt.count
       ga.adapt.period         es.adapt.period
       ga.adapt.success        es.adapt.success
+      ga.cmaes.mulambdaratio  cma.mulambdaratio
+      ga.cmaes.mutpb          cma.mutpb
+      ga.cmaes.sigma          cma.sigma
+      ga.cmaes.tolcond        cma.tolcond
+      ga.cmaes.tolval         cma.tolval
       ga.cx1p.prob            bitstr.cx1p.prob,
                               fltvec.cx1p.prob,
                               intvec.cx1p.prob

@@ -242,7 +242,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
 		    "Initial CMA-ES sigma value moduling the mutation step size."
 		);
 		mSigma = castHandleT<Double>(
-		             ioSystem.getRegister().insertEntry("ga.cmaes.sigma", new Double(0.5), lDescription));
+		             ioSystem.getRegister().insertEntry("cma.sigma", new Double(0.5), lDescription));
 	}
 	{
 		std::ostringstream lOSS;

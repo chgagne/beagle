@@ -87,7 +87,7 @@ public:
 	typedef ContainerT<MuWCommaLambdaCMAFltVecOp,EC::MuCommaLambdaOp::Bag>
 	Bag;
 
-	explicit MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName="ga.cmaes.mulambdaratio",
+	explicit MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName="cma.mulambdaratio",
 	                                   std::string inName="CMA-MuWCommaLambdaCMAFltVecOp");
 	virtual ~MuWCommaLambdaCMAFltVecOp()
 	{ }

@@ -83,7 +83,7 @@ public:
 	typedef ContainerT<MutationQRCMAFltVecOp,MutationCMAFltVecOp::Bag>
 	Bag;
 
-	explicit MutationQRCMAFltVecOp(std::string inMutationPbName="ga.cmaes.mutpb",
+	explicit MutationQRCMAFltVecOp(std::string inMutationPbName="cma.mutpb",
 	                               std::string inName="CMA-MutationQRCMAFltVecOp");
 	virtual ~MutationQRCMAFltVecOp()
 	{ }

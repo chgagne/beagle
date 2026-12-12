@@ -23,6 +23,11 @@ ga.adapt.alpha	es.adapt.alpha
 ga.adapt.count	es.adapt.count
 ga.adapt.period	es.adapt.period
 ga.adapt.success	es.adapt.success
+ga.cmaes.mulambdaratio	cma.mulambdaratio
+ga.cmaes.mutpb	cma.mutpb
+ga.cmaes.sigma	cma.sigma
+ga.cmaes.tolcond	cma.tolcond
+ga.cmaes.tolval	cma.tolval
 ga.cx1p.prob	bitstr.cx1p.prob
 ga.cx1p.prob	fltvec.cx1p.prob
 ga.cx1p.prob	intvec.cx1p.prob

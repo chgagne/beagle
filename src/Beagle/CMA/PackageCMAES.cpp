@@ -108,9 +108,17 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 	ioSystem.getRegister().setEntryDefaultValue("ec.pop.size",
 	        new UIntArray(1,lMu),
 	        uint2str(lMu));
-	ioSystem.getRegister().setEntryDefaultValue("ga.cmaes.mulambdaratio",
+	ioSystem.getRegister().setEntryDefaultValue("cma.mulambdaratio",
 	        new Float(2.f),
 	        "2.0");
+
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("cma.mulambdaratio", "ga.cmaes.mulambdaratio");
+	lRegister.aliasLegacyKey("cma.mutpb", "ga.cmaes.mutpb");
+	lRegister.aliasLegacyKey("cma.sigma", "ga.cmaes.sigma");
+	lRegister.aliasLegacyKey("cma.tolcond", "ga.cmaes.tolcond");
+	lRegister.aliasLegacyKey("cma.tolval", "ga.cmaes.tolval");
 
 	Beagle_StackTraceEndM();
 }
