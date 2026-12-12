@@ -36,6 +36,19 @@ Open BEAGLE Change Log
   brings Object::getName into scope (using-declaration), so that the const
   overload is no longer hidden. No change of behaviour.
 
+- LoggerXML buffers direct calls made before init
+  LoggerXML::logMessage and logObject, called before the logger is
+  initialized, used to throw an InternalException. They now add the message
+  to the log buffer, as the Beagle_Log*M macros do, and it is emitted in
+  order by init (an object is buffered in serialized form).
+
+- Copies of Factory and Register drop the System back pointer
+  Factory and Register now have a copy constructor and an assignment
+  operator that copy everything except the non-owning System pointer: a copy
+  has none (it behaves as a factory or register never attached to a system),
+  and an assignment keeps the target's own pointer. Before, a copy kept
+  pointing to the original System, possibly after its destruction.
+
 - Native Windows builds no longer supported
   This covers MSVC, MinGW, MSYS2 and clang-cl. On Windows, build Open BEAGLE
   in WSL (Windows Subsystem for Linux). Configuring natively on Windows

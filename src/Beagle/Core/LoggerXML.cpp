@@ -140,10 +140,9 @@ void LoggerXML::logMessage(const std::string& inMessage,
 	Beagle_StackTraceBeginM();
 
 	if(isInitialized() == false) {
-		std::ostringstream lOSS;
-		lOSS << "Logger is not initialized, therefore logging is impossible. Logging before the initialization phase ";
-		lOSS << "should be done through the log buffer, for instance by using macro Beagle_AddToLogBufferM.";
-		throw Beagle_InternalExceptionM(lOSS.str());
+		// Same path as the Beagle_Log*M macros: buffered, emitted in order by Logger::init.
+		addToBuffer(inMessage, inLevel, inFile, inFunction);
+		return;
 	}
 
 	// log to console
@@ -191,10 +190,9 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 	Beagle_StackTraceBeginM();
 
 	if(isInitialized() == false) {
-		std::ostringstream lOSS;
-		lOSS << "Logger is not initialized, therefore logging is impossible. Logging before the initialization phase ";
-		lOSS << "should be done through the log buffer, for instance by using macro Beagle_AddToLogBufferM.";
-		throw Beagle_InternalExceptionM(lOSS.str());
+		// Same path as the Beagle_Log*M macros: buffered (serialized), emitted in order by Logger::init.
+		addToBuffer(inObject.serialize(), inLevel, inFile, inFunction);
+		return;
 	}
 
 	// Log to console

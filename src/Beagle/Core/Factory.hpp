@@ -100,6 +100,8 @@ public:
 	Bag;
 
 	Factory();
+	Factory(const Factory& inOriginal);
+	Factory& operator=(const Factory& inRightHand);
 	virtual ~Factory()
 	{ }
 
@@ -205,7 +207,7 @@ protected:
 	ConceptMap   mConceptMap;    //!< Type-concept associations.
 	std::map<std::string,std::string> mLegacyNames;  //!< Legacy name to current name.
 	std::map<std::string,std::string> mRemovedNames; //!< Removed name to reason of removal.
-	System*      mSystem;        //!< System whose logger is used (not owned), may be NULL.
+	System*      mSystem;        //!< System whose logger is used. Non-owning (a handle would make a System/Factory ownership cycle), may be NULL; NULL in copies, and assignment keeps the target's.
 
 };
 

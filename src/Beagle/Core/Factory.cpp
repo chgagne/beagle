@@ -72,6 +72,40 @@ Factory::Factory() :
 
 
 /*!
+ *  \brief Copy a factory. The copy is not attached to any system.
+ *  \param inOriginal Factory to copy.
+ *
+ *  The system back pointer is not copied: the copy would otherwise log through,
+ *  and outlive, a system it knows nothing about.
+ */
+Factory::Factory(const Factory& inOriginal) :
+	Component(inOriginal),
+	mAllocatorMap(inOriginal.mAllocatorMap),
+	mConceptMap(inOriginal.mConceptMap),
+	mLegacyNames(inOriginal.mLegacyNames),
+	mRemovedNames(inOriginal.mRemovedNames),
+	mSystem(NULL)
+{ }
+
+
+/*!
+ *  \brief Assign a factory. The system back pointer of this factory is kept.
+ *  \param inRightHand Factory to copy from.
+ */
+Factory& Factory::operator=(const Factory& inRightHand)
+{
+	if(this != &inRightHand) {
+		Component::operator=(inRightHand);
+		mAllocatorMap = inRightHand.mAllocatorMap;
+		mConceptMap = inRightHand.mConceptMap;
+		mLegacyNames = inRightHand.mLegacyNames;
+		mRemovedNames = inRightHand.mRemovedNames;
+	}
+	return *this;
+}
+
+
+/*!
  *  \brief Alias a type name to an already existing one in object factory.
  *  \param inTypeName Original name of type.
  *  \param inAlias Alias name of that type.

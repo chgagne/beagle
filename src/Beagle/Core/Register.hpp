@@ -94,6 +94,8 @@ public:
 	typedef ContainerT<Register,Component::Bag> Bag;
 
 	Register(void);
+	Register(const Register& inOriginal);
+	Register& operator=(const Register& inRightHand);
 	virtual ~Register()
 	{ }
 
@@ -220,7 +222,7 @@ protected:
 	OperatorVector   mOperatorUsed;   //!< Operator used.
 	std::map< std::string,std::vector<std::string> > mLegacyKeys; //!< Legacy key to current keys.
 	std::map<std::string,std::string> mRemovedKeys;               //!< Removed key to reason of removal.
-	System*          mSystem;         //!< System whose logger is used (not owned), may be NULL.
+	System*          mSystem;         //!< System whose logger is used. Non-owning (a handle would make a System/Register ownership cycle), may be NULL; NULL in copies, and assignment keeps the target's.
 
 	void warnLegacyKey(const std::string& inTag, const std::string& inMethod) const;
 
