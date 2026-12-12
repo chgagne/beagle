@@ -37,52 +37,41 @@
 #ifndef BEAGLE_CONFIG_HPP
 #define BEAGLE_CONFIG_HPP
 
-#define BEAGLE_VERSION "@BEAGLE_VERSION@"
+#define BEAGLE_VERSION "@BEAGLE_VERSION_STRING@"
 #define BEAGLE_PACKAGE "@BEAGLE_PACKAGE@"
 
 #cmakedefine BEAGLE_FULL_DEBUG
-#cmakedefine BEAGLE_NDEBUG
+/* BEAGLE_NDEBUG is a compile definition of Beagle::Core (non-Debug configurations). */
 
-#cmakedefine BEAGLE_BORLAND_FLOAT
-
+/* Platform checks. */
 #cmakedefine BEAGLE_HAVE_DEV_URANDOM
 #cmakedefine BEAGLE_HAVE_INTTYPES_H
 #cmakedefine BEAGLE_HAVE_LIBZ
-#cmakedefine BEAGLE_HAVE_MPI
-#cmakedefine BEAGLE_HAVE_STDINT_H
-#cmakedefine BEAGLE_HAVE_STDLIB_H
 #cmakedefine BEAGLE_HAVE_UNISTD_H
+/* Unused by the sources; the 2017 build never set them either (PACC owns threading). */
+#cmakedefine BEAGLE_HAVE_PTHREAD
+#cmakedefine BEAGLE_HAVE_WIN32_THREAD
 
-#cmakedefine BEAGLE_HAVE_BOOL
-#cmakedefine BEAGLE_HAVE_LONG_LONG
-
-#cmakedefine BEAGLE_HAVE_CONST_CAST
-#cmakedefine BEAGLE_HAVE_DYNAMIC_CAST
-#cmakedefine BEAGLE_HAVE_ISFINITE
-#cmakedefine BEAGLE_HAVE_NUMERIC_LIMITS
-#cmakedefine BEAGLE_HAVE_REINTERPRET_CAST
-#cmakedefine BEAGLE_HAVE_RTTI
-#cmakedefine BEAGLE_HAVE_SSTREAM
-#cmakedefine BEAGLE_HAVE_STATIC_CAST
-
+/* OpenMP (BEAGLE_USE_OPENMP). */
 #cmakedefine BEAGLE_HAVE_OPENMP
 #cmakedefine BEAGLE_USE_OMP_NR
 #cmakedefine BEAGLE_USE_OMP_R
 
-#cmakedefine BEAGLE_HAVE_PTHREAD
-#cmakedefine BEAGLE_HAVE_WIN32_THREAD
-
-#cmakedefine BEAGLE_HAVE_GNUCXX_HASHMAP
-#cmakedefine BEAGLE_HAVE_GNUCXX_HASHSET
-#cmakedefine BEAGLE_HAVE_STDEXT_HASHMAP
-#cmakedefine BEAGLE_HAVE_STDEXT_HASHSET
-#cmakedefine BEAGLE_HAVE_STD_HASHMAP
-#cmakedefine BEAGLE_HAVE_STD_HASHSET
-
-#cmakedefine BEAGLE_HAVE_UNORDERED_MAP
-#cmakedefine BEAGLE_HAVE_UNORDERED_SET
-#cmakedefine BEAGLE_HAVE_STDTR1_UNORDEREDMAP
-#cmakedefine BEAGLE_HAVE_STDTR1_UNORDEREDSET
+/* Former C++98 feature probes: always true for a C++17 compiler. */
+#define BEAGLE_HAVE_BOOL
+#define BEAGLE_HAVE_CONST_CAST
+#define BEAGLE_HAVE_DYNAMIC_CAST
+#define BEAGLE_HAVE_STATIC_CAST
+#define BEAGLE_HAVE_REINTERPRET_CAST
+#define BEAGLE_HAVE_RTTI
+#define BEAGLE_HAVE_SSTREAM
+#define BEAGLE_HAVE_NUMERIC_LIMITS
+#define BEAGLE_HAVE_LONG_LONG
+#define BEAGLE_HAVE_ISFINITE
+#define BEAGLE_HAVE_UNORDERED_MAP
+#define BEAGLE_HAVE_UNORDERED_SET
+#define BEAGLE_HAVE_STDINT_H
+#define BEAGLE_HAVE_STDLIB_H
 
 
 #endif // BEAGLE_CONFIG_HPP
