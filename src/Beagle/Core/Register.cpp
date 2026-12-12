@@ -116,7 +116,9 @@ Register::Description::Description(const std::string& inBrief,
 /*!
  *  \brief Construct register class instance.
  */
-Register::Register() : Component("Register")
+Register::Register() :
+	Component("Register"),
+	mSystem(NULL)
 { }
 
 
@@ -280,6 +282,10 @@ char* Register::eraseArg(int inN, int& ioArgc, char**& ioArgv) const
  *  \return Reference to the registered parameter (use this reference instead of the inEntry
  *          parameter).
  *  \throw RunTimeException If the entry is already in the register.
+ *
+ *  The tag is used as given: legacy keys are translated only when read from a
+ *  configuration file or the command line. Registering a legacy key logs a
+ *  warning that names its current keys, see warnLegacyKey.
  */
 Object::Handle Register::insertEntry(const std::string& inTag, Object::Handle inEntry,
                                      const Register::Description& inDescription)
@@ -289,6 +295,7 @@ Object::Handle Register::insertEntry(const std::string& inTag, Object::Handle in
 	Map::const_iterator lIterObj = mParameters.find(inTag);
 	// Parameter not registered yet.
 	if(lIterObj == mParameters.end()) {
+		warnLegacyKey(inTag, "insertEntry");
 		mDescriptions[inTag] = inDescription;
 		DefaultValuesMap::const_iterator lIterDefVal = mDefaultValues.find(inTag);
 		if(lIterDefVal == mDefaultValues.end()) {
@@ -579,6 +586,11 @@ void Register::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
  *  \param inTag Tag of the entry to which the default value is set.
  *  \param inValue Default value itself.
  *  \param inValueStr String representation of the default value.
+ *
+ *  The tag is used as given: legacy keys are translated only when read from a
+ *  configuration file or the command line. A legacy tag logs a warning that
+ *  names its current keys, see warnLegacyKey, and the default value applies to
+ *  the legacy key only.
  */
 void Register::setEntryDefaultValue(const std::string& inTag,
                                     Object::Handle inValue,
@@ -596,8 +608,36 @@ void Register::setEntryDefaultValue(const std::string& inTag,
 		lOSS << "parameter is registered.";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
+	warnLegacyKey(inTag, "setEntryDefaultValue");
 	mDefaultValues[inTag] = std::make_pair(inValue, inValueStr);
 
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Warn that a C++ call used a legacy key, which it does not translate.
+ *  \param inTag Key given to the call.
+ *  \param inMethod Name of the Register method called.
+ *
+ *  Logs a warning naming the current keys of inTag if inTag is a legacy key
+ *  declared with aliasLegacyKey, through the logger of the system set with
+ *  setSystem (none if no system is set). Logged at each call: each one is a
+ *  place in the code to port.
+ */
+void Register::warnLegacyKey(const std::string& inTag, const std::string& inMethod) const
+{
+	Beagle_StackTraceBeginM();
+	if(mSystem == NULL) return;
+	std::map< std::string,std::vector<std::string> >::const_iterator lIterLegacy = mLegacyKeys.find(inTag);
+	if(lIterLegacy == mLegacyKeys.end()) return;
+	Beagle_AddToLogBufferM(
+	    mSystem->getLogger(),
+	    Logger::eBasic,
+	    std::string("WARNING: '")+inTag+std::string("' is a legacy key; Register::")+inMethod+
+	    std::string(" does not translate it. Use ")+joinKeys(lIterLegacy->second)+
+	    std::string(" in C++ code.")
+	);
 	Beagle_StackTraceEndM();
 }
 

@@ -69,8 +69,10 @@ System::System(void) :
 	mRegister(new Register)
 {
 	Beagle_StackTraceBeginM();
-	// The factory logs deprecated names through the system's logger
+	// The factory and the register log deprecated names and keys through the
+	// system's logger
 	mFactory->setSystem(this);
+	mRegister->setSystem(this);
 	// Install basic components
 	addComponent(mLogger);
 	addComponent(mFactory);
@@ -110,8 +112,10 @@ System::System(Factory::Handle    inFactory,
 	mRegister(inRegister)
 {
 	Beagle_StackTraceBeginM();
-	// The factory logs deprecated names through the system's logger
+	// The factory and the register log deprecated names and keys through the
+	// system's logger
 	mFactory->setSystem(this);
+	mRegister->setSystem(this);
 	// Install basic components
 	addComponent(mLogger);
 	addComponent(mFactory);

@@ -426,3 +426,59 @@ TEST_CASE("A shared legacy bound sets the integer and the real key")
 	CHECK(lRegister["intvec.init.minvalue"]->serialize() == "-2,75");
 	CHECK(lRegister["intvec.init.maxvalue"]->serialize() == "3,5");
 }
+
+namespace {
+
+// Run inCall with console logging and return what was logged.
+template <class Call>
+std::string captureLog(Beagle::System& ioSystem, Call inCall)
+{
+	std::ostringstream lCapture;
+	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		inCall();
+		ioSystem.getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+	return lCapture.str();
+}
+
+}
+
+TEST_CASE("A legacy key in a C++ default value logs a warning and is not translated")
+{
+	// Legacy keys are translated only when read from a configuration file or
+	// the command line. A C++ call with a legacy key sets nothing the program
+	// uses: it says so and names the current keys.
+	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+	initSystemConsoleOnly(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	const std::string lOut = captureLog(*lSystem, [&]() {
+		lRegister.setEntryDefaultValue("ga.init.vectorsize", new Beagle::UInt(5), "5");
+	});
+	INFO(lOut);
+	CHECK(countOccurrences(lOut, "WARNING: 'ga.init.vectorsize' is a legacy key; "
+	                             "Register::setEntryDefaultValue does not translate it. "
+	                             "Use 'intvec.init.vectorsize' or 'fltvec.init.vectorsize' in C++ code.") == 1);
+	CHECK(lRegister.isRegistered("intvec.init.vectorsize") == false);
+	CHECK(lRegister.isRegistered("fltvec.init.vectorsize") == false);
+}
+
+TEST_CASE("A legacy key in a C++ insertEntry logs a warning and is not translated")
+{
+	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
+	initSystemConsoleOnly(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	const std::string lOut = captureLog(*lSystem, [&]() {
+		lRegister.insertEntry("ga.cmaes.sigma", new Beagle::Double(2.0), Beagle::Register::Description());
+	});
+	INFO(lOut);
+	CHECK(countOccurrences(lOut, "WARNING: 'ga.cmaes.sigma' is a legacy key; "
+	                             "Register::insertEntry does not translate it. "
+	                             "Use 'cma.sigma' in C++ code.") == 1);
+	CHECK(lRegister.isRegistered("ga.cmaes.sigma") == true);
+	CHECK(lRegister.isRegistered("cma.sigma") == false);
+}

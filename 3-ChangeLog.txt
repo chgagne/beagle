@@ -96,9 +96,14 @@ Open BEAGLE Change Log
   every such operator present. An old key with no 4.0 equivalent logs
   "Parameter '<old>' was removed in Open BEAGLE 4.0: <reason>." and is
   ignored in a configuration file; on the command line it stops the
-  program with that message, as an unknown key does. New Register methods:
+  program with that message, as an unknown key does. Keys passed to the
+  Register from C++ code are not translated; Register::insertEntry and
+  Register::setEntryDefaultValue log, at level basic, "WARNING: '<old>' is
+  a legacy key; Register::<method> does not translate it. Use '<new>' in
+  C++ code." for a declared legacy key. New Register methods:
   aliasLegacyKey, markKeyRemoved, resolveKey, getLegacyKeys,
-  getRemovedKeys.
+  getRemovedKeys, setSystem (called by the System constructors, so that
+  the register can log) and getSystem.
 
 - Register keys made consistent in the FltVec, IntVec, ES, SAES and CMA
   libraries
@@ -430,6 +435,29 @@ Open BEAGLE Change Log
       lg.show.class, lg.show.type: log messages no longer carry a type or
         a class; use 'lg.show.file' or 'lg.show.function' to show where
         they come from.
+
+  * Legacy register keys are translated only when read from a
+    configuration file or an -OB option. C++ code that passes a key to the
+    Register (operator[], getEntry, isRegistered, insertEntry,
+    setEntryDefaultValue) must use the current key from the table above;
+    an old key there names a separate entry that no operator reads.
+    insertEntry and setEntryDefaultValue log a warning that names the
+    current keys, if the package that declares the old key was added
+    before the call. This also concerns keys renamed within 4.0 (see
+    "Register keys made consistent" above), for example
+    ga.init.vectorsize, now fltvec.init.vectorsize or
+    intvec.init.vectorsize, and the ga.cmaes.* keys, now cma.*.
+  * C++ programs written for 4.0.0-alpha2 need porting: the 2015
+    refactoring moved the classes into one namespace per module. A short
+    name <Module>-<Class> in the factory name table above is the class
+    Beagle::<Module>::<Class>, declared by the header Beagle/<Module>.hpp.
+    Bare short names are Core classes (Beagle::<Class>, Beagle/Core.hpp)
+    or EC classes (Beagle::EC::<Class>, Beagle/EC.hpp). For example,
+    Beagle::GA::PackageBitString (GA-PackageBitString) is now
+    Beagle::BitStr::Package (BitStr-Package) in Beagle/BitStr.hpp,
+    Beagle::GA::ESVector (GA-ESVector) is now Beagle::SAES::PairVector
+    (SAES-PairVector) in Beagle/SAES.hpp, and Beagle::FitnessSimple is now
+    Beagle::EC::FitnessSimple (FitnessSimple) in Beagle/EC.hpp.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

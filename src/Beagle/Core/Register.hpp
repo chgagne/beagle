@@ -114,6 +114,24 @@ public:
 	virtual void       write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
+	 *  \brief Get the system whose logger receives the register's warnings.
+	 *  \return System set with setSystem, NULL if none.
+	 */
+	inline System* getSystem() const {
+		return mSystem;
+	}
+
+	/*!
+	 *  \brief Set the system whose logger receives the register's warnings.
+	 *  \param inSystem System owning this register, NULL to detach it.
+	 *
+	 *  Called by the System constructors; the register does not own the system.
+	 */
+	inline void setSystem(System* inSystem) {
+		mSystem = inSystem;
+	}
+
+	/*!
 	 *  \brief Get the legacy (pre-2015) keys and the current keys they stand for.
 	 *  \return Map of legacy key to current keys, see aliasLegacyKey.
 	 */
@@ -202,6 +220,9 @@ protected:
 	OperatorVector   mOperatorUsed;   //!< Operator used.
 	std::map< std::string,std::vector<std::string> > mLegacyKeys; //!< Legacy key to current keys.
 	std::map<std::string,std::string> mRemovedKeys;               //!< Removed key to reason of removal.
+	System*          mSystem;         //!< System whose logger is used (not owned), may be NULL.
+
+	void warnLegacyKey(const std::string& inTag, const std::string& inMethod) const;
 
 	friend class System;
 	friend class Evolver;
