@@ -1,9 +1,8 @@
 # Temporary internal copy of PACC 1.4.1 (see ../README.md). Phases 2-6 remove it
 # piece by piece. PACC's own build system is not used.
 #
-# This file only defines the target. The target is installed into the
-# OpenBEAGLETargets export set by the top-level CMakeLists.txt (Task 3);
-# there are deliberately no install() rules here.
+# Defines the target and, when BEAGLE_INSTALL is set, installs it into the
+# OpenBEAGLETargets export set (installed as Beagle::pacc).
 
 find_package(Threads REQUIRED)
 find_package(ZLIB QUIET)
@@ -36,10 +35,12 @@ add_library(Beagle::pacc ALIAS beagle_pacc)
 
 target_include_directories(beagle_pacc PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
-  "$<BUILD_INTERFACE:${BEAGLE_PACC_GEN_DIR}>")
+  "$<BUILD_INTERFACE:${BEAGLE_PACC_GEN_DIR}>"
+  "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
 target_compile_features(beagle_pacc PUBLIC cxx_std_17)
 set_target_properties(beagle_pacc PROPERTIES
   CXX_EXTENSIONS OFF
+  EXPORT_NAME pacc
   POSITION_INDEPENDENT_CODE ON)
 # Upstream PACC defined PACC_NDEBUG in every non-Debug build type, compiling its
 # asserts out. A per-configuration generator expression (not config.hpp) keeps
@@ -51,4 +52,16 @@ if(WIN32)
 endif()
 if(ZLIB_FOUND)
   target_link_libraries(beagle_pacc PUBLIC ZLIB::ZLIB)
+endif()
+
+if(BEAGLE_INSTALL)
+  install(TARGETS beagle_pacc
+    EXPORT OpenBEAGLETargets
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+  # config.hpp.in is not matched by "*.hpp"; the generated config.hpp is.
+  install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/PACC"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    FILES_MATCHING PATTERN "*.hpp")
+  install(FILES "${BEAGLE_PACC_GEN_DIR}/PACC/config.hpp"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/PACC")
 endif()

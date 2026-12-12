@@ -27,8 +27,11 @@ set(BEAGLE_OMP_MODE "DYNAMIC" CACHE STRING
 set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS STATIC DYNAMIC)
 option(BEAGLE_USE_ZLIB "Use zlib for compressed milestones and registers, if found" ON)
 option(BEAGLE_FULL_DEBUG "Enable Open BEAGLE full debug checks" OFF)
+option(BEAGLE_INSTALL "Generate install and export rules" ${BEAGLE_IS_TOP_LEVEL})
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 include(BeagleHelpers)
 include(CheckIncludeFileCXX)
 
@@ -108,7 +111,57 @@ beagle_add_library(STGP   DEPENDS Beagle::GP)
 beagle_add_library(LinGP  DEPENDS Beagle::EC)
 
 # ---------------------------------------------------------------------------
-# Install and export rules: Task 3.
-# Examples (BEAGLE_BUILD_EXAMPLES) and tests (BEAGLE_BUILD_TESTS): Task 4,
-# via add_subdirectory() here.
+# Install and export rules. The targets themselves are installed into the
+# OpenBEAGLETargets export set by beagle_add_library() and third_party/pacc.
 # ---------------------------------------------------------------------------
+if(BEAGLE_INSTALL)
+  # All headers (including the umbrella headers of header-only modules such as
+  # Coev, HPC, Island, Master); config.hpp.in is not matched by "*.hpp".
+  install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+    FILES_MATCHING PATTERN "*.hpp")
+  install(FILES "${PROJECT_BINARY_DIR}/include/Beagle/config.hpp"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")
+
+  set(BEAGLE_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/OpenBEAGLE")
+  install(EXPORT OpenBEAGLETargets
+    NAMESPACE Beagle::
+    DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
+
+  # Which optional dependencies the exported targets link, so that the package
+  # config file can find_dependency() exactly those.
+  set(BEAGLE_PACKAGE_FIND_ZLIB 0)
+  get_target_property(_beagle_link_libs Beagle-Core INTERFACE_LINK_LIBRARIES)
+  get_target_property(_beagle_pacc_link_libs beagle_pacc INTERFACE_LINK_LIBRARIES)
+  foreach(_beagle_libs IN ITEMS "${_beagle_link_libs}" "${_beagle_pacc_link_libs}")
+    if("${_beagle_libs}" MATCHES "ZLIB::ZLIB")
+      set(BEAGLE_PACKAGE_FIND_ZLIB 1)
+    endif()
+  endforeach()
+  set(BEAGLE_PACKAGE_FIND_OPENMP 0)
+  if(BEAGLE_USE_OPENMP)
+    set(BEAGLE_PACKAGE_FIND_OPENMP 1)
+  endif()
+
+  configure_package_config_file(
+    "${PROJECT_SOURCE_DIR}/cmake/OpenBEAGLEConfig.cmake.in"
+    "${PROJECT_BINARY_DIR}/OpenBEAGLEConfig.cmake"
+    INSTALL_DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
+  write_basic_package_version_file(
+    "${PROJECT_BINARY_DIR}/OpenBEAGLEConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion)
+  install(FILES
+    "${PROJECT_BINARY_DIR}/OpenBEAGLEConfig.cmake"
+    "${PROJECT_BINARY_DIR}/OpenBEAGLEConfigVersion.cmake"
+    DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
+endif()
+
+# ---------------------------------------------------------------------------
+# Examples (BEAGLE_BUILD_EXAMPLES): Task 4, via add_subdirectory() here.
+# Tests (BEAGLE_BUILD_TESTS)
+# ---------------------------------------------------------------------------
+if(BEAGLE_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

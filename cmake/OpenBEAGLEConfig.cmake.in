@@ -1,0 +1,16 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# Dependencies the installed targets link against, as recorded at build time.
+find_dependency(Threads)
+if(@BEAGLE_PACKAGE_FIND_ZLIB@)
+  find_dependency(ZLIB)
+endif()
+if(@BEAGLE_PACKAGE_FIND_OPENMP@)
+  find_dependency(OpenMP COMPONENTS CXX)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/OpenBEAGLETargets.cmake")
+
+check_required_components(OpenBEAGLE)
