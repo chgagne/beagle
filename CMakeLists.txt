@@ -21,7 +21,10 @@ endif()
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 option(BEAGLE_BUILD_EXAMPLES "Build the Open BEAGLE examples" ${BEAGLE_IS_TOP_LEVEL})
 option(BEAGLE_BUILD_TESTS "Build the Open BEAGLE tests" ${BEAGLE_IS_TOP_LEVEL})
-option(BEAGLE_USE_OPENMP "Enable OpenMP parallel evaluation (non-reproducible scheduling)" OFF)
+option(BEAGLE_USE_OPENMP "Enable OpenMP parallel evaluation" OFF)
+set(BEAGLE_OMP_MODE "DYNAMIC" CACHE STRING
+  "OpenMP scheduler mode when BEAGLE_USE_OPENMP is ON: STATIC (reproducible) or DYNAMIC (non-reproducible)")
+set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS STATIC DYNAMIC)
 option(BEAGLE_USE_ZLIB "Use zlib for compressed milestones and registers, if found" ON)
 option(BEAGLE_FULL_DEBUG "Enable Open BEAGLE full debug checks" OFF)
 
@@ -53,10 +56,17 @@ endif()
 
 if(BEAGLE_USE_OPENMP)
   find_package(OpenMP REQUIRED COMPONENTS CXX)
-  # The old build's DYNAMIC mode. Its _GLIBCXX_PARALLEL step required a PACC
-  # built with the parallel STL; the internal PACC is not, so it stays off.
+  # The old build's _GLIBCXX_PARALLEL step required a PACC built with the
+  # parallel STL; the internal PACC is not, so it stays off.
   set(BEAGLE_HAVE_OPENMP 1)
-  set(BEAGLE_USE_OMP_NR 1)
+  string(TOUPPER "${BEAGLE_OMP_MODE}" BEAGLE_OMP_MODE_UPPER)
+  if(BEAGLE_OMP_MODE_UPPER STREQUAL "STATIC")
+    set(BEAGLE_USE_OMP_R 1)
+  elseif(BEAGLE_OMP_MODE_UPPER STREQUAL "DYNAMIC")
+    set(BEAGLE_USE_OMP_NR 1)
+  else()
+    message(FATAL_ERROR "BEAGLE_OMP_MODE is '${BEAGLE_OMP_MODE}'; allowed values: STATIC, DYNAMIC")
+  endif()
 endif()
 
 configure_file(
