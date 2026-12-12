@@ -60,17 +60,3 @@ beagle_add_example(tsp LIBS Beagle::IntVec DATA ${_data})
 # zeromin
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/zeromin/*.conf" "${_src}/zeromin/ReadMe.txt")
 beagle_add_example(zeromin LIBS Beagle::BitStr DATA ${_data})
-
-# --- Smoke tests known to fail today ---------------------------------------
-if(BEAGLE_BUILD_TESTS)
-  # Phase 2: the factory names are fixed (CMA-AlgoCMAES now registered,
-  # beagle.conf uses FltVec-* names), but the run now stops at generation 0:
-  # the float vector size is 0 (SIGSEGV in Release; in Debug, "float vector
-  # size parameter is zero" from FltVec/InitUniformOp.cpp). Register
-  # parameter names diverged in the 2015 refactoring: FltVec::Package sets
-  # the default of fltvec.init.vectorsize, CMA::PackageCMAES that of
-  # ga.init.vectorsize, but FltVec::InitUniformOp reads
-  # fltvec.initunif.vectorsize. beagle.conf also sets ga.init.minvalue and
-  # ga.init.maxvalue, which no operator registers.
-  set_tests_properties(example_maxfctfloat PROPERTIES DISABLED TRUE)
-endif()

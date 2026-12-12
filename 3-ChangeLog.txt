@@ -108,16 +108,35 @@ Open BEAGLE Change Log
   The 2015 refactoring dropped them from the core package, so the History
   and HistoryID names did not resolve, although both classes are in use.
 
-- Shipped configuration files use the 4.0 names
+- Shipped configuration files use the 4.0 names and keys
   The example configuration files (including maxfctes, knapsack-hpc and
   tsp-hpc, which are not built) and the tsp example program now use the
-  2015 factory names. The shipped_files_use_current_names test fails if a
-  legacy name appears in them again; the HPC names (HPC-*, SwitchTypeOp)
-  left in knapsack-hpc and tsp-hpc have no replacement and are not checked
-  there. The knapsack
-  and tsp smoke tests run again. maxfctfloat still fails at generation 0:
-  its register parameter names (vector size, initialization bounds) do not
-  match those the 2015 operators read.
+  2015 factory names, and the configuration files and example programs use
+  the 4.0 register keys. The shipped_files_use_current_names test fails if
+  a legacy name or key appears in them again; the HPC names (HPC-*,
+  SwitchTypeOp) left in knapsack-hpc and tsp-hpc have no replacement and
+  are not checked there. The knapsack, tsp and maxfctfloat smoke tests run
+  again.
+  Until now the old keys in these files were ignored ("unknown parameter"),
+  so the onemax, maxfct, zeromin, knapsack and tsp configurations ran with
+  default crossover and mutation probabilities. They now run with the
+  values they state, which changes their results. Some keys had no effect
+  even in 4.0.0-alpha2 and are rewritten to the parameter the file
+  evidently meant: in maxfctfloat-generational and -steadystate,
+  ga.cx1p.prob (no one-point crossover there) is now fltvec.cxblend.prob,
+  with the same value as its default; in the CMA-ES configurations, whose
+  initialization is now Gaussian, ga.init.minvalue and ga.init.maxvalue
+  are now the bounds of that initialization (fltvec.initgauss.*). The
+  knapsack program registered ga.init.vectorsize, which no bit string
+  operator reads, to set the string length to the number of objects; it
+  now sets bitstr.init.numberbits (24 in both cases with the shipped
+  configurations). The tsp program does the same with
+  intvec.init.vectorsize. lg.show.class and lg.show.type are removed from
+  the knapsack-hpc and tsp-hpc configurations.
+  The two maxfctfloat 1+1-es configurations name ES-* operators, but the
+  maxfctfloat program does not load the ES package: those operators are
+  dropped from the breeder tree without a message and es.adapt.period is
+  reported as an unknown parameter.
 
 - Issue #6 fixed
 
