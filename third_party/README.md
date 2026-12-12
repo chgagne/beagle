@@ -10,7 +10,7 @@
 Local modifications:
 
 1. `register` storage-class keyword removed (ill-formed in C++17, a hard error in clang):
-   `PACC/Util/MTRand.hpp` (21 declarations; the brief expected 13), `PACC/Util/Timer.cpp` (3) and
+   `PACC/Util/MTRand.hpp` (22 declarations), `PACC/Util/Timer.cpp` (3) and
    `PACC/Util/Tokenizer.cpp` (2). Nothing else changed on those lines.
 2. `std::random_shuffle` (removed from libc++ in C++17) replaced by a new `PACC::randomShuffle` helper
    (same algorithm as libstdc++) added to `PACC/Util/Randomizer.hpp`; used by

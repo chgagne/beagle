@@ -84,6 +84,8 @@ function(beagle_add_example name)
     CXX_EXTENSIONS OFF
     # The generator expression stops multi-config generators from appending a
     # per-configuration subdirectory: the data files must sit next to the program.
+    # On multi-config generators all configurations therefore share bin/<name>/,
+    # and the last-built configuration wins.
     RUNTIME_OUTPUT_DIRECTORY "$<1:${bin_dir}>")
   # Shared builds run from the build tree through CMake's default build RPATH,
   # which lists the directories of the linked Beagle libraries.

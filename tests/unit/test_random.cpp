@@ -4,6 +4,8 @@
 
 #include "doctest.h"
 
+#include <vector>
+
 #include "Beagle/Core.hpp"
 
 TEST_CASE("Randomizer: seed 1 gives the recorded first 5 doubles and 5 integers in [0,100)")
@@ -29,4 +31,21 @@ TEST_CASE("Randomizer: seed 1 gives the recorded first 5 doubles and 5 integers 
 		CAPTURE(i);
 		CHECK(lRandomizer.rollInteger(0, 99) == lIntegers[i]);
 	}
+}
+
+// Characterization test: the permutation PACC::randomShuffle produces (the
+// libstdc++ std::random_shuffle order), with the Randomizer passed the way
+// library code passes it (see Beagle/EC/CrossoverOp.cpp).
+TEST_CASE("randomShuffle: seed 1 gives the recorded permutation of 0..9")
+{
+	Beagle::Randomizer lRandomizer(1);
+	std::vector<unsigned int> lValues;
+	for(unsigned int i=0; i<10; ++i) lValues.push_back(i);
+
+	PACC::randomShuffle(lValues.begin(), lValues.end(), lRandomizer);
+
+	// Recorded from the current code (2026-12-11); the draws lRandomizer(k)
+	// for k = 2..10 are 1 0 0 1 3 5 7 0 0.
+	const std::vector<unsigned int> lExpected = {9, 4, 0, 5, 1, 6, 2, 7, 3, 8};
+	CHECK(lValues == lExpected);
 }

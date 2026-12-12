@@ -5,7 +5,14 @@
 # OpenBEAGLETargets export set (installed as Beagle::pacc).
 
 find_package(Threads REQUIRED)
-find_package(ZLIB QUIET)
+# BEAGLE_USE_ZLIB=OFF means no zlib anywhere, PACC included.
+set(BEAGLE_PACC_ZLIB OFF)
+if(BEAGLE_USE_ZLIB)
+  find_package(ZLIB QUIET)
+  if(ZLIB_FOUND)
+    set(BEAGLE_PACC_ZLIB ON)
+  endif()
+endif()
 
 if(WIN32)
   set(PACC_USE_WINDOWS 1)
@@ -16,7 +23,7 @@ else()
   set(PACC_THREADS_POSIX 1)
   set(PACC_SOCKET_UNIX 1)
 endif()
-if(ZLIB_FOUND)
+if(BEAGLE_PACC_ZLIB)
   set(PACC_ZLIB 1)
 endif()
 
@@ -50,7 +57,7 @@ target_link_libraries(beagle_pacc PUBLIC Threads::Threads)
 if(WIN32)
   target_link_libraries(beagle_pacc PUBLIC ws2_32)
 endif()
-if(ZLIB_FOUND)
+if(BEAGLE_PACC_ZLIB)
   target_link_libraries(beagle_pacc PUBLIC ZLIB::ZLIB)
 endif()
 
