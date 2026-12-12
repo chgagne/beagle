@@ -176,7 +176,7 @@ unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
  *  operator, it is much better to group individuals into a bag and
  *  pass the bag to evaluate(Individual::Bag& ioIndividuals, Context::Bag& ioContexts).
  */
-Fitness::Handle EvaluationMultipleOp::evaluate(Individual& inIndividual, Context& ioContext)
+Fitness::Handle EvaluationMultipleOp::evaluate(Individual& /*inIndividual*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	// Create a bag for the individual
@@ -507,7 +507,7 @@ EvaluationMultipleOp::pruneIgnorableCases(unsigned int inNumToIgnore)
  *  Where (x,y) dictates a case when individual x will compete against
  *  indiviudal y.
  */
-void EvaluationMultipleOp::setupCases(unsigned int inSize, Context& ioContext)
+void EvaluationMultipleOp::setupCases(unsigned int inSize, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogDebugM(ioContext.getSystem().getLogger(), "Creating evaluation cases");

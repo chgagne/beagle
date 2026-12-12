@@ -164,7 +164,7 @@ void SelectBestOp::selectManyIndividuals(unsigned int inN,
  *  \param ioPool Pool of individuals to use for selection.
  *  \param ioContext Evolutionary context.
  */
-unsigned int SelectBestOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
+unsigned int SelectBestOp::selectOneIndividual(Individual::Bag& ioPool, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lBestIndex = 0;

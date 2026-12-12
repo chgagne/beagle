@@ -294,7 +294,7 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param ioSystem Evolutionary system.
  */
-void CrossoverOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void CrossoverOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 
@@ -315,7 +315,7 @@ void CrossoverOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
  *  \param ioStreamer XML streamer to write crossover operator into.
  *  \param inIndent Whether output should be indented.
  */
-void CrossoverOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void CrossoverOp::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 

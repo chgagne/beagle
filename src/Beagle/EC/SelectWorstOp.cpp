@@ -84,7 +84,7 @@ SelectWorstOp::SelectWorstOp(std::string inReproProbaName, std::string inName) :
  *  \param ioPool Pool of individuals to use for selection.
  *  \param ioContext Evolutionary context.
  */
-unsigned int SelectWorstOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
+unsigned int SelectWorstOp::selectOneIndividual(Individual::Bag& ioPool, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lWorstIndex = 0;

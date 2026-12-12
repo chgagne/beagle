@@ -80,7 +80,7 @@ void TermMaxEvalsOp::registerParams(System& ioSystem)
  *  \param ioContext Actual evolution context.
  *  \return True if the ending criterion is reached, false if not.
  */
-bool TermMaxEvalsOp::terminate(const Deme& ioDeme, Context& ioContext)
+bool TermMaxEvalsOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mMaxEvaluations->getWrappedValue() == 0) return false;

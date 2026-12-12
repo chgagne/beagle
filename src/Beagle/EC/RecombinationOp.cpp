@@ -249,7 +249,7 @@ void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read recombination operator.
  *  \param ioSystem Evolutionary system.
  */
-void RecombinationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void RecombinationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
@@ -270,7 +270,7 @@ void RecombinationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& io
  *  \param ioStreamer XML streamer to write recombination operator into.
  *  \param inIndent Whether output should be indented.
  */
-void RecombinationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void RecombinationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("recombpb", mRecombProbaName);

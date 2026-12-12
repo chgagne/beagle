@@ -63,8 +63,8 @@ InitializationOp::InitializationOp(std::string inReproProbaName, std::string inN
  *  \param ioContext Evolutionary context of the breeding operation.
  *  \return Bred individual.
  */
-Individual::Handle InitializationOp::breed(Individual::Bag& inBreedingPool,
-        BreederNode::Handle inChild,
+Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
+        BreederNode::Handle /*inChild*/,
         Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
@@ -321,7 +321,7 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
  *  \param inIter XML iterator to use to read initialization operator.
  *  \param ioSystem Evolutionary system.
  */
-void InitializationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void InitializationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
@@ -340,7 +340,7 @@ void InitializationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& i
  *  \param ioStreamer XML streamer to write initialization operator into.
  *  \param inIndent Whether output should be indented.
  */
-void InitializationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void InitializationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("repropb", mReproProbaName);
