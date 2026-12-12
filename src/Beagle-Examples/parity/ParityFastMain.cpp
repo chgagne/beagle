@@ -72,6 +72,10 @@ int main(int argc, char *argv[])
 		lSuperSet->addPrimitive(new GP::BitwiseXor("XOR"), true);
 		lSuperSet->addPrimitive(new GP::ADF(GP::Invoker::eGenerator, GP::Primitive::eAny, "ADFP", "ARGP"));
 		lSuperSet->addPrimitive(new GP::ArgumentT<Int>(GP::Argument::eCaching, GP::Argument::eGenerator, "ARGP"));
+		// The configuration files are shared with parity, whose data are Bool:
+		// give the Bool module and argument names used there Int versions.
+		lSuperSet->addPrimitive(new GP::Module(GP::Invoker::eGenerator, GP::Primitive::eAny, "MODULEB", "ARGB"), true);
+		lSuperSet->addPrimitive(new GP::ArgumentT<Int>(GP::Argument::eCaching, GP::Argument::eGenerator, "ARGB"), true);
 		GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
 		lSet->insert(new GP::BitwiseAnd("AND"));
 		lSet->insert(new GP::BitwiseOr("OR"));

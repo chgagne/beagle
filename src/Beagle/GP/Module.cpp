@@ -67,7 +67,7 @@ GP::Invoker::Handle GP::Module::generateInvoker(unsigned int inIndex,
         GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	Component::Handle lComponent = ioContext.getSystem().getComponent("ModuleVector");
+	Component::Handle lComponent = ioContext.getSystem().getComponent("GP-ModuleVector");
 	GP::ModuleVectorComponent::Handle lModVector =
 	    castHandleT<GP::ModuleVectorComponent>(lComponent);
 	if(lModVector==NULL) {
@@ -97,7 +97,7 @@ void GP::Module::getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
 		if(ioContext.getGenotype()[ioContext.getCallStackElement(i)].mPrimitive->getName() == getName())
 			return;
 	}
-	Component::Handle lComponent = ioContext.getSystem().getComponent("ModuleVector");
+	Component::Handle lComponent = ioContext.getSystem().getComponent("GP-ModuleVector");
 	GP::ModuleVectorComponent::Handle lModVector =
 	    castHandleT<GP::ModuleVectorComponent>(lComponent);
 	if(lModVector==NULL) {
@@ -124,7 +124,7 @@ void GP::Module::getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
 GP::Tree::Handle GP::Module::getInvokedTree(GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	Component::Handle lComponent = ioContext.getSystem().getComponent("ModuleVector");
+	Component::Handle lComponent = ioContext.getSystem().getComponent("GP-ModuleVector");
 	GP::ModuleVectorComponent::Handle lModVector =
 	    castHandleT<GP::ModuleVectorComponent>(lComponent);
 	if(lModVector==NULL) {
@@ -183,7 +183,7 @@ bool GP::Module::validate(GP::Context& ioContext) const
 		if(ioContext.getGenotype()[ioContext.getCallStackElement(i)].mPrimitive->getName() == getName())
 			return false;
 	}
-	Component::Handle lComponent = ioContext.getSystem().getComponent("ModuleVector");
+	Component::Handle lComponent = ioContext.getSystem().getComponent("GP-ModuleVector");
 	GP::ModuleVectorComponent::Handle lModVector =
 	    castHandleT<GP::ModuleVectorComponent>(lComponent);
 	if(lModVector==NULL) {

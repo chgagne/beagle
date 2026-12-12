@@ -166,6 +166,21 @@ Open BEAGLE Change Log
   "Operator named '<name>' is unknown to the object factory!", the error
   already given for an unknown operator in the bootstrap or main-loop set.
 
+- Evolutionary module acquisition (EMA) runs again
+  GP::Module, GP::ModuleCompressOp and GP::ModuleExpandOp looked up the
+  module vector as the system component "ModuleVector", while
+  GP::ModuleVectorComponent is registered as "GP-ModuleVector", so any run
+  using modules stopped with "Could not retrieve component named
+  'ModuleVector'". They now use "GP-ModuleVector". The EMA configurations
+  of the examples are fixed too: parity-ema listed the inputs IN4 and IN5,
+  which the even-4 parity programs do not have, and symbreg-ema used the
+  pre-2015 tags PrimitiveSuperSet, PrimitiveSet and Primitive. The
+  parity-fast program, whose data are Int, now replaces the Bool MODULEB
+  and ARGB primitives named in the configuration files it shares with
+  parity by Int versions, as it already did for AND, OR, NAND and NOR.
+  Because ARGB changes type, parity-fast runs with parity-adfs.conf now
+  give different results.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:

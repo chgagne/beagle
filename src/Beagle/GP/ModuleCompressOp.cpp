@@ -112,7 +112,7 @@ void GP::ModuleCompressOp::cleanup(Vivarium& ioVivarium, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	ModuleVectorComponent::Handle lModuleVectorComponent =
-	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("ModuleVector"));
+	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("GP-ModuleVector"));
 	if(lModuleVectorComponent==NULL) {
 		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ")+
 		                               std::string("Consider adding a GP::ModuleVectorComponent object to the system."));
@@ -272,7 +272,7 @@ bool GP::ModuleCompressOp::compress(unsigned int inModuleIndex,
 
 	// Create the module.
 	ModuleVectorComponent::Handle lModuleVectorComponent =
-	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("ModuleVector"));
+	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("GP-ModuleVector"));
 	if(lModuleVectorComponent==NULL) {
 		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ")+
 		                               std::string("Consider adding a GP::ModuleVectorComponent object to the system."));
@@ -422,7 +422,7 @@ void GP::ModuleCompressOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 
 	// Generate list of available modules.
 	ModuleVectorComponent::Handle lModuleVectorComponent =
-	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("ModuleVector"));
+	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("GP-ModuleVector"));
 	if(lModuleVectorComponent==NULL) {
 		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ")+
 		                               std::string("Consider adding a GP::ModuleVectorComponent object to the system."));
@@ -486,7 +486,7 @@ void GP::ModuleCompressOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),
-	    *(ioContext.getSystem().getComponent("ModuleVector"))
+	    *(ioContext.getSystem().getComponent("GP-ModuleVector"))
 	);
 	Beagle_StackTraceEndM();
 }
