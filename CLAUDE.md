@@ -1,0 +1,56 @@
+# Open BEAGLE: working notes for Claude
+
+Open BEAGLE is a C++ framework for evolutionary computation (GP, GA on bit strings / integer / real vectors, ES, CMA-ES, multi-objective). This repository is public and used by others: **pushing is publishing.**
+
+The current effort is the **4.0 release**: C++17, no external PACC dependency, every example and configuration running, tests and CI. Work happens on `devel`; `master` holds the 2017 code and moves only at the 4.0.0 release.
+
+## Working agreement
+
+- **Validate design choices with the maintainer before implementing them.** Propose options with a recommendation (one round of questions), wait for the answer, then execute. Record decisions in the phase plan.
+- **One topic branch and one PR into `devel` per step.** The maintainer reviews and merges. Never merge, never push, never comment on or close issues without an explicit go.
+- Plans live in `docs/superpowers/plans/` (untracked, internal). The Phase 1 plan holds the 4.0 roadmap (phases 0 to 9); each later phase gets its own plan file, approved before work starts.
+- Larger phases run subagent-driven (implementer + reviewer per task, final whole-branch review). Every behaviour change goes in its commit message and in the 4.0.0 entry of `3-ChangeLog.txt`.
+
+## Where things are
+
+- `src/Beagle/<Module>/`: one library per module, CMake target `Beagle::<Module>`. Built: Core, EC, BitStr, IntVec, FltVec, ES, SAES, CMA, EMO, GP, STGP, LinGP. **Not built:** Coev, Island (return in phases 7-8), HPC, Master, and `src/DAGS` (deferred past 4.0).
+- `src/Beagle-Examples/<name>/`: examples with their `.conf` and data files. maxfctes, knapsack-hpc and tsp-hpc are not built.
+- `third_party/pacc/`: PACC 1.4.1, vendored temporarily (local modifications listed in `third_party/README.md`). Phases 4-6 replace it piece by piece (standard library, pugixml, Eigen 5), then delete it.
+- `third_party/doctest/`: unit-test framework (version and checksum in `third_party/README.md`).
+- `tests/unit/`: characterization tests that pin current behaviour (random sequences, XML round trip, matrix and eigen results, shuffle order). If one breaks, that is a behaviour change: say so, never just update the literal.
+- `tests/consumer/`: builds a downstream project against the installed package and as a subproject.
+- Branch `legacy` and tags `v0.16.1` to `v4.0.0-alpha2`: every historical release, one commit each. Branch `wiki`: the old Google Code wiki in Markdown. `stable` is a 2012 ancestor of `devel`, not a release; leave it alone.
+
+## Build and test
+
+```
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+cmake --build build --parallel 8
+ctest --test-dir build --output-on-failure -LE slow
+```
+
+- Test labels: `unit`, `example` (each example runs 3 generations with a fixed seed), `consumer`, `slow` (the subproject consumer test, about 2 minutes).
+- Options: `BEAGLE_BUILD_EXAMPLES`, `BEAGLE_BUILD_TESTS`, `BEAGLE_INSTALL` (all default ON when top-level), `BEAGLE_OMP_MODE` = NONE | STATIC | DYNAMIC, `BEAGLE_USE_ZLIB`, `BEAGLE_FULL_DEBUG`, `BUILD_SHARED_LIBS`.
+- Run an example by hand from its directory in the build tree: `./onemax -OBconf=onemax-generational.conf -OBec.term.maxgen=3 -OBec.rand.seed=1`. Configuration files load with `-OBconf=<file>` (there is no `-c` option).
+- Check with both compilers before calling something done: Apple clang and GCC (Homebrew `g++-16`, which also has OpenMP).
+- A Debug build turns many crashes into clear `AssertException` messages with a stack (null `Pointer` dereferences in particular). Use it first when an example segfaults.
+
+## Constraints
+
+- C++17, no compiler extensions. CMake: `cmake_minimum_required(VERSION 3.16...3.31)`; use nothing newer than 3.16 without a guard. Target-based CMake only: no `include_directories`, `add_definitions` or global flags.
+- Platforms: Linux and macOS. Native Windows (MSVC, MinGW, MSYS2, clang-cl) is deliberately unsupported, and the configure stops with a message pointing to WSL. Remove Win32/MSVC code paths when a phase touches them; never add new ones.
+- No network access at configure time; dependencies are vendored or found with `find_package` (Eigen 5 in Phase 6 adds a FetchContent fallback, approved).
+- Source changes stay minimal and on purpose. List each changed source file in the commit message.
+- Keep the intrusive `Object` / `Pointer` design (Phase 3 makes the reference count atomic); don't switch to `std::shared_ptr`.
+
+## CI
+
+- `.github/workflows/ci.yml`: Ubuntu gcc / clang / gcc shared libs, macOS AppleClang, Ubuntu with CMake pinned to 3.16 (asserts its own version).
+- **Always bound build parallelism in CI** (`--parallel 4`). An unbounded `make -j` exhausted the runners' memory on the first run ("The runner has received a shutdown signal").
+- Linux jobs can be run locally with `act` (needs a running Docker; the slim `act` images lack cmake/clang, so use an image with `cmake g++ clang zlib1g-dev` added). `act` does not reproduce runner memory limits.
+- `actionlint .github/workflows/ci.yml` after every workflow edit.
+
+## Style
+
+- Commit messages: short imperative subject, body explaining why, list of changed sources when relevant.
+- Docs, ChangeLog, PR text: plain and factual, no em dashes, no marketing tone, no claim that the branch doesn't back up (for example, don't say an issue is fixed until the CI job that exercises it has passed).
