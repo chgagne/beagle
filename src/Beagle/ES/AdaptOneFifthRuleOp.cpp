@@ -233,7 +233,7 @@ Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag& inBreedingPoo
  *  \param ioDeme Current deme of individuals to mutate.
  *  \param ioContext Context of the evolution.
  */
-void ES::AdaptOneFifthRuleOp::operate(Deme& ioDeme, Context& ioContext)
+void ES::AdaptOneFifthRuleOp::operate(Deme& /*ioDeme*/, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("operate", "ES::AdaptOneFifthRuleOp", getName());
@@ -246,7 +246,7 @@ void ES::AdaptOneFifthRuleOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read adaptation operator.
  *  \param ioSystem Evolutionary system.
  */
-void ES::AdaptOneFifthRuleOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void ES::AdaptOneFifthRuleOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
