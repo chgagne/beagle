@@ -12,8 +12,12 @@ Open BEAGLE Change Log
 
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their
-  configuration files, and tests that build
-  a downstream project as a subproject and against the installed package.
+  configuration files, checks that four examples with a known optimum reach
+  it with a fixed seed, and tests that build a downstream project as a
+  subproject and against the installed package. The tests carry the ctest
+  labels unit, example (each example, 3 generations), conf (each shipped
+  configuration file, 3 generations), result (onemax, zeromin, maxfct and
+  even-4 parity reach their optimum), consumer and slow.
 
 - Continuous integration
   GitHub Actions builds and tests on Linux and macOS.
@@ -29,6 +33,24 @@ Open BEAGLE Change Log
   keeps the libstdc++ draw order. The spambase example is changed likewise.
   Seeded runs from older macOS (libc++) builds will differ, because the
   shuffle now follows the libstdc++ order.
+
+- Log messages sent before the logger is initialized are buffered
+  During parameter registration, several components (GP primitive sets,
+  IfThenElseOp, History, BreederNode) logged through the Beagle_Log*M
+  macros before the logger had its level parameters, which crashed every
+  GP example at startup (SIGSEGV in Release, AssertException in Debug). A
+  Beagle_Log*M message sent before Logger::init is now added to the log
+  buffer and emitted by Logger::init, in order and filtered by level. The
+  calls reached during registration use Beagle_AddToLogBufferM directly;
+  those at verbose level are now compiled in Release builds too (shown at
+  log level 6 or more). Logger::addToBuffer and Beagle_AddToLogBufferM no
+  longer throw an InternalException once the logger is initialized: the
+  message is logged directly.
+
+- ant example no longer crashes at the end of a run
+  AntMain.cpp cast the hall-of-fame individual's handle, instead of the
+  individual, to Beagle::Object when logging it, which crashed (SIGBUS or
+  SIGSEGV) once evolution ended.
 
 - Pre-2015 factory names kept as deprecated aliases
   Since the 2015 refactoring, classes are registered in the factory as
@@ -156,8 +178,11 @@ Open BEAGLE Change Log
   but the maxfctfloat program did not load the ES package, so the operator
   and the breeder tree below it were dropped without a message and the
   population did not evolve. The program now loads the ES package (before
-  the CMA-ES package, whose concepts stay the defaults); the other
-  maxfctfloat runs are unchanged.
+  the CMA-ES package, whose concepts stay the defaults). The ES package also
+  makes SelectRandomOp the default SelectionOp concept in maxfctfloat
+  (it was SelectTournamentOp); no shipped configuration relies on that
+  default, and seeded runs of the other maxfctfloat configurations are
+  unchanged.
 
 - The maxfctes example is built again
   It was left out of the build in 2017: it still used GA::ESVector and
@@ -201,6 +226,8 @@ Open BEAGLE Change Log
   * LIBRARY_TYPE=shared is now BUILD_SHARED_LIBS=ON.
   * HPC and Island are no longer built, even when MPI is found. Master and
     Coev are not built either. Their headers are not installed.
+  * Core/OpenMP.hpp and Core/RandomizerMulti.hpp are installed only when
+    BEAGLE_OMP_MODE is not NONE, as in the 2017 build.
   * Installed examples moved from bin/<name>/ to
     share/OpenBEAGLE/examples/<name>/.
   * gzstream.h is no longer installed.
@@ -385,10 +412,10 @@ Open BEAGLE Change Log
     * In a program that loads both the integer and the float vector
       packages, ga.init.minvalue and ga.init.maxvalue set both the integer
       key (intvec.init.*) and the real key (fltvec.initunif.*). The integer
-      keys are integer arrays, read as components separated by any
-      non-digit character: a fractional value such as 3.5 is not truncated
-      to 3 but read as the two components 3 and 5 (the first vector
-      component gets 3, the others 5). In such programs, use the current
+      keys are integer arrays: the reader takes the character after each
+      number as a separator, so a fractional value such as 3.5 is not
+      truncated to 3 but read as the two components 3 and 5 (the first
+      vector component gets 3, the others 5). In such programs, use the current
       keys or integer values.
     * intvec.mutshuf.intpb and intvec.mutunif.intpb are now Double (were
       Float); saes.init.strategy and saes.mut.minstrategy are now

@@ -29,7 +29,8 @@ cmake --build build --parallel 8
 ctest --test-dir build --output-on-failure -LE slow
 ```
 
-- Test labels: `unit`, `example` (each example runs 3 generations with a fixed seed), `consumer`, `slow` (the subproject consumer test, about 2 minutes).
+- Test labels: `unit`, `example` (each example runs 3 generations with a fixed seed), `conf` (one test per shipped .conf, 3 generations), `result` (4 examples reach their known optimum, about 3 s), `consumer`, `slow` (the subproject consumer test, about 2 minutes). CI runs `unit|example|conf|consumer` everywhere, `result|slow` on ubuntu gcc.
+- `beagle_add_example()` registers `conf_<name>_<stem>` for each .conf in DATA; `CONF_ARGS "<stem>:<arg>"` appends an argument to one of them (the two hill-climbing confs bound `ec.term.maxevals`).
 - Options: `BEAGLE_BUILD_EXAMPLES`, `BEAGLE_BUILD_TESTS`, `BEAGLE_INSTALL` (all default ON when top-level), `BEAGLE_OMP_MODE` = NONE | STATIC | DYNAMIC, `BEAGLE_USE_ZLIB`, `BEAGLE_FULL_DEBUG`, `BUILD_SHARED_LIBS`.
 - Run an example by hand from its directory in the build tree: `./onemax -OBconf=onemax-generational.conf -OBec.term.maxgen=3 -OBec.rand.seed=1`. Configuration files load with `-OBconf=<file>` (there is no `-c` option).
 - Check with both compilers before calling something done: Apple clang and GCC (Homebrew `g++-16`, which also has OpenMP).

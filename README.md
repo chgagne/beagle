@@ -54,6 +54,32 @@ ctest --test-dir build --output-on-failure -LE slow
 
 (Set `--parallel` to about your number of cores. Without a number, the Makefile generator starts every compile at once, which can exhaust memory with GCC. `ctest --test-dir` needs CMake 3.20; with an older CMake, run `ctest` from inside the build directory.)
 
+### Running an example
+
+The examples are built in `build/bin/<name>/`, with their configuration files. Run one from that directory. A configuration file is loaded with `-OBconf=<file>`, and any parameter can be set on the command line with `-OB<key>=<value>`:
+
+```
+cd build/bin/onemax
+./onemax -OBconf=onemax-generational.conf -OBec.term.maxgen=50 -OBec.rand.seed=1
+```
+
+`-OBusage` lists the options and `-OBhelp` describes every parameter.
+
+### Tests
+
+The tests carry ctest labels, to run a subset with `-L <label>` or leave one out with `-LE <label>`:
+
+| Label | Tests |
+|---|---|
+| `unit` | Unit tests, and a check that the shipped configuration files and examples use the current class names and parameter keys |
+| `example` | Each example runs 3 generations with a fixed seed |
+| `conf` | Each shipped configuration file runs 3 generations with a fixed seed |
+| `result` | onemax, zeromin, maxfct and even-4 parity reach their known optimum with a fixed seed (a few seconds) |
+| `consumer` | A downstream project builds against the installed package and as a subproject |
+| `slow` | The subproject consumer test (about 2 minutes) |
+
+`-LE slow` runs everything else, including `result`.
+
 To install, run `cmake --install build --prefix <dir>`. A downstream project then uses the installed package like this:
 
 ```cmake

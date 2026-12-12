@@ -19,7 +19,7 @@ jobs:
             os: ubuntu-latest
             cc: gcc
             cxx: g++
-            slow: true
+            extended: true
           - name: ubuntu clang
             os: ubuntu-latest
             cc: clang
@@ -47,12 +47,12 @@ jobs:
 
       - name: Test
         shell: bash
-        run: ctest --test-dir "build dir" -C Release --output-on-failure -LE slow
+        run: ctest --test-dir "build dir" -C Release --output-on-failure -L 'unit|example|conf|consumer' -LE slow
 
-      - name: Test (slow)
-        if: matrix.slow
+      - name: Test (result and slow)
+        if: matrix.extended
         shell: bash
-        run: ctest --test-dir "build dir" -C Release --output-on-failure -L slow
+        run: ctest --test-dir "build dir" -C Release --output-on-failure -L 'result|slow'
 
   cmake-minimum:
     name: ubuntu gcc, CMake 3.16
@@ -81,4 +81,4 @@ jobs:
         run: cmake --build "build dir" --parallel 4
 
       - name: Test
-        run: cd "build dir" && ctest --output-on-failure -LE slow
+        run: cd "build dir" && ctest --output-on-failure -L 'unit|example|conf|consumer' -LE slow
