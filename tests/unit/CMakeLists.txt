@@ -15,6 +15,9 @@ add_executable(beagle_unit_tests
   test_roulette.cpp
   test_object.cpp
   test_perthread.cpp)
+if(BEAGLE_HAVE_OPENMP)
+  target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
+endif()
 target_include_directories(beagle_unit_tests PRIVATE
   "${PROJECT_SOURCE_DIR}/third_party/doctest")
 target_compile_definitions(beagle_unit_tests PRIVATE

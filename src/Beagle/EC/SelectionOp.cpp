@@ -188,7 +188,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 	// Select individuals
 	std::vector<unsigned int> lIndices(ioDeme.size(), 0);
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	static OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
 	int lNumThreads = lOpenMP->getMaxNumThreads();
 	int lSize = ioDeme.size();
 	const Factory& lFactory = ioContext.getSystem().getFactory();

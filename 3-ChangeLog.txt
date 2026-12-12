@@ -561,6 +561,29 @@ Open BEAGLE Change Log
   critical section, so it still reaches the caller instead of terminating
   the program.
 
+- QuasiRandom draws guarded, OpenMP handles no longer static (issue #23, in progress)
+  The QuasiRandom component is one low-discrepancy sequence by design, shared
+  by every thread, so each draw (getUniformVector, getGaussianVector,
+  getIntegerSequence in the IntVec, FltVec, SAES and CMA quasi-random
+  operators) now runs in a named critical section (Beagle_QuasiRandom).
+  Without OpenMP the output is unchanged. Under OpenMP the sequence is no
+  longer corrupted, but the order in which threads draw from it is not
+  reproducible, so quasi-random mutation runs are not repeatable with
+  several threads.
+  EvaluationOp, SelectionOp, MutationOp and CrossoverOp kept the OpenMP
+  component in a function-local static handle, taken from the first System
+  that ran them. A second System in the same process (for example a test
+  suite, or a program that evolves twice) then read the freed component of
+  the first and sized its per-thread contexts from it. The handle is now a
+  plain local, fetched on each call.
+  Test fix, no library change: the "ec.omp.threads" key is
+  registered in STATIC mode only, as in 2017 (DYNAMIC lets the OpenMP
+  runtime choose the number of threads). The unit test that lists the
+  alpha2 register keys expected the key in DYNAMIC builds too; it now
+  expects it in STATIC builds only. The library is unchanged.
+  The continuous integration has a new job, "ubuntu gcc OpenMP" (Debug,
+  STATIC mode, 4 threads, warnings as errors).
+
 4.0.0-alpha1:                                                   (16/02/2009)
 
 - Complete rewrite of build system                                      (CG)

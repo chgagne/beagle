@@ -215,8 +215,9 @@ TEST_CASE("Every 4.0.0-alpha2 register key is current, aliased or marked removed
 	const std::map<std::string,std::string>& lRemoved = lRegister.getRemovedKeys();
 
 	std::set<std::string> lCurrentElsewhere;
-#if !defined(BEAGLE_USE_OMP_NR) && !defined(BEAGLE_USE_OMP_R)
-	// Registered by the OpenMP component, present in OpenMP builds only.
+#if !defined(BEAGLE_USE_OMP_R)
+	// Registered by the OpenMP component in STATIC mode only: in DYNAMIC mode
+	// the runtime picks the number of threads and the key does not exist.
 	lCurrentElsewhere.insert("ec.omp.threads");
 #endif
 

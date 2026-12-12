@@ -113,6 +113,7 @@ void FltVec::InitGaussianQROp::initIndividual(Beagle::Individual& outIndividual,
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 	Vector lQRValues(lVector->size());
+	#pragma omp critical (Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lQRValues);
 	Beagle_AssertM(mFloatVectorSize->getWrappedValue() == lQRValues.size());
 	for(unsigned int j=0; j<lVector->size(); ++j) {

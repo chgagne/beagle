@@ -118,6 +118,7 @@ void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividua
 	std::vector<long> lQRValues(mIntVectorSize->getWrappedValue());
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+	#pragma omp critical (Beagle_QuasiRandom)
 	lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
 	for(unsigned int j=0; j<lIntegerVector->size(); ++j) (*lIntegerVector)[j] = lQRValues[j];
 	Beagle_LogDebugM(

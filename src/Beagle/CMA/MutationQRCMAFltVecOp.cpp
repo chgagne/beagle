@@ -130,6 +130,7 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 	Vector lArz(lVector->size());
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+	#pragma omp critical (Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lArz);
 	Beagle_AssertM(lVector->size() == lArz.size());
 	for(unsigned int i=0; i<lArz.size(); ++i) {

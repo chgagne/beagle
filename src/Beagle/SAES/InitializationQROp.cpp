@@ -118,6 +118,7 @@ void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual,
 	Vector lQRValues(mVectorSize->getWrappedValue()+1);
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+	#pragma omp critical (Beagle_QuasiRandom)
 	lQRComponent->getUniformVector(lQRValues);
 	Beagle_AssertM((mVectorSize->getWrappedValue()+1) == lQRValues.size());
 	for(unsigned int j=0; j<lVector->size(); ++j) {
