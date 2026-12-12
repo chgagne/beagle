@@ -48,11 +48,11 @@ Upgrading from the 2009-2017 build? See "Upgrading from the 2009-2017 build" in 
 
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
+cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure -LE slow
 ```
 
-(`ctest --test-dir` needs CMake 3.20; with an older CMake, run `ctest` from inside the build directory.)
+(Set `--parallel` to about your number of cores. Without a number, the Makefile generator starts every compile at once, which can exhaust memory with GCC. `ctest --test-dir` needs CMake 3.20; with an older CMake, run `ctest` from inside the build directory.)
 
 To install, run `cmake --install build --prefix <dir>`. A downstream project then uses the installed package like this:
 
