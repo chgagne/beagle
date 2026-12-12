@@ -54,7 +54,7 @@ LinGP::Program::Program(unsigned int inSize) :
  *  \param inOriginal Program to copy.
  *  \param ioSystem Evolutionary system to use for making the copy.
  */
-void LinGP::Program::copy(const Member& inOriginal, System& ioSystem)
+void LinGP::Program::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const LinGP::Program& lOriginal = castObjectT<const LinGP::Program&>(inOriginal);

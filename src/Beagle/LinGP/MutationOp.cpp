@@ -149,7 +149,7 @@ bool LinGP::MutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context
  *  \param inNode XML node to use to read mutation operator.
  *  \param ioSystem Evolutionary system.
  */
-void LinGP::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void LinGP::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
