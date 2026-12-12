@@ -12,13 +12,15 @@ Open BEAGLE Change Log
 
 - First test suite
   Doctest unit tests, smoke tests for the examples, and tests that build
-  downstream projects against the build tree and the installed package.
+  a downstream project as a subproject and against the installed package.
 
 - Continuous integration
   GitHub Actions builds and tests on Linux, macOS and Windows.
 
 - std::random_shuffle replaced
-  Replaced in the spambase example for C++17 portability.
+  std::random_shuffle, removed in C++17, is replaced for portability. The
+  library (EC, GP, BitStr and IntVec) now calls PACC::randomShuffle, which
+  keeps the libstdc++ draw order. The spambase example is changed likewise.
 
 - Issues #6 and #21 fixed
 
