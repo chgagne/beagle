@@ -76,6 +76,9 @@ namespace PACC {
 		explicit Matrix(unsigned int inRows, unsigned int inCols, double inValue, const string& inName="") 
 		: vector<double>(inRows*inCols, inValue), mRows(inRows), mCols(inCols), mPrec(15), mName(inName) {}
 		
+		//! Copy constructor, declared explicitly (it is the implicit one) to silence -Wdeprecated-copy.
+		Matrix(const Matrix&) = default;
+		
 		//! Delete this matrix.
 		virtual ~Matrix() {mRows = mCols = 0;}
 		

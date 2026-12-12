@@ -37,6 +37,7 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(BeagleHelpers)
+include(BeagleWarnings)
 include(CheckIncludeFileCXX)
 
 # Temporary internal PACC (Beagle::pacc); removed in later phases.

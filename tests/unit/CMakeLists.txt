@@ -20,6 +20,7 @@ target_compile_definitions(beagle_unit_tests PRIVATE
 target_link_libraries(beagle_unit_tests PRIVATE
   Beagle::BitStr Beagle::IntVec Beagle::FltVec Beagle::ES Beagle::SAES Beagle::CMA
   Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP)
+beagle_target_warnings(beagle_unit_tests)
 set_target_properties(beagle_unit_tests PROPERTIES CXX_EXTENSIONS OFF)
 
 add_test(NAME unit COMMAND beagle_unit_tests)

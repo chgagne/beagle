@@ -28,6 +28,7 @@ function(beagle_add_library name)
     "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
   target_compile_features(${target} PUBLIC cxx_std_17)
   target_link_libraries(${target} PUBLIC ${arg_DEPENDS})
+  beagle_target_warnings(${target})
   set_target_properties(${target} PROPERTIES
     CXX_EXTENSIONS OFF
     EXPORT_NAME ${name}
@@ -87,6 +88,7 @@ function(beagle_add_example name)
   set(bin_dir "${PROJECT_BINARY_DIR}/bin/${name}")
   add_executable(${name} ${sources})
   target_link_libraries(${name} PRIVATE ${arg_LIBS})
+  beagle_target_warnings(${name})
   set_target_properties(${name} PROPERTIES
     CXX_EXTENSIONS OFF
     # The generator expression stops multi-config generators from appending a

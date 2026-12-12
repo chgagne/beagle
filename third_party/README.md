@@ -15,7 +15,10 @@ Local modifications:
 2. `std::random_shuffle` (removed from libc++ in C++17) replaced by a new `PACC::randomShuffle` helper
    (same algorithm as libstdc++) added to `PACC/Util/Randomizer.hpp`; used by
    `PACC/Util/RandomPermutation.hpp` and `PACC/Math/QRandSequencer.cpp`.
-3. PACC's own `CMakeLists.txt` and `CMakeMacros/` are not used. `pacc/CMakeLists.txt` is new and
+3. `PACC/Math/Matrix.hpp`: `Matrix(const Matrix&) = default;` declared explicitly (the user-defined
+   `operator=` already was), so that the implicit copy constructor no longer triggers `-Wdeprecated-copy`
+   at call sites. Same behaviour.
+4. PACC's own `CMakeLists.txt` and `CMakeMacros/` are not used. `pacc/CMakeLists.txt` is new and
    generates `PACC/config.hpp` from `PACC/config.hpp.in` into the build directory.
 
 ## doctest 2.5.3 (`doctest/`)
