@@ -17,9 +17,10 @@ Open BEAGLE Change Log
 - Continuous integration
   GitHub Actions builds and tests on Linux and macOS.
 
-- Native Windows (MSVC) builds no longer supported
-  On Windows, build Open BEAGLE in WSL (Windows Subsystem for Linux).
-  Configuring natively on Windows stops with an error.
+- Native Windows builds no longer supported
+  This covers MSVC, MinGW, MSYS2 and clang-cl. On Windows, build Open BEAGLE
+  in WSL (Windows Subsystem for Linux). Configuring natively on Windows
+  stops with an error.
 
 - std::random_shuffle replaced
   std::random_shuffle, removed in C++17, is replaced for portability. The
@@ -35,7 +36,8 @@ Open BEAGLE Change Log
   PACC is built by the project's own CMake.
 
 - Upgrading from the 2009-2017 build
-  * Native Windows (MSVC) builds are no longer supported: use WSL.
+  * Native Windows builds (MSVC, MinGW, MSYS2, clang-cl) are no longer
+    supported: use WSL.
   * LIBRARY_TYPE=shared is now BUILD_SHARED_LIBS=ON.
   * HPC and Island are no longer built, even when MPI is found. Master and
     Coev are not built either. Their headers are not installed.
@@ -43,14 +45,18 @@ Open BEAGLE Change Log
     share/OpenBEAGLE/examples/<name>/.
   * gzstream.h is no longer installed.
   * Removed options: BEAGLE_MSVC_NOWARNINGS, BEAGLE_USE_C0x,
-    CMAKE_FAST_COMPILATION, BEAGLE_CREATE_* and PACC_DIR. Instead of
-    CMAKE_FAST_COMPILATION, use the standard CMAKE_UNITY_BUILD.
+    CMAKE_FAST_COMPILATION, BEAGLE_CREATE_*, PACC_DIR, BUILD_STATIC_LIB,
+    BEAGLE_NO_HPC, BEAGLE_NO_ISLAND, BEAGLE_HAVE_GNUCXX_HASHMAP and
+    BEAGLE_HAVE_GNUCXX_HASHSET. Instead of CMAKE_FAST_COMPILATION, use the
+    standard CMAKE_UNITY_BUILD.
   * PACC is now bundled. Installing writes include/PACC/* and
     libbeagle_pacc. These headers can overwrite those of a separately
     installed PACC 1.4.1 under the same prefix, so install Open BEAGLE to
     a separate prefix.
   * BEAGLE_OMP_MODE keeps its 2017 meaning: NONE (default, no OpenMP),
     STATIC (reproducible results) or DYNAMIC (non-reproducible results).
+    The configure now stops when OpenMP is not found or the value is
+    invalid; the 2017 build silently fell back to NONE.
   * Downstream projects use find_package(OpenBEAGLE) and the Beagle::
     targets (for example Beagle::GP).
 

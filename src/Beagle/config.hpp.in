@@ -50,7 +50,6 @@
 #cmakedefine BEAGLE_HAVE_UNISTD_H
 /* Unused by the sources; the 2017 build never set them either (PACC owns threading). */
 #cmakedefine BEAGLE_HAVE_PTHREAD
-#cmakedefine BEAGLE_HAVE_WIN32_THREAD
 
 /* OpenMP (BEAGLE_OMP_MODE): at most one of BEAGLE_USE_OMP_NR and BEAGLE_USE_OMP_R. */
 #cmakedefine BEAGLE_HAVE_OPENMP
