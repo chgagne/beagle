@@ -72,9 +72,4 @@ if(BEAGLE_BUILD_TESTS)
   # Phase 2: stale factory name, "Type name 'GA-InitIndicesIntVecOp' is not
   # present in factory's allocator map" (RunTimeException, Factory.cpp:233).
   set_tests_properties(example_tsp PROPERTIES DISABLED TRUE)
-  # Phase 2: crash after the last generation (SIGBUS/SIGSEGV), when logging the
-  # hall-of-fame: AntMain.cpp:110 casts an Individual::Handle (a Pointer, not
-  # an Object) to const Beagle::Object&, so LoggerXML::logObject calls write()
-  # through an invalid vtable.
-  set_tests_properties(example_ant PROPERTIES DISABLED TRUE)
 endif()
