@@ -64,6 +64,9 @@ endfunction()
 # with a fixed seed, run in the example's directory. It also registers one test
 # conf_<name>_<stem> (label "conf") per <stem>.conf file in DATA, beagle.conf
 # included, which runs the example with -OBconf=<stem>.conf in the same way.
+# Each test writes its milestone and log file under its own name as prefix
+# (ms.write.prefix, lg.file.name), so that tests of one example can run in
+# parallel in the same directory.
 # Each CONF_ARGS entry <stem>:<argument> appends <argument> to the command of
 # test conf_<name>_<stem> (one entry per argument; <stem> must name a .conf
 # file in DATA).
@@ -121,6 +124,7 @@ function(beagle_add_example name)
   if(BEAGLE_BUILD_TESTS)
     add_test(NAME example_${name}
       COMMAND ${name} -OBec.term.maxgen=3 -OBec.rand.seed=1
+              -OBms.write.prefix=example_${name} -OBlg.file.name=example_${name}.log
       WORKING_DIRECTORY "${bin_dir}")
     set_tests_properties(example_${name} PROPERTIES TIMEOUT 60 LABELS example)
 
@@ -140,6 +144,7 @@ function(beagle_add_example name)
         set(test_name "conf_${name}_${stem}")
         add_test(NAME ${test_name}
           COMMAND ${name} -OBconf=${file_name} -OBec.term.maxgen=3 -OBec.rand.seed=1
+                  -OBms.write.prefix=${test_name} -OBlg.file.name=${test_name}.log
                   ${extra_args}
           WORKING_DIRECTORY "${bin_dir}")
         set_tests_properties(${test_name} PROPERTIES TIMEOUT 120 LABELS conf)
