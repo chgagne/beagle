@@ -159,6 +159,16 @@ Open BEAGLE Change Log
   of the SA-ES recombination: it now sets saes.recomb.prob, not
   es.recomb.prob.
 
+- BitStr::BitString::swap and GP::Argument in ePreCompute mode fixed
+  BitString::swap(inI, inJ) called itself instead of the vector<bool>
+  element swap, so any call recursed until the stack overflowed (no
+  operator in the library calls it). GP::Argument::pushExecutionContext fell
+  through from the ePreCompute case into the default one, so an argument in
+  ePreCompute mode threw "Undefined evaluation mode" instead of caching the
+  computed arguments. The CMA operators also replace four C-style casts to
+  Matrix& by static_cast<PACC::Matrix&> (no change in behaviour). New unit
+  tests cover both fixes and RouletteT (issue #3).
+
 - History and HistoryID registered in the factory again
   The 2015 refactoring dropped them from the core package, so the History
   and HistoryID names did not resolve, although both classes are in use.

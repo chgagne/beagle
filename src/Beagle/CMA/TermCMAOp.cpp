@@ -205,7 +205,7 @@ bool CMA::TermCMAOp::terminate(const Deme& ioDeme, Context& ioContext)
 	unsigned int lNoEffectAxisCount = 0;
 	for(unsigned int i=0; i<lN; ++i) {
 		Vector lBDColI;
-		lBD.extractColumn((Matrix&)lBDColI, i);
+		lBD.extractColumn(static_cast<PACC::Matrix&>(lBDColI), i);
 		lBDColI *= lValues.mSigma.getWrappedValue();
 		unsigned int lNoEffectAxisCountJ = 0;
 		for(unsigned int j=0; j<lN; ++j) {

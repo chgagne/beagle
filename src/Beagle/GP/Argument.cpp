@@ -272,6 +272,7 @@ void GP::Argument::pushExecutionContext(unsigned int inNumberArguments, GP::Cont
 			(*lNewCache)[i] = lArgI;
 		}
 		mSharedData->mCaches.push_back(lNewCache);
+		break;
 	}
 	default: {
 		throw Beagle_InternalExceptionM(std::string("Undefined evaluation mode (")+

@@ -245,7 +245,7 @@ void BitStr::BitString::swap(unsigned int inI, unsigned int inJ)
 	Beagle_StackTraceBeginM();
 	Beagle_BoundCheckAssertM(inI, 0, size() -1);
 	Beagle_BoundCheckAssertM(inJ, 0, size() -1);
-	this->swap((*this)[inI], (*this)[inJ]);
+	std::vector<bool>::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
 
