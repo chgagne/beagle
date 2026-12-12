@@ -42,6 +42,7 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler. PACC is no longer installed separately.
 
+
 ```
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
@@ -67,8 +68,8 @@ When configuring the downstream project, add `<dir>` to `CMAKE_PREFIX_PATH`.
 | `BEAGLE_BUILD_TESTS` | ON when top-level | Build the tests |
 | `BEAGLE_INSTALL` | ON when top-level | Generate install and export rules |
 | `BEAGLE_USE_ZLIB` | ON | Use zlib for compressed milestones and registers, if found |
-| `BEAGLE_USE_OPENMP` | OFF | Enable OpenMP parallel evaluation |
-| `BEAGLE_OMP_MODE` | `DYNAMIC` | OpenMP scheduling, `STATIC` or `DYNAMIC` |
+| `BEAGLE_OMP_MODE` | `NONE` | OpenMP parallel evaluation: `NONE` (off), `STATIC` (reproducible results) or `DYNAMIC` (non-reproducible results) |
+| `BEAGLE_FULL_DEBUG` | OFF | Enable Open BEAGLE full debug checks |
 | `BUILD_SHARED_LIBS` | OFF | Build shared libraries (standard CMake option) |
 
 ## Documentation

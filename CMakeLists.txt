@@ -21,10 +21,10 @@ endif()
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 option(BEAGLE_BUILD_EXAMPLES "Build the Open BEAGLE examples" ${BEAGLE_IS_TOP_LEVEL})
 option(BEAGLE_BUILD_TESTS "Build the Open BEAGLE tests" ${BEAGLE_IS_TOP_LEVEL})
-option(BEAGLE_USE_OPENMP "Enable OpenMP parallel evaluation" OFF)
-set(BEAGLE_OMP_MODE "DYNAMIC" CACHE STRING
-  "OpenMP scheduler mode when BEAGLE_USE_OPENMP is ON: STATIC (reproducible) or DYNAMIC (non-reproducible)")
-set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS STATIC DYNAMIC)
+# Same option and values as the 2017 build.
+set(BEAGLE_OMP_MODE "NONE" CACHE STRING
+  "OpenMP scheduler mode: NONE (no OpenMP), STATIC (reproducible results) or DYNAMIC (non-reproducible results)")
+set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS NONE STATIC DYNAMIC)
 option(BEAGLE_USE_ZLIB "Use zlib for compressed milestones and registers, if found" ON)
 option(BEAGLE_FULL_DEBUG "Enable Open BEAGLE full debug checks" OFF)
 option(BEAGLE_INSTALL "Generate install and export rules" ${BEAGLE_IS_TOP_LEVEL})
@@ -57,19 +57,29 @@ if(BEAGLE_USE_ZLIB)
   endif()
 endif()
 
-if(BEAGLE_USE_OPENMP)
+# BEAGLE_USE_OMP_R / BEAGLE_USE_OMP_NR are derived from BEAGLE_OMP_MODE only:
+# drop any cache entries passed by hand, so that at most one is ever defined.
+unset(BEAGLE_USE_OMP_R CACHE)
+unset(BEAGLE_USE_OMP_NR CACHE)
+unset(BEAGLE_USE_OMP_R)
+unset(BEAGLE_USE_OMP_NR)
+string(TOUPPER "${BEAGLE_OMP_MODE}" _beagle_omp_mode)
+if(_beagle_omp_mode STREQUAL "NONE")
+  set(_beagle_openmp OFF)
+elseif(_beagle_omp_mode STREQUAL "STATIC")
+  set(_beagle_openmp ON)
+  set(BEAGLE_USE_OMP_R 1)
+elseif(_beagle_omp_mode STREQUAL "DYNAMIC")
+  set(_beagle_openmp ON)
+  set(BEAGLE_USE_OMP_NR 1)
+else()
+  message(FATAL_ERROR "BEAGLE_OMP_MODE is '${BEAGLE_OMP_MODE}'; allowed values: NONE, STATIC, DYNAMIC")
+endif()
+if(_beagle_openmp)
   find_package(OpenMP REQUIRED COMPONENTS CXX)
   # The old build's _GLIBCXX_PARALLEL step required a PACC built with the
   # parallel STL; the internal PACC is not, so it stays off.
   set(BEAGLE_HAVE_OPENMP 1)
-  string(TOUPPER "${BEAGLE_OMP_MODE}" BEAGLE_OMP_MODE_UPPER)
-  if(BEAGLE_OMP_MODE_UPPER STREQUAL "STATIC")
-    set(BEAGLE_USE_OMP_R 1)
-  elseif(BEAGLE_OMP_MODE_UPPER STREQUAL "DYNAMIC")
-    set(BEAGLE_USE_OMP_NR 1)
-  else()
-    message(FATAL_ERROR "BEAGLE_OMP_MODE is '${BEAGLE_OMP_MODE}'; allowed values: STATIC, DYNAMIC")
-  endif()
 endif()
 
 configure_file(
@@ -80,7 +90,7 @@ configure_file(
 # Libraries
 # ---------------------------------------------------------------------------
 set(BEAGLE_CORE_EXCLUDE)
-if(NOT BEAGLE_USE_OPENMP)
+if(NOT _beagle_openmp)
   list(APPEND BEAGLE_CORE_EXCLUDE
     "${PROJECT_SOURCE_DIR}/src/Beagle/Core/OpenMP.cpp"
     "${PROJECT_SOURCE_DIR}/src/Beagle/Core/RandomizerMulti.cpp")
@@ -92,7 +102,7 @@ target_compile_definitions(Beagle-Core PUBLIC $<$<NOT:$<CONFIG:Debug>>:BEAGLE_ND
 if(BEAGLE_HAVE_LIBZ)
   target_link_libraries(Beagle-Core PUBLIC ZLIB::ZLIB)
 endif()
-if(BEAGLE_USE_OPENMP)
+if(_beagle_openmp)
   target_link_libraries(Beagle-Core PUBLIC OpenMP::OpenMP_CXX)
 endif()
 
@@ -139,7 +149,7 @@ if(BEAGLE_INSTALL)
     endif()
   endforeach()
   set(BEAGLE_PACKAGE_FIND_OPENMP 0)
-  if(BEAGLE_USE_OPENMP)
+  if(_beagle_openmp)
     set(BEAGLE_PACKAGE_FIND_OPENMP 1)
   endif()
 

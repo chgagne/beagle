@@ -52,7 +52,7 @@
 #cmakedefine BEAGLE_HAVE_PTHREAD
 #cmakedefine BEAGLE_HAVE_WIN32_THREAD
 
-/* OpenMP (BEAGLE_USE_OPENMP). */
+/* OpenMP (BEAGLE_OMP_MODE): at most one of BEAGLE_USE_OMP_NR and BEAGLE_USE_OMP_R. */
 #cmakedefine BEAGLE_HAVE_OPENMP
 #cmakedefine BEAGLE_USE_OMP_NR
 #cmakedefine BEAGLE_USE_OMP_R

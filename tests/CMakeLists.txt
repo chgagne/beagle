@@ -57,7 +57,6 @@ add_test(NAME consumer_subdir
       "-DBEAGLE_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
       -DBUILD_SHARED_LIBS=${BUILD_SHARED_LIBS}
       -DBEAGLE_USE_ZLIB=${BEAGLE_USE_ZLIB}
-      -DBEAGLE_USE_OPENMP=${BEAGLE_USE_OPENMP}
       -DBEAGLE_OMP_MODE=${BEAGLE_OMP_MODE}
     --test-command ${_consumer_test_command})
 set_tests_properties(consumer_subdir PROPERTIES
