@@ -11,7 +11,8 @@ Open BEAGLE Change Log
   temporary.
 
 - First test suite
-  Doctest unit tests, smoke tests for the examples, and tests that build
+  Doctest unit tests, smoke tests for the examples and for each of their
+  configuration files, and tests that build
   a downstream project as a subproject and against the installed package.
 
 - Continuous integration

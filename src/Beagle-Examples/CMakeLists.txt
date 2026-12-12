@@ -5,8 +5,10 @@
 # Not built in Phase 1: maxfctes (commented out in 2017), knapsack-hpc and
 # tsp-hpc (need the HPC module).
 #
-# Smoke tests known to fail today are registered but DISABLED (they show as
-# "Not Run (Disabled)"); Phase 2 fixes them.
+# Each example gets a smoke test (example_<name>) and one per .conf file in
+# its DATA (conf_<name>_<stem>). A test that cannot run is registered, then
+# DISABLED with set_tests_properties() and a one-line cause here (it shows as
+# "Not Run (Disabled)"). None is disabled today.
 
 set(_src "${CMAKE_CURRENT_SOURCE_DIR}")
 

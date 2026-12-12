@@ -60,7 +60,9 @@ endfunction()
 # With BEAGLE_INSTALL, the executable and its data files are installed to
 # ${CMAKE_INSTALL_DATADIR}/OpenBEAGLE/examples/<name>/. With BEAGLE_BUILD_TESTS,
 # registers the smoke test example_<name> (label "example"): three generations
-# with a fixed seed, run in the example's directory.
+# with a fixed seed, run in the example's directory. It also registers one test
+# conf_<name>_<stem> (label "conf") per <stem>.conf file in DATA, beagle.conf
+# included, which runs the example with -OBconf=<stem>.conf in the same way.
 function(beagle_add_example name)
   cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "LIBS;SOURCES;DATA")
   if(arg_UNPARSED_ARGUMENTS)
@@ -117,5 +119,17 @@ function(beagle_add_example name)
       COMMAND ${name} -OBec.term.maxgen=3 -OBec.rand.seed=1
       WORKING_DIRECTORY "${bin_dir}")
     set_tests_properties(example_${name} PROPERTIES TIMEOUT 60 LABELS example)
+
+    # One smoke test per shipped configuration file, beagle.conf included.
+    foreach(file IN LISTS arg_DATA)
+      get_filename_component(file_name "${file}" NAME)
+      if(file_name MATCHES "^(.+)\\.conf$")
+        set(test_name "conf_${name}_${CMAKE_MATCH_1}")
+        add_test(NAME ${test_name}
+          COMMAND ${name} -OBconf=${file_name} -OBec.term.maxgen=3 -OBec.rand.seed=1
+          WORKING_DIRECTORY "${bin_dir}")
+        set_tests_properties(${test_name} PROPERTIES TIMEOUT 120 LABELS conf)
+      endif()
+    endforeach()
   endif()
 endfunction()
