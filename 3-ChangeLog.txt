@@ -151,10 +151,20 @@ Open BEAGLE Change Log
   configurations). The tsp program does the same with
   intvec.init.vectorsize. lg.show.class and lg.show.type are removed from
   the knapsack-hpc and tsp-hpc configurations.
-  The two maxfctfloat 1+1-es configurations name ES-* operators, but the
-  maxfctfloat program does not load the ES package: those operators are
-  dropped from the breeder tree without a message and es.adapt.period is
-  reported as an unknown parameter.
+  The two maxfctfloat 1+1-es configurations name ES-AdaptOneFifthRuleOp,
+  but the maxfctfloat program did not load the ES package, so the operator
+  and the breeder tree below it were dropped without a message and the
+  population did not evolve. The program now loads the ES package (before
+  the CMA-ES package, whose concepts stay the defaults); the other
+  maxfctfloat runs are unchanged.
+
+- Unknown operators in breeder trees are an error
+  An operator name the factory does not know, inside the breeder tree of a
+  replacement strategy (GenerationalOp, MuPlusLambdaOp, ...), was skipped
+  without a message, with the operators below it, so the run went on with
+  a smaller or empty tree. Reading the configuration now stops with
+  "Operator named '<name>' is unknown to the object factory!", the error
+  already given for an unknown operator in the bootstrap or main-loop set.
 
 - Issue #6 fixed
 

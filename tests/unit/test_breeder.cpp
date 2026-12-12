@@ -1,0 +1,79 @@
+// Breeder trees: an operator name the factory does not know stops the read
+// with an error, instead of being dropped from the tree without a message.
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/BitStr.hpp"
+
+#include <sstream>
+#include <string>
+
+namespace {
+
+// Read the replacement strategy given as XML text into a new operator of
+// the same name, allocated by the system's factory.
+Beagle::ReplacementStrategyOp::Handle readStrategy(Beagle::System& ioSystem, const std::string& inXML)
+{
+	std::istringstream lStream(inXML);
+	PACC::XML::Document lDocument(lStream);
+	PACC::XML::ConstIterator lPos = lDocument.getFirstDataTag();
+	REQUIRE(lPos);
+	const std::string lName = lPos->getValue();
+	Beagle::ReplacementStrategyOp::Handle lOp =
+	    Beagle::castHandleT<Beagle::ReplacementStrategyOp>(ioSystem.getFactory().getAllocator(lName)->allocate());
+	lOp->setName(lName);
+	lOp->readWithSystem(lPos, ioSystem);
+	return lOp;
+}
+
+// The message of the exception thrown when reading inXML, or "" if none.
+std::string readError(Beagle::System& ioSystem, const std::string& inXML)
+{
+	try {
+		readStrategy(ioSystem, inXML);
+	} catch(Beagle::IOException& inException) {
+		return inException.getMessage();
+	}
+	return "";
+}
+
+Beagle::System::Handle makeBitStrSystem()
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(8));
+	return lSystem;
+}
+
+}
+
+TEST_CASE("A breeder tree of known operators is read in full")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	Beagle::ReplacementStrategyOp::Handle lOp = readStrategy(*lSystem,
+	    "<MuPlusLambdaOp><BitStr-MutationFlipBitOp><SelectRandomOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>");
+	Beagle::BreederNode::Handle lRoot = lOp->getRootNode();
+	REQUIRE(lRoot.getPointer() != nullptr);
+	CHECK(lRoot->getBreederOp()->getName() == "BitStr-MutationFlipBitOp");
+	REQUIRE(lRoot->getFirstChild().getPointer() != nullptr);
+	CHECK(lRoot->getFirstChild()->getBreederOp()->getName() == "SelectRandomOp");
+}
+
+TEST_CASE("An unknown operator at the top of a breeder tree stops the read")
+{
+	// The maxfctfloat 1+1-es case: an ES operator in a program without the
+	// ES package used to leave the replacement strategy with no tree.
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	const std::string lError = readError(*lSystem,
+	    "<MuPlusLambdaOp><ES-AdaptOneFifthRuleOp><SelectRandomOp/></ES-AdaptOneFifthRuleOp></MuPlusLambdaOp>");
+	CHECK(lError.find("Operator named 'ES-AdaptOneFifthRuleOp' is unknown to the object factory!") != std::string::npos);
+}
+
+TEST_CASE("An unknown operator inside a breeder tree stops the read")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	const std::string lError = readError(*lSystem,
+	    "<MuPlusLambdaOp><BitStr-MutationFlipBitOp><NoSuchSelectOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>");
+	CHECK(lError.find("Operator named 'NoSuchSelectOp' is unknown to the object factory!") != std::string::npos);
+}

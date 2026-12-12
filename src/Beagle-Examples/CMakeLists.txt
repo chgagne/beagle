@@ -25,7 +25,7 @@ beagle_add_example(maxfct LIBS Beagle::BitStr DATA ${_data})
 
 # maxfctfloat
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/maxfctfloat/*.conf" "${_src}/maxfctfloat/ReadMe.txt")
-beagle_add_example(maxfctfloat LIBS Beagle::CMA Beagle::FltVec DATA ${_data})
+beagle_add_example(maxfctfloat LIBS Beagle::CMA Beagle::ES Beagle::FltVec DATA ${_data})
 
 # multiplexer
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/multiplexer/*.conf" "${_src}/multiplexer/ReadMe.txt")

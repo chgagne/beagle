@@ -126,7 +126,7 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 		    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
 		if(lOpAlloc == NULL) {
 			std::ostringstream lOSS;
-			lOSS << "Operator '" << lOpName << "' is not a breeder operator!";
+			lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
 			throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 		}
 		try {
@@ -145,7 +145,11 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 			std::string lOpName = lChild->getValue();
 			Operator::Alloc::Handle lOpAlloc =
 			    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
-			if(lOpAlloc == NULL) continue;
+			if(lOpAlloc == NULL) {
+				std::ostringstream lOSS;
+				lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
+				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+			}
 
 			PointerT<BreederOp,Operator::Handle> lOp;
 			try {

@@ -37,6 +37,7 @@
 
 #include "Beagle/EC.hpp"
 #include "Beagle/FltVec.hpp"
+#include "Beagle/ES.hpp"
 #include "Beagle/CMA.hpp"
 #include "MaxFctFloatEvalOp.hpp"
 
@@ -61,9 +62,13 @@ int main(int argc, char** argv)
 	try {
 		// Build system
 		System::Handle lSystem = new System;
-		// Install the GA float vector and CMA-ES packages
+		// Install the float vector, ES and CMA-ES packages; the ES package
+		// (one-fifth rule) is used by the 1+1-es configurations. CMA-ES is
+		// added last, so that its concepts (algorithm, initialization,
+		// mutation) are the defaults.
 		const unsigned int lVectorSize=5;
 		lSystem->addPackage(new FltVec::Package(lVectorSize));
+		lSystem->addPackage(new ES::Package);
 		lSystem->addPackage(new CMA::PackageCMAES(lVectorSize));
 		// Add evaluation operator allocator
 		lSystem->setEvaluationOp("MaxFctFloatEvalOp", new MaxFctFloatEvalOp::Alloc);
