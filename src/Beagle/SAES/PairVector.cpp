@@ -81,7 +81,7 @@ SAES::PairVector::PairVector(unsigned int inSize, SAES::Pair inModel) :
  *  \param inOriginal SA-ES vector to copy.
  *  \param ioSystem Evolutionary system to use for making the copy.
  */
-void SAES::PairVector::copy(const Member& inOriginal, System& ioSystem)
+void SAES::PairVector::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const SAES::PairVector& lOriginal = castObjectT<const SAES::PairVector&>(inOriginal);
@@ -151,7 +151,7 @@ bool SAES::PairVector::isEqual(const Object& inRightObj) const
  *  \param ioContext Evolutionary context.
  *  \throw IOException If a reading error occured (generally bad file format)!
  */
-void SAES::PairVector::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void SAES::PairVector::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
@@ -191,7 +191,7 @@ void SAES::PairVector::readWithContext(PACC::XML::ConstIterator inIter, Context&
  *  \param ioStreamer XML streamer into which the ES vector is written.
  *  \param inIndent Whether output should be indented.
  */
-void SAES::PairVector::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void SAES::PairVector::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));

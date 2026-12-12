@@ -179,7 +179,7 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
  *  \param inIter XML iterator to use to read mutation operator.
  *  \param ioSystem Evolutionary system.
  */
-void SAES::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void SAES::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
