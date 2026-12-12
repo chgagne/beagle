@@ -63,7 +63,7 @@ Beagle::IntVec::CrossoverUPMXOp::CrossoverUPMXOp(std::string inMatingPbName,
 bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 									       Beagle::Context&    ioContext1,
 									       Beagle::Individual& ioIndiv2,
-									       Beagle::Context&    ioContext2)
+									       Beagle::Context&    /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
@@ -124,7 +124,7 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param ioSystem Evolutionary system.
  */
-void Beagle::IntVec::CrossoverUPMXOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Beagle::IntVec::CrossoverUPMXOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

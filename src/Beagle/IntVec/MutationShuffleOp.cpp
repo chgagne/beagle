@@ -121,7 +121,7 @@ bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context
  *  \param inIter XML iterator to use to read mutation operator.
  *  \param inOpMap
  */
-void IntVec::MutationShuffleOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void IntVec::MutationShuffleOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
