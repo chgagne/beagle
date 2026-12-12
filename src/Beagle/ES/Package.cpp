@@ -68,6 +68,12 @@ void ES::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::ES::RecombinationOp", "ES-RecombinationOp");
 	lFactory.aliasAllocator("Beagle::ES::RecombinationWeightedOp", "ES-RecombinationWeightedOp");
 
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("ES-AdaptOneFifthRuleOp", "GA-AdaptOneFifthRuleFltVecOp");
+	lFactory.aliasLegacyAllocator("ES-AlgoOneFifthRule", "GA-AlgoESOneFifthRule");
+	lFactory.aliasLegacyAllocator("ES-RecombinationOp", "GA-RecombinationFltVecOp");
+	lFactory.aliasLegacyAllocator("ES-RecombinationWeightedOp", "GA-RecombinationWeightedFltVecOp");
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("Algorithm", "ES-AlgoOneFifthRule");
 	lFactory.setConcept("Genotype", "FltVec-FloatVector");
@@ -79,6 +85,15 @@ void ES::Package::configure(System& ioSystem)
 	if(ioSystem.haveComponent("QuasiRandom") == NULL) {
 		ioSystem.addComponent(new QuasiRandom);
 	}
+
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("es.adapt.alpha", "ga.adapt.alpha");
+	lRegister.aliasLegacyKey("es.adapt.count", "ga.adapt.count");
+	lRegister.aliasLegacyKey("es.adapt.period", "ga.adapt.period");
+	lRegister.aliasLegacyKey("es.adapt.success", "ga.adapt.success");
+	lRegister.aliasLegacyKey("es.recomb.nbind", "ga.rec.nbrind");
+	lRegister.aliasLegacyKey("es.recomb.prob", "ga.rec.prob");
 
 	Beagle_StackTraceEndM();
 }

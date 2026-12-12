@@ -89,7 +89,7 @@ void TSPEvalOp::registerParams(Beagle::System& ioSystem)
 		"Integer vector size of initialized individuals."
 	);
 	mIntVectorSize = castHandleT<UInt>(
-	    ioSystem.getRegister().insertEntry("ga.init.vectorsize", new UInt(0), lDescription));
+	    ioSystem.getRegister().insertEntry("intvec.init.vectorsize", new UInt(0), lDescription));
 	Beagle_StackTraceEndM("void TSPEvalOp::registerParams(Beagle::System&)");
 }
 
@@ -107,7 +107,7 @@ void TSPEvalOp::init(Beagle::System& ioSystem)
 	if(mDistanceMap == 0) {
 	    throw Beagle_RunTimeExceptionM("A TSP distance map component should be present in the system!");
 	}
-	// Overwrite value of the "ga.init.vectorsize" parameter to fit distance map
+	// Overwrite value of the "intvec.init.vectorsize" parameter to fit distance map
 	mIntVectorSize->getWrappedValue() = mDistanceMap->getNumberOfTowns()-1;
 	Beagle_StackTraceEndM("void TSPEvalOp::init(Beagle::System&)");
 }

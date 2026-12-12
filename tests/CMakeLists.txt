@@ -3,6 +3,12 @@
 
 add_subdirectory(unit)
 
+# Shipped configuration files and example sources use the 4.0 factory names.
+add_test(NAME shipped_files_use_current_names
+  COMMAND ${CMAKE_COMMAND} "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/check_shipped_names.cmake")
+set_tests_properties(shipped_files_use_current_names PROPERTIES LABELS unit)
+
 # --- Consumer tests ---------------------------------------------------------
 # consumer_install: install this build tree into a scratch prefix, then build
 # and run tests/consumer against it with find_package(OpenBEAGLE).

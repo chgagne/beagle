@@ -41,7 +41,7 @@
  *
  *  \par Objective
  *  Find the maximum of the following 5D function:
- *  \f$f(x) = \frac{161.8}{(u_N^2 \sum_{k=0}^{N-1}(x_k^2 + u_k^2))}\f$
+ *  \f$f(x) = \frac{161.8}{u_N^2 + \sum_{k=0}^{N-1}(x_k^2 + u_k^2)}\f$
  *  with \f$x = <x_0, x_1, ..., x_{N-1}>\f$, \f$u_{k+1} = x_k + u_k\f$, \f$x_k\f$
  *  in \f$[-200,200]\f$ for all \f$k\f$, \f$N = 5\f$ and \f$u_0 = 10\f$.
  *

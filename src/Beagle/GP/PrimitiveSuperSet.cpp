@@ -106,13 +106,15 @@ void GP::PrimitiveSuperSet::registerParams(Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Component::registerParams(ioSystem);
-	Beagle_LogDetailedM(
+	Beagle_AddToLogBufferM(
 	    ioSystem.getLogger(),
+	    Beagle::Logger::eDetailed,
 	    "Registering the parameters of the primitive superset"
 	);
 	for(unsigned int i=0; i<mPrimitSets.size(); i++) {
-		Beagle_LogVerboseM(
+		Beagle_AddToLogBufferM(
 		    ioSystem.getLogger(),
+		    Beagle::Logger::eVerbose,
 		    std::string("Initializing ")+uint2ordinal(i+1)+std::string(" primitive set")
 		);
 		mPrimitSets[i]->registerParams(ioSystem);

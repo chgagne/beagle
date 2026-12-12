@@ -77,15 +77,15 @@ void CMA::MutationQRCMAFltVecOp::init(System& ioSystem)
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
-		if(ioSystem.getRegister().isRegistered("ga.init.vectorsize")) {
+		if(ioSystem.getRegister().isRegistered("fltvec.init.vectorsize")) {
 			UInt::Handle lFloatVectorSize =
-			    castHandleT<UInt>(ioSystem.getRegister()["ga.init.vectorsize"]);
+			    castHandleT<UInt>(ioSystem.getRegister()["fltvec.init.vectorsize"]);
 			lQRComponent->reset(lFloatVectorSize->getWrappedValue(), ioSystem.getRandomizer());
 		} else {
 			std::ostringstream lOSS;
 			lOSS << "Could not post-initialize operator '" << getName() << "'. Looking for ";
 			lOSS << "setting up the QuasiRandom component with a dimensionality equal to ";
-			lOSS << "initial vector size parameter ('ga.init.vectorsize'), but this parameter ";
+			lOSS << "initial vector size parameter ('fltvec.init.vectorsize'), but this parameter ";
 			lOSS << "is not present in the register.";
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}

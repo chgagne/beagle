@@ -129,6 +129,11 @@ beagle_add_library(LinGP  DEPENDS Beagle::EC)
 # OpenBEAGLETargets export set by beagle_add_library() and third_party/pacc.
 # ---------------------------------------------------------------------------
 if(BEAGLE_INSTALL)
+  # OpenMP.hpp and RandomizerMulti.hpp are installed only with OpenMP (as in 2017).
+  set(BEAGLE_INSTALL_EXCLUDE_OMP)
+  if(NOT _beagle_openmp)
+    set(BEAGLE_INSTALL_EXCLUDE_OMP PATTERN "OpenMP.hpp" EXCLUDE PATTERN "RandomizerMulti.hpp" EXCLUDE)
+  endif()
   # Headers of the built modules only. Coev, HPC, Island and Master are not
   # built in 4.0 Phase 1 (Coev and Island return in later phases), so neither
   # their directories nor their umbrella headers are installed.
@@ -143,7 +148,8 @@ if(BEAGLE_INSTALL)
     PATTERN "Coev.hpp" EXCLUDE
     PATTERN "HPC.hpp" EXCLUDE
     PATTERN "Island.hpp" EXCLUDE
-    PATTERN "Master.hpp" EXCLUDE)
+    PATTERN "Master.hpp" EXCLUDE
+    ${BEAGLE_INSTALL_EXCLUDE_OMP})
   install(FILES "${PROJECT_BINARY_DIR}/include/Beagle/config.hpp"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")
 

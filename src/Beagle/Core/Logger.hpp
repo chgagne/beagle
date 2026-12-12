@@ -347,6 +347,11 @@ namespace Beagle {
 
 /*!
  *  \brief Internal logger class, for management and printing of log messages.
+ *
+ *  Before the logger is initialized, the log levels are unknown (they are
+ *  registered parameters) and the output devices are not open: the message is
+ *  then added to the log buffer, as with Beagle_AddToLogBufferM, and emitted in
+ *  order by Logger::init, which filters it by level.
  */
 class Logger::Entry : public std::ostringstream {
 	
@@ -365,7 +370,8 @@ public:
 		mFile(inFile),
 		mFunction(inFunction),
 		mObject(NULL),
-		mSkip((inLogger.getConsoleLevel() < inLevel) && (inLogger.getFileLevel() < inLevel))
+		mSkip(inLogger.isInitialized() &&
+		      (inLogger.getConsoleLevel() < inLevel) && (inLogger.getFileLevel() < inLevel))
 	{ }
 	
 	/*!
@@ -374,6 +380,10 @@ public:
 	~Entry() {
 		Beagle_StackTraceBeginM();
 		if(mSkip) return;
+		if(mLogger.isInitialized() == false) {
+			mLogger.addToBuffer((mObject == NULL) ? str() : mObject->serialize(), mLevel, mFile, mFunction);
+			return;
+		}
 		if(mObject == NULL) mLogger.logMessage(str(), mLevel, mFile, mFunction);
 		else mLogger.logObject(*mObject, mLevel, mFile, mFunction);
 		Beagle_StackTraceEndM();	

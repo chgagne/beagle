@@ -16,8 +16,7 @@ Local modifications:
    (same algorithm as libstdc++) added to `PACC/Util/Randomizer.hpp`; used by
    `PACC/Util/RandomPermutation.hpp` and `PACC/Math/QRandSequencer.cpp`.
 3. PACC's own `CMakeLists.txt` and `CMakeMacros/` are not used. `pacc/CMakeLists.txt` is new and
-   generates `PACC/config.hpp` from `PACC/config.hpp.in` into the build directory
-   (this also avoids upstream issue #21).
+   generates `PACC/config.hpp` from `PACC/config.hpp.in` into the build directory.
 
 ## doctest 2.5.3 (`doctest/`)
 

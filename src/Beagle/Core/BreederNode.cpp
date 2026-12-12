@@ -63,8 +63,9 @@ void BreederNode::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	if(mBreederOp != NULL) {
-		Beagle_LogTraceM(
+		Beagle_AddToLogBufferM(
 		    ioSystem.getLogger(),
+		    Beagle::Logger::eTrace,
 		    std::string("Initializing operator '") + mBreederOp->getName() + "'"
 		);
 		mBreederOp->registerParams(ioSystem);
@@ -125,7 +126,7 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 		    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
 		if(lOpAlloc == NULL) {
 			std::ostringstream lOSS;
-			lOSS << "Operator '" << lOpName << "' is not a breeder operator!";
+			lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
 			throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 		}
 		try {
@@ -137,6 +138,8 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 		}
 		mBreederOp->setName(lOpName);
 		mBreederOp->readWithSystem(inIter, ioSystem);
+		// Read under the name as written, keep the current name
+		mBreederOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 	}
 
 	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
@@ -144,7 +147,11 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 			std::string lOpName = lChild->getValue();
 			Operator::Alloc::Handle lOpAlloc =
 			    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
-			if(lOpAlloc == NULL) continue;
+			if(lOpAlloc == NULL) {
+				std::ostringstream lOSS;
+				lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
+				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+			}
 
 			PointerT<BreederOp,Operator::Handle> lOp;
 			try {
@@ -154,7 +161,7 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 				lOSS << "Operator '" << lOpName << "' is not a breeder operator!";
 				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 			}
-			lOp->setName(lOpName);
+			lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 			if(getFirstChild() == NULL) {
 				setFirstChild(new BreederNode(lOp));
 				getFirstChild()->readWithSystem(lChild, ioSystem);

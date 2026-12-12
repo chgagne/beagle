@@ -69,6 +69,10 @@ System::System(void) :
 	mRegister(new Register)
 {
 	Beagle_StackTraceBeginM();
+	// The factory and the register log deprecated names and keys through the
+	// system's logger
+	mFactory->setSystem(this);
+	mRegister->setSystem(this);
 	// Install basic components
 	addComponent(mLogger);
 	addComponent(mFactory);
@@ -108,6 +112,10 @@ System::System(Factory::Handle    inFactory,
 	mRegister(inRegister)
 {
 	Beagle_StackTraceBeginM();
+	// The factory and the register log deprecated names and keys through the
+	// system's logger
+	mFactory->setSystem(this);
+	mRegister->setSystem(this);
 	// Install basic components
 	addComponent(mLogger);
 	addComponent(mFactory);
@@ -419,8 +427,18 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 			lTokenizer.setDelimiters("", "=,");
 			std::string lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
-				// process every option
-				if(getRegister().isRegistered(lName) == false) {
+				// process every option; a legacy key sets its current keys
+				std::map<std::string,std::string>::const_iterator lIterRemoved =
+				    getRegister().getRemovedKeys().find(lName);
+				if((getRegister().isRegistered(lName) == false) &&
+				        (lIterRemoved != getRegister().getRemovedKeys().end())) {
+					std::cerr << "Parameter '" << lName << "' was removed in Open BEAGLE 4.0: ";
+					std::cerr << lIterRemoved->second << std::endl;
+					showUsage(inArgv[0], std::cerr);
+					exit(-1);
+				}
+				const std::vector<std::string> lKeys = getRegister().resolveKey(lName, *this);
+				if(lKeys.empty()) {
 					std::cerr << "Keyword '" << lName << "' is not a valid command-line option!" << std::endl;
 					showUsage(inArgv[0], std::cerr);
 					exit(-1);
@@ -483,8 +501,10 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 					exit(0);
 				} else {
 					// update register value
-					PACC::XML::Node lNode(lValue, PACC::XML::eString);
-					getRegister()[lName]->read(PACC::XML::ConstIterator(&lNode));
+					for(unsigned int k = 0; k < lKeys.size(); ++k) {
+						PACC::XML::Node lNode(lValue, PACC::XML::eString);
+						getRegister()[lKeys[k]]->read(PACC::XML::ConstIterator(&lNode));
+					}
 				}
 			}
 		} else if(memcmp(inArgv[i], "-EC", 3) == 0) {

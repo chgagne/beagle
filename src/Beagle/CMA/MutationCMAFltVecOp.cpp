@@ -75,7 +75,7 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("ga.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
+		                ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -92,7 +92,7 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("ga.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+		                ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }

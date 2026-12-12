@@ -37,16 +37,37 @@
 
 #include "Beagle/Core.hpp"
 
+#include <mutex>
+#include <set>
 #include <stdexcept>
 
 using namespace Beagle;
+
+
+namespace {
+
+/*!
+ *  \brief Tell whether a legacy name is resolved for the first time in this process.
+ *  \param inLegacyName Legacy name being resolved.
+ *  \return True the first time a given name is passed, false afterwards.
+ */
+bool firstLegacyResolution(const std::string& inLegacyName)
+{
+	static std::mutex lMutex;
+	static std::set<std::string> lSeen;
+	std::lock_guard<std::mutex> lLock(lMutex);
+	return lSeen.insert(inLegacyName).second;
+}
+
+}
 
 
 /*!
  *  \brief Construct object factory component.
  */
 Factory::Factory() :
-	Component("Factory")
+	Component("Factory"),
+	mSystem(NULL)
 { }
 
 
@@ -77,6 +98,118 @@ void Factory::aliasAllocator(const std::string& inTypeName, const std::string& i
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	mAllocatorMap[inAlias] = lIterType->second;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Make a legacy (pre-2015) name resolve to the allocator of a current name.
+ *  \param inName Current name of the type.
+ *  \param inLegacyName Legacy name, as used before Open BEAGLE 4.0.
+ *  \throw Beagle::RunTimeException If the current name is not in the factory
+ *     or if the legacy name is already in the factory.
+ *
+ *  Unlike aliasAllocator, the legacy name is resolved when it is looked up. Its
+ *  deprecation message (level basic), naming the current name, is logged once, at
+ *  first use in the process.
+ */
+void Factory::aliasLegacyAllocator(const std::string& inName, const std::string& inLegacyName)
+{
+	Beagle_StackTraceBeginM();
+	if(mAllocatorMap.find(inName) == mAllocatorMap.end()) {
+		std::ostringstream lOSS;
+		lOSS << "The type name '" << inName;
+		lOSS << "' is not present in the factory's allocator map; ";
+		lOSS << "could not make '" << inLegacyName << "' a legacy name of it";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	if(mAllocatorMap.find(inLegacyName) != mAllocatorMap.end()) {
+		std::ostringstream lOSS;
+		lOSS << "The type name '" << inLegacyName;
+		lOSS << "' is already present in the factory's allocator map; ";
+		lOSS << "could not make it a legacy name of '" << inName << "'";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	mRemovedNames.erase(inLegacyName);
+	mLegacyNames[inLegacyName] = inName;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Obtain allocator of a name that is not in the allocator map.
+ *  \param inLegacyName Name looked up.
+ *  \return Allocator of the current name if inLegacyName is a legacy name, NULL otherwise.
+ *  \throw Beagle::RunTimeException If the name was marked removed.
+ */
+Allocator::Handle Factory::getLegacyAllocator(const std::string& inLegacyName) const
+{
+	Beagle_StackTraceBeginM();
+	const std::string lName = resolveTypeName(inLegacyName);
+	if(lName == inLegacyName) return NULL;
+	Factory::AllocatorMap::const_iterator lIterAllocMap = mAllocatorMap.find(lName);
+	if(lIterAllocMap == mAllocatorMap.end()) return NULL;
+	return lIterAllocMap->second;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Mark a legacy name as removed, with no current equivalent.
+ *  \param inLegacyName Legacy name, as used before Open BEAGLE 4.0.
+ *  \param inReason One-line reason of the removal, given in the error message.
+ *
+ *  Resolving the name then throws a Beagle::RunTimeException that says it was removed
+ *  and why, instead of reporting an unknown name. A name present in the allocator map
+ *  is not affected.
+ */
+void Factory::markRemoved(const std::string& inLegacyName, const std::string& inReason)
+{
+	Beagle_StackTraceBeginM();
+	mLegacyNames.erase(inLegacyName);
+	mRemovedNames[inLegacyName] = inReason;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Translate a legacy name into its current name.
+ *  \param inTypeName Name to translate.
+ *  \return Current name if inTypeName is a legacy name, inTypeName otherwise.
+ *  \throw Beagle::RunTimeException If the name was marked removed.
+ *
+ *  A name present in the allocator map is returned as is. The deprecation message of
+ *  a legacy name is logged once, at first use in the process, through the logger of
+ *  the system set with setSystem (none if no system is set). Code that names an
+ *  object after the type name it was allocated with (such as the operators read
+ *  from a configuration file) uses this method, so that the object carries the
+ *  current name.
+ */
+std::string Factory::resolveTypeName(const std::string& inTypeName) const
+{
+	Beagle_StackTraceBeginM();
+	if(mAllocatorMap.find(inTypeName) != mAllocatorMap.end()) return inTypeName;
+	std::map<std::string,std::string>::const_iterator lIterLegacy = mLegacyNames.find(inTypeName);
+	if(lIterLegacy != mLegacyNames.end()) {
+		if((mSystem != NULL) && firstLegacyResolution(inTypeName)) {
+			Beagle_AddToLogBufferM(
+			    mSystem->getLogger(),
+			    Logger::eBasic,
+			    std::string("Name '")+inTypeName+
+			    std::string("' is deprecated since Open BEAGLE 4.0; use '")+
+			    lIterLegacy->second+std::string("'.")
+			);
+		}
+		return lIterLegacy->second;
+	}
+	std::map<std::string,std::string>::const_iterator lIterRemoved = mRemovedNames.find(inTypeName);
+	if(lIterRemoved != mRemovedNames.end()) {
+		std::ostringstream lOSS;
+		lOSS << "Name '" << inTypeName << "' was removed in Open BEAGLE 4.0: ";
+		lOSS << lIterRemoved->second;
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	return inTypeName;
 	Beagle_StackTraceEndM();
 }
 
@@ -124,8 +257,7 @@ void Factory::read(PACC::XML::ConstIterator inIter)
 			if(lTypeName.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "no type attribute given for current Concept tag!");
 			}
-			Factory::AllocatorMap::const_iterator lIterAllocMap = mAllocatorMap.find(lTypeName);
-			if(lIterAllocMap == mAllocatorMap.end()) {
+			if(getAllocator(lTypeName) == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Type named '" << lTypeName;
 				lOSS << "' does not exists in the internal allocator map of the Factory; ";
@@ -161,8 +293,7 @@ void Factory::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 			if(lTypeName.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "no type attribute given for current Concept tag!");
 			}
-			Factory::AllocatorMap::const_iterator lIterAllocMap = mAllocatorMap.find(lTypeName);
-			if(lIterAllocMap == mAllocatorMap.end()) {
+			if(getAllocator(lTypeName) == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Type named '" << lTypeName;
 				lOSS << "' does not exists in the internal allocator map of the Factory; ";
@@ -173,7 +304,7 @@ void Factory::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 			Beagle_LogTraceM(
 			    ioSystem.getLogger(),
 			    std::string("Type associated to concept '")+lConceptName+
-			    std::string("' is now '")+lTypeName+std::string("'")
+			    std::string("' is now '")+getConceptTypeName(lConceptName)+std::string("'")
 			);
 		}
 	}
@@ -220,19 +351,21 @@ std::string Factory::removeConcept(const std::string& inConcept)
  *  \param inConcept Concept name that get a type associated.
  *  \param inTypeName Name of type associated to the concept.
  *  \throw Beagle::RunTimeException If given type name is not present in factory's allocator map.
+ *
+ *  A legacy name is stored as its current name.
  */
 void Factory::setConcept(const std::string& inConcept, const std::string& inTypeName)
 {
 	Beagle_StackTraceBeginM();
-	Factory::AllocatorMap::iterator lIterAllocMap = mAllocatorMap.find(inTypeName);
-	if(lIterAllocMap == mAllocatorMap.end()) {
+	const std::string lTypeName = resolveTypeName(inTypeName);
+	if(mAllocatorMap.find(lTypeName) == mAllocatorMap.end()) {
 		std::ostringstream lOSS;
 		lOSS << "Type name '" << inTypeName << "' is not present in factory's allocator map; ";
 		lOSS << "it thus can't be use as type name associated to concept '" << inConcept;
 		lOSS << "'.";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
-	mConceptMap[inConcept] = inTypeName;
+	mConceptMap[inConcept] = lTypeName;
 	Beagle_StackTraceEndM();
 }
 

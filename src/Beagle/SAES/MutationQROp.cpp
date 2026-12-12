@@ -81,15 +81,15 @@ void SAES::MutationQROp::init(System& ioSystem)
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
-		if(ioSystem.getRegister().isRegistered("es.init.vectorsize")) {
+		if(ioSystem.getRegister().isRegistered("saes.init.vectorsize")) {
 			UInt::Handle lVectorSize =
-			    castHandleT<UInt>(ioSystem.getRegister()["es.init.vectorsize"]);
+			    castHandleT<UInt>(ioSystem.getRegister()["saes.init.vectorsize"]);
 			lQRComponent->reset(lVectorSize->getWrappedValue()+1, ioSystem.getRandomizer());
 		} else {
 			std::ostringstream lOSS;
 			lOSS << "Could not post-initialize operator '" << getName() << "'. Looking for ";
 			lOSS << "setting up the QuasiRandom component with a dimensionality equal to ";
-			lOSS << "initial vector size parameter ('es.init.vectorsize') plus one, but this ";
+			lOSS << "initial vector size parameter ('saes.init.vectorsize') plus one, but this ";
 			lOSS << "parameter is not present in the register.";
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}

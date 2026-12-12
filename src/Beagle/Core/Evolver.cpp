@@ -539,14 +539,26 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 					showUsage(ioSystem, inArgv[0], std::cerr);
 					exit(0);
 				} else {
-					// update register value
-					if(ioSystem.getRegister().isRegistered(lName) == false) {
+					// update register value; a legacy key sets its current keys
+					const Register& lRegister = ioSystem.getRegister();
+					std::map<std::string,std::string>::const_iterator lIterRemoved =
+					    lRegister.getRemovedKeys().find(lName);
+					if((lRegister.isRegistered(lName) == false) && (lIterRemoved != lRegister.getRemovedKeys().end())) {
+						std::cerr << "Parameter '" << lName << "' was removed in Open BEAGLE 4.0: ";
+						std::cerr << lIterRemoved->second << std::endl;
+						showUsage(ioSystem, inArgv[0], std::cerr);
+						exit(-1);
+					}
+					const std::vector<std::string> lKeys = lRegister.resolveKey(lName, ioSystem);
+					if(lKeys.empty()) {
 						std::cerr << "Keyword '" << lName << "' is not a valid command-line option!" << std::endl;
 						showUsage(ioSystem, inArgv[0], std::cerr);
 						exit(-1);
 					}
-					PACC::XML::Node lNode(lValue, PACC::XML::eString);
-					ioSystem.getRegister()[lName]->read(PACC::XML::ConstIterator(&lNode));
+					for(unsigned int k = 0; k < lKeys.size(); ++k) {
+						PACC::XML::Node lNode(lValue, PACC::XML::eString);
+						ioSystem.getRegister()[lKeys[k]]->read(PACC::XML::ConstIterator(&lNode));
+					}
 				}
 			}
 		} else if(memcmp(inArgv[i], "-EC", 3) == 0) {
@@ -799,6 +811,8 @@ void Evolver::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 						lOp->setName(lOpName);
 						mBootStrapSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
+						// Read under the name as written, keep the current name
+						lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 						mConfigChanged = true;
 					}
 				}
@@ -819,6 +833,8 @@ void Evolver::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 						lOp->setName(lOpName);
 						mMainLoopSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
+						// Read under the name as written, keep the current name
+						lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 						mConfigChanged = true;
 					}
 				}

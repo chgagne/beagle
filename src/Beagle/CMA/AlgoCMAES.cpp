@@ -68,7 +68,7 @@ void CMA::AlgoCMAES::configure(Evolver& ioEvolver, System& ioSystem)
 	std::string lInitOpName = lFactory.getConceptTypeName("InitializationOp");
 	EC::InitializationOp::Alloc::Handle lInitOpAlloc =
 	    castHandleT<EC::InitializationOp::Alloc>(lFactory.getAllocator(lInitOpName));
-	std::string lMutOpName = "GA-MutationCMAFltVecOp";
+	std::string lMutOpName = "CMA-MutationCMAFltVecOp";
 	EC::MutationOp::Alloc::Handle lMutOpAlloc =
 	    castHandleT<EC::MutationOp::Alloc>(lFactory.getAllocator(lMutOpName));
 	std::string lMigOpName = lFactory.getConceptTypeName("MigrationOp");
@@ -83,7 +83,7 @@ void CMA::AlgoCMAES::configure(Evolver& ioEvolver, System& ioSystem)
 	std::string lMsWriteOpName = "MilestoneWriteOp";
 	EC::MilestoneWriteOp::Alloc::Handle lMsWriteOpAlloc =
 	    castHandleT<EC::MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
-	std::string lMCLOpName = "GA-MuWCommaLambdaCMAFltVecOp";
+	std::string lMCLOpName = "CMA-MuWCommaLambdaCMAFltVecOp";
 	CMA::MuWCommaLambdaCMAFltVecOp::Alloc::Handle lMCLOpAlloc =
 	    castHandleT<CMA::MuWCommaLambdaCMAFltVecOp::Alloc>(lFactory.getAllocator(lMCLOpName));
 

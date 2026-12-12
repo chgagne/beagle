@@ -86,6 +86,19 @@ void FltVec::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::FltVec::MutationGaussianQROp", "FltVec-MutationGaussianQROp");
 	lFactory.aliasAllocator("Beagle::FltVec::Package", "FltVec-Package");
 
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("FltVec-FloatVector", "GA-FloatVector");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverBlendOp", "GA-CrossoverBlendFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverSBXOp", "GA-CrossoverSBXFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverOnePointOp", "GA-CrossoverOnePointFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverTwoPointsOp", "GA-CrossoverTwoPointsFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-CrossoverUniformOp", "GA-CrossoverUniformFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-InitUniformOp", "GA-InitFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-InitUniformQROp", "GA-InitQRFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-MutationGaussianOp", "GA-MutationGaussianFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-MutationGaussianQROp", "GA-MutationQRGaussianFltVecOp");
+	lFactory.aliasLegacyAllocator("FltVec-Package", "GA-PackageFloatVector");
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("CrossoverOp", "FltVec-CrossoverSBXOp");
 	lFactory.setConcept("Genotype", "FltVec-FloatVector");
@@ -101,6 +114,27 @@ void FltVec::Package::configure(System& ioSystem)
 	ioSystem.getRegister().setEntryDefaultValue("fltvec.init.vectorsize",
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
+
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("fltvec.cx1p.prob", "ga.cx1p.prob");
+	lRegister.aliasLegacyKey("fltvec.cx2p.prob", "ga.cx2p.prob");
+	lRegister.aliasLegacyKey("fltvec.cxblend.alpha", "ga.cxblend.alpha");
+	lRegister.aliasLegacyKey("fltvec.cxblend.prob", "ga.cxblend.prob");
+	lRegister.aliasLegacyKey("fltvec.cxsbx.nu", "ga.cxsbx.nu");
+	lRegister.aliasLegacyKey("fltvec.cxsbx.prob", "ga.cxsbx.prob");
+	lRegister.aliasLegacyKey("fltvec.cxunif.distribprob", "ga.cxunif.distribprob");
+	lRegister.aliasLegacyKey("fltvec.cxunif.prob", "ga.cxunif.prob");
+	lRegister.aliasLegacyKey("fltvec.float.inc", "ga.float.inc");
+	lRegister.aliasLegacyKey("fltvec.float.maxvalue", "ga.float.maxvalue");
+	lRegister.aliasLegacyKey("fltvec.float.minvalue", "ga.float.minvalue");
+	lRegister.aliasLegacyKey("fltvec.initunif.maxvalue", "ga.init.maxvalue");
+	lRegister.aliasLegacyKey("fltvec.initunif.minvalue", "ga.init.minvalue");
+	lRegister.aliasLegacyKey("fltvec.init.vectorsize", "ga.init.vectorsize");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.floatpb", "ga.mutgauss.floatpb");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.indpb", "ga.mutgauss.indpb");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.mu", "ga.mutgauss.mu");
+	lRegister.aliasLegacyKey("fltvec.mutgauss.sigma", "ga.mutgauss.sigma");
 
 	Beagle_StackTraceEndM();
 }

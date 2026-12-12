@@ -63,7 +63,7 @@ void CMA::TermCMAOp::registerParams(System& ioSystem)
 		    "Initial CMA-ES sigma value moduling the mutation step size."
 		);
 		mSigma = castHandleT<Double>(
-		             ioSystem.getRegister().insertEntry("ga.cmaes.sigma", new Double(0.5), lDescription));
+		             ioSystem.getRegister().insertEntry("cma.sigma", new Double(0.5), lDescription));
 	}
 	{
 		Register::Description lDescription(
@@ -73,7 +73,7 @@ void CMA::TermCMAOp::registerParams(System& ioSystem)
 		    "Tolerance on variations of the values, used in the CMA-ES termination criterion."
 		);
 		mTolX = castHandleT<Double>(
-		            ioSystem.getRegister().insertEntry("ga.cmaes.tolval", new Double(1e-12), lDescription));
+		            ioSystem.getRegister().insertEntry("cma.tolval", new Double(1e-12), lDescription));
 	}
 	{
 		Register::Description lDescription(
@@ -83,7 +83,7 @@ void CMA::TermCMAOp::registerParams(System& ioSystem)
 		    "Tolerance on condition number of matrix C, used in the CMA-ES termination criterion."
 		);
 		mTolCond = castHandleT<Double>(
-		               ioSystem.getRegister().insertEntry("ga.cmaes.tolcond", new Double(1e14), lDescription));
+		               ioSystem.getRegister().insertEntry("cma.tolcond", new Double(1e14), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }

@@ -102,6 +102,29 @@ void IntVec::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::IntVec::MutationUniformOp", "IntVec-MutationUniformOp");
 	lFactory.aliasAllocator("Beagle::IntVec::Package", "IntVec-Package");
 
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("IntVec-IntegerVector", "GA-IntegerVector");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverCycleOp", "GA-CrossoverCycleOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverNonAbelOp", "GA-CrossoverNonAbelOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverNWOXOp", "GA-CrossoverNWOXOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverOrderedOp", "GA-CrossoverOrderedOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverPMXOp", "GA-CrossoverPMXOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverUPMXOp", "GA-CrossoverUPMXOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverIndicesOp", "GA-CrossoverIndicesIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverOnePointOp", "GA-CrossoverOnePointIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverTwoPointsOp", "GA-CrossoverTwoPointsIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-CrossoverUniformOp", "GA-CrossoverUniformIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-InitIndicesOp", "GA-InitIndicesIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-InitializationOp", "GA-InitIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-InitializationQROp", "GA-InitQRIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationMoveSequenceOp", "GA-MutationMoveSequenceOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationReverseSequenceOp", "GA-MutationReverseSequenceOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationShuffleSequenceOp", "GA-MutationShuffleSequenceOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationShuffleOp", "GA-MutationShuffleIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationUniformOp", "GA-MutationUniformIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-MutationUniformQROp", "GA-MutationQRUniformIntVecOp");
+	lFactory.aliasLegacyAllocator("IntVec-Package", "GA-PackageIntegerVector");
+
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("CrossoverOp", "IntVec-CrossoverUniformOp");
 	lFactory.setConcept("Genotype", "IntVec-IntegerVector");
@@ -117,6 +140,33 @@ void IntVec::Package::configure(System& ioSystem)
 	ioSystem.getRegister().setEntryDefaultValue("intvec.init.vectorsize",
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
+
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("intvec.cx1p.prob", "ga.cx1p.prob");
+	lRegister.aliasLegacyKey("intvec.cx2p.prob", "ga.cx2p.prob");
+	lRegister.aliasLegacyKey("intvec.cxc.prob", "ga.cxc.prob");
+	lRegister.aliasLegacyKey("intvec.cxind.prob", "ga.cxind.prob");
+	lRegister.aliasLegacyKey("intvec.cxna.prob", "ga.cxna.prob");
+	lRegister.aliasLegacyKey("intvec.cxnwo.prob", "ga.cxnwo.prob");
+	lRegister.aliasLegacyKey("intvec.cxo.prob", "ga.cxo.prob");
+	lRegister.aliasLegacyKey("intvec.cxpm.prob", "ga.cxpm.prob");
+	lRegister.aliasLegacyKey("intvec.cxunif.distribprob", "ga.cxunif.distribprob");
+	lRegister.aliasLegacyKey("intvec.cxunif.prob", "ga.cxunif.prob");
+	lRegister.aliasLegacyKey("intvec.cxupm.distribprob", "ga.cxupm.distribprob");
+	lRegister.aliasLegacyKey("intvec.cxupm.prob", "ga.cxupm.prob");
+	lRegister.aliasLegacyKey("intvec.init.maxvalue", "ga.init.maxvalue");
+	lRegister.aliasLegacyKey("intvec.init.minvalue", "ga.init.minvalue");
+	lRegister.aliasLegacyKey("intvec.init.vectorsize", "ga.init.vectorsize");
+	lRegister.aliasLegacyKey("intvec.int.maxvalue", "ga.int.maxvalue");
+	lRegister.aliasLegacyKey("intvec.int.minvalue", "ga.int.minvalue");
+	lRegister.aliasLegacyKey("intvec.mutmov.indpb", "ga.mutmov.indpb");
+	lRegister.aliasLegacyKey("intvec.mutrev.indpb", "ga.mutrev.indpb");
+	lRegister.aliasLegacyKey("intvec.mutshf.indpb", "ga.mutshf.indpb");
+	lRegister.aliasLegacyKey("intvec.mutshuf.indpb", "ga.mutshuf.indpb");
+	lRegister.aliasLegacyKey("intvec.mutshuf.intpb", "ga.mutshuf.intpb");
+	lRegister.aliasLegacyKey("intvec.mutunif.indpb", "ga.mutunif.indpb");
+	lRegister.aliasLegacyKey("intvec.mutunif.intpb", "ga.mutunif.intpb");
 
 	Beagle_StackTraceEndM();
 }

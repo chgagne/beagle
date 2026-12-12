@@ -257,7 +257,7 @@ void MigrationMapOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioS
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}
 		mSelectionOp = castHandleT<SelectionOp>(lOpAlloc->allocate());
-		mSelectionOp->setName(lSelectOpName);
+		mSelectionOp->setName(ioSystem.getFactory().resolveTypeName(lSelectOpName));
 	}
 
 	if (inIter->isDefined("replace")) {
@@ -270,7 +270,7 @@ void MigrationMapOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioS
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}
 		mReplacementOp = castHandleT<SelectionOp>(lOpAlloc->allocate());
-		mReplacementOp->setName(lReplaceOpName);
+		mReplacementOp->setName(ioSystem.getFactory().resolveTypeName(lReplaceOpName));
 	}
 	Beagle_StackTraceEndM();
 }

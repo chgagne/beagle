@@ -176,7 +176,7 @@ void IntVec::MutationUniformOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMaxValue = castHandleT<IntArray>(
-		                ioSystem.getRegister().insertEntry("ga.int.maxvalue", new IntArray(1,INT_MAX), lDescription));
+		                ioSystem.getRegister().insertEntry("intvec.int.maxvalue", new IntArray(1,INT_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -193,7 +193,7 @@ void IntVec::MutationUniformOp::registerParams(System& ioSystem)
 		    lOSS.str()
 		);
 		mMinValue = castHandleT<IntArray>(
-		                ioSystem.getRegister().insertEntry("ga.int.minvalue", new IntArray(1,INT_MIN), lDescription));
+		                ioSystem.getRegister().insertEntry("intvec.int.minvalue", new IntArray(1,INT_MIN), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }

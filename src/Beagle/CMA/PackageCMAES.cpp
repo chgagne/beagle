@@ -67,14 +67,24 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 	lFactory.insertAllocator("Beagle::CMA::TermCMAOp", new CMA::TermCMAOp::Alloc);
 
 	// Aliases to short name of operators
-	lFactory.aliasAllocator("Beagle::CMA::AlgoCMAES", "GA-AlgoCMAES");
-	lFactory.aliasAllocator("Beagle::CMA::CMAHolder", "GA-CMAHolder");
-	lFactory.aliasAllocator("Beagle::CMA::InitCMAFltVecOp", "GA-InitCMAFltVecOp");
-	lFactory.aliasAllocator("Beagle::CMA::MutationCMAFltVecOp", "GA-MutationCMAFltVecOp");
-	lFactory.aliasAllocator("Beagle::CMA::MutationQRCMAFltVecOp", "GA-MutationQRCMAFltVecOp");
-	lFactory.aliasAllocator("Beagle::CMA::MuWCommaLambdaCMAFltVecOp", "GA-MuWCommaLambdaCMAFltVecOp");
-	lFactory.aliasAllocator("Beagle::CMA::PackageCMAES", "GA-PackageCMAES");
-	lFactory.aliasAllocator("Beagle::CMA::TermCMAOp", "GA-TermCMAOp");
+	lFactory.aliasAllocator("Beagle::CMA::AlgoCMAES", "CMA-AlgoCMAES");
+	lFactory.aliasAllocator("Beagle::CMA::CMAHolder", "CMA-CMAHolder");
+	lFactory.aliasAllocator("Beagle::CMA::InitCMAFltVecOp", "CMA-InitCMAFltVecOp");
+	lFactory.aliasAllocator("Beagle::CMA::MutationCMAFltVecOp", "CMA-MutationCMAFltVecOp");
+	lFactory.aliasAllocator("Beagle::CMA::MutationQRCMAFltVecOp", "CMA-MutationQRCMAFltVecOp");
+	lFactory.aliasAllocator("Beagle::CMA::MuWCommaLambdaCMAFltVecOp", "CMA-MuWCommaLambdaCMAFltVecOp");
+	lFactory.aliasAllocator("Beagle::CMA::PackageCMAES", "CMA-PackageCMAES");
+	lFactory.aliasAllocator("Beagle::CMA::TermCMAOp", "CMA-TermCMAOp");
+
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("CMA-AlgoCMAES", "GA-AlgoCMAES");
+	lFactory.aliasLegacyAllocator("CMA-CMAHolder", "GA-CMAHolder");
+	lFactory.aliasLegacyAllocator("CMA-InitCMAFltVecOp", "GA-InitCMAFltVecOp");
+	lFactory.aliasLegacyAllocator("CMA-MutationCMAFltVecOp", "GA-MutationCMAFltVecOp");
+	lFactory.aliasLegacyAllocator("CMA-MutationQRCMAFltVecOp", "GA-MutationQRCMAFltVecOp");
+	lFactory.aliasLegacyAllocator("CMA-MuWCommaLambdaCMAFltVecOp", "GA-MuWCommaLambdaCMAFltVecOp");
+	lFactory.aliasLegacyAllocator("CMA-PackageCMAES", "GA-PackageCMAES");
+	lFactory.aliasLegacyAllocator("CMA-TermCMAOp", "GA-TermCMAOp");
 
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("Algorithm", "CMA-AlgoCMAES");
@@ -83,12 +93,12 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 	lFactory.setConcept("TerminationOp", "CMA-TermCMAOp");
 
 	// Add components
-	if(ioSystem.haveComponent("CMA-CMAHolder") == NULL) {
+	if(ioSystem.haveComponent("CMAHolder") == NULL) {
 		ioSystem.addComponent(new CMAHolder);
 	}
 
 	// Set default initialization size
-	ioSystem.getRegister().setEntryDefaultValue("ga.init.vectorsize",
+	ioSystem.getRegister().setEntryDefaultValue("fltvec.init.vectorsize",
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
 
@@ -98,9 +108,17 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 	ioSystem.getRegister().setEntryDefaultValue("ec.pop.size",
 	        new UIntArray(1,lMu),
 	        uint2str(lMu));
-	ioSystem.getRegister().setEntryDefaultValue("ga.cmaes.mulambdaratio",
+	ioSystem.getRegister().setEntryDefaultValue("cma.mulambdaratio",
 	        new Float(2.f),
 	        "2.0");
+
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("cma.mulambdaratio", "ga.cmaes.mulambdaratio");
+	lRegister.aliasLegacyKey("cma.mutpb", "ga.cmaes.mutpb");
+	lRegister.aliasLegacyKey("cma.sigma", "ga.cmaes.sigma");
+	lRegister.aliasLegacyKey("cma.tolcond", "ga.cmaes.tolcond");
+	lRegister.aliasLegacyKey("cma.tolval", "ga.cmaes.tolval");
 
 	Beagle_StackTraceEndM();
 }

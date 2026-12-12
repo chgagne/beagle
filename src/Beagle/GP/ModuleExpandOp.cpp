@@ -113,7 +113,7 @@ void GP::ModuleExpandOp::expand(unsigned int inNodeToExpand,
 	    std::string(" node of the tree)")
 	);
 	ModuleVectorComponent::Handle lModuleVectorComponent =
-	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("ModuleVector"));
+	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("GP-ModuleVector"));
 	if(lModuleVectorComponent==NULL) {
 		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ")+
 		                               std::string("Consider adding a GP::ModuleVectorComponent object to the system."));
@@ -215,7 +215,7 @@ void GP::ModuleExpandOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContex
 
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),
-	    *(ioContext.getSystem().getComponent("ModuleVector"))
+	    *(ioContext.getSystem().getComponent("GP-ModuleVector"))
 	);
 	Beagle_StackTraceEndM();
 }

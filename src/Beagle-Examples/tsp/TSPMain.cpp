@@ -67,9 +67,9 @@ int main(int argc, char** argv)
 		// Add evaluation operator allocator
 		lSystem->setEvaluationOp("TSPEvalOp", new TSPEvalOp::Alloc);
 		// Set initialization, crossover and mutation operators to use
-		lSystem->getFactory().setConcept("InitializationOp", "GA-InitIndicesIntVecOp");
-		lSystem->getFactory().setConcept("CrossoverOp", "GA-CrossoverIndicesIntVecOp");
-		lSystem->getFactory().setConcept("MutationOp", "GA-MutationShuffleIntVecOp");
+		lSystem->getFactory().setConcept("InitializationOp", "IntVec-InitIndicesOp");
+		lSystem->getFactory().setConcept("CrossoverOp", "IntVec-CrossoverIndicesOp");
+		lSystem->getFactory().setConcept("MutationOp", "IntVec-MutationShuffleOp");
 		// Set the use of a minimization fitness
 		lSystem->getFactory().setConcept("Fitness", "FitnessSimpleMin");
 		// Initialize the evolver

@@ -62,6 +62,7 @@ void SAES::Package::configure(System& ioSystem)
 	lFactory.insertAllocator("Beagle::SAES::InitializationQROp", new SAES::InitializationQROp::Alloc);
 	lFactory.insertAllocator("Beagle::SAES::MutationOp", new SAES::MutationOp::Alloc);
 	lFactory.insertAllocator("Beagle::SAES::MutationQROp", new SAES::MutationQROp::Alloc);
+	lFactory.insertAllocator("Beagle::SAES::Package", new SAES::Package::Alloc);
 	lFactory.insertAllocator("Beagle::SAES::PairVector", new SAES::PairVector::Alloc);
 	lFactory.insertAllocator("Beagle::SAES::RecombinationOp", new SAES::RecombinationOp::Alloc);
 	lFactory.insertAllocator("Beagle::SAES::RecombinationWeightedOp", new SAES::RecombinationWeightedOp::Alloc);
@@ -72,16 +73,28 @@ void SAES::Package::configure(System& ioSystem)
 	lFactory.aliasAllocator("Beagle::SAES::InitializationQROp", "SAES-InitializationQROp");
 	lFactory.aliasAllocator("Beagle::SAES::MutationOp", "SAES-MutationOp");
 	lFactory.aliasAllocator("Beagle::SAES::MutationQROp", "SAES-MutationQROp");
+	lFactory.aliasAllocator("Beagle::SAES::Package", "SAES-Package");
 	lFactory.aliasAllocator("Beagle::SAES::PairVector", "SAES-PairVector");
 	lFactory.aliasAllocator("Beagle::SAES::RecombinationOp", "SAES-RecombinationOp");
 	lFactory.aliasAllocator("Beagle::SAES::RecombinationWeightedOp", "SAES-RecombinationWeightedOp");
+
+	// Legacy names (Open BEAGLE 4.0.0-alpha2 and earlier)
+	lFactory.aliasLegacyAllocator("SAES-Algorithm", "GA-AlgoSAESComma");
+	lFactory.aliasLegacyAllocator("SAES-PairVector", "GA-ESVector");
+	lFactory.aliasLegacyAllocator("SAES-InitializationOp", "GA-InitESVecOp");
+	lFactory.aliasLegacyAllocator("SAES-InitializationQROp", "GA-InitQRESVecOp");
+	lFactory.aliasLegacyAllocator("SAES-MutationOp", "GA-MutationESVecOp");
+	lFactory.aliasLegacyAllocator("SAES-MutationQROp", "GA-MutationQRESVecOp");
+	lFactory.aliasLegacyAllocator("SAES-RecombinationOp", "GA-RecombinationESVecOp");
+	lFactory.aliasLegacyAllocator("SAES-RecombinationWeightedOp", "GA-RecombinationWeightedESVecOp");
+	lFactory.aliasLegacyAllocator("SAES-Package", "GA-PackageES");
 
 	// Set some basic concept-type associations in factory
 	lFactory.setConcept("Algorithm", "SAES-Algorithm");
 	lFactory.setConcept("Genotype", "SAES-PairVector");
 	lFactory.setConcept("InitializationOp", "SAES-InitializationOp");
 	lFactory.setConcept("MutationOp", "SAES-MutationOp");
-	lFactory.setConcept("SelectionOp", "EC-SelectRandomOp");
+	lFactory.setConcept("SelectionOp", "SelectRandomOp");
 
 	// Add quasi-random component
 	if(ioSystem.haveComponent("QuasiRandom") == NULL) {
@@ -92,6 +105,17 @@ void SAES::Package::configure(System& ioSystem)
 	ioSystem.getRegister().setEntryDefaultValue("saes.init.vectorsize",
 	        new UInt(mInitSize),
 	        uint2str(mInitSize));
+
+	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
+	Register& lRegister = ioSystem.getRegister();
+	lRegister.aliasLegacyKey("saes.init.strategy", "es.init.strategy");
+	lRegister.aliasLegacyKey("saes.init.vectorsize", "es.init.vectorsize");
+	lRegister.aliasLegacyKey("saes.mut.minstrategy", "es.mut.minstrategy");
+	lRegister.aliasLegacyKey("saes.mut.prob", "es.mut.prob");
+	lRegister.aliasLegacyKey("saes.recomb.nbind", "es.rec.nbrind");
+	lRegister.aliasLegacyKey("saes.recomb.prob", "es.rec.prob");
+	lRegister.aliasLegacyKey("saes.value.max", "es.value.max");
+	lRegister.aliasLegacyKey("saes.value.min", "es.value.min");
 
 	Beagle_StackTraceEndM();
 }

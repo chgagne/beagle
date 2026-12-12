@@ -110,7 +110,7 @@ int main(int argc, char *argv[])
 				Beagle_LogM(
 					lSystem->getLogger(),
 					Logger::eInfo,
-					(const Beagle::Object&)(*lVivaHoF)[i].mIndividual
+					(const Beagle::Object&)*(*lVivaHoF)[i].mIndividual
 				);
 				Beagle_LogM(
 					lSystem->getLogger(),

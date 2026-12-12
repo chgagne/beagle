@@ -117,13 +117,13 @@ void KnapsackEvalOp::registerParams(System& ioSystem)
 	}
 	{
 		Register::Description lDescription(
-		    "Initial integer vectors sizes",
+		    "Initial number of bits in strings",
 		    "UInt",
 		    "0",
-		    "Integer vector size of initialized individuals."
+		    "Number of bits of initialized bit strings, set to the number of objects."
 		);
 		mIntVectorSize = castHandleT<UInt>(
-		                     ioSystem.getRegister().insertEntry("ga.init.vectorsize", new UInt(0), lDescription));
+		                     ioSystem.getRegister().insertEntry("bitstr.init.numberbits", new UInt(0), lDescription));
 	}
 }
 

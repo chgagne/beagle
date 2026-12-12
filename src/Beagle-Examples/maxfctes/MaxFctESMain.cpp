@@ -36,6 +36,7 @@
  */
 
 #include "Beagle/EC.hpp"
+#include "Beagle/SAES.hpp"
 #include "MaxFctESEvalOp.hpp"
 
 #include <cstdlib>
@@ -59,9 +60,9 @@ int main(int argc, char** argv)
 	try {
 		// Build system
 		System::Handle lSystem = new System;
-		// Install the ES package
+		// Install the self-adaptive ES package (SAES-* operators, saes.* keys)
 		const unsigned int lVectorSize=5;
-		lSystem->addPackage(new GA::PackageES(lVectorSize));
+		lSystem->addPackage(new SAES::Package(lVectorSize));
 		// Add evaluation operator allocator
 		lSystem->setEvaluationOp("MaxFctESEvalOp", new MaxFctESEvalOp::Alloc);
 		// Initialize the evolver

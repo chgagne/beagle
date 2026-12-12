@@ -14,7 +14,7 @@ The current effort is the **4.0 release**: C++17, no external PACC dependency, e
 ## Where things are
 
 - `src/Beagle/<Module>/`: one library per module, CMake target `Beagle::<Module>`. Built: Core, EC, BitStr, IntVec, FltVec, ES, SAES, CMA, EMO, GP, STGP, LinGP. **Not built:** Coev, Island (return in phases 7-8), HPC, Master, and `src/DAGS` (deferred past 4.0).
-- `src/Beagle-Examples/<name>/`: examples with their `.conf` and data files. maxfctes, knapsack-hpc and tsp-hpc are not built.
+- `src/Beagle-Examples/<name>/`: examples with their `.conf` and data files. knapsack-hpc and tsp-hpc are not built.
 - `third_party/pacc/`: PACC 1.4.1, vendored temporarily (local modifications listed in `third_party/README.md`). Phases 4-6 replace it piece by piece (standard library, pugixml, Eigen 5), then delete it.
 - `third_party/doctest/`: unit-test framework (version and checksum in `third_party/README.md`).
 - `tests/unit/`: characterization tests that pin current behaviour (random sequences, XML round trip, matrix and eigen results, shuffle order). If one breaks, that is a behaviour change: say so, never just update the literal.
@@ -29,7 +29,8 @@ cmake --build build --parallel 8
 ctest --test-dir build --output-on-failure -LE slow
 ```
 
-- Test labels: `unit`, `example` (each example runs 3 generations with a fixed seed), `consumer`, `slow` (the subproject consumer test, about 2 minutes).
+- Test labels: `unit`, `example` (each example runs 3 generations with a fixed seed), `conf` (one test per shipped .conf, 3 generations), `result` (4 examples reach their known optimum, about 3 s), `consumer`, `slow` (the subproject consumer test, about 2 minutes). CI runs every test but `result` and `slow` everywhere (`-LE 'slow|result'`, so an unlabelled test still runs), and `result|slow` on ubuntu gcc.
+- `beagle_add_example()` registers `conf_<name>_<stem>` for each .conf in DATA; `CONF_ARGS "<stem>:<arg>"` appends an argument to one of them (the two hill-climbing confs bound `ec.term.maxevals`).
 - Options: `BEAGLE_BUILD_EXAMPLES`, `BEAGLE_BUILD_TESTS`, `BEAGLE_INSTALL` (all default ON when top-level), `BEAGLE_OMP_MODE` = NONE | STATIC | DYNAMIC, `BEAGLE_USE_ZLIB`, `BEAGLE_FULL_DEBUG`, `BUILD_SHARED_LIBS`.
 - Run an example by hand from its directory in the build tree: `./onemax -OBconf=onemax-generational.conf -OBec.term.maxgen=3 -OBec.rand.seed=1`. Configuration files load with `-OBconf=<file>` (there is no `-c` option).
 - Check with both compilers before calling something done: Apple clang and GCC (Homebrew `g++-16`, which also has OpenMP).

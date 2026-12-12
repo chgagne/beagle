@@ -88,7 +88,7 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 		    lOSS.str()
 		);
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("ga.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
+		                ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -105,7 +105,7 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 		    lOSS.str()
 		);
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("ga.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+		                ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -122,7 +122,7 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 		    lOSS.str()
 		);
 		mIncValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("ga.float.inc", new DoubleArray(1,0.0), lDescription));
+		                ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1,0.0), lDescription));
 	}
 	{
 		Register::Description lDescription(
@@ -132,7 +132,7 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 		    "FltVec blend crossover alpha parameter moduling amplitude of operation."
 		);
 		mAlpha = castHandleT<Double>(
-		             ioSystem.getRegister().insertEntry("ga.cxblend.alpha", new Double(0.5), lDescription));
+		             ioSystem.getRegister().insertEntry("fltvec.cxblend.alpha", new Double(0.5), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }

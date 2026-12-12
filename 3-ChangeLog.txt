@@ -11,15 +11,21 @@ Open BEAGLE Change Log
   temporary.
 
 - First test suite
-  Doctest unit tests, smoke tests for the examples, and tests that build
-  a downstream project as a subproject and against the installed package.
+  Doctest unit tests, smoke tests for the examples and for each of their
+  configuration files, checks that four examples with a known optimum reach
+  it with a fixed seed, and tests that build a downstream project as a
+  subproject and against the installed package. The tests carry the ctest
+  labels unit, example (each example, 3 generations), conf (each shipped
+  configuration file, 3 generations), result (onemax, zeromin, maxfct and
+  even-4 parity reach their optimum), consumer and slow.
 
 - Continuous integration
   GitHub Actions builds and tests on Linux and macOS.
 
-- Native Windows (MSVC) builds no longer supported
-  On Windows, build Open BEAGLE in WSL (Windows Subsystem for Linux).
-  Configuring natively on Windows stops with an error.
+- Native Windows builds no longer supported
+  This covers MSVC, MinGW, MSYS2 and clang-cl. On Windows, build Open BEAGLE
+  in WSL (Windows Subsystem for Linux). Configuring natively on Windows
+  stops with an error.
 
 - std::random_shuffle replaced
   std::random_shuffle, removed in C++17, is replaced for portability. The
@@ -28,6 +34,200 @@ Open BEAGLE Change Log
   Seeded runs from older macOS (libc++) builds will differ, because the
   shuffle now follows the libstdc++ order.
 
+- Log messages sent before the logger is initialized are buffered
+  During parameter registration, several components (GP primitive sets,
+  IfThenElseOp, History, BreederNode) logged through the Beagle_Log*M
+  macros before the logger had its level parameters, which crashed every
+  GP example at startup (SIGSEGV in Release, AssertException in Debug). A
+  Beagle_Log*M message sent before Logger::init is now added to the log
+  buffer and emitted by Logger::init, in order and filtered by level. The
+  calls reached during registration use Beagle_AddToLogBufferM directly;
+  those at verbose level are now compiled in Release builds too (shown at
+  log level 6 or more). Logger::addToBuffer and Beagle_AddToLogBufferM no
+  longer throw an InternalException once the logger is initialized: the
+  message is logged directly.
+
+- ant example no longer crashes at the end of a run
+  AntMain.cpp cast the hall-of-fame individual's handle, instead of the
+  individual, to Beagle::Object when logging it, which crashed (SIGBUS or
+  SIGSEGV) once evolution ended.
+
+- Pre-2015 factory names kept as deprecated aliases
+  Since the 2015 refactoring, classes are registered in the factory as
+  Beagle::<Module>::<Class> with the short name <Module>-<Class> (Core and
+  EC keep bare short names, such as SelectTournamentOp). Configuration files
+  and programs written for 4.0.0-alpha2 and earlier use the older short
+  names (GA-*, PackageBase). These names now resolve to the current class
+  and log, at level basic, "Name '<old>' is deprecated since Open BEAGLE
+  4.0; use '<new>'." (logged once, at first use in the process). A concept
+  set with an old name stores the new one. An operator read from a
+  configuration file under an old name takes the new name, so milestones,
+  logs and -OBdump write the new name. The names of classes that no longer
+  exist raise an error that says they were removed in 4.0 and why, instead
+  of an "unknown" error. New Factory methods: aliasLegacyAllocator,
+  markRemoved, setSystem (called by the System constructors, so that the
+  factory can log) and getSystem; resolveTypeName, which gives the current
+  name of a name, is now public. Factory::getAllocator now throws a
+  RunTimeException for a removed name (it used to return NULL). A System
+  being destroyed detaches itself from the factory only if the factory
+  still logs through it.
+
+- Factory names fixed in the CMA, ES and SAES libraries
+  The CMA package registered its classes as GA-* but set its concepts with
+  CMA-* names, so adding it to a system threw; it now registers the CMA-*
+  names, and the GA-* names are legacy aliases. CMA::AlgoCMAES,
+  ES::AlgoOneFifthRule and SAES::Algorithm looked up names no package
+  registers
+  (GA-MutationCMAFltVecOp, GA-MuWCommaLambdaCMAFltVecOp, EC-MuPlusLambdaOp,
+  EC-MuCommaLambdaOp); the SAES package set the SelectionOp concept to
+  EC-SelectRandomOp, which does not exist, so adding it threw. They now use
+  the registered names. The SAES package now registers itself
+  (SAES-Package), like the other packages. The CMA package
+  (PackageCMAES.cpp) checked for its component under the name
+  CMA-CMAHolder, while the component is named CMAHolder; it now checks
+  CMAHolder.
+
+- Pre-2015 register parameter keys kept as deprecated aliases
+  The 2015 refactoring also renamed register keys (ga.cx1p.prob became
+  bitstr.cx1p.prob, ga.mutgauss.* became fltvec.mutgauss.*, es.* became
+  saes.*, and so on). Until now a configuration file using the old keys
+  logged "unknown parameter" for each of them and the run went on with the
+  defaults. An old key in a configuration file or on the command line
+  (-OB<key>=<value>) now sets its current key and logs, at level basic,
+  "Parameter '<old>' is deprecated since Open BEAGLE 4.0; use '<new>'."
+  (logged once, at first use in the process). If none of its current keys
+  is registered in the program (no operator in the evolver uses it), the
+  message reads
+  "Parameter '<old>' is deprecated since Open BEAGLE 4.0 (now '<new>', not
+  used by this program)." and the key is then handled as an unknown key.
+  Keys that were shared by the bit string, integer and float vector
+  operators (ga.cx1p.prob, ga.init.vectorsize, ...) set the current key of
+  every such operator present. An old key with no 4.0 equivalent logs
+  "Parameter '<old>' was removed in Open BEAGLE 4.0: <reason>." and is
+  ignored in a configuration file; on the command line it stops the
+  program with that message, as an unknown key does. Keys passed to the
+  Register from C++ code are not translated; Register::insertEntry and
+  Register::setEntryDefaultValue log, at level basic, "WARNING: '<old>' is
+  a legacy key; Register::<method> does not translate it. Use '<new>' in
+  C++ code." for a declared legacy key. New Register methods:
+  aliasLegacyKey, markKeyRemoved, resolveKey, getLegacyKeys,
+  getRemovedKeys, setSystem (called by the System constructors, so that
+  the register can log) and getSystem.
+
+- Register keys made consistent in the FltVec, IntVec, ES, SAES and CMA
+  libraries
+  Some operators registered or read keys that the rest of their library
+  had renamed, so a value set in a configuration file or by a package did
+  not reach them:
+  * FltVec::InitUniformOp and FltVec::InitGaussianOp registered the float
+    vector size as fltvec.initunif.vectorsize and
+    fltvec.initgauss.vectorsize, while FltVec::Package, the CMA package,
+    FltVec::MutationGaussianQROp and the CMA operators used
+    fltvec.init.vectorsize or ga.init.vectorsize. All now use
+    fltvec.init.vectorsize, so the vector size given to the package is used
+    (it was 0, which crashed maxfctfloat).
+  * FltVec::CrossoverBlendOp and the CMA operators used ga.float.inc,
+    ga.float.maxvalue and ga.float.minvalue, while the other FltVec
+    operators used fltvec.float.*. All now use fltvec.float.*; the blend
+    crossover alpha is now fltvec.cxblend.alpha.
+  * FltVec::InitGaussianOp registered its lower bound as
+    fltvec.initunif.minvalue, the key of the uniform initialization, with
+    another default. It is now fltvec.initgauss.minvalue.
+  * IntVec::InitializationOp registered ga.init.vectorsize,
+    ga.init.minvalue and ga.init.maxvalue, while IntVec::Package and
+    IntVec::InitIndicesOp use intvec.init.vectorsize. They are now
+    intvec.init.vectorsize, intvec.init.minvalue and intvec.init.maxvalue.
+    IntVec::MutationUniformOp's ga.int.minvalue and ga.int.maxvalue are now
+    intvec.int.minvalue and intvec.int.maxvalue.
+  * ES::RecombinationWeightedOp used es.rec.prob and ES.rec.nbrind, unlike
+    ES::RecombinationOp; both now use es.recomb.prob and es.recomb.nbind.
+  * SAES::MutationQROp read es.init.vectorsize instead of
+    saes.init.vectorsize.
+  * SAES::InitializationOp::registerParams called itself instead of the
+    EC::InitializationOp version, an endless recursion that crashed any
+    program using it.
+  * The CMA package and operators registered their keys as ga.cmaes.*,
+    while their factory names are CMA-*. The keys are now cma.mulambdaratio,
+    cma.mutpb, cma.sigma, cma.tolcond and cma.tolval, and the ga.cmaes.*
+    keys are legacy aliases (see the key table below).
+  The keys these fixes replaced in the FltVec and ES libraries existed only
+  in unreleased development code written after 4.0.0-alpha2, so they are
+  not aliased (the aliases cover keys of released versions):
+  fltvec.initunif.vectorsize, fltvec.initgauss.vectorsize and
+  ES.rec.nbrind are now unknown parameters. es.rec.prob, which
+  ES::RecombinationWeightedOp used in that code, is also a 4.0.0-alpha2 key
+  of the SA-ES recombination: it now sets saes.recomb.prob, not
+  es.recomb.prob.
+
+- History and HistoryID registered in the factory again
+  The 2015 refactoring dropped them from the core package, so the History
+  and HistoryID names did not resolve, although both classes are in use.
+
+- Shipped configuration files use the 4.0 names and keys
+  The example configuration files (including knapsack-hpc and tsp-hpc,
+  which are not built) and the tsp example program now use the
+  2015 factory names, and the configuration files and example programs use
+  the 4.0 register keys. The shipped_files_use_current_names test fails if
+  a legacy name or key appears in them again; the HPC names (HPC-*,
+  SwitchTypeOp) left in knapsack-hpc and tsp-hpc have no replacement and
+  are not checked there. The knapsack, tsp and maxfctfloat smoke tests run
+  again.
+  Until now the old keys in these files were ignored ("unknown parameter"),
+  so the onemax, maxfct, zeromin, knapsack and tsp configurations ran with
+  default crossover and mutation probabilities. They now run with the
+  values they state, which changes their results. Some keys had no effect
+  even in 4.0.0-alpha2 and are rewritten to the parameter the file
+  evidently meant: in maxfctfloat-generational and -steadystate,
+  ga.cx1p.prob (no one-point crossover there) is now fltvec.cxblend.prob,
+  with the same value as its default; in the CMA-ES configurations, whose
+  initialization is now Gaussian, ga.init.minvalue and ga.init.maxvalue
+  are now the bounds of that initialization (fltvec.initgauss.*). The
+  knapsack program registered ga.init.vectorsize, which no bit string
+  operator reads, to set the string length to the number of objects; it
+  now sets bitstr.init.numberbits (24 in both cases with the shipped
+  configurations). The tsp program does the same with
+  intvec.init.vectorsize. lg.show.class and lg.show.type are removed from
+  the knapsack-hpc and tsp-hpc configurations.
+  The two maxfctfloat 1+1-es configurations name ES-AdaptOneFifthRuleOp,
+  but the maxfctfloat program did not load the ES package, so the operator
+  and the breeder tree below it were dropped without a message and the
+  population did not evolve. The program now loads the ES package (before
+  the CMA-ES package, whose concepts stay the defaults). The ES package also
+  makes SelectRandomOp the default SelectionOp concept in maxfctfloat
+  (it was SelectTournamentOp); no shipped configuration relies on that
+  default, and seeded runs of the other maxfctfloat configurations are
+  unchanged.
+
+- The maxfctes example is built again
+  It was left out of the build in 2017: it still used GA::ESVector and
+  GA::PackageES, which the 2015 refactoring replaced. It now uses the
+  self-adaptive ES module (SAES::PairVector, SAES::Package) and is tested
+  like the other examples, with a smoke test and one test per
+  configuration file.
+
+- Unknown operators in breeder trees are an error
+  An operator name the factory does not know, inside the breeder tree of a
+  replacement strategy (GenerationalOp, MuPlusLambdaOp, ...), was skipped
+  without a message, with the operators below it, so the run went on with
+  a smaller or empty tree. Reading the configuration now stops with
+  "Operator named '<name>' is unknown to the object factory!", the error
+  already given for an unknown operator in the bootstrap or main-loop set.
+
+- Evolutionary module acquisition (EMA) runs again
+  GP::Module, GP::ModuleCompressOp and GP::ModuleExpandOp looked up the
+  module vector as the system component "ModuleVector", while
+  GP::ModuleVectorComponent is registered as "GP-ModuleVector", so any run
+  using modules stopped with "Could not retrieve component named
+  'ModuleVector'". They now use "GP-ModuleVector". The EMA configurations
+  of the examples are fixed too: parity-ema listed the inputs IN4 and IN5,
+  which the even-4 parity programs do not have, and symbreg-ema used the
+  pre-2015 tags PrimitiveSuperSet, PrimitiveSet and Primitive. The
+  parity-fast program, whose data are Int, now replaces the Bool argument
+  primitive ARGB, named in the configuration files it shares with parity,
+  by an Int version, as it already did for AND, OR, NAND and NOR. Because
+  ARGB changes from Bool to Int, parity-fast runs with parity-adfs.conf now
+  give different results.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
@@ -35,24 +235,241 @@ Open BEAGLE Change Log
   PACC is built by the project's own CMake.
 
 - Upgrading from the 2009-2017 build
-  * Native Windows (MSVC) builds are no longer supported: use WSL.
+  * Native Windows builds (MSVC, MinGW, MSYS2, clang-cl) are no longer
+    supported: use WSL.
   * LIBRARY_TYPE=shared is now BUILD_SHARED_LIBS=ON.
   * HPC and Island are no longer built, even when MPI is found. Master and
     Coev are not built either. Their headers are not installed.
+  * Core/OpenMP.hpp and Core/RandomizerMulti.hpp are installed only when
+    BEAGLE_OMP_MODE is not NONE, as in the 2017 build.
   * Installed examples moved from bin/<name>/ to
     share/OpenBEAGLE/examples/<name>/.
   * gzstream.h is no longer installed.
   * Removed options: BEAGLE_MSVC_NOWARNINGS, BEAGLE_USE_C0x,
-    CMAKE_FAST_COMPILATION, BEAGLE_CREATE_* and PACC_DIR. Instead of
-    CMAKE_FAST_COMPILATION, use the standard CMAKE_UNITY_BUILD.
+    CMAKE_FAST_COMPILATION, BEAGLE_CREATE_*, PACC_DIR, BUILD_STATIC_LIB,
+    BEAGLE_NO_HPC, BEAGLE_NO_ISLAND, BEAGLE_HAVE_GNUCXX_HASHMAP and
+    BEAGLE_HAVE_GNUCXX_HASHSET. Instead of CMAKE_FAST_COMPILATION, use the
+    standard CMAKE_UNITY_BUILD.
   * PACC is now bundled. Installing writes include/PACC/* and
     libbeagle_pacc. These headers can overwrite those of a separately
     installed PACC 1.4.1 under the same prefix, so install Open BEAGLE to
     a separate prefix.
   * BEAGLE_OMP_MODE keeps its 2017 meaning: NONE (default, no OpenMP),
     STATIC (reproducible results) or DYNAMIC (non-reproducible results).
+    The configure now stops when OpenMP is not found or the value is
+    invalid; the 2017 build silently fell back to NONE.
   * Downstream projects use find_package(OpenBEAGLE) and the Beagle::
     targets (for example Beagle::GP).
+  * Pre-2015 factory names (4.0.0-alpha2 and earlier) are still accepted
+    but log a deprecation message (logged once, at first use in the
+    process). Replace them as follows:
+
+      GA-AdaptOneFifthRuleFltVecOp      ES-AdaptOneFifthRuleOp
+      GA-AlgoCMAES                      CMA-AlgoCMAES
+      GA-AlgoESOneFifthRule             ES-AlgoOneFifthRule
+      GA-AlgoSAESComma                  SAES-Algorithm
+      GA-BitString                      BitStr-BitString
+      GA-CMAHolder                      CMA-CMAHolder
+      GA-CrossoverBlendFltVecOp         FltVec-CrossoverBlendOp
+      GA-CrossoverCycleOp               IntVec-CrossoverCycleOp
+      GA-CrossoverIndicesIntVecOp       IntVec-CrossoverIndicesOp
+      GA-CrossoverNWOXOp                IntVec-CrossoverNWOXOp
+      GA-CrossoverNonAbelOp             IntVec-CrossoverNonAbelOp
+      GA-CrossoverOnePointBitStrOp      BitStr-CrossoverOnePointOp
+      GA-CrossoverOnePointFltVecOp      FltVec-CrossoverOnePointOp
+      GA-CrossoverOnePointIntVecOp      IntVec-CrossoverOnePointOp
+      GA-CrossoverOrderedOp             IntVec-CrossoverOrderedOp
+      GA-CrossoverPMXOp                 IntVec-CrossoverPMXOp
+      GA-CrossoverSBXFltVecOp           FltVec-CrossoverSBXOp
+      GA-CrossoverTwoPointsBitStrOp     BitStr-CrossoverTwoPointsOp
+      GA-CrossoverTwoPointsFltVecOp     FltVec-CrossoverTwoPointsOp
+      GA-CrossoverTwoPointsIntVecOp     IntVec-CrossoverTwoPointsOp
+      GA-CrossoverUPMXOp                IntVec-CrossoverUPMXOp
+      GA-CrossoverUniformBitStrOp       BitStr-CrossoverUniformOp
+      GA-CrossoverUniformFltVecOp       FltVec-CrossoverUniformOp
+      GA-CrossoverUniformIntVecOp       IntVec-CrossoverUniformOp
+      GA-ESVector                       SAES-PairVector
+      GA-FloatVector                    FltVec-FloatVector
+      GA-InitBitStrOp                   BitStr-InitUniformOp
+      GA-InitBitStrRampedOp             BitStr-InitRampedOp
+      GA-InitCMAFltVecOp                CMA-InitCMAFltVecOp
+      GA-InitESVecOp                    SAES-InitializationOp
+      GA-InitFltVecOp                   FltVec-InitUniformOp
+      GA-InitIndicesIntVecOp            IntVec-InitIndicesOp
+      GA-InitIntVecOp                   IntVec-InitializationOp
+      GA-InitQRESVecOp                  SAES-InitializationQROp
+      GA-InitQRFltVecOp                 FltVec-InitUniformQROp
+      GA-InitQRIntVecOp                 IntVec-InitializationQROp
+      GA-IntegerVector                  IntVec-IntegerVector
+      GA-MuWCommaLambdaCMAFltVecOp      CMA-MuWCommaLambdaCMAFltVecOp
+      GA-MutationCMAFltVecOp            CMA-MutationCMAFltVecOp
+      GA-MutationESVecOp                SAES-MutationOp
+      GA-MutationFlipBitStrOp           BitStr-MutationFlipBitOp
+      GA-MutationGaussianFltVecOp       FltVec-MutationGaussianOp
+      GA-MutationMoveSequenceOp         IntVec-MutationMoveSequenceOp
+      GA-MutationQRCMAFltVecOp          CMA-MutationQRCMAFltVecOp
+      GA-MutationQRESVecOp              SAES-MutationQROp
+      GA-MutationQRGaussianFltVecOp     FltVec-MutationGaussianQROp
+      GA-MutationQRUniformIntVecOp      IntVec-MutationUniformQROp
+      GA-MutationReverseSequenceOp      IntVec-MutationReverseSequenceOp
+      GA-MutationShuffleIntVecOp        IntVec-MutationShuffleOp
+      GA-MutationShuffleSequenceOp      IntVec-MutationShuffleSequenceOp
+      GA-MutationUniformIntVecOp        IntVec-MutationUniformOp
+      GA-PackageBitString               BitStr-Package
+      GA-PackageCMAES                   CMA-PackageCMAES
+      GA-PackageES                      SAES-Package
+      GA-PackageFloatVector             FltVec-Package
+      GA-PackageIntegerVector           IntVec-Package
+      GA-RecombinationESVecOp           SAES-RecombinationOp
+      GA-RecombinationFltVecOp          ES-RecombinationOp
+      GA-RecombinationWeightedESVecOp   SAES-RecombinationWeightedOp
+      GA-RecombinationWeightedFltVecOp  ES-RecombinationWeightedOp
+      GA-TermCMAOp                      CMA-TermCMAOp
+      PackageBase                       Package
+
+    The following names were removed in 4.0 and raise an error:
+      GA-AlgoSAESPlus: there is no (mu+lambda) SA-ES algorithm; use
+        SAES-Algorithm, a (mu,lambda) SA-ES, with MuPlusLambdaOp in place
+        of MuCommaLambdaOp in the evolver.
+      GA-CrossoverBlendESVecOp, GA-CrossoverOnePointESVecOp,
+      GA-CrossoverTwoPointsESVecOp, GA-CrossoverUniformESVecOp: SA-ES
+        vectors have no crossover operators; use SAES-RecombinationOp or
+        SAES-RecombinationWeightedOp.
+      HPC-* and SwitchTypeOp: the HPC module is not part of 4.0.
+
+  * Pre-2015 register parameter keys (4.0.0-alpha2 and earlier) are still
+    accepted in configuration files and on the command line, but log a
+    deprecation message (logged once, at first use in the process).
+    Replace them as follows. A key with several current keys was shared by
+    vector types: use the key of the vector type the program uses
+    (bitstr.* for bit strings, intvec.* for integer vectors, fltvec.* for
+    float vectors).
+
+      ec.rec.nbrind           ec.recomb.nbrind
+      ec.rec.prob             ec.recomb.prob
+      es.init.strategy        saes.init.strategy
+      es.init.vectorsize      saes.init.vectorsize
+      es.mut.minstrategy      saes.mut.minstrategy
+      es.mut.prob             saes.mut.prob
+      es.rec.nbrind           saes.recomb.nbind
+      es.rec.prob             saes.recomb.prob
+      es.value.max            saes.value.max
+      es.value.min            saes.value.min
+      ga.adapt.alpha          es.adapt.alpha
+      ga.adapt.count          es.adapt.count
+      ga.adapt.period         es.adapt.period
+      ga.adapt.success        es.adapt.success
+      ga.cmaes.mulambdaratio  cma.mulambdaratio
+      ga.cmaes.mutpb          cma.mutpb
+      ga.cmaes.sigma          cma.sigma
+      ga.cmaes.tolcond        cma.tolcond
+      ga.cmaes.tolval         cma.tolval
+      ga.cx1p.prob            bitstr.cx1p.prob,
+                              fltvec.cx1p.prob,
+                              intvec.cx1p.prob
+      ga.cx2p.prob            bitstr.cx2p.prob,
+                              fltvec.cx2p.prob,
+                              intvec.cx2p.prob
+      ga.cxblend.alpha        fltvec.cxblend.alpha
+      ga.cxblend.prob         fltvec.cxblend.prob
+      ga.cxc.prob             intvec.cxc.prob
+      ga.cxind.prob           intvec.cxind.prob
+      ga.cxna.prob            intvec.cxna.prob
+      ga.cxnwo.prob           intvec.cxnwo.prob
+      ga.cxo.prob             intvec.cxo.prob
+      ga.cxpm.prob            intvec.cxpm.prob
+      ga.cxsbx.nu             fltvec.cxsbx.nu
+      ga.cxsbx.prob           fltvec.cxsbx.prob
+      ga.cxunif.distribprob   bitstr.cxunif.distribprob,
+                              fltvec.cxunif.distribprob,
+                              intvec.cxunif.distribprob
+      ga.cxunif.prob          bitstr.cxunif.prob,
+                              fltvec.cxunif.prob,
+                              intvec.cxunif.prob
+      ga.cxupm.distribprob    intvec.cxupm.distribprob
+      ga.cxupm.prob           intvec.cxupm.prob
+      ga.float.inc            fltvec.float.inc
+      ga.float.maxvalue       fltvec.float.maxvalue
+      ga.float.minvalue       fltvec.float.minvalue
+      ga.init.bitpb           bitstr.init.bitpb
+      ga.init.maxvalue        fltvec.initunif.maxvalue,
+                              intvec.init.maxvalue
+      ga.init.minvalue        fltvec.initunif.minvalue,
+                              intvec.init.minvalue
+      ga.init.numberbits      bitstr.init.numberbits
+      ga.init.vectorsize      fltvec.init.vectorsize,
+                              intvec.init.vectorsize
+      ga.int.maxvalue         intvec.int.maxvalue
+      ga.int.minvalue         intvec.int.minvalue
+      ga.mutflip.bitpb        bitstr.mutflip.bitpb
+      ga.mutflip.indpb        bitstr.mutflip.indpb
+      ga.mutgauss.floatpb     fltvec.mutgauss.floatpb
+      ga.mutgauss.indpb       fltvec.mutgauss.indpb
+      ga.mutgauss.mu          fltvec.mutgauss.mu
+      ga.mutgauss.sigma       fltvec.mutgauss.sigma
+      ga.mutmov.indpb         intvec.mutmov.indpb
+      ga.mutrev.indpb         intvec.mutrev.indpb
+      ga.mutshf.indpb         intvec.mutshf.indpb
+      ga.mutshuf.indpb        intvec.mutshuf.indpb
+      ga.mutshuf.intpb        intvec.mutshuf.intpb
+      ga.mutunif.indpb        intvec.mutunif.indpb
+      ga.mutunif.intpb        intvec.mutunif.intpb
+      ga.rec.nbrind           es.recomb.nbind
+      ga.rec.prob             es.recomb.prob
+
+    Notes on this table:
+    * es.* keys of the SA-ES operators are now saes.*; es.* is kept for
+      the (1+1)-ES one-fifth rule (es.adapt.*) and the float vector
+      recombination (es.recomb.*) of the ES library.
+    * ga.init.minvalue and ga.init.maxvalue set the bounds of the uniform
+      float initialization (FltVec-InitUniformOp). The CMA-ES
+      initialization (CMA-InitCMAFltVecOp) is now Gaussian
+      (fltvec.initgauss.*), so these keys do not apply to it.
+    * In a program that loads both the integer and the float vector
+      packages, ga.init.minvalue and ga.init.maxvalue set both the integer
+      key (intvec.init.*) and the real key (fltvec.initunif.*). The integer
+      keys are integer arrays: the reader takes the character after each
+      number as a separator, so a fractional value such as 3.5 is not
+      truncated to 3 but read as the two components 3 and 5 (the first
+      vector component gets 3, the others 5). In such programs, use the current
+      keys or integer values.
+    * intvec.mutshuf.intpb and intvec.mutunif.intpb are now Double (were
+      Float); saes.init.strategy and saes.mut.minstrategy are now
+      DoubleArray (were Double), and a single value applies to every
+      component. Values written for the old types read unchanged.
+
+    The following keys were removed in 4.0 and are ignored with a message
+    (on the command line, the program stops):
+      es.cx1p.prob, es.cx2p.prob, es.cxblend.alpha, es.cxblend.prob,
+      es.cxunif.distribprob, es.cxunif.prob: SA-ES vectors have no
+        crossover operators; use SAES-RecombinationOp or
+        SAES-RecombinationWeightedOp ('saes.recomb.prob').
+      lg.show.class, lg.show.type: log messages no longer carry a type or
+        a class; use 'lg.show.file' or 'lg.show.function' to show where
+        they come from.
+
+  * Legacy register keys are translated only when read from a
+    configuration file or an -OB option. C++ code that passes a key to the
+    Register (operator[], getEntry, isRegistered, insertEntry,
+    setEntryDefaultValue) must use the current key from the table above;
+    an old key there names a separate entry that no operator reads.
+    insertEntry and setEntryDefaultValue log a warning that names the
+    current keys, if the package that declares the old key was added
+    before the call. This also concerns keys renamed within 4.0 (see
+    "Register keys made consistent" above), for example
+    ga.init.vectorsize, now fltvec.init.vectorsize or
+    intvec.init.vectorsize, and the ga.cmaes.* keys, now cma.*.
+  * C++ programs written for 4.0.0-alpha2 need porting: the 2015
+    refactoring moved the classes into one namespace per module. A short
+    name <Module>-<Class> in the factory name table above is the class
+    Beagle::<Module>::<Class>, declared by the header Beagle/<Module>.hpp.
+    Bare short names are Core classes (Beagle::<Class>, Beagle/Core.hpp)
+    or EC classes (Beagle::EC::<Class>, Beagle/EC.hpp). For example,
+    Beagle::GA::PackageBitString (GA-PackageBitString) is now
+    Beagle::BitStr::Package (BitStr-Package) in Beagle/BitStr.hpp,
+    Beagle::GA::ESVector (GA-ESVector) is now Beagle::SAES::PairVector
+    (SAES-PairVector) in Beagle/SAES.hpp, and Beagle::FitnessSimple is now
+    Beagle::EC::FitnessSimple (FitnessSimple) in Beagle/EC.hpp.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 
