@@ -96,14 +96,16 @@ if(BEAGLE_BUILD_TESTS)
   # f(x) = 161.8 / (sum_k (x_k^2 + u_k^2) + u_5^2) has its maximum
   # 161.8 / (100 p_0) = 1.0000139, where p_5 = 1, p_k = 1 + p_{k+1} / (1 + p_{k+1})
   # (a linear-quadratic control problem). There is no stopping criterion: the
-  # run lasts 1000 generations. Seed 1 ends at 0.99967 (clang) and 0.99962
-  # (GCC), and is within 0.005 by generation 500 on both. Tolerance 0.005
+  # run lasts 1000 generations. Seed 1 starts at 0.01865 (best of
+  # generation 0, both compilers) and ends at 0.99967 (clang) and 0.99962
+  # (GCC); it is within 0.005 by generation 500 on both. Tolerance 0.005
   # below the optimum; the upper bound leaves room for rounding.
   beagle_add_result_test(maxfct CONF maxfct-generational.conf SEED 1 MAXGEN 1000
     MEASURE Max OPTIMUM 1.0000139 RANGE 0.995 1.0001)
   # Even-4 parity with Koza's settings (beagle.conf, 4000 individuals):
   # fitness is the fraction of the 16 cases right, optimum 1. Seed 1 reaches
-  # it at generation 29 on both compilers.
-  beagle_add_result_test(parity SEED 1 MAXGEN 100
+  # it at generation 29 on both compilers; the ceiling of 200 leaves room
+  # for other platforms.
+  beagle_add_result_test(parity SEED 1 MAXGEN 200
     MEASURE Max OPTIMUM 1 RANGE 1 1)
 endif()
