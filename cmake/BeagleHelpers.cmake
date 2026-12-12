@@ -165,3 +165,55 @@ function(beagle_add_example name)
     endif()
   endforeach()
 endfunction()
+
+# beagle_add_result_test(<example> MEASURE Max|Min RANGE <lower> <upper>
+#                        OPTIMUM <value> SEED <seed> MAXGEN <generations>
+#                        [CONF <file>] [SLOW])
+#
+# Registers test result_<example> (label "result", plus "slow" with SLOW):
+# runs example <example> in its directory with the fixed seed and generation
+# limit (and -OBconf=<file> with CONF), then checks with
+# tests/check_best_fitness.cmake that the fitness <MEASURE> of the last
+# vivarium statistics lies in [<lower>, <upper>]. OPTIMUM is the known
+# optimum, shown in the test messages. The run writes its milestone and log
+# file under the prefix result-<example>, so that it does not share files with
+# the smoke tests of the same directory. Call only with BEAGLE_BUILD_TESTS.
+function(beagle_add_result_test example)
+  cmake_parse_arguments(PARSE_ARGV 1 arg "SLOW" "MEASURE;OPTIMUM;SEED;MAXGEN;CONF" "RANGE")
+  if(arg_UNPARSED_ARGUMENTS)
+    message(FATAL_ERROR "beagle_add_result_test(${example}): unknown arguments ${arg_UNPARSED_ARGUMENTS}")
+  endif()
+  foreach(required MEASURE OPTIMUM SEED MAXGEN)
+    if(NOT DEFINED arg_${required})
+      message(FATAL_ERROR "beagle_add_result_test(${example}): ${required} is required")
+    endif()
+  endforeach()
+  list(LENGTH arg_RANGE range_length)
+  if(NOT range_length EQUAL 2)
+    message(FATAL_ERROR "beagle_add_result_test(${example}): RANGE takes <lower> <upper>")
+  endif()
+  list(GET arg_RANGE 0 lower)
+  list(GET arg_RANGE 1 upper)
+
+  set(program_args "")
+  if(arg_CONF)
+    set(program_args "-OBconf=${arg_CONF}|")
+  endif()
+  string(APPEND program_args
+    "-OBec.rand.seed=${arg_SEED}|-OBec.term.maxgen=${arg_MAXGEN}"
+    "|-OBms.write.prefix=result-${example}|-OBlg.file.name=result-${example}.log")
+
+  set(labels result)
+  if(arg_SLOW)
+    list(APPEND labels slow)
+  endif()
+  add_test(NAME result_${example}
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:${example}>"
+      "-DPROGRAM_ARGS=${program_args}"
+      "-DMEASURE=${arg_MEASURE}" "-DLOWER=${lower}" "-DUPPER=${upper}"
+      "-DOPTIMUM=${arg_OPTIMUM}"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${example}")
+  set_tests_properties(result_${example} PROPERTIES TIMEOUT 300 LABELS "${labels}")
+endfunction()
