@@ -174,7 +174,7 @@ Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
  *  \brief Write this primitive as a C function
  */
 template <class T>
-std::string Beagle::GP::TokenT<T>::deparse(std::vector<std::string>& lSubTrees) const
+std::string Beagle::GP::TokenT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
 	return mToken.serialize();
 }
@@ -188,7 +188,7 @@ std::string Beagle::GP::TokenT<T>::deparse(std::vector<std::string>& lSubTrees) 
  *  \return Type_info (RTTI) tagging the data type returned.
  */
 template <class T>
-const std::type_info* Beagle::GP::TokenT<T>::getReturnType(Beagle::GP::Context& ioContext) const
+const std::type_info* Beagle::GP::TokenT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	return &typeid(T);
@@ -218,7 +218,7 @@ void Beagle::GP::TokenT<T>::getValue(Beagle::Object& outValue)
  *  \param ioContext Evolutionary context.
  */
 template <class T>
-void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)
+void Beagle::GP::TokenT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	T& lResult = castObjectT<T&>(outResult);

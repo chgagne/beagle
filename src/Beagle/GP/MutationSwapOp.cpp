@@ -203,7 +203,7 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param ioSystem Evolutionary system.
  */
-void GP::MutationSwapOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void GP::MutationSwapOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

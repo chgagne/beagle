@@ -116,7 +116,7 @@ Beagle::GP::AbsT<T>::AbsT(std::string inName) :
  *  \brief Write this primitive as a C function
  */
 template <class T>
-std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& lSubTrees) const
+std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
   throw Beagle_UndefinedMethodInternalExceptionM("deparse","GP::AbsT<T>",getName());
 }
@@ -132,8 +132,8 @@ std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& lSubTrees) co
  *  \throw  AssertException If the index inN given is greater than 0.
  */
 template <class T>
-const std::type_info* Beagle::GP::AbsT<T>::getArgType(unsigned int inN,
-        Beagle::GP::Context& ioContext) const
+const std::type_info* Beagle::GP::AbsT<T>::getArgType(unsigned int /*inN*/,
+        Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN<1);
@@ -148,7 +148,7 @@ const std::type_info* Beagle::GP::AbsT<T>::getArgType(unsigned int inN,
  *  \return Type_info (RTTI) tagging the data type returned.
  */
 template <class T>
-const std::type_info* Beagle::GP::AbsT<T>::getReturnType(Beagle::GP::Context& ioContext) const
+const std::type_info* Beagle::GP::AbsT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	return &typeid(T);

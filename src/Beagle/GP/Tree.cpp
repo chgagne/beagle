@@ -91,7 +91,7 @@ GP::Tree::Tree(unsigned int inSize,
  *  \param inOriginal GP tree to copy.
  *  \param ioSystem Evolutionary system to use for making the copy.
  */
-void GP::Tree::copy(const Member& inOriginal, System& ioSystem)
+void GP::Tree::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const GP::Tree& lOriginal = castObjectT<const GP::Tree&>(inOriginal);
@@ -108,7 +108,7 @@ std::string GP::Tree::deparse() const
 {
 	Beagle_StackTraceBeginM();
 	std::string lResult;
-	unsigned int lSizeSubTree = deparseSubTree(lResult, 0);
+	[[maybe_unused]] unsigned int lSizeSubTree = deparseSubTree(lResult, 0);
 	Beagle_AssertM(lSizeSubTree == size());
 	return lResult;
 	Beagle_StackTraceEndM();
@@ -628,7 +628,7 @@ void GP::Tree::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) cons
 	ioStreamer.insertAttribute("primitSetId", uint2str(getPrimitiveSetIndex()));
 	ioStreamer.insertAttribute("nbArgs", uint2str(getNumberArguments()));
 	if(size() > 0) {
-		unsigned int lSizeSubTree = writeSubTree(ioStreamer, 0, inIndent);
+		[[maybe_unused]] unsigned int lSizeSubTree = writeSubTree(ioStreamer, 0, inIndent);
 		Beagle_AssertM(lSizeSubTree == size());
 	}
 	Beagle_StackTraceEndM();

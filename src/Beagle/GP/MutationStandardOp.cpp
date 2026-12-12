@@ -288,7 +288,7 @@ void GP::MutationStandardOp::init(Beagle::System& ioSystem)
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param ioSystem Evolutionary system.
  */
-void GP::MutationStandardOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void GP::MutationStandardOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

@@ -79,7 +79,7 @@ std::string GP::Primitive::deparse(std::vector<std::string>& lSubTrees) const
  *  \return Type_info (RTTI) with the argument's node type.
  *  \throw  Beagle::InternalException If the method is not overdefined is a subclass.
  */
-const std::type_info* GP::Primitive::getArgType(unsigned int inN, GP::Context& ioContext) const
+const std::type_info* GP::Primitive::getArgType(unsigned int /*inN*/, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle::InternalException(std::string("Method 'getArgType' of class 'GP::Primitive'").
@@ -97,7 +97,7 @@ const std::type_info* GP::Primitive::getArgType(unsigned int inN, GP::Context& i
  *  \return Type_info (RTTI) with the primitive return type.
  *  \throw  Beagle::InternalException If the method is not overdefined is a subclass.
  */
-const std::type_info* GP::Primitive::getReturnType(GP::Context& ioContext) const
+const std::type_info* GP::Primitive::getReturnType(GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle::InternalException(std::string("Method 'getReturnType' of class 'GP::Primitive'").
@@ -134,7 +134,7 @@ unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& 
  *  \param  ioContext Evolutionary context.
  *  \return Selection weight multiplier.
  */
-double GP::Primitive::getSelectionWeight(unsigned int inNumberArguments, GP::Context& ioContext) const
+double GP::Primitive::getSelectionWeight(unsigned int inNumberArguments, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(inNumberArguments == GP::Primitive::eAny) return 1.0;
@@ -152,7 +152,7 @@ double GP::Primitive::getSelectionWeight(unsigned int inNumberArguments, GP::Con
  *  \param outValue Object in which the actual primitive value is written.
  *  \throw Beagle::ObjectException If the method is not overdefined is a subclass.
  */
-void GP::Primitive::getValue(Object& outValue)
+void GP::Primitive::getValue(Object& /*outValue*/)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle::InternalException(std::string("Method 'getValue' of class 'GP::Primitive'").
@@ -168,8 +168,8 @@ void GP::Primitive::getValue(Object& outValue)
  *  \param ioContext Reference to the evolution context.
  *  \return Handle to the refered primitive.
  */
-GP::Primitive::Handle GP::Primitive::giveReference(unsigned int inNumberArguments,
-        GP::Context& ioContext)
+GP::Primitive::Handle GP::Primitive::giveReference(unsigned int /*inNumberArguments*/,
+        GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	return GP::Primitive::Handle(this);
@@ -193,7 +193,7 @@ bool GP::Primitive::haveValue() const
  *  \brief Register the parameters of this primitive.
  *  \param ioSystem Evolutionary system used.
  */
-void GP::Primitive::registerParams(System& ioSystem)
+void GP::Primitive::registerParams(System& /*ioSystem*/)
 { }
 
 
@@ -218,7 +218,7 @@ bool GP::Primitive::isEqual(const Object& inRightObj) const
  *  \param inNumberArguments Number of arguments to check stability of selection weight.
  *  \return True if selection weight is stable, false if not.
  */
-bool GP::Primitive::isSelectionWeightStable(unsigned int inNumberArguments) const
+bool GP::Primitive::isSelectionWeightStable(unsigned int /*inNumberArguments*/) const
 {
 	Beagle_StackTraceBeginM();
 	return true;
@@ -232,7 +232,7 @@ bool GP::Primitive::isSelectionWeightStable(unsigned int inNumberArguments) cons
  *  \param ioContext Evolutionary context.
  *  \throw IOException If primitive format is not respected.
  */
-void GP::Primitive::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
+void GP::Primitive::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	if(inIter->getType() != PACC::XML::eData)
@@ -253,7 +253,7 @@ void GP::Primitive::readWithContext(PACC::XML::ConstIterator inIter, GP::Context
  *  \param inValue Value of the primitive.
  *  \throw Beagle::ObjectException If the method is not overdefined is a subclass.
  */
-void GP::Primitive::setValue(const Object& inValue)
+void GP::Primitive::setValue(const Object& /*inValue*/)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle::InternalException(std::string("Method 'setValue' of class 'GP::Primitive'").
@@ -363,6 +363,6 @@ void GP::Primitive::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the primitive into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::Primitive::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::Primitive::writeContent(PACC::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 	{ }
 

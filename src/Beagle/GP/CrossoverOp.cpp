@@ -364,7 +364,7 @@ void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Con
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param System Evolutionary system.
  */
-void GP::CrossoverOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void GP::CrossoverOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

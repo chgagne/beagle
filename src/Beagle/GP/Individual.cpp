@@ -146,7 +146,7 @@ unsigned int GP::Individual::chooseRandomNodeWithoutArgs(unsigned int inTree,
 /*!
  *  \brief Turn a GP individual into a C function
  */
-std::string GP::Individual::deparse(GP::Context& ioContext,
+std::string GP::Individual::deparse(GP::Context& /*ioContext*/,
                                     const std::string& inFunctionNamePrefix) const
 {
 	Beagle_StackTraceBeginM();

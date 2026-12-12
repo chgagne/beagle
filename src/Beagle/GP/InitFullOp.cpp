@@ -104,7 +104,7 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree& ioTree,
  *  \param ioContext Evolution context.
  */
 unsigned int GP::InitFullOp::initTree(GP::Tree& outTree,
-                                      unsigned int inMinDepth,
+                                      unsigned int /*inMinDepth*/,
                                       unsigned int inMaxDepth,
                                       GP::Context &ioContext) const
 {

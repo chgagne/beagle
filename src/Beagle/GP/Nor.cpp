@@ -60,7 +60,7 @@ GP::Nor::Nor(std::string inName) :
  *  \return Type_info (RTTI) tagging the data type needed.
  *  \throw  AssertException If the index inN given is greater than 1.
  */
-const std::type_info* GP::Nor::getArgType(unsigned int inN, GP::Context& ioContext) const
+const std::type_info* GP::Nor::getArgType(unsigned int /*inN*/, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN<2);
@@ -74,7 +74,7 @@ const std::type_info* GP::Nor::getArgType(unsigned int inN, GP::Context& ioConte
  *  \param  ioContext Evolutionary context.
  *  \return Type_info (RTTI) tagging the data type returned.
  */
-const std::type_info* GP::Nor::getReturnType(GP::Context& ioContext) const
+const std::type_info* GP::Nor::getReturnType(GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	return &typeid(Bool);

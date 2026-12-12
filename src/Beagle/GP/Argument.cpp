@@ -133,7 +133,7 @@ double GP::Argument::getSelectionWeight(unsigned int inNumberArguments,
  *  \param ioContext Evolutionary context.
  *  \return Handle to argument.
  */
-GP::Primitive::Handle GP::Argument::giveReference(unsigned int inNumberArguments, GP::Context& ioContext)
+GP::Primitive::Handle GP::Argument::giveReference(unsigned int /*inNumberArguments*/, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mIndex!=eGenerator) return this;
@@ -352,7 +352,7 @@ bool GP::Argument::validate(GP::Context& ioContext) const
  *  \param ioStreamer XML streamer to write primitive into.
  *  \param inIndent Whether output should be indented.
  */
-void GP::Argument::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::Argument::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(mIndex!=eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));

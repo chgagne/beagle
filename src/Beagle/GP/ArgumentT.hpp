@@ -134,7 +134,7 @@ Beagle::GP::ArgumentT<T>::ArgumentT(Beagle::GP::Argument::SharedData::Handle inS
  *  \brief Write this primitive as a C function
  */
 template <class T>
-std::string Beagle::GP::ArgumentT<T>::deparse(std::vector<std::string>& lSubTrees) const
+std::string Beagle::GP::ArgumentT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
   throw Beagle_UndefinedMethodInternalExceptionM("deparse","GP::ArgumentT<T>",getName());
 }
