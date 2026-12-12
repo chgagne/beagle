@@ -59,7 +59,11 @@ namespace Beagle
  *  A PerThreadT holds one slot by default. local() returns the slot of the calling
  *  thread (omp_get_thread_num() with OpenMP, slot 0 without). Call resize() only
  *  outside parallel regions, with the number of threads of the coming parallel
- *  regions; it keeps slot 0 and fills new slots with copies of slot 0.
+ *  regions; it keeps slot 0 and fills new slots with copies of slot 0, and it does
+ *  nothing when the count is unchanged. If T is a handle (a Pointer), the copies
+ *  share one object: an owner of such state overrides its setNumberOfThreads() to
+ *  assign a clone to each new slot (see AntEvalOp::setNumberOfThreads in the ant
+ *  example). setAll() assigns every slot, outside parallel regions.
  */
 template <class T>
 class PerThreadT
@@ -88,6 +92,16 @@ public:
 		if(inCount == mSlots.size()) return;
 		const T lFirst = mSlots.front();
 		mSlots.resize(inCount, lFirst);
+	}
+
+	/*!
+	 *  \brief Assign \c inValue to every slot. Call only outside parallel regions.
+	 *  \param inValue Value written to all slots.
+	 */
+	void setAll(const T& inValue)
+	{
+		for(typename std::vector<T>::iterator lIter=mSlots.begin(); lIter!=mSlots.end(); ++lIter)
+			*lIter = inValue;
 	}
 
 	//! \return Number of slots.

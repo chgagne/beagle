@@ -81,6 +81,35 @@ TEST_CASE("TokenT keeps one value per thread")
 	CHECK(lTeam == lThreads);
 	CHECK(lFailures == 0);
 }
+
+TEST_CASE("A serial setValue or setToken reaches every thread")
+{
+	constexpr int lThreads = 4;
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(1.0));
+	lToken.setNumberOfThreads(lThreads);
+	// Resizing to the same count again (as GP::EvaluationOp does each generation) keeps the slots.
+	lToken.setValue(Beagle::Double(7.0));
+	lToken.setNumberOfThreads(lThreads);
+	int lFailures = 0;
+	int lTeam = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+	{
+		if(omp_get_thread_num() == 0) lTeam = omp_get_num_threads();
+		if(lToken.getToken().getWrappedValue() != 7.0) ++lFailures;
+	}
+	CHECK(lTeam == lThreads);
+	CHECK(lFailures == 0);
+
+	lToken.setToken(Beagle::Double(8.5));
+	lTeam = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+	{
+		if(omp_get_thread_num() == 0) lTeam = omp_get_num_threads();
+		if(lToken.getToken().getWrappedValue() != 8.5) ++lFailures;
+	}
+	CHECK(lTeam == lThreads);
+	CHECK(lFailures == 0);
+}
 #endif // BEAGLE_HAVE_OPENMP
 
 namespace {

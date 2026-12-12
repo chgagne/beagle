@@ -546,6 +546,14 @@ Open BEAGLE Change Log
   evaluation must hold it in a PerThreadT and override
   setNumberOfThreads to resize it (see the OpenMP section of the
   documentation). Without OpenMP, seeded outputs are unchanged.
+  The protected member GP::TokenT::mToken changed type from T to
+  PerThreadT<T>: subclasses that touched it directly must use getToken()
+  and setToken().
+  Under OpenMP, setValue and setToken called outside a parallel region
+  (for example GP::EvaluationOp::setValue between generations) now write
+  the value of every thread; inside a parallel region they still write
+  the calling thread's value only. New method PerThreadT::setAll does the
+  former. Without OpenMP nothing changes.
 
 - GP::PrimitiveSet::select is serialized under OpenMP (issue #23)
   select rebuilds the shared roulette of a primitive set on each call when

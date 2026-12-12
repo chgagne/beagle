@@ -61,6 +61,10 @@
 #include <typeinfo>
 #endif // BEAGLE_HAVE_RTTI
 
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+#endif // BEAGLE_HAVE_OPENMP
+
 
 namespace Beagle
 {
@@ -130,13 +134,21 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the value of the token for the calling thread.
+	 *  \brief Set the value of the token.
 	 *  \param inToken Value of the token.
+	 *
+	 *  Inside a parallel region only the calling thread's value is written. Outside, every
+	 *  thread's value is written, so a serial update is seen by all threads afterwards.
 	 */
 	inline void setToken(const T& inToken)
 	{
 		Beagle_StackTraceBeginM();
+#ifdef BEAGLE_HAVE_OPENMP
+		if(omp_in_parallel()) mToken.local() = inToken;
+		else mToken.setAll(inToken);
+#else // BEAGLE_HAVE_OPENMP
 		mToken.local() = inToken;
+#endif // BEAGLE_HAVE_OPENMP
 		Beagle_StackTraceEndM();
 	}
 
@@ -260,13 +272,16 @@ void Beagle::GP::TokenT<T>::setNumberOfThreads(unsigned int inCount)
 /*!
  *  \brief Set the value of the variable, in this case the value of the token.
  *  \param inValue Value of the variable.
+ *
+ *  Same rule as setToken(): all threads' values outside a parallel region, the calling
+ *  thread's value inside one.
  */
 template <class T>
 void Beagle::GP::TokenT<T>::setValue(const Beagle::Object& inValue)
 {
 	Beagle_StackTraceBeginM();
 	const T& lValueT = castObjectT<const T&>(inValue);
-	mToken.local() = lValueT;
+	setToken(lValueT);
 	Beagle_StackTraceEndM();
 }
 
