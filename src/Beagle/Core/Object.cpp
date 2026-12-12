@@ -76,7 +76,7 @@ Object::~Object()
 #ifndef BEAGLE_NDEBUG
 	if(mRefCounter != 0) {
 		std::string lMessage = "Reference counter of actual object is non-zero (value: ";
-		lMessage += int2str(mRefCounter);
+		lMessage += int2str(mRefCounter.load());
 		lMessage += ")";
 		throw Beagle_InternalExceptionM(lMessage);
 	}

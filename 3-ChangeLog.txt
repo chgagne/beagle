@@ -508,6 +508,18 @@ Open BEAGLE Change Log
     (SAES-PairVector) in Beagle/SAES.hpp, and Beagle::FitnessSimple is now
     Beagle::EC::FitnessSimple (FitnessSimple) in Beagle/EC.hpp.
 
+- Object reference count is atomic (issue #23, in progress)
+  Object::mRefCounter is now std::atomic<unsigned int>: refer() uses a
+  relaxed fetch_add, unrefer() an acq_rel fetch_sub and deletes at zero.
+  Copying and dropping handles (Pointer) to one object from several
+  threads no longer corrupts the count, which caused double deletes under
+  OpenMP. Object.hpp now includes <atomic>. Copy construction and
+  assignment keep their behaviour (a copy starts at zero, assignment leaves
+  the count alone), and seeded outputs are unchanged. This does not make
+  the rest of the framework thread safe; the other OpenMP races are
+  handled separately. A new unit test copies and drops handles from eight
+  threads.
+
 4.0.0-alpha1:                                                   (16/02/2009)
 
 - Complete rewrite of build system                                      (CG)
