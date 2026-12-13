@@ -2,12 +2,14 @@
 #
 #   BEAGLE_EIGEN = AUTO (default) | SYSTEM | FETCH
 #
-# AUTO looks for a system Eigen 5.0 or later (CMake package config) and falls
+# AUTO looks for a system Eigen 5.x (CMake package config) and falls
 # back to downloading the pinned release below at configure time. SYSTEM
 # requires the system copy. FETCH never looks. Either way this defines the
 # target Eigen3::Eigen, which Beagle-Core links PUBLIC: Beagle::Matrix and
 # Beagle::Vector expose Eigen types, so consumers need Eigen 5 as well.
-# Eigen 3.x, as shipped by Ubuntu 24.04, is not accepted.
+# Eigen 3.x, as shipped by Ubuntu 24.04, is not accepted. The request is for
+# major version 5 only: Eigen's version file reads "5.0" as [5.0, 5.1), while
+# "5" accepts [5.0.0, 6.0.0) and needs no CMake version range (3.16).
 #
 # The network is used only by the fallback. The release is pinned by URL and
 # SHA-256 (also recorded in third_party/README.md); to update it, change the
@@ -16,7 +18,7 @@
 # A fetched Eigen is added as a subproject, so its own install rules run with
 # Beagle's: its headers (include/eigen3) and package files
 # (share/eigen3/cmake) land in the same prefix as Beagle's, and the
-# find_dependency(Eigen3 5.0) of the installed OpenBEAGLEConfig.cmake finds
+# find_dependency(Eigen3 5) of the installed OpenBEAGLEConfig.cmake finds
 # them there. Eigen's tests, documentation, BLAS/LAPACK, demos and pkg-config
 # file are switched off; only its CMake package (needed by that
 # find_dependency) is on.
@@ -48,10 +50,9 @@ if(TARGET Eigen3::Eigen)
 else()
   set(BEAGLE_EIGEN_USED "FETCHED")
   if(NOT _beagle_eigen_mode STREQUAL "FETCH")
-    if(_beagle_eigen_mode STREQUAL "SYSTEM")
-      find_package(Eigen3 5.0 CONFIG REQUIRED)
-    else()
-      find_package(Eigen3 5.0 CONFIG QUIET)
+    find_package(Eigen3 5 CONFIG QUIET)
+    if(_beagle_eigen_mode STREQUAL "SYSTEM" AND NOT TARGET Eigen3::Eigen)
+      message(FATAL_ERROR "BEAGLE_EIGEN=SYSTEM: no Eigen 5.x (version 5.0.0 up to, excluding, 6.0.0) found by find_package(Eigen3 5 CONFIG); set CMAKE_PREFIX_PATH or Eigen3_DIR, or use BEAGLE_EIGEN=AUTO or FETCH")
     endif()
     if(TARGET Eigen3::Eigen)
       set(BEAGLE_EIGEN_USED "SYSTEM")

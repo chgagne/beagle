@@ -70,10 +70,10 @@ Not vendored: downloaded at configure time, and only when needed.
   https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.bz2,
   SHA-256 `e4de6b08f33fd8b8985d2f204381408c660bffa6170ac65b68ae1bd3cd575c0a`
   (`URL_HASH` in `cmake/BeagleEigen.cmake`; update the version, URL and hash together).
-- Used when no system Eigen 5.0 or later is found (`BEAGLE_EIGEN=AUTO`) or with `-DBEAGLE_EIGEN=FETCH`. This is the
+- Used when no system Eigen 5.x is found (`BEAGLE_EIGEN=AUTO`) or with `-DBEAGLE_EIGEN=FETCH`. This is the
   only network access of a configure, and only in that fallback. Eigen 3.x (Ubuntu 24.04) is not accepted.
 - Added with `FetchContent_MakeAvailable` as a subproject, with its tests, docs, BLAS/LAPACK, demos and pkg-config
   file off. Eigen's own install rules put its headers and CMake package in the same prefix as Open BEAGLE's, so
-  an installed Open BEAGLE finds it with `find_dependency(Eigen3 5.0)`.
+  an installed Open BEAGLE finds it with `find_dependency(Eigen3 5)`.
 - Its `CMakeLists.txt` sets policy CMP0146 to OLD, which CMake 3.27 and later report as a deprecation warning at
   configure time (for project developers; harmless).

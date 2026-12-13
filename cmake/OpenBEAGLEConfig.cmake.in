@@ -6,7 +6,7 @@ include(CMakeFindDependencyMacro)
 find_dependency(Threads)
 # Eigen is public: Beagle::Matrix and Beagle::Vector expose its types. A Beagle
 # built with a fetched Eigen installs it into the same prefix.
-find_dependency(Eigen3 5.0 CONFIG)
+find_dependency(Eigen3 5 CONFIG)
 if(@BEAGLE_PACKAGE_FIND_ZLIB@)
   find_dependency(ZLIB)
 endif()
