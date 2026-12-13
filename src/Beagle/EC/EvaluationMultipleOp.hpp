@@ -159,6 +159,9 @@ protected:
 		typedef Beagle::ContainerT<Case,Beagle::Object::Bag>
 		Bag;
 
+		// Keep the const Object::getName() visible next to the non-const overload.
+		using Beagle::Object::getName;
+
 		virtual const std::string& getName() {
 			const static std::string lName("Case");
 			return lName;

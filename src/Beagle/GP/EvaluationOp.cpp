@@ -65,6 +65,46 @@ Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
 
 
 /*!
+ *  \brief Evaluate the invalid individuals of the deme, after giving the primitives and
+ *    this operator one slot per thread.
+ *  \param ioDeme Deme to process.
+ *  \param ioContext Context of the evolution.
+ *
+ *  The number of threads is OpenMP::getMaxNumThreads() (parameter ec.omp.threads), or 1
+ *  without OpenMP. This is the only place where per-thread state is resized, outside of
+ *  any parallel region.
+ */
+void GP::EvaluationOp::operate(Deme& ioDeme, Beagle::Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	unsigned int lNumThreads = 1;
+#ifdef BEAGLE_HAVE_OPENMP
+	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().haveComponent("OpenMP"));
+	lNumThreads = (lOpenMP != NULL) ? lOpenMP->getMaxNumThreads() : omp_get_max_threads();
+	if(lNumThreads == 0) lNumThreads = 1;
+#endif // BEAGLE_HAVE_OPENMP
+	GP::PrimitiveSuperSet::Handle lSuperSet =
+	    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().haveComponent("GP-PrimitiveSuperSet"));
+	if(lSuperSet != NULL) lSuperSet->setNumberOfThreads(lNumThreads);
+	setNumberOfThreads(lNumThreads);
+	Beagle::EvaluationOp::operate(ioDeme, ioContext);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Set the number of threads that will evaluate individuals.
+ *  \param inCount Number of threads of the coming parallel evaluations.
+ *
+ *  Called by operate() before each evaluation of a deme, outside parallel regions.
+ *  Evaluation operators with state written during evaluation keep it in a
+ *  Beagle::PerThreadT and override this method to resize it. The default does nothing.
+ */
+void GP::EvaluationOp::setNumberOfThreads(unsigned int /*inCount*/)
+{ }
+
+
+/*!
  *  \brief Set the value of the named GP primitive of the primitive sets.
  *  \param inName Name of the variable to set.
  *  \param inValue Value of the primitive.

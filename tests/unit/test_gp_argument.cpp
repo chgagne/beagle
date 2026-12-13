@@ -1,0 +1,43 @@
+// GP::Argument in ePreCompute mode: pushExecutionContext computes the
+// arguments of the called tree into a cache (the case used to fall through
+// to the default branch and throw).
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/GP.hpp"
+
+namespace {
+
+// A call with two arguments, standing in for the invoker of an ADF.
+class TwoArgCall : public Beagle::GP::Primitive
+{
+public:
+	TwoArgCall() : Beagle::GP::Primitive(2, "TWOARGS") { }
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+};
+
+}
+
+TEST_CASE("Argument in ePreCompute mode pushes its cache without throwing")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+	lTree->push_back(Beagle::GP::Node(new TwoArgCall, 3));
+	lTree->push_back(Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Double>("A", Beagle::Double(1.5)), 1));
+	lTree->push_back(Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Double>("B", Beagle::Double(2.5)), 1));
+
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	lContext->setGenotypeHandle(lTree);
+	lContext->pushCallStack(0);
+
+	Beagle::GP::ArgumentT<Beagle::Double> lArg(Beagle::GP::Argument::ePreCompute, 1);
+	CHECK_NOTHROW(lArg.pushExecutionContext(2, *lContext));
+
+	Beagle::Double lResult;
+	lArg.execute(lResult, *lContext);
+	CHECK(lResult == 2.5);
+
+	lArg.popExecutionContext();
+}

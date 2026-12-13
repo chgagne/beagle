@@ -364,7 +364,7 @@ void EMO::NSGA2Op::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSys
 void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts& outParetoFronts,
                          unsigned int inSortStop,
                          const Individual::Bag& inIndividualPool,
-                         Context& ioContext) const
+                         [[maybe_unused]] Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	outParetoFronts.clear();

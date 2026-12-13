@@ -140,7 +140,7 @@ void BitStr::BitString::convertGray2Bin(const BitStr::BitString::DecodingKeyVect
  *  \param inOriginal Bitstring to copy.
  *  \param ioSystem Evolutionary system to use for making the copy.
  */
-void BitStr::BitString::copy(const Member& inOriginal, System& ioSystem)
+void BitStr::BitString::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const BitStr::BitString& lOriginal = castObjectT<const BitStr::BitString&>(inOriginal);
@@ -243,9 +243,9 @@ const std::string& BitStr::BitString::getType() const
 void BitStr::BitString::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_BoundCheckAssertM(inI, 0, size() -1);
-	Beagle_BoundCheckAssertM(inJ, 0, size() -1);
-	this->swap((*this)[inI], (*this)[inJ]);
+	Beagle_UpperBoundCheckAssertM(inI, size() -1);
+	Beagle_UpperBoundCheckAssertM(inJ, size() -1);
+	std::vector<bool>::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
 
@@ -291,7 +291,7 @@ bool BitStr::BitString::isLess(const Object& inRightObj) const
  *  \param ioContext Evolutionary context.
  *  \throw IOException If a reading error occured (generally bad file format)!
  */
-void BitStr::BitString::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void BitStr::BitString::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
@@ -330,7 +330,7 @@ void BitStr::BitString::readWithContext(PACC::XML::ConstIterator inIter, Context
  *  \param ioStreamer XML streamer into which the bit string is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void BitStr::BitString::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void BitStr::BitString::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));

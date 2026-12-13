@@ -131,6 +131,7 @@
 #ifndef Beagle_Core_Object_hpp
 #define Beagle_Core_Object_hpp
 
+#include <atomic>
 #include <iostream>
 #include <string>
 
@@ -184,7 +185,7 @@ public:
 	 *  \return Value of the reference counter.
 	 */
 	inline unsigned int getRefCounter() const {
-		return mRefCounter;
+		return mRefCounter.load();
 	}
 
 	/*!
@@ -192,7 +193,7 @@ public:
 	 *  \return Pointer to the actual object.
 	 */
 	inline Object* refer() {
-		++mRefCounter;
+		mRefCounter.fetch_add(1, std::memory_order_relaxed);
 		return this;
 	}
 
@@ -200,12 +201,12 @@ public:
 	 *  \brief  Decrement the reference counter and deletes the actual object if it reaches zero.
 	 */
 	inline void unrefer() {
-		if((--mRefCounter) == 0) delete this;
+		if(mRefCounter.fetch_sub(1, std::memory_order_acq_rel) == 1) delete this;
 	}
 
 private:
 
-	unsigned int mRefCounter;  //!< Number of smart pointers that refer to the actual object.
+	std::atomic<unsigned int> mRefCounter;  //!< Number of smart pointers that refer to the actual object.
 
 };
 

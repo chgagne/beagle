@@ -113,6 +113,7 @@ void FltVec::InitUniformQROp::initIndividual(Beagle::Individual& outIndividual, 
 	Vector lQRValues(mFloatVectorSize->getWrappedValue());
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+	#pragma omp critical (Beagle_QuasiRandom)
 	lQRComponent->getUniformVector(lQRValues);
 	Beagle_AssertM(mFloatVectorSize->getWrappedValue() == lQRValues.size());
 	for(unsigned int j=0; j<lFloatVector->size(); ++j) {

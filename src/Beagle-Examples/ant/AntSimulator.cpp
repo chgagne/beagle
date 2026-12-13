@@ -267,7 +267,7 @@ void AntSimulator::read(PACC::XML::ConstIterator inIter)
  *  \param inIter XML iterator pointing to the structure to read the simulator from.
  *  \param ioSystem Evolutionary system.
  */
-void AntSimulator::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void AntSimulator::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	read(inIter);
 }

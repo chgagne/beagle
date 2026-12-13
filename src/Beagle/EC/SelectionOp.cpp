@@ -66,7 +66,7 @@ SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
  *  \return Bred individual.
  */
 Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
-                                      BreederNode::Handle inChild,
+                                      BreederNode::Handle /*inChild*/,
                                       Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
@@ -188,7 +188,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 	// Select individuals
 	std::vector<unsigned int> lIndices(ioDeme.size(), 0);
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	static OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
 	int lNumThreads = lOpenMP->getMaxNumThreads();
 	int lSize = ioDeme.size();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
@@ -290,7 +290,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read selection operator.
  *  \param ioSystem Evolutionary system.
  */
-void SelectionOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void SelectionOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
@@ -349,7 +349,7 @@ void SelectionOp::selectManyIndividuals(unsigned int inN,
  *  \param ioStreamer XML streamer to write selection operator into.
  *  \param inIndent Whether output should be indented.
  */
-void SelectionOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void SelectionOp::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("repropb", mReproProbaName);

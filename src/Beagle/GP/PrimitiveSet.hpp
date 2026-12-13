@@ -96,6 +96,7 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void              registerParams(System& ioSystem);
+	virtual void              setNumberOfThreads(unsigned int inCount);
 	virtual void              insert(Primitive::Handle inPrimitive, double inBias=1.0);
 	virtual Primitive::Handle select(unsigned int inNumberArguments, GP::Context& ioContext);
 

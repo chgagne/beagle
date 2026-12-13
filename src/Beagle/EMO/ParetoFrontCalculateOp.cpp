@@ -127,7 +127,7 @@ void EMO::ParetoFrontCalculateOp::registerParams(System& ioSystem)
  *  \param ioDeme
  *  \param ioContext Context of the evolution.
  */
-void EMO::ParetoFrontCalculateOp::operate(Deme& ioDeme, Context& ioContext)
+void EMO::ParetoFrontCalculateOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mMilestonePrefix->getWrappedValue().empty()) return;

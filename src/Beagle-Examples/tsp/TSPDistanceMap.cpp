@@ -101,7 +101,7 @@ void TSPDistanceMap::init(System& ioSystem)
  *  \param inIter XML iterator to use to read the distance map.
  *  \param ioSystem Evolutionary system.
  */
-void TSPDistanceMap::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void TSPDistanceMap::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "TSPDistanceMap"))
@@ -140,7 +140,7 @@ void TSPDistanceMap::registerParams(System& ioSystem)
  *  \param ioStreamer XML streamer.
  *  \param inIndent Indent (or not) XML output.
  */
-void TSPDistanceMap::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void TSPDistanceMap::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	mDistancesMatrix.write(ioStreamer, "TSPDistanceMatrix");

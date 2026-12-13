@@ -164,7 +164,7 @@ void MilestoneWriteOp::registerParams(Beagle::System& ioSystem)
  *  \param ioDeme
  *  \param ioContext Context of the evolution.
  */
-void MilestoneWriteOp::operate(Deme& ioDeme, Context& ioContext)
+void MilestoneWriteOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mMilestonePrefix->getWrappedValue().empty()) return;

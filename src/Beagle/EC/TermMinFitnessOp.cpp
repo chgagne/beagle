@@ -81,7 +81,7 @@ void TermMinFitnessOp::registerParams(System& ioSystem)
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void TermMinFitnessOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void TermMinFitnessOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

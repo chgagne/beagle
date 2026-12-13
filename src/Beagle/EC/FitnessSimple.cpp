@@ -69,7 +69,7 @@ FitnessSimple::FitnessSimple(double inValue) :
  *  \param inOriginal Fitness to copy.
  *  \param ioSystem Evolutionary system to use for making the copy.
  */
-void FitnessSimple::copy(const Member& inOriginal, System& ioSystem)
+void FitnessSimple::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const FitnessSimple& lOriginal = castObjectT<const FitnessSimple&>(inOriginal);
@@ -254,7 +254,7 @@ void FitnessSimple::setValue(double inValue)
  *  \param ioStreamer XML streamer to use to write the fitness value.
  *  \param inIndent Whether output should be indented.
  */
-void FitnessSimple::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void FitnessSimple::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertStringContent(dbl2str(mValue));

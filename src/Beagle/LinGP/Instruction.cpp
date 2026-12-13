@@ -62,7 +62,7 @@ LinGP::Instruction::Instruction(std::string inName) :
  *  \param ioContext Reference to the evolution context.
  *  \return Handle to the refered instruction.
  */
-LinGP::Instruction::Handle LinGP::Instruction::giveReference(LinGP::Context& ioContext)
+LinGP::Instruction::Handle LinGP::Instruction::giveReference(LinGP::Context& /*ioContext*/)
 {
 	return LinGP::Instruction::Handle(this);
 }
@@ -72,7 +72,7 @@ LinGP::Instruction::Handle LinGP::Instruction::giveReference(LinGP::Context& ioC
  *  \brief Initialize the instruction.
  *  \param ioSystem Evolutionary system used.
  */
-void LinGP::Instruction::registerParams(System& ioSystem)
+void LinGP::Instruction::registerParams(System& /*ioSystem*/)
 { }
 
 

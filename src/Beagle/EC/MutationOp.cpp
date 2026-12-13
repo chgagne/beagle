@@ -161,7 +161,7 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 	const int lSize = ioDeme.size();
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	static OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 	const std::string& lContextName = lFactory.getConceptTypeName("Context");
 	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
@@ -228,7 +228,7 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param ioSystem Evolutionary system.
  */
-void MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 
@@ -249,7 +249,7 @@ void MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyste
  *  \param ioStreamer XML streamer to write mutation operator into.
  *  \param inIndent
  */
-void MutationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void MutationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 

@@ -58,7 +58,7 @@ QuasiRandom::QuasiRandom(unsigned int inDimensionality, PACC::Randomizer& inRand
  *  \param inIter XML iterator to read the mersenne twister randomizer from.
  *  \param ioSystem
  */
-void QuasiRandom::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void QuasiRandom::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="QuasiRandom"))
@@ -78,7 +78,7 @@ void QuasiRandom::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
  *  \param ioStreamer XML streamer to write the randomizer into.
  *  \param inIndent Whether output should be indented.
  */
-void QuasiRandom::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void QuasiRandom::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(getDimensionality() != 0) ioStreamer.insertStringContent(getState());

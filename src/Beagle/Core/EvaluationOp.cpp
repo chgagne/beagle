@@ -147,7 +147,7 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	const int lSize = ioDeme.size();
 
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	static OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 	const std::string& lContextName = lFactory.getConceptTypeName("Context");
 	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));

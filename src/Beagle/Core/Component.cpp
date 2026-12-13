@@ -60,7 +60,7 @@ void Component::init(System&)
  *  \param inIter Iterator to XML node to read component from.
  *  \param ioSystem Evolutionary system.
  */
-void Component::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Component::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 

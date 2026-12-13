@@ -149,7 +149,7 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 bool Beagle::FltVec::CrossoverBlendOp::mate(Beagle::Individual& ioIndiv1,
         Beagle::Context&    ioContext1,
         Beagle::Individual& ioIndiv2,
-        Beagle::Context&    ioContext2)
+        Beagle::Context&    /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());

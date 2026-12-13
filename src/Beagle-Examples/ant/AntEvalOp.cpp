@@ -79,11 +79,28 @@ void AntEvalOp::registerParams(System& ioSystem)
  */
 Fitness::Handle AntEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
-	mSimulator->reset();
-	while(mSimulator->getMovesDone() < mSimulator->getMaxMoves()) {
-		inIndividual.run(*mSimulator, ioContext);
+	AntSimulator& lSimulator = *mSimulator.local();
+	lSimulator.reset();
+	while(lSimulator.getMovesDone() < lSimulator.getMaxMoves()) {
+		inIndividual.run(lSimulator, ioContext);
 	}
-	return new EC::FitnessSimple(float(mSimulator->getPiecesEaten()));
+	return new EC::FitnessSimple(float(lSimulator.getPiecesEaten()));
+}
+
+
+/*!
+ *  \brief Give each thread its own copy of the ant simulator.
+ *  \param inCount Number of threads of the coming parallel evaluations.
+ *
+ *  Slot 0 holds the system's AntSimulator component; new slots get clones of it.
+ */
+void AntEvalOp::setNumberOfThreads(unsigned int inCount)
+{
+	const unsigned int lOldCount = mSimulator.size();
+	mSimulator.resize(inCount);
+	for(unsigned int i=lOldCount; i<inCount; ++i) {
+		if(mSimulator[0] != NULL) mSimulator[i] = new AntSimulator(*mSimulator[0]);
+	}
 }
 
 
@@ -94,13 +111,19 @@ Fitness::Handle AntEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& i
 void AntEvalOp::init(System& ioSystem)
 {
 	GP::EvaluationOp::init(ioSystem);
-	mSimulator = castHandleT<AntSimulator>(ioSystem.getComponent("AntSimulator"));
-	if(mSimulator == NULL) {
+	const unsigned int lCount = mSimulator.size();
+	mSimulator.resize(1);
+	mSimulator[0] = castHandleT<AntSimulator>(ioSystem.getComponent("AntSimulator"));
+	if(mSimulator[0] == NULL) {
 		throw Beagle_RunTimeExceptionM("Ant simulator should be added to system as component!");
 	}
-	if(mSimulator->getNumberColumns() != 0) return;
+	if(mSimulator[0]->getNumberColumns() != 0) {
+		setNumberOfThreads(lCount);
+		return;
+	}
 	std::ifstream lIFS(mTrailFileName->getWrappedValue().c_str());
 	PACC::XML::Document lDocument(lIFS, mTrailFileName->getWrappedValue());
-	mSimulator->read(lDocument.getFirstDataTag());
+	mSimulator[0]->read(lDocument.getFirstDataTag());
 	lIFS.close();
+	setNumberOfThreads(lCount);
 }

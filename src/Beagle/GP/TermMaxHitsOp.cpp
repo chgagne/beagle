@@ -82,7 +82,7 @@ void GP::TermMaxHitsOp::registerParams(Beagle::System& ioSystem)
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void GP::TermMaxHitsOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void GP::TermMaxHitsOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

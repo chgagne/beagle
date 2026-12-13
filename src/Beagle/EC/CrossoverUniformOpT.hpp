@@ -165,7 +165,7 @@ template <class T>
 bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
         Beagle::Context&    ioContext1,
         Beagle::Individual& ioIndiv2,
-        Beagle::Context&    ioContext2)
+        Beagle::Context&    /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
@@ -202,7 +202,7 @@ bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
  *  \param ioSystem Evolutionary system.
  */
 template <class T>
-void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem)
+void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

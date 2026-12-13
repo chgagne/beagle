@@ -83,3 +83,71 @@ TEST_CASE("Beagle_AddToLogBufferM after the logger is initialized logs directly"
 	CHECK(lLate < lAfter);
 	CHECK(lOut.find("hidden") == std::string::npos);
 }
+
+TEST_CASE("LoggerXML::logMessage before init is buffered")
+{
+	std::ostringstream lCapture;
+	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		Beagle::System::Handle lSystem = new Beagle::System;
+		Beagle::Logger& lLogger = lSystem->getLogger();
+
+		// Direct calls, not through the macros: they used to throw.
+		CHECK_NOTHROW(lLogger.logMessage("early", Beagle::Logger::eBasic, __FILE__, "test"));
+		Beagle_AddToLogBufferM(lLogger, Beagle::Logger::eBasic, "macro");
+		CHECK_NOTHROW(lLogger.logMessage("direct2", Beagle::Logger::eBasic, __FILE__, "test"));
+
+		lSystem->registerComponentParams();
+		Beagle::Object::Handle lFileName = lSystem->getRegister().getEntry("lg.file.name");
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+		lSystem->initComponents();
+		lLogger.terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+
+	const std::string lOut = lCapture.str();
+	const std::string::size_type lEarly = lOut.find("<Log>early</Log>");
+	const std::string::size_type lMacro = lOut.find("<Log>macro</Log>");
+	const std::string::size_type lDirect2 = lOut.find("<Log>direct2</Log>");
+	INFO(lOut);
+	REQUIRE(lEarly != std::string::npos);
+	REQUIRE(lMacro != std::string::npos);
+	REQUIRE(lDirect2 != std::string::npos);
+	CHECK(lEarly < lMacro);
+	CHECK(lMacro < lDirect2);
+}
+
+TEST_CASE("LoggerXML::logObject before init is buffered")
+{
+	std::ostringstream lCapture;
+	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		Beagle::System::Handle lSystem = new Beagle::System;
+		Beagle::Logger& lLogger = lSystem->getLogger();
+
+		Beagle::UInt lValue(4242);
+		CHECK_NOTHROW(lLogger.logObject(lValue, Beagle::Logger::eBasic, __FILE__, "test"));
+		Beagle_AddToLogBufferM(lLogger, Beagle::Logger::eBasic, "macro");
+
+		lSystem->registerComponentParams();
+		Beagle::Object::Handle lFileName = lSystem->getRegister().getEntry("lg.file.name");
+		Beagle::castHandleT<Beagle::String>(lFileName)->setWrappedValue("");
+		lSystem->initComponents();
+		lLogger.terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+
+	const std::string lOut = lCapture.str();
+	const std::string::size_type lObject = lOut.find("4242");
+	const std::string::size_type lMacro = lOut.find("<Log>macro</Log>");
+	INFO(lOut);
+	REQUIRE(lObject != std::string::npos);
+	REQUIRE(lMacro != std::string::npos);
+	CHECK(lObject < lMacro);
+}

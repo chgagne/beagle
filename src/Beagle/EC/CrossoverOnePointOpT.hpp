@@ -137,7 +137,7 @@ template <class T>
 bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
         Beagle::Context&    ioContext1,
         Beagle::Individual& ioIndiv2,
-        Beagle::Context&    ioContext2)
+        Beagle::Context&    /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());

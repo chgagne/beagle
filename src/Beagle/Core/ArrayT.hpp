@@ -191,7 +191,7 @@ void Beagle::ArrayT<T>::read(PACC::XML::ConstIterator inIter)
  *  \param inIndent Whether output should be indented.
  */
 template <class T>
-void Beagle::ArrayT<T>::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Beagle::ArrayT<T>::write(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;

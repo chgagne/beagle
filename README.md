@@ -97,9 +97,23 @@ When configuring the downstream project, add `<dir>` to `CMAKE_PREFIX_PATH`.
 | `BEAGLE_BUILD_TESTS` | ON when top-level | Build the tests |
 | `BEAGLE_INSTALL` | ON when top-level | Generate install and export rules |
 | `BEAGLE_USE_ZLIB` | ON | Use zlib for compressed milestones and registers, if found |
-| `BEAGLE_OMP_MODE` | `NONE` | OpenMP parallel evaluation: `NONE` (off), `STATIC` (reproducible results) or `DYNAMIC` (non-reproducible results) |
+| `BEAGLE_OMP_MODE` | `NONE` | OpenMP: `NONE` (off), `STATIC` (reproducible with a fixed thread count and one seed per thread) or `DYNAMIC` (non-reproducible); see "OpenMP" below |
+| `BEAGLE_WERROR` | OFF | Add `-Werror` to Open BEAGLE's own targets (CI uses it) |
 | `BEAGLE_FULL_DEBUG` | OFF | Enable Open BEAGLE full debug checks |
 | `BUILD_SHARED_LIBS` | OFF | Build shared libraries (standard CMake option) |
+
+### OpenMP
+
+`BEAGLE_OMP_MODE` turns on OpenMP in the parts of a run that process individuals one by one: the evaluation loop (`Beagle::EvaluationOp`), selection (`EC::SelectionOp`), crossover, mutation, and the fitness statistics (`EC` and `EMO` `StatsCalcFitness*`). The values are `NONE` (default, no OpenMP), `STATIC` and `DYNAMIC`.
+
+* **Thread count.** In `STATIC` mode the parameter `ec.omp.threads` sets the number of threads. The parameter does not exist in `DYNAMIC` mode, where the OpenMP runtime chooses (for example with `OMP_NUM_THREADS`).
+* **Reproducibility.** `STATIC` with a fixed thread count gives repeatable results if each thread has its own seed. `ec.rand.seed` takes one seed per thread, as a comma-separated list in a configuration file (for example `<Entry key="ec.rand.seed">1,2,3,4</Entry>` for four threads). On the command line, `-OBec.rand.seed=1` seeds thread 0 only, as a comma cannot be passed that way. `DYNAMIC` is not reproducible. The quasi-random operators (the `QR` ones) draw from a single sequence shared by all threads, under a critical section: the sequence is not corrupted, but the order in which threads draw from it is not reproducible.
+* **GP primitives and evaluators with state.** The values of GP primitives (`GP::TokenT`) and the argument stacks of ADFs and modules are kept per thread, in `Beagle::PerThreadT` (`src/Beagle/Core/PerThreadT.hpp`). `GP::EvaluationOp::operate` resizes them before each parallel evaluation, by calling `Primitive::setNumberOfThreads(unsigned int)` on the primitives and `GP::EvaluationOp::setNumberOfThreads` on the evaluator. The rule for your own code: a GP primitive or a GP evaluator that keeps mutable state used during evaluation must hold that state in a `PerThreadT` and override `setNumberOfThreads` to resize it. `PerThreadT::resize` fills new slots with copies of slot 0; if `T` is a handle, the copies would share one object, so the override must assign a clone to each new slot, as `AntEvalOp::setNumberOfThreads` does. The `ant` example (`src/Beagle-Examples/ant/AntEvalOp.*`) is the reference. An evaluator that overrides `operate` must call `GP::EvaluationOp::operate`. If a slot is used from a thread index beyond the resized count, the program aborts with a message that names `setNumberOfThreads`.
+* **Limits.** Do not execute GP trees inside nested parallel regions: the inner threads would share slots with other threads. `setValue` and `setToken` on a token write the value of every thread when called outside a parallel region, and only the calling thread's value when called inside one. `GP::PrimitiveSet::select` runs under a critical section, because the roulette it rebuilds is shared.
+* **macOS.** Apple clang has no OpenMP. Install `libomp` with Homebrew and configure with `-DOpenMP_ROOT=$(brew --prefix libomp)`. A downstream project that uses the installed package with OpenMP on macOS needs the same hint, in its environment or CMake cache.
+* **Warnings.** `BEAGLE_WERROR` (default OFF) adds `-Werror` to Open BEAGLE's own targets, on top of `-Wall -Wextra`.
+
+The continuous integration has a job on Ubuntu with gcc and OpenMP (Debug, `STATIC`, 4 threads, `-Werror`) that runs the test suite. `example_multiplexer` is excluded there, because a Debug OpenMP build exceeds its 60 s timeout.
 
 ## Documentation
 

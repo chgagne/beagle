@@ -218,3 +218,37 @@ TEST_CASE("Destroying a System detaches only its own factory link")
 	lSecond = NULL;
 	CHECK((lFactory->getSystem() == NULL));
 }
+
+TEST_CASE("A copied Factory does not point to the original System")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::Package);
+	REQUIRE((lSystem->getFactory().getSystem() == lSystem.getPointer()));
+
+	Beagle::Factory lCopy(lSystem->getFactory());
+	CHECK((lCopy.getSystem() == NULL));
+	// The contents are copied.
+	CHECK(lCopy.resolveTypeName("Beagle::Factory") == lSystem->getFactory().resolveTypeName("Beagle::Factory"));
+
+	// Assignment copies the contents and keeps the target's own link.
+	Beagle::Factory lOther;
+	lOther = lSystem->getFactory();
+	CHECK((lOther.getSystem() == NULL));
+	lSystem->getFactory() = lOther;
+	CHECK((lSystem->getFactory().getSystem() == lSystem.getPointer()));
+}
+
+TEST_CASE("A copied Register does not point to the original System")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	REQUIRE((lSystem->getRegister().getSystem() == lSystem.getPointer()));
+
+	Beagle::Register lCopy(lSystem->getRegister());
+	CHECK((lCopy.getSystem() == NULL));
+
+	Beagle::Register lOther;
+	lOther = lSystem->getRegister();
+	CHECK((lOther.getSystem() == NULL));
+	lSystem->getRegister() = lOther;
+	CHECK((lSystem->getRegister().getSystem() == lSystem.getPointer()));
+}

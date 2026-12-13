@@ -130,6 +130,7 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 	Vector lArz(lVector->size());
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+	#pragma omp critical (Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lArz);
 	Beagle_AssertM(lVector->size() == lArz.size());
 	for(unsigned int i=0; i<lArz.size(); ++i) {
@@ -145,7 +146,7 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 		} else lArz[i] *= lStdErr;
 	}
 	Vector lMutFactor;
-	lValues.mB.multiply((Matrix&)lMutFactor, lArz);
+	lValues.mB.multiply(static_cast<PACC::Matrix&>(lMutFactor), lArz);
 	Beagle_AssertM(lMutFactor.size()==lVector->size());
 	for(unsigned int i=0; i<lVector->size(); ++i) {
 		const double lMaxVal = i<mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();

@@ -65,7 +65,7 @@ GP::Invoker::Invoker(unsigned int inIndex,
  *  \throw AssertException If the index inN given is > to 1.
  *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
  */
-const std::type_info* GP::Invoker::getArgType(unsigned int inN, GP::Context& ioContext) const
+const std::type_info* GP::Invoker::getArgType([[maybe_unused]] unsigned int inN, GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN < getNumberArguments());
@@ -262,7 +262,7 @@ bool GP::Invoker::validate(GP::Context& ioContext) const
  *  \param ioStreamer Streamer to write primitive into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::Invoker::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::Invoker::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(mIndex!=eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));

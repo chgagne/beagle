@@ -139,7 +139,7 @@ Beagle::GP::EphemeralT<T>::EphemeralT(typename T::Handle inValue, std::string in
  *  \return Type_info (RTTI) tagging the data type returned.
  */
 template <class T>
-const std::type_info* Beagle::GP::EphemeralT<T>::getReturnType(Beagle::GP::Context& ioContext) const
+const std::type_info* Beagle::GP::EphemeralT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	return &typeid(T);
@@ -173,7 +173,7 @@ void Beagle::GP::EphemeralT<T>::getValue(Beagle::Object& outValue)
  */
 template <class T>
 Beagle::GP::Primitive::Handle
-Beagle::GP::EphemeralT<T>::giveReference(unsigned int inNumberArguments, Beagle::GP::Context& ioContext)
+Beagle::GP::EphemeralT<T>::giveReference(unsigned int /*inNumberArguments*/, Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(!mValue) return generate(getName(), ioContext);
@@ -189,7 +189,7 @@ Beagle::GP::EphemeralT<T>::giveReference(unsigned int inNumberArguments, Beagle:
  *  \throw InternalException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext)
+void Beagle::GP::EphemeralT<T>::execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	if(!mValue) throw Beagle_InternalExceptionM("Could not execute as the constant value is missing!");
@@ -219,7 +219,7 @@ bool Beagle::GP::EphemeralT<T>::haveValue() const
  *  \throw Beagle::IOException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
+void Beagle::GP::EphemeralT<T>::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	if(inIter->getType() != PACC::XML::eData)
@@ -280,7 +280,7 @@ void Beagle::GP::EphemeralT<T>::setValue(const Beagle::Object& inValue)
  *  \param inIndent Whether output should be indented.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Beagle::GP::EphemeralT<T>::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(mValue != NULL) {

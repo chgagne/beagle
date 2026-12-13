@@ -81,6 +81,8 @@ public:
 	{ }
 
 	virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext);
+	virtual void            operate(Deme& ioDeme, Beagle::Context& ioContext);
+	virtual void            setNumberOfThreads(unsigned int inCount);
 	void setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
 
 	/*!

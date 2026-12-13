@@ -22,6 +22,33 @@ Open BEAGLE Change Log
 - Continuous integration
   GitHub Actions builds and tests on Linux and macOS.
 
+- Warning-free build, BEAGLE_WERROR option
+  Open BEAGLE's libraries, examples and unit tests now build without
+  warnings under -Wall -Wextra with GCC and clang (unused parameters are
+  commented out in definitions, two dead variables removed). The flags are
+  private to those targets: they do not reach programs that link Open
+  BEAGLE. New option BEAGLE_WERROR (default OFF) adds -Werror; the Ubuntu
+  gcc and clang CI jobs use it. Without OpenMP (BEAGLE_OMP_MODE=NONE),
+  -Wno-unknown-pragmas is added, as the "#pragma omp" lines stay in the
+  code. The PACC include directory is a SYSTEM one, and the vendored
+  PACC::Matrix declares its copy constructor, so that -Wdeprecated-copy no
+  longer fires in programs that use it. EvaluationMultipleOp::Case now
+  brings Object::getName into scope (using-declaration), so that the const
+  overload is no longer hidden. No change of behaviour.
+
+- LoggerXML buffers direct calls made before init
+  LoggerXML::logMessage and logObject, called before the logger is
+  initialized, used to throw an InternalException. They now add the message
+  to the log buffer, as the Beagle_Log*M macros do, and it is emitted in
+  order by init (an object is buffered in serialized form).
+
+- Copies of Factory and Register drop the System back pointer
+  Factory and Register now have a copy constructor and an assignment
+  operator that copy everything except the non-owning System pointer: a copy
+  has none (it behaves as a factory or register never attached to a system),
+  and an assignment keeps the target's own pointer. Before, a copy kept
+  pointing to the original System, possibly after its destruction.
+
 - Native Windows builds no longer supported
   This covers MSVC, MinGW, MSYS2 and clang-cl. On Windows, build Open BEAGLE
   in WSL (Windows Subsystem for Linux). Configuring natively on Windows
@@ -158,6 +185,16 @@ Open BEAGLE Change Log
   ES::RecombinationWeightedOp used in that code, is also a 4.0.0-alpha2 key
   of the SA-ES recombination: it now sets saes.recomb.prob, not
   es.recomb.prob.
+
+- BitStr::BitString::swap and GP::Argument in ePreCompute mode fixed
+  BitString::swap(inI, inJ) called itself instead of the vector<bool>
+  element swap, so any call recursed until the stack overflowed (no
+  operator in the library calls it). GP::Argument::pushExecutionContext fell
+  through from the ePreCompute case into the default one, so an argument in
+  ePreCompute mode threw "Undefined evaluation mode" instead of caching the
+  computed arguments. The CMA operators also replace four C-style casts to
+  Matrix& by static_cast<PACC::Matrix&> (no change in behaviour). New unit
+  tests cover both fixes and RouletteT (issue #3).
 
 - History and HistoryID registered in the factory again
   The 2015 refactoring dropped them from the core package, so the History
@@ -470,6 +507,90 @@ Open BEAGLE Change Log
     Beagle::GA::ESVector (GA-ESVector) is now Beagle::SAES::PairVector
     (SAES-PairVector) in Beagle/SAES.hpp, and Beagle::FitnessSimple is now
     Beagle::EC::FitnessSimple (FitnessSimple) in Beagle/EC.hpp.
+
+- Object reference count is atomic (issue #23)
+  Object::mRefCounter is now std::atomic<unsigned int>: refer() uses a
+  relaxed fetch_add, unrefer() an acq_rel fetch_sub and deletes at zero.
+  Copying and dropping handles (Pointer) to one object from several
+  threads no longer corrupts the count, which caused double deletes under
+  OpenMP. Object.hpp now includes <atomic>. Copy construction and
+  assignment keep their behaviour (a copy starts at zero, assignment leaves
+  the count alone), and seeded outputs are unchanged. This does not make
+  the rest of the framework thread safe; the other OpenMP races are
+  handled separately. A new unit test copies and drops handles from eight
+  threads.
+
+- Per-thread values for GP primitives under OpenMP (issue #23)
+  GP evaluation under OpenMP no longer shares primitive state between
+  threads. New header-only class template Beagle::PerThreadT<T>
+  (Beagle/Core/PerThreadT.hpp) holds one value per OpenMP thread: local()
+  is the calling thread's slot (slot 0 without OpenMP), resize() is called
+  outside parallel regions only and fills new slots with copies of slot 0.
+  local() checks the slot index in every build, Release included: a thread
+  without a slot prints a message naming setNumberOfThreads and calls
+  std::abort().
+  GP::TokenT keeps its value in a PerThreadT, so getToken, setToken,
+  getValue, setValue (and so GP::EvaluationOp::setValue) and execute act
+  on the calling thread's value. GP::Argument keeps one stack of
+  evaluation contexts and argument caches per thread (ADF and module
+  arguments). New virtual method GP::Primitive::setNumberOfThreads
+  (default: does nothing), forwarded to every primitive by
+  GP::PrimitiveSet and GP::PrimitiveSuperSet. GP::EvaluationOp now
+  overrides operate: before evaluating a deme it calls
+  setNumberOfThreads on the primitive super set and on itself (new
+  virtual GP::EvaluationOp::setNumberOfThreads, default does nothing),
+  with OpenMP::getMaxNumThreads() (parameter ec.omp.threads in STATIC
+  mode), or 1 without OpenMP. The ant example's AntEvalOp keeps one
+  AntSimulator per thread (clones of the system's component). User GP
+  primitives or evaluation operators with state written during
+  evaluation must hold it in a PerThreadT and override
+  setNumberOfThreads to resize it (see the OpenMP section of the
+  documentation). Without OpenMP, seeded outputs are unchanged.
+  The protected member GP::TokenT::mToken changed type from T to
+  PerThreadT<T>: subclasses that touched it directly must use getToken()
+  and setToken().
+  Under OpenMP, setValue and setToken called outside a parallel region
+  (for example GP::EvaluationOp::setValue between generations) now write
+  the value of every thread; inside a parallel region they still write
+  the calling thread's value only. New method PerThreadT::setAll does the
+  former. Without OpenMP nothing changes.
+
+- GP::PrimitiveSet::select is serialized under OpenMP (issue #23)
+  select rebuilds the shared roulette of a primitive set on each call when
+  the selection weights are not stable (ADF, module and argument
+  primitives), and the GP mutation and crossover operators call it from
+  several OpenMP threads. Concurrent rebuilds corrupted the heap (crashes
+  in symbreg-adfs, symbreg-ema, ant and spambase under OpenMP, sometimes
+  in a later evaluation). The roulette update and the draw now run in a
+  named critical section (Beagle_GP_PrimitiveSet_select). The draw still
+  uses the calling thread's randomizer, so results do not change; without
+  OpenMP the pragma is ignored. An exception thrown inside (for example by
+  a primitive's getSelectionWeight) is caught and rethrown after the
+  critical section, so it still reaches the caller instead of terminating
+  the program.
+
+- QuasiRandom draws guarded, OpenMP handles no longer static (issue #23)
+  The QuasiRandom component is one low-discrepancy sequence by design, shared
+  by every thread, so each draw (getUniformVector, getGaussianVector,
+  getIntegerSequence in the IntVec, FltVec, SAES and CMA quasi-random
+  operators) now runs in a named critical section (Beagle_QuasiRandom).
+  Without OpenMP the output is unchanged. Under OpenMP the sequence is no
+  longer corrupted, but the order in which threads draw from it is not
+  reproducible, so quasi-random mutation runs are not repeatable with
+  several threads.
+  EvaluationOp, SelectionOp, MutationOp and CrossoverOp kept the OpenMP
+  component in a function-local static handle, taken from the first System
+  that ran them. A second System in the same process (for example a test
+  suite, or a program that evolves twice) then read the freed component of
+  the first and sized its per-thread contexts from it. The handle is now a
+  plain local, fetched on each call.
+  Test fix, no library change: the "ec.omp.threads" key is
+  registered in STATIC mode only, as in 2017 (DYNAMIC lets the OpenMP
+  runtime choose the number of threads). The unit test that lists the
+  alpha2 register keys expected the key in DYNAMIC builds too; it now
+  expects it in STATIC builds only. The library is unchanged.
+  The continuous integration has a new job, "ubuntu gcc OpenMP" (Debug,
+  STATIC mode, 4 threads, warnings as errors).
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

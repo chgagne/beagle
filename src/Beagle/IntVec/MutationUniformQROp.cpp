@@ -120,6 +120,7 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 		std::vector<long> lQRValues(lIV->size());
 		QuasiRandom::Handle lQRComponent =
 		    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+		#pragma omp critical (Beagle_QuasiRandom)
 		lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
 		for(unsigned int j=0; j<lIV->size(); j++) {
 			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();

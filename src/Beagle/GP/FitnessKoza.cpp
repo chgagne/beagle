@@ -196,7 +196,7 @@ void GP::FitnessKoza::setFitness(float inNormalizedFitness,
  *  \param ioStreamer XML streamer to use to write the fitness values.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::FitnessKoza::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::FitnessKoza::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Normalized", false);

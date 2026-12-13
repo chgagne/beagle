@@ -106,7 +106,7 @@ void RegisterReadOp::registerParams(Beagle::System& ioSystem)
  *  \param ioDeme Current deme (must be 0 to operate).
  *  \param ioContext Current context.
  */
-void RegisterReadOp::operate(Deme& ioDeme, Context& ioContext)
+void RegisterReadOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 

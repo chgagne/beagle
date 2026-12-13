@@ -154,8 +154,6 @@ bool GP::MutationSwapSubtreeOp::mutate(Beagle::Individual& ioIndividual, Beagle:
 	unsigned int     lMaxTreeDepth   = mMaxTreeDepth->getWrappedValue();
 	GP::Tree::Handle lOldTreeHandle1 = lContext1.getGenotypeHandle();
 	unsigned int     lOldTreeIndex1  = lContext1.getGenotypeIndex();
-	unsigned int     lSizeIndiv      = 0;
-	for(unsigned int i=0; i<lGPIndiv.size(); ++i) lSizeIndiv += lGPIndiv[i]->size();
 
 	// Some outputs.
 	Beagle_LogDebugM(
@@ -433,7 +431,7 @@ void GP::MutationSwapSubtreeOp::exchangeSubTrees(GP::Tree& ioTree1,
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param ioSystem Evolutionary system.
  */
-void GP::MutationSwapSubtreeOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void GP::MutationSwapSubtreeOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {

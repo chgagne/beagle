@@ -81,7 +81,7 @@ void TermMaxGenOp::registerParams(System& ioSystem)
  *  \param ioContext Actual evolution context.
  *  \return True if the ending criterion is reached, false if not.
  */
-bool TermMaxGenOp::terminate(const Deme& ioDeme, Context& ioContext)
+bool TermMaxGenOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mMaxGeneration->getWrappedValue() == 0) {

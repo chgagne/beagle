@@ -124,6 +124,7 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 		Vector lQRValues(lVector->size()+1);
 		QuasiRandom::Handle lQRComponent =
 		    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+		#pragma omp critical (Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
 		Beagle_AssertM((lVector->size()+1) == lQRValues.size());
 

@@ -56,7 +56,7 @@ SelectFirstOp::SelectFirstOp(std::string inReproProbaName, std::string inName) :
  *  \param ioPool Pool of individuals to use for selection.
  *  \param ioContext Evolutionary context.
  */
-unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
+unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& /*ioPool*/, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	return 0;
@@ -78,7 +78,7 @@ unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& ioPool, Context
  */
 void SelectFirstOp::selectManyIndividuals(unsigned int inN,
         Individual::Bag& ioPool,
-        Context& ioContext,
+        Context& /*ioContext*/,
         std::vector<unsigned int>& outSelections)
 {
 	Beagle_StackTraceBeginM();

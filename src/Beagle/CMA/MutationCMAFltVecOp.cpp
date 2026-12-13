@@ -148,7 +148,7 @@ bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioConte
 		} else lArz[i] = ioContext.getSystem().getRandomizer().rollGaussian(0.0, lStdErr);
 	}
 	Vector lMutFactor;
-	lValues.mB.multiply((Matrix&)lMutFactor, lArz);
+	lValues.mB.multiply(static_cast<PACC::Matrix&>(lMutFactor), lArz);
 	Beagle_AssertM(lMutFactor.size()==lVector->size());
 	for(unsigned int i=0; i<lVector->size(); ++i) {
 		const double lMaxVal = i<mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();

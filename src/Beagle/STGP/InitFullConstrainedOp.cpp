@@ -183,7 +183,7 @@ void STGP::InitFullConstrainedOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext Evolutionary context.
  */
 unsigned int STGP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
-        unsigned int inMinDepth,
+        unsigned int /*inMinDepth*/,
         unsigned int inMaxDepth,
         GP::Context &ioContext) const
 {

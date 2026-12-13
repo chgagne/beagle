@@ -418,7 +418,7 @@ void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme& ioDeme,
 		for(unsigned int j=0; j<inN; ++j) lBD(j,i) = ioCMAValues.mB(j,i) * ioCMAValues.mD[i];
 	}
 	Vector lBZm;
-	ioCMAValues.mB.multiply((Matrix&)lBZm, lZmean);
+	ioCMAValues.mB.multiply(static_cast<PACC::Matrix&>(lBZm), lZmean);
 	lBZm            *= std::sqrt(lCS * (2.0-lCS) * inMuEff);
 	ioCMAValues.mPS *= (1.0-lCS);
 	ioCMAValues.mPS += lBZm;

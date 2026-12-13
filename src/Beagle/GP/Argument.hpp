@@ -46,6 +46,7 @@
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
 #include "Beagle/Core/WrapperT.hpp"
+#include "Beagle/Core/PerThreadT.hpp"
 #include "Beagle/GP/Primitive.hpp"
 #include "Beagle/GP/PrimitiveInline.hpp"
 #include "Beagle/GP/Context.hpp"
@@ -117,6 +118,7 @@ public:
 	virtual void readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
 	virtual void pushExecutionContext(unsigned int inNumberArguments, GP::Context& ioContext);
 	virtual void popExecutionContext();
+	virtual void setNumberOfThreads(unsigned int inCount);
 	virtual bool validate(GP::Context& ioContext) const;
 	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
@@ -168,14 +170,24 @@ class SharedData : public Beagle::Object
 
 		void clear()
 		{
-			mEvalContext.clear();
-			mCaches.clear();
+			for(unsigned int i=0; i<mEvalContext.size(); ++i) mEvalContext[i].clear();
+			for(unsigned int i=0; i<mCaches.size(); ++i) mCaches[i].clear();
 		}
 
-		Object::Alloc::Handle mTypeAllocator; //!< Allocator of type of data processed.
-		GP::Context::Bag      mEvalContext;   //!< Stack of evolutionary context for args evaluation.
-		Container::Bag        mCaches;        //!< Stack of argument values.
-		unsigned int          mEvalMode;      //!< Evaluation mode of the arguments.
+		/*!
+		 *  \brief Set the number of threads. Call only outside parallel regions.
+		 *  \param inCount Number of threads of the coming parallel evaluations.
+		 */
+		void resize(unsigned int inCount)
+		{
+			mEvalContext.resize(inCount);
+			mCaches.resize(inCount);
+		}
+
+		Object::Alloc::Handle        mTypeAllocator; //!< Allocator of type of data processed.
+		PerThreadT<GP::Context::Bag> mEvalContext;   //!< Per thread stack of evolutionary context for args evaluation.
+		PerThreadT<Container::Bag>   mCaches;        //!< Per thread stack of argument values.
+		unsigned int                 mEvalMode;      //!< Evaluation mode of the arguments.
 	};
 
 	SharedData::Handle mSharedData;    //!< Shared data between the arguments.

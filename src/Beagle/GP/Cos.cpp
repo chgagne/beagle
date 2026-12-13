@@ -61,7 +61,7 @@ GP::Cos::Cos(std::string inName) :
  *  \return Type_info (RTTI) tagging the data type needed.
  *  \throw  AssertException If the index inN given is greater than 0.
  */
-const std::type_info* Beagle::GP::Cos::getArgType(unsigned int inN, GP::Context&) const
+const std::type_info* Beagle::GP::Cos::getArgType([[maybe_unused]] unsigned int inN, GP::Context&) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN<1);

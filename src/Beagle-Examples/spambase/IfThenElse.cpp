@@ -60,7 +60,7 @@ IfThenElse::IfThenElse() :
  *  \return RTTI type_info tagging the data type.
  *  \throw AssertException If the index inN given is > to 2.
  */
-const std::type_info* IfThenElse::getArgType(unsigned int inN, Beagle::GP::Context& ioContext) const
+const std::type_info* IfThenElse::getArgType(unsigned int inN, Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_AssertM(inN < 3);
 	if(inN == 0) return &typeid(Bool);
@@ -73,7 +73,7 @@ const std::type_info* IfThenElse::getArgType(unsigned int inN, Beagle::GP::Conte
  *  \param ioContext Evolutionary context.
  *  \return RTTI type_info tagging the Double type returned.
  */
-const std::type_info* IfThenElse::getReturnType(Beagle::GP::Context& ioContext) const
+const std::type_info* IfThenElse::getReturnType(Beagle::GP::Context& /*ioContext*/) const
 {
 	return &typeid(Double);
 }

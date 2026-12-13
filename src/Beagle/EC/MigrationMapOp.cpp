@@ -284,7 +284,7 @@ void MigrationMapOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioS
  *  \throw Beagle::ValidationException If the migration map is invalid.
  */
 void MigrationMapOp::validateMap(const std::vector< std::vector<unsigned int> >& inMigrationMap,
-                                 System& ioSystem) const
+                                 System& /*ioSystem*/) const
 {
 	Beagle_StackTraceBeginM();
 
@@ -356,7 +356,7 @@ void MigrationMapOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  selection and replacement operators that were installed at the
  *  time of calling write().
  */
-void MigrationMapOp::writeContent(PACC::XML::Streamer &ioStreamer, bool inIndent) const
+void MigrationMapOp::writeContent(PACC::XML::Streamer &ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if (mSelectionOp!=NULL) {

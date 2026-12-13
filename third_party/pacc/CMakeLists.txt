@@ -35,7 +35,8 @@ file(GLOB_RECURSE BEAGLE_PACC_SOURCES CONFIGURE_DEPENDS
 add_library(beagle_pacc STATIC ${BEAGLE_PACC_SOURCES})
 add_library(Beagle::pacc ALIAS beagle_pacc)
 
-target_include_directories(beagle_pacc PUBLIC
+# SYSTEM: warnings in vendored PACC headers are not ours to fix.
+target_include_directories(beagle_pacc SYSTEM PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
   "$<BUILD_INTERFACE:${BEAGLE_PACC_GEN_DIR}>"
   "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")

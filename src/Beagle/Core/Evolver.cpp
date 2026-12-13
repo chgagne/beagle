@@ -1020,7 +1020,7 @@ void Evolver::showUsage(System& ioSystem, const std::string& inProgram, std::ost
 /*!
  *  \brief Test the individual provided by 'ec.test.indi'
  */
-void Evolver::testIndividual(Vivarium::Handle ioVivarium, Context& ioContext)
+void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogDetailedM(

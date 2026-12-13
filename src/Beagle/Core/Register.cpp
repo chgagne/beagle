@@ -123,6 +123,44 @@ Register::Register() :
 
 
 /*!
+ *  \brief Copy a register. The copy is not attached to any system.
+ *  \param inOriginal Register to copy.
+ *
+ *  The system back pointer is not copied: the copy would otherwise log through,
+ *  and outlive, a system it knows nothing about.
+ */
+Register::Register(const Register& inOriginal) :
+	Component(inOriginal),
+	mParameters(inOriginal.mParameters),
+	mDefaultValues(inOriginal.mDefaultValues),
+	mDescriptions(inOriginal.mDescriptions),
+	mOperatorUsed(inOriginal.mOperatorUsed),
+	mLegacyKeys(inOriginal.mLegacyKeys),
+	mRemovedKeys(inOriginal.mRemovedKeys),
+	mSystem(NULL)
+{ }
+
+
+/*!
+ *  \brief Assign a register. The system back pointer of this register is kept.
+ *  \param inRightHand Register to copy from.
+ */
+Register& Register::operator=(const Register& inRightHand)
+{
+	if(this != &inRightHand) {
+		Component::operator=(inRightHand);
+		mParameters = inRightHand.mParameters;
+		mDefaultValues = inRightHand.mDefaultValues;
+		mDescriptions = inRightHand.mDescriptions;
+		mOperatorUsed = inRightHand.mOperatorUsed;
+		mLegacyKeys = inRightHand.mLegacyKeys;
+		mRemovedKeys = inRightHand.mRemovedKeys;
+	}
+	return *this;
+}
+
+
+/*!
  *  \brief Add a new description in the register.
  *  \param inTag Tag of the entry.
  *  \param inDescription Description of the entry.
@@ -657,7 +695,6 @@ void Register::showHelp(std::ostream& outStream) const
 		if(lIter->second.mType.empty() == false) {
 			unsigned int lCountSize = lIter->first.size()+2;
 			Beagle_AssertM(lCountSize <= 46);
-			std::string lTmpStr1(46-lCountSize, ' ');
 			outStream << std::string(46-lCountSize, ' ');
 			outStream << "<" << lIter->second.mType << "> (def: ";
 			outStream << lIter->second.mDefaultValue << ")";

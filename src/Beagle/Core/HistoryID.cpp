@@ -57,7 +57,7 @@ HistoryID::HistoryID(unsigned int inID, unsigned int inVar) :
  *  \param inOriginal HistoryID to copy.
  *  \param ioSystem Evolutionary system.
  */
-void HistoryID::copy(const Member& inOriginal, System& ioSystem)
+void HistoryID::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const HistoryID& lOrigHID = castObjectT<const HistoryID&>(inOriginal);
@@ -96,7 +96,7 @@ const std::string& HistoryID::getType() const
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If XML format is not valid.
  */
-void HistoryID::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void HistoryID::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 
@@ -135,7 +135,7 @@ void HistoryID::readWithContext(PACC::XML::ConstIterator inIter, Context& ioCont
  *  \param ioStreamer XML streamer to write history ID into.
  *  \param inIndent Whether XML output should be indented.
  */
-void HistoryID::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void HistoryID::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("id", mID);

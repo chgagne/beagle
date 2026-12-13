@@ -34,6 +34,10 @@ endif()
 
 add_executable(consumer main.cpp)
 target_link_libraries(consumer PRIVATE Beagle::GP)
+# The public headers must be warning-free for downstream users.
+if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+  target_compile_options(consumer PRIVATE -Wall -Wextra -Werror)
+endif()
 
 enable_testing()
 add_test(NAME consumer_run COMMAND consumer)

@@ -63,19 +63,29 @@ Object::Object(const Object&) :
  *  \brief Destructor.
  *  \throw Beagle::InternalException If reference counter is not equal to zero.
  */
+// In Debug builds the destructor throws if the reference counter is not zero. It
+// is implicitly noexcept, so this ends in std::terminate: kept as is, and the
+// compiler's warning about it is silenced here only.
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wexceptions"
+#endif
 Object::~Object()
 {
 	Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
 	if(mRefCounter != 0) {
 		std::string lMessage = "Reference counter of actual object is non-zero (value: ";
-		lMessage += int2str(mRefCounter);
+		lMessage += int2str(mRefCounter.load());
 		lMessage += ")";
 		throw Beagle_InternalExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
 	Beagle_StackTraceEndM();
 }
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
 
 
 /*!

@@ -97,6 +97,7 @@ public:
 	}
 
 	virtual void registerParams(Beagle::System& ioSystem);
+	virtual void setNumberOfThreads(unsigned int inCount);
 	virtual void insert(PrimitiveSet::Handle inPrimitiveSet, bool inReplace=false);
 	virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;

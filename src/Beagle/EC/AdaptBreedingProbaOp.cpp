@@ -277,7 +277,7 @@ Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag& inBreedingPool,
  *  \param ioDeme Current deme of individuals to mutate.
  *  \param ioContext Context of the evolution.
  */
-void AdaptBreedingProbaOp::operate(Deme& ioDeme, Context& ioContext)
+void AdaptBreedingProbaOp::operate(Deme& /*ioDeme*/, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("operate", "AdaptBreedingProbaOp", getName());

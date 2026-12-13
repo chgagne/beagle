@@ -62,7 +62,7 @@ FitnessSimpleMin::FitnessSimpleMin(double inFitness)
  *  \param inOriginal Fitness to copy.
  *  \param ioSystem Evolutionary system to use for making the copy.
  */
-void FitnessSimpleMin::copy(const Member& inOriginal, System& ioSystem)
+void FitnessSimpleMin::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 	const FitnessSimpleMin& lOriginal = castObjectT<const FitnessSimpleMin&>(inOriginal);

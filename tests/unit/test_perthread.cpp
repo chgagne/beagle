@@ -1,0 +1,147 @@
+// Per-thread value slots (issue #23): GP primitives keep one value per
+// OpenMP thread, so that individuals evaluated in parallel do not overwrite
+// each other's terminal values. Also: exceptions from GP::PrimitiveSet::select,
+// which runs in an OpenMP critical section.
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/GP.hpp"
+
+#include <string>
+
+TEST_CASE("PerThreadT has one slot and local() is slot 0 outside parallel regions")
+{
+	Beagle::PerThreadT<int> lValues(7);
+	CHECK(lValues.size() == 1);
+	CHECK(lValues.local() == 7);
+	lValues.local() = 3;
+	CHECK(lValues[0] == 3);
+	const Beagle::PerThreadT<int>& lConst = lValues;
+	CHECK(lConst.local() == 3);
+
+	Beagle::PerThreadT<std::string> lDefault;
+	CHECK(lDefault.size() == 1);
+	CHECK(lDefault.local().empty());
+}
+
+TEST_CASE("resize keeps slot 0 and fills new slots")
+{
+	Beagle::PerThreadT<int> lValues(5);
+	lValues.resize(4);
+	REQUIRE(lValues.size() == 4);
+	for(unsigned int i=0; i<4; ++i) CHECK(lValues[i] == 5);
+	lValues[0] = 9;
+	lValues[2] = 1;
+	lValues.resize(6);
+	REQUIRE(lValues.size() == 6);
+	CHECK(lValues[0] == 9);
+	CHECK(lValues[2] == 1);
+	CHECK(lValues[4] == 9);
+	CHECK(lValues[5] == 9);
+	lValues.resize(2);
+	REQUIRE(lValues.size() == 2);
+	CHECK(lValues[0] == 9);
+	CHECK(lValues.local() == 9);
+}
+
+TEST_CASE("TokenT construction value fills every slot on resize")
+{
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(2.5));
+	lToken.setNumberOfThreads(3);
+	CHECK(lToken.getToken().getWrappedValue() == 2.5);
+	lToken.setToken(Beagle::Double(1.0));
+	CHECK(lToken.getToken().getWrappedValue() == 1.0);
+}
+
+#ifdef BEAGLE_HAVE_OPENMP
+#include <omp.h>
+
+TEST_CASE("TokenT keeps one value per thread")
+{
+	constexpr int lThreads = 4;
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(-1.0));
+	lToken.setNumberOfThreads(lThreads);
+	int lFailures = 0;
+	int lTeam = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+	{
+		const int lThread = omp_get_thread_num();
+		if(lThread == 0) lTeam = omp_get_num_threads();
+		for(int lRound=0; lRound<1000; ++lRound) {
+			lToken.setValue(Beagle::Double(lThread*1000+lRound));
+#pragma omp barrier
+			Beagle::Double lRead;
+			lToken.getValue(lRead);
+			if(lRead.getWrappedValue() != double(lThread*1000+lRound)) ++lFailures;
+			if(lToken.getToken().getWrappedValue() != double(lThread*1000+lRound)) ++lFailures;
+#pragma omp barrier
+		}
+	}
+	CHECK(lTeam == lThreads);
+	CHECK(lFailures == 0);
+}
+
+TEST_CASE("A serial setValue or setToken reaches every thread")
+{
+	constexpr int lThreads = 4;
+	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(1.0));
+	lToken.setNumberOfThreads(lThreads);
+	// Resizing to the same count again (as GP::EvaluationOp does each generation) keeps the slots.
+	lToken.setValue(Beagle::Double(7.0));
+	lToken.setNumberOfThreads(lThreads);
+	int lFailures = 0;
+	int lTeam = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+	{
+		if(omp_get_thread_num() == 0) lTeam = omp_get_num_threads();
+		if(lToken.getToken().getWrappedValue() != 7.0) ++lFailures;
+	}
+	CHECK(lTeam == lThreads);
+	CHECK(lFailures == 0);
+
+	lToken.setToken(Beagle::Double(8.5));
+	lTeam = 0;
+#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+	{
+		if(omp_get_thread_num() == 0) lTeam = omp_get_num_threads();
+		if(lToken.getToken().getWrappedValue() != 8.5) ++lFailures;
+	}
+	CHECK(lTeam == lThreads);
+	CHECK(lFailures == 0);
+}
+#endif // BEAGLE_HAVE_OPENMP
+
+namespace {
+
+// A terminal whose selection weight cannot be computed.
+class ThrowingWeight : public Beagle::GP::Primitive
+{
+public:
+	ThrowingWeight() : Beagle::GP::Primitive(0, "THROWS") { }
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+	virtual double getSelectionWeight(unsigned int, Beagle::GP::Context&) const
+	{
+		throw Beagle_RunTimeExceptionM("selection weight unavailable");
+	}
+	virtual bool isSelectionWeightStable(unsigned int) const
+	{
+		return false;
+	}
+};
+
+}
+
+// PrimitiveSet::select updates its roulettes in an OpenMP critical section. An
+// exception thrown there must still reach the caller (not std::terminate), and the
+// critical section must be released (the second call would hang otherwise).
+TEST_CASE("An exception from PrimitiveSet::select called serially propagates")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	Beagle::GP::PrimitiveSet lSet;
+	lSet.insert(new ThrowingWeight);
+	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
+}
