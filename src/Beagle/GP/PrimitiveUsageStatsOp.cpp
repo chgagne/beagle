@@ -142,6 +142,16 @@ std::string GP::PrimitiveUsageStatsOp::cleanSerialized(const std::string& inStri
 
 	lString.assign(inString,1,inString.length()-3);
 
+	// pugixml writes "<X />" when it indents; drop the space before "/>".
+	std::string::size_type lEnd = lString.find_last_not_of(' ');
+	lString.erase((lEnd == std::string::npos) ? 0 : lEnd+1);
+
+	// Element names that are not XML names are written escaped (Beagle::XML::encodeName());
+	// show the primitive's own name.
+	std::string::size_type lNameEnd = lString.find(' ');
+	if(lNameEnd == std::string::npos) lNameEnd = lString.size();
+	lString.replace(0, lNameEnd, Beagle::XML::decodeName(lString.substr(0, lNameEnd)));
+
 	// Replace double quotes with singles
 	for (unsigned int i=0; i<lString.length(); ++i) {
 		if (lString[i]=='\"') lString[i]='\'';
