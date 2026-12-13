@@ -138,11 +138,16 @@ Randomizer::Randomizer(unsigned long inSeed) :
  *  MTRand runs the standard MT19937 initialization, then reloads: its state holds the
  *  first output block. std::mt19937 runs the same initialization; reload() then draws
  *  the first output block.
+ *
+ *  The seed saved by writeContent() and compared by init() is set to \c inSeed as given,
+ *  not masked, as init() already keeps the full value it draws or reads. (The
+ *  constructor then replaces it with the first state word, see above.)
  */
 void Randomizer::seed(unsigned long inSeed)
 {
 	mEngine.seed(static_cast<std::mt19937::result_type>(inSeed & 0xffffffffUL));
 	reload();
+	mSeed = inSeed;
 }
 
 

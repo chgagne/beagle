@@ -1,8 +1,9 @@
 // Command line: how the -OB arguments are split into names and values. The
 // parsing lives in Evolver::parseCommandLine and System::parseCommandLine; both
 // are reached through the public initialize(argc, argv) functions.
-// Malformed input calls exit(-1), so those cases are covered by the WILL_FAIL
-// tests cmdline_malformed_* in tests/unit/CMakeLists.txt.
+// Malformed input calls exit(-1), so those cases are covered by the
+// cmdline_malformed_* tests in tests/unit/CMakeLists.txt, which check the
+// message each one prints.
 
 #include "doctest.h"
 
@@ -31,7 +32,9 @@ public:
 };
 
 // Runs initialize(argc, argv) on a fresh System (and Evolver) with console output
-// captured, and returns the System. The log goes to a file under the temp directory.
+// captured, and returns the System. The log file name is left empty, so nothing is
+// written, except in the test with spaces in the log name, which writes
+// cmdline_two in the working directory.
 struct Run {
 	Beagle::System::Handle mSystem;
 	std::string mOutput;

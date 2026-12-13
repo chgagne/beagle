@@ -36,7 +36,11 @@ add_test(NAME unit COMMAND beagle_unit_tests)
 set_tests_properties(unit PROPERTIES LABELS unit)
 
 # Malformed -OB arguments make the program exit(-1) while parsing, before any
-# file is written, so they are checked on an example binary.
+# file is written, so they are checked on an example binary. Each case must print
+# its own message: PASS_REGULAR_EXPRESSION decides the result and ignores the exit
+# code, so a crash or a different error does not pass. The regular expressions
+# are the literal arguments (no regex metacharacter other than the dots, which
+# match themselves).
 if(TARGET onemax)
   set(cmdline_malformed_args
     "ec.term.maxgen=3=4"
@@ -44,11 +48,19 @@ if(TARGET onemax)
     "=1"
     "lg.file.name=,lg.file.level=3"
     "no.such.keyword=1")
-  set(cmdline_index 0)
-  foreach(cmdline_arg IN LISTS cmdline_malformed_args)
+  set(cmdline_malformed_messages
+    "Invalid argument format: '-OBec.term.maxgen=3=4'"
+    "Invalid argument format: '-OBec.term.maxgen=,3'"
+    "Invalid argument format: '-OB=1'"
+    "Invalid argument format: '-OBlg.file.name=,lg.file.level=3'"
+    "Keyword 'no.such.keyword' is not a valid command-line option!")
+  list(LENGTH cmdline_malformed_args cmdline_count)
+  math(EXPR cmdline_last "${cmdline_count}-1")
+  foreach(cmdline_index RANGE ${cmdline_last})
+    list(GET cmdline_malformed_args ${cmdline_index} cmdline_arg)
+    list(GET cmdline_malformed_messages ${cmdline_index} cmdline_message)
     add_test(NAME cmdline_malformed_${cmdline_index} COMMAND onemax "-OB${cmdline_arg}")
     set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES
-      WILL_FAIL TRUE LABELS unit TIMEOUT 60)
-    math(EXPR cmdline_index "${cmdline_index}+1")
+      PASS_REGULAR_EXPRESSION "${cmdline_message}" LABELS unit TIMEOUT 60)
   endforeach()
 endif()

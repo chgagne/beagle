@@ -215,6 +215,34 @@ TEST_CASE("Randomizer: a component written before init() carries the first state
 	CHECK(lXML.find(lStates.at("seed1-draws0")) != std::string::npos);
 }
 
+TEST_CASE("Randomizer: seed() updates the seed that writeContent() saves")
+{
+	// New in 4.0: seed() is public and sets the saved seed. Before, it left the
+	// first state word set by the constructor, so a component seeded this way
+	// was written with another seed and the state of that other seed.
+	Beagle::Randomizer lRandomizer;
+	lRandomizer.seed(42);
+	std::ostringstream lOSS;
+	PACC::XML::Streamer lStreamer(lOSS);
+	lRandomizer.write(lStreamer, false);
+	const std::string lXML = lOSS.str();
+	CHECK(lXML.find("<Randomizer seed=\"42\">") != std::string::npos);
+	CHECK(lXML.find(lRandomizer.getState()) != std::string::npos);
+
+	// The saved state restores the same next draws.
+	Beagle::Randomizer lRestored;
+	lRestored.setState(lRandomizer.getState());
+	for(int i=0; i<10; ++i) CHECK(lRestored.getInteger() == lRandomizer.getInteger());
+
+	// A seed of zero is saved as zero (no state text), as init() reads it.
+	Beagle::Randomizer lZero(5);
+	lZero.seed(0);
+	std::ostringstream lOSSZero;
+	PACC::XML::Streamer lStreamerZero(lOSSZero);
+	lZero.write(lStreamerZero, false);
+	CHECK(lOSSZero.str().find("<Randomizer seed=\"0\"") != std::string::npos);
+}
+
 TEST_CASE("Randomizer: setState() rejects a text without 624 words and a count of at most 624")
 {
 	// New in 4.0 (std::mt19937 port): PACC left the generator in an undefined state.
