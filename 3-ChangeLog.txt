@@ -318,7 +318,7 @@ Open BEAGLE Change Log
     replaced by Beagle::XML (Beagle/Core/XML.hpp, included by Beagle/Core.hpp)
     with the same class names. Code that used PACC::XML must include
     Beagle/Core/XML.hpp and say Beagle::XML. PACC/Util/Tokenizer.hpp stays
-    installed for now (PACC::Matrix::parse uses it) and goes with PACC.
+    installed until PACC Math is replaced (PACC::Matrix::parse uses it).
   * BEAGLE_OMP_MODE keeps its 2017 meaning: NONE (default, no OpenMP),
     STATIC (reproducible results) or DYNAMIC (non-reproducible results).
     The configure now stops when OpenMP is not found or the value is
@@ -562,9 +562,12 @@ Open BEAGLE Change Log
   * PACC::XML is replaced by Beagle::XML, with the same class and method
     names (no compatibility alias). Port code that reads or writes XML with:
 
-      sed -i 's/PACC::XML/Beagle::XML/g; s#"PACC/XML\.hpp"#"Beagle/Core/XML.hpp"#g'
+      sed -i 's/PACC::XML/Beagle::XML/g; s#PACC/XML\.hpp#Beagle/Core/XML.hpp#g; s#PACC/XML/[A-Za-z]*\.hpp#Beagle/Core/XML.hpp#g' <files>
 
-    (Beagle/Core.hpp also includes Beagle/Core/XML.hpp.) Differences:
+    The last two expressions rewrite the include in both forms, "PACC/XML.hpp"
+    and <PACC/XML.hpp>, and the sub-headers PACC/XML/*.hpp. On macOS (BSD
+    sed), write -i '' instead of -i. (Beagle/Core.hpp also includes
+    Beagle/Core/XML.hpp.) Differences:
     the Node getters are const only (getFirstChild() and the like return
     const Node*); the non-const Iterator and Finder, Node::serialize,
     Document::serialize, addChild/attach/detach/erase, Streamer::getStream,
@@ -766,6 +769,7 @@ Open BEAGLE Change Log
   markup comes from pugixml and its layout changes:
     + the declaration is <?xml version="1.0"?> (UTF-8) instead of
       <?xml version="1.0" encoding="ISO-8859-1"?>;
+    + output is indented two spaces per level;
     + text content is written on the element's line, <Float>3.25</Float>,
       instead of on its own indented line;
     + empty elements are written <X /> in indented output (<X/> inside
@@ -797,6 +801,21 @@ Open BEAGLE Change Log
   the markup of the removed PACC::Matrix::write(), used by the tsp example.
   GP::PrimitiveUsageStatsOp labels primitives with escaped names by their
   own names.
+
+- Tests for the XML layer
+  Unit tests of Beagle::XML (test_xml, test_beagle_xml) and of the XML read
+  and write of Beagle::Matrix and Beagle::Vector. Legacy milestones written
+  by the PACC code (tests/data/legacy) are restarted and continued, and the
+  result is compared as an XML tree with the recorded one; these
+  legacy_<case> tests are registered only without OpenMP, and need zlib.
+  milestone_gzip checks that a gzip milestone written through Beagle::XML
+  reads back as its decompressed copy does. conf_malformed_* run onemax
+  on malformed configuration files (truncated, mismatched root) and check
+  the message, which names the file and line. The XML trees PACC read and
+  wrote for the reference inputs, including every shipped configuration
+  file, are recorded in tests/data/xml-expected and compared with
+  Beagle::XML's (tests/tools/xml-tree-equal.py); PACC XML itself is not
+  needed to run them.
 
 - spambase tokens renamed FALSE and TRUE
   The spambase example named its two Bool tokens "0" and "1", which are not

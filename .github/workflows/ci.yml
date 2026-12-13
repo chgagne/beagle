@@ -19,7 +19,7 @@ jobs:
             os: ubuntu-latest
             cc: gcc
             cxx: g++
-            extra: -DBEAGLE_WERROR=ON
+            extra: -DBEAGLE_WERROR=ON -DBEAGLE_PUGIXML=VENDORED
             extended: true
           - name: ubuntu clang
             os: ubuntu-latest

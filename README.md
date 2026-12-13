@@ -42,6 +42,8 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler. PACC is no longer installed separately.
 
+XML files (configuration, milestones, logs) are read and written with [pugixml](https://pugixml.org), which is optional to install: CMake looks for a system pugixml 1.11 or later with `find_package` and otherwise builds the copy bundled in `third_party/pugixml` (version 1.16). The `BEAGLE_PUGIXML` option chooses: `AUTO` (default), `SYSTEM` (fail if none is found) or `VENDORED` (never look).
+
 Supported platforms: Linux and macOS with a C++17 compiler (GCC, Clang, AppleClang). On Windows, use WSL (Windows Subsystem for Linux); native Windows builds (MSVC, MinGW, MSYS2, clang-cl) are not supported.
 
 Upgrading from the 2009-2017 build? See "Upgrading from the 2009-2017 build" in the 4.0.0 entry of [3-ChangeLog.txt](3-ChangeLog.txt).
@@ -96,6 +98,7 @@ When configuring the downstream project, add `<dir>` to `CMAKE_PREFIX_PATH`.
 | `BEAGLE_BUILD_EXAMPLES` | ON when top-level | Build the examples |
 | `BEAGLE_BUILD_TESTS` | ON when top-level | Build the tests |
 | `BEAGLE_INSTALL` | ON when top-level | Generate install and export rules |
+| `BEAGLE_PUGIXML` | `AUTO` | pugixml source: `AUTO` (system pugixml 1.11 or later if found, else the bundled copy), `SYSTEM` (require the system one) or `VENDORED` (always the bundled copy) |
 | `BEAGLE_USE_ZLIB` | ON | Use zlib for compressed milestones and registers, if found |
 | `BEAGLE_OMP_MODE` | `NONE` | OpenMP: `NONE` (off), `STATIC` (reproducible with a fixed thread count and one seed per thread) or `DYNAMIC` (non-reproducible); see "OpenMP" below |
 | `BEAGLE_WERROR` | OFF | Add `-Werror` to Open BEAGLE's own targets (CI uses it) |
