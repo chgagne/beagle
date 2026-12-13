@@ -52,7 +52,7 @@ public:
 	explicit UsageCount(unsigned int inDemeID=0, unsigned int inGeneration=0);
 	virtual ~UsageCount()
 	{ }
-	void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 	unsigned int mDemeID;
 	unsigned int mGeneration;
 };
@@ -73,7 +73,7 @@ UsageCount::UsageCount(unsigned int inDemeID,
  *  \param ioStreamer XML streamer to write usage count to.
  *  \param inIndent Whether XML output should be indented.
  */
-void UsageCount::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void UsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("IndividualSizeFrequencyUsageStats", inIndent);

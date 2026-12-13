@@ -128,10 +128,10 @@ void RegisterReadOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 	    ioContext.getSystem().getLogger(),
 	    std::string("Reading system in file '")+lFileName+"'"
 	);
-	PACC::XML::Document lDocument(lStream, lFileName);
+	Beagle::XML::Document lDocument(lStream, lFileName);
 	lStream.close();
-	PACC::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPos = lFinder.find("Beagle//Register");
+	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPos = lFinder.find("Beagle//Register");
 	while(lPos) ioContext.getSystem().getRegister().readWithSystem(lPos, ioContext.getSystem());
 
 	Beagle_StackTraceEndM();

@@ -65,13 +65,13 @@ public:
 	explicit AntSimulator(unsigned int inMaxMoves=400);
 
 	bool moveForward();
-	virtual void read(PACC::XML::ConstIterator inIter);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	void reset();
 	bool senseFood() const;
 	bool turnLeft();
 	bool turnRight();
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \return Number of columns of the trail.

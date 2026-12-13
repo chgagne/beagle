@@ -364,10 +364,10 @@ void GP::CrossoverOp::mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Con
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param System Evolutionary system.
  */
-void GP::CrossoverOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void GP::CrossoverOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -385,7 +385,7 @@ void GP::CrossoverOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*
  *  \param ioStreamer XML streamer to write crossover operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::CrossoverOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::CrossoverOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle::EC::CrossoverOp::writeContent(ioStreamer, inIndent);

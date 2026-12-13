@@ -237,10 +237,10 @@ GP::Primitive::Handle GP::PrimitiveSet::selectWithType(unsigned int inNumberArgu
  *  \param ioContext Evolutionary context.
  *  \throw IOException If size atribute not present or if the size mismatch.
  */
-void GP::PrimitiveSet::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
+void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="GP-PrimitiveSet"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="GP-PrimitiveSet"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <GP-PrimitiveSet> expected!");
 
 	// Add existing primitives to the super set's primitive map.
@@ -258,8 +258,8 @@ void GP::PrimitiveSet::readWithContext(PACC::XML::ConstIterator inIter, GP::Cont
 	mRoulettes.clear();
 
 	// Read primitives from XML file.
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="GP-Primitive")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="GP-Primitive")) {
 			std::string lPrimitName = lChild->getAttribute("name");
 			GP::PrimitiveMap::const_iterator lMapIter = lPrimitMap.find(lPrimitName);
 			if(lMapIter == lPrimitMap.end()) {
@@ -283,7 +283,7 @@ void GP::PrimitiveSet::readWithContext(PACC::XML::ConstIterator inIter, GP::Cont
  *  \param ioStreamer XML streamer to use to read the primitive set into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::PrimitiveSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::PrimitiveSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("GP-PrimitiveSet", inIndent);

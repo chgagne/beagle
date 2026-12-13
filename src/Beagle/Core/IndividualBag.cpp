@@ -56,7 +56,7 @@ IndividualBag::IndividualBag(unsigned int inN, Individual::Handle inModel) :
  *  \brief Extract an individual bag from a XML subtree.
  *  \throw Beagle::InternalException You should use readWithContext instead.
  */
-void IndividualBag::read(PACC::XML::ConstIterator)
+void IndividualBag::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read", "IndividualBag", getName());
@@ -78,10 +78,10 @@ bool IndividualBag::readFromFile(std::string inFileName,
 {
 	Beagle_StackTraceBeginM();
 	std::ifstream lIFS(inFileName.c_str());
-	PACC::XML::Document lParser(lIFS, inFileName);
+	Beagle::XML::Document lParser(lIFS, inFileName);
 	lIFS.close();
-	PACC::XML::ConstFinder lBagFinder(lParser.getFirstDataTag());
-	PACC::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//IndividualBag")+inBagTag);
+	Beagle::XML::ConstFinder lBagFinder(lParser.getFirstDataTag());
+	Beagle::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//IndividualBag")+inBagTag);
 	if(!lIndivTag) return false;
 
 	Context::Alloc::Handle lContextAlloc =
@@ -108,13 +108,13 @@ bool IndividualBag::readFromFile(std::string inFileName,
  *  \param inIter XML iterator to read the bag from.
  *  \param ioContext Evolutionary context.
  */
-void IndividualBag::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void IndividualBag::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="IndividualBag"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="IndividualBag"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <IndividualBag> expected!");
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			readIndividuals(lChild, ioContext);
 			break;
 		}
@@ -128,7 +128,7 @@ void IndividualBag::readWithContext(PACC::XML::ConstIterator inIter, Context& io
  *  \param inIter XML iterator to read the individuals from.
  *  \param ioContext Evolutionary context.
  */
-void IndividualBag::readIndividuals(PACC::XML::ConstIterator inIter, Context& ioContext)
+void IndividualBag::readIndividuals(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
@@ -136,8 +136,8 @@ void IndividualBag::readIndividuals(PACC::XML::ConstIterator inIter, Context& io
 	Individual::Handle lPrevIndivHandle = ioContext.getIndividualHandle();
 	unsigned int lPrevIndivIndex = ioContext.getIndividualIndex();
 
-	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
-		if(lIter->getType() != PACC::XML::eData) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+		if(lIter->getType() != Beagle::XML::eData) continue;
 		if(lIter->getValue() == "NullHandle") {
 			push_back(NULL);
 			continue;
@@ -173,7 +173,7 @@ void IndividualBag::readIndividuals(PACC::XML::ConstIterator inIter, Context& io
  *  \param ioStreamer XML streamer.
  *  \param inIndent Whether XML output should be indented.
  */
-void IndividualBag::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void IndividualBag::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("IndividualBag", inIndent);

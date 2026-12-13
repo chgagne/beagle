@@ -78,8 +78,8 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void insert(InstructionSet::Handle inInstructionSet);
-	virtual void read(PACC::XML::ConstIterator inIter);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \return Constant reference to the sets of instructions.

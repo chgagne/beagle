@@ -84,11 +84,11 @@ void History::init(System& ioSystem)
  *  \param inIter XML iterator to read the history from.
  *  \param ioSystem
  */
-void History::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="History"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="History"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <History> expected!");
 
 	std::string lTracesFirstText = inIter->getAttribute("idfirst");
@@ -103,8 +103,8 @@ void History::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 
 	// Read all the traces first to create the history entries.
 	mTraces.clear();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Trace")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Trace")) {
 			HistoryTrace::Handle lHistoryTrace = new HistoryTrace();
 			lHistoryTrace->read(lChild);
 			mTraces.push_back(lHistoryTrace);
@@ -118,8 +118,8 @@ void History::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 	Context::Handle lContext = castHandleT<Context>(lContextAlloc->allocate());
 	lContext->setSystemHandle(&ioSystem);
 
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Individual")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Individual")) {
 
 			// Instanciate individual
 			std::string lIndivTypeStr = lChild->getAttribute("type");
@@ -184,7 +184,7 @@ void History::registerParams(System& ioSystem)
  *  \param ioStreamer XML streamer to write the history into.
  *  \param inIndent Whether output should be indented.
  */
-void History::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void History::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

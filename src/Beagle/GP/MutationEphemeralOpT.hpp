@@ -87,8 +87,8 @@ public:
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 
@@ -258,11 +258,11 @@ bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividua
  *  \param ioSystem Evolutionary system.
  */
 template <class T>
-void Beagle::GP::MutationEphemeralOpT<T>::readWithSystem(PACC::XML::ConstIterator inIter,
+void Beagle::GP::MutationEphemeralOpT<T>::readWithSystem(Beagle::XML::ConstIterator inIter,
         Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -281,7 +281,7 @@ void Beagle::GP::MutationEphemeralOpT<T>::readWithSystem(PACC::XML::ConstIterato
  *  \param inIndent Whether XML output should be indented.
  */
 template <class T>
-void Beagle::GP::MutationEphemeralOpT<T>::writeContent(PACC::XML::Streamer& ioStreamer,
+void Beagle::GP::MutationEphemeralOpT<T>::writeContent(Beagle::XML::Streamer& ioStreamer,
         bool inIndent) const
 {
 	Beagle_StackTraceBeginM();

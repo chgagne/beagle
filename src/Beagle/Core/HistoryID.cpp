@@ -96,12 +96,12 @@ const std::string& HistoryID::getType() const
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If XML format is not valid.
  */
-void HistoryID::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
+void HistoryID::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 
 	// Be sure that root tag is HistoryID
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="HistoryID")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="HistoryID")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <HistoryID> expected!");
 	}
 
@@ -135,7 +135,7 @@ void HistoryID::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioCo
  *  \param ioStreamer XML streamer to write history ID into.
  *  \param inIndent Whether XML output should be indented.
  */
-void HistoryID::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void HistoryID::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("id", mID);

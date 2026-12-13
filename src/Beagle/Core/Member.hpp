@@ -37,7 +37,7 @@
 #ifndef Beagle_Core_Member_hpp
 #define Beagle_Core_Member_hpp
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -100,10 +100,10 @@ public:
 	 */
 	virtual const std::string& getType() const =0;
 
-	virtual void read(PACC::XML::ConstIterator inIter);
-	virtual void readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

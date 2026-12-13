@@ -72,9 +72,9 @@ public:
 	{ }
 
 	virtual void init(System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!	\brief
 	 *	\return

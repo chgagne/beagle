@@ -82,10 +82,10 @@ void GP::TermMaxHitsOp::registerParams(Beagle::System& ioSystem)
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void GP::TermMaxHitsOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void GP::TermMaxHitsOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -145,7 +145,7 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
  *  \param ioStreamer XML streamer in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::TermMaxHitsOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::TermMaxHitsOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);

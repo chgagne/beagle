@@ -101,11 +101,11 @@ public:
 	virtual void                copy(const Member& inOriginal, System& ioSystem);
 	virtual const std::string&  getName() const;
 	virtual const std::string&  getType() const;
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
 	void                        sort();
 	virtual bool                updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
 	virtual bool                updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext);
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief  Access to a constant reference to the Nth member of the hall-of-fame.

@@ -106,8 +106,8 @@ public:
 	        GP::Context& ioContext);
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual void              readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
-	virtual void              write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void              readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void              write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Get the primitive of the name given.

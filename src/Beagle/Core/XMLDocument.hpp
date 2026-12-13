@@ -48,7 +48,7 @@ namespace XML
 
 /*!
  *  \class Document Beagle/Core/XMLDocument.hpp "Beagle/Core/XMLDocument.hpp"
- *  \brief Parsed XML document (as PACC::XML::Document, for reading).
+ *  \brief Parsed XML document (as Beagle::XML::Document, for reading).
  *  \ingroup Core
  *
  *  pugixml parses the text, and the result is kept as a tree of Node. The

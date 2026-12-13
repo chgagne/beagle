@@ -71,9 +71,9 @@ public:
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual bool terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 

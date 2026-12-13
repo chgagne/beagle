@@ -223,15 +223,15 @@ bool GP::Invoker::isSelectionWeightStable(unsigned int inNumberArguments) const
  *  \param inIter XML iterator to read the primitive from.
  *  \param ioContext Evolutionary context.
  */
-void GP::Invoker::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
+void GP::Invoker::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	GP::Primitive::readWithContext(inIter, ioContext);
 	std::string lIndexValue = inIter->getAttribute("id");
 	if(lIndexValue.empty()==false) mIndex = str2uint(lIndexValue);
 	unsigned int lArgsCount = 0;
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType()==PACC::XML::eData) ++lArgsCount;
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType()==Beagle::XML::eData) ++lArgsCount;
 	}
 	setNumberArguments(lArgsCount);
 	Beagle_StackTraceEndM();
@@ -262,7 +262,7 @@ bool GP::Invoker::validate(GP::Context& ioContext) const
  *  \param ioStreamer Streamer to write primitive into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::Invoker::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void GP::Invoker::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(mIndex!=eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));

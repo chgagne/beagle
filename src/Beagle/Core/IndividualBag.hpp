@@ -73,11 +73,11 @@ public:
 	virtual ~IndividualBag()
 	{ }
 
-	virtual void read(PACC::XML::ConstIterator inIter);
+	virtual void read(Beagle::XML::ConstIterator inIter);
 	virtual bool readFromFile(std::string inFileName, System& ioSystem, std::string inBagTag="Deme");
-	virtual void readIndividuals(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readIndividuals(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

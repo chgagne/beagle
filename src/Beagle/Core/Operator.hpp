@@ -155,10 +155,10 @@ public:
 	virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
 
 	virtual void init(System& ioSystem);
-	virtual void read(PACC::XML::ConstIterator);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void read(Beagle::XML::ConstIterator);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	//! Return whether the parameters of this operator have been registered.
 	bool hasRegisteredParams(void) {

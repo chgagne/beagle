@@ -138,9 +138,9 @@ public:
 	virtual GP::Primitive::Handle giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
 	virtual void   execute(GP::Datum& outResult, GP::Context& ioContext);
 	virtual bool   isSelectionWeightStable(unsigned int inNumberArguments) const;
-	virtual void   readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void   readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
 	virtual bool   validate(GP::Context& ioContext) const;
-	virtual void   writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void   writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \return Name of the argument primitives associated to the invoker.

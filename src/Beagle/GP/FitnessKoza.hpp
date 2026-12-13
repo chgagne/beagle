@@ -90,13 +90,13 @@ public:
 	                     unsigned int inHits);
 
 	virtual const std::string&  getType() const;
-	virtual void                read(PACC::XML::ConstIterator inIter);
+	virtual void                read(Beagle::XML::ConstIterator inIter);
 	virtual void                setFitness(float inNormalizedFitness,
 	                                       float inAdjustedFitness,
 	                                       float inStandardizedFitness,
 	                                       float inRawFitness,
 	                                       unsigned int inHits);
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Return normalized fitness value.

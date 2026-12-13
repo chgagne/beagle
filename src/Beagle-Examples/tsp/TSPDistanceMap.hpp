@@ -65,9 +65,9 @@ public:
 	explicit TSPDistanceMap(unsigned int inNumberOfTowns=25);
 
 	virtual void init(Beagle::System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual void registerParams(Beagle::System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Get distance between two towns in the map.
@@ -98,7 +98,7 @@ public:
 
 protected:
 
-	PACC::Matrix         mDistancesMatrix;  //!< Distances between nodes of the graph.
+	Beagle::Matrix       mDistancesMatrix;  //!< Distances between nodes of the graph.
 	Beagle::UInt::Handle mNumberOfTowns;    //!< Number of towns of the problem.
 
 };

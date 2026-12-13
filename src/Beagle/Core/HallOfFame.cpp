@@ -179,11 +179,11 @@ const std::string& HallOfFame::getType() const
  *  \param ioContext Evolutionary context to use to read the hall-of-fame.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void HallOfFame::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void HallOfFame::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="HallOfFame")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="HallOfFame")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <HallOfFame> expected!");
 	}
 	// Be sure that the types are corresponding
@@ -198,8 +198,8 @@ void HallOfFame::readWithContext(PACC::XML::ConstIterator inIter, Context& ioCon
 	Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
 	clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Member")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Member")) {
 			HallOfFame::Entry lEntry;
 			const std::string lGenerationAttr = lChild->getAttribute("generation");
 			if(lGenerationAttr.empty()) lEntry.mGeneration = 0;
@@ -207,8 +207,8 @@ void HallOfFame::readWithContext(PACC::XML::ConstIterator inIter, Context& ioCon
 			const std::string& lDemeAttr = lChild->getAttribute("deme");
 			if(lDemeAttr.empty()) lEntry.mDemeIndex = 0;
 			else lEntry.mDemeIndex = str2uint(lDemeAttr);
-			PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
-			if(lChild2 && (lChild2->getType()==PACC::XML::eData) && (lChild2->getValue()=="Individual")) {
+			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
+			if(lChild2 && (lChild2->getType()==Beagle::XML::eData) && (lChild2->getValue()=="Individual")) {
 				const std::string& lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;
 				if(lIndividualType.empty()) {
@@ -483,7 +483,7 @@ bool HallOfFame::updateWithIndividual(unsigned int inSizeHOF,
  *  \param ioStreamer XML streamer to write the hall-of-fame into.
  *  \param inIndent Whether XML output should be indented.
  */
-void HallOfFame::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void HallOfFame::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	std::vector<HallOfFame::Entry> lTemp(mEntries.begin(), mEntries.end());

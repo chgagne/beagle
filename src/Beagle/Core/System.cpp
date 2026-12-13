@@ -470,7 +470,7 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 					std::rename(lValue.c_str(), lFilenameBak.c_str());
 					std::cerr << "Dumping a configuration file named '" << lValue << "'" << std::endl << std::flush;
 					std::ofstream lStream(lValue.c_str());
-					PACC::XML::Streamer lStreamer(lStream);
+					Beagle::XML::Streamer lStreamer(lStream);
 					lStreamer.insertHeader();
 					lStreamer.openTag("Beagle");
 					lStreamer.insertAttribute("version", BEAGLE_VERSION);
@@ -501,8 +501,8 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 				} else {
 					// update register value
 					for(unsigned int k = 0; k < lKeys.size(); ++k) {
-						PACC::XML::Node lNode(lValue, PACC::XML::eString);
-						getRegister()[lKeys[k]]->read(PACC::XML::ConstIterator(&lNode));
+						Beagle::XML::Node lNode(lValue, Beagle::XML::eString);
+						getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
 					}
 				}
 			}
@@ -522,7 +522,7 @@ void System::parseCommandLine(int inArgc, char** inArgv)
  *  \brief Read this system from a parse tree node.
  *  \param inIter System node.
  */
-void System::read(PACC::XML::ConstIterator inIter)
+void System::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
 
@@ -531,12 +531,12 @@ void System::read(PACC::XML::ConstIterator inIter)
 	    "Reading system components"
 	);
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="System"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="System"))
 		throw Beagle_IOExceptionNodeM(*inIter, "invalid node type or tag name!");
 
 	// read all components.
-	for(PACC::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			if(find(lChild->getValue()) == end())
 				throw Beagle_ObjectExceptionM(string("WARNING: unknown component named '")+
 				                              string(lChild->getValue())+
@@ -570,10 +570,10 @@ void System::readFromFile(const std::string& inFileName)
 	    Beagle::Logger::eBasic,
 	    std::string("Reading file '")+inFileName+"' for system configuration"
 	);
-	PACC::XML::Document lDocument(lStream, inFileName);
+	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
-	PACC::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPos = lFinder.find("/Beagle/System");
+	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/System");
 	if(!lPos) {
 		Beagle_AddToLogBufferM(
 		    getLogger(),
@@ -711,7 +711,7 @@ void System::showUsage(const std::string& inProgram, std::ostream& outStream) co
  *  \param outStreamer Output streamer.
  *  \param inIndent Whether markup should be indented.
  */
-void System::write(PACC::XML::Streamer& outStreamer, bool inIndent) const
+void System::write(Beagle::XML::Streamer& outStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

@@ -62,11 +62,11 @@ HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
 /*!
  *  \brief Reading a history entry.
  */
-void HistoryEntry::read(PACC::XML::ConstIterator inIter)
+void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Entry"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Entry"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Entry> expected!");
 
 	std::string lIndividualVarText = inIter->getAttribute("var");
@@ -85,8 +85,8 @@ void HistoryEntry::read(PACC::XML::ConstIterator inIter)
 	mActions.clear();
 	mOpNames.clear();
 
-	for(PACC::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
-		if(lChild->getType()==PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
+		if(lChild->getType()==Beagle::XML::eData) {
 			if(lChild->getValue()=="Parent") {
 				unsigned int lHistoryId = str2uint(lChild->getAttribute("id"));
 				unsigned int lHistoryVar = str2uint(lChild->getAttribute("var"));
@@ -107,7 +107,7 @@ void HistoryEntry::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether XML output should be indented.
  */
-void HistoryEntry::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void HistoryEntry::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

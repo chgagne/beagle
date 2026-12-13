@@ -40,7 +40,7 @@
 
 #include <string>
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -100,7 +100,7 @@ public:
 	explicit IOException(std::string  inMessage="",
 	                     std::string  inFileName="",
 	                     unsigned int inLineNumber=0);
-	explicit IOException(const PACC::XML::Node& inIter,
+	explicit IOException(const Beagle::XML::Node& inIter,
 	                     std::string  inMessage="",
 	                     std::string  inFileName="",
 	                     unsigned int inLineNumber=0);

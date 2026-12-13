@@ -127,9 +127,9 @@ public:
 	virtual unsigned int        getNumberOfObjectives() const;
 	virtual double              getObjective(unsigned int inObjIndex) const;
 	virtual bool                isDominated(const Fitness& inRightFitness) const;
-	virtual void                read(PACC::XML::ConstIterator inIter);
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                read(Beagle::XML::ConstIterator inIter);
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Return validity of the fitness.

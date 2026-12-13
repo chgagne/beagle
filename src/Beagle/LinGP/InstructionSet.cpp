@@ -99,12 +99,12 @@ LinGP::InstructionSet::selectRandomInstruction(System& ioSystem) const
  *  \param inIter XML node to read the instruction set from.
  *  \throw IOException If size atribute not present or if the size mismatch.
  */
-void LinGP::InstructionSet::read(PACC::XML::ConstIterator inIter)
+void LinGP::InstructionSet::read(Beagle::XML::ConstIterator inIter)
 {
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "InstructionSet"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "InstructionSet"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <InstructionSet> expected!");
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			Instruction::Handle lInstruction = getInstructionByName(lChild->getValue());
 			if(lInstruction == NULL) {
 				std::ostringstream lOSS;
@@ -123,7 +123,7 @@ void LinGP::InstructionSet::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XML streamer to use to read the instruction set into.
  *  \param inIndent Whether XML output should be indented.
  */
-void LinGP::InstructionSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void LinGP::InstructionSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.openTag("InstructionSet", inIndent);
 	for(unsigned int i=0; i<size(); i++) (*this)[i]->write(ioStreamer, inIndent);

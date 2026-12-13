@@ -41,7 +41,7 @@
 #include <string>
 #include <map>
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -96,8 +96,8 @@ public:
 
 	virtual bool isEqual(const Object& inRightObj) const;
 	virtual bool isLess(const Object& inRightObj) const;
-	virtual void read(PACC::XML::ConstIterator inIter);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

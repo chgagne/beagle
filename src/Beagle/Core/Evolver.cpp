@@ -496,7 +496,7 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 					std::rename(lValue.c_str(), lFilenameBak.c_str());
 					std::cerr << "Dumping a configuration file named '" << lValue << "'" << std::endl << std::flush;
 					std::ofstream lStream(lValue.c_str());
-					PACC::XML::Streamer lStreamer(lStream);
+					Beagle::XML::Streamer lStreamer(lStream);
 					lStreamer.insertHeader();
 					lStreamer.openTag("Beagle");
 					lStreamer.insertAttribute("version", BEAGLE_VERSION);
@@ -555,8 +555,8 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 						exit(-1);
 					}
 					for(unsigned int k = 0; k < lKeys.size(); ++k) {
-						PACC::XML::Node lNode(lValue, PACC::XML::eString);
-						ioSystem.getRegister()[lKeys[k]]->read(PACC::XML::ConstIterator(&lNode));
+						Beagle::XML::Node lNode(lValue, Beagle::XML::eString);
+						ioSystem.getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
 					}
 				}
 			}
@@ -575,7 +575,7 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 /*!
  *  \brief Reading a evolver with method read is undefined. Use readWithSystem instead.
  */
-void Evolver::read(PACC::XML::ConstIterator)
+void Evolver::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read", "Evolver", "Evolver");
@@ -609,12 +609,12 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 		Beagle::Logger::eBasic,
 		lOSS.str()
 	);
-	PACC::XML::Document lDocument(lStream, inFileName);
+	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
 
 	// read milestone data
-	PACC::XML::ConstFinder lFinderMS(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPosMS = lFinderMS.find("/Beagle");
+	Beagle::XML::ConstFinder lFinderMS(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPosMS = lFinderMS.find("/Beagle");
 	const std::string& lGenerationStr = lPosMS->getAttribute("generation");
 	if(lGenerationStr.empty() == false) {
 		mGeneration = str2int(lGenerationStr);
@@ -626,8 +626,8 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	mVivariumFileName = inFileName;
 
 	// read evolver configuration
-	PACC::XML::ConstFinder lFinderEvol(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPosEvol = lFinderEvol.find("/Beagle/Evolver");
+	Beagle::XML::ConstFinder lFinderEvol(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPosEvol = lFinderEvol.find("/Beagle/Evolver");
 	if(!lPosEvol) {
 		Beagle_AddToLogBufferM(
 		    ioSystem.getLogger(),
@@ -653,8 +653,8 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	registerOperatorParams(ioSystem);
 
 	// read system configuration
-	PACC::XML::ConstFinder lFinderSys(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPosSys = lFinderSys.find("/Beagle/System");
+	Beagle::XML::ConstFinder lFinderSys(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPosSys = lFinderSys.find("/Beagle/System");
 	if(!lPosSys) {
 		Beagle_AddToLogBufferM(
 		    ioSystem.getLogger(),
@@ -706,10 +706,10 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 	    Beagle::Logger::eBasic,
 	    std::string("Reading file '") + inFileName + "' for evolver configuration"
 	);
-	PACC::XML::Document lDocument(lStream, inFileName);
+	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
-	PACC::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPos = lFinder.find("/Beagle/Evolver");
+	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/Evolver");
 	if(!lPos) {
 		Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, "WARNING: file does not contain any valid evolver");
 	} else {
@@ -751,10 +751,10 @@ void Evolver::readVivarium(const std::string& inFileName, Vivarium& outVivarium,
 	    ioContext.getSystem().getLogger(),
 	    "Reading vivarium from milestone file '" << inFileName << "'"
 	);
-	PACC::XML::Document lDocument(lStream, inFileName);
+	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
-	PACC::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPos = lFinder.find("/Beagle/Vivarium");
+	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/Vivarium");
 	if(!lPos) {
 		Beagle_LogBasicM(
 		    ioContext.getSystem().getLogger(),
@@ -784,19 +784,19 @@ void Evolver::readVivarium(const std::string& inFileName, Vivarium& outVivarium,
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void Evolver::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Evolver"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Evolver"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Evolver> expected!");
 
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			if(lChild->getValue() == "BootStrapSet") {
 				mBootStrapSet.clear();
-				for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-					if(lChild2->getType() == PACC::XML::eData) {
+				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+					if(lChild2->getType() == Beagle::XML::eData) {
 						std::string lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
 						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
@@ -817,8 +817,8 @@ void Evolver::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
 				}
 			} else if(lChild->getValue() == "MainLoopSet") {
 				mMainLoopSet.clear();
-				for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-					if(lChild2->getType() == PACC::XML::eData) {
+				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+					if(lChild2->getType() == Beagle::XML::eData) {
 						std::string lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
 						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
@@ -1039,7 +1039,7 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 	    "Reading and parsing XML from file '" << *mTestIndi << "'"
 	);
 	std::ifstream lInFile(mTestIndi->getWrappedValue().c_str());
-	PACC::XML::Document lXML;
+	Beagle::XML::Document lXML;
 	lXML.parse(lInFile,mTestIndi->getWrappedValue());
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),
@@ -1068,7 +1068,7 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
  *  \param ioStreamer XML streamer in which the evolver is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void Evolver::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Evolver::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

@@ -42,7 +42,7 @@ using namespace Beagle;
 /*!
  *  \brief Reading a member with method read() is undefined. Use readWithContext() instead.
  */
-void Member::read(PACC::XML::ConstIterator /*inIter*/)
+void Member::read(Beagle::XML::ConstIterator /*inIter*/)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read", "Member", getType());
@@ -55,10 +55,10 @@ void Member::read(PACC::XML::ConstIterator /*inIter*/)
  *  \param inIter Iterator to XML node to read component from.
  *  \param ioContext Evolutionary context.
  */
-void Member::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
+void Member::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "expected to get tag '" << getName() << "' instead of tag '";
 		lOSS << inIter->getValue() << "'!";
@@ -80,7 +80,7 @@ void Member::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioConte
  *  \param ioStreamer XML streamer used to write member into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Member::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Member::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
@@ -96,5 +96,5 @@ void Member::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer used to write member into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Member::writeContent(PACC::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
+void Member::writeContent(Beagle::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 { }

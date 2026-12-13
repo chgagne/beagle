@@ -60,11 +60,11 @@ void Component::init(System&)
  *  \param inIter Iterator to XML node to read component from.
  *  \param ioSystem Evolutionary system.
  */
-void Component::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void Component::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 
-	if(inIter->getType() != PACC::XML::eData)
+	if(inIter->getType() != Beagle::XML::eData)
 		throw Beagle_IOExceptionNodeM(*inIter, "tag expected!");
 
 	if(inIter->getValue() != getName()) {
@@ -92,7 +92,7 @@ void Component::registerParams(System&)
  *
  *  This method opens an XML tag and calls methode Component::writeContent.
  */
-void Component::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Component::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 
@@ -107,5 +107,5 @@ void Component::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 /*!
  *  \brief Write content of the system component.
  */
-void Component::writeContent(PACC::XML::Streamer&, bool) const
+void Component::writeContent(Beagle::XML::Streamer&, bool) const
 {}

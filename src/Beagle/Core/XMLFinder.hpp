@@ -48,7 +48,7 @@ namespace XML
 
 /*!
  *  \class ConstFinder Beagle/Core/XMLFinder.hpp "Beagle/Core/XMLFinder.hpp"
- *  \brief Finds nodes of a sub-tree with a path (as PACC::XML::ConstFinder).
+ *  \brief Finds nodes of a sub-tree with a path (as Beagle::XML::ConstFinder).
  *  \ingroup Core
  *
  *  Path syntax (a subset of XPath, without spaces):

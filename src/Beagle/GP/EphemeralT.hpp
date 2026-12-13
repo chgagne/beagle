@@ -38,7 +38,7 @@
 
 #include <string>
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -106,9 +106,9 @@ public:
 	virtual bool                  haveValue() const;
 	virtual GP::Primitive::Handle giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
 	virtual void                  execute(GP::Datum& outDatum, GP::Context& ioContext);
-	virtual void                  readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void                  readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
 	virtual void                  setValue(const Object& inValue);
-	virtual void                  writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                  writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 	typename T::Handle mValue;     //!< Value of the ephemeral.
@@ -219,10 +219,10 @@ bool Beagle::GP::EphemeralT<T>::haveValue() const
  *  \throw Beagle::IOException If the constant value is missing.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& /*ioContext*/)
+void Beagle::GP::EphemeralT<T>::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if(inIter->getType() != PACC::XML::eData)
+	if(inIter->getType() != Beagle::XML::eData)
 		throw Beagle_IOExceptionNodeM(*inIter, "tag expected!");
 
 	if(inIter->getValue() != getName()) {
@@ -241,7 +241,7 @@ void Beagle::GP::EphemeralT<T>::readWithContext(PACC::XML::ConstIterator inIter,
 			throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 		}
 		std::istringstream lISS(lValue);
-		PACC::XML::Document lParser;
+		Beagle::XML::Document lParser;
 		lParser.parse(lISS);
 		mValue->read(lParser.getFirstRoot());
 	}
@@ -280,12 +280,12 @@ void Beagle::GP::EphemeralT<T>::setValue(const Beagle::Object& inValue)
  *  \param inIndent Whether output should be indented.
  */
 template <class T>
-void Beagle::GP::EphemeralT<T>::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void Beagle::GP::EphemeralT<T>::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(mValue != NULL) {
 		std::ostringstream lOSS;
-		PACC::XML::Streamer lStreamer2(lOSS);
+		Beagle::XML::Streamer lStreamer2(lOSS);
 		mValue->write(lStreamer2, false);
 		ioStreamer.insertAttribute("value", lOSS.str());
 	}

@@ -38,7 +38,7 @@
 #ifndef Beagle_Core_Deme_hpp
 #define Beagle_Core_Deme_hpp
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -85,14 +85,14 @@ public:
 	virtual void                copy(const Deme& inOriginal, System& ioSystem);
 	virtual const std::string&  getName() const;
 	virtual const std::string&  getType() const;
-	virtual void                readMembers(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
 	virtual Member::Handle      removeMember(const std::string& inName);
-	virtual void                write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeMembers(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Get an handle to the hall-of-fame.
@@ -168,7 +168,7 @@ protected:
 
 public:
 
-	virtual void read(PACC::XML::ConstIterator inIter);   // Undefined!
+	virtual void read(Beagle::XML::ConstIterator inIter);   // Undefined!
 
 };
 

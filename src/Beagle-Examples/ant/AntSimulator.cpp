@@ -121,9 +121,9 @@ bool AntSimulator::moveForward()
  *  \brief Read the ant simulator from a XML iterator.
  *  \param inIter XML iterator pointing to the structure to read the simulator from.
  */
-void AntSimulator::read(PACC::XML::ConstIterator inIter)
+void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 {
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="AntSimulator"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="AntSimulator"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <AntSimulator> expected!");
 
 	std::string lNbRowsStr = inIter->getAttribute("rows");
@@ -190,8 +190,8 @@ void AntSimulator::read(PACC::XML::ConstIterator inIter)
 	else if(lDirAntStr == "west")  mDirectionAnt = eAntWest;
 	else throw Beagle_IOExceptionNodeM(*inIter, "invalid value of attribute 'dir-ant'");
 
-	PACC::XML::ConstIterator lChild=inIter->getFirstChild();
-	if(!lChild || (lChild->getType()!=PACC::XML::eString))
+	Beagle::XML::ConstIterator lChild=inIter->getFirstChild();
+	if(!lChild || (lChild->getType()!=Beagle::XML::eString))
 		throw Beagle_IOExceptionNodeM(*inIter, "expected string content!");
 	std::istringstream lISS(lChild->getValue());
 	unsigned int lNbEaten = 0;
@@ -267,7 +267,7 @@ void AntSimulator::read(PACC::XML::ConstIterator inIter)
  *  \param inIter XML iterator pointing to the structure to read the simulator from.
  *  \param ioSystem Evolutionary system.
  */
-void AntSimulator::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void AntSimulator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	read(inIter);
 }
@@ -401,7 +401,7 @@ bool AntSimulator::turnRight()
  *  \param ioStreamer XML streamer to write into.
  *  \param inIndent Indent content.
  */
-void AntSimulator::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void AntSimulator::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.openTag("AntSimulator", inIndent);
 	ioStreamer.insertAttribute("rows", uint2str(mExecTrail.size()));

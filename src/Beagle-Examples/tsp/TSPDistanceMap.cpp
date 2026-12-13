@@ -101,12 +101,12 @@ void TSPDistanceMap::init(System& ioSystem)
  *  \param inIter XML iterator to use to read the distance map.
  *  \param ioSystem Evolutionary system.
  */
-void TSPDistanceMap::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void TSPDistanceMap::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "TSPDistanceMap"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "TSPDistanceMap"))
 		throw Beagle_IOExceptionNodeM(*inIter, "invalid node type or tag name!");
-	for(PACC::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild)
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild)
 		if(lChild->getValue() == "TSPDistanceMatrix")
 			mDistancesMatrix.read(lChild);
 	Beagle_StackTraceEndM();
@@ -140,9 +140,9 @@ void TSPDistanceMap::registerParams(System& ioSystem)
  *  \param ioStreamer XML streamer.
  *  \param inIndent Indent (or not) XML output.
  */
-void TSPDistanceMap::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void TSPDistanceMap::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
-	mDistancesMatrix.write(ioStreamer, "TSPDistanceMatrix");
+	mDistancesMatrix.writeElement(ioStreamer, "TSPDistanceMatrix");
 	Beagle_StackTraceEndM();
 }

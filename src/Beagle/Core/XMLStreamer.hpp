@@ -47,7 +47,7 @@ namespace XML
 
 /*!
  *  \class Streamer Beagle/Core/XMLStreamer.hpp "Beagle/Core/XMLStreamer.hpp"
- *  \brief Writes XML into an output stream (as PACC::XML::Streamer).
+ *  \brief Writes XML into an output stream (as Beagle::XML::Streamer).
  *  \ingroup Core
  *
  *  \code

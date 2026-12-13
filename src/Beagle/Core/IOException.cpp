@@ -60,7 +60,7 @@ IOException::IOException(std::string  inMessage,
  *  \param inFileName    Name of the file where the error state had been detected.
  *  \param inLineNumber  Line number in the filename.
  */
-IOException::IOException(const PACC::XML::Node& inIter,
+IOException::IOException(const Beagle::XML::Node& inIter,
                          std::string inMessage,
                          std::string inFileName,
                          unsigned int inLineNumber) :

@@ -55,7 +55,7 @@ namespace XML
 {
 
 /*!
- *  \brief Types of tree node (same enumerators and order as PACC::XML::NodeType).
+ *  \brief Types of tree node (same enumerators and order as Beagle::XML::NodeType).
  *  \ingroup Core
  */
 enum NodeType {

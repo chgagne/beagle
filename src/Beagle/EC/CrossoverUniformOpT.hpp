@@ -84,8 +84,8 @@ public:
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 
@@ -202,10 +202,10 @@ bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
  *  \param ioSystem Evolutionary system.
  */
 template <class T>
-void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
+void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -227,7 +227,7 @@ void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(PACC::XML::ConstIterator
  *  \param inIndent Whether XML output should be indented.
  */
 template <class T>
-void Beagle::EC::CrossoverUniformOpT<T>::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Beagle::EC::CrossoverUniformOpT<T>::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	CrossoverOp::writeContent(ioStreamer, inIndent);

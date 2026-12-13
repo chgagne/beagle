@@ -139,7 +139,7 @@ const std::string& Deme::getType() const
 /*!
  *  \brief Reading a deme with method read is undefined. Use readWithContext instead.
  */
-void Deme::read(PACC::XML::ConstIterator)
+void Deme::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read", "Deme", getName());
@@ -153,13 +153,13 @@ void Deme::read(PACC::XML::ConstIterator)
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Deme::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Deme::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
-		if(lIter->getType() != PACC::XML::eData) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+		if(lIter->getType() != Beagle::XML::eData) continue;
 		if(lIter->getValue() == "Population") continue;
 		const std::string& lMemberName = lIter->getValue();
 		const std::string& lMemberType = lIter->getAttribute("type");
@@ -196,18 +196,18 @@ void Deme::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext)
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Deme::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Deme::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Population")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Population")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
 	}
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 	unsigned int lPrevIndividualIndex = ioContext.getIndividualIndex();
 	Individual::Handle lPrevIndividualHandle = ioContext.getIndividualHandle();
 	clear();
-	for(PACC::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
-		if((lIter->getType()!=PACC::XML::eData) || (lIter->getValue()!="Individual")) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
+		if((lIter->getType()!=Beagle::XML::eData) || (lIter->getValue()!="Individual")) continue;
 		const std::string& lIndividualType = lIter->getAttribute("type");
 		Individual::Alloc::Handle lIndividualAlloc = NULL;
 		if(lIndividualType.empty()) {
@@ -246,10 +246,10 @@ void Deme::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)
  *  \param ioContext Evolutionary context to use to read the deme.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Deme::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Deme::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Deme")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Deme")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Deme> expected!");
 	}
 	// Be sure that the types are corresponding
@@ -263,8 +263,8 @@ void Deme::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
 	// Read members
 	readMembers(inIter->getFirstChild(), ioContext);
 	// Read population
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Population")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Population")) {
 			readPopulation(lChild, ioContext);
 		}
 	}
@@ -295,7 +295,7 @@ Member::Handle Deme::removeMember(const std::string& inName)
  *  \param ioStreamer XML streamer to write the deme into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Deme::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Deme::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Deme", inIndent);
@@ -311,7 +311,7 @@ void Deme::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the deme into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Deme::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Deme::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	writeMembers(ioStreamer, inIndent);
@@ -325,7 +325,7 @@ void Deme::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the members into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Deme::writeMembers(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Deme::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	for(MemberMap::const_iterator lIterMap=mMemberMap.begin();
@@ -345,7 +345,7 @@ void Deme::writeMembers(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the deme population into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Deme::writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Deme::writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Population", inIndent);

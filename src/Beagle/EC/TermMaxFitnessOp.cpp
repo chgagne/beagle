@@ -81,10 +81,10 @@ void TermMaxFitnessOp::registerParams(System& ioSystem)
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void TermMaxFitnessOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void TermMaxFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -140,7 +140,7 @@ bool TermMaxFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void TermMaxFitnessOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void TermMaxFitnessOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);

@@ -122,10 +122,10 @@ const std::string& Stats::getType() const
  *  \param inIter XML iterator to read the stats from.
  *  \param ioContext Evolutionary context to use to read the hall-of-fame.
  */
-void Stats::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
+void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Stats"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Stats"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Stats> expected!");
 
 	// Be sure that the types are corresponding
@@ -153,13 +153,13 @@ void Stats::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContex
 		else mPopSize = 0;
 
 		unsigned int lSize=0;
-		for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-			if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Measure")) ++lSize;
+		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+			if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Measure")) ++lSize;
 		}
 		resize(lSize);
 		unsigned int lIndexMeasure=0;
-		for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-			if(lChild->getType() == PACC::XML::eData) {
+		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+			if(lChild->getType() == Beagle::XML::eData) {
 				if(lChild->getValue() == "Item") {
 					std::string lKey = lChild->getAttribute("key");
 					if(lKey.empty()) {
@@ -167,13 +167,13 @@ void Stats::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContex
 						lOSS << "expected a key attribute while reading a statistics item!";
 						throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 					}
-					PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+					Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 					if(!lChild2) {
 						std::ostringstream lOSS;
 						lOSS << "expected an item value while reading a statistics item!";
 						throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 					}
-					if(lChild2->getType() != PACC::XML::eString) {
+					if(lChild2->getType() != Beagle::XML::eString) {
 						std::ostringstream lOSS;
 						lOSS << "expected an item value while reading a statistics item!";
 						throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
@@ -185,23 +185,23 @@ void Stats::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContex
 					(*this)[lIndexMeasure].mStd = 0.0;
 					(*this)[lIndexMeasure].mMax = 0.0;
 					(*this)[lIndexMeasure].mMin = 0.0;
-					for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-						if(lChild2->getType() == PACC::XML::eData) {
+					for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+						if(lChild2->getType() == Beagle::XML::eData) {
 							if(lChild2->getValue() == "Avg") {
-								PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != PACC::XML::eString) continue;
+								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+								if(lChild3->getType() != Beagle::XML::eString) continue;
 								else (*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Std") {
-								PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != PACC::XML::eString) continue;
+								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+								if(lChild3->getType() != Beagle::XML::eString) continue;
 								else (*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Max") {
-								PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != PACC::XML::eString) continue;
+								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+								if(lChild3->getType() != Beagle::XML::eString) continue;
 								else (*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Min") {
-								PACC::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != PACC::XML::eString) continue;
+								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
+								if(lChild3->getType() != Beagle::XML::eString) continue;
 								else (*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());
 							}
 						}
@@ -221,7 +221,7 @@ void Stats::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContex
  *  \param ioStreamer XML streamer used to write the stats into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Stats::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Stats::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	if(mValid) {

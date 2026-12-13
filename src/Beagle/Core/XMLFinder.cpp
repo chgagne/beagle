@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/XMLFinder.cpp
- *  \brief  Implementation of the class Beagle::XML::ConstFinder (search as in PACC::XML::ConstFinder).
+ *  \brief  Implementation of the class Beagle::XML::ConstFinder (search as in Beagle::XML::ConstFinder).
  */
 
 #include "Beagle/Core/XMLFinder.hpp"

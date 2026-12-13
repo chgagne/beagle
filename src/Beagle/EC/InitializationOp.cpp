@@ -273,7 +273,7 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
 #else // BEAGLE_HAVE_LIBZ
 	std::ifstream lIFStream(inFileName.c_str());
 #endif // BEAGLE_HAVE_LIBZ
-	PACC::XML::Document lParser;
+	Beagle::XML::Document lParser;
 	try {
 		lParser.parse(lIFStream, inFileName);
 	} catch(IOException& inExcept) {
@@ -285,12 +285,12 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
 	unsigned int lReadIndividuals=0;
 	unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
 	Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
-	for(PACC::XML::ConstIterator lNode=lParser.getFirstRoot(); lNode; ++lNode) {
-		if((lNode->getType()==PACC::XML::eData) && (lNode->getValue()=="Beagle")) {
-			for(PACC::XML::ConstIterator lChild=lNode->getFirstChild(); lChild; ++lChild) {
-				if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Seeds")) {
-					for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-						if((lChild2->getType()==PACC::XML::eData) && (lChild2->getValue()=="Individual")) {
+	for(Beagle::XML::ConstIterator lNode=lParser.getFirstRoot(); lNode; ++lNode) {
+		if((lNode->getType()==Beagle::XML::eData) && (lNode->getValue()=="Beagle")) {
+			for(Beagle::XML::ConstIterator lChild=lNode->getFirstChild(); lChild; ++lChild) {
+				if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Seeds")) {
+					for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+						if((lChild2->getType()==Beagle::XML::eData) && (lChild2->getValue()=="Individual")) {
 							if(lReadIndividuals >= ioDeme.size()) break;
 							Beagle_NonNullPointerAssertM(ioDeme[lReadIndividuals]);
 							ioContext.setIndividualIndex(lReadIndividuals);
@@ -321,10 +321,10 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
  *  \param inIter XML iterator to use to read initialization operator.
  *  \param ioSystem Evolutionary system.
  */
-void InitializationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void InitializationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -340,7 +340,7 @@ void InitializationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /
  *  \param ioStreamer XML streamer to write initialization operator into.
  *  \param inIndent Whether output should be indented.
  */
-void InitializationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void InitializationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("repropb", mReproProbaName);

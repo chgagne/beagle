@@ -108,12 +108,12 @@ public:
 	void               markKeyRemoved(const std::string& inLegacyTag, const std::string& inReason);
 	Object::Handle     modifyEntry(const std::string& inTag, Object::Handle inNewEntry);
 	Description        modifyDescription(const std::string& inTag, const Description& inNewDescription);
-	virtual void       read(PACC::XML::ConstIterator inIter);
+	virtual void       read(Beagle::XML::ConstIterator inIter);
 	virtual void       readFromFile(const std::string& inFileName, System& ioSystem);
-	virtual void       readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void       readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	std::vector<std::string> resolveKey(const std::string& inTag, System& ioSystem) const;
 	void               setEntryDefaultValue(const std::string& inTag, Object::Handle inValue, const std::string& inValueStr);
-	virtual void       write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void       write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Get the system whose logger receives the register's warnings.

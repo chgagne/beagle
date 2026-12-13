@@ -88,8 +88,8 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \return Breeder operator associated to node.
@@ -154,7 +154,7 @@ private:
 	PointerT<BreederNode,Object::Handle> mSibling;    //!< Next breeder node sibling.
 
 public:
-	virtual void read(PACC::XML::ConstIterator inIter);       // Undefined read method!
+	virtual void read(Beagle::XML::ConstIterator inIter);       // Undefined read method!
 
 };
 

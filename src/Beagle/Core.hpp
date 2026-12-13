@@ -63,7 +63,7 @@
 
 // PACC classes
 #include "PACC/Math.hpp"
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 // Configuration and macros
 #include "Beagle/config.hpp"

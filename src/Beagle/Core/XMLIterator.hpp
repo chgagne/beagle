@@ -54,7 +54,7 @@ namespace XML
 
 /*!
  *  \class ConstIterator Beagle/Core/XMLIterator.hpp "Beagle/Core/XMLIterator.hpp"
- *  \brief Iterator over sibling nodes of an XML tree (as PACC::XML::ConstIterator).
+ *  \brief Iterator over sibling nodes of an XML tree (as Beagle::XML::ConstIterator).
  *  \ingroup Core
  *
  *  \code

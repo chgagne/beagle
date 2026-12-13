@@ -162,10 +162,10 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet, bool
  *  \param ioSystem Evolutionary system.
  *  \throw Beagle::IOException If size atribute not present.
  */
-void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem)
+void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="GP-PrimitiveSuperSet"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="GP-PrimitiveSuperSet"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <GP-PrimitiveSuperSet> expected!");
 	const Factory& lFactory = ioSystem.getFactory();
 	Context::Alloc::Handle lContextAlloc =
@@ -176,8 +176,8 @@ void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beag
 	GP::PrimitiveSet::Alloc::Handle lPrimitSetsAlloc =
 		castHandleT<GP::PrimitiveSet::Alloc>(lFactory.getConceptAllocator("GP-PrimitiveSet"));
 	mPrimitSets.clear();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="GP-PrimitiveSet")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="GP-PrimitiveSet")) {
 			GP::PrimitiveSet::Handle lPrimitSet =
 				castHandleT<GP::PrimitiveSet>(lPrimitSetsAlloc->allocate());
 			lPrimitSet->readWithContext(lChild, *lGPContext);
@@ -193,7 +193,7 @@ void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beag
  *  \param ioStreamer XMl streamer to write the super set into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::PrimitiveSuperSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::PrimitiveSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("GP-PrimitiveSuperSet", inIndent);

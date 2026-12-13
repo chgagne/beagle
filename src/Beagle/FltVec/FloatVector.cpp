@@ -146,10 +146,10 @@ bool FltVec::FloatVector::isLess(const Object& inRightObj) const
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If a reading error occured (generally bad file format)!
  */
-void FltVec::FloatVector::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
+void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Genotype")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
@@ -160,8 +160,8 @@ void FltVec::FloatVector::readWithContext(PACC::XML::ConstIterator inIter, Conte
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 
-	PACC::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=PACC::XML::eString))
+	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
+	if((!lChild) || (lChild->getType()!=Beagle::XML::eString))
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the float vector!");
 
 	clear();
@@ -184,7 +184,7 @@ void FltVec::FloatVector::readWithContext(PACC::XML::ConstIterator inIter, Conte
  *  \param ioStreamer XML streamer into which the float vector is written.
  *  \param inIndent Whether output should be indented.
  */
-void FltVec::FloatVector::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void FltVec::FloatVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));

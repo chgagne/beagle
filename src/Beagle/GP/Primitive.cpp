@@ -232,10 +232,10 @@ bool GP::Primitive::isSelectionWeightStable(unsigned int /*inNumberArguments*/) 
  *  \param ioContext Evolutionary context.
  *  \throw IOException If primitive format is not respected.
  */
-void GP::Primitive::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& /*ioContext*/)
+void GP::Primitive::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if(inIter->getType() != PACC::XML::eData)
+	if(inIter->getType() != Beagle::XML::eData)
 		throw Beagle_IOExceptionNodeM(*inIter, "tag expected!");
 
 	if(inIter->getValue() != getName()) {
@@ -361,7 +361,7 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
  *  \param ioStreamer XML streamer to write the primitive into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::Primitive::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::Primitive::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
@@ -376,6 +376,6 @@ void GP::Primitive::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the primitive into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::Primitive::writeContent(PACC::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
+void GP::Primitive::writeContent(Beagle::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 	{ }
 

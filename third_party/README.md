@@ -25,6 +25,13 @@ Local modifications:
    at call sites. Same behaviour.
 4. PACC's own `CMakeLists.txt` and `CMakeMacros/` are not used. `pacc/CMakeLists.txt` is new and
    generates `PACC/config.hpp` from `PACC/config.hpp.in` into the build directory.
+5. `PACC/Math/Matrix.{hpp,cpp}` and `PACC/Math/Vector.{hpp,cpp}`: the XML members are removed (Open BEAGLE
+   4.0, Phase 5): `Matrix::read`, `Matrix::write`, `Matrix::throwError`, `Vector::read`, `Vector::write`, and
+   the free `operator<<(ostream&, ...)` and `operator>>(XML::Document&, ...)` of both classes. `Beagle::Matrix`
+   reads the same markup and writes it with `writeElement()`, through `Beagle::XML`. `Matrix::parse` now throws
+   its `std::runtime_error` with the parsed string appended instead of building an `XML::Node`, and
+   `Matrix.cpp` includes `PACC/Util/Tokenizer.hpp`, which it used to get through the XML headers. PACC Math no
+   longer includes any PACC XML header.
 
 ## doctest 2.5.3 (`doctest/`)
 

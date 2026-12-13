@@ -275,14 +275,14 @@ void Factory::insertAllocator(const std::string& inTypeName, Allocator::Handle i
  *  \param inIter Iterator to the XML node to read the Factory from.
  *  \throw Beagle::IOException If the format is invalid.
  */
-void Factory::read(PACC::XML::ConstIterator inIter)
+void Factory::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Factory")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Factory")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Factory> expected!");
 	}
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Concept")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Concept")) {
 			std::string lConceptName = lChild->getAttribute("name");
 			if(lConceptName.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "no name attribute given for current Concept tag!");
@@ -311,14 +311,14 @@ void Factory::read(PACC::XML::ConstIterator inIter)
  *  \param ioSystem System to use to read the type selector.
  *  \throw Beagle::IOException If the format is invalid.
  */
-void Factory::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Factory::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Factory")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Factory")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Factory> expected!");
 	}
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Concept")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Concept")) {
 			std::string lConceptName = lChild->getAttribute("name");
 			if(lConceptName.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "no name attribute given for current Concept tag!");
@@ -409,7 +409,7 @@ void Factory::setConcept(const std::string& inConcept, const std::string& inType
  *  \param ioStreamer XML streamer to write factory concept map into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Factory::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Factory::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Factory", inIndent);

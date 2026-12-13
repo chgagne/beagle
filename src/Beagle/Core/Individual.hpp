@@ -93,16 +93,16 @@ public:
 	virtual bool                isIdentical(const Individual& inRightIndividual) const;
 	virtual bool                isLess(const Object& inRightObj) const;
 	virtual bool                readFromFile(std::string inFileName, System& ioSystem);
-	virtual void                readFitness(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readGenotypes(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readMembers(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readFitness(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readGenotypes(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
 	virtual Member::Handle      removeMember(const std::string& inName);
-	virtual void                write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeFitness(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeGenotypes(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeMembers(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeFitness(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeGenotypes(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Get the fitness value of the individual.
@@ -165,7 +165,7 @@ protected:
 
 public:
 
-	virtual void read(PACC::XML::ConstIterator inIter);   // Undefined!
+	virtual void read(Beagle::XML::ConstIterator inIter);   // Undefined!
 
 };
 

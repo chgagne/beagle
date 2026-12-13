@@ -63,7 +63,7 @@
 #include <functional>
 #include <string>
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -116,8 +116,8 @@ public:
 
 	virtual bool isEqual(const Object& inRightObj) const;
 	virtual bool isLess(const Object& inRightObj) const;
-	virtual void read(PACC::XML::ConstIterator inIter);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent) const;
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const;
 
 	/*!
 	 *  \brief Cast the actual wrapper type into the wrapped type.
@@ -214,12 +214,12 @@ bool Beagle::WrapperT<T>::isLess(const Beagle::Object& inRightObj) const
  *  \throw Beagle::IOException If a problem occured during the operation (usually bad format).
  */
 template <class T>
-void Beagle::WrapperT<T>::read(PACC::XML::ConstIterator inIter)
+void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
 	if(!inIter) mWrappedValue = T();
 	else {
-		if(inIter->getType() != PACC::XML::eString)
+		if(inIter->getType() != Beagle::XML::eString)
 			throw Beagle_IOExceptionNodeM(*inIter, "value of wrapper not found");
 		if(inIter->getValue().empty()) mWrappedValue = T();
 		else {
@@ -237,7 +237,7 @@ void Beagle::WrapperT<T>::read(PACC::XML::ConstIterator inIter)
  *  \param inIndent Whether output should be indented.
  */
 template <class T>
-void Beagle::WrapperT<T>::write(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void Beagle::WrapperT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;

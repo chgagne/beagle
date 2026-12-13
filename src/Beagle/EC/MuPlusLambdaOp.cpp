@@ -177,10 +177,10 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read MuPlusLamdaOp operator.
  *  \param ioSystem Evolutionary system.
  */
-void MuPlusLambdaOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void MuPlusLambdaOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -198,7 +198,7 @@ void MuPlusLambdaOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioS
  *  \param ioStreamer XML streamer to write MuPlusLamdaOp operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void MuPlusLambdaOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void MuPlusLambdaOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);

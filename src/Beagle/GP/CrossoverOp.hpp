@@ -83,8 +83,8 @@ public:
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 	void mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,

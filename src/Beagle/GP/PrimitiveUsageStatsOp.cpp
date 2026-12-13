@@ -51,7 +51,7 @@ public:
 	explicit PrimitUsageCount(unsigned int inDemeID=0, unsigned int inGeneration=0);
 	virtual ~PrimitUsageCount()
 	{ }
-	void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 	unsigned int mDemeID;
 	unsigned int mGeneration;
 };
@@ -72,7 +72,7 @@ PrimitUsageCount::PrimitUsageCount(unsigned int inDemeID,
  *  \param ioStreamer XML streamer to write usage count to.
  *  \param inIndent Whether XML output should be indented.
  */
-void PrimitUsageCount::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void PrimitUsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("PrimitiveUsageStats", inIndent);

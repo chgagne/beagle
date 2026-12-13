@@ -215,7 +215,7 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
 	std::ostream* lOS = new std::ofstream(inFilename.c_str());
 #endif
 	try {
-		PACC::XML::Streamer lStreamer(*lOS);
+		Beagle::XML::Streamer lStreamer(*lOS);
 		lStreamer.insertHeader();
 		lStreamer.openTag("Beagle");
 		lStreamer.insertAttribute("version", BEAGLE_VERSION);

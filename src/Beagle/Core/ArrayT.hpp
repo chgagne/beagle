@@ -41,7 +41,7 @@
 
 #include <vector>
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -95,8 +95,8 @@ public:
 
 	virtual bool isEqual(const Object& inRightObj) const;
 	virtual bool isLess(const Object& inRightObj) const;
-	virtual void read(PACC::XML::ConstIterator inIter);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 
@@ -166,10 +166,10 @@ bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
  *  \throw Beagle::IOException If a problem occured during the operation (usually bad format).
  */
 template <class T>
-void Beagle::ArrayT<T>::read(PACC::XML::ConstIterator inIter)
+void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if(inIter->getType()!=PACC::XML::eString)
+	if(inIter->getType()!=Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*inIter,"expected string to read array!");
 	std::vector<T>::clear();
 	std::istringstream lISS(inIter->getValue());
@@ -191,7 +191,7 @@ void Beagle::ArrayT<T>::read(PACC::XML::ConstIterator inIter)
  *  \param inIndent Whether output should be indented.
  */
 template <class T>
-void Beagle::ArrayT<T>::write(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void Beagle::ArrayT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;

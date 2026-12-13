@@ -90,8 +90,8 @@ public:
 	virtual void         registerParams(Beagle::System& ioSystem);
 	virtual void         operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual unsigned int readSeeds(std::string inFileName, Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void         readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void         writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void         readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void         writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 

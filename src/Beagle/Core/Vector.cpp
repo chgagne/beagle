@@ -129,10 +129,10 @@ Vector& Vector::operator=(const Beagle::Matrix& inMatrix)
  *  \brief Read vector from a XML subtree.
  *  \param inIter XML iterator to read the vector from.
  */
-void Vector::read(PACC::XML::ConstIterator inIter)
+void Vector::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if(inIter->getType()!=PACC::XML::eString)
+	if(inIter->getType()!=Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*inIter,"expected string to read vector!");
 	clear();
 	std::istringstream lISS(inIter->getValue());
@@ -167,7 +167,7 @@ std::string Vector::serialize(bool inIndent, unsigned int inIndentWidth) const
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether output should be indented.
  */
-void Vector::write(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void Vector::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertStringContent(PACC::Matrix::serialize());

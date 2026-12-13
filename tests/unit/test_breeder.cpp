@@ -17,8 +17,8 @@ namespace {
 Beagle::ReplacementStrategyOp::Handle readStrategy(Beagle::System& ioSystem, const std::string& inXML)
 {
 	std::istringstream lStream(inXML);
-	PACC::XML::Document lDocument(lStream);
-	PACC::XML::ConstIterator lPos = lDocument.getFirstDataTag();
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::XML::ConstIterator lPos = lDocument.getFirstDataTag();
 	REQUIRE(lPos);
 	const std::string lName = lPos->getValue();
 	Beagle::ReplacementStrategyOp::Handle lOp =
@@ -98,7 +98,7 @@ TEST_CASE("Operators read under a legacy name take the current name")
 	std::istringstream lStream(
 	    "<Evolver><BootStrapSet><GA-InitBitStrOp/></BootStrapSet>"
 	    "<MainLoopSet><GA-MutationFlipBitStrOp/></MainLoopSet></Evolver>");
-	PACC::XML::Document lDocument(lStream);
+	Beagle::XML::Document lDocument(lStream);
 	lEvolver->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
 	REQUIRE(lEvolver->getBootStrapSet().size() == 1);
 	CHECK(lEvolver->getBootStrapSet()[0]->getName() == "BitStr-InitUniformOp");

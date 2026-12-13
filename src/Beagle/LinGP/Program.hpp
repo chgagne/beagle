@@ -78,8 +78,8 @@ public:
 	virtual const std::string&  getType() const;
 	void                        interpret(LinGP::Context& ioContext);
 	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext);
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

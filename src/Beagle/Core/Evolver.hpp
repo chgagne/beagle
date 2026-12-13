@@ -88,12 +88,12 @@ public:
 	virtual void  initialize(System::Handle ioSystem, int inArgc, char** inArgv);
 	virtual void  initialize(System::Handle ioSystem, const std::string& inConfigFilename);
 	virtual void  initOperators(System& ioSystem);
-	virtual void  read(PACC::XML::ConstIterator inIter);
+	virtual void  read(Beagle::XML::ConstIterator inIter);
 	virtual void  readFromFile(const std::string& inFileName, System& ioSystem);
-	virtual void  readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void  readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void  registerParams(System& ioSystem);
 	virtual void  registerOperatorParams(System& ioSystem);
-	virtual void  write(PACC::XML::Streamer& outStreamer, bool inIndent=true) const;
+	virtual void  write(Beagle::XML::Streamer& outStreamer, bool inIndent=true) const;
 
 	//! Return a const reference to the bootstrap operator set.
 	inline const Operator::Bag& getBootStrapSet(void) const {

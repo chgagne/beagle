@@ -38,7 +38,7 @@
 #ifndef Beagle_Core_Genotype_hpp
 #define Beagle_Core_Genotype_hpp
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -85,9 +85,9 @@ public:
 	virtual const std::string&  getName() const;
 	virtual unsigned int        getSize() const;
 	virtual void				swap(unsigned int inI, unsigned int inJ);
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

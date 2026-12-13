@@ -63,13 +63,13 @@ void LinGP::InstructionSuperSet::insert(LinGP::InstructionSet::Handle inInstruct
  *  \param inIter XML node used to read the super set from.
  *  \throw Beagle::IOException If size atribute not present.
  */
-void LinGP::InstructionSuperSet::read(PACC::XML::ConstIterator inIter)
+void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
 {
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "InstructionSuperSet"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "InstructionSuperSet"))
 		throw Beagle_IOExceptionNodeM((*inIter), "tag <InstructionSuperSet> expected!");
 	unsigned int lPSIndex = 0;
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="InstructionSet")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="InstructionSet")) {
 			mInstructionSets[lPSIndex++]->read(lChild);
 		}
 	}
@@ -81,7 +81,7 @@ void LinGP::InstructionSuperSet::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XMl streamer to write the super set into.
  *  \param inIndent Whether XML output should be indented.
  */
-void LinGP::InstructionSuperSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void LinGP::InstructionSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.openTag("InstructionSuperSet", inIndent);
 	for(unsigned int i=0; i<mInstructionSets.size(); i++) {

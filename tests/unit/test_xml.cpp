@@ -1,5 +1,5 @@
 // Characterization test: XML serialization of Beagle wrapper types and of a
-// FltVec::FloatVector genotype, through PACC::XML::Streamer, as of the 2017 code.
+// FltVec::FloatVector genotype, through Beagle::XML::Streamer, as of the 2017 code.
 // The expected string was recorded from the current code (2026-12-11).
 
 #include "doctest.h"
@@ -54,7 +54,7 @@ Values makeValues()
 	return lValues;
 }
 
-void writeTagged(PACC::XML::Streamer& ioStreamer, const char* inTag, const Beagle::Object& inObject)
+void writeTagged(Beagle::XML::Streamer& ioStreamer, const char* inTag, const Beagle::Object& inObject)
 {
 	ioStreamer.openTag(inTag);
 	inObject.write(ioStreamer, true);
@@ -64,7 +64,7 @@ void writeTagged(PACC::XML::Streamer& ioStreamer, const char* inTag, const Beagl
 std::string serialize(const Values& inValues)
 {
 	std::ostringstream lOSS;
-	PACC::XML::Streamer lStreamer(lOSS);
+	Beagle::XML::Streamer lStreamer(lOSS);
 	lStreamer.openTag("Values");
 	writeTagged(lStreamer, "Float", inValues.mFloat);
 	writeTagged(lStreamer, "Int", inValues.mInt);
@@ -85,13 +85,13 @@ TEST_CASE("Float, Int, Bool, String and a FltVec::FloatVector of 3 values serial
 TEST_CASE("Reading that XML back yields equal objects")
 {
 	std::istringstream lISS(kRecordedXML);
-	PACC::XML::Document lDocument(lISS);
-	PACC::XML::ConstIterator lRoot = lDocument.getFirstDataTag();
+	Beagle::XML::Document lDocument(lISS);
+	Beagle::XML::ConstIterator lRoot = lDocument.getFirstDataTag();
 	REQUIRE(lRoot);
 	REQUIRE(lRoot->getValue() == "Values");
 
 	Values lRead;
-	PACC::XML::ConstIterator lChild = lRoot->getFirstChild();
+	Beagle::XML::ConstIterator lChild = lRoot->getFirstChild();
 	REQUIRE(lChild);
 	CHECK(lChild->getValue() == "Float");
 	lRead.mFloat.read(lChild->getFirstChild());

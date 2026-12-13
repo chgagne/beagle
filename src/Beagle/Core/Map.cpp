@@ -105,14 +105,14 @@ bool Map::isLess(const Object& inRightObj) const
  *  \param inIter XML iterator to read the Map from.
  *  \throw Beagle::IOException If reading from the stream problems occured.
  */
-void Map::read(PACC::XML::ConstIterator inIter)
+void Map::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Map"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Map"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Map> expected!");
 
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Entry")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Entry")) {
 			const std::string& lKey = lChild->getAttribute("key");
 			if(lKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "no key attribute for actual entry!");
@@ -121,7 +121,7 @@ void Map::read(PACC::XML::ConstIterator inIter)
 				lOSS << "entry '" << lKey << "' doesn't exist in current map!" << std::flush;
 				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 			}
-			PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 			(*this)[lKey]->read(lChild2);
 		}
 	}
@@ -134,7 +134,7 @@ void Map::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XML streamer to read the Map to.
  *  \param inIndent Whether XML output should be indented.
  */
-void Map::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Map::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Map", inIndent);
