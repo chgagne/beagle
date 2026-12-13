@@ -37,7 +37,6 @@
 #ifndef Beagle_Core_QuasiRandom_hpp
 #define Beagle_Core_QuasiRandom_hpp
 
-#include "PACC/Util.hpp"
 #include "PACC/Math.hpp"
 
 #include "Beagle/config.hpp"

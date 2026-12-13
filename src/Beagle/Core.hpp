@@ -63,7 +63,6 @@
 
 // PACC classes
 #include "PACC/Math.hpp"
-#include "PACC/Util.hpp"
 #include "PACC/XML.hpp"
 
 // Configuration and macros
@@ -130,6 +129,7 @@
 #include "Beagle/Core/System.hpp"
 #include "Beagle/Core/QuasiRandom.hpp"
 #include "Beagle/Core/Randomizer.hpp"
+#include "Beagle/Core/Timer.hpp"
 #include "Beagle/Core/Register.hpp"
 #include "Beagle/Core/Logger.hpp"
 #include "Beagle/Core/LoggerXML.hpp"

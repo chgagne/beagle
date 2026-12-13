@@ -36,6 +36,7 @@
  */
 
 #include "Beagle/Core.hpp"
+#include "Beagle/Core/CommandLineTokenizer.hpp"
 
 #include <set>
 #include <cstring>
@@ -445,9 +446,7 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 		if(memcmp(inArgv[i], "-OB", 3) == 0) {
 			// process every -OB argument
 			std::string lParsedString(inArgv[i]+3);
-			std::istringstream lStream(lParsedString);
-			PACC::Tokenizer lTokenizer(lStream);
-			lTokenizer.setDelimiters("", "=,");
+			detail::CommandLineTokenizer lTokenizer(lParsedString);
 			std::string lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
 				// process every option

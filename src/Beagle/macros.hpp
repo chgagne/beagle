@@ -49,6 +49,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cmath>
+#include <chrono>   // before the "explicit" macro below: GCC 16 <chrono> uses explicit(bool)
 
 #include <string>
 #include <vector>

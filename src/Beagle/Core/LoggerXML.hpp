@@ -41,7 +41,6 @@
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Logger.hpp"
-#include "PACC/Threading.hpp"
 
 
 namespace Beagle

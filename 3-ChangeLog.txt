@@ -506,6 +506,17 @@ Open BEAGLE Change Log
     QuasiRandom() (dimensionality 0), or QuasiRandom(dimensionality,
     randomizer) or reset(dimensionality, randomizer) with a
     Beagle::Randomizer, for example ioSystem.getRandomizer().
+  * GP::Context::getExecutionTimer() returns a Beagle::Timer (new header
+    Beagle/Core/Timer.hpp, included by Beagle/Core.hpp) instead of a
+    PACC::Timer. getValue(), reset() and getCountPeriod() keep their
+    names; getCount() does not exist. Code that stored the result in a
+    PACC::Timer must use Beagle::Timer.
+  * Beagle/Core.hpp, Beagle/Core/Logger.hpp, Beagle/Core/LoggerXML.hpp,
+    Beagle/Core/History.hpp, Beagle/Core/QuasiRandom.hpp and
+    Beagle/GP/Context.hpp no longer include PACC/Util.hpp,
+    PACC/Util/Date.hpp or PACC/Threading.hpp. Code that relied on them
+    to reach PACC::Timer, PACC::Date, PACC::Tokenizer or the other PACC
+    utility classes must include the PACC header itself.
   * C++ programs written for 4.0.0-alpha2 need porting: the 2015
     refactoring moved the classes into one namespace per module. A short
     name <Module>-<Class> in the factory name table above is the class
@@ -627,6 +638,18 @@ Open BEAGLE Change Log
   standard deviations scales the whole vector by every deviation, and the
   counter-overflow reset in generateSequence clears the outer counters
   vector (unreachable in practice). Seeded outputs are unchanged.
+
+- Timer, Date and Tokenizer from the standard library
+  Beagle::Timer (Beagle/Core/Timer.hpp) replaces PACC::Timer for the GP
+  execution time limit; it uses std::chrono::steady_clock, so it measures
+  wall-clock time instead of reading the CPU's hardware counter. The
+  logger prints "Current date and time" and the time attribute of the XML
+  logger with std::strftime on the local time, with the same formats as
+  before. The -OB command-line parser splits its argument with a small
+  internal tokenizer that behaves as PACC::Tokenizer did with '=' and ','
+  as delimiters. A String value with spaces still reaches the register cut
+  at its first space, as before (String's own reading). Seeded outputs
+  are unchanged.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

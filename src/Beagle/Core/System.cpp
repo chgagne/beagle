@@ -39,6 +39,7 @@
 #include <cstring>
 
 #include "Beagle/Core.hpp"
+#include "Beagle/Core/CommandLineTokenizer.hpp"
 
 #ifdef BEAGLE_HAVE_LIBZ
 #include "gzstream.h"
@@ -422,9 +423,7 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 		if(memcmp(inArgv[i], "-OB", 3) == 0) {
 			// process every -OB argument
 			std::string lParsedString(inArgv[i]+3);
-			std::istringstream lStream(lParsedString);
-			PACC::Tokenizer lTokenizer(lStream);
-			lTokenizer.setDelimiters("", "=,");
+			detail::CommandLineTokenizer lTokenizer(lParsedString);
 			std::string lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
 				// process every option; a legacy key sets its current keys

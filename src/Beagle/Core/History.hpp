@@ -93,8 +93,6 @@
 #ifndef Beagle_Core_History_hpp
 #define Beagle_Core_History_hpp
 
-#include "PACC/Util.hpp"
-
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"

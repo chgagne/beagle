@@ -51,8 +51,6 @@
 #include "Beagle/Core/String.hpp"
 #include "Beagle/Core/Bool.hpp"
 
-#include "PACC/Util/Date.hpp"
-
 
 /*!
  *  \def Beagle_LogM

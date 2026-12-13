@@ -37,11 +37,38 @@
 
 #include "Beagle/Core.hpp"
 
+#include <cstddef>
+#include <ctime>
+#include <string>
+
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
 #endif //BEAGLE_HAVE_OPENMP
 
 using namespace Beagle;
+
+namespace
+{
+
+// Formats the current local time with strftime, as PACC::Date().get() did.
+std::string currentTimeString(const char* inFormat)
+{
+	const std::time_t lNow = std::time(nullptr);
+	std::tm lTime;
+	localtime_r(&lNow, &lTime);
+	std::string lBuffer(128, '\0');
+	while(true) {
+		const std::size_t lSize = std::strftime(&lBuffer[0], lBuffer.size(), inFormat, &lTime);
+		if(lSize > 0) {
+			lBuffer.resize(lSize);
+			return lBuffer;
+		}
+		if(lBuffer.size() >= 4096) return std::string();
+		lBuffer.resize(lBuffer.size()*2);
+	}
+}
+
+}
 
 /*!
  *  \brief Construct a new LoggerXML.
@@ -153,7 +180,7 @@ void LoggerXML::logMessage(const std::string& inMessage,
 			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
 			if(mShowFile->getWrappedValue())  mStreamerConsole.insertAttribute("file",  inFile);
 			if(mShowFunction->getWrappedValue()) mStreamerConsole.insertAttribute("function", inFunction);
-			if(mShowTime->getWrappedValue())  mStreamerConsole.insertAttribute("time", PACC::Date().get("%X"));
+			if(mShowTime->getWrappedValue())  mStreamerConsole.insertAttribute("time", currentTimeString("%X"));
 			mStreamerConsole.insertStringContent(inMessage, false);
 			mStreamerConsole.closeTag();
 		}
@@ -167,7 +194,7 @@ void LoggerXML::logMessage(const std::string& inMessage,
 			if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
 			if(mShowFile->getWrappedValue())  mStreamerFile.insertAttribute("file",  inFile);
 			if(mShowFunction->getWrappedValue()) mStreamerFile.insertAttribute("function", inFunction);
-			if(mShowTime->getWrappedValue())  mStreamerFile.insertAttribute("time", PACC::Date().get("%X"));
+			if(mShowTime->getWrappedValue())  mStreamerFile.insertAttribute("time", currentTimeString("%X"));
 			mStreamerFile.insertStringContent(inMessage, false);
 			mStreamerFile.closeTag();
 		}
@@ -203,7 +230,7 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 			if(mShowLevel->getWrappedValue()) mStreamerConsole.insertAttribute("level", uint2str(inLevel));
 			if(mShowFile->getWrappedValue())  mStreamerConsole.insertAttribute("file",  inFile);
 			if(mShowFunction->getWrappedValue()) mStreamerConsole.insertAttribute("function", inFunction);
-			if(mShowTime->getWrappedValue())  mStreamerConsole.insertAttribute("time", PACC::Date().get("%X"));
+			if(mShowTime->getWrappedValue())  mStreamerConsole.insertAttribute("time", currentTimeString("%X"));
 			inObject.write(mStreamerConsole, true);
 			mStreamerConsole.closeTag();
 		}
@@ -217,7 +244,7 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 			if(mShowLevel->getWrappedValue()) mStreamerFile.insertAttribute("level", uint2str(inLevel));
 			if(mShowFile->getWrappedValue())  mStreamerFile.insertAttribute("file",  inFile);
 			if(mShowFunction->getWrappedValue()) mStreamerFile.insertAttribute("function", inFunction);
-			if(mShowTime->getWrappedValue())  mStreamerFile.insertAttribute("time", PACC::Date().get("%X"));
+			if(mShowTime->getWrappedValue())  mStreamerFile.insertAttribute("time", currentTimeString("%X"));
 			inObject.write(mStreamerFile, true);
 			mStreamerFile.closeTag();
 		}
