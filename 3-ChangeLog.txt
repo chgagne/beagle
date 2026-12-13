@@ -591,6 +591,78 @@ Open BEAGLE Change Log
     opening tags at once), so a Streamer destroyed with open elements
     discards what was not yet printed: call closeAll(). Unconverted content (insertStringContent(s, false))
     that is not well-formed XML is written escaped, as text.
+  * Beagle::Matrix and Beagle::Vector wrap Eigen::MatrixXd and
+    Eigen::VectorXd (Eigen 5) and no longer derive from PACC::Matrix and
+    PACC::Vector. Call Eigen on eigen(); the PACC methods map as follows
+    (m, a, b a Beagle::Matrix, v, w a Beagle::Vector, s a scalar):
+
+      PACC                              Eigen
+      m(i,j), v[i]                      m.eigen()(i,j), v.eigen()[i]
+      getRows(), rows()                 m.eigen().rows()
+      getCols(), cols()                 m.eigen().cols()
+      v.size()                          v.eigen().size()
+      m.resize(r,c) (keeps values,      m.eigen().conservativeResizeLike(
+        new ones 0)                       Eigen::MatrixXd::Zero(r,c))
+      v.resize(n) (same)                v.eigen().conservativeResizeLike(
+                                          Eigen::VectorXd::Zero(n))
+      setIdentity(n)                    m.eigen().setIdentity(n,n)
+      transpose(), transpose(out)       m.eigen().transpose()
+      a*b, multiply(out,b)              a.eigen() * b.eigen()
+      a+b, a-b, add, subtract           a.eigen() + b.eigen(), ... - ...
+      m*s, m+s, m-s                     m.eigen() * s,
+                                        (m.eigen().array() + s).matrix(), ...
+      v*w (inner product)               v.eigen().dot(w.eigen())
+      invert()                          m.eigen().inverse()
+      computeDeterminant()              m.eigen().determinant()
+      computeEigens(values, vectors)    Eigen::SelfAdjointEigenSolver<
+                                          Eigen::MatrixXd> e(m.eigen());
+                                        e.eigenvalues().reverse(),
+                                        e.eigenvectors().rowwise().reverse()
+      extractColumn(out,j)              m.eigen().col(j)
+      extractRow(out,i)                 m.eigen().row(i)
+      extractColumns(out,j1,j2)         m.eigen().middleCols(j1, j2-j1+1)
+      extractRows(out,i1,i2)            m.eigen().middleRows(i1, i2-i1+1)
+      extract(out,i1,i2,j1,j2)          m.eigen().block(i1, j1, i2-i1+1, j2-j1+1)
+      concatenateColumns(out,b)         Eigen::MatrixXd out(r, c1+c2);
+                                        out << a.eigen(), b.eigen();
+      concatenateRows(out,b)            Eigen::MatrixXd out(r1+r2, c);
+                                        out << a.eigen(), b.eigen();
+      sumColumns, maxColumns,           m.eigen().colwise().sum(),
+        minColumns                        .maxCoeff(), .minCoeff()
+      sum2Columns, sumAbsColumns        m.eigen().colwise().squaredNorm(),
+                                          .lpNorm<1>()
+      sumRows, maxRows, ...             m.eigen().rowwise().sum(), ...
+      computeL1Norm(), computeL2Norm(), v.eigen().lpNorm<1>(), .norm(),
+        computeL2Norm2()                  .squaredNorm()
+      computeLinfNorm() (the largest    v.eigen().maxCoeff()
+        value, not the largest
+        absolute value)
+      getMax(), getMin()                v.eigen().maxCoeff(), .minCoeff()
+      getArgMax(), getArgMin()          v.eigen().maxCoeff(&index), ...
+      Matrix(Vector), Vector(Matrix)    Beagle::Matrix(v.eigen()),
+                                        Beagle::Vector(m.eigen().col(0))
+      setPrecision,                     removed: written with 15 digits,
+        setOutputPrecision                PACC's default
+      getName(), setName()              kept on Beagle::Matrix
+
+    computeEigens returned the eigenvalues in decreasing order; Eigen's
+    SelfAdjointEigenSolver returns them in increasing order (hence reverse()
+    above), and its eigenvectors may have other signs. Eigen's resize() does
+    not keep the values, and new elements of conservativeResize() are not
+    initialized. Beagle headers include <Eigen/Core> only: include
+    <Eigen/LU> for inverse() and determinant(), and <Eigen/Eigenvalues> for
+    the solver (or <Eigen/Dense> for all). Beagle::Matrix and
+    Beagle::Vector are constructed and assigned from Eigen matrices and
+    expressions.
+  * Beagle::QuasiRandom's vector and matrix arguments are Eigen types:
+    getGaussianVector(Eigen::VectorXd&, ...), getUniformVector(
+    Eigen::VectorXd&, ...), and computeSqRootCovar(Eigen::MatrixXd& out,
+    const Eigen::MatrixXd& covariance) (was a non-const PACC::Matrix&). Pass
+    v.eigen() for a Beagle::Vector.
+  * Beagle/Core.hpp no longer includes PACC/Math.hpp.
+  * CMA-ES runs no longer reproduce those of earlier versions with the same
+    seed (Eigen's eigen decomposition and products; see "CMA-ES on Eigen").
+    The results are equivalent. Other seeded runs are unchanged.
   * The bundled PACC::Matrix and PACC::Vector lost their XML members (read,
     write, and operator<< and operator>> on XML documents and streams). Use
     a Beagle::Matrix or Beagle::Vector: Beagle::Matrix::read() reads the same
@@ -751,8 +823,8 @@ Open BEAGLE Change Log
   sequences and the same state text. Its assertions (Debug builds only) now
   throw an AssertException instead of printing a message and exiting
   (PACC_AssertM became Beagle_AssertM). It is scrambled with a
-  Beagle::Randomizer. PACC::Vector and PACC::Matrix stay in its signatures
-  for now. Two PACC defects are kept as they were, documented in the code
+  Beagle::Randomizer. Its vectors and matrices became Eigen types later in
+  4.0 (see "Beagle::Matrix and Beagle::Vector on Eigen"). Two PACC defects are kept as they were, documented in the code
   and left as follow-ups: the getGaussianVector overload with a vector of
   standard deviations scales the whole vector by every deviation, and the
   counter-overflow reset in generateSequence clears the outer counters
@@ -839,10 +911,49 @@ Open BEAGLE Change Log
   from a milestone and the trees), and spambase declares "0" and "1".
   Files are written with the new names. Restarting spambase from a
   milestone crashed before this change and still does, in code that is not XML
-  (Beagle::Vector::read() keeps the old size of a vector it reads into, and
-  DataSetClassification::readWithSystem() fails on the two empty data rows
-  that readCSV makes of the two "\r" lines at the end of spambase.data);
-  this is left for a later step.
+  (Beagle::Vector::read() kept the old size of a vector it reads into, fixed
+  with the Eigen switch below, and DataSetClassification::readWithSystem()
+  fails on the two empty data rows that readCSV makes of the two "\r" lines
+  at the end of spambase.data); this is left for a later step.
+
+- Beagle::Matrix and Beagle::Vector on Eigen
+  Beagle::Matrix now holds an Eigen::MatrixXd and Beagle::Vector an
+  Eigen::VectorXd, reached with eigen(); they no longer derive from
+  PACC::Matrix and PACC::Vector, and PACC's methods are not kept (mapping in
+  the upgrade notes). Eigen is part of the public interface: programs that
+  use Open BEAGLE need Eigen 5. The XML format is unchanged (same markup,
+  15 significant digits), so milestones written by earlier versions load.
+  Matrix's 'rows' and 'cols' attributes are read with std::stoi: a value
+  that is not a number is an IOException naming the attribute (it was read
+  as 0). Beagle::Matrix::getName() returns the matrix name, or
+  Object::getName() when it has none. Beagle::Vector::read() into a
+  non-empty vector replaces its values; before, it kept the old size and
+  read cleared storage (undefined behaviour). New isEqual() on both.
+  Beagle/Core.hpp no longer includes PACC/Math.hpp. Beagle::QuasiRandom
+  takes Eigen::VectorXd and Eigen::MatrixXd; computeSqRootCovar takes the
+  covariance matrix by const reference and still returns the columns in
+  decreasing order of eigenvalue.
+
+- CMA-ES on Eigen
+  CMA-ES decomposes its covariance matrix with Eigen's
+  SelfAdjointEigenSolver and computes its products with Eigen, instead of
+  PACC's tql2 and loops. The eigenvalues are kept in decreasing order, as
+  PACC sorted them; the eigenvector signs may differ, which leaves the
+  distribution of the mutation B D z unchanged. CMA-ES runs therefore
+  follow different trajectories from earlier versions with the same seed,
+  with equivalent results: with seed 1, maxfctfloat-cmaes first gets within
+  0.005 of the optimum at generation 21 (clang) and 20 (GCC), against 19
+  with PACC; result_maxfctfloat passes with its 29-generation budget.
+  Seeded outputs of the maxfctfloat-cmaes, maxfctfloat-cmaes-qr and
+  maxfctfloat-cmaes-non-breeder configurations change; all other seeded
+  outputs are unchanged. If the decomposition fails (NaN or infinite values
+  in the covariance matrix), B and D keep their previous values and a
+  warning is logged; PACC went on with NaN values. New
+  CMA::CMAValues::initialize() (start state B = I, D = 1) and decompose(),
+  with unit tests for the identity start and repeated eigenvalues. The
+  legacy_maxfctfloat-cmaes test now checks that the milestone written by
+  earlier versions loads with the same values and runs 2 generations,
+  instead of comparing the continuation with a recorded one.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 
