@@ -43,6 +43,7 @@
 #include "Beagle/Core/XMLStreamer.hpp"
 #include "Beagle/Core/XMLNode.hpp"
 
+#include <cctype>
 #include <stdexcept>
 #include <vector>
 
@@ -282,16 +283,21 @@ void Streamer::insertComment(const std::string& inComment)
 
 
 /*!
- *  \brief Write the XML declaration <?xml version="1.0"?>, with \c inEncoding if not empty.
- *
- *  The output is UTF-8, which needs no encoding declaration.
+ *  \brief Write the XML declaration <?xml version="1.0"?> (the output is UTF-8).
+ *  \throw std::invalid_argument If \c inEncoding is neither empty nor UTF-8.
  */
 void Streamer::insertHeader(const std::string& inEncoding)
 {
+	std::string lEncoding;
+	for(std::string::size_type i = 0; i < inEncoding.size(); ++i) {
+		lEncoding += char(std::tolower((unsigned char)inEncoding[i]));
+	}
+	if(!lEncoding.empty() && (lEncoding != "utf-8") && (lEncoding != "utf8"))
+		throw std::invalid_argument(std::string("Streamer::insertHeader() the output is UTF-8; encoding '")+
+		                            inEncoding+"' cannot be declared");
 	pugi::xml_document lDocument;
 	pugi::xml_node lDeclaration = lDocument.append_child(pugi::node_declaration);
 	lDeclaration.append_attribute("version").set_value("1.0");
-	if(!inEncoding.empty()) lDeclaration.append_attribute("encoding").set_value(inEncoding.c_str());
 	StreamWriter lWriter(mStream);
 	lDeclaration.print(lWriter, "", pugi::format_raw, pugi::encoding_utf8);
 	mImpl->writeNewline();

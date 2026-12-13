@@ -130,7 +130,14 @@ public:
 	void insertCDATA(const std::string& inCDATA);
 	//! Insert comment \c inComment into the open element (or at the top level).
 	void insertComment(const std::string& inComment);
-	//! Write the XML declaration, with encoding \c inEncoding if not empty.
+	/*!
+	 *  \brief Write the XML declaration <?xml version="1.0"?>.
+	 *
+	 *  The output is always UTF-8, which needs no encoding declaration.
+	 *  \c inEncoding (kept for PACC compatibility) must be empty or name UTF-8;
+	 *  any other value throws std::invalid_argument, since declaring, say,
+	 *  ISO-8859-1 over UTF-8 bytes would make readers decode them twice.
+	 */
 	void insertHeader(const std::string& inEncoding="");
 	/*!
 	 *  \brief Insert \c inContent as content of the open element.

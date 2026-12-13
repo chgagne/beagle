@@ -296,6 +296,64 @@ TEST_CASE("Beagle::XML::Streamer formats numbers through the stream precision, a
 	CHECK(lDocument.getFirstDataTag()->getAttribute("d") == "0.123457");
 }
 
+TEST_CASE("Beagle::XML::Streamer declares UTF-8 only")
+{
+	std::ostringstream lOSS;
+	Beagle::XML::Streamer lStreamer(lOSS);
+	CHECK_THROWS_AS(lStreamer.insertHeader("ISO-8859-1"), std::invalid_argument);
+	CHECK(lOSS.str().empty());
+	lStreamer.insertHeader("UTF-8");
+	CHECK(lOSS.str() == "<?xml version=\"1.0\"?>\n");
+}
+
+TEST_CASE("Beagle::XML::Streamer and PACC's Streamer write the same tree for the same calls")
+{
+	// Indented elements, a one-line child holding nested elements, text between
+	// child elements, unconverted plain text, a comment and numeric attributes.
+	std::ostringstream lOSS, lPACCOSS;
+	Beagle::XML::Streamer lStreamer(lOSS);
+	PACC::XML::Streamer lPACCStreamer(lPACCOSS);
+	auto lWrite = [](auto& ioStreamer) {
+		ioStreamer.openTag("Population");
+		ioStreamer.insertAttribute("size", 2);
+		for(int i = 0; i < 2; ++i) {
+			ioStreamer.openTag("Individual");
+			ioStreamer.insertAttribute("size", 1);
+			ioStreamer.openTag("Genotype", false);
+			ioStreamer.insertAttribute("type", "GP-Tree");
+			ioStreamer.openTag("Add");
+			ioStreamer.openTag("X");
+			ioStreamer.closeTag();
+			ioStreamer.openTag("Mul");
+			ioStreamer.openTag("Y");
+			ioStreamer.closeTag();
+			ioStreamer.openTag("E");
+			ioStreamer.insertAttribute("value", 0.1234567890123);
+			ioStreamer.closeTag();
+			ioStreamer.closeTag();
+			ioStreamer.closeTag();
+			ioStreamer.closeTag();
+			ioStreamer.insertStringContent("text between children");
+			ioStreamer.openTag("Fitness", false);
+			ioStreamer.insertAttribute("type", "SimpleFitness");
+			ioStreamer.insertStringContent("0.5", false);
+			ioStreamer.closeTag();
+			ioStreamer.insertStringContent("plain unconverted text", false);
+			ioStreamer.insertComment("after fitness");
+			ioStreamer.closeTag();
+		}
+		ioStreamer.closeTag();
+	};
+	lWrite(lStreamer);
+	lWrite(lPACCStreamer);
+	std::istringstream lStream(lOSS.str()), lPACCStream(lPACCOSS.str());
+	Beagle::XML::Document lDocument(lStream);
+	PACC::XML::Document lPACCDocument(lPACCStream);
+	CHECK(compareSiblings(lPACCDocument.getFirstRoot(), lDocument.getFirstRoot(), "") == "");
+	REQUIRE(lDocument.getFirstDataTag());
+	CHECK(lDocument.getFirstDataTag()->getChildCount() == 2);
+}
+
 TEST_CASE("Beagle::XML::Streamer writes each element when it closes (Review Focus 2)")
 {
 	std::ostringstream lOSS;
@@ -473,6 +531,13 @@ TEST_CASE("Element names that are not XML names are escaped reversibly (decision
 		CHECK(Beagle::XML::decodeName(Beagle::XML::encodeName(lName)) == lName);
 	}
 	CHECK(Beagle::XML::decodeName("_x00E9_") == "\xC3\xA9");
+	// A literal _xHHHH followed by an escaped character must not form a sequence.
+	CHECK(Beagle::XML::encodeName("_x0030 ") == "_x005F_x0030_x0020_");
+	const char* const lTricky[] = {"_x0030 ", "_x0041+b", "_x0030", "a_x0041_", "_x0030_x0031_", "0_x0030 1"};
+	for(const char* lName : lTricky) {
+		CAPTURE(lName);
+		CHECK(Beagle::XML::decodeName(Beagle::XML::encodeName(lName)) == lName);
+	}
 
 	// Written by the Streamer: well-formed, and read back as the same names.
 	std::ostringstream lOSS;

@@ -41,9 +41,9 @@
 
 #ifndef BEAGLE_NDEBUG
 #define Beagle_XMLIteratorAssertM(COND, MESSAGE) \
-	if(!(COND)) throw std::logic_error(MESSAGE)
+	do { if(!(COND)) throw std::logic_error(MESSAGE); } while(0)
 #else
-#define Beagle_XMLIteratorAssertM(COND, MESSAGE)
+#define Beagle_XMLIteratorAssertM(COND, MESSAGE) do { } while(0)
 #endif
 
 
@@ -136,5 +136,7 @@ protected:
 } // namespace XML
 } // namespace Beagle
 
+// Used only in the inline members above.
+#undef Beagle_XMLIteratorAssertM
 
 #endif // Beagle_Core_XMLIterator_hpp

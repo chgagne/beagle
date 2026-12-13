@@ -160,8 +160,9 @@ bool isValidName(const std::string& inName);
  *
  *  Each character that is invalid at its position becomes _xHHHH_ (its code,
  *  four upper-case hexadecimal digits), as in .NET's XmlConvert.EncodeName: "0"
- *  becomes "_x0030_", "-2.5" becomes "_x002D_2.5". A literal _xHHHH_ sequence
- *  in the name has its '_' escaped ("_x005F_"), so that decodeName() is exact.
+ *  becomes "_x0030_", "-2.5" becomes "_x002D_2.5". A literal '_' followed by
+ *  'x' and four hexadecimal digits is escaped ("_x005F_"), so that decodeName()
+ *  is exact.
  *  Every other valid name is returned unchanged.
  */
 std::string encodeName(const std::string& inName);

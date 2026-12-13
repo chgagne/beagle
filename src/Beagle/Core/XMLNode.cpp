@@ -192,6 +192,16 @@ long escapeAt(const std::string& inName, std::string::size_type inPos)
 	return lCode;
 }
 
+// True if inName holds '_', 'x' and four hexadecimal digits at position inPos.
+bool startsHexSequence(const std::string& inName, std::string::size_type inPos)
+{
+	if((inPos + 6 > inName.size()) || (inName[inPos] != '_') || (inName[inPos+1] != 'x')) return false;
+	for(std::string::size_type i = inPos + 2; i < inPos + 6; ++i) {
+		if(hexValue(inName[i]) < 0) return false;
+	}
+	return true;
+}
+
 void appendUTF8(std::string& ioString, long inCode)
 {
 	if(inCode < 0x80) ioString += char(inCode);
@@ -231,7 +241,9 @@ std::string Beagle::XML::encodeName(const std::string& inName)
 	for(std::string::size_type i = 0; i < inName.size(); ++i) {
 		const unsigned char lChar = inName[i];
 		const bool lValid = (i == 0) ? isNameStartChar(lChar) : isNameChar(lChar);
-		if(lValid && !((lChar == '_') && (escapeAt(inName, i) >= 0))) lResult += char(lChar);
+		// A literal '_' followed by 'x' and four hexadecimal digits is always
+		// escaped: whatever follows, the decoder could otherwise see a sequence.
+		if(lValid && !((lChar == '_') && startsHexSequence(inName, i))) lResult += char(lChar);
 		else {
 			char lBuffer[8];
 			std::snprintf(lBuffer, sizeof(lBuffer), "_x%04X_", (unsigned int)lChar);
