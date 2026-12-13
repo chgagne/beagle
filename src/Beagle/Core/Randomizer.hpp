@@ -75,7 +75,9 @@ class System;
  *
  *  The generator is the 32-bit Mersenne Twister, std::mt19937. Up to Open BEAGLE
  *  4.0.0-alpha2 it was PACC::Randomizer, built on the MTRand class of Richard J. Wagner
- *  (PACC 1.4.1, third_party/pacc/PACC/Util/MTRand.hpp). The conversions from 32-bit
+ *  (PACC 1.4.1, third_party/pacc/PACC/Util/MTRand.hpp). That file is removed in 4.0;
+ *  the line numbers cited in the comments of this class refer to it, as found in PACC
+ *  1.4.1 and in the Open BEAGLE devel history up to commit 093f7d9. The conversions from 32-bit
  *  words to integers, floats and Gaussian numbers are ported from MTRand verbatim, so
  *  that a seed gives the same sequence of every method as before, and the state text
  *  (getState(), setState(), saved in milestones) keeps MTRand's format.

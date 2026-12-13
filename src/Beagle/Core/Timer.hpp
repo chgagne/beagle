@@ -36,7 +36,10 @@ namespace Beagle
  *  \brief Stopwatch that is always running, built on std::chrono::steady_clock.
  *  \ingroup Core
  *
- *  Replaces PACC::Timer (which read a hardware counter) with the same method names.
+ *  Replaces PACC::Timer with the same method names, except that getCount() and the
+ *  Timer(bool inHardware) constructor are removed. The clock is monotonic (PACC::Timer
+ *  read gettimeofday, which jumps when the system clock is adjusted), and
+ *  getCountPeriod() returns the clock period, typically 1e-9 s instead of 1e-6 s.
  *  The value is in seconds since construction or the last reset().
  */
 class Timer

@@ -7,7 +7,7 @@
   The embedded `.hg/` directory and `.DS_Store` files were not copied.
 - Status: temporary internal static library (`Beagle::pacc`); removed piece by piece in later phases.
 - Deleted in 4.0 (Phase 4): Threading, Socket, SVG, `Util/{Randomizer,MTRand,RandomPermutation,Date,Timer,SignalHandler}`
-  and `Math/QRandSequencer`. Beagle now has its own Randomizer, QuasiRandom, Timer and Date replacements, and uses the
+  and `Math/QRandSequencer`. Beagle now has its own Randomizer, QuasiRandom and Timer, uses strftime in the loggers in place of Date, and uses the
   standard library for threads. The old Socket code stays in git history; Island (Phase 8) decides its networking later.
 - Remaining, and why:
   - `XML/`: used by Beagle::Core for configuration and result files until Phase 5 (pugixml).

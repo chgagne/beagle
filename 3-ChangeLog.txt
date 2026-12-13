@@ -521,14 +521,17 @@ Open BEAGLE Change Log
   * GP::Context::getExecutionTimer() returns a Beagle::Timer (new header
     Beagle/Core/Timer.hpp, included by Beagle/Core.hpp) instead of a
     PACC::Timer. getValue(), reset() and getCountPeriod() keep their
-    names; getCount() does not exist. Code that stored the result in a
-    PACC::Timer must use Beagle::Timer.
+    names; getCount() and the Timer(bool inHardware) constructor are
+    removed. Code that stored the result in a PACC::Timer must use
+    Beagle::Timer.
   * Beagle/Core.hpp, Beagle/Core/Logger.hpp, Beagle/Core/LoggerXML.hpp,
     Beagle/Core/History.hpp, Beagle/Core/QuasiRandom.hpp and
     Beagle/GP/Context.hpp no longer include PACC/Util.hpp,
     PACC/Util/Date.hpp or PACC/Threading.hpp. Code that relied on them
-    to reach PACC::Timer, PACC::Date, PACC::Tokenizer or the other PACC
-    utility classes must include the PACC header itself.
+    to reach PACC::Tokenizer, PACC::StringFunc or PACC::Assert must
+    include the PACC header itself. PACC::Timer and PACC::Date no longer
+    exist (see the GP::Context bullet above and "Timer, Date and
+    Tokenizer from the standard library" below).
   * The bundled PACC no longer contains Threading, Socket, SVG, Util/Randomizer,
     MTRand, RandomPermutation, Date, Timer, SignalHandler or
     Math/QRandSequencer; PACC/PACC.hpp, PACC/Util.hpp and PACC/Math.hpp no
@@ -539,7 +542,7 @@ Open BEAGLE Change Log
     never set and nothing used it). Beagle::Core links Threads::Threads
     itself. The unbuilt Coev, Island,
     HPC and Master headers, and src/DAGS, still include the deleted headers
-    and are Phase 7/8 work.
+    and will be ported in a later 4.0 step.
   * C++ programs written for 4.0.0-alpha2 need porting: the 2015
     refactoring moved the classes into one namespace per module. A short
     name <Module>-<Class> in the factory name table above is the class
@@ -636,7 +639,7 @@ Open BEAGLE Change Log
   The continuous integration has a new job, "ubuntu gcc OpenMP" (Debug,
   STATIC mode, 4 threads, warnings as errors).
 
-- Pointer assignment refers the new object first (phase 3 follow-up)
+- Pointer assignment refers the new object first (found while reviewing the OpenMP changes)
   Pointer::operator= (both overloads) unreferred the old object before
   referring the new one. If the new object was owned only by the old one,
   for example a handle assigned from a member of the object it points to,
@@ -644,13 +647,13 @@ Open BEAGLE Change Log
   referred. The new object is now referred first. Seeded outputs do not
   change.
 
-- A failing log write no longer terminates the program (phase 3 follow-up)
+- A failing log write no longer terminates the program (found while reviewing the OpenMP changes)
   The destructor of Logger::Entry, which writes the log line, is noexcept,
   so an exception from the logger (a failing sink, a full disk) ended the
   program with std::terminate. It now catches everything, writes one line
   about it on std::cerr and does not rethrow. Seeded outputs do not change.
 
-- GP::Tree::getRootType exceptions leave the critical section (phase 3 follow-up)
+- GP::Tree::getRootType exceptions leave the critical section (found while reviewing the OpenMP changes)
   getRootType reads the primitive super set in an OpenMP critical section
   that was unnamed and could throw (no GP-PrimitiveSuperSet component),
   which terminates the program under OpenMP. The section is now named
@@ -659,7 +662,7 @@ Open BEAGLE Change Log
   by BEAGLE_USE_OMP_R/NR, so the section applies in every OpenMP build,
   DYNAMIC included. Seeded outputs do not change.
 
-- PerThreadT slots are padded to a cache line (phase 3 follow-up)
+- PerThreadT slots are padded to a cache line (found while reviewing the OpenMP changes)
   The slots of a PerThreadT were contiguous, so the values of adjacent
   threads could share a cache line (false sharing). Each slot is now
   aligned and padded to 64 bytes. The public interface is unchanged
@@ -687,7 +690,9 @@ Open BEAGLE Change Log
 - QuasiRandom no longer derives from PACC::QRandSequencer
   Beagle::QuasiRandom now holds the scrambled Halton algorithm itself,
   ported from PACC::QRandSequencer with the same public methods, the same
-  sequences and the same state text. It is scrambled with a
+  sequences and the same state text. Its assertions (Debug builds only) now
+  throw an AssertException instead of printing a message and exiting
+  (PACC_AssertM became Beagle_AssertM). It is scrambled with a
   Beagle::Randomizer. PACC::Vector and PACC::Matrix stay in its signatures
   for now. Two PACC defects are kept as they were, documented in the code
   and left as follow-ups: the getGaussianVector overload with a vector of
@@ -697,8 +702,11 @@ Open BEAGLE Change Log
 
 - Timer, Date and Tokenizer from the standard library
   Beagle::Timer (Beagle/Core/Timer.hpp) replaces PACC::Timer for the GP
-  execution time limit; it uses std::chrono::steady_clock, so it measures
-  wall-clock time instead of reading the CPU's hardware counter. The
+  execution time limit; it uses std::chrono::steady_clock, a monotonic
+  clock, so it does not jump when the system clock is adjusted (PACC::Timer
+  read gettimeofday). getCountPeriod() returns the clock period, typically
+  1e-9 s instead of 1e-6 s. getCount() and the Timer(bool inHardware)
+  constructor are removed. The
   logger prints "Current date and time" and the time attribute of the XML
   logger with std::strftime on the local time, with the same formats as
   before. The -OB command-line parser splits its argument with a small
