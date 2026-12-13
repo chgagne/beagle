@@ -37,7 +37,7 @@ TEST_CASE("Randomizer: seed 1 gives the recorded first 5 doubles and 5 integers 
 	}
 }
 
-// Characterization test: the permutation PACC::randomShuffle produces (the
+// Characterization test: the permutation Beagle::randomShuffle produces (the
 // libstdc++ std::random_shuffle order), with the Randomizer passed the way
 // library code passes it (see Beagle/EC/CrossoverOp.cpp).
 TEST_CASE("randomShuffle: seed 1 gives the recorded permutation of 0..9")
@@ -46,7 +46,7 @@ TEST_CASE("randomShuffle: seed 1 gives the recorded permutation of 0..9")
 	std::vector<unsigned int> lValues;
 	for(unsigned int i=0; i<10; ++i) lValues.push_back(i);
 
-	PACC::randomShuffle(lValues.begin(), lValues.end(), lRandomizer);
+	Beagle::randomShuffle(lValues.begin(), lValues.end(), lRandomizer);
 
 	// Recorded from the current code (2026-12-11); the draws lRandomizer(k)
 	// for k = 2..10 are 1 0 0 1 3 5 7 0 0.
@@ -213,4 +213,15 @@ TEST_CASE("Randomizer: a component written before init() carries the first state
 	const std::string lXML = lOSS.str();
 	CHECK(lXML.find("<Randomizer seed=\"2629073562\">") != std::string::npos);
 	CHECK(lXML.find(lStates.at("seed1-draws0")) != std::string::npos);
+}
+
+TEST_CASE("Randomizer: setState() rejects a text without 624 words and a count of at most 624")
+{
+	// New in 4.0 (std::mt19937 port): PACC left the generator in an undefined state.
+	const std::map<std::string,std::string> lStates = readRecordedStates();
+	Beagle::Randomizer lRandomizer(1);
+	CHECK_THROWS_AS(lRandomizer.setState("1,2,3"), Beagle::RunTimeException);
+	std::string lTooLarge = lStates.at("seed1-draws0");
+	lTooLarge.replace(lTooLarge.size()-3, 3, "625");
+	CHECK_THROWS_AS(lRandomizer.setState(lTooLarge), Beagle::RunTimeException);
 }

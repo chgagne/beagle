@@ -188,8 +188,8 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 		}
 	}
 
-	PACC::randomShuffle(lMateVector.begin(), lMateVector.end(),
-	                    ioContext.getSystem().getRandomizer());
+	Beagle::randomShuffle(lMateVector.begin(), lMateVector.end(),
+	                      ioContext.getSystem().getRandomizer());
 	if((lMateVector.size() % 2) != 0) lMateVector.pop_back();
 
 	int j = 0;

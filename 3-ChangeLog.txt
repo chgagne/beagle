@@ -496,6 +496,11 @@ Open BEAGLE Change Log
     "Register keys made consistent" above), for example
     ga.init.vectorsize, now fltvec.init.vectorsize or
     intvec.init.vectorsize, and the ga.cmaes.* keys, now cma.*.
+  * Beagle::Randomizer no longer derives from PACC::Randomizer: code that
+    passes it where a PACC::Randomizer is expected, or calls
+    PACC::randomShuffle with it, must use Beagle::randomShuffle or the
+    Beagle::Randomizer methods, which keep the same names, sequences and
+    state format. seed(unsigned long) is now public.
   * C++ programs written for 4.0.0-alpha2 need porting: the 2015
     refactoring moved the classes into one namespace per module. A short
     name <Module>-<Class> in the factory name table above is the class
@@ -591,6 +596,24 @@ Open BEAGLE Change Log
   expects it in STATIC builds only. The library is unchanged.
   The continuous integration has a new job, "ubuntu gcc OpenMP" (Debug,
   STATIC mode, 4 threads, warnings as errors).
+
+- Randomizer based on std::mt19937
+  Beagle::Randomizer no longer derives from PACC::Randomizer. It holds a
+  std::mt19937 engine and keeps MTRand's conversions (getInteger with a
+  bound, getFloat, getFloat53, getGaussian, operator()), ported verbatim,
+  so a seed gives the same sequences as before, seeds above 2^32 included
+  (only their low 32 bits are used, as before). getState and setState keep
+  the PACC text format (MTRand's current block of 624 words and the count
+  of words not yet drawn), so milestones written by earlier versions still
+  restore the randomizer. setState now throws a RunTimeException on a text
+  that does not hold 624 words and a count of at most 624; before, such a
+  text left the generator in an undefined state. New function template
+  Beagle::randomShuffle (Beagle/Core/Randomizer.hpp) replaces
+  PACC::randomShuffle in the library and the spambase example, with the
+  same draws. QuasiRandom gains reset(unsigned int, Beagle::Randomizer&),
+  a temporary bridge that scrambles with a PACC::Randomizer set to the
+  Beagle randomizer's state and copies the state back, so quasi-random
+  runs are unchanged. Seeded outputs are unchanged.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

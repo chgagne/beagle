@@ -37,22 +37,199 @@
 
 #include "Beagle/Core.hpp"
 
+#include <climits>
 #include <cmath>
+#include <sstream>
 
 using namespace std;
 using namespace Beagle;
 
 
+namespace
+{
+
+// MTRand's tempering of a word (MTRand.hpp lines 207-212); std::mt19937 applies the
+// same, with the same constants.
+std::uint32_t temper(std::uint32_t inWord)
+{
+	std::uint32_t s1 = inWord;
+	s1 ^= (s1 >> 11);
+	s1 ^= (s1 <<  7) & 0x9d2c5680UL;
+	s1 ^= (s1 << 15) & 0xefc60000UL;
+	return ( s1 ^ (s1 >> 18) );
+}
+
+// Inverse of x ^= (x >> inShift): each pass recovers inShift more top bits.
+std::uint32_t undoShiftRightXor(std::uint32_t inValue, unsigned int inShift)
+{
+	std::uint32_t lResult = inValue;
+	for(unsigned int lBits = inShift; lBits < 32; lBits += inShift) lResult = inValue ^ (lResult >> inShift);
+	return lResult;
+}
+
+// Inverse of x ^= (x << inShift) & inMask: each pass recovers inShift more low bits.
+std::uint32_t undoShiftLeftXor(std::uint32_t inValue, unsigned int inShift, std::uint32_t inMask)
+{
+	std::uint32_t lResult = inValue;
+	for(unsigned int lBits = inShift; lBits < 32; lBits += inShift) lResult = inValue ^ ((lResult << inShift) & inMask);
+	return lResult;
+}
+
+// Inverse of temper(): the untempered word, as MTRand keeps it in its state.
+std::uint32_t untemper(std::uint32_t inOutput)
+{
+	std::uint32_t lWord = undoShiftRightXor(inOutput, 18);
+	lWord = undoShiftLeftXor(lWord, 15, 0xefc60000UL);
+	lWord = undoShiftLeftXor(lWord, 7, 0x9d2c5680UL);
+	return undoShiftRightXor(lWord, 11);
+}
+
+// Seed sequence that hands std::mt19937 a given block of 624 words. The standard
+// defines mersenne_twister_engine::seed(q) as taking the words q generates as its
+// state X(-624)..X(-1), the last 624 words generated, so that its next outputs are
+// the following block, as MTRand's reload() computes it from its state array. (The
+// standard replaces X(-624) by 2^31 only when every other word is zero and the top
+// bit of X(-624) is zero, an all-zero state that no seeded generator reaches.)
+class BlockSeedSequence
+{
+public:
+	typedef std::uint32_t result_type;
+	explicit BlockSeedSequence(const std::uint32_t* inWords) : mWords(inWords) { }
+	template <class OutputIt>
+	void generate(OutputIt inBegin, OutputIt inEnd) const {
+		for(std::size_t i=0; inBegin != inEnd; ++inBegin, ++i) *inBegin = mWords[i % std::mt19937::state_size];
+	}
+	std::size_t size() const {
+		return std::mt19937::state_size;
+	}
+	template <class OutputIt>
+	void param(OutputIt inDest) const {
+		std::copy(mWords, mWords + std::mt19937::state_size, inDest);
+	}
+private:
+	const std::uint32_t* mWords;
+};
+
+}
+
+
 /*!
  *  \brief Construct a randomizer.
  *  \param inSeed Random number generator seed, can be overwritten by the registered seed.
+ *
+ *  As in the 2017 code, the seed member starts as the first word of MTRand's state after
+ *  seeding (not \c inSeed); init() replaces it with the registered or a random seed.
  */
 Randomizer::Randomizer(unsigned long inSeed) :
 	Component("Randomizer"),
-	PACC::Randomizer(inSeed),
+	mLeft(0),
 	mRegisteredSeed(NULL),
-	mSeed(*state)
-{ }
+	mSeed(0)
+{
+	seed(inSeed);
+	mSeed = untemper(mBlock[0]);
+}
+
+
+/*!
+ *  \brief Seed the generator, as MTRand::seed(uint32) (MTRand.hpp lines 235-240).
+ *  \param inSeed Seed; only its low 32 bits are used, as in MTRand::initialize().
+ *
+ *  MTRand runs the standard MT19937 initialization, then reloads: its state holds the
+ *  first output block. std::mt19937 runs the same initialization; reload() then draws
+ *  the first output block.
+ */
+void Randomizer::seed(unsigned long inSeed)
+{
+	mEngine.seed(static_cast<std::mt19937::result_type>(inSeed & 0xffffffffUL));
+	reload();
+}
+
+
+/*!
+ *  \brief Draw MTRand's next block of 624 words (MTRand::reload(), MTRand.hpp lines 321-334).
+ */
+void Randomizer::reload()
+{
+	for(unsigned int i=0; i<N; ++i) mBlock[i] = static_cast<std::uint32_t>(mEngine());
+	mLeft = N;
+}
+
+
+/*!
+ *  \brief Return the state of the generator, in the text format of PACC::Randomizer.
+ *
+ *  The 624 untempered words of MTRand's current block, then the number of them not yet
+ *  drawn, separated by commas (PACC/Util/Randomizer.cpp, Randomizer::getState()).
+ */
+string Randomizer::getState() const
+{
+	ostringstream lStream;
+	for(unsigned int i = 0; i < N; ++i) lStream << untemper(mBlock[i]) << ",";
+	lStream << mLeft;
+	return lStream.str();
+}
+
+
+/*!
+ *  \brief Set the state of the generator from the text format of PACC::Randomizer.
+ *  \param inState State text, as getState() and the 2017 code write it.
+ *
+ *  Parsed as PACC::Randomizer::setState() did: each word followed by one separator
+ *  character, then the count of words not yet drawn.
+ */
+void Randomizer::setState(const string& inState)
+{
+	Beagle_StackTraceBeginM();
+	istringstream lStream(inState);
+	std::uint32_t lWords[N];
+	for(unsigned int i = 0; i < N; ++i) {
+		unsigned long lWord = 0;
+		lStream >> lWord;
+		lStream.get();
+		lWords[i] = static_cast<std::uint32_t>(lWord & 0xffffffffUL);
+	}
+	unsigned long lLeft = 0;
+	lStream >> lLeft;
+	if(lStream.fail() || (lLeft > N)) {
+		throw Beagle_RunTimeExceptionM(std::string("invalid randomizer state: expected ")+
+		                               uint2str(N)+" words and a count of at most "+uint2str(N));
+	}
+	for(unsigned int i = 0; i < N; ++i) mBlock[i] = temper(lWords[i]);
+	BlockSeedSequence lSequence(lWords);
+	mEngine.seed(lSequence);
+	mLeft = lLeft;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Get a seed from a time and a clock value (MTRand::hash(), MTRand.hpp lines 337-360).
+ */
+unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
+{
+	// Get a uint32 from t and c
+	// Better than uint32(x) in case x is floating point in [0,1]
+	// Based on code by Lawrence Kirby (fred@genesis.demon.co.uk)
+
+	static unsigned long differ = 0;  // guarantee time-based seeds will change
+
+	unsigned long h1 = 0;
+	unsigned char *p = (unsigned char *) &t;
+	for( size_t i = 0; i < sizeof(t); ++i )
+	{
+		h1 *= UCHAR_MAX + 2U;
+		h1 += p[i];
+	}
+	unsigned long h2 = 0;
+	p = (unsigned char *) &c;
+	for( size_t j = 0; j < sizeof(c); ++j )
+	{
+		h2 *= UCHAR_MAX + 2U;
+		h2 += p[j];
+	}
+	return ( h1 + differ++ ) ^ h2;
+}
 
 
 /*!
@@ -73,9 +250,9 @@ void Randomizer::init(System& ioSystem)
 		lURandom.read((char*)&mSeed, sizeof(unsigned long));
 		lURandom.close();
 #else // BEAGLE_HAVE_DEV_URANDOM
-		mSeed = MTRand::hash(time(NULL), clock());
+		mSeed = hash(time(NULL), clock());
 #endif // BEAGLE_HAVE_DEV_URANDOM
-		MTRand::seed(mSeed);
+		seed(mSeed);
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 		(*mRegisteredSeed)[lOpenMP->getThreadNum()] = mSeed;
 	} else if((*mRegisteredSeed)[lOpenMP->getThreadNum()] != mSeed) {

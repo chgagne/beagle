@@ -113,7 +113,7 @@ void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 		}
 	}
 
-	PACC::randomShuffle(ioDeme.begin(),
+	Beagle::randomShuffle(ioDeme.begin(),
 	               ioDeme.end()-mElitismKeepSize->getWrappedValue(),
 	               ioContext.getSystem().getRandomizer());
 

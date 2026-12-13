@@ -84,3 +84,23 @@ void QuasiRandom::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*
 	if(getDimensionality() != 0) ioStreamer.insertStringContent(getState());
 	Beagle_StackTraceEndM();
 }
+
+
+/*!
+ *  \brief Reset the quasi-random generator, scrambled with the Beagle randomizer \c ioRand.
+ *  \param inDimensionality Dimensionality of the numbers generated.
+ *  \param ioRand Randomizer used to scramble the generator.
+ *
+ *  Temporary bridge while PACC::QRandSequencer takes a PACC::Randomizer: the scrambling
+ *  draws come from a PACC::Randomizer set to the state of \c ioRand, whose state is then
+ *  copied back, so \c ioRand draws exactly what it did when it was a PACC::Randomizer.
+ *  The two state texts have the same format.
+ */
+void QuasiRandom::reset(unsigned int inDimensionality, Randomizer& ioRand)
+{
+	Beagle_StackTraceBeginM();
+	PACC::Randomizer lRand(ioRand.getState());
+	PACC::QRandSequencer::reset(inDimensionality, lRand);
+	ioRand.setState(lRand.getState());
+	Beagle_StackTraceEndM();
+}

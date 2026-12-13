@@ -70,8 +70,8 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 	// Generate indices used as data subset for fitness evaluation
 	std::vector<unsigned int> lSubSet(lDataSet->size());
 	for(unsigned int i=0; i<lSubSet.size(); ++i) lSubSet[i] = i;
-	PACC::randomShuffle(lSubSet.begin(), lSubSet.end(),
-	                    ioContext.getSystem().getRandomizer());
+	Beagle::randomShuffle(lSubSet.begin(), lSubSet.end(),
+	                      ioContext.getSystem().getRandomizer());
 	if(Spambase_TestSize < lSubSet.size()) {
 		lSubSet.resize(Spambase_TestSize);
 	}

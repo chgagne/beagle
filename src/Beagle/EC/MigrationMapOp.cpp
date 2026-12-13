@@ -152,8 +152,8 @@ void MigrationMapOp::migrate(Deme& ioDeme, Context& ioContext)
 	ioContext.setSelectionIndex(0);
 	mSelectionOp->selectManyIndividuals(lNbEmigrants, ioDeme, ioContext, lEmigrantIndices);
 	mSelectionOp->convertToList(lNbEmigrants, lEmigrantIndices);
-	PACC::randomShuffle(lEmigrantIndices.begin(), lEmigrantIndices.end(),
-	                    ioContext.getSystem().getRandomizer());
+	Beagle::randomShuffle(lEmigrantIndices.begin(), lEmigrantIndices.end(),
+	                      ioContext.getSystem().getRandomizer());
 	std::vector<unsigned int> lReplacedIndices;
 	if(mReplacementOp == NULL) lReplacedIndices = lEmigrantIndices;
 	else {
@@ -165,8 +165,8 @@ void MigrationMapOp::migrate(Deme& ioDeme, Context& ioContext)
 		ioContext.setSelectionIndex(0);
 		mReplacementOp->selectManyIndividuals(lNbEmigrants, ioDeme, ioContext, lEmigrantIndices);
 		mReplacementOp->convertToList(lNbEmigrants, lEmigrantIndices);
-		PACC::randomShuffle(lReplacedIndices.begin(), lReplacedIndices.end(),
-		                    ioContext.getSystem().getRandomizer());
+		Beagle::randomShuffle(lReplacedIndices.begin(), lReplacedIndices.end(),
+		                      ioContext.getSystem().getRandomizer());
 	}
 	ioContext.setSelectionIndex(lOldSelectionIndex);
 

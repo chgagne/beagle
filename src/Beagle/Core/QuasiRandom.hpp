@@ -54,6 +54,8 @@
 namespace Beagle
 {
 
+class Randomizer;
+
 /*!
  *  \class QuasiRandom Beagle/Core/QuasiRandom.hpp "Beagle/Core/QuasiRandom.hpp"
  *  \brief Generator of low-discrepancy sequences.
@@ -78,6 +80,9 @@ public:
 
 	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
 	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+	using PACC::QRandSequencer::reset;
+	void reset(unsigned int inDimensionality, Randomizer& ioRand);
 
 };
 
