@@ -40,7 +40,6 @@
 #include <cmath>
 #include <algorithm>
 
-
 using namespace Beagle;
 
 
@@ -462,8 +461,9 @@ void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme& ioDeme,
 	for(unsigned int i=1; i<inN; ++i) {
 		for(unsigned int j=0; j<i; ++j) lC(i,j) = lC(j,i);  // Enforce symetry
 	}
-	// Principal component analysis, largest eigenvalue first (see CMAValues::decompose). If the decomposition fails (a covariance matrix with
-	// NaN or infinite values), B and D keep their previous values.
+	// Principal component analysis, largest eigenvalue first (see CMAValues::decompose).
+	// If the decomposition fails (a covariance matrix with NaN or infinite values),
+	// B and D keep their previous values.
 	if(ioCMAValues.decompose(lC) == false) {
 		Beagle_LogBasicM(
 		    ioContext.getSystem().getLogger(),

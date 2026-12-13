@@ -316,14 +316,27 @@ Open BEAGLE Change Log
     BEAGLE_HAVE_GNUCXX_HASHSET. Instead of CMAKE_FAST_COMPILATION, use the
     standard CMAKE_UNITY_BUILD.
   * PACC is no longer needed, bundled or installed: there is no
-    include/PACC and no libbeagle_pacc, and the exported targets have no
-    Beagle::pacc.
+    include/PACC (so no PACC/Util/Tokenizer.hpp or PACC/Math headers either)
+    and no libbeagle_pacc, and the exported targets have no Beagle::pacc.
+    Code that still includes a PACC header or uses a PACC:: class must
+    bring its own copy of PACC 1.4.1 (it stays in the git history) or use
+    the replacements listed below.
+  * Eigen 5.x is required to build Open BEAGLE and to compile programs
+    that include its headers, because Beagle::Matrix and Beagle::Vector
+    expose Eigen types in the public headers. CMake option BEAGLE_EIGEN =
+    AUTO (default) | SYSTEM | FETCH: AUTO uses a system Eigen 5 found by
+    find_package(Eigen3 5) and otherwise downloads the pinned release 5.0.1
+    at configure time; SYSTEM requires the system one (Eigen 3.x, as in
+    Ubuntu 24.04, is not accepted); FETCH always downloads. A downloaded
+    Eigen (FETCH, or the AUTO fallback) has its headers installed into
+    Beagle's own prefix (include/eigen3 and share/eigen3/cmake), so that the
+    installed package finds it with find_dependency(Eigen3); a system Eigen
+    is not installed again.
   * The PACC XML headers (PACC/XML.hpp and PACC/XML/*.hpp) are no longer
     installed, and PACC/PACC.hpp no longer includes them: PACC::XML is
     replaced by Beagle::XML (Beagle/Core/XML.hpp, included by Beagle/Core.hpp)
     with the same class names. Code that used PACC::XML must include
-    Beagle/Core/XML.hpp and say Beagle::XML. PACC/Util/Tokenizer.hpp stays
-    installed until PACC Math is replaced (PACC::Matrix::parse uses it).
+    Beagle/Core/XML.hpp and say Beagle::XML.
   * BEAGLE_OMP_MODE keeps its 2017 meaning: NONE (default, no OpenMP),
     STATIC (reproducible results) or DYNAMIC (non-reproducible results).
     The configure now stops when OpenMP is not found or the value is
@@ -610,6 +623,10 @@ Open BEAGLE Change Log
       setIdentity(n)                    m.eigen().setIdentity(n,n)
       transpose(), transpose(out)       m.eigen().transpose()
       a*b, multiply(out,b)              a.eigen() * b.eigen()
+      +=, -=, *= (scalar or matrix)     the same operators on eigen()
+      Matrix(r,c,name), Matrix(r,c,x,   Beagle::Matrix(r,c,x) (default 0),
+        name), Vector(n,name),            Beagle::Vector(n,x); call
+        Vector(n,x,name)                  setName() for a name
       a+b, a-b, add, subtract           a.eigen() + b.eigen(), ... - ...
       m*s, m+s, m-s                     m.eigen() * s,
                                         (m.eigen().array() + s).matrix(), ...
@@ -927,7 +944,9 @@ Open BEAGLE Change Log
   15 significant digits), so milestones written by earlier versions load.
   Matrix's 'rows' and 'cols' attributes are read with std::stoi: a value
   that is not a number is an IOException naming the attribute (it was read
-  as 0). Beagle::Matrix::getName() returns the matrix name, or
+  as 0), and so is a value out of the int range. Copy assignment of a
+  Beagle::Matrix now copies its name; PACC's kept the target's name unless
+  it was empty. Beagle::Matrix::getName() returns the matrix name, or
   Object::getName() when it has none. Beagle::Vector::read() into a
   non-empty vector replaces its values; before, it kept the old size and
   read cleared storage (undefined behaviour). New isEqual() on both.

@@ -125,6 +125,7 @@ void QuasiRandom::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inInden
 void QuasiRandom::computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eigen::MatrixXd& inCovar)
 {
 	Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> lSolver(inCovar);
+	// Checked in Debug builds only; a Release build goes on after a failure, as PACC did.
 	Beagle_AssertM(lSolver.info() == Eigen::Success); // computeSqRootCovar() eigen decomposition failed
 	const Eigen::VectorXd lValues = lSolver.eigenvalues().reverse();
 	outSqRootCovar = lSolver.eigenvectors().rowwise().reverse();
