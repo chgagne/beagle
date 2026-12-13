@@ -19,7 +19,10 @@ Open BEAGLE Change Log
   Beagle::XML (see "XML read and written with pugixml" below), and it stays
   out of the public headers. Static builds against a system pugixml make the
   installed package call find_dependency(pugixml); static builds with the
-  vendored copy install it as lib/libbeagle_pugixml_internal.a.
+  vendored copy install it as libbeagle_pugixml_internal.a in
+  ${CMAKE_INSTALL_LIBDIR} (lib or lib64). That archive exports the pugi::
+  symbols: a downstream static link that also uses another pugixml should
+  build Beagle with BEAGLE_PUGIXML=SYSTEM.
 
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their
@@ -567,16 +570,26 @@ Open BEAGLE Change Log
     The last two expressions rewrite the include in both forms, "PACC/XML.hpp"
     and <PACC/XML.hpp>, and the sub-headers PACC/XML/*.hpp. On macOS (BSD
     sed), write -i '' instead of -i. (Beagle/Core.hpp also includes
-    Beagle/Core/XML.hpp.) Differences:
+    Beagle/Core/XML.hpp.) The sed line does not rewrite call sites that
+    say XML::Streamer after "using namespace PACC;": change those to
+    Beagle::XML::Streamer (or add using namespace Beagle;). Differences:
     the Node getters are const only (getFirstChild() and the like return
     const Node*); the non-const Iterator and Finder, Node::serialize,
-    Document::serialize, addChild/attach/detach/erase, Streamer::getStream,
-    insertPrimitiveTag and the stream operators are not provided; attributes
+    Document::serialize, Streamer::getStream, insertPrimitiveTag and the
+    stream operators are not provided. Of PACC's tree-editing API, Node has
+    no setValue, setType, insertAsLastChild, insertAsPreviousSibling,
+    detachFromSiblingsAndParent or Node(value, AttributeList) constructor,
+    and Document has no addRoot, addSibling, attachChild, attachSibling,
+    detach, erase or non-const getFirstDataTag. What exists to build a tree
+    is Node::addChild(value, type), Node::setAttribute() and
+    Node::eraseChildren(). Attributes
     are Node::getAttributes(), a vector of name/value pairs in document order
     (PACC's Node was a map); Streamer::insertHeader() writes UTF-8 only and
     throws std::invalid_argument for another encoding; misuse of the Streamer
     (closeTag with no open tag, an attribute after content) throws
-    std::logic_error. Unconverted content (insertStringContent(s, false))
+    std::logic_error; output appears when an element closes (PACC wrote
+    opening tags at once), so a Streamer destroyed with open elements
+    discards what was not yet printed: call closeAll(). Unconverted content (insertStringContent(s, false))
     that is not well-formed XML is written escaped, as text.
   * The bundled PACC::Matrix and PACC::Vector lost their XML members (read,
     write, and operator<< and operator>> on XML documents and streams). Use

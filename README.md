@@ -42,7 +42,7 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler. PACC is no longer installed separately.
 
-XML files (configuration, milestones, logs) are read and written with [pugixml](https://pugixml.org), which is optional to install: CMake looks for a system pugixml 1.11 or later with `find_package` and otherwise builds the copy bundled in `third_party/pugixml` (version 1.16). The `BEAGLE_PUGIXML` option chooses: `AUTO` (default), `SYSTEM` (fail if none is found) or `VENDORED` (never look).
+XML files (configuration, milestones, logs) are read and written with [pugixml](https://pugixml.org), which is optional to install: CMake looks for a system pugixml 1.11 or later with `find_package` and otherwise builds the copy bundled in `third_party/pugixml` (version 1.16). The `BEAGLE_PUGIXML` option chooses: `AUTO` (default), `SYSTEM` (fail if none is found) or `VENDORED` (never look). A static build with the bundled copy installs `libbeagle_pugixml_internal.a`, which exports the `pugi::` symbols; a downstream static link that also uses another pugixml should build Beagle with `BEAGLE_PUGIXML=SYSTEM`.
 
 Supported platforms: Linux and macOS with a C++17 compiler (GCC, Clang, AppleClang). On Windows, use WSL (Windows Subsystem for Linux); native Windows builds (MSVC, MinGW, MSYS2, clang-cl) are not supported.
 
