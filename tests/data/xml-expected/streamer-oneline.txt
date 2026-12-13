@@ -1,0 +1,5 @@
+2 "Genotype"
+  @"size"="2"
+  2 "Add"
+    2 "X"
+    2 "Y"
