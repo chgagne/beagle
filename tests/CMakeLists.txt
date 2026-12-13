@@ -49,6 +49,19 @@ if(Python3_Interpreter_FOUND)
         set_tests_properties(legacy_${_case} PROPERTIES TIMEOUT 120 LABELS legacy)
       endif()
     endforeach()
+
+    # milestone_gzip: a gzip milestone written by Beagle::XML reads back as its
+    # decompressed copy does (see check_milestone_gzip.cmake).
+    if(TARGET onemax)
+      add_test(NAME milestone_gzip
+        COMMAND ${CMAKE_COMMAND}
+          "-DPROGRAM=$<TARGET_FILE:onemax>"
+          "-DCOMPARE=${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py"
+          "-DPYTHON=${Python3_EXECUTABLE}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/check_milestone_gzip.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
+      set_tests_properties(milestone_gzip PROPERTIES TIMEOUT 120 LABELS legacy)
+    endif()
   else()
     message(STATUS "zlib not found: the legacy milestone tests are not registered")
   endif()
