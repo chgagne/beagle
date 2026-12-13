@@ -9,10 +9,12 @@
 - Deleted in 4.0 (Phase 4): Threading, Socket, SVG, `Util/{Randomizer,MTRand,RandomPermutation,Date,Timer,SignalHandler}`
   and `Math/QRandSequencer`. Beagle now has its own Randomizer, QuasiRandom and Timer, uses strftime in the loggers in place of Date, and uses the
   standard library for threads. The old Socket code stays in git history; Island (Phase 8) decides its networking later.
-- Remaining, and why:
-  - `XML/`: used by Beagle::Core for configuration and result files until Phase 5 (pugixml).
-  - `Math/` (Matrix, Vector): used by Beagle::Core until Phase 6 (Eigen 5).
-  - `Util/Assert.hpp`, `Util/StringFunc.hpp`, `Util/Tokenizer.*`: still included by PACC XML and Math, so they go with them.
+- Deleted in 4.0 (Phase 5): `XML/` (Document, Node, Iterator, Finder, Streamer, Attribute) and `XML.hpp`, replaced by
+  `Beagle::XML` (`src/Beagle/Core/XML*.{hpp,cpp}`) on pugixml. The XML trees PACC built from the reference inputs
+  are recorded under `tests/data/xml-expected/`.
+- Remaining until Phase 6 (Eigen 5), and why: `Math/` (Matrix, Vector), used by Beagle::Core, and the two utilities
+  it needs, `Util/Assert.hpp` and `Util/StringFunc.hpp`. `Util/Tokenizer.*` stays too: `Matrix::parse` uses it, and
+  Beagle's own command-line tokenizer (`Beagle/Core/CommandLineTokenizer.hpp`) does not replace that use.
 
 Local modifications:
 
@@ -31,7 +33,7 @@ Local modifications:
    reads the same markup and writes it with `writeElement()`, through `Beagle::XML`. `Matrix::parse` now throws
    its `std::runtime_error` with the parsed string appended instead of building an `XML::Node`, and
    `Matrix.cpp` includes `PACC/Util/Tokenizer.hpp`, which it used to get through the XML headers. PACC Math no
-   longer includes any PACC XML header.
+   longer includes any PACC XML header; the XML directory itself was deleted afterwards.
 
 ## doctest 2.5.3 (`doctest/`)
 

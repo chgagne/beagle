@@ -15,7 +15,7 @@ The current effort is the **4.0 release**: C++17, no external PACC dependency, e
 
 - `src/Beagle/<Module>/`: one library per module, CMake target `Beagle::<Module>`. Built: Core, EC, BitStr, IntVec, FltVec, ES, SAES, CMA, EMO, GP, STGP, LinGP. **Not built:** Coev, Island (return in phases 7-8), HPC, Master, and `src/DAGS` (deferred past 4.0).
 - `src/Beagle-Examples/<name>/`: examples with their `.conf` and data files. knapsack-hpc and tsp-hpc are not built.
-- `third_party/pacc/`: PACC 1.4.1, vendored temporarily; only XML, Math (Matrix, Vector) and Util (Assert, StringFunc, Tokenizer) remain (local modifications listed in `third_party/README.md`). Phases 5-6 replace them (pugixml, Eigen 5), then delete it.
+- `third_party/pacc/`: PACC 1.4.1, vendored temporarily; only Math (Matrix, Vector) and Util (Assert, StringFunc, Tokenizer) remain (local modifications listed in `third_party/README.md`); XML went in Phase 5 (Beagle::XML on pugixml). Phase 6 replaces Math (Eigen 5), then deletes PACC.
 - `third_party/pugixml/`: pugixml 1.16, used when no system pugixml >= 1.11 is found (`BEAGLE_PUGIXML`, `cmake/BeaglePugixml.cmake`); Beagle code links `Beagle::pugixml_internal` PRIVATE and never exposes it in public headers.
 - `third_party/doctest/`: unit-test framework (version and checksum in `third_party/README.md`).
 - `tests/unit/`: characterization tests that pin current behaviour (random sequences, XML round trip, matrix and eigen results, shuffle order). If one breaks, that is a behaviour change: say so, never just update the literal.

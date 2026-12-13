@@ -313,6 +313,12 @@ Open BEAGLE Change Log
     libbeagle_pacc. These headers can overwrite those of a separately
     installed PACC 1.4.1 under the same prefix, so install Open BEAGLE to
     a separate prefix.
+  * The PACC XML headers (PACC/XML.hpp and PACC/XML/*.hpp) are no longer
+    installed, and PACC/PACC.hpp no longer includes them: PACC::XML is
+    replaced by Beagle::XML (Beagle/Core/XML.hpp, included by Beagle/Core.hpp)
+    with the same class names. Code that used PACC::XML must include
+    Beagle/Core/XML.hpp and say Beagle::XML. PACC/Util/Tokenizer.hpp stays
+    installed for now (PACC::Matrix::parse uses it) and goes with PACC.
   * BEAGLE_OMP_MODE keeps its 2017 meaning: NONE (default, no OpenMP),
     STATIC (reproducible results) or DYNAMIC (non-reproducible results).
     The configure now stops when OpenMP is not found or the value is
