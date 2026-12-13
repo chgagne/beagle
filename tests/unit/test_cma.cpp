@@ -88,7 +88,10 @@ TEST_CASE("CMA-ES decomposition with repeated eigenvalues: 2 I + u u^T and a rot
 	CHECK(std::fabs(lValues1.mD.eigen()[0] - 3.0) < 1e-12);
 	for(Eigen::Index i=1; i<5; ++i) CHECK(std::fabs(lValues1.mD.eigen()[i] - std::sqrt(2.0)) < 1e-12);
 	// The largest axis is u, up to its sign.
-	CHECK(std::fabs(std::fabs(lValues1.mB.eigen().col(0).dot(lU)) - lU.norm()) < 1e-12);
+	// The column is copied first: on the column block, GCC 13 (Release) reports a
+	// false -Wmaybe-uninitialized inside Eigen's SSE dot().
+	const Eigen::VectorXd lB0 = lValues1.mB.eigen().col(0);
+	CHECK(std::fabs(std::fabs(lB0.dot(lU)) - lU.norm()) < 1e-12);
 
 	// H diag(1,3,1,3) H with the Householder reflection H = I - 2 v v^T / |v|^2:
 	// eigenvalues 3, 3, 1, 1 in decreasing order.
