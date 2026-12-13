@@ -80,7 +80,7 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 	unsigned int lCorrectCount = 0;
 	for(unsigned int i=0; i<Spambase_TestSize; ++i) {
 		const bool lPositiveID = ((*lDataSet)[lSubSet[i]].first == 1);
-		const Beagle::Vector& lData = (*lDataSet)[lSubSet[i]].second;
+		const Eigen::VectorXd& lData = (*lDataSet)[lSubSet[i]].second.eigen();
 		for(unsigned int j=0; j<lData.size(); ++j) {
 			std::ostringstream lOSS;
 			lOSS << "IN" << j;

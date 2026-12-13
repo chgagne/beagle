@@ -78,11 +78,11 @@ public:
 	inline double getDistance(unsigned int inIndexFirstTown, unsigned int inIndexSecondTown) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_AssertM(mDistancesMatrix.getCols() != 0);
-		Beagle_AssertM(mDistancesMatrix.getRows() != 0);
+		Beagle_AssertM(mDistancesMatrix.eigen().cols() != 0);
+		Beagle_AssertM(mDistancesMatrix.eigen().rows() != 0);
 		Beagle_AssertM(inIndexFirstTown < mNumberOfTowns->getWrappedValue());
 		Beagle_AssertM(inIndexSecondTown < mNumberOfTowns->getWrappedValue());
-		return mDistancesMatrix(inIndexFirstTown, inIndexSecondTown);
+		return mDistancesMatrix.eigen()(inIndexFirstTown, inIndexSecondTown);
 		Beagle_StackTraceEndM();
 	}
 

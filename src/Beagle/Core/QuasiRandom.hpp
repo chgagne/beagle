@@ -37,7 +37,7 @@
 #ifndef Beagle_Core_QuasiRandom_hpp
 #define Beagle_Core_QuasiRandom_hpp
 
-#include "PACC/Math.hpp"
+#include <Eigen/Core>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -87,17 +87,17 @@ public:
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
-	static void computeSqRootCovar(PACC::Matrix& outSqRootCovar, PACC::Matrix& inCovar);
+	static void computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eigen::MatrixXd& inCovar);
 
-	void getGaussianVector(PACC::Vector& outVector);
-	void getGaussianVector(PACC::Vector& outVector, const PACC::Vector& inCenter, const PACC::Vector& inStDev);
-	void getGaussianVector(PACC::Vector& outVector, const PACC::Vector& inCenter, const PACC::Matrix& inSqRootCovar);
+	void getGaussianVector(Eigen::VectorXd& outVector);
+	void getGaussianVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inCenter, const Eigen::VectorXd& inStDev);
+	void getGaussianVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inCenter, const Eigen::MatrixXd& inSqRootCovar);
 
 	void getIntegerSequence(std::vector<long>& outSequence, long inMinValue, long inMaxValue);
 	void getIntegerSequence(std::vector<long>& outSequence, const std::vector<long>& inMinValues, const std::vector<long>& inMaxValues);
 
-	void getUniformVector(PACC::Vector& outVector, double inMinValue=0., double inMaxValue=1.);
-	void getUniformVector(PACC::Vector& outVector, const PACC::Vector& inMinValues, const PACC::Vector& inMaxValues);
+	void getUniformVector(Eigen::VectorXd& outVector, double inMinValue=0., double inMaxValue=1.);
+	void getUniformVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inMinValues, const Eigen::VectorXd& inMaxValues);
 
 	std::string getState() const;
 	void setState(const std::string& inState);

@@ -22,8 +22,7 @@ strategies.
 INSTRUCTIONS TO BUILD THE FRAMEWORK
 ===================================
 
-See the Building section of README.md. PACC no longer needs to be
-installed separately: it is built with Open BEAGLE.
+See the Building section of README.md. Open BEAGLE no longer depends on PACC.
 
 
 GETTING STARTED

@@ -35,8 +35,59 @@
 
 #include "Beagle/CMA.hpp"
 
+#include <cmath>
+
+#include <Eigen/Eigenvalues>
+
 
 using namespace Beagle;
+
+
+/*!
+ *  \brief Set the CMA-ES start state: B = I, D = 1, p_c = p_s = 0 and sigma.
+ *  \param inN Dimensionality of the problem.
+ *  \param inSigma Initial sigma.
+ *
+ *  The covariance matrix B D^2 B^T is then the identity. Xmean is left as is.
+ */
+void CMA::CMAValues::initialize(unsigned int inN, double inSigma)
+{
+	Beagle_StackTraceBeginM();
+	mB.eigen().setIdentity(inN, inN);
+	mD.eigen().setOnes(inN);
+	mPC.eigen().setZero(inN);
+	mPS.eigen().setZero(inN);
+	mSigma = inSigma;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Set B and D from the covariance matrix C = B D^2 B^T.
+ *  \param inC Covariance matrix (symmetric; only its lower triangle is read).
+ *  \return True if the decomposition succeeded; if not, B and D are left unchanged.
+ *
+ *  The columns of B are the unit eigenvectors of C, and D holds the square roots
+ *  of the eigenvalues, in decreasing order, the order PACC::Matrix::computeEigens
+ *  produced before 4.0 (Eigen's SelfAdjointEigenSolver gives increasing order; it
+ *  is reversed here). The CMA-ES computations do not need an order, as column i
+ *  of B always goes with D[i], but it keeps the largest axis first in the logs
+ *  and milestones, and the i-th Gaussian draw of the mutation on the i-th largest
+ *  axis, as in earlier versions. The signs of the eigenvectors may differ from
+ *  PACC's; B D z has the same distribution either way. With repeated
+ *  eigenvalues, any orthonormal basis of their eigenspace is a valid B.
+ */
+bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
+{
+	Beagle_StackTraceBeginM();
+	Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> lSolver(inC);
+	if(lSolver.info() != Eigen::Success) return false;
+	mB.eigen() = lSolver.eigenvectors().rowwise().reverse();
+	mD.eigen() = lSolver.eigenvalues().reverse();
+	for(Eigen::Index i=0; i<mD.eigen().size(); ++i) mD.eigen()[i] = std::sqrt(mD.eigen()[i]);
+	return true;
+	Beagle_StackTraceEndM();
+}
 
 
 /*!

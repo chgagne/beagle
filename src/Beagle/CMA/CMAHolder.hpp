@@ -38,6 +38,8 @@
 
 #include <string>
 
+#include <Eigen/Core>
+
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"
@@ -67,6 +69,9 @@ struct CMAValues
 
 	CMAValues()
 	{ }
+
+	void initialize(unsigned int inN, double inSigma);
+	bool decompose(const Eigen::MatrixXd& inC);
 };
 
 

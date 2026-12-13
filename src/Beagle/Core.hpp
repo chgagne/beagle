@@ -61,8 +61,6 @@
 #ifndef Beagle_Core_hpp
 #define Beagle_Core_hpp
 
-// PACC classes
-#include "PACC/Math.hpp"
 #include "Beagle/Core/XML.hpp"
 
 // Configuration and macros

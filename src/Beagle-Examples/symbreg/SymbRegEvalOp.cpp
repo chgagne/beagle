@@ -60,8 +60,8 @@ Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Contex
 {
 	double lSquareError = 0.;
 	for(unsigned int i=0; i<mDataSet->size(); i++) {
-		Beagle_AssertM((*mDataSet)[i].second.size() == 1);
-		const Double lX((*mDataSet)[i].second[0]);
+		Beagle_AssertM((*mDataSet)[i].second.eigen().size() == 1);
+		const Double lX((*mDataSet)[i].second.eigen()[0]);
 		setValue("X", lX, ioContext);
 		const Double lY((*mDataSet)[i].first);
 		Double lResult;
@@ -97,8 +97,8 @@ void SymbRegEvalOp::init(System& ioSystem)
 			const double lX = ioSystem.getRandomizer().rollUniform(-1., 1.);
 			const double lY = lX*(lX*(lX*(lX+1.)+1.)+1.);
 			(*mDataSet)[i].first = lY;
-			(*mDataSet)[i].second.resize(1);
-			(*mDataSet)[i].second[0] = lX;
+			(*mDataSet)[i].second.eigen().resize(1);
+			(*mDataSet)[i].second.eigen()[0] = lX;
 		}
 	}
 }

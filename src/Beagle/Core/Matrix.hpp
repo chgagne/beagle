@@ -39,7 +39,9 @@
 #ifndef Beagle_Core_Matrix_hpp
 #define Beagle_Core_Matrix_hpp
 
-#include "PACC/Math.hpp"
+#include <string>
+
+#include <Eigen/Core>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -51,15 +53,19 @@
 namespace Beagle
 {
 
-class Vector;
-
 /*!
  *  \class Matrix Beagle/Core/Matrix.hpp "Beagle/Core/Matrix.hpp"
- *  \brief Adapt the PACC::Matrix class to the Beagle Object interface.
+ *  \brief Matrix of doubles (an Eigen::MatrixXd) with the Beagle Object interface.
  *  \ingroup Core
  *  \ingroup Adapt
+ *
+ *  The matrix is held as an Eigen::MatrixXd, reached with eigen(); use Eigen for
+ *  element access and arithmetic, for example m.eigen()(i,j), m.eigen().rows() or
+ *  m.eigen().transpose(). This class adds the XML reading and writing, in the
+ *  format of the earlier PACC-based Beagle::Matrix (up to 4.0.0-alpha2), and an
+ *  optional name, written as the 'name' attribute by writeElement().
  */
-class Matrix : public Object, public PACC::Matrix
+class Matrix : public Object
 {
 
 public:
@@ -77,21 +83,61 @@ public:
 	explicit Matrix(unsigned int inRows=0,
 	                unsigned int inCols=0,
 	                double inValue=0.0);
-	Matrix(const PACC::Matrix& inMatrix);
-	Matrix(const PACC::Vector& inVector);
-	Matrix(const Beagle::Vector& inVector);
+
+	/*!
+	 *  \brief Construct a matrix from an Eigen matrix or expression.
+	 *  \param inMatrix Eigen matrix or expression to copy.
+	 */
+	template <typename Derived>
+	Matrix(const Eigen::MatrixBase<Derived>& inMatrix) :
+		Object(),
+		mMatrix(inMatrix)
+	{ }
+
 	virtual ~Matrix()
 	{ }
 
-	Matrix& operator=(const PACC::Matrix& inMatrix);
-	Matrix& operator=(const PACC::Vector& inVector);
-	Matrix& operator=(const Beagle::Vector& inVector);
+	/*!
+	 *  \brief Assign an Eigen matrix or expression to this matrix (the name is kept).
+	 *  \param inMatrix Eigen matrix or expression to copy.
+	 *  \return Reference to this matrix.
+	 */
+	template <typename Derived>
+	Matrix& operator=(const Eigen::MatrixBase<Derived>& inMatrix)
+	{
+		mMatrix = inMatrix;
+		return *this;
+	}
 
-	virtual void read(Beagle::XML::ConstIterator inIter);
+	//! Return a reference to the Eigen matrix.
+	inline Eigen::MatrixXd& eigen()
+	{
+		return mMatrix;
+	}
+
+	//! Return a const reference to the Eigen matrix.
+	inline const Eigen::MatrixXd& eigen() const
+	{
+		return mMatrix;
+	}
+
+	virtual const std::string& getName() const;
+	void setName(const std::string& inName);
+
+	virtual bool        isEqual(const Object& inRightObj) const;
+	virtual void        read(Beagle::XML::ConstIterator inIter);
 	virtual std::string serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	void writeElement(Beagle::XML::Streamer& ioStreamer, const std::string& inTag="Matrix") const;
+
+protected:
+
+	Eigen::MatrixXd mMatrix;  //!< Matrix values.
+	std::string     mName;    //!< Matrix name (empty if none).
+
+	void parse(const std::string& inString);
+	std::string writeValues() const;
 
 };
 
@@ -99,6 +145,3 @@ public:
 
 
 #endif // Beagle_Core_Matrix_hpp
-
-
-

@@ -69,8 +69,8 @@ Fitness::Handle KnapsackEvalOp::evaluate(Individual& inIndividual, Context& /*io
 	float lWeight = 0.0;
 	for(unsigned int i=0; i<lBitString->size(); ++i) {
 		if((*lBitString)[i]) {
-			lValue  += (*mObjectValues)[i];
-			lWeight += (*mObjectWeights)[i];
+			lValue  += mObjectValues->eigen()[i];
+			lWeight += mObjectWeights->eigen()[i];
 		}
 	}
 	EMO::FitnessMultiObj::Handle lFitness = new EMO::FitnessMultiObj(2);
@@ -137,28 +137,28 @@ void KnapsackEvalOp::init(System& ioSystem)
 	Beagle::EvaluationOp::init(ioSystem);
 
 	float lSumValue  = 0.0;
-	if((mObjectValues->size()==0) && (mObjectWeights->size()==0)) {
-		mObjectValues->resize(BEAGLE_KNAPSACK_NBOBJECTS);
-		mObjectWeights->resize(BEAGLE_KNAPSACK_NBOBJECTS);
+	if((mObjectValues->eigen().size()==0) && (mObjectWeights->eigen().size()==0)) {
+		mObjectValues->eigen().resize(BEAGLE_KNAPSACK_NBOBJECTS);
+		mObjectWeights->eigen().resize(BEAGLE_KNAPSACK_NBOBJECTS);
 		mSumWeight = 0.0;
 		for(unsigned int i=0; i<BEAGLE_KNAPSACK_NBOBJECTS; ++i) {
-			lSumValue  += (*mObjectValues)[i]  = ioSystem.getRandomizer().rollUniform(1.0, 10.0);
-			mSumWeight += (*mObjectWeights)[i] = ioSystem.getRandomizer().rollUniform(1.0, 10.0);
+			lSumValue  += mObjectValues->eigen()[i]  = ioSystem.getRandomizer().rollUniform(1.0, 10.0);
+			mSumWeight += mObjectWeights->eigen()[i] = ioSystem.getRandomizer().rollUniform(1.0, 10.0);
 		}
-	} else if(mObjectValues->size() != mObjectWeights->size()) {
+	} else if(mObjectValues->eigen().size() != mObjectWeights->eigen().size()) {
 		std::ostringstream lOSS;
 		lOSS << "Objects value and weight of evaluation operator (registered as ";
 		lOSS << "'ks.objects.value' and 'ks.objects.weight' parameters) must be of the same size!";
 		throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
 	} else {
 		mSumWeight = 0.0;
-		for(unsigned int i=0; i<mObjectValues->size(); ++i) {
-			lSumValue  += (*mObjectValues)[i];
-			mSumWeight += (*mObjectWeights)[i];
+		for(unsigned int i=0; i<mObjectValues->eigen().size(); ++i) {
+			lSumValue  += mObjectValues->eigen()[i];
+			mSumWeight += mObjectWeights->eigen()[i];
 		}
 	}
 
-	mIntVectorSize->getWrappedValue() = mObjectValues->size();
+	mIntVectorSize->getWrappedValue() = mObjectValues->eigen().size();
 
 	Beagle_LogInfoM(
 	    ioSystem.getLogger(),

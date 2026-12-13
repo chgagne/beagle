@@ -111,11 +111,11 @@ void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme& ioDeme,
 			Beagle_AssertM(ioDeme[i]->size()==1);
 			FltVec::FloatVector::Handle lVecI = castHandleT<FltVec::FloatVector>((*ioDeme[i])[0]);
 			Beagle_AssertM(lVecI->size()==inN);
-			for(unsigned int j=0; j<inN; ++j) (*lMeanFloatVec)[j] += (inSelectionWeights[i] * (*lVecI)[j]);
+			for(unsigned int j=0; j<inN; ++j) (*lMeanFloatVec)[j] += (inSelectionWeights.eigen()[i] * (*lVecI)[j]);
 		}
 	}
-	ioCMAValues.mXmean.resize(inN);
-	for(unsigned int i=0; i<inN; ++i) ioCMAValues.mXmean[i] = (*lMeanFloatVec)[i];
+	ioCMAValues.mXmean.eigen().resize(inN);
+	for(unsigned int i=0; i<inN; ++i) ioCMAValues.mXmean.eigen()[i] = (*lMeanFloatVec)[i];
 
 	// Generate lambda children with breeder tree, first build breeder roulette
 	RouletteT<unsigned int> lRoulette;
@@ -175,16 +175,17 @@ double CMA::MuWCommaLambdaCMAFltVecOp::generateSelectionWeights(unsigned int inP
         Vector& outSelectionWeights) const
 {
 	Beagle_StackTraceBeginM();
-	outSelectionWeights.resize(inPopSize);
+	Eigen::VectorXd& lWeights = outSelectionWeights.eigen();
+	lWeights.resize(inPopSize);
 	double lSumWeight=0.0;
 	double lSumSquareWeight=0.0;
-	for(unsigned int i=0; i<outSelectionWeights.size(); ++i) {
-		outSelectionWeights[i] =  std::log(double(inPopSize+1));
-		outSelectionWeights[i] -= std::log(double(i+1));
-		lSumWeight             += outSelectionWeights[i];
-		lSumSquareWeight       += (outSelectionWeights[i] * outSelectionWeights[i]);
+	for(unsigned int i=0; i<inPopSize; ++i) {
+		lWeights[i] =  std::log(double(inPopSize+1));
+		lWeights[i] -= std::log(double(i+1));
+		lSumWeight             += lWeights[i];
+		lSumSquareWeight       += (lWeights[i] * lWeights[i]);
 	}
-	for(unsigned int i=0; i<outSelectionWeights.size(); ++i) outSelectionWeights[i] /= lSumWeight;
+	for(unsigned int i=0; i<inPopSize; ++i) lWeights[i] /= lSumWeight;
 	return ((lSumWeight * lSumWeight) / lSumSquareWeight);
 	Beagle_StackTraceEndM();
 }
@@ -212,14 +213,7 @@ CMA::CMAValues& CMA::MuWCommaLambdaCMAFltVecOp::getCMAValues(unsigned int inInde
 	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
 	if((ioContext.getGeneration()<=1) || (lIterVal==lCMAHolder->end())) {
 		CMA::CMAValues& lValues = (*lCMAHolder)[inIndex];
-		lValues.mB.setIdentity(inN);
-		lValues.mD.resize(inN);
-		for(unsigned int i=0; i<inN; ++i) lValues.mD[i] = 1.0;
-		lValues.mPC.resize(inN);
-		for(unsigned int i=0; i<inN; ++i) lValues.mPC[i] = 0.0;
-		lValues.mPS.resize(inN);
-		for(unsigned int i=0; i<inN; ++i) lValues.mPS[i] = 0.0;
-		lValues.mSigma = mSigma->getWrappedValue();
+		lValues.initialize(inN, mSigma->getWrappedValue());
 		return lValues;
 	}
 	return lIterVal->second;
@@ -394,52 +388,42 @@ void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme& ioDeme,
 	const double lChiN = std::sqrt(double(inN)) *
 	                     (1.0 - (0.25/double(inN)) + (1.0/(21.0*double(inN)*double(inN))));
 
+	const Eigen::VectorXd& lW = inSelectionWeights.eigen();
+	const Eigen::VectorXd& lXmean = ioCMAValues.mXmean.eigen();
+	const Eigen::MatrixXd& lB = ioCMAValues.mB.eigen();
+	const Eigen::VectorXd& lD = ioCMAValues.mD.eigen();
+	Eigen::VectorXd& lPC = ioCMAValues.mPC.eigen();
+	Eigen::VectorXd& lPS = ioCMAValues.mPS.eigen();
+
 	// Compute new xmean
-	Vector lXmean_new(inN, 0.0);
+	Eigen::VectorXd lXmean_new = Eigen::VectorXd::Zero(inN);
 	for(unsigned int i=0; i<ioDeme.size(); ++i) {
 		FltVec::FloatVector::Handle lVecI = castHandleT<FltVec::FloatVector>((*ioDeme[i])[0]);
-		for(unsigned int j=0; j<inN; ++j) lXmean_new[j] += (inSelectionWeights[i] * (*lVecI)[j]);
+		for(unsigned int j=0; j<inN; ++j) lXmean_new[j] += (lW[i] * (*lVecI)[j]);
 	}
 
-	// Compute zmean
-	Vector lZmean(inN,0.0);
+	// Compute zmean = D^-1 B^T (xmean_new - xmean) / sigma
 	const double lSigma=ioCMAValues.mSigma.getWrappedValue();
-	for(unsigned int i=0; i<inN; ++i) {
-		lZmean[i] = (lXmean_new[i] - ioCMAValues.mXmean[i]) / lSigma;
-	}
-	Matrix lBt;
-	ioCMAValues.mB.transpose(lBt);
-	lZmean = lBt * lZmean;
-	for(unsigned int i=0; i<inN; ++i) lZmean[i] /= ioCMAValues.mD[i];
+	Eigen::VectorXd lZmean = (lXmean_new - lXmean) / lSigma;
+	lZmean = (lB.transpose() * lZmean).eval();
+	lZmean.array() /= lD.array();
 
 	// Update cumulation paths
-	Matrix lBD(inN,inN,0.0);
-	for(unsigned int i=0; i<inN; ++i) {
-		for(unsigned int j=0; j<inN; ++j) lBD(j,i) = ioCMAValues.mB(j,i) * ioCMAValues.mD[i];
-	}
-	Vector lBZm;
-	ioCMAValues.mB.multiply(static_cast<PACC::Matrix&>(lBZm), lZmean);
-	lBZm            *= std::sqrt(lCS * (2.0-lCS) * inMuEff);
-	ioCMAValues.mPS *= (1.0-lCS);
-	ioCMAValues.mPS += lBZm;
+	const Eigen::MatrixXd lBD = lB * lD.asDiagonal();
+	Eigen::VectorXd lBZm = lB * lZmean;
+	lBZm *= std::sqrt(lCS * (2.0-lCS) * inMuEff);
+	lPS  *= (1.0-lCS);
+	lPS  += lBZm;
 
-	double lPSnorm = 0.0;
-	for(unsigned int i=0; i<ioCMAValues.mPS.size(); ++i) lPSnorm += (ioCMAValues.mPS[i] * ioCMAValues.mPS[i]);
-	lPSnorm = std::sqrt(lPSnorm);
+	const double lPSnorm = lPS.norm();
 	const double lHLeft =
 	    lPSnorm / std::sqrt(1.0-std::pow(1.0-lCS, 2.0*double(ioContext.getGeneration())));
 	const double lHRight = (1.5+(1.0/(double(inN)-0.5))) * lChiN;
 	const bool lHSig = (lHLeft<lHRight);
 
-	ioCMAValues.mPC *= (1.0-lCC);
+	lPC *= (1.0-lCC);
 	if(lHSig) {
-		// Vector lBDZm;
-		// lBD.multiply((Matrix&)lBDZm, lZmean);
-		// lBDZm *= std::sqrt(lCC * (2.0-lCC) * inMuEff);
-		// ioCMAValues.mPC += lBDZm;
-		Vector lXdiff = lXmean_new - ioCMAValues.mXmean;
-		lXdiff *= (std::sqrt(lCC * (2.0-lCC) * inMuEff) / lSigma);
-		ioCMAValues.mPC += lXdiff;
+		lPC += (lXmean_new - lXmean) * (std::sqrt(lCC * (2.0-lCC) * inMuEff) / lSigma);
 	} else {
 		Beagle_LogTraceM(
 		    ioContext.getSystem().getLogger(),
@@ -448,28 +432,21 @@ void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme& ioDeme,
 	}
 
 	// Adapt covariance matrix C
-	Matrix lC, lBDt;
-	lBD.transpose(lBDt);
-	lBD.multiply(lC, lBDt);
+	Eigen::MatrixXd lC = lBD * lBD.transpose();
 
 	double lAttnC = (1.0-lCCov);    // Attenuation factor
 	if(lHSig == false) lAttnC += (lCCov * lCC * (2.0-lCC) / lMuCov);
 
-	Matrix lR1Upd;                  // Rank one update
-	ioCMAValues.mPC.transpose(lR1Upd);
-	lR1Upd = ioCMAValues.mPC * lR1Upd;
-	lR1Upd *= (lCCov / lMuCov);
+	// Rank one update
+	const Eigen::MatrixXd lR1Upd = (lPC * lPC.transpose()) * (lCCov / lMuCov);
 
-	Matrix lRMuUpd(inN,inN,0.0);    // Rank Mu update
+	Eigen::MatrixXd lRMuUpd = Eigen::MatrixXd::Zero(inN, inN);    // Rank Mu update
 	for(unsigned int i=0; i<ioDeme.size(); ++i) {
 		FltVec::FloatVector::Handle lVecI = castHandleT<FltVec::FloatVector>((*ioDeme[i])[0]);
-		Vector lX_I(lVecI->size());
+		Eigen::VectorXd lX_I(lVecI->size());
 		for(unsigned int j=0; j<lVecI->size(); ++j) lX_I[j] = (*lVecI)[j];
-		lX_I -= ioCMAValues.mXmean;
-		Matrix lX_It;
-		lX_I.transpose(lX_It);
-		lX_It *= inSelectionWeights[i];
-		lRMuUpd += (lX_I * lX_It);
+		lX_I -= lXmean;
+		lRMuUpd += (lX_I * (lX_I.transpose() * lW[i]));
 	}
 	lRMuUpd *= (lCCov * (1.0 - (1.0/lMuCov)) / (lSigma * lSigma));
 
@@ -484,11 +461,14 @@ void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme& ioDeme,
 	for(unsigned int i=1; i<inN; ++i) {
 		for(unsigned int j=0; j<i; ++j) lC(i,j) = lC(j,i);  // Enforce symetry
 	}
-	lC.computeEigens(ioCMAValues.mD, ioCMAValues.mB);     // Principal component analysis
-
-	// Adjust D as standard deviation
-	for(unsigned int i=0; i<inN; ++i) {
-		ioCMAValues.mD[i] = std::sqrt(ioCMAValues.mD[i]);
+	// Principal component analysis, largest eigenvalue first (see CMAValues::decompose).
+	// If the decomposition fails (a covariance matrix with NaN or infinite values),
+	// B and D keep their previous values.
+	if(ioCMAValues.decompose(lC) == false) {
+		Beagle_LogBasicM(
+		    ioContext.getSystem().getLogger(),
+		    "WARNING: the eigen decomposition of the CMA-ES covariance matrix failed; B and D are not updated"
+		);
 	}
 
 	// Log updated parameters.

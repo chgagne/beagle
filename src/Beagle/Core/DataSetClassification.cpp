@@ -65,13 +65,14 @@ void DataSetClassification::readCSV(std::istream& ioIS)
 			else continue;
 		}
 		resize(size()+1);
-		back().second.resize(0);
+		Eigen::VectorXd& lValues = back().second.eigen();
+		lValues.resize(0);
 		std::istringstream lISS(lStr);
 		double lDbl=0.0;
 		for(lISS >> lDbl; (lISS.peek()==',') && lISS.good(); lISS >> lDbl) {
-			const unsigned int lSize = back().second.size();
-			back().second.resize(lSize + 1);
-			back().second[lSize] = lDbl;
+			const Eigen::Index lSize = lValues.size();
+			lValues.conservativeResize(lSize + 1);
+			lValues[lSize] = lDbl;
 			lISS.get();
 		}
 		back().first = (int)lDbl;

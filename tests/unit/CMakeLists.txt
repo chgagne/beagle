@@ -8,6 +8,7 @@ add_executable(beagle_unit_tests
   test_xml.cpp
   test_beagle_xml.cpp
   test_matrix.cpp
+  test_cma.cpp
   test_logger.cpp
   test_factory.cpp
   test_register.cpp

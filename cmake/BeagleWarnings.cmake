@@ -10,7 +10,7 @@ option(BEAGLE_WERROR "Treat compiler warnings in Open BEAGLE code as errors" OFF
 # consumers), plus -Werror with BEAGLE_WERROR. With BEAGLE_OMP_MODE NONE it
 # also adds -Wno-unknown-pragmas: the "#pragma omp" lines stay in the code and
 # are meaningless without OpenMP. Apply it to Open BEAGLE libraries, examples
-# and tests, never to vendored code (beagle_pacc, doctest).
+# and tests, never to vendored code (doctest).
 function(beagle_target_warnings target)
   if(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
     return()

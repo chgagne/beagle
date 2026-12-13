@@ -126,7 +126,7 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	CMA::CMAValues& lValues = lIterVal->second;
 
 	// Get dimensionality of the problem.
-	const unsigned int lN = lValues.mD.size();
+	const unsigned int lN = lValues.mD.eigen().size();
 	if(lN == 0) {
 		std::ostringstream lOSS;
 		lOSS << "CMA-ES termination criteria not tested as the dimensionality of CMA values for holder ";
@@ -137,18 +137,19 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	}
 
 	// Compute some general matrices used to evaluate termination conditions.
-	Matrix lC, lBDt, lBD(lN,lN,0.0);
-	for(unsigned int i=0; i<lN; ++i) {
-		for(unsigned int j=0; j<lN; ++j) lBD(j,i) = lValues.mB(j,i) * lValues.mD[i];
-	}
-	lBD.transpose(lBDt);
-	lBD.multiply(lC, lBDt);
+	// The tests below look at every eigenvalue and every column of B D, so they do not
+	// depend on the order of the eigenvalues.
+	const Eigen::VectorXd& lD = lValues.mD.eigen();
+	const Eigen::VectorXd& lPC = lValues.mPC.eigen();
+	const Eigen::VectorXd& lXmean = lValues.mXmean.eigen();
+	const Eigen::MatrixXd lBD = lValues.mB.eigen() * lD.asDiagonal();
+	const Eigen::MatrixXd lC = lBD * lBD.transpose();
 
 	// conditioncov: whether condition number of matrix C exceed some value.
 	double lNormC  = 0.0;
 	double lNormCi = 0.0;
 	for(unsigned int i=0; i<lN; ++i) {
-		const double ldi2 = lValues.mD[i] * lValues.mD[i];
+		const double ldi2 = lD[i] * lD[i];
 		if(ldi2 > lNormC) lNormC = ldi2;
 		if((1.0/ldi2) > lNormCi) lNormCi = (1.0 / ldi2);
 	}
@@ -179,7 +180,7 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	// of cumulation path p_c are smaller than TolX.
 	unsigned int lTolXPcCount=0;
 	for(unsigned int i=0; i<lN; ++i) {
-		if(std::fabs(lSigma_g * lValues.mPC[i]) < lTolVal) ++lTolXPcCount;
+		if(std::fabs(lSigma_g * lPC[i]) < lTolVal) ++lTolXPcCount;
 		else break;
 	}
 	if((lTolXCiiCount==lN) && (lTolXPcCount==lN)) {
@@ -191,7 +192,7 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 		}
 		lOSS << ") and all components of cumulation path (i.e. |sigma_g * P_c|) (";
 		for(unsigned int i=0; i<lN; ++i) {
-			lOSS << std::fabs(lSigma_g * lValues.mPC[i]);
+			lOSS << std::fabs(lSigma_g * lPC[i]);
 			if(i!=(lN-1)) lOSS << ";";
 		}
 		lOSS << ") are smaller than the given minimum (TolX * sigma_0) tolerance (";
@@ -204,13 +205,11 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	// does not change xmean.
 	unsigned int lNoEffectAxisCount = 0;
 	for(unsigned int i=0; i<lN; ++i) {
-		Vector lBDColI;
-		lBD.extractColumn(static_cast<PACC::Matrix&>(lBDColI), i);
-		lBDColI *= lValues.mSigma.getWrappedValue();
+		const Eigen::VectorXd lBDColI = lBD.col(i) * lValues.mSigma.getWrappedValue();
 		unsigned int lNoEffectAxisCountJ = 0;
 		for(unsigned int j=0; j<lN; ++j) {
-			double lXModJ = lValues.mXmean[j] + lBDColI[j];
-			if(lXModJ == lValues.mXmean[j]) ++lNoEffectAxisCountJ;
+			double lXModJ = lXmean[j] + lBDColI[j];
+			if(lXModJ == lXmean[j]) ++lNoEffectAxisCountJ;
 			else break;
 		}
 		if(lNoEffectAxisCountJ == lN) ++lNoEffectAxisCount;
@@ -231,8 +230,8 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	unsigned int lNoEffectCoordCount = 0;
 	for(unsigned int i=0; i<lN; ++i) {
 		const double lXModI =
-		    lValues.mXmean[i] + (lValues.mSigma.getWrappedValue() * std::sqrt(lC(i,i)));
-		if(lXModI == lValues.mXmean[i]) ++lNoEffectCoordCount;
+		    lXmean[i] + (lValues.mSigma.getWrappedValue() * std::sqrt(lC(i,i)));
+		if(lXModI == lXmean[i]) ++lNoEffectCoordCount;
 		else break;
 	}
 	if(lNoEffectCoordCount == lN) {

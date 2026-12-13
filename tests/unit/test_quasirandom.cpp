@@ -46,7 +46,7 @@ TEST_CASE("QuasiRandom: dimension 3, seed 1, scrambling and uniform vectors")
 	};
 	for(unsigned int i=0; i<10; ++i) {
 		CAPTURE(i);
-		PACC::Vector lV;
+		Eigen::VectorXd lV;
 		lQR.getUniformVector(lV);
 		REQUIRE(lV.size() == 3);
 		for(unsigned int j=0; j<3; ++j) CHECK(lV[j] == lExpected[i][j]);
@@ -73,12 +73,12 @@ TEST_CASE("QuasiRandom: dimension 3, seed 1, Gaussian vectors")
 	};
 	// The recorded Gaussian vectors follow 10 uniform vectors of the same sequence.
 	for(unsigned int i=0; i<10; ++i) {
-		PACC::Vector lV;
+		Eigen::VectorXd lV;
 		lQR.getUniformVector(lV);
 	}
 	for(unsigned int i=0; i<10; ++i) {
 		CAPTURE(i);
-		PACC::Vector lV;
+		Eigen::VectorXd lV;
 		lQR.getGaussianVector(lV);
 		REQUIRE(lV.size() == 3);
 		for(unsigned int j=0; j<3; ++j) {
@@ -94,7 +94,7 @@ TEST_CASE("QuasiRandom: dimension 3, seed 1, integer sequences in [-50,50]")
 	Beagle::QuasiRandom lQR;
 	lQR.reset(3, lRand);
 	for(unsigned int i=0; i<20; ++i) {
-		PACC::Vector lV;
+		Eigen::VectorXd lV;
 		lQR.getUniformVector(lV);
 	}
 
@@ -125,17 +125,42 @@ TEST_CASE("QuasiRandom: setState restores the position in the sequence")
 	Beagle::QuasiRandom lFirst;
 	lFirst.reset(3, lRand);
 	for(unsigned int i=0; i<7; ++i) {
-		PACC::Vector lV;
+		Eigen::VectorXd lV;
 		lFirst.getUniformVector(lV);
 	}
 	CHECK(lFirst.getState().substr(lFirst.getState().rfind(',')+1) == "7");
 
 	Beagle::QuasiRandom lSecond;
 	lSecond.setState(lFirst.getState());
-	PACC::Vector lA, lB;
+	Eigen::VectorXd lA, lB;
 	lFirst.getUniformVector(lA);
 	lSecond.getUniformVector(lB);
 	REQUIRE(lA.size() == 3);
 	REQUIRE(lB.size() == 3);
 	for(unsigned int j=0; j<3; ++j) CHECK(lA[j] == lB[j]);
+}
+
+// Golden property for the Eigen switch: the covariance square root S computed by
+// QuasiRandom::computeSqRootCovar satisfies S S^T = C (1e-12), whatever the
+// order and signs of the eigenvectors underneath.
+TEST_CASE("QuasiRandom::computeSqRootCovar: S·Sᵀ = C for a 3x3 SPD matrix, to 1e-12")
+{
+	const double lC[3][3] = {{4.0, 1.0, 0.5},
+	                         {1.0, 3.0, 0.25},
+	                         {0.5, 0.25, 2.0}};
+	Eigen::MatrixXd lCovar(3, 3);
+	for(unsigned int i=0; i<3; ++i) for(unsigned int j=0; j<3; ++j) lCovar(i, j) = lC[i][j];
+	Eigen::MatrixXd lSqRoot;
+	Beagle::QuasiRandom::computeSqRootCovar(lSqRoot, lCovar);
+	REQUIRE(lSqRoot.rows() == 3);
+	REQUIRE(lSqRoot.cols() == 3);
+	for(unsigned int i=0; i<3; ++i) {
+		for(unsigned int j=0; j<3; ++j) {
+			double lSST = 0.0;
+			for(unsigned int k=0; k<3; ++k) lSST += lSqRoot(i, k) * lSqRoot(j, k);
+			CAPTURE(i);
+			CAPTURE(j);
+			CHECK(std::fabs(lSST - lC[i][j]) < 1e-12);
+		}
+	}
 }

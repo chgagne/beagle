@@ -39,7 +39,9 @@
 #ifndef Beagle_Core_Vector_hpp
 #define Beagle_Core_Vector_hpp
 
-#include "PACC/Math.hpp"
+#include <string>
+
+#include <Eigen/Core>
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -54,11 +56,16 @@ namespace Beagle
 
 /*!
  *  \class Vector Beagle/Core/Vector.hpp "Beagle/Core/Vector.hpp"
- *  \brief Adapt the PACC::Vector class to the Beagle Object interface.
+ *  \brief Column vector of doubles (an Eigen::VectorXd) with the Beagle Object interface.
  *  \ingroup Core
  *  \ingroup Adapt
+ *
+ *  The vector is held as an Eigen::VectorXd, reached with eigen(); use Eigen for
+ *  element access and arithmetic, for example v.eigen()[i], v.eigen().size() or
+ *  v.eigen().conservativeResize(n). This class adds the XML reading and writing,
+ *  in the format of the earlier PACC-based Beagle::Vector (up to 4.0.0-alpha2).
  */
-class Vector : public Object, public PACC::Vector
+class Vector : public Object
 {
 
 public:
@@ -71,19 +78,52 @@ public:
 	typedef ContainerT< Vector, Object::Bag > Bag;
 
 	explicit Vector(unsigned int inSize=0, double inValue=0.0);
-	Vector(const PACC::Matrix& inMatrix);
-	Vector(const PACC::Vector& inVector);
-	Vector(const Beagle::Matrix& inMatrix);
+
+	/*!
+	 *  \brief Construct a vector from an Eigen vector or expression.
+	 *  \param inVector Eigen column vector or expression to copy.
+	 */
+	template <typename Derived>
+	Vector(const Eigen::MatrixBase<Derived>& inVector) :
+		Object(),
+		mVector(inVector)
+	{ }
+
 	virtual ~Vector()
 	{ }
 
-	Vector& operator=(const PACC::Matrix& inMatrix);
-	Vector& operator=(const PACC::Vector& inVector);
-	Vector& operator=(const Beagle::Matrix& inMatrix);
+	/*!
+	 *  \brief Assign an Eigen vector or expression to this vector.
+	 *  \param inVector Eigen column vector or expression to copy.
+	 *  \return Reference to this vector.
+	 */
+	template <typename Derived>
+	Vector& operator=(const Eigen::MatrixBase<Derived>& inVector)
+	{
+		mVector = inVector;
+		return *this;
+	}
 
-	virtual void read(Beagle::XML::ConstIterator inIter);
+	//! Return a reference to the Eigen vector.
+	inline Eigen::VectorXd& eigen()
+	{
+		return mVector;
+	}
+
+	//! Return a const reference to the Eigen vector.
+	inline const Eigen::VectorXd& eigen() const
+	{
+		return mVector;
+	}
+
+	virtual bool        isEqual(const Object& inRightObj) const;
+	virtual void        read(Beagle::XML::ConstIterator inIter);
 	virtual std::string serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+protected:
+
+	Eigen::VectorXd mVector;  //!< Vector values.
 
 };
 
@@ -91,6 +131,3 @@ public:
 
 
 #endif // Beagle_Core_Vector_hpp
-
-
-

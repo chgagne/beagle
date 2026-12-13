@@ -37,6 +37,8 @@
 
 #include "Beagle/Core.hpp"
 
+#include <sstream>
+
 using namespace Beagle;
 
 
@@ -46,81 +48,22 @@ using namespace Beagle;
  *  \param inValue Default value of vector elements.
  */
 Vector::Vector(unsigned int inSize, double inValue) :
-	Beagle::Object(),
-	PACC::Vector(inSize, inValue)
+	Object(),
+	mVector(Eigen::VectorXd::Constant(inSize, inValue))
 { }
 
 
 /*!
- *  \brief Construct a Beagle vector from a PACC matrix.
- *  \param inMatrix PACC matrix model.
+ *  \brief Test whether two vectors have the same size and the same values.
+ *  \param inRightObj Vector to compare with.
+ *  \return True if they are equal, false if not.
  */
-Vector::Vector(const PACC::Matrix& inMatrix) :
-	Beagle::Object(),
-	PACC::Vector(inMatrix)
-{ }
-
-
-/*!
- *  \brief Construct a Beagle vector from a PACC vector.
- *  \param inVector PACC vector model.
- */
-Vector::Vector(const PACC::Vector& inVector) :
-	Beagle::Object(),
-	PACC::Vector(inVector)
-{ }
-
-
-/*!
- *  \brief Construct a Beagle vector from a Beagle matrix.
- *  \param inMatrix Beagle matrix model.
- */
-Vector::Vector(const Beagle::Matrix& inMatrix) :
-	Beagle::Object(),
-	PACC::Vector(inMatrix)
-{ }
-
-
-/*!
- *  \brief Operator=, copy a PACC matrix into a Beagle vector.
- *  \param inMatrix PACC matrix to copy.
- *  \return Reference to actual vector.
- */
-Vector& Vector::operator=(const PACC::Matrix& inMatrix)
+bool Vector::isEqual(const Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inMatrix.getCols() <= 1);
-	PACC::Matrix::operator=(inMatrix);
-	return *this;
-	Beagle_StackTraceEndM();
-}
-
-
-/*!
- *  \brief Operator=, copy a PACC vector into a Beagle vector.
- *  \param inVector PACC vector to copy.
- *  \return Reference to actual vector.
- */
-Vector& Vector::operator=(const PACC::Vector& inVector)
-{
-	Beagle_StackTraceBeginM();
-	PACC::Vector::operator=(inVector);
-	return *this;
-	Beagle_StackTraceEndM();
-}
-
-
-/*!
- *  \brief Operator=, copy a Beagle matrix into a Beagle vector.
- *  \param inMatrix Beagle matrix to copy.
- *  \return Reference to actual vector.
- */
-Vector& Vector::operator=(const Beagle::Matrix& inMatrix)
-{
-	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inMatrix.getCols() <= 1);
-	PACC::Matrix::operator=(inMatrix);
-	return *this;
+	const Vector& lRightVector = castObjectT<const Vector&>(inRightObj);
+	if(mVector.size() != lRightVector.mVector.size()) return false;
+	return (mVector.array() == lRightVector.mVector.array()).all();
 	Beagle_StackTraceEndM();
 }
 
@@ -134,13 +77,13 @@ void Vector::read(Beagle::XML::ConstIterator inIter)
 	Beagle_StackTraceBeginM();
 	if(inIter->getType()!=Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*inIter,"expected string to read vector!");
-	clear();
+	mVector.resize(0);
 	std::istringstream lISS(inIter->getValue());
 	while(lISS.good()) {
 		double lValue;
 		lISS >> lValue;
-		resize(size()+1);
-		(*this)[size()-1] = lValue;
+		mVector.conservativeResize(mVector.size()+1);
+		mVector[mVector.size()-1] = lValue;
 		if(lISS.good()==false) break;
 		int lDelim=lISS.get();
 		if((lISS.good()==false) || (lDelim==-1)) break;
@@ -163,13 +106,23 @@ std::string Vector::serialize(bool inIndent, unsigned int inIndentWidth) const
 }
 
 /*!
- *  \brief Write a matrix into a XML streamer.
+ *  \brief Write a vector into a XML streamer.
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether output should be indented.
+ *
+ *  The values are separated by ';' and written with 15 significant digits, the
+ *  text of PACC::Matrix::serialize() for a one-column matrix (PACC 1.4.1, removed
+ *  in 4.0), as earlier versions wrote it.
  */
 void Vector::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
-	ioStreamer.insertStringContent(PACC::Matrix::serialize());
+	std::ostringstream lContent;
+	lContent.precision(15);
+	for(Eigen::Index i=0; i<mVector.size(); ++i) {
+		if(i != 0) lContent << ";";
+		lContent << mVector[i];
+	}
+	ioStreamer.insertStringContent(lContent.str());
 	Beagle_StackTraceEndM();
 }
