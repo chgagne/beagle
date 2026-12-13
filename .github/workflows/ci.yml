@@ -103,8 +103,9 @@ jobs:
         run: cmake --build "build dir" --parallel 4
 
       # Debug is kept on purpose: its assertions catch out-of-range per-thread
-      # slots and null handles. In a Debug OpenMP build example_multiplexer
-      # runs 66 s on 4 threads (measured), over its 60 s ctest timeout, so it
-      # is excluded; every other test is within its timeout.
+      # slots and null handles. The multiplexer tests are excluded: in a Debug
+      # OpenMP build example_multiplexer runs 66 s locally (timeout 60 s) and
+      # conf_multiplexer_beagle exceeded its 120 s timeout on the GitHub runner
+      # (94 s locally). The other jobs still run them.
       - name: Test
-        run: ctest --test-dir "build dir" --output-on-failure -LE slow -E '^example_multiplexer$' --repeat until-fail:2
+        run: ctest --test-dir "build dir" --output-on-failure -LE slow -E 'multiplexer' --repeat until-fail:2
