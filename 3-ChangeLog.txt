@@ -625,8 +625,9 @@ Open BEAGLE Change Log
       a*b, multiply(out,b)              a.eigen() * b.eigen()
       +=, -=, *= (scalar or matrix)     the same operators on eigen()
       Matrix(r,c,name), Matrix(r,c,x,   Beagle::Matrix(r,c,x) (default 0),
-        name), Vector(n,name),            Beagle::Vector(n,x); call
-        Vector(n,x,name)                  setName() for a name
+        name)                             then setName(name)
+      Vector(n,name), Vector(n,x,name)  Beagle::Vector(n,x) (default 0); a
+                                        Beagle::Vector has no name
       a+b, a-b, add, subtract           a.eigen() + b.eigen(), ... - ...
       m*s, m+s, m-s                     m.eigen() * s,
                                         (m.eigen().array() + s).matrix(), ...
@@ -662,7 +663,8 @@ Open BEAGLE Change Log
                                         Beagle::Vector(m.eigen().col(0))
       setPrecision,                     removed: written with 15 digits,
         setOutputPrecision                PACC's default
-      getName(), setName()              kept on Beagle::Matrix
+      getName(), setName()              kept on Beagle::Matrix only
+                                        (PACC::Vector's name is dropped)
 
     computeEigens returned the eigenvalues in decreasing order; Eigen's
     SelfAdjointEigenSolver returns them in increasing order (hence reverse()
