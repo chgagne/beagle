@@ -8,7 +8,8 @@ Open BEAGLE Change Log
 
 - PACC 1.4.1 vendored as an internal library
   PACC is built with Open BEAGLE and no longer installed separately. This is
-  temporary.
+  temporary. Threading, Socket, SVG and most of Util are deleted again in
+  this release (see "Upgrading from the 2009-2017 build").
 
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their
@@ -66,8 +67,9 @@ Open BEAGLE Change Log
 
 - std::random_shuffle replaced
   std::random_shuffle, removed in C++17, is replaced for portability. The
-  library (EC, GP, BitStr and IntVec) now calls PACC::randomShuffle, which
-  keeps the libstdc++ draw order. The spambase example is changed likewise.
+  library (EC, GP, BitStr and IntVec) now calls a shuffle that keeps the
+  libstdc++ draw order (PACC::randomShuffle at first, Beagle::randomShuffle
+  since the Randomizer entry below). The spambase example is changed likewise.
   Seeded runs from older macOS (libc++) builds will differ, because the
   shuffle now follows the libstdc++ order.
 
@@ -533,7 +535,9 @@ Open BEAGLE Change Log
     longer include them, and PACC/config.hpp no longer defines the thread and
     socket macros. Code that included those headers must use the standard
     library (std::thread, std::mutex, <chrono>) or its own copy of PACC.
-    Beagle::Core links Threads::Threads itself. The unbuilt Coev, Island,
+    The BEAGLE_HAVE_PTHREAD macro is removed from Beagle/config.hpp (it was
+    never set and nothing used it). Beagle::Core links Threads::Threads
+    itself. The unbuilt Coev, Island,
     HPC and Master headers, and src/DAGS, still include the deleted headers
     and are Phase 7/8 work.
   * C++ programs written for 4.0.0-alpha2 need porting: the 2015
@@ -674,7 +678,8 @@ Open BEAGLE Change Log
   of words not yet drawn), so milestones written by earlier versions still
   restore the randomizer. setState now throws a RunTimeException on a text
   that does not hold 624 words and a count of at most 624; before, such a
-  text left the generator in an undefined state. New function template
+  text left the generator in an undefined state. Words are masked to 32
+  bits when read, so a word wider than 32 bits is truncated. New function template
   Beagle::randomShuffle (Beagle/Core/Randomizer.hpp) replaces
   PACC::randomShuffle in the library and the spambase example, with the
   same draws. Seeded outputs are unchanged.
