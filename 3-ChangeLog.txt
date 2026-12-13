@@ -622,7 +622,11 @@ Open BEAGLE Change Log
   ported from PACC::QRandSequencer with the same public methods, the same
   sequences and the same state text. It is scrambled with a
   Beagle::Randomizer. PACC::Vector and PACC::Matrix stay in its signatures
-  for now. Seeded outputs are unchanged.
+  for now. Two PACC defects are kept as they were, documented in the code
+  and left as follow-ups: the getGaussianVector overload with a vector of
+  standard deviations scales the whole vector by every deviation, and the
+  counter-overflow reset in generateSequence clears the outer counters
+  vector (unreachable in practice). Seeded outputs are unchanged.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

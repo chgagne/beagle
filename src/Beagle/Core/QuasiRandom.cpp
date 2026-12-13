@@ -160,6 +160,13 @@ void QuasiRandom::generateSequence(std::vector<unsigned long>& outValues, std::v
 	
 	// Reset counters when we are getting near LONG_MAX on one component.
 	if(lShouldReset) {
+		// Known PACC defect, kept as is so that behaviour stays identical to
+		// PACC::QRandSequencer: this clears the outer vector mCounters (once, on the
+		// first iteration) instead of each mCounters[i]. The next call to
+		// generateSequence() then indexes the empty mCounters, which is undefined
+		// behaviour. Reached only when a base power gets near LONG_MAX, that is after
+		// about 1e15 draws or more, so no run gets there. Do not "fix" without a
+		// ChangeLog entry (the intended code clears each mCounters[i]).
 		for(unsigned int i = 0; i < mCounters.size(); ++i) mCounters.clear();
 		mCount = 0;
 	}
@@ -207,6 +214,10 @@ void QuasiRandom::getGaussianVector(PACC::Vector& outVector, const PACC::Vector&
 	// generate N(0,I) vector
 	getGaussianVector(outVector);
 	// apply scales
+	// Known PACC defect, kept as is so that results stay identical to
+	// PACC::QRandSequencer: this multiplies the whole vector by every inStDev[i]
+	// (the product of all the standard deviations) instead of scaling component i
+	// by inStDev[i]. No operator of the library calls this overload.
 	for(unsigned int i = 0; i < outVector.size(); ++i) outVector *= inStDev[i];
 	// apply translation
 	outVector += inCenter;
