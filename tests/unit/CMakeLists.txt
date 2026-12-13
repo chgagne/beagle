@@ -4,6 +4,7 @@
 add_executable(beagle_unit_tests
   main.cpp
   test_random.cpp
+  test_quasirandom.cpp
   test_xml.cpp
   test_matrix.cpp
   test_logger.cpp
