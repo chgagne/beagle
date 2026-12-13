@@ -36,10 +36,12 @@
  */
 
 #include "Beagle/Core.hpp"
-#include "PACC/Util/StringFunc.hpp"
 
-#include <cfloat>
-#include <climits>
+#include <cstdlib>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 using namespace Beagle;
 
@@ -53,79 +55,111 @@ using namespace Beagle;
 Matrix::Matrix(unsigned int inRows,
                unsigned int inCols,
                double inValue) :
-	Beagle::Object(),
-	PACC::Matrix(inRows,inCols,inValue)
+	Object(),
+	mMatrix(Eigen::MatrixXd::Constant(inRows, inCols, inValue))
 { }
 
 
 /*!
- *  \brief Construct a Beagle matrix from a PACC matrix.
- *  \param inMatrix PACC matrix model.
+ *  \brief Return the matrix name, or Object::getName() if it has none.
+ *  \return Name of the matrix.
  */
-Matrix::Matrix(const PACC::Matrix& inMatrix) :
-	Beagle::Object(),
-	PACC::Matrix(inMatrix)
-{ }
-
-
-/*!
- *  \brief Construct a Beagle matrix from a PACC vector.
- *  \param inVector PACC vector model.
- */
-Matrix::Matrix(const PACC::Vector& inVector) :
-	Beagle::Object(),
-	PACC::Matrix(inVector)
-{ }
-
-
-/*!
- *  \brief Construct a Beagle matrix from a Beagle vector.
- *  \param inVector Beagle vector model.
- */
-Matrix::Matrix(const Beagle::Vector& inVector) :
-	Beagle::Object(),
-	PACC::Matrix(inVector)
-{ }
-
-
-/*!
- *  \brief Operator=, copy a PACC matrix into a Beagle matrix.
- *  \param inMatrix PACC matrix to copy.
- *  \return Reference to actual matrix.
- */
-Matrix& Matrix::operator=(const PACC::Matrix& inMatrix)
+const std::string& Matrix::getName() const
 {
 	Beagle_StackTraceBeginM();
-	PACC::Matrix::operator=(inMatrix);
-	return *this;
+	if(mName.empty()) return Object::getName();
+	return mName;
 	Beagle_StackTraceEndM();
 }
 
 
 /*!
- *  \brief Operator=, copy a PACC vector into a Beagle matrix.
- *  \param inVector PACC vector to copy.
- *  \return Reference to actual matrix.
+ *  \brief Set the matrix name, written as the 'name' attribute by writeElement().
+ *  \param inName Name of the matrix (empty for none).
  */
-Matrix& Matrix::operator=(const PACC::Vector& inVector)
+void Matrix::setName(const std::string& inName)
 {
 	Beagle_StackTraceBeginM();
-	PACC::Matrix::operator=(inVector);
-	return *this;
+	mName = inName;
 	Beagle_StackTraceEndM();
 }
 
 
 /*!
- *  \brief Operator=, copy a Beagle vector into a Beagle matrix.
- *  \param inVector Beagle vector to copy.
- *  \return Reference to actual matrix.
+ *  \brief Test whether two matrices have the same dimensions and the same values.
+ *  \param inRightObj Matrix to compare with.
+ *  \return True if they are equal, false if not.
  */
-Matrix& Matrix::operator=(const Beagle::Vector& inVector)
+bool Matrix::isEqual(const Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
-	PACC::Matrix::operator=(inVector);
-	return *this;
+	const Matrix& lRightMatrix = castObjectT<const Matrix&>(inRightObj);
+	if(mMatrix.rows() != lRightMatrix.mMatrix.rows()) return false;
+	if(mMatrix.cols() != lRightMatrix.mMatrix.cols()) return false;
+	return (mMatrix.array() == lRightMatrix.mMatrix.array()).all();
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Parse matrix elements from a string.
+ *  \param inString String to parse.
+ *
+ *  Elements are in row order, separated by commas or white space; rows are
+ *  separated by semicolons. Same parsing as PACC::Matrix::parse() of PACC 1.4.1
+ *  (removed in 4.0): tokens are delimited by " \n\r\t," and ';' is a token of its
+ *  own; each other token is converted with strtod (no error checking); a row with
+ *  a different number of columns than the first throws std::runtime_error.
+ */
+void Matrix::parse(const std::string& inString)
+{
+	Beagle_StackTraceBeginM();
+	std::vector<double> lValues;
+	unsigned int lRows = 0;
+	unsigned int lCols = 0;
+	unsigned int lColumn = 0;
+	std::string::size_type lPos = 0;
+	const std::string lWhiteSpace(" \n\r\t,");
+	bool lFinished = false;
+	while(!lFinished) {
+		// Next token: skip white space, then ';' alone or a run of other characters.
+		std::string lToken;
+		while((lPos < inString.size()) && (lWhiteSpace.find(inString[lPos]) != std::string::npos)) ++lPos;
+		if(lPos >= inString.size()) {
+			lFinished = true;
+			lToken = ";";
+		} else if(inString[lPos] == ';') {
+			lToken = ";";
+			++lPos;
+		} else {
+			const std::string::size_type lBegin = lPos;
+			while((lPos < inString.size()) && (inString[lPos] != ';') &&
+			        (lWhiteSpace.find(inString[lPos]) == std::string::npos)) ++lPos;
+			lToken = inString.substr(lBegin, lPos-lBegin);
+		}
+		if(lToken == ";") {
+			// either end of string or end of row
+			if((lColumn > 0) && (lCols == 0)) {
+				// this token marks the end of the first row
+				lCols = lColumn;
+				++lRows;
+			} else if((lColumn > 0) && (lColumn == lCols)) {
+				// the current row is valid
+				++lRows;
+			} else if(lColumn != lCols) {
+				// rows don't have the same number of columns
+				throw std::runtime_error("Matrix::parse() invalid format, variable number of columns! for markup:\n" + inString);
+			}
+			lColumn = 0;
+		} else {
+			lValues.push_back(std::strtod(lToken.c_str(), 0));
+			++lColumn;
+		}
+	}
+	mMatrix.resize(lRows, lCols);
+	for(unsigned int i=0; i<lRows; ++i) {
+		for(unsigned int j=0; j<lCols; ++j) mMatrix(i,j) = lValues[(i*lCols)+j];
+	}
 	Beagle_StackTraceEndM();
 }
 
@@ -151,13 +185,18 @@ void Matrix::read(Beagle::XML::ConstIterator inIter)
 				lStringParsed = true;
 			}
 		}
-		if(inIter->isDefined("rows")) {
-			int lRows = PACC::String::convertToInteger(inIter->getAttribute("rows"));
-			if((int)mRows != lRows) throw Beagle_IOExceptionNodeM(*inIter, "Matrix::read() invalid 'rows' attribute!");
-		}
-		if(inIter->isDefined("cols")) {
-			int lCols = PACC::String::convertToInteger(inIter->getAttribute("cols"));
-			if((int)mCols != lCols) throw Beagle_IOExceptionNodeM(*inIter, "Matrix::read() invalid 'cols' attribute!");
+		const char* lDims[2] = {"rows", "cols"};
+		for(unsigned int k=0; k<2; ++k) {
+			if(!inIter->isDefined(lDims[k])) continue;
+			int lValue = 0;
+			try {
+				lValue = std::stoi(inIter->getAttribute(lDims[k]));
+			} catch(std::exception&) {
+				throw Beagle_IOExceptionNodeM(*inIter, std::string("Matrix::read() invalid '")+lDims[k]+"' attribute!");
+			}
+			const Eigen::Index lActual = (k==0) ? mMatrix.rows() : mMatrix.cols();
+			if(lActual != lValue)
+				throw Beagle_IOExceptionNodeM(*inIter, std::string("Matrix::read() invalid '")+lDims[k]+"' attribute!");
 		}
 	} else if(inIter->getType() == Beagle::XML::eString) {
 		parse(inIter->getValue());
@@ -182,6 +221,32 @@ std::string Matrix::serialize(bool inIndent, unsigned int inIndentWidth) const
 	Beagle_StackTraceEndM();
 }
 
+
+/*!
+ *  \brief Return the elements as text: rows separated by ';', elements by ','.
+ *  \return Matrix elements, written with 15 significant digits.
+ *
+ *  Same text as PACC::Matrix::serialize() of PACC 1.4.1 (removed in 4.0), with its
+ *  default precision of 15 digits, so that files written by earlier versions and
+ *  this one hold the same values.
+ */
+std::string Matrix::writeValues() const
+{
+	Beagle_StackTraceBeginM();
+	std::ostringstream lContent;
+	lContent.precision(15);
+	for(Eigen::Index i=0; i<mMatrix.rows(); ++i) {
+		for(Eigen::Index j=0; j<mMatrix.cols(); ++j) {
+			if(j != 0) lContent << ",";
+			else if(i != 0) lContent << ";";
+			lContent << mMatrix(i,j);
+		}
+	}
+	return lContent.str();
+	Beagle_StackTraceEndM();
+}
+
+
 /*!
  *  \brief Write a matrix into a XML streamer.
  *  \param ioStreamer XML streamer to use.
@@ -190,7 +255,7 @@ std::string Matrix::serialize(bool inIndent, unsigned int inIndentWidth) const
 void Matrix::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
-	ioStreamer.insertStringContent(PACC::Matrix::serialize());
+	ioStreamer.insertStringContent(writeValues());
 	Beagle_StackTraceEndM();
 }
 
@@ -208,10 +273,9 @@ void Matrix::writeElement(Beagle::XML::Streamer& ioStreamer, const std::string& 
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(inTag, false);
 	if(mName != "") ioStreamer.insertAttribute("name", mName);
-	ioStreamer.insertAttribute("rows", mRows);
-	ioStreamer.insertAttribute("cols", mCols);
-	ioStreamer.insertStringContent(PACC::Matrix::serialize());
+	ioStreamer.insertAttribute("rows", (unsigned int)mMatrix.rows());
+	ioStreamer.insertAttribute("cols", (unsigned int)mMatrix.cols());
+	ioStreamer.insertStringContent(writeValues());
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
-
