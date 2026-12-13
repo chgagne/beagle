@@ -32,7 +32,7 @@ ctest --test-dir build --output-on-failure -LE slow
 
 - Test labels: `unit`, `example` (each example runs 3 generations with a fixed seed), `conf` (one test per shipped .conf, 3 generations), `result` (4 examples reach their known optimum, about 3 s), `consumer`, `slow` (the subproject consumer test, about 2 minutes). CI runs every test but `result` and `slow` everywhere (`-LE 'slow|result'`, so an unlabelled test still runs), and `result|slow` on ubuntu gcc.
 - `beagle_add_example()` registers `conf_<name>_<stem>` for each .conf in DATA; `CONF_ARGS "<stem>:<arg>"` appends an argument to one of them (the two hill-climbing confs bound `ec.term.maxevals`).
-- Options: `BEAGLE_BUILD_EXAMPLES`, `BEAGLE_BUILD_TESTS`, `BEAGLE_INSTALL` (all default ON when top-level), `BEAGLE_OMP_MODE` = NONE | STATIC | DYNAMIC, `BEAGLE_PUGIXML` = AUTO | SYSTEM | VENDORED, `BEAGLE_USE_ZLIB`, `BEAGLE_FULL_DEBUG`, `BUILD_SHARED_LIBS`.
+- Options: `BEAGLE_BUILD_EXAMPLES`, `BEAGLE_BUILD_TESTS`, `BEAGLE_INSTALL` (all default ON when top-level), `BEAGLE_OMP_MODE` = NONE | STATIC | DYNAMIC, `BEAGLE_PUGIXML` = AUTO | SYSTEM | VENDORED, `BEAGLE_EIGEN` = AUTO | SYSTEM | FETCH (Eigen 5.0 or later, `cmake/BeagleEigen.cmake`; AUTO falls back to downloading the pinned release, URL and SHA-256 in `third_party/README.md`; Beagle-Core links `Eigen3::Eigen` PUBLIC, and a fetched Eigen is installed into Beagle's prefix), `BEAGLE_USE_ZLIB`, `BEAGLE_FULL_DEBUG`, `BUILD_SHARED_LIBS`.
 - Run an example by hand from its directory in the build tree: `./onemax -OBconf=onemax-generational.conf -OBec.term.maxgen=3 -OBec.rand.seed=1`. Configuration files load with `-OBconf=<file>` (there is no `-c` option).
 - Check with both compilers before calling something done: Apple clang and GCC (Homebrew `g++-16`, which also has OpenMP).
 - A Debug build turns many crashes into clear `AssertException` messages with a stack (null `Pointer` dereferences in particular). Use it first when an example segfaults.
@@ -41,13 +41,14 @@ ctest --test-dir build --output-on-failure -LE slow
 
 - C++17, no compiler extensions. CMake: `cmake_minimum_required(VERSION 3.16...3.31)`; use nothing newer than 3.16 without a guard. Target-based CMake only: no `include_directories`, `add_definitions` or global flags.
 - Platforms: Linux and macOS. Native Windows (MSVC, MinGW, MSYS2, clang-cl) is deliberately unsupported, and the configure stops with a message pointing to WSL. Remove Win32/MSVC code paths when a phase touches them; never add new ones.
-- No network access at configure time; dependencies are vendored or found with `find_package` (Eigen 5 in Phase 6 adds a FetchContent fallback, approved).
+- No network access at configure time; dependencies are vendored or found with `find_package` (the one exception: `BEAGLE_EIGEN=AUTO`/`FETCH` downloads the pinned Eigen 5, approved 2026-12-11).
 - Source changes stay minimal and on purpose. List each changed source file in the commit message.
 - Keep the intrusive `Object` / `Pointer` design (Phase 3 makes the reference count atomic); don't switch to `std::shared_ptr`.
 
 ## CI
 
 - `.github/workflows/ci.yml`: Ubuntu gcc (with `-DBEAGLE_PUGIXML=VENDORED`, so that the vendored path stays covered even if a runner image ships pugixml) / clang / gcc shared libs, macOS AppleClang, Ubuntu with CMake pinned to 3.16 (asserts its own version), Ubuntu gcc with a system pugixml (`libpugixml-dev`, `-DBEAGLE_PUGIXML=SYSTEM`; the other jobs use AUTO, which is vendored on the runners), Ubuntu gcc OpenMP (Debug, `BEAGLE_OMP_MODE=STATIC`, `OMP_NUM_THREADS=4`, `-DBEAGLE_WERROR=ON`, `ctest -LE 'slow|result' --repeat until-fail:2`; the multiplexer tests are excluded because a Debug OpenMP build exceeds their timeouts on the runners, and the result tests because only thread 0 gets the command-line seed).
+- Eigen: the macOS job installs Homebrew `eigen` and configures with `-DBEAGLE_EIGEN=SYSTEM`. The Ubuntu jobs keep `BEAGLE_EIGEN=AUTO`, which downloads the pinned Eigen at configure time (Ubuntu 24.04 ships Eigen 3.4, which is not accepted). The CMake 3.16 job therefore also exercises `FetchContent_MakeAvailable` on the minimum CMake.
 - **Always bound build parallelism in CI** (`--parallel 4`). An unbounded `make -j` exhausted the runners' memory on the first run ("The runner has received a shutdown signal").
 - Linux jobs can be run locally with `act` (needs a running Docker; the slim `act` images lack cmake/clang, so use an image with `cmake g++ clang zlib1g-dev` added). `act` does not reproduce runner memory limits.
 - `actionlint .github/workflows/ci.yml` after every workflow edit.

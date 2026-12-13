@@ -33,8 +33,15 @@ jobs:
             extra: -DBUILD_SHARED_LIBS=ON
           - name: macos AppleClang
             os: macos-latest
+            extra: -DBEAGLE_EIGEN=SYSTEM
     steps:
       - uses: actions/checkout@v4
+
+      # Ubuntu jobs leave BEAGLE_EIGEN on AUTO: Ubuntu 24.04 has Eigen 3.4
+      # (not accepted), so they download the pinned Eigen 5 at configure time.
+      - name: Install Eigen (macOS)
+        if: runner.os == 'macOS'
+        run: brew install eigen
 
       - name: Configure
         shell: bash

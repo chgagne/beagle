@@ -150,6 +150,7 @@ add_test(NAME consumer_subdir
       -DBEAGLE_USE_ZLIB=${BEAGLE_USE_ZLIB}
       -DBEAGLE_OMP_MODE=${BEAGLE_OMP_MODE}
       -DBEAGLE_PUGIXML=${BEAGLE_PUGIXML}
+      -DBEAGLE_EIGEN=${BEAGLE_EIGEN}
     --test-command ${_consumer_test_command})
 set_tests_properties(consumer_subdir PROPERTIES
   TIMEOUT 1800

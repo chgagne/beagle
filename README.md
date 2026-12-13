@@ -42,6 +42,8 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler. PACC is no longer installed separately.
 
+[Eigen](https://eigen.tuxfamily.org) 5.0 or later is required, and is part of Open BEAGLE's public interface (`Beagle::Matrix` and `Beagle::Vector` expose Eigen types), so programs that link Open BEAGLE need it too. CMake looks for a system Eigen 5 with `find_package` (for example Homebrew `eigen`) and otherwise downloads the pinned release 5.0.1 at configure time, which needs network access then; Eigen 3.x, as shipped by Ubuntu 24.04, is not accepted. The `BEAGLE_EIGEN` option chooses: `AUTO` (default), `SYSTEM` (fail if none is found) or `FETCH` (always download). A fetched Eigen is installed with Open BEAGLE, into the same prefix, so that the installed package config finds it.
+
 XML files (configuration, milestones, logs) are read and written with [pugixml](https://pugixml.org), which is optional to install: CMake looks for a system pugixml 1.11 or later with `find_package` and otherwise builds the copy bundled in `third_party/pugixml` (version 1.16). The `BEAGLE_PUGIXML` option chooses: `AUTO` (default), `SYSTEM` (fail if none is found) or `VENDORED` (never look). A static build with the bundled copy installs `libbeagle_pugixml_internal.a`, which exports the `pugi::` symbols; a downstream static link that also uses another pugixml should build Beagle with `BEAGLE_PUGIXML=SYSTEM`.
 
 Supported platforms: Linux and macOS with a C++17 compiler (GCC, Clang, AppleClang). On Windows, use WSL (Windows Subsystem for Linux); native Windows builds (MSVC, MinGW, MSYS2, clang-cl) are not supported.
@@ -99,6 +101,7 @@ When configuring the downstream project, add `<dir>` to `CMAKE_PREFIX_PATH`.
 | `BEAGLE_BUILD_TESTS` | ON when top-level | Build the tests |
 | `BEAGLE_INSTALL` | ON when top-level | Generate install and export rules |
 | `BEAGLE_PUGIXML` | `AUTO` | pugixml source: `AUTO` (system pugixml 1.11 or later if found, else the bundled copy), `SYSTEM` (require the system one) or `VENDORED` (always the bundled copy) |
+| `BEAGLE_EIGEN` | `AUTO` | Eigen 5 source: `AUTO` (system Eigen 5.0 or later if found, else download the pinned release), `SYSTEM` (require the system one) or `FETCH` (always download) |
 | `BEAGLE_USE_ZLIB` | ON | Use zlib for compressed milestones and registers, if found |
 | `BEAGLE_OMP_MODE` | `NONE` | OpenMP: `NONE` (off), `STATIC` (reproducible with a fixed thread count and one seed per thread) or `DYNAMIC` (non-reproducible); see "OpenMP" below |
 | `BEAGLE_WERROR` | OFF | Add `-Werror` to Open BEAGLE's own targets (CI uses it) |

@@ -39,6 +39,7 @@ include(CMakePackageConfigHelpers)
 include(BeagleHelpers)
 include(BeagleWarnings)
 include(BeaglePugixml)
+include(BeagleEigen)
 include(CheckIncludeFileCXX)
 
 # Temporary internal PACC (Beagle::pacc); removed in later phases.
@@ -104,7 +105,7 @@ endif()
 
 # Core uses std::mutex and std::atomic, which need the thread library on some platforms.
 find_package(Threads REQUIRED)
-beagle_add_library(Core DEPENDS Beagle::pacc Threads::Threads EXCLUDE ${BEAGLE_CORE_EXCLUDE})
+beagle_add_library(Core DEPENDS Beagle::pacc Threads::Threads Eigen3::Eigen EXCLUDE ${BEAGLE_CORE_EXCLUDE})
 # Per configuration, so multi-config generators get it right.
 target_compile_definitions(Beagle-Core PUBLIC $<$<NOT:$<CONFIG:Debug>>:BEAGLE_NDEBUG>)
 # pugixml is an implementation detail: never in the public headers. In static
