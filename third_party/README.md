@@ -6,15 +6,20 @@
 - Copied: `pacc-1.4.1-Source/src/PACC/**` to `pacc/PACC/`; `2-License.txt` to `pacc/LICENSE.txt`.
   The embedded `.hg/` directory and `.DS_Store` files were not copied.
 - Status: temporary internal static library (`Beagle::pacc`); removed piece by piece in later phases.
+- Deleted in 4.0 (Phase 4): Threading, Socket, SVG, `Util/{Randomizer,MTRand,RandomPermutation,Date,Timer,SignalHandler}`
+  and `Math/QRandSequencer`. Beagle now has its own Randomizer, QuasiRandom, Timer and Date replacements, and uses the
+  standard library for threads. The old Socket code stays in git history; Island (Phase 8) decides its networking later.
+- Remaining, and why:
+  - `XML/`: used by Beagle::Core for configuration and result files until Phase 5 (pugixml).
+  - `Math/` (Matrix, Vector): used by Beagle::Core until Phase 6 (Eigen 5).
+  - `Util/Assert.hpp`, `Util/StringFunc.hpp`, `Util/Tokenizer.*`: still included by PACC XML and Math, so they go with them.
 
 Local modifications:
 
 1. `register` storage-class keyword removed (ill-formed in C++17, a hard error in clang):
-   `PACC/Util/MTRand.hpp` (22 declarations), `PACC/Util/Timer.cpp` (3) and
-   `PACC/Util/Tokenizer.cpp` (2). Nothing else changed on those lines.
-2. `std::random_shuffle` (removed from libc++ in C++17) replaced by a new `PACC::randomShuffle` helper
-   (same algorithm as libstdc++) added to `PACC/Util/Randomizer.hpp`; used by
-   `PACC/Util/RandomPermutation.hpp` and `PACC/Math/QRandSequencer.cpp`.
+   `PACC/Util/Tokenizer.cpp` (2 declarations). Nothing else changed on those lines.
+   (The same edit in `MTRand.hpp` and `Timer.cpp` went with those files.)
+2. (The `PACC::randomShuffle` helper, which replaced `std::random_shuffle`, went with `PACC/Util/Randomizer.hpp`.)
 3. `PACC/Math/Matrix.hpp`: `Matrix(const Matrix&) = default;` declared explicitly (the user-defined
    `operator=` already was), so that the implicit copy constructor no longer triggers `-Wdeprecated-copy`
    at call sites. Same behaviour.

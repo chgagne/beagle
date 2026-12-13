@@ -517,6 +517,15 @@ Open BEAGLE Change Log
     PACC/Util/Date.hpp or PACC/Threading.hpp. Code that relied on them
     to reach PACC::Timer, PACC::Date, PACC::Tokenizer or the other PACC
     utility classes must include the PACC header itself.
+  * The bundled PACC no longer contains Threading, Socket, SVG, Util/Randomizer,
+    MTRand, RandomPermutation, Date, Timer, SignalHandler or
+    Math/QRandSequencer; PACC/PACC.hpp, PACC/Util.hpp and PACC/Math.hpp no
+    longer include them, and PACC/config.hpp no longer defines the thread and
+    socket macros. Code that included those headers must use the standard
+    library (std::thread, std::mutex, <chrono>) or its own copy of PACC.
+    Beagle::Core links Threads::Threads itself. The unbuilt Coev, Island,
+    HPC and Master headers, and src/DAGS, still include the deleted headers
+    and are Phase 7/8 work.
   * C++ programs written for 4.0.0-alpha2 need porting: the 2015
     refactoring moved the classes into one namespace per module. A short
     name <Module>-<Class> in the factory name table above is the class

@@ -101,7 +101,9 @@ if(NOT _beagle_openmp)
     "${PROJECT_SOURCE_DIR}/src/Beagle/Core/RandomizerMulti.cpp")
 endif()
 
-beagle_add_library(Core DEPENDS Beagle::pacc EXCLUDE ${BEAGLE_CORE_EXCLUDE})
+# Core uses std::mutex and std::atomic, which need the thread library on some platforms.
+find_package(Threads REQUIRED)
+beagle_add_library(Core DEPENDS Beagle::pacc Threads::Threads EXCLUDE ${BEAGLE_CORE_EXCLUDE})
 # Per configuration, so multi-config generators get it right.
 target_compile_definitions(Beagle-Core PUBLIC $<$<NOT:$<CONFIG:Debug>>:BEAGLE_NDEBUG>)
 if(BEAGLE_HAVE_LIBZ)

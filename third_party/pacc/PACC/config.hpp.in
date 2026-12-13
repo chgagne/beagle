@@ -12,12 +12,6 @@
 
 #cmakedefine PACC_ZLIB
 
-#cmakedefine PACC_THREADS_WIN32
-#cmakedefine PACC_THREADS_POSIX
-
-#cmakedefine PACC_SOCKET_UNIX
-#cmakedefine PACC_SOCKET_WIN32
-
 #cmakedefine PACC_NDEBUG
 
 #cmakedefine PACC_GCC_LESS_THAN_3

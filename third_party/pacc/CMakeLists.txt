@@ -4,7 +4,6 @@
 # Defines the target and, when BEAGLE_INSTALL is set, installs it into the
 # OpenBEAGLETargets export set (installed as Beagle::pacc).
 
-find_package(Threads REQUIRED)
 # BEAGLE_USE_ZLIB=OFF means no zlib anywhere, PACC included.
 set(BEAGLE_PACC_ZLIB OFF)
 if(BEAGLE_USE_ZLIB)
@@ -16,8 +15,6 @@ endif()
 
 # Native Windows is not supported (the top-level CMakeLists.txt stops it).
 set(PACC_USE_UNIX 1)
-set(PACC_THREADS_POSIX 1)
-set(PACC_SOCKET_UNIX 1)
 if(BEAGLE_PACC_ZLIB)
   set(PACC_ZLIB 1)
 endif()
@@ -49,7 +46,6 @@ set_target_properties(beagle_pacc PROPERTIES
 # asserts out. A per-configuration generator expression (not config.hpp) keeps
 # this correct for multi-config generators such as Xcode and Ninja Multi-Config.
 target_compile_definitions(beagle_pacc PUBLIC $<$<NOT:$<CONFIG:Debug>>:PACC_NDEBUG>)
-target_link_libraries(beagle_pacc PUBLIC Threads::Threads)
 if(BEAGLE_PACC_ZLIB)
   target_link_libraries(beagle_pacc PUBLIC ZLIB::ZLIB)
 endif()
