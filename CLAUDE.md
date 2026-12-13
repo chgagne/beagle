@@ -46,7 +46,7 @@ ctest --test-dir build --output-on-failure -LE slow
 
 ## CI
 
-- `.github/workflows/ci.yml`: Ubuntu gcc / clang / gcc shared libs, macOS AppleClang, Ubuntu with CMake pinned to 3.16 (asserts its own version), Ubuntu gcc OpenMP (Debug, `BEAGLE_OMP_MODE=STATIC`, `OMP_NUM_THREADS=4`, `-DBEAGLE_WERROR=ON`, `ctest -LE slow --repeat until-fail:2`; the multiplexer tests are excluded because a Debug OpenMP build exceeds their timeouts on the runners).
+- `.github/workflows/ci.yml`: Ubuntu gcc / clang / gcc shared libs, macOS AppleClang, Ubuntu with CMake pinned to 3.16 (asserts its own version), Ubuntu gcc OpenMP (Debug, `BEAGLE_OMP_MODE=STATIC`, `OMP_NUM_THREADS=4`, `-DBEAGLE_WERROR=ON`, `ctest -LE 'slow|result' --repeat until-fail:2`; the multiplexer tests are excluded because a Debug OpenMP build exceeds their timeouts on the runners, and the result tests because only thread 0 gets the command-line seed).
 - **Always bound build parallelism in CI** (`--parallel 4`). An unbounded `make -j` exhausted the runners' memory on the first run ("The runner has received a shutdown signal").
 - Linux jobs can be run locally with `act` (needs a running Docker; the slim `act` images lack cmake/clang, so use an image with `cmake g++ clang zlib1g-dev` added). `act` does not reproduce runner memory limits.
 - `actionlint .github/workflows/ci.yml` after every workflow edit.
