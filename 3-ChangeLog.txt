@@ -501,6 +501,11 @@ Open BEAGLE Change Log
     PACC::randomShuffle with it, must use Beagle::randomShuffle or the
     Beagle::Randomizer methods, which keep the same names, sequences and
     state format. seed(unsigned long) is now public.
+  * Beagle::QuasiRandom no longer derives from PACC::QRandSequencer, and its
+    constructor no longer defaults its randomizer to PACC::rand: use
+    QuasiRandom() (dimensionality 0), or QuasiRandom(dimensionality,
+    randomizer) or reset(dimensionality, randomizer) with a
+    Beagle::Randomizer, for example ioSystem.getRandomizer().
   * C++ programs written for 4.0.0-alpha2 need porting: the 2015
     refactoring moved the classes into one namespace per module. A short
     name <Module>-<Class> in the factory name table above is the class
@@ -610,10 +615,14 @@ Open BEAGLE Change Log
   text left the generator in an undefined state. New function template
   Beagle::randomShuffle (Beagle/Core/Randomizer.hpp) replaces
   PACC::randomShuffle in the library and the spambase example, with the
-  same draws. QuasiRandom gains reset(unsigned int, Beagle::Randomizer&),
-  a temporary bridge that scrambles with a PACC::Randomizer set to the
-  Beagle randomizer's state and copies the state back, so quasi-random
-  runs are unchanged. Seeded outputs are unchanged.
+  same draws. Seeded outputs are unchanged.
+
+- QuasiRandom no longer derives from PACC::QRandSequencer
+  Beagle::QuasiRandom now holds the scrambled Halton algorithm itself,
+  ported from PACC::QRandSequencer with the same public methods, the same
+  sequences and the same state text. It is scrambled with a
+  Beagle::Randomizer. PACC::Vector and PACC::Matrix stay in its signatures
+  for now. Seeded outputs are unchanged.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 

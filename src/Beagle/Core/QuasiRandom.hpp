@@ -50,6 +50,9 @@
 #include "Beagle/Core/WrapperT.hpp"
 #include "Beagle/Core/ULong.hpp"
 
+#include <string>
+#include <vector>
+
 
 namespace Beagle
 {
@@ -58,11 +61,14 @@ class Randomizer;
 
 /*!
  *  \class QuasiRandom Beagle/Core/QuasiRandom.hpp "Beagle/Core/QuasiRandom.hpp"
- *  \brief Generator of low-discrepancy sequences.
+ *  \brief Generator of low-discrepancy sequences (scrambled Halton algorithm).
+ *
+ *  Ported from PACC::QRandSequencer by Christian Gagne, Olivier Teytaud and
+ *  Marc Parizeau. The bases and permutations are scrambled with a Beagle::Randomizer.
  *  \ingroup Core
  *  \ingroup Sys
  */
-class QuasiRandom : public Component, public PACC::QRandSequencer
+class QuasiRandom : public Component
 {
 
 public:
@@ -74,15 +80,46 @@ public:
 	//! QuasiRandom bag type.
 	typedef ContainerT<QuasiRandom,Component::Bag> Bag;
 
-	QuasiRandom(unsigned int inDimensionality=0, PACC::Randomizer& inRand=PACC::rand);
+	QuasiRandom();
+	QuasiRandom(unsigned int inDimensionality, Randomizer& ioRand);
 	virtual ~QuasiRandom()
 	{ }
 
 	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
 	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
-	using PACC::QRandSequencer::reset;
+	static void computeSqRootCovar(PACC::Matrix& outSqRootCovar, PACC::Matrix& inCovar);
+
+	void getGaussianVector(PACC::Vector& outVector);
+	void getGaussianVector(PACC::Vector& outVector, const PACC::Vector& inCenter, const PACC::Vector& inStDev);
+	void getGaussianVector(PACC::Vector& outVector, const PACC::Vector& inCenter, const PACC::Matrix& inSqRootCovar);
+
+	void getIntegerSequence(std::vector<long>& outSequence, long inMinValue, long inMaxValue);
+	void getIntegerSequence(std::vector<long>& outSequence, const std::vector<long>& inMinValues, const std::vector<long>& inMaxValues);
+
+	void getUniformVector(PACC::Vector& outVector, double inMinValue=0., double inMaxValue=1.);
+	void getUniformVector(PACC::Vector& outVector, const PACC::Vector& inMinValues, const PACC::Vector& inMaxValues);
+
+	std::string getState() const;
+	void setState(const std::string& inState);
+
+	//! Return dimensionality of low-discrepancy sequences.
+	inline unsigned int getDimensionality() const
+	{
+		return mDimensionality;
+	}
+
 	void reset(unsigned int inDimensionality, Randomizer& ioRand);
+
+protected:
+
+	std::vector<unsigned int>                mBases;          //!< Prime numbers used as bases.
+	std::vector< std::vector<unsigned int> > mCounters;       //!< Counter in prime bases.
+	std::vector< std::vector<unsigned int> > mPermutations;   //!< Number permutations in given bases.
+	unsigned int mDimensionality; //!< Dimensionality of the numbers.
+	unsigned int mCount;          //!< Count generated numbers.
+
+	void generateSequence(std::vector<unsigned long>& outValues, std::vector<unsigned long>& outMaxValues);
 
 };
 
