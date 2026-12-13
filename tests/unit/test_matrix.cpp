@@ -259,3 +259,18 @@ TEST_CASE("Beagle::Matrix and Beagle::Vector write() inside an element: exact te
 	}
 	CHECK(lOSS.str() == "<Test>1,2,3;4,5,6.5\n  1.5;-0.25;2</Test>\n");
 }
+
+// New in 4.0 (Eigen): reading into a non-empty vector replaces its values. With
+// PACC, Vector::read() cleared the storage but kept the old size, then grew from
+// that size reading the cleared storage (undefined behaviour; this case crashed
+// on devel 6a88fa7). See the spambase note in 3-ChangeLog.txt.
+TEST_CASE("Beagle::Vector::read() into a non-empty vector replaces its values")
+{
+	Beagle::Vector lVector(3, 7.0);
+	std::istringstream lISS("<V>1.5;-0.25</V>");
+	Beagle::XML::Document lDocument(lISS);
+	lVector.read(lDocument.getFirstDataTag()->getFirstChild());
+	REQUIRE(lVector.eigen().size() == 2);
+	CHECK(lVector.eigen()[0] == 1.5);
+	CHECK(lVector.eigen()[1] == -0.25);
+}
