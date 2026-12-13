@@ -641,7 +641,9 @@ Open BEAGLE Change Log
   that was unnamed and could throw (no GP-PrimitiveSuperSet component),
   which terminates the program under OpenMP. The section is now named
   (Beagle_Tree_RootType) and an exception is caught inside it and rethrown
-  after it, as in GP::PrimitiveSet::select. Seeded outputs do not change.
+  after it, as in GP::PrimitiveSet::select. The pragma is no longer guarded
+  by BEAGLE_USE_OMP_R/NR, so the section applies in every OpenMP build,
+  DYNAMIC included. Seeded outputs do not change.
 
 - PerThreadT slots are padded to a cache line (phase 3 follow-up)
   The slots of a PerThreadT were contiguous, so the values of adjacent
