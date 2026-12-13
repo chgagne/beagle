@@ -5,6 +5,11 @@
     xml-tree-equal.py [--exclude GLOB]... A B
                                    in directory mode, skip files whose relative
                                    name (without .gz) matches GLOB, e.g. ctest.txt
+    xml-tree-equal.py [--rename OLD=NEW]... A B
+                                   on the first side, rename the elements named
+                                   OLD, and the name attribute of
+                                   <GP-Primitive name="OLD">, to NEW (a GP
+                                   primitive renamed between A and B)
     xml-tree-equal.py --self-test  run the built-in checks
 
 Two trees are equal when they have the same element names, the same attribute
@@ -16,8 +21,12 @@ Files whose name ends in .gz are decompressed first.
 
 Open BEAGLE writes a GP constant as an element named after its value, for example
 <1/> or <0.5/>, which is not well-formed XML. A file that expat rejects is parsed
-again with such names prefixed by an underscore; the same rewriting is applied to
-both sides, so the comparison is unaffected.
+again with such names prefixed by an underscore, and the underscore is removed
+after parsing, so the names compare as written.
+
+Open BEAGLE 4.0 escapes element names that are not XML names (<_x0030_/> for
+<0/>). Element names are decoded on both sides: each _xHHHH_ becomes the
+character U+HHHH, so an escaped name equals the name written by earlier versions.
 
 With two directories, files with the same relative name are compared, and a
 file present on one side only is reported as missing or extra. A file name is
@@ -38,17 +47,36 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 
-def load(path):
+ESCAPE = re.compile(r"_x([0-9A-Fa-f]{4})_")
+
+
+def decode_name(name):
+    return ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), name)
+
+
+def load(path, rename=None):
     with open(path, "rb") as f:
         data = f.read()
     if path.endswith(".gz"):
         data = gzip.decompress(data)
+    prefixed = False
     try:
-        return ET.parse(io.BytesIO(data)).getroot()
+        root = ET.parse(io.BytesIO(data)).getroot()
     except ET.ParseError:
         # Element names that start with a digit, a dot or a minus sign.
         data = re.sub(rb"(</?)(?=[0-9.\-])", rb"\1_", data)
-        return ET.parse(io.BytesIO(data)).getroot()
+        root = ET.parse(io.BytesIO(data)).getroot()
+        prefixed = True
+    for e in root.iter():
+        if prefixed and re.match(r"_[0-9.\-]", e.tag):
+            e.tag = e.tag[1:]
+        e.tag = decode_name(e.tag)
+        if rename:
+            if e.tag in rename:
+                e.tag = rename[e.tag]
+            if e.tag == "GP-Primitive" and e.get("name") in rename:
+                e.set("name", rename[e.get("name")])
+    return root
 
 
 def text_of(s):
@@ -90,9 +118,9 @@ def first_difference(a, b, path=""):
     return None
 
 
-def compare_files(pa, pb):
+def compare_files(pa, pb, rename=None):
     try:
-        ra, rb = load(pa), load(pb)
+        ra, rb = load(pa, rename), load(pb)
     except (ET.ParseError, OSError, EOFError, gzip.BadGzipFile) as e:
         return "cannot read: %s" % e
     return first_difference(ra, rb, "/%s[1]" % ra.tag)
@@ -111,13 +139,16 @@ def list_files(root, exclude=()):
     return out
 
 
-def compare(a, b, exclude=()):
-    """Return a list of difference messages (empty when equal)."""
+def compare(a, b, exclude=(), rename=None):
+    """Return a list of difference messages (empty when equal).
+
+    rename maps element names (and GP-Primitive name attributes) of a to those of b.
+    """
     da, db = os.path.isdir(a), os.path.isdir(b)
     if da != db:
         return ["%s and %s: one is a directory, the other a file" % (a, b)]
     if not da:
-        d = compare_files(a, b)
+        d = compare_files(a, b, rename)
         return [] if d is None else ["%s vs %s: %s" % (a, b, d)]
     fa, fb = list_files(a, exclude), list_files(b, exclude)
     msgs = []
@@ -126,7 +157,7 @@ def compare(a, b, exclude=()):
     for k in sorted(fb.keys() - fa.keys()):
         msgs.append("%s: extra in %s (absent from %s)" % (k, b, a))
     for k in sorted(fa.keys() & fb.keys()):
-        d = compare_files(fa[k], fb[k])
+        d = compare_files(fa[k], fb[k], rename)
         if d is not None:
             msgs.append("%s: %s" % (k, d))
     return msgs
@@ -199,6 +230,34 @@ def self_test():
         if not ok:
             print(m)
         failed += not ok
+        # Escaped names (Open BEAGLE 4.0) equal the names written before.
+        old = '<G><NOT><0/></NOT><1/><-2.5 v="1"/><_y/></G>'
+        new = '<G><NOT><_x0030_/></NOT><_x0031_/><_x002D_2.5 v="1"/><_x005F_y/></G>'
+        with open(pa, "w") as f:
+            f.write(old)
+        with open(pb, "w") as f:
+            f.write(new)
+        ok = not compare(pa, pb)
+        with open(pb, "w") as f:
+            f.write(new.replace("_x0031_", "_x0032_"))
+        ok = ok and bool(compare(pa, pb))
+        print("%s escaped element names decoded" % ("ok  " if ok else "FAIL"))
+        failed += not ok
+        # --rename: a renamed GP primitive, element and GP-Primitive name.
+        old = '<B><Set><GP-Primitive name="0" bias="1"/><GP-Primitive name="IN0"/></Set><OR><0/><1/></OR></B>'
+        new = '<B><Set><GP-Primitive name="FALSE" bias="1"/><GP-Primitive name="IN0"/></Set><OR><FALSE/><TRUE/></OR></B>'
+        with open(pa, "w") as f:
+            f.write(old)
+        with open(pb, "w") as f:
+            f.write(new)
+        rename = {"0": "FALSE", "1": "TRUE"}
+        ok = bool(compare(pa, pb)) and not compare(pa, pb, rename=rename)
+        ok = ok and bool(compare(pa, pb, rename={"0": "FALSE"}))
+        with open(pb, "w") as f:
+            f.write(new.replace('name="FALSE"', 'name="0"'))
+        ok = ok and bool(compare(pa, pb, rename=rename))
+        print("%s --rename maps element names and GP-Primitive names" % ("ok  " if ok else "FAIL"))
+        failed += not ok
     print("self-test: %s" % ("FAILED (%d)" % failed if failed else "passed"))
     return 1 if failed else 0
 
@@ -208,8 +267,16 @@ def main(argv):
     if args == ["--self-test"]:
         return self_test()
     exclude = []
-    while len(args) >= 2 and args[0] == "--exclude":
-        exclude.append(args[1])
+    rename = {}
+    while len(args) >= 2 and args[0] in ("--exclude", "--rename"):
+        if args[0] == "--exclude":
+            exclude.append(args[1])
+        else:
+            old, sep, new = args[1].partition("=")
+            if not sep or not old or not new:
+                sys.stderr.write("xml-tree-equal: --rename expects OLD=NEW\n")
+                return 2
+            rename[old] = new
         args = args[2:]
     if len(args) != 2 or args[0] in ("-h", "--help"):
         sys.stderr.write(__doc__)
@@ -218,7 +285,7 @@ def main(argv):
         if not os.path.exists(p):
             sys.stderr.write("xml-tree-equal: no such file or directory: %s\n" % p)
             return 2
-    msgs = compare(args[0], args[1], exclude)
+    msgs = compare(args[0], args[1], exclude, rename or None)
     if msgs:
         # The first difference; in directory mode the first one of each file.
         print("DIFFERENT: " + msgs[0])
