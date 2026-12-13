@@ -170,3 +170,88 @@ TEST_CASE("Beagle::Vector writes its values separated by ';' and reads them back
 	REQUIRE(lRead.size() == 3);
 	CHECK(lRead[1] == -0.25);
 }
+
+// Golden values for the Eigen switch (Phase 6): these pass on PACC::Matrix now and
+// must pass with the same values and tolerances afterwards. The solver may order
+// the eigenvalues differently and flip the signs of the vectors, so eigenvalues
+// are compared as a sorted set and each column is checked by A v = lambda v and
+// unit norm. The PACC calls are confined to the helpers below.
+namespace {
+
+struct Eigens4 {
+	std::vector<double> mValues;               // eigenvalues, in the solver's order
+	std::vector<std::vector<double> > mColumns; // mColumns[k] = eigenvector k
+};
+
+Eigens4 decompose4(const double (&inA)[16])
+{
+	Beagle::Matrix lA(4, 4);
+	for(unsigned int i=0; i<4; ++i) for(unsigned int j=0; j<4; ++j) lA(i, j) = inA[4*i+j];
+	PACC::Vector lValues;
+	PACC::Matrix lVectors;
+	lA.computeEigens(lValues, lVectors);
+	REQUIRE(lValues.size() == 4);
+	REQUIRE(lVectors.getRows() == 4);
+	REQUIRE(lVectors.getCols() == 4);
+	Eigens4 lResult;
+	for(unsigned int k=0; k<4; ++k) lResult.mValues.push_back(lValues[k]);
+	for(unsigned int k=0; k<4; ++k) {
+		std::vector<double> lColumn;
+		for(unsigned int i=0; i<4; ++i) lColumn.push_back(lVectors(i, k));
+		lResult.mColumns.push_back(lColumn);
+	}
+	return lResult;
+}
+
+} // namespace
+
+TEST_CASE("Eigen decomposition of a 4x4 SPD matrix: sorted eigenvalues, A·v = λ·v and unit norm per column, to 1e-12")
+{
+	// Tridiagonal [[2,-1,0,0],[-1,2,-1,0],[0,-1,2,-1],[0,0,-1,2]]: eigenvalues
+	// 2 - 2 cos(k pi / 5), k = 1..4, exact to 1e-15.
+	const double lA[16] = { 2, -1,  0,  0,
+	                       -1,  2, -1,  0,
+	                        0, -1,  2, -1,
+	                        0,  0, -1,  2};
+	const double lPi = std::acos(-1.0);
+	const Eigens4 lEig = decompose4(lA);
+
+	std::vector<double> lSorted = lEig.mValues;
+	std::sort(lSorted.begin(), lSorted.end());
+	for(unsigned int k=0; k<4; ++k) {
+		CAPTURE(k);
+		CHECK(std::fabs(lSorted[k] - (2.0 - 2.0*std::cos((k+1)*lPi/5.0))) < 1e-12);
+	}
+
+	for(unsigned int k=0; k<4; ++k) {
+		CAPTURE(k);
+		double lNorm2 = 0.0;
+		for(unsigned int i=0; i<4; ++i) lNorm2 += lEig.mColumns[k][i] * lEig.mColumns[k][i];
+		CHECK(std::fabs(lNorm2 - 1.0) < 1e-12);
+		for(unsigned int i=0; i<4; ++i) {
+			double lAv = 0.0;
+			for(unsigned int j=0; j<4; ++j) lAv += lA[4*i+j] * lEig.mColumns[k][j];
+			CAPTURE(i);
+			CHECK(std::fabs(lAv - lEig.mValues[k] * lEig.mColumns[k][i]) < 1e-12);
+		}
+	}
+}
+
+TEST_CASE("Beagle::Matrix and Beagle::Vector write() inside an element: exact text")
+{
+	Beagle::Matrix lMatrix(2, 3);
+	const double lValues[6] = {1, 2, 3, 4, 5, 6.5};
+	for(unsigned int k=0; k<6; ++k) lMatrix(k/3, k%3) = lValues[k];
+	Beagle::Vector lVector(3);
+	lVector[0] = 1.5; lVector[1] = -0.25; lVector[2] = 2;
+
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lStreamer.openTag("Test");
+		lMatrix.write(lStreamer, false);
+		lVector.write(lStreamer, false);
+		lStreamer.closeTag();
+	}
+	CHECK(lOSS.str() == "<Test>1,2,3;4,5,6.5\n  1.5;-0.25;2</Test>\n");
+}

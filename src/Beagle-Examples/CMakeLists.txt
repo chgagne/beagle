@@ -102,6 +102,14 @@ if(BEAGLE_BUILD_TESTS)
   # below the optimum; the upper bound leaves room for rounding.
   beagle_add_result_test(maxfct CONF maxfct-generational.conf SEED 1 MAXGEN 1000
     MEASURE Max OPTIMUM 1.0000139 RANGE 0.995 1.0001)
+  # maxfctfloat with CMA-ES (maxfctfloat-cmaes.conf), same function as maxfct.
+  # Pins the CMA strategy and its eigen decomposition across the PACC Math to
+  # Eigen switch. Seed 1 first gets within 0.005 of the optimum at generation
+  # 19 (clang, PACC) and stops by itself at generation 32 (CMA-TermCMAOp); the
+  # ceiling is 19 plus 50 percent (generation 29 gives 0.99996 on both
+  # clang and GCC). The upper bound leaves room for rounding.
+  beagle_add_result_test(maxfctfloat CONF maxfctfloat-cmaes.conf SEED 1 MAXGEN 29
+    MEASURE Max OPTIMUM 1.0000139 RANGE 0.995 1.0001)
   # Even-4 parity with Koza's settings (beagle.conf, 4000 individuals):
   # fitness is the fraction of the 16 cases right, optimum 1. Seed 1 reaches
   # it at generation 29 on both compilers; the ceiling of 200 leaves room
