@@ -630,6 +630,12 @@ Open BEAGLE Change Log
   referred. The new object is now referred first. Seeded outputs do not
   change.
 
+- A failing log write no longer terminates the program (phase 3 follow-up)
+  The destructor of Logger::Entry, which writes the log line, is noexcept,
+  so an exception from the logger (a failing sink, a full disk) ended the
+  program with std::terminate. It now catches everything, writes one line
+  about it on std::cerr and does not rethrow. Seeded outputs do not change.
+
 - Randomizer based on std::mt19937
   Beagle::Randomizer no longer derives from PACC::Randomizer. It holds a
   std::mt19937 engine and keeps MTRand's conversions (getInteger with a

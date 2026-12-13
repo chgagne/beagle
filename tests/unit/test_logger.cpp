@@ -151,3 +151,51 @@ TEST_CASE("LoggerXML::logObject before init is buffered")
 	REQUIRE(lMacro != std::string::npos);
 	CHECK(lObject < lMacro);
 }
+
+namespace {
+
+// A logger whose sink always fails.
+class ThrowingLogger : public Beagle::Logger {
+public:
+	ThrowingLogger()
+	{
+		mConsoleLevel = new Beagle::UInt(Beagle::Logger::eBasic);
+		mFileLevel = new Beagle::UInt(Beagle::Logger::eBasic);
+		setInitializedFlag(true);
+	}
+	virtual void logMessage(const std::string&, unsigned int, const std::string&, const std::string&)
+	{
+		throw Beagle_RunTimeExceptionM("sink failure");
+	}
+	virtual void logObject(const Beagle::Object&, unsigned int, const std::string&, const std::string&)
+	{
+		throw Beagle_RunTimeExceptionM("sink failure");
+	}
+	virtual void terminate() { }
+};
+
+}
+
+TEST_CASE("A log entry whose write fails does not terminate the program")
+{
+	ThrowingLogger lLogger;
+	std::ostringstream lCapture;
+	std::streambuf* lOldBuf = std::cerr.rdbuf(lCapture.rdbuf());
+	try {
+		{
+			Beagle::Logger::Entry lEntry(lLogger, Beagle::Logger::eBasic, "file.cpp", "function");
+			lEntry << "text";
+		}
+		{
+			Beagle::Logger::Entry lEntry(lLogger, Beagle::Logger::eBasic, "file.cpp", "function");
+			Beagle::String lObject("object");
+			lEntry << lObject;
+		}
+	} catch(...) {
+		std::cerr.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cerr.rdbuf(lOldBuf);
+	INFO(lCapture.str());
+	CHECK(lCapture.str().find("sink failure") != std::string::npos);
+}
