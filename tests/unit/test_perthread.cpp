@@ -8,6 +8,7 @@
 #include "Beagle/Core.hpp"
 #include "Beagle/GP.hpp"
 
+#include <cstdint>
 #include <string>
 
 TEST_CASE("PerThreadT has one slot and local() is slot 0 outside parallel regions")
@@ -43,6 +44,18 @@ TEST_CASE("resize keeps slot 0 and fills new slots")
 	REQUIRE(lValues.size() == 2);
 	CHECK(lValues[0] == 9);
 	CHECK(lValues.local() == 9);
+}
+
+TEST_CASE("Slots of different threads do not share a cache line")
+{
+	Beagle::PerThreadT<int> lValues(1);
+	lValues.resize(4);
+	for(unsigned int i=1; i<4; ++i) {
+		const std::uintptr_t lPrevious = reinterpret_cast<std::uintptr_t>(&lValues[i-1]);
+		const std::uintptr_t lCurrent = reinterpret_cast<std::uintptr_t>(&lValues[i]);
+		CHECK(lCurrent - lPrevious >= 64);
+		CHECK(lCurrent % 64 == 0);
+	}
 }
 
 TEST_CASE("TokenT construction value fills every slot on resize")
@@ -145,3 +158,38 @@ TEST_CASE("An exception from PrimitiveSet::select called serially propagates")
 	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
 	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
 }
+
+#ifdef BEAGLE_HAVE_RTTI
+// GP::Tree::getRootType reads the super set in an OpenMP critical section. A missing
+// GP-PrimitiveSuperSet component is an error that must reach the caller (not
+// std::terminate) and release the critical section.
+TEST_CASE("An exception from Tree::getRootType called serially propagates")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	Beagle::GP::Tree lTree;
+	CHECK_THROWS_AS(lTree.getRootType(*lContext), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lTree.getRootType(*lContext), Beagle::RunTimeException);
+}
+
+#ifdef BEAGLE_HAVE_OPENMP
+TEST_CASE("An exception from Tree::getRootType inside a parallel region reaches the caller")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	Beagle::GP::Tree lTree;
+	int lCaught = 0;
+#pragma omp parallel num_threads(4) reduction(+:lCaught)
+	{
+		try {
+			lTree.getRootType(*lContext);
+		} catch(const Beagle::RunTimeException&) {
+			++lCaught;
+		}
+	}
+	CHECK(lCaught == 4);
+}
+#endif // BEAGLE_HAVE_OPENMP
+#endif // BEAGLE_HAVE_RTTI

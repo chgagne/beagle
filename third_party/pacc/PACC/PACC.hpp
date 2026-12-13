@@ -32,8 +32,5 @@
  */
 
 #include "PACC/Math.hpp"
-#include "PACC/Socket.hpp"
-#include "PACC/SVG.hpp"
-#include "PACC/Threading.hpp"
 #include "PACC/Util.hpp"
 #include "PACC/XML.hpp"

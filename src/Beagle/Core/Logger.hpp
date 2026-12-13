@@ -38,7 +38,9 @@
 #ifndef Beagle_Core_Logger_hpp
 #define Beagle_Core_Logger_hpp
 
+#include <exception>
 #include <fstream>
+#include <iostream>
 #include <string>
 #include <list>
 #include <sstream>
@@ -50,8 +52,6 @@
 #include "Beagle/Core/UInt.hpp"
 #include "Beagle/Core/String.hpp"
 #include "Beagle/Core/Bool.hpp"
-
-#include "PACC/Util/Date.hpp"
 
 
 /*!
@@ -376,17 +376,25 @@ public:
 	
 	/*!
 	 *  \brief Close a log line by emptying it.
+	 *
+	 *  A destructor is noexcept: a failure of the logging call (a full disk, a
+	 *  failing sink) is reported with one line on std::cerr instead of terminating
+	 *  the program.
 	 */
 	~Entry() {
-		Beagle_StackTraceBeginM();
 		if(mSkip) return;
-		if(mLogger.isInitialized() == false) {
-			mLogger.addToBuffer((mObject == NULL) ? str() : mObject->serialize(), mLevel, mFile, mFunction);
-			return;
+		try {
+			if(mLogger.isInitialized() == false) {
+				mLogger.addToBuffer((mObject == NULL) ? str() : mObject->serialize(), mLevel, mFile, mFunction);
+				return;
+			}
+			if(mObject == NULL) mLogger.logMessage(str(), mLevel, mFile, mFunction);
+			else mLogger.logObject(*mObject, mLevel, mFile, mFunction);
+		} catch(const std::exception& inException) {
+			reportFailure(inException.what());
+		} catch(...) {
+			reportFailure("unknown exception");
 		}
-		if(mObject == NULL) mLogger.logMessage(str(), mLevel, mFile, mFunction);
-		else mLogger.logObject(*mObject, mLevel, mFile, mFunction);
-		Beagle_StackTraceEndM();	
 	}
 
 	friend Beagle::Logger::Entry& ::operator<<(Beagle::Logger::Entry& ioEntry, bool inValue);
@@ -403,7 +411,15 @@ public:
 	friend Beagle::Logger::Entry& ::operator<<(Beagle::Logger::Entry& ioEntry, const Beagle::Object& inObject);
 
 private:
-	
+
+	//! Write one line on std::cerr about a failed log write; never throws.
+	static void reportFailure(const char* inWhat) noexcept
+	{
+		try {
+			std::cerr << "Open BEAGLE: a log message could not be written: " << inWhat << std::endl;
+		} catch(...) { }
+	}
+
 	Logger&                mLogger;    //!< Logger in which logging is made.
 	Logger::LogLevel       mLevel;     //!< Level used for the message.
 	std::string            mFile;      //!< File in which message is produced.

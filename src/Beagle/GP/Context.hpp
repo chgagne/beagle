@@ -36,11 +36,10 @@
 #ifndef Beagle_GP_Context_hpp
 #define Beagle_GP_Context_hpp
 
-#include "PACC/Util.hpp"
-
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"
+#include "Beagle/Core/Timer.hpp"
 #include "Beagle/Core/AllocatorT.hpp"
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
@@ -213,7 +212,7 @@ public:
 	/*!
 	 *  \return Reference to context execution timer, used to time execution time of GP individuals.
 	 */
-	inline const PACC::Timer& getExecutionTimer() const
+	inline const Beagle::Timer& getExecutionTimer() const
 	{
 		Beagle_StackTraceBeginM();
 		return mExecutionTimer;
@@ -223,7 +222,7 @@ public:
 	/*!
 	 *  \return Reference to context execution timer, used to time execution time of GP individuals.
 	 */
-	inline PACC::Timer& getExecutionTimer()
+	inline Beagle::Timer& getExecutionTimer()
 	{
 		Beagle_StackTraceBeginM();
 		return mExecutionTimer;
@@ -414,7 +413,7 @@ public:
 protected:
 
 	std::vector<unsigned int> mCallStack;             //!< The GP execution call stack.
-	PACC::Timer               mExecutionTimer;        //!< Individual execution timer.
+	Beagle::Timer             mExecutionTimer;        //!< Individual execution timer.
 	double                    mAllowedExecutionTime;  //!< Allowed execution time for ind. execution.
 	unsigned int              mNodesExecutionCount;   //!< Count the number of GP nodes executed.
 	unsigned int              mAllowedNodesExecution; //!< Maximum allowed of GP nodes execution.

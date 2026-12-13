@@ -36,6 +36,7 @@
 #include "Beagle/GP.hpp"
 
 #include <algorithm>
+#include <exception>
 
 using namespace Beagle;
 
@@ -202,21 +203,25 @@ const std::type_info* GP::Tree::getRootType(GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	const std::type_info* lType = mRootType;
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-#pragma omp critical
-{
-#endif
-	if(mRootType == NULL) {
-		GP::PrimitiveSuperSet::Handle lSuperSet =
-			castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
-		if(lSuperSet == NULL) {
-			throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system");
+	std::exception_ptr lException;
+	// An exception must not leave an OpenMP critical section (a structured block): it
+	// is caught and rethrown after the block, as in GP::PrimitiveSet::select.
+#pragma omp critical (Beagle_Tree_RootType)
+	{
+		try {
+			if(mRootType == NULL) {
+				GP::PrimitiveSuperSet::Handle lSuperSet =
+					castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
+				if(lSuperSet == NULL) {
+					throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system");
+				}
+				lType = (*lSuperSet)[mPrimitiveSetIndex]->getRootType();
+			}
+		} catch(...) {
+			lException = std::current_exception();
 		}
-		lType = (*lSuperSet)[mPrimitiveSetIndex]->getRootType();
 	}
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-}
-#endif
+	if(lException) std::rethrow_exception(lException);
     return lType;
 	Beagle_StackTraceEndM();
 }

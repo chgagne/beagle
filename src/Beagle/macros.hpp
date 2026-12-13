@@ -61,23 +61,6 @@
 #endif // BEAGLE_HAVE_NUMERIC_LIMITS
 
 
-/*
- *  Define a spare bool type if it is not defined by the compiler.
- */
-#ifndef BEAGLE_HAVE_BOOL
-enum boolvals {false=0, true=1};
-typedef enum boolvals bool;
-#endif // BEAGLE_HAVE_BOOL
-
-
-/*
- *  Define an dumb explicit keyword if it is not defined by the compiler.
- */
-#ifndef BEAGLE_HAVE_EXPLICIT
-#define explicit
-#endif // BEAGLE_HAVE_EXPLICIT
-
-
 /*!
  *  \def    Beagle_MinM(X1,X2)
  *  \brief  Calculate the minimum between two values.

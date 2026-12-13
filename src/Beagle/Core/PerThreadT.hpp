@@ -78,7 +78,7 @@ public:
 
 	//! Construct with one slot holding \c inValue.
 	explicit PerThreadT(const T& inValue) :
-		mSlots(1, inValue)
+		mSlots(1, Slot(inValue))
 	{ }
 
 	/*!
@@ -90,7 +90,7 @@ public:
 		Beagle_AssertM(inCount > 0);
 		if(inCount == 0) inCount = 1;
 		if(inCount == mSlots.size()) return;
-		const T lFirst = mSlots.front();
+		const Slot lFirst = mSlots.front();
 		mSlots.resize(inCount, lFirst);
 	}
 
@@ -100,8 +100,8 @@ public:
 	 */
 	void setAll(const T& inValue)
 	{
-		for(typename std::vector<T>::iterator lIter=mSlots.begin(); lIter!=mSlots.end(); ++lIter)
-			*lIter = inValue;
+		for(typename std::vector<Slot>::iterator lIter=mSlots.begin(); lIter!=mSlots.end(); ++lIter)
+			lIter->mValue = inValue;
 	}
 
 	//! \return Number of slots.
@@ -120,7 +120,7 @@ public:
 	{
 		const unsigned int lIndex = getThreadIndex();
 		if(lIndex >= mSlots.size()) abortOutOfRange(lIndex, mSlots.size());
-		return mSlots[lIndex];
+		return mSlots[lIndex].mValue;
 	}
 
 	//! \return Slot of the calling thread (const version), range checked as local().
@@ -128,21 +128,21 @@ public:
 	{
 		const unsigned int lIndex = getThreadIndex();
 		if(lIndex >= mSlots.size()) abortOutOfRange(lIndex, mSlots.size());
-		return mSlots[lIndex];
+		return mSlots[lIndex].mValue;
 	}
 
 	//! \return Slot \c inIndex.
 	T& operator[](unsigned int inIndex)
 	{
 		Beagle_AssertM(inIndex < mSlots.size());
-		return mSlots[inIndex];
+		return mSlots[inIndex].mValue;
 	}
 
 	//! \return Slot \c inIndex (const version).
 	const T& operator[](unsigned int inIndex) const
 	{
 		Beagle_AssertM(inIndex < mSlots.size());
-		return mSlots[inIndex];
+		return mSlots[inIndex].mValue;
 	}
 
 private:
@@ -167,7 +167,22 @@ private:
 #endif // BEAGLE_HAVE_OPENMP
 	}
 
-	std::vector<T> mSlots;  //!< One value per thread.
+	/*!
+	 *  \brief One slot, padded and aligned to a cache line.
+	 *
+	 *  Slots of adjacent threads written concurrently would otherwise share a cache
+	 *  line (false sharing). 64 bytes is the line size of x86-64 and of most ARM
+	 *  cores; std::hardware_destructive_interference_size is not used because it is
+	 *  not reliable across compilers.
+	 */
+	struct alignas(64) Slot
+	{
+		Slot() : mValue() { }
+		explicit Slot(const T& inValue) : mValue(inValue) { }
+		T mValue;
+	};
+
+	std::vector<Slot> mSlots;  //!< One value per thread.
 
 };
 

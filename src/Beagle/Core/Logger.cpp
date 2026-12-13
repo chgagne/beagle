@@ -37,7 +37,34 @@
 
 #include "Beagle/Core.hpp"
 
+#include <cstddef>
+#include <ctime>
+#include <string>
+
 using namespace Beagle;
+
+namespace
+{
+
+// Formats the current local time with strftime, as PACC::Date().get() did.
+std::string currentTimeString(const char* inFormat)
+{
+	const std::time_t lNow = std::time(nullptr);
+	std::tm lTime;
+	localtime_r(&lNow, &lTime);
+	std::string lBuffer(128, '\0');
+	while(true) {
+		const std::size_t lSize = std::strftime(&lBuffer[0], lBuffer.size(), inFormat, &lTime);
+		if(lSize > 0) {
+			lBuffer.resize(lSize);
+			return lBuffer;
+		}
+		if(lBuffer.size() >= 4096) return std::string();
+		lBuffer.resize(lBuffer.size()*2);
+	}
+}
+
+}
 
 
 /*!
@@ -118,7 +145,7 @@ void Logger::init(System& /*ioSystem*/)
 void Logger::logCurrentTime(unsigned int inLevel)
 {
 	Beagle_StackTraceBeginM();
-	std::string lMessage = std::string("Current date and time: ")+PACC::Date().get("%X %d %b %Y");
+	std::string lMessage = std::string("Current date and time: ")+currentTimeString("%X %d %b %Y");
 	logMessage(lMessage, inLevel, __FILE__, __PRETTY_FUNCTION__);
 	Beagle_StackTraceEndM();
 }

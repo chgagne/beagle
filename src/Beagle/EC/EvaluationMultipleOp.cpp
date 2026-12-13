@@ -366,8 +366,8 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 			);
 		}
 	}
-	PACC::randomShuffle(lEvalVector.begin(), lEvalVector.end(),
-	                    ioContext.getSystem().getRandomizer());
+	Beagle::randomShuffle(lEvalVector.begin(), lEvalVector.end(),
+	                      ioContext.getSystem().getRandomizer());
 
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),

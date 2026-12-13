@@ -101,7 +101,9 @@ if(NOT _beagle_openmp)
     "${PROJECT_SOURCE_DIR}/src/Beagle/Core/RandomizerMulti.cpp")
 endif()
 
-beagle_add_library(Core DEPENDS Beagle::pacc EXCLUDE ${BEAGLE_CORE_EXCLUDE})
+# Core uses std::mutex and std::atomic, which need the thread library on some platforms.
+find_package(Threads REQUIRED)
+beagle_add_library(Core DEPENDS Beagle::pacc Threads::Threads EXCLUDE ${BEAGLE_CORE_EXCLUDE})
 # Per configuration, so multi-config generators get it right.
 target_compile_definitions(Beagle-Core PUBLIC $<$<NOT:$<CONFIG:Debug>>:BEAGLE_NDEBUG>)
 if(BEAGLE_HAVE_LIBZ)
@@ -138,7 +140,8 @@ if(BEAGLE_INSTALL)
   # Headers of the built modules only. Coev, HPC, Island and Master are not
   # built in 4.0 Phase 1 (Coev and Island return in later phases), so neither
   # their directories nor their umbrella headers are installed.
-  # config.hpp.in is not matched by "*.hpp".
+  # config.hpp.in is not matched by "*.hpp". CommandLineTokenizer.hpp is
+  # internal (Beagle::detail).
   install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILES_MATCHING PATTERN "*.hpp"
@@ -150,6 +153,7 @@ if(BEAGLE_INSTALL)
     PATTERN "HPC.hpp" EXCLUDE
     PATTERN "Island.hpp" EXCLUDE
     PATTERN "Master.hpp" EXCLUDE
+    PATTERN "CommandLineTokenizer.hpp" EXCLUDE
     ${BEAGLE_INSTALL_EXCLUDE_OMP})
   install(FILES "${PROJECT_BINARY_DIR}/include/Beagle/config.hpp"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")
