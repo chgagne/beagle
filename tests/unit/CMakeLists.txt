@@ -6,6 +6,7 @@ add_executable(beagle_unit_tests
   test_random.cpp
   test_quasirandom.cpp
   test_xml.cpp
+  test_beagle_xml.cpp
   test_matrix.cpp
   test_logger.cpp
   test_factory.cpp
@@ -29,6 +30,15 @@ find_package(Threads REQUIRED)
 target_link_libraries(beagle_unit_tests PRIVATE Threads::Threads
   Beagle::BitStr Beagle::IntVec Beagle::FltVec Beagle::ES Beagle::SAES Beagle::CMA
   Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP)
+# test_beagle_xml.cpp checks the output of Beagle::XML with pugixml directly.
+target_link_libraries(beagle_unit_tests PRIVATE Beagle::pugixml_internal)
+# ... and with the XML tree comparison tool, when Python 3 is available.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  target_compile_definitions(beagle_unit_tests PRIVATE
+    "BEAGLE_TEST_PYTHON=\"${Python3_EXECUTABLE}\""
+    "BEAGLE_TEST_TOOLS_DIR=\"${PROJECT_SOURCE_DIR}/tests/tools\"")
+endif()
 beagle_target_warnings(beagle_unit_tests)
 set_target_properties(beagle_unit_tests PROPERTIES CXX_EXTENSIONS OFF)
 
