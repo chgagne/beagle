@@ -49,7 +49,6 @@
 #include <cstdlib>
 #include <cstdio>
 #include <cmath>
-#include <chrono>   // before the "explicit" macro below: GCC 16 <chrono> uses explicit(bool)
 
 #include <string>
 #include <vector>
@@ -60,23 +59,6 @@
 #ifdef BEAGLE_HAVE_NUMERIC_LIMITS
 #include <limits>
 #endif // BEAGLE_HAVE_NUMERIC_LIMITS
-
-
-/*
- *  Define a spare bool type if it is not defined by the compiler.
- */
-#ifndef BEAGLE_HAVE_BOOL
-enum boolvals {false=0, true=1};
-typedef enum boolvals bool;
-#endif // BEAGLE_HAVE_BOOL
-
-
-/*
- *  Define an dumb explicit keyword if it is not defined by the compiler.
- */
-#ifndef BEAGLE_HAVE_EXPLICIT
-#define explicit
-#endif // BEAGLE_HAVE_EXPLICIT
 
 
 /*!

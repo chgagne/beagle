@@ -19,6 +19,16 @@ Open BEAGLE Change Log
   configuration file, 3 generations), result (onemax, zeromin, maxfct and
   even-4 parity reach their optimum), consumer and slow.
 
+- Beagle/macros.hpp no longer defines explicit or bool
+  Every earlier release defined explicit as an empty macro in every file
+  that included Beagle, so constructors declared explicit still took part
+  in implicit conversions, and it broke standard headers that use the
+  keyword (GCC 16 <chrono>). The macro, and the C++98 fallback for bool,
+  are removed. Upgrade note: implicit conversions through a constructor
+  declared explicit compiled before and no longer do. User code that relied
+  on them needs an explicit construction, T(x). No such call site existed
+  in the library, the examples or the tests.
+
 - Continuous integration
   GitHub Actions builds and tests on Linux and macOS.
 
