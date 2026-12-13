@@ -334,7 +334,10 @@ Open BEAGLE Change Log
     is not installed again. With BEAGLE_INSTALL=OFF (the default when Open
     BEAGLE is added with add_subdirectory()), a downloaded Eigen is only
     unpacked and used from the build tree: it is not added to the install of
-    the enclosing project.
+    the enclosing project. As a subproject, Open BEAGLE uses an
+    Eigen3::Eigen target that the parent already defines; when the parent
+    found it with find_package(Eigen3) and Eigen3_VERSION is not 5.x, the
+    configure warns (stops with an error under BEAGLE_EIGEN=SYSTEM).
   * The PACC XML headers (PACC/XML.hpp and PACC/XML/*.hpp) are no longer
     installed, and PACC/PACC.hpp no longer includes them: PACC::XML is
     replaced by Beagle::XML (Beagle/Core/XML.hpp, included by Beagle/Core.hpp)

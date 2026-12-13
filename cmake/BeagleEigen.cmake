@@ -26,6 +26,10 @@
 # would put Eigen into the enclosing project's install: the archive is only
 # unpacked, and Eigen3::Eigen is an imported target on its headers.
 #
+# A parent project that wants its own Eigen defines Eigen3::Eigen (Eigen 5)
+# before add_subdirectory() of Beagle; Beagle then uses it, and checks
+# Eigen3_VERSION when it is set.
+#
 # Sets BEAGLE_EIGEN_USED to SYSTEM, FETCHED or PARENT (a parent project
 # already provided Eigen3::Eigen).
 
@@ -50,6 +54,22 @@ if(TARGET Eigen3::Eigen)
   # Provided by a parent project (or an earlier find_package): use it as is.
   set(BEAGLE_EIGEN_USED "PARENT")
   message(STATUS "Eigen: Eigen3::Eigen provided by the enclosing project")
+  # The target carries no version; Eigen3_VERSION is set when the enclosing
+  # project found it with find_package(Eigen3). Outside 5.x, Beagle may not
+  # compile, and an installed Beagle would not find it (find_dependency(Eigen3
+  # 5)). An error under SYSTEM, which promises Eigen 5; otherwise a warning,
+  # since the enclosing project owns the target and Beagle cannot replace it.
+  if(DEFINED Eigen3_VERSION AND NOT Eigen3_VERSION STREQUAL ""
+     AND (Eigen3_VERSION VERSION_LESS 5 OR NOT Eigen3_VERSION VERSION_LESS 6))
+    set(_beagle_eigen_parent_level WARNING)
+    if(_beagle_eigen_mode STREQUAL "SYSTEM")
+      set(_beagle_eigen_parent_level FATAL_ERROR)
+    endif()
+    message(${_beagle_eigen_parent_level}
+      "Open BEAGLE needs Eigen 5.x, but the enclosing project already defines Eigen3::Eigen with Eigen3_VERSION ${Eigen3_VERSION}. "
+      "Define Eigen3::Eigen from an Eigen 5.x before add_subdirectory() of Open BEAGLE, or let Open BEAGLE fetch Eigen 5 "
+      "(define no Eigen3::Eigen before it, and do not find another Eigen afterwards).")
+  endif()
 else()
   set(BEAGLE_EIGEN_USED "FETCHED")
   if(NOT _beagle_eigen_mode STREQUAL "FETCH")
