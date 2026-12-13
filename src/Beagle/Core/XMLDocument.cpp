@@ -48,8 +48,10 @@ using namespace Beagle::XML;
 namespace {
 
 // pugixml options: every node type, entity decoding, end-of-line normalization;
-// attribute white space is kept as written (PACC did not normalize it).
-const unsigned int kParseOptions = pugi::parse_full & ~pugi::parse_wconv_attribute;
+// attribute white space is kept as written (PACC did not normalize it). Parsed as a
+// fragment, as PACC did: text outside any element is kept, so that a bare value such
+// as "0.485843" parses to one string root (GP::EphemeralT::read() relies on it).
+const unsigned int kParseOptions = (pugi::parse_full | pugi::parse_fragment) & ~pugi::parse_wconv_attribute;
 
 // True if the buffer starts with a UTF-16 or UTF-32 byte order mark or pattern;
 // such text is left to pugixml's own detection and conversion.

@@ -19,6 +19,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <sstream>
@@ -612,3 +613,78 @@ TEST_CASE("Milestones written by devel read as the same trees as with PACC")
 	}
 }
 #endif
+
+TEST_CASE("Consecutive text contents of an indented element read back as PACC wrote them")
+{
+	// AntSimulator writes its trail one row at a time: PACC put each text content on
+	// its own line, so the text read back holds the line breaks and indentation.
+	std::ostringstream lOSS, lPACCOSS;
+	Beagle::XML::Streamer lStreamer(lOSS);
+	PACC::XML::Streamer lPACCStreamer(lPACCOSS);
+	auto lWrite = [](auto& ioStreamer) {
+		ioStreamer.openTag("System");
+		ioStreamer.openTag("Trail");
+		ioStreamer.insertAttribute("rows", 3);
+		ioStreamer.insertStringContent("S@@.");
+		ioStreamer.insertStringContent("..x.");
+		ioStreamer.insertStringContent("....", false);
+		ioStreamer.closeTag();
+		ioStreamer.openTag("Mixed");
+		ioStreamer.openTag("Child");
+		ioStreamer.closeTag();
+		ioStreamer.insertStringContent("first");
+		ioStreamer.insertStringContent("second");
+		ioStreamer.closeTag();
+		ioStreamer.openTag("OneLine", false);
+		ioStreamer.insertStringContent("a");
+		ioStreamer.insertStringContent("b");
+		ioStreamer.closeTag();
+		ioStreamer.closeTag();
+	};
+	lWrite(lStreamer);
+	lWrite(lPACCStreamer);
+	std::istringstream lStream(lOSS.str()), lPACCStream(lPACCOSS.str());
+	Beagle::XML::Document lDocument(lStream);
+	PACC::XML::Document lPACCDocument(lPACCStream);
+	CHECK(compareSiblings(lPACCDocument.getFirstRoot(), lDocument.getFirstRoot(), "") == "");
+	Beagle::XML::ConstIterator lTrail = lDocument.getFirstDataTag()->getFirstChild();
+	REQUIRE(lTrail);
+	CHECK(lTrail->getFirstChild()->getValue() == "S@@.\n    ..x.\n    ....");
+}
+
+TEST_CASE("Text outside any element parses as PACC parsed it")
+{
+	// GP::EphemeralT::read() parses a bare value such as "0.485843" and reads the root.
+	CHECK(compareParses("0.485843") == "");
+	CHECK(compareParses("  1.5 \n") == "");
+	CHECK(compareParses("<?xml version=\"1.0\"?>\n<A/>tail<B>x</B>") == "");
+	std::istringstream lISS("0.485843");
+	Beagle::XML::Document lDocument(lISS);
+	REQUIRE(lDocument.getFirstRoot());
+	CHECK(lDocument.getFirstRoot()->getType() == Beagle::XML::eString);
+	CHECK(lDocument.getFirstRoot()->getValue() == "0.485843");
+}
+
+TEST_CASE("Every shipped configuration file reads as the same tree as with PACC")
+{
+	// The .conf and .xml files of src/Beagle-Examples (the examples' configurations
+	// and the ant trails).
+	const std::filesystem::path lExamples =
+	    std::filesystem::path(BEAGLE_TEST_DATA_DIR) / ".." / ".." / "src" / "Beagle-Examples";
+	REQUIRE(std::filesystem::is_directory(lExamples));
+	unsigned int lCount = 0;
+	for(const std::filesystem::directory_entry& lEntry : std::filesystem::recursive_directory_iterator(lExamples)) {
+		const std::string lExtension = lEntry.path().extension().string();
+		if(!lEntry.is_regular_file() || ((lExtension != ".conf") && (lExtension != ".xml"))) continue;
+		const std::string lPath = lEntry.path().string();
+		CAPTURE(lPath);
+		std::ifstream lPACCStream(lPath.c_str());
+		PACC::XML::Document lPACC(lPACCStream, lPath);
+		std::ifstream lStream(lPath.c_str());
+		Beagle::XML::Document lBeagle(lStream, lPath);
+		CHECK(compareSiblings(lPACC.getFirstRoot(), lBeagle.getFirstRoot(), "") == "");
+		++lCount;
+	}
+	MESSAGE(lCount << " shipped files compared");
+	CHECK(lCount > 30);
+}

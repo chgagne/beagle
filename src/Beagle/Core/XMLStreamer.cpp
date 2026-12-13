@@ -177,6 +177,20 @@ struct Streamer::Impl {
 				}
 			} else inMarkup = false;
 		}
+		if(!inMarkup && (inType == pugi::node_pcdata) && !lTop.mWritten && lTop.mIndent && !mOneLine &&
+		        (lTop.mNode.last_child().type() == pugi::node_pcdata)) {
+			// Consecutive text contents of an indented element: PACC wrote each one on its own
+			// line at the content depth, so the text read back holds those line breaks
+			// (AntSimulator writes its trail one row at a time). pugixml would print the two
+			// text nodes back to back, so join them here with the same separator.
+			pugi::xml_node lLast = lTop.mNode.last_child();
+			std::string lJoined = lLast.value();
+			lJoined += '\n';
+			for(std::size_t i = 0; i < mOpen.size(); ++i) lJoined += mIndent;
+			lJoined += inContent;
+			lLast.set_value(lJoined.c_str());
+			return;
+		}
 		if(!inMarkup) {
 			lFirst = lTop.mNode.append_child(inType);
 			lFirst.set_value(inContent.c_str());
