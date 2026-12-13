@@ -116,10 +116,10 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
  *  \param inIter XML iterator to read the mersenne twister randomizer from.
  *  \param ioSystem
  */
-void Beagle::RandomizerMulti::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="RandomizerMulti"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="RandomizerMulti"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <RandomizerMulti> expected!");
 
 	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
@@ -128,7 +128,7 @@ void Beagle::RandomizerMulti::readWithSystem(PACC::XML::ConstIterator inIter, Sy
 		throw Beagle_RunTimeExceptionM("The number of threads and the number of Randomizers are not equal.");
 
 	mRandomizers = new Randomizer::Bag(lOpenMP->getMaxNumThreads());
-	PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
 	for(unsigned int i = 0; i < mRandomizers->size(); ++i) {
 		(*mRandomizers)[i] = new Randomizer;
 		(*mRandomizers)[i]->readWithSystem(lChild, ioSystem);
@@ -142,7 +142,7 @@ void Beagle::RandomizerMulti::readWithSystem(PACC::XML::ConstIterator inIter, Sy
  *  \param ioStreamer XML streamer to write the randomizer into.
  *  \param inIndent Whether output should be indented.
  */
-void Beagle::RandomizerMulti::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Beagle::RandomizerMulti::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);

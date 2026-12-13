@@ -39,8 +39,6 @@
 
 #include "PACC/Util/Assert.hpp"
 #include "PACC/Math/Matrix.hpp"
-#include "PACC/XML/Document.hpp"
-#include "PACC/XML/Streamer.hpp"
 #include <cmath>
 #include <algorithm>
 
@@ -247,19 +245,7 @@ namespace PACC {
 			Matrix::resize(inSize,1);
 		}
 		
-		//! Read from parse tree node \c inNode.
-		string read(const XML::ConstIterator& inNode);
-		
-		//! Write this vector into streamer \c outStream using tag name \c inTag.
-		void write(XML::Streamer& outStream, const string& inTag="Vector") const;
-		
 	};
-	
-	//! Insert vector \c inVector into output stream \c outStream.
-	ostream& operator<<(ostream& outStream, const Vector& inVector);
-	
-	//! Extract vector \c outVector from %XML document \c inDocument.
-	XML::Document& operator>>(XML::Document& inDocument, Vector& outVector);	
 	
 }
 

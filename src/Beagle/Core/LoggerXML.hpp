@@ -82,8 +82,8 @@ public:
 protected:
 
 	std::ofstream       mStream;           //!< Output stream for file log.
-	PACC::XML::Streamer mStreamerConsole;  //!< Streamer used to output messages at standard output.
-	PACC::XML::Streamer mStreamerFile;     //!< Streamer used to output messages in file.
+	Beagle::XML::Streamer mStreamerConsole;  //!< Streamer used to output messages at standard output.
+	Beagle::XML::Streamer mStreamerFile;     //!< Streamer used to output messages in file.
 
 	friend class AllocatorT<LoggerXML,Logger::Alloc>;  // Necessary to instanciate allocators
 	LoggerXML(const LoggerXML&);                       // Disable copy constructor

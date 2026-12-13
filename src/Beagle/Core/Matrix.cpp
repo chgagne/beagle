@@ -36,6 +36,7 @@
  */
 
 #include "Beagle/Core.hpp"
+#include "PACC/Util/StringFunc.hpp"
 
 #include <cfloat>
 #include <climits>
@@ -133,10 +134,37 @@ Matrix& Matrix::operator=(const Beagle::Vector& inVector)
  *  \brief Read matrix from a XML subtree.
  *  \param inIter XML iterator to read the matrix from.
  */
-void Matrix::read(PACC::XML::ConstIterator inIter)
+void Matrix::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	PACC::Matrix::read(inIter);
+	// Same markup and checks as PACC::Matrix::read() of PACC 1.4.1, which was removed in 4.0:
+	// either a data tag holding the elements as a string (rows separated by ';', elements by ','
+	// or white space), with optional 'rows', 'cols' and 'name' attributes, or the string itself.
+	if(!inIter) throw Beagle_RunTimeExceptionM("Matrix::read() nothing to read!");
+	if(inIter->getType() == Beagle::XML::eData) {
+		bool lStringParsed = false;
+		for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+			if(lChild->getType() == Beagle::XML::eString) {
+				if(lStringParsed)
+					throw Beagle_IOExceptionNodeM(*inIter, "Matrix::read() invalid format, matrix contains multiple strings!");
+				parse(lChild->getValue());
+				lStringParsed = true;
+			}
+		}
+		if(inIter->isDefined("rows")) {
+			int lRows = PACC::String::convertToInteger(inIter->getAttribute("rows"));
+			if((int)mRows != lRows) throw Beagle_IOExceptionNodeM(*inIter, "Matrix::read() invalid 'rows' attribute!");
+		}
+		if(inIter->isDefined("cols")) {
+			int lCols = PACC::String::convertToInteger(inIter->getAttribute("cols"));
+			if((int)mCols != lCols) throw Beagle_IOExceptionNodeM(*inIter, "Matrix::read() invalid 'cols' attribute!");
+		}
+	} else if(inIter->getType() == Beagle::XML::eString) {
+		parse(inIter->getValue());
+	} else {
+		throw Beagle_IOExceptionNodeM(*inIter, "Matrix::read() node type must be XML::eData or XML::eString!");
+	}
+	if(inIter->isDefined("name")) mName = inIter->getAttribute("name");
 	Beagle_StackTraceEndM();
 }
 
@@ -159,10 +187,31 @@ std::string Matrix::serialize(bool inIndent, unsigned int inIndentWidth) const
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether output should be indented.
  */
-void Matrix::write(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void Matrix::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertStringContent(PACC::Matrix::serialize());
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Write the matrix as one element, with its name, rows and cols attributes.
+ *  \param ioStreamer XML streamer to use.
+ *  \param inTag Element name.
+ *
+ *  Same markup as PACC::Matrix::write() of PACC 1.4.1 (removed in 4.0), for example
+ *  <Matrix name="M" rows="2" cols="2">1,2;3,4</Matrix>. read() accepts it.
+ */
+void Matrix::writeElement(Beagle::XML::Streamer& ioStreamer, const std::string& inTag) const
+{
+	Beagle_StackTraceBeginM();
+	ioStreamer.openTag(inTag, false);
+	if(mName != "") ioStreamer.insertAttribute("name", mName);
+	ioStreamer.insertAttribute("rows", mRows);
+	ioStreamer.insertAttribute("cols", mCols);
+	ioStreamer.insertStringContent(PACC::Matrix::serialize());
+	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
 

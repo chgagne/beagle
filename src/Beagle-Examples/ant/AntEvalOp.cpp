@@ -122,7 +122,7 @@ void AntEvalOp::init(System& ioSystem)
 		return;
 	}
 	std::ifstream lIFS(mTrailFileName->getWrappedValue().c_str());
-	PACC::XML::Document lDocument(lIFS, mTrailFileName->getWrappedValue());
+	Beagle::XML::Document lDocument(lIFS, mTrailFileName->getWrappedValue());
 	mSimulator[0]->read(lDocument.getFirstDataTag());
 	lIFS.close();
 	setNumberOfThreads(lCount);

@@ -77,8 +77,12 @@ int main(int argc, char *argv[])
 		lSet->insert(new EqualTo);
 		lSet->insert(new IfThenElse);
 		lSet->insert(new EphemeralPercent);
-		lSet->insert(new GP::TokenT<Bool>("0", Bool(false)));
-		lSet->insert(new GP::TokenT<Bool>("1", Bool(true)));
+		lSet->insert(new GP::TokenT<Bool>("FALSE", Bool(false)));
+		lSet->insert(new GP::TokenT<Bool>("TRUE", Bool(true)));
+		// Names before 4.0 ("0" and "1" are not valid XML element names), so that
+		// milestones written by earlier versions still load.
+		lSet->addAlias("0", "FALSE");
+		lSet->addAlias("1", "TRUE");
 		lSet->insert(new GP::TokenT<Double>("IN0"));
 		lSet->insert(new GP::TokenT<Double>("IN1"));
 		lSet->insert(new GP::TokenT<Double>("IN2"));

@@ -86,10 +86,10 @@ void Genotype::swap(unsigned int /*inI*/, unsigned int /*inJ*/)
  *  \param inIter XML iterator to read the genotype from.
  *  \param ioContext Evolutionary context.
  */
-void Genotype::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
+void Genotype::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Genotype")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
@@ -108,7 +108,7 @@ void Genotype::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioCon
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether XML output should be indented.
  */
-void Genotype::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Genotype::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Genotype", inIndent);
@@ -124,5 +124,5 @@ void Genotype::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether XML output should be indented.
  */
-void Genotype::writeContent(PACC::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
+void Genotype::writeContent(Beagle::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 { }

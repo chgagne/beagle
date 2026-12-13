@@ -86,8 +86,8 @@ public:
 	virtual ~BreederOp()
 	{ }
 
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.

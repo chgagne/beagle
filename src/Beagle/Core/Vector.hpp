@@ -81,9 +81,9 @@ public:
 	Vector& operator=(const PACC::Vector& inVector);
 	Vector& operator=(const Beagle::Matrix& inMatrix);
 
-	virtual void read(PACC::XML::ConstIterator inIter);
+	virtual void read(Beagle::XML::ConstIterator inIter);
 	virtual std::string serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

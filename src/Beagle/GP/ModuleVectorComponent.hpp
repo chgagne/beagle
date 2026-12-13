@@ -98,8 +98,8 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Add a new GP tree to the vector component.

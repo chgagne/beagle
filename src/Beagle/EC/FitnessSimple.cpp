@@ -199,10 +199,10 @@ bool FitnessSimple::isLess(const Object& inRightObj) const
  *  \brief Read a simple fitness from a XML subtree.
  *  \param inIter XML iterator to use to read the fitness value.
  */
-void FitnessSimple::read(PACC::XML::ConstIterator inIter)
+void FitnessSimple::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Fitness"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Fitness"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
 	const std::string& lValid = inIter->getAttribute("valid");
@@ -218,9 +218,9 @@ void FitnessSimple::read(PACC::XML::ConstIterator inIter)
 		}
 
 		// Read value
-		PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+		Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
 		if(!lChild) throw Beagle_IOExceptionNodeM(*inIter, "no fitness value present!");
-		if(lChild->getType() != PACC::XML::eString)
+		if(lChild->getType() != Beagle::XML::eString)
 			throw Beagle_IOExceptionNodeM(*inIter, "no fitness value present!");
 		mValue = str2dbl(lChild->getValue());
 		setValid();
@@ -254,7 +254,7 @@ void FitnessSimple::setValue(double inValue)
  *  \param ioStreamer XML streamer to use to write the fitness value.
  *  \param inIndent Whether output should be indented.
  */
-void FitnessSimple::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void FitnessSimple::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertStringContent(dbl2str(mValue));

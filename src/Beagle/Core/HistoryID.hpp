@@ -81,8 +81,8 @@ public:
 	virtual void                copy(const Member& inOriginal, System& ioSystem);
 	virtual const std::string&  getName() const;
 	virtual const std::string&  getType() const;
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Return the ID of this individual.

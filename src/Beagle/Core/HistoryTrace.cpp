@@ -53,13 +53,13 @@ HistoryTrace::HistoryTrace(unsigned int inN, HistoryEntry::Handle inModel) :
 /*!
  *  \brief Reading a history trace.
  */
-void HistoryTrace::read(PACC::XML::ConstIterator inIter)
+void HistoryTrace::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
 
 	clear();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Trace"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Trace"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Trace> expected!");
 
 	std::string lDemeIDText = inIter->getAttribute("deme");
@@ -74,7 +74,7 @@ void HistoryTrace::read(PACC::XML::ConstIterator inIter)
 	else
 		mIndividualID = str2uint(lIndividualIDText);
 
-	for(PACC::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
 		HistoryEntry::Handle lHistoryEntry = new HistoryEntry();
 		lHistoryEntry->read(lChild);
 		push_back(lHistoryEntry);
@@ -89,7 +89,7 @@ void HistoryTrace::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether XML output should be indented.
  */
-void HistoryTrace::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void HistoryTrace::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Trace", inIndent);

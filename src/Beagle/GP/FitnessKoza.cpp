@@ -95,10 +95,10 @@ const std::string& GP::FitnessKoza::getType() const
  *  \brief Read a Koza's fitness from a XML subtree.
  *  \param inIter XML iterator to use to read the fitness values.
  */
-void GP::FitnessKoza::read(PACC::XML::ConstIterator inIter)
+void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Fitness")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Fitness")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 	}
 
@@ -115,36 +115,36 @@ void GP::FitnessKoza::read(PACC::XML::ConstIterator inIter)
 		}
 
 		// Read values of Koza's fitness
-		for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-			if(lChild->getType() == PACC::XML::eData) {
+		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+			if(lChild->getType() == Beagle::XML::eData) {
 				if(lChild->getValue() == "Normalized") {
-					PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+					Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 					if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no normalized fitness value present!");
-					if(lChild2->getType() != PACC::XML::eString)
+					if(lChild2->getType() != Beagle::XML::eString)
 						throw Beagle_IOExceptionNodeM(*lChild2, "no normalized fitness value present!");
 					mValue = str2dbl(lChild2->getValue());
 				} else if(lChild->getValue() == "Adjusted") {
-					PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+					Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 					if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no adjusted fitness value present!");
-					if(lChild2->getType() != PACC::XML::eString)
+					if(lChild2->getType() != Beagle::XML::eString)
 						throw Beagle_IOExceptionNodeM(*lChild2, "no adjusted fitness value present!");
 					mAdjustedFitness = str2dbl(lChild2->getValue());
 				} else if(lChild->getValue() == "Standardized") {
-					PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+					Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 					if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no standardized fitness value present!");
-					if(lChild2->getType() != PACC::XML::eString)
+					if(lChild2->getType() != Beagle::XML::eString)
 						throw Beagle_IOExceptionNodeM(*lChild2, "no standardized fitness value present!");
 					mStandardizedFitness = str2dbl(lChild2->getValue());
 				} else if(lChild->getValue() == "Raw") {
-					PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+					Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 					if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no raw fitness value present!");
-					if(lChild2->getType() != PACC::XML::eString)
+					if(lChild2->getType() != Beagle::XML::eString)
 						throw Beagle_IOExceptionNodeM(*lChild2, "no raw fitness value present!");
 					mRawFitness = str2dbl(lChild2->getValue());
 				} else if(lChild->getValue() == "Hits") {
-					PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+					Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 					if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "no hits value present!");
-					if(lChild2->getType() != PACC::XML::eString)
+					if(lChild2->getType() != Beagle::XML::eString)
 						throw Beagle_IOExceptionNodeM(*lChild2, "no hits value present!");
 					mHits = str2uint(lChild2->getValue());
 				}
@@ -196,7 +196,7 @@ void GP::FitnessKoza::setFitness(float inNormalizedFitness,
  *  \param ioStreamer XML streamer to use to write the fitness values.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::FitnessKoza::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void GP::FitnessKoza::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Normalized", false);

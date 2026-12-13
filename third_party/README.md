@@ -9,10 +9,12 @@
 - Deleted in 4.0 (Phase 4): Threading, Socket, SVG, `Util/{Randomizer,MTRand,RandomPermutation,Date,Timer,SignalHandler}`
   and `Math/QRandSequencer`. Beagle now has its own Randomizer, QuasiRandom and Timer, uses strftime in the loggers in place of Date, and uses the
   standard library for threads. The old Socket code stays in git history; Island (Phase 8) decides its networking later.
-- Remaining, and why:
-  - `XML/`: used by Beagle::Core for configuration and result files until Phase 5 (pugixml).
-  - `Math/` (Matrix, Vector): used by Beagle::Core until Phase 6 (Eigen 5).
-  - `Util/Assert.hpp`, `Util/StringFunc.hpp`, `Util/Tokenizer.*`: still included by PACC XML and Math, so they go with them.
+- Deleted in 4.0 (Phase 5): `XML/` (Document, Node, Iterator, Finder, Streamer, Attribute) and `XML.hpp`, replaced by
+  `Beagle::XML` (`src/Beagle/Core/XML*.{hpp,cpp}`) on pugixml. The XML trees PACC built from the reference inputs
+  are recorded under `tests/data/xml-expected/`.
+- Remaining until Phase 6 (Eigen 5), and why: `Math/` (Matrix, Vector), used by Beagle::Core, and the two utilities
+  it needs, `Util/Assert.hpp` and `Util/StringFunc.hpp`. `Util/Tokenizer.*` stays too: `Matrix::parse` uses it, and
+  Beagle's own command-line tokenizer (`Beagle/Core/CommandLineTokenizer.hpp`) does not replace that use.
 
 Local modifications:
 
@@ -25,6 +27,13 @@ Local modifications:
    at call sites. Same behaviour.
 4. PACC's own `CMakeLists.txt` and `CMakeMacros/` are not used. `pacc/CMakeLists.txt` is new and
    generates `PACC/config.hpp` from `PACC/config.hpp.in` into the build directory.
+5. `PACC/Math/Matrix.{hpp,cpp}` and `PACC/Math/Vector.{hpp,cpp}`: the XML members are removed (Open BEAGLE
+   4.0, Phase 5): `Matrix::read`, `Matrix::write`, `Matrix::throwError`, `Vector::read`, `Vector::write`, and
+   the free `operator<<(ostream&, ...)` and `operator>>(XML::Document&, ...)` of both classes. `Beagle::Matrix`
+   reads the same markup and writes it with `writeElement()`, through `Beagle::XML`. `Matrix::parse` now throws
+   its `std::runtime_error` with the parsed string appended instead of building an `XML::Node`, and
+   `Matrix.cpp` includes `PACC/Util/Tokenizer.hpp`, which it used to get through the XML headers. PACC Math no
+   longer includes any PACC XML header; the XML directory itself was deleted afterwards.
 
 ## doctest 2.5.3 (`doctest/`)
 
@@ -35,3 +44,18 @@ Local modifications:
   (MIT), SHA-256 `0fe0b331fa1513dcce8604ff1fa925f32d1cea17d8aeb1c2471fad40d291adc5`.
 - Downloaded once at development time; configuring the build never touches the network.
 - Status: used only by `tests/unit` (`beagle_unit_tests`). No local modifications.
+
+## pugixml 1.16 (`pugixml/`)
+
+- Source: release v1.16 of https://github.com/zeux/pugixml (latest release on 2026-12-12), tarball
+  https://github.com/zeux/pugixml/releases/download/v1.16/pugixml-1.16.tar.gz,
+  SHA-256 `4cee1ca4aad395170f4c7a07824f3bdd41f28316c6e1e1090a1425b278ec0b4b` (matches the digest GitHub lists).
+- Copied from the tarball, with their SHA-256:
+  - `pugixml/pugixml.hpp` (`src/pugixml.hpp`): `0b7c94701df3d50981ffafe57f177c77b940e347c6e5d01073e4161f61299212`
+  - `pugixml/pugiconfig.hpp` (`src/pugiconfig.hpp`): `e6c51fbc9a765608bd214ea47d229d3bbd6b650036cdffc94b96b498c202495c`
+  - `pugixml/pugixml.cpp` (`src/pugixml.cpp`): `bd94cd9ec6ac67c0723422640bb243eab4a7c2d9fd5584dab77305a50fa31ef4`
+  - `pugixml/LICENSE.md` (MIT): `90974fbb120e966b452654eaae3ba6ee55f3647db3b28918a7649733ee99da97`
+- Downloaded once at development time; configuring the build never touches the network.
+- Status: used only when no system pugixml (1.11 or later) is found, or with `-DBEAGLE_PUGIXML=VENDORED`
+  (`cmake/BeaglePugixml.cmake`). Built as the internal static library `beagle_pugixml_internal`, without the
+  project's warning flags. No local modifications.

@@ -90,11 +90,11 @@ public:
 	unsigned int                     getGeneration() const;
 	unsigned int                     getIndividualVar() const;
 	Individual::Handle               getIndividual();
-	virtual void                     read(PACC::XML::ConstIterator inIter);
+	virtual void                     read(Beagle::XML::ConstIterator inIter);
 	void                             setGeneration(unsigned int inGeneration);
 	void                             setIndividualVar(unsigned int inIndividualVar);
 	void                             setIndividual(Individual::Handle inIndividual);
-	virtual void                     write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                     write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 

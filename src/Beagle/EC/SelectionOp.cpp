@@ -290,10 +290,10 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read selection operator.
  *  \param ioSystem Evolutionary system.
  */
-void SelectionOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void SelectionOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -349,7 +349,7 @@ void SelectionOp::selectManyIndividuals(unsigned int inN,
  *  \param ioStreamer XML streamer to write selection operator into.
  *  \param inIndent Whether output should be indented.
  */
-void SelectionOp::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void SelectionOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("repropb", mReproProbaName);

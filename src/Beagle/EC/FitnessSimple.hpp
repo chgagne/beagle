@@ -78,9 +78,9 @@ public:
 	virtual bool                isDominated(const Beagle::Fitness& inRightFitness) const;
 	virtual bool                isEqual(const Beagle::Object& inRightObj) const;
 	virtual bool                isLess(const Beagle::Object& inRightObj) const;
-	virtual void                read(PACC::XML::ConstIterator inIter);
+	virtual void                read(Beagle::XML::ConstIterator inIter);
 	virtual void                setValue(double inValue);
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Return fitness value.

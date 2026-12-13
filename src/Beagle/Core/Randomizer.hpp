@@ -116,8 +116,8 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	//! Return a uniformly distributed random integer in range [0,\c inValue[.
 	unsigned long operator()(unsigned long inValue) {

@@ -220,10 +220,10 @@ bool EMO::FitnessMultiObj::isLess(const Object& inRightObj) const
  *  \brief Read a multiobjective fitness from a XML subtree.
  *  \param inIter XML iterator to use to read the fitness value.
  */
-void EMO::FitnessMultiObj::read(PACC::XML::ConstIterator inIter)
+void EMO::FitnessMultiObj::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Fitness"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Fitness"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
 	const std::string& lValid = inIter->getAttribute("valid");
@@ -240,11 +240,11 @@ void EMO::FitnessMultiObj::read(PACC::XML::ConstIterator inIter)
 
 		// Read objective values
 		clear();
-		for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-			if((lChild->getType() != PACC::XML::eData) || (lChild->getValue() != "Obj")) continue;
-			PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
+		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+			if((lChild->getType() != Beagle::XML::eData) || (lChild->getValue() != "Obj")) continue;
+			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 			if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "needed a double value in the <Obj> tag!");
-			if(lChild2->getType() != PACC::XML::eString)
+			if(lChild2->getType() != Beagle::XML::eString)
 				throw Beagle_IOExceptionNodeM(*lChild2, "needed a double value in the <Obj> tag!");
 			push_back(str2dbl(lChild2->getValue()));
 		}
@@ -266,7 +266,7 @@ void EMO::FitnessMultiObj::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XML streamer to use to write the fitness value.
  *  \param inIndent Whether XML output should be indented.
  */
-void EMO::FitnessMultiObj::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void EMO::FitnessMultiObj::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));

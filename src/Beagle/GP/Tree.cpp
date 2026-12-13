@@ -378,11 +378,11 @@ bool GP::Tree::isEqual(const Object& inRightObj) const
  *  \param inIter XML iterator to use to read the tree from.
  *  \param ioContext Context to use to read the tree.
  */
-void GP::Tree::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext)
+void GP::Tree::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Genotype")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
@@ -450,8 +450,8 @@ void GP::Tree::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context&
 	std::string lSizeText = inIter->getAttribute("size");
 	if(lSizeText.empty()==false) reserve(str2uint(lSizeText));
 
-	PACC::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=PACC::XML::eData))
+	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
+	if((!lChild) || (lChild->getType()!=Beagle::XML::eData))
 		throw Beagle_IOExceptionNodeM(*lChild, "expected a XML tag for the GP tree!");
 
 	clear();
@@ -478,11 +478,11 @@ void GP::Tree::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context&
  *  \return Read subtree size.
  *  \throw Beagle::InternalException When the the tree format is incorrect.
  */
-unsigned int GP::Tree::readSubTree(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
+unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	if(inIter->getType() != PACC::XML::eData)
+	if(inIter->getType() != Beagle::XML::eData)
 		throw Beagle_IOExceptionNodeM(*inIter, "tag expected!");
 
 	GP::PrimitiveSuperSet::Handle lSuperSet =
@@ -517,8 +517,8 @@ unsigned int GP::Tree::readSubTree(PACC::XML::ConstIterator inIter, GP::Context&
 	unsigned int lNodeIdx = size();
 
 	unsigned int lNbArgs = 0;
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) ++lNbArgs;
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) ++lNbArgs;
 	}
 	GP::Primitive::Handle lNewReference = lPrimitive->giveReference(lNbArgs, ioContext);
 	if(lNewReference==NULL) {
@@ -528,12 +528,22 @@ unsigned int GP::Tree::readSubTree(PACC::XML::ConstIterator inIter, GP::Context&
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	push_back(Node(lNewReference, 0));
-	(*this)[lNodeIdx].mPrimitive->readWithContext(inIter, ioContext);
+	if(lPrimitive->getName() == inIter->getValue()) {
+		(*this)[lNodeIdx].mPrimitive->readWithContext(inIter, ioContext);
+	} else {
+		// The tag is a legacy name (GP::PrimitiveSet::addAlias()): the primitive reads a
+		// copy of the element (its attributes, without children) under its current name.
+		Beagle::XML::Node lRenamed(lPrimitive->getName(), Beagle::XML::eData);
+		const Beagle::XML::AttributeList& lAttributes = inIter->getAttributes();
+		for(Beagle::XML::AttributeList::const_iterator lAttr = lAttributes.begin(); lAttr != lAttributes.end(); ++lAttr)
+			lRenamed.setAttribute(lAttr->first, lAttr->second);
+		(*this)[lNodeIdx].mPrimitive->readWithContext(Beagle::XML::ConstIterator(&lRenamed), ioContext);
+	}
 
 	unsigned int lSubTreeSize = 1;
 	unsigned int lNbrGPChild = 0;
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			lSubTreeSize += readSubTree(lChild, ioContext);
 			++lNbrGPChild;
 		}
@@ -625,7 +635,7 @@ bool GP::Tree::validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext)
  *  \param ioStreamer XML streamer to write the tree into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::Tree::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::Tree::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
@@ -647,7 +657,7 @@ void GP::Tree::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) cons
  *  \param inIndent Whether XML output should be indented.
  *  \throw Beagle::AssertException When sub-tree size doesn't match.
  */
-unsigned int GP::Tree::writeSubTree(PACC::XML::Streamer& ioStreamer,
+unsigned int GP::Tree::writeSubTree(Beagle::XML::Streamer& ioStreamer,
                                     unsigned int inN,
                                     bool inIndent) const
 {

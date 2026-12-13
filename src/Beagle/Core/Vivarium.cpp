@@ -139,7 +139,7 @@ const std::string& Vivarium::getType() const
 /*!
  *  \brief Reading a vivarium with method read is undefined. Use readWithContext instead.
  */
-void Vivarium::read(PACC::XML::ConstIterator)
+void Vivarium::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read","Vivarium",getType());
@@ -153,13 +153,13 @@ void Vivarium::read(PACC::XML::ConstIterator)
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Vivarium::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Vivarium::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
-		if(lIter->getType() != PACC::XML::eData) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+		if(lIter->getType() != Beagle::XML::eData) continue;
 		if(lIter->getValue() == "Population") continue;
 		const std::string& lMemberName = lIter->getValue();
 		const std::string& lMemberType = lIter->getAttribute("type");
@@ -196,18 +196,18 @@ void Vivarium::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext)
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Vivarium::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Vivarium::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Population")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Population")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
 	}
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 	unsigned int lPrevDemeIndex = ioContext.getDemeIndex();
 	Deme::Handle lPrevDemeHandle = ioContext.getDemeHandle();
 	clear();
-	for(PACC::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
-		if((lIter->getType()!=PACC::XML::eData) || (lIter->getValue()!="Deme")) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
+		if((lIter->getType()!=Beagle::XML::eData) || (lIter->getValue()!="Deme")) continue;
 		const std::string& lDemeType = lIter->getAttribute("type");
 		Deme::Alloc::Handle lDemeAlloc = NULL;
 		if(lDemeType.empty()) {
@@ -247,10 +247,10 @@ void Vivarium::readPopulation(PACC::XML::ConstIterator inIter, Context& ioContex
  *  \param ioContext Evolutionary context to use to read the vivarium.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Vivarium::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Vivarium::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Vivarium")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Vivarium")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Vivarium> expected!");
 	}
 	// Be sure that the types are corresponding
@@ -264,8 +264,8 @@ void Vivarium::readWithContext(PACC::XML::ConstIterator inIter, Context& ioConte
 	// Read members
 	readMembers(inIter->getFirstChild(), ioContext);
 	// Read population
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Population")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Population")) {
 			readPopulation(lChild, ioContext);
 		}
 	}
@@ -296,7 +296,7 @@ Member::Handle Vivarium::removeMember(const std::string& inName)
  *  \param ioStreamer XML streamer to write the vivarium into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Vivarium::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Vivarium::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Vivarium", inIndent);
@@ -312,7 +312,7 @@ void Vivarium::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the vivarium into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Vivarium::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Vivarium::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	writeMembers(ioStreamer, inIndent);
@@ -326,7 +326,7 @@ void Vivarium::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) cons
  *  \param ioStreamer XML streamer to write the members into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Vivarium::writeMembers(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Vivarium::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	for(MemberMap::const_iterator lIterMap=mMemberMap.begin();
@@ -346,7 +346,7 @@ void Vivarium::writeMembers(PACC::XML::Streamer& ioStreamer, bool inIndent) cons
  *  \param ioStreamer XML streamer to write the vivarium population into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Vivarium::writePopulation(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Vivarium::writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Population", inIndent);

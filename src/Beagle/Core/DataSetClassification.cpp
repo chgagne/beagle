@@ -91,16 +91,16 @@ void DataSetClassification::readCSV(std::istream& ioIS)
  *  \param inIter XML iterator to use to read the set.
  *  \param ioSystem Evolutionary system.
  */
-void DataSetClassification::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void DataSetClassification::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != getName()))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName()))
 		throw Beagle_IOExceptionNodeM(*inIter, "invalid node type or tag name!");
 
 	// Get size of data set
 	unsigned int lCount = 0;
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType() == PACC::XML::eData) && (lChild->getValue() == "Data")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Data")) {
 			++lCount;
 		}
 	}
@@ -117,15 +117,15 @@ void DataSetClassification::readWithSystem(PACC::XML::ConstIterator inIter, Syst
 
 	// Read data set
 	lCount = 0;
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType() == PACC::XML::eData) && (lChild->getValue() == "Data")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Data")) {
 			std::string lIdAttr = lChild->getAttribute("id");
 			if(lIdAttr.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "id attribute should be provided!");
 			}
 			(*this)[lCount].first = str2int(lIdAttr);
-			PACC::XML::ConstIterator lChild2 = lChild->getFirstChild();
-			if(lChild2->getType() != PACC::XML::eString) {
+			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
+			if(lChild2->getType() != Beagle::XML::eString) {
 				throw Beagle_IOExceptionNodeM(*lChild2, "expected string content!");
 			}
 			(*this)[lCount].second.read(lChild2);
@@ -143,7 +143,7 @@ void DataSetClassification::readWithSystem(PACC::XML::ConstIterator inIter, Syst
  *  \param ioStreamer XML streamer.
  *  \param inIndent Indent (or not) XML output.
  */
-void DataSetClassification::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void DataSetClassification::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));

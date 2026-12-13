@@ -56,11 +56,11 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 	Beagle_StackTraceEndM();
 }
 
-void Beagle::OpenMP::readWithSystem([[maybe_unused]] PACC::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
+void Beagle::OpenMP::readWithSystem([[maybe_unused]] Beagle::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_R)
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="OpenMP"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="OpenMP"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <OpenMP> expected!");
 
 	std::string lNumThreads = inIter->getAttribute("threads");
@@ -94,7 +94,7 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceEndM();
 }
 
-void Beagle::OpenMP::writeContent([[maybe_unused]] PACC::XML::Streamer& ioStreamer, bool /*inIndent*/ /*=true*/) const
+void Beagle::OpenMP::writeContent([[maybe_unused]] Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/ /*=true*/) const
 {
 	Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_R)

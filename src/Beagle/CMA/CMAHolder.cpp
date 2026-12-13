@@ -52,20 +52,20 @@ CMA::CMAHolder::CMAHolder() :
  *  \param inIter Iterator to read CMA holder from.
  *  \param ioSystem Evolutionary system.
  */
-void CMA::CMAHolder::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void CMA::CMAHolder::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="CMAHolder"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="CMAHolder"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <CMAHolder> expected!");
 	clear();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="CMAValues")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="CMAValues")) {
 			std::string lIndexStr = lChild->getAttribute("index");
 			if(lIndexStr.empty()) throw Beagle_IOExceptionNodeM(*lChild, "attribute 'index' expected!");
 			unsigned int lIndex = str2uint(lIndexStr);
 			CMA::CMAValues& lValues = (*this)[lIndex];
-			for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if(lChild2->getType()!=PACC::XML::eData) continue;
+			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				if(lChild2->getType()!=Beagle::XML::eData) continue;
 				if(lChild2->getFirstChild() == NULL)
 					throw Beagle_IOExceptionNodeM(*lChild2, "child expected!");
 				if(lChild2->getValue()=="B") lValues.mB.read(lChild2->getFirstChild());
@@ -86,7 +86,7 @@ void CMA::CMAHolder::readWithSystem(PACC::XML::ConstIterator inIter, System& /*i
  *  \param ioStreamer XML streamer to write CMA holder into.
  *  \param inIndent Whether output should be indented.
  */
-void CMA::CMAHolder::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void CMA::CMAHolder::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	for(CMA::CMAHolder::const_iterator lIterMap=begin(); lIterMap!=end(); ++lIterMap) {

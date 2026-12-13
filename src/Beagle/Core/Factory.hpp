@@ -109,13 +109,13 @@ public:
 	void              aliasLegacyAllocator(const std::string& inName, const std::string& inLegacyName);
 	void              insertAllocator(const std::string& inTypeName, Allocator::Handle inAllocator);
 	void              markRemoved(const std::string& inLegacyName, const std::string& inReason);
-	virtual void      read(PACC::XML::ConstIterator inIter);
-	virtual void      readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void      read(Beagle::XML::ConstIterator inIter);
+	virtual void      readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	Allocator::Handle removeAllocator(const std::string& inTypeName);
 	std::string       removeConcept(const std::string& inConcept);
 	std::string       resolveTypeName(const std::string& inTypeName) const;
 	void              setConcept(const std::string& inConcept, const std::string& inTypeName);
-	virtual void      write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void      write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Get the system whose logger receives the factory's messages.

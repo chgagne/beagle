@@ -37,6 +37,7 @@
 #include "PACC/Math/Matrix.hpp"
 #include "PACC/Math/Vector.hpp"
 #include "PACC/Util/StringFunc.hpp"
+#include "PACC/Util/Tokenizer.hpp"
 #include <stdexcept>
 #include <iomanip>
 #include <cmath>
@@ -503,8 +504,7 @@ void Matrix::parse(const string& inString)
 				++mRows;
 			} else if(lColumn != mCols) {
 				// rows don't have the same number of columns
-				XML::Node lNode(inString, XML::eString);
-				throwError("Matrix::parse() invalid format, variable number of columns!", &lNode);
+				throw runtime_error("Matrix::parse() invalid format, variable number of columns! for markup:\n" + inString);
 			}
 			lColumn = 0;
 		} else {
@@ -514,66 +514,7 @@ void Matrix::parse(const string& inString)
 	}
 }
 
-/*!
- Two types of input nodes are supported: either XML::eData or XML::eString.
-
- In the first case, the input node is any valid data tag that embeds a string 
- which enumerates the matrix elements. These must be enumerated in row order with 
- row elements delimited by commas (',') or white space, and rows separated by 
- semi-columns (';'). For example, the following defines a 3x4 matrix:
- \verbatim
- <Matrix name="My Matrix" rows="3" cols="4">1,2,3,4;5,6,7,8;9,10,11,12</Matrix>
- \endverbatim
- Note that the tag name (here "Matrix") is irrelevant; any name can be used. The 
- method either returns the value of the "name" attribute, if present, or an empty 
- string, otherwise. Attributes "rows" and "cols" are optional, but must be 
- coherent with the parsed matrix, if present. Otherwise, an std::runtime_error 
- exception will be raised.
- 
- In the second case, matrix elements are directly enumerated in a string, in row 
- order, with row elements separated by comas or white space, and rows separated 
- by semi-columns. For example, the following also defines a valid 3x4 matrix:
- \verbatim
- 1,2,3,4;5,6,7,8;9,10,11,12
- \endverbatim
- In this case, however, the method always returns an empty string.
- 
- Any parse error raises an std::runtime_error exception.
- */
-string Matrix::read(const XML::ConstIterator& inNode)
-{
-	if(!inNode) throw runtime_error("Matrix::read() nothing to read!");
-	if(inNode->getType() == XML::eData) {
-		// read first format
-		bool lStringParsed = false;
-		for(XML::ConstIterator lChild = inNode->getFirstChild(); lChild; ++lChild) {
-			if(lChild->getType() == XML::eString) {
-				if(lStringParsed) 
-					throwError("Matrix::read() invalid format, matrix contains multiple strings!", inNode);
-				parse(lChild->getValue());
-				lStringParsed = true;
-			}
-		}
-		if(inNode->isDefined("rows")) {
-			// validate number of rows
-			int lRows = String::convertToInteger(inNode->getAttribute("rows"));
-			if((int)mRows != lRows) throwError("Matrix::read() invalid 'rows' attribute!", inNode);
-		}
-		if(inNode->isDefined("cols")) {
-			// validate number of cols
-			int lCols = String::convertToInteger(inNode->getAttribute("cols"));
-			if((int)mCols != lCols) throwError("Matrix::read() invalid 'cols' attribute!", inNode);
-		}
-	} else if(inNode->getType() == XML::eString) {
-		// read second format
-		parse(inNode->getValue());
-	} else {
-		// unsupported node type
-		throwError("Matrix::read() node type must be XML::eData or XML::eString!", inNode);
-	}
-	if(inNode->isDefined("name")) mName = inNode->getAttribute("name");
-	return mName;
-}
+// Open BEAGLE: Matrix::read() was removed; Beagle::Matrix::read() reads the same markup with Beagle::XML.
 
 /*!
 */
@@ -967,52 +908,6 @@ Matrix& Matrix::transpose(Matrix& outMatrix) const
 	return outMatrix;
 }
 
-/*!
-*/
-void Matrix::throwError(const string& inMessage, const XML::ConstIterator& inNode) const
-{
-	ostringstream lStream;
-	lStream << inMessage << " for markup:\n";
-	XML::Streamer lStreamer(lStream);
-	if(inNode) inNode->serialize(lStreamer);
-	throw runtime_error(lStream.str());
-}
+// Open BEAGLE: throwError, write, operator<< and operator>> were removed with the XML members;
+// Beagle::Matrix writes its elements with serialize() itself.
 
-/*!
-The following markup illustrates the write format for a 3x4 matrix:
- \verbatim
- <Matrix name="My Matrix" rows="3" cols="4">1,2,3,4;5,6,7,8;9,10,11,12</Matrix>
- \endverbatim
- when using the default tag name \c inTag="Matrix". The output precision of the 
- matrix elements can be set using method Matrix::setOutputPrecision.
-*/
-void Matrix::write(XML::Streamer& outStream, const string& inTag) const
-{
-	outStream.openTag(inTag, false);
-	if(mName != "") outStream.insertAttribute("name", mName);
-	outStream.insertAttribute("rows", mRows);
-	outStream.insertAttribute("cols", mCols);
-	outStream.insertStringContent(serialize());
-	outStream.closeTag();
-}
-
-/*!
-*/
-ostream& PACC::operator<<(ostream &outStream, const Matrix& inMatrix)
-{
-	XML::Streamer lStream(outStream);
-	inMatrix.write(lStream);
-	return outStream;
-}
-
-/*!
-This method uses the first data tag of the parse tree to read the matrix. The 
-corresponding subtree is then erased. Any read error throws a std::runtime_error.
-*/
-XML::Document& PACC::operator>>(XML::Document& inDocument, Matrix& outMatrix)
-{
-	XML::Iterator lNode = inDocument.getFirstDataTag();
-	outMatrix.read(lNode);
-	inDocument.erase(lNode);
-	return inDocument;
-}

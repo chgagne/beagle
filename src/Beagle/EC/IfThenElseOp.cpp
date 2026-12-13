@@ -155,11 +155,11 @@ void IfThenElseOp::init(System& ioSystem)
  *  \param ioSystem System to use to read operator.
  *  \throw IOException If a reading error occurs.
  */
-void IfThenElseOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void IfThenElseOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -172,12 +172,12 @@ void IfThenElseOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSys
 	}
 	mConditionValue = inIter->getAttribute("value");
 
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			if(lChild->getValue() == "PositiveOpSet") {
 				mPositiveOpSet.clear();
-				for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-					if(lChild2->getType() == PACC::XML::eData) {
+				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+					if(lChild2->getType() == Beagle::XML::eData) {
 						std::string lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
 						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
@@ -196,8 +196,8 @@ void IfThenElseOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSys
 				}
 			} else if(lChild->getValue() == "NegativeOpSet") {
 				mNegativeOpSet.clear();
-				for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-					if(lChild2->getType() == PACC::XML::eData) {
+				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+					if(lChild2->getType() == Beagle::XML::eData) {
 						std::string lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
 						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
@@ -275,7 +275,7 @@ void IfThenElseOp::registerParams(System& ioSystem)
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void IfThenElseOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void IfThenElseOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

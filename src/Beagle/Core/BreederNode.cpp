@@ -100,7 +100,7 @@ void BreederNode::init(System& ioSystem)
 /*!
  *  \brief Reading a breeder node with method read is undefined. Use readWithSystem instead.
  */
-void BreederNode::read(PACC::XML::ConstIterator)
+void BreederNode::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read","BreederNode",getName());
@@ -113,14 +113,14 @@ void BreederNode::read(PACC::XML::ConstIterator)
  *  \param inIter XML iterator to use to read breeder node.
  *  \param ioSystem Evolutionary system.
  */
-void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void BreederNode::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	setBreederOp(NULL);
 	setFirstChild(NULL);
 	setNextSibling(NULL);
 
-	if(inIter->getType() == PACC::XML::eData) {
+	if(inIter->getType() == Beagle::XML::eData) {
 		std::string lOpName = inIter->getValue();
 		Operator::Alloc::Handle lOpAlloc =
 		    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
@@ -142,8 +142,8 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
 		mBreederOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 	}
 
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			std::string lOpName = lChild->getValue();
 			Operator::Alloc::Handle lOpAlloc =
 			    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
@@ -183,7 +183,7 @@ void BreederNode::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
  *  \param ioStreamer XML streamer to write breeder operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void BreederNode::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void BreederNode::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	if(mBreederOp != NULL) {

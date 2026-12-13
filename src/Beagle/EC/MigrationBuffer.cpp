@@ -229,11 +229,11 @@ void MigrationBuffer::moveMigrants(unsigned int inNbMigrants,
  *  \param ioContext Evolutionary context to use to read the migration buffer.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="MigrationBuffer")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="MigrationBuffer")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <MigrationBuffer> expected!");
 	}
 
@@ -255,11 +255,11 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
 
 	// Loop through <MigrationBuffer> elements.
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
 		// Read emigrants
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Emigrants")) {
-			for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if((lChild2->getType()!=PACC::XML::eData) || (lChild2->getValue()=="Individual")) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Emigrants")) {
+			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				if((lChild2->getType()!=Beagle::XML::eData) || (lChild2->getValue()=="Individual")) {
 					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 				}
 				const std::string& lIndividualType = lChild2->getAttribute("type");
@@ -290,9 +290,9 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
 			}
 		}
 		// Read immigrants
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Immigrants")) {
-			for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if((lChild2->getType()!=PACC::XML::eData) || (lChild2->getValue()=="Individual")) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Immigrants")) {
+			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				if((lChild2->getType()!=Beagle::XML::eData) || (lChild2->getValue()=="Individual")) {
 					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 				}
 				const std::string& lIndividualType = lChild2->getAttribute("type");
@@ -323,9 +323,9 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
 			}
 		}
 		// Read replaced individual indices
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="ReplacedIndices")) {
-			for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if(lChild2->getType() != PACC::XML::eString) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="ReplacedIndices")) {
+			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				if(lChild2->getType() != Beagle::XML::eString) {
 					throw Beagle_IOExceptionNodeM(*lChild2, "expected list of index!");
 				}
 				std::istringstream lISS(lChild2->getValue());
@@ -354,7 +354,7 @@ void MigrationBuffer::readWithContext(PACC::XML::ConstIterator inIter, Context& 
  *  \param ioStreamer XML streamer to write migration buffer into.
  *  \param inIndent Whether XML output should be indented.
  */
-void MigrationBuffer::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void MigrationBuffer::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

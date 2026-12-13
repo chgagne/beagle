@@ -135,7 +135,7 @@
 #include <iostream>
 #include <string>
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -176,9 +176,9 @@ public:
 	virtual const std::string& getName() const;
 	virtual bool               isEqual(const Object& inRightObj) const;
 	virtual bool               isLess(const Object& inRightObj) const;
-	virtual void               read(PACC::XML::ConstIterator inIter);
+	virtual void               read(Beagle::XML::ConstIterator inIter);
 	virtual std::string        serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
-	virtual void               write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief  Gives the number of smart pointers that refer to the actual object.

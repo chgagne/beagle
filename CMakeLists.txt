@@ -38,6 +38,7 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 include(BeagleHelpers)
 include(BeagleWarnings)
+include(BeaglePugixml)
 include(CheckIncludeFileCXX)
 
 # Temporary internal PACC (Beagle::pacc); removed in later phases.
@@ -106,6 +107,9 @@ find_package(Threads REQUIRED)
 beagle_add_library(Core DEPENDS Beagle::pacc Threads::Threads EXCLUDE ${BEAGLE_CORE_EXCLUDE})
 # Per configuration, so multi-config generators get it right.
 target_compile_definitions(Beagle-Core PUBLIC $<$<NOT:$<CONFIG:Debug>>:BEAGLE_NDEBUG>)
+# pugixml is an implementation detail: never in the public headers. In static
+# builds the export set still carries it as a link-only dependency.
+target_link_libraries(Beagle-Core PRIVATE Beagle::pugixml_internal)
 if(BEAGLE_HAVE_LIBZ)
   target_link_libraries(Beagle-Core PUBLIC ZLIB::ZLIB)
 endif()
@@ -141,7 +145,7 @@ if(BEAGLE_INSTALL)
   # built in 4.0 Phase 1 (Coev and Island return in later phases), so neither
   # their directories nor their umbrella headers are installed.
   # config.hpp.in is not matched by "*.hpp". CommandLineTokenizer.hpp is
-  # internal (Beagle::detail).
+  # internal (Beagle::detail); so is XMLNames.hpp (Beagle::XML::detail).
   install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILES_MATCHING PATTERN "*.hpp"
@@ -154,9 +158,20 @@ if(BEAGLE_INSTALL)
     PATTERN "Island.hpp" EXCLUDE
     PATTERN "Master.hpp" EXCLUDE
     PATTERN "CommandLineTokenizer.hpp" EXCLUDE
+    PATTERN "XMLNames.hpp" EXCLUDE
     ${BEAGLE_INSTALL_EXCLUDE_OMP})
   install(FILES "${PROJECT_BINARY_DIR}/include/Beagle/config.hpp"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")
+
+  # pugixml is a PRIVATE dependency, so only static Beagle libraries need it
+  # again at the consumer's link step: they are exported with it, as with
+  # beagle_pacc. A vendored copy is installed as a static library; a system one
+  # is found again by the package config. Shared builds export neither.
+  if(NOT BUILD_SHARED_LIBS)
+    install(TARGETS beagle_pugixml_internal
+      EXPORT OpenBEAGLETargets
+      ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+  endif()
 
   set(BEAGLE_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/OpenBEAGLE")
   install(EXPORT OpenBEAGLETargets
@@ -173,6 +188,10 @@ if(BEAGLE_INSTALL)
       set(BEAGLE_PACKAGE_FIND_ZLIB 1)
     endif()
   endforeach()
+  set(BEAGLE_PACKAGE_FIND_PUGIXML 0)
+  if(BEAGLE_PUGIXML_USED STREQUAL "SYSTEM" AND NOT BUILD_SHARED_LIBS)
+    set(BEAGLE_PACKAGE_FIND_PUGIXML 1)
+  endif()
   set(BEAGLE_PACKAGE_FIND_OPENMP 0)
   if(_beagle_openmp)
     set(BEAGLE_PACKAGE_FIND_OPENMP 1)

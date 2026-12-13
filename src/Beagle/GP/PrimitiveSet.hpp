@@ -36,6 +36,7 @@
 #ifndef Beagle_GP_PrimitiveSet_hpp
 #define Beagle_GP_PrimitiveSet_hpp
 
+#include <map>
 #include <string>
 
 #include "Beagle/config.hpp"
@@ -106,18 +107,47 @@ public:
 	        GP::Context& ioContext);
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual void              readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
-	virtual void              write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void              readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void              write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+	/*!
+	 *  \brief Declare \c inLegacyName as another name of the primitive named \c inName.
+	 *  \param inLegacyName Name used by files written before a primitive was renamed.
+	 *  \param inName Current name of the primitive.
+	 *
+	 *  The alias is consulted only when no primitive has the name looked up, by
+	 *  getPrimitiveByName() and readWithContext(), so that milestones written with the
+	 *  old name still load. Files are always written with the current name.
+	 */
+	inline void addAlias(const std::string& inLegacyName, const std::string& inName)
+	{
+		Beagle_StackTraceBeginM();
+		mAliases[inLegacyName] = inName;
+		Beagle_StackTraceEndM();
+	}
+
+	/*!
+	 *  \return The aliases declared with addAlias(), legacy name -> current name.
+	 */
+	inline const std::map<std::string,std::string>& getAliases() const
+	{
+		return mAliases;
+	}
 
 	/*!
 	 *  \brief Get the primitive of the name given.
-	 *  \param inName Name of the primitive to get.
+	 *  \param inName Name of the primitive to get, or an alias declared with addAlias().
 	 *  \return Handle to the named primitive, a NULL handle if there is no primitive of the given name.
 	 */
 	inline GP::Primitive::Handle getPrimitiveByName(std::string inName) const
 	{
 		Beagle_StackTraceBeginM();
 		GP::PrimitiveMap::const_iterator lMapIter = mNames.find(inName);
+		if(lMapIter == mNames.end()) {
+			std::map<std::string,std::string>::const_iterator lAlias = mAliases.find(inName);
+			if(lAlias == mAliases.end()) return GP::Primitive::Handle(NULL);
+			lMapIter = mNames.find(lAlias->second);
+		}
 		if(lMapIter == mNames.end()) return GP::Primitive::Handle(NULL);
 		GP::Primitive::Handle lPrimitive = castHandleT<GP::Primitive>(lMapIter->second);
 		return lPrimitive;
@@ -146,6 +176,7 @@ protected:
 	std::vector<double> mSelectionBiases;  //!< Selection biases.
 	GP::PrimitiveMap    mNames;            //!< Look-up table (by name).
 	RouletteMap         mRoulettes;        //!< Nb. args -> roulette map.
+	std::map<std::string,std::string> mAliases; //!< Legacy name -> current name (addAlias()).
 
 #ifdef BEAGLE_HAVE_RTTI
 	const std::type_info* mRootType;       //!< Associated root type. Used only with STGP.

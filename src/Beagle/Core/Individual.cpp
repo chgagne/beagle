@@ -249,7 +249,7 @@ bool Individual::isLess(const Object& inRightObj) const
 /*!
  *  \brief Reading an individual with method read is undefined. Use readWithContext instead.
  */
-void Individual::read(PACC::XML::ConstIterator)
+void Individual::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read", "Individual", getType());
@@ -268,10 +268,10 @@ bool Individual::readFromFile(std::string inFileName, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	std::ifstream lIFS(inFileName.c_str());
-	PACC::XML::Document lParser(lIFS, inFileName);
+	Beagle::XML::Document lParser(lIFS, inFileName);
 	lIFS.close();
-	PACC::XML::ConstFinder lIndivFinder(lParser.getFirstDataTag());
-	PACC::XML::ConstIterator lIndivTag = lIndivFinder.find("//Individual");
+	Beagle::XML::ConstFinder lIndivFinder(lParser.getFirstDataTag());
+	Beagle::XML::ConstIterator lIndivTag = lIndivFinder.find("//Individual");
 	if(!lIndivTag) return false;
 
 	Context::Alloc::Handle lContextAlloc =
@@ -294,12 +294,12 @@ bool Individual::readFromFile(std::string inFileName, System& ioSystem)
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Individual::readFitness(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Individual::readFitness(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
-		if((lIter->getType() != PACC::XML::eData) || (lIter->getValue() != "Fitness")) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+		if((lIter->getType() != Beagle::XML::eData) || (lIter->getValue() != "Fitness")) continue;
 		const std::string& lFitnessType = lIter->getAttribute("type");
 		Fitness::Alloc::Handle lFitnessAlloc = NULL;
 		if(lFitnessType.empty()) {
@@ -339,15 +339,15 @@ void Individual::readFitness(PACC::XML::ConstIterator inIter, Context& ioContext
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Individual::readGenotypes(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Individual::readGenotypes(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 	unsigned int lPrevGenoIndex = ioContext.getGenotypeIndex();
 	Genotype::Handle lPrevGenoHandle = ioContext.getGenotypeHandle();
 	clear();
-	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
-		if((lIter->getType() != PACC::XML::eData) || (lIter->getValue() != "Genotype")) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+		if((lIter->getType() != Beagle::XML::eData) || (lIter->getValue() != "Genotype")) continue;
 		const std::string& lGenotypeType = lIter->getAttribute("type");
 		Genotype::Alloc::Handle lGenotypeAlloc = NULL;
 		if(lGenotypeType.empty()) {
@@ -386,13 +386,13 @@ void Individual::readGenotypes(PACC::XML::ConstIterator inIter, Context& ioConte
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Individual::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Individual::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(PACC::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
-		if(lIter->getType() != PACC::XML::eData) continue;
+	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+		if(lIter->getType() != Beagle::XML::eData) continue;
 		if((lIter->getValue() == "Genotype") || (lIter->getValue() == "Fitness")) continue;
 		const std::string& lMemberName = lIter->getValue();
 		const std::string& lMemberType = lIter->getAttribute("type");
@@ -429,10 +429,10 @@ void Individual::readMembers(PACC::XML::ConstIterator inIter, Context& ioContext
  *  \param ioContext Evolutionary context to use to read the individual.
  *  \throw Beagle::IOException If the format is not respected.
  */
-void Individual::readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext)
+void Individual::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Individual")) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Individual")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 	}
 	// Be sure that the types are corresponding
@@ -476,7 +476,7 @@ Member::Handle Individual::removeMember(const std::string& inName)
  *  \param ioStreamer XML streamer to write the individual into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Individual::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Individual::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Individual", inIndent);
@@ -492,7 +492,7 @@ void Individual::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  \param ioStreamer XML streamer to write the individual into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Individual::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void Individual::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	// Write members of the individual
@@ -510,7 +510,7 @@ void Individual::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/
  *  \param ioStreamer XML streamer to write the fitness into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Individual::writeFitness(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Individual::writeFitness(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	if(mFitness == NULL) {
@@ -529,7 +529,7 @@ void Individual::writeFitness(PACC::XML::Streamer& ioStreamer, bool inIndent) co
  *  \param ioStreamer XML streamer to write the genotypes into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Individual::writeGenotypes(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Individual::writeGenotypes(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	for(unsigned int i=0; i<size(); ++i) {
@@ -545,7 +545,7 @@ void Individual::writeGenotypes(PACC::XML::Streamer& ioStreamer, bool inIndent) 
  *  \param ioStreamer XML streamer to write the members into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Individual::writeMembers(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Individual::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	for(MemberMap::const_iterator lIterMap=mMemberMap.begin();

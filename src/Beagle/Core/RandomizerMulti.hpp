@@ -94,8 +94,8 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 	ULongArray::Handle mRegisteredSeed;  	//!< Registered seeds of the random number generators.

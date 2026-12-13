@@ -115,12 +115,12 @@ public:
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
 	virtual void forceEvaluation(GP::Datum& outResult, GP::Context& ioContext);
 	virtual bool isSelectionWeightStable(unsigned int inNumberArguments) const;
-	virtual void readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
 	virtual void pushExecutionContext(unsigned int inNumberArguments, GP::Context& ioContext);
 	virtual void popExecutionContext();
 	virtual void setNumberOfThreads(unsigned int inCount);
 	virtual bool validate(GP::Context& ioContext) const;
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \return Evaluation mode of the argument.

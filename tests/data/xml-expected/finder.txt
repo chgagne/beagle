@@ -1,0 +1,37 @@
+/Beagle
+  Beagle 3
+/Beagle/Evolver
+  Evolver 1
+/Beagle/System
+  System 1
+/Beagle/Vivarium
+  Vivarium 1
+/Beagle//Register
+  Register 1
+  Register 0
+Beagle//Register
+//Individual
+  Individual 0
+  Individual 0
+Register
+System
+  System 1
+/Beagle/*
+  System 1
+  Evolver 1
+  Vivarium 1
+//Entry/..
+  Register 1
+/Other
+//*
+  Beagle 3
+  System 1
+  Evolver 1
+  Vivarium 1
+  Register 1
+  Register 0
+  Population 1
+  Entry 0
+  Deme 2
+  Individual 0
+  Individual 0

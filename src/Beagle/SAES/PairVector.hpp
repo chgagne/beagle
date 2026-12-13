@@ -88,8 +88,8 @@ public:
 	virtual const std::string&  getType() const;
 	virtual void				swap(unsigned int inI, unsigned inJ);
 	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 };
 

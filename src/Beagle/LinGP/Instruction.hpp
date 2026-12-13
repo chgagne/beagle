@@ -88,8 +88,8 @@ public:
 	virtual Handle giveReference(LinGP::Context& ioContext);
 	virtual bool   isEqual(const Object& inRightObj) const;
 	virtual void   registerParams(System& ioSystem);
-	virtual void   read(PACC::XML::ConstIterator inIter);
-	virtual void   write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void   read(Beagle::XML::ConstIterator inIter);
+	virtual void   write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Execute the caracteristic instruction operation.

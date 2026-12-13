@@ -208,7 +208,7 @@ TEST_CASE("Randomizer: a component written before init() carries the first state
 	const std::map<std::string,std::string> lStates = readRecordedStates();
 	Beagle::Randomizer lRandomizer(1);
 	std::ostringstream lOSS;
-	PACC::XML::Streamer lStreamer(lOSS);
+	Beagle::XML::Streamer lStreamer(lOSS);
 	lRandomizer.write(lStreamer, false);
 	const std::string lXML = lOSS.str();
 	CHECK(lXML.find("<Randomizer seed=\"2629073562\">") != std::string::npos);
@@ -223,7 +223,7 @@ TEST_CASE("Randomizer: seed() updates the seed that writeContent() saves")
 	Beagle::Randomizer lRandomizer;
 	lRandomizer.seed(42);
 	std::ostringstream lOSS;
-	PACC::XML::Streamer lStreamer(lOSS);
+	Beagle::XML::Streamer lStreamer(lOSS);
 	lRandomizer.write(lStreamer, false);
 	const std::string lXML = lOSS.str();
 	CHECK(lXML.find("<Randomizer seed=\"42\">") != std::string::npos);
@@ -238,7 +238,7 @@ TEST_CASE("Randomizer: seed() updates the seed that writeContent() saves")
 	Beagle::Randomizer lZero(5);
 	lZero.seed(0);
 	std::ostringstream lOSSZero;
-	PACC::XML::Streamer lStreamerZero(lOSSZero);
+	Beagle::XML::Streamer lStreamerZero(lOSSZero);
 	lZero.write(lStreamerZero, false);
 	CHECK(lOSSZero.str().find("<Randomizer seed=\"0\"") != std::string::npos);
 }

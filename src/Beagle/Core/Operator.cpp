@@ -64,7 +64,7 @@ void Operator::init(System& /*ioSystem*/)
 /*!
  *  \brief Reading a operator with method read is undefined. Use readWithSystem instead.
  */
-void Operator::read(PACC::XML::ConstIterator)
+void Operator::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 
@@ -80,11 +80,11 @@ void Operator::read(PACC::XML::ConstIterator)
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void Operator::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void Operator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -109,7 +109,7 @@ void Operator::registerParams(System& /*ioSystem*/)
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void Operator::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Operator::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

@@ -116,8 +116,8 @@ public:
 
 	virtual bool isEqual(const Object& inRightObj) const;
 	virtual bool isLess(const Object& inRightObj) const;
-	virtual void read(PACC::XML::ConstIterator inIter);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief  Standard const operator for accessing elements by index.

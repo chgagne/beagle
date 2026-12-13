@@ -124,10 +124,10 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
  *  \param inIter XML iterator to use to read crossover operator.
  *  \param ioSystem Evolutionary system.
  */
-void Beagle::IntVec::CrossoverUPMXOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void Beagle::IntVec::CrossoverUPMXOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -181,7 +181,7 @@ void Beagle::IntVec::CrossoverUPMXOp::registerParams(Beagle::System& ioSystem)
  *  \param ioStreamer XML streamer to write crossover operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Beagle::IntVec::CrossoverUPMXOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Beagle::IntVec::CrossoverUPMXOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	EC::CrossoverOp::writeContent(ioStreamer, inIndent);

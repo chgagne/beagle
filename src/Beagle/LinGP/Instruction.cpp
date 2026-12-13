@@ -93,9 +93,9 @@ bool LinGP::Instruction::isEqual(const Object& inRightObj) const
  *  \param inIter XML node used to read the instruction from.
  *  \throw IOException If instruction format is not respected.
  */
-void LinGP::Instruction::read(PACC::XML::ConstIterator inIter)
+void LinGP::Instruction::read(Beagle::XML::ConstIterator inIter)
 {
-	if(inIter->getType() != PACC::XML::eData)
+	if(inIter->getType() != Beagle::XML::eData)
 		throw Beagle_IOExceptionNodeM(*inIter, "tag expected!");
 
 	if(inIter->getValue() != mName) {
@@ -112,7 +112,7 @@ void LinGP::Instruction::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XML stream to write the Instruction into.
  *  \param inIndent Whether XML output should be indented.
  */
-void LinGP::Instruction::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void LinGP::Instruction::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.openTag(mName, inIndent);
 	ioStreamer.closeTag();

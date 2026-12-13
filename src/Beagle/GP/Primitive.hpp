@@ -119,13 +119,13 @@ public:
 	virtual bool         isEqual(const Object& inRightObj) const;
 	virtual bool         isSelectionWeightStable(unsigned int inNumberArguments) const;
 	virtual void         registerParams(System& ioSystem);
-	virtual void         readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void         readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
 	inline  void         setNumberArguments(unsigned int inNumberArguments);
 	virtual void         setNumberOfThreads(unsigned int inCount);
 	virtual void         setValue(const Object& inValue);
 	virtual bool         validate(GP::Context& ioContext) const;
-	virtual void         write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void         writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void         write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void         writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 protected:
 

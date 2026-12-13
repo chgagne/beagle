@@ -162,10 +162,10 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet, bool
  *  \param ioSystem Evolutionary system.
  *  \throw Beagle::IOException If size atribute not present.
  */
-void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem)
+void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="GP-PrimitiveSuperSet"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="GP-PrimitiveSuperSet"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <GP-PrimitiveSuperSet> expected!");
 	const Factory& lFactory = ioSystem.getFactory();
 	Context::Alloc::Handle lContextAlloc =
@@ -175,11 +175,20 @@ void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beag
 	lGPContext->setSystemHandle(System::Handle(&ioSystem));
 	GP::PrimitiveSet::Alloc::Handle lPrimitSetsAlloc =
 		castHandleT<GP::PrimitiveSet::Alloc>(lFactory.getConceptAllocator("GP-PrimitiveSet"));
+	// The sets read replace the current ones; the k-th one keeps the aliases
+	// (GP::PrimitiveSet::addAlias()) of the current k-th set, so that legacy
+	// primitive names in the file still resolve.
+	GP::PrimitiveSet::Bag lPreviousSets = mPrimitSets;
 	mPrimitSets.clear();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="GP-PrimitiveSet")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="GP-PrimitiveSet")) {
 			GP::PrimitiveSet::Handle lPrimitSet =
 				castHandleT<GP::PrimitiveSet>(lPrimitSetsAlloc->allocate());
+			if(mPrimitSets.size() < lPreviousSets.size()) {
+				const std::map<std::string,std::string>& lAliases = lPreviousSets[mPrimitSets.size()]->getAliases();
+				for(std::map<std::string,std::string>::const_iterator lIt = lAliases.begin(); lIt != lAliases.end(); ++lIt)
+					lPrimitSet->addAlias(lIt->first, lIt->second);
+			}
 			lPrimitSet->readWithContext(lChild, *lGPContext);
 			mPrimitSets.push_back(lPrimitSet);
 		}
@@ -193,7 +202,7 @@ void GP::PrimitiveSuperSet::readWithSystem(PACC::XML::ConstIterator inIter, Beag
  *  \param ioStreamer XMl streamer to write the super set into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::PrimitiveSuperSet::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::PrimitiveSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("GP-PrimitiveSuperSet", inIndent);

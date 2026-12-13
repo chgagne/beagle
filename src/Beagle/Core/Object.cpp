@@ -142,7 +142,7 @@ bool Object::isLess(const Object&) const
  *  \brief Extract Object from a XML tree.
  *  \throw Beagle::InternalException If the method is not overdefined in a subclass.
  */
-void Object::read(PACC::XML::ConstIterator)
+void Object::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("read", "Object", getName());
@@ -161,7 +161,7 @@ std::string Object::serialize(bool inIndent, unsigned int inIndentWidth) const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;
-	PACC::XML::Streamer lStreamer(lOSS, inIndentWidth);
+	Beagle::XML::Streamer lStreamer(lOSS, inIndentWidth);
 	write(lStreamer, inIndent);
 	std::string lStr = lOSS.str();
 	return lStr;
@@ -173,7 +173,7 @@ std::string Object::serialize(bool inIndent, unsigned int inIndentWidth) const
  *  \brief Insert an Object into a XML streamer.
  *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
  */
-void Object::write(PACC::XML::Streamer&, bool) const
+void Object::write(Beagle::XML::Streamer&, bool) const
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("write", "Object", getName());

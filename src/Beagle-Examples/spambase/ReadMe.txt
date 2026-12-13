@@ -38,7 +38,7 @@ Terminal set
 ============
 
  IN0, IN1, ...  up to IN56, the e-mail features.      [Double]
- 0 and 1, two Boolean constants.                      [Bool]
+ FALSE and TRUE, two Boolean constants (named 0 and 1 before 4.0). [Bool]
  Ephemeral constants randomly generated in $[0,100]$  [Double]
 
 Function set

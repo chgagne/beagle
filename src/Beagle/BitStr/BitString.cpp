@@ -291,10 +291,10 @@ bool BitStr::BitString::isLess(const Object& inRightObj) const
  *  \param ioContext Evolutionary context.
  *  \throw IOException If a reading error occured (generally bad file format)!
  */
-void BitStr::BitString::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
+void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Genotype")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
@@ -305,8 +305,8 @@ void BitStr::BitString::readWithContext(PACC::XML::ConstIterator inIter, Context
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 
-	PACC::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=PACC::XML::eString)) {
+	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
+	if((!lChild) || (lChild->getType()!=Beagle::XML::eString)) {
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the bit string!");
 	}
 
@@ -330,7 +330,7 @@ void BitStr::BitString::readWithContext(PACC::XML::ConstIterator inIter, Context
  *  \param ioStreamer XML streamer into which the bit string is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void BitStr::BitString::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void BitStr::BitString::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));

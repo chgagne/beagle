@@ -169,10 +169,10 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
  *  \param inIter XML iterator to use to read OversizeOp operator.
  *  \param ioSystem Evolutionary system.
  */
-void OversizeOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void OversizeOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -190,7 +190,7 @@ void OversizeOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyste
  *  \param ioStreamer XML streamer to write OversizeOp operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void OversizeOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void OversizeOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);

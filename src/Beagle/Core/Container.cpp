@@ -107,12 +107,12 @@ bool Container::isLess(const Object& inRightObj) const
  *  \param inIter XML iterator to read container from.
  *  \throw Beagle::IOException If any read error occur.
  */
-void Container::read(PACC::XML::ConstIterator inIter)
+void Container::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Bag"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Bag"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Bag> expected!");
-	PACC::XML::ConstIterator lChild=inIter->getFirstChild();
+	Beagle::XML::ConstIterator lChild=inIter->getFirstChild();
 	unsigned int lSize;
 	for(lSize=0; lChild; ++lSize) ++lChild;
 	if(lSize!=size()) {
@@ -123,7 +123,7 @@ void Container::read(PACC::XML::ConstIterator inIter)
 	}
 	lChild = inIter->getFirstChild();
 	for(unsigned int j=0; lChild; ++j) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="NullHandle")) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="NullHandle")) {
 			(*this)[j] = NULL;
 		} else {
 			Beagle_NonNullPointerAssertM((*this)[j]);
@@ -140,7 +140,7 @@ void Container::read(PACC::XML::ConstIterator inIter)
  *  \param ioStreamer XML streamer.
  *  \param inIndent Whether XML output should be indented.
  */
-void Container::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Container::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Bag", inIndent);

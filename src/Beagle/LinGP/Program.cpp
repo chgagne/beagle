@@ -137,9 +137,9 @@ bool LinGP::Program::isEqual(const Object& inRightObj) const
  *  \param inIter XML node to use to read the program from.
  *  \param ioContext Context to use to read the program.
  */
-void LinGP::Program::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext)
+void LinGP::Program::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext)
 {
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Genotype")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Genotype")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Genotype> expected!");
 	}
 	std::string lGenotypeType = inIter->getAttribute("type");
@@ -156,8 +156,8 @@ void LinGP::Program::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Co
 	LinGP::InstructionSet::Handle lInstructionSet = lInsSS->getInstructionSets()[ioContext.getGenotypeIndex()];
 
 	clear();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() != PACC::XML::eData)
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() != Beagle::XML::eData)
 			throw Beagle_IOExceptionNodeM(*lChild, "tag expected!");
 
 		LinGP::Instruction::Handle lInstruction =
@@ -179,7 +179,7 @@ void LinGP::Program::readWithContext(PACC::XML::ConstIterator inIter, Beagle::Co
  *  \param ioStreamer XML streamer to write the program into.
  *  \param inIndent Whether XML output should be indented.
  */
-void LinGP::Program::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void LinGP::Program::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	for(unsigned int i=0; i<size(); ++i) (*this)[i]->write(ioStreamer, inIndent);

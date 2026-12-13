@@ -81,10 +81,10 @@ void TermMinFitnessOp::registerParams(System& ioSystem)
  *  \param ioSystem Evolutionary system.
  *  \throw IOException If a reading error occurs.
  */
-void TermMinFitnessOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void TermMinFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -140,7 +140,7 @@ bool TermMinFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
  *  \param ioStreamer Output stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  */
-void TermMinFitnessOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void TermMinFitnessOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);

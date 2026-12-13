@@ -243,7 +243,7 @@ void MigrationMapOp::registerParams(System& ioSystem)
  *  mSelectionOp and mReplacementOp can be specified from a
  *  configuration file.
  */
-void MigrationMapOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void MigrationMapOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	MigrationOp::readWithSystem(inIter, ioSystem);
@@ -337,7 +337,7 @@ void MigrationMapOp::validateMap(const std::vector< std::vector<unsigned int> >&
  *  \param ioStreamer XML streamer to write breeder operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void MigrationMapOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void MigrationMapOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
@@ -356,7 +356,7 @@ void MigrationMapOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
  *  selection and replacement operators that were installed at the
  *  time of calling write().
  */
-void MigrationMapOp::writeContent(PACC::XML::Streamer &ioStreamer, bool /*inIndent*/) const
+void MigrationMapOp::writeContent(Beagle::XML::Streamer &ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if (mSelectionOp!=NULL) {

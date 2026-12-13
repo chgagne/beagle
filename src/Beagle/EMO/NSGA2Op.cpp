@@ -338,10 +338,10 @@ void EMO::NSGA2Op::init(System& ioSystem)
  *  \param inIter XML iterator to use to read NSGA2Op operator.
  *  \param ioSystem Evolutionary system.
  */
-void EMO::NSGA2Op::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void EMO::NSGA2Op::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -430,7 +430,7 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts& outParetoFronts,
  *  \param ioStreamer XML streamer to write NSGA2Op operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void EMO::NSGA2Op::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void EMO::NSGA2Op::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);

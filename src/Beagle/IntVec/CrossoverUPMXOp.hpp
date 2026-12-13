@@ -76,9 +76,9 @@ public:
 	
 	virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
 					  Individual& ioIndiv2, Context& ioContext2);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 	
 protected:
 	Double::Handle mDistribProba;		//!< Distribution probability of the uniform partialy matched crossover.

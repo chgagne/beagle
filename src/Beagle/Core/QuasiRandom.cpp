@@ -80,14 +80,14 @@ QuasiRandom::QuasiRandom(unsigned int inDimensionality, Randomizer& ioRand) :
  *  \param inIter XML iterator to read the mersenne twister randomizer from.
  *  \param ioSystem System, whose randomizer is used to reset the generator to dimensionality 0.
  */
-void QuasiRandom::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void QuasiRandom::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="QuasiRandom"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="QuasiRandom"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <QuasiRandom> expected!");
-	PACC::XML::ConstIterator lChild = inIter->getFirstChild();
+	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
 	if(lChild) {
-		if(lChild->getType()!=PACC::XML::eString)
+		if(lChild->getType()!=Beagle::XML::eString)
 			throw Beagle_IOExceptionNodeM(*lChild, "expected quasi-random state!");
 		setState(lChild->getValue());
 	} else reset(0, ioSystem.getRandomizer());
@@ -100,7 +100,7 @@ void QuasiRandom::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSyst
  *  \param ioStreamer XML streamer to write the randomizer into.
  *  \param inIndent Whether output should be indented.
  */
-void QuasiRandom::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void QuasiRandom::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(getDimensionality() != 0) ioStreamer.insertStringContent(getState());

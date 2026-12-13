@@ -38,8 +38,8 @@
 #define PACC_Matrix_hpp
 
 #include "PACC/Util/Assert.hpp"
-#include "PACC/XML/Document.hpp"
-#include "PACC/XML/Streamer.hpp"
+#include <iosfwd>
+#include <string>
 #include <vector>
 
 namespace PACC {
@@ -59,7 +59,7 @@ namespace PACC {
 		It contains operators and methods for sum, difference, and product of matrices, 
 		as well as product with a scalar. It also includes matrix transposition and 
 		inversion methods, as well as computation of eigenvalues and eigenvectors 
-		for symetric matrices. Matrices can read and write themselves in %XML.
+		for symetric matrices. (Open BEAGLE: the %XML read/write members were removed; Beagle::Matrix reads and writes itself.)
 		
 		\attention Row and column indices start at 0.
     */
@@ -252,12 +252,6 @@ namespace PACC {
 		//! Set matrix name.
 		inline void setName(const string& inName) {mName = inName;};
 		
-		//! Read this matrix from parse tree node \c inNode.
-		string read(const XML::ConstIterator& inNode);
-		
-		//! Write this matrix into streamer \c outStream using tag name \c inTag.
-		void write(XML::Streamer& outStream, const string& inTag="Matrix") const;
-		
 		//! Set output write precision to \c inPrecision number of digits (this method is deprecated in favor of Matrix::setOutputPrecision).
 		void setPrecision(unsigned int inPrecision) {setOutputPrecision(inPrecision);}
 		
@@ -300,9 +294,6 @@ namespace PACC {
 		//! Serialize matrix elements.
 		string serialize(void) const;
 		
-		//! Throw runtime error with message \c inMessage using parse tree node \c inNode.
-		void throwError(const string& inMessage, const XML::ConstIterator& inNode) const;
-		
 	 private:
 		// disabled methods
 		Matrix& add(Vector&, double) const;
@@ -334,12 +325,6 @@ namespace PACC {
 	
 	//! Multiply scalar by matrix.
 	inline Matrix operator*(double inScalar, const Matrix& inMatrix) {return inMatrix*inScalar;}
-	
-	//! Insert matrix \c inMatrix into output stream \c outStream.
-	ostream& operator<<(ostream& outStream, const Matrix& inMatrix);
-	
-	//! Extract matrix \c outMatrix from %XML document \c inDocument.	
-	XML::Document& operator>>(XML::Document& inDocument, Matrix& outMatrix);	
 	
 }
 

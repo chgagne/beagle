@@ -179,10 +179,10 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
  *  \param inIter XML iterator to use to read mutation operator.
  *  \param ioSystem Evolutionary system.
  */
-void SAES::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void SAES::MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -200,7 +200,7 @@ void SAES::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /
  *  \param ioStreamer XML streamer to write mutation operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void SAES::MutationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void SAES::MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	EC::MutationOp::writeContent(ioStreamer, inIndent);

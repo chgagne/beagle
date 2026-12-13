@@ -38,7 +38,7 @@
 #ifndef Beagle_Core_Component_hpp
 #define Beagle_Core_Component_hpp
 
-#include "PACC/XML.hpp"
+#include "Beagle/Core/XML.hpp"
 
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
@@ -83,10 +83,10 @@ public:
 	{ }
 
 	virtual void init(System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	//! Return whether the parameters of this component have been registered.
 	bool hasRegisteredParams(void) const {

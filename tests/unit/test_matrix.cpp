@@ -9,6 +9,8 @@
 #include "Beagle/Core.hpp"
 
 #include <algorithm>
+#include <sstream>
+#include <stdexcept>
 #include <cmath>
 #include <vector>
 
@@ -102,4 +104,69 @@ TEST_CASE("Eigen decomposition of [[4,1,0],[1,3,1],[0,1,2]]: eigenvalues match t
 			CHECK(std::fabs(lAv - lValues[k] * lVectors(i, k)) < 1e-12);
 		}
 	}
+}
+
+// XML: Beagle::Matrix reads the markup of PACC::Matrix::read() and writes the one of
+// PACC::Matrix::write() with writeElement(); PACC Math lost its XML members in 4.0.
+TEST_CASE("Beagle::Matrix reads and writes the XML of PACC::Matrix")
+{
+	Beagle::Matrix lMatrix(2, 3);
+	const double lValues[6] = {1, 2, 3, 4, 5, 6.5};
+	for(unsigned int k=0; k<6; ++k) lMatrix(k/3, k%3) = lValues[k];
+
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lMatrix.writeElement(lStreamer, "TSPDistanceMatrix");
+	}
+	CHECK(lOSS.str() == "<TSPDistanceMatrix rows=\"2\" cols=\"3\">1,2,3;4,5,6.5</TSPDistanceMatrix>\n");
+	lMatrix.setName("M");
+	std::ostringstream lNamedOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lNamedOSS);
+		lMatrix.writeElement(lStreamer);
+	}
+	CHECK(lNamedOSS.str() == "<Matrix name=\"M\" rows=\"2\" cols=\"3\">1,2,3;4,5,6.5</Matrix>\n");
+
+	// The element form, with its attributes.
+	std::istringstream lISS(lNamedOSS.str());
+	Beagle::XML::Document lDocument(lISS);
+	Beagle::Matrix lRead;
+	lRead.read(lDocument.getFirstDataTag());
+	CHECK(lRead.getRows() == 2);
+	CHECK(lRead.getCols() == 3);
+	CHECK(lRead.PACC::Matrix::getName() == "M");
+	for(unsigned int k=0; k<6; ++k) CHECK(lRead(k/3, k%3) == lValues[k]);
+
+	// The string form, as Object::write() writes it (white space also separates elements).
+	CHECK(lMatrix.serialize() == "1,2,3;4,5,6.5");
+	std::istringstream lStringISS("<Value>1 2;3 4</Value>");
+	Beagle::XML::Document lStringDocument(lStringISS);
+	Beagle::Matrix lFromString;
+	lFromString.read(lStringDocument.getFirstDataTag()->getFirstChild());
+	CHECK(lFromString.getRows() == 2);
+	CHECK(lFromString.getCols() == 2);
+	CHECK(lFromString(1, 0) == 3);
+
+	// Inconsistent attributes and rows are errors.
+	std::istringstream lBadISS("<Matrix rows=\"3\" cols=\"2\">1,2;3,4</Matrix>");
+	Beagle::XML::Document lBadDocument(lBadISS);
+	Beagle::Matrix lBad;
+	CHECK_THROWS_AS(lBad.read(lBadDocument.getFirstDataTag()), Beagle::IOException);
+	std::istringstream lRaggedISS("<Matrix>1,2;3</Matrix>");
+	Beagle::XML::Document lRaggedDocument(lRaggedISS);
+	CHECK_THROWS_AS(lBad.read(lRaggedDocument.getFirstDataTag()), std::runtime_error);
+}
+
+TEST_CASE("Beagle::Vector writes its values separated by ';' and reads them back")
+{
+	Beagle::Vector lVector(3);
+	lVector[0] = 1.5; lVector[1] = -0.25; lVector[2] = 2;
+	CHECK(lVector.serialize() == "1.5;-0.25;2");
+	std::istringstream lISS("<V>1.5;-0.25;2</V>");
+	Beagle::XML::Document lDocument(lISS);
+	Beagle::Vector lRead;
+	lRead.read(lDocument.getFirstDataTag()->getFirstChild());
+	REQUIRE(lRead.size() == 3);
+	CHECK(lRead[1] == -0.25);
 }

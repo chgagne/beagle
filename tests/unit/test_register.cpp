@@ -173,9 +173,9 @@ std::string readRegisterText(Beagle::System& ioSystem, const std::string& inEntr
 	const std::string lXML = "<?xml version=\"1.0\"?><Beagle><Register>" + inEntries +
 	                         "</Register></Beagle>";
 	std::istringstream lStream(lXML);
-	PACC::XML::Document lDocument(lStream);
-	PACC::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPos = lFinder.find("/Beagle//Register");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle//Register");
 	REQUIRE(lPos);
 
 	std::ostringstream lCapture;

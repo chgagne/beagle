@@ -332,7 +332,7 @@ void GP::Argument::setNumberOfThreads(unsigned int inCount)
  *  \param inIter XML iterator to read primitive from.
  *  \param ioContext Evolutionary context.
  */
-void GP::Argument::readWithContext(PACC::XML::ConstIterator inIter, GP::Context& ioContext)
+void GP::Argument::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	GP::Primitive::readWithContext(inIter, ioContext);
@@ -367,7 +367,7 @@ bool GP::Argument::validate(GP::Context& ioContext) const
  *  \param ioStreamer XML streamer to write primitive into.
  *  \param inIndent Whether output should be indented.
  */
-void GP::Argument::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void GP::Argument::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	if(mIndex!=eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));

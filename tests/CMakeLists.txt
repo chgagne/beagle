@@ -9,6 +9,91 @@ add_test(NAME shipped_files_use_current_names
           -P "${CMAKE_CURRENT_SOURCE_DIR}/check_shipped_names.cmake")
 set_tests_properties(shipped_files_use_current_names PROPERTIES LABELS unit)
 
+# --- XML tree comparison and legacy milestones -----------------------------
+# tests/tools/xml-tree-equal.py compares two XML trees (element names, attribute
+# lists in order, stripped text; see its header). Phase 5 replaces the XML layer,
+# and these tests show that the new one still reads the files written by the old
+# one and writes the same trees. They need Python 3.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME xml_tree_equal_selftest
+    COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py" --self-test)
+  set_tests_properties(xml_tree_equal_selftest PROPERTIES LABELS unit)
+
+  # legacy_<case>: restart the example from the milestone recorded after
+  # generation 3 with the PACC XML code (tests/data/legacy/<case>-gen3.obm.gz),
+  # run to generation 5, and compare the milestone with the recorded
+  # <case>-gen5.obm.gz. The milestones are gzip files, so zlib is required.
+  # Re-record them with tests/tools/record-legacy.sh (the table below must match).
+  # Only without OpenMP: the milestones hold a single Randomizer, which an OpenMP
+  # build (RandomizerMulti, one generator per thread, the others seeded at random)
+  # does not read, and continuations under OpenMP are not reproducible.
+  if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
+    # <case>:<example>[:<relative tolerance for numbers>]
+    set(_legacy_cases
+      onemax:onemax
+      symbreg:symbreg
+      knapsack-nsga2:knapsack
+      maxfctfloat-cmaes:maxfctfloat:1e-9
+      ant:ant)
+    foreach(_entry IN LISTS _legacy_cases)
+      string(REPLACE ":" ";" _parts "${_entry}")
+      list(GET _parts 0 _case)
+      list(GET _parts 1 _example)
+      set(_rel_tol "")
+      list(LENGTH _parts _nparts)
+      if(_nparts GREATER 2)
+        list(GET _parts 2 _rel_tol)
+      endif()
+      if(TARGET ${_example})
+        add_test(NAME legacy_${_case}
+          COMMAND ${CMAKE_COMMAND}
+            "-DPROGRAM=$<TARGET_FILE:${_example}>" -DCASE=${_case}
+            "-DDATA_DIR=${CMAKE_CURRENT_SOURCE_DIR}/data/legacy"
+            "-DCOMPARE=${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py"
+            "-DPYTHON=${Python3_EXECUTABLE}" "-DREL_TOL=${_rel_tol}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_legacy_milestone.cmake"
+          WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
+        set_tests_properties(legacy_${_case} PROPERTIES TIMEOUT 120 LABELS legacy)
+      endif()
+    endforeach()
+
+    # milestone_gzip: a gzip milestone written by Beagle::XML reads back as its
+    # decompressed copy does (see check_milestone_gzip.cmake).
+    if(TARGET onemax)
+      add_test(NAME milestone_gzip
+        COMMAND ${CMAKE_COMMAND}
+          "-DPROGRAM=$<TARGET_FILE:onemax>"
+          "-DCOMPARE=${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py"
+          "-DPYTHON=${Python3_EXECUTABLE}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/check_milestone_gzip.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
+      set_tests_properties(milestone_gzip PROPERTIES TIMEOUT 120 LABELS legacy)
+    endif()
+  else()
+    message(STATUS "zlib not found or OpenMP on: the legacy milestone tests are not registered")
+  endif()
+else()
+  message(STATUS "Python 3 not found: the XML tree comparison and legacy milestone tests are not registered")
+endif()
+
+# legacy_spambase: load (not restart) the spambase milestone written by the PACC
+# XML code, whose tokens "0" and "1" are now FALSE and TRUE with legacy aliases.
+# See tests/legacy_spambase_load.cpp.
+if(BEAGLE_HAVE_LIBZ)
+  set(_spambase "${PROJECT_SOURCE_DIR}/src/Beagle-Examples/spambase")
+  add_executable(legacy_spambase_load legacy_spambase_load.cpp
+    "${_spambase}/EphemeralPercent.cpp" "${_spambase}/EqualTo.cpp"
+    "${_spambase}/IfThenElse.cpp" "${_spambase}/LessThan.cpp")
+  target_include_directories(legacy_spambase_load PRIVATE "${_spambase}")
+  target_link_libraries(legacy_spambase_load PRIVATE Beagle::STGP)
+  beagle_target_warnings(legacy_spambase_load)
+  set_target_properties(legacy_spambase_load PROPERTIES CXX_EXTENSIONS OFF)
+  add_test(NAME legacy_spambase
+    COMMAND legacy_spambase_load "${CMAKE_CURRENT_SOURCE_DIR}/data/legacy/spambase-gen3.obm.gz")
+  set_tests_properties(legacy_spambase PROPERTIES TIMEOUT 120 LABELS legacy)
+endif()
+
 # --- Consumer tests ---------------------------------------------------------
 # consumer_install: install this build tree into a scratch prefix, then build
 # and run tests/consumer against it with find_package(OpenBEAGLE).
@@ -64,6 +149,7 @@ add_test(NAME consumer_subdir
       -DBUILD_SHARED_LIBS=${BUILD_SHARED_LIBS}
       -DBEAGLE_USE_ZLIB=${BEAGLE_USE_ZLIB}
       -DBEAGLE_OMP_MODE=${BEAGLE_OMP_MODE}
+      -DBEAGLE_PUGIXML=${BEAGLE_PUGIXML}
     --test-command ${_consumer_test_command})
 set_tests_properties(consumer_subdir PROPERTIES
   TIMEOUT 1800

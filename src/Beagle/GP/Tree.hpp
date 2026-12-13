@@ -113,10 +113,10 @@ public:
 	void                        interpret(GP::Datum& outResult, GP::Context& ioContext);
 	virtual bool                isEqual(const Object& inRightObj) const;
 	virtual std::string         deparse() const;
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext);
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
 	void                        setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext) const;
 	bool                        validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext) const;
-	virtual void                writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Get the number of arguments for this particular tree
@@ -179,8 +179,8 @@ protected:
 
 	unsigned int deparseSubTree(std::string& outResult,
 	                            unsigned int inN) const;
-	unsigned int readSubTree(PACC::XML::ConstIterator inIter, GP::Context& ioContext);
-	unsigned int writeSubTree(PACC::XML::Streamer& ioStreamer,
+	unsigned int readSubTree(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
+	unsigned int writeSubTree(Beagle::XML::Streamer& ioStreamer,
 	                          unsigned int inN,
 	                          bool inIndent=true) const;
 

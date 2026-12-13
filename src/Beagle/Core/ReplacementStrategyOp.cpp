@@ -122,19 +122,19 @@ void ReplacementStrategyOp::init(System& ioSystem)
  *  \param inIter XML iterator to use to read replacement strategy operator.
  *  \param ioSystem Evolutionary system.
  */
-void ReplacementStrategyOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void ReplacementStrategyOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 
 	setRootNode(NULL);
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType() == PACC::XML::eData) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) {
 			std::string lOpName = lChild->getValue();
 			Operator::Alloc::Handle lOpAlloc =
 			    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
@@ -176,7 +176,7 @@ void ReplacementStrategyOp::readWithSystem(PACC::XML::ConstIterator inIter, Syst
  *  \param ioStreamer XML streamer to write replacement strategy operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void ReplacementStrategyOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void ReplacementStrategyOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

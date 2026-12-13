@@ -149,9 +149,9 @@ bool LinGP::MutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context
  *  \param inNode XML node to use to read mutation operator.
  *  \param ioSystem Evolutionary system.
  */
-void LinGP::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void LinGP::MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -168,7 +168,7 @@ void LinGP::MutationOp::readWithSystem(PACC::XML::ConstIterator inIter, System& 
  *  \param ioStreamer XML streamer to write mutation operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void LinGP::MutationOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void LinGP::MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	EC::MutationOp::writeContent(ioStreamer, inIndent);
 	ioStreamer.insertAttribute("mutinstructpb", mInstructMutatePbName);

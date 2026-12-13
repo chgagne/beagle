@@ -19,7 +19,7 @@ jobs:
             os: ubuntu-latest
             cc: gcc
             cxx: g++
-            extra: -DBEAGLE_WERROR=ON
+            extra: -DBEAGLE_WERROR=ON -DBEAGLE_PUGIXML=VENDORED
             extended: true
           - name: ubuntu clang
             os: ubuntu-latest
@@ -84,6 +84,27 @@ jobs:
 
       - name: Test
         run: cd "build dir" && ctest --output-on-failure -LE 'slow|result'
+
+  system-pugixml:
+    name: ubuntu gcc, system pugixml
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pugixml
+        run: sudo apt-get update && sudo apt-get install -y libpugixml-dev
+
+      - name: Configure
+        env:
+          CC: gcc
+          CXX: g++
+        run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release -DBEAGLE_PUGIXML=SYSTEM -DBEAGLE_WERROR=ON
+
+      - name: Build
+        run: cmake --build "build dir" --parallel 4
+
+      - name: Test
+        run: ctest --test-dir "build dir" --output-on-failure -LE 'slow|result'
 
   openmp:
     name: ubuntu gcc OpenMP

@@ -54,7 +54,7 @@ BreederOp::BreederOp(std::string inName) :
  *  \param ioStreamer XML streamer to write breeder operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void BreederOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void BreederOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
@@ -67,7 +67,7 @@ void BreederOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
 /*!
  *  \brief Write breeder operator content into XML streamer, without opening/closing tags.
  */
-void BreederOp::writeContent(PACC::XML::Streamer&, bool) const
+void BreederOp::writeContent(Beagle::XML::Streamer&, bool) const
 { }
 
 

@@ -80,8 +80,8 @@ public:
 	void                        insertReplaced(const std::vector<unsigned int>& inReplacedIndices, Beagle::Deme& ioDeme);
 	void                        mergeImmigrantsToDeme(Beagle::Deme& ioDeme);
 	void                        moveMigrants(unsigned int inNbMigrants, Beagle::Deme& ioDestDeme, Beagle::Context& ioContext);
-	virtual void                readWithContext(PACC::XML::ConstIterator inIter, Beagle::Context& ioContext);
-	virtual void                writeContent(PACC::XML::Streamer &ioStreamer, bool inIndent=true) const;
+	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
+	virtual void                writeContent(Beagle::XML::Streamer &ioStreamer, bool inIndent=true) const;
 
 	/*!
 	 *  \brief Return number of emigrants available in current migration buffer.

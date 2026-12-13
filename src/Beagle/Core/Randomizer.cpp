@@ -290,10 +290,10 @@ void Randomizer::init(System& ioSystem)
  *  \param inIter XML iterator to read the mersenne twister randomizer from.
  *  \param ioSystem
  */
-void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void Randomizer::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="Randomizer"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Randomizer"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Randomizer> expected!");
 
 	string lSeedStr = inIter->getAttribute("seed");
@@ -302,8 +302,8 @@ void Randomizer::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSys
 	mSeed = str2uint(lSeedStr);
 
 	if(mSeed!=0) {
-		PACC::XML::ConstIterator lChild = inIter->getFirstChild();
-		if((!lChild) || (lChild->getType()!=PACC::XML::eString))
+		Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
+		if((!lChild) || (lChild->getType()!=Beagle::XML::eString))
 			throw Beagle_IOExceptionNodeM(*lChild, "expected randomizer state!");
 		setState(lChild->getValue());
 	}
@@ -355,7 +355,7 @@ void Randomizer::registerParams(System& ioSystem)
  *  \param ioStreamer XML streamer to write the randomizer into.
  *  \param inIndent Whether output should be indented.
  */
-void Randomizer::writeContent(PACC::XML::Streamer& ioStreamer, bool /*inIndent*/) const
+void Randomizer::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("seed", uint2str(mSeed));

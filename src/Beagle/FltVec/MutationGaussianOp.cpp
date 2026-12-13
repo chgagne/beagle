@@ -256,10 +256,10 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
  *  \param inIter XML iterator to use to read mutation operator.
  *  \param ioSystem Evolutionary system.
  */
-void FltVec::MutationGaussianOp::readWithSystem(PACC::XML::ConstIterator inIter, System& /*ioSystem*/)
+void FltVec::MutationGaussianOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -281,7 +281,7 @@ void FltVec::MutationGaussianOp::readWithSystem(PACC::XML::ConstIterator inIter,
  *  \param ioStreamer XML streamer to write mutation operator into.
  *  \param inIndent Whether XML output should be indented.
  */
-void FltVec::MutationGaussianOp::writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void FltVec::MutationGaussianOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	EC::MutationOp::writeContent(ioStreamer, inIndent);

@@ -495,14 +495,14 @@ Register::Description Register::modifyDescription(const std::string& inTag, cons
  *  \param inNode Input parse tree node.
  *  \throw Beagle::IOException If reading from the stream problems occured.
  */
-void Register::read(PACC::XML::ConstIterator inNode)
+void Register::read(Beagle::XML::ConstIterator inNode)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inNode->getType() != PACC::XML::eData) || (inNode->getValue() != "Register"))
+	if((inNode->getType() != Beagle::XML::eData) || (inNode->getValue() != "Register"))
 		throw Beagle_IOExceptionNodeM(*inNode, "invalid node type or tag name!");
-	for(PACC::XML::ConstIterator lChild = inNode->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType() == PACC::XML::eData) && (lChild->getValue() == "Entry")) {
+	for(Beagle::XML::ConstIterator lChild = inNode->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Entry")) {
 			std::string lEntryKey = lChild->getAttribute("key");
 			if(lEntryKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "missing key attribute for this entry!");
@@ -547,10 +547,10 @@ void Register::readFromFile(const std::string& inFileName, System& ioSystem)
 	    Beagle::Logger::eBasic,
 	    std::string("Reading file '")+inFileName+"' for system configuration"
 	);
-	PACC::XML::Document lDocument(lStream, inFileName);
+	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
-	PACC::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
-	PACC::XML::ConstIterator lPos = lFinder.find("/Beagle//Register");
+	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle//Register");
 	if(!lPos) {
 		Beagle_AddToLogBufferM(
 		    ioSystem.getLogger(),
@@ -582,14 +582,14 @@ void Register::readFromFile(const std::string& inFileName, System& ioSystem)
  *  \param ioSystem Reference to evolutionary system.
  *  \throw Beagle::IOException If reading from the stream problems occured.
  */
-void Register::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Register::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != "Register"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Register"))
 		throw Beagle_IOExceptionNodeM(*inIter, "invalid node type or tag name!");
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Entry")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Entry")) {
 			std::string lEntryKey = lChild->getAttribute("key");
 			if(lEntryKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "no key given for actual entry!");
@@ -745,7 +745,7 @@ void Register::showUsage(std::ostream& outStream) const
  *  \param ioStreamer XML streamer to read the register to.
  *  \param inIndent Whether XML output should be indented.
  */
-void Register::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Register::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 

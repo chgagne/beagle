@@ -6,6 +6,7 @@ add_executable(beagle_unit_tests
   test_random.cpp
   test_quasirandom.cpp
   test_xml.cpp
+  test_beagle_xml.cpp
   test_matrix.cpp
   test_logger.cpp
   test_factory.cpp
@@ -13,6 +14,7 @@ add_executable(beagle_unit_tests
   test_breeder.cpp
   test_bitstring.cpp
   test_gp_argument.cpp
+  test_gp_usage_stats.cpp
   test_roulette.cpp
   test_object.cpp
   test_perthread.cpp
@@ -29,6 +31,15 @@ find_package(Threads REQUIRED)
 target_link_libraries(beagle_unit_tests PRIVATE Threads::Threads
   Beagle::BitStr Beagle::IntVec Beagle::FltVec Beagle::ES Beagle::SAES Beagle::CMA
   Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP)
+# test_beagle_xml.cpp checks the output of Beagle::XML with pugixml directly.
+target_link_libraries(beagle_unit_tests PRIVATE Beagle::pugixml_internal)
+# ... and with the XML tree comparison tool, when Python 3 is available.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  target_compile_definitions(beagle_unit_tests PRIVATE
+    "BEAGLE_TEST_PYTHON=\"${Python3_EXECUTABLE}\""
+    "BEAGLE_TEST_TOOLS_DIR=\"${PROJECT_SOURCE_DIR}/tests/tools\"")
+endif()
 beagle_target_warnings(beagle_unit_tests)
 set_target_properties(beagle_unit_tests PROPERTIES CXX_EXTENSIONS OFF)
 
@@ -36,9 +47,10 @@ add_test(NAME unit COMMAND beagle_unit_tests)
 set_tests_properties(unit PROPERTIES LABELS unit)
 
 # Malformed -OB arguments make the program exit(-1) while parsing, before any
-# file is written, so they are checked on an example binary. Each case must print
-# its own message: PASS_REGULAR_EXPRESSION decides the result and ignores the exit
-# code, so a crash or a different error does not pass. The regular expressions
+# file is written, so they are checked on an example binary. Each case must exit
+# with a nonzero status (not a crash) and print its own message:
+# PASS_REGULAR_EXPRESSION alone would ignore the exit code, so the cases run
+# through check_exit_message.cmake, which checks both. The regular expressions
 # are the literal arguments (no regex metacharacter other than the dots, which
 # match themselves).
 if(TARGET onemax)
@@ -59,8 +71,29 @@ if(TARGET onemax)
   foreach(cmdline_index RANGE ${cmdline_last})
     list(GET cmdline_malformed_args ${cmdline_index} cmdline_arg)
     list(GET cmdline_malformed_messages ${cmdline_index} cmdline_message)
-    add_test(NAME cmdline_malformed_${cmdline_index} COMMAND onemax "-OB${cmdline_arg}")
-    set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES
-      PASS_REGULAR_EXPRESSION "${cmdline_message}" LABELS unit TIMEOUT 60)
+    add_test(NAME cmdline_malformed_${cmdline_index}
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>" "-DARGUMENT=-OB${cmdline_arg}"
+        "-DREGEX=${cmdline_message}"
+        -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+    set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES LABELS unit TIMEOUT 60)
   endforeach()
+
+  # A configuration file that is not well-formed XML (truncated, or a root tag
+  # closed by another name) stops the program with a message that names the file
+  # and the line. The data files are in tests/data/malformed-conf. (A well-formed
+  # file with another root element is not an error: the evolver and system
+  # sections are simply not found, as before.)
+  set(conf_malformed_dir "${PROJECT_SOURCE_DIR}/tests/data/malformed-conf")
+  add_test(NAME conf_malformed_truncated
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>"
+      "-DARGUMENT=-OBconf=${conf_malformed_dir}/truncated.conf"
+      "-DREGEX=truncated\\.conf\", at line 12:"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(conf_malformed_truncated PROPERTIES LABELS unit TIMEOUT 60)
+  add_test(NAME conf_malformed_mismatched_root
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>"
+      "-DARGUMENT=-OBconf=${conf_malformed_dir}/mismatched-root.conf"
+      "-DREGEX=mismatched-root\\.conf\", at line 4:"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(conf_malformed_mismatched_root PROPERTIES LABELS unit TIMEOUT 60)
 endif()

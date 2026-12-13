@@ -208,11 +208,11 @@ public:
 	virtual void                    initComponents(void);
 	virtual void                    initialize(int inArgc, char** inArgv);
 	virtual void                    initialize(const std::string& inFileName);
-	virtual void                    read(PACC::XML::ConstIterator inIter);
+	virtual void                    read(Beagle::XML::ConstIterator inIter);
 	virtual void                    readFromFile(const std::string& inFilename);
 	virtual void                    registerComponentParams(void);
 	virtual void                    setEvaluationOp(const std::string& inName, Allocator::Handle inEvalOpAlloc);
-	virtual void                    write(PACC::XML::Streamer& outStreamer, bool inIndent=true) const;
+	virtual void                    write(Beagle::XML::Streamer& outStreamer, bool inIndent=true) const;
 
 	//! Return a const reference to the factory.
 	inline const Factory& getFactory(void) const {

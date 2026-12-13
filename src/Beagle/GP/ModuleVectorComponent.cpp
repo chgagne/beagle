@@ -52,10 +52,10 @@ GP::ModuleVectorComponent::ModuleVectorComponent() :
  *  \param inIter XML iterator to read modules from.
  *  \param ioSystem Evolutionary system.
  */
-void GP::ModuleVectorComponent::readWithSystem(PACC::XML::ConstIterator inIter, Beagle::System& ioSystem)
+void GP::ModuleVectorComponent::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!="GP-ModuleVector"))
+	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="GP-ModuleVector"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <GP-ModuleVector> expected!");
 
 	const Factory& lFactory = ioSystem.getFactory();
@@ -67,8 +67,8 @@ void GP::ModuleVectorComponent::readWithSystem(PACC::XML::ConstIterator inIter, 
 	GP::Tree::Alloc::Handle lTreeAlloc =
 		castHandleT<GP::Tree::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	mModules.clear();
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Genotype")) {
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Genotype")) {
 			if(lChild->getFirstChild()==NULL) mModules.push_back(NULL);
 			else {
 				mModules.push_back(lTreeAlloc->allocate());
@@ -87,7 +87,7 @@ void GP::ModuleVectorComponent::readWithSystem(PACC::XML::ConstIterator inIter, 
  *  \param ioStreamer XML streamer to write modules into.
  *  \param inIndent Whether XML output should be indented.
  */
-void GP::ModuleVectorComponent::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void GP::ModuleVectorComponent::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("GP-ModuleVector", inIndent);

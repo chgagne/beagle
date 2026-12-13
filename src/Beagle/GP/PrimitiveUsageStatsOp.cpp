@@ -51,7 +51,7 @@ public:
 	explicit PrimitUsageCount(unsigned int inDemeID=0, unsigned int inGeneration=0);
 	virtual ~PrimitUsageCount()
 	{ }
-	void write(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 	unsigned int mDemeID;
 	unsigned int mGeneration;
 };
@@ -72,7 +72,7 @@ PrimitUsageCount::PrimitUsageCount(unsigned int inDemeID,
  *  \param ioStreamer XML streamer to write usage count to.
  *  \param inIndent Whether XML output should be indented.
  */
-void PrimitUsageCount::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void PrimitUsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("PrimitiveUsageStats", inIndent);
@@ -141,6 +141,16 @@ std::string GP::PrimitiveUsageStatsOp::cleanSerialized(const std::string& inStri
 	if (inString[inString.length()-2] != '/') return inString;
 
 	lString.assign(inString,1,inString.length()-3);
+
+	// pugixml writes "<X />" when it indents; drop the space before "/>".
+	std::string::size_type lEnd = lString.find_last_not_of(' ');
+	lString.erase((lEnd == std::string::npos) ? 0 : lEnd+1);
+
+	// Element names that are not XML names are written escaped (Beagle::XML::encodeName());
+	// show the primitive's own name.
+	std::string::size_type lNameEnd = lString.find(' ');
+	if(lNameEnd == std::string::npos) lNameEnd = lString.size();
+	lString.replace(0, lNameEnd, Beagle::XML::decodeName(lString.substr(0, lNameEnd)));
 
 	// Replace double quotes with singles
 	for (unsigned int i=0; i<lString.length(); ++i) {

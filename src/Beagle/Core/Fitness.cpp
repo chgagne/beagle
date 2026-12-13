@@ -125,10 +125,10 @@ bool Fitness::isDominated(const Fitness& /*inRightFitness*/) const
  *  \brief Read the fitness instance.
  *  \param inIter Iterator to XML node to read instance from.
  */
-void Fitness::read(PACC::XML::ConstIterator inIter)
+void Fitness::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType() != PACC::XML::eData) || (inIter->getValue() != getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "expected to get tag '" << getName() << "' instead of tag '";
 		lOSS << inIter->getValue() << "'!";
@@ -153,7 +153,7 @@ void Fitness::read(PACC::XML::ConstIterator inIter)
  *  \param inIter Iterator to XML node to read component from.
  *  \param ioContext Evolutionary context.
  */
-void Fitness::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioContext*/)
+void Fitness::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	read(inIter);
@@ -166,7 +166,7 @@ void Fitness::readWithContext(PACC::XML::ConstIterator inIter, Context& /*ioCont
  *  \param ioStreamer XML streamer used to write member into.
  *  \param inIndent Whether XML output should be indented.
  */
-void Fitness::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Fitness::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Fitness", inIndent);
