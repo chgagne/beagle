@@ -5,11 +5,14 @@
     xml-tree-equal.py [--exclude GLOB]... A B
                                    in directory mode, skip files whose relative
                                    name (without .gz) matches GLOB, e.g. ctest.txt
-    xml-tree-equal.py [--rename OLD=NEW]... A B
+    xml-tree-equal.py [--rename OLD=NEW]... [--rel-tol R] A B
                                    on the first side, rename the elements named
                                    OLD, and the name attribute of
                                    <GP-Primitive name="OLD">, to NEW (a GP
-                                   primitive renamed between A and B)
+                                   primitive renamed between A and B);
+                                   with --rel-tol R, numbers in text and in
+                                   attribute values are equal when they differ
+                                   by at most R relative (see below)
     xml-tree-equal.py --self-test  run the built-in checks
 
 Two trees are equal when they have the same element names, the same attribute
@@ -27,6 +30,12 @@ after parsing, so the names compare as written.
 Open BEAGLE 4.0 escapes element names that are not XML names (<_x0030_/> for
 <0/>). Element names are decoded on both sides: each _xHHHH_ becomes the
 character U+HHHH, so an escaped name equals the name written by earlier versions.
+
+--rel-tol R (default 0, exact): a text or attribute value is split into tokens
+separated by commas, semicolons and white space. Separators and non-numeric tokens
+must be identical; two numeric tokens are equal when |a - b| <= R * max(|a|, |b|).
+It is meant for floating-point state whose last digits depend on the platform's
+math library (for example the CMA-ES matrices), not for whole-file comparisons.
 
 With two directories, files with the same relative name are compared, and a
 file present on one side only is reported as missing or extra. A file name is
@@ -83,6 +92,38 @@ def text_of(s):
     return (s or "").strip()
 
 
+# --rel-tol: relative tolerance for numbers (0 = exact comparison).
+REL_TOL = 0.0
+_TOKEN = re.compile(r"[^,;\s]+|[,;\s]+")
+
+
+def _float(t):
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def same_value(va, vb):
+    """Equal strings, or (with --rel-tol) the same tokens with numbers within REL_TOL."""
+    if va == vb:
+        return True
+    if REL_TOL <= 0.0:
+        return False
+    ta, tb = _TOKEN.findall(va), _TOKEN.findall(vb)
+    if len(ta) != len(tb):
+        return False
+    for x, y in zip(ta, tb):
+        if x == y:
+            continue
+        fx, fy = _float(x), _float(y)
+        if fx is None or fy is None:
+            return False
+        if abs(fx - fy) > REL_TOL * max(abs(fx), abs(fy)):
+            return False
+    return True
+
+
 def first_difference(a, b, path=""):
     """Return a description of the first difference between elements, or None.
 
@@ -91,14 +132,15 @@ def first_difference(a, b, path=""):
     if a.tag != b.tag:
         return "%s: element name %r != %r" % (path, a.tag, b.tag)
     ai, bi = list(a.attrib.items()), list(b.attrib.items())
-    if ai != bi:
+    if [k for k, _ in ai] != [k for k, _ in bi] or not all(
+            same_value(va, vb) for (_, va), (_, vb) in zip(ai, bi)):
         an, bn = [k for k, _ in ai], [k for k, _ in bi]
         if an != bn:
             return "%s: attribute names %r != %r" % (path, an, bn)
         for (k, va), (_, vb) in zip(ai, bi):
-            if va != vb:
+            if not same_value(va, vb):
                 return "%s: attribute %r: %r != %r" % (path, k, va, vb)
-    if text_of(a.text) != text_of(b.text):
+    if not same_value(text_of(a.text), text_of(b.text)):
         return "%s: text %r != %r" % (path, text_of(a.text), text_of(b.text))
     ca, cb = list(a), list(b)
     seen = {}
@@ -107,7 +149,7 @@ def first_difference(a, b, path=""):
         d = first_difference(x, y, "%s/%s[%d]" % (path, x.tag, seen[x.tag]))
         if d is not None:
             return d
-        if text_of(x.tail) != text_of(y.tail):
+        if not same_value(text_of(x.tail), text_of(y.tail)):
             return "%s: text after <%s>: %r != %r" % (path, x.tag, text_of(x.tail), text_of(y.tail))
     if len(ca) != len(cb):
         if len(ca) > len(cb):
@@ -258,6 +300,30 @@ def self_test():
         ok = ok and bool(compare(pa, pb, rename=rename))
         print("%s --rename maps element names and GP-Primitive names" % ("ok  " if ok else "FAIL"))
         failed += not ok
+    # --rel-tol: numbers within the tolerance are equal, other differences are not.
+    global REL_TOL
+    with tempfile.TemporaryDirectory() as tmp:
+        pa, pb = os.path.join(tmp, "a.xml"), os.path.join(tmp, "b.xml")
+        with open(pa, "w") as f:
+            f.write('<M v="0.41736239681519"><B>0.0653030504707629,-0.902209482117044;1</B></M>')
+        with open(pb, "w") as f:
+            f.write('<M v="0.417362396815191"><B>0.0653030504707669,-0.902209482117045;1</B></M>')
+        REL_TOL = 0.0
+        ok = bool(compare(pa, pb))
+        REL_TOL = 1e-9
+        ok = ok and not compare(pa, pb)
+        with open(pb, "w") as f:
+            f.write('<M v="0.417362396815191"><B>0.0653031,-0.902209482117045;1</B></M>')
+        ok = ok and bool(compare(pa, pb))
+        with open(pb, "w") as f:
+            f.write('<M v="0.417362396815191"><B>0.0653030504707669,-0.902209482117045,1</B></M>')
+        ok = ok and bool(compare(pa, pb))
+        with open(pb, "w") as f:
+            f.write('<M v="x"><B>0.0653030504707629,-0.902209482117044;1</B></M>')
+        ok = ok and bool(compare(pa, pb))
+        REL_TOL = 0.0
+        print("%s --rel-tol compares numbers within the tolerance, separators and words exactly" % ("ok  " if ok else "FAIL"))
+        failed += not ok
     print("self-test: %s" % ("FAILED (%d)" % failed if failed else "passed"))
     return 1 if failed else 0
 
@@ -268,9 +334,18 @@ def main(argv):
         return self_test()
     exclude = []
     rename = {}
-    while len(args) >= 2 and args[0] in ("--exclude", "--rename"):
+    global REL_TOL
+    while len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
         if args[0] == "--exclude":
             exclude.append(args[1])
+        elif args[0] == "--rel-tol":
+            try:
+                REL_TOL = float(args[1])
+            except ValueError:
+                REL_TOL = -1.0
+            if not REL_TOL >= 0.0:
+                sys.stderr.write("xml-tree-equal: --rel-tol expects a number >= 0\n")
+                return 2
         else:
             old, sep, new = args[1].partition("=")
             if not sep or not old or not new:

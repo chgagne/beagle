@@ -1,7 +1,7 @@
 # Load a legacy milestone, continue it, and compare the result with the recorded one.
 #
 #   cmake -DPROGRAM=<executable> -DCASE=<name> -DDATA_DIR=<tests/data/legacy>
-#         -DCOMPARE=<xml-tree-equal.py> -DPYTHON=<python3>
+#         -DCOMPARE=<xml-tree-equal.py> -DPYTHON=<python3> [-DREL_TOL=<r>]
 #         -P check_legacy_milestone.cmake
 #
 # Runs PROGRAM in the current directory with -OBrestart=<DATA_DIR>/<CASE>-gen3.obm.gz,
@@ -11,8 +11,11 @@
 # <CASE>-gen5.obm.gz, recorded the same way (tests/tools/record-legacy.sh), or
 # one of the variants <CASE>-gen5-<suffix>.obm.gz: NSGA-II breaks ties with std::sort,
 # whose order differs between libc++ and libstdc++, so knapsack-nsga2 has one
-# continuation per standard library. The milestone and log file names are part of the register, so they must match the
-# recording: legacy_<CASE>.
+# continuation per standard library. The milestone and log file names are part of
+# the register, so they must match the recording: legacy_<CASE>.
+# REL_TOL, when set, is passed to the comparison as --rel-tol: the CMA-ES matrices
+# are computed with sqrt/hypot and products whose last digits differ between
+# platforms (macOS arm64 and Linux x86-64 differ at about 1e-13 relative).
 
 foreach(_var PROGRAM CASE DATA_DIR COMPARE PYTHON)
   if(NOT DEFINED ${_var} OR "${${_var}}" STREQUAL "")
@@ -34,10 +37,14 @@ if(NOT EXISTS "${_out}")
 endif()
 
 file(GLOB _expected "${DATA_DIR}/${CASE}-gen5.obm.gz" "${DATA_DIR}/${CASE}-gen5-*.obm.gz")
+set(_tol_args "")
+if(DEFINED REL_TOL AND NOT "${REL_TOL}" STREQUAL "")
+  set(_tol_args --rel-tol "${REL_TOL}")
+endif()
 set(_diffs "")
 foreach(_file IN LISTS _expected)
   execute_process(
-    COMMAND "${PYTHON}" "${COMPARE}" "${_out}" "${_file}"
+    COMMAND "${PYTHON}" "${COMPARE}" ${_tol_args} "${_out}" "${_file}"
     OUTPUT_VARIABLE _cmp RESULT_VARIABLE _rc)
   if(_rc EQUAL 0)
     get_filename_component(_name "${_file}" NAME)

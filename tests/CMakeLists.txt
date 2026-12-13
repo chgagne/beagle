@@ -29,24 +29,29 @@ if(Python3_Interpreter_FOUND)
   # build (RandomizerMulti, one generator per thread, the others seeded at random)
   # does not read, and continuations under OpenMP are not reproducible.
   if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
-    # <case>:<example>
+    # <case>:<example>[:<relative tolerance for numbers>]
     set(_legacy_cases
       onemax:onemax
       symbreg:symbreg
       knapsack-nsga2:knapsack
-      maxfctfloat-cmaes:maxfctfloat
+      maxfctfloat-cmaes:maxfctfloat:1e-9
       ant:ant)
     foreach(_entry IN LISTS _legacy_cases)
       string(REPLACE ":" ";" _parts "${_entry}")
       list(GET _parts 0 _case)
       list(GET _parts 1 _example)
+      set(_rel_tol "")
+      list(LENGTH _parts _nparts)
+      if(_nparts GREATER 2)
+        list(GET _parts 2 _rel_tol)
+      endif()
       if(TARGET ${_example})
         add_test(NAME legacy_${_case}
           COMMAND ${CMAKE_COMMAND}
             "-DPROGRAM=$<TARGET_FILE:${_example}>" -DCASE=${_case}
             "-DDATA_DIR=${CMAKE_CURRENT_SOURCE_DIR}/data/legacy"
             "-DCOMPARE=${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py"
-            "-DPYTHON=${Python3_EXECUTABLE}"
+            "-DPYTHON=${Python3_EXECUTABLE}" "-DREL_TOL=${_rel_tol}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/check_legacy_milestone.cmake"
           WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
         set_tests_properties(legacy_${_case} PROPERTIES TIMEOUT 120 LABELS legacy)
