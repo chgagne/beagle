@@ -636,6 +636,13 @@ Open BEAGLE Change Log
   program with std::terminate. It now catches everything, writes one line
   about it on std::cerr and does not rethrow. Seeded outputs do not change.
 
+- GP::Tree::getRootType exceptions leave the critical section (phase 3 follow-up)
+  getRootType reads the primitive super set in an OpenMP critical section
+  that was unnamed and could throw (no GP-PrimitiveSuperSet component),
+  which terminates the program under OpenMP. The section is now named
+  (Beagle_Tree_RootType) and an exception is caught inside it and rethrown
+  after it, as in GP::PrimitiveSet::select. Seeded outputs do not change.
+
 - Randomizer based on std::mt19937
   Beagle::Randomizer no longer derives from PACC::Randomizer. It holds a
   std::mt19937 engine and keeps MTRand's conversions (getInteger with a

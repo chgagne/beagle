@@ -145,3 +145,38 @@ TEST_CASE("An exception from PrimitiveSet::select called serially propagates")
 	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
 	CHECK_THROWS_AS(lSet.select(0, *lContext), Beagle::RunTimeException);
 }
+
+#ifdef BEAGLE_HAVE_RTTI
+// GP::Tree::getRootType reads the super set in an OpenMP critical section. A missing
+// GP-PrimitiveSuperSet component is an error that must reach the caller (not
+// std::terminate) and release the critical section.
+TEST_CASE("An exception from Tree::getRootType called serially propagates")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	Beagle::GP::Tree lTree;
+	CHECK_THROWS_AS(lTree.getRootType(*lContext), Beagle::RunTimeException);
+	CHECK_THROWS_AS(lTree.getRootType(*lContext), Beagle::RunTimeException);
+}
+
+#ifdef BEAGLE_HAVE_OPENMP
+TEST_CASE("An exception from Tree::getRootType inside a parallel region reaches the caller")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	Beagle::GP::Tree lTree;
+	int lCaught = 0;
+#pragma omp parallel num_threads(4) reduction(+:lCaught)
+	{
+		try {
+			lTree.getRootType(*lContext);
+		} catch(const Beagle::RunTimeException&) {
+			++lCaught;
+		}
+	}
+	CHECK(lCaught == 4);
+}
+#endif // BEAGLE_HAVE_OPENMP
+#endif // BEAGLE_HAVE_RTTI
