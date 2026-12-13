@@ -24,5 +24,8 @@ run onemax onemax
 run symbreg symbreg
 run knapsack knapsack-nsga2 -OBconf=knapsack-nsga2.conf
 run maxfctfloat maxfctfloat-cmaes -OBconf=maxfctfloat-cmaes.conf
+# The maxfctfloat-cmaes continuation is no longer compared (LOAD_ONLY in
+# tests/CMakeLists.txt): only its gen3 milestone is kept.
+rm -f "$O/maxfctfloat-cmaes-gen5.obm.gz"
 run ant ant
 ls -l "$O"

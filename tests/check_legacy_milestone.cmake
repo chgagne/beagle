@@ -13,6 +13,9 @@
 # whose order differs between libc++ and libstdc++, so knapsack-nsga2 has one
 # continuation per standard library. The milestone and log file names are part of
 # the register, so they must match the recording: legacy_<CASE>.
+# LOAD_ONLY=ON: the continuation is only checked to run to generation 5 (the
+# milestone written says generation="5"), not compared with <CASE>-gen5: used for
+# maxfctfloat-cmaes, whose trajectory changed with the eigen decomposition in 4.0.
 # REL_TOL, when set, is passed to the comparison as --rel-tol: the CMA-ES matrices
 # are computed with sqrt/hypot and products whose last digits differ between
 # platforms (macOS arm64 and Linux x86-64 differ at about 1e-13 relative).
@@ -34,6 +37,17 @@ if(NOT _rc EQUAL 0)
 endif()
 if(NOT EXISTS "${_out}")
   message(FATAL_ERROR "${PROGRAM} wrote no ${_out}.\nstdout:\n${_stdout}")
+endif()
+
+if(LOAD_ONLY)
+  execute_process(
+    COMMAND "${PYTHON}" -c "import gzip,re,sys; t=gzip.open(sys.argv[1],'rt').read(2000); m=re.search(r'<Beagle[^>]* generation=\"([0-9]+)\"', t); sys.exit(0 if m and m.group(1)=='5' else 1)" "${_out}"
+    RESULT_VARIABLE _rc)
+  if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "${_out} is not a milestone of generation 5.\nstdout:\n${_stdout}")
+  endif()
+  message(STATUS "OK: ${CASE} restarted from generation 3 and ran to generation 5")
+  return()
 endif()
 
 file(GLOB _expected "${DATA_DIR}/${CASE}-gen5.obm.gz" "${DATA_DIR}/${CASE}-gen5-*.obm.gz")

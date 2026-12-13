@@ -29,21 +29,29 @@ if(Python3_Interpreter_FOUND)
   # build (RandomizerMulti, one generator per thread, the others seeded at random)
   # does not read, and continuations under OpenMP are not reproducible.
   if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
-    # <case>:<example>[:<relative tolerance for numbers>]
+    # <case>:<example>[:<relative tolerance for numbers>|LOAD_ONLY]
+    # LOAD_ONLY: the continuation is not compared with a recorded one, only run
+    # (maxfctfloat-cmaes: the eigen decomposition changed in 4.0, decision E1;
+    # legacy_maxfctfloat-cmaes_load below checks the values it reads).
     set(_legacy_cases
       onemax:onemax
       symbreg:symbreg
       knapsack-nsga2:knapsack
-      maxfctfloat-cmaes:maxfctfloat:1e-9
+      maxfctfloat-cmaes:maxfctfloat:LOAD_ONLY
       ant:ant)
     foreach(_entry IN LISTS _legacy_cases)
       string(REPLACE ":" ";" _parts "${_entry}")
       list(GET _parts 0 _case)
       list(GET _parts 1 _example)
       set(_rel_tol "")
+      set(_load_only OFF)
       list(LENGTH _parts _nparts)
       if(_nparts GREATER 2)
         list(GET _parts 2 _rel_tol)
+        if(_rel_tol STREQUAL "LOAD_ONLY")
+          set(_rel_tol "")
+          set(_load_only ON)
+        endif()
       endif()
       if(TARGET ${_example})
         add_test(NAME legacy_${_case}
@@ -51,7 +59,7 @@ if(Python3_Interpreter_FOUND)
             "-DPROGRAM=$<TARGET_FILE:${_example}>" -DCASE=${_case}
             "-DDATA_DIR=${CMAKE_CURRENT_SOURCE_DIR}/data/legacy"
             "-DCOMPARE=${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py"
-            "-DPYTHON=${Python3_EXECUTABLE}" "-DREL_TOL=${_rel_tol}"
+            "-DPYTHON=${Python3_EXECUTABLE}" "-DREL_TOL=${_rel_tol}" "-DLOAD_ONLY=${_load_only}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/check_legacy_milestone.cmake"
           WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
         set_tests_properties(legacy_${_case} PROPERTIES TIMEOUT 120 LABELS legacy)
@@ -92,6 +100,19 @@ if(BEAGLE_HAVE_LIBZ)
   add_test(NAME legacy_spambase
     COMMAND legacy_spambase_load "${CMAKE_CURRENT_SOURCE_DIR}/data/legacy/spambase-gen3.obm.gz")
   set_tests_properties(legacy_spambase PROPERTIES TIMEOUT 120 LABELS legacy)
+endif()
+
+# legacy_maxfctfloat-cmaes_load: read the CMA-ES strategy values (Beagle::Matrix
+# and Beagle::Vector on Eigen) of the maxfctfloat-cmaes milestone written with
+# PACC Math, and check them against the file's text. See tests/legacy_cma_load.cpp.
+if(BEAGLE_HAVE_LIBZ)
+  add_executable(legacy_cma_load legacy_cma_load.cpp)
+  target_link_libraries(legacy_cma_load PRIVATE Beagle::CMA)
+  beagle_target_warnings(legacy_cma_load)
+  set_target_properties(legacy_cma_load PROPERTIES CXX_EXTENSIONS OFF)
+  add_test(NAME legacy_maxfctfloat-cmaes_load
+    COMMAND legacy_cma_load "${CMAKE_CURRENT_SOURCE_DIR}/data/legacy/maxfctfloat-cmaes-gen3.obm.gz")
+  set_tests_properties(legacy_maxfctfloat-cmaes_load PROPERTIES TIMEOUT 120 LABELS legacy)
 endif()
 
 # --- Consumer tests ---------------------------------------------------------
