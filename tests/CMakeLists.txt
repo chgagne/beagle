@@ -28,7 +28,7 @@ if(Python3_Interpreter_FOUND)
   # Only without OpenMP: the milestones hold a single Randomizer, which an OpenMP
   # build (RandomizerMulti, one generator per thread, the others seeded at random)
   # does not read, and continuations under OpenMP are not reproducible.
-  if(BEAGLE_HAVE_LIBZ AND BEAGLE_OMP_MODE STREQUAL "NONE")
+  if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
     # <case>:<example>
     set(_legacy_cases
       onemax:onemax

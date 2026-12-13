@@ -74,4 +74,19 @@ if(TARGET onemax)
     set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES
       PASS_REGULAR_EXPRESSION "${cmdline_message}" LABELS unit TIMEOUT 60)
   endforeach()
+
+  # A configuration file that is not well-formed XML (truncated, or a root tag
+  # closed by another name) stops the program with a message that names the file
+  # and the line. The data files are in tests/data/malformed-conf. (A well-formed
+  # file with another root element is not an error: the evolver and system
+  # sections are simply not found, as before.)
+  set(conf_malformed_dir "${PROJECT_SOURCE_DIR}/tests/data/malformed-conf")
+  add_test(NAME conf_malformed_truncated
+    COMMAND onemax "-OBconf=${conf_malformed_dir}/truncated.conf")
+  set_tests_properties(conf_malformed_truncated PROPERTIES
+    PASS_REGULAR_EXPRESSION "truncated\\.conf[^\n]*line 12" LABELS unit TIMEOUT 60)
+  add_test(NAME conf_malformed_mismatched_root
+    COMMAND onemax "-OBconf=${conf_malformed_dir}/mismatched-root.conf")
+  set_tests_properties(conf_malformed_mismatched_root PROPERTIES
+    PASS_REGULAR_EXPRESSION "mismatched-root\\.conf[^\n]*line 4" LABELS unit TIMEOUT 60)
 endif()
