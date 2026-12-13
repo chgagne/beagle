@@ -56,6 +56,23 @@ else()
   message(STATUS "Python 3 not found: the XML tree comparison and legacy milestone tests are not registered")
 endif()
 
+# legacy_spambase: load (not restart) the spambase milestone written by the PACC
+# XML code, whose tokens "0" and "1" are now FALSE and TRUE with legacy aliases.
+# See tests/legacy_spambase_load.cpp.
+if(BEAGLE_HAVE_LIBZ)
+  set(_spambase "${PROJECT_SOURCE_DIR}/src/Beagle-Examples/spambase")
+  add_executable(legacy_spambase_load legacy_spambase_load.cpp
+    "${_spambase}/EphemeralPercent.cpp" "${_spambase}/EqualTo.cpp"
+    "${_spambase}/IfThenElse.cpp" "${_spambase}/LessThan.cpp")
+  target_include_directories(legacy_spambase_load PRIVATE "${_spambase}")
+  target_link_libraries(legacy_spambase_load PRIVATE Beagle::STGP)
+  beagle_target_warnings(legacy_spambase_load)
+  set_target_properties(legacy_spambase_load PROPERTIES CXX_EXTENSIONS OFF)
+  add_test(NAME legacy_spambase
+    COMMAND legacy_spambase_load "${CMAKE_CURRENT_SOURCE_DIR}/data/legacy/spambase-gen3.obm.gz")
+  set_tests_properties(legacy_spambase PROPERTIES TIMEOUT 120 LABELS legacy)
+endif()
+
 # --- Consumer tests ---------------------------------------------------------
 # consumer_install: install this build tree into a scratch prefix, then build
 # and run tests/consumer against it with find_package(OpenBEAGLE).

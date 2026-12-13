@@ -175,11 +175,20 @@ void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Be
 	lGPContext->setSystemHandle(System::Handle(&ioSystem));
 	GP::PrimitiveSet::Alloc::Handle lPrimitSetsAlloc =
 		castHandleT<GP::PrimitiveSet::Alloc>(lFactory.getConceptAllocator("GP-PrimitiveSet"));
+	// The sets read replace the current ones; the k-th one keeps the aliases
+	// (GP::PrimitiveSet::addAlias()) of the current k-th set, so that legacy
+	// primitive names in the file still resolve.
+	GP::PrimitiveSet::Bag lPreviousSets = mPrimitSets;
 	mPrimitSets.clear();
 	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="GP-PrimitiveSet")) {
 			GP::PrimitiveSet::Handle lPrimitSet =
 				castHandleT<GP::PrimitiveSet>(lPrimitSetsAlloc->allocate());
+			if(mPrimitSets.size() < lPreviousSets.size()) {
+				const std::map<std::string,std::string>& lAliases = lPreviousSets[mPrimitSets.size()]->getAliases();
+				for(std::map<std::string,std::string>::const_iterator lIt = lAliases.begin(); lIt != lAliases.end(); ++lIt)
+					lPrimitSet->addAlias(lIt->first, lIt->second);
+			}
 			lPrimitSet->readWithContext(lChild, *lGPContext);
 			mPrimitSets.push_back(lPrimitSet);
 		}

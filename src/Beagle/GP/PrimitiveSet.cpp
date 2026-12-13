@@ -263,6 +263,11 @@ void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Co
 			std::string lPrimitName = lChild->getAttribute("name");
 			GP::PrimitiveMap::const_iterator lMapIter = lPrimitMap.find(lPrimitName);
 			if(lMapIter == lPrimitMap.end()) {
+				// A name from before a rename (addAlias()).
+				std::map<std::string,std::string>::const_iterator lAlias = mAliases.find(lPrimitName);
+				if(lAlias != mAliases.end()) lMapIter = lPrimitMap.find(lAlias->second);
+			}
+			if(lMapIter == lPrimitMap.end()) {
 				std::ostringstream lOSS;
 				lOSS << "primitive '" << lPrimitName;
 				lOSS << "' is not a known primitive of the primitive set!";

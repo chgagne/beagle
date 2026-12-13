@@ -528,7 +528,17 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	push_back(Node(lNewReference, 0));
-	(*this)[lNodeIdx].mPrimitive->readWithContext(inIter, ioContext);
+	if(lPrimitive->getName() == inIter->getValue()) {
+		(*this)[lNodeIdx].mPrimitive->readWithContext(inIter, ioContext);
+	} else {
+		// The tag is a legacy name (GP::PrimitiveSet::addAlias()): the primitive reads a
+		// copy of the element (its attributes, without children) under its current name.
+		Beagle::XML::Node lRenamed(lPrimitive->getName(), Beagle::XML::eData);
+		const Beagle::XML::AttributeList& lAttributes = inIter->getAttributes();
+		for(Beagle::XML::AttributeList::const_iterator lAttr = lAttributes.begin(); lAttr != lAttributes.end(); ++lAttr)
+			lRenamed.setAttribute(lAttr->first, lAttr->second);
+		(*this)[lNodeIdx].mPrimitive->readWithContext(Beagle::XML::ConstIterator(&lRenamed), ioContext);
+	}
 
 	unsigned int lSubTreeSize = 1;
 	unsigned int lNbrGPChild = 0;
