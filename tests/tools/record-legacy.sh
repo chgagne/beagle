@@ -1,0 +1,28 @@
+#!/bin/bash
+# Record the legacy milestones in tests/data/legacy/ with a devel (PACC XML) build.
+# Usage: record-legacy.sh <build-dir> <out-dir>
+# For each case, writes <case>-gen3.obm.gz (seed 1, 3 generations) and
+# <case>-gen5.obm.gz (restart from the gen3 milestone, 2 more generations).
+# The cases must match the table in tests/CMakeLists.txt. Record with Apple clang; the
+# knapsack-nsga2-gen5-libstdcxx.obm.gz variant was made by restarting the clang gen3
+# milestone with a g++-16 build (see tests/check_legacy_milestone.cmake).
+set -eu
+B=$(cd "$1" && pwd); O=$(mkdir -p "$2" && cd "$2" && pwd)
+run() { # <example> <case> [extra args for the first run]
+  # The register stored in a milestone holds the log file name and the
+  # milestone prefix, so the recording and the test use the same ones.
+  local ex=$1 case=$2; shift 2
+  local names="-OBms.write.prefix=legacy_$case -OBlg.file.name=legacy_$case.log"
+  (cd "$B/bin/$ex" &&
+   "./$ex" "$@" -OBec.term.maxgen=3 -OBec.rand.seed=1 $names >/dev/null &&
+   mv legacy_$case.obm.gz "$O/$case-gen3.obm.gz" &&
+   "./$ex" -OBrestart="$O/$case-gen3.obm.gz" -OBec.term.maxgen=5 $names >/dev/null &&
+   mv legacy_$case.obm.gz "$O/$case-gen5.obm.gz" &&
+   rm -f legacy_$case.log)
+}
+run onemax onemax
+run symbreg symbreg
+run knapsack knapsack-nsga2 -OBconf=knapsack-nsga2.conf
+run maxfctfloat maxfctfloat-cmaes -OBconf=maxfctfloat-cmaes.conf
+run ant ant
+ls -l "$O"

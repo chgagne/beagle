@@ -9,6 +9,53 @@ add_test(NAME shipped_files_use_current_names
           -P "${CMAKE_CURRENT_SOURCE_DIR}/check_shipped_names.cmake")
 set_tests_properties(shipped_files_use_current_names PROPERTIES LABELS unit)
 
+# --- XML tree comparison and legacy milestones -----------------------------
+# tests/tools/xml-tree-equal.py compares two XML trees (element names, attribute
+# lists in order, stripped text; see its header). Phase 5 replaces the XML layer,
+# and these tests show that the new one still reads the files written by the old
+# one and writes the same trees. They need Python 3.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+  add_test(NAME xml_tree_equal_selftest
+    COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py" --self-test)
+  set_tests_properties(xml_tree_equal_selftest PROPERTIES LABELS unit)
+
+  # legacy_<case>: restart the example from the milestone recorded after
+  # generation 3 with the PACC XML code (tests/data/legacy/<case>-gen3.obm.gz),
+  # run to generation 5, and compare the milestone with the recorded
+  # <case>-gen5.obm.gz. The milestones are gzip files, so zlib is required.
+  # Re-record them with tests/tools/record-legacy.sh (the table below must match).
+  if(BEAGLE_HAVE_LIBZ)
+    # <case>:<example>
+    set(_legacy_cases
+      onemax:onemax
+      symbreg:symbreg
+      knapsack-nsga2:knapsack
+      maxfctfloat-cmaes:maxfctfloat
+      ant:ant)
+    foreach(_entry IN LISTS _legacy_cases)
+      string(REPLACE ":" ";" _parts "${_entry}")
+      list(GET _parts 0 _case)
+      list(GET _parts 1 _example)
+      if(TARGET ${_example})
+        add_test(NAME legacy_${_case}
+          COMMAND ${CMAKE_COMMAND}
+            "-DPROGRAM=$<TARGET_FILE:${_example}>" -DCASE=${_case}
+            "-DDATA_DIR=${CMAKE_CURRENT_SOURCE_DIR}/data/legacy"
+            "-DCOMPARE=${CMAKE_CURRENT_SOURCE_DIR}/tools/xml-tree-equal.py"
+            "-DPYTHON=${Python3_EXECUTABLE}"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_legacy_milestone.cmake"
+          WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
+        set_tests_properties(legacy_${_case} PROPERTIES TIMEOUT 120 LABELS legacy)
+      endif()
+    endforeach()
+  else()
+    message(STATUS "zlib not found: the legacy milestone tests are not registered")
+  endif()
+else()
+  message(STATUS "Python 3 not found: the XML tree comparison and legacy milestone tests are not registered")
+endif()
+
 # --- Consumer tests ---------------------------------------------------------
 # consumer_install: install this build tree into a scratch prefix, then build
 # and run tests/consumer against it with find_package(OpenBEAGLE).

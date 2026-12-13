@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Compare two XML files (or two directories of XML files) as trees.
+
+    xml-tree-equal.py A B          exit 0 when A and B hold equal trees
+    xml-tree-equal.py [--exclude GLOB]... A B
+                                   in directory mode, skip files whose relative
+                                   name (without .gz) matches GLOB, e.g. ctest.txt
+    xml-tree-equal.py --self-test  run the built-in checks
+
+Two trees are equal when they have the same element names, the same attribute
+names and values in the same order, and the same text. Text is compared with
+leading and trailing whitespace stripped, and text that is only whitespace is
+ignored, so reindenting a file does not matter. Comments, processing
+instructions and the XML declaration (including its encoding) are ignored.
+Files whose name ends in .gz are decompressed first.
+
+Open BEAGLE writes a GP constant as an element named after its value, for example
+<1/> or <0.5/>, which is not well-formed XML. A file that expat rejects is parsed
+again with such names prefixed by an underscore; the same rewriting is applied to
+both sides, so the comparison is unaffected.
+
+With two directories, files with the same relative name are compared, and a
+file present on one side only is reported as missing or extra. A file name is
+compared without a trailing .gz, so x.obm and x.obm.gz match.
+
+The first difference is printed with the path to it, for example
+  /Beagle[1]/Evolution[1]/Pop[1]: attribute 'size': '10' != '12'
+Exit status: 0 equal, 1 different (or unreadable), 2 usage error.
+Python 3.8 or later (xml.etree.ElementTree keeps attribute order).
+"""
+import gzip
+import fnmatch
+import io
+import os
+import re
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+
+def load(path):
+    with open(path, "rb") as f:
+        data = f.read()
+    if path.endswith(".gz"):
+        data = gzip.decompress(data)
+    try:
+        return ET.parse(io.BytesIO(data)).getroot()
+    except ET.ParseError:
+        # Element names that start with a digit, a dot or a minus sign.
+        data = re.sub(rb"(</?)(?=[0-9.\-])", rb"\1_", data)
+        return ET.parse(io.BytesIO(data)).getroot()
+
+
+def text_of(s):
+    return (s or "").strip()
+
+
+def first_difference(a, b, path=""):
+    """Return a description of the first difference between elements, or None.
+
+    path is the path of a and b themselves, for example /Beagle[1]/Pop[2].
+    """
+    if a.tag != b.tag:
+        return "%s: element name %r != %r" % (path, a.tag, b.tag)
+    ai, bi = list(a.attrib.items()), list(b.attrib.items())
+    if ai != bi:
+        an, bn = [k for k, _ in ai], [k for k, _ in bi]
+        if an != bn:
+            return "%s: attribute names %r != %r" % (path, an, bn)
+        for (k, va), (_, vb) in zip(ai, bi):
+            if va != vb:
+                return "%s: attribute %r: %r != %r" % (path, k, va, vb)
+    if text_of(a.text) != text_of(b.text):
+        return "%s: text %r != %r" % (path, text_of(a.text), text_of(b.text))
+    ca, cb = list(a), list(b)
+    seen = {}
+    for x, y in zip(ca, cb):
+        seen[x.tag] = seen.get(x.tag, 0) + 1
+        d = first_difference(x, y, "%s/%s[%d]" % (path, x.tag, seen[x.tag]))
+        if d is not None:
+            return d
+        if text_of(x.tail) != text_of(y.tail):
+            return "%s: text after <%s>: %r != %r" % (path, x.tag, text_of(x.tail), text_of(y.tail))
+    if len(ca) != len(cb):
+        if len(ca) > len(cb):
+            return "%s: child <%s> missing on the second side (%d != %d children)" % (
+                path, ca[len(cb)].tag, len(ca), len(cb))
+        return "%s: extra child <%s> on the second side (%d != %d children)" % (
+            path, cb[len(ca)].tag, len(ca), len(cb))
+    return None
+
+
+def compare_files(pa, pb):
+    try:
+        ra, rb = load(pa), load(pb)
+    except (ET.ParseError, OSError, EOFError, gzip.BadGzipFile) as e:
+        return "cannot read: %s" % e
+    return first_difference(ra, rb, "/%s[1]" % ra.tag)
+
+
+def list_files(root, exclude=()):
+    out = {}
+    for d, _, files in os.walk(root):
+        for f in files:
+            full = os.path.join(d, f)
+            rel = os.path.relpath(full, root)
+            key = rel[:-3] if rel.endswith(".gz") else rel
+            if any(fnmatch.fnmatch(key, g) for g in exclude):
+                continue
+            out[key] = full
+    return out
+
+
+def compare(a, b, exclude=()):
+    """Return a list of difference messages (empty when equal)."""
+    da, db = os.path.isdir(a), os.path.isdir(b)
+    if da != db:
+        return ["%s and %s: one is a directory, the other a file" % (a, b)]
+    if not da:
+        d = compare_files(a, b)
+        return [] if d is None else ["%s vs %s: %s" % (a, b, d)]
+    fa, fb = list_files(a, exclude), list_files(b, exclude)
+    msgs = []
+    for k in sorted(fa.keys() - fb.keys()):
+        msgs.append("%s: missing in %s" % (k, b))
+    for k in sorted(fb.keys() - fa.keys()):
+        msgs.append("%s: extra in %s (absent from %s)" % (k, b, a))
+    for k in sorted(fa.keys() & fb.keys()):
+        d = compare_files(fa[k], fb[k])
+        if d is not None:
+            msgs.append("%s: %s" % (k, d))
+    return msgs
+
+
+def self_test():
+    base = ('<?xml version="1.0" encoding="ISO-8859-1"?>\n<A x="1" y="2"><!-- c -->'
+            '<B>hello</B><B>w</B><C/></A>')
+    cases = [
+        ("reindented", base.replace("><", ">\n    <"), True),
+        ("other declaration, no comment",
+         '<?xml version="1.0" encoding="UTF-8"?><A x="1" y="2"><B> hello </B><B>w</B><C/></A>', True),
+        ("numeric element name, same", base.replace("<C/>", "<1/><0.5/>"), None),
+        ("changed attribute value", base.replace('y="2"', 'y="3"'), False),
+        ("reordered attributes", base.replace('x="1" y="2"', 'y="2" x="1"'), False),
+        ("missing element", base.replace("<C/>", ""), False),
+        ("extra element", base.replace("<C/>", "<C/><D/>"), False),
+        ("changed text", base.replace(">hello<", ">help<"), False),
+        ("renamed element", base.replace("<C/>", "<D/>"), False),
+        ("moved element", base.replace("<B>hello</B><B>w</B>", "<B>w</B><B>hello</B>"), False),
+    ]
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        pa = os.path.join(tmp, "a.xml")
+        with open(pa, "w", encoding="latin-1") as f:
+            f.write(base)
+        for name, text, expect in cases:
+            pb = os.path.join(tmp, "b.xml.gz" if name == "reindented" else "b.xml")
+            data = text.encode("latin-1")
+            if pb.endswith(".gz"):
+                data = gzip.compress(data)
+            with open(pb, "wb") as f:
+                f.write(data)
+            if expect is None:
+                # Numeric element names: parsed leniently, still compared.
+                with open(pa, "w", encoding="latin-1") as f:
+                    f.write(text)
+                ok = not compare(pa, pb)
+                with open(pb, "w", encoding="latin-1") as f:
+                    f.write(text.replace("<0.5/>", "<0.6/>"))
+                ok = ok and bool(compare(pa, pb))
+                with open(pa, "w", encoding="latin-1") as f:
+                    f.write(base)
+                print("%s %s" % ("ok  " if ok else "FAIL", name))
+                failed += not ok
+                continue
+            same = not compare(pa, pb)
+            ok = same == expect
+            print("%s %s" % ("ok  " if ok else "FAIL", name))
+            failed += not ok
+        # Directory mode.
+        da, db = os.path.join(tmp, "da"), os.path.join(tmp, "db")
+        os.makedirs(os.path.join(da, "sub"))
+        os.makedirs(os.path.join(db, "sub"))
+        for d in (da, db):
+            with open(os.path.join(d, "sub", "f.xml"), "w") as f:
+                f.write(base)
+        ok = not compare(da, db)
+        print("%s directories equal" % ("ok  " if ok else "FAIL"))
+        failed += not ok
+        with open(os.path.join(da, "only-a.xml"), "w") as f:
+            f.write(base)
+        with open(os.path.join(db, "only-b.xml"), "w") as f:
+            f.write(base)
+        with open(os.path.join(db, "sub", "f.xml"), "w") as f:
+            f.write(base.replace(">w<", ">z<"))
+        m = compare(da, db)
+        ok = (len(m) == 3 and "missing" in m[0] and "extra" in m[1] and "text" in m[2])
+        print("%s directories: missing, extra, different" % ("ok  " if ok else "FAIL"))
+        if not ok:
+            print(m)
+        failed += not ok
+    print("self-test: %s" % ("FAILED (%d)" % failed if failed else "passed"))
+    return 1 if failed else 0
+
+
+def main(argv):
+    args = argv[1:]
+    if args == ["--self-test"]:
+        return self_test()
+    exclude = []
+    while len(args) >= 2 and args[0] == "--exclude":
+        exclude.append(args[1])
+        args = args[2:]
+    if len(args) != 2 or args[0] in ("-h", "--help"):
+        sys.stderr.write(__doc__)
+        return 2
+    for p in args:
+        if not os.path.exists(p):
+            sys.stderr.write("xml-tree-equal: no such file or directory: %s\n" % p)
+            return 2
+    msgs = compare(args[0], args[1], exclude)
+    if msgs:
+        # The first difference; in directory mode the first one of each file.
+        print("DIFFERENT: " + msgs[0])
+        for m in msgs[1:]:
+            print("           " + m)
+        return 1
+    print("EQUAL")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
