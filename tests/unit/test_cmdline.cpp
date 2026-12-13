@@ -1,0 +1,144 @@
+// Command line: how the -OB arguments are split into names and values. The
+// parsing lives in Evolver::parseCommandLine and System::parseCommandLine; both
+// are reached through the public initialize(argc, argv) functions.
+// Malformed input calls exit(-1), so those cases are covered by the WILL_FAIL
+// tests cmdline_malformed_* in tests/unit/CMakeLists.txt.
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/BitStr.hpp"
+
+#include <filesystem>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace {
+
+// The smallest evaluation operator the default algorithm accepts.
+class NullEvalOp : public Beagle::EvaluationOp
+{
+public:
+	typedef Beagle::AllocatorT<NullEvalOp,Beagle::EvaluationOp::Alloc> Alloc;
+	NullEvalOp() : Beagle::EvaluationOp("NullEvalOp") { }
+	Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context&) override
+	{
+		return new Beagle::EC::FitnessSimple(0.0f);
+	}
+};
+
+// Runs initialize(argc, argv) on a fresh System (and Evolver) with console output
+// captured, and returns the System. The log goes to a file under the temp directory.
+struct Run {
+	Beagle::System::Handle mSystem;
+	std::string mOutput;
+};
+
+Run initializeWith(bool inUseEvolver, std::vector<std::string> inArgs)
+{
+	std::vector<std::string> lStore;
+	lStore.push_back("test_cmdline");
+	for(const std::string& lArg : inArgs) lStore.push_back(lArg);
+	std::vector<char*> lArgv;
+	for(std::string& lArg : lStore) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+
+	Run lRun;
+	lRun.mSystem = new Beagle::System;
+	lRun.mSystem->addPackage(new Beagle::Package);
+	lRun.mSystem->addPackage(new Beagle::EC::Package);
+	lRun.mSystem->addPackage(new Beagle::BitStr::Package(8));
+	lRun.mSystem->setEvaluationOp("NullEvalOp", new NullEvalOp::Alloc);
+	std::ostringstream lCapture;
+	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	try {
+		if(inUseEvolver) {
+			Beagle::Evolver lEvolver;
+			lEvolver.initialize(lRun.mSystem, (int)lStore.size(), lArgv.data());
+		} else {
+			lRun.mSystem->initialize((int)lStore.size(), lArgv.data());
+		}
+		lRun.mSystem->getLogger().terminate();
+	} catch(...) {
+		std::cout.rdbuf(lOldBuf);
+		throw;
+	}
+	std::cout.rdbuf(lOldBuf);
+	lRun.mOutput = lCapture.str();
+	return lRun;
+}
+
+unsigned int uintEntry(Beagle::System& inSystem, const std::string& inKey)
+{
+	return Beagle::castHandleT<Beagle::UInt>(inSystem.getRegister().getEntry(inKey))->getWrappedValue();
+}
+
+std::string stringEntry(Beagle::System& inSystem, const std::string& inKey)
+{
+	return Beagle::castHandleT<Beagle::String>(inSystem.getRegister().getEntry(inKey))->getWrappedValue();
+}
+
+void forBothParsers(void (*inCheck)(bool))
+{
+	inCheck(true);
+	inCheck(false);
+}
+
+} // namespace
+
+TEST_CASE("-OB name=value sets one register entry")
+{
+	forBothParsers([](bool inEvolver) {
+		Run lRun = initializeWith(inEvolver, {"-OBlg.file.name=", "-OBlg.console.level=1"});
+		CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 1);
+	});
+}
+
+TEST_CASE("-OB a=1,b=2 sets several entries")
+{
+	forBothParsers([](bool inEvolver) {
+		Run lRun = initializeWith(inEvolver, {"-OBlg.file.level=3,lg.console.level=1,lg.file.name="});
+		CHECK(uintEntry(*lRun.mSystem, "lg.file.level") == 3);
+		CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 1);
+		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
+	});
+}
+
+TEST_CASE("Several -OB arguments accumulate, later ones win")
+{
+	forBothParsers([](bool inEvolver) {
+		Run lRun = initializeWith(inEvolver,
+		    {"-OBlg.file.name=", "-OBlg.console.level=3", "-OBlg.console.level=4"});
+		CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 4);
+	});
+}
+
+TEST_CASE("A value with spaces reaches the register cut at the first space")
+{
+	// Spaces are not delimiters for the command-line tokenizer, so the whole text
+	// is one token; the cut comes from String::read, which reads one word.
+	forBothParsers([](bool inEvolver) {
+		Run lRun = initializeWith(inEvolver, {"-OBlg.file.name=cmdline_two words.log"});
+		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "cmdline_two");
+		std::filesystem::remove("cmdline_two");
+	});
+}
+
+TEST_CASE("An empty value is accepted")
+{
+	forBothParsers([](bool inEvolver) {
+		Run lRun = initializeWith(inEvolver, {"-OBlg.file.name="});
+		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
+	});
+}
+
+TEST_CASE("Arguments without the -OB prefix are ignored")
+{
+	forBothParsers([](bool inEvolver) {
+		Run lRun = initializeWith(inEvolver, {"-OBlg.file.name=", "plain", "-x=1"});
+		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
+	});
+}

@@ -15,7 +15,9 @@ add_executable(beagle_unit_tests
   test_gp_argument.cpp
   test_roulette.cpp
   test_object.cpp
-  test_perthread.cpp)
+  test_perthread.cpp
+  test_cmdline.cpp
+  test_timer.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
@@ -32,3 +34,21 @@ set_target_properties(beagle_unit_tests PROPERTIES CXX_EXTENSIONS OFF)
 
 add_test(NAME unit COMMAND beagle_unit_tests)
 set_tests_properties(unit PROPERTIES LABELS unit)
+
+# Malformed -OB arguments make the program exit(-1) while parsing, before any
+# file is written, so they are checked on an example binary.
+if(TARGET onemax)
+  set(cmdline_malformed_args
+    "ec.term.maxgen=3=4"
+    "ec.term.maxgen=,3"
+    "=1"
+    "lg.file.name=,lg.file.level=3"
+    "no.such.keyword=1")
+  set(cmdline_index 0)
+  foreach(cmdline_arg IN LISTS cmdline_malformed_args)
+    add_test(NAME cmdline_malformed_${cmdline_index} COMMAND onemax "-OB${cmdline_arg}")
+    set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES
+      WILL_FAIL TRUE LABELS unit TIMEOUT 60)
+    math(EXPR cmdline_index "${cmdline_index}+1")
+  endforeach()
+endif()
