@@ -15,8 +15,8 @@ Open BEAGLE Change Log
   New CMake option BEAGLE_PUGIXML = AUTO (default) | SYSTEM | VENDORED.
   AUTO uses a system pugixml 1.11 or later if find_package finds one and
   the vendored pugixml 1.16 (third_party/pugixml) otherwise; SYSTEM requires
-  the system one; VENDORED never looks. Nothing uses pugixml yet: it is
-  the XML library that replaces PACC XML later in this release, and it stays
+  the system one; VENDORED never looks. It is the XML library behind
+  Beagle::XML (see "XML read and written with pugixml" below), and it stays
   out of the public headers. Static builds against a system pugixml make the
   installed package call find_dependency(pugixml); static builds with the
   vendored copy install it as lib/libbeagle_pugixml_internal.a.
@@ -553,6 +553,32 @@ Open BEAGLE Change Log
     itself. The unbuilt Coev, Island,
     HPC and Master headers, and src/DAGS, still include the deleted headers
     and will be ported in a later 4.0 step.
+  * PACC::XML is replaced by Beagle::XML, with the same class and method
+    names (no compatibility alias). Port code that reads or writes XML with:
+
+      sed -i 's/PACC::XML/Beagle::XML/g; s#"PACC/XML\.hpp"#"Beagle/Core/XML.hpp"#g'
+
+    (Beagle/Core.hpp also includes Beagle/Core/XML.hpp.) Differences:
+    the Node getters are const only (getFirstChild() and the like return
+    const Node*); the non-const Iterator and Finder, Node::serialize,
+    Document::serialize, addChild/attach/detach/erase, Streamer::getStream,
+    insertPrimitiveTag and the stream operators are not provided; attributes
+    are Node::getAttributes(), a vector of name/value pairs in document order
+    (PACC's Node was a map); Streamer::insertHeader() writes UTF-8 only and
+    throws std::invalid_argument for another encoding; misuse of the Streamer
+    (closeTag with no open tag, an attribute after content) throws
+    std::logic_error. Unconverted content (insertStringContent(s, false))
+    that is not well-formed XML is written escaped, as text.
+  * The bundled PACC::Matrix and PACC::Vector lost their XML members (read,
+    write, and operator<< and operator>> on XML documents and streams). Use
+    a Beagle::Matrix or Beagle::Vector: Beagle::Matrix::read() reads the same
+    markup, and Beagle::Matrix::writeElement(streamer, tag) writes the
+    markup of PACC::Matrix::write().
+  * The spambase example's tokens are FALSE and TRUE (were 0 and 1); its
+    old milestones still load. Programs whose GP primitives have names that
+    are not XML names keep working (the names are escaped in files); to
+    rename such a primitive and still read old files, declare the old name
+    with GP::PrimitiveSet::addAlias().
   * C++ programs written for 4.0.0-alpha2 need porting: the 2015
     refactoring moved the classes into one namespace per module. A short
     name <Module>-<Class> in the factory name table above is the class
@@ -724,6 +750,61 @@ Open BEAGLE Change Log
   as delimiters. A String value with spaces still reaches the register cut
   at its first space, as before (String's own reading). Seeded outputs
   are unchanged.
+
+- XML read and written with pugixml (Beagle::XML)
+  Configuration files, milestones and logs are read and written through
+  Beagle::XML (Beagle/Core/XML.hpp, included by Beagle/Core.hpp), a layer on
+  pugixml with the names of the PACC::XML classes it replaces (Document,
+  Node, ConstIterator, ConstFinder, Streamer, eData, eString). Values are
+  formatted by Beagle as before, so files hold the same XML trees; the
+  markup comes from pugixml and its layout changes:
+    + the declaration is <?xml version="1.0"?> (UTF-8) instead of
+      <?xml version="1.0" encoding="ISO-8859-1"?>;
+    + text content is written on the element's line, <Float>3.25</Float>,
+      instead of on its own indented line;
+    + empty elements are written <X /> in indented output (<X/> inside
+      one-line elements such as GP trees);
+    + escaping is pugixml's (&lt; &amp; &gt; &quot;, and a tab or newline in
+      an attribute value as &#09; or &#10;);
+    + element names that are not valid XML names (a GP primitive named
+      "0" or "-2.5") are escaped reversibly, each invalid character as
+      _xHHHH_ ("0" is written <_x0030_/>, and a literal "_x" followed by
+      four hex digits and "_" has its "_" written _x005F_), so every file
+      is well-formed; they read back as the original names. Before, such
+      names were written as they are, which made the file malformed.
+  Files written by earlier versions still load, and every shipped
+  configuration file reads as the same tree as with PACC: element names
+  such as <0/> are pre-processed on read, files declared ISO-8859-1 are
+  converted to UTF-8 as they are read, and text outside any element is kept
+  as PACC kept it. Reading decodes _xHHHH_ in every element name, so a valid
+  name that contains such a sequence (none in Open BEAGLE) would be decoded
+  too. Text read from an ISO-8859-1 file is UTF-8 in memory (a byte 0xE9
+  becomes 0xC3 0xA9); PACC kept the latin1 bytes. The shipped files are
+  ASCII. Parse errors name the file and line ("XML parse error in file
+  "x.conf", at line 3: Start-end tags mismatch"). Seeded milestones and
+  logs are equal to those of 4.0.0-dev before this change as XML trees
+  (tests/tools/xml-tree-equal.py), except for spambase (next entry).
+  Beagle::Matrix reads and writes its XML itself; the XML members of the
+  bundled PACC::Matrix and PACC::Vector are removed (upgrade notes).
+  Beagle::Matrix::read() reports errors as Beagle::IOException (was
+  std::runtime_error from PACC); new Beagle::Matrix::writeElement() writes
+  the markup of the removed PACC::Matrix::write(), used by the tsp example.
+  GP::PrimitiveUsageStatsOp labels primitives with escaped names by their
+  own names.
+
+- spambase tokens renamed FALSE and TRUE
+  The spambase example named its two Bool tokens "0" and "1", which are not
+  valid XML element names. They are now FALSE and TRUE. Milestones written
+  by earlier versions still load: new GP::PrimitiveSet::addAlias(legacy,
+  current) declares another name of a primitive, consulted only when no
+  primitive has the name read (getPrimitiveByName, the primitive set read
+  from a milestone and the trees), and spambase declares "0" and "1".
+  Files are written with the new names. Restarting spambase from a
+  milestone crashed before this change and still does, in code that is not XML
+  (Beagle::Vector::read() keeps the old size of a vector it reads into, and
+  DataSetClassification::readWithSystem() fails on the two empty data rows
+  that readCSV makes of the two "\r" lines at the end of spambase.data);
+  this is left for a later step.
 
 4.0.0-alpha1:                                                   (16/02/2009)
 
