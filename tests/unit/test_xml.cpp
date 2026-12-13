@@ -1,6 +1,7 @@
 // Characterization test: XML serialization of Beagle wrapper types and of a
 // FltVec::FloatVector genotype, through Beagle::XML::Streamer, as of the 2017 code.
-// The expected string was recorded from the current code (2026-12-11).
+// The expected string was recorded from the current code (2026-12-11), and again
+// when pugixml became the writer (4.0, see kRecordedXML).
 
 #include "doctest.h"
 
@@ -12,25 +13,21 @@
 
 namespace {
 
+// Open BEAGLE 4.0 (decision X2): written by pugixml through Beagle::XML. The 2017
+// string, recorded with PACC::XML::Streamer, was
+//   "\n<Values>\n  <Float>\n    3.25\n  </Float>\n  <Int>\n    -42\n  </Int>\n"
+//   "  <Bool>\n    1\n  </Bool>\n  <String>\n    OpenBEAGLE\n  </String>\n"
+//   "  <Genotype type=\"FltVec-FloatVector\" size=\"3\">\n    1.5;-0.25;2\n"
+//   "  </Genotype>\n</Values>"
+// The two are equal as XML trees (tests/tools/xml-tree-equal.py): only the layout differs.
 const char* const kRecordedXML =
-	"\n"
 	"<Values>\n"
-	"  <Float>\n"
-	"    3.25\n"
-	"  </Float>\n"
-	"  <Int>\n"
-	"    -42\n"
-	"  </Int>\n"
-	"  <Bool>\n"
-	"    1\n"
-	"  </Bool>\n"
-	"  <String>\n"
-	"    OpenBEAGLE\n"
-	"  </String>\n"
-	"  <Genotype type=\"FltVec-FloatVector\" size=\"3\">\n"
-	"    1.5;-0.25;2\n"
-	"  </Genotype>\n"
-	"</Values>";
+	"  <Float>3.25</Float>\n"
+	"  <Int>-42</Int>\n"
+	"  <Bool>1</Bool>\n"
+	"  <String>OpenBEAGLE</String>\n"
+	"  <Genotype type=\"FltVec-FloatVector\" size=\"3\">1.5;-0.25;2</Genotype>\n"
+	"</Values>\n";
 
 struct Values {
 	Beagle::Float mFloat;
