@@ -159,6 +159,23 @@ TEST_CASE("Beagle::Matrix reads and writes the XML of PACC::Matrix")
 	std::istringstream lRaggedISS("<Matrix>1,2;3</Matrix>");
 	Beagle::XML::Document lRaggedDocument(lRaggedISS);
 	CHECK_THROWS_AS(lBad.read(lRaggedDocument.getFirstDataTag()), std::runtime_error);
+
+	// A 'rows' or 'cols' attribute that is not a number, or out of range, is an IOException naming it.
+	const char* lBadAttributes[] = {"rows=\"abc\" cols=\"2\"", "rows=\"2\" cols=\"x\"",
+	                                "rows=\"99999999999\" cols=\"2\"", "rows=\"2\" cols=\"99999999999\""};
+	const char* lBadNames[] = {"rows", "cols", "rows", "cols"};
+	for(unsigned int k=0; k<4; ++k) {
+		std::istringstream lAttrISS(std::string("<Matrix ")+lBadAttributes[k]+">1,2;3,4</Matrix>");
+		Beagle::XML::Document lAttrDocument(lAttrISS);
+		std::string lMessage;
+		try {
+			lBad.read(lAttrDocument.getFirstDataTag());
+		} catch(Beagle::IOException& lException) {
+			lMessage = lException.what();
+		}
+		INFO(lBadAttributes[k]);
+		CHECK(lMessage.find(std::string("invalid '")+lBadNames[k]+"' attribute") != std::string::npos);
+	}
 }
 
 TEST_CASE("Beagle::Vector writes its values separated by ';' and reads them back")
