@@ -11,6 +11,16 @@ Open BEAGLE Change Log
   temporary. Threading, Socket, SVG and most of Util are deleted again in
   this release (see "Upgrading from the 2009-2017 build").
 
+- pugixml dependency, system or vendored
+  New CMake option BEAGLE_PUGIXML = AUTO (default) | SYSTEM | VENDORED.
+  AUTO uses a system pugixml 1.11 or later if find_package finds one and
+  the vendored pugixml 1.16 (third_party/pugixml) otherwise; SYSTEM requires
+  the system one; VENDORED never looks. Nothing uses pugixml yet: it is
+  the XML library that replaces PACC XML later in this release, and it stays
+  out of the public headers. Static builds against a system pugixml make the
+  installed package call find_dependency(pugixml); static builds with the
+  vendored copy install it as lib/libbeagle_pugixml_internal.a.
+
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their
   configuration files, checks that four examples with a known optimum reach

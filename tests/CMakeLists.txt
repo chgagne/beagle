@@ -111,6 +111,7 @@ add_test(NAME consumer_subdir
       -DBUILD_SHARED_LIBS=${BUILD_SHARED_LIBS}
       -DBEAGLE_USE_ZLIB=${BEAGLE_USE_ZLIB}
       -DBEAGLE_OMP_MODE=${BEAGLE_OMP_MODE}
+      -DBEAGLE_PUGIXML=${BEAGLE_PUGIXML}
     --test-command ${_consumer_test_command})
 set_tests_properties(consumer_subdir PROPERTIES
   TIMEOUT 1800
