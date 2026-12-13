@@ -1,39 +1,21 @@
 # Third-party code
 
-## PACC 1.4.1 (`pacc/`)
+## PACC 1.4.1 (deleted)
 
-- Source: https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/beagle/pacc-1.4.1-Source.tar.gz
-- Copied: `pacc-1.4.1-Source/src/PACC/**` to `pacc/PACC/`; `2-License.txt` to `pacc/LICENSE.txt`.
-  The embedded `.hg/` directory and `.DS_Store` files were not copied.
-- Status: temporary internal static library (`Beagle::pacc`); removed piece by piece in later phases.
-- Deleted in 4.0 (Phase 4): Threading, Socket, SVG, `Util/{Randomizer,MTRand,RandomPermutation,Date,Timer,SignalHandler}`
-  and `Math/QRandSequencer`. Beagle now has its own Randomizer, QuasiRandom and Timer, uses strftime in the loggers in place of Date, and uses the
-  standard library for threads. The old Socket code stays in git history; Island (Phase 8) decides its networking later.
-- Deleted in 4.0 (Phase 5): `XML/` (Document, Node, Iterator, Finder, Streamer, Attribute) and `XML.hpp`, replaced by
-  `Beagle::XML` (`src/Beagle/Core/XML*.{hpp,cpp}`) on pugixml. The XML trees PACC built from the reference inputs
-  are recorded under `tests/data/xml-expected/`.
-- Remaining until Phase 6 (Eigen 5), and why: `Math/` (Matrix, Vector), used by Beagle::Core, and the two utilities
-  it needs, `Util/Assert.hpp` and `Util/StringFunc.hpp`. `Util/Tokenizer.*` stays too: `Matrix::parse` uses it, and
-  Beagle's own command-line tokenizer (`Beagle/Core/CommandLineTokenizer.hpp`) does not replace that use.
+PACC was vendored in `third_party/pacc/` as a temporary internal static library and is deleted in 4.0 (Phase 6).
+Source was https://storage.googleapis.com/google-code-archive-downloads/v2/code.google.com/beagle/pacc-1.4.1-Source.tar.gz;
+the last tree is in git history (the commit before "Delete PACC"). What replaced it:
 
-Local modifications:
+- Phase 4: Randomizer, QuasiRandom and Timer (Beagle's own), strftime in the loggers, standard threads.
+- Phase 5: `XML/`, replaced by `Beagle::XML` on pugixml (the XML trees PACC built from the reference inputs are
+  recorded under `tests/data/xml-expected/`).
+- Phase 6: `Math/` (Matrix, Vector) on Eigen 5, and `Util/{Assert,StringFunc,Tokenizer}`, which only Math used
+  (Matrix parsing now lives in `Beagle/Core/Matrix.cpp`).
 
-1. `register` storage-class keyword removed (ill-formed in C++17, a hard error in clang):
-   `PACC/Util/Tokenizer.cpp` (2 declarations). Nothing else changed on those lines.
-   (The same edit in `MTRand.hpp` and `Timer.cpp` went with those files.)
-2. (The `PACC::randomShuffle` helper, which replaced `std::random_shuffle`, went with `PACC/Util/Randomizer.hpp`.)
-3. `PACC/Math/Matrix.hpp`: `Matrix(const Matrix&) = default;` declared explicitly (the user-defined
-   `operator=` already was), so that the implicit copy constructor no longer triggers `-Wdeprecated-copy`
-   at call sites. Same behaviour.
-4. PACC's own `CMakeLists.txt` and `CMakeMacros/` are not used. `pacc/CMakeLists.txt` is new and
-   generates `PACC/config.hpp` from `PACC/config.hpp.in` into the build directory.
-5. `PACC/Math/Matrix.{hpp,cpp}` and `PACC/Math/Vector.{hpp,cpp}`: the XML members are removed (Open BEAGLE
-   4.0, Phase 5): `Matrix::read`, `Matrix::write`, `Matrix::throwError`, `Vector::read`, `Vector::write`, and
-   the free `operator<<(ostream&, ...)` and `operator>>(XML::Document&, ...)` of both classes. `Beagle::Matrix`
-   reads the same markup and writes it with `writeElement()`, through `Beagle::XML`. `Matrix::parse` now throws
-   its `std::runtime_error` with the parsed string appended instead of building an `XML::Node`, and
-   `Matrix.cpp` includes `PACC/Util/Tokenizer.hpp`, which it used to get through the XML headers. PACC Math no
-   longer includes any PACC XML header; the XML directory itself was deleted afterwards.
+Not ported, and still referencing PACC in their sources: the unbuilt modules `src/Beagle/{HPC,Master,Coev,Island}`
+with their umbrella headers, `src/DAGS`, and the examples knapsack-hpc and tsp-hpc. Coev and Island return in
+phases 7-8; HPC, Master and DAGS are deferred past 4.0. Comments in built code and tests that cite PACC
+(for example "as PACC did") are provenance notes about behaviour kept for compatibility.
 
 ## doctest 2.5.3 (`doctest/`)
 

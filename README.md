@@ -40,7 +40,7 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 
 ## Building
 
-Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler. PACC is no longer installed separately.
+Building requires [CMake](https://cmake.org) 3.16 or later and a C++17 compiler.
 
 [Eigen](https://eigen.tuxfamily.org) 5.x is required, and is part of Open BEAGLE's public interface (`Beagle::Matrix` and `Beagle::Vector` expose Eigen types), so programs that link Open BEAGLE need it too. CMake looks for a system Eigen 5 with `find_package` (for example Homebrew `eigen`) and otherwise downloads the pinned release 5.0.1 at configure time, which needs network access then; Eigen 3.x, as shipped by Ubuntu 24.04, is not accepted. The `BEAGLE_EIGEN` option chooses: `AUTO` (default), `SYSTEM` (fail if none is found) or `FETCH` (always download). A fetched Eigen is installed with Open BEAGLE, into the same prefix, so that the installed package config finds it.
 

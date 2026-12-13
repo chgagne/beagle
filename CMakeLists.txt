@@ -42,9 +42,6 @@ include(BeaglePugixml)
 include(BeagleEigen)
 include(CheckIncludeFileCXX)
 
-# Temporary internal PACC (Beagle::pacc); removed in later phases.
-add_subdirectory(third_party/pacc)
-
 # ---------------------------------------------------------------------------
 # config.hpp
 # ---------------------------------------------------------------------------
@@ -84,8 +81,7 @@ else()
 endif()
 if(_beagle_openmp)
   find_package(OpenMP REQUIRED COMPONENTS CXX)
-  # The old build's _GLIBCXX_PARALLEL step required a PACC built with the
-  # parallel STL; the internal PACC is not, so it stays off.
+  # The old build's _GLIBCXX_PARALLEL step (parallel STL) stays off.
   set(BEAGLE_HAVE_OPENMP 1)
 endif()
 
@@ -105,7 +101,7 @@ endif()
 
 # Core uses std::mutex and std::atomic, which need the thread library on some platforms.
 find_package(Threads REQUIRED)
-beagle_add_library(Core DEPENDS Beagle::pacc Threads::Threads Eigen3::Eigen EXCLUDE ${BEAGLE_CORE_EXCLUDE})
+beagle_add_library(Core DEPENDS Threads::Threads Eigen3::Eigen EXCLUDE ${BEAGLE_CORE_EXCLUDE})
 # Per configuration, so multi-config generators get it right.
 target_compile_definitions(Beagle-Core PUBLIC $<$<NOT:$<CONFIG:Debug>>:BEAGLE_NDEBUG>)
 # pugixml is an implementation detail: never in the public headers. In static
@@ -134,7 +130,7 @@ beagle_add_library(LinGP  DEPENDS Beagle::EC)
 
 # ---------------------------------------------------------------------------
 # Install and export rules. The targets themselves are installed into the
-# OpenBEAGLETargets export set by beagle_add_library() and third_party/pacc.
+# OpenBEAGLETargets export set by beagle_add_library().
 # ---------------------------------------------------------------------------
 if(BEAGLE_INSTALL)
   # OpenMP.hpp and RandomizerMulti.hpp are installed only with OpenMP (as in 2017).
@@ -165,8 +161,7 @@ if(BEAGLE_INSTALL)
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")
 
   # pugixml is a PRIVATE dependency, so only static Beagle libraries need it
-  # again at the consumer's link step: they are exported with it, as with
-  # beagle_pacc. A vendored copy is installed as a static library; a system one
+  # again at the consumer's link step: they are exported with it. A vendored copy is installed as a static library; a system one
   # is found again by the package config. Shared builds export neither.
   if(NOT BUILD_SHARED_LIBS)
     install(TARGETS beagle_pugixml_internal
@@ -183,12 +178,9 @@ if(BEAGLE_INSTALL)
   # config file can find_dependency() exactly those.
   set(BEAGLE_PACKAGE_FIND_ZLIB 0)
   get_target_property(_beagle_link_libs Beagle-Core INTERFACE_LINK_LIBRARIES)
-  get_target_property(_beagle_pacc_link_libs beagle_pacc INTERFACE_LINK_LIBRARIES)
-  foreach(_beagle_libs IN ITEMS "${_beagle_link_libs}" "${_beagle_pacc_link_libs}")
-    if("${_beagle_libs}" MATCHES "ZLIB::ZLIB")
-      set(BEAGLE_PACKAGE_FIND_ZLIB 1)
-    endif()
-  endforeach()
+  if("${_beagle_link_libs}" MATCHES "ZLIB::ZLIB")
+    set(BEAGLE_PACKAGE_FIND_ZLIB 1)
+  endif()
   set(BEAGLE_PACKAGE_FIND_PUGIXML 0)
   if(BEAGLE_PUGIXML_USED STREQUAL "SYSTEM" AND NOT BUILD_SHARED_LIBS)
     set(BEAGLE_PACKAGE_FIND_PUGIXML 1)

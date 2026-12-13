@@ -6,10 +6,13 @@ Open BEAGLE Change Log
   Requires CMake 3.16 or later and a C++17 compiler. The build installs an
   exported OpenBEAGLE package, used with find_package(OpenBEAGLE 4).
 
-- PACC 1.4.1 vendored as an internal library
-  PACC is built with Open BEAGLE and no longer installed separately. This is
-  temporary. Threading, Socket, SVG and most of Util are deleted again in
-  this release (see "Upgrading from the 2009-2017 build").
+- No PACC dependency
+  PACC 1.4.1 was vendored as an internal library during the 4.0 work and is
+  deleted again in this release: Threading, Socket, SVG, XML, Util and Math
+  are replaced by Open BEAGLE's own code, pugixml and Eigen. Nothing is
+  installed under include/PACC and there is no libbeagle_pacc (see
+  "Upgrading from the 2009-2017 build"). The unbuilt modules (HPC, Master,
+  Coev, Island, DAGS) still reference PACC and are not ported.
 
 - pugixml dependency, system or vendored
   New CMake option BEAGLE_PUGIXML = AUTO (default) | SYSTEM | VENDORED.
@@ -312,10 +315,9 @@ Open BEAGLE Change Log
     BEAGLE_NO_HPC, BEAGLE_NO_ISLAND, BEAGLE_HAVE_GNUCXX_HASHMAP and
     BEAGLE_HAVE_GNUCXX_HASHSET. Instead of CMAKE_FAST_COMPILATION, use the
     standard CMAKE_UNITY_BUILD.
-  * PACC is now bundled. Installing writes include/PACC/* and
-    libbeagle_pacc. These headers can overwrite those of a separately
-    installed PACC 1.4.1 under the same prefix, so install Open BEAGLE to
-    a separate prefix.
+  * PACC is no longer needed, bundled or installed: there is no
+    include/PACC and no libbeagle_pacc, and the exported targets have no
+    Beagle::pacc.
   * The PACC XML headers (PACC/XML.hpp and PACC/XML/*.hpp) are no longer
     installed, and PACC/PACC.hpp no longer includes them: PACC::XML is
     replaced by Beagle::XML (Beagle/Core/XML.hpp, included by Beagle/Core.hpp)
