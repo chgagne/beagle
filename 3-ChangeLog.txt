@@ -622,6 +622,14 @@ Open BEAGLE Change Log
   The continuous integration has a new job, "ubuntu gcc OpenMP" (Debug,
   STATIC mode, 4 threads, warnings as errors).
 
+- Pointer assignment refers the new object first (phase 3 follow-up)
+  Pointer::operator= (both overloads) unreferred the old object before
+  referring the new one. If the new object was owned only by the old one,
+  for example a handle assigned from a member of the object it points to,
+  the old object was destroyed and took the new one with it before it was
+  referred. The new object is now referred first. Seeded outputs do not
+  change.
+
 - Randomizer based on std::mt19937
   Beagle::Randomizer no longer derives from PACC::Randomizer. It holds a
   std::mt19937 engine and keeps MTRand's conversions (getInteger with a

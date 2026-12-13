@@ -100,9 +100,12 @@ public:
 	inline Pointer& operator=(const Object* inObjPtr) {
 		Beagle_StackTraceBeginM();
 		if(mObjectPointer==inObjPtr) return *this;
-		if(mObjectPointer!=NULL) mObjectPointer->unrefer();
+		// Refer the new object before unrefering the old one: the new object may be
+		// owned only by the old one, which unrefer would then destroy.
+		Object* lOldPointer = mObjectPointer;
 		if(inObjPtr) mObjectPointer = const_cast<Object*>(inObjPtr)->refer();
 		else mObjectPointer = NULL;
+		if(lOldPointer!=NULL) lOldPointer->unrefer();
 		return *this;
 		Beagle_StackTraceEndM();
 	}
@@ -115,10 +118,12 @@ public:
 	inline Pointer& operator=(const Pointer& inPointer) {
 		Beagle_StackTraceBeginM();
 		if(mObjectPointer==inPointer.getPointer()) return *this;
-		if(mObjectPointer) mObjectPointer->unrefer();
+		// Refer the new object before unrefering the old one (see operator=(const Object*)).
+		Object* lOldPointer = mObjectPointer;
 		if(inPointer.getPointer()!=NULL)
 			mObjectPointer = const_cast<Object*>(inPointer.getPointer())->refer();
 		else mObjectPointer = NULL;
+		if(lOldPointer!=NULL) lOldPointer->unrefer();
 		return *this;
 		Beagle_StackTraceEndM();
 	}
