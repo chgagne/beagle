@@ -643,6 +643,15 @@ Open BEAGLE Change Log
   (Beagle_Tree_RootType) and an exception is caught inside it and rethrown
   after it, as in GP::PrimitiveSet::select. Seeded outputs do not change.
 
+- PerThreadT slots are padded to a cache line (phase 3 follow-up)
+  The slots of a PerThreadT were contiguous, so the values of adjacent
+  threads could share a cache line (false sharing). Each slot is now
+  aligned and padded to 64 bytes. The public interface is unchanged
+  (local, operator[], size, resize, setAll still return T&); a PerThreadT
+  takes at least 64 bytes per thread. On symbreg (50 generations,
+  population 2000, g++ 16, STATIC mode) the run time is the same with 1 and
+  with 4 threads, within noise. Seeded outputs do not change.
+
 - Randomizer based on std::mt19937
   Beagle::Randomizer no longer derives from PACC::Randomizer. It holds a
   std::mt19937 engine and keeps MTRand's conversions (getInteger with a

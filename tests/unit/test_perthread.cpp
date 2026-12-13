@@ -8,6 +8,7 @@
 #include "Beagle/Core.hpp"
 #include "Beagle/GP.hpp"
 
+#include <cstdint>
 #include <string>
 
 TEST_CASE("PerThreadT has one slot and local() is slot 0 outside parallel regions")
@@ -43,6 +44,18 @@ TEST_CASE("resize keeps slot 0 and fills new slots")
 	REQUIRE(lValues.size() == 2);
 	CHECK(lValues[0] == 9);
 	CHECK(lValues.local() == 9);
+}
+
+TEST_CASE("Slots of different threads do not share a cache line")
+{
+	Beagle::PerThreadT<int> lValues(1);
+	lValues.resize(4);
+	for(unsigned int i=1; i<4; ++i) {
+		const std::uintptr_t lPrevious = reinterpret_cast<std::uintptr_t>(&lValues[i-1]);
+		const std::uintptr_t lCurrent = reinterpret_cast<std::uintptr_t>(&lValues[i]);
+		CHECK(lCurrent - lPrevious >= 64);
+		CHECK(lCurrent % 64 == 0);
+	}
 }
 
 TEST_CASE("TokenT construction value fills every slot on resize")
