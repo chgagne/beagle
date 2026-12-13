@@ -25,7 +25,10 @@ if(Python3_Interpreter_FOUND)
   # run to generation 5, and compare the milestone with the recorded
   # <case>-gen5.obm.gz. The milestones are gzip files, so zlib is required.
   # Re-record them with tests/tools/record-legacy.sh (the table below must match).
-  if(BEAGLE_HAVE_LIBZ)
+  # Only without OpenMP: the milestones hold a single Randomizer, which an OpenMP
+  # build (RandomizerMulti, one generator per thread, the others seeded at random)
+  # does not read, and continuations under OpenMP are not reproducible.
+  if(BEAGLE_HAVE_LIBZ AND BEAGLE_OMP_MODE STREQUAL "NONE")
     # <case>:<example>
     set(_legacy_cases
       onemax:onemax
@@ -63,7 +66,7 @@ if(Python3_Interpreter_FOUND)
       set_tests_properties(milestone_gzip PROPERTIES TIMEOUT 120 LABELS legacy)
     endif()
   else()
-    message(STATUS "zlib not found: the legacy milestone tests are not registered")
+    message(STATUS "zlib not found or OpenMP on: the legacy milestone tests are not registered")
   endif()
 else()
   message(STATUS "Python 3 not found: the XML tree comparison and legacy milestone tests are not registered")
