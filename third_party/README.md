@@ -54,8 +54,12 @@ Not vendored: downloaded at configure time, and only when needed.
   (`URL_HASH` in `cmake/BeagleEigen.cmake`; update the version, URL and hash together).
 - Used when no system Eigen 5.x is found (`BEAGLE_EIGEN=AUTO`) or with `-DBEAGLE_EIGEN=FETCH`. This is the
   only network access of a configure, and only in that fallback. Eigen 3.x (Ubuntu 24.04) is not accepted.
-- Added with `FetchContent_MakeAvailable` as a subproject, with its tests, docs, BLAS/LAPACK, demos and pkg-config
-  file off. Eigen's own install rules put its headers and CMake package in the same prefix as Open BEAGLE's, so
-  an installed Open BEAGLE finds it with `find_dependency(Eigen3 5)`.
-- Its `CMakeLists.txt` sets policy CMP0146 to OLD, which CMake 3.27 and later report as a deprecation warning at
-  configure time (for project developers; harmless).
+- With `BEAGLE_INSTALL=ON` (the default for a top-level build): added with `FetchContent_MakeAvailable` as a
+  subproject, with its tests, docs, BLAS/LAPACK, demos and pkg-config file off. Eigen's own install rules put its
+  headers and CMake package in the same prefix as Open BEAGLE's, so an installed Open BEAGLE finds it with
+  `find_dependency(Eigen3 5)`.
+- With `BEAGLE_INSTALL=OFF` (the default when Open BEAGLE is a subproject): only downloaded and unpacked; Eigen's
+  `CMakeLists.txt` does not run, so nothing of Eigen is added to the enclosing project's install.
+  `Eigen3::Eigen` is then an imported interface target on the unpacked headers.
+- In the `BEAGLE_INSTALL=ON` case, its `CMakeLists.txt` sets policy CMP0146 to OLD, which CMake 3.27 and later
+  report as a deprecation warning at configure time (for project developers; harmless).

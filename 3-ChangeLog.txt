@@ -331,7 +331,10 @@ Open BEAGLE Change Log
     Eigen (FETCH, or the AUTO fallback) has its headers installed into
     Beagle's own prefix (include/eigen3 and share/eigen3/cmake), so that the
     installed package finds it with find_dependency(Eigen3); a system Eigen
-    is not installed again.
+    is not installed again. With BEAGLE_INSTALL=OFF (the default when Open
+    BEAGLE is added with add_subdirectory()), a downloaded Eigen is only
+    unpacked and used from the build tree: it is not added to the install of
+    the enclosing project.
   * The PACC XML headers (PACC/XML.hpp and PACC/XML/*.hpp) are no longer
     installed, and PACC/PACC.hpp no longer includes them: PACC::XML is
     replaced by Beagle::XML (Beagle/Core/XML.hpp, included by Beagle/Core.hpp)

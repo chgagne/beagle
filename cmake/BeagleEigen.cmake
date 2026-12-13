@@ -15,13 +15,16 @@
 # SHA-256 (also recorded in third_party/README.md); to update it, change the
 # version, the URL and the hash together.
 #
-# A fetched Eigen is added as a subproject, so its own install rules run with
-# Beagle's: its headers (include/eigen3) and package files
-# (share/eigen3/cmake) land in the same prefix as Beagle's, and the
-# find_dependency(Eigen3 5) of the installed OpenBEAGLEConfig.cmake finds
+# With BEAGLE_INSTALL ON, a fetched Eigen is added as a subproject, so its
+# own install rules run with Beagle's: its headers (include/eigen3) and
+# package files (share/eigen3/cmake) land in the same prefix as Beagle's, and
+# the find_dependency(Eigen3 5) of the installed OpenBEAGLEConfig.cmake finds
 # them there. Eigen's tests, documentation, BLAS/LAPACK, demos and pkg-config
 # file are switched off; only its CMake package (needed by that
-# find_dependency) is on.
+# find_dependency) is on. With BEAGLE_INSTALL OFF (the default when Beagle is
+# a subproject), Eigen's CMakeLists does not run, since its install rules
+# would put Eigen into the enclosing project's install: the archive is only
+# unpacked, and Eigen3::Eigen is an imported target on its headers.
 #
 # Sets BEAGLE_EIGEN_USED to SYSTEM, FETCHED or PARENT (a parent project
 # already provided Eigen3::Eigen).
@@ -68,46 +71,90 @@ else()
       # Do not depend on the archive's modification times (CMP0135).
       list(APPEND _beagle_eigen_extra DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
     endif()
-    FetchContent_Declare(beagle_eigen
-      URL "${BEAGLE_EIGEN_FETCH_URL}"
-      URL_HASH "SHA256=${BEAGLE_EIGEN_FETCH_SHA256}"
-      ${_beagle_eigen_extra})
-    # Eigen defaults most of these off in a subproject; set explicitly so
-    # that an unusual enclosing configuration cannot turn them on.
-    set(EIGEN_BUILD_TESTING OFF CACHE BOOL "" FORCE)
-    set(EIGEN_BUILD_BLAS OFF CACHE BOOL "" FORCE)
-    set(EIGEN_BUILD_LAPACK OFF CACHE BOOL "" FORCE)
-    set(EIGEN_BUILD_DOC OFF CACHE BOOL "" FORCE)
-    set(EIGEN_BUILD_DEMOS OFF CACHE BOOL "" FORCE)
-    set(EIGEN_BUILD_PKGCONFIG OFF CACHE BOOL "" FORCE)
-    # Off in a subproject by default; on, because the installed Beagle package
-    # finds Eigen through Eigen3Config.cmake.
-    set(EIGEN_BUILD_CMAKE_PACKAGE ON CACHE BOOL "" FORCE)
-    # Eigen's CMakeLists turns CMAKE_EXPORT_PACKAGE_REGISTRY on unless it is
-    # defined, which would write the build directory into the user's CMake
-    # package registry (~/.cmake/packages/Eigen3). Define it OFF for the call.
-    set(_beagle_eigen_registry_defined OFF)
-    if(DEFINED CMAKE_EXPORT_PACKAGE_REGISTRY)
-      set(_beagle_eigen_registry_defined ON)
-      set(_beagle_eigen_registry "${CMAKE_EXPORT_PACKAGE_REGISTRY}")
-    endif()
-    set(CMAKE_EXPORT_PACKAGE_REGISTRY OFF)
-    FetchContent_MakeAvailable(beagle_eigen)
-    if(_beagle_eigen_registry_defined)
-      set(CMAKE_EXPORT_PACKAGE_REGISTRY "${_beagle_eigen_registry}")
+    if(BEAGLE_INSTALL)
+      # Add Eigen as a subproject, so that its own install rules run.
+      FetchContent_Declare(beagle_eigen
+        URL "${BEAGLE_EIGEN_FETCH_URL}"
+        URL_HASH "SHA256=${BEAGLE_EIGEN_FETCH_SHA256}"
+        ${_beagle_eigen_extra})
+      # Eigen defaults most of these off in a subproject; set explicitly so
+      # that an unusual enclosing configuration cannot turn them on. Normal
+      # variables, not cache entries, so that nothing is forced into an
+      # enclosing project's cache: Eigen sets policy CMP0077 to NEW, so its
+      # option() calls keep them.
+      set(_beagle_eigen_options
+        EIGEN_BUILD_TESTING EIGEN_BUILD_BLAS EIGEN_BUILD_LAPACK EIGEN_BUILD_DOC
+        EIGEN_BUILD_DEMOS EIGEN_BUILD_PKGCONFIG EIGEN_BUILD_CMAKE_PACKAGE)
+      foreach(_beagle_eigen_option IN LISTS _beagle_eigen_options)
+        set(${_beagle_eigen_option} OFF)
+      endforeach()
+      # Off in a subproject by default; on, because the installed Beagle
+      # package finds Eigen through Eigen3Config.cmake.
+      set(EIGEN_BUILD_CMAKE_PACKAGE ON)
+      # Eigen's CMakeLists turns CMAKE_EXPORT_PACKAGE_REGISTRY on unless it is
+      # defined, which would write the build directory into the user's CMake
+      # package registry (~/.cmake/packages/Eigen3). Define it OFF for the call.
+      set(_beagle_eigen_registry_defined OFF)
+      if(DEFINED CMAKE_EXPORT_PACKAGE_REGISTRY)
+        set(_beagle_eigen_registry_defined ON)
+        set(_beagle_eigen_registry "${CMAKE_EXPORT_PACKAGE_REGISTRY}")
+      endif()
+      set(CMAKE_EXPORT_PACKAGE_REGISTRY OFF)
+      FetchContent_MakeAvailable(beagle_eigen)
+      if(_beagle_eigen_registry_defined)
+        set(CMAKE_EXPORT_PACKAGE_REGISTRY "${_beagle_eigen_registry}")
+      else()
+        unset(CMAKE_EXPORT_PACKAGE_REGISTRY)
+      endif()
+      foreach(_beagle_eigen_option IN LISTS _beagle_eigen_options)
+        unset(${_beagle_eigen_option})
+      endforeach()
+      if(NOT TARGET Eigen3::Eigen)
+        message(FATAL_ERROR "The fetched Eigen ${BEAGLE_EIGEN_FETCH_VERSION} does not define Eigen3::Eigen")
+      endif()
+      # Mark the build-tree include directory SYSTEM, so that Eigen's own
+      # warnings do not reach -Werror builds (FetchContent's SYSTEM option is
+      # CMake 3.25). Only for the build tree: the installed package is
+      # imported and gets SYSTEM from the importing side.
+      get_target_property(_beagle_eigen_aliased Eigen3::Eigen ALIASED_TARGET)
+      set_property(TARGET ${_beagle_eigen_aliased} APPEND PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES
+        "$<BUILD_INTERFACE:${beagle_eigen_SOURCE_DIR}>")
     else()
-      unset(CMAKE_EXPORT_PACKAGE_REGISTRY)
+      # Nothing is installed (Beagle is a subproject with BEAGLE_INSTALL OFF):
+      # download Eigen without running its CMakeLists, whose install rules are
+      # unconditional and would put Eigen into the enclosing project's
+      # install. Eigen is header-only, so an imported interface target is all
+      # Beagle needs; imported include directories are SYSTEM. GLOBAL, so that
+      # the enclosing project resolves Eigen3::Eigen when it links Beagle.
+      if(CMAKE_VERSION VERSION_LESS 3.18)
+        # FetchContent_MakeAvailable honours SOURCE_SUBDIR from CMake 3.18.
+        FetchContent_Declare(beagle_eigen
+          URL "${BEAGLE_EIGEN_FETCH_URL}"
+          URL_HASH "SHA256=${BEAGLE_EIGEN_FETCH_SHA256}")
+        FetchContent_GetProperties(beagle_eigen)
+        if(NOT beagle_eigen_POPULATED)
+          FetchContent_Populate(beagle_eigen)
+        endif()
+      else()
+        # A SOURCE_SUBDIR without a CMakeLists.txt makes
+        # FetchContent_MakeAvailable populate only, with no add_subdirectory
+        # (documented from CMake 3.18; FetchContent_Populate(<name>) is
+        # deprecated from CMake 3.30, policy CMP0169).
+        FetchContent_Declare(beagle_eigen
+          URL "${BEAGLE_EIGEN_FETCH_URL}"
+          URL_HASH "SHA256=${BEAGLE_EIGEN_FETCH_SHA256}"
+          SOURCE_SUBDIR "beagle-no-cmakelists"
+          ${_beagle_eigen_extra})
+        FetchContent_MakeAvailable(beagle_eigen)
+      endif()
+      if(NOT EXISTS "${beagle_eigen_SOURCE_DIR}/Eigen/Core")
+        message(FATAL_ERROR "The fetched Eigen ${BEAGLE_EIGEN_FETCH_VERSION} has no Eigen/Core in ${beagle_eigen_SOURCE_DIR}")
+      endif()
+      add_library(Eigen3::Eigen INTERFACE IMPORTED GLOBAL)
+      set_target_properties(Eigen3::Eigen PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${beagle_eigen_SOURCE_DIR}"
+        INTERFACE_COMPILE_FEATURES cxx_std_14)
     endif()
-    if(NOT TARGET Eigen3::Eigen)
-      message(FATAL_ERROR "The fetched Eigen ${BEAGLE_EIGEN_FETCH_VERSION} does not define Eigen3::Eigen")
-    endif()
-    # Mark the build-tree include directory SYSTEM, so that Eigen's own
-    # warnings do not reach -Werror builds (FetchContent's SYSTEM option is
-    # CMake 3.25). Only for the build tree: the installed package is imported
-    # and gets SYSTEM from the importing side.
-    get_target_property(_beagle_eigen_aliased Eigen3::Eigen ALIASED_TARGET)
-    set_property(TARGET ${_beagle_eigen_aliased} APPEND PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES
-      "$<BUILD_INTERFACE:${beagle_eigen_SOURCE_DIR}>")
     message(STATUS "Eigen: fetched ${BEAGLE_EIGEN_FETCH_VERSION} (${beagle_eigen_SOURCE_DIR})")
   endif()
 endif()
