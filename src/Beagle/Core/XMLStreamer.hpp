@@ -76,10 +76,15 @@ namespace XML
  *  stream as they close, and an interrupted output holds complete elements.
  *  The stream is flushed after each closeTag().
  *
+ *  Output appears only when an element closes (closeTag() or closeAll()).
+ *  PACC wrote each opening tag as soon as it was opened; this Streamer does not.
+ *  Destroying a Streamer that still has open elements discards the output not
+ *  yet printed: call closeAll() before it goes out of scope.
+ *
  *  An element opened with \c inIndent false (and every element inside it) is
  *  written on one line, when it closes. An indentation width of 0 writes
  *  everything on one line. Element names that are not valid XML names are
- *  escaped with encodeName().
+ *  escaped as _xHHHH_ sequences (reversed by decodeName()).
  */
 class Streamer
 {

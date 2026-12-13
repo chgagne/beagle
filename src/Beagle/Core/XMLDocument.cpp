@@ -32,6 +32,7 @@
  */
 
 #include "Beagle/Core/XMLDocument.hpp"
+#include "Beagle/Core/XMLNames.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -67,8 +68,10 @@ bool isWideEncoding(const std::string& inText)
 // the encoding PACC declared.
 bool isDeclaredLatin1(const std::string& inText)
 {
-	std::string::size_type lStart = 0;
 	if(inText.compare(0, 3, "\xEF\xBB\xBF") == 0) return false; // UTF-8 byte order mark
+	// pugixml accepts the declaration after leading white space.
+	std::string::size_type lStart = inText.find_first_not_of(" \t\r\n");
+	if(lStart == std::string::npos) return false;
 	if(inText.compare(lStart, 5, "<?xml") != 0) return false;
 	const std::string::size_type lEnd = inText.find("?>", lStart);
 	if(lEnd == std::string::npos) return false;
@@ -223,7 +226,7 @@ void Document::parse(std::istream& inStream, const std::string& inName)
 		// 8-bit text: convert latin1 to UTF-8 here (so that error offsets count
 		// in this buffer), then escape the element names that are not XML names.
 		if(isDeclaredLatin1(lText)) lText = latin1ToUTF8(lText);
-		lText = encodeInvalidTagNames(lText);
+		lText = detail::encodeInvalidTagNames(lText);
 		lEncoding = pugi::encoding_utf8;
 	}
 

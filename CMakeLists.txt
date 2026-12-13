@@ -145,7 +145,7 @@ if(BEAGLE_INSTALL)
   # built in 4.0 Phase 1 (Coev and Island return in later phases), so neither
   # their directories nor their umbrella headers are installed.
   # config.hpp.in is not matched by "*.hpp". CommandLineTokenizer.hpp is
-  # internal (Beagle::detail).
+  # internal (Beagle::detail); so is XMLNames.hpp (Beagle::XML::detail).
   install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILES_MATCHING PATTERN "*.hpp"
@@ -158,6 +158,7 @@ if(BEAGLE_INSTALL)
     PATTERN "Island.hpp" EXCLUDE
     PATTERN "Master.hpp" EXCLUDE
     PATTERN "CommandLineTokenizer.hpp" EXCLUDE
+    PATTERN "XMLNames.hpp" EXCLUDE
     ${BEAGLE_INSTALL_EXCLUDE_OMP})
   install(FILES "${PROJECT_BINARY_DIR}/include/Beagle/config.hpp"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")

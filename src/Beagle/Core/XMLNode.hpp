@@ -147,40 +147,15 @@ private:
 };
 
 /*!
- *  \brief Return true if \c inName is a valid XML element name.
+ *  \brief Reverse the escaping of element names: replace each _xHHHH_ sequence by the character (in UTF-8).
  *
- *  ASCII letters, '_' and ':' may start a name; digits, '-' and '.' may also
- *  follow. Bytes of 0x80 and above (UTF-8 sequences) are accepted anywhere, as
- *  pugixml does.
+ *  Beagle::XML writes element names that are not valid XML names escaped ("0"
+ *  as "_x0030_"), and Document::parse() decodes them in the data nodes it
+ *  builds. Code that reads element names from XML text or from the output of
+ *  another tool (such as GP::PrimitiveUsageStatsOp) applies decodeName() to get
+ *  the original name back.
  */
-bool isValidName(const std::string& inName);
-
-/*!
- *  \brief Escape element name \c inName so that it is a valid XML name.
- *
- *  Each character that is invalid at its position becomes _xHHHH_ (its code,
- *  four upper-case hexadecimal digits), as in .NET's XmlConvert.EncodeName: "0"
- *  becomes "_x0030_", "-2.5" becomes "_x002D_2.5". A literal '_' followed by
- *  'x' and four hexadecimal digits is escaped ("_x005F_"), so that decodeName()
- *  is exact.
- *  Every other valid name is returned unchanged.
- */
-std::string encodeName(const std::string& inName);
-
-//! Reverse encodeName(): replace each _xHHHH_ sequence by the character (in UTF-8).
 std::string decodeName(const std::string& inName);
-
-/*!
- *  \brief Escape, in XML text \c inText, the element names that are not valid XML names.
- *
- *  Open BEAGLE before 4.0 wrote GP primitive names as element names, for
- *  example <0/>, which XML parsers reject. This rewrites the name after each
- *  '<' or '</' (up to white space, '/' or '>', as PACC read it) with
- *  encodeName() when it is not a valid name, outside comments, CDATA sections,
- *  processing instructions and document type declarations. Document::parse
- *  applies it before parsing.
- */
-std::string encodeInvalidTagNames(const std::string& inText);
 
 } // namespace XML
 } // namespace Beagle

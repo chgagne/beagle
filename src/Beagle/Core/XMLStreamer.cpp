@@ -42,6 +42,7 @@
 
 #include "Beagle/Core/XMLStreamer.hpp"
 #include "Beagle/Core/XMLNode.hpp"
+#include "Beagle/Core/XMLNames.hpp"
 
 #include <cctype>
 #include <stdexcept>
@@ -168,7 +169,7 @@ struct Streamer::Impl {
 		if(inMarkup) {
 			// Unconverted content (PACC wrote it as is): insert it as markup when
 			// it is a well-formed fragment, else as text.
-			const std::string lText = encodeInvalidTagNames(inContent);
+			const std::string lText = detail::encodeInvalidTagNames(inContent);
 			pugi::xml_document lFragment;
 			if(lFragment.load_buffer(lText.data(), lText.size(), kFragmentOptions, pugi::encoding_utf8)) {
 				for(pugi::xml_node lNode = lFragment.first_child(); lNode; lNode = lNode.next_sibling()) {
@@ -334,14 +335,14 @@ void Streamer::insertStringContent(const std::string& inContent, bool inConvert)
 
 
 /*!
- *  \brief Open element \c inName (escaped with encodeName() if it is not a valid XML name).
+ *  \brief Open element \c inName (escaped as _xHHHH_ sequences if it is not a valid XML name).
  *  \throw std::logic_error If the name is empty.
  */
 void Streamer::openTag(const std::string& inName, bool inIndent)
 {
 	if(inName.empty()) throw std::logic_error("Streamer::openTag() empty tag name!");
 	OpenElement lElement;
-	lElement.mName = encodeName(inName);
+	lElement.mName = detail::encodeName(inName);
 	pugi::xml_node lParent = mImpl->mDocument;
 	if(!mImpl->mOpen.empty()) {
 		lParent = mImpl->mOpen.back().mNode;

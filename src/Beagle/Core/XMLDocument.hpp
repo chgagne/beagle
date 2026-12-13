@@ -59,8 +59,7 @@ namespace XML
  *  PACC wrote them; converted to UTF-8), and UTF-16/32 with a byte order mark.
  *  Element names written by earlier versions that are not valid XML names
  *  (<0/>) are escaped before parsing and decoded in the tree (see
- *  encodeInvalidTagNames() and decodeName()), so getValue() returns "0" as
- *  before. Errors throw std::runtime_error with the stream name and the line.
+ *  decodeName()), so getValue() returns "0" as before. Errors throw std::runtime_error with the stream name and the line.
  */
 class Document
 {

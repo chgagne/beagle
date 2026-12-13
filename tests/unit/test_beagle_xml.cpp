@@ -11,6 +11,7 @@
 
 #include "Beagle/config.hpp"
 #include "Beagle/Core/XML.hpp"
+#include "Beagle/Core/XMLNames.hpp"
 
 #include "pugixml.hpp"
 
@@ -544,29 +545,29 @@ TEST_CASE("Beagle::XML::Document reads an ISO-8859-1 file written by devel's PAC
 
 TEST_CASE("Element names that are not XML names are escaped reversibly (decision X5)")
 {
-	CHECK(Beagle::XML::encodeName("Add") == "Add");
-	CHECK(Beagle::XML::encodeName("IN49") == "IN49");
-	CHECK(Beagle::XML::encodeName("a.b-c_d:e") == "a.b-c_d:e");
-	CHECK(Beagle::XML::encodeName("0") == "_x0030_");
-	CHECK(Beagle::XML::encodeName("1") == "_x0031_");
-	CHECK(Beagle::XML::encodeName("-2.5") == "_x002D_2.5");
-	CHECK(Beagle::XML::encodeName(".5") == "_x002E_5");
-	CHECK(Beagle::XML::encodeName("a b") == "a_x0020_b");
-	CHECK(Beagle::XML::encodeName("a+b") == "a_x002B_b");
-	CHECK(Beagle::XML::encodeName("_x0030_") == "_x005F_x0030_");
-	CHECK(Beagle::XML::encodeName("_x00") == "_x00");
+	CHECK(Beagle::XML::detail::encodeName("Add") == "Add");
+	CHECK(Beagle::XML::detail::encodeName("IN49") == "IN49");
+	CHECK(Beagle::XML::detail::encodeName("a.b-c_d:e") == "a.b-c_d:e");
+	CHECK(Beagle::XML::detail::encodeName("0") == "_x0030_");
+	CHECK(Beagle::XML::detail::encodeName("1") == "_x0031_");
+	CHECK(Beagle::XML::detail::encodeName("-2.5") == "_x002D_2.5");
+	CHECK(Beagle::XML::detail::encodeName(".5") == "_x002E_5");
+	CHECK(Beagle::XML::detail::encodeName("a b") == "a_x0020_b");
+	CHECK(Beagle::XML::detail::encodeName("a+b") == "a_x002B_b");
+	CHECK(Beagle::XML::detail::encodeName("_x0030_") == "_x005F_x0030_");
+	CHECK(Beagle::XML::detail::encodeName("_x00") == "_x00");
 	const char* const lNames[] = {"0", "1", "-2.5", ".5", "a b", "_x0030_", "a+b", "_x005F_", "Add", "x_x002Gy"};
 	for(const char* lName : lNames) {
 		CAPTURE(lName);
-		CHECK(Beagle::XML::decodeName(Beagle::XML::encodeName(lName)) == lName);
+		CHECK(Beagle::XML::decodeName(Beagle::XML::detail::encodeName(lName)) == lName);
 	}
 	CHECK(Beagle::XML::decodeName("_x00E9_") == "\xC3\xA9");
 	// A literal _xHHHH followed by an escaped character must not form a sequence.
-	CHECK(Beagle::XML::encodeName("_x0030 ") == "_x005F_x0030_x0020_");
+	CHECK(Beagle::XML::detail::encodeName("_x0030 ") == "_x005F_x0030_x0020_");
 	const char* const lTricky[] = {"_x0030 ", "_x0041+b", "_x0030", "a_x0041_", "_x0030_x0031_", "0_x0030 1"};
 	for(const char* lName : lTricky) {
 		CAPTURE(lName);
-		CHECK(Beagle::XML::decodeName(Beagle::XML::encodeName(lName)) == lName);
+		CHECK(Beagle::XML::decodeName(Beagle::XML::detail::encodeName(lName)) == lName);
 	}
 
 	// Written by the Streamer: well-formed, and read back as the same names.
@@ -620,6 +621,40 @@ TEST_CASE("Files from earlier versions with names such as <0/> read as PACC read
 	CHECK(childNames(lRoot) == std::vector<std::string>({"NOT", "1", "-2.5", ".5", "<0/>", "pi <0/>", "OR"}));
 	CHECK(lRoot->getFirstChild()->getFirstChild()->getValue() == "0");
 	checkParse("legacy-names.txt", lText);
+}
+
+TEST_CASE("A '<' inside a quoted attribute value is not a tag (name escaping leaves values alone)")
+{
+	const char* const lInputs[] = {"<E v=\"a <-1 b\"/>", "<E v=\"x<5\"/>", "<E v='<0 and <1'/>",
+	                               "<E v=\"a'<2\" w='b\"<3'/>"};
+	const char* const lValues[] = {"a <-1 b", "x<5", "<0 and <1", "a'<2"};
+	for(unsigned int i = 0; i < 4; ++i) {
+		CAPTURE(lInputs[i]);
+		// Plain pugixml accepts the text; Beagle::XML must read the same value.
+		pugi::xml_document lPugi;
+		REQUIRE(lPugi.load_string(lInputs[i]));
+		CHECK(std::string(lPugi.first_child().attribute("v").value()) == lValues[i]);
+		Beagle::XML::Document lDocument;
+		Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lInputs[i]);
+		REQUIRE(lRoot);
+		CHECK(lRoot->getAttribute("v") == lValues[i]);
+	}
+	// Both quote styles, and a name that does need escaping, in the same tag.
+	Beagle::XML::Document lDocument;
+	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, "<E v=\"a'<2\" w='b\"<3'><1 u=\"<0\"/></E>");
+	REQUIRE(lRoot);
+	CHECK(lRoot->getAttribute("w") == "b\"<3");
+	CHECK(childNames(lRoot) == std::vector<std::string>({"1"}));
+	CHECK(lRoot->getFirstChild()->getAttribute("u") == "<0");
+}
+
+TEST_CASE("An ISO-8859-1 declaration after leading white space is honoured")
+{
+	const std::string lText = "\n \t<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><a v=\"\xE9\"/>";
+	Beagle::XML::Document lDocument;
+	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lText);
+	REQUIRE(lRoot);
+	CHECK(lRoot->getAttribute("v") == "\xC3\xA9");
 }
 
 #ifdef BEAGLE_HAVE_LIBZ

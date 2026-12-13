@@ -32,6 +32,7 @@
  */
 
 #include "Beagle/Core/XMLNode.hpp"
+#include "Beagle/Core/XMLNames.hpp"
 
 #include <cstdio>
 
@@ -223,7 +224,7 @@ bool startsWith(const std::string& inText, std::string::size_type inPos, const c
 } // namespace
 
 
-bool Beagle::XML::isValidName(const std::string& inName)
+bool Beagle::XML::detail::isValidName(const std::string& inName)
 {
 	if(inName.empty() || !isNameStartChar(inName[0])) return false;
 	for(std::string::size_type i = 1; i < inName.size(); ++i) {
@@ -233,7 +234,7 @@ bool Beagle::XML::isValidName(const std::string& inName)
 }
 
 
-std::string Beagle::XML::encodeName(const std::string& inName)
+std::string Beagle::XML::detail::encodeName(const std::string& inName)
 {
 	if(isValidName(inName) && (inName.find("_x") == std::string::npos)) return inName;
 	std::string lResult;
@@ -270,7 +271,7 @@ std::string Beagle::XML::decodeName(const std::string& inName)
 }
 
 
-std::string Beagle::XML::encodeInvalidTagNames(const std::string& inText)
+std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText)
 {
 	std::string lResult;
 	std::string::size_type lPos = 0;
@@ -313,7 +314,25 @@ std::string Beagle::XML::encodeInvalidTagNames(const std::string& inText)
 		const std::string lName = inText.substr(lNameBegin, lNameEnd - lNameBegin);
 		if(!lName.empty() && !isValidName(lName)) lResult += encodeName(lName);
 		else lResult += lName;
-		lPos = lNameEnd;
+		// Copy the rest of the tag unchanged, up to its closing '>': a '<' inside a
+		// quoted attribute value is not the start of another tag.
+		std::string::size_type lTagEnd = lNameEnd;
+		while(lTagEnd < inText.size()) {
+			const char lChar = inText[lTagEnd];
+			if((lChar == '"') || (lChar == '\'')) {
+				const std::string::size_type lQuote = inText.find(lChar, lTagEnd + 1);
+				if(lQuote == std::string::npos) {
+					lTagEnd = inText.size();
+					break;
+				}
+				lTagEnd = lQuote + 1;
+			} else if(lChar == '>') {
+				++lTagEnd;
+				break;
+			} else ++lTagEnd;
+		}
+		lResult.append(inText, lNameEnd, lTagEnd - lNameEnd);
+		lPos = lTagEnd;
 	}
 	if(lPos < inText.size()) lResult.append(inText, lPos, std::string::npos);
 	return lResult;

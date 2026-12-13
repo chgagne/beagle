@@ -47,9 +47,10 @@ add_test(NAME unit COMMAND beagle_unit_tests)
 set_tests_properties(unit PROPERTIES LABELS unit)
 
 # Malformed -OB arguments make the program exit(-1) while parsing, before any
-# file is written, so they are checked on an example binary. Each case must print
-# its own message: PASS_REGULAR_EXPRESSION decides the result and ignores the exit
-# code, so a crash or a different error does not pass. The regular expressions
+# file is written, so they are checked on an example binary. Each case must exit
+# with a nonzero status (not a crash) and print its own message:
+# PASS_REGULAR_EXPRESSION alone would ignore the exit code, so the cases run
+# through check_exit_message.cmake, which checks both. The regular expressions
 # are the literal arguments (no regex metacharacter other than the dots, which
 # match themselves).
 if(TARGET onemax)
@@ -70,9 +71,11 @@ if(TARGET onemax)
   foreach(cmdline_index RANGE ${cmdline_last})
     list(GET cmdline_malformed_args ${cmdline_index} cmdline_arg)
     list(GET cmdline_malformed_messages ${cmdline_index} cmdline_message)
-    add_test(NAME cmdline_malformed_${cmdline_index} COMMAND onemax "-OB${cmdline_arg}")
-    set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES
-      PASS_REGULAR_EXPRESSION "${cmdline_message}" LABELS unit TIMEOUT 60)
+    add_test(NAME cmdline_malformed_${cmdline_index}
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>" "-DARGUMENT=-OB${cmdline_arg}"
+        "-DREGEX=${cmdline_message}"
+        -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+    set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES LABELS unit TIMEOUT 60)
   endforeach()
 
   # A configuration file that is not well-formed XML (truncated, or a root tag
@@ -82,11 +85,15 @@ if(TARGET onemax)
   # sections are simply not found, as before.)
   set(conf_malformed_dir "${PROJECT_SOURCE_DIR}/tests/data/malformed-conf")
   add_test(NAME conf_malformed_truncated
-    COMMAND onemax "-OBconf=${conf_malformed_dir}/truncated.conf")
-  set_tests_properties(conf_malformed_truncated PROPERTIES
-    PASS_REGULAR_EXPRESSION "truncated\\.conf[^\n]*line 12" LABELS unit TIMEOUT 60)
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>"
+      "-DARGUMENT=-OBconf=${conf_malformed_dir}/truncated.conf"
+      "-DREGEX=truncated\\.conf\", at line 12:"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(conf_malformed_truncated PROPERTIES LABELS unit TIMEOUT 60)
   add_test(NAME conf_malformed_mismatched_root
-    COMMAND onemax "-OBconf=${conf_malformed_dir}/mismatched-root.conf")
-  set_tests_properties(conf_malformed_mismatched_root PROPERTIES
-    PASS_REGULAR_EXPRESSION "mismatched-root\\.conf[^\n]*line 4" LABELS unit TIMEOUT 60)
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>"
+      "-DARGUMENT=-OBconf=${conf_malformed_dir}/mismatched-root.conf"
+      "-DREGEX=mismatched-root\\.conf\", at line 4:"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(conf_malformed_mismatched_root PROPERTIES LABELS unit TIMEOUT 60)
 endif()
