@@ -1,12 +1,14 @@
-// Characterization tests for Beagle::Matrix (PACC::Matrix underneath): products
-// and transposes against hand-computed values, and the symmetric eigen
-// decomposition checked by its mathematical properties only (eigenvalues, and
-// A v = lambda v per column), so that a different solver with other vector signs
-// or column order still passes.
+// Characterization tests for Beagle::Matrix (an Eigen::MatrixXd underneath since
+// 4.0; PACC::Matrix before): products and transposes against hand-computed
+// values, and the symmetric eigen decomposition checked by its mathematical
+// properties only (eigenvalues, and A v = lambda v per column), so that a
+// different solver with other vector signs or column order still passes.
 
 #include "doctest.h"
 
 #include "Beagle/Core.hpp"
+
+#include <Eigen/Eigenvalues>
 
 #include <algorithm>
 #include <sstream>
@@ -20,7 +22,7 @@ Beagle::Matrix makeMatrix(const double (&inValues)[9])
 {
 	Beagle::Matrix lMatrix(3, 3);
 	for(unsigned int i=0; i<3; ++i) {
-		for(unsigned int j=0; j<3; ++j) lMatrix(i, j) = inValues[3*i+j];
+		for(unsigned int j=0; j<3; ++j) lMatrix.eigen()(i, j) = inValues[3*i+j];
 	}
 	return lMatrix;
 }
@@ -41,9 +43,9 @@ TEST_CASE("Beagle::Matrix 3x3 multiply and transpose match hand-computed values"
 	const double lAB[9] = {4, 9, 13,
 	                       13, 21, 28,
 	                       22, 34, 47};
-	const PACC::Matrix lProduct = lMatA * lMatB;
-	REQUIRE(lProduct.getRows() == 3);
-	REQUIRE(lProduct.getCols() == 3);
+	const Eigen::MatrixXd lProduct = lMatA.eigen() * lMatB.eigen();
+	REQUIRE(lProduct.rows() == 3);
+	REQUIRE(lProduct.cols() == 3);
 	for(unsigned int i=0; i<3; ++i) {
 		for(unsigned int j=0; j<3; ++j) {
 			CAPTURE(i);
@@ -55,9 +57,9 @@ TEST_CASE("Beagle::Matrix 3x3 multiply and transpose match hand-computed values"
 	const double lAt[9] = {1, 4, 7,
 	                       2, 5, 8,
 	                       3, 6, 10};
-	const PACC::Matrix lTranspose = lMatA.transpose();
-	REQUIRE(lTranspose.getRows() == 3);
-	REQUIRE(lTranspose.getCols() == 3);
+	const Eigen::MatrixXd lTranspose = lMatA.eigen().transpose();
+	REQUIRE(lTranspose.rows() == 3);
+	REQUIRE(lTranspose.cols() == 3);
 	for(unsigned int i=0; i<3; ++i) {
 		for(unsigned int j=0; j<3; ++j) {
 			CAPTURE(i);
@@ -74,12 +76,13 @@ TEST_CASE("Eigen decomposition of [[4,1,0],[1,3,1],[0,1,2]]: eigenvalues match t
 	                      0, 1, 2};
 	const Beagle::Matrix lMatA = makeMatrix(lA);
 
-	PACC::Vector lValues;
-	PACC::Matrix lVectors;
-	lMatA.computeEigens(lValues, lVectors);
+	const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> lSolver(lMatA.eigen());
+	REQUIRE(lSolver.info() == Eigen::Success);
+	const Eigen::VectorXd lValues = lSolver.eigenvalues();
+	const Eigen::MatrixXd lVectors = lSolver.eigenvectors();
 	REQUIRE(lValues.size() == 3);
-	REQUIRE(lVectors.getRows() == 3);
-	REQUIRE(lVectors.getCols() == 3);
+	REQUIRE(lVectors.rows() == 3);
+	REQUIRE(lVectors.cols() == 3);
 
 	// Exact eigenvalues: 3 - sqrt(3), 3, 3 + sqrt(3). Compared in sorted order.
 	std::vector<double> lSorted;
@@ -99,7 +102,7 @@ TEST_CASE("Eigen decomposition of [[4,1,0],[1,3,1],[0,1,2]]: eigenvalues match t
 		CHECK(std::fabs(lNorm2 - 1.0) < 1e-12);
 		for(unsigned int i=0; i<3; ++i) {
 			double lAv = 0.0;
-			for(unsigned int j=0; j<3; ++j) lAv += lMatA(i, j) * lVectors(j, k);
+			for(unsigned int j=0; j<3; ++j) lAv += lMatA.eigen()(i, j) * lVectors(j, k);
 			CAPTURE(i);
 			CHECK(std::fabs(lAv - lValues[k] * lVectors(i, k)) < 1e-12);
 		}
@@ -107,12 +110,12 @@ TEST_CASE("Eigen decomposition of [[4,1,0],[1,3,1],[0,1,2]]: eigenvalues match t
 }
 
 // XML: Beagle::Matrix reads the markup of PACC::Matrix::read() and writes the one of
-// PACC::Matrix::write() with writeElement(); PACC Math lost its XML members in 4.0.
+// PACC::Matrix::write() with writeElement() (PACC 1.4.1, removed in 4.0).
 TEST_CASE("Beagle::Matrix reads and writes the XML of PACC::Matrix")
 {
 	Beagle::Matrix lMatrix(2, 3);
 	const double lValues[6] = {1, 2, 3, 4, 5, 6.5};
-	for(unsigned int k=0; k<6; ++k) lMatrix(k/3, k%3) = lValues[k];
+	for(unsigned int k=0; k<6; ++k) lMatrix.eigen()(k/3, k%3) = lValues[k];
 
 	std::ostringstream lOSS;
 	{
@@ -133,10 +136,10 @@ TEST_CASE("Beagle::Matrix reads and writes the XML of PACC::Matrix")
 	Beagle::XML::Document lDocument(lISS);
 	Beagle::Matrix lRead;
 	lRead.read(lDocument.getFirstDataTag());
-	CHECK(lRead.getRows() == 2);
-	CHECK(lRead.getCols() == 3);
-	CHECK(lRead.PACC::Matrix::getName() == "M");
-	for(unsigned int k=0; k<6; ++k) CHECK(lRead(k/3, k%3) == lValues[k]);
+	CHECK(lRead.eigen().rows() == 2);
+	CHECK(lRead.eigen().cols() == 3);
+	CHECK(lRead.getName() == "M");
+	for(unsigned int k=0; k<6; ++k) CHECK(lRead.eigen()(k/3, k%3) == lValues[k]);
 
 	// The string form, as Object::write() writes it (white space also separates elements).
 	CHECK(lMatrix.serialize() == "1,2,3;4,5,6.5");
@@ -144,9 +147,9 @@ TEST_CASE("Beagle::Matrix reads and writes the XML of PACC::Matrix")
 	Beagle::XML::Document lStringDocument(lStringISS);
 	Beagle::Matrix lFromString;
 	lFromString.read(lStringDocument.getFirstDataTag()->getFirstChild());
-	CHECK(lFromString.getRows() == 2);
-	CHECK(lFromString.getCols() == 2);
-	CHECK(lFromString(1, 0) == 3);
+	CHECK(lFromString.eigen().rows() == 2);
+	CHECK(lFromString.eigen().cols() == 2);
+	CHECK(lFromString.eigen()(1, 0) == 3);
 
 	// Inconsistent attributes and rows are errors.
 	std::istringstream lBadISS("<Matrix rows=\"3\" cols=\"2\">1,2;3,4</Matrix>");
@@ -161,21 +164,21 @@ TEST_CASE("Beagle::Matrix reads and writes the XML of PACC::Matrix")
 TEST_CASE("Beagle::Vector writes its values separated by ';' and reads them back")
 {
 	Beagle::Vector lVector(3);
-	lVector[0] = 1.5; lVector[1] = -0.25; lVector[2] = 2;
+	lVector.eigen()[0] = 1.5; lVector.eigen()[1] = -0.25; lVector.eigen()[2] = 2;
 	CHECK(lVector.serialize() == "1.5;-0.25;2");
 	std::istringstream lISS("<V>1.5;-0.25;2</V>");
 	Beagle::XML::Document lDocument(lISS);
 	Beagle::Vector lRead;
 	lRead.read(lDocument.getFirstDataTag()->getFirstChild());
-	REQUIRE(lRead.size() == 3);
-	CHECK(lRead[1] == -0.25);
+	REQUIRE(lRead.eigen().size() == 3);
+	CHECK(lRead.eigen()[1] == -0.25);
 }
 
-// Golden values for the Eigen switch (Phase 6): these pass on PACC::Matrix now and
-// must pass with the same values and tolerances afterwards. The solver may order
+// Golden values for the Eigen switch (Phase 6): these passed on PACC::Matrix and
+// pass on Eigen with the same values and tolerances. The solver may order
 // the eigenvalues differently and flip the signs of the vectors, so eigenvalues
 // are compared as a sorted set and each column is checked by A v = lambda v and
-// unit norm. The PACC calls are confined to the helpers below.
+// unit norm. The solver calls are confined to the helpers below.
 namespace {
 
 struct Eigens4 {
@@ -186,13 +189,14 @@ struct Eigens4 {
 Eigens4 decompose4(const double (&inA)[16])
 {
 	Beagle::Matrix lA(4, 4);
-	for(unsigned int i=0; i<4; ++i) for(unsigned int j=0; j<4; ++j) lA(i, j) = inA[4*i+j];
-	PACC::Vector lValues;
-	PACC::Matrix lVectors;
-	lA.computeEigens(lValues, lVectors);
+	for(unsigned int i=0; i<4; ++i) for(unsigned int j=0; j<4; ++j) lA.eigen()(i, j) = inA[4*i+j];
+	const Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> lSolver(lA.eigen());
+	REQUIRE(lSolver.info() == Eigen::Success);
+	const Eigen::VectorXd lValues = lSolver.eigenvalues();
+	const Eigen::MatrixXd lVectors = lSolver.eigenvectors();
 	REQUIRE(lValues.size() == 4);
-	REQUIRE(lVectors.getRows() == 4);
-	REQUIRE(lVectors.getCols() == 4);
+	REQUIRE(lVectors.rows() == 4);
+	REQUIRE(lVectors.cols() == 4);
 	Eigens4 lResult;
 	for(unsigned int k=0; k<4; ++k) lResult.mValues.push_back(lValues[k]);
 	for(unsigned int k=0; k<4; ++k) {
@@ -241,9 +245,9 @@ TEST_CASE("Beagle::Matrix and Beagle::Vector write() inside an element: exact te
 {
 	Beagle::Matrix lMatrix(2, 3);
 	const double lValues[6] = {1, 2, 3, 4, 5, 6.5};
-	for(unsigned int k=0; k<6; ++k) lMatrix(k/3, k%3) = lValues[k];
+	for(unsigned int k=0; k<6; ++k) lMatrix.eigen()(k/3, k%3) = lValues[k];
 	Beagle::Vector lVector(3);
-	lVector[0] = 1.5; lVector[1] = -0.25; lVector[2] = 2;
+	lVector.eigen()[0] = 1.5; lVector.eigen()[1] = -0.25; lVector.eigen()[2] = 2;
 
 	std::ostringstream lOSS;
 	{
