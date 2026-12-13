@@ -61,10 +61,10 @@ void TSPDistanceMap::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 
 	// The distance map is already initialized, don't touch it.
-	if((mDistancesMatrix.getRows()!=0) && (mDistancesMatrix.getCols()!=0)) return;
+	if((mDistancesMatrix.eigen().rows()!=0) && (mDistancesMatrix.eigen().cols()!=0)) return;
 
 	// Resize the distance map to the size given by parameter 'tsp.map.size'.
-	mDistancesMatrix.resize(mNumberOfTowns->getWrappedValue(),
+	mDistancesMatrix.eigen().setZero(mNumberOfTowns->getWrappedValue(),
 	        mNumberOfTowns->getWrappedValue());
 
 	// Generating randomly the TSP graph to solve.
@@ -83,13 +83,13 @@ void TSPDistanceMap::init(System& ioSystem)
 				                (lNodePosition[j].second-lNodePosition[i].second));
 			lDistance = std::sqrt(lDistance);
 			lDistance += ioSystem.getRandomizer().rollGaussian(0.0, 0.5);       // Add some noise
-			mDistancesMatrix(i,j) = mDistancesMatrix(j,i) = lDistance;
+			mDistancesMatrix.eigen()(i,j) = mDistancesMatrix.eigen()(j,i) = lDistance;
 		}
 	}
 
 	// Set distance to self to 0.
 	for(unsigned int i=0; i<mNumberOfTowns->getWrappedValue(); ++i) {
-		mDistancesMatrix(i,i) = 0.;
+		mDistancesMatrix.eigen()(i,i) = 0.;
 	}
 
 	Beagle_StackTraceEndM();

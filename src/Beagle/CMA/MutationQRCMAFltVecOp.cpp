@@ -125,16 +125,17 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 	CMA::CMAValues& lValues = lIterVal->second;
 
 	FltVec::FloatVector::Handle lVector=castHandleT<FltVec::FloatVector>(ioIndividual[0]);
-	Beagle_AssertM(lVector->size()==lValues.mD.size());
+	Beagle_AssertM(lVector->size()==(unsigned int)lValues.mD.eigen().size());
 	const double lSigma=lValues.mSigma.getWrappedValue();
-	Vector lArz(lVector->size());
+	const Eigen::VectorXd& lD = lValues.mD.eigen();
+	Eigen::VectorXd lArz(lVector->size());
 	QuasiRandom::Handle lQRComponent =
 	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 	#pragma omp critical (Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lArz);
-	Beagle_AssertM(lVector->size() == lArz.size());
-	for(unsigned int i=0; i<lArz.size(); ++i) {
-		double lStdErr = lSigma * lValues.mD[i];
+	Beagle_AssertM(lVector->size() == (unsigned int)lArz.size());
+	for(unsigned int i=0; i<lVector->size(); ++i) {
+		double lStdErr = lSigma * lD[i];
 		if(isNaN(lStdErr) || (lStdErr<0.)) {
 			lArz[i] = 0.0;
 			std::ostringstream lOSS;
@@ -145,9 +146,9 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 			Beagle_LogBasicM(ioContext.getSystem().getLogger(), lOSS.str());
 		} else lArz[i] *= lStdErr;
 	}
-	Vector lMutFactor;
-	lValues.mB.multiply(static_cast<PACC::Matrix&>(lMutFactor), lArz);
-	Beagle_AssertM(lMutFactor.size()==lVector->size());
+	// B D z: column i of B goes with D[i], whatever the order of the eigenvalues.
+	const Eigen::VectorXd lMutFactor = lValues.mB.eigen() * lArz;
+	Beagle_AssertM((unsigned int)lMutFactor.size()==lVector->size());
 	for(unsigned int i=0; i<lVector->size(); ++i) {
 		const double lMaxVal = i<mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();
 		const double lMinVal = i<mMinValue->size() ? (*mMinValue)[i] : mMinValue->back();

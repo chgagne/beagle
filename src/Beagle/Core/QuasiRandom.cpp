@@ -36,6 +36,8 @@
 
 #include "Beagle/Core.hpp"
 
+#include <Eigen/Eigenvalues>
+
 #include <climits>
 #include <cmath>
 #include <sstream>
@@ -110,16 +112,24 @@ void QuasiRandom::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inInden
 
 /*!
  *  \brief Compute square root of covariance matrix.
- *  \param outSqRootCovar Output square root matrix.
- *  \param inCovar Input covariance matrix.
+ *  \param outSqRootCovar Output square root matrix S, such that S S^T = C.
+ *  \param inCovar Input covariance matrix C (symmetric; only its lower triangle is read).
+ *
+ *  S = Z D^(1/2), where the columns of Z are the unit eigenvectors of C and D holds
+ *  its eigenvalues. The columns are in decreasing order of eigenvalue, the order
+ *  PACC::Matrix::computeEigens produced before 4.0, so that component i of the
+ *  quasi-random vector still goes along the i-th largest axis. Eigen's
+ *  SelfAdjointEigenSolver gives them in increasing order; they are reversed here.
+ *  The signs of the eigenvectors may differ from PACC's, which leaves S S^T = C.
  */
-void QuasiRandom::computeSqRootCovar(PACC::Matrix& outSqRootCovar, PACC::Matrix& inCovar)
+void QuasiRandom::computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eigen::MatrixXd& inCovar)
 {
-	PACC::Vector lValues;
-	inCovar.computeEigens(lValues, outSqRootCovar);
-	for(unsigned int j = 0; j < lValues.size(); ++j) {
-		double lStDev = std::sqrt(lValues[j]);
-		for(unsigned int i = 0; i < lValues.size(); ++i) outSqRootCovar(i,j) *= lStDev;
+	Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> lSolver(inCovar);
+	Beagle_AssertM(lSolver.info() == Eigen::Success); // computeSqRootCovar() eigen decomposition failed
+	const Eigen::VectorXd lValues = lSolver.eigenvalues().reverse();
+	outSqRootCovar = lSolver.eigenvectors().rowwise().reverse();
+	for(Eigen::Index j = 0; j < lValues.size(); ++j) {
+		outSqRootCovar.col(j) *= std::sqrt(lValues[j]);
 	}
 }
 
@@ -177,7 +187,7 @@ void QuasiRandom::generateSequence(std::vector<unsigned long>& outValues, std::v
  *  \brief Generate a point vector of Gaussian distribution N(0,I).
  *  \param outVector Generated vector point.
  */
-void QuasiRandom::getGaussianVector(PACC::Vector& outVector)
+void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector)
 {
 	std::vector<unsigned long> lValues, lMaxValues;
 	generateSequence(lValues, lMaxValues);
@@ -192,7 +202,7 @@ void QuasiRandom::getGaussianVector(PACC::Vector& outVector)
 		outVector[i]   = lR * std::cos(lPhi);
 		outVector[i+1] = lR * std::sin(lPhi);
 	}
-	outVector.resize(mDimensionality);
+	outVector.conservativeResize(mDimensionality);
 }
 
 /*!
@@ -206,7 +216,7 @@ void QuasiRandom::getGaussianVector(PACC::Vector& outVector)
  \attention The size of arguments \c inCenter and \c inStdDev must be equal to the 
  dimensionality of this sequencer.
  */
-void QuasiRandom::getGaussianVector(PACC::Vector& outVector, const PACC::Vector& inCenter, const PACC::Vector& inStDev)
+void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inCenter, const Eigen::VectorXd& inStDev)
 {
 	Beagle_AssertM(inCenter.size() == mDimensionality); // getGaussianVector() invalid size for the center vector
 	Beagle_AssertM(inStDev.size() == mDimensionality); // getGaussianVector() invalid size for the stdev vector
@@ -240,15 +250,15 @@ void QuasiRandom::getGaussianVector(PACC::Vector& outVector, const PACC::Vector&
  \attention The size of arguments \c inCenter and \c inSqRootCovar must be compatible 
  with the dimensionality of this sequencer.
  */
-void QuasiRandom::getGaussianVector(PACC::Vector& outVector, const PACC::Vector& inCenter, const PACC::Matrix& inSqRootCovar) 
+void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inCenter, const Eigen::MatrixXd& inSqRootCovar)
 {
 	Beagle_AssertM(inCenter.size() == mDimensionality); // getGaussianVector() invalid size for the center vector
-	Beagle_AssertM((inSqRootCovar.getCols() == mDimensionality) && (inSqRootCovar.getRows()==mDimensionality)); // getGaussianVector() invalid size for the covariance matrix
+	Beagle_AssertM((inSqRootCovar.cols() == mDimensionality) && (inSqRootCovar.rows()==mDimensionality)); // getGaussianVector() invalid size for the covariance matrix
 
 	// generate N(0,I) vector
 	getGaussianVector(outVector);
 	// apply transform matrix
-	outVector = inCenter + inSqRootCovar*outVector;
+	outVector = inCenter + (inSqRootCovar*outVector);
 }
 
 /*!
@@ -316,12 +326,12 @@ std::string QuasiRandom::getState(void) const
  *  \param inMinValue Minimum value for all components of the vector.
  *  \param inMaxValue Maximum value for all components of the vector.
  */
-void QuasiRandom::getUniformVector(PACC::Vector& outVector, double inMinValue, double inMaxValue)
+void QuasiRandom::getUniformVector(Eigen::VectorXd& outVector, double inMinValue, double inMaxValue)
 {
 	Beagle_AssertM(inMinValue < inMaxValue); // getUniformVector() min value must be less than max value
 	
-	PACC::Vector lMinValues(mDimensionality, inMinValue);
-	PACC::Vector lMaxValues(mDimensionality, inMaxValue);
+	const Eigen::VectorXd lMinValues = Eigen::VectorXd::Constant(mDimensionality, inMinValue);
+	const Eigen::VectorXd lMaxValues = Eigen::VectorXd::Constant(mDimensionality, inMaxValue);
 	getUniformVector(outVector, lMinValues, lMaxValues);
 }
 
@@ -333,7 +343,7 @@ void QuasiRandom::getUniformVector(PACC::Vector& outVector, double inMinValue, d
 
  \attention The size of arguments \c inMinValues and \c inMaxValues must be equal to the dimensionality of this sequencer.
  */
-void QuasiRandom::getUniformVector(PACC::Vector& outVector, const PACC::Vector& inMinValues, const PACC::Vector& inMaxValues)
+void QuasiRandom::getUniformVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inMinValues, const Eigen::VectorXd& inMaxValues)
 {
 	Beagle_AssertM(inMinValues.size() == mDimensionality); // getUniformVector() invalid min value vector size
 	Beagle_AssertM(inMaxValues.size() == mDimensionality); // getUniformVector() invalid max value vector size

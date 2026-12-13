@@ -134,10 +134,10 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 
 		QuasiRandom::Handle lQRComponent =
 		    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
-		Vector lQRValues(lVector->size());
+		Eigen::VectorXd lQRValues(lVector->size());
 		#pragma omp critical (Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
-		Beagle_AssertM(lVector->size() == lQRValues.size());
+		Beagle_AssertM(lVector->size() == (unsigned int)lQRValues.size());
 
 		for(unsigned int j=0; j<lVector->size(); j++) {
 			const float lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();

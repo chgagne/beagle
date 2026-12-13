@@ -121,12 +121,12 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 		);
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 
-		Vector lQRValues(lVector->size()+1);
+		Eigen::VectorXd lQRValues(lVector->size()+1);
 		QuasiRandom::Handle lQRComponent =
 		    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 		#pragma omp critical (Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
-		Beagle_AssertM((lVector->size()+1) == lQRValues.size());
+		Beagle_AssertM((lVector->size()+1) == (unsigned int)lQRValues.size());
 
 		const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
 		const double lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());
