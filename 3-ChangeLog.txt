@@ -12,7 +12,7 @@ Open BEAGLE Change Log
   are replaced by Open BEAGLE's own code, pugixml and Eigen. Nothing is
   installed under include/PACC and there is no libbeagle_pacc (see
   "Upgrading from the 2009-2017 build"). The unbuilt modules (HPC, Master,
-  Coev, Island, DAGS) still reference PACC and are not ported.
+  Island, DAGS) still reference PACC and are not ported.
 
 - pugixml dependency, system or vendored
   New CMake option BEAGLE_PUGIXML = AUTO (default) | SYSTEM | VENDORED.
@@ -293,6 +293,72 @@ Open BEAGLE Change Log
   ARGB changes from Bool to Int, parity-fast runs with parity-adfs.conf now
   give different results.
 
+- Beagle::Coev is built again, on std::thread
+  The Coev module (src/Beagle/Coev, target Beagle::Coev, in every
+  BEAGLE_OMP_MODE) no longer uses PACC: its threads, mutex and condition
+  variable are std::thread, std::mutex and std::condition_variable, and
+  Beagle has no thread class of its own. The headers are installed again.
+  Beagle::Coev::Package derives from PackageAbstract and
+  Coev::TermBroadcastOp from EC::TerminationOp, as the other modules do.
+
+- Coev::Exchange replaces the static co-evolution state
+  The pending evaluation sets, the trigger and the termination rendezvous
+  were static members of Coev::EvaluationOp and Coev::TermBroadcastOp, so a
+  process could run one co-evolution only. They now live in a
+  Coev::Exchange (Beagle/Coev/Exchange.hpp), a Component that the program
+  creates and adds, the same handle, to the System of every population
+  with System::addComponent() before Evolver::initialize. Coev::EvaluationOp
+  and Coev::TermBroadcastOp fetch it in init() and throw a RunTimeException
+  that says so if it is missing. Several co-evolutions, each with its own
+  Exchange, can run in one process; a unit test runs two at once. The
+  trigger (the number of evaluation sets that start an evaluation) moves
+  from the constructors of Coev::EvaluationOp and Coev::GPEvaluationOp to
+  the constructor of the Exchange, so those constructors lose their
+  trigger argument. An Exchange is meant for one co-evolution run. It
+  writes an empty <Coev-Exchange/> element in milestones and reads it back.
+
+- Coev evaluation sets are sorted by ID
+  Before calling evaluateSets(), the Exchange sorts the pending sets by
+  EvalSet::mID (stable sort), so the order no longer depends on which
+  thread arrived first. 3.0.3 passed them in arrival order. Give each
+  population a distinct ID: sets with equal IDs keep their arrival order,
+  which varies from run to run.
+
+- A failed Coev evaluation stops the other populations
+  If evaluateSets() throws, the Exchange is aborted: the thread that
+  evaluated gets the exception, each other thread waiting for that
+  evaluation gets a RunTimeException ("evaluation failed in another
+  population of exchange ..."), and every later call to addSet() or
+  broadcastTermination() throws. 3.0.3 left the other threads waiting.
+  New Coev::Exchange::abort() does the same from user code; the examples
+  call it when a population ends on an exception. Called from another
+  thread, abort() blocks while an evaluateSets() is running (the Exchange
+  is locked during the evaluation).
+
+- coev_symbreg and ipd examples are back
+  Both are built, with the tests example_<name>, example_<name>_repeat
+  (OMP NONE only: with OpenMP only thread 0 of each population gets the
+  configuration seed) and example_<name>_restart. Each population runs in
+  its own std::thread with its own System, and the program-only options
+  -prefix=<name> (milestone and log prefix <name>-<population>) and
+  -restart-<population>=<milestone> (-OBrestart for that population only)
+  replace a shared -OBms.write.prefix and -OBrestart, which would reach
+  both populations. The populations are symgp and trainset for
+  coev_symbreg and thread1 and thread2 for ipd. Their configuration
+  files now fix ec.rand.seed (1 and 2); 3.0.3 seeded from the clock. They
+  use the 4.0 names and keys, and the restart no longer goes through an
+  IfThenElseOp. A restarted run does not continue exactly like an
+  uninterrupted one: the best individual of the previous generation that
+  the evaluators keep is not saved in the milestone.
+
+- Randomizer::hash time-seed counter is atomic
+  Randomizer::hash(), used to build a seed from the clock when
+  /dev/urandom is not available, kept a static counter that two threads
+  seeding at the same time could race on (found with ThreadSanitizer, in a
+  test that calls it from two threads). The counter is now a
+  std::atomic<unsigned long>. Builds that have /dev/urandom (Linux and
+  macOS) never reached that code.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
@@ -303,8 +369,9 @@ Open BEAGLE Change Log
   * Native Windows builds (MSVC, MinGW, MSYS2, clang-cl) are no longer
     supported: use WSL.
   * LIBRARY_TYPE=shared is now BUILD_SHARED_LIBS=ON.
-  * HPC and Island are no longer built, even when MPI is found. Master and
-    Coev are not built either. Their headers are not installed.
+  * HPC and Island are no longer built, even when MPI is found. Master is
+    not built either. Their headers are not installed. Coev is built again
+    (see the Coev notes below).
   * Core/OpenMP.hpp and Core/RandomizerMulti.hpp are installed only when
     BEAGLE_OMP_MODE is not NONE, as in the 2017 build.
   * Installed examples moved from bin/<name>/ to
@@ -580,9 +647,9 @@ Open BEAGLE Change Log
     library (std::thread, std::mutex, <chrono>) or its own copy of PACC.
     The BEAGLE_HAVE_PTHREAD macro is removed from Beagle/config.hpp (it was
     never set and nothing used it). Beagle::Core links Threads::Threads
-    itself. The unbuilt Coev, Island,
+    itself. The unbuilt Island,
     HPC and Master headers, and src/DAGS, still include the deleted headers
-    and will be ported in a later 4.0 step.
+    (Coev no longer does; Island will be ported in a later 4.0 step).
   * PACC::XML is replaced by Beagle::XML, with the same class and method
     names (no compatibility alias). Port code that reads or writes XML with:
 
@@ -711,6 +778,58 @@ Open BEAGLE Change Log
     Beagle::GA::ESVector (GA-ESVector) is now Beagle::SAES::PairVector
     (SAES-PairVector) in Beagle/SAES.hpp, and Beagle::FitnessSimple is now
     Beagle::EC::FitnessSimple (FitnessSimple) in Beagle/EC.hpp.
+  * Coev: PACC::Threading::Thread subclasses become std::thread, and the
+    co-evolution state moves into a Coev::Exchange (see "Coev::Exchange
+    replaces the static co-evolution state" above). In 3.0.3 a program
+    derived a class from PACC::Threading::Thread, built a GP::System and
+    an evolver in its main() and gave the trigger to the evaluation
+    operator's constructor. In 4.0 it writes a function, runs it with
+    std::thread, creates one Exchange with the trigger, and adds that same
+    handle to the System of each population before Evolver::initialize.
+    Each thread catches its own exceptions and calls abort(), so that the
+    other populations stop instead of waiting for it:
+
+      static void evolvePopulation(unsigned int inSetID,
+                                   Coev::Exchange::Handle inExchange,
+                                   std::vector<std::string> inArgs)
+      {
+        try {
+          System::Handle lSystem = new System;
+          lSystem->addPackage(new BitStr::Package(3));
+          lSystem->addPackage(new Coev::Package);
+          lSystem->setEvaluationOp("IPDEvalOp", new IPDEvalOp::Alloc(inSetID));
+          lSystem->addComponent(inExchange);
+          std::vector<char*> lArgv;
+          for(auto& lArg : inArgs) lArgv.push_back(&lArg[0]);
+          Evolver::Handle lEvolver = new Evolver;
+          lEvolver->initialize(lSystem, int(lArgv.size()), lArgv.data());
+          Vivarium::Handle lVivarium = new Vivarium;
+          lEvolver->evolve(lVivarium, lSystem);
+        }
+        catch(...) {
+          inExchange->abort();
+          // report the exception
+        }
+      }
+
+      // in main(): one Exchange for 2 populations, one thread each
+      Coev::Exchange::Handle lExchange = new Coev::Exchange(2);
+      std::thread lThread1(evolvePopulation, 0u, lExchange, lArgs1);
+      std::thread lThread2(evolvePopulation, 1u, lExchange, lArgs2);
+      lThread1.join();
+      lThread2.join();
+
+    The trigger is no longer an argument of Coev::EvaluationOp or
+    Coev::GPEvaluationOp. It is the number of evaluation sets that start
+    an evaluation: with a trigger larger than the number of sets the
+    populations add, they wait for each other forever (3.0.3 did too).
+    The 3.0.3 classes GP::System, GP::Evolver and GA::EvolverFloatVector
+    are replaced by System, Evolver and the module packages, as in the
+    porting note above. Give each population a distinct set ID
+    (EvalSet::mID): the sets reach evaluateSets() sorted by ID, so
+    distinct IDs make seeded runs reproducible. With OpenMP, only thread 0
+    of each population gets the seed of its configuration file (see the
+    README); the example repeat tests are not registered then.
 
 - Object reference count is atomic (issue #23)
   Object::mRefCounter is now std::atomic<unsigned int>: refer() uses a

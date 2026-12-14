@@ -89,6 +89,12 @@ namespace Coev
  *  Beagle::RunTimeException. A population that stops on an error can call
  *  abort() so that the others stop too instead of waiting for it.
  *
+ *  Limits: use one Exchange per co-evolution run. Registered Systems are
+ *  never removed, so an Exchange reused after its Systems are gone would
+ *  wait for them at the next termination rendezvous. abort() called from
+ *  another thread blocks while an evaluateSets is running, since that
+ *  evaluation holds the lock.
+ *
  *  The Exchange has no parameters and no state worth saving: it writes an
  *  empty element in milestones and reads it back.
  */
