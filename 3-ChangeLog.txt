@@ -11,8 +11,9 @@ Open BEAGLE Change Log
   deleted again in this release: Threading, Socket, SVG, XML, Util and Math
   are replaced by Open BEAGLE's own code, pugixml and Eigen. Nothing is
   installed under include/PACC and there is no libbeagle_pacc (see
-  "Upgrading from the 2009-2017 build"). The unbuilt modules and files (HPC, Master,
-  DAGS, the Island TCP/IP transport) still reference PACC and are not ported.
+  "Upgrading from the 2009-2017 build"). The unbuilt modules and files (HPC,
+  Master, DAGS, the Island TCP/IP transport) still reference PACC and are
+  not ported.
 
 - pugixml dependency, system or vendored
   New CMake option BEAGLE_PUGIXML = AUTO (default) | SYSTEM | VENDORED.
@@ -394,35 +395,38 @@ Open BEAGLE Change Log
   New parameter ec.transport.sync (default 1). At each migration step an
   island takes exactly one message from each ReceiveFrom island, in that
   order, and waits for it (new Communications::receiveFrom(), bounded by the
-  new parameter ec.transport.timeout: the longest wait, 60 s by default,
-  with nothing arriving, after which it throws; it must exceed the largest
-  lag between neighbouring islands, and init rejects a value of 0 or less
-  in synchronous mode and with the MPI transport). TransportSendOp sends one message per SendTo island even when it
-  has nothing to send (an empty bag), so that the receiver is not left
-  waiting. TransportReceiveOp sorts the immigrants best first (stable), so
-  with a fixed seed the order of processing does not depend on timing, and
-  seeded runs are reproducible. A synchronous island checks at init that
+  new parameter ec.transport.timeout: the longest wait for one message, 60 s
+  by default, counted from the start of the wait, after which it throws; in
+  a cycle of N islands an island can lag its successor by up to N-1
+  migration intervals, so the timeout must exceed that time; init rejects a
+  value of 0 or less in synchronous mode and with the MPI transport).
+  TransportSendOp sends one message per SendTo island even when it has
+  nothing to send (an empty bag), so that the receiver is not left waiting.
+  TransportReceiveOp sorts the immigrants best first (stable), so with a
+  fixed seed the order of processing does not depend on timing, and seeded
+  runs are reproducible. A synchronous island checks at init that
   ec.transport.sendinterval equals ec.transport.recvinterval, and that every
   SendTo and ReceiveFrom island is known to its Communications component;
   with the in-process transport it also checks that all islands agree on the
-  mode, the interval and the number of demes (ec.pop.size). Each
-  synchronous message, migration or "Terminate", starts with a line giving
-  the sender's generation and deme ("<generation>/<deme>"), which
-  TransportReceiveOp removes; it throws, naming both islands and both
-  stamps, when a message is not the one expected at its own generation and
-  deme, so islands that are out of step (for example with different numbers
-  of demes over MPI) stop with an error instead of pairing the wrong
-  messages. The stamp is not written to milestones or logs, and seeded
-  outputs are unchanged. In synchronous mode TermSendOp checks at init that
-  it sends to every island its TransportSendOp sends to. Termination is
-  part of the protocol: in
-  synchronous mode TermSendOp sends "Terminate" in place of the next
-  migration message (recipient Island-TransportReceiveOp), so the
+  mode, the interval and the number of demes (ec.pop.size). Each synchronous
+  message, migration or "Terminate", starts with a line giving the sender's
+  generation and deme ("<generation>/<deme>"), which TransportReceiveOp
+  removes; it throws, naming both islands and both stamps, when a message is
+  not the one expected at its own generation and deme (a Terminate may come
+  from the receiver's own generation and deme, when the sender's TermSendOp
+  runs before its TransportSendOp, or take the place of the next message),
+  so islands that are out of step (for example with different numbers of
+  demes over MPI) stop with an error instead of pairing the wrong messages.
+  The stamp is not written to milestones or logs, and seeded outputs are
+  unchanged. In synchronous mode TermSendOp checks at init that it sends to
+  every island its TransportSendOp sends to. Termination is part of the
+  protocol: in synchronous mode TermSendOp sends "Terminate" in place of the
+  next migration message (recipient Island-TransportReceiveOp), so the
   neighbour stops waiting and stops in turn, and no island waits for a
-  stopped neighbour. Set ec.transport.sync to 0 for the 2007 behaviour
-  (take whatever has arrived); the asynchronous mode is tested for
-  completion only. A conf whose TermSendOp names the recipient
-  Island-TermReceiveOp in synchronous mode makes the neighbour time out.
+  stopped neighbour. Set ec.transport.sync to 0 for the 2007 behaviour (take
+  whatever has arrived); the asynchronous mode is tested for completion
+  only. A conf whose TermSendOp names the recipient Island-TermReceiveOp in
+  synchronous mode makes the neighbour time out.
 
 - Island defects fixed
   The 2007 code did not compile and had never been run. Fixed while porting
@@ -456,29 +460,30 @@ Open BEAGLE Change Log
   Islands are mapped to ranks by <Address name="x"><Rank>n</Rank></Address>
   entries or by addAddress(). close(), called by the destructor, sends a
   goodbye to every other island and takes their messages until theirs
-  arrive, so that an island that stops first does not stall its
-  neighbours; it gives up only after ec.transport.timeout seconds with
-  nothing arriving, so the first island to stop waits while its
-  neighbours run their last generations. A wait for an island that has
-  said goodbye, with none of its messages left, returns at once and the
-  island counts as stopped. CommunicationsMPIReceiver is deleted. Only
-  BEAGLE_MPI builds export Beagle::IslandMPI, in its own export set: the
-  installed package config looks for MPI (find_dependency) and imports it
-  only when asked for (find_package(OpenBEAGLE COMPONENTS IslandMPI)), so a
-  consumer that does not use it needs no MPI. The TCP/IP transport files (CommunicationsTCPIP,
+  arrive, so that an island that stops first does not stall its neighbours;
+  unlike a receive, it counts ec.transport.timeout as time with nothing
+  arriving, so the first island to stop waits while the others run their
+  last generations. A wait for an island that has said goodbye, with none of
+  its messages left, returns at once and the island counts as stopped.
+  CommunicationsMPIReceiver is deleted. Only BEAGLE_MPI builds export
+  Beagle::IslandMPI, in its own export set: the installed package config
+  looks for MPI (find_dependency) and imports it only when asked for
+  (find_package(OpenBEAGLE COMPONENTS IslandMPI)), so a consumer that does
+  not use it needs no MPI. The TCP/IP transport files (CommunicationsTCPIP,
   PackageTCPIP) are kept in the tree, still on PACC, not built and not
   installed. Limits: with MPI, ec.transport.timeout must be positive and
   longer than the silence of any island of the address list while it
-  finishes, up to about two of its generations for an island that sends
-  nothing to the one closing; address
-  lists must be symmetric (each island lists the islands that list it);
-  one island per process; tag 1 on MPI_COMM_WORLD is reserved by the
-  transport (a private communicator is later work).
+  finishes, including islands that send nothing to the one closing: in a
+  synchronous cycle of N islands, the last island to stop can lag the first
+  by up to N-1 migration intervals of generations; address lists must be
+  symmetric (each island lists the islands that list it); one island per
+  process; tag 1 on MPI_COMM_WORLD is reserved by the transport (a private
+  communicator is later work).
 
 - island_maxfct example and tests
   Three islands evolve the maxfct bit-string problem in a ring, as three
-  threads (default) or, with BEAGLE_MPI and mpiexec -n 3, as three
-  processes (-mpi). Program-only options: -prefix, -restart-<island>,
+  threads (default) or, with BEAGLE_MPI and mpiexec -n 3, as three processes
+  (-mpi). Program-only options: -prefix, -restart-<island>,
   -only-<island>=<argument> (an argument for one island only), -async,
   -fail=<island>, -mpi. Tests: example_island_maxfct,
   example_island_maxfct_repeat (OMP NONE only: two runs byte-compared),
@@ -486,9 +491,10 @@ Open BEAGLE Change Log
   island aborts the others), example_island_maxfct_restart and
   result_island_maxfct (reaches the known optimum), unit_island_local and
   the Island core cases of the unit test (unit); with BEAGLE_MPI,
-  example_island_maxfct_mpi, _mpi_fail, _mpi_early, _mpi_repeat,
-  _mpi_local (MPI and threaded runs compared), unit_island_mpi and unit_island_mpi_noinit. A new CI job runs them on
-  Ubuntu gcc with Open MPI.
+  example_island_maxfct_mpi, _mpi_fail, _mpi_early, _mpi_repeat, _mpi_local
+  (MPI and threaded runs compared), unit_island_mpi and
+  unit_island_mpi_noinit. A new CI job runs them on Ubuntu gcc with Open
+  MPI.
 
 - Island limits
   The evolver stops after the deme where termination was requested, so
@@ -539,8 +545,10 @@ Open BEAGLE Change Log
         lSystem->addPackage(new Island::Package);
         lSystem->setEvaluationOp("MyEvalOp", new MyEvalOp::Alloc);
       }
-      lSystem1->addComponent(new Island::CommunicationsLocal(lNetwork, "island1"));
-      lSystem2->addComponent(new Island::CommunicationsLocal(lNetwork, "island2"));
+      lSystem1->addComponent(
+          new Island::CommunicationsLocal(lNetwork, "island1"));
+      lSystem2->addComponent(
+          new Island::CommunicationsLocal(lNetwork, "island2"));
       // one std::thread per System: Evolver::initialize, evolve;
       // catch (...) { lNetwork->abort(); }, then join
 
@@ -1152,10 +1160,11 @@ Open BEAGLE Change Log
   (PACC_AssertM became Beagle_AssertM). It is scrambled with a
   Beagle::Randomizer. Its vectors and matrices became Eigen types later in
   4.0 (see "Beagle::Matrix and Beagle::Vector on Eigen"). Two PACC defects
-  are kept as they were, documented in the code and left as follow-ups: the getGaussianVector overload with a vector of
-  standard deviations scales the whole vector by every deviation, and the
-  counter-overflow reset in generateSequence clears the outer counters
-  vector (unreachable in practice). Seeded outputs are unchanged.
+  are kept as they were, documented in the code and left as follow-ups: the
+  getGaussianVector overload with a vector of standard deviations scales the
+  whole vector by every deviation, and the counter-overflow reset in
+  generateSequence clears the outer counters vector (unreachable in
+  practice). Seeded outputs are unchanged.
 
 - Timer, Date and Tokenizer from the standard library
   Beagle::Timer (Beagle/Core/Timer.hpp) replaces PACC::Timer for the GP

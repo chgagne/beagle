@@ -175,12 +175,13 @@ Double::Handle Island::Communications::registerTimeoutParam(System& ioSystem)
 	    "Migration wait timeout",
 	    "Double",
 	    "60",
-	    "Longest wait, in seconds, with nothing arriving from another island: in synchronous "
-	    "migration, for the next message of a neighbour; with the MPI transport, also when "
-	    "closing, for the neighbours' last messages. It must exceed the largest lag between "
-	    "neighbouring islands, about the longest generation of an island. The run stops with "
-	    "an error when it is exceeded. Must be greater than 0 in synchronous migration and "
-	    "with the MPI transport."
+"In synchronous migration, the longest wait, in seconds, for the next message of a "
+	    "neighbour, counted from the start of the wait; the run stops with an error when it is "
+	    "exceeded. In a cycle of N islands an island can lag its successor by up to N-1 "
+	    "migration intervals, so the timeout must exceed the time the slowest islands take for "
+	    "that many generations. With the MPI transport, also the longest time with nothing "
+	    "arriving while closing (waiting for the other islands' goodbyes); the same bound "
+	    "applies. Must be greater than 0 in synchronous migration and with the MPI transport."
 	);
 	return castHandleT<Double>(
 	           ioSystem.getRegister().insertEntry("ec.transport.timeout", new Double(60.0), lDescription));
@@ -229,9 +230,9 @@ void Island::Communications::checkTimeout(const std::string& inWhy) const
 	if(!(lTimeout > 0.0)) {
 		std::ostringstream lOSS;
 		lOSS << "island '" << getAddress() << "': ec.transport.timeout is " << lTimeout;
-		lOSS << ", but " << inWhy << ": give the longest wait, in seconds, with nothing arriving ";
-		lOSS << "from a neighbouring island (greater than 0, and larger than the longest ";
-		lOSS << "generation of an island)!";
+		lOSS << ", but " << inWhy << ": give the longest wait, in seconds, for another island ";
+		lOSS << "(greater than 0, and larger than the time an island can lag its successor, up to ";
+		lOSS << "N-1 migration intervals in a cycle of N islands)!";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	Beagle_StackTraceEndM();

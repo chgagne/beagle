@@ -310,7 +310,7 @@ TEST_CASE("TransportSendOp sends only the individuals selected when the selectio
 	CHECK(takeIndices(lA, 10) == std::vector<unsigned int>({0}));
 }
 
-TEST_CASE("TransportSendOp in synchronous mode sends one message per SendTo island even with no individual")
+TEST_CASE("TransportSendOp sends one message per SendTo island even with no individual in synchronous mode, and stamps only synchronous messages")
 {
 	TestNetwork lNet;
 	makeIsland(lNet, "b");
@@ -922,8 +922,8 @@ TEST_CASE("A synchronous receive throws on a message from another generation or 
 		{Communications::stampMessage(1, 1, makeBag({1.0})),
 		 "island 'b' at generation 1, deme 0 received from island 'a' the message of generation 1, deme 1"},
 		{makeBag({1.0}), "island 'b' (generation 1, deme 0) received from island 'a' a message without a generation/deme stamp"},
-		{Communications::stampMessage(1, 0, "Terminate"),
-		 "a Terminate sent at generation 1, deme 0, which takes the place of the message for generation 2, deme 0"},
+		{Communications::stampMessage(2, 0, "Terminate"),
+		 "a Terminate sent at generation 2, deme 0, which takes the place of the message for generation 3, deme 0"},
 		// Last (a is then stopped): a stopped at generation 0, and its
 		// Terminate takes the place of its generation-1 message.
 		{Communications::stampMessage(0, 0, "Terminate"), ""},
@@ -959,7 +959,9 @@ TEST_CASE("A synchronous Terminate takes the place of the next message after the
 		{3, 1, 4, 0, true},
 		{0, 1, 2, 0, true},    // in the bootstrap
 		{2, 0, 4, 0, false},   // deme 1 of generation 2 was skipped
-		{2, 1, 2, 1, false},
+		{2, 1, 2, 1, true},    // same step: TermSendOp before TransportSendOp
+		{2, 0, 2, 0, true},
+		{2, 1, 2, 0, false},
 		{1, 0, 4, 0, false},
 	};
 	for(const Case& lCase : lCases) {
@@ -1051,4 +1053,38 @@ TEST_CASE("ec.transport.timeout must be greater than 0 in synchronous migration"
 			}
 		}
 	}
+}
+
+TEST_CASE("A synchronous Terminate sent before the migration message of the same step stops the receiver")
+{
+	// Sender a has TermSendOp before TransportSendOp in its main loop: when it
+	// stops at generation 1 it sends Terminate (1,0), then its migration
+	// message (1,0). b, at generation 1, takes the Terminate and stops waiting.
+	TestNetwork lNet;
+	TestIsland lA = makeIsland(lNet, "a");
+	TestIsland lB = makeIsland(lNet, "b");
+	Beagle::Island::TermSendOp::Handle lTermSend = new Beagle::Island::TermSendOp;
+	lTermSend->addAddress("b");
+	Beagle::Island::TransportSendOp::Handle lSend = new Beagle::Island::TransportSendOp;
+	lSend->addAddress("b");
+	lA.registerOps({lTermSend, lSend});
+	lA.initOps({lTermSend, lSend});
+	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
+	lRecv->addReceiveFrom("a");
+	Beagle::Island::TermReceiveOp::Handle lTermRecv = new Beagle::Island::TermReceiveOp;
+	lB.registerOps({lRecv, lTermRecv});
+	lB.initOps({lRecv, lTermRecv});
+
+	lA.mContext->setContinueFlag(false);
+	lA.mContext->setTerminationSuccessful(true);
+	lTermSend->operate(*lA.mDeme, *lA.mContext);
+	lSend->operate(*lA.mDeme, *lA.mContext);
+	REQUIRE(lNet.mInbox["b"].size() == 2);
+	CHECK(lNet.mInbox["b"][0].mBody == "1/0\nTerminate");
+
+	CHECK_NOTHROW(lRecv->operate(*lB.mDeme, *lB.mContext));
+	CHECK(lB.mComms->isStopped("a"));
+	CHECK(lTermRecv->terminate(*lB.mDeme, *lB.mContext));
+	// The migration message that followed is not read.
+	CHECK(lNet.mInbox["b"].size() == 1);
 }

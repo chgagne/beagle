@@ -442,7 +442,11 @@ void Island::TransportReceiveOp::readBag(const std::string& inMessage,
  *  The sender stops after its deme d of generation g (the stamp of its
  *  "Terminate"); the message it would have sent next is that of deme d+1 of
  *  generation g if g is a migration generation and d+1 is a deme, else that
- *  of deme 0 of the next migration generation.
+ *  of deme 0 of the next migration generation. A "Terminate" stamped with
+ *  this island's own generation and deme is accepted too: it comes from a
+ *  sender whose TermSendOp runs before its TransportSendOp, and takes the
+ *  place of the migration message of the same step (which follows it and is
+ *  no longer read).
  */
 void Island::TransportReceiveOp::checkStamp(const std::string& inMessage,
         const std::string& inSender,
@@ -463,7 +467,10 @@ void Island::TransportReceiveOp::checkStamp(const std::string& inMessage,
 	}
 	unsigned int lExpectedGeneration = lSentGeneration;
 	unsigned int lExpectedDeme = lSentDeme;
-	if(outBody == "Terminate") {
+	// A Terminate from this generation and deme is accepted too: with
+	// TermSendOp before TransportSendOp in the sender's main loop, it comes
+	// before the sender's migration message of the same step.
+	if((outBody == "Terminate") && !((lSentGeneration == lGeneration) && (lSentDeme == lDeme))) {
 		// The message the sender would have sent next.
 		const unsigned int lInterval = mTransportInterval->getWrappedValue();
 		const unsigned int lDemes =

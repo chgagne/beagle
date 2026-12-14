@@ -78,8 +78,9 @@
  *  Limits that apply to every transport: migration is synchronous by default
  *  (\c ec.transport.sync), so every island waits for its ReceiveFrom
  *  neighbours at each migration, and \c ec.transport.timeout (seconds, default
- *  60, with nothing arriving; it must exceed the largest lag between
- *  neighbouring islands) bounds the wait; synchronous islands need the same
+ *  60, counted from the start of each wait; in a cycle of N islands an
+ *  island can lag its successor by up to N-1 migration intervals) bounds the
+ *  wait; synchronous islands need the same
  *  number of demes and migration interval (messages carry the sender's
  *  generation and deme, checked on receipt); the TransportComponent keeps
  *  the slots of the individuals sent, which accumulate if an island sends

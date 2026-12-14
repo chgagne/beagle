@@ -102,13 +102,15 @@ namespace Island
  *  (each island lists the islands that list it), and one island per
  *  process is expected (the dropped messages are for this process's
  *  island). With MPI, ec.transport.timeout must be positive (init() throws
- *  otherwise). Since close() waits for every island of the address list,
- *  including islands that send nothing to this one, the timeout must also
- *  exceed the longest silence of any of them while it finishes its last
- *  generations: up to about two of its generations (in a three-island ring
- *  where the first island stops at once, the second island hears nothing
- *  from the third until its goodbye). The program calls MPI_Finalize after close() or after
- *  destroying the System.
+ *  otherwise). In close(), unlike waitForMessage(), the timeout counts time
+ *  with nothing arriving. close() waits for every island of the address
+ *  list, including islands that send nothing to this one, so the timeout
+ *  must exceed the longest silence of any of them while it finishes: in a
+ *  synchronous cycle of N islands, the last island to stop can lag the
+ *  first by up to N-1 migration intervals of generations (in a three-island
+ *  ring where island1 stops at once, island2 hears nothing from island3
+ *  until its goodbye). The program calls MPI_Finalize after close() or
+ *  after destroying the System.
  *
  *  A copy (copy constructor, assignment) takes the configuration only (the
  *  addresses): received messages, pending sends and the rank stay with the

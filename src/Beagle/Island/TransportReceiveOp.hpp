@@ -63,7 +63,9 @@ namespace Island
  *    evolution. In synchronous mode each message carries the generation and
  *    deme of its sender (Communications::stampMessage()): a migration
  *    message must be from this generation and deme, and a "Terminate" must
- *    take the place of the next message after the sender's last one;
+ *    be from this generation and deme (TermSendOp before TransportSendOp in
+ *    the sender's main loop) or take the place of the next message after
+ *    the sender's last one (the usual order);
  *    otherwise (islands with different numbers of demes or intervals) the
  *    receive throws, naming both islands and both stamps;
  *  - sorts the immigrants best first (stable sort, so that ties keep the

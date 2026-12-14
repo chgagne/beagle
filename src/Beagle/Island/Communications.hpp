@@ -102,9 +102,10 @@ namespace Island
  *  Parameters (registered by this component and the operators that use
  *  them): \c ec.transport.sync (Bool, default 1, synchronous migration) and
  *  \c ec.transport.timeout (Double, seconds, default 60, the longest wait of
- *  waitForMessage() with nothing arriving; it must exceed the largest lag
- *  between neighbouring islands, and init() throws in synchronous migration
- *  if it is not greater than 0).
+ *  waitForMessage(), counted from its start; in a synchronous cycle of N
+ *  islands an island can lag its successor by up to N-1 migration intervals,
+ *  so the timeout must exceed that time; init() throws in synchronous
+ *  migration if it is not greater than 0).
  *
  *  \sa CommunicationsOp
  */
