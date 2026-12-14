@@ -77,7 +77,8 @@ namespace Coev
  *  pending count then equals the trigger) throws. If evaluateSets throws, the
  *  threads waiting for that evaluation are released: each throws a
  *  Beagle::RunTimeException, since its sets were not evaluated. The exception
- *  reaches the thread that evaluated, and the exchange is aborted (see abort()).
+ *  reaches the thread that evaluated, and the exchange is aborted
+ *  (see abort()).
  *
  *  Termination: every population's System is registered (registerSystem, done
  *  by Coev::TermBroadcastOp::init), and each population calls
@@ -96,10 +97,11 @@ namespace Coev
  *  never removed, so an Exchange reused after its Systems are gone would
  *  wait for them at the next termination rendezvous. abort() called from
  *  another thread blocks while an evaluateSets is running, since that
- *  evaluation holds the lock. The first evaluation of every population must
- *  be blocking, and the trigger must equal the number of populations taking
- *  part in termination: otherwise the termination rendezvous can complete
- *  before all Systems have registered.
+ *  evaluation holds the lock. The first evaluation of each population must
+ *  be blocking, and it must not be able to complete without sets from every
+ *  population (the trigger is the number of sets all populations add per
+ *  round, as in coev_symbreg: 4 sets from 2 populations): otherwise the
+ *  termination rendezvous can complete before all Systems have registered.
  *
  *  The Exchange has no parameters and no state worth saving: it writes an
  *  empty element in milestones and reads it back.
