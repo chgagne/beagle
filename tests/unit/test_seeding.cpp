@@ -7,6 +7,8 @@
 
 #include "Beagle/Core.hpp"
 
+#include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -57,10 +59,55 @@ TEST_CASE("deriveThreadSeed: derived seeds fit in 32 bits and are not zero")
 	}
 }
 
+TEST_CASE("Randomizer::drawSeed never returns 0")
+{
+	for(unsigned int i=0; i<1000; ++i) CHECK(Beagle::Randomizer::drawSeed() != 0);
+}
+
+TEST_CASE("Randomizer::initWithSeed keeps a state restored from a milestone")
+{
+	Beagle::System lSystem;
+	Beagle::Randomizer lOriginal;
+	lOriginal.initWithSeed(7UL, lSystem);
+	for(unsigned int i=0; i<10; ++i) lOriginal.rollInteger(0, 1000);  // move off the seeded state
+	const std::string lAdvanced = lOriginal.getState();
+	CHECK(lAdvanced != Beagle::Randomizer(7UL).getState());
+
+	std::ostringstream lOut;
+	{
+		Beagle::XML::Streamer lStreamer(lOut);
+		lOriginal.write(lStreamer, false);
+	}
+	std::istringstream lIn(lOut.str());
+	Beagle::XML::Document lDocument(lIn);
+
+	Beagle::Randomizer lRestored;
+	lRestored.readWithSystem(lDocument.getFirstRoot(), lSystem);
+	REQUIRE(lRestored.getState() == lAdvanced);
+	// The same seed as the milestone's: the restored state is kept.
+	lRestored.initWithSeed(7UL, lSystem);
+	const bool lKept = (lRestored.getState() == lAdvanced);
+	CHECK(lKept);
+	// Another seed: reseeded.
+	lRestored.initWithSeed(8UL, lSystem);
+	const bool lReseeded = (lRestored.getState() == Beagle::Randomizer(8UL).getState());
+	CHECK(lReseeded);
+}
+
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
 
 namespace {
+
+// Restores the OpenMP thread count in its destructor, so that a test that
+// sets it (makeSystem) cannot leave it changed, even when it throws.
+struct ThreadsGuard {
+	int mSaved;
+	ThreadsGuard() : mSaved(omp_get_max_threads()) { }
+	~ThreadsGuard() { omp_set_num_threads(mSaved); }
+	ThreadsGuard(const ThreadsGuard&) = delete;
+	ThreadsGuard& operator=(const ThreadsGuard&) = delete;
+};
 
 // A System with inThreads threads, initialized from the command-line arguments
 // inArgs; returns it, or throws as System::initialize does.
@@ -107,9 +154,8 @@ void checkSeeds(Beagle::System& ioSystem, const std::vector<unsigned long>& inSe
 
 TEST_CASE("RandomizerMulti: one seed derives the seed of every thread")
 {
-	const int lSavedThreads = omp_get_max_threads();
+	ThreadsGuard lGuard;
 	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=5"});
-	omp_set_num_threads(lSavedThreads);
 	checkSeeds(*lSystem, {5UL, 2743714650UL, 2476160760UL, 275497287UL});
 	// The register keeps the value as given.
 	const Beagle::ULongArray lRegistered = getRegisteredSeed(*lSystem);
@@ -119,31 +165,28 @@ TEST_CASE("RandomizerMulti: one seed derives the seed of every thread")
 
 TEST_CASE("RandomizerMulti: with one thread, the seed is used as is")
 {
-	const int lSavedThreads = omp_get_max_threads();
+	ThreadsGuard lGuard;
 	Beagle::System::Handle lSystem = makeSystem(1, {"-OBec.rand.seed=5"});
-	omp_set_num_threads(lSavedThreads);
 	checkSeeds(*lSystem, {5UL});
 }
 
 TEST_CASE("RandomizerMulti: one seed per thread is used as given")
 {
-	const int lSavedThreads = omp_get_max_threads();
+	ThreadsGuard lGuard;
 	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=11/12/13/14"});
-	omp_set_num_threads(lSavedThreads);
 	checkSeeds(*lSystem, {11UL, 12UL, 13UL, 14UL});
 	CHECK(getRegisteredSeed(*lSystem).size() == 4);
 }
 
 TEST_CASE("RandomizerMulti: a seed list of another length is an error naming both counts")
 {
-	const int lSavedThreads = omp_get_max_threads();
+	ThreadsGuard lGuard;
 	std::string lMessage;
 	try {
 		makeSystem(4, {"-OBec.rand.seed=11/12"});
 	} catch(const Beagle::Exception& inException) {
 		lMessage = inException.what();
 	}
-	omp_set_num_threads(lSavedThreads);
 	CAPTURE(lMessage);
 	CHECK(lMessage.find("2 values") != std::string::npos);
 	CHECK(lMessage.find("4 threads") != std::string::npos);
@@ -151,9 +194,8 @@ TEST_CASE("RandomizerMulti: a seed list of another length is an error naming bot
 
 TEST_CASE("RandomizerMulti: seed 0 draws one master seed, kept in the register")
 {
-	const int lSavedThreads = omp_get_max_threads();
+	ThreadsGuard lGuard;
 	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=0"});
-	omp_set_num_threads(lSavedThreads);
 	const Beagle::ULongArray lRegistered = getRegisteredSeed(*lSystem);
 	REQUIRE(lRegistered.size() == 1);
 	const unsigned long lMaster = lRegistered[0];
@@ -161,5 +203,29 @@ TEST_CASE("RandomizerMulti: seed 0 draws one master seed, kept in the register")
 	std::vector<unsigned long> lSeeds;
 	for(unsigned int i=0; i<4; ++i) lSeeds.push_back(Beagle::deriveThreadSeed(lMaster, i));
 	checkSeeds(*lSystem, lSeeds);
+}
+
+TEST_CASE("RandomizerMulti: a 0 in a seed list is drawn and written back, the others kept")
+{
+	ThreadsGuard lGuard;
+	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=11/0/13/14"});
+	const Beagle::ULongArray lRegistered = getRegisteredSeed(*lSystem);
+	REQUIRE(lRegistered.size() == 4);
+	CHECK(lRegistered[0] == 11UL);
+	CHECK(lRegistered[1] != 0);
+	CHECK(lRegistered[2] == 13UL);
+	CHECK(lRegistered[3] == 14UL);
+	checkSeeds(*lSystem, {11UL, lRegistered[1], 13UL, 14UL});
+}
+
+TEST_CASE("ThreadsGuard restores the thread count, also when the test throws")
+{
+	const int lBefore = omp_get_max_threads();
+	try {
+		ThreadsGuard lGuard;
+		omp_set_num_threads(lBefore + 1);
+		throw std::runtime_error("test");
+	} catch(const std::runtime_error&) { }
+	CHECK(omp_get_max_threads() == lBefore);
 }
 #endif // BEAGLE_HAVE_OPENMP

@@ -44,17 +44,19 @@ if(BEAGLE_BUILD_TESTS)
     COMMAND coev_symbreg -OBec.term.maxgen=3 -prefix=example_coev_symbreg
     WORKING_DIRECTORY "${_coev_dir}")
   set_tests_properties(example_coev_symbreg PROPERTIES TIMEOUT 60 LABELS example)
-  # Two runs write identical files (Coev sorts the evaluation sets by ID).
-  # Only without OpenMP: with OMP_NUM_THREADS above 1, only the first thread of
-  # each population gets the seed of its configuration file, the others are
-  # seeded at random, so two runs differ (the same limit as the result tests).
-  if("${_beagle_omp_mode}" STREQUAL "NONE")
+  # Two runs write identical files (Coev sorts the evaluation sets by ID). Not
+  # with BEAGLE_OMP_MODE=DYNAMIC, whose parallel loops hand the work to threads in
+  # an order that changes from run to run. In a STATIC build the seed of a
+  # population's configuration file fixes the stream of each of its threads
+  # (RandomizerMulti derives them), and the test sets 4 threads.
+  if(("${_beagle_omp_mode}" STREQUAL "NONE") OR ("${_beagle_omp_mode}" STREQUAL "STATIC"))
     add_test(NAME example_coev_symbreg_repeat
       COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:coev_symbreg>"
               -DPREFIX=example_coev_symbreg_repeat "-DPROGRAM_ARGS=-OBec.term.maxgen=3"
               -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
       WORKING_DIRECTORY "${_coev_dir}")
-    set_tests_properties(example_coev_symbreg_repeat PROPERTIES TIMEOUT 120 LABELS example)
+    set_tests_properties(example_coev_symbreg_repeat PROPERTIES TIMEOUT 120 LABELS example
+      ENVIRONMENT "OMP_NUM_THREADS=4")
   endif()
   # Milestones written at generation 2 restart both populations up to generation 3.
   add_test(NAME example_coev_symbreg_restart
@@ -77,14 +79,15 @@ if(BEAGLE_BUILD_TESTS)
     COMMAND ipd -OBec.term.maxgen=3 -prefix=example_ipd
     WORKING_DIRECTORY "${_coev_dir}")
   set_tests_properties(example_ipd PROPERTIES TIMEOUT 60 LABELS example)
-  # Only without OpenMP, as example_coev_symbreg_repeat.
-  if("${_beagle_omp_mode}" STREQUAL "NONE")
+  # Not with OMP DYNAMIC, as example_coev_symbreg_repeat.
+  if(("${_beagle_omp_mode}" STREQUAL "NONE") OR ("${_beagle_omp_mode}" STREQUAL "STATIC"))
     add_test(NAME example_ipd_repeat
       COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:ipd>"
               -DPREFIX=example_ipd_repeat "-DPROGRAM_ARGS=-OBec.term.maxgen=3"
               -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
       WORKING_DIRECTORY "${_coev_dir}")
-    set_tests_properties(example_ipd_repeat PROPERTIES TIMEOUT 120 LABELS example)
+    set_tests_properties(example_ipd_repeat PROPERTIES TIMEOUT 120 LABELS example
+      ENVIRONMENT "OMP_NUM_THREADS=4")
   endif()
   add_test(NAME example_ipd_restart
     COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:ipd>"
@@ -139,14 +142,15 @@ if(BEAGLE_BUILD_TESTS)
     WORKING_DIRECTORY "${_island_dir}")
   set_tests_properties(example_island_maxfct_fail PROPERTIES TIMEOUT 60 LABELS example)
   # Two runs write identical files: in synchronous mode every island processes
-  # its immigrants in ReceiveFrom order. Only without OpenMP, as the Coev tests.
-  if("${_beagle_omp_mode}" STREQUAL "NONE")
+  # its immigrants in ReceiveFrom order. Not with OMP DYNAMIC, as the Coev tests.
+  if(("${_beagle_omp_mode}" STREQUAL "NONE") OR ("${_beagle_omp_mode}" STREQUAL "STATIC"))
     add_test(NAME example_island_maxfct_repeat
       COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>"
               -DPREFIX=example_island_maxfct_repeat "-DPROGRAM_ARGS=-OBec.term.maxgen=10"
               -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
       WORKING_DIRECTORY "${_island_dir}")
-    set_tests_properties(example_island_maxfct_repeat PROPERTIES TIMEOUT 120 LABELS example)
+    set_tests_properties(example_island_maxfct_repeat PROPERTIES TIMEOUT 120 LABELS example
+      ENVIRONMENT "OMP_NUM_THREADS=4")
   endif()
   # Milestones written at generation 2 restart the three islands up to generation 3.
   add_test(NAME example_island_maxfct_restart

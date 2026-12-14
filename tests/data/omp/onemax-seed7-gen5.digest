@@ -1,0 +1,437 @@
+<Vivarium type="Vivarium">
+    <HallOfFame type="HallOfFame" size="1">
+      <Member generation="5" deme="0">
+        <Individual type="Individual">
+          <Fitness type="FitnessSimple" valid="yes">39</Fitness>
+          <Genotype type="BitStr-BitString" size="50">01110111111101111111111011011111101100111101011011</Genotype>
+        </Individual>
+      </Member>
+    </HallOfFame>
+    <Stats type="Stats" id="vivarium" generation="5" popsize="100">
+      <Item key="processed">56</Item>
+      <Item key="total-processed">392</Item>
+      <Measure id="fitness">
+        <Avg>33.02</Avg>
+        <Std>2.31804515343</Std>
+        <Max>39</Max>
+        <Min>26</Min>
+      </Measure>
+    </Stats>
+    <Population size="1">
+      <Deme type="Deme">
+        <Stats type="Stats" id="deme0" generation="5" popsize="100">
+          <Item key="processed">56</Item>
+          <Item key="total-processed">392</Item>
+          <Measure id="fitness">
+            <Avg>33.02</Avg>
+            <Std>2.31804515343</Std>
+            <Max>39</Max>
+            <Min>26</Min>
+          </Measure>
+        </Stats>
+        <Population size="100">
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">36</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101011110110110111001110111100100111111101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">36</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101011110110110101011110110111100001111111101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101111111111101110001111111001100100110101101011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">37</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101011110110111111001110111100100111111110101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111111111101101111101111111001001100110101101001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11001011111110110001011110110111100000111101001111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">36</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101011110110110111001110111100100111111101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111111101101101111001111111101100001101100010011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101011001110111111101010111100110101100001101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101011110110110111001110111000100111111101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11011011100111001111001000101100101111110101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101011110110110101011010110111100001111111101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101011110100110101011111110111100001111111001111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111011001111101110111110110011110001111100010101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">36</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111011110100110111101110111100001111111101101101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101111110101101111101110111001001110011110101101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101101011011111101101001101110011111010110110110</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">37</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111101011011111001111001101110111111110110111110</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101101011010111101101100101110011111110110110010</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">36</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111101011011111001111001101110101111110110111110</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101101011010111101101100101110011111110110110010</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">28</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01100111011010001111101100110110011101110110010000</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111001001111101110111110110111100001111101010110</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">36</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111111011111101110111110110111100101101100010111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111011001110100110110110100111110111010000110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101111110110110011001111111011010100111101101011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">31</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101101011010111101101100101110011111010110110010</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101011000111111110101110110111100111011100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101101011010111101101100101110011111110110110010</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111011001110001111111110111100100001101101001111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01011111011111101110111110110001100101101100010101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111011001111101110111110110111100001111100010111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">28</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111011001110111010110110100011000000101101100111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11010110111111001111111110110011010101011110010101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111011001111101110111110110011001101111101101101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">28</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10100010111101011011100011100110111001100101101001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101011100110011111101110111100100111001101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01100100011111111100111110101011100111011110110110</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111011001110100110110110100111110111010000110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111011001110100110110110100111110111010000110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11000001010101011101101110111100101111011111101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11110011011101111111011111111111101100100101010001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">26</Fitness>
+            <Genotype type="BitStr-BitString" size="50">00101111001110110100101001101011100101000110011100</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111111011111101110111110110001100101101100010101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">30</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10110111011001110101011110001011100111011000111001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">31</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01110011001001101110111010110111001101111010110011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">27</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10011011001010111111011111101001110000000110010001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10011111101110111111111011001111110001000110011001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11011111110111001011001101101011011100100101101011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111011011111101110111110110001100101101100010101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11011110100111101111011111011011010001100110001101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">30</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10011101101110111111101011001011010011000110011100</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101011100110011111101110111100100111001101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01111011100110011111101110111100100111001101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">31</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10100011001110011010101110111011100111011100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">00001011101110111001110111111011001001101111101101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">29</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01101011101110010111101001110101110100000101010111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">30</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10011101101110111111101011001011010001000110011101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111011110111111110111100011011110110101100000</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111011110111111010101100011011111101101100100</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001100111111010101100011011111101101100100</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111111001110111111010101100011011111101101100100</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111011110111111110111100011011110110101100100</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">38</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111011111101111111111110111101111110100010100</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111101101111110111011001011110110000100010101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111101101111111111011001011110010000100010101</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">39</Fitness>
+            <Genotype type="BitStr-BitString" size="50">01110111111101111111111011011111101100111101011011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">31</Fitness>
+            <Genotype type="BitStr-BitString" size="50">00011111101010110111111000101001010101111110011011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11100001001110011110111111011101101101110101110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101111111111110001011110011000100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101111111111110001011110011000100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101110111111110101011110011100100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">31</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101001000011101101111001011001111101111101111000</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101110111111110001011110011000100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101111111111110001011110011000100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101110111111110001011110011000100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101111001101110111111010001011101011011001111111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101111111111110001011110011000100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101111101011011111010110101001011011111110010011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101110111111110101011110011100100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101001011110111011101110111110001110111100001111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001101110111111110101011110011100100110111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">29</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11100001010000111101011010111101101100110001111011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111001011110110111101111111110001101010101101011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">34</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101111001101110111111010001011101011011001111111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">30</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101000011100111111101110111111001001011110000110</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11101001010110110111101110111110001111011101101111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101111001011111011111001100010101110011001011111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101001011110111011101110111110001110111100001111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11011111111110111111011101010001110001110111101001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">35</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11111001011101110111111110011110001110111100001111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">30</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101000011100111111101110111111001001011110000110</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">30</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10001101011010111101101100101010011110010111110011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10011101011011110001111001100010101110010111111111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101111001011111011111001100010101110011001011111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10101111001011111011111001100010101110011001011111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">37</Fitness>
+            <Genotype type="BitStr-BitString" size="50">11011111111110111111111101010001110001111111101001</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111001011111011111101100010110110100100010111</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">32</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10011101011010111001111100100010101110110111111011</Genotype>
+          </Individual>
+          <Individual type="Individual">
+            <Fitness type="FitnessSimple" valid="yes">33</Fitness>
+            <Genotype type="BitStr-BitString" size="50">10111111011011111011111101100010110110100100010111</Genotype>
+          </Individual>
+        </Population>
+      </Deme>
+    </Population>
+  </Vivarium>
+<Randomizer seed="7">4137399023,679621670,531606535,3113112239,3528696110,1931191798,3346192001,1788463318,3529442268,1883094868,2029822140,3534334369,1760369718,2055426807,1698055144,502080021,1103131071,3664256636,2917432450,225461695,1643872906,2651746871,33577891,3119054669,3807695273,1890786513,548493617,329017722,1416262848,4073011056,2890227163,712082662,2514859830,1227884091,4065263129,4064432537,1758566005,3665647370,3760640135,3016138597,1941693861,1282474958,1272355268,470038247,3427789938,1894444260,2405040864,2231568201,2363603697,1818400120,1457146172,447567169,973568283,1268486235,3083920060,2083649373,2318534090,2115152764,3206714285,489468288,2330096030,872890903,2308899555,3349519069,1438534134,148769000,1681960054,437369630,2808948730,3420198185,4293953872,2487301158,982506045,2816041219,2128377038,3433729462,544985669,218120214,1947342679,2144107685,2935221892,2435970159,2161168625,1269536032,149344678,1416649164,1451718773,108332620,3998588965,3480409706,3771769308,365619885,4051827521,1479054597,1580707546,655180504,374682724,1308258237,2067344591,3020720364,247910594,3553849150,3012982135,3909419328,2648045531,1979598916,4226583616,3649035360,2210316026,3597326225,648053008,135210863,3578506343,311882160,2970646268,3780393173,3458704629,188365602,531386448,271249225,1804374899,1510442418,322962512,3909934717,2493786745,580611657,1669405039,2250200610,2371568097,2870268977,4253918758,2590540527,2137904785,3962826994,67171116,27768026,3370036842,706887912,2076217590,3080352261,2843082378,1394653866,2427294382,3055973358,1964139320,3996489702,677907745,2549390604,1031751359,601647985,3122738008,3624673613,2213212296,116788454,2473955198,2334446208,2969575051,3359803996,823832996,3687208826,3121513746,117668515,2618685461,2915813863,3956945041,3051236878,507922105,3450625896,2129785364,3634239906,623061638,2203450472,4291191732,3507852680,1861545498,3171394411,950945731,744626943,2277877248,3207993133,2930604796,1043636596,1113405472,440506785,647173847,2577861669,3198598310,1302676305,1032382731,3431270872,1621211806,2421810654,3876541065,3300480179,1083719289,3859276607,3790732845,1488688163,4150160141,1613854671,1958061531,2320908984,1816127478,4231373007,1289119603,4090283087,1356957585,2974106607,2965616957,822578724,2175483607,2810685387,3145543307,3043483314,1452571795,2768405678,3882515034,80257835,3949873387,4140720636,802259376,3787507796,1941246693,4026289781,1881639719,1027858384,890726726,1160235843,3887466585,3101510885,2082807466,1405481670,536358909,838693243,2422675615,2364144923,1764031941,969847209,2857756520,191745363,1756837087,2560853440,4290719268,213129783,116440763,1446218081,3703809608,3772541724,2037656898,3271210528,2494762287,195066037,793455000,167764186,3610464270,3064771673,277843189,652084074,4134315729,3953695671,3541024572,72551403,770489265,3289272477,3976095700,2519289011,876693100,4104677247,476709557,1240407673,3091597035,2683347606,3602081739,2839302751,3819578825,3210145622,1447176565,92928682,1558607205,4114963355,574977189,2222336174,3071900756,4033994286,895006981,2764193021,3113486849,3602777588,1930524129,3255884198,580979226,2756672197,770689228,138919627,2455069160,546738274,2205592926,2478788015,3497233172,3537472858,809135495,1173683822,961889458,224822545,3951708259,2861923669,3666987215,3903622441,3729410548,2942976503,2091267778,1169160287,2954370194,3871695090,324463371,2445387990,2673178621,2942861503,2497112171,1094603217,2464245556,2313160879,1714073463,1314559854,842042908,3073353647,859024219,146372272,2680788351,3063033748,650470882,2028374109,3537101523,347606296,3741139268,2635708062,178111806,843599700,3414103054,4126289329,3697607186,4282471833,522840639,1830030298,3825488216,2445796865,1350396504,47866672,2616750595,2313665278,1921970867,3032623510,2322321328,2754067704,2783450189,2649850349,1678623558,2763773949,1059595846,1374408300,3044686422,2478268428,2743616851,78088762,1449640698,3640524295,471695162,1598533042,748909508,2867600212,3208457825,1873300645,2952518051,1203080855,3648673633,538421068,1926664695,1252249572,2628101418,4153581177,3594288774,2391508295,2166830673,1018787212,1369026571,416048115,1199409084,2905855188,1986517436,3486636999,2208121112,3172166485,1496209079,2333626585,3389445550,3010251107,1799885473,501841051,2637989362,1150014127,3632127517,2626620228,3152642966,2311421066,1125683499,3056525060,1500714216,151552544,2288362876,2833214605,1539428705,1846673611,525515264,3579306546,3438945502,4183214397,2587373695,85739280,3361319127,2156444439,4170938045,2194370576,2789771893,3364789867,2393478400,2133415782,1748308842,4201082935,3237651251,554623709,3507190318,1156312419,1141389637,818927539,2267353376,3606133777,2870700207,2316463405,4098007389,2471317539,413076284,3875280767,1974933801,2943940324,1669996374,3581438503,4234067720,2183798808,2214142498,2501350719,1808289334,3383746255,3378841412,393301364,36517264,2561293963,775338218,2197720303,2220279328,1296227187,3149478478,1360915023,4173085192,3594190041,3096393763,3742192558,3508609252,3686095638,504717569,3276737433,718053977,2587483132,991846140,2424724312,2948765880,1513564625,3428306124,2265409580,980022946,4147607738,1269460701,179931848,1896614562,1137474021,1354516251,2313507247,3596822487,698498699,2648025171,2956128237,3271268208,4137011357,2428810174,1198326574,3506315389,79410039,4268583772,2379535575,220541472,1291295327,2779205828,2949133797,3336629148,1356872127,2488228954,1782782576,3065389888,140468625,2400325649,731437257,2713863812,3939872739,1585786121,2314889554,3179115988,660721501,1444057079,3537573873,84115559,638799709,2441785368,1268406686,2455419280,2109062665,1404597292,2703387825,1984473689,2077157693,2527595454,2646849202,2153636712,2064826164,1805491253,4175733811,2679943852,2499077064,1062091278,2993717381,3477444431,2346085767,52007505,3293962727,1274111721,90166226,4169790153,3024730080,29881537,3576440061,4147829403,3232681636,3698778361,1721514666,3090168626,2939117716,2174913609,706781349,3163980043,3709661758,1016289636,269038248,951581570,3568176728,1096242115,1661800389,679323534,3073167119,1953457745,3151548482,2135736275,2169194712,3034304418,2857730043,1602063542,3480316983,3646283809,2405270784,369002034,3650172052,3454361986,980892665,4195154322,776670035,2787314227,2788958809,3404363339,3028364820,3869805254,3175537465,1477662980,1751723182,2455111960,144287891,4097838096,49754423,510116300,3386892956,3202422422,2361548002,4175879985,4051529648,523470063,2939446981,2374453442,1232281731,2144578819,3917319156,366945750,4240126599,648217727,376572233,311864067,3408151485,3414599631,1111939898,1502145886,4035756011,4183123783,2686928154,2084685533,4027883605,471489995,1522961159,2024018408,2299362057,244

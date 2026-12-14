@@ -118,6 +118,51 @@ if(BEAGLE_HAVE_LIBZ)
   set_tests_properties(legacy_maxfctfloat-cmaes_load PROPERTIES TIMEOUT 120 LABELS legacy)
 endif()
 
+# --- OpenMP seeding ----------------------------------------------------------
+# With BEAGLE_OMP_MODE=STATIC, one ec.rand.seed fixes the random stream of every
+# thread (RandomizerMulti derives the seeds of threads 1 to N-1 from it), and the
+# loops give each thread the same share of the work, so a run is reproducible for
+# a fixed thread count. DYNAMIC hands the work out in a varying order: no test.
+# Each test sets OMP_NUM_THREADS itself. tests/check_omp_seeding.cmake does the work.
+#   omp_repeat_<example>  two runs (4 threads, seed 7) write the same milestone and log
+#   omp_restart_maxfct    generation 3 restarted to 6 equals an uninterrupted run to 6
+#   omp_onethread_onemax  one thread gives the evolution an OMP NONE build recorded
+#                         (tests/data/omp/onemax-seed7-gen5.digest: hall of fame,
+#                         population, statistics, randomizer state; re-record it with
+#                         an OMP NONE build, see the header of check_omp_seeding.cmake)
+if("${_beagle_omp_mode}" STREQUAL "STATIC")
+  foreach(_example maxfct spambase)
+    if(TARGET ${_example})
+      add_test(NAME omp_repeat_${_example}
+        COMMAND ${CMAKE_COMMAND} -DMODE=repeat "-DPROGRAM=$<TARGET_FILE:${_example}>"
+                -DPREFIX=omp_repeat_${_example} "-DPROGRAM_ARGS=-OBec.rand.seed=7|-OBec.term.maxgen=5"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
+      set_tests_properties(omp_repeat_${_example} PROPERTIES TIMEOUT 120 LABELS "example"
+        ENVIRONMENT "OMP_NUM_THREADS=4")
+    endif()
+  endforeach()
+  if(TARGET maxfct)
+    add_test(NAME omp_restart_maxfct
+      COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:maxfct>"
+              -DPREFIX=omp_restart_maxfct "-DPROGRAM_ARGS=-OBec.rand.seed=3"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfct")
+    set_tests_properties(omp_restart_maxfct PROPERTIES TIMEOUT 120 LABELS "example"
+      ENVIRONMENT "OMP_NUM_THREADS=4")
+  endif()
+  if(TARGET onemax)
+    add_test(NAME omp_onethread_onemax
+      COMMAND ${CMAKE_COMMAND} -DMODE=reference "-DPROGRAM=$<TARGET_FILE:onemax>"
+              -DPREFIX=omp_onethread_onemax "-DPROGRAM_ARGS=-OBec.rand.seed=7|-OBec.term.maxgen=5"
+              "-DREFERENCE=${CMAKE_CURRENT_SOURCE_DIR}/data/omp/onemax-seed7-gen5.digest"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
+    set_tests_properties(omp_onethread_onemax PROPERTIES TIMEOUT 120 LABELS "example"
+      ENVIRONMENT "OMP_NUM_THREADS=1")
+  endif()
+endif()
+
 # --- Consumer tests ---------------------------------------------------------
 # consumer_install: install this build tree into a scratch prefix, then build
 # and run tests/consumer against it with find_package(OpenBEAGLE).

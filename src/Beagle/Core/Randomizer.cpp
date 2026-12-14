@@ -240,19 +240,25 @@ unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
 
 /*!
  *  \brief Draw a seed from /dev/urandom or, where it is not available, from the time.
- *  \return The seed drawn.
+ *  \return The seed drawn, never 0 (a 0 draw is repeated, a failed read falls back to the time).
  */
 unsigned long Randomizer::drawSeed()
 {
 	Beagle_StackTraceBeginM();
+	// A seed of 0 means "draw one", so the result is never 0: a draw of 0 is
+	// repeated, and a failed read of /dev/urandom falls back to the time.
 	unsigned long lSeed = 0;
 #ifdef BEAGLE_HAVE_DEV_URANDOM
 	std::ifstream lURandom("/dev/urandom", std::ios::binary);
-	lURandom.read((char*)&lSeed, sizeof(unsigned long));
+	for(unsigned int lTry=0; (lSeed==0) && (lTry<8); ++lTry) {
+		unsigned long lDrawn = 0;
+		lURandom.read((char*)&lDrawn, sizeof(unsigned long));
+		if(lURandom.good()) lSeed = lDrawn;
+		else break;
+	}
 	lURandom.close();
-#else // BEAGLE_HAVE_DEV_URANDOM
-	lSeed = hash(time(NULL), clock());
 #endif // BEAGLE_HAVE_DEV_URANDOM
+	for(unsigned long lSalt=0; lSeed==0; ++lSalt) lSeed = hash(time(NULL), clock()+lSalt);
 	return lSeed;
 	Beagle_StackTraceEndM();
 }
