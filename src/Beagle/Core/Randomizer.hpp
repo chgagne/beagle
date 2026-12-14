@@ -116,7 +116,7 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
-	void initWithSeed(unsigned long inSeed, System& ioSystem);
+	virtual void initWithSeed(unsigned long inSeed, System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
