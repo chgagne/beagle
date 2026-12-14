@@ -100,6 +100,7 @@ public:
 protected:
 	ULongArray::Handle mRegisteredSeed;  	//!< Registered seeds of the random number generators.
 	Randomizer::Bag::Handle mRandomizers;   //!< Bag of random number generators, one per thread.
+	unsigned int mRestoredCount;            //!< Number of randomizers read from a milestone (0: none read).
 };
 
 }

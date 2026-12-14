@@ -1,6 +1,6 @@
 # Checks of the OpenMP seeding (STATIC builds), on a single-population example.
 #
-#   cmake -DMODE=repeat|restart|reference -DPROGRAM=<executable> -DPREFIX=<name>
+#   cmake -DMODE=repeat|restart|restart_threads|reference -DPROGRAM=<executable> -DPREFIX=<name>
 #         [-DPROGRAM_ARGS=<arg>|<arg>|...] [-DREFERENCE=<file>] -P check_omp_seeding.cmake
 #
 # Run in the example's directory. The caller sets OMP_NUM_THREADS (the test
@@ -16,6 +16,10 @@
 #   population and the same state of every randomizer. The statistics are left out:
 #   they are written with 14 digits, and the last digit of a standard deviation
 #   changes when the previous generation's values are read back from the milestone.
+# MODE=restart_threads: a 4-thread run to generation 3 is restarted with
+#   -OBec.omp.threads=2 given after -OBrestart=. The restart must stop with the
+#   message naming both counts, not replace the restored randomizers by fresh ones.
+#   The caller sets OMP_NUM_THREADS=4.
 # MODE=reference: one run (the example is run with one thread) ends with the
 #   hall of fame, population, statistics and randomizer state recorded in REFERENCE
 #   (tests/data/omp/onemax-seed7-gen5.digest), which an OMP NONE build wrote: a
@@ -137,6 +141,20 @@ elseif(MODE STREQUAL "restart")
   endif()
   message(STATUS "OK: generation 3 restarted to 6 equals the uninterrupted run to 6 (vivarium without statistics, randomizers)")
 
+elseif(MODE STREQUAL "restart_threads")
+  run_program("${PREFIX}_half" ${_args} -OBec.term.maxgen=3)
+  execute_process(COMMAND "${PROGRAM}" "-OBrestart=${PREFIX}_half.obm.gz" -OBec.term.maxgen=6
+      -OBec.omp.threads=2 "-OBms.write.prefix=${PREFIX}_rest" "-OBlg.file.name=${PREFIX}_rest.log"
+      -OBlg.console.level=0
+    OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 50)
+  if(_rc EQUAL 0)
+    message(FATAL_ERROR "The restart of a 4-thread milestone with ec.omp.threads=2 exited with 0.")
+  endif()
+  if(NOT "${_out}${_err}" MATCHES "The milestone has 4 randomizers, and this run has 2 threads")
+    message(FATAL_ERROR "The restart failed ('${_rc}') without the thread-count message.\nstdout:\n${_out}\nstderr:\n${_err}")
+  endif()
+  message(STATUS "OK: a restart with another thread count stops with the message")
+
 elseif(MODE STREQUAL "reference")
   if(NOT DEFINED REFERENCE OR NOT EXISTS "${REFERENCE}")
     message(FATAL_ERROR "REFERENCE '${REFERENCE}' not found")
@@ -155,5 +173,5 @@ elseif(MODE STREQUAL "reference")
   message(STATUS "OK: the one-thread run equals the OMP NONE reference")
 
 else()
-  message(FATAL_ERROR "MODE must be repeat, restart or reference")
+  message(FATAL_ERROR "MODE must be repeat, restart, restart_threads or reference")
 endif()

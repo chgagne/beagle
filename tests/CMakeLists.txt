@@ -128,6 +128,8 @@ endif()
 #   omp_restart_maxfct    generation 3 restarted to 6 equals an uninterrupted run to 6
 #                         (vivarium without its statistics, and randomizer states: a
 #                         restart changes the last digit of a Std)
+#   omp_restart_threads_maxfct  a 4-thread milestone restarted with ec.omp.threads=2
+#                         stops with the message naming both counts
 #   omp_onethread_onemax  one thread gives the evolution an OMP NONE build recorded
 #                         (tests/data/omp/onemax-seed7-gen5.digest: the whole
 #                         vivarium, statistics included, and the randomizer state; re-record it with
@@ -151,6 +153,13 @@ if("${_beagle_omp_mode}" STREQUAL "STATIC")
               -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
       WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfct")
     set_tests_properties(omp_restart_maxfct PROPERTIES TIMEOUT 120 LABELS "example"
+      ENVIRONMENT "OMP_NUM_THREADS=4")
+    add_test(NAME omp_restart_threads_maxfct
+      COMMAND ${CMAKE_COMMAND} -DMODE=restart_threads "-DPROGRAM=$<TARGET_FILE:maxfct>"
+              -DPREFIX=omp_restart_threads_maxfct "-DPROGRAM_ARGS=-OBec.rand.seed=3"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfct")
+    set_tests_properties(omp_restart_threads_maxfct PROPERTIES TIMEOUT 120 LABELS "example"
       ENVIRONMENT "OMP_NUM_THREADS=4")
   endif()
   if(TARGET onemax)

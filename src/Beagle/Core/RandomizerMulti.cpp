@@ -42,12 +42,29 @@
 #include <string>
 #include <vector>
 
+namespace {
+
+// The error raised when a milestone's randomizers do not match the thread count.
+std::string threadCountMismatch(unsigned int inRestored, unsigned int inThreads)
+{
+	using Beagle::uint2str;
+	return std::string("The milestone has ")+uint2str(inRestored)+
+	       std::string(" randomizers, and this run has ")+uint2str(inThreads)+
+	       std::string(" threads; set OMP_NUM_THREADS=")+uint2str(inRestored)+
+#if defined(BEAGLE_USE_OMP_R)
+	       std::string(" or ec.omp.threads=")+uint2str(inRestored)+
+#endif // BEAGLE_USE_OMP_R
+	       std::string(" to restart from it.");
+}
+
+}
+
 /*!
  *  \brief Construct a component formed of multiple randomizers.
  *  \param inRandomizers Bag containing the randomizers to use by the RandomizerMulti.
  */
 Beagle::RandomizerMulti::RandomizerMulti(Randomizer::Bag::Handle inRandomizers)
-	: Beagle::Component("RandomizerMulti"), mRandomizers(inRandomizers)
+	: Beagle::Component("RandomizerMulti"), mRandomizers(inRandomizers), mRestoredCount(0)
 {
 	if(mRandomizers == 0) {
 		mRandomizers = new Randomizer::Bag(1);
@@ -89,7 +106,8 @@ void Beagle::RandomizerMulti::registerParams(System& ioSystem)
 /*!
  *  \brief Seed the randomizer of each thread from ec.rand.seed.
  *  \param ioSystem Evolutionary system.
- *  \throw RunTimeException If ec.rand.seed has neither one value nor one value per thread.
+ *  \throw RunTimeException If ec.rand.seed has neither one value nor one value per thread,
+ *    or if the randomizers were read from a milestone written with another thread count.
  *
  *  With one value, thread i gets deriveThreadSeed(value, i), so that one seed fixes every
  *  thread's stream and a one-thread run uses the value as given; a value of 0 is first
@@ -104,6 +122,10 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
 	const unsigned int lNumThreads = lOpenMP->getMaxNumThreads();
+	// A command-line ec.omp.threads given after -OBrestart changes the thread count
+	// once the milestone is read: the restored randomizers no longer fit the run.
+	if((mRestoredCount != 0) && (mRestoredCount != lNumThreads))
+		throw Beagle_RunTimeExceptionM(threadCountMismatch(mRestoredCount, lNumThreads));
 	const unsigned int lNumSeeds = mRegisteredSeed->size();
 	if((lNumSeeds != 1) && (lNumSeeds != lNumThreads)) {
 		throw Beagle_RunTimeExceptionM(std::string("ec.rand.seed has ")+uint2str(lNumSeeds)+
@@ -156,11 +178,7 @@ void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, 
 	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
 	if(inIter->getChildCount() == 0) return;
 	else if(inIter->getChildCount() != lOpenMP->getMaxNumThreads())
-		throw Beagle_RunTimeExceptionM(std::string("The milestone has ")+uint2str(inIter->getChildCount())+
-		                               std::string(" randomizers, and this run has ")+uint2str(lOpenMP->getMaxNumThreads())+
-		                               std::string(" threads; set OMP_NUM_THREADS=")+uint2str(inIter->getChildCount())+
-		                               std::string(" or ec.omp.threads=")+uint2str(inIter->getChildCount())+
-		                               std::string(" to restart from it."));
+		throw Beagle_RunTimeExceptionM(threadCountMismatch(inIter->getChildCount(), lOpenMP->getMaxNumThreads()));
 
 	mRandomizers = new Randomizer::Bag(lOpenMP->getMaxNumThreads());
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
@@ -169,6 +187,7 @@ void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, 
 		(*mRandomizers)[i]->readWithSystem(lChild, ioSystem);
 		++lChild;
 	}
+	mRestoredCount = mRandomizers->size();
 	Beagle_StackTraceEndM();
 }
 
