@@ -132,6 +132,7 @@ protected:
 	std::condition_variable     mTermCondition;    //!< Signals the end of a termination round, or an abort.
 	EvaluationOp::EvalSetVector mPendingSets;      //!< Sets waiting for the next evaluation.
 	unsigned long               mEvalGeneration;   //!< Number of evaluations done (or failed).
+	unsigned long               mFailedGeneration; //!< Value of mEvalGeneration after a failed evaluation, 0 if none.
 	std::set<const System*>     mSystems;          //!< Systems taking part in the termination rendezvous.
 	unsigned int                mTermCount;        //!< Calls received in the current termination round.
 	bool                        mTermReached;      //!< Termination asked in the current round.

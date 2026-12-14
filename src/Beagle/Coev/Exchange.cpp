@@ -56,6 +56,7 @@ Coev::Exchange::Exchange(unsigned int inTrigger, std::string inName) :
 		Beagle::Component(inName),
 		mTrigger(inTrigger),
 		mEvalGeneration(0),
+		mFailedGeneration(0),
 		mTermCount(0),
 		mTermReached(false),
 		mTermResult(false),
@@ -106,7 +107,8 @@ void Coev::Exchange::abort()
  *  \param inSet Evaluation set to add (copied).
  *  \param inBlocking If true, return only once the set is evaluated.
  *  \throw Beagle::RunTimeException If the number of pending sets already equals
- *    the trigger, or if the exchange is aborted.
+ *    the trigger, if the exchange is aborted, or (blocking call) if the
+ *    evaluation of this set failed in another thread.
  *
  *  The sets are sorted by ID (stable sort) before evaluateSets is called, with
  *  the exchange locked. A set added from evaluateSets throws (the pending
@@ -146,10 +148,12 @@ void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& in
 		try {
 			inEvaluator.evaluateSets(mPendingSets);
 		} catch(...) {
-			// Release the waiting threads, then stop the co-evolution.
+			// Release the waiting threads (they throw: their sets were not
+			// evaluated), then stop the co-evolution.
 			mEvaluatingThread.store(std::thread::id());
 			mPendingSets.clear();
 			++mEvalGeneration;
+			mFailedGeneration = mEvalGeneration;
 			mAborted = true;
 			lLock.unlock();
 			mEvalCondition.notify_all();
@@ -171,6 +175,10 @@ void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& in
 		if(mEvalGeneration == lGeneration) {
 			throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
 			                               "' was aborted while waiting for an evaluation!");
+		}
+		if(mFailedGeneration == lGeneration+1) {
+			throw Beagle_RunTimeExceptionM(std::string("evaluation failed in another population of exchange '")+
+			                               getName()+"': this population's sets were not evaluated!");
 		}
 	}
 	Beagle_StackTraceEndM();

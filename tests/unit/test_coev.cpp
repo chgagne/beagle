@@ -262,7 +262,7 @@ TEST_CASE("Coev::Exchange: a set added while the pending count equals the trigge
 	CHECK(lRecord.calls() == 2);
 }
 
-TEST_CASE("Coev::Exchange: evaluateSets throwing releases the waiting threads, and the evaluator gets the exception")
+TEST_CASE("Coev::Exchange: evaluateSets throwing makes the waiting threads throw, and the evaluator gets the exception")
 {
 	Record lRecord;
 	Exchange::Handle lExchange = new Exchange(3);
@@ -279,15 +279,33 @@ TEST_CASE("Coev::Exchange: evaluateSets throwing releases the waiting threads, a
 	}
 	REQUIRE(lWorkers.waitAll({lExchange.getPointer()}));
 	REQUIRE(lRecord.calls() == 1);
-	unsigned int lFailed = 0;
+	unsigned int lFailed = 0, lReleased = 0;
 	for(std::size_t i=0; i<lWorkers.size(); ++i) {
 		const std::string lError = lWorkers.error(i);
-		if(lError.empty()) continue;
-		++lFailed;
-		CHECK(lError.find("evaluateSets failed on purpose") != std::string::npos);
-		CHECK(lRecord.mEvaluators[0] == "op" + std::to_string(i));
+		if(lError.find("evaluateSets failed on purpose") != std::string::npos) {
+			++lFailed;
+			CHECK(lRecord.mEvaluators[0] == "op" + std::to_string(i));
+		} else if(lError.find("evaluation failed in another population of exchange 'Coev-Exchange'") != std::string::npos) {
+			++lReleased;
+		} else {
+			FAIL_CHECK("unexpected result of worker ", i, ": '", lError, "'");
+		}
 	}
 	CHECK(lFailed == 1);
+	CHECK(lReleased == 2);
+
+	// A non-blocking caller of a failed round already returned: it gets the
+	// abort at its next call.
+	{
+		Exchange::Handle lOther = new Exchange(2);
+		TestEvalOp lQuiet(lRecord, "quiet"), lThrower(lRecord, "thrower", TestEvalOp::eThrow);
+		EvaluationOp::EvalSet lSetA = makeSet(0), lSetB = makeSet(1);
+		lOther->addSet(lQuiet, lSetA, false);
+		CHECK_THROWS_WITH_AS(lOther->addSet(lThrower, lSetB, true),
+		                     doctest::Contains("evaluateSets failed on purpose"), Beagle::RunTimeException);
+		CHECK_THROWS_WITH_AS(lOther->addSet(lQuiet, lSetA, false),
+		                     doctest::Contains("was aborted"), Beagle::RunTimeException);
+	}
 
 	// The co-evolution is aborted: later calls throw instead of waiting forever.
 	EvaluationOp::EvalSet lSet = makeSet(0);
