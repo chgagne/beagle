@@ -126,9 +126,11 @@ endif()
 # Each test sets OMP_NUM_THREADS itself. tests/check_omp_seeding.cmake does the work.
 #   omp_repeat_<example>  two runs (4 threads, seed 7) write the same milestone and log
 #   omp_restart_maxfct    generation 3 restarted to 6 equals an uninterrupted run to 6
+#                         (vivarium without its statistics, and randomizer states: a
+#                         restart changes the last digit of a Std)
 #   omp_onethread_onemax  one thread gives the evolution an OMP NONE build recorded
-#                         (tests/data/omp/onemax-seed7-gen5.digest: hall of fame,
-#                         population, statistics, randomizer state; re-record it with
+#                         (tests/data/omp/onemax-seed7-gen5.digest: the whole
+#                         vivarium, statistics included, and the randomizer state; re-record it with
 #                         an OMP NONE build, see the header of check_omp_seeding.cmake)
 if("${_beagle_omp_mode}" STREQUAL "STATIC")
   foreach(_example maxfct spambase)

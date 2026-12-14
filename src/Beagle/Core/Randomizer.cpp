@@ -275,7 +275,8 @@ unsigned long Randomizer::drawSeed()
 void Randomizer::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(mRegisteredSeed.getPointer() != NULL);
+	if(mRegisteredSeed.getPointer() == NULL)
+		throw Beagle_RunTimeExceptionM("A plain Randomizer cannot be initialised from ec.rand.seed in an OpenMP build: RandomizerMulti owns that entry and seeds its randomizers itself");
 	if(mRegisteredSeed->getWrappedValue() == 0) {
 		mSeed = drawSeed();
 		seed(mSeed);

@@ -205,6 +205,15 @@ TEST_CASE("RandomizerMulti: seed 0 draws one master seed, kept in the register")
 	checkSeeds(*lSystem, lSeeds);
 }
 
+TEST_CASE("A plain Randomizer registered in an OpenMP build cannot be initialised from ec.rand.seed")
+{
+	ThreadsGuard lGuard;
+	Beagle::System::Handle lSystem = makeSystem(2, {"-OBec.rand.seed=5"});
+	Beagle::Randomizer lStray;
+	lStray.registerParams(*lSystem);   // the entry is RandomizerMulti's ULongArray
+	CHECK_THROWS_AS(lStray.init(*lSystem), Beagle::RunTimeException);
+}
+
 TEST_CASE("RandomizerMulti: a 0 in a seed list is drawn and written back, the others kept")
 {
 	ThreadsGuard lGuard;
