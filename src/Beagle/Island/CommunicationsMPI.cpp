@@ -47,6 +47,8 @@
 
 using namespace Beagle;
 
+const char* const Island::CommunicationsMPI::cGoodbye = "Island-CommunicationsMPI-Goodbye";
+
 
 //! A send in progress: its MPI request and the buffer it sends.
 struct Island::CommunicationsMPI::PendingSend
@@ -59,7 +61,8 @@ struct Island::CommunicationsMPI::PendingSend
 namespace
 {
 
-//! Longest wait of the transport, from ec.transport.timeout (negative means none, capped at about 115 days).
+//! Longest wait of the transport, from ec.transport.timeout: a negative value counts as 0 (no
+//! wait), and the wait is capped at about 115 days, as in CommunicationsLocal.
 std::chrono::milliseconds getWait(double inTimeout)
 {
 	const double lTimeout = std::min(std::max(inTimeout, 0.0), 1.0e7);
@@ -84,7 +87,8 @@ std::string getMPIError(int inCode)
  */
 Island::CommunicationsMPI::CommunicationsMPI(const std::string& inName) :
 		Communications(inName),
-		mRank(-1)
+		mRank(-1),
+		mClosed(false)
 { }
 
 
@@ -92,12 +96,14 @@ Island::CommunicationsMPI::CommunicationsMPI(const std::string& inName) :
  *  \brief Copy the configuration (the addresses) of a transport.
  *  \param inOriginal Transport copied.
  *
- *  Received messages and pending sends are not copied.
+ *  Received messages, pending sends and the rank are not copied: the copy
+ *  is not initialized (its destructor sends no goodbye) until init().
  */
 Island::CommunicationsMPI::CommunicationsMPI(const CommunicationsMPI& inOriginal) :
 		Communications(inOriginal),
 		mRanks(inOriginal.mRanks),
-		mRank(inOriginal.mRank)
+		mRank(-1),
+		mClosed(false)
 { }
 
 
@@ -105,48 +111,82 @@ Island::CommunicationsMPI::CommunicationsMPI(const CommunicationsMPI& inOriginal
  *  \brief Copy the configuration (the addresses) of a transport.
  *  \param inOriginal Transport copied.
  *
- *  This transport keeps its received messages and pending sends.
+ *  This transport keeps its rank, received messages and pending sends.
  */
 Island::CommunicationsMPI& Island::CommunicationsMPI::operator=(const CommunicationsMPI& inOriginal)
 {
 	if(this == &inOriginal) return *this;
 	Communications::operator=(inOriginal);
 	mRanks = inOriginal.mRanks;
-	mRank = inOriginal.mRank;
 	return *this;
 }
 
 
 /*!
- *  \brief Wait for the pending sends to complete (at most ec.transport.timeout seconds).
- *
- *  Incoming messages are received and dropped meanwhile, so that islands
- *  waiting the same way for their sends to this one complete too. If MPI
- *  is not initialized or already finalized, or if the wait times out, the
- *  buffers of the sends still pending are left allocated: MPI may still
- *  read them.
+ *  \brief Close the transport (close()) if the program has not.
  */
 Island::CommunicationsMPI::~CommunicationsMPI()
 {
 	try {
-		int lInitialized = 0, lFinalized = 0;
-		MPI_Initialized(&lInitialized);
-		MPI_Finalized(&lFinalized);
-		if(lInitialized && !lFinalized) {
-			completeSends();
-			const std::chrono::steady_clock::time_point lDeadline =
-			    std::chrono::steady_clock::now()+getWait(getTimeout());
-			while(!mSends.empty() && (std::chrono::steady_clock::now() < lDeadline)) {
-				receiveArrived();
-				mArrived.clear();
-				std::this_thread::sleep_for(std::chrono::milliseconds(1));
-				completeSends();
-			}
-			for(std::size_t i=0; i<mSends.size(); ++i) MPI_Request_free(&mSends[i]->mRequest);
-		}
+		close();
 	} catch(...) { }
-	// Sends still pending (if any) keep their buffers: they are not deleted.
+	// Sends still pending (if any) keep their buffers: MPI may still read them.
 	mSends.clear();
+}
+
+
+/*!
+ *  \brief Say goodbye to the other islands and wait for theirs and for the pending sends.
+ *
+ *  Sends a goodbye (recipient cGoodbye) to every other island of the
+ *  address list, then receives and drops every message of the transport
+ *  until a goodbye has come from each of them and every send of this island
+ *  has completed, or ec.transport.timeout seconds have passed. On a timeout
+ *  a warning names what is missing, and the pending sends are released with
+ *  MPI_Request_free (their buffers are left allocated). Does nothing if the
+ *  component was never initialized, is already closed, or MPI is not
+ *  running. Sending after close() throws.
+ */
+void Island::CommunicationsMPI::close()
+{
+	Beagle_StackTraceBeginM();
+	if(mClosed) return;
+	mClosed = true;
+	int lInitialized = 0, lFinalized = 0;
+	MPI_Initialized(&lInitialized);
+	MPI_Finalized(&lFinalized);
+	if(!lInitialized || lFinalized || (mRank < 0)) return;
+
+	for(std::map<std::string,int>::const_iterator lItr=mRanks.begin(); lItr!=mRanks.end(); ++lItr) {
+		if(lItr->second != mRank) post(lItr->first, cGoodbye, std::string());
+	}
+	const std::chrono::steady_clock::time_point lDeadline =
+	    std::chrono::steady_clock::now()+getWait(getTimeout());
+	std::vector<std::string> lMissing;
+	for(;;) {
+		completeSends();
+		receiveArrived();
+		mArrived.clear();
+		lMissing.clear();
+		for(std::map<std::string,int>::const_iterator lItr=mRanks.begin(); lItr!=mRanks.end(); ++lItr) {
+			if((lItr->second != mRank) && (mGoodbyes.find(lItr->first) == mGoodbyes.end())) {
+				lMissing.push_back(lItr->first);
+			}
+		}
+		if(mSends.empty() && lMissing.empty()) return;
+		if(std::chrono::steady_clock::now() >= lDeadline) break;
+		std::this_thread::sleep_for(std::chrono::milliseconds(1));
+	}
+	std::ostringstream lOSS;
+	lOSS << "Warning: CommunicationsMPI of island '" << getAddress() << "' (rank " << mRank
+	     << ") closed after " << getTimeout() << " s (ec.transport.timeout) with " << mSends.size()
+	     << " send(s) not completed and no goodbye from";
+	for(std::size_t i=0; i<lMissing.size(); ++i) lOSS << (i==0 ? " " : ", ") << "'" << lMissing[i] << "'";
+	if(lMissing.empty()) lOSS << " no island";
+	std::cerr << lOSS.str() << std::endl;
+	for(std::size_t i=0; i<mSends.size(); ++i) MPI_Request_free(&mSends[i]->mRequest);
+	mSends.clear();
+	Beagle_StackTraceEndM();
 }
 
 
@@ -392,7 +432,8 @@ void Island::CommunicationsMPI::completeSends()
 
 
 /*!
- *  \brief Receive every message that has arrived and append it to mArrived.
+ *  \brief Receive every message that has arrived and append it to mArrived
+ *    (a goodbye is recorded in mGoodbyes instead).
  */
 void Island::CommunicationsMPI::receiveArrived()
 {
@@ -431,6 +472,10 @@ void Island::CommunicationsMPI::receiveArrived()
 		Message lMessage;
 		lMessage.mSender = getSenderName(lSource);
 		lMessage.mRecipient.assign(lBuffer.data()+4, lRecipientLength);
+		if(lMessage.mRecipient == cGoodbye) {
+			mGoodbyes.insert(lMessage.mSender);
+			continue;
+		}
 		lMessage.mBody.assign(lBuffer.data()+4+lRecipientLength, lSize-4-lRecipientLength);
 		mArrived.push_back(lMessage);
 	}
@@ -444,7 +489,8 @@ void Island::CommunicationsMPI::receiveArrived()
  *  \param inRecipient Name of the recipient on the receiving island.
  *  \param inMessage Body of the message.
  *  \throw Beagle::RunTimeException If MPI is not ready, the island has no
- *    address or the message is too long for one MPI message.
+ *    address, the message is too long for one MPI message, the recipient is
+ *    cGoodbye, or close() was called.
  */
 void Island::CommunicationsMPI::sendMessage(const std::string& inAddress,
         const std::string& inRecipient,
@@ -453,13 +499,39 @@ void Island::CommunicationsMPI::sendMessage(const std::string& inAddress,
 {
 	Beagle_StackTraceBeginM();
 	checkMPI("sendMessage");
-	const int lDestination = getRank(inAddress);
+	getRank(inAddress);
 	const std::size_t lSize = 4+inRecipient.size()+inMessage.size();
 	if((inRecipient.size() > 0xFFFFFFFFu) || (lSize > (std::size_t)INT_MAX)) {
 		throw Beagle_RunTimeExceptionM(std::string("CommunicationsMPI of island '")+getAddress()+
 		                               "': message to island '"+inAddress+"' too long ("+
 		                               std::to_string(lSize)+" bytes) for one MPI message!");
 	}
+	if(mClosed) {
+		throw Beagle_RunTimeExceptionM(std::string("CommunicationsMPI of island '")+getAddress()+
+		                               "': message to island '"+inAddress+"' sent after close()!");
+	}
+	if(inRecipient == cGoodbye) {
+		throw Beagle_RunTimeExceptionM(std::string("CommunicationsMPI: the recipient name '")+cGoodbye+
+		                               "' is reserved for the transport!");
+	}
+	post(inAddress, inRecipient, inMessage);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Start the send of one message (MPI_Isend) and keep its buffer.
+ *  \param inAddress Name of the receiving island.
+ *  \param inRecipient Recipient.
+ *  \param inMessage Body.
+ */
+void Island::CommunicationsMPI::post(const std::string& inAddress,
+                                     const std::string& inRecipient,
+                                     const std::string& inMessage)
+{
+	Beagle_StackTraceBeginM();
+	const int lDestination = getRank(inAddress);
+	const std::size_t lSize = 4+inRecipient.size()+inMessage.size();
 	completeSends();
 	PendingSend* lSend = new PendingSend;
 	lSend->mBuffer.resize(lSize);

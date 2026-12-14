@@ -40,12 +40,14 @@ Usage
 =====
 
   island_maxfct [-OB<key>=<value>...] [-prefix=<name>] [-async]
-                [-restart-island1=<milestone> ...]
+                [-restart-island1=<milestone> ...] [-only-island1=<argument> ...]
   mpiexec -n 3 island_maxfct -mpi [same options]
 
   The arguments go to the three islands. -prefix=<name> gives them the
   milestone prefix and log file <name>-island1, <name>-island2 and
-  <name>-island3 (an -OBms.write.prefix would give the same one to all). Do
+  <name>-island3 (an -OBms.write.prefix would give the same one to all).
+  -only-island1=<argument> (and island2, island3) gives an argument to one
+  island only, e.g. -only-island1=-OBec.term.maxgen=2. Do
   not pass -OBec.rand.seed, which would give the three islands the same seed.
   Only island1 writes to the console. The program exits with a non-zero status
   if an island ends on an exception; the other islands then stop.

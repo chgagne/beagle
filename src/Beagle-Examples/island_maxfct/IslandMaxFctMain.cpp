@@ -167,7 +167,8 @@ static int evolveIslandMPI(std::vector<IslandRun>& ioIslands, unsigned int inNum
               << std::endl << std::flush;
     MPI_Abort(MPI_COMM_WORLD, 1);
   }
-  // Destroying the System waits for the island's pending sends, before MPI_Finalize.
+  // Destroying the System closes the transport (CommunicationsMPI::close(): goodbye to the
+  // other islands, then their messages are taken until theirs arrive), before MPI_Finalize.
   lIsland.mSystem = NULL;
   return 0;
 }
@@ -190,6 +191,8 @@ static int evolveIslandMPI(std::vector<IslandRun>& ioIslands, unsigned int inNum
  *  -OBms.write.prefix would give the same one to all);
  *  -restart-island1=<milestone> (and 2, 3) gives its island -OBrestart=<milestone>;
  *  -async makes the migration asynchronous (-OBec.transport.sync=0);
+ *  -only-island1=<argument> (and 2, 3) gives <argument> to that island only (e.g.
+ *  -only-island1=-OBec.term.maxgen=2 makes island1 stop first);
  *  -fail=<island> makes that island throw once initialized (to test that the others stop);
  *  -mpi (only if built with BEAGLE_MPI) runs one island per MPI process instead of threads:
  *  mpiexec -n 3 island_maxfct -mpi; island1 runs on rank 0, island2 on rank 1, island3 on
@@ -235,6 +238,7 @@ int main(int argc, char** argv)
       const std::string lPrefix = "-prefix=";
       const std::string lRestart = "-restart-";
       const std::string lFail = "-fail=";
+      const std::string lOnly = "-only-";
       if(lArg.compare(0, lPrefix.size(), lPrefix) == 0) {
         const std::string lName = lArg.substr(lPrefix.size());
         for(unsigned int j=0; j<lNumberOfIslands; ++j) {
@@ -251,6 +255,17 @@ int main(int argc, char** argv)
           if(lIslands[j].mName != lTarget) continue;
           lFound = true;
           lIslands[j].mArgs.push_back("-OBrestart="+(lEqual == std::string::npos ? std::string() : lArg.substr(lEqual+1)));
+        }
+        if(!lFound) throw std::runtime_error("unknown island in option '"+lArg+"'");
+      } else if(lArg.compare(0, lOnly.size(), lOnly) == 0) {
+        const std::string::size_type lEqual = lArg.find('=');
+        if(lEqual == std::string::npos) throw std::runtime_error("option '"+lArg+"' needs =<argument>");
+        const std::string lTarget = lArg.substr(lOnly.size(), lEqual-lOnly.size());
+        bool lFound = false;
+        for(unsigned int j=0; j<lNumberOfIslands; ++j) {
+          if(lIslands[j].mName != lTarget) continue;
+          lFound = true;
+          lIslands[j].mArgs.push_back(lArg.substr(lEqual+1));
         }
         if(!lFound) throw std::runtime_error("unknown island in option '"+lArg+"'");
       } else if(lArg.compare(0, lFail.size(), lFail) == 0) {

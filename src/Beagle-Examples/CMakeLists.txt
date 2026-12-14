@@ -156,7 +156,10 @@ if(BEAGLE_BUILD_TESTS)
     WORKING_DIRECTORY "${_island_dir}")
   set_tests_properties(example_island_maxfct_restart PROPERTIES TIMEOUT 120 LABELS example)
   # -mpi mode: the three islands as three MPI processes (mpiexec -n 3).
-  if(BEAGLE_MPI)
+  if(BEAGLE_MPI AND NOT MPIEXEC_EXECUTABLE)
+    message(WARNING "BEAGLE_MPI is ON but FindMPI found no mpiexec (MPIEXEC_EXECUTABLE): "
+                    "the MPI tests of island_maxfct are not registered.")
+  elseif(BEAGLE_MPI)
     set(_mpiexec ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 3 ${MPIEXEC_PREFLAGS})
     add_test(NAME example_island_maxfct_mpi
       COMMAND ${_mpiexec} $<TARGET_FILE:island_maxfct> ${MPIEXEC_POSTFLAGS}
@@ -174,6 +177,19 @@ if(BEAGLE_BUILD_TESTS)
               -P "${PROJECT_SOURCE_DIR}/tests/check_island_fail.cmake"
       WORKING_DIRECTORY "${_island_dir}")
     set_tests_properties(example_island_maxfct_mpi_fail PROPERTIES TIMEOUT 120 LABELS example)
+    # island1 stops first (generation 2); island2 and island3 stop one and two
+    # generations later, and island3 still sends its emigrants (all 400
+    # individuals, about 180 KB, beyond the eager limit of MPI's shared memory
+    # transports) to island1. island1 keeps taking them until island3 says
+    # goodbye, so every send completes and the run ends at once, well before
+    # ec.transport.timeout (60 s), with no warning from close().
+    add_test(NAME example_island_maxfct_mpi_early
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>" "-DLAUNCHER=${_mpiexec_args}"
+              "-DPROGRAM_ARGS=${_mpiexec_post}|-mpi|-OBec.term.maxgen=6|-only-island1=-OBec.term.maxgen=2|-OBec.transport.send=1|-OBec.pop.size=400|-OBec.transport.timeout=60|-prefix=early_island_maxfct_mpi"
+              -DMAX_SECONDS=20 "-DFORBID=Warning: CommunicationsMPI"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_run_time.cmake"
+      WORKING_DIRECTORY "${_island_dir}")
+    set_tests_properties(example_island_maxfct_mpi_early PROPERTIES TIMEOUT 120 LABELS example)
     if("${_beagle_omp_mode}" STREQUAL "NONE")
       # Two MPI runs write identical files.
       add_test(NAME example_island_maxfct_mpi_repeat

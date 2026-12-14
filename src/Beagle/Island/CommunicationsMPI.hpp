@@ -36,6 +36,7 @@
 #define Beagle_Island_CommunicationsMPI_hpp
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -83,12 +84,25 @@ namespace Island
  *  holds. waitForMessage() polls with a short sleep until its message
  *  arrives or ec.transport.timeout seconds have passed.
  *
- *  The destructor waits, at most ec.transport.timeout seconds, for the
- *  pending sends to complete, receiving (and dropping) incoming messages
- *  meanwhile, so that the program can call MPI_Finalize after it.
+ *  Shutdown: close(), called by the destructor if the program has not
+ *  called it, sends a goodbye message (reserved recipient
+ *  CommunicationsMPI::cGoodbye) to every other island of the address list,
+ *  then receives and drops every incoming message of the transport until it
+ *  has a goodbye from every other island of the list and its own sends have
+ *  completed, or ec.transport.timeout seconds have passed (then it prints a
+ *  warning to std::cerr). An island that stops early (e.g. on a fitness
+ *  criterion) thus still takes the emigrants its neighbours send until they
+ *  stop too, so that their sends complete; messages from one rank arrive in
+ *  order, so a goodbye comes after all its sender's messages. Each island
+ *  waits for every island of its list: the address lists must be symmetric
+ *  (each island lists the islands that list it), and one island per
+ *  process is expected (the dropped messages are for this process's
+ *  island). The program calls MPI_Finalize after close() or after
+ *  destroying the System.
  *
  *  A copy (copy constructor, assignment) takes the configuration only (the
- *  addresses): received messages and pending sends stay with the original.
+ *  addresses): received messages, pending sends and the rank stay with the
+ *  original, and a copy is not initialized until its init().
  *
  *  The component is in the Factory (Island-CommunicationsMPI) and is added
  *  to the System, as "Island-Communications", by Island::PackageMPI.
@@ -107,6 +121,8 @@ public:
 
 	//! MPI tag of the messages of the transport.
 	static const int cTag = 1;
+	//! Recipient of the goodbye message sent by close() (never delivered to an operator).
+	static const char* const cGoodbye;
 
 	explicit CommunicationsMPI(const std::string& inName="Island-Communications");
 	CommunicationsMPI(const CommunicationsMPI& inOriginal);
@@ -115,6 +131,7 @@ public:
 
 	void addAddress(const std::string& inName, int inRank);
 	int  getRank(const std::string& inAddress) const;
+	void close();
 
 	virtual void readAddress(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual bool haveAddress(const std::string& inAddress);
@@ -151,13 +168,16 @@ protected:
 
 	void        checkMPI(const std::string& inWhat) const;
 	void        completeSends();
+	void        post(const std::string& inAddress, const std::string& inRecipient, const std::string& inMessage);
 	std::string getSenderName(int inRank) const;
 	void        receiveArrived();
 
 	std::map<std::string,int> mRanks;     //!< Island name to rank.
 	MessageQueue              mArrived;   //!< Messages received and not taken yet, oldest first.
 	std::vector<PendingSend*> mSends;     //!< Sends in progress.
+	std::set<std::string>     mGoodbyes;  //!< Islands whose goodbye was received.
 	int                       mRank;      //!< Rank of this process (-1 before init()).
+	bool                      mClosed;    //!< True once close() was called.
 
 };
 

@@ -1,6 +1,6 @@
 // Tests of the MPI island transport (Beagle::IslandMPI), built with BEAGLE_MPI.
 //
-//   mpiexec -n 3 beagle_island_mpi_tests   messages, addresses, timeout (ranks 0, 1, 2
+//   mpiexec -n 3 beagle_island_mpi_tests   messages, addresses, timeout, close (ranks 0, 1, 2
 //                                          are the islands island1, island2, island3)
 //   beagle_island_mpi_tests --no-init      without mpiexec and without MPI_Init: init()
 //                                          must fail with a clear message
@@ -174,7 +174,9 @@ void testInterleaved()
 // A wait with no message ends with an exception after ec.transport.timeout.
 void testTimeout()
 {
-	TestIsland lIsland(0.3);
+	// Only rank 2 waits (0.3 s); the others close (in the destructor) while it
+	// waits, so they get the long timeout.
+	TestIsland lIsland(gRank == 2 ? 0.3 : 30.0);
 	lIsland.addIslands();
 	lIsland.mComms->init(*lIsland.mSystem);
 	if(gRank != 2) return;
@@ -192,6 +194,38 @@ void testTimeout()
 	checkThrows([&]() {
 		lIsland.mComms->sendMessage("nowhere", "nobody", "x", *lIsland.mContext);
 	}, "island 'nowhere' has no address", __LINE__);
+	checkThrows([&]() {
+		lIsland.mComms->sendMessage("island1", CommunicationsMPI::cGoodbye, "x", *lIsland.mContext);
+	}, "is reserved for the transport", __LINE__);
+	// Close with the long timeout too.
+	lIsland.set<double>("ec.transport.timeout", 30.0);
+}
+
+// An island that stops first (island1) still takes the large messages that
+// island3 sends it afterwards, until island3 says goodbye: island3's sends
+// complete and both close well before ec.transport.timeout (30 s).
+void testEarlyClose()
+{
+	TestIsland lIsland;
+	lIsland.addIslands();
+	lIsland.mComms->init(*lIsland.mSystem);
+	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
+	if(gRank == 2) {
+		std::this_thread::sleep_for(std::chrono::milliseconds(500));
+		for(unsigned int i=0; i<3; ++i) {
+			lIsland.mComms->sendMessage("island1", "A", std::string(300000+i, 'x'), *lIsland.mContext);
+		}
+	}
+	lIsland.mComms->close();
+	const double lElapsed =
+	    std::chrono::duration<double>(std::chrono::steady_clock::now()-lStart).count();
+	CHECK(lIsland.mComms->getPendingSends() == 0);
+	CHECK(lElapsed < 10.0);
+	if(gRank == 0) CHECK(lElapsed >= 0.4);  // waited for island3's goodbye
+	checkThrows([&]() {
+		lIsland.mComms->sendMessage("island2", "A", "x", *lIsland.mContext);
+	}, "sent after close()", __LINE__);
+	lIsland.mComms->close();  // a second close does nothing
 }
 
 // Addresses: read, written, checked.
@@ -242,7 +276,12 @@ void testAddresses()
 		CHECK(lThrown);
 	}
 
-	// A rank outside MPI_COMM_WORLD, and no address for this process's rank.
+	// Back to the three islands, which the destructor says goodbye to.
+	lIsland.mComms->readWithSystem(lDocument.getFirstDataTag(), *lIsland.mSystem);
+	CHECK(lIsland.mComms->getAddresses().size() == 3);
+
+	// A rank outside MPI_COMM_WORLD, and no address for this process's rank
+	// (neither is initialized, so neither says goodbye).
 	TestIsland lOutside;
 	lOutside.addIslands();
 	lOutside.mComms->addAddress("island4", 5);
@@ -286,6 +325,8 @@ int main(int argc, char** argv)
 		testInterleaved();
 		MPI_Barrier(MPI_COMM_WORLD);
 		testTimeout();
+		MPI_Barrier(MPI_COMM_WORLD);
+		testEarlyClose();
 	} catch(Beagle::Exception& inException) {
 		++gFailures;
 		std::cerr << "rank " << gRank << ": unexpected exception:" << std::endl;
