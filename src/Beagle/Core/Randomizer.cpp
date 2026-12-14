@@ -275,6 +275,7 @@ unsigned long Randomizer::drawSeed()
 void Randomizer::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	Beagle_AssertM(mRegisteredSeed.getPointer() != NULL);
 	if(mRegisteredSeed->getWrappedValue() == 0) {
 		mSeed = drawSeed();
 		seed(mSeed);
@@ -357,8 +358,10 @@ void Randomizer::registerParams(System& ioSystem)
 	    "0",
 	    lStream.str()
 	);
-	mRegisteredSeed = castHandleT<ULong>(
-	                      ioSystem.getRegister().insertEntry("ec.rand.seed", new ULong(0), lDescription));
+	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULong(0), lDescription);
+	// Under OpenMP the entry is the ULongArray registered by RandomizerMulti, which
+	// seeds its randomizers with initWithSeed(): such a Randomizer has no use for init().
+	if(dynamic_cast<ULong*>(lEntry.getPointer()) != NULL) mRegisteredSeed = castHandleT<ULong>(lEntry);
 	Beagle_StackTraceEndM();
 }
 
