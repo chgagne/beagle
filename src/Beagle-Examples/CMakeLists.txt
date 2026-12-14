@@ -112,18 +112,23 @@ if(BEAGLE_BUILD_TESTS)
     COMMAND island_maxfct -OBec.term.maxgen=3 -prefix=example_island_maxfct
     WORKING_DIRECTORY "${_island_dir}")
   set_tests_properties(example_island_maxfct PROPERTIES TIMEOUT 60 LABELS example)
-  # Asynchronous migration only has to complete (the outputs depend on timing).
+  # Asynchronous migration only has to complete (the outputs depend on timing,
+  # so the prefix is not example_*: the seeded-output collection must not take them).
   add_test(NAME example_island_maxfct_async
-    COMMAND island_maxfct -async -OBec.term.maxgen=3 -prefix=example_island_maxfct_async
+    COMMAND island_maxfct -async -OBec.term.maxgen=3 -prefix=async_island_maxfct
     WORKING_DIRECTORY "${_island_dir}")
   set_tests_properties(example_island_maxfct_async PROPERTIES TIMEOUT 60 LABELS example)
   # An island that throws aborts the network: the others stop with an error
-  # instead of waiting for it, and the program exits with a non-zero status.
+  # instead of waiting for it. The script checks the exit status, the message
+  # of the failing island, the abort reported by the other two and the time
+  # taken. The log files depend on timing: prefix fail_*, not example_*.
   add_test(NAME example_island_maxfct_fail
-    COMMAND island_maxfct -fail=island2 -OBec.term.maxgen=3 -prefix=example_island_maxfct_fail
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>"
+            "-DPROGRAM_ARGS=-fail=island2|-OBec.term.maxgen=3|-prefix=fail_island_maxfct"
+            "-DMESSAGE=asked to fail \\(-fail\\)" -DMAX_SECONDS=20
+            -P "${PROJECT_SOURCE_DIR}/tests/check_island_fail.cmake"
     WORKING_DIRECTORY "${_island_dir}")
-  set_tests_properties(example_island_maxfct_fail PROPERTIES
-    TIMEOUT 60 LABELS example WILL_FAIL TRUE)
+  set_tests_properties(example_island_maxfct_fail PROPERTIES TIMEOUT 60 LABELS example)
   # Two runs write identical files: in synchronous mode every island processes
   # its immigrants in ReceiveFrom order. Only without OpenMP, as the Coev tests.
   if("${_beagle_omp_mode}" STREQUAL "NONE")
