@@ -25,156 +25,146 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island/src/TransportComponent.cpp
- *  \brief  Source code of class TransportComponent.
+ *  \file   Beagle/Island/TransportComponent.cpp
+ *  \brief  Source code of class Island::TransportComponent.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:33 $
  */
 
-
 #include "Beagle/Island.hpp"
-#include <string>
+
 #include <sstream>
+#include <string>
 
 using namespace Beagle;
-using namespace Beagle::Distrib;
 
 
+/*!
+ *  \brief Construct the component.
+ *  \param inName Name of the component.
+ */
 Island::TransportComponent::TransportComponent(const std::string& inName) :
 		Component(inName)
 {}
 
 
+/*!
+ *  \brief Take up to \c inNumberToGet indices (oldest first) for a deme.
+ *  \param inNumberToGet Number of indices wanted.
+ *  \param outIndices Indices taken (all those kept, if fewer than wanted).
+ *  \param inDemeIndex Index of the deme.
+ */
 void Island::TransportComponent::getIndices(const unsigned int inNumberToGet,
-        std::vector< unsigned int >& ioIndices,
+        std::vector< unsigned int >& outIndices,
         const unsigned int inDemeIndex)
 {
 	Beagle_StackTraceBeginM();
-	if (inDemeIndex >= mIndices.size()) {
-		throw Beagle_RunTimeExceptionM
-		(std::string("inDemeIndex (")+uint2str(inDemeIndex)+
-		 ") is greater than or equal to the size of mIndices ("+uint2str(mIndices.size())+")");
-	}
-	/*
-	if (mIndices[inDemeIndex].size() < inNumberToGet) {
-	  throw Beagle_RunTimeExceptionM
-	    (std::string("The number of indices for the ")+uint2ordinal(inDemeIndex+1)+
-	     " deme ("+uint2str(mIndices[inDemeIndex].size())+")"+
-	     " is less than the number to get ("+uint2str(inNumberToGet)+")");
-	}
-	*/
-
-	// Check that sufficient indices exist in buffer
-	unsigned int lNumberToGet;
-	if (inNumberToGet > mIndices[inDemeIndex].size()) {
-		lNumberToGet = mIndices[inDemeIndex].size();
-	} else {
-		lNumberToGet = inNumberToGet;
-	}
-
-	// Move indices to ioIndices
-	ioIndices.clear();
-	ioIndices.insert(ioIndices.end(),
-	                 mIndices[inDemeIndex].begin(),mIndices[inDemeIndex].begin()+lNumberToGet);
-	mIndices[inDemeIndex].erase(mIndices[inDemeIndex].begin(),
-	                            mIndices[inDemeIndex].begin()+lNumberToGet);
-
-	Beagle_AssertM(ioIndices.size() <= inNumberToGet);
+	outIndices.clear();
+	if (inDemeIndex >= mIndices.size()) return;
+	std::deque< unsigned int >& lDeque = mIndices[inDemeIndex];
+	const unsigned int lNumberToGet =
+	    (inNumberToGet > lDeque.size()) ? (unsigned int)lDeque.size() : inNumberToGet;
+	outIndices.insert(outIndices.end(), lDeque.begin(), lDeque.begin()+lNumberToGet);
+	lDeque.erase(lDeque.begin(), lDeque.begin()+lNumberToGet);
 	Beagle_StackTraceEndM();
 }
 
 
+/*!
+ *  \brief Append indices of sent individuals for a deme.
+ *  \param inIndices Indices to append.
+ *  \param inDemeIndex Index of the deme.
+ */
 void Island::TransportComponent::insertIndices(const std::vector< unsigned int >& inIndices,
         const unsigned int inDemeIndex)
 {
 	Beagle_StackTraceBeginM();
+	if (inDemeIndex >= mIndices.size()) mIndices.resize(inDemeIndex+1);
 	std::deque< unsigned int >& lDeque = mIndices[inDemeIndex];
 	lDeque.insert(lDeque.end(), inIndices.begin(), inIndices.end());
 	Beagle_StackTraceEndM();
 }
 
 
+/*!
+ *  \brief Initialize the component: one (empty) FIFO per deme of ec.pop.size, if registered.
+ *  \param ioSystem Evolutionary system.
+ *
+ *  The FIFOs also grow as needed when indices are inserted or read.
+ */
 void Island::TransportComponent::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	// Get the value of ec.pop.size
-	UIntArray::Handle lPopSize;
+	Component::init(ioSystem);
 	if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-		lPopSize =
+		UIntArray::Handle lPopSize =
 		    castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
-	} else {
-		throw Beagle_RunTimeExceptionM("Variable 'ec.pop.size' was not found in Register");
+		if(mIndices.size() < lPopSize->size()) mIndices.resize(lPopSize->size());
 	}
-
-	// Initialize mIndicies
-	mIndices.resize(lPopSize->size());
 	Beagle_StackTraceEndM();
 }
 
 
-void Island::TransportComponent::readWithSystem(PACC::XML::ConstIterator inIter,
+/*!
+ *  \brief Read the component (as written by writeContent()); replaces every index kept.
+ *  \param inIter XML node of the component.
+ *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::IOException If the content is malformed.
+ */
+void Island::TransportComponent::readWithSystem(Beagle::XML::ConstIterator inIter,
         System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
+	Component::readWithSystem(inIter, ioSystem);
 	mIndices.clear();
-	UIntArray::Handle lPopSize;
-	if(ioSystem.getRegister().isRegistered("ec.pop.size")) {
-		lPopSize =
-		    castHandleT<UIntArray>(ioSystem.getRegister().getEntry("ec.pop.size"));
-	} else {
-		throw Beagle_RunTimeExceptionM("Variable 'ec.pop.size' was not found in Register");
-	}
-	mIndices.resize(lPopSize->size());
-
-	// Find 'Deme's
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Deme")) {
-			// Get deme's index
-			Beagle_AssertM(lChild->isDefined("index"));
-			unsigned int lDemeIndex = str2uint(lChild->getAttribute("index"));
-			// Get number of indices
-			Beagle_AssertM(lChild->isDefined("size"));
-			unsigned int lSize = str2uint(lChild->getAttribute("size"));
-			mIndices[lDemeIndex].resize(lSize);
-			// Find 'Index's
-			unsigned int lCount = 0;
-			for(PACC::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if((lChild->getType()==PACC::XML::eData) && (lChild->getValue()=="Index")) {
-					PACC::XML::ConstIterator lNode=lChild2->getFirstChild();
-					Beagle_AssertM( lNode->getType() == PACC::XML::eString );
-					std::istringstream lISS( lNode->getValue() );
-					lISS >> mIndices[lDemeIndex][lCount];
-					++lCount;
-				}
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()!=Beagle::XML::eData) || (lChild->getValue()!="Deme")) continue;
+		if(!lChild->isDefined("index") || !lChild->isDefined("size")) {
+			throw Beagle_IOExceptionNodeM(*lChild, "attributes 'index' and 'size' of tag <Deme> expected");
+		}
+		const unsigned int lDemeIndex = str2uint(lChild->getAttribute("index"));
+		const unsigned int lSize = str2uint(lChild->getAttribute("size"));
+		if(lDemeIndex >= mIndices.size()) mIndices.resize(lDemeIndex+1);
+		std::deque< unsigned int >& lDeque = mIndices[lDemeIndex];
+		lDeque.clear();
+		for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+			if((lChild2->getType()!=Beagle::XML::eData) || (lChild2->getValue()!="Index")) continue;
+			Beagle::XML::ConstIterator lNode=lChild2->getFirstChild();
+			if(!lNode || (lNode->getType()!=Beagle::XML::eString)) {
+				throw Beagle_IOExceptionNodeM(*lChild2, "an index value is expected in tag <Index>");
 			}
-			// Check that the number of indices read equaled the number specified
-			if (lCount!=lSize) throw Beagle_RunTimeExceptionM
-				(std::string("When reading TransportComponent, the number of indices specified within 'Deme' ")+
-				 "tag with 'index' attribute of "+uint2str(lDemeIndex)+" ("+uint2str(lSize)+
-				 ") did not match the number of 'Index' tags that were found ("+uint2str(lCount)+")");
+			lDeque.push_back(str2uint(lNode->getValue()));
+		}
+		if (lDeque.size()!=lSize) {
+			std::ostringstream lOSS;
+			lOSS << "the number of indices given by attribute 'size' of tag <Deme> with index " << lDemeIndex;
+			lOSS << " (" << lSize << ") does not match the number of <Index> tags (" << lDeque.size() << ")";
+			throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 		}
 	}
-
 	Beagle_StackTraceEndM();
 }
 
 
-void Island::TransportComponent::writeContent(PACC::XML::Streamer& ioStreamer,
+/*!
+ *  \brief Write the indices kept, per deme (only the demes with indices).
+ *  \param ioStreamer XML streamer.
+ *  \param inIndent Whether XML output should be indented.
+ */
+void Island::TransportComponent::writeContent(Beagle::XML::Streamer& ioStreamer,
         bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	for (unsigned int i=0; i<mIndices.size(); ++i) {
 		if (!mIndices[i].empty()) {
 			ioStreamer.openTag("Deme",inIndent);
-			ioStreamer.insertAttribute("index",i);
-			ioStreamer.insertAttribute("size",mIndices[i].size());
+			ioStreamer.insertAttribute("index",uint2str(i));
+			ioStreamer.insertAttribute("size",uint2str((unsigned int)mIndices[i].size()));
 			for (unsigned int j=0; j<mIndices[i].size(); ++j) {
-				ioStreamer.openTag("Index",inIndent);
+				ioStreamer.openTag("Index",false);
 				ioStreamer.insertStringContent(uint2str(mIndices[i][j]));
-				ioStreamer.closeTag(); // Index
+				ioStreamer.closeTag();
 			}
-			ioStreamer.closeTag(); // Deme
+			ioStreamer.closeTag();
 		}
 	}
 	Beagle_StackTraceEndM();

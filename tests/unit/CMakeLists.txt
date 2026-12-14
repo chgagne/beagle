@@ -21,7 +21,8 @@ add_executable(beagle_unit_tests
   test_object.cpp
   test_perthread.cpp
   test_cmdline.cpp
-  test_timer.cpp)
+  test_timer.cpp
+  test_island_core.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
@@ -32,7 +33,7 @@ target_compile_definitions(beagle_unit_tests PRIVATE
 find_package(Threads REQUIRED)
 target_link_libraries(beagle_unit_tests PRIVATE Threads::Threads
   Beagle::BitStr Beagle::IntVec Beagle::FltVec Beagle::ES Beagle::SAES Beagle::CMA
-  Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP)
+  Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP Beagle::Island)
 # test_beagle_xml.cpp checks the output of Beagle::XML with pugixml directly.
 target_link_libraries(beagle_unit_tests PRIVATE Beagle::pugixml_internal)
 # ... and with the XML tree comparison tool, when Python 3 is available.
@@ -59,6 +60,18 @@ beagle_target_warnings(beagle_coev_tests)
 set_target_properties(beagle_coev_tests PROPERTIES CXX_EXTENSIONS OFF)
 add_test(NAME unit_coev COMMAND beagle_coev_tests)
 set_tests_properties(unit_coev PROPERTIES LABELS unit TIMEOUT 120)
+
+# In-process island model (Beagle::Island on std threads) in its own
+# executable, for the same reasons (ctest -R unit_island_local --repeat
+# until-fail:50). Every wait in it is bounded; the CTest timeout is a second guard.
+add_executable(beagle_island_tests main.cpp test_island_local.cpp)
+target_include_directories(beagle_island_tests PRIVATE
+  "${PROJECT_SOURCE_DIR}/third_party/doctest")
+target_link_libraries(beagle_island_tests PRIVATE Threads::Threads Beagle::Island Beagle::BitStr)
+beagle_target_warnings(beagle_island_tests)
+set_target_properties(beagle_island_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME unit_island_local COMMAND beagle_island_tests)
+set_tests_properties(unit_island_local PROPERTIES LABELS unit TIMEOUT 120)
 
 # Malformed -OB arguments make the program exit(-1) while parsing, before any
 # file is written, so they are checked on an example binary. Each case must exit

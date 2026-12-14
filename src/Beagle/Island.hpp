@@ -25,41 +25,76 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island.hpp
- *  \brief  File to include to import all the island-model distribution classes.
+ *  \file   Beagle/Island.hpp
+ *  \brief  File to include to import the island-model classes.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 17:02:59 $
  */
 
 /*!
- *  \namespace Beagle::Distrib::Island
- *  \brief     Namespace of all classes for island-model distribution.
- *  \ingroup   DBIM
+ *  \namespace Beagle::Island
+ *  \brief     Namespace of the island-model classes.
+ *  \ingroup   Island
  */
 
 /*!
- *  \defgroup DBIM Island-model distribued EC
- *  \brief Specialized framework for island-model distributed evolutionary computations.
+ *  \defgroup Island Island-model distributed EC
+ *  \brief Island-model evolution: several evolutions (islands), each with its
+ *    own System and Evolver, exchange individuals through a transport.
+ *
+ *  The transport is a Island::Communications component (name
+ *  "Island-Communications") that the program adds to each island's System.
+ *  This header includes the transport-independent classes and the in-process
+ *  transport (Island::LocalNetwork, Island::CommunicationsLocal: islands as
+ *  threads of one program); a transport with an external dependency has its
+ *  own header and library: the MPI transport (Island::CommunicationsMPI,
+ *  CMake option BEAGLE_MPI) is in Beagle/IslandMPI.hpp and Beagle::IslandMPI.
+ *
+ *  A minimal in-process setup, three islands in three threads (each island
+ *  has its own configuration file, which lists the Island operators and the
+ *  SendTo and ReceiveFrom addresses; see src/Beagle-Examples/island_maxfct):
+ *
+ *  \code
+ *  Island::LocalNetwork::Handle lNetwork = new Island::LocalNetwork;
+ *  std::vector<IslandRun> lIslands(3);   // IslandRun: name, arguments, System, failed flag
+ *  for(unsigned int i=0; i<lIslands.size(); ++i) {
+ *    lIslands[i].mName = "island" + std::to_string(i+1);
+ *    lIslands[i].mSystem = new System;
+ *    lIslands[i].mSystem->addPackage(new BitStr::Package(8));
+ *    lIslands[i].mSystem->addPackage(new Island::Package);
+ *    lIslands[i].mSystem->setEvaluationOp("MyEvalOp", new MyEvalOp::Alloc);
+ *    lIslands[i].mSystem->addComponent(new Island::CommunicationsLocal(lNetwork, lIslands[i].mName));
+ *  }
+ *  // every island is attached before the first thread starts
+ *  std::vector<std::thread> lThreads;
+ *  for(auto& lIsland : lIslands) lThreads.push_back(std::thread(evolveIsland, lNetwork, std::ref(lIsland)));
+ *  for(auto& lThread : lThreads) lThread.join();   // the Systems stay alive until here
+ *  \endcode
+ *
+ *  evolveIsland() initializes an Evolver with the island's System and
+ *  arguments, runs evolve(), and, in a catch block for every exception,
+ *  calls lNetwork->abort() so that the other islands stop with an exception
+ *  instead of waiting for the failed one.
+ *
+ *  Limits that apply to every transport: migration is synchronous by default
+ *  (\c ec.transport.sync), so every island waits for its ReceiveFrom
+ *  neighbours at each migration, and \c ec.transport.timeout (seconds, default
+ *  60, counted from the start of each wait; in a cycle of N islands an
+ *  island can lag its successor by up to N-1 migration intervals) bounds the
+ *  wait; synchronous islands need the same
+ *  number of demes and migration interval (messages carry the sender's
+ *  generation and deme, checked on receipt); the TransportComponent keeps
+ *  the slots of the individuals sent, which accumulate if an island sends
+ *  more than it replaces.
  */
 
-#ifndef Beagle_Distrib_Island_hpp
-#define Beagle_Distrib_Island_hpp
-
-#include "Beagle/config.hpp"
-
-#include "PACC/Util.hpp"
-#include "PACC/XML.hpp"
-#include "PACC/Math.hpp"
-#include "PACC/Threading.hpp"
-#ifdef BEAGLE_HAVE_SYS_SOCKET_H
-#include "PACC/Socket.hpp"
-#endif // BEAGLE_HAVE_SYS_SOCKET_H
+#ifndef Beagle_Island_hpp
+#define Beagle_Island_hpp
 
 // Beagle generic framework
 #include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
 
-// Generic island-model classes
+// Transport-independent island-model classes
 #include "Beagle/Island/Communications.hpp"
 #include "Beagle/Island/CommunicationsOp.hpp"
 #include "Beagle/Island/SendOp.hpp"
@@ -70,19 +105,8 @@
 #include "Beagle/Island/TransportSendOp.hpp"
 #include "Beagle/Island/Package.hpp"
 
-// TCP/IP island-model classes
-#ifdef BEAGLE_HAVE_SYS_SOCKET_H
-#include "Beagle/Island/CommunicationsTCPIP.hpp"
-#include "Beagle/Island/CommunicationsTCPIPReceiver.hpp"
-#include "Beagle/Island/PackageTCPIP.hpp"
-#endif // BEAGLE_HAVE_SYS_SOCKET_H
+// In-process transport
+#include "Beagle/Island/LocalNetwork.hpp"
+#include "Beagle/Island/CommunicationsLocal.hpp"
 
-// MPI island-model classes
-#ifdef BEAGLE_HAVE_MPI
-#include "mpi.h"
-#include "Beagle/Island/CommunicationsMPI.hpp"
-#include "Beagle/Island/CommunicationsMPIReceiver.hpp"
-#include "Beagle/Island/PackageMPI.hpp"
-#endif // BEAGLE_HAVE_MPI
-
-#endif // Beagle_Distrib_Island_hpp
+#endif // Beagle_Island_hpp

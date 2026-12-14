@@ -30,6 +30,7 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 * Automatically defined functions (ADF) for GP
 * Constrained GP tree operators with support for strongly-typed GP
 * Co-evolution support based on multi-threading (`Beagle::Coev`: one `std::thread` per population, sharing a `Coev::Exchange`; examples `coev_symbreg` and `ipd`)
+* Island model (`Beagle::Island`: islands as threads of one program with an in-process transport, synchronous migration by default; an MPI transport, `Beagle::IslandMPI`, with the option `BEAGLE_MPI`; example `island_maxfct`)
 * Many examples for the various algorithms
 
 ## Download
@@ -104,6 +105,7 @@ When configuring the downstream project, add `<dir>` to `CMAKE_PREFIX_PATH`.
 | `BEAGLE_EIGEN` | `AUTO` | Eigen 5 source: `AUTO` (system Eigen 5.x if found, else download the pinned release), `SYSTEM` (require the system one) or `FETCH` (always download) |
 | `BEAGLE_USE_ZLIB` | ON | Use zlib for compressed milestones and registers, if found |
 | `BEAGLE_OMP_MODE` | `NONE` | OpenMP: `NONE` (off), `STATIC` (reproducible with a fixed thread count and one seed per thread) or `DYNAMIC` (non-reproducible); see "OpenMP" below |
+| `BEAGLE_MPI` | OFF | Build the MPI transport of the Island model (`Beagle::IslandMPI`, needs `find_package(MPI)`) and the `-mpi` mode of `island_maxfct`, run with `mpiexec -n 3`. `Beagle::Island` and its in-process transport never depend on MPI |
 | `BEAGLE_WERROR` | OFF | Add `-Werror` to Open BEAGLE's own targets (CI uses it) |
 | `BEAGLE_FULL_DEBUG` | OFF | Enable Open BEAGLE full debug checks |
 | `BUILD_SHARED_LIBS` | OFF | Build shared libraries (standard CMake option) |

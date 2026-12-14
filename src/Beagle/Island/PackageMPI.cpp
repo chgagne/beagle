@@ -1,90 +1,77 @@
 /*
- *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
  *
- *  This library is free software; you can redistribute it and/or
- *  modify it under the terms of the GNU Lesser General Public
- *  License as published by the Free Software Foundation; either
- *  version 2.1 of the License, or (at your option) any later version.
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
  *
  *  This library is distributed in the hope that it will be useful,
  *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *  Lesser General Public License for more details.
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
  *
  *  You should have received a copy of the GNU Lesser General Public
- *  License along with this library; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
  *
  *  Contact:
- *  Laboratoire de Vision et Systemes Numeriques
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
  *  Departement de genie electrique et de genie informatique
- *  Universite Laval, Quebec, Canada, G1K 7P4
- *  http://vision.gel.ulaval.ca
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  http://vision.gel.ulaval.ca/~cgagne
+ *  christian.gagne@gel.ulaval.ca
  *
  */
 
+
 /*!
- *  \file   beagle/Distrib/Island/src/PackageMPI.cpp
- *  \brief  Source code of class Distrib::Island::PackageMPI.
- *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:31 $
+ *  \file   Beagle/Island/PackageMPI.cpp
+ *  \brief  Source code of class Island::PackageMPI.
  */
 
-#include "Beagle/Island.hpp"
+#include "Beagle/IslandMPI.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with island-model MPI distribution objects.
+ *  \brief Construct the package of the MPI island transport.
  */
-Distrib::Island::PackageMPI::PackageMPI() :
-		PackageAbstract("DBIM-PackageMPI")
+Island::PackageMPI::PackageMPI() :
+		PackageAbstract("Island-PackageMPI")
 { }
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
+ *  \brief Put CommunicationsMPI in the Factory and add one to the System if it has no transport.
  *  \param ioSystem System to configure.
  */
-void Distrib::Island::PackageMPI::configure(System& ioSystem)
+void Island::PackageMPI::configure(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Factory& lFactory = ioSystem.getFactory();
-
-	// Add available basic types to the factory
-	lFactory.insertAllocator("Beagle::Distrib::Island::CommunicationsMPI", new Distrib::Island::CommunicationsMPI::Alloc);
-	lFactory.insertAllocator("Beagle::Distrib::Island::PackageMPI", new Distrib::Island::PackageMPI::Alloc);
-
-	// Aliases to short name of operators
-	lFactory.aliasAllocator("Beagle::Distrib::Island::CommunicationsMPI", "DBIM-CommunicationsMPI");
-	lFactory.aliasAllocator("Beagle::Distrib::Island::PackageMPI", "DBIM-PackageMPI");
-
-	// Set some basic concept-type associations in factory
-	lFactory.setConcept("DBIM-Communications", "DBIM-CommunicationsMPI");
-
-	// Add TCP/IP communications components
-	if(ioSystem->haveComponent("DBIM-CommunicationsMPI") == false) {
-		ioSystem->addComponent(new Distrib::Island::CommunicationsMPI);
+	lFactory.insertAllocator("Beagle::Island::CommunicationsMPI", new Island::CommunicationsMPI::Alloc);
+	lFactory.insertAllocator("Beagle::Island::PackageMPI", new Island::PackageMPI::Alloc);
+	lFactory.aliasAllocator("Beagle::Island::CommunicationsMPI", "Island-CommunicationsMPI");
+	lFactory.aliasAllocator("Beagle::Island::PackageMPI", "Island-PackageMPI");
+	if(ioSystem.haveComponent("Island-Communications") == NULL) {
+		ioSystem.addComponent(new Island::CommunicationsMPI("Island-Communications"));
 	}
-
 	Beagle_StackTraceEndM();
 }
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  Distrib::Island::PackageMPI depends on Distrib::Island::Package.
+ *  \brief List the packages this package depends on: Island::Package.
  */
-PackageAbstract::Bag Distrib::Island::PackageMPI::listDependencies(void)
+PackageAbstract::Bag Island::PackageMPI::listDependencies(void)
 {
 	Beagle_StackTraceBeginM();
 	PackageAbstract::Bag lDependencies;
-	lDependencies.push_back(new Distrib::Island::Package());
+	lDependencies.push_back(new Island::Package());
 	return lDependencies;
 	Beagle_StackTraceEndM();
 }

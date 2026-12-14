@@ -25,17 +25,14 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island/src/CommunicationsOp.cpp
- *  \brief  Source code of class CommunicationsOp.
+ *  \file   Beagle/Island/CommunicationsOp.cpp
+ *  \brief  Source code of class Island::CommunicationsOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
 #include "Beagle/Island.hpp"
 
 using namespace Beagle;
-using namespace Beagle::Distrib;
 
 
 /*!
@@ -43,7 +40,7 @@ using namespace Beagle::Distrib;
  *  \param inCommsName Name of Communications component.
  *  \param inName Name of operator.
  */
-Island::CommunicationsOp::CommunicationsOp(const std::string inCommsName,
+Island::CommunicationsOp::CommunicationsOp(const std::string& inCommsName,
         const std::string& inName) :
 		Operator(inName),
 		mCommsName(inCommsName)
@@ -55,20 +52,38 @@ Island::CommunicationsOp::CommunicationsOp(const std::string inCommsName,
  *  \param ioDeme Reference to the deme on which the operation takes place.
  *  \param ioContext Evolutionary context of the operation.
  */
-void Island::CommunicationsOp::operate(Deme& ioDeme, Context& ioContext)
+void Island::CommunicationsOp::operate(Deme&, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	Communications::find(ioContext.getSystem(), mCommsName, getName())->getMessages(ioContext);
+	Beagle_StackTraceEndM();
+}
 
-	// Get Comms component
-	System& lSystem = ioContext.getSystem();
-	if(mCommsName.empty()) {
-		mCommsName = lSystem.getFactory().getConceptTypeName("DBIM-Communications");
-	}
-	Communications::Handle lComms
-	= castHandleT<Communications>(lSystem.getComponent( mCommsName ));
 
-	// Get messages
-	lComms->getMessages(ioContext);
+/*!
+ *  \brief Read the operator: attribute \c comms.
+ *  \param inIter XML iterator from which the operator is read.
+ *  \param ioSystem Evolutionary system.
+ */
+void Island::CommunicationsOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Operator::readWithSystem(inIter, ioSystem);
+	if (inIter->isDefined("comms")) mCommsName = inIter->getAttribute("comms");
+	Beagle_StackTraceEndM();
+}
 
+
+/*!
+ *  \brief Write the operator (attribute \c comms) into an XML stream.
+ *  \param ioStreamer XML stream in which the operator is written.
+ *  \param inIndent Whether XML output should be indented.
+ */
+void Island::CommunicationsOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
+{
+	Beagle_StackTraceBeginM();
+	ioStreamer.openTag(getName(), inIndent);
+	ioStreamer.insertAttribute("comms", mCommsName);
+	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }

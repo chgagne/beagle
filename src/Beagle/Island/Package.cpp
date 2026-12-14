@@ -25,14 +25,14 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island/src/Package.cpp
- *  \brief  Source code of class Distrib::Island::Package.
+ *  \file   Beagle/Island/Package.cpp
+ *  \brief  Source code of class Island::Package.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/09/12 14:23:46 $
  */
 
 #include "Beagle/Island.hpp"
+
+#include <string>
 
 using namespace Beagle;
 
@@ -40,8 +40,8 @@ using namespace Beagle;
 /*!
  *  \brief Construct package with island-model distribution basic objects.
  */
-Distrib::Island::Package::Package() :
-		PackageAbstract("DBIM-Package")
+Island::Package::Package() :
+		PackageAbstract("Island-Package")
 { }
 
 
@@ -49,30 +49,42 @@ Distrib::Island::Package::Package() :
  *  \brief Configure system by adding necessary components into it.
  *  \param ioSystem System to configure.
  */
-void Distrib::Island::Package::configure(System& ioSystem)
+void Island::Package::configure(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Factory& lFactory = ioSystem.getFactory();
 
 	// Add available basic types to the factory
-	lFactory.insertAllocator("Beagle::Distrib::Island::CommunicationsOp", new Distrib::Island::CommunicationsOp::Alloc);
-	lFactory.insertAllocator("Beagle::Distrib::Island::Package", new Distrib::Island::Package::Alloc);
-	lFactory.insertAllocator("Beagle::Distrib::Island::TermReceiveOp", new Distrib::Island::TermReceiveOp::Alloc);
-	lFactory.insertAllocator("Beagle::Distrib::Island::TermSendOp", new Distrib::Island::TermSendOp::Alloc);
-	lFactory.insertAllocator("Beagle::Distrib::Island::TransportReceiveOp", new Distrib::Island::TransportReceiveOp::Alloc);
-	lFactory.insertAllocator("Beagle::Distrib::Island::TransportSendOp", new Distrib::Island::TransportSendOp::Alloc);
+	lFactory.insertAllocator("Beagle::Island::CommunicationsOp", new Island::CommunicationsOp::Alloc);
+	lFactory.insertAllocator("Beagle::Island::Package", new Island::Package::Alloc);
+	lFactory.insertAllocator("Beagle::Island::TermReceiveOp", new Island::TermReceiveOp::Alloc);
+	lFactory.insertAllocator("Beagle::Island::TermSendOp", new Island::TermSendOp::Alloc);
+	lFactory.insertAllocator("Beagle::Island::TransportComponent", new Island::TransportComponent::Alloc);
+	lFactory.insertAllocator("Beagle::Island::TransportReceiveOp", new Island::TransportReceiveOp::Alloc);
+	lFactory.insertAllocator("Beagle::Island::TransportSendOp", new Island::TransportSendOp::Alloc);
 
 	// Aliases to short name of operators
-	lFactory.aliasAllocator("Beagle::Distrib::Island::CommunicationsOp", "DBIM-CommunicationsOp");
-	lFactory.aliasAllocator("Beagle::Distrib::Island::Package", "DBIM-Package");
-	lFactory.aliasAllocator("Beagle::Distrib::Island::TermReceiveOp", "DBIM-TermReceiveOp");
-	lFactory.aliasAllocator("Beagle::Distrib::Island::TermSendOp", "DBIM-TermSendOp");
-	lFactory.aliasAllocator("Beagle::Distrib::Island::TransportReceiveOp", "DBIM-TransportReceiveOp");
-	lFactory.aliasAllocator("Beagle::Distrib::Island::TransportSendOp", "DBIM-TransportSendOp");
+	lFactory.aliasAllocator("Beagle::Island::CommunicationsOp", "Island-CommunicationsOp");
+	lFactory.aliasAllocator("Beagle::Island::Package", "Island-Package");
+	lFactory.aliasAllocator("Beagle::Island::TermReceiveOp", "Island-TermReceiveOp");
+	lFactory.aliasAllocator("Beagle::Island::TermSendOp", "Island-TermSendOp");
+	lFactory.aliasAllocator("Beagle::Island::TransportComponent", "Island-TransportComponent");
+	lFactory.aliasAllocator("Beagle::Island::TransportReceiveOp", "Island-TransportReceiveOp");
+	lFactory.aliasAllocator("Beagle::Island::TransportSendOp", "Island-TransportSendOp");
+
+	// The 2007 names (never released) resolve to the short names, so that an
+	// operator read under its old name gets the name the other operators use
+	// as default recipient.
+	lFactory.aliasLegacyAllocator("Island-CommunicationsOp", "DBIM-CommunicationsOp");
+	lFactory.aliasLegacyAllocator("Island-Package", "DBIM-Package");
+	lFactory.aliasLegacyAllocator("Island-TermReceiveOp", "DBIM-TermReceiveOp");
+	lFactory.aliasLegacyAllocator("Island-TermSendOp", "DBIM-TermSendOp");
+	lFactory.aliasLegacyAllocator("Island-TransportReceiveOp", "DBIM-TransportReceiveOp");
+	lFactory.aliasLegacyAllocator("Island-TransportSendOp", "DBIM-TransportSendOp");
 
 	// Add transport components
-	if(ioSystem.haveComponent("DBIM-TransportComponent") == NULL) {
-		ioSystem.addComponent(new Distrib::Island::TransportComponent);
+	if(ioSystem.haveComponent("Island-TransportComponent") == NULL) {
+		ioSystem.addComponent(new Island::TransportComponent);
 	}
 
 	Beagle_StackTraceEndM();
@@ -83,9 +95,9 @@ void Distrib::Island::Package::configure(System& ioSystem)
  *  \brief List packages which current package depends.
  *  \return Bag with the packages instanciation on which current package depends.
  *
- *  Distrib::Island::Package depends on Beagle::PackageBase.
+ *  Island::Package depends on EC::Package.
  */
-PackageAbstract::Bag Distrib::Island::Package::listDependencies(void)
+PackageAbstract::Bag Island::Package::listDependencies(void)
 {
 	Beagle_StackTraceBeginM();
 	PackageAbstract::Bag lDependencies;

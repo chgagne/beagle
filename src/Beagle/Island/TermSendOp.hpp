@@ -25,39 +25,52 @@
  */
 
 /*!
- *  \file   beagle/TermSendOp.hpp
- *  \brief  Definition of the class TermSendOp.
+ *  \file   Beagle/Island/TermSendOp.hpp
+ *  \brief  Definition of the class Island::TermSendOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.7 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
-#ifndef Beagle_Distrib_Island_TermSend_hpp
-#define Beagle_Distrib_Island_TermSend_hpp
+#ifndef Beagle_Island_TermSendOp_hpp
+#define Beagle_Island_TermSendOp_hpp
 
-#include "Beagle/config.hpp"
-#include "Beagle/macros.hpp"
-#include "Beagle/Core/Object.hpp"
-#include "Beagle/Core/AllocatorT.hpp"
-#include "Beagle/Core/PointerT.hpp"
-#include "Beagle/Core/ContainerT.hpp"
-#include "Beagle/Core/WrapperT.hpp"
-#include "Beagle/Core/Operator.hpp"
+#include <string>
+
+#include "Beagle/Core.hpp"
+#include "Beagle/Island/SendOp.hpp"
 
 
 namespace Beagle
-{
-namespace Distrib
 {
 namespace Island
 {
 
 /*!
- *  \class TermSendOp beagle/TermSendOp.hpp "beagle/TermSendOp.hpp"
- *  \brief Check if termination has been requested (via
- *    Context::getContinueFlag()).  If it has, then propagate
- *    termination to request.
- *  \ingroup DBIM
+ *  \class TermSendOp Beagle/Island/TermSendOp.hpp "Beagle/Island/TermSendOp.hpp"
+ *  \brief Operator that tells the SendTo islands that this island stops.
+ *  \ingroup Island
+ *
+ *  If termination has been requested (Context::getContinueFlag() is false),
+ *  sends the body "Terminate" to every SendTo island. Place it after the
+ *  termination operators of the main loop.
+ *
+ *  In asynchronous mode, it sends on success if \c ec.term.sendonsuccess
+ *  (default 1) and on failure if \c ec.term.sendonfailure (default 0), and the
+ *  default recipient is "Island-TermReceiveOp". In synchronous mode
+ *  (\c ec.transport.sync) it always sends, and the default recipient is
+ *  "Island-TransportReceiveOp": the message then takes the place of the next
+ *  migration message, so that the receiving island stops waiting for this one
+ *  (see TransportReceiveOp). A SendTo entry with an explicit recipient keeps it.
+ *
+ *  The evolver stops after the deme where termination was requested, so
+ *  "Terminate" is sent once. In synchronous mode it carries the stamp of
+ *  that generation and deme (Communications::stampMessage()), and the
+ *  receiver accepts it in place of the next migration message after that
+ *  generation and deme only.
+ *
+ *  In synchronous mode, init() throws if a TransportSendOp of the island,
+ *  initialized before this operator (it comes earlier in the main loop),
+ *  sends to an island that this operator does not send to: that island
+ *  would wait for this one after it stops.
  */
 class TermSendOp : public SendOp
 {
@@ -74,12 +87,13 @@ public:
 	typedef ContainerT<TermSendOp,SendOp::Bag>
 	Bag;
 
-	explicit TermSendOp(const std::string& inCommsName=std::string(),
-	                    const std::string& inDefaultRecipient="DBIM-TermReceiveOp",
-	                    const std::string& inName="DBIM-TermSendOp");
+	explicit TermSendOp(const std::string& inCommsName="Island-Communications",
+	                    const std::string& inName="Island-TermSendOp");
 	virtual ~TermSendOp()
 	{ }
 
+	virtual std::string getDefaultRecipient() const;
+	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
 	virtual void operate(Deme& ioDeme, Context& ioContext);
 
@@ -89,12 +103,13 @@ protected:
 	Beagle::Bool::Handle mSendOnSuccess;
 	//! Flag for send termination-on-failure
 	Beagle::Bool::Handle mSendOnFailure;
+	//! Synchronous migration flag (ec.transport.sync)
+	Beagle::Bool::Handle mSync;
 
 };
 
-} // End of namespace Beagle::Distrib::Island
-} // End of namespace Beagle::Distrib
+} // End of namespace Beagle::Island
 } // End of namespace Beagle
 
 
-#endif // Beagle_Distrib_Island_TermSend_hpp
+#endif // Beagle_Island_TermSendOp_hpp

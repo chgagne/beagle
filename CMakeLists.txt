@@ -32,6 +32,7 @@ set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS NONE STATIC DYNAMIC)
 option(BEAGLE_USE_ZLIB "Use zlib for compressed milestones and registers, if found" ON)
 option(BEAGLE_FULL_DEBUG "Enable Open BEAGLE full debug checks" OFF)
 option(BEAGLE_INSTALL "Generate install and export rules" ${BEAGLE_IS_TOP_LEVEL})
+option(BEAGLE_MPI "Build the MPI island transport (library Beagle::IslandMPI); needs an MPI implementation" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(GNUInstallDirs)
@@ -128,6 +129,30 @@ beagle_add_library(GP     DEPENDS Beagle::EC)
 beagle_add_library(STGP   DEPENDS Beagle::GP)
 beagle_add_library(LinGP  DEPENDS Beagle::EC)
 beagle_add_library(Coev   DEPENDS Beagle::GP)
+# Island: the transport-independent core and the in-process transport. The
+# TCP/IP transport stays in the tree unbuilt (it still uses PACC). The MPI
+# transport is the separate library IslandMPI (option BEAGLE_MPI), so that
+# Island never depends on MPI.
+set(_beagle_island_dir "${PROJECT_SOURCE_DIR}/src/Beagle/Island")
+set(_beagle_island_mpi_sources
+  "${_beagle_island_dir}/CommunicationsMPI.cpp"
+  "${_beagle_island_dir}/PackageMPI.cpp")
+beagle_add_library(Island DEPENDS Beagle::EC EXCLUDE
+  "${_beagle_island_dir}/CommunicationsTCPIP.cpp"
+  "${_beagle_island_dir}/CommunicationsTCPIPReceiver.cpp"
+  "${_beagle_island_dir}/PackageTCPIP.cpp"
+  ${_beagle_island_mpi_sources})
+if(BEAGLE_MPI)
+  # The C++ bindings (deprecated, removed in MPI 3) are not used. Imported
+  # targets give their include directories as SYSTEM, so the MPI headers
+  # raise no warning in Beagle code or in consumers.
+  set(MPI_CXX_SKIP_MPICXX ON CACHE BOOL "Skip the MPI C++ bindings")
+  find_package(MPI REQUIRED COMPONENTS CXX)
+  # Its own export set: the package config loads it (and looks for MPI) only
+  # when a consumer asks for the IslandMPI component.
+  beagle_add_library(IslandMPI DEPENDS Beagle::Island MPI::MPI_CXX SOURCES ${_beagle_island_mpi_sources}
+    EXPORT OpenBEAGLEIslandMPITargets)
+endif()
 
 # ---------------------------------------------------------------------------
 # Install and export rules. The targets themselves are installed into the
@@ -139,23 +164,32 @@ if(BEAGLE_INSTALL)
   if(NOT _beagle_openmp)
     set(BEAGLE_INSTALL_EXCLUDE_OMP PATTERN "OpenMP.hpp" EXCLUDE PATTERN "RandomizerMulti.hpp" EXCLUDE)
   endif()
-  # Headers of the built modules only. HPC, Island and Master are not built
-  # (Island returns in a later phase), so neither their directories nor their
-  # umbrella headers are installed.
+  set(BEAGLE_INSTALL_EXCLUDE_MPI)
+  if(NOT BEAGLE_MPI)
+    set(BEAGLE_INSTALL_EXCLUDE_MPI
+      PATTERN "CommunicationsMPI.hpp" EXCLUDE
+      PATTERN "PackageMPI.hpp" EXCLUDE
+      PATTERN "IslandMPI.hpp" EXCLUDE)
+  endif()
+  # Headers of the built modules only. HPC and Master are not built, so
+  # neither their directories nor their umbrella headers are installed; nor
+  # are the headers of the unbuilt TCP/IP Island transport, nor those of the
+  # MPI one without BEAGLE_MPI.
   # config.hpp.in is not matched by "*.hpp". CommandLineTokenizer.hpp is
   # internal (Beagle::detail); so is XMLNames.hpp (Beagle::XML::detail).
   install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILES_MATCHING PATTERN "*.hpp"
     PATTERN "HPC" EXCLUDE
-    PATTERN "Island" EXCLUDE
     PATTERN "Master" EXCLUDE
     PATTERN "HPC.hpp" EXCLUDE
-    PATTERN "Island.hpp" EXCLUDE
+    PATTERN "CommunicationsTCPIP*.hpp" EXCLUDE
+    PATTERN "PackageTCPIP.hpp" EXCLUDE
     PATTERN "Master.hpp" EXCLUDE
     PATTERN "CommandLineTokenizer.hpp" EXCLUDE
     PATTERN "XMLNames.hpp" EXCLUDE
-    ${BEAGLE_INSTALL_EXCLUDE_OMP})
+    ${BEAGLE_INSTALL_EXCLUDE_OMP}
+    ${BEAGLE_INSTALL_EXCLUDE_MPI})
   install(FILES "${PROJECT_BINARY_DIR}/include/Beagle/config.hpp"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/Beagle")
 
@@ -172,6 +206,11 @@ if(BEAGLE_INSTALL)
   install(EXPORT OpenBEAGLETargets
     NAMESPACE Beagle::
     DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
+  if(BEAGLE_MPI)
+    install(EXPORT OpenBEAGLEIslandMPITargets
+      NAMESPACE Beagle::
+      DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
+  endif()
 
   # Which optional dependencies the exported targets link, so that the package
   # config file can find_dependency() exactly those.
@@ -187,6 +226,13 @@ if(BEAGLE_INSTALL)
   set(BEAGLE_PACKAGE_FIND_OPENMP 0)
   if(_beagle_openmp)
     set(BEAGLE_PACKAGE_FIND_OPENMP 1)
+  endif()
+  # Only a build with BEAGLE_MPI exports Beagle::IslandMPI (export set
+  # OpenBEAGLEIslandMPITargets); the package config then looks for MPI and
+  # loads that set only if the consumer asks for the IslandMPI component.
+  set(BEAGLE_PACKAGE_HAVE_ISLANDMPI 0)
+  if(BEAGLE_MPI)
+    set(BEAGLE_PACKAGE_HAVE_ISLANDMPI 1)
   endif()
 
   configure_package_config_file(

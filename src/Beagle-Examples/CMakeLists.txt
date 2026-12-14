@@ -94,6 +94,127 @@ if(BEAGLE_BUILD_TESTS)
   set_tests_properties(example_ipd_restart PROPERTIES TIMEOUT 120 LABELS example)
 endif()
 
+# island_maxfct: the maxfct problem on three islands (std::threads in one
+# program) with ring migration over an in-process Island::LocalNetwork. The
+# evaluation operator is compiled from the maxfct sources (shared, not copied).
+# Like the Coev examples, the program runs three configuration files at once
+# (the seeds 1, 2 and 3 are in the confs), so its tests are registered here and
+# pass no seed. Only island1 logs to the console.
+# With BEAGLE_MPI, the program also has the -mpi mode (one island per MPI
+# process, Beagle::IslandMPI).
+file(GLOB _data CONFIGURE_DEPENDS "${_src}/island_maxfct/*.conf" "${_src}/island_maxfct/ReadMe.txt")
+set(_island_libs Beagle::Island Beagle::BitStr)
+if(BEAGLE_MPI)
+  list(APPEND _island_libs Beagle::IslandMPI)
+endif()
+beagle_add_example(island_maxfct LIBS ${_island_libs}
+  SOURCES "${_src}/island_maxfct/IslandMaxFctMain.cpp" "${_src}/maxfct/MaxFctEvalOp.cpp"
+  DATA ${_data} NO_CONF_TESTS)
+if(BEAGLE_MPI)
+  target_compile_definitions(island_maxfct PRIVATE ISLAND_MAXFCT_MPI)
+endif()
+if(BEAGLE_BUILD_TESTS)
+  set(_island_dir "${PROJECT_BINARY_DIR}/bin/island_maxfct")
+  # Synchronous migration (the default): each island waits for the message of
+  # its predecessor at every generation.
+  add_test(NAME example_island_maxfct
+    COMMAND island_maxfct -OBec.term.maxgen=3 -prefix=example_island_maxfct
+    WORKING_DIRECTORY "${_island_dir}")
+  set_tests_properties(example_island_maxfct PROPERTIES TIMEOUT 60 LABELS example)
+  # Asynchronous migration only has to complete (the outputs depend on timing,
+  # so the prefix is not example_*: the seeded-output collection must not take them).
+  add_test(NAME example_island_maxfct_async
+    COMMAND island_maxfct -async -OBec.term.maxgen=3 -prefix=async_island_maxfct
+    WORKING_DIRECTORY "${_island_dir}")
+  set_tests_properties(example_island_maxfct_async PROPERTIES TIMEOUT 60 LABELS example)
+  # An island that throws aborts the network: the others stop with an error
+  # instead of waiting for it. The script checks the exit status, the message
+  # of the failing island, the abort reported by the other two and the time
+  # taken. The log files depend on timing: prefix fail_*, not example_*.
+  add_test(NAME example_island_maxfct_fail
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>"
+            "-DPROGRAM_ARGS=-fail=island2|-OBec.term.maxgen=3|-prefix=fail_island_maxfct"
+            "-DMESSAGE=asked to fail \\(-fail\\)" -DMAX_SECONDS=20
+            -P "${PROJECT_SOURCE_DIR}/tests/check_island_fail.cmake"
+    WORKING_DIRECTORY "${_island_dir}")
+  set_tests_properties(example_island_maxfct_fail PROPERTIES TIMEOUT 60 LABELS example)
+  # Two runs write identical files: in synchronous mode every island processes
+  # its immigrants in ReceiveFrom order. Only without OpenMP, as the Coev tests.
+  if("${_beagle_omp_mode}" STREQUAL "NONE")
+    add_test(NAME example_island_maxfct_repeat
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>"
+              -DPREFIX=example_island_maxfct_repeat "-DPROGRAM_ARGS=-OBec.term.maxgen=10"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
+      WORKING_DIRECTORY "${_island_dir}")
+    set_tests_properties(example_island_maxfct_repeat PROPERTIES TIMEOUT 120 LABELS example)
+  endif()
+  # Milestones written at generation 2 restart the three islands up to generation 3.
+  add_test(NAME example_island_maxfct_restart
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>"
+            -DPREFIX=example_island_maxfct_restart "-DPOPULATIONS=island1|island2|island3"
+            -P "${PROJECT_SOURCE_DIR}/tests/check_coev_restart.cmake"
+    WORKING_DIRECTORY "${_island_dir}")
+  set_tests_properties(example_island_maxfct_restart PROPERTIES TIMEOUT 120 LABELS example)
+  # -mpi mode: the three islands as three MPI processes (mpiexec -n 3).
+  if(BEAGLE_MPI AND NOT MPIEXEC_EXECUTABLE)
+    message(WARNING "BEAGLE_MPI is ON but FindMPI found no mpiexec (MPIEXEC_EXECUTABLE): "
+                    "the MPI tests of island_maxfct are not registered.")
+  elseif(BEAGLE_MPI)
+    set(_mpiexec ${MPIEXEC_EXECUTABLE} ${MPIEXEC_NUMPROC_FLAG} 3 ${MPIEXEC_PREFLAGS})
+    add_test(NAME example_island_maxfct_mpi
+      COMMAND ${_mpiexec} $<TARGET_FILE:island_maxfct> ${MPIEXEC_POSTFLAGS}
+              -mpi -OBec.term.maxgen=3 -prefix=example_island_maxfct_mpi
+      WORKING_DIRECTORY "${_island_dir}")
+    set_tests_properties(example_island_maxfct_mpi PROPERTIES TIMEOUT 120 LABELS example)
+    # A failing island stops every process (MPI_Abort) promptly; the other
+    # islands report nothing (OTHERS NONE). Prefix fail_*, as the threaded test.
+    string(REPLACE ";" "|" _mpiexec_args "${_mpiexec}")
+    string(REPLACE ";" "|" _mpiexec_post "${MPIEXEC_POSTFLAGS}")
+    add_test(NAME example_island_maxfct_mpi_fail
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>" "-DLAUNCHER=${_mpiexec_args}"
+              "-DPROGRAM_ARGS=${_mpiexec_post}|-mpi|-fail=island2|-OBec.term.maxgen=3|-prefix=fail_island_maxfct_mpi"
+              "-DMESSAGE=asked to fail \\(-fail\\)" -DMAX_SECONDS=30 -DOTHERS=NONE
+              -P "${PROJECT_SOURCE_DIR}/tests/check_island_fail.cmake"
+      WORKING_DIRECTORY "${_island_dir}")
+    set_tests_properties(example_island_maxfct_mpi_fail PROPERTIES TIMEOUT 120 LABELS example)
+    # island1 stops first (generation 2); island2 and island3 stop one and two
+    # generations later, and island3 still sends its emigrants (all 400
+    # individuals, about 180 KB, beyond the eager limit of MPI's shared memory
+    # transports) to island1. island1 keeps taking them until island3 says
+    # goodbye, so every send completes and the run ends at once, well before
+    # ec.transport.timeout (60 s), with no warning from close().
+    add_test(NAME example_island_maxfct_mpi_early
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>" "-DLAUNCHER=${_mpiexec_args}"
+              "-DPROGRAM_ARGS=${_mpiexec_post}|-mpi|-OBec.term.maxgen=6|-only-island1=-OBec.term.maxgen=2|-OBec.transport.send=1|-OBec.pop.size=400|-OBec.transport.timeout=60|-prefix=early_island_maxfct_mpi"
+              -DMAX_SECONDS=20 "-DFORBID=Warning: CommunicationsMPI"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_run_time.cmake"
+      WORKING_DIRECTORY "${_island_dir}")
+    set_tests_properties(example_island_maxfct_mpi_early PROPERTIES TIMEOUT 120 LABELS example)
+    if("${_beagle_omp_mode}" STREQUAL "NONE")
+      # Two MPI runs write identical files.
+      add_test(NAME example_island_maxfct_mpi_repeat
+        COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>" "-DLAUNCHER=${_mpiexec_args}"
+                -DPREFIX=example_island_maxfct_mpi_repeat
+                "-DPROGRAM_ARGS=${_mpiexec_post}|-mpi|-OBec.term.maxgen=10"
+                -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
+        WORKING_DIRECTORY "${_island_dir}")
+      set_tests_properties(example_island_maxfct_mpi_repeat PROPERTIES TIMEOUT 180 LABELS example)
+      # The MPI run writes the same files as the threaded one, except the
+      # Island-Communications component in the milestones: CommunicationsMPI
+      # writes its addresses (name and rank), CommunicationsLocal has none.
+      add_test(NAME example_island_maxfct_mpi_local
+        COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:island_maxfct>"
+                -DLAUNCHER_A= "-DLAUNCHER_B=${_mpiexec_args}"
+                -DPREFIX=example_island_maxfct_mpi_local "-DPROGRAM_ARGS=-OBec.term.maxgen=10"
+                "-DARGS_B=${_mpiexec_post}|-mpi"
+                "-DIGNORE_REGEX=<Island-Communications( />|>.*</Island-Communications>)"
+                -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
+        WORKING_DIRECTORY "${_island_dir}")
+      set_tests_properties(example_island_maxfct_mpi_local PROPERTIES TIMEOUT 180 LABELS example)
+    endif()
+  endif()
+endif()
+
 # knapsack
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/knapsack/*.conf" "${_src}/knapsack/ReadMe.txt")
 beagle_add_example(knapsack LIBS Beagle::EMO Beagle::BitStr DATA ${_data})
@@ -186,4 +307,19 @@ if(BEAGLE_BUILD_TESTS)
   # for other platforms.
   beagle_add_result_test(parity SEED 1 MAXGEN 200
     MEASURE Max OPTIMUM 1 RANGE 1 1)
+  # island_maxfct: the maxfct problem (125 bits, same optimum as maxfct) on
+  # three islands with synchronous ring migration, seeds 1, 2 and 3 from the
+  # confs. The test reads the console, where only island1 reports. Island1
+  # first gets within 0.005 of the optimum at generation 208 (clang) and 177
+  # (GCC); the other islands are within 5 generations of it. The ceiling is 208
+  # plus 50 percent, 312 (beagle_add_result_test would give every island the
+  # seed 1, so the test is registered here).
+  add_test(NAME result_island_maxfct
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:island_maxfct>"
+      "-DPROGRAM_ARGS=-OBec.term.maxgen=312|-prefix=result-island_maxfct"
+      -DMEASURE=Max -DLOWER=0.995 -DUPPER=1.0001 -DOPTIMUM=1.0000139
+      -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/island_maxfct")
+  set_tests_properties(result_island_maxfct PROPERTIES TIMEOUT 300 LABELS result)
 endif()

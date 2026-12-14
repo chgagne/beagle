@@ -25,62 +25,61 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island/Package.hpp
- *  \brief  Definition of the class Distrib::Island::Package.
+ *  \file   Beagle/Island/Package.hpp
+ *  \brief  Definition of the class Island::Package.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:31 $
  */
 
-#ifndef Beagle_Distrib_Island_Package_hpp
-#define Beagle_Distrib_Island_Package_hpp
+#ifndef Beagle_Island_Package_hpp
+#define Beagle_Island_Package_hpp
 
-#include <map>
 #include <string>
 
-#include "Beagle/config.hpp"
-#include "Beagle/macros.hpp"
-#include "Beagle/Core/System.hpp"
-#include "Beagle/Core/Evolver.hpp"
-#include "Beagle/Core/Package.hpp"
+#include "Beagle/Core.hpp"
 
 
 namespace Beagle
 {
-
-namespace Distrib
-{
-
 namespace Island
 {
 
 /*!
- *  \class Distrib::Island::Package beagle/Distrib/Island/Package.hpp
- *    "beagle/Distrib/Island/Package.hpp"
- *  \brief Package for adding basic objects related to island-model distribution.
- *  \ingroup DBIM
+ *  \class Package Beagle/Island/Package.hpp "Beagle/Island/Package.hpp"
+ *  \brief Package of the island-model operators.
+ *  \ingroup Island
+ *
+ *  Registers the operators under their class names
+ *  (Beagle::Island::TransportSendOp, ...) and short names
+ *  (Island-TransportSendOp, ...); the 2007 names (DBIM-TransportSendOp, ...)
+ *  are kept as legacy names of the short names. Adds a TransportComponent
+ *  ("Island-TransportComponent") to the System if there is none. The
+ *  transport (a Communications component) is added by the program; the
+ *  in-process one, CommunicationsLocal, needs a LocalNetwork and is not in
+ *  the Factory; the MPI one, CommunicationsMPI, is added by PackageMPI
+ *  (library Beagle::IslandMPI).
  */
-class Package : public PackageAbstract
+class Package : public Beagle::PackageAbstract
 {
 
 public:
 
-	//! Distrib::Island::Package allocator type.
-	typedef AllocatorT< Package, PackageAbstract::Alloc > Alloc;
-	//! Distrib::Island::Package handle type.
-	typedef PointerT< Package, PackageAbstract::Handle > Handle;
-	//! Distrib::Island::Package bag type.
-	typedef ContainerT< Package, PackageAbstract::Bag > Bag;
+	//! Island::Package allocator type.
+	typedef AllocatorT< Package, Beagle::PackageAbstract::Alloc > Alloc;
+	//! Island::Package handle type.
+	typedef PointerT< Package, Beagle::PackageAbstract::Handle > Handle;
+	//! Island::Package bag type.
+	typedef ContainerT< Package, Beagle::PackageAbstract::Bag > Bag;
 
 	Package(void);
+	virtual ~Package()
+	{ }
 
 	virtual void                  configure(System& ioSystem);
 	virtual PackageAbstract::Bag  listDependencies(void);
 
 };
 
-}
-}
-}
+} // End of namespace Beagle::Island
+} // End of namespace Beagle
 
-#endif // Beagle_Distrib_Island_Package_hpp
+#endif // Beagle_Island_Package_hpp
