@@ -324,6 +324,13 @@ Open BEAGLE Change Log
   population a distinct ID: sets with equal IDs keep their arrival order,
   which varies from run to run.
 
+- Coev termination rendezvous counts rounds
+  Coev::Exchange::broadcastTermination() counts rounds: the call that
+  completes a round stores its result and advances the counter, and the
+  other threads wait for the counter to change. The 3.0.3 rendezvous had no
+  round counter and relied on a bare wait. A unit test runs 200 rounds in
+  three threads and checks each round's result.
+
 - A failed Coev evaluation stops the other populations
   If evaluateSets() throws, the Exchange is aborted: the thread that
   evaluated gets the exception, each other thread waiting for that
@@ -354,8 +361,8 @@ Open BEAGLE Change Log
 - Randomizer::hash time-seed counter is atomic
   Randomizer::hash(), used to build a seed from the clock when
   /dev/urandom is not available, kept a static counter that two threads
-  seeding at the same time could race on (found with ThreadSanitizer, in a
-  test that calls it from two threads). The counter is now a
+  seeding at the same time could race on (found with a focused two-thread
+  check under ThreadSanitizer, not a committed test). The counter is now a
   std::atomic<unsigned long>. Builds that have /dev/urandom (Linux and
   macOS) never reached that code.
 

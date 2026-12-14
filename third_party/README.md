@@ -14,7 +14,8 @@ the last tree is in git history (the commit before "Delete PACC"). What replaced
 
 Not ported, and still referencing PACC in their sources: the unbuilt modules `src/Beagle/{HPC,Master,Island}`
 with their umbrella headers, `src/DAGS`, and the examples knapsack-hpc and tsp-hpc. Island returns in
-Phase 8; HPC, Master and DAGS are deferred past 4.0. Coev was ported in Phase 7 (std threads, no PACC). Comments in built code and tests that cite PACC
+Phase 8; HPC, Master and DAGS are deferred past 4.0.
+Coev was ported in Phase 7 (std threads, no PACC). Comments in built code and tests that cite PACC
 (for example "as PACC did") are provenance notes about behaviour kept for compatibility.
 
 ## doctest 2.5.3 (`doctest/`)
