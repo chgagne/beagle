@@ -59,10 +59,39 @@ if(BEAGLE_BUILD_TESTS)
   # Milestones written at generation 2 restart both populations up to generation 3.
   add_test(NAME example_coev_symbreg_restart
     COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:coev_symbreg>"
-            -DPREFIX=example_coev_symbreg_restart
+            -DPREFIX=example_coev_symbreg_restart "-DPOPULATIONS=symgp|trainset"
             -P "${PROJECT_SOURCE_DIR}/tests/check_coev_restart.cmake"
     WORKING_DIRECTORY "${_coev_dir}")
   set_tests_properties(example_coev_symbreg_restart PROPERTIES TIMEOUT 120 LABELS example)
+endif()
+
+# ipd: two populations of iterated prisoner's dilemma players, evolved by two
+# std::threads that exchange evaluation sets (same layout and tests as
+# coev_symbreg; the milestone prefix and log names are <name>-thread1 and
+# <name>-thread2, the confs seed the populations with 1 and 2).
+file(GLOB _data CONFIGURE_DEPENDS "${_src}/ipd/*.conf" "${_src}/ipd/ReadMe.txt")
+beagle_add_example(ipd LIBS Beagle::Coev Beagle::BitStr DATA ${_data} NO_CONF_TESTS)
+if(BEAGLE_BUILD_TESTS)
+  set(_coev_dir "${PROJECT_BINARY_DIR}/bin/ipd")
+  add_test(NAME example_ipd
+    COMMAND ipd -OBec.term.maxgen=3 -prefix=example_ipd
+    WORKING_DIRECTORY "${_coev_dir}")
+  set_tests_properties(example_ipd PROPERTIES TIMEOUT 60 LABELS example)
+  # Only without OpenMP, as example_coev_symbreg_repeat.
+  if("${_beagle_omp_mode}" STREQUAL "NONE")
+    add_test(NAME example_ipd_repeat
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:ipd>"
+              -DPREFIX=example_ipd_repeat "-DPROGRAM_ARGS=-OBec.term.maxgen=3"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
+      WORKING_DIRECTORY "${_coev_dir}")
+    set_tests_properties(example_ipd_repeat PROPERTIES TIMEOUT 120 LABELS example)
+  endif()
+  add_test(NAME example_ipd_restart
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:ipd>"
+            -DPREFIX=example_ipd_restart "-DPOPULATIONS=thread1|thread2"
+            -P "${PROJECT_SOURCE_DIR}/tests/check_coev_restart.cmake"
+    WORKING_DIRECTORY "${_coev_dir}")
+  set_tests_properties(example_ipd_restart PROPERTIES TIMEOUT 120 LABELS example)
 endif()
 
 # knapsack

@@ -1,10 +1,11 @@
 # Restart a co-evolution example from the milestones of all its populations.
 #
-#   cmake -DPROGRAM=<executable> -DPREFIX=<name> -P check_coev_restart.cmake
+#   cmake -DPROGRAM=<executable> -DPREFIX=<name> -DPOPULATIONS=<pop>|<pop>|...
+#         -P check_coev_restart.cmake
 #
 # Runs PROGRAM in the current directory for 2 generations, writing milestones
 # under <PREFIX>_first (-prefix=<PREFIX>_first), then runs it again, restarting
-# each population from its own milestone (-restart-symgp=, -restart-trainset=)
+# each population from its own milestone (-restart-<population>=)
 # up to generation 3, writing under <PREFIX>. The test passes when both runs
 # exit with status 0 and the console log of each population of the second run
 # shows that it read its milestone, evolved generation 3 only, and stopped at
@@ -14,12 +15,12 @@
 # previous generation) is not in the milestone, so the continuation is not
 # compared with an uninterrupted run.
 
-foreach(_var PROGRAM PREFIX)
+foreach(_var PROGRAM PREFIX POPULATIONS)
   if(NOT DEFINED ${_var} OR "${${_var}}" STREQUAL "")
     message(FATAL_ERROR "${_var} not set")
   endif()
 endforeach()
-set(_populations symgp trainset)
+string(REPLACE "|" ";" _populations "${POPULATIONS}")
 
 file(GLOB _old "${PREFIX}-*" "${PREFIX}_first-*")
 if(_old)
@@ -39,9 +40,11 @@ endforeach()
 
 # The restart options come first: the milestone also restores the register
 # (prefix, log file, maximum generation), which the later arguments override.
-execute_process(COMMAND "${PROGRAM}"
-    "-restart-symgp=${PREFIX}_first-symgp.obm.gz"
-    "-restart-trainset=${PREFIX}_first-trainset.obm.gz"
+set(_restart_args "")
+foreach(_pop IN LISTS _populations)
+  list(APPEND _restart_args "-restart-${_pop}=${PREFIX}_first-${_pop}.obm.gz")
+endforeach()
+execute_process(COMMAND "${PROGRAM}" ${_restart_args}
     -OBec.term.maxgen=3 "-prefix=${PREFIX}"
   OUTPUT_QUIET ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 50)
 if(NOT _rc EQUAL 0)
