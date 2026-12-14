@@ -127,6 +127,7 @@ beagle_add_library(EMO    DEPENDS Beagle::EC)
 beagle_add_library(GP     DEPENDS Beagle::EC)
 beagle_add_library(STGP   DEPENDS Beagle::GP)
 beagle_add_library(LinGP  DEPENDS Beagle::EC)
+beagle_add_library(Coev   DEPENDS Beagle::GP)
 
 # ---------------------------------------------------------------------------
 # Install and export rules. The targets themselves are installed into the
@@ -138,19 +139,17 @@ if(BEAGLE_INSTALL)
   if(NOT _beagle_openmp)
     set(BEAGLE_INSTALL_EXCLUDE_OMP PATTERN "OpenMP.hpp" EXCLUDE PATTERN "RandomizerMulti.hpp" EXCLUDE)
   endif()
-  # Headers of the built modules only. Coev, HPC, Island and Master are not
-  # built in 4.0 Phase 1 (Coev and Island return in later phases), so neither
-  # their directories nor their umbrella headers are installed.
+  # Headers of the built modules only. HPC, Island and Master are not built
+  # (Island returns in a later phase), so neither their directories nor their
+  # umbrella headers are installed.
   # config.hpp.in is not matched by "*.hpp". CommandLineTokenizer.hpp is
   # internal (Beagle::detail); so is XMLNames.hpp (Beagle::XML::detail).
   install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILES_MATCHING PATTERN "*.hpp"
-    PATTERN "Coev" EXCLUDE
     PATTERN "HPC" EXCLUDE
     PATTERN "Island" EXCLUDE
     PATTERN "Master" EXCLUDE
-    PATTERN "Coev.hpp" EXCLUDE
     PATTERN "HPC.hpp" EXCLUDE
     PATTERN "Island.hpp" EXCLUDE
     PATTERN "Master.hpp" EXCLUDE

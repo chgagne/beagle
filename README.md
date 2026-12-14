@@ -29,7 +29,7 @@ The Open BEAGLE architecture follows strong principles of object oriented progra
 * Complete implementation of tree-based GP
 * Automatically defined functions (ADF) for GP
 * Constrained GP tree operators with support for strongly-typed GP
-* Co-evolution support based on multi-threading
+* Co-evolution support based on multi-threading (`Beagle::Coev`: one `std::thread` per population, sharing a `Coev::Exchange`; examples `coev_symbreg` and `ipd`)
 * Many examples for the various algorithms
 
 ## Download

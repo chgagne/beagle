@@ -40,22 +40,6 @@
 using namespace Beagle;
 
 
-/*
- *  Initialize static evaluation operator evaluation condition.
- */
-PACC::Threading::Condition Coev::EvaluationOp::smCondition;
-
-/*
- *  Initialize static evaluation operator sets stack.
- */
-Coev::EvaluationOp::EvalSetVector Coev::EvaluationOp::smEvalSets;
-
-/*
- *  Initialize static evaluation operator trigger.
- */
-unsigned int Coev::EvaluationOp::smTrigger = 0;
-
-
 /*!
  *  \brief Construct an evaluation set.
  */
@@ -68,7 +52,7 @@ Coev::EvaluationOp::EvalSet::EvalSet() :
  *  \brief Construct an evaluation set.
  *  \param inIndividuals Individual bag of the evaluation set.
  *  \param inContext Evolutionary context.
- *  \param inID ID of the evaluation set, for convenience purpuse, not used internally.
+ *  \param inID ID of the evaluation set; the sets are given to evaluateSets sorted by ID.
  */
 Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
                                      Context::Handle inContext,
@@ -81,62 +65,51 @@ Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
 
 /*!
  *  \brief Construct a co-evolutionary evaluation operator.
- *  \param inTrigger Number of sets to accumulate before triggering evaluation procedure.
  *  \param inName Name of the co-evolutionary evaluation operator.
+ *
+ *  The trigger (number of sets that start an evaluation) is given to the
+ *  Coev::Exchange added to the System.
  */
-Coev::EvaluationOp::EvaluationOp(unsigned int inTrigger, std::string inName) :
+Coev::EvaluationOp::EvaluationOp(std::string inName) :
 		Beagle::EvaluationOp(inName)
+{ }
+
+
+/*!
+ *  \brief Add evaluation set to the co-evolution exchange.
+ *  \param inEvalSet Evaluation set to add.
+ *  \param inBlocking If true, the add set operation block until fitness evaluation is done.
+ *  \throw Beagle::RunTimeException If the operator is not initialized, or see Coev::Exchange::addSet.
+ */
+void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
 {
 	Beagle_StackTraceBeginM();
-	smCondition.lock();
-	if(smTrigger == 0) smTrigger = inTrigger;
-	else if(inTrigger != smTrigger) {
-		std::ostringstream lOSS;
-		lOSS << "trigger value given as argument to constructor of Coev::EvaluationOp (";
-		lOSS << inTrigger << ") is different from the actual non-zero value of the trigger (";
-		lOSS << smTrigger << ")!";
-		smCondition.unlock();
-		throw Beagle_RunTimeExceptionM(lOSS.str());
+	if(mExchange == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution evaluation operator '")+getName()+
+		                               "' has no Coev::Exchange: it must be initialized (init) first!");
 	}
-	smCondition.unlock();
+	mExchange->addSet(*this, inEvalSet, inBlocking);
 	Beagle_StackTraceEndM();
 }
 
 
 /*!
- *  \brief Add evaluation set into shared structure.
- *  \param inEvalSet Evaluation set to add.
- *  \param inBlocking If true, the add set operation block until fitness evaluation is done.
+ *  \brief Initialize the operator: fetch the Coev::Exchange of the System.
+ *  \param ioSystem System of the population.
+ *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component.
  */
-void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
+void Coev::EvaluationOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	smCondition.lock();
-	if(smTrigger == 0) {
-		smCondition.unlock();
-		throw Beagle_RunTimeExceptionM("co-evolution trigger value is zero!");
+	Beagle::EvaluationOp::init(ioSystem);
+	Component::Handle lComponent = ioSystem.haveComponent("Coev-Exchange");
+	mExchange = castHandleT<Exchange>(lComponent);
+	if(mExchange == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '")+getName()+
+		                               "' found no Coev::Exchange named 'Coev-Exchange' in its System: "
+		                               "add a Coev::Exchange to the System (System::addComponent) "
+		                               "of every population before initializing the evolver!");
 	}
-	if(smEvalSets.size() >= smTrigger) {
-		std::ostringstream lOSS;
-		lOSS << "number of evaluation sets in co-evolution evaluation operator (";
-		lOSS << smEvalSets.size() << ") is equal or bigger than the trigger value (";
-		lOSS << smTrigger << ")!";
-		smCondition.unlock();
-		throw Beagle_RunTimeExceptionM(lOSS.str());
-	}
-	// Add evaluation set
-	smEvalSets.push_back(inEvalSet);
-	// If all needed evaluation sets are added
-	if(smEvalSets.size() == smTrigger) {
-		evaluateSets(smEvalSets);
-		smEvalSets.clear();
-		smCondition.broadcast();
-	}
-	// Othewize, wait to get all needed evaluation sets
-	else if(inBlocking) {
-		smCondition.wait();
-	}
-	smCondition.unlock();
 	Beagle_StackTraceEndM();
 }
 
@@ -240,7 +213,7 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
  *  \brief Evaluating an individual in co-evolution is not that simple. Define makeSets and
  *     evaluateSets methods instead.
  */
-Fitness::Handle Coev::EvaluationOp::evaluate(Individual& inIndividual, Context& ioContext)
+Fitness::Handle Coev::EvaluationOp::evaluate(Individual&, Context&)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("evaluate","Coev::EvaluationOp",getName());
@@ -287,7 +260,7 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 			ioDeme.addMember(lHoF);
 		}
 		lHoF->updateWithDeme(mDemeHOFSize->getWrappedValue(), ioDeme, ioContext);
-		lHoF->log(Logger::eVerbose, ioContext);
+		Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *lHoF);
 	}
 
 	if(mVivaHOFSize->getWrappedValue() > 0) {
@@ -304,7 +277,7 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 			ioContext.getVivarium().addMember(lHoF);
 		}
 		lHoF->updateWithDeme(mVivaHOFSize->getWrappedValue(), ioDeme, ioContext);
-		lHoF->log(Logger::eVerbose, ioContext);
+		Beagle_LogVerboseM(ioContext.getSystem().getLogger(), *lHoF);
 	}
 	Beagle_StackTraceEndM();
 }

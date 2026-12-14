@@ -38,75 +38,50 @@
 using namespace Beagle;
 
 
-/*
- *  Initialize condition for synchronizing threads termination.
- */
-PACC::Threading::Condition Coev::TermBroadcastOp::smCondition;
-
-/*
- *  Initialize actual number of threads locked on condition.
- */
-unsigned int Coev::TermBroadcastOp::smTrigger(0);
-
-/*
- *  Initialize map of system pointer used to count number of thread involved in coevolution.
- */
-std::set<void*> Coev::TermBroadcastOp::smSysPtrsInvolved;
-
-/*
- *  Initialize number of threads involved in coevolution.
- */
-unsigned int Coev::TermBroadcastOp::smNbrThreads(0);
-
-/*
- *  Initialize stopping criterion.
- */
-bool Coev::TermBroadcastOp::smTermReached(false);
-
-
 /*!
  *  \brief Construct a co-evolution broadcast termination stop operator.
  *  \param inName Name of the operator.
  */
 Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
-		TerminationOp(inName)
+		EC::TerminationOp(inName)
 { }
 
 
 /*!
- *  \brief Register parameters for the maximum fitness value termination operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Initialize the operator: register its System with the Coev::Exchange of the System.
+ *  \param ioSystem System of the population.
+ *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component.
  */
-void Coev::TermBroadcastOp::registerParams(System& ioSystem)
+void Coev::TermBroadcastOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	Beagle::TerminationOp::registerParams(ioSystem);
-	smCondition.lock();
-	if(smSysPtrsInvolved.find(&ioSystem) == smSysPtrsInvolved.end()) {
-		smSysPtrsInvolved.insert(&ioSystem);
-		++smNbrThreads;
+	EC::TerminationOp::init(ioSystem);
+	Component::Handle lComponent = ioSystem.haveComponent("Coev-Exchange");
+	mExchange = castHandleT<Exchange>(lComponent);
+	if(mExchange == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '")+getName()+
+		                               "' found no Coev::Exchange named 'Coev-Exchange' in its System: "
+		                               "add a Coev::Exchange to the System (System::addComponent) "
+		                               "of every population before initializing the evolver!");
 	}
-	smCondition.unlock();
+	mExchange->registerSystem(ioSystem);
 	Beagle_StackTraceEndM();
 }
 
 
 /*!
  *  \brief Broadcast and receive termination criterion value along the running threads.
- *  \param inDeme Actual deme of the evolution.
  *  \param ioContext Actual evolution context.
  *  \return True if the ending criterion is broadcasted, false if not.
  */
-bool Coev::TermBroadcastOp::terminate(const Deme& inDeme, Context& ioContext)
+bool Coev::TermBroadcastOp::terminate(const Deme&, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	smCondition.lock();
-	if(ioContext.getContinueFlag() == false) smTermReached = true;
-	if(++smTrigger == smNbrThreads) smCondition.broadcast();
-	else smCondition.wait();
-	bool lTermReached = smTermReached;
-	if(--smTrigger == 0) smTermReached = false;
-	smCondition.unlock();
+	if(mExchange == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("termination operator '")+getName()+
+		                               "' has no Coev::Exchange: it must be initialized (init) first!");
+	}
+	const bool lTermReached = mExchange->broadcastTermination(ioContext.getContinueFlag() == false);
 
 	if(lTermReached) {
 		Beagle_LogInfoM(

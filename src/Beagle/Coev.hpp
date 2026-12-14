@@ -37,28 +37,39 @@
  *  \defgroup COEVF Co-evolution Framework
  *  \brief Specialized framework for co-evolution.
  *
- *  Co-evolution framework is based on multi-threading programming, where each thread is associated to
- *  a population. The execution sequence of each thread is the same than what usually done in the
- *  main function of standard evolutions (i.e. build system, evaluation operator, vivarium, evolver,
- *  initialize evolver, and start evolution). The population in each thread evolves independently, 
- *  with inter-thread synchronization only in co-evolutionary fitness evaluation operator. This 
- *  operator behaves quite differently than usual mono-population evaluation operator. The
- *  co-evolution evaluation procedure starts by calling Coev::EvaluationOp::makeSets, which makes
- *  evaluation sets of the evolving population and add them into shared storage structure, using
- *  method Coev::EvaluationOp::addSet. When the desired number of evaluation sets is added  (the
- *  trigger value) the co-evolutionary fitness evaluation method defined in
- *  Coev::EvaluationOp::evaluateSets is called. Pure virtual methods Coev::EvaluationOp::makeSets 
- *  and Coev::EvaluationOp::evaluateSets are problem-specific and must be defined by the user in 
- *  its co-evolutionary fitness evaluation operators.
+ *  Each population of a co-evolution runs in its own std::thread, with its
+ *  own System, evaluation operator, vivarium and evolver, built as in the main
+ *  function of a mono-population evolution. The populations evolve
+ *  independently and synchronize only in the co-evolutionary evaluation
+ *  operator (and, with Coev::TermBroadcastOp, at the termination check).
  *
- *  A trigger value is used to specify the number of evaluation sets needed to start a
- *  co-evolutionary evaluation. This value is usually equal to the number of threads/populations used,
- *  as usually each thread/population add one evaluation set before doing the co-evolutionary
- *  evaluation operation. But different trigger value can be used depending on the context.
+ *  The populations of one co-evolution share a Coev::Exchange, created by the
+ *  user and added to every population's System before the evolver is
+ *  initialized. Its trigger is the number of evaluation sets that start an
+ *  evaluation, usually the number of populations:
  *
- *  PACC's C++ classes for multi-threading (defined in namespace PACC::Threading)
- *  are used by the co-evolution framework. Users are advised to use them for their
- *  co-evolutionary applications.
+ *  \code
+ *  Coev::Exchange::Handle lExchange = new Coev::Exchange(2);
+ *  // In each population's thread:
+ *  System::Handle lSystem = new System;
+ *  lSystem->addComponent(lExchange);
+ *  // ... add the packages, the evaluation operator, build the evolver,
+ *  // then lEvolver->initialize(lSystem, argc, argv) and lEvolver->evolve(lVivarium).
+ *  \endcode
+ *
+ *  The co-evolution evaluation procedure starts by calling
+ *  Coev::EvaluationOp::makeSets, which makes evaluation sets of the evolving
+ *  population and adds them to the exchange with Coev::EvaluationOp::addSet.
+ *  When the trigger is reached, the sets are sorted by their ID
+ *  (Coev::EvaluationOp::EvalSet::mID) and Coev::EvaluationOp::evaluateSets
+ *  is called. Methods makeSets and evaluateSets are problem-specific and must
+ *  be defined by the user in its co-evolutionary fitness evaluation operators.
+ *  Give each population a distinct set ID, so that the order of the sets, and
+ *  seeded runs, do not depend on thread timing.
+ *
+ *  Several co-evolutions can run in one process, each with its own Exchange.
+ *  A population that stops on an error can call Coev::Exchange::abort(), so
+ *  that the populations waiting for it throw instead of waiting forever.
  *
  */
 
@@ -78,13 +89,10 @@
 #include "Beagle/EC.hpp"
 #include "Beagle/GP.hpp"
 
-// Mutli-threading classes
-
-#include "PACC/Threading.hpp"
-
 // Co-evolution classes
 
 #include "Beagle/Coev/EvaluationOp.hpp"
+#include "Beagle/Coev/Exchange.hpp"
 #include "Beagle/Coev/GPEvaluationOp.hpp"
 #include "Beagle/Coev/Package.hpp"
 #include "Beagle/Coev/TermBroadcastOp.hpp"

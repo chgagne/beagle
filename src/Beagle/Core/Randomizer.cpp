@@ -37,6 +37,7 @@
 
 #include "Beagle/Core.hpp"
 
+#include <atomic>
 #include <climits>
 #include <cmath>
 #include <sstream>
@@ -217,7 +218,7 @@ unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
 	// Better than uint32(x) in case x is floating point in [0,1]
 	// Based on code by Lawrence Kirby (fred@genesis.demon.co.uk)
 
-	static unsigned long differ = 0;  // guarantee time-based seeds will change
+	static std::atomic<unsigned long> differ(0);  // guarantee time-based seeds will change
 
 	unsigned long h1 = 0;
 	unsigned char *p = (unsigned char *) &t;
@@ -233,7 +234,7 @@ unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
 		h2 *= UCHAR_MAX + 2U;
 		h2 += p[j];
 	}
-	return ( h1 + differ++ ) ^ h2;
+	return ( h1 + differ.fetch_add(1, std::memory_order_relaxed) ) ^ h2;
 }
 
 

@@ -26,6 +26,74 @@ file(GLOB _data CONFIGURE_DEPENDS
   "${_src}/ant/*.conf" "${_src}/ant/*.xml" "${_src}/ant/*.trail" "${_src}/ant/ReadMe.txt")
 beagle_add_example(ant LIBS Beagle::GP DATA ${_data})
 
+# coev_symbreg: two populations (GP expressions and float vector training sets)
+# evolved by two std::threads that exchange evaluation sets. The program runs two
+# configuration files at once, so it has no default or per-conf test here; its
+# tests are registered below.
+file(GLOB _data CONFIGURE_DEPENDS "${_src}/coev_symbreg/*.conf" "${_src}/coev_symbreg/ReadMe.txt")
+beagle_add_example(coev_symbreg LIBS Beagle::Coev Beagle::FltVec DATA ${_data} NO_CONF_TESTS)
+if(BEAGLE_BUILD_TESTS)
+  # The program gives each population its own milestone prefix and log file
+  # (-prefix=<name> becomes <name>-symgp and <name>-trainset), because an
+  # -OBms.write.prefix would reach both. The confs set the seeds (1 and 2), so
+  # the tests pass none (an -OBec.rand.seed would give both the same seed).
+  # A trigger that does not match the number of populations would hang the
+  # run: every test has a timeout.
+  set(_coev_dir "${PROJECT_BINARY_DIR}/bin/coev_symbreg")
+  add_test(NAME example_coev_symbreg
+    COMMAND coev_symbreg -OBec.term.maxgen=3 -prefix=example_coev_symbreg
+    WORKING_DIRECTORY "${_coev_dir}")
+  set_tests_properties(example_coev_symbreg PROPERTIES TIMEOUT 60 LABELS example)
+  # Two runs write identical files (Coev sorts the evaluation sets by ID).
+  # Only without OpenMP: with OMP_NUM_THREADS above 1, only the first thread of
+  # each population gets the seed of its configuration file, the others are
+  # seeded at random, so two runs differ (the same limit as the result tests).
+  if("${_beagle_omp_mode}" STREQUAL "NONE")
+    add_test(NAME example_coev_symbreg_repeat
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:coev_symbreg>"
+              -DPREFIX=example_coev_symbreg_repeat "-DPROGRAM_ARGS=-OBec.term.maxgen=3"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
+      WORKING_DIRECTORY "${_coev_dir}")
+    set_tests_properties(example_coev_symbreg_repeat PROPERTIES TIMEOUT 120 LABELS example)
+  endif()
+  # Milestones written at generation 2 restart both populations up to generation 3.
+  add_test(NAME example_coev_symbreg_restart
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:coev_symbreg>"
+            -DPREFIX=example_coev_symbreg_restart "-DPOPULATIONS=symgp|trainset"
+            -P "${PROJECT_SOURCE_DIR}/tests/check_coev_restart.cmake"
+    WORKING_DIRECTORY "${_coev_dir}")
+  set_tests_properties(example_coev_symbreg_restart PROPERTIES TIMEOUT 120 LABELS example)
+endif()
+
+# ipd: two populations of iterated prisoner's dilemma players, evolved by two
+# std::threads that exchange evaluation sets (same layout and tests as
+# coev_symbreg; the milestone prefix and log names are <name>-thread1 and
+# <name>-thread2, the confs seed the populations with 1 and 2).
+file(GLOB _data CONFIGURE_DEPENDS "${_src}/ipd/*.conf" "${_src}/ipd/ReadMe.txt")
+beagle_add_example(ipd LIBS Beagle::Coev Beagle::BitStr DATA ${_data} NO_CONF_TESTS)
+if(BEAGLE_BUILD_TESTS)
+  set(_coev_dir "${PROJECT_BINARY_DIR}/bin/ipd")
+  add_test(NAME example_ipd
+    COMMAND ipd -OBec.term.maxgen=3 -prefix=example_ipd
+    WORKING_DIRECTORY "${_coev_dir}")
+  set_tests_properties(example_ipd PROPERTIES TIMEOUT 60 LABELS example)
+  # Only without OpenMP, as example_coev_symbreg_repeat.
+  if("${_beagle_omp_mode}" STREQUAL "NONE")
+    add_test(NAME example_ipd_repeat
+      COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:ipd>"
+              -DPREFIX=example_ipd_repeat "-DPROGRAM_ARGS=-OBec.term.maxgen=3"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_coev_repeat.cmake"
+      WORKING_DIRECTORY "${_coev_dir}")
+    set_tests_properties(example_ipd_repeat PROPERTIES TIMEOUT 120 LABELS example)
+  endif()
+  add_test(NAME example_ipd_restart
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:ipd>"
+            -DPREFIX=example_ipd_restart "-DPOPULATIONS=thread1|thread2"
+            -P "${PROJECT_SOURCE_DIR}/tests/check_coev_restart.cmake"
+    WORKING_DIRECTORY "${_coev_dir}")
+  set_tests_properties(example_ipd_restart PROPERTIES TIMEOUT 120 LABELS example)
+endif()
+
 # knapsack
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/knapsack/*.conf" "${_src}/knapsack/ReadMe.txt")
 beagle_add_example(knapsack LIBS Beagle::EMO Beagle::BitStr DATA ${_data})

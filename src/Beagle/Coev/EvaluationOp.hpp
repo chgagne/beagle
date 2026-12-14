@@ -38,14 +38,13 @@
 
 #include <string>
 
-#include "PACC/Threading.hpp"
-
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"
 #include "Beagle/Core/AbstractAllocT.hpp"
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
+#include "Beagle/Core/Component.hpp"
 #include "Beagle/Core/EvaluationOp.hpp"
 
 
@@ -53,6 +52,8 @@ namespace Beagle
 {
 namespace Coev
 {
+
+class Exchange;
 
 /*!
  *  \class EvaluationOp beagle/Coev/EvaluationOp.hpp "beagle/Coev/EvaluationOp.hpp"
@@ -76,14 +77,15 @@ namespace Coev
  *  the method assignFitness. If this method is not used, the statistics values will
  *  not be accurate.
  *
- *  The member mID of the struct EvalSet is provided for convenience only and is not used internally.
- *  This can be used to identity the different evaluation sets add into the common structure. You 
- *  cannot make any assumptions on the order the evaluation sets are put in the common structure, 
- *  and so the order they are given to method evaluateSets.
+ *  The sets are exchanged through the Coev::Exchange component of the System
+ *  (name "Coev-Exchange"), fetched in method init. The same Exchange must be
+ *  added to the System of every population of the co-evolution; its trigger
+ *  gives the number of evaluation sets that start an evaluation.
  *
- *  The trigger value is specified when constructing the different co-evolutionary evaluation operator.
- *  Each co-evolutionary evaluation must specify the trigger value, and the value given must be the 
- *  same for the different thread/population evaluation operators.
+ *  Before evaluateSets is called, the sets are sorted by the member mID of
+ *  struct EvalSet (stable sort). Give each population a distinct ID to know
+ *  where its sets are, and to get the same order, and so reproducible seeded
+ *  runs, whatever the order in which the populations add their sets.
  *
  */
 class EvaluationOp : public Beagle::EvaluationOp
@@ -120,7 +122,7 @@ public:
 	//! Vector of evaluation set.
 	typedef std::vector<EvalSet>  EvalSetVector;
 
-	explicit EvaluationOp(unsigned int inTrigger=1, std::string inName="Coev-EvaluationOp");
+	explicit EvaluationOp(std::string inName="Coev-EvaluationOp");
 	virtual ~EvaluationOp()
 	{ }
 
@@ -128,11 +130,9 @@ public:
 	 *  \brief Evaluate fitness of a bunch of individual in an evaluation sets.
 	 *  \param ioSets Sets to evaluate fitness.
 	 *
-	 *  You cannot make assumption about the order of the evaluation sets are in
-	 *  the ioSets structure. These can change from evaluation to evaluation. Use
-	 *  struct EvalSet member inID to identify the evaluation sets you put into
-	 *  shared storage by call to add set. This ID is for convenience and is not used
-	 *  internally to identify sets.
+	 *  The sets are sorted by EvalSet::mID (stable sort). This method is called
+	 *  with the Coev::Exchange locked, in the thread of the population that added
+	 *  the last set.
 	 *
 	 *  Assign fitness value to individuals using method assignFitness, otherwise
 	 *  statistics value will be erroneous.
@@ -160,13 +160,13 @@ public:
 	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context& ioContext);
+	virtual void init(System& ioSystem);
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 
 protected:
 
-	static PACC::Threading::Condition smCondition;      //!< Condition of co-evaluation
-	static EvalSetVector              smEvalSets;       //!< Shared storage of evaluation sets
-	static unsigned int               smTrigger;        //!< Number of sets needed to start an evaluation
+	//! Coev::Exchange of the System, set by init.
+	PointerT<Exchange,Beagle::Component::Handle> mExchange;
 
 private:
 

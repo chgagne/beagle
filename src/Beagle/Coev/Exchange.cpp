@@ -1,0 +1,269 @@
+/*
+ *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
+ *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *
+ *  This library is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU Lesser General Public License as
+ *  published by the Free Software Foundation, version 3 of the License.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ *  GNU Lesser General Public License and GNU General Public License for
+ *  more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License and GNU General Public License along with this library.
+ *  If not, see <http://www.gnu.org/licenses/>.
+ *
+ *  Contact:
+ *  Christian Gagne
+ *  Laboratoire de vision et systemes numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec (Quebec), Canada  G1V 0A6
+ *  http://vision.gel.ulaval.ca/~cgagne
+ *  christian.gagne@gel.ulaval.ca
+ *
+ */
+
+
+/*!
+ *  \file   Beagle/Coev/Exchange.cpp
+ *  \brief  Source code of class Coev::Exchange.
+ */
+
+#include "Beagle/Coev.hpp"
+
+#include <algorithm>
+#include <sstream>
+#include <string>
+
+using namespace Beagle;
+
+
+/*!
+ *  \brief Construct a co-evolution exchange.
+ *  \param inTrigger Number of evaluation sets that start an evaluation, usually
+ *    the number of populations. Must be greater than zero.
+ *  \param inName Name of the component.
+ *  \throw Beagle::RunTimeException If inTrigger is zero.
+ *
+ *  The exchange has nothing to register or initialize, and the same handle is
+ *  added to several Systems, possibly initialized in different threads: it is
+ *  marked registered and initialized here, so that no System writes its flags.
+ */
+Coev::Exchange::Exchange(unsigned int inTrigger, std::string inName) :
+		Beagle::Component(inName),
+		mTrigger(inTrigger),
+		mEvalGeneration(0),
+		mFailedGeneration(0),
+		mTermCount(0),
+		mTermReached(false),
+		mTermResult(false),
+		mTermGeneration(0),
+		mAborted(false),
+		mEvaluatingThread(std::thread::id())
+{
+	Beagle_StackTraceBeginM();
+	if(inTrigger == 0) {
+		throw Beagle_RunTimeExceptionM("the trigger of a Coev::Exchange (number of evaluation sets "
+		                               "that start an evaluation) must be greater than zero!");
+	}
+	mRegistered = true;
+	mInitialized = true;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Abort the co-evolution.
+ *
+ *  Threads waiting in addSet or broadcastTermination are released with a
+ *  Beagle::RunTimeException, and so are later calls to these methods.
+ */
+void Coev::Exchange::abort()
+{
+	Beagle_StackTraceBeginM();
+	if(mEvaluatingThread.load() == std::this_thread::get_id()) {
+		// Called from evaluateSets: this thread already holds the lock, and the
+		// waiting threads are released when the evaluation ends.
+		mAborted = true;
+		return;
+	}
+	{
+		std::lock_guard<std::mutex> lLock(mMutex);
+		mAborted = true;
+	}
+	mEvalCondition.notify_all();
+	mTermCondition.notify_all();
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Add an evaluation set, evaluating the pending sets when the trigger is reached.
+ *  \param inEvaluator Evaluation operator whose evaluateSets method is called
+ *    if this set reaches the trigger.
+ *  \param inSet Evaluation set to add (copied).
+ *  \param inBlocking If true, return only once the set is evaluated.
+ *  \throw Beagle::RunTimeException If the number of pending sets already equals
+ *    the trigger, if the exchange is aborted, or (blocking call) if the
+ *    evaluation of this set failed in another thread.
+ *
+ *  The sets are sorted by ID (stable sort) before evaluateSets is called, with
+ *  the exchange locked. A set added from evaluateSets throws (the pending
+ *  count equals the trigger) instead of waiting for the lock forever.
+ */
+void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& inSet, bool inBlocking)
+{
+	Beagle_StackTraceBeginM();
+	if(mEvaluatingThread.load() == std::this_thread::get_id()) {
+		// Called from evaluateSets: this thread holds the lock (reading the
+		// members is safe), and the pending count equals the trigger.
+		std::ostringstream lOSS;
+		lOSS << "number of evaluation sets in co-evolution exchange '" << getName() << "' (";
+		lOSS << mPendingSets.size() << ") is equal or bigger than the trigger value (";
+		lOSS << mTrigger << "): a set cannot be added during an evaluation!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	std::unique_lock<std::mutex> lLock(mMutex);
+	if(mAborted) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+		                               "' was aborted: no evaluation set can be added!");
+	}
+	if(mPendingSets.size() >= mTrigger) {
+		std::ostringstream lOSS;
+		lOSS << "number of evaluation sets in co-evolution exchange '" << getName() << "' (";
+		lOSS << mPendingSets.size() << ") is equal or bigger than the trigger value (";
+		lOSS << mTrigger << ")!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	mPendingSets.push_back(inSet);
+	if(mPendingSets.size() == mTrigger) {
+		std::stable_sort(mPendingSets.begin(), mPendingSets.end(),
+		                 [](const EvaluationOp::EvalSet& inLeft, const EvaluationOp::EvalSet& inRight) {
+			return inLeft.mID < inRight.mID;
+		});
+		mEvaluatingThread.store(std::this_thread::get_id());
+		try {
+			inEvaluator.evaluateSets(mPendingSets);
+		} catch(...) {
+			// Release the waiting threads (they throw: their sets were not
+			// evaluated), then stop the co-evolution.
+			mEvaluatingThread.store(std::thread::id());
+			mPendingSets.clear();
+			++mEvalGeneration;
+			mFailedGeneration = mEvalGeneration;
+			mAborted = true;
+			lLock.unlock();
+			mEvalCondition.notify_all();
+			mTermCondition.notify_all();
+			throw;
+		}
+		mEvaluatingThread.store(std::thread::id());
+		mPendingSets.clear();
+		++mEvalGeneration;
+		const bool lAborted = mAborted;
+		lLock.unlock();
+		mEvalCondition.notify_all();
+		if(lAborted) mTermCondition.notify_all();
+	} else if(inBlocking) {
+		const unsigned long lGeneration = mEvalGeneration;
+		mEvalCondition.wait(lLock, [&]() {
+			return (mEvalGeneration != lGeneration) || mAborted;
+		});
+		if(mEvalGeneration == lGeneration) {
+			throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+			                               "' was aborted while waiting for an evaluation!");
+		}
+		if(mFailedGeneration == lGeneration+1) {
+			throw Beagle_RunTimeExceptionM(std::string("evaluation failed in another population of exchange '")+
+			                               getName()+"': this population's sets were not evaluated!");
+		}
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Wait for every registered System's termination check and combine them.
+ *  \param inTermReached Whether the calling population reached its termination criterion.
+ *  \return True if any registered population passed true in this round.
+ *  \throw Beagle::RunTimeException If no System is registered, if the exchange is aborted,
+ *    or if called from evaluateSets.
+ *
+ *  Each registered System's thread calls this method once per round
+ *  (generation); the call returns when all of them have made it.
+ */
+bool Coev::Exchange::broadcastTermination(bool inTermReached)
+{
+	Beagle_StackTraceBeginM();
+	if(mEvaluatingThread.load() == std::this_thread::get_id()) {
+		throw Beagle_RunTimeExceptionM(std::string("termination cannot be broadcast from evaluateSets ")+
+		                               "(co-evolution exchange '"+getName()+"')!");
+	}
+	std::unique_lock<std::mutex> lLock(mMutex);
+	if(mAborted) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+		                               "' was aborted: termination cannot be broadcast!");
+	}
+	if(mSystems.empty()) {
+		throw Beagle_RunTimeExceptionM(std::string("no System is registered with co-evolution exchange '")+
+		                               getName()+"': termination cannot be broadcast!");
+	}
+	if(inTermReached) mTermReached = true;
+	if(++mTermCount >= mSystems.size()) {
+		mTermResult = mTermReached;
+		mTermReached = false;
+		mTermCount = 0;
+		++mTermGeneration;
+		const bool lResult = mTermResult;
+		lLock.unlock();
+		mTermCondition.notify_all();
+		return lResult;
+	}
+	const unsigned long lGeneration = mTermGeneration;
+	mTermCondition.wait(lLock, [&]() {
+		return (mTermGeneration != lGeneration) || mAborted;
+	});
+	if(mTermGeneration == lGeneration) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+		                               "' was aborted while waiting for the termination broadcast!");
+	}
+	// No round can complete before this thread calls again, so mTermResult is this round's.
+	return mTermResult;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Read the exchange from a milestone: an empty element.
+ *  \param inIter XML iterator on the element.
+ *  \param ioSystem Evolutionary system.
+ */
+void Coev::Exchange::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Beagle::Component::readWithSystem(inIter, ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Register a System in the termination rendezvous (once per System).
+ *  \param inSystem System of a population taking part in the co-evolution.
+ */
+void Coev::Exchange::registerSystem(const System& inSystem)
+{
+	Beagle_StackTraceBeginM();
+	std::lock_guard<std::mutex> lLock(mMutex);
+	mSystems.insert(&inSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Write the content of the exchange: nothing, its state is not saved.
+ */
+void Coev::Exchange::writeContent(Beagle::XML::Streamer&, bool) const
+{ }

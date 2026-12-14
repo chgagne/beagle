@@ -38,15 +38,13 @@
 
 #include <string>
 
-#include "PACC/Threading.hpp"
-
 #include "Beagle/config.hpp"
 #include "Beagle/macros.hpp"
 #include "Beagle/Core/Object.hpp"
-#include "Beagle/AbstractAllocT.hpp"
+#include "Beagle/Core/AbstractAllocT.hpp"
 #include "Beagle/Core/PointerT.hpp"
 #include "Beagle/Core/ContainerT.hpp"
-#include "Beagle/EvaluationOp.hpp"
+#include "Beagle/Core/EvaluationOp.hpp"
 #include "Beagle/Coev/EvaluationOp.hpp"
 #include "Beagle/GP.hpp"
 
@@ -76,7 +74,7 @@ public:
 	typedef ContainerT<GPEvaluationOp,Beagle::Coev::EvaluationOp::Bag>
 	Bag;
 
-	explicit GPEvaluationOp(unsigned int inTrigger=1, std::string inName="Coev-GPEvaluationOp");
+	explicit GPEvaluationOp(std::string inName="Coev-GPEvaluationOp");
 	virtual ~GPEvaluationOp()
 	{ }
 
@@ -84,11 +82,9 @@ public:
 	 *  \brief Evaluate fitness of a bunch of individual in an evaluation sets.
 	 *  \param ioSets Sets to evaluate fitness.
 	 *
-	 *  You cannot make assumption about the order of the evaluation sets are in
-	 *  the ioSets structure. These can change from evaluation to evaluation. Use
-	 *  struct EvalSet member inID to identify the evaluation sets you put into
-	 *  shared storage by call to add set. This ID is for convenience and is not used
-	 *  internally to identify sets.
+	 *  The sets are sorted by EvalSet::mID (stable sort). This method is called
+	 *  with the Coev::Exchange locked, in the thread of the population that added
+	 *  the last set.
 	 *
 	 *  Assign fitness value to individuals using method assignFitness, otherwise
 	 *  statistics value will be erroneous.

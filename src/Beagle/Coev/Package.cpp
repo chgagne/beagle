@@ -42,7 +42,7 @@ using namespace Beagle;
  *  \brief Construct package with island-model distribution basic objects.
  */
 Coev::Package::Package() :
-		Beagle::Package("Coev-Package")
+		PackageAbstract("Coev-Package")
 { }
 
 
@@ -71,12 +71,12 @@ void Coev::Package::configure(System& ioSystem)
  *  \brief List packages which current package depends.
  *  \return Bag with the packages instanciation on which current package depends.
  *
- *  Coev::Package depends on Beagle::PackageBase.
+ *  Coev::Package depends on EC::Package.
  */
-Beagle::Package::Bag Coev::Package::listDependencies(void)
+PackageAbstract::Bag Coev::Package::listDependencies(void)
 {
 	Beagle_StackTraceBeginM();
-	Package::Bag lDependencies;
+	PackageAbstract::Bag lDependencies;
 	lDependencies.push_back(new EC::Package());
 	return lDependencies;
 	Beagle_StackTraceEndM();
