@@ -214,6 +214,17 @@ Open BEAGLE Change Log
   of the SA-ES recombination: it now sets saes.recomb.prob, not
   es.recomb.prob.
 
+- SelectBestOp and SelectWorstOp select the right individuals in bulk
+  SelectBestOp::selectManyIndividuals sorted the pool in increasing fitness
+  order and took the first individuals, so it returned the worst ones, and
+  SelectWorstOp::selectManyIndividuals returned the best ones. The two
+  comparison predicates are swapped. Selecting one individual at a time
+  (selectOneIndividual) was already right and is unchanged. Any operator
+  or configuration that selects several individuals at once with these two
+  operators now gets the best (respectively worst) ones; no shipped
+  configuration does. A new unit test covers both operators, one and
+  several at a time.
+
 - BitStr::BitString::swap and GP::Argument in ePreCompute mode fixed
   BitString::swap(inI, inJ) called itself instead of the vector<bool>
   element swap, so any call recursed until the stack overflowed (no
