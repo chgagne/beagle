@@ -116,6 +116,7 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
+	virtual void initWithSeed(unsigned long inSeed, System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
@@ -163,6 +164,7 @@ public:
 	std::string getState() const;
 	void setState(const std::string& inState);
 	void seed(unsigned long inSeed);
+	static unsigned long drawSeed();
 
 	/*!
 	 *  \brief Generate a floating-point number following a Gaussian distribution.
@@ -280,13 +282,40 @@ protected:
 	std::uint32_t mBlock[N];     //!< Tempered words of MTRand's current block.
 	unsigned long mLeft;         //!< Words of the block not yet drawn (MTRand's left).
 
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	ULongArray::Handle mRegisteredSeed;
-#else
-	ULong::Handle mRegisteredSeed;  //!< Registered seed of the random number generator.
-#endif
+	ULong::Handle mRegisteredSeed;  //!< Registered seed of the random number generator (OMP NONE).
 	unsigned long mSeed;            //!< Seed used to initialize the random number generator.
 };
+
+
+/*!
+ *  \brief Return the seed of OpenMP thread \c inThread derived from the master seed \c inMaster.
+ *  \param inMaster Master seed, the value of ec.rand.seed.
+ *  \param inThread Thread number.
+ *  \return \c inMaster for thread 0, so that a one-thread run uses the seed as given;
+ *    otherwise a nonzero 32-bit seed.
+ *
+ *  Thread \c inThread > 0 gets the SplitMix64 output for the state
+ *  \c inMaster + \c inThread times the golden gamma 0x9E3779B97F4A7C15, cut to its low
+ *  32 bits (the Randomizer uses 32 bits of a seed). A zero result, which would mean
+ *  "draw a seed" to the Randomizer, is skipped: the index \c inThread is replaced by
+ *  \c inThread + (attempt << 32), attempt = 1, 2, ..., until the low 32 bits are not
+ *  all zero. These indices are never a thread number, so the retry cannot give the
+ *  seed of another thread.
+ */
+inline unsigned long deriveThreadSeed(unsigned long inMaster, unsigned int inThread)
+{
+	if(inThread == 0) return inMaster;
+	const std::uint64_t lGamma = 0x9E3779B97F4A7C15ULL;
+	for(std::uint64_t lAttempt = 0; ; ++lAttempt) {
+		const std::uint64_t lIndex = std::uint64_t(inThread) + (lAttempt << 32);
+		std::uint64_t lZ = std::uint64_t(inMaster) + lIndex * lGamma;
+		lZ = (lZ ^ (lZ >> 30)) * 0xBF58476D1CE4E5B9ULL;
+		lZ = (lZ ^ (lZ >> 27)) * 0x94D049BB133111EBULL;
+		lZ ^= (lZ >> 31);
+		const std::uint32_t lSeed = static_cast<std::uint32_t>(lZ);
+		if(lSeed != 0) return lSeed;
+	}
+}
 
 
 /*!

@@ -239,37 +239,47 @@ unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
 
 
 /*!
- *  \brief Initialize this randomizer.
+ *  \brief Draw a seed from /dev/urandom or, where it is not available, from the time.
+ *  \return The seed drawn, never 0 (a 0 draw is repeated, a failed read falls back to the time).
+ */
+unsigned long Randomizer::drawSeed()
+{
+	Beagle_StackTraceBeginM();
+	// A seed of 0 means "draw one", so the result is never 0: a draw of 0 is
+	// repeated, and a failed read of /dev/urandom falls back to the time.
+	unsigned long lSeed = 0;
+#ifdef BEAGLE_HAVE_DEV_URANDOM
+	std::ifstream lURandom("/dev/urandom", std::ios::binary);
+	for(unsigned int lTry=0; (lSeed==0) && (lTry<8); ++lTry) {
+		unsigned long lDrawn = 0;
+		lURandom.read((char*)&lDrawn, sizeof(unsigned long));
+		if(lURandom.good()) lSeed = lDrawn;
+		else break;
+	}
+	lURandom.close();
+#endif // BEAGLE_HAVE_DEV_URANDOM
+	for(unsigned long lSalt=0; lSeed==0; ++lSalt) lSeed = hash(time(NULL), clock()+lSalt);
+	return lSeed;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Initialize this randomizer from the registered seed ec.rand.seed.
  *  \param ioSystem Evolutionary system.
+ *
+ *  A registered seed of 0 is replaced by a drawn seed, written back to the register.
+ *  Without OpenMP, the System uses this randomizer directly; with OpenMP, RandomizerMulti
+ *  owns ec.rand.seed and seeds each thread's randomizer with initWithSeed().
  */
 void Randomizer::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
-	if((*mRegisteredSeed)[lOpenMP->getThreadNum()] == 0) {
-#else
+	if(mRegisteredSeed.getPointer() == NULL)
+		throw Beagle_RunTimeExceptionM("ec.rand.seed is not registered as a single value: in an OpenMP build, RandomizerMulti owns it and seeds its randomizers itself; otherwise call registerParams before init");
 	if(mRegisteredSeed->getWrappedValue() == 0) {
-#endif
-#ifdef BEAGLE_HAVE_DEV_URANDOM
-		std::ifstream lURandom("/dev/urandom", std::ios::binary);
-		lURandom.read((char*)&mSeed, sizeof(unsigned long));
-		lURandom.close();
-#else // BEAGLE_HAVE_DEV_URANDOM
-		mSeed = hash(time(NULL), clock());
-#endif // BEAGLE_HAVE_DEV_URANDOM
+		mSeed = drawSeed();
 		seed(mSeed);
-#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
-		(*mRegisteredSeed)[lOpenMP->getThreadNum()] = mSeed;
-	} else if((*mRegisteredSeed)[lOpenMP->getThreadNum()] != mSeed) {
-		seed((*mRegisteredSeed)[lOpenMP->getThreadNum()]);
-		mSeed = (*mRegisteredSeed)[lOpenMP->getThreadNum()];
-	}
-	Beagle_LogBasicM(
-	    ioSystem.getLogger(),
-	    std::string("Randomizer (")+uint2str(lOpenMP->getThreadNum())+std::string(") seed used: ")+uint2str(mSeed)
-	);
-#else
 		mRegisteredSeed->getWrappedValue() = mSeed;
 	} else if(mRegisteredSeed->getWrappedValue() != mSeed)
 	{
@@ -280,8 +290,23 @@ void Randomizer::init(System& ioSystem)
 	    ioSystem.getLogger(),
 	    std::string("Randomizer seed used: ")+uint2str(mSeed)
 	);
-#endif
 
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Initialize this randomizer with a given seed (one thread of RandomizerMulti).
+ *  \param inSeed Seed, nonzero.
+ *
+ *  The generator is reseeded unless \c inSeed equals the seed it holds, as when its state
+ *  was restored from a milestone: the restored state is then kept, as init() does.
+ */
+void Randomizer::initWithSeed(unsigned long inSeed, System& /*ioSystem*/)
+{
+	Beagle_StackTraceBeginM();
+	Beagle_AssertM(inSeed != 0);
+	if(inSeed != mSeed) seed(inSeed);
 	Beagle_StackTraceEndM();
 }
 
@@ -329,24 +354,27 @@ void Randomizer::registerParams(System& ioSystem)
 #endif // BEAGLE_HAVE_DEV_URANDOM
 
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	// Under OpenMP, ec.rand.seed is the ULongArray of RandomizerMulti, which seeds its
+	// randomizers with initWithSeed(). The entry is inserted with that type whichever
+	// component registers first, so that RandomizerMulti can always cast it; such a
+	// Randomizer has no use for init().
 	Register::Description lDescription(
 	    "Randomizer seed",
 	    "ULongArray",
 	    "0",
 	    lStream.str()
 	);
-	mRegisteredSeed = castHandleT<ULongArray>(
-	                      ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1,0), lDescription));
-#else
+	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1,0), lDescription);
+#else // BEAGLE_USE_OMP_R || BEAGLE_USE_OMP_NR
 	Register::Description lDescription(
 	    "Randomizer seed",
 	    "ULong",
 	    "0",
 	    lStream.str()
 	);
-	mRegisteredSeed = castHandleT<ULong>(
-	                      ioSystem.getRegister().insertEntry("ec.rand.seed", new ULong(0), lDescription));
-#endif
+	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULong(0), lDescription);
+#endif // BEAGLE_USE_OMP_R || BEAGLE_USE_OMP_NR
+	if(dynamic_cast<ULong*>(lEntry.getPointer()) != NULL) mRegisteredSeed = castHandleT<ULong>(lEntry);
 	Beagle_StackTraceEndM();
 }
 

@@ -135,12 +135,12 @@ jobs:
       # OpenMP build example_multiplexer runs 66 s locally (timeout 60 s) and
       # conf_multiplexer_beagle exceeded its 120 s timeout on the GitHub runner
       # (94 s locally). The other jobs still run them.
-      # The result tests are excluded as in the other jobs: under OpenMP,
-      # -OBec.rand.seed seeds only thread 0, so reaching the optimum within
-      # the generation limit is not deterministic (result_parity failed one
-      # of two runs on devel). They run in the ubuntu gcc job.
+      # The result tests run here: ec.rand.seed fixes the stream of every
+      # thread, so reaching the optimum within the generation limit is
+      # reproducible for 4 threads. The omp_* tests and the example_*_repeat
+      # tests check that two runs, and a restart, give the same files.
       - name: Test
-        run: ctest --test-dir "build dir" --output-on-failure -LE 'slow|result' -E 'multiplexer' --repeat until-fail:2
+        run: ctest --test-dir "build dir" --output-on-failure -LE slow -E 'multiplexer' --repeat until-fail:2
 
   mpi:
     name: ubuntu gcc, MPI
