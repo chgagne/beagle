@@ -42,11 +42,10 @@ using namespace Beagle;
 
 /*!
  *  \brief Construct a co-evolutionary GP evaluation operator.
- *  \param inTrigger Number of sets to accumulate before triggering evaluation procedure.
  *  \param inName Name of the co-evolutionary GP evaluation operator.
  */
-Coev::GPEvaluationOp::GPEvaluationOp(unsigned int inTrigger, std::string inName) :
-		Beagle::Coev::EvaluationOp(inTrigger, inName)
+Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
+		Beagle::Coev::EvaluationOp(inName)
 { }
 
 

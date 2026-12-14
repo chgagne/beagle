@@ -36,9 +36,8 @@
 #ifndef Beagle_TermBroadcastOp_hpp
 #define Beagle_TermBroadcastOp_hpp
 
-#include "PACC/Threading.hpp"
-
 #include "Beagle/Core.hpp"
+#include "Beagle/EC/TerminationOp.hpp"
 
 
 namespace Beagle
@@ -46,40 +45,46 @@ namespace Beagle
 namespace Coev
 {
 
+class Exchange;
+
 /*!
  *  \class TermBroadcastOp beagle/Coev/TermBroadcastOp.hpp "beagle/Coev/TermBroadcastOp.hpp"
  *  \brief Broadcast termination criterion amoung coevolution threads operator class.
  *  \ingroup COEVF
+ *
+ *  Registers its System with the Coev::Exchange of the System (name
+ *  "Coev-Exchange") in method init. At each call of terminate, it waits until
+ *  every registered population has checked its termination, and returns true
+ *  for all of them if any reached its termination criterion (that is, if the
+ *  context's continue flag was already cleared by an earlier termination
+ *  operator). Put it after the other termination operators of each population.
  */
-class TermBroadcastOp : public TerminationOp
+class TermBroadcastOp : public EC::TerminationOp
 {
 
 public:
 
 	//! TermBroadcastOp allocator type
-	typedef AllocatorT<TermBroadcastOp,TerminationOp::Alloc>
+	typedef AllocatorT<TermBroadcastOp,EC::TerminationOp::Alloc>
 	Alloc;
 	//! TermBroadcastOp handle type.
-	typedef PointerT<TermBroadcastOp,TerminationOp::Handle>
+	typedef PointerT<TermBroadcastOp,EC::TerminationOp::Handle>
 	Handle;
 	//! TermBroadcastOp bag type.
-	typedef ContainerT<TermBroadcastOp,TerminationOp::Bag>
+	typedef ContainerT<TermBroadcastOp,EC::TerminationOp::Bag>
 	Bag;
 
 	explicit TermBroadcastOp(std::string inName="Coev-TermBroadcastOp");
 	virtual ~TermBroadcastOp()
 	{ }
 
-	virtual void registerParams(System& ioSystem);
+	virtual void init(System& ioSystem);
 	virtual bool terminate(const Deme& inDeme, Context& ioContext);
 
 protected:
 
-	static PACC::Threading::Condition smCondition;       //!< Condition for synchronizing threads termination.
-	static unsigned int               smTrigger;         //!< Actual number of threads locked on condition.
-	static std::set<void*>            smSysPtrsInvolved; //!< Pointers to systems involved in co-evolution.
-	static unsigned int               smNbrThreads;      //!< Number of threads involved in co-evolution.
-	static bool                       smTermReached;     //!< Stopping criterion reached.
+	//! Coev::Exchange of the System, set by init.
+	PointerT<Exchange,Beagle::Component::Handle> mExchange;
 
 };
 

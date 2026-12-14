@@ -56,22 +56,24 @@ namespace Coev
  *  \brief Package of coevolution evaluation and termination operators.
  *  \ingroup Coev
  */
-class Package : public Beagle::Package
+class Package : public Beagle::PackageAbstract
 {
 
 public:
 
 	//! Coev::Package allocator type.
-	typedef AllocatorT< Package, Beagle::Package::Alloc > Alloc;
+	typedef AllocatorT< Package, Beagle::PackageAbstract::Alloc > Alloc;
 	//! Coev::Package handle type.
-	typedef PointerT< Package, Beagle::Package::Handle > Handle;
+	typedef PointerT< Package, Beagle::PackageAbstract::Handle > Handle;
 	//! Coev::Package bag type.
-	typedef ContainerT< Package, Beagle::Package::Bag > Bag;
+	typedef ContainerT< Package, Beagle::PackageAbstract::Bag > Bag;
 
 	Package(void);
+	virtual ~Package()
+	{ }
 
 	virtual void                  configure(System& ioSystem);
-	virtual Beagle::Package::Bag  listDependencies(void);
+	virtual PackageAbstract::Bag  listDependencies(void);
 
 };
 

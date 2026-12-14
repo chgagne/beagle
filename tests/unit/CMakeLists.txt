@@ -47,6 +47,18 @@ set_target_properties(beagle_unit_tests PROPERTIES CXX_EXTENSIONS OFF)
 add_test(NAME unit COMMAND beagle_unit_tests)
 set_tests_properties(unit PROPERTIES LABELS unit)
 
+# Co-evolution (Beagle::Coev on std threads) in its own executable, so that it
+# can be run alone and repeated (ctest -R unit_coev --repeat until-fail:50).
+# Every wait in it is bounded; the CTest timeout is a second guard.
+add_executable(beagle_coev_tests main.cpp test_coev.cpp)
+target_include_directories(beagle_coev_tests PRIVATE
+  "${PROJECT_SOURCE_DIR}/third_party/doctest")
+target_link_libraries(beagle_coev_tests PRIVATE Threads::Threads Beagle::Coev)
+beagle_target_warnings(beagle_coev_tests)
+set_target_properties(beagle_coev_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME unit_coev COMMAND beagle_coev_tests)
+set_tests_properties(unit_coev PROPERTIES LABELS unit TIMEOUT 120)
+
 # Malformed -OB arguments make the program exit(-1) while parsing, before any
 # file is written, so they are checked on an example binary. Each case must exit
 # with a nonzero status (not a crash) and print its own message:
