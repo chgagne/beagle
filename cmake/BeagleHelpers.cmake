@@ -53,7 +53,7 @@ function(beagle_add_library name)
 endfunction()
 
 # beagle_add_example(<name> LIBS <targets...> [SOURCES <files...>] [DATA <files...>]
-#                    [CONF_ARGS <stem>:<argument>...])
+#                    [CONF_ARGS <stem>:<argument>...] [NO_CONF_TESTS])
 #
 # Builds example <name> from SOURCES (default: every *.cpp in
 # ${CMAKE_CURRENT_SOURCE_DIR}/<name>/) into ${PROJECT_BINARY_DIR}/bin/<name>/,
@@ -68,11 +68,14 @@ endfunction()
 # Each test writes its milestone and log file under its own name as prefix
 # (ms.write.prefix, lg.file.name), so that tests of one example can run in
 # parallel in the same directory.
+# With NO_CONF_TESTS, none of these tests is registered (the data files are
+# still copied and installed): the example registers its own tests, for example
+# because it runs two configuration files at once (coev_symbreg).
 # Each CONF_ARGS entry <stem>:<argument> appends <argument> to the command of
 # test conf_<name>_<stem> (one entry per argument; <stem> must name a .conf
 # file in DATA).
 function(beagle_add_example name)
-  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "LIBS;SOURCES;DATA;CONF_ARGS")
+  cmake_parse_arguments(PARSE_ARGV 1 arg "NO_CONF_TESTS" "" "LIBS;SOURCES;DATA;CONF_ARGS")
   if(arg_UNPARSED_ARGUMENTS)
     message(FATAL_ERROR "beagle_add_example(${name}): unknown arguments ${arg_UNPARSED_ARGUMENTS}")
   endif()
@@ -123,7 +126,7 @@ function(beagle_add_example name)
     endif()
   endif()
 
-  if(BEAGLE_BUILD_TESTS)
+  if(BEAGLE_BUILD_TESTS AND NOT arg_NO_CONF_TESTS)
     add_test(NAME example_${name}
       COMMAND ${name} -OBec.term.maxgen=3 -OBec.rand.seed=1
               -OBms.write.prefix=example_${name} -OBlg.file.name=example_${name}.log
