@@ -48,6 +48,9 @@ namespace Island
  *  \brief Operator that fills the queue of the Communications component
  *    (Communications::getMessages()), for the asynchronous receive.
  *  \ingroup Island
+ *
+ *  Attribute \c comms names the Communications component (default
+ *  "Island-Communications").
  */
 class CommunicationsOp : public Beagle::Operator
 {
@@ -67,6 +70,14 @@ public:
 	{}
 
 	virtual void operate(Deme& ioDeme, Context& ioContext);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+	//! Return the name of the Communications component.
+	inline const std::string& getCommsName() const
+	{
+		return mCommsName;
+	}
 
 protected:
 

@@ -55,8 +55,35 @@ Island::CommunicationsOp::CommunicationsOp(const std::string& inCommsName,
 void Island::CommunicationsOp::operate(Deme&, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Communications::Handle lComms =
-	    castHandleT<Communications>(ioContext.getSystem().getComponent(mCommsName));
-	lComms->getMessages(ioContext);
+	Communications::find(ioContext.getSystem(), mCommsName, getName())->getMessages(ioContext);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Read the operator: attribute \c comms.
+ *  \param inIter XML iterator from which the operator is read.
+ *  \param ioSystem Evolutionary system.
+ */
+void Island::CommunicationsOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Operator::readWithSystem(inIter, ioSystem);
+	if (inIter->isDefined("comms")) mCommsName = inIter->getAttribute("comms");
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Write the operator (attribute \c comms) into an XML stream.
+ *  \param ioStreamer XML stream in which the operator is written.
+ *  \param inIndent Whether XML output should be indented.
+ */
+void Island::CommunicationsOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
+{
+	Beagle_StackTraceBeginM();
+	ioStreamer.openTag(getName(), inIndent);
+	ioStreamer.insertAttribute("comms", mCommsName);
+	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }

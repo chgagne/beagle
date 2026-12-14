@@ -55,8 +55,12 @@ namespace Island
  *  (recipient: its name) and returns true on "Terminate". In synchronous
  *  mode (\c ec.transport.sync) it decides only from the stopped islands
  *  recorded by TransportReceiveOp, so that the stopping generation does not
- *  depend on message timing; its own queued messages are then dropped.
+ *  depend on message timing; its own queued messages are then dropped (with
+ *  a warning for a "Terminate": in synchronous mode TermSendOp must send to
+ *  the TransportReceiveOp, its default there).
  *  Its name is put on the do-not-purge list of the Communications component.
+ *  Attribute \c comms names the Communications component (default
+ *  "Island-Communications").
  */
 class TermReceiveOp : public EC::TerminationOp
 {
@@ -81,6 +85,14 @@ public:
 	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
 	virtual bool terminate(const Deme& inDeme, Context& ioContext);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+
+	//! Return the name of the Communications component.
+	inline const std::string& getCommsName() const
+	{
+		return mCommsName;
+	}
 
 protected:
 

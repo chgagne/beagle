@@ -68,12 +68,18 @@ namespace Island
  *    individuals chosen by the replacement operator (attribute \c replace,
  *    default SelectRandomOp; if \c ec.transport.replaceop) for the rest. The
  *    best immigrant goes into the first slot, and so on; the replaced
- *    individuals get an invalid fitness. Immigrants without a slot are
- *    discarded.
+ *    individuals get an invalid fitness. Each slot is used once: a slot
+ *    recorded twice in the TransportComponent counts once, and a pick of
+ *    the replacement operator that is already taken is dropped (not
+ *    re-selected), so fewer than n may be replaced. Immigrants without a
+ *    slot are discarded.
  *  If \c ec.transport.maxreplace is 0, nothing is replaced; in synchronous
  *  mode the messages are still taken, so that later steps stay paired.
  *  Synchronous mode requires \c ec.transport.sendinterval equal to
- *  \c ec.transport.recvinterval; init() checks it.
+ *  \c ec.transport.recvinterval; init() checks it. Place TransportSendOp
+ *  before TransportReceiveOp in the main loop: in a synchronous ring, an
+ *  island that receives before it sends waits for its predecessor's send of
+ *  the same generation, which never comes if every island does the same.
  */
 class TransportReceiveOp : public Operator
 {

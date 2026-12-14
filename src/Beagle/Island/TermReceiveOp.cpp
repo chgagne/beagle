@@ -96,7 +96,16 @@ bool Island::TermReceiveOp::terminate(const Deme&, Context& ioContext)
 	Communications::Message lMessage;
 	while ((!lSync || lComms->isMessageQueueValid()) &&
 	        lComms->getNextMessage(getName(), lMessage, ioContext)) {
-		if (lSync) {
+		if (lSync && (lMessage.mBody=="Terminate")) {
+			Beagle_LogBasicM(
+			    ioContext.getSystem().getLogger(),
+			    std::string("WARNING: '")+getName()+"' ignores the Terminate message from island '"+
+			    lMessage.mSender+"': in synchronous migration (ec.transport.sync), the recipient of "
+			    "TermSendOp must be the TransportReceiveOp (its default; remove the recipient "
+			    "attribute of its SendTo), otherwise this island waits for a migration message "
+			    "that does not come and times out"
+			);
+		} else if (lSync) {
 			Beagle_LogDetailedM(
 			    ioContext.getSystem().getLogger(),
 			    std::string("Ignoring message '")+lMessage.mBody+"' from island '"+lMessage.mSender+
@@ -116,5 +125,34 @@ bool Island::TermReceiveOp::terminate(const Deme&, Context& ioContext)
 		return true;
 	}
 	return false;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Read the operator: attribute \c comms.
+ *  \param inIter XML iterator from which the operator is read.
+ *  \param ioSystem Evolutionary system.
+ */
+void Island::TermReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	EC::TerminationOp::readWithSystem(inIter, ioSystem);
+	if (inIter->isDefined("comms")) mCommsName = inIter->getAttribute("comms");
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Write the operator (attribute \c comms) into an XML stream.
+ *  \param ioStreamer XML stream in which the operator is written.
+ *  \param inIndent Whether XML output should be indented.
+ */
+void Island::TermReceiveOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
+{
+	Beagle_StackTraceBeginM();
+	ioStreamer.openTag(getName(), inIndent);
+	ioStreamer.insertAttribute("comms", mCommsName);
+	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }

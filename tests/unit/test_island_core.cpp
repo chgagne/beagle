@@ -403,6 +403,35 @@ TEST_CASE("TransportReceiveOp replaces only as many individuals as it received")
 	CHECK(takeIndices(lB, 10) == std::vector<unsigned int>({7, 6, 5}));
 }
 
+TEST_CASE("TransportReceiveOp uses each slot once: repeated emigrant slots and taken replaceop picks are skipped")
+{
+	// Emigrants selected with replacement record the same slot twice, and a
+	// replacement operator with replacement can pick a slot already taken or
+	// the same slot twice. Each slot gets one immigrant; the others are
+	// discarded, not written over each other.
+	TestNetwork lNet;
+	TestIsland lB = makeIsland(lNet, "b");
+	Beagle::Island::TransportReceiveOp::Handle lRecv =
+	    new Beagle::Island::TransportReceiveOp(new SelectGivenOp({4, 0, 0}));
+	lRecv->addReceiveFrom("a");
+	lB.registerOps({lRecv});
+	lB.set<double>("ec.transport.maxreplace", 0.4);
+	lB.set<bool>("ec.transport.replaceop", true);
+	lB.initOps({lRecv});
+	lB.transport().insertIndices({4, 4}, 0);
+	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0, 101.0, 102.0, 103.0, 104.0}));
+
+	lRecv->operate(*lB.mDeme, *lB.mContext);
+
+	// round(0.4 * 10) = 4 allowed: slot 4 once (best), then of the picks
+	// {4, 0, 0} only 0 is new (second best). Two replaced.
+	CHECK(demeFitnesses(*lB.mDeme) ==
+	      std::vector<double>({103.0, 1.0, 2.0, 3.0, 104.0, 5.0, 6.0, 7.0, 8.0, 9.0}));
+	CHECK_FALSE((*lB.mDeme)[0]->getFitness()->isValid());
+	CHECK_FALSE((*lB.mDeme)[4]->getFitness()->isValid());
+	CHECK((*lB.mDeme)[1]->getFitness()->isValid());
+}
+
 TEST_CASE("TransportReceiveOp without replacesent nor replaceop discards the immigrants")
 {
 	TestNetwork lNet;
@@ -717,6 +746,25 @@ TEST_CASE("Island operators write and read back their attributes and children")
 		const std::string lXML =
 		    "<Island-TermSendOp comms=\"MyComms\"><SendTo address=\"b\"/></Island-TermSendOp>";
 		Beagle::Island::TermSendOp lOp;
+		CHECK(readAndWrite(lOp, lSystem, lXML) == lXML);
+		CHECK(lOp.getCommsName() == "MyComms");
+	}
+	SUBCASE("CommunicationsOp") {
+		const std::string lXML = "<Island-CommunicationsOp comms=\"MyComms\"/>";
+		Beagle::Island::CommunicationsOp lOp;
+		CHECK(readAndWrite(lOp, lSystem, lXML) == lXML);
+		CHECK(lOp.getCommsName() == "MyComms");
+		// The named component is the one used: none here, a clear error.
+		try {
+			lOp.operate(*lA.mDeme, *lA.mContext);
+			FAIL("operate did not throw");
+		} catch(Beagle::RunTimeException& inException) {
+			CHECK(inException.getMessage().find("named 'MyComms'") != std::string::npos);
+		}
+	}
+	SUBCASE("TermReceiveOp") {
+		const std::string lXML = "<Island-TermReceiveOp comms=\"MyComms\"/>";
+		Beagle::Island::TermReceiveOp lOp;
 		CHECK(readAndWrite(lOp, lSystem, lXML) == lXML);
 		CHECK(lOp.getCommsName() == "MyComms");
 	}

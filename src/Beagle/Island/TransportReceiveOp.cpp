@@ -273,15 +273,21 @@ void Island::TransportReceiveOp::operate(Deme &ioDeme, Context &ioContext)
 		);
 	}
 
-	// Slots of the sent individuals first (oldest first)
+	// Slots of the sent individuals first (oldest first). Each slot is used
+	// once: an index recorded twice (emigrants selected with replacement), or
+	// out of the deme, is skipped.
 	std::vector<unsigned int> lIndices;
+	std::vector<bool> lTaken(ioDeme.size(), false);
 	if (mReplaceSent->getWrappedValue()) {
 		TransportComponent::Handle lTransComp =
 		    castHandleT<TransportComponent>(ioContext.getSystem().getComponent(mTransCompName));
 		std::vector<unsigned int> lSent;
 		lTransComp->getIndices(lNumberToReplace, lSent, ioContext.getDemeIndex());
 		for(unsigned int i=0; i<lSent.size(); ++i) {
-			if(lSent[i] < ioDeme.size()) lIndices.push_back(lSent[i]);
+			if((lSent[i] < ioDeme.size()) && !lTaken[lSent[i]]) {
+				lTaken[lSent[i]] = true;
+				lIndices.push_back(lSent[i]);
+			}
 		}
 		Beagle_LogTraceM(
 		    ioContext.getSystem().getLogger(),
@@ -306,8 +312,23 @@ void Island::TransportReceiveOp::operate(Deme &ioDeme, Context &ioContext)
 		const unsigned int lNumberSelected = std::accumulate(lIndices2.begin(), lIndices2.end(), 0u);
 		mReplacementOp->convertToList(lNumberSelected, lIndices2);
 		Beagle::randomShuffle(lIndices2.begin(), lIndices2.end(), ioContext.getSystem().getRandomizer());
-		if(lIndices2.size() > lNumberToSelect) lIndices2.resize(lNumberToSelect);
-		lIndices.insert(lIndices.end(), lIndices2.begin(), lIndices2.end());
+		// Picks of a slot already taken (or picked twice) are dropped, not
+		// re-selected: fewer individuals may then be replaced.
+		unsigned int lAdded = 0;
+		for(unsigned int i=0; (i<lIndices2.size()) && (lAdded<lNumberToSelect); ++i) {
+			if((lIndices2[i] < ioDeme.size()) && !lTaken[lIndices2[i]]) {
+				lTaken[lIndices2[i]] = true;
+				lIndices.push_back(lIndices2[i]);
+				++lAdded;
+			}
+		}
+		if(lAdded < lNumberToSelect) {
+			Beagle_LogDetailedM(
+			    ioContext.getSystem().getLogger(),
+			    std::string("'")+mReplacementOp->getName()+"' picked "+uint2str(lNumberToSelect-lAdded)+
+			    " slots already taken; they are not replaced"
+			);
+		}
 	}
 	Beagle_AssertM(lIndices.size() <= lBag.size());
 

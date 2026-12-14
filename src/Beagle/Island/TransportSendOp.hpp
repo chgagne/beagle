@@ -63,7 +63,9 @@ namespace Island
  *  each SendTo island at each send step, even with no individual (empty deme,
  *  or a proportion that rounds to 0), so that receivers never wait for a
  *  message that will not come. Place it after the evaluation, so that the
- *  emigrants have a valid fitness.
+ *  emigrants have a valid fitness, and before TransportReceiveOp: in a
+ *  synchronous ring every island must send before it waits for its
+ *  predecessor's message of the same generation.
  */
 class TransportSendOp : public SendOp
 {
