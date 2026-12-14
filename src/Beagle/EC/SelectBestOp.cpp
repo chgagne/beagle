@@ -60,7 +60,7 @@ public:
 	                       const std::pair<unsigned int, Pointer>& inRight) const {
 		Beagle_StackTraceBeginM();
 		if( (!inLeft.second) || (!inRight.second) ) return false;
-		return inLeft.second->isLess(*inRight.second);
+		return inRight.second->isLess(*inLeft.second);
 		Beagle_StackTraceEndM();
 	}
 
