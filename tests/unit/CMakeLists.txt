@@ -20,6 +20,7 @@ add_executable(beagle_unit_tests
   test_select_best_worst.cpp
   test_object.cpp
   test_perthread.cpp
+  test_seeding.cpp
   test_cmdline.cpp
   test_timer.cpp
   test_island_core.cpp)

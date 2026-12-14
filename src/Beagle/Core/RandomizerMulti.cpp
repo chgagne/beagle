@@ -38,9 +38,9 @@
  */
 
 #include "Beagle/Core.hpp"
-#ifdef BEAGLE_HAVE_OPENMP
-#include <omp.h>
-#endif
+
+#include <string>
+#include <vector>
 
 /*!
  *  \brief Construct a component formed of multiple randomizers.
@@ -78,36 +78,64 @@ void Beagle::RandomizerMulti::registerParams(System& ioSystem)
 
 	mRegisteredSeed = castHandleT<ULongArray>(
 	                      ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1,0), lDescription));
-	for(unsigned int i = 0; i < mRandomizers->size(); ++i) {
-		(*mRandomizers)[i]->registerParams(ioSystem);
-		(*mRandomizers)[i]->setRegisteredFlag(true);
-	}
+	// The randomizers of the threads do not register ec.rand.seed: init() seeds them.
+	for(unsigned int i = 0; i < mRandomizers->size(); ++i) (*mRandomizers)[i]->setRegisteredFlag(true);
 	Beagle_StackTraceEndM();
 }
 
 /*!
- *  \brief Initialize each randomizer of the bag.
+ *  \brief Seed the randomizer of each thread from ec.rand.seed.
  *  \param ioSystem Evolutionary system.
+ *  \throw RunTimeException If ec.rand.seed has neither one value nor one value per thread.
+ *
+ *  With one value, thread i gets deriveThreadSeed(value, i), so that one seed fixes every
+ *  thread's stream and a one-thread run uses the value as given; a value of 0 is first
+ *  replaced by one drawn seed, written back to the register so that it reruns the run.
+ *  With one value per thread, thread i gets value i, and a value of 0 is replaced by a
+ *  drawn seed (written back to the register). The seeds are resolved in thread order,
+ *  outside any parallel region, and logged once. The register keeps the values as
+ *  given (with drawn values in place of zeros).
  */
 void Beagle::RandomizerMulti::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
-
-	if(mRandomizers->size() != lOpenMP->getMaxNumThreads())
-		mRandomizers = new Randomizer::Bag(lOpenMP->getMaxNumThreads());
-	if(mRegisteredSeed->size() != mRandomizers->size())
-		mRegisteredSeed->resize(mRandomizers->size(),0);
-#pragma omp parallel for ordered schedule(static)
-	for(int i = 0; i < (int)mRandomizers->size(); ++i) {
-		if((*mRandomizers)[i] == NULL)
-			(*mRandomizers)[i] = new Randomizer;
-		(*mRandomizers)[i]->registerParams(ioSystem);
-		(*mRandomizers)[i]->setRegisteredFlag(true);
-#pragma omp ordered
-		(*mRandomizers)[i]->init(ioSystem);
-		(*mRandomizers)[i]->setInitializedFlag(true);
+	const unsigned int lNumThreads = lOpenMP->getMaxNumThreads();
+	const unsigned int lNumSeeds = mRegisteredSeed->size();
+	if((lNumSeeds != 1) && (lNumSeeds != lNumThreads)) {
+		throw Beagle_RunTimeExceptionM(std::string("ec.rand.seed has ")+uint2str(lNumSeeds)+
+		                               std::string(" values, and this run has ")+uint2str(lNumThreads)+
+		                               std::string(" threads: give one seed (the seed of each thread is derived from it) or one seed per thread"));
 	}
+
+	std::vector<unsigned long> lSeeds(lNumThreads);
+	if(lNumSeeds == 1) {
+		if((*mRegisteredSeed)[0] == 0) (*mRegisteredSeed)[0] = Randomizer::drawSeed();
+		for(unsigned int i = 0; i < lNumThreads; ++i) lSeeds[i] = deriveThreadSeed((*mRegisteredSeed)[0], i);
+	} else {
+		for(unsigned int i = 0; i < lNumThreads; ++i) {
+			if((*mRegisteredSeed)[i] == 0) (*mRegisteredSeed)[i] = Randomizer::drawSeed();
+			lSeeds[i] = (*mRegisteredSeed)[i];
+		}
+	}
+
+	if(mRandomizers->size() != lNumThreads)
+		mRandomizers = new Randomizer::Bag(lNumThreads);
+	std::string lSeedsUsed;
+	for(unsigned int i = 0; i < lNumThreads; ++i) {
+		if((*mRandomizers)[i] == NULL) {
+			(*mRandomizers)[i] = new Randomizer;
+			(*mRandomizers)[i]->setRegisteredFlag(true);
+		}
+		(*mRandomizers)[i]->initWithSeed(lSeeds[i], ioSystem);
+		(*mRandomizers)[i]->setInitializedFlag(true);
+		if(i != 0) lSeedsUsed += ", ";
+		lSeedsUsed += uint2str(lSeeds[i]);
+	}
+	Beagle_LogBasicM(
+	    ioSystem.getLogger(),
+	    std::string("Randomizer seeds used: ")+lSeedsUsed
+	);
 	Beagle_StackTraceEndM();
 }
 
@@ -125,7 +153,11 @@ void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, 
 	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
 	if(inIter->getChildCount() == 0) return;
 	else if(inIter->getChildCount() != lOpenMP->getMaxNumThreads())
-		throw Beagle_RunTimeExceptionM("The number of threads and the number of Randomizers are not equal.");
+		throw Beagle_RunTimeExceptionM(std::string("The milestone has ")+uint2str(inIter->getChildCount())+
+		                               std::string(" randomizers, and this run has ")+uint2str(lOpenMP->getMaxNumThreads())+
+		                               std::string(" threads; set OMP_NUM_THREADS=")+uint2str(inIter->getChildCount())+
+		                               std::string(" or ec.omp.threads=")+uint2str(inIter->getChildCount())+
+		                               std::string(" to restart from it."));
 
 	mRandomizers = new Randomizer::Bag(lOpenMP->getMaxNumThreads());
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
