@@ -25,43 +25,36 @@
  */
 
 /*!
- *  \file   beagle/TransportComponent.hpp
- *  \brief  Definition of the class TransportComponent.
+ *  \file   Beagle/Island/TransportComponent.hpp
+ *  \brief  Definition of the class Island::TransportComponent.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
-#ifndef Beagle_Distrib_Island_TransportComponent_hpp
-#define Beagle_Distrib_Island_TransportComponent_hpp
+#ifndef Beagle_Island_TransportComponent_hpp
+#define Beagle_Island_TransportComponent_hpp
 
-#include <vector>
 #include <deque>
+#include <string>
+#include <vector>
 
-#include "Beagle/config.hpp"
-#include "Beagle/macros.hpp"
-#include "Beagle/Core/Object.hpp"
-#include "Beagle/Core/AllocatorT.hpp"
-#include "Beagle/Core/PointerT.hpp"
-#include "Beagle/Core/ContainerT.hpp"
-#include "Beagle/Core/Operator.hpp"
-#include "Beagle/Core/Float.hpp"
-#include "Beagle/Island/SendOp.hpp"
-
+#include "Beagle/Core.hpp"
 
 
 namespace Beagle
-{
-namespace Distrib
 {
 namespace Island
 {
 
 /*!
- *  \class TransportComponent beagle/TransportComponent.hpp "beagle/TransportComponent.hpp"
- *  \brief System component to allow the sharing of selected
- *    individuals between TransportSendOp and TransportReceiveOp.
- *  \ingroup DBIM
+ *  \class TransportComponent Beagle/Island/TransportComponent.hpp "Beagle/Island/TransportComponent.hpp"
+ *  \brief System component that keeps, per deme, the indices of the sent
+ *    individuals (a FIFO), so that TransportReceiveOp can put immigrants in
+ *    their slots.
+ *  \ingroup Island
+ *
+ *  Written in milestones as
+ *  \c <Island-TransportComponent><Deme index="0" size="2"><Index>3</Index><Index>7</Index></Deme></Island-TransportComponent>
+ *  (only the demes with indices).
  */
 class TransportComponent : public Component
 {
@@ -78,31 +71,31 @@ public:
 	typedef ContainerT<TransportComponent,Component::Bag>
 	Bag;
 
-	explicit TransportComponent(const std::string& inName="DBIM-TransportComponent");
+	explicit TransportComponent(const std::string& inName="Island-TransportComponent");
 
 	void getIndices(const unsigned int inNumberToGet,
-	                std::vector< unsigned int >& ioIndices,
+	                std::vector< unsigned int >& outIndices,
 	                const unsigned int inDemeIndex);
 	void insertIndices(const std::vector< unsigned int >& inIndices,
 	                   const unsigned int inDemeIndex);
 	virtual void init(System& ioSystem);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(PACC::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
 
+	//! Return the number of indices kept for deme \c inDemeIndex.
 	inline unsigned int getNumberIndices(const unsigned int inDemeIndex) const
 	{
-		return mIndices[inDemeIndex].size();
+		return (inDemeIndex < mIndices.size()) ? (unsigned int)mIndices[inDemeIndex].size() : 0;
 	}
 
 protected:
 
-	std::vector< std::deque< unsigned int > > mIndices;
+	std::vector< std::deque< unsigned int > > mIndices; //!< Per deme, indices of the sent individuals, oldest first.
 
 };
 
-} // End of namespace Beagle::Distrib::Island
-} // End of namespace Beagle::Distrib
+} // End of namespace Beagle::Island
 } // End of namespace Beagle
 
 
-#endif // Beagle_Distrib_Island_TransportComponent_hpp
+#endif // Beagle_Island_TransportComponent_hpp

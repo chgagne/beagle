@@ -20,7 +20,8 @@ add_executable(beagle_unit_tests
   test_object.cpp
   test_perthread.cpp
   test_cmdline.cpp
-  test_timer.cpp)
+  test_timer.cpp
+  test_island_core.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
@@ -31,7 +32,7 @@ target_compile_definitions(beagle_unit_tests PRIVATE
 find_package(Threads REQUIRED)
 target_link_libraries(beagle_unit_tests PRIVATE Threads::Threads
   Beagle::BitStr Beagle::IntVec Beagle::FltVec Beagle::ES Beagle::SAES Beagle::CMA
-  Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP)
+  Beagle::EMO Beagle::GP Beagle::STGP Beagle::LinGP Beagle::Island)
 # test_beagle_xml.cpp checks the output of Beagle::XML with pugixml directly.
 target_link_libraries(beagle_unit_tests PRIVATE Beagle::pugixml_internal)
 # ... and with the XML tree comparison tool, when Python 3 is available.

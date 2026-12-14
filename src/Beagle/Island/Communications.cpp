@@ -25,17 +25,17 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island/src/Communications.cpp
- *  \brief  Source code of class Communications.
+ *  \file   Beagle/Island/Communications.cpp
+ *  \brief  Source code of class Island::Communications.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/Island.hpp"
 
+#include <sstream>
+#include <string>
+
 using namespace Beagle;
-using namespace Beagle::Distrib;
 
 
 /*!
@@ -48,6 +48,113 @@ Island::Communications::Communications(const std::string& inName) :
 { }
 
 
+/*!
+ *  \brief Return the Communications component named \c inName of a System.
+ *  \param ioSystem Evolutionary system.
+ *  \param inName Name of the component.
+ *  \param inUser Name of the operator that needs it (for the error message).
+ *  \throw Beagle::RunTimeException If the System has no such Communications component.
+ */
+Island::Communications::Handle Island::Communications::find(System& ioSystem,
+        const std::string& inName,
+        const std::string& inUser)
+{
+	Beagle_StackTraceBeginM();
+	Component::Handle lComponent = ioSystem.haveComponent(inName);
+	if((lComponent == NULL) || (dynamic_cast<Communications*>(lComponent.getPointer()) == NULL)) {
+		throw Beagle_RunTimeExceptionM(std::string("island-model operator '")+inUser+
+		                               "' found no Communications component named '"+inName+
+		                               "' in its System: add a transport (an Island::Communications) "
+		                               "to the System (System::addComponent) before initializing the evolver!");
+	}
+	return castHandleT<Communications>(lComponent);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Register parameter ec.transport.sync (if not already registered).
+ *  \param ioSystem Evolutionary system.
+ *  \return Handle to the parameter.
+ */
+Bool::Handle Island::Communications::registerSyncParam(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	std::ostringstream lOSS;
+	lOSS << "Synchronous migration between islands. If true, at each receive step an island ";
+	lOSS << "waits for exactly one message from each island of its ReceiveFrom list, and ";
+	lOSS << "processes them in that order, so that seeded runs are reproducible; each send step ";
+	lOSS << "sends exactly one message to each SendTo island, possibly with no individual. ";
+	lOSS << "Requires ec.transport.sendinterval equal to ec.transport.recvinterval on every island. ";
+	lOSS << "If false, an island takes whatever messages have arrived.";
+	Register::Description lDescription(
+	    "Synchronous migration",
+	    "Bool",
+	    "1",
+	    lOSS.str()
+	);
+	return castHandleT<Bool>(
+	           ioSystem.getRegister().insertEntry("ec.transport.sync", new Bool(true), lDescription));
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Register parameter ec.transport.timeout (if not already registered).
+ *  \param ioSystem Evolutionary system.
+ *  \return Handle to the parameter.
+ */
+Double::Handle Island::Communications::registerTimeoutParam(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Register::Description lDescription(
+	    "Migration wait timeout",
+	    "Double",
+	    "60",
+	    "Longest wait, in seconds, for a message from another island in synchronous migration; "
+	    "the run stops with an error when it is exceeded."
+	);
+	return castHandleT<Double>(
+	           ioSystem.getRegister().insertEntry("ec.transport.timeout", new Double(60.0), lDescription));
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Register the parameters of the component.
+ *  \param ioSystem Evolutionary system.
+ */
+void Island::Communications::registerParams(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Component::registerParams(ioSystem);
+	mSync = registerSyncParam(ioSystem);
+	mTimeout = registerTimeoutParam(ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Return true if migration is synchronous (ec.transport.sync).
+ *
+ *  Returns the default (true) if the parameter is not registered yet.
+ */
+bool Island::Communications::isSync() const
+{
+	return (mSync == NULL) ? true : mSync->getWrappedValue();
+}
+
+
+/*!
+ *  \brief Return the longest wait of waitForMessage(), in seconds (ec.transport.timeout).
+ *
+ *  Returns the default (60) if the parameter is not registered yet.
+ */
+double Island::Communications::getTimeout() const
+{
+	return (mTimeout == NULL) ? 60.0 : mTimeout->getWrappedValue();
+}
+
 
 /*!
  *  \brief Add inRecipient to list of do-not-purge recipients.
@@ -57,82 +164,86 @@ Island::Communications::Communications(const std::string& inName) :
  */
 void Island::Communications::doNotPurge(const std::string& inRecipient)
 {
+	for(DoNotPurgeListType::const_iterator lItr = mDoNotPurgeList.begin();
+	        lItr != mDoNotPurgeList.end(); ++lItr) {
+		if(*lItr == inRecipient) return;
+	}
 	mDoNotPurgeList.push_back(inRecipient);
 }
 
 
+/*!
+ *  \brief Delete the queued messages whose recipient is not on the do-not-purge list.
+ *  \param ioContext Evolutionary context.
+ *  \param inPurgeEverything If true, first take every message the transport
+ *    has received (getMessageQueue()), then delete every message, including
+ *    those of the do-not-purge list.
+ */
 void Island::Communications::purgeMessages(Beagle::Context& ioContext,
         bool inPurgeEverything)
 {
-	unsigned int lNumPurged = 0;
-	// Check if we need to get messages
+	Beagle_StackTraceBeginM();
 	if (inPurgeEverything) {
-		PACC::Threading::Thread::sleep(3.);
 		Beagle_LogVerboseM(
 		    ioContext.getSystem().getLogger(),
 		    "Getting messages for complete purge"
 		);
 		getMessageQueue(mMessageQueue);
-		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("There are now ")+uint2str(mMessageQueue.size())+" messages in the queue"
-		);
 		mMessageQueueValid = true;
 	}
 
 	// Loop through messages deleting those that aren't in the do-not-purge list
-	MessageQueueType::iterator lMsgItr = mMessageQueue.begin();
+	const unsigned int lSizeBefore = (unsigned int)mMessageQueue.size();
+	MessageQueue::iterator lMsgItr = mMessageQueue.begin();
 	while (lMsgItr != mMessageQueue.end()) {
-		// Search for recipient in do-not-purge list
 		bool lPurge = true;
 		if (!inPurgeEverything) {
-			for(DoNotPurgeListType::iterator lPurgeItr = mDoNotPurgeList.begin();
+			for(DoNotPurgeListType::const_iterator lPurgeItr = mDoNotPurgeList.begin();
 			        lPurgeItr != mDoNotPurgeList.end();
 			        ++lPurgeItr) {
-				if ( *lPurgeItr == lMsgItr->first ) {
-					// Do not purge
+				if ( *lPurgeItr == lMsgItr->mRecipient ) {
 					lPurge = false;
 					break;
 				}
 			}
 		}
-		// Purge message if required
 		if (lPurge) {
-			// Purge message
 			Beagle_LogDetailedM(
 			    ioContext.getSystem().getLogger(),
 			    std::string("Purging uncleared message: ")+
-			    "Recipient: '"+lMsgItr->first+
-			    "' Message: '"+lMsgItr->second+"'"
+			    "Sender: '"+lMsgItr->mSender+
+			    "' Recipient: '"+lMsgItr->mRecipient+
+			    "' Message: '"+lMsgItr->mBody+"'"
 			);
 			lMsgItr = mMessageQueue.erase( lMsgItr );
-			++lNumPurged;
 		} else {
-			// Don't purge message
 			++lMsgItr;
 		}
 	}
-	Beagle_LogVerboseM(
+	Beagle_LogDetailedM(
 	    ioContext.getSystem().getLogger(),
-	    uint2str(lNumPurged)+(" messages were purged; ")+
-	    int2str(mMessageQueue.size())+" messages remain"
+	    uint2str(lSizeBefore-(unsigned int)mMessageQueue.size())+(" messages were purged; ")+
+	    uint2str((unsigned int)mMessageQueue.size())+" messages remain"
 	);
+	Beagle_StackTraceEndM();
 }
 
 
 
 /*!
- *  \brief Clears current queue and replaces it with new messages
+ *  \brief Purge the queue (see purgeMessages()) and append the newly received messages.
  *  \param ioContext Evolutionary context of the operation.
+ *
+ *  The messages of the do-not-purge recipients stay in the queue, before the new ones.
  */
 void Island::Communications::getMessages(Beagle::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if (!mMessageQueue.empty()) {
-		Beagle_LogBasicM(
+		Beagle_LogDetailedM(
 		    ioContext.getSystem().getLogger(),
-		    std::string("WARNING: There are ")+uint2str(mMessageQueue.size())+
-		    " messages that have not been cleared; these may be deleted"
+		    std::string("There are ")+uint2str((unsigned int)mMessageQueue.size())+
+		    " messages that have not been taken; those of recipients not on the do-not-purge list are deleted"
 		);
 		purgeMessages(ioContext);
 	}
@@ -143,7 +254,7 @@ void Island::Communications::getMessages(Beagle::Context& ioContext)
 	getMessageQueue(mMessageQueue);
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),
-	    std::string("There are now ")+uint2str(mMessageQueue.size())+" messages in the queue"
+	    std::string("There are now ")+uint2str((unsigned int)mMessageQueue.size())+" messages in the queue"
 	);
 	mMessageQueueValid = true;
 	Beagle_StackTraceEndM();
@@ -152,141 +263,178 @@ void Island::Communications::getMessages(Beagle::Context& ioContext)
 
 
 /*!
- *  \brief Find next message for given recipient.
- *  \param inRecipient The queue of messages will be search for messages for this recipient.
- *  \param outMessage The body of the message that was found if this method returned true.
+ *  \brief Take the oldest queued message for a recipient.
+ *  \param inRecipient Recipient whose message is wanted.
+ *  \param outMessage The message found, if this method returned true.
  *  \param ioContext Evolutionary context of the operation.
  *  \return True if a message was found, false otherwise.
  *
- *  The oldest messages are returned first (i.e. this is a FIFO
- *  queue).
- *
- *  [Note for developers: This method could be made more efficient by
- *  moving from a queue to a map of lists.]
+ *  Only the local queue is searched; it is filled by getMessages().
+ */
+bool Island::Communications::getNextMessage(const std::string& inRecipient,
+        Message& outMessage,
+        Beagle::Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	if (!mMessageQueueValid) {
+		Beagle_LogBasicM(
+		    ioContext.getSystem().getLogger(),
+		    "WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Island-CommunicationsOp' or calling Communications::getMessages()"
+		);
+		return false;
+	}
+	Beagle_LogDebugM(
+	    ioContext.getSystem().getLogger(),
+	    std::string("Searching for message for recipient '")+inRecipient+"' among "+
+	    uint2str((unsigned int)mMessageQueue.size())+" queued messages"
+	);
+	for (MessageQueue::iterator lItr = mMessageQueue.begin();
+	        lItr != mMessageQueue.end();
+	        ++lItr) {
+		if (lItr->mRecipient == inRecipient) {
+			outMessage = *lItr;
+			mMessageQueue.erase(lItr);
+			return true;
+		}
+	}
+	return false;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Take the body of the oldest queued message for a recipient.
+ *  \param inRecipient Recipient whose message is wanted.
+ *  \param outMessage Body of the message found, if this method returned true.
+ *  \param ioContext Evolutionary context of the operation.
+ *  \return True if a message was found, false otherwise.
  */
 bool Island::Communications::getNextMessage(const std::string& inRecipient,
         std::string& outMessage,
         Beagle::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	// Check message queue is valid
-	if (!mMessageQueueValid) {
-		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    "WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Beagle::CommunicationsOp' or calling Communications::getMessages()"
-		);
-		return false;
-	}
-	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Searching for message for recipient '")+inRecipient+"'"
-	);
-	if (mMessageQueue.empty()) {
-		// No messages
-		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "There are no messages in the queue"
-		);
-	} else {
-		// Some messages
-		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("There are ")+uint2str(mMessageQueue.size())+" messages in the queue"
-		);
-	}
-	// Look through queued messages for message for recipient
-	for (MessageQueueType::iterator lItr = mMessageQueue.begin();
+	Message lMessage;
+	if(!getNextMessage(inRecipient, lMessage, ioContext)) return false;
+	outMessage = lMessage.mBody;
+	return true;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Take the oldest message from island \c inFrom to \c inRecipient, waiting if needed.
+ *  \param inFrom Address of the sending island.
+ *  \param inRecipient Name of the recipient.
+ *  \param outBody Body of the message.
+ *  \param ioContext Evolutionary context.
+ *  \return True if a message was received, false if the transport knows that
+ *    \c inFrom can send no more messages.
+ *  \throw Beagle::RunTimeException If the transport times out.
+ *
+ *  The local queue is searched first (a message may already have been
+ *  moved there by getMessages()); messages there are older than the ones
+ *  still held by the transport. Otherwise waitForMessage() is called.
+ */
+bool Island::Communications::receiveFrom(const std::string& inFrom,
+        const std::string& inRecipient,
+        std::string& outBody,
+        Beagle::Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	for (MessageQueue::iterator lItr = mMessageQueue.begin();
 	        lItr != mMessageQueue.end();
 	        ++lItr) {
-		if (lItr->first == inRecipient) {
-			// Found message
-			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "Message found"
-			);
-			outMessage=lItr->second;
+		if ((lItr->mSender == inFrom) && (lItr->mRecipient == inRecipient)) {
+			outBody = lItr->mBody;
 			mMessageQueue.erase(lItr);
 			return true;
 		}
 	}
-	// No messages for recipient were found
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),
-	    "No message found"
+	    std::string("Waiting for a message from island '")+inFrom+"' to '"+inRecipient+"'"
 	);
-	return false;
+	return waitForMessage(inFrom, inRecipient, outBody, ioContext);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Record that the island at \c inAddress has stopped.
+ *  \param inAddress Address of the island.
+ */
+void Island::Communications::setStopped(const std::string& inAddress)
+{
+	mStopped.insert(inAddress);
+}
+
+
+/*!
+ *  \brief Return true if the island at \c inAddress is known to have stopped.
+ *  \param inAddress Address of the island.
+ */
+bool Island::Communications::isStopped(const std::string& inAddress) const
+{
+	return mStopped.find(inAddress) != mStopped.end();
+}
+
+
+/*!
+ *  \brief Log all messages in the queue (at the debug level).
+ *  \param ioContext Evolutionary context of the operation.
+ */
+void Island::Communications::logAllMessages(Beagle::Context& ioContext)
+{
+	Beagle_StackTraceBeginM();
+	if (!mMessageQueueValid) {
+		Beagle_LogBasicM(
+		    ioContext.getSystem().getLogger(),
+		    "WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Island-CommunicationsOp' or calling Communications::getMessages()"
+		);
+		return;
+	}
+	Beagle_LogDebugM(
+	    ioContext.getSystem().getLogger(),
+	    std::string("Logging all queued messages.  There are ")+
+	    uint2str((unsigned int)mMessageQueue.size())+
+	    " messages"
+	);
+	for (MessageQueue::const_iterator lItr = mMessageQueue.begin();
+	        lItr != mMessageQueue.end();
+	        ++lItr) {
+		Beagle_LogDebugM(
+		    ioContext.getSystem().getLogger(),
+		    std::string("Message #")+uint2str((unsigned int)(lItr-mMessageQueue.begin()))+": "+
+		    "Sender: '"+lItr->mSender+
+		    "' Recipient: '"+lItr->mRecipient+
+		    "' Message: '"+lItr->mBody+"'"
+		);
+	}
 	Beagle_StackTraceEndM();
 }
 
 
 
 /*!
- *  \brief Log all messages in the queue.
- *  \param ioContext Evolutionary context of the operation.
- *
- *  This method is for debugging purposes only.  Indeed, no log
- *  messages will even be seen unless the Logger is set to Debug mode
- *  (The exception is when the message queue is invalid).
- *
- *  \sa getMessages()
- */
-void Island::Communications::logAllMessages(Beagle::Context& ioContext)
-{
-	// Check queue is valid
-	if (!mMessageQueueValid) {
-		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    "WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Beagle::CommunicationsOp' or calling Communications::getMessages()"
-		);
-		return;
-	}
-	// State that we're logging all queued messages
-	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Logging all queued messages.  There are ")+
-	    uint2str(mMessageQueue.size())+
-	    " messages"
-	);
-	// Log the messages
-	unsigned int lIndex=0;
-	for (MessageQueueType::iterator lItr = mMessageQueue.begin();
-	        lItr != mMessageQueue.end();
-	        ++lItr) {
-		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Message #")+uint2str(lIndex)+": "+
-		    "Recipient: '"+lItr->first+
-		    "' Message: '"+lItr->second+"'"
-		);
-		lIndex++;
-	}
-}
-
-
-
-/*!
- *  \brief Read the Communications component from and XML source.
- *  Calls the readAddress() method.
+ *  \brief Read the Communications component from an XML source.
+ *  Calls readAddress() for each \c <Address> child.
  *  \param inIter Iterator to XML node to read component from.
  *  \param ioSystem Evolutionary system.
  */
-void Island::Communications::readWithSystem(PACC::XML::ConstIterator inIter,
+void Island::Communications::readWithSystem(Beagle::XML::ConstIterator inIter,
         Beagle::System& ioSystem)
 {
+	Beagle_StackTraceBeginM();
 	Beagle_LogDebugM(
 	    ioSystem.getLogger(),
 	    "Reading configuration for Communications component"
 	);
-
-	if ((inIter->getType()!=PACC::XML::eData) || (inIter->getValue()!=getName()))
-		throw Beagle_IOExceptionNodeM(*inIter, std::string("tag <")+getName()+"> expected!");
-
-	// Read addresses
-	for(PACC::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType()==PACC::XML::eData &&
-		        lChild->getValue()=="Address") {
-			readAddress( lChild, ioSystem );
+	Component::readWithSystem(inIter, ioSystem);
+	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Address")) {
+			readAddress(lChild, ioSystem);
 		}
 	}
+	Beagle_StackTraceEndM();
 }
-

@@ -25,41 +25,36 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island.hpp
- *  \brief  File to include to import all the island-model distribution classes.
+ *  \file   Beagle/Island.hpp
+ *  \brief  File to include to import the island-model classes.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 17:02:59 $
  */
 
 /*!
- *  \namespace Beagle::Distrib::Island
- *  \brief     Namespace of all classes for island-model distribution.
- *  \ingroup   DBIM
+ *  \namespace Beagle::Island
+ *  \brief     Namespace of the island-model classes.
+ *  \ingroup   Island
  */
 
 /*!
- *  \defgroup DBIM Island-model distribued EC
- *  \brief Specialized framework for island-model distributed evolutionary computations.
+ *  \defgroup Island Island-model distributed EC
+ *  \brief Island-model evolution: several evolutions (islands), each with its
+ *    own System and Evolver, exchange individuals through a transport.
+ *
+ *  The transport is a Island::Communications component (name
+ *  "Island-Communications") that the program adds to each island's System.
+ *  This header includes the transport-independent classes only; a transport
+ *  has its own header.
  */
 
-#ifndef Beagle_Distrib_Island_hpp
-#define Beagle_Distrib_Island_hpp
-
-#include "Beagle/config.hpp"
-
-#include "PACC/Util.hpp"
-#include "PACC/XML.hpp"
-#include "PACC/Math.hpp"
-#include "PACC/Threading.hpp"
-#ifdef BEAGLE_HAVE_SYS_SOCKET_H
-#include "PACC/Socket.hpp"
-#endif // BEAGLE_HAVE_SYS_SOCKET_H
+#ifndef Beagle_Island_hpp
+#define Beagle_Island_hpp
 
 // Beagle generic framework
 #include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
 
-// Generic island-model classes
+// Transport-independent island-model classes
 #include "Beagle/Island/Communications.hpp"
 #include "Beagle/Island/CommunicationsOp.hpp"
 #include "Beagle/Island/SendOp.hpp"
@@ -70,19 +65,4 @@
 #include "Beagle/Island/TransportSendOp.hpp"
 #include "Beagle/Island/Package.hpp"
 
-// TCP/IP island-model classes
-#ifdef BEAGLE_HAVE_SYS_SOCKET_H
-#include "Beagle/Island/CommunicationsTCPIP.hpp"
-#include "Beagle/Island/CommunicationsTCPIPReceiver.hpp"
-#include "Beagle/Island/PackageTCPIP.hpp"
-#endif // BEAGLE_HAVE_SYS_SOCKET_H
-
-// MPI island-model classes
-#ifdef BEAGLE_HAVE_MPI
-#include "mpi.h"
-#include "Beagle/Island/CommunicationsMPI.hpp"
-#include "Beagle/Island/CommunicationsMPIReceiver.hpp"
-#include "Beagle/Island/PackageMPI.hpp"
-#endif // BEAGLE_HAVE_MPI
-
-#endif // Beagle_Distrib_Island_hpp
+#endif // Beagle_Island_hpp

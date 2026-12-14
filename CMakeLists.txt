@@ -128,6 +128,16 @@ beagle_add_library(GP     DEPENDS Beagle::EC)
 beagle_add_library(STGP   DEPENDS Beagle::GP)
 beagle_add_library(LinGP  DEPENDS Beagle::EC)
 beagle_add_library(Coev   DEPENDS Beagle::GP)
+# Island: the transport-independent core only. The TCP/IP transport stays in
+# the tree unbuilt (it still uses PACC), and so do the 2007 MPI files.
+set(_beagle_island_dir "${PROJECT_SOURCE_DIR}/src/Beagle/Island")
+beagle_add_library(Island DEPENDS Beagle::EC EXCLUDE
+  "${_beagle_island_dir}/CommunicationsTCPIP.cpp"
+  "${_beagle_island_dir}/CommunicationsTCPIPReceiver.cpp"
+  "${_beagle_island_dir}/PackageTCPIP.cpp"
+  "${_beagle_island_dir}/CommunicationsMPI.cpp"
+  "${_beagle_island_dir}/CommunicationsMPIReceiver.cpp"
+  "${_beagle_island_dir}/PackageMPI.cpp")
 
 # ---------------------------------------------------------------------------
 # Install and export rules. The targets themselves are installed into the
@@ -139,19 +149,21 @@ if(BEAGLE_INSTALL)
   if(NOT _beagle_openmp)
     set(BEAGLE_INSTALL_EXCLUDE_OMP PATTERN "OpenMP.hpp" EXCLUDE PATTERN "RandomizerMulti.hpp" EXCLUDE)
   endif()
-  # Headers of the built modules only. HPC, Island and Master are not built
-  # (Island returns in a later phase), so neither their directories nor their
-  # umbrella headers are installed.
+  # Headers of the built modules only. HPC and Master are not built, so
+  # neither their directories nor their umbrella headers are installed; nor
+  # are the headers of the unbuilt TCP/IP and MPI Island transports.
   # config.hpp.in is not matched by "*.hpp". CommandLineTokenizer.hpp is
   # internal (Beagle::detail); so is XMLNames.hpp (Beagle::XML::detail).
   install(DIRECTORY "${PROJECT_SOURCE_DIR}/src/Beagle"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
     FILES_MATCHING PATTERN "*.hpp"
     PATTERN "HPC" EXCLUDE
-    PATTERN "Island" EXCLUDE
     PATTERN "Master" EXCLUDE
     PATTERN "HPC.hpp" EXCLUDE
-    PATTERN "Island.hpp" EXCLUDE
+    PATTERN "CommunicationsTCPIP*.hpp" EXCLUDE
+    PATTERN "PackageTCPIP.hpp" EXCLUDE
+    PATTERN "CommunicationsMPI*.hpp" EXCLUDE
+    PATTERN "PackageMPI.hpp" EXCLUDE
     PATTERN "Master.hpp" EXCLUDE
     PATTERN "CommandLineTokenizer.hpp" EXCLUDE
     PATTERN "XMLNames.hpp" EXCLUDE

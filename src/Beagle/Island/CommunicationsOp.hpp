@@ -25,36 +25,29 @@
  */
 
 /*!
- *  \file   beagle/CommunicationsOp.hpp
- *  \brief  Definition of the class CommunicationsOp.
+ *  \file   Beagle/Island/CommunicationsOp.hpp
+ *  \brief  Definition of the class Island::CommunicationsOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
-#ifndef Beagle_Distrib_Island_CommunicationsOp_hpp
-#define Beagle_Distrib_Island_CommunicationsOp_hpp
+#ifndef Beagle_Island_CommunicationsOp_hpp
+#define Beagle_Island_CommunicationsOp_hpp
 
-#include "Beagle/config.hpp"
-#include "Beagle/macros.hpp"
-#include "Beagle/Core/Object.hpp"
-#include "Beagle/Core/AllocatorT.hpp"
-#include "Beagle/Core/PointerT.hpp"
-#include "Beagle/Core/ContainerT.hpp"
-#include "Beagle/Core/Operator.hpp"
+#include <string>
+
+#include "Beagle/Core.hpp"
 
 
 namespace Beagle
-{
-namespace Distrib
 {
 namespace Island
 {
 
 /*!
- *  \class CommunicationsOp beagle/CommunicationsOp.hpp "beagle/CommunicationsOp.hpp"
- *  \brief Class to obtain messages from Communications component.
- *  \ingroup DBIM
+ *  \class CommunicationsOp Beagle/Island/CommunicationsOp.hpp "Beagle/Island/CommunicationsOp.hpp"
+ *  \brief Operator that fills the queue of the Communications component
+ *    (Communications::getMessages()), for the asynchronous receive.
+ *  \ingroup Island
  */
 class CommunicationsOp : public Beagle::Operator
 {
@@ -68,8 +61,8 @@ public:
 	//! CommunicationsOp bag type.
 	typedef ContainerT< CommunicationsOp, Operator::Bag > Bag;
 
-	CommunicationsOp(const std::string inCommsName=std::string(),
-	                 const std::string& inName="DBIM-CommunicationsOp");
+	explicit CommunicationsOp(const std::string& inCommsName="Island-Communications",
+	                          const std::string& inName="Island-CommunicationsOp");
 	virtual ~CommunicationsOp()
 	{}
 
@@ -82,9 +75,8 @@ protected:
 
 };
 
-} // End of namespace Beagle::Distrib::Island
-} // End of namespace Beagle::Distrib
+} // End of namespace Beagle::Island
 } // End of namespace Beagle
 
 
-#endif // Beagle_Distrib_Island_CommunicationsOp_hpp
+#endif // Beagle_Island_CommunicationsOp_hpp

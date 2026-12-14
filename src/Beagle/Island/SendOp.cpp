@@ -25,22 +25,22 @@
  */
 
 /*!
- *  \file   beagle/Distrib/Island/src/SendOp.cpp
- *  \brief  Source code of class SendOp.
+ *  \file   Beagle/Island/SendOp.cpp
+ *  \brief  Source code of class Island::SendOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/Island.hpp"
 
+#include <string>
+
 using namespace Beagle;
-using namespace Beagle::Distrib;
 
 
 /*!
  *  \brief Construct SendOp.
  *  \param inCommsName Name of the Communications component.
+ *  \param inDefaultRecipient Recipient of the SendTo entries that name none.
  *  \param inName Name of this operator.
  */
 Island::SendOp::SendOp(const std::string& inCommsName,
@@ -62,63 +62,49 @@ Island::SendOp::~SendOp()
 /*!
  *  \brief Add address to list of addresses to send to.
  *  \param inAddress Name of address to send to.
- *  \param inRecipient Name of recipient at the receiving end.
+ *  \param inRecipient Name of recipient at the receiving end (empty: the default recipient).
  */
 void Island::SendOp::addAddress(const std::string& inAddress, const std::string& inRecipient)
 {
-	mAddresses.push_back( make_pair( inAddress, inRecipient ) );
+	mAddresses.push_back( std::make_pair( inAddress, inRecipient ) );
 }
 
 
+/*!
+ *  \brief Return the recipient used for the SendTo entries that name none.
+ */
+std::string Island::SendOp::getDefaultRecipient() const
+{
+	return mDefaultRecipient;
+}
+
 
 /*!
- *  \brief Initialize SendOp.
+ *  \brief Initialize SendOp: check that the Communications component exists.
  *  \param ioSystem Evolutionary System.
- *
- *  This method ensures that the named Communication component
- *  actually exists.  If the Logger is set to debug mode, all stored
- *  addresses and their recipients will be logged.
+ *  \throw Beagle::RunTimeException If it does not.
  */
 void Island::SendOp::init(System& ioSystem)
 {
-#ifdef BEAGLE_FULL_DEBUG
-	// Log addresses to send to
+	Beagle_StackTraceBeginM();
+	Operator::init(ioSystem);
+	Communications::find(ioSystem, mCommsName, getName());
 	Beagle_LogDebugM(
 	    ioSystem.getLogger(),
-	    getName()+" has "+uint2str(mAddresses.size())+
-	    " address/recipient pairs"
+	    getName()+" has "+uint2str((unsigned int)mAddresses.size())+
+	    " address/recipient pairs; its Communications component is '"+mCommsName+"'"
 	);
-	unsigned int lIndex=0;
-	for (AddressesType::iterator lItr = mAddresses.begin();
-	        lItr != mAddresses.end(); ++lItr) {
-		Beagle_LogDebugM(
-		    ioSystem.getLogger(),
-		    uint2ordinal(++lIndex)+" address: '"+lItr->first+
-		    "' recipient: '"+lItr->second+"'"
-		);
-	}
-	// Log name of Communications component
-	Beagle_LogDebugM(
-	    ioSystem.getLogger(),
-	    std::string("Name of Communications component is '")+mCommsName+"'"
-	);
-#endif // BEAGLE_FULL_DEBUG
-	if(mCommsName.empty()) {
-		mCommsName = ioSystem.getFactory().getConceptTypeName("DBIM-Communications");
-	}
-	// Check that named Comms component exists
-	ioSystem.getComponent(mCommsName); // throws exception if it doesn't exist
+	Beagle_StackTraceEndM();
 }
 
 
 /*!
- *  \brief Logs a warning if address list is empty.  Logs a warning is
- *  specified address is unknow.
- *  \param ioDeme Actual deme of the evolution.
+ *  \brief Logs a warning if address list is empty or if an address is unknown.
  *  \param ioContext Context of the evolution.
  */
-void Island::SendOp::operate(Deme& ioDeme, Context& ioContext)
+void Island::SendOp::operate(Deme&, Context& ioContext)
 {
+	Beagle_StackTraceBeginM();
 	if (mAddresses.empty()) {
 		Beagle_LogBasicM(
 		    ioContext.getSystem().getLogger(),
@@ -127,17 +113,11 @@ void Island::SendOp::operate(Deme& ioDeme, Context& ioContext)
 		);
 	}
 
-	// Get Comms component
-	System& lSystem = ioContext.getSystem();
-	Communications::Handle lComms
-	= castHandleT<Communications>(lSystem.getComponent( mCommsName ));
-
-	// Loop through addresses checking they're known
-	for (AddressesType::iterator lItr = mAddresses.begin();
+	Communications::Handle lComms = Communications::find(ioContext.getSystem(), mCommsName, getName());
+	for (AddressesType::const_iterator lItr = mAddresses.begin();
 	        lItr != mAddresses.end();
 	        ++lItr) {
 		if (!(lComms->haveAddress(lItr->first))) {
-			// Address not known; warning.
 			Beagle_LogBasicM(
 			    ioContext.getSystem().getLogger(),
 			    std::string("WARNING: In SendOp::operate(): Address '")+lItr->first+"' for operator '"+
@@ -145,47 +125,33 @@ void Island::SendOp::operate(Deme& ioDeme, Context& ioContext)
 			);
 		}
 	}
+	Beagle_StackTraceEndM();
 }
 
 
 /*!
- *  \brief Reads addresses from XML source.
+ *  \brief Read the operator: attribute \c comms and the \c <SendTo> children.
  *  \param inIter XML source.
  *  \param ioSystem Evolutionary system.
  */
-void Island::SendOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem)
+void Island::SendOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Operator::readWithSystem(inIter, ioSystem);
-	// Clear any current addresses
 	mAddresses.clear();
 
-	// Read Communications component's name
-	if (inIter->isDefined("commsName")) {
-		mCommsName = inIter->getAttribute("commsName");
+	if (inIter->isDefined("comms")) {
+		mCommsName = inIter->getAttribute("comms");
 	}
 
-	// Read addresses
-	for (PACC::XML::ConstIterator lItr = inIter->getFirstChild();
-	        lItr;
-	        lItr = lItr->getNextSibling() ) {
-		// Read addresses
-		if (lItr->getValue() == "SendTo") {
-			// Get 'address'
-			std::string lAddress;
-			if (lItr->isDefined("address")) {
-				lAddress = lItr->getAttribute("address");
-			} else {
-				// 'name' attribute missing
-				throw Beagle_RunTimeExceptionM
-				(std::string("Couldn't find 'address' attribute of 'SendTo' tag for '")+
-				 getName()+"' operator");
+	for (Beagle::XML::ConstIterator lItr = inIter->getFirstChild(); lItr; ++lItr) {
+		if ((lItr->getType() == Beagle::XML::eData) && (lItr->getValue() == "SendTo")) {
+			if (!lItr->isDefined("address")) {
+				throw Beagle_IOExceptionNodeM(*lItr,
+				                              std::string("attribute 'address' of tag <SendTo> expected for operator '")+
+				                              getName()+"'");
 			}
-			if (lItr->isDefined("recipient")) {
-				addAddress( lAddress, lItr->getAttribute("recipient") );
-			} else {
-				addAddress( lAddress, mDefaultRecipient );
-			}
+			addAddress(lItr->getAttribute("address"), lItr->getAttribute("recipient"));
 		}
 	}
 
@@ -194,15 +160,13 @@ void Island::SendOp::readWithSystem(PACC::XML::ConstIterator inIter, System& ioS
 
 
 /*!
- *  \brief Sends a message via Communications system-component to all
- *  stored addresses.
+ *  \brief Send a message via the Communications component to every SendTo address.
  *  \param inMessage Message to send.
  *  \param ioContext Evolutionary context.
  */
 void Island::SendOp::sendToAll(const std::string& inMessage, Context &ioContext)
 {
 	Beagle_StackTraceBeginM();
-	// Check there is at least one address to send to
 	if (mAddresses.empty()) {
 		Beagle_LogBasicM(
 		    ioContext.getSystem().getLogger(),
@@ -212,23 +176,16 @@ void Island::SendOp::sendToAll(const std::string& inMessage, Context &ioContext)
 		return;
 	}
 
-	// Get Comms component
-	System& lSystem = ioContext.getSystem();
-	Communications::Handle lComms
-	= castHandleT<Communications>(lSystem.getComponent( mCommsName ));
-
-	// Send message to every address
-	for (AddressesType::iterator lItr = mAddresses.begin();
+	Communications::Handle lComms = Communications::find(ioContext.getSystem(), mCommsName, getName());
+	for (AddressesType::const_iterator lItr = mAddresses.begin();
 	        lItr != mAddresses.end();
 	        ++lItr) {
+		const std::string lRecipient = lItr->second.empty() ? getDefaultRecipient() : lItr->second;
 		Beagle_LogVerboseM(
 		    ioContext.getSystem().getLogger(),
-		    std::string("Sending to '")+lItr->first+"', recipient '"+lItr->second+"'"
+		    std::string("Sending to '")+lItr->first+"', recipient '"+lRecipient+"'"
 		);
-		lComms->sendMessage(lItr->first,  // address
-		                    lItr->second, // recipient
-		                    inMessage,    // message
-		                    ioContext);
+		lComms->sendMessage(lItr->first, lRecipient, inMessage, ioContext);
 	}
 	Beagle_StackTraceEndM();
 }
@@ -239,41 +196,37 @@ void Island::SendOp::sendToAll(const std::string& inMessage, Context &ioContext)
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  *
- *  Writes "comms" attribute that declares the name of the
- *  communications component to use.
+ *  Writes the \c comms attribute (read back by readWithSystem()) and the
+ *  \c <SendTo> children.
  */
-void Island::SendOp::write(PACC::XML::Streamer& ioStreamer, bool inIndent) const
+void Island::SendOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(),inIndent);
 	ioStreamer.insertAttribute("comms",mCommsName);
 	writeAddresses(ioStreamer,inIndent);
-	ioStreamer.closeTag(); // getName()
+	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
 
 
 /*!
- *  \brief Writes the addresses that send operator will send to.
+ *  \brief Write the \c <SendTo> children.
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  *
- *  A warning comment will be written if no addresses have been specified.
+ *  The recipient is written only if one was given.
  */
-void Island::SendOp::writeAddresses(PACC::XML::Streamer &ioStreamer, bool inIndent) const
+void Island::SendOp::writeAddresses(Beagle::XML::Streamer &ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
-	if (mAddresses.empty()) {
-		ioStreamer.insertComment("Warning!  No addresses have been specified for sending");
-		return;
-	}
 	for (AddressesType::const_iterator lItr = mAddresses.begin();
 	        lItr != mAddresses.end();
 	        ++lItr) {
 		ioStreamer.openTag("SendTo", inIndent);
 		ioStreamer.insertAttribute("address",lItr->first);
-		ioStreamer.insertAttribute("recipient",lItr->second);
-		ioStreamer.closeTag(); // SendTo
+		if(!lItr->second.empty()) ioStreamer.insertAttribute("recipient",lItr->second);
+		ioStreamer.closeTag();
 	}
 	Beagle_StackTraceEndM();
 }

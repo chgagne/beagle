@@ -25,38 +25,45 @@
  */
 
 /*!
- *  \file   beagle/TransportSendOp.hpp
- *  \brief  Definition of the class TransportSendOp.
+ *  \file   Beagle/Island/TransportSendOp.hpp
+ *  \brief  Definition of the class Island::TransportSendOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
-#ifndef Beagle_Distrib_Island_TransportSendOp_hpp
-#define Beagle_Distrib_Island_TransportSendOp_hpp
+#ifndef Beagle_Island_TransportSendOp_hpp
+#define Beagle_Island_TransportSendOp_hpp
 
-#include "Beagle/config.hpp"
-#include "Beagle/macros.hpp"
-#include "Beagle/Core/Object.hpp"
-#include "Beagle/Core/AllocatorT.hpp"
-#include "Beagle/Core/PointerT.hpp"
-#include "Beagle/Core/ContainerT.hpp"
-#include "Beagle/Core/Operator.hpp"
-#include "Beagle/Core/Float.hpp"
+#include <string>
+
+#include "Beagle/Core.hpp"
+#include "Beagle/EC/SelectionOp.hpp"
 #include "Beagle/Island/SendOp.hpp"
 
 
 namespace Beagle
 {
-namespace Distrib
-{
 namespace Island
 {
 
 /*!
- *  \class TransportSendOp beagle/TransportSendOp.hpp "beagle/TransportSendOp.hpp"
- *  \brief Operator to transport individuals via Communications component.
- *  \ingroup DBIM
+ *  \class TransportSendOp Beagle/Island/TransportSendOp.hpp "Beagle/Island/TransportSendOp.hpp"
+ *  \brief Operator that sends emigrants to other islands via the Communications component.
+ *  \ingroup Island
+ *
+ *  Every \c ec.transport.sendinterval generations (never at generation 0),
+ *  selects \c ceil(ec.transport.send * deme size) individuals of the deme with
+ *  the selection operator (attribute \c select, default SelectRandomOp),
+ *  records their indices in the TransportComponent (so that
+ *  TransportReceiveOp can put immigrants in their slots), and sends them, as
+ *  one serialized Individual::Bag, to every SendTo island (default recipient
+ *  "Island-TransportReceiveOp"). The emigrants stay in the deme. If the
+ *  selection returns fewer individuals than requested, only those are sent.
+ *
+ *  In synchronous mode (\c ec.transport.sync), exactly one message is sent to
+ *  each SendTo island at each send step, even with no individual (empty deme,
+ *  or a proportion that rounds to 0), so that receivers never wait for a
+ *  message that will not come. Place it after the evaluation, so that the
+ *  emigrants have a valid fitness.
  */
 class TransportSendOp : public SendOp
 {
@@ -73,40 +80,41 @@ public:
 	typedef ContainerT<TransportSendOp,SendOp::Bag>
 	Bag;
 
-	explicit TransportSendOp(const std::string& inCommsName=std::string(),
-	                         const std::string& inTransCompName="DBIM-TransportComponent",
-	                         const std::string& inDefaultRecipient="DBIM-TransportReceiveOp",
-	                         const std::string& inName="DBIM-TransportSendOp");
-	explicit TransportSendOp(SelectionOp::Handle inSelectionOp,
-	                         const std::string& inCommsName=std::string(),
-	                         const std::string& inTransCompName="DBIM-TransportComponent",
-	                         const std::string& inDefaultRecipient="DBIM-TransportReceiveOp",
-	                         const std::string& inName="DBIM-TransportSendOp");
+	explicit TransportSendOp(const std::string& inCommsName="Island-Communications",
+	                         const std::string& inTransCompName="Island-TransportComponent",
+	                         const std::string& inDefaultRecipient="Island-TransportReceiveOp",
+	                         const std::string& inName="Island-TransportSendOp");
+	explicit TransportSendOp(EC::SelectionOp::Handle inSelectionOp,
+	                         const std::string& inCommsName="Island-Communications",
+	                         const std::string& inTransCompName="Island-TransportComponent",
+	                         const std::string& inDefaultRecipient="Island-TransportReceiveOp",
+	                         const std::string& inName="Island-TransportSendOp");
 	virtual ~TransportSendOp();
 
+	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
 	virtual void operate(Deme &ioDeme, Context &ioContext);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter, System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void send(const Individual::Bag& inIndividuals, Context &ioContext);
-	virtual void write (PACC::XML::Streamer &ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer &ioStreamer, bool inIndent=true) const;
 
 protected:
 
 	//! Selection operator used to select individuals to send
-	SelectionOp::Handle mSelectionOp;
+	EC::SelectionOp::Handle mSelectionOp;
 	//! Proportion of the population to send
 	Float::Handle mProportionToSend;
 	//! Generations between transportations
 	UInt::Handle mTransportInterval;
+	//! Synchronous migration flag (ec.transport.sync)
+	Bool::Handle mSync;
 	//! Name of transport component
 	std::string mTransCompName;
 
 };
 
-} // End of namespace Beagle::Distrib::Island
-} // End of namespace Beagle::Distrib
+} // End of namespace Beagle::Island
 } // End of namespace Beagle
 
 
-#endif // Beagle_Distrib_Island_TransportSendOp_hpp
-
+#endif // Beagle_Island_TransportSendOp_hpp

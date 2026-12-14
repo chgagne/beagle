@@ -33,7 +33,7 @@ else()
 endif()
 
 add_executable(consumer main.cpp)
-target_link_libraries(consumer PRIVATE Beagle::Coev)
+target_link_libraries(consumer PRIVATE Beagle::Coev Beagle::Island)
 # The public headers must be warning-free for downstream users.
 if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
   target_compile_options(consumer PRIVATE -Wall -Wextra -Werror)

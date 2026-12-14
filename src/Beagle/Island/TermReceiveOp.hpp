@@ -25,75 +25,72 @@
  */
 
 /*!
- *  \file   beagle/TermReceiveOp.hpp
- *  \brief  Definition of the class TermReceiveOp.
+ *  \file   Beagle/Island/TermReceiveOp.hpp
+ *  \brief  Definition of the class Island::TermReceiveOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
-#ifndef Beagle_Distrib_Island_TermReceiveOp_hpp
-#define Beagle_Distrib_Island_TermReceiveOp_hpp
+#ifndef Beagle_Island_TermReceiveOp_hpp
+#define Beagle_Island_TermReceiveOp_hpp
 
-#include "Beagle/config.hpp"
-#include "Beagle/macros.hpp"
-#include "Beagle/Core/Object.hpp"
-#include "Beagle/Core/AllocatorT.hpp"
-#include "Beagle/Core/PointerT.hpp"
-#include "Beagle/Core/ContainerT.hpp"
-#include "Beagle/Core/WrapperT.hpp"
-#include "Beagle/Core/Operator.hpp"
+#include <string>
+
+#include "Beagle/Core.hpp"
 #include "Beagle/EC/TerminationOp.hpp"
-#include "Beagle/Core/UInt.hpp"
-#include "Beagle/Core/Context.hpp"
-#include "Beagle/Core/System.hpp"
 
 
 namespace Beagle
-{
-namespace Distrib
 {
 namespace Island
 {
 
 /*!
- *  \class TermReceiveOp beagle/TermReceiveOp.hpp "beagle/TermReceiveOp.hpp"
- *  \brief Termination via Communications termination operator.
- *  \ingroup DBIM
+ *  \class TermReceiveOp Beagle/Island/TermReceiveOp.hpp "Beagle/Island/TermReceiveOp.hpp"
+ *  \brief Termination operator: stop when another island has stopped.
+ *  \ingroup Island
  *
- *  A "Terminate" signal is sent by TermSendOp.
+ *  Returns true when the Communications component knows of a stopped island
+ *  (Communications::setStopped(), called by TransportReceiveOp when it gets
+ *  "Terminate"). In asynchronous mode it also takes its own queued messages
+ *  (recipient: its name) and returns true on "Terminate". In synchronous
+ *  mode (\c ec.transport.sync) it decides only from the stopped islands
+ *  recorded by TransportReceiveOp, so that the stopping generation does not
+ *  depend on message timing; its own queued messages are then dropped.
+ *  Its name is put on the do-not-purge list of the Communications component.
  */
-class TermReceiveOp : public TerminationOp
+class TermReceiveOp : public EC::TerminationOp
 {
 
 public:
 
 	//! TermReceiveOp allocator type
-	typedef AllocatorT<TermReceiveOp,TerminationOp::Alloc>
+	typedef AllocatorT<TermReceiveOp,EC::TerminationOp::Alloc>
 	Alloc;
 	//! TermReceiveOp handle type.
-	typedef PointerT<TermReceiveOp,TerminationOp::Handle>
+	typedef PointerT<TermReceiveOp,EC::TerminationOp::Handle>
 	Handle;
 	//! TermReceiveOp bag type.
-	typedef ContainerT<TermReceiveOp,TerminationOp::Bag>
+	typedef ContainerT<TermReceiveOp,EC::TerminationOp::Bag>
 	Bag;
 
-	explicit TermReceiveOp(const std::string& inCommsName=std::string(),
-	                       const std::string& inName="DBIM-TermReceiveOp");
+	explicit TermReceiveOp(const std::string& inCommsName="Island-Communications",
+	                       const std::string& inName="Island-TermReceiveOp");
 	virtual ~TermReceiveOp()
 	{ }
 
+	virtual void init(System& ioSystem);
+	virtual void registerParams(System& ioSystem);
 	virtual bool terminate(const Deme& inDeme, Context& ioContext);
 
 protected:
 
-	std::string mCommsName; //!< Name of Communications component
+	std::string  mCommsName; //!< Name of Communications component
+	Bool::Handle mSync;      //!< Synchronous migration flag (ec.transport.sync)
 
 };
 
-} // End of namespace Beagle::Distrib::Island
-} // End of namespace Beagle::Distrib
+} // End of namespace Beagle::Island
 } // End of namespace Beagle
 
 
-#endif // Beagle_Distrib_Island_TermReceiveOp_hpp
+#endif // Beagle_Island_TermReceiveOp_hpp

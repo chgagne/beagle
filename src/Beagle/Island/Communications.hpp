@@ -25,60 +25,78 @@
  */
 
 /*!
- *  \file   beagle/Communications.hpp
- *  \brief  Definition of the class Communications.
+ *  \file   Beagle/Island/Communications.hpp
+ *  \brief  Definition of the class Island::Communications.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
-#ifndef Beagle_Distrib_Island_Communications_hpp
-#define Beagle_Distrib_Island_Communications_hpp
+#ifndef Beagle_Island_Communications_hpp
+#define Beagle_Island_Communications_hpp
 
-#include "Beagle/config.hpp"
-#include "Beagle/macros.hpp"
-#include "Beagle/Core/Object.hpp"
-#include "Beagle/Core/AllocatorT.hpp"
-#include "Beagle/Core/PointerT.hpp"
-#include "Beagle/Core/ContainerT.hpp"
-#include "Beagle/Core/Component.hpp"
+#include <set>
+#include <string>
+#include <vector>
+
+#include "Beagle/Core.hpp"
 
 
 namespace Beagle
-{
-namespace Distrib
 {
 namespace Island
 {
 
 /*!
- *  \class Communications beagle/Communications.hpp "beagle/Communications.hpp"
- *  \brief Base class for communications system-component.
- *  \ingroup DBIM
+ *  \class Communications Beagle/Island/Communications.hpp "Beagle/Island/Communications.hpp"
+ *  \brief Base class of the island-model transports (a System component).
+ *  \ingroup Island
  *
- *  The Communications classes are used to send and receive messages
- *  to and from Open BEAGLE programs.  They may also be used to
- *  communicate with other programs.
+ *  A Communications component sends messages to other islands and receives
+ *  theirs. A message has a sender (the address of the island that sent it),
+ *  a recipient (the name of the operator that reads it on the receiving
+ *  island, e.g. "Island-TransportReceiveOp") and a body.
  *
- *  Messages consist of two parts: the recipient and the body of the
- *  message.  When receiving messages (using the
- *  Beagle::Communications::getNextMessage() method) the recipient must be
- *  specified.  This ensures that messages are given to the
- *  appropriate object within the receiving program.  The receiving
- *  object may then process the body of the message as it wishes.
- *  Thus, when sending messages (using the
- *  Beagle::Communications::sendMessage() method) it is very important to
- *  specify the appropriate recipient of the receiving program.
+ *  Addresses of the other islands are read from the configuration (one
+ *  \c <Address> child per island, see readAddress()). The address of this
+ *  island is getAddress(); a transport sets it (setAddress()) and stamps it
+ *  as the sender of each message it sends.
  *
- *  Target addresses are made known to the Communications class
- *  through the parameters file.  Each address is given a name to
- *  identify it.  These names are used as the first argument to the
- *  Beagle::Communications::sendMessage() method.
- *  This is a pure-virtual class (which means it cannot be
- *  instantiated).  For a class that can be instantiated, you might
- *  like to consider Beagle::CommunicationsTCPIP.
+ *  A transport (in-process, MPI, ...) derives from this class, keeps the
+ *  component name "Island-Communications", and implements:
+ *  - readAddress(): read one \c <Address> element;
+ *  - haveAddress(): whether an island address is known;
+ *  - sendMessage(): send one message (non-blocking for the caller);
+ *  - getMessageQueue(): append every message received since the last call,
+ *    in arrival order, to the given queue, without removing anything from it;
+ *  - waitForMessage(): block until a message from a given island to a given
+ *    recipient arrives, and return the oldest such message; throw a
+ *    Beagle::RunTimeException if none arrives within getTimeout() seconds.
+ *    Return false only if the transport knows that the island can send no
+ *    more messages (e.g. it left the network); the caller then treats that
+ *    island as stopped.
+ *  A transport that overrides registerParams() must call
+ *  Communications::registerParams().
  *
- *  \sa Beagle::CommunicationsOp
+ *  Messages are received in two ways:
+ *  - asynchronously: CommunicationsOp calls getMessages() once per
+ *    generation, which fills the local queue; operators then take their
+ *    messages with getNextMessage(). Before refilling, getMessages() purges
+ *    the messages left in the queue, except those of the recipients
+ *    registered with doNotPurge() (TransportReceiveOp and TermReceiveOp
+ *    register themselves), which stay until taken;
+ *  - synchronously: receiveFrom() returns the oldest message from a given
+ *    island to a given recipient, from the local queue if one is there,
+ *    else from waitForMessage().
+ *
+ *  An island that stops sends the body "Terminate". The operator that gets
+ *  it records the sender with setStopped(); TermReceiveOp then ends the
+ *  evolution, and a synchronous receive no longer waits for that island.
+ *
+ *  Parameters (registered by this component and the operators that use
+ *  them): \c ec.transport.sync (Bool, default 1, synchronous migration) and
+ *  \c ec.transport.timeout (Double, seconds, default 60, the longest wait of
+ *  waitForMessage()).
+ *
+ *  \sa CommunicationsOp
  */
 class Communications : public Beagle::Component
 {
@@ -92,36 +110,78 @@ public:
 	//! Communications bag type.
 	typedef ContainerT< Communications, Component::Bag > Bag;
 
-	// Constructor, destructor, and initialization
-	explicit Communications(const std::string& inName="DBIM-Communications");
+	//! A message: its sender's address, its recipient and its body.
+	struct Message
+	{
+		std::string mSender;     //!< Address of the island that sent the message.
+		std::string mRecipient;  //!< Name of the receiving operator.
+		std::string mBody;       //!< Body of the message.
+	};
+	//! Queue of messages, oldest first.
+	typedef std::vector< Message > MessageQueue;
+
+	explicit Communications(const std::string& inName="Island-Communications");
 	virtual ~Communications()
 	{ }
 
 	/*!
-	 *  \brief Read an address from an XML source.
-	 *  \param inIter The XML source.
+	 *  \brief Read the address of an island from an \c <Address> element.
+	 *  \param inIter The \c <Address> element.
 	 *  \param ioSystem Evolutionary system.
 	 */
-	virtual void readAddress(PACC::XML::ConstIterator inIter,
+	virtual void readAddress(Beagle::XML::ConstIterator inIter,
 	                         Beagle::System& ioSystem) =0;
 
 	/*!
-	 *  \brief Returns true if address is known.
-	 *  \param inAddress Address to check for.
+	 *  \brief Return true if the address \c inAddress is known.
+	 *  \param inAddress Address (island name) to check.
 	 */
 	virtual bool haveAddress(const std::string& inAddress) =0;
 
 	/*!
-	 *  \brief Send message to inAddress
-	 *  \param inAddress The name of the receiver.
-	 *  \param inRecipient The name of the recipient within the receiver.
-	 *  \param inMessage The body of the message.
-	 *  \param ioContext Evolutionary context of the operation.
+	 *  \brief Send a message to an island.
+	 *  \param inAddress Address of the receiving island.
+	 *  \param inRecipient Name of the recipient on the receiving island.
+	 *  \param inMessage Body of the message.
+	 *  \param ioContext Evolutionary context.
 	 */
 	virtual void sendMessage(const std::string& inAddress,
 	                         const std::string& inRecipient,
 	                         const std::string& inMessage,
 	                         Beagle::Context& ioContext) =0;
+
+	/*!
+	 *  \brief Append the messages received since the last call to \c ioQueue.
+	 *  \param ioQueue Queue to append to (in arrival order); nothing in it is removed.
+	 */
+	virtual void getMessageQueue(MessageQueue& ioQueue) =0;
+
+	/*!
+	 *  \brief Wait for the oldest message from \c inFrom to \c inRecipient.
+	 *  \param inFrom Address of the sending island.
+	 *  \param inRecipient Name of the recipient.
+	 *  \param outBody Body of the message received.
+	 *  \param ioContext Evolutionary context.
+	 *  \return True if a message was received; false if the transport knows
+	 *    that \c inFrom can send no more messages.
+	 *  \throw Beagle::RunTimeException If no message arrives within getTimeout() seconds.
+	 */
+	virtual bool waitForMessage(const std::string& inFrom,
+	                            const std::string& inRecipient,
+	                            std::string& outBody,
+	                            Beagle::Context& ioContext) =0;
+
+	//! Return the address (island name) of this island.
+	inline const std::string& getAddress() const
+	{
+		return mAddress;
+	}
+
+	//! Return true once getMessages() has filled the local queue.
+	inline bool isMessageQueueValid() const
+	{
+		return mMessageQueueValid;
+	}
 
 	void doNotPurge(const std::string& inRecipient);
 	void purgeMessages(Beagle::Context& ioContext,
@@ -130,46 +190,59 @@ public:
 	bool getNextMessage(const std::string& inRecipient,
 	                    std::string& outMessage,
 	                    Beagle::Context& ioContext);
+	bool getNextMessage(const std::string& inRecipient,
+	                    Message& outMessage,
+	                    Beagle::Context& ioContext);
+	bool receiveFrom(const std::string& inFrom,
+	                 const std::string& inRecipient,
+	                 std::string& outBody,
+	                 Beagle::Context& ioContext);
 	void logAllMessages(Beagle::Context& ioContext);
-	virtual void readWithSystem(PACC::XML::ConstIterator inIter,
+
+	void setStopped(const std::string& inAddress);
+	bool isStopped(const std::string& inAddress) const;
+	//! Return the addresses of the islands known to have stopped.
+	inline const std::set<std::string>& getStoppedAddresses() const
+	{
+		return mStopped;
+	}
+
+	bool   isSync() const;
+	double getTimeout() const;
+
+	static Handle find(Beagle::System& ioSystem,
+	                   const std::string& inName,
+	                   const std::string& inUser);
+	static Beagle::Bool::Handle   registerSyncParam(Beagle::System& ioSystem);
+	static Beagle::Double::Handle registerTimeoutParam(Beagle::System& ioSystem);
+
+	virtual void registerParams(Beagle::System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter,
 	                            Beagle::System& ioSystem);
 
 protected:
 
-	//! Typedef for a message (pair of strings; the first string is the
-	//! recipient, the second is the message itself)
-	typedef std::pair< std::string, std::string > MessageType;
-	//! Typedef for a queue of messages
-	typedef std::vector< MessageType > MessageQueueType;
 	//! Typedef for list of recipients whose messages should not be purged
 	typedef std::vector<std::string> DoNotPurgeListType;
 
-	/*!
-	 *  \brief Get message queue.
-	 *  \param ioQueue Message queue.
-	 *
-	 *  Received messages are queued during normal operation
-	 *  (e.g. during evolution, and during evaluation).  When messages
-	 *  are to be evaluated, the queue is obtained (see
-	 *  Beagle::CommunicationsOp) and the messages are requested via
-	 *  Communications::getNextMessage().  If the messages are not
-	 *  requested, then they are cleared at the next call of
-	 *  Communications::getMessages().
-	 */
-	virtual void getMessageQueue(MessageQueueType& ioQueue) =0;
+	//! Set the address (island name) of this island.
+	inline void setAddress(const std::string& inAddress)
+	{
+		mAddress = inAddress;
+	}
 
-	//! The queue of messages
-	MessageQueueType mMessageQueue;
-	//! Flag to ensure getMessages() is called before getNextMessage()
-	bool mMessageQueueValid;
-	//! List of recipients whose messages should not be purged
-	DoNotPurgeListType mDoNotPurgeList;
+	MessageQueue           mMessageQueue;       //!< The local queue of messages.
+	bool                   mMessageQueueValid;  //!< True once getMessages() was called.
+	DoNotPurgeListType     mDoNotPurgeList;     //!< Recipients whose messages are not purged.
+	std::string            mAddress;            //!< Address of this island.
+	std::set<std::string>  mStopped;            //!< Islands known to have stopped.
+	Beagle::Bool::Handle   mSync;               //!< ec.transport.sync
+	Beagle::Double::Handle mTimeout;            //!< ec.transport.timeout
 
 };
 
-} // End of namespace Beagle::Distrib::Island
-} // End of namespace Beagle::Distrib
+} // End of namespace Beagle::Island
 } // End of namespace Beagle
 
 
-#endif // Beagle_Distrib_Island_Communications_hpp
+#endif // Beagle_Island_Communications_hpp
