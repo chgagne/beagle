@@ -80,7 +80,8 @@ std::string Island::SendOp::getDefaultRecipient() const
 
 
 /*!
- *  \brief Initialize SendOp: check that the Communications component exists.
+ *  \brief Initialize SendOp: check that the Communications component exists
+ *    and knows every SendTo island.
  *  \param ioSystem Evolutionary System.
  *  \throw Beagle::RunTimeException If it does not.
  */
@@ -88,7 +89,14 @@ void Island::SendOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Operator::init(ioSystem);
-	Communications::find(ioSystem, mCommsName, getName());
+	Communications::Handle lComms = Communications::find(ioSystem, mCommsName, getName());
+	for(AddressesType::const_iterator lItr = mAddresses.begin(); lItr != mAddresses.end(); ++lItr) {
+		if(!lComms->haveAddress(lItr->first)) {
+			throw Beagle_RunTimeExceptionM(std::string("'")+getName()+"' of island '"+lComms->getAddress()+
+			                               "' sends to island '"+lItr->first+"', which its "
+			                               "Communications component '"+mCommsName+"' does not know!");
+		}
+	}
 	Beagle_LogDebugM(
 	    ioSystem.getLogger(),
 	    getName()+" has "+uint2str((unsigned int)mAddresses.size())+

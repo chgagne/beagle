@@ -334,6 +334,7 @@ TEST_CASE("TransportReceiveOp puts the best immigrants into the emigrants' slots
 {
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
 	lRecv->addReceiveFrom("a");
 	lB.registerOps({lRecv});
@@ -360,6 +361,7 @@ TEST_CASE("TransportReceiveOp fills the slots missing from the TransportComponen
 	// fewer individuals than ec.transport.maxreplace allowed.
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv =
 	    new Beagle::Island::TransportReceiveOp(new SelectGivenOp({0, 1, 2}));
 	lRecv->addReceiveFrom("a");
@@ -386,6 +388,7 @@ TEST_CASE("TransportReceiveOp replaces only as many individuals as it received")
 {
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv =
 	    new Beagle::Island::TransportReceiveOp(new SelectGivenOp({0, 1, 2}));
 	lRecv->addReceiveFrom("a");
@@ -411,6 +414,7 @@ TEST_CASE("TransportReceiveOp uses each slot once: repeated emigrant slots and t
 	// discarded, not written over each other.
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv =
 	    new Beagle::Island::TransportReceiveOp(new SelectGivenOp({4, 0, 0}));
 	lRecv->addReceiveFrom("a");
@@ -436,6 +440,7 @@ TEST_CASE("TransportReceiveOp without replacesent nor replaceop discards the imm
 {
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
 	lRecv->addReceiveFrom("a");
 	lB.registerOps({lRecv});
@@ -480,6 +485,8 @@ TEST_CASE("TransportReceiveOp in synchronous mode takes one message from each Re
 {
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "c");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
 	lRecv->addReceiveFrom("c");
 	lRecv->addReceiveFrom("a");
@@ -510,6 +517,7 @@ TEST_CASE("A synchronous receive takes a message already moved to the local queu
 {
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
 	lRecv->addReceiveFrom("a");
 	lB.registerOps({lRecv});
@@ -532,6 +540,7 @@ TEST_CASE("TransportReceiveOp with maxreplace 0 still takes the messages in sync
 {
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
 	lRecv->addReceiveFrom("a");
 	lB.registerOps({lRecv});
@@ -646,6 +655,7 @@ TEST_CASE("A transport that reports an island gone marks it as stopped")
 {
 	TestNetwork lNet;
 	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
 	lNet.mGone.insert("a");
 	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
 	lRecv->addReceiveFrom("a");

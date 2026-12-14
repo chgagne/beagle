@@ -170,8 +170,8 @@ void Island::TransportReceiveOp::registerParams(System& ioSystem)
  *  \brief Initialize the operator.
  *  \param ioSystem Evolutionary system.
  *  \throw Beagle::RunTimeException If the Communications component is missing,
- *    or in synchronous mode if ec.transport.sendinterval differs from
- *    ec.transport.recvinterval.
+ *    if it does not know a ReceiveFrom island, or in synchronous mode if
+ *    ec.transport.sendinterval differs from ec.transport.recvinterval.
  *
  *  Puts the operator's name on the do-not-purge list of the Communications
  *  component, and initializes the replacement operator (registering its
@@ -183,6 +183,14 @@ void Island::TransportReceiveOp::init(System& ioSystem)
 	Operator::init(ioSystem);
 	Communications::Handle lComms = Communications::find(ioSystem, mCommsName, getName());
 	lComms->doNotPurge(getName());
+	// A misspelled island would otherwise be waited for until the timeout.
+	for(unsigned int i=0; i<mReceiveFrom.size(); ++i) {
+		if(!lComms->haveAddress(mReceiveFrom[i])) {
+			throw Beagle_RunTimeExceptionM(std::string("'")+getName()+"' of island '"+lComms->getAddress()+
+			                               "' receives from island '"+mReceiveFrom[i]+"', which its "
+			                               "Communications component '"+mCommsName+"' does not know!");
+		}
+	}
 	if(mReplacementOp != NULL) {
 		mReplacementOp->registerParams(ioSystem);
 		mReplacementOp->init(ioSystem);

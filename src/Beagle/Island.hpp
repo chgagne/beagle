@@ -43,8 +43,10 @@
  *
  *  The transport is a Island::Communications component (name
  *  "Island-Communications") that the program adds to each island's System.
- *  This header includes the transport-independent classes only; a transport
- *  has its own header.
+ *  This header includes the transport-independent classes and the in-process
+ *  transport (Island::LocalNetwork, Island::CommunicationsLocal: islands as
+ *  threads of one program); a transport with an external dependency has its
+ *  own header.
  */
 
 #ifndef Beagle_Island_hpp
@@ -64,5 +66,9 @@
 #include "Beagle/Island/TransportReceiveOp.hpp"
 #include "Beagle/Island/TransportSendOp.hpp"
 #include "Beagle/Island/Package.hpp"
+
+// In-process transport
+#include "Beagle/Island/LocalNetwork.hpp"
+#include "Beagle/Island/CommunicationsLocal.hpp"
 
 #endif // Beagle_Island_hpp

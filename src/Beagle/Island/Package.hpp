@@ -53,7 +53,9 @@ namespace Island
  *  (Island-TransportSendOp, ...); the 2007 names (DBIM-TransportSendOp, ...)
  *  are kept as legacy names of the short names. Adds a TransportComponent
  *  ("Island-TransportComponent") to the System if there is none. The
- *  transport (a Communications component) is added by the program.
+ *  transport (a Communications component) is added by the program; the
+ *  in-process one, CommunicationsLocal, needs a LocalNetwork and is not in
+ *  the Factory.
  */
 class Package : public Beagle::PackageAbstract
 {
