@@ -44,13 +44,25 @@ Open BEAGLE Change Log
   only the low 32 bits of the seed, while the derivation mixes all 64 bits.
   STATIC runs are reproducible for a fixed seed and thread count; DYNAMIC
   runs are not, as the work order depends on timing. A restart from a
-  milestone keeps the milestone's thread count (ec.omp.threads). A plain
-  Randomizer initialised under OpenMP now throws: RandomizerMulti owns
-  ec.rand.seed. OMP NONE is unchanged, byte for byte. New tests, in STATIC
-  builds: omp_repeat_maxfct, omp_repeat_spambase, omp_restart_maxfct and
-  omp_onethread_onemax; the example_*_repeat tests of coev_symbreg, ipd and
-  island_maxfct also run in STATIC. The CI OpenMP job now runs the result
-  tests.
+  milestone needs the milestone's thread count: in STATIC the milestone
+  restores ec.omp.threads, and a different count given after -OBrestart
+  now stops the run with a message naming both counts (it used to replace
+  the restored randomizers by freshly seeded ones); in DYNAMIC, which has
+  no ec.omp.threads, a restart with a different OMP_NUM_THREADS stops the
+  same way. A plain Randomizer initialised under OpenMP now throws:
+  RandomizerMulti owns ec.rand.seed. A plain Randomizer that registers
+  before RandomizerMulti (a user component whose name sorts first) inserts
+  ec.rand.seed as a one-value ULongArray, as before, so RandomizerMulti
+  still finds an array. The per-thread randomizers are seeded through
+  Randomizer::initWithSeed, now virtual, and no longer through
+  registerParams and init: a Randomizer subclass in a user-supplied bag
+  overrides initWithSeed. Seeded OMP NONE runs are unchanged, byte for
+  byte. In every build, a seed of 0 now never draws 0: a 0 read from
+  /dev/urandom is drawn again, and a failed read falls back to the time.
+  New tests, in STATIC builds: omp_repeat_maxfct, omp_repeat_spambase,
+  omp_restart_maxfct, omp_restart_threads_maxfct and omp_onethread_onemax;
+  the example_*_repeat tests of coev_symbreg, ipd and island_maxfct also
+  run in STATIC. The CI OpenMP job now runs the result tests.
 
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their

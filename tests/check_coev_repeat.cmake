@@ -1,4 +1,5 @@
-# Run a co-evolution example twice and compare the files it writes.
+# Run a co-evolution example (or, with SINGLE_POPULATION, any example) twice
+# and compare the files it writes.
 #
 #   cmake -DPROGRAM=<executable> -DPREFIX=<name> -DPROGRAM_ARGS=<arg>|<arg>|...
 #         [-DLAUNCHER=<command>|<arg>|...] [-DLAUNCHER_A=...] [-DLAUNCHER_B=...]
@@ -12,11 +13,7 @@
 # and gets ARGS_A (ARGS_B) after PROGRAM_ARGS: two different ways of running
 # the same seeded evolution can be compared; the parts of the files that
 # match IGNORE_REGEX (e.g. a component that differs between them by design)
-# are then removed before the comparison.
-# SINGLE_POPULATION=ON: PROGRAM is an ordinary example, not a Coev program: it
-# gets -OBms.write.prefix=<PREFIX>_<run>, -OBlg.file.name=<PREFIX>_<run>.log and
-# -OBlg.console.level=0 instead of -prefix=, and writes <PREFIX>_<run>.obm.gz and
-# <PREFIX>_<run>.log (tests omp_repeat_*). The program gives the
+# are then removed before the comparison. The program gives the
 # prefix to each population (<prefix>-<population>.log and .obm.gz files). The
 # test passes when both runs exit with status 0 and write the same files, with
 # the same content, once the parts that may differ are normalized: the prefix
@@ -25,6 +22,11 @@
 # runs are seeded (each population configuration file sets its seed), so they
 # must be identical, whatever the order in which the threads reach the
 # exchange (Coev::Exchange sorts the sets by ID).
+#
+# SINGLE_POPULATION=ON: PROGRAM is an ordinary example, not a Coev program: it
+# gets -OBms.write.prefix=<PREFIX>_<run>, -OBlg.file.name=<PREFIX>_<run>.log and
+# -OBlg.console.level=0 instead of -prefix=, and writes <PREFIX>_<run>.obm.gz and
+# <PREFIX>_<run>.log (tests omp_repeat_*). The comparison is the same.
 
 if(SINGLE_POPULATION)
   set(_sep ".")
@@ -109,7 +111,7 @@ foreach(_name IN LISTS _names_a)
   read_normalized(_text_a a "${_name}")
   read_normalized(_text_b b "${_name}")
   if(NOT "${_text_a}" STREQUAL "${_text_b}")
-    message(FATAL_ERROR "${PREFIX}_a${_sep}${_name} and ${PREFIX}_b${_sep}${_name} differ: two seeded runs of the co-evolution must be identical.")
+    message(FATAL_ERROR "${PREFIX}_a${_sep}${_name} and ${PREFIX}_b${_sep}${_name} differ: two seeded runs must be identical.")
   endif()
 endforeach()
 list(LENGTH _names_a _count)
