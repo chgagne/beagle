@@ -48,7 +48,10 @@ if(NOT _err MATCHES "${MESSAGE}")
   message(FATAL_ERROR "No '${MESSAGE}' in the error output:\n${_err}")
 endif()
 foreach(_island IN LISTS _others)
-  if(NOT _err MATCHES "network was aborted: island '${_island}'")
+  # LocalNetwork words the abort "network was aborted: island 'x' ..." or
+  # "network was aborted while island 'x' was waiting ...", depending on
+  # where the island was when the network was aborted.
+  if(NOT _err MATCHES "network was aborted(:| while) island '${_island}'")
     message(FATAL_ERROR "${_island} did not report the abort of the network:\n${_err}")
   endif()
 endforeach()

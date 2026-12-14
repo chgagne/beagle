@@ -144,7 +144,9 @@ jobs:
 
   mpi:
     name: ubuntu gcc, MPI
-    runs-on: ubuntu-latest
+    # Pinned: the Open MPI environment variables below are the 4.x names
+    # (Ubuntu 24.04 ships Open MPI 4.1); Open MPI 5 renamed some of them.
+    runs-on: ubuntu-24.04
     env:
       # Open MPI (4.1 on Ubuntu 24.04): run as root (act runs the job in a root
       # container; the GitHub runner does not need it), allow more processes

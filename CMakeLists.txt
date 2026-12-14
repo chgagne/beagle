@@ -148,7 +148,10 @@ if(BEAGLE_MPI)
   # raise no warning in Beagle code or in consumers.
   set(MPI_CXX_SKIP_MPICXX ON CACHE BOOL "Skip the MPI C++ bindings")
   find_package(MPI REQUIRED COMPONENTS CXX)
-  beagle_add_library(IslandMPI DEPENDS Beagle::Island MPI::MPI_CXX SOURCES ${_beagle_island_mpi_sources})
+  # Its own export set: the package config loads it (and looks for MPI) only
+  # when a consumer asks for the IslandMPI component.
+  beagle_add_library(IslandMPI DEPENDS Beagle::Island MPI::MPI_CXX SOURCES ${_beagle_island_mpi_sources}
+    EXPORT OpenBEAGLEIslandMPITargets)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -203,6 +206,11 @@ if(BEAGLE_INSTALL)
   install(EXPORT OpenBEAGLETargets
     NAMESPACE Beagle::
     DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
+  if(BEAGLE_MPI)
+    install(EXPORT OpenBEAGLEIslandMPITargets
+      NAMESPACE Beagle::
+      DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
+  endif()
 
   # Which optional dependencies the exported targets link, so that the package
   # config file can find_dependency() exactly those.
@@ -219,11 +227,12 @@ if(BEAGLE_INSTALL)
   if(_beagle_openmp)
     set(BEAGLE_PACKAGE_FIND_OPENMP 1)
   endif()
-  # Only a build with BEAGLE_MPI exports Beagle::IslandMPI; only then does the
-  # package config look for MPI (the line is empty otherwise).
-  set(BEAGLE_PACKAGE_FIND_MPI "")
+  # Only a build with BEAGLE_MPI exports Beagle::IslandMPI (export set
+  # OpenBEAGLEIslandMPITargets); the package config then looks for MPI and
+  # loads that set only if the consumer asks for the IslandMPI component.
+  set(BEAGLE_PACKAGE_HAVE_ISLANDMPI 0)
   if(BEAGLE_MPI)
-    set(BEAGLE_PACKAGE_FIND_MPI "find_dependency(MPI COMPONENTS CXX)")
+    set(BEAGLE_PACKAGE_HAVE_ISLANDMPI 1)
   endif()
 
   configure_package_config_file(

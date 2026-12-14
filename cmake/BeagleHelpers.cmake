@@ -3,19 +3,23 @@
 include_guard(GLOBAL)
 
 # beagle_add_library(<Name> [DEPENDS <targets...>] [EXCLUDE <files...>]
-#                    [SOURCES <files...>])
+#                    [SOURCES <files...>] [EXPORT <export set>])
 #
 # Builds every src/Beagle/<Name>/*.cpp into target Beagle-<Name> (alias
 # Beagle::<Name>). DEPENDS are linked PUBLIC. EXCLUDE removes source files
 # (absolute paths) from the glob. SOURCES replaces the glob (for a library
-# whose sources live in another module's directory, as IslandMPI).
+# whose sources live in another module's directory, as IslandMPI). EXPORT
+# names the install export set (default OpenBEAGLETargets).
 function(beagle_add_library name)
-  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "DEPENDS;EXCLUDE;SOURCES")
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "EXPORT" "DEPENDS;EXCLUDE;SOURCES")
   if(arg_UNPARSED_ARGUMENTS)
     message(FATAL_ERROR "beagle_add_library(${name}): unknown arguments ${arg_UNPARSED_ARGUMENTS}")
   endif()
 
   set(target "Beagle-${name}")
+  if(NOT arg_EXPORT)
+    set(arg_EXPORT OpenBEAGLETargets)
+  endif()
   if(arg_SOURCES)
     set(sources ${arg_SOURCES})
   else()
@@ -50,7 +54,7 @@ function(beagle_add_library name)
       set_property(TARGET ${target} PROPERTY INSTALL_RPATH "$ORIGIN")
     endif()
     install(TARGETS ${target}
-      EXPORT OpenBEAGLETargets
+      EXPORT ${arg_EXPORT}
       ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
       LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
       RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")

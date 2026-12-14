@@ -17,10 +17,27 @@ endif()
 if(@BEAGLE_PACKAGE_FIND_OPENMP@)
   find_dependency(OpenMP COMPONENTS CXX)
 endif()
-# Optional libraries (built with an option) and their dependencies.
-@BEAGLE_PACKAGE_FIND_MPI@
 
 include("${CMAKE_CURRENT_LIST_DIR}/OpenBEAGLETargets.cmake")
+
+# Beagle::IslandMPI (built with BEAGLE_MPI) is imported, and MPI looked for,
+# only when asked for: find_package(OpenBEAGLE COMPONENTS IslandMPI). A
+# consumer that does not use it needs no MPI. As an optional component, it is
+# not found (and the package still is) if MPI is not found.
+if(@BEAGLE_PACKAGE_HAVE_ISLANDMPI@)
+  list(FIND OpenBEAGLE_FIND_COMPONENTS IslandMPI _beagle_islandmpi_index)
+  if(NOT _beagle_islandmpi_index EQUAL -1 AND NOT TARGET Beagle::IslandMPI)
+    if(OpenBEAGLE_FIND_REQUIRED_IslandMPI)
+      find_dependency(MPI COMPONENTS CXX)
+    else()
+      find_package(MPI QUIET COMPONENTS CXX)
+    endif()
+    if(TARGET MPI::MPI_CXX)
+      include("${CMAKE_CURRENT_LIST_DIR}/OpenBEAGLEIslandMPITargets.cmake")
+    endif()
+  endif()
+  unset(_beagle_islandmpi_index)
+endif()
 
 # find_package(OpenBEAGLE COMPONENTS <Name>...) asks for libraries Beagle::<Name>;
 # a library built only with a build option is found only if it was built.
