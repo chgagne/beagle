@@ -2,6 +2,9 @@
 # after enable_testing().
 
 add_subdirectory(unit)
+if(BEAGLE_MPI)
+  add_subdirectory(mpi)
+endif()
 
 # Shipped configuration files and example sources use the 4.0 factory names.
 add_test(NAME shipped_files_use_current_names
@@ -124,6 +127,13 @@ set(BEAGLE_CONSUMER_PREFIX "${CMAKE_BINARY_DIR}/consumer-prefix")
 
 # Forward compiler and build type / configuration to the consumer builds.
 set(_consumer_common_options -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER})
+# With BEAGLE_MPI, the consumer also links Beagle::IslandMPI (asked for as a
+# package component in install mode).
+set(_consumer_subdir_mpi)
+if(BEAGLE_MPI)
+  list(APPEND _consumer_common_options -DCONSUMER_MPI=ON)
+  set(_consumer_subdir_mpi -DBEAGLE_MPI=ON)
+endif()
 if(CMAKE_CXX_COMPILER_LAUNCHER)
   list(APPEND _consumer_common_options -DCMAKE_CXX_COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER})
 endif()
@@ -172,6 +182,7 @@ add_test(NAME consumer_subdir
       -DBEAGLE_OMP_MODE=${BEAGLE_OMP_MODE}
       -DBEAGLE_PUGIXML=${BEAGLE_PUGIXML}
       -DBEAGLE_EIGEN=${BEAGLE_EIGEN}
+      ${_consumer_subdir_mpi}
     --test-command ${_consumer_test_command})
 set_tests_properties(consumer_subdir PROPERTIES
   TIMEOUT 1800

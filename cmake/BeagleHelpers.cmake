@@ -2,19 +2,25 @@
 
 include_guard(GLOBAL)
 
-# beagle_add_library(<Name> [DEPENDS <targets...>] [EXCLUDE <files...>])
+# beagle_add_library(<Name> [DEPENDS <targets...>] [EXCLUDE <files...>]
+#                    [SOURCES <files...>])
 #
 # Builds every src/Beagle/<Name>/*.cpp into target Beagle-<Name> (alias
 # Beagle::<Name>). DEPENDS are linked PUBLIC. EXCLUDE removes source files
-# (absolute paths) from the glob.
+# (absolute paths) from the glob. SOURCES replaces the glob (for a library
+# whose sources live in another module's directory, as IslandMPI).
 function(beagle_add_library name)
-  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "DEPENDS;EXCLUDE")
+  cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "DEPENDS;EXCLUDE;SOURCES")
   if(arg_UNPARSED_ARGUMENTS)
     message(FATAL_ERROR "beagle_add_library(${name}): unknown arguments ${arg_UNPARSED_ARGUMENTS}")
   endif()
 
   set(target "Beagle-${name}")
-  file(GLOB sources CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/Beagle/${name}/*.cpp")
+  if(arg_SOURCES)
+    set(sources ${arg_SOURCES})
+  else()
+    file(GLOB sources CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/Beagle/${name}/*.cpp")
+  endif()
   if(arg_EXCLUDE)
     list(REMOVE_ITEM sources ${arg_EXCLUDE})
   endif()

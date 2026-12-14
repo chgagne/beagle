@@ -1,10 +1,17 @@
 # Run a co-evolution example twice and compare the files it writes.
 #
 #   cmake -DPROGRAM=<executable> -DPREFIX=<name> -DPROGRAM_ARGS=<arg>|<arg>|...
+#         [-DLAUNCHER=<command>|<arg>|...] [-DLAUNCHER_A=...] [-DLAUNCHER_B=...]
+#         [-DARGS_A=<arg>|...] [-DARGS_B=<arg>|...] [-DIGNORE_REGEX=<regex>]
 #         -P check_coev_repeat.cmake
 #
 # Runs PROGRAM twice in the current directory, with -prefix=<PREFIX>_a then
-# -prefix=<PREFIX>_b and PROGRAM_ARGS ('|'-separated). The program gives the
+# -prefix=<PREFIX>_b and PROGRAM_ARGS ('|'-separated). Each run goes through
+# LAUNCHER_A (LAUNCHER_B) if set, else LAUNCHER if set (e.g. mpiexec|-n|3),
+# and gets ARGS_A (ARGS_B) after PROGRAM_ARGS: two different ways of running
+# the same seeded evolution can be compared; the parts of the files that
+# match IGNORE_REGEX (e.g. a component that differs between them by design)
+# are then removed before the comparison. The program gives the
 # prefix to each population (<prefix>-<population>.log and .obm.gz files). The
 # test passes when both runs exit with status 0 and write the same files, with
 # the same content, once the parts that may differ are normalized: the prefix
@@ -20,6 +27,15 @@ foreach(_var PROGRAM PREFIX)
   endif()
 endforeach()
 string(REPLACE "|" ";" _args "${PROGRAM_ARGS}")
+foreach(_run a b)
+  string(TOUPPER "${_run}" _RUN)
+  if(DEFINED LAUNCHER_${_RUN})
+    string(REPLACE "|" ";" _launcher_${_run} "${LAUNCHER_${_RUN}}")
+  else()
+    string(REPLACE "|" ";" _launcher_${_run} "${LAUNCHER}")
+  endif()
+  string(REPLACE "|" ";" _extra_${_run} "${ARGS_${_RUN}}")
+endforeach()
 find_program(_gzip gzip REQUIRED)
 
 foreach(_run a b)
@@ -27,7 +43,7 @@ foreach(_run a b)
   if(_old)
     file(REMOVE ${_old})
   endif()
-  execute_process(COMMAND "${PROGRAM}" ${_args} "-prefix=${PREFIX}_${_run}"
+  execute_process(COMMAND ${_launcher_${_run}} "${PROGRAM}" ${_args} ${_extra_${_run}} "-prefix=${PREFIX}_${_run}"
     OUTPUT_QUIET ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 50)
   if(NOT _rc EQUAL 0)
     message(FATAL_ERROR "${PROGRAM} (run ${_run}) exited with '${_rc}'.\nstderr:\n${_err}")
@@ -68,6 +84,9 @@ function(read_normalized outvar run name)
   endif()
   string(REPLACE "${PREFIX}_${run}" "@PREFIX@" _text "${_text}")
   string(REGEX REPLACE "Current date and time:[^<]*" "Current date and time:" _text "${_text}")
+  if(DEFINED IGNORE_REGEX AND NOT "${IGNORE_REGEX}" STREQUAL "")
+    string(REGEX REPLACE "${IGNORE_REGEX}" "" _text "${_text}")
+  endif()
   set(${outvar} "${_text}" PARENT_SCOPE)
 endfunction()
 

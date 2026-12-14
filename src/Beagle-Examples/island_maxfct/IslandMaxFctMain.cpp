@@ -36,6 +36,12 @@
 // The evaluation operator is the one of the maxfct example.
 #include "../maxfct/MaxFctEvalOp.hpp"
 
+// -mpi mode: built with the CMake option BEAGLE_MPI (library Beagle::IslandMPI).
+#ifdef ISLAND_MAXFCT_MPI
+#include "Beagle/IslandMPI.hpp"
+#include <mpi.h>
+#endif
+
 #include <atomic>
 #include <iostream>
 #include <stdexcept>
@@ -103,6 +109,71 @@ static void evolveIsland(Island::LocalNetwork::Handle inNetwork, IslandRun& ioIs
 }
 
 
+#ifdef ISLAND_MAXFCT_MPI
+/*!
+ *  \brief Evolve the island of this MPI process (-mpi mode).
+ *  \param ioIslands The islands of the program; island i+1 runs on rank i.
+ *  \param inNumberOfBits Length of the bit strings.
+ *  \return 0 if the island ended normally, 1 if the number of processes is wrong.
+ *
+ *  MPI is initialized by the caller. The island runs in the calling thread, the only one
+ *  that calls MPI, so MPI_Init is enough. If the island fails, the error is printed and
+ *  MPI_Abort stops every process, so that the other islands do not wait for this one
+ *  until their timeout.
+ */
+static int evolveIslandMPI(std::vector<IslandRun>& ioIslands, unsigned int inNumberOfBits)
+{
+  int lRank = 0, lSize = 0;
+  MPI_Comm_rank(MPI_COMM_WORLD, &lRank);
+  MPI_Comm_size(MPI_COMM_WORLD, &lSize);
+  if(lSize != int(ioIslands.size())) {
+    if(lRank == 0) {
+      std::cerr << "island_maxfct -mpi needs " << ioIslands.size() << " MPI processes (one per island), "
+                << "it has " << lSize << ": run it with mpiexec -n " << ioIslands.size() << std::endl;
+    }
+    return 1;
+  }
+  IslandRun& lIsland = ioIslands[(unsigned int)lRank];
+  try {
+    lIsland.mSystem = new System;
+    lIsland.mSystem->addPackage(new BitStr::Package(inNumberOfBits));
+    lIsland.mSystem->addPackage(new Island::Package);
+    lIsland.mSystem->setEvaluationOp("MaxFctEvalOp", new MaxFctEvalOp::Alloc);
+    Island::CommunicationsMPI::Handle lComms = new Island::CommunicationsMPI;
+    for(unsigned int i=0; i<ioIslands.size(); ++i) lComms->addAddress(ioIslands[i].mName, int(i));
+    lIsland.mSystem->addComponent(lComms);
+
+    std::vector<char*> lArgv;
+    for(unsigned int i=0; i<lIsland.mArgs.size(); ++i) lArgv.push_back(&lIsland.mArgs[i][0]);
+    Evolver::Handle lEvolver = new Evolver;
+    lEvolver->initialize(lIsland.mSystem, int(lArgv.size()), lArgv.data());
+    if(lIsland.mThrow) throw std::runtime_error("island "+lIsland.mName+" asked to fail (-fail)");
+    Vivarium::Handle lVivarium = new Vivarium;
+    lEvolver->evolve(lVivarium, lIsland.mSystem);
+  }
+  catch(Exception& inException) {
+    std::cerr << "Island " << lIsland.mName << " (MPI rank " << lRank << "):" << std::endl;
+    inException.explain(std::cerr);
+    std::cerr << std::flush;
+    MPI_Abort(MPI_COMM_WORLD, 1);
+  }
+  catch(std::exception& inException) {
+    std::cerr << "Island " << lIsland.mName << " (MPI rank " << lRank << "), standard exception caught:"
+              << std::endl << inException.what() << std::endl << std::flush;
+    MPI_Abort(MPI_COMM_WORLD, 1);
+  }
+  catch(...) {
+    std::cerr << "Island " << lIsland.mName << " (MPI rank " << lRank << "), unknown exception caught!"
+              << std::endl << std::flush;
+    MPI_Abort(MPI_COMM_WORLD, 1);
+  }
+  // Destroying the System waits for the island's pending sends, before MPI_Finalize.
+  lIsland.mSystem = NULL;
+  return 0;
+}
+#endif
+
+
 /*!
  *  \brief Main routine for the island model on the function maximisation problem.
  *  \param argc Number of arguments on the command-line.
@@ -119,10 +190,27 @@ static void evolveIsland(Island::LocalNetwork::Handle inNetwork, IslandRun& ioIs
  *  -OBms.write.prefix would give the same one to all);
  *  -restart-island1=<milestone> (and 2, 3) gives its island -OBrestart=<milestone>;
  *  -async makes the migration asynchronous (-OBec.transport.sync=0);
- *  -fail=<island> makes that island throw once initialized (to test that the others stop).
+ *  -fail=<island> makes that island throw once initialized (to test that the others stop);
+ *  -mpi (only if built with BEAGLE_MPI) runs one island per MPI process instead of threads:
+ *  mpiexec -n 3 island_maxfct -mpi; island1 runs on rank 0, island2 on rank 1, island3 on
+ *  rank 2, each with the same configuration file and arguments as in a threaded run, and the
+ *  islands exchange individuals through Island::CommunicationsMPI. A failing island stops
+ *  every process (MPI_Abort).
  */
 int main(int argc, char** argv)
 {
+  bool lUseMPI = false;
+  for(int i=1; i<argc; ++i) {
+    if(std::string(argv[i]) == "-mpi") lUseMPI = true;
+  }
+#ifdef ISLAND_MAXFCT_MPI
+  if(lUseMPI) MPI_Init(&argc, &argv);
+#else
+  if(lUseMPI) {
+    std::cerr << "island_maxfct was built without MPI (CMake option BEAGLE_MPI): -mpi is not available" << std::endl;
+    return 1;
+  }
+#endif
   try {
     // Directory of the configuration files, from argv[0].
     std::string lProgramName = argv[0];
@@ -174,12 +262,22 @@ int main(int argc, char** argv)
           }
         }
         if(!lFound) throw std::runtime_error("unknown island in option '"+lArg+"'");
+      } else if(lArg == "-mpi") {
+        // Handled above.
       } else if(lArg == "-async") {
         for(unsigned int j=0; j<lNumberOfIslands; ++j) lIslands[j].mArgs.push_back("-OBec.transport.sync=0");
       } else {
         for(unsigned int j=0; j<lNumberOfIslands; ++j) lIslands[j].mArgs.push_back(lArg);
       }
     }
+
+#ifdef ISLAND_MAXFCT_MPI
+    if(lUseMPI) {
+      const int lResult = evolveIslandMPI(lIslands, lNumberOfBits);
+      MPI_Finalize();
+      return lResult;
+    }
+#endif
 
     // Every island is built and attached before the first thread starts.
     for(unsigned int i=0; i<lNumberOfIslands; ++i) {
@@ -203,11 +301,14 @@ int main(int argc, char** argv)
   }
   catch(Exception& inException) {
     inException.explain(std::cerr);
-    return 1;
   }
   catch(std::exception& inException) {
     std::cerr << "Standard exception caught:" << std::endl << std::flush;
     std::cerr << inException.what() << std::endl << std::flush;
-    return 1;
   }
+#ifdef ISLAND_MAXFCT_MPI
+  // An error before the islands start (a bad option): every process gets it.
+  if(lUseMPI) MPI_Finalize();
+#endif
+  return 1;
 }

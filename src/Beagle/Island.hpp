@@ -46,7 +46,8 @@
  *  This header includes the transport-independent classes and the in-process
  *  transport (Island::LocalNetwork, Island::CommunicationsLocal: islands as
  *  threads of one program); a transport with an external dependency has its
- *  own header.
+ *  own header and library: the MPI transport (Island::CommunicationsMPI,
+ *  CMake option BEAGLE_MPI) is in Beagle/IslandMPI.hpp and Beagle::IslandMPI.
  */
 
 #ifndef Beagle_Island_hpp

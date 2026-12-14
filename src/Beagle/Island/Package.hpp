@@ -55,7 +55,8 @@ namespace Island
  *  ("Island-TransportComponent") to the System if there is none. The
  *  transport (a Communications component) is added by the program; the
  *  in-process one, CommunicationsLocal, needs a LocalNetwork and is not in
- *  the Factory.
+ *  the Factory; the MPI one, CommunicationsMPI, is added by PackageMPI
+ *  (library Beagle::IslandMPI).
  */
 class Package : public Beagle::PackageAbstract
 {

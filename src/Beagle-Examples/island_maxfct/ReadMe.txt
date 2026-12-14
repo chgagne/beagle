@@ -28,11 +28,20 @@ How it works
   An island that stops sends "Terminate" to its successor. The option -async
   switches to asynchronous migration (an island takes whatever has arrived).
 
+  With the option -mpi (only in a build with the CMake option BEAGLE_MPI),
+  the three islands are three MPI processes instead of threads: island1 runs
+  on rank 0, island2 on rank 1 and island3 on rank 2, with the same
+  configuration files, through an Island::CommunicationsMPI component. A
+  seeded MPI run writes the same files as a threaded one, except the
+  Island-Communications element of the milestones, which lists the MPI
+  addresses. If an island fails, MPI_Abort stops the three processes.
+
 Usage
 =====
 
   island_maxfct [-OB<key>=<value>...] [-prefix=<name>] [-async]
                 [-restart-island1=<milestone> ...]
+  mpiexec -n 3 island_maxfct -mpi [same options]
 
   The arguments go to the three islands. -prefix=<name> gives them the
   milestone prefix and log file <name>-island1, <name>-island2 and

@@ -141,3 +141,33 @@ jobs:
       # of two runs on devel). They run in the ubuntu gcc job.
       - name: Test
         run: ctest --test-dir "build dir" --output-on-failure -LE 'slow|result' -E 'multiplexer' --repeat until-fail:2
+
+  mpi:
+    name: ubuntu gcc, MPI
+    runs-on: ubuntu-latest
+    env:
+      # Open MPI (4.1 on Ubuntu 24.04): run as root (act runs the job in a root
+      # container; the GitHub runner does not need it), allow more processes
+      # than cores (the tests start 3), and no single-copy transfers between
+      # processes, which need ptrace rights a container may lack.
+      OMPI_ALLOW_RUN_AS_ROOT: 1
+      OMPI_ALLOW_RUN_AS_ROOT_CONFIRM: 1
+      OMPI_MCA_rmaps_base_oversubscribe: 1
+      OMPI_MCA_btl_vader_single_copy_mechanism: none
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Open MPI
+        run: sudo apt-get update && sudo apt-get install -y libopenmpi-dev openmpi-bin
+
+      - name: Configure
+        env:
+          CC: gcc
+          CXX: g++
+        run: cmake -S . -B "build dir" -DCMAKE_BUILD_TYPE=Release -DBEAGLE_MPI=ON -DBEAGLE_WERROR=ON
+
+      - name: Build
+        run: cmake --build "build dir" --parallel 4
+
+      - name: Test
+        run: ctest --test-dir "build dir" --output-on-failure -LE 'slow|result'
