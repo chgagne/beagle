@@ -28,6 +28,30 @@ Open BEAGLE Change Log
   symbols: a downstream static link that also uses another pugixml should
   build Beagle with BEAGLE_PUGIXML=SYSTEM.
 
+- Per-thread seeding with OpenMP
+  With OpenMP, ec.rand.seed seeded thread 0 only: the other threads drew
+  their seeds from /dev/urandom, so two runs with the same seed differed.
+  Now one value s seeds every thread: thread 0 uses s and thread i > 0 uses
+  Beagle::deriveThreadSeed(s, i) (SplitMix64, low 32 bits, a zero result
+  retried with another index). A one-thread OpenMP run gives the same
+  evolution as OMP NONE. A list with one value per thread is used as given
+  (as in 3.0.3); any other length makes init throw, naming both counts.
+  Seed 0 draws one seed and writes it back to the register, so the logged
+  value reruns the run; inside a per-thread list each 0 is drawn and written
+  back. The register keeps the values it was given (it is no longer padded
+  to the thread count), and the log has one line "Randomizer seeds used:
+  s, d1, ..." in place of one line per thread. Thread 0's generator uses
+  only the low 32 bits of the seed, while the derivation mixes all 64 bits.
+  STATIC runs are reproducible for a fixed seed and thread count; DYNAMIC
+  runs are not, as the work order depends on timing. A restart from a
+  milestone keeps the milestone's thread count (ec.omp.threads). A plain
+  Randomizer initialised under OpenMP now throws: RandomizerMulti owns
+  ec.rand.seed. OMP NONE is unchanged, byte for byte. New tests, in STATIC
+  builds: omp_repeat_maxfct, omp_repeat_spambase, omp_restart_maxfct and
+  omp_onethread_onemax; the example_*_repeat tests of coev_symbreg, ipd and
+  island_maxfct also run in STATIC. The CI OpenMP job now runs the result
+  tests.
+
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their
   configuration files, checks that four examples with a known optimum reach
@@ -359,8 +383,7 @@ Open BEAGLE Change Log
 
 - coev_symbreg and ipd examples are back
   Both are built, with the tests example_<name>, example_<name>_repeat
-  (OMP NONE only: with OpenMP only thread 0 of each population gets the
-  configuration seed) and example_<name>_restart. Each population runs in
+  (OMP NONE and OMP STATIC) and example_<name>_restart. Each population runs in
   its own std::thread with its own System, and the program-only options
   -prefix=<name> (milestone and log prefix <name>-<population>) and
   -restart-<population>=<milestone> (-OBrestart for that population only)
@@ -1016,9 +1039,9 @@ Open BEAGLE Change Log
     are replaced by System, Evolver and the module packages, as in the
     porting note above. Give each population a distinct set ID
     (EvalSet::mID): the sets reach evaluateSets() sorted by ID, so
-    distinct IDs make seeded runs reproducible. With OpenMP, only thread 0
-    of each population gets the seed of its configuration file (see the
-    README); the example repeat tests are not registered then.
+    distinct IDs make seeded runs reproducible. With OpenMP STATIC, one seed
+    fixes every thread (see "Per-thread seeding with OpenMP"); the example
+    repeat tests run there too, but not in DYNAMIC.
 
 - Object reference count is atomic (issue #23)
   Object::mRefCounter is now std::atomic<unsigned int>: refer() uses a

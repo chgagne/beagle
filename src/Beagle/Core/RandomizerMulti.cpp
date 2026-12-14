@@ -63,12 +63,15 @@ void Beagle::RandomizerMulti::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lStream;
-	lStream << "Randomizer seed. A zero value means that ";
+	lStream << "Randomizer seed. One value seeds thread 0, and the seeds of the other threads are "
+	        << "derived from it; a list gives one seed per thread. Thread 0 uses only the low 32 bits "
+	        << "of its seed, while the derivation mixes all 64 bits. A zero value means that ";
 #ifdef BEAGLE_HAVE_DEV_URANDOM
 	lStream << "the seed will be initialized using the /dev/urandom device.";
 #else // BEAGLE_HAVE_DEV_URANDOM
 	lStream << "the seed will be initialized using the current system time.";
 #endif // BEAGLE_HAVE_DEV_URANDOM
+	lStream << " The drawn seed replaces the zero in the register.";
 	Register::Description lDescription(
 	    "Randomizer seed",
 	    "ULongArray",
