@@ -276,7 +276,7 @@ void Randomizer::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	if(mRegisteredSeed.getPointer() == NULL)
-		throw Beagle_RunTimeExceptionM("A plain Randomizer cannot be initialised from ec.rand.seed in an OpenMP build: RandomizerMulti owns that entry and seeds its randomizers itself");
+		throw Beagle_RunTimeExceptionM("ec.rand.seed is not registered as a single value: in an OpenMP build, RandomizerMulti owns it and seeds its randomizers itself; otherwise call registerParams before init");
 	if(mRegisteredSeed->getWrappedValue() == 0) {
 		mSeed = drawSeed();
 		seed(mSeed);
@@ -353,6 +353,19 @@ void Randomizer::registerParams(System& ioSystem)
 	lStream << "the seed will be initialized using the current system time.";
 #endif // BEAGLE_HAVE_DEV_URANDOM
 
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	// Under OpenMP, ec.rand.seed is the ULongArray of RandomizerMulti, which seeds its
+	// randomizers with initWithSeed(). The entry is inserted with that type whichever
+	// component registers first, so that RandomizerMulti can always cast it; such a
+	// Randomizer has no use for init().
+	Register::Description lDescription(
+	    "Randomizer seed",
+	    "ULongArray",
+	    "0",
+	    lStream.str()
+	);
+	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1,0), lDescription);
+#else // BEAGLE_USE_OMP_R || BEAGLE_USE_OMP_NR
 	Register::Description lDescription(
 	    "Randomizer seed",
 	    "ULong",
@@ -360,8 +373,7 @@ void Randomizer::registerParams(System& ioSystem)
 	    lStream.str()
 	);
 	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULong(0), lDescription);
-	// Under OpenMP the entry is the ULongArray registered by RandomizerMulti, which
-	// seeds its randomizers with initWithSeed(): such a Randomizer has no use for init().
+#endif // BEAGLE_USE_OMP_R || BEAGLE_USE_OMP_NR
 	if(dynamic_cast<ULong*>(lEntry.getPointer()) != NULL) mRegisteredSeed = castHandleT<ULong>(lEntry);
 	Beagle_StackTraceEndM();
 }

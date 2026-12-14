@@ -94,6 +94,45 @@ TEST_CASE("Randomizer::initWithSeed keeps a state restored from a milestone")
 	CHECK(lReseeded);
 }
 
+namespace {
+
+// A user component holding a Randomizer, named so that it registers its
+// parameters before RandomizerMulti (System::registerComponentParams walks the
+// components in name order).
+struct ACompWithRandomizer : public Beagle::Component {
+	Beagle::Randomizer::Handle mRandomizer;
+	ACompWithRandomizer() : Beagle::Component("AComp"), mRandomizer(new Beagle::Randomizer) { }
+	void registerParams(Beagle::System& ioSystem) override {
+		Beagle::Component::registerParams(ioSystem);
+		mRandomizer->registerParams(ioSystem);
+	}
+};
+
+}
+
+TEST_CASE("A Randomizer that registers ec.rand.seed before RandomizerMulti leaves it usable")
+{
+	std::vector<std::string> lArgs = {"test_seeding", "-OBlg.console.level=0", "-OBlg.file.name=",
+	                                  "-OBec.rand.seed=5"};
+	std::vector<char*> lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new ACompWithRandomizer);
+	lSystem->addPackage(new Beagle::Package);
+	REQUIRE_NOTHROW(lSystem->initialize(int(lArgv.size()), &lArgv[0]));
+	Beagle::Object::Handle lEntry = lSystem->getRegister().getEntry("ec.rand.seed");
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	Beagle::ULongArray* lSeeds = dynamic_cast<Beagle::ULongArray*>(lEntry.getPointer());
+	REQUIRE(lSeeds != NULL);
+	REQUIRE(lSeeds->size() == 1);
+	CHECK((*lSeeds)[0] == 5UL);
+#else
+	Beagle::ULong* lSeed = dynamic_cast<Beagle::ULong*>(lEntry.getPointer());
+	REQUIRE(lSeed != NULL);
+	CHECK(lSeed->getWrappedValue() == 5UL);
+#endif
+}
+
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
 
