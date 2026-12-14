@@ -76,6 +76,9 @@ static void evolvePopulation(System::Handle (*inBuild)(),
     lEvolver->initialize(lSystem, int(lArgv.size()), lArgv.data());
     Vivarium::Handle lVivarium = new Vivarium;
     lEvolver->evolve(lVivarium, lSystem);
+    // A population that ends releases the others: a misconfigured run (for example one
+    // configuration without Coev-TermBroadcastOp) ends with an error instead of hanging.
+    inExchange->abort();
   }
   catch(Exception& inException) {
     outFailed = true;

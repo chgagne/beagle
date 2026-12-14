@@ -316,6 +316,9 @@ Open BEAGLE Change Log
   the constructor of the Exchange, so those constructors lose their
   trigger argument. An Exchange is meant for one co-evolution run. It
   writes an empty <Coev-Exchange/> element in milestones and reads it back.
+  A milestone written by a Coev population therefore contains that element,
+  and a System without a Coev::Exchange added cannot read it ("unknown
+  component named 'Coev-Exchange'"): restart it from a System that has one.
 
 - Coev evaluation sets are sorted by ID
   Before calling evaluateSets(), the Exchange sorts the pending sets by
@@ -338,7 +341,7 @@ Open BEAGLE Change Log
   population of exchange ..."), and every later call to addSet() or
   broadcastTermination() throws. 3.0.3 left the other threads waiting.
   New Coev::Exchange::abort() does the same from user code; the examples
-  call it when a population ends on an exception. Called from another
+  call it when a population ends, on an exception or not. Called from another
   thread, abort() blocks while an evaluateSets() is running (the Exchange
   is locked during the evaluation).
 
@@ -793,8 +796,9 @@ Open BEAGLE Change Log
     operator's constructor. In 4.0 it writes a function, runs it with
     std::thread, creates one Exchange with the trigger, and adds that same
     handle to the System of each population before Evolver::initialize.
-    Each thread catches its own exceptions and calls abort(), so that the
-    other populations stop instead of waiting for it:
+    Each thread calls abort() when it ends, normally or on an exception
+    (which it catches), so that the other populations stop instead of
+    waiting for it:
 
       static void evolvePopulation(unsigned int inSetID,
                                    Coev::Exchange::Handle inExchange,
@@ -812,6 +816,9 @@ Open BEAGLE Change Log
           lEvolver->initialize(lSystem, int(lArgv.size()), lArgv.data());
           Vivarium::Handle lVivarium = new Vivarium;
           lEvolver->evolve(lVivarium, lSystem);
+          // a population that ends releases the others (a misconfigured
+          // run ends with an error instead of hanging)
+          inExchange->abort();
         }
         catch(...) {
           inExchange->abort();

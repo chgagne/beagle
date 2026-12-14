@@ -74,9 +74,10 @@ namespace Coev
  *  evaluation operator that added the last set, in that operator's thread.
  *  evaluateSets runs with the exchange locked: no other thread can add a set
  *  during the evaluation, and a set added from evaluateSets itself (the
- *  pending count then equals the trigger) throws. If evaluateSets throws, the threads waiting for that evaluation are
- *  released (they return normally), the exception reaches the thread that
- *  evaluated, and the exchange is aborted (see abort()).
+ *  pending count then equals the trigger) throws. If evaluateSets throws, the
+ *  threads waiting for that evaluation are released: each throws a
+ *  Beagle::RunTimeException, since its sets were not evaluated. The exception
+ *  reaches the thread that evaluated, and the exchange is aborted (see abort()).
  *
  *  Termination: every population's System is registered (registerSystem, done
  *  by Coev::TermBroadcastOp::init), and each population calls
@@ -87,13 +88,18 @@ namespace Coev
  *  Abort: after abort() (or a failed evaluation), every thread waiting in
  *  addSet or broadcastTermination, and every later call to them, throws a
  *  Beagle::RunTimeException. A population that stops on an error can call
- *  abort() so that the others stop too instead of waiting for it.
+ *  abort() so that the others stop too instead of waiting for it. A
+ *  population that ends normally can call it too: it releases the others, so a
+ *  misconfigured run ends with an error instead of hanging.
  *
  *  Limits: use one Exchange per co-evolution run. Registered Systems are
  *  never removed, so an Exchange reused after its Systems are gone would
  *  wait for them at the next termination rendezvous. abort() called from
  *  another thread blocks while an evaluateSets is running, since that
- *  evaluation holds the lock.
+ *  evaluation holds the lock. The first evaluation of every population must
+ *  be blocking, and the trigger must equal the number of populations taking
+ *  part in termination: otherwise the termination rendezvous can complete
+ *  before all Systems have registered.
  *
  *  The Exchange has no parameters and no state worth saving: it writes an
  *  empty element in milestones and reads it back.
