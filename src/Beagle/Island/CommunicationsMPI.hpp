@@ -83,25 +83,27 @@ namespace Island
  *  order, those not asked for yet: messages from one rank arrive in the
  *  order sent (MPI's ordering rule), so the order per (sender, recipient)
  *  holds. waitForMessage() polls with a short sleep until its message
- *  arrives or ec.transport.timeout seconds have passed.
+ *  arrives or ec.transport.timeout seconds have passed; it returns false
+ *  (the island has stopped) once the sending island has said goodbye
+ *  (close()) and none of its messages is left.
  *
  *  Shutdown: close(), called by the destructor if the program has not
  *  called it, sends a goodbye message (reserved recipient
  *  CommunicationsMPI::cGoodbye) to every other island of the address list,
  *  then receives and drops every incoming message of the transport until it
  *  has a goodbye from every other island of the list and its own sends have
- *  completed, or ec.transport.timeout seconds have passed (then it prints a
- *  warning to std::cerr). An island that stops early (e.g. on a fitness
+ *  completed, or ec.transport.timeout seconds have passed with nothing
+ *  happening (no send completed, nothing received; then it prints a warning
+ *  to std::cerr). An island that stops early (e.g. on a fitness
  *  criterion) thus still takes the emigrants its neighbours send until they
  *  stop too, so that their sends complete; messages from one rank arrive in
  *  order, so a goodbye comes after all its sender's messages. Each island
  *  waits for every island of its list: the address lists must be symmetric
  *  (each island lists the islands that list it), and one island per
  *  process is expected (the dropped messages are for this process's
- *  island). With MPI, ec.transport.timeout must be positive: close() waits
- *  for the goodbyes for at most that long, so a timeout of 0 makes it give
- *  up at once, free its active send requests and leave the neighbours'
- *  messages unreceived. The program calls MPI_Finalize after close() or after
+ *  island). With MPI, ec.transport.timeout must be positive (init() throws
+ *  otherwise), and longer than the longest time a neighbour can take
+ *  between two of its messages (its generation, in a synchronous ring). The program calls MPI_Finalize after close() or after
  *  destroying the System.
  *
  *  A copy (copy constructor, assignment) takes the configuration only (the

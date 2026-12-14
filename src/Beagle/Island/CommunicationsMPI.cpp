@@ -141,7 +141,10 @@ Island::CommunicationsMPI::~CommunicationsMPI()
  *  Sends a goodbye (recipient cGoodbye) to every other island of the
  *  address list, then receives and drops every message of the transport
  *  until a goodbye has come from each of them and every send of this island
- *  has completed, or ec.transport.timeout seconds have passed. On a timeout
+ *  has completed, or ec.transport.timeout seconds have passed with nothing
+ *  happening (no send completed, no message or goodbye received): the island
+ *  that stops first waits while its neighbours run their last generations,
+ *  as long as each of them sends within the timeout. On a timeout
  *  a warning names what is missing, and the pending sends are released with
  *  MPI_Request_free (their buffers are left allocated). Does nothing if the
  *  component was never initialized, is already closed, or MPI is not
@@ -160,12 +163,22 @@ void Island::CommunicationsMPI::close()
 	for(std::map<std::string,int>::const_iterator lItr=mRanks.begin(); lItr!=mRanks.end(); ++lItr) {
 		if(lItr->second != mRank) post(lItr->first, cGoodbye, std::string());
 	}
-	const std::chrono::steady_clock::time_point lDeadline =
-	    std::chrono::steady_clock::now()+getWait(getTimeout());
+	// The deadline moves forward whenever something happens (a send completes,
+	// a message or a goodbye arrives): an island that stops first waits as
+	// long as its neighbours are still running and sending, and gives up only
+	// after ec.transport.timeout seconds with nothing happening.
+	const std::chrono::milliseconds lWait = getWait(getTimeout());
+	std::chrono::steady_clock::time_point lDeadline = std::chrono::steady_clock::now()+lWait;
 	std::vector<std::string> lMissing;
+	mArrived.clear();
 	for(;;) {
+		const std::size_t lSendsBefore = mSends.size();
+		const std::size_t lGoodbyesBefore = mGoodbyes.size();
 		completeSends();
 		receiveArrived();
+		if((mSends.size() != lSendsBefore) || (mGoodbyes.size() != lGoodbyesBefore) || !mArrived.empty()) {
+			lDeadline = std::chrono::steady_clock::now()+lWait;
+		}
 		mArrived.clear();
 		lMissing.clear();
 		for(std::map<std::string,int>::const_iterator lItr=mRanks.begin(); lItr!=mRanks.end(); ++lItr) {
@@ -179,8 +192,8 @@ void Island::CommunicationsMPI::close()
 	}
 	std::ostringstream lOSS;
 	lOSS << "Warning: CommunicationsMPI of island '" << getAddress() << "' (rank " << mRank
-	     << ") closed after " << getTimeout() << " s (ec.transport.timeout) with " << mSends.size()
-	     << " send(s) not completed and no goodbye from";
+	     << ") gave up closing after " << getTimeout() << " s with nothing arriving (ec.transport.timeout): "
+	     << mSends.size() << " send(s) not completed, no goodbye from";
 	for(std::size_t i=0; i<lMissing.size(); ++i) lOSS << (i==0 ? " " : ", ") << "'" << lMissing[i] << "'";
 	if(lMissing.empty()) lOSS << " no island";
 	std::cerr << lOSS.str() << std::endl;
@@ -283,13 +296,15 @@ void Island::CommunicationsMPI::checkMPI(const std::string& inWhat) const
 /*!
  *  \brief Check MPI and the addresses, and set the island's address from its rank.
  *  \param ioSystem Evolutionary system.
- *  \throw Beagle::RunTimeException If MPI is not initialized, a rank is not
- *    in MPI_COMM_WORLD, or no address has this process's rank.
+ *  \throw Beagle::RunTimeException If ec.transport.timeout is not greater
+ *    than 0, MPI is not initialized, a rank is not in MPI_COMM_WORLD, or no
+ *    address has this process's rank.
  */
 void Island::CommunicationsMPI::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Communications::init(ioSystem);
+	checkTimeout("the MPI transport waits for the other islands' goodbyes when it closes");
 	checkMPI("init");
 	int lRank = -1, lSize = 0;
 	int lCode = MPI_Comm_rank(MPI_COMM_WORLD, &lRank);
@@ -572,7 +587,8 @@ void Island::CommunicationsMPI::getMessageQueue(MessageQueue& ioQueue)
  *  \param inFrom Name of the sending island.
  *  \param inRecipient Name of the recipient.
  *  \param outBody Body of the message.
- *  \return True (MPI cannot tell that an island has left).
+ *  \return True if a message was received; false if \c inFrom has said
+ *    goodbye (closed its transport) and none of its messages is left.
  *  \throw Beagle::RunTimeException After ec.transport.timeout seconds
  *    without the message, or if \c inFrom has no address.
  *
@@ -601,6 +617,9 @@ bool Island::CommunicationsMPI::waitForMessage(const std::string& inFrom,
 				return true;
 			}
 		}
+		// A goodbye comes after every message of its sender (MPI keeps the
+		// order of the messages of one sender): that island sends no more.
+		if(mGoodbyes.find(inFrom) != mGoodbyes.end()) return false;
 		const std::chrono::steady_clock::time_point lNow = std::chrono::steady_clock::now();
 		if(lNow >= lDeadline) {
 			std::ostringstream lOSS;

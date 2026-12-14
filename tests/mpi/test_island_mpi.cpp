@@ -1,6 +1,7 @@
 // Tests of the MPI island transport (Beagle::IslandMPI), built with BEAGLE_MPI.
 //
-//   mpiexec -n 3 beagle_island_mpi_tests   messages, addresses, timeout, close (ranks 0, 1, 2
+//   mpiexec -n 3 beagle_island_mpi_tests   messages, addresses, timeout, close, wait after a
+//                                          goodbye (ranks 0, 1, 2
 //                                          are the islands island1, island2, island3)
 //   beagle_island_mpi_tests --no-init      without mpiexec and without MPI_Init: init()
 //                                          must fail with a clear message
@@ -171,15 +172,23 @@ void testInterleaved()
 	}
 }
 
+void waitAlone(TestIsland& lIsland);
+
 // A wait with no message ends with an exception after ec.transport.timeout.
 void testTimeout()
 {
-	// Only rank 2 waits (0.3 s); the others close (in the destructor) while it
-	// waits, so they get the long timeout.
+	// Only rank 2 waits (0.3 s). The others stay open until it is done (a
+	// goodbye from island1 would end the wait with false), then all close
+	// with the long timeout.
 	TestIsland lIsland(gRank == 2 ? 0.3 : 30.0);
 	lIsland.addIslands();
 	lIsland.mComms->init(*lIsland.mSystem);
-	if(gRank != 2) return;
+	if(gRank == 2) waitAlone(lIsland);
+	MPI_Barrier(MPI_COMM_WORLD);
+}
+
+void waitAlone(TestIsland& lIsland)
+{
 	std::string lBody;
 	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
 	checkThrows([&]() {
@@ -226,6 +235,65 @@ void testEarlyClose()
 		lIsland.mComms->sendMessage("island2", "A", "x", *lIsland.mContext);
 	}, "sent after close()", __LINE__);
 	lIsland.mComms->close();  // a second close does nothing
+}
+
+// close() waits for inactivity, not for a total time: island1 and island2
+// close at once, island3 keeps sending to both every 0.6 s for about 3 s,
+// five times ec.transport.timeout (0.6 s between messages is within it), then
+// closes. No island may give up (no warning), and island1 and island2 wait
+// until island3's goodbye.
+void testLongClose()
+{
+	TestIsland lIsland(1.0);
+	lIsland.addIslands();
+	lIsland.mComms->init(*lIsland.mSystem);
+	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
+	if(gRank == 2) {
+		for(unsigned int i=0; i<5; ++i) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(600));
+			lIsland.mComms->sendMessage("island1", "A", std::string(300000+i, 'x'), *lIsland.mContext);
+			lIsland.mComms->sendMessage("island2", "A", std::string(10+i, 'y'), *lIsland.mContext);
+		}
+	}
+	std::ostringstream lErrors;
+	std::streambuf* lOld = std::cerr.rdbuf(lErrors.rdbuf());
+	lIsland.mComms->close();
+	std::cerr.rdbuf(lOld);
+	const double lElapsed =
+	    std::chrono::duration<double>(std::chrono::steady_clock::now()-lStart).count();
+	if(!lErrors.str().empty()) std::cerr << "rank " << gRank << ": close() wrote: " << lErrors.str();
+	CHECK(lErrors.str().find("Warning: CommunicationsMPI") == std::string::npos);
+	CHECK(lIsland.mComms->getPendingSends() == 0);
+	if(gRank != 2) CHECK(lElapsed >= 2.5);  // waited for island3's goodbye
+	CHECK(lElapsed < 20.0);
+}
+
+// waitForMessage returns false once the sender has said goodbye and its
+// messages are taken: island1 sends two messages to island2 and closes;
+// island2 takes them, then its next wait returns false at once, well before
+// ec.transport.timeout (30 s).
+void testWaitAfterGoodbye()
+{
+	TestIsland lIsland;
+	lIsland.addIslands();
+	lIsland.mComms->init(*lIsland.mSystem);
+	if(gRank == 0) {
+		lIsland.mComms->sendMessage("island2", "A", "first", *lIsland.mContext);
+		lIsland.mComms->sendMessage("island2", "A", "second", *lIsland.mContext);
+	} else if(gRank == 1) {
+		std::string lBody;
+		const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
+		CHECK(lIsland.mComms->waitForMessage("island1", "A", lBody, *lIsland.mContext));
+		CHECK(lBody == "first");
+		CHECK(lIsland.mComms->waitForMessage("island1", "A", lBody, *lIsland.mContext));
+		CHECK(lBody == "second");
+		CHECK(!lIsland.mComms->waitForMessage("island1", "A", lBody, *lIsland.mContext));
+		CHECK(!lIsland.mComms->waitForMessage("island1", "B", lBody, *lIsland.mContext));
+		const double lElapsed =
+		    std::chrono::duration<double>(std::chrono::steady_clock::now()-lStart).count();
+		CHECK(lElapsed < 10.0);
+	}
+	lIsland.mComms->close();
 }
 
 // Addresses: read, written, checked.
@@ -291,6 +359,14 @@ void testAddresses()
 	lMissing.mComms->addAddress("other", (gRank+1) % 3);
 	checkThrows([&]() { lMissing.mComms->init(*lMissing.mSystem); },
 	            "no island address has rank "+std::to_string(gRank), __LINE__);
+
+	// The MPI transport needs a positive timeout even in asynchronous
+	// migration (close() waits that long for the goodbyes).
+	TestIsland lZero(0.0);
+	lZero.addIslands();
+	lZero.set<bool>("ec.transport.sync", false);
+	checkThrows([&]() { lZero.mComms->init(*lZero.mSystem); },
+	            "ec.transport.timeout is 0, but the MPI transport waits", __LINE__);
 }
 
 }  // namespace
@@ -327,6 +403,10 @@ int main(int argc, char** argv)
 		testTimeout();
 		MPI_Barrier(MPI_COMM_WORLD);
 		testEarlyClose();
+		MPI_Barrier(MPI_COMM_WORLD);
+		testLongClose();
+		MPI_Barrier(MPI_COMM_WORLD);
+		testWaitAfterGoodbye();
 	} catch(Beagle::Exception& inException) {
 		++gFailures;
 		std::cerr << "rank " << gRank << ": unexpected exception:" << std::endl;
