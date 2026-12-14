@@ -27,6 +27,11 @@
 #   To re-record it, run this script with an OMP NONE build of the example and an
 #   empty REFERENCE file; the failure leaves the digest in <PREFIX>.digest.
 
+# Without this, cmake -P applies the policies of CMake 2.x: under the old CMP0012,
+# while(TRUE) reads TRUE as an undefined variable and strip_stats keeps the
+# statistics (seen with CMake 3.28 on Linux; CMake 4 has no such default).
+cmake_minimum_required(VERSION 3.16...3.31)
+
 foreach(_var MODE PROGRAM PREFIX)
   if(NOT DEFINED ${_var} OR "${${_var}}" STREQUAL "")
     message(FATAL_ERROR "${_var} not set")
