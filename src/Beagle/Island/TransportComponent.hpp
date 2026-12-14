@@ -55,6 +55,12 @@ namespace Island
  *  Written in milestones as
  *  \c <Island-TransportComponent><Deme index="0" size="2"><Index>3</Index><Index>7</Index></Deme></Island-TransportComponent>
  *  (only the demes with indices).
+ *
+ *  Limit: the indices are removed only when TransportReceiveOp uses them as
+ *  slots. If an island sends more individuals than it replaces (an
+ *  asynchronous island that receives little, or a TransportSendOp with no
+ *  TransportReceiveOp), the FIFO grows by the number sent at each migration
+ *  and its oldest entries no longer match the emigrants.
  */
 class TransportComponent : public Component
 {

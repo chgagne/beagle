@@ -12,9 +12,12 @@ the last tree is in git history (the commit before "Delete PACC"). What replaced
 - Phase 6: `Math/` (Matrix, Vector) on Eigen 5, and `Util/{Assert,StringFunc,Tokenizer}`, which only Math used
   (Matrix parsing now lives in `Beagle/Core/Matrix.cpp`).
 
-Not ported, and still referencing PACC in their sources: the unbuilt modules `src/Beagle/{HPC,Master,Island}`
-with their umbrella headers, `src/DAGS`, and the examples knapsack-hpc and tsp-hpc. Island returns in
-Phase 8; HPC, Master and DAGS are deferred past 4.0.
+- Phase 8: Island core, in-process transport and MPI transport (`Beagle::Island`, `Beagle::IslandMPI`).
+
+Not ported, and still referencing PACC in their sources: the unbuilt modules `src/Beagle/{HPC,Master}`
+with their umbrella headers, the Island TCP/IP transport files (`CommunicationsTCPIP*`, `PackageTCPIP`),
+`src/DAGS`, and the examples knapsack-hpc and tsp-hpc. HPC, Master, DAGS and the TCP/IP transport are
+deferred past 4.0.
 Coev was ported in Phase 7 (std threads, no PACC). Comments in built code and tests that cite PACC
 (for example "as PACC did") are provenance notes about behaviour kept for compatibility.
 

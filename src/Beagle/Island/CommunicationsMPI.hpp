@@ -75,7 +75,8 @@ namespace Island
  *  of the recipient name (most significant byte first), the recipient name,
  *  then the body. Messages from different senders therefore never mix. The
  *  program must not receive messages with that tag on MPI_COMM_WORLD
- *  itself. Sends are non-blocking (MPI_Isend), so that islands that send to
+ *  itself (a private communicator, which needs a collective call at start,
+ *  is later work). Sends are non-blocking (MPI_Isend), so that islands that send to
  *  each other before receiving do not deadlock; their buffers are kept until
  *  the sends complete. getMessageQueue() and waitForMessage() receive every
  *  message that has arrived (MPI_Iprobe, MPI_Recv) and keep, in arrival
@@ -97,7 +98,10 @@ namespace Island
  *  waits for every island of its list: the address lists must be symmetric
  *  (each island lists the islands that list it), and one island per
  *  process is expected (the dropped messages are for this process's
- *  island). The program calls MPI_Finalize after close() or after
+ *  island). With MPI, ec.transport.timeout must be positive: close() waits
+ *  for the goodbyes for at most that long, so a timeout of 0 makes it give
+ *  up at once, free its active send requests and leave the neighbours'
+ *  messages unreceived. The program calls MPI_Finalize after close() or after
  *  destroying the System.
  *
  *  A copy (copy constructor, assignment) takes the configuration only (the

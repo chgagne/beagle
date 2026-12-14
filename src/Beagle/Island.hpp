@@ -48,6 +48,39 @@
  *  threads of one program); a transport with an external dependency has its
  *  own header and library: the MPI transport (Island::CommunicationsMPI,
  *  CMake option BEAGLE_MPI) is in Beagle/IslandMPI.hpp and Beagle::IslandMPI.
+ *
+ *  A minimal in-process setup, three islands in three threads (each island
+ *  has its own configuration file, which lists the Island operators and the
+ *  SendTo and ReceiveFrom addresses; see src/Beagle-Examples/island_maxfct):
+ *
+ *  \code
+ *  Island::LocalNetwork::Handle lNetwork = new Island::LocalNetwork;
+ *  std::vector<IslandRun> lIslands(3);   // IslandRun: name, arguments, System, failed flag
+ *  for(unsigned int i=0; i<lIslands.size(); ++i) {
+ *    lIslands[i].mName = "island" + std::to_string(i+1);
+ *    lIslands[i].mSystem = new System;
+ *    lIslands[i].mSystem->addPackage(new BitStr::Package(8));
+ *    lIslands[i].mSystem->addPackage(new Island::Package);
+ *    lIslands[i].mSystem->setEvaluationOp("MyEvalOp", new MyEvalOp::Alloc);
+ *    lIslands[i].mSystem->addComponent(new Island::CommunicationsLocal(lNetwork, lIslands[i].mName));
+ *  }
+ *  // every island is attached before the first thread starts
+ *  std::vector<std::thread> lThreads;
+ *  for(auto& lIsland : lIslands) lThreads.push_back(std::thread(evolveIsland, lNetwork, std::ref(lIsland)));
+ *  for(auto& lThread : lThreads) lThread.join();   // the Systems stay alive until here
+ *  \endcode
+ *
+ *  evolveIsland() initializes an Evolver with the island's System and
+ *  arguments, runs evolve(), and, in a catch block for every exception,
+ *  calls lNetwork->abort() so that the other islands stop with an exception
+ *  instead of waiting for the failed one.
+ *
+ *  Limits that apply to every transport: migration is synchronous by default
+ *  (\c ec.transport.sync), so every island waits for its ReceiveFrom
+ *  neighbours at each migration, and \c ec.transport.timeout (seconds, default
+ *  60) bounds the wait; TermSendOp, like every operator, runs once per deme;
+ *  the TransportComponent keeps the slots of the individuals sent, which
+ *  accumulate if an island sends more than it replaces.
  */
 
 #ifndef Beagle_Island_hpp

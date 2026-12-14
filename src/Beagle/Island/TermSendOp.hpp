@@ -60,6 +60,11 @@ namespace Island
  *  "Island-TransportReceiveOp": the message then takes the place of the next
  *  migration message, so that the receiving island stops waiting for this one
  *  (see TransportReceiveOp). A SendTo entry with an explicit recipient keeps it.
+ *
+ *  Like every operator it runs once per deme: with several demes, the
+ *  "Terminate" message is sent once per deme, and a synchronous receiver
+ *  takes one message per deme from each island, so a "Terminate" takes the
+ *  place of the first of them only.
  */
 class TermSendOp : public SendOp
 {
