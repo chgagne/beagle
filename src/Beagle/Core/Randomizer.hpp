@@ -297,22 +297,23 @@ protected:
  *  Thread \c inThread > 0 gets the SplitMix64 output for the state
  *  \c inMaster + \c inThread times the golden gamma 0x9E3779B97F4A7C15, cut to its low
  *  32 bits (the Randomizer uses 32 bits of a seed). A zero result, which would mean
- *  "draw a seed" to the Randomizer, is skipped: the gamma is added again and the state
- *  finalised anew until the low 32 bits are not all zero.
+ *  "draw a seed" to the Randomizer, is skipped: the index \c inThread is replaced by
+ *  \c inThread + (attempt << 32), attempt = 1, 2, ..., until the low 32 bits are not
+ *  all zero. These indices are never a thread number, so the retry cannot give the
+ *  seed of another thread.
  */
 inline unsigned long deriveThreadSeed(unsigned long inMaster, unsigned int inThread)
 {
 	if(inThread == 0) return inMaster;
 	const std::uint64_t lGamma = 0x9E3779B97F4A7C15ULL;
-	std::uint64_t lState = std::uint64_t(inMaster) + std::uint64_t(inThread) * lGamma;
-	for(;;) {
-		std::uint64_t lZ = lState;
+	for(std::uint64_t lAttempt = 0; ; ++lAttempt) {
+		const std::uint64_t lIndex = std::uint64_t(inThread) + (lAttempt << 32);
+		std::uint64_t lZ = std::uint64_t(inMaster) + lIndex * lGamma;
 		lZ = (lZ ^ (lZ >> 30)) * 0xBF58476D1CE4E5B9ULL;
 		lZ = (lZ ^ (lZ >> 27)) * 0x94D049BB133111EBULL;
 		lZ ^= (lZ >> 31);
 		const std::uint32_t lSeed = static_cast<std::uint32_t>(lZ);
 		if(lSeed != 0) return lSeed;
-		lState += lGamma;
 	}
 }
 

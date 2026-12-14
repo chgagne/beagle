@@ -38,11 +38,12 @@ TEST_CASE("deriveThreadSeed: recorded seeds for threads 1 to 3")
 TEST_CASE("deriveThreadSeed: a zero low word is skipped")
 {
 	// For this master, SplitMix64 of thread 1 is 0x1234567800000000: its low
-	// 32 bits are 0, so the gamma is added once more, which gives the value
-	// of thread 2.
+	// 32 bits are 0, so the index 1 + (1 << 32) is used instead. The retry
+	// must not give the seed of thread 2.
 	const unsigned long lMaster = 6650906688163428475UL;
-	CHECK(Beagle::deriveThreadSeed(lMaster, 1) == 2076357242UL);
+	CHECK(Beagle::deriveThreadSeed(lMaster, 1) == 2204948730UL);
 	CHECK(Beagle::deriveThreadSeed(lMaster, 2) == 2076357242UL);
+	CHECK(Beagle::deriveThreadSeed(lMaster, 1) != Beagle::deriveThreadSeed(lMaster, 2));
 }
 
 TEST_CASE("deriveThreadSeed: derived seeds fit in 32 bits and are not zero")
