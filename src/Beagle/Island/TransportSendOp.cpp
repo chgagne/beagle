@@ -134,6 +134,11 @@ void Island::TransportSendOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	SendOp::init(ioSystem);
+	// For TermSendOp's check (synchronous migration).
+	Communications::Handle lComms = Communications::find(ioSystem, mCommsName, getName());
+	for(AddressesType::const_iterator lItr=mAddresses.begin(); lItr!=mAddresses.end(); ++lItr) {
+		lComms->addTransportSendTo(lItr->first);
+	}
 	if(mSelectionOp != NULL) {
 		mSelectionOp->registerParams(ioSystem);
 		mSelectionOp->init(ioSystem);
@@ -236,14 +241,20 @@ void Island::TransportSendOp::readWithSystem(Beagle::XML::ConstIterator inIter, 
 
 
 /*!
- *  \brief Send the individuals, as one serialized bag, to all SendTo addresses.
+ *  \brief Send the individuals, as one serialized bag, to all SendTo addresses
+ *    (stamped with the generation and deme in synchronous mode).
  *  \param inIndividuals Individuals to send.
  *  \param ioContext Evolutionary context of the operation.
  */
 void Island::TransportSendOp::send(const Individual::Bag& inIndividuals, Context &ioContext)
 {
 	Beagle_StackTraceBeginM();
-	sendToAll(inIndividuals.serialize(), ioContext);
+	if(mSync->getWrappedValue()) {
+		sendToAll(Communications::stampMessage(ioContext.getGeneration(), ioContext.getDemeIndex(),
+		                                       inIndividuals.serialize()), ioContext);
+	} else {
+		sendToAll(inIndividuals.serialize(), ioContext);
+	}
 	Beagle_StackTraceEndM();
 }
 

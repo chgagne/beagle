@@ -78,9 +78,12 @@
  *  Limits that apply to every transport: migration is synchronous by default
  *  (\c ec.transport.sync), so every island waits for its ReceiveFrom
  *  neighbours at each migration, and \c ec.transport.timeout (seconds, default
- *  60) bounds the wait; TermSendOp, like every operator, runs once per deme;
- *  the TransportComponent keeps the slots of the individuals sent, which
- *  accumulate if an island sends more than it replaces.
+ *  60, with nothing arriving; it must exceed the largest lag between
+ *  neighbouring islands) bounds the wait; synchronous islands need the same
+ *  number of demes and migration interval (messages carry the sender's
+ *  generation and deme, checked on receipt); the TransportComponent keeps
+ *  the slots of the individuals sent, which accumulate if an island sends
+ *  more than it replaces.
  */
 
 #ifndef Beagle_Island_hpp

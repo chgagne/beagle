@@ -158,9 +158,13 @@ double fitnessOf(const Beagle::Individual& inIndividual)
 }
 
 // Fitness values of a serialized Individual::Bag (as sent by TransportSendOp).
-std::vector<double> bagFitnesses(TestIsland& ioIsland, const std::string& inBody)
+// A synchronous message (the default mode) starts with its generation/deme stamp.
+std::vector<double> bagFitnesses(TestIsland& ioIsland, const std::string& inMessage)
 {
-	std::istringstream lStream(inBody);
+	unsigned int lGeneration = 0, lDeme = 0;
+	std::string lBody = inMessage;
+	Communications::unstampMessage(inMessage, lGeneration, lDeme, lBody);
+	std::istringstream lStream(lBody);
 	Beagle::XML::Document lDocument(lStream);
 	Beagle::Individual::Bag lBag;
 	lBag.readWithContext(lDocument.getFirstDataTag(), *ioIsland.mContext);
@@ -178,6 +182,17 @@ std::string makeBag(const std::vector<double>& inFitnesses)
 	Beagle::Individual::Bag lBag;
 	for(double lValue : inFitnesses) lBag.push_back(makeIndividual(lValue));
 	return lBag.serialize();
+}
+
+// The same, stamped as in synchronous migration (generation, deme 0).
+std::string syncBag(const std::vector<double>& inFitnesses, unsigned int inGeneration=1)
+{
+	return Communications::stampMessage(inGeneration, 0, makeBag(inFitnesses));
+}
+
+bool contains(const std::string& inText, const std::string& inPart)
+{
+	return inText.find(inPart) != std::string::npos;
 }
 
 void post(TestNetwork& ioNetwork, const std::string& inFrom, const std::string& inTo,
@@ -264,6 +279,8 @@ TEST_CASE("TransportSendOp sends ceil(send * deme size) emigrants to every SendT
 	CHECK(lNet.mInbox["b"][0].mRecipient == kTransportRecipient);
 	CHECK(lNet.mInbox["c"][0].mRecipient == "Other");
 	CHECK(lNet.mInbox["b"][0].mBody == lNet.mInbox["c"][0].mBody);
+	// Synchronous mode: stamped with the generation (2) and deme (0) of a.
+	CHECK(lNet.mInbox["b"][0].mBody.compare(0, 4, "2/0\n") == 0);
 
 	// ceil(0.25 * 10) = 3 selected; the emigrants stay in the deme.
 	std::vector<double> lSent = bagFitnesses(lA, lNet.mInbox["b"][0].mBody);
@@ -328,6 +345,17 @@ TEST_CASE("TransportSendOp in synchronous mode sends one message per SendTo isla
 		lSend->operate(*lA.mDeme, *lA.mContext);
 		CHECK(lNet.mInbox["b"].empty());
 	}
+	SUBCASE("asynchronous: no stamp") {
+		TestIsland lA = makeIsland(lNet, "a");
+		Beagle::Island::TransportSendOp::Handle lSend = new Beagle::Island::TransportSendOp;
+		lSend->addAddress("b");
+		lA.registerOps({lSend});
+		lA.set<bool>("ec.transport.sync", false);
+		lA.initOps({lSend});
+		lSend->operate(*lA.mDeme, *lA.mContext);
+		REQUIRE(lNet.mInbox["b"].size() == 1);
+		CHECK(lNet.mInbox["b"][0].mBody.compare(0, 1, "<") == 0);
+	}
 }
 
 TEST_CASE("TransportReceiveOp puts the best immigrants into the emigrants' slots, up to maxreplace, with invalid fitness")
@@ -341,7 +369,7 @@ TEST_CASE("TransportReceiveOp puts the best immigrants into the emigrants' slots
 	lB.set<double>("ec.transport.maxreplace", 0.2);
 	lB.initOps({lRecv});
 	lB.transport().insertIndices({5, 6, 7}, 0);
-	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0, 103.0, 101.0, 102.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0, 103.0, 101.0, 102.0}));
 
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 
@@ -370,7 +398,7 @@ TEST_CASE("TransportReceiveOp fills the slots missing from the TransportComponen
 	lB.set<bool>("ec.transport.replaceop", true);
 	lB.initOps({lRecv});
 	lB.transport().insertIndices({4}, 0);
-	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0, 101.0, 102.0, 103.0, 104.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0, 101.0, 102.0, 103.0, 104.0}));
 
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 
@@ -397,7 +425,7 @@ TEST_CASE("TransportReceiveOp replaces only as many individuals as it received")
 	lB.set<bool>("ec.transport.replaceop", true);
 	lB.initOps({lRecv});
 	lB.transport().insertIndices({9, 8, 7, 6, 5}, 0);
-	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0, 101.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0, 101.0}));
 
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 
@@ -423,7 +451,7 @@ TEST_CASE("TransportReceiveOp uses each slot once: repeated emigrant slots and t
 	lB.set<bool>("ec.transport.replaceop", true);
 	lB.initOps({lRecv});
 	lB.transport().insertIndices({4, 4}, 0);
-	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0, 101.0, 102.0, 103.0, 104.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0, 101.0, 102.0, 103.0, 104.0}));
 
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 
@@ -447,7 +475,7 @@ TEST_CASE("TransportReceiveOp without replacesent nor replaceop discards the imm
 	lB.set<bool>("ec.transport.replacesent", false);
 	lB.initOps({lRecv});
 	lB.transport().insertIndices({3}, 0);
-	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0}));
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 	CHECK(demeFitnesses(*lB.mDeme) ==
 	      std::vector<double>({0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0}));
@@ -494,10 +522,10 @@ TEST_CASE("TransportReceiveOp in synchronous mode takes one message from each Re
 	lB.initOps({lRecv});
 	// Arrival order a, x, c, a: the second message of a and the one of x
 	// (not a ReceiveFrom island) stay for later.
-	post(lNet, "a", "b", kTransportRecipient, makeBag({1.0}));
-	post(lNet, "x", "b", kTransportRecipient, makeBag({2.0}));
-	post(lNet, "c", "b", kTransportRecipient, makeBag({3.0}));
-	post(lNet, "a", "b", kTransportRecipient, makeBag({4.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({1.0}));
+	post(lNet, "x", "b", kTransportRecipient, syncBag({2.0}));
+	post(lNet, "c", "b", kTransportRecipient, syncBag({3.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({4.0}));
 
 	Beagle::Individual::Bag lBag;
 	lRecv->receive(lBag, *lB.mContext);
@@ -522,10 +550,10 @@ TEST_CASE("A synchronous receive takes a message already moved to the local queu
 	lRecv->addReceiveFrom("a");
 	lB.registerOps({lRecv});
 	lB.initOps({lRecv});
-	post(lNet, "a", "b", kTransportRecipient, makeBag({5.0}));
-	post(lNet, "a", "b", kTransportRecipient, makeBag({6.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({5.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({6.0}));
 	lB.mComms->getMessages(*lB.mContext);   // as CommunicationsOp would
-	post(lNet, "a", "b", kTransportRecipient, makeBag({7.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({7.0}));
 
 	for(double lExpected : {5.0, 6.0, 7.0}) {
 		Beagle::Individual::Bag lBag;
@@ -547,7 +575,7 @@ TEST_CASE("TransportReceiveOp with maxreplace 0 still takes the messages in sync
 	lB.set<double>("ec.transport.maxreplace", 0.0);
 	lB.initOps({lRecv});
 	lB.transport().insertIndices({0}, 0);
-	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0}));
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 	CHECK(lNet.mInbox["b"].empty());
 	CHECK(fitnessOf(*(*lB.mDeme)[0]) == 0.0);
@@ -598,7 +626,8 @@ TEST_CASE("TermSendOp sends Terminate on termination; in synchronous mode always
 		lTermSend->operate(*lA.mDeme, *lA.mContext);
 		REQUIRE(lNet.mInbox["b"].size() == (lCase.mSent ? 1u : 0u));
 		if(lCase.mSent) {
-			CHECK(lNet.mInbox["b"][0].mBody == "Terminate");
+			// Synchronous: stamped with the generation (1) and deme (0) of a.
+			CHECK(lNet.mInbox["b"][0].mBody == (lCase.mSync ? std::string("1/0\nTerminate") : std::string("Terminate")));
 			CHECK(lNet.mInbox["b"][0].mSender == "a");
 			CHECK(lNet.mInbox["b"][0].mRecipient == lCase.mRecipient);
 		}
@@ -625,8 +654,8 @@ TEST_CASE("In synchronous mode an island that stopped ends the receiver's evolut
 	lB.initOps({lRecv, lTermRecv});
 
 	// Generation 1: both send individuals.
-	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0}));
-	post(lNet, "c", "b", kTransportRecipient, makeBag({101.0}));
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0}));
+	post(lNet, "c", "b", kTransportRecipient, syncBag({101.0}));
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 	CHECK_FALSE(lTermRecv->terminate(*lB.mDeme, *lB.mContext));
 
@@ -637,7 +666,7 @@ TEST_CASE("In synchronous mode an island that stopped ends the receiver's evolut
 
 	// Generation 2: Terminate takes the place of a's migration message.
 	lB.mContext->setGeneration(2);
-	post(lNet, "c", "b", kTransportRecipient, makeBag({102.0}));
+	post(lNet, "c", "b", kTransportRecipient, syncBag({102.0}, 2));
 	lRecv->operate(*lB.mDeme, *lB.mContext);
 	CHECK(lB.mComms->isStopped("a"));
 	CHECK_FALSE(lB.mComms->isStopped("c"));
@@ -646,7 +675,7 @@ TEST_CASE("In synchronous mode an island that stopped ends the receiver's evolut
 	// a is not waited for again (there is no message from it).
 	lB.mComms->mWaits.clear();
 	lB.mContext->setGeneration(3);
-	post(lNet, "c", "b", kTransportRecipient, makeBag({103.0}));
+	post(lNet, "c", "b", kTransportRecipient, syncBag({103.0}, 3));
 	CHECK_NOTHROW(lRecv->operate(*lB.mDeme, *lB.mContext));
 	CHECK(lB.mComms->mWaits == std::vector<std::string>({"c"}));
 }
@@ -850,5 +879,176 @@ TEST_CASE("Island operators without a Communications component fail at init with
 	} catch(Beagle::RunTimeException& inException) {
 		CHECK(inException.getMessage().find("found no Communications component named 'Island-Communications'")
 		      != std::string::npos);
+	}
+}
+
+TEST_CASE("Synchronous message stamps: stampMessage and unstampMessage")
+{
+	unsigned int lGeneration = 99, lDeme = 99;
+	std::string lBody = "unchanged";
+	CHECK(Communications::stampMessage(12, 3, "<Bag/>") == "12/3\n<Bag/>");
+	REQUIRE(Communications::unstampMessage("12/3\n<Bag/>", lGeneration, lDeme, lBody));
+	CHECK(lGeneration == 12);
+	CHECK(lDeme == 3);
+	CHECK(lBody == "<Bag/>");
+	REQUIRE(Communications::unstampMessage("0/0\n", lGeneration, lDeme, lBody));
+	CHECK(lBody.empty());
+	// Not a stamp: the outputs are left alone.
+	for(const char* lBad : {"Terminate", "<Bag/>\n", "/3\nx", "3/\nx", "3\nx", "a/3\nx", "1/2/3\nx",
+	                        "99999999999/0\nx", "<A b=\"1/2\"/>\n"}) {
+		CAPTURE(lBad);
+		lGeneration = 7;
+		lBody = "unchanged";
+		CHECK_FALSE(Communications::unstampMessage(lBad, lGeneration, lDeme, lBody));
+		CHECK(lGeneration == 7);
+		CHECK(lBody == "unchanged");
+	}
+}
+
+TEST_CASE("A synchronous receive throws on a message from another generation or deme, naming both islands and stamps")
+{
+	TestNetwork lNet;
+	TestIsland lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
+	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
+	lRecv->addReceiveFrom("a");
+	lB.registerOps({lRecv});
+	lB.initOps({lRecv});
+	// b is at generation 1, deme 0 (makeIsland).
+	struct Case { std::string mMessage; const char* mError; };
+	const Case lCases[] = {
+		{Communications::stampMessage(2, 0, makeBag({1.0})),
+		 "island 'b' at generation 1, deme 0 received from island 'a' the message of generation 2, deme 0"},
+		{Communications::stampMessage(1, 1, makeBag({1.0})),
+		 "island 'b' at generation 1, deme 0 received from island 'a' the message of generation 1, deme 1"},
+		{makeBag({1.0}), "island 'b' (generation 1, deme 0) received from island 'a' a message without a generation/deme stamp"},
+		{Communications::stampMessage(1, 0, "Terminate"),
+		 "a Terminate sent at generation 1, deme 0, which takes the place of the message for generation 2, deme 0"},
+		// Last (a is then stopped): a stopped at generation 0, and its
+		// Terminate takes the place of its generation-1 message.
+		{Communications::stampMessage(0, 0, "Terminate"), ""},
+	};
+	for(const Case& lCase : lCases) {
+		CAPTURE(lCase.mError);
+		lNet.mInbox["b"].clear();
+		post(lNet, "a", "b", kTransportRecipient, lCase.mMessage);
+		Beagle::Individual::Bag lBag;
+		if(std::string(lCase.mError).empty()) {
+			CHECK_NOTHROW(lRecv->receive(lBag, *lB.mContext));
+			CHECK(lB.mComms->isStopped("a"));
+		} else {
+			try {
+				lRecv->receive(lBag, *lB.mContext);
+				FAIL("receive did not throw");
+			} catch(Beagle::RunTimeException& inException) {
+				CHECK(contains(inException.getMessage(), lCase.mError));
+			}
+		}
+	}
+}
+
+TEST_CASE("A synchronous Terminate takes the place of the next message after the sender's deme and generation")
+{
+	// Two demes, interval 2: the messages are (2,0) (2,1) (4,0) (4,1) ...
+	// An island that stops after deme d of generation g sends no more.
+	struct Case { unsigned int mSentGen, mSentDeme, mGen, mDeme; bool mOk; };
+	const Case lCases[] = {
+		{2, 0, 2, 1, true},    // stopped after deme 0 of a migration generation
+		{2, 1, 4, 0, true},    // after the last deme
+		{3, 0, 4, 0, true},    // at a generation without migration
+		{3, 1, 4, 0, true},
+		{0, 1, 2, 0, true},    // in the bootstrap
+		{2, 0, 4, 0, false},   // deme 1 of generation 2 was skipped
+		{2, 1, 2, 1, false},
+		{1, 0, 4, 0, false},
+	};
+	for(const Case& lCase : lCases) {
+		CAPTURE(lCase.mSentGen);
+		CAPTURE(lCase.mSentDeme);
+		CAPTURE(lCase.mGen);
+		CAPTURE(lCase.mDeme);
+		TestNetwork lNet;
+		TestIsland lB = makeIsland(lNet, "b");
+		makeIsland(lNet, "a");
+		lB.mContext->setVivariumHandle(new Beagle::Vivarium(2, new Beagle::Deme));
+		Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
+		lRecv->addReceiveFrom("a");
+		lB.registerOps({lRecv});
+		lB.set<unsigned int>("ec.transport.recvinterval", 2);
+		lB.initOps({lRecv});
+		lB.mContext->setGeneration(lCase.mGen);
+		lB.mContext->setDemeIndex(lCase.mDeme);
+		post(lNet, "a", "b", kTransportRecipient,
+		     Communications::stampMessage(lCase.mSentGen, lCase.mSentDeme, "Terminate"));
+		Beagle::Individual::Bag lBag;
+		if(lCase.mOk) {
+			CHECK_NOTHROW(lRecv->receive(lBag, *lB.mContext));
+			CHECK(lB.mComms->isStopped("a"));
+		} else {
+			CHECK_THROWS_AS(lRecv->receive(lBag, *lB.mContext), Beagle::RunTimeException);
+		}
+	}
+}
+
+TEST_CASE("In synchronous mode TermSendOp must send to every island a TransportSendOp sends to")
+{
+	struct Case { bool mSync; std::vector<std::string> mTermTo; const char* mError; };
+	const Case lCases[] = {
+		{true,  {"b", "c"}, ""},
+		{true,  {"c", "b", "d"}, ""},
+		{true,  {"b"}, "'Island-TermSendOp' of island 'a' does not send to island 'c', which a TransportSendOp"},
+		{false, {"b"}, ""},
+	};
+	for(const Case& lCase : lCases) {
+		CAPTURE(lCase.mError);
+		TestNetwork lNet;
+		TestIsland lA = makeIsland(lNet, "a");
+		makeIsland(lNet, "b");
+		makeIsland(lNet, "c");
+		makeIsland(lNet, "d");
+		Beagle::Island::TransportSendOp::Handle lSend = new Beagle::Island::TransportSendOp;
+		lSend->addAddress("b");
+		lSend->addAddress("c");
+		Beagle::Island::TermSendOp::Handle lTermSend = new Beagle::Island::TermSendOp;
+		for(const std::string& lTo : lCase.mTermTo) lTermSend->addAddress(lTo);
+		lA.registerOps({lSend, lTermSend});
+		lA.set<bool>("ec.transport.sync", lCase.mSync);
+		if(std::string(lCase.mError).empty()) {
+			CHECK_NOTHROW(lA.initOps({lSend, lTermSend}));
+		} else {
+			try {
+				lA.initOps({lSend, lTermSend});
+				FAIL("init did not throw");
+			} catch(Beagle::RunTimeException& inException) {
+				CHECK(contains(inException.getMessage(), lCase.mError));
+			}
+		}
+	}
+}
+
+TEST_CASE("ec.transport.timeout must be greater than 0 in synchronous migration")
+{
+	struct Case { bool mSync; double mTimeout; bool mOk; };
+	const Case lCases[] = {
+		{true, 0.0, false}, {true, -1.0, false}, {true, 0.5, true}, {false, 0.0, true},
+	};
+	for(const Case& lCase : lCases) {
+		CAPTURE(lCase.mSync);
+		CAPTURE(lCase.mTimeout);
+		TestNetwork lNet;
+		TestIsland lA = makeIsland(lNet, "a");
+		lA.set<bool>("ec.transport.sync", lCase.mSync);
+		lA.set<double>("ec.transport.timeout", lCase.mTimeout);
+		if(lCase.mOk) {
+			CHECK_NOTHROW(lA.mSystem->initComponents());
+		} else {
+			try {
+				lA.mSystem->initComponents();
+				FAIL("init did not throw");
+			} catch(Beagle::RunTimeException& inException) {
+				CHECK(contains(inException.getMessage(), "island 'a': ec.transport.timeout is"));
+				CHECK(contains(inException.getMessage(), "greater than 0"));
+			}
+		}
 	}
 }

@@ -61,10 +61,16 @@ namespace Island
  *  migration message, so that the receiving island stops waiting for this one
  *  (see TransportReceiveOp). A SendTo entry with an explicit recipient keeps it.
  *
- *  Like every operator it runs once per deme: with several demes, the
- *  "Terminate" message is sent once per deme, and a synchronous receiver
- *  takes one message per deme from each island, so a "Terminate" takes the
- *  place of the first of them only.
+ *  The evolver stops after the deme where termination was requested, so
+ *  "Terminate" is sent once. In synchronous mode it carries the stamp of
+ *  that generation and deme (Communications::stampMessage()), and the
+ *  receiver accepts it in place of the next migration message after that
+ *  generation and deme only.
+ *
+ *  In synchronous mode, init() throws if a TransportSendOp of the island,
+ *  initialized before this operator (it comes earlier in the main loop),
+ *  sends to an island that this operator does not send to: that island
+ *  would wait for this one after it stops.
  */
 class TermSendOp : public SendOp
 {
@@ -87,6 +93,7 @@ public:
 	{ }
 
 	virtual std::string getDefaultRecipient() const;
+	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
 	virtual void operate(Deme& ioDeme, Context& ioContext);
 

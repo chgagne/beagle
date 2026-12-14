@@ -95,36 +95,50 @@ void Island::LocalNetwork::attach(const std::string& inIsland)
  *  \param inIsland Name of the island.
  *  \param inSync Whether the island migrates synchronously (ec.transport.sync).
  *  \param inInterval Migration interval of the island, in generations.
+ *  \param inDemes Number of demes of the island (0 if unknown: not checked).
  *  \throw Beagle::RunTimeException If an island already recorded uses the other
- *    mode, or if both are synchronous with different intervals.
+ *    mode, or if both are synchronous with different intervals or numbers of demes.
  *
  *  In synchronous migration an island waits for one message per neighbour at
- *  each receive step, so every island must send and receive at the same
- *  generations; asynchronous islands can use different intervals.
+ *  each receive step and deme, so every island must send and receive at the
+ *  same generations, with as many demes; asynchronous islands can differ.
  */
-void Island::LocalNetwork::checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval)
+void Island::LocalNetwork::checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval,
+        unsigned int inDemes)
 {
 	Beagle_StackTraceBeginM();
 	std::lock_guard<std::mutex> lLock(mMutex);
 	for(std::map<std::string, Migration>::const_iterator lItr = mMigrations.begin();
 	        lItr != mMigrations.end(); ++lItr) {
 		if(lItr->first == inIsland) continue;
-		if(lItr->second.first != inSync) {
+		if(lItr->second.mSync != inSync) {
 			throw Beagle_RunTimeExceptionM(std::string("island '")+inIsland+"' uses "+
 			                               (inSync ? "synchronous" : "asynchronous")+" migration but island '"+
 			                               lItr->first+"' uses "+(inSync ? "asynchronous" : "synchronous")+
 			                               " migration: set the same ec.transport.sync on every island!");
 		}
-		if(inSync && (lItr->second.second != inInterval)) {
+		if(inSync && (lItr->second.mInterval != inInterval)) {
 			std::ostringstream lOSS;
 			lOSS << "synchronous migration (ec.transport.sync) requires the same migration interval on ";
 			lOSS << "every island, but island '" << inIsland << "' migrates every " << inInterval;
-			lOSS << " generations and island '" << lItr->first << "' every " << lItr->second.second;
+			lOSS << " generations and island '" << lItr->first << "' every " << lItr->second.mInterval;
 			lOSS << " (ec.transport.sendinterval and ec.transport.recvinterval)!";
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}
+		if(inSync && (inDemes != 0) && (lItr->second.mDemes != 0) && (lItr->second.mDemes != inDemes)) {
+			std::ostringstream lOSS;
+			lOSS << "synchronous migration (ec.transport.sync) requires the same number of demes on ";
+			lOSS << "every island (deme i of an island migrates to deme i of the next), but island '";
+			lOSS << inIsland << "' has " << inDemes << " deme(s) and island '" << lItr->first << "' has ";
+			lOSS << lItr->second.mDemes << " (ec.pop.size)!";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
 	}
-	mMigrations[inIsland] = Migration(inSync, inInterval);
+	Migration lMigration;
+	lMigration.mSync = inSync;
+	lMigration.mInterval = inInterval;
+	lMigration.mDemes = inDemes;
+	mMigrations[inIsland] = lMigration;
 	Beagle_StackTraceEndM();
 }
 

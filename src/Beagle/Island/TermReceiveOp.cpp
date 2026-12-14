@@ -96,7 +96,11 @@ bool Island::TermReceiveOp::terminate(const Deme&, Context& ioContext)
 	Communications::Message lMessage;
 	while ((!lSync || lComms->isMessageQueueValid()) &&
 	        lComms->getNextMessage(getName(), lMessage, ioContext)) {
-		if (lSync && (lMessage.mBody=="Terminate")) {
+		// A synchronous Terminate carries a generation/deme stamp.
+		unsigned int lGeneration = 0, lDeme = 0;
+		std::string lBody = lMessage.mBody;
+		if (lSync) Communications::unstampMessage(lMessage.mBody, lGeneration, lDeme, lBody);
+		if (lSync && (lBody=="Terminate")) {
 			Beagle_LogBasicM(
 			    ioContext.getSystem().getLogger(),
 			    std::string("WARNING: '")+getName()+"' ignores the Terminate message from island '"+

@@ -78,9 +78,10 @@ namespace Island
  *    call to post(), drain() or waitFor(), throws a Beagle::RunTimeException.
  *    A program whose island thread fails calls it so that the other islands
  *    stop instead of waiting for that island until the timeout.
- *  - checkMigration() records the migration mode (ec.transport.sync) and
- *    interval of an island and throws if they differ from those of an island
- *    already recorded (CommunicationsLocal::init calls it).
+ *  - checkMigration() records the migration mode (ec.transport.sync),
+ *    interval and number of demes of an island and throws if they differ
+ *    from those of an island already recorded (CommunicationsLocal::init
+ *    calls it).
  *
  *  All the islands must be attached before any of them is initialized
  *  (the operators check their SendTo and ReceiveFrom islands at init), so a
@@ -103,7 +104,8 @@ public:
 
 	void abort();
 	void attach(const std::string& inIsland);
-	void checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval);
+	void checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval,
+	                    unsigned int inDemes=0);
 	void detach(const std::string& inIsland);
 	void drain(const std::string& inIsland, Communications::MessageQueue& ioQueue);
 	bool isAborted() const;
@@ -130,8 +132,13 @@ protected:
 		Mailbox() : mAttached(true) { }
 	};
 	typedef std::map< std::string, std::unique_ptr<Mailbox> > MailboxMap;
-	//! Migration mode of an island: synchronous flag and interval.
-	typedef std::pair<bool, unsigned int> Migration;
+	//! Migration mode of an island.
+	struct Migration
+	{
+		bool         mSync;      //!< Synchronous migration.
+		unsigned int mInterval;  //!< Migration interval, in generations.
+		unsigned int mDemes;     //!< Number of demes (0: unknown).
+	};
 
 	Mailbox& getAttachedMailbox(const std::string& inIsland, const char* inAction);
 	void     notifyAll();

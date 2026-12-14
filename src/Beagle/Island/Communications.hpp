@@ -91,10 +91,20 @@ namespace Island
  *  it records the sender with setStopped(); TermReceiveOp then ends the
  *  evolution, and a synchronous receive no longer waits for that island.
  *
+ *  In synchronous migration, TransportSendOp and TermSendOp put a stamp
+ *  before each body: the sender's generation and deme index on one line,
+ *  "<generation>/<deme>\n" (stampMessage()). TransportReceiveOp removes it
+ *  (unstampMessage()) and throws if it does not match its own generation and
+ *  deme, so islands that are out of step (different numbers of demes or
+ *  migration intervals) stop with an error instead of exchanging the wrong
+ *  messages. Asynchronous messages carry no stamp.
+ *
  *  Parameters (registered by this component and the operators that use
  *  them): \c ec.transport.sync (Bool, default 1, synchronous migration) and
  *  \c ec.transport.timeout (Double, seconds, default 60, the longest wait of
- *  waitForMessage()).
+ *  waitForMessage() with nothing arriving; it must exceed the largest lag
+ *  between neighbouring islands, and init() throws in synchronous migration
+ *  if it is not greater than 0).
  *
  *  \sa CommunicationsOp
  */
@@ -210,12 +220,28 @@ public:
 	bool   isSync() const;
 	double getTimeout() const;
 
+	static std::string stampMessage(unsigned int inGeneration,
+	                                unsigned int inDeme,
+	                                const std::string& inBody);
+	static bool unstampMessage(const std::string& inMessage,
+	                           unsigned int& outGeneration,
+	                           unsigned int& outDeme,
+	                           std::string& outBody);
+
+	void addTransportSendTo(const std::string& inAddress);
+	//! Return the islands that a TransportSendOp of this island sends to (recorded at its init).
+	inline const std::set<std::string>& getTransportSendTo() const
+	{
+		return mTransportSendTo;
+	}
+
 	static Handle find(Beagle::System& ioSystem,
 	                   const std::string& inName,
 	                   const std::string& inUser);
 	static Beagle::Bool::Handle   registerSyncParam(Beagle::System& ioSystem);
 	static Beagle::Double::Handle registerTimeoutParam(Beagle::System& ioSystem);
 
+	virtual void init(Beagle::System& ioSystem);
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter,
 	                            Beagle::System& ioSystem);
@@ -224,6 +250,8 @@ protected:
 
 	//! Typedef for list of recipients whose messages should not be purged
 	typedef std::vector<std::string> DoNotPurgeListType;
+
+	void checkTimeout(const std::string& inWhy) const;
 
 	//! Set the address (island name) of this island.
 	inline void setAddress(const std::string& inAddress)
@@ -236,6 +264,7 @@ protected:
 	DoNotPurgeListType     mDoNotPurgeList;     //!< Recipients whose messages are not purged.
 	std::string            mAddress;            //!< Address of this island.
 	std::set<std::string>  mStopped;            //!< Islands known to have stopped.
+	std::set<std::string>  mTransportSendTo;    //!< Islands a TransportSendOp sends to.
 	Beagle::Bool::Handle   mSync;               //!< ec.transport.sync
 	Beagle::Double::Handle mTimeout;            //!< ec.transport.timeout
 

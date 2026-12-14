@@ -557,6 +557,54 @@ TEST_CASE("Synchronous migration with unequal intervals fails at init")
 	}
 }
 
+TEST_CASE("Synchronous migration with different numbers of demes fails at init")
+{
+	// Deme i of an island migrates to deme i of the next, so a synchronous
+	// island with two demes and one with one deme would pair the wrong
+	// messages. The number of demes is the size of ec.pop.size.
+	struct Case { bool mSync; unsigned int mDemesA; unsigned int mDemesB; const char* mError; };
+	const Case lCases[] = {
+		{true,  2, 1, "island 'b' has 1 deme(s) and island 'a' has 2 (ec.pop.size)"},
+		{true,  2, 2, ""},
+		{false, 2, 1, ""},
+	};
+	for(const Case& lCase : lCases) {
+		CAPTURE(lCase.mError);
+		LocalNetwork::Handle lNet = new LocalNetwork;
+		TestIsland lA = makeIsland(lNet, "a", "1000");
+		TestIsland lB = makeIsland(lNet, "b", "0100");
+		lA.mSend = new Beagle::Island::TransportSendOp;
+		lA.mSend->addAddress("b");
+		lA.mRecv = new Beagle::Island::TransportReceiveOp;
+		lA.mRecv->addReceiveFrom("b");
+		lB.mSend = new Beagle::Island::TransportSendOp;
+		lB.mSend->addAddress("a");
+		lB.mRecv = new Beagle::Island::TransportReceiveOp;
+		lB.mRecv->addReceiveFrom("a");
+		lA.registerOps();
+		lB.registerOps();
+		// ec.pop.size is registered by the Evolver; here by the test.
+		lA.mSystem->getRegister().insertEntry("ec.pop.size", new Beagle::UIntArray(lCase.mDemesA, 10),
+		                                      Beagle::Register::Description());
+		lB.mSystem->getRegister().insertEntry("ec.pop.size", new Beagle::UIntArray(lCase.mDemesB, 10),
+		                                      Beagle::Register::Description());
+		lA.set<bool>("ec.transport.sync", lCase.mSync);
+		lB.set<bool>("ec.transport.sync", lCase.mSync);
+		CHECK_NOTHROW(lA.init());
+		if(std::string(lCase.mError).empty()) {
+			CHECK_NOTHROW(lB.init());
+		} else {
+			try {
+				lB.init();
+				FAIL("init did not throw");
+			} catch(Beagle::RunTimeException& inException) {
+				CHECK(contains(inException.getMessage(), lCase.mError));
+				CHECK(contains(inException.getMessage(), "same number of demes"));
+			}
+		}
+	}
+}
+
 TEST_CASE("A synchronous receive that times out throws an exception naming the islands")
 {
 	LocalNetwork::Handle lNet = new LocalNetwork;

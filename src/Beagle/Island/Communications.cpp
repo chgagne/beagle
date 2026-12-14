@@ -73,6 +73,70 @@ Island::Communications::Handle Island::Communications::find(System& ioSystem,
 
 
 /*!
+ *  \brief Put the stamp of a synchronous message before its body.
+ *  \param inGeneration Generation of the sender.
+ *  \param inDeme Deme index of the sender.
+ *  \param inBody Body of the message.
+ *  \return "<generation>/<deme>\n" followed by the body.
+ */
+std::string Island::Communications::stampMessage(unsigned int inGeneration,
+        unsigned int inDeme,
+        const std::string& inBody)
+{
+	return std::to_string(inGeneration)+"/"+std::to_string(inDeme)+"\n"+inBody;
+}
+
+
+/*!
+ *  \brief Read the stamp of a synchronous message and return its body.
+ *  \param inMessage Message, as made by stampMessage().
+ *  \param outGeneration Generation of the sender.
+ *  \param outDeme Deme index of the sender.
+ *  \param outBody Body of the message, without the stamp.
+ *  \return False if the message does not start with a stamp (the outputs are then unchanged).
+ */
+bool Island::Communications::unstampMessage(const std::string& inMessage,
+        unsigned int& outGeneration,
+        unsigned int& outDeme,
+        std::string& outBody)
+{
+	const std::string::size_type lEnd = inMessage.find('\n');
+	if((lEnd == std::string::npos) || (lEnd > 32)) return false;
+	const std::string::size_type lSlash = inMessage.find('/');
+	if((lSlash == 0) || (lSlash >= lEnd-1)) return false;
+	unsigned long lValues[2] = {0, 0};
+	const std::string::size_type lBegin[2] = {0, lSlash+1};
+	const std::string::size_type lStop[2] = {lSlash, lEnd};
+	for(unsigned int i=0; i<2; ++i) {
+		for(std::string::size_type j=lBegin[i]; j<lStop[i]; ++j) {
+			const char lChar = inMessage[j];
+			if((lChar < '0') || (lChar > '9')) return false;
+			lValues[i] = lValues[i]*10+(unsigned long)(lChar-'0');
+			if(lValues[i] > 0xFFFFFFFFul) return false;
+		}
+	}
+	outGeneration = (unsigned int)lValues[0];
+	outDeme = (unsigned int)lValues[1];
+	outBody = inMessage.substr(lEnd+1);
+	return true;
+}
+
+
+/*!
+ *  \brief Record an island that a TransportSendOp of this island sends to.
+ *  \param inAddress Island name.
+ *
+ *  TermSendOp checks at init, in synchronous migration, that it sends to
+ *  every island recorded (a neighbour would otherwise wait for a message
+ *  that never comes after this island stops).
+ */
+void Island::Communications::addTransportSendTo(const std::string& inAddress)
+{
+	mTransportSendTo.insert(inAddress);
+}
+
+
+/*!
  *  \brief Register parameter ec.transport.sync (if not already registered).
  *  \param ioSystem Evolutionary system.
  *  \return Handle to the parameter.
@@ -111,8 +175,12 @@ Double::Handle Island::Communications::registerTimeoutParam(System& ioSystem)
 	    "Migration wait timeout",
 	    "Double",
 	    "60",
-	    "Longest wait, in seconds, for a message from another island in synchronous migration; "
-	    "the run stops with an error when it is exceeded."
+	    "Longest wait, in seconds, with nothing arriving from another island: in synchronous "
+	    "migration, for the next message of a neighbour; with the MPI transport, also when "
+	    "closing, for the neighbours' last messages. It must exceed the largest lag between "
+	    "neighbouring islands, about the longest generation of an island. The run stops with "
+	    "an error when it is exceeded. Must be greater than 0 in synchronous migration and "
+	    "with the MPI transport."
 	);
 	return castHandleT<Double>(
 	           ioSystem.getRegister().insertEntry("ec.transport.timeout", new Double(60.0), lDescription));
@@ -130,6 +198,42 @@ void Island::Communications::registerParams(System& ioSystem)
 	Component::registerParams(ioSystem);
 	mSync = registerSyncParam(ioSystem);
 	mTimeout = registerTimeoutParam(ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Initialize the component.
+ *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::RunTimeException In synchronous migration, if
+ *    ec.transport.timeout is not greater than 0.
+ */
+void Island::Communications::init(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Component::init(ioSystem);
+	if(isSync()) checkTimeout("synchronous migration (ec.transport.sync) waits for each message");
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Throw if ec.transport.timeout is not greater than 0.
+ *  \param inWhy Why the transport needs a positive timeout (for the message).
+ *  \throw Beagle::RunTimeException If it is not.
+ */
+void Island::Communications::checkTimeout(const std::string& inWhy) const
+{
+	Beagle_StackTraceBeginM();
+	const double lTimeout = getTimeout();
+	if(!(lTimeout > 0.0)) {
+		std::ostringstream lOSS;
+		lOSS << "island '" << getAddress() << "': ec.transport.timeout is " << lTimeout;
+		lOSS << ", but " << inWhy << ": give the longest wait, in seconds, with nothing arriving ";
+		lOSS << "from a neighbouring island (greater than 0, and larger than the longest ";
+		lOSS << "generation of an island)!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	Beagle_StackTraceEndM();
 }
 

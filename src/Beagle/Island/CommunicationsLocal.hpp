@@ -66,11 +66,12 @@ namespace Island
  *  component in a configuration file are optional: an island is known if it
  *  is attached to the network. They are kept and written back.
  *
- *  At init, the island's migration mode (ec.transport.sync) and interval
+ *  At init, the island's migration mode (ec.transport.sync), interval
  *  (ec.transport.recvinterval, else ec.transport.sendinterval, if one is
- *  registered) are checked against those of the islands initialized before
- *  (LocalNetwork::checkMigration()): synchronous islands with different
- *  intervals fail at init instead of timing out.
+ *  registered) and number of demes (size of ec.pop.size) are checked against
+ *  those of the islands initialized before (LocalNetwork::checkMigration()):
+ *  synchronous islands with different intervals or numbers of demes fail at
+ *  init.
  *
  *  The component is not in the Factory (it needs the network): the program
  *  constructs it.

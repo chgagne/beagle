@@ -90,7 +90,8 @@ bool Island::CommunicationsLocal::haveAddress(const std::string& inAddress)
 
 
 /*!
- *  \brief Check the island's migration mode against the other islands' (LocalNetwork::checkMigration()).
+ *  \brief Check the island's migration mode, interval and number of demes
+ *    against the other islands' (LocalNetwork::checkMigration()).
  *  \param ioSystem Evolutionary system.
  */
 void Island::CommunicationsLocal::init(System& ioSystem)
@@ -103,7 +104,13 @@ void Island::CommunicationsLocal::init(System& ioSystem)
 	else if(lRegister.isRegistered("ec.transport.sendinterval")) lKey = "ec.transport.sendinterval";
 	if(lKey != NULL) {
 		const unsigned int lInterval = castHandleT<UInt>(lRegister.getEntry(lKey))->getWrappedValue();
-		mNetwork->checkMigration(getAddress(), isSync(), lInterval);
+		// The number of demes is the size of ec.pop.size (0, not checked, if it is not registered).
+		unsigned int lDemes = 0;
+		if(lRegister.isRegistered("ec.pop.size")) {
+			UIntArray::Handle lPopSize = castHandleT<UIntArray>(lRegister.getEntry("ec.pop.size"));
+			if(lPopSize != NULL) lDemes = (unsigned int)lPopSize->size();
+		}
+		mNetwork->checkMigration(getAddress(), isSync(), lInterval, lDemes);
 	}
 	Beagle_StackTraceEndM();
 }

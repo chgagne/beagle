@@ -429,6 +429,73 @@ void Island::TransportReceiveOp::readBag(const std::string& inMessage,
 
 
 /*!
+ *  \brief Check the stamp of a synchronous message and return its body.
+ *  \param inMessage Message received (stamped by the sender).
+ *  \param inSender Island that sent it.
+ *  \param inComms Communications component (for this island's name).
+ *  \param outBody Body of the message.
+ *  \param ioContext Evolutionary context (generation and deme of this island).
+ *  \throw Beagle::RunTimeException If the message has no stamp, if a migration
+ *    message is not from this generation and deme, or if a "Terminate" does
+ *    not take the place of the message expected now.
+ *
+ *  The sender stops after its deme d of generation g (the stamp of its
+ *  "Terminate"); the message it would have sent next is that of deme d+1 of
+ *  generation g if g is a migration generation and d+1 is a deme, else that
+ *  of deme 0 of the next migration generation.
+ */
+void Island::TransportReceiveOp::checkStamp(const std::string& inMessage,
+        const std::string& inSender,
+        const Communications& inComms,
+        std::string& outBody,
+        Context& ioContext) const
+{
+	Beagle_StackTraceBeginM();
+	const unsigned int lGeneration = ioContext.getGeneration();
+	const unsigned int lDeme = ioContext.getDemeIndex();
+	unsigned int lSentGeneration = 0, lSentDeme = 0;
+	if(!Communications::unstampMessage(inMessage, lSentGeneration, lSentDeme, outBody)) {
+		std::ostringstream lOSS;
+		lOSS << "island '" << inComms.getAddress() << "' (generation " << lGeneration << ", deme " << lDeme;
+		lOSS << ") received from island '" << inSender << "' a message without a generation/deme stamp: ";
+		lOSS << "synchronous migration (ec.transport.sync) needs the same ec.transport.sync on every island!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	unsigned int lExpectedGeneration = lSentGeneration;
+	unsigned int lExpectedDeme = lSentDeme;
+	if(outBody == "Terminate") {
+		// The message the sender would have sent next.
+		const unsigned int lInterval = mTransportInterval->getWrappedValue();
+		const unsigned int lDemes =
+		    (ioContext.getVivariumHandle() == NULL) ? 1 : (unsigned int)ioContext.getVivarium().size();
+		if((lSentGeneration > 0) && ((lSentGeneration % lInterval) == 0) && ((lSentDeme+1) < lDemes)) {
+			lExpectedDeme = lSentDeme+1;
+		} else {
+			lExpectedGeneration = (lSentGeneration/lInterval+1)*lInterval;
+			lExpectedDeme = 0;
+		}
+	}
+	if((lExpectedGeneration != lGeneration) || (lExpectedDeme != lDeme)) {
+		std::ostringstream lOSS;
+		lOSS << "synchronous migration (ec.transport.sync) is out of step: island '" << inComms.getAddress();
+		lOSS << "' at generation " << lGeneration << ", deme " << lDeme << " received from island '";
+		lOSS << inSender << "' ";
+		if(outBody == "Terminate") {
+			lOSS << "a Terminate sent at generation " << lSentGeneration << ", deme " << lSentDeme;
+			lOSS << ", which takes the place of the message for generation " << lExpectedGeneration;
+			lOSS << ", deme " << lExpectedDeme;
+		} else {
+			lOSS << "the message of generation " << lSentGeneration << ", deme " << lSentDeme;
+		}
+		lOSS << ". Every island must have the same number of demes (ec.pop.size) and the same ";
+		lOSS << "migration interval (ec.transport.sendinterval, ec.transport.recvinterval)!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Receive the transported individuals via the Communications component.
  *  \param outIndividuals Received individuals, best first (the bag is cleared first).
  *  \param ioContext Evolutionary context of the operation.
@@ -449,8 +516,10 @@ void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Contex
 		for (unsigned int i=0; i<mReceiveFrom.size(); ++i) {
 			const std::string& lFrom = mReceiveFrom[i];
 			if (lComms->isStopped(lFrom)) continue;
+			std::string lMessage;
 			std::string lBody;
-			const bool lReceived = lComms->receiveFrom(lFrom, getName(), lBody, ioContext);
+			const bool lReceived = lComms->receiveFrom(lFrom, getName(), lMessage, ioContext);
+			if (lReceived) checkStamp(lMessage, lFrom, *lComms, lBody, ioContext);
 			if (!lReceived || (lBody == "Terminate")) {
 				Beagle_LogInfoM(
 				    ioContext.getSystem().getLogger(),

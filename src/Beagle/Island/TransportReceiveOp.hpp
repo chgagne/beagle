@@ -38,6 +38,7 @@
 
 #include "Beagle/Core.hpp"
 #include "Beagle/EC/SelectionOp.hpp"
+#include "Beagle/Island/Communications.hpp"
 
 
 namespace Beagle
@@ -59,7 +60,12 @@ namespace Island
  *    that has arrived (in arrival order), from any island. A "Terminate"
  *    body marks its sender as stopped (Communications::setStopped());
  *    a stopped island is no longer waited for, and TermReceiveOp ends the
- *    evolution;
+ *    evolution. In synchronous mode each message carries the generation and
+ *    deme of its sender (Communications::stampMessage()): a migration
+ *    message must be from this generation and deme, and a "Terminate" must
+ *    take the place of the next message after the sender's last one;
+ *    otherwise (islands with different numbers of demes or intervals) the
+ *    receive throws, naming both islands and both stamps;
  *  - sorts the immigrants best first (stable sort, so that ties keep the
  *    receive order);
  *  - replaces n = min(number received, max(1, round(ec.transport.maxreplace *
@@ -121,6 +127,11 @@ public:
 
 protected:
 
+	void checkStamp(const std::string& inMessage,
+	                const std::string& inSender,
+	                const Communications& inComms,
+	                std::string& outBody,
+	                Context& ioContext) const;
 	void readBag(const std::string& inMessage,
 	             const std::string& inSender,
 	             Individual::Bag& ioIndividuals,
