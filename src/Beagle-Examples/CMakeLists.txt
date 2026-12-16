@@ -243,6 +243,21 @@ beagle_add_example(multiplexer LIBS Beagle::GP DATA ${_data})
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/onemax/*.conf" "${_src}/onemax/ReadMe.txt")
 beagle_add_example(onemax LIBS Beagle::BitStr DATA ${_data})
 
+# onemax_api: onemax set up through API calls (Register values, operator sets
+# built in code), no configuration file; it reuses the evaluation operator of
+# onemax. It has no milestone operator, so ms.write.prefix is not a valid key
+# and its smoke test is registered here. The program sets its own seed (1);
+# the test passes none.
+beagle_add_example(onemax_api LIBS Beagle::BitStr
+  SOURCES "${_src}/onemax_api/OneMaxApiMain.cpp" "${_src}/onemax/OneMaxEvalOp.cpp"
+  DATA "${_src}/onemax_api/ReadMe.txt" NO_CONF_TESTS)
+if(BEAGLE_BUILD_TESTS)
+  add_test(NAME example_onemax_api
+    COMMAND onemax_api -OBec.term.maxgen=3 -OBlg.file.name=example_onemax_api.log
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
+  set_tests_properties(example_onemax_api PROPERTIES TIMEOUT 60 LABELS example)
+endif()
+
 # parity and parity-fast share their sources directory and data files.
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/parity/*.conf" "${_src}/parity/ReadMe.txt")
 beagle_add_example(parity LIBS Beagle::STGP
@@ -326,4 +341,17 @@ if(BEAGLE_BUILD_TESTS)
       -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
     WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/island_maxfct")
   set_tests_properties(result_island_maxfct PROPERTIES TIMEOUT 300 LABELS result)
+  # onemax_api: the algorithm of onemax-generational.conf built in code, with
+  # its own seed (1) and the same random sequence: it reaches 50 ones at
+  # generation 63 (clang) and 31 (GCC), as result_onemax. The ceiling is 63
+  # plus 50 percent, 95 (registered here: the program sets its own seed,
+  # beagle_add_result_test would pass one).
+  add_test(NAME result_onemax_api
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:onemax_api>"
+      "-DPROGRAM_ARGS=-OBec.term.maxgen=95|-OBlg.file.name=result-onemax_api.log"
+      -DMEASURE=Max -DLOWER=50 -DUPPER=50 -DOPTIMUM=50
+      -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
+  set_tests_properties(result_onemax_api PROPERTIES TIMEOUT 120 LABELS result)
 endif()
