@@ -77,6 +77,20 @@ GP::FitnessKoza::FitnessKoza(float        inNormalizedFitness,
 
 
 /*!
+ *  \brief Copy a Koza's fitness into current.
+ *  \param inOriginal Fitness to copy.
+ *  \param ioSystem Evolutionary system to use for making the copy.
+ */
+void GP::FitnessKoza::copy(const Beagle::Member& inOriginal, Beagle::System& /*ioSystem*/)
+{
+	Beagle_StackTraceBeginM();
+	const GP::FitnessKoza& lOriginal = castObjectT<const GP::FitnessKoza&>(inOriginal);
+	(*this) = lOriginal;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Get exact type of the fitness.
  *  \return Exact type of the fitness.
  */

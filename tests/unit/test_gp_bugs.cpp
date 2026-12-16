@@ -21,6 +21,21 @@ Beagle::XML::ConstIterator parseText(Beagle::XML::Document& ioDocument, const st
 
 } // namespace
 
+TEST_CASE("gp-05: FitnessKoza::copy keeps the Koza measures")
+{
+	Beagle::System          lSystem;
+	Beagle::GP::FitnessKoza lOriginal(0.5f, 0.25f, 3.0f, 4.0f, 7);
+	Beagle::GP::FitnessKoza lCopy;
+	Beagle::Member&         lCopyMember = lCopy;
+	lCopyMember.copy(lOriginal, lSystem);
+	CHECK(lCopy.getNormalizedFitness() == doctest::Approx(0.5));
+	CHECK(lCopy.getAdjustedFitness() == doctest::Approx(0.25));
+	CHECK(lCopy.getStandardizedFitness() == doctest::Approx(3.0));
+	CHECK(lCopy.getRawFitness() == doctest::Approx(4.0));
+	CHECK(lCopy.getHits() == 7);
+	CHECK(lCopy.isValid());
+}
+
 TEST_CASE("gp-06: FitnessKoza::read marks a valid fitness as valid")
 {
 	Beagle::XML::Document      lDocument;
