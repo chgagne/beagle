@@ -1139,3 +1139,24 @@ TEST_CASE("A synchronous Terminate sent before the migration message of the same
 	// The migration message that followed is not read.
 	CHECK(lNet.mInbox["b"].size() == 1);
 }
+TEST_CASE("TransportReceiveOp with maxreplace 0 in asynchronous mode takes and discards the messages")
+{
+	TestNetwork                                lNet;
+	TestIsland                                 lB = makeIsland(lNet, "b");
+	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
+	lB.registerOps({lRecv});
+	lB.set<bool>("ec.transport.sync", false);
+	lB.set<double>("ec.transport.maxreplace", 0.0);
+	lB.initOps({lRecv});
+	lB.transport().insertIndices({0}, 0);
+	post(lNet, "a", "b", kTransportRecipient, makeBag({100.0}));
+	post(lNet, "c", "b", "Other", makeBag({99.0}));
+	lB.mComms->getMessages(*lB.mContext);
+	REQUIRE(lB.mComms->getLocalQueue().size() == 2);
+	lRecv->operate(*lB.mDeme, *lB.mContext);
+	// The migration message is gone (the operator is on the do-not-purge list,
+	// so nothing else would ever remove it); the other recipient's stays.
+	REQUIRE(lB.mComms->getLocalQueue().size() == 1);
+	CHECK(lB.mComms->getLocalQueue()[0].mRecipient == "Other");
+	CHECK(fitnessOf(*(*lB.mDeme)[0]) == 0.0);
+}

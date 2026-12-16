@@ -233,11 +233,10 @@ void Island::TransportReceiveOp::operate(Deme& ioDeme, Context& ioContext)
 		return;
 	}
 
-	// In asynchronous mode, a zero maxreplace skips the receive (as before);
-	// in synchronous mode the messages of this step must be taken anyway.
-	const bool   lSync = mSync->getWrappedValue();
+	// The messages are taken even with a zero maxreplace, and then discarded:
+	// in synchronous mode those of this step must be taken, and in asynchronous
+	// mode nothing else removes them (the operator is on the do-not-purge list).
 	const double lMaxReplaceProp = mMaxReplace->getWrappedValue();
-	if(!lSync && (lMaxReplaceProp == 0.0)) return;
 
 	Individual::Bag lBag;
 	receive(lBag, ioContext);
