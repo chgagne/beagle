@@ -29,7 +29,8 @@ add_executable(beagle_unit_tests
   test_timer.cpp
   test_island_core.cpp
   test_core_read.cpp
-  test_vectors.cpp)
+  test_vectors.cpp
+  test_emo.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()

@@ -97,6 +97,12 @@ void EMO::NSGA2Op::applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext)
 			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
+	if(ioDeme.empty()) {
+		throw Beagle_RunTimeExceptionM(std::string("NSGA2 replacement strategy '") + getName() +
+		                               "' cannot be applied to the " + uint2ordinal(ioContext.getDemeIndex() + 1) +
+		                               " deme, which is empty!");
+	}
+
 	// Generate a new generation of individuals, merged with the actual one.
 	const unsigned int lLambda =
 		(unsigned int)std::ceil(mLMRatio->getWrappedValue() * float(ioDeme.size()));
@@ -163,7 +169,15 @@ void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
 		"Applying fast non-dominated sorting on the whole population");
 	NSGA2Op::Fronts    lParetoFronts;
 	const unsigned int lDesiredPopSize = (*mPopSize)[ioContext.getDemeIndex()];
-	Individual::Bag    lSortedPop(ioDeme);
+	if((lDesiredPopSize == 0) || (ioDeme.size() < lDesiredPopSize)) {
+		std::ostringstream lOSS;
+		lOSS << "NSGA2 operator '" << getName() << "' used as a standard operator keeps the ";
+		lOSS << "number of individuals given by 'ec.pop.size' (" << lDesiredPopSize << ") for the ";
+		lOSS << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme, which must be greater than 0 ";
+		lOSS << "and at most the size of the deme (" << ioDeme.size() << ")!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	Individual::Bag lSortedPop(ioDeme);
 	sortFastND(lParetoFronts, lDesiredPopSize, lSortedPop, ioContext);
 	unsigned int lIndexDeme = 0;
 	for(unsigned int j = 0; j < (lParetoFronts.size() - 1); ++j) {
