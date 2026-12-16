@@ -144,3 +144,15 @@ TEST_CASE("History::trace accepts an individual with no fitness")
 	REQUIRE(lStored->getFitness().getPointer() != nullptr);
 	CHECK(lStored->getFitness()->isValid());
 }
+
+
+// coreB-05: a <Trace> without an id attribute has the dummy individual ID.
+TEST_CASE("HistoryTrace::read gives the dummy ID to a trace without an id")
+{
+	std::istringstream    lStream("<Trace deme=\"2\"/>");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::HistoryTrace  lTrace;
+	lTrace.read(lDocument.getFirstDataTag());
+	CHECK(lTrace.getDemeID() == 2);
+	CHECK(lTrace.getIndividualID() == Beagle::HistoryID::eDummyID);
+}

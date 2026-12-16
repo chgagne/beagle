@@ -66,7 +66,7 @@ void HistoryTrace::read(Beagle::XML::ConstIterator inIter)
 		mDemeID = str2uint(lDemeIDText);
 
 	std::string lIndividualIDText = inIter->getAttribute("id");
-	if(lDemeIDText.empty())
+	if(lIndividualIDText.empty())
 		mIndividualID = HistoryID::eDummyID;
 	else
 		mIndividualID = str2uint(lIndividualIDText);
