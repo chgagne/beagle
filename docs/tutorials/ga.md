@@ -331,7 +331,10 @@ trimmed where marked with `...`):
 </Beagle>
 ```
 
-The statistics are logged twice at each generation, for the deme (`deme0`)
+The configuration file is reported read twice "for system configuration"
+because `-OBconf` reads its `System` element, then reads every `Register`
+element of the file again with the register reader. The statistics are logged
+twice at each generation, for the deme (`deme0`)
 and for the whole population (`vivarium`); with one deme they are the same.
 `processed` is the number of individuals evaluated during the generation (the
 reproduction branch copies individuals without changing them, so they are not

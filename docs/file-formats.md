@@ -126,7 +126,9 @@ that component. The common ones:
 
 A child that names no component of the system stops the program with
 "unknown component named '...'". A `Register` element directly under `Beagle`,
-outside `System`, as in 3.x files, is also read.
+outside `System`, as in 3.x files, is also read from files given with
+`-OBconf` or `-OBregister`, but not from `beagle.conf`, for which only the
+`Evolver` and `System` elements are read.
 
 ### Writing a configuration file: `-OBdump`
 
@@ -200,6 +202,10 @@ showing the messages up to its own level (`lg.console.level`, default 2, and
     </Log>
     ...
 ```
+
+"Reading file '...' for system configuration" appears twice for one
+`-OBconf`: the `System` element is read first, then the register reader reads
+every `Register` element of the file (the one in `System` included).
 
 Objects are logged in the format they have in a milestone: the statistics of
 each deme and of the vivarium at each generation (`Stats`) and, at the end of

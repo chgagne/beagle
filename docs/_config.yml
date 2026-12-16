@@ -6,7 +6,7 @@
 # simply has no entry and nothing breaks. Planned pages and the order they
 # should take:
 #   1 index, 2 building, 3 quick-start, 4 api-example, 5 user-guide,
-#   6 architecture, 7 file-formats, 8 tutorials/ga, 9 tutorials/gp,
+#   6 architecture, 7 file-formats, 8 tutorials (parent; children ga 1, gp 2),
 #   10 modules/*, 11 migration-3x, 12 naming-convention.
 # The Doxygen reference manual is generated into refman/ of the built site and
 # linked below under nav_external_links.

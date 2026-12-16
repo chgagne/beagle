@@ -125,7 +125,9 @@ declares its pointer type as the nested type `Handle`:
 
 To go the other way, from a base type to a derived type, use `castHandleT<T>`
 on a handle and `castObjectT<T>` on a reference or plain pointer. In a Debug
-build they check the type at run time and throw a `BadCastException`.
+build they check the type at run time: a wrong cast of a handle or a reference
+throws a `BadCastException`, and a wrong cast of a plain pointer returns a null
+pointer.
 
 ### Allocators
 
@@ -164,7 +166,12 @@ milestones and the code can create any registered class from its name
 (`Factory::getAllocator`). The names are `<Module>-<Class>` for module classes
 (`BitStr-CrossoverOnePointOp`) and the bare class name for Core and EC classes
 (`SelectTournamentOp`); the full C++ name (`Beagle::EC::SelectTournamentOp`) is
-also registered.
+also registered. Two modules are exceptions: EMO registers bare names
+(`NSGA2Op`, `NPGA2Op`, `AlgoNSGA2`, `FitnessMultiObj`, `FitnessMultiObjMin`,
+`ParetoFrontCalculateOp`, `ParetoFrontHOF`, `StatsCalcFitnessMultiObjOp`,
+`PackageMultiObj`; there is no `EMO-NSGA2Op`), and STGP registers its
+operators under `GP-` names (`GP-CrossoverConstrainedOp`). `-OBdump` shows
+the names a run uses.
 
 The factory also maps *concepts* to type names. A concept names a role, such
 as `Genotype`, `CrossoverOp` or `Fitness`; packages and programs set which type
@@ -306,12 +313,12 @@ Open BEAGLE reports errors with exceptions. All derive from
 | `IOException` | Errors in XML files or in `read` and `write` methods. |
 | `ObjectException` | An error about a given object, whose serialization is printed. |
 | `RunTimeException` | Other errors detected at run time. |
-| `ValidationException` | An invalid parameter value (`Beagle_ValidateParameterM`). |
+| `ValidationException` | An invalid parameter value. It derives from `Exception` directly and records no file and line. Its macro `Beagle_ValidateParameterM` checks only in Debug builds. |
 | `GP::ExecutionException` | Base class of the errors raised while interpreting a GP tree. |
 | `GP::ResourcesExceededExecutionException` | Base class of the resource limits of GP tree interpretation. |
 | `GP::MaxNodesExecutionException`, `GP::MaxTimeExecutionException` | A GP tree interpretation exceeded its number of nodes or its time. |
 
-Each concrete exception has a macro that fills in the file and line, for
+Most concrete exceptions have a macro that fills in the file and line, for
 example `throw Beagle_RunTimeExceptionM("message");` (*fragment*).
 
 ## The EC framework
