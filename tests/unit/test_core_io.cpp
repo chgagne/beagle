@@ -74,3 +74,17 @@ TEST_CASE("str2int, str2uint and str2dbl of an empty or blank string give zero")
 		CHECK(Beagle::str2dbl(lText) == 0.0);
 	}
 }
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("ContainerT bounds assertion rejects any index of an empty container (Debug)")
+{
+	// size()-1 wrapped to the largest value on an empty container, so the
+	// assertion accepted every index (ledger coreA-16).
+	Beagle::Individual lIndividual;
+	CHECK_THROWS_AS(lIndividual[0], Beagle::AssertException);
+	const Beagle::Individual& lConst = lIndividual;
+	CHECK_THROWS_AS(lConst[0], Beagle::AssertException);
+	CHECK_THROWS_AS(lIndividual.at(0), Beagle::AssertException);
+	CHECK_THROWS_AS(lConst.at(0), Beagle::AssertException);
+}
+#endif // BEAGLE_NDEBUG

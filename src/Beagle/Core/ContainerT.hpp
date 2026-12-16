@@ -82,7 +82,7 @@ public:
 	inline const typename T::Handle& operator[](unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(BaseType::size()) - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -95,7 +95,7 @@ public:
 	inline typename T::Handle& operator[](unsigned int inN)
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(BaseType::size()) - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -108,7 +108,7 @@ public:
 	inline typename T::Handle& at(unsigned int inN)
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(BaseType::size()) - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -121,7 +121,7 @@ public:
 	inline const typename T::Handle& at(unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(BaseType::size()) - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
