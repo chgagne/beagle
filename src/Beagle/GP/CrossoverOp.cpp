@@ -124,7 +124,6 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
 	// Initial parameters checks
 	Beagle_AssertM(&ioIndiv1 != &ioIndiv2);
 	Beagle_AssertM(ioIndiv1.size() > 0);
-	Beagle_AssertM(ioIndiv1.size() == ioIndiv2.size());
 	Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue() > 0, "gp.try", ">0");
 
 	// Cast method arguments.

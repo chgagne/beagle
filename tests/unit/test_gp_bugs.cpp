@@ -184,3 +184,23 @@ TEST_CASE("sle-08: STGP::InitGrowConstrainedOp with gp.init.kozagrow and maximum
 		CHECK(lTree->size() == 1);
 	}
 }
+
+TEST_CASE("gp-09: GP::CrossoverOp mates individuals with different numbers of trees")
+{
+	Beagle::System::Handle  lSystem = makeGPSystem(makeBoolSet());
+	Beagle::GP::CrossoverOp lCrossoverOp;
+	initSystem(*lSystem, {&lCrossoverOp});
+	const Beagle::GP::PrimitiveSet& lSet =
+		*(*Beagle::castHandleT<Beagle::GP::PrimitiveSuperSet>(lSystem->getComponent("GP-PrimitiveSuperSet")))[0];
+	const Beagle::GP::Node         lAnd(lSet.getPrimitiveByName("AND"), 3);
+	const Beagle::GP::Node         lA(lSet.getPrimitiveByName("A"), 1);
+	const Beagle::GP::Node         lB(lSet.getPrimitiveByName("B"), 1);
+	Beagle::GP::Individual::Handle lIndiv1 = new Beagle::GP::Individual;
+	lIndiv1->push_back(makeTree(0, {lAnd, lA, lB}));
+	Beagle::GP::Individual::Handle lIndiv2 = new Beagle::GP::Individual;
+	lIndiv2->push_back(makeTree(0, {lAnd, lB, lA}));
+	lIndiv2->push_back(makeTree(0, {lA}));
+	Beagle::GP::Context::Handle lContext1 = makeContext(lSystem, lIndiv1);
+	Beagle::GP::Context::Handle lContext2 = makeContext(lSystem, lIndiv2);
+	CHECK_NOTHROW(lCrossoverOp.mate(*lIndiv1, *lContext1, *lIndiv2, *lContext2));
+}
