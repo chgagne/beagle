@@ -256,3 +256,19 @@ TEST_CASE("gp-15: GP::MutationEphemeralOpT stops with a message on a primitive t
 	CHECK(lMessage.find("'X'") != std::string::npos);
 	CHECK(lMessage.find("gp.muteph.primit") != std::string::npos);
 }
+
+TEST_CASE("gp-17: GP::DivideT<Int> protects the division by zero")
+{
+	Beagle::System::Handle   lSystem = new Beagle::System;
+	Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+	lTree->push_back(Beagle::GP::Node(new Beagle::GP::DivideT<Beagle::Int>, 3));
+	lTree->push_back(Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Int>("N", Beagle::Int(7)), 1));
+	lTree->push_back(Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Int>("Z", Beagle::Int(0)), 1));
+	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+	lContext->setSystemHandle(lSystem);
+	lContext->setGenotypeHandle(lTree);
+	lContext->pushCallStack(0);
+	Beagle::Int lResult(5);
+	(*lTree)[0].mPrimitive->execute(lResult, *lContext);
+	CHECK(lResult.getWrappedValue() == 1);
+}

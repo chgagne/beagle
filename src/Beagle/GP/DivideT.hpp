@@ -171,7 +171,7 @@ const std::type_info* Beagle::GP::DivideT<T>::getReturnType(Beagle::GP::Context&
  *  \brief Execute the characteristic operation of the division primitive.
  *  \param outResult Result of the division.
  *  \param ioContext Evolutionary context.
- *  \warning operator/= and operator< must be properly defined for the type T, the type of data added.
+ *  \warning operator/=, operator< and operator== must be properly defined for the type T, the type of data added.
  *    Type of data must be compatible with real value comparisions.
  *    The DivideT primitive give as result 1 when the denominator is below 0.001.
  */
@@ -183,7 +183,14 @@ void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::C
 	T  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
-	if((lArg2 < T(0.001)) && (T(-0.001) < lArg2))
+	// The bounds +/-0.001 are computed with operator/=, so that an integer T has no
+	// conversion of 0.001 to 0; they are then 0, and the test on zero keeps the
+	// division protected.
+	T lUpperBound(1.0);
+	lUpperBound /= T(1000.0);
+	T lLowerBound(-1.0);
+	lLowerBound /= T(1000.0);
+	if(((lArg2 < lUpperBound) && (lLowerBound < lArg2)) || (lArg2 == T(0.0)))
 		lResult = T(1.0);
 	else
 		lResult /= lArg2;
