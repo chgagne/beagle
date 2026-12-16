@@ -115,6 +115,7 @@ void AlgoGenerational::configure(Evolver& ioEvolver, System& ioSystem)
 	// Set the mainloop operator set
 	GenerationalOp::Handle lGenOp = castHandleT<GenerationalOp>(lGenOpAlloc->allocate());
 	lGenOp->setName(lGenOpName);
+	ioEvolver.getMainLoopSet().push_back(lGenOp);
 
 	// Set crossover branch
 	BreederNode::Handle lCxBranchNode = new BreederNode;
