@@ -32,6 +32,7 @@ set_property(CACHE BEAGLE_OMP_MODE PROPERTY STRINGS NONE STATIC DYNAMIC)
 option(BEAGLE_USE_ZLIB "Use zlib for compressed milestones and registers, if found" ON)
 option(BEAGLE_FULL_DEBUG "Enable Open BEAGLE full debug checks" OFF)
 option(BEAGLE_INSTALL "Generate install and export rules" ${BEAGLE_IS_TOP_LEVEL})
+option(BEAGLE_BUILD_DOCS "Add the beagle_doc target (Doxygen reference manual); needs Doxygen" OFF)
 option(BEAGLE_MPI "Build the MPI island transport (library Beagle::IslandMPI); needs an MPI implementation" OFF)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
@@ -261,4 +262,26 @@ if(BEAGLE_BUILD_EXAMPLES)
 endif()
 if(BEAGLE_BUILD_TESTS)
   add_subdirectory(tests)
+endif()
+
+# ---------------------------------------------------------------------------
+# Reference manual: cmake --build <dir> --target beagle_doc
+# The HTML lands in <dir>/doc/html. The target is not part of ALL, and Doxygen
+# is only looked for when BEAGLE_BUILD_DOCS is ON. A missing Doxygen is a fatal
+# error then: the user asked for the manual, and a silent skip would leave the
+# docs workflow green with no reference manual in the site.
+# ---------------------------------------------------------------------------
+if(BEAGLE_BUILD_DOCS)
+  find_package(Doxygen)
+  if(NOT DOXYGEN_FOUND)
+    message(FATAL_ERROR "BEAGLE_BUILD_DOCS is ON but Doxygen was not found. Install Doxygen or configure with -DBEAGLE_BUILD_DOCS=OFF.")
+  endif()
+  set(BEAGLE_DOXYGEN_OUTPUT_DIR "${PROJECT_BINARY_DIR}/doc")
+  configure_file("${PROJECT_SOURCE_DIR}/Doxyfile.in" "${PROJECT_BINARY_DIR}/Doxyfile" @ONLY)
+  add_custom_target(beagle_doc
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${BEAGLE_DOXYGEN_OUTPUT_DIR}"
+    COMMAND "${DOXYGEN_EXECUTABLE}" "${PROJECT_BINARY_DIR}/Doxyfile"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}"
+    COMMENT "Generating the Open BEAGLE reference manual with Doxygen"
+    VERBATIM)
 endif()
