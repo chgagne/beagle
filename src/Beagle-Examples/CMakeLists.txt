@@ -266,6 +266,22 @@ beagle_add_example(parity LIBS Beagle::STGP
 beagle_add_example(parity-fast LIBS Beagle::STGP
   SOURCES "${_src}/parity/ParityFastEvalOp.cpp" "${_src}/parity/ParityFastMain.cpp"
   DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # parity-ema.conf with the plain GP-MutationStandardOp: the mutation used to
+  # initialize its subtree with an empty tree in the context and the call stack
+  # of the original tree, and the EMA module primitive read past that empty
+  # tree (crash within 3 generations with seed 1). Run from an empty directory,
+  # so that the parity beagle.conf (Koza's settings) is not read first.
+  set(_ema_dir "${PROJECT_BINARY_DIR}/bin/parity/mutation-standard-ema")
+  file(MAKE_DIRECTORY "${_ema_dir}")
+  add_test(NAME gp_mutation_standard_ema_parity
+    COMMAND parity "-OBconf=${PROJECT_SOURCE_DIR}/tests/data/gp/parity-ema-standard.conf"
+            -OBec.term.maxgen=3 -OBec.rand.seed=1
+            -OBms.write.prefix=gp_mutation_standard_ema_parity
+            -OBlg.file.name=gp_mutation_standard_ema_parity.log
+    WORKING_DIRECTORY "${_ema_dir}")
+  set_tests_properties(gp_mutation_standard_ema_parity PROPERTIES TIMEOUT 120 LABELS example)
+endif()
 
 # spambase
 file(GLOB _data CONFIGURE_DEPENDS
