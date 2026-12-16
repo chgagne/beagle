@@ -237,6 +237,17 @@ endif()
 # knapsack
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/knapsack/*.conf" "${_src}/knapsack/ReadMe.txt")
 beagle_add_example(knapsack LIBS Beagle::EMO Beagle::BitStr DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # Object values and weights of different sizes stop the program with a
+  # message that names the two parameters by their keys (the message is wrapped
+  # at the spaces, hence the dots). Exception::terminate() aborts.
+  add_test(NAME example_knapsack_size_mismatch
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:knapsack>" "-DARGUMENT=-OBks.object.values=1/2/3"
+            "-DREGEX='ks\\.object\\.values'.and.'ks\\.object\\.weights'" -DALLOW_ABORT=ON
+            -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/knapsack")
+  set_tests_properties(example_knapsack_size_mismatch PROPERTIES TIMEOUT 60 LABELS example)
+endif()
 
 # maxfct
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/maxfct/*.conf" "${_src}/maxfct/ReadMe.txt")

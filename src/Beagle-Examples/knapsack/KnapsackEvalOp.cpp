@@ -143,7 +143,7 @@ void KnapsackEvalOp::init(System& ioSystem)
 	} else if(mObjectValues->eigen().size() != mObjectWeights->eigen().size()) {
 		std::ostringstream lOSS;
 		lOSS << "Objects value and weight of evaluation operator (registered as ";
-		lOSS << "'ks.objects.value' and 'ks.objects.weight' parameters) must be of the same size!";
+		lOSS << "'ks.object.values' and 'ks.object.weights' parameters) must be of the same size!";
 		throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
 	} else {
 		mSumWeight = 0.0;
