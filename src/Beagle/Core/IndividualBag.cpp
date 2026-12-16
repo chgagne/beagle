@@ -79,11 +79,11 @@ bool IndividualBag::readFromFile(std::string inFileName,
 	Beagle::XML::Document lParser(lIFS, inFileName);
 	lIFS.close();
 	Beagle::XML::ConstFinder   lBagFinder(lParser.getFirstDataTag());
-	Beagle::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//IndividualBag") + inBagTag);
+	Beagle::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//") + inBagTag);
 	if(!lIndivTag) return false;
 
 	Context::Alloc::Handle lContextAlloc =
-		castHandleT<Context::Alloc>(ioSystem.getFactory().getConceptAllocator("Concept"));
+		castHandleT<Context::Alloc>(ioSystem.getFactory().getConceptAllocator("Context"));
 	Context::Handle lContext =
 		castHandleT<Context>(lContextAlloc->allocate());
 	lContext->setSystemHandle(&ioSystem);
@@ -93,7 +93,7 @@ bool IndividualBag::readFromFile(std::string inFileName,
 		std::string("Reading an individual bag from file '") + inFileName +
 			std::string("' that is in-between the XML tags '") + inBagTag + std::string("'"));
 
-	readIndividuals(lIndivTag, *lContext);
+	readIndividuals(lIndivTag->getFirstChild(), *lContext);
 
 	return true;
 	Beagle_StackTraceEndM();

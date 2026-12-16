@@ -207,3 +207,19 @@ TEST_CASE("Evolver::readFromFile reads a file with several evolvers")
 	REQUIRE(lEvolver.getMainLoopSet().size() == 1);
 	CHECK(lEvolver.getMainLoopSet()[0]->getName() == "BitStr-MutationFlipBitOp");
 }
+
+
+// coreB-04: IndividualBag::readFromFile reads the individuals inside the
+// first element named inBagTag, with a context of the system's Context concept.
+TEST_CASE("IndividualBag::readFromFile reads the individuals of the named tag")
+{
+	Beagle::System::Handle     lSystem = makeBitStrSystem();
+	Beagle::Individual::Handle lIndividual = makeIndividual(*lSystem);
+	const std::string          lText = writeIndividual(*lIndividual);
+	TempFile                   lFile("beagle-test-bag.xml",
+	                                 "<Beagle><Other/><Deme>" + lText + lText + "</Deme></Beagle>");
+	Beagle::IndividualBag      lBag;
+	CHECK(lBag.readFromFile(lFile.mPath, *lSystem));
+	CHECK(lBag.size() == 2);
+	CHECK_FALSE(lBag.readFromFile(lFile.mPath, *lSystem, "NoSuchTag"));
+}
