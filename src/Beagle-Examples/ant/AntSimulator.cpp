@@ -223,6 +223,9 @@ void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 		throw Beagle_IOExceptionNodeM(*inIter, "expected string content!");
 	std::istringstream lISS(lChild->getValue());
 	unsigned int       lNbEaten = 0;
+	bool               lAntSeen = false;
+	unsigned int       lRowAntSeen = 0;
+	unsigned int       lColAntSeen = 0;
 	for(unsigned int i = 0; i < mOrigTrail.size(); ++i) {
 		for(unsigned int j = 0; j < mOrigTrail[i].size(); ++j) {
 			char lBuffer = 0;
@@ -261,8 +264,14 @@ void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 				case eAntEast:
 				case eAntSouth:
 				case eAntWest: {
-					mOrigTrail[i][j] = eEmpty;
-					mExecTrail[i][j] = lBuffer;
+					// write() puts the ant over the cell it stands on: the start, a
+					// passed cell or an eaten piece (resolved below with the count).
+					const bool lStart = (i == mRowStart) && (j == mColStart);
+					mOrigTrail[i][j] = lStart ? eStart : eEmpty;
+					mExecTrail[i][j] = lStart ? eStart : ePassed;
+					lAntSeen = true;
+					lRowAntSeen = i;
+					lColAntSeen = j;
 					break;
 				}
 				case 0: {
@@ -279,6 +288,14 @@ void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 				}
 			}
 		}
+	}
+	// The ant stands on the piece it ate last when one eaten piece is missing from
+	// the string.
+	if(lAntSeen && (mNbPiecesEaten != 0) && ((lNbEaten + 1) == mNbPiecesEaten) &&
+	   (mOrigTrail[lRowAntSeen][lColAntSeen] == eEmpty)) {
+		mOrigTrail[lRowAntSeen][lColAntSeen] = eFoodPiece;
+		mExecTrail[lRowAntSeen][lColAntSeen] = eEatenPiece;
+		++lNbEaten;
 	}
 	if((mNbPiecesEaten != 0) && (lNbEaten != mNbPiecesEaten)) {
 		std::ostringstream lOSS;

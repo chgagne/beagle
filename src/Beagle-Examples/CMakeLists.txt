@@ -25,6 +25,21 @@ set(_src "${CMAKE_CURRENT_SOURCE_DIR}")
 file(GLOB _data CONFIGURE_DEPENDS
   "${_src}/ant/*.conf" "${_src}/ant/*.xml" "${_src}/ant/*.trail" "${_src}/ant/ReadMe.txt")
 beagle_add_example(ant LIBS Beagle::GP DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # A milestone written at generation 3 restarted to 6 equals the uninterrupted
+  # run to 6 (check_omp_seeding.cmake, restart mode, which needs no OpenMP).
+  # With seeds 6 and 9 the ant of the last evaluation stands on the piece it
+  # ate last, which AntSimulator::write covers with the ant: the read used to
+  # stop on the count of eaten pieces.
+  foreach(_seed 6 9)
+    add_test(NAME example_ant_restart_seed${_seed}
+      COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:ant>"
+              -DPREFIX=example_ant_restart_seed${_seed} "-DPROGRAM_ARGS=-OBec.rand.seed=${_seed}"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/ant")
+    set_tests_properties(example_ant_restart_seed${_seed} PROPERTIES TIMEOUT 120 LABELS example)
+  endforeach()
+endif()
 
 # coev_symbreg: two populations (GP expressions and float vector training sets)
 # evolved by two std::threads that exchange evaluation sets. The program runs two
