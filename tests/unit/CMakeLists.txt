@@ -15,6 +15,7 @@ add_executable(beagle_unit_tests
   test_breeder.cpp
   test_intvec_uniform.cpp
   test_default_algorithm.cpp
+  test_migration.cpp
   test_bitstring.cpp
   test_gp_argument.cpp
   test_gp_usage_stats.cpp

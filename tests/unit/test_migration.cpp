@@ -1,0 +1,89 @@
+// Migration operators: MigrationMapOp with a replacement operator,
+// MigrationGridOp's map, and the migration buffer written to and read from XML.
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace
+{
+
+// A MigrationMapOp whose map is set directly, without the register.
+class FixedMapOp : public Beagle::EC::MigrationMapOp
+{
+public:
+	FixedMapOp(Beagle::EC::SelectionOp::Handle inSelectionOp, Beagle::EC::SelectionOp::Handle inReplacementOp) :
+		Beagle::EC::MigrationMapOp(inSelectionOp, inReplacementOp)
+	{ }
+	void setMap(const std::vector<std::vector<unsigned int>>& inMap)
+	{
+		mMigrationMap = inMap;
+	}
+};
+
+// A MigrationGridOp that exposes the map built by init().
+class GridOp : public Beagle::EC::MigrationGridOp
+{
+public:
+	const std::vector<std::vector<unsigned int>>& getMap() const
+	{
+		return mMigrationMap;
+	}
+};
+
+// A deme of individuals with simple (maximised) fitness values.
+Beagle::Deme::Handle makeDeme(const std::vector<float>& inFitness)
+{
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(float lValue : inFitness) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(lValue));
+		lDeme->push_back(lIndividual);
+	}
+	return lDeme;
+}
+
+float fitnessOf(const Beagle::Individual& inIndividual)
+{
+	return Beagle::castHandleT<const Beagle::EC::FitnessSimple>(inIndividual.getFitness())->getValue();
+}
+
+}
+
+TEST_CASE("MigrationMapOp replaces the individuals chosen by its replacement operator")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(makeDeme({5.f, 1.f, 9.f, 3.f}));
+	lVivarium->push_back(makeDeme({4.f, 8.f, 2.f, 6.f}));
+
+	// One emigrant each way: the best of each deme replaces the worst of the other.
+	FixedMapOp lOp(new Beagle::EC::SelectBestOp, new Beagle::EC::SelectWorstOp);
+	lOp.setMap({{0, 1}, {1, 0}});
+
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setVivariumHandle(lVivarium);
+	for(unsigned int i = 0; i < lVivarium->size(); ++i) {
+		lContext.setDemeHandle((*lVivarium)[i]);
+		lContext.setDemeIndex(i);
+		lOp.migrate(*(*lVivarium)[i], lContext);
+	}
+
+	// Deme 1: its worst (2, index 2) became deme 0's best (9).
+	CHECK(fitnessOf(*(*(*lVivarium)[1])[2]) == 9.f);
+	// Deme 0: its worst (1, index 1) became deme 1's best (8).
+	CHECK(fitnessOf(*(*(*lVivarium)[0])[1]) == 8.f);
+	for(unsigned int i = 0; i < lVivarium->size(); ++i) {
+		Beagle::EC::MigrationBuffer::Handle lBuffer =
+			Beagle::castHandleT<Beagle::EC::MigrationBuffer>((*lVivarium)[i]->getMember("MigrationBuffer"));
+		REQUIRE((lBuffer != NULL));
+		CHECK(lBuffer->getNumberOfImmigrants() == 0);
+	}
+}

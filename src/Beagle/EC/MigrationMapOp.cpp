@@ -93,7 +93,6 @@ void MigrationMapOp::logMap(const std::vector<std::vector<unsigned int>>& inMigr
 			string("'") + getName() + "' does not have a replacement operator installed");
 	}
 
-	std::ostringstream lOSS;
 	for(unsigned int i = 0; i < inMigrationMap.size(); ++i) {
 		std::ostringstream lOSS;
 		lOSS << "Emigration connections for deme " << i << " are: ";
@@ -155,8 +154,8 @@ void MigrationMapOp::migrate(Deme& ioDeme, Context& ioContext)
 			std::string("Selecting ") + uint2str(lNbEmigrants) + " individuals for replacement from " +
 				uint2ordinal(ioContext.getDemeIndex() + 1) + " deme using '" + mReplacementOp->getName() + "'");
 		ioContext.setSelectionIndex(0);
-		mReplacementOp->selectManyIndividuals(lNbEmigrants, ioDeme, ioContext, lEmigrantIndices);
-		mReplacementOp->convertToList(lNbEmigrants, lEmigrantIndices);
+		mReplacementOp->selectManyIndividuals(lNbEmigrants, ioDeme, ioContext, lReplacedIndices);
+		mReplacementOp->convertToList(lNbEmigrants, lReplacedIndices);
 		Beagle::randomShuffle(lReplacedIndices.begin(), lReplacedIndices.end(),
 		                      ioContext.getSystem().getRandomizer());
 	}
