@@ -167,6 +167,7 @@ endif()
 #                         (tests/data/omp/onemax-seed7-gen5.digest: the whole
 #                         vivarium, statistics included, and the randomizer state; re-record it with
 #                         an OMP NONE build, see the header of check_omp_seeding.cmake)
+#   omp_zero_threads_onemax  ec.omp.threads=0 stops with a message (it divided by zero)
 if("${_beagle_omp_mode}" STREQUAL "STATIC")
   foreach(_example maxfct spambase)
     if(TARGET ${_example})
@@ -204,6 +205,12 @@ if("${_beagle_omp_mode}" STREQUAL "STATIC")
       WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
     set_tests_properties(omp_onethread_onemax PROPERTIES TIMEOUT 120 LABELS "example"
       ENVIRONMENT "OMP_NUM_THREADS=1")
+    add_test(NAME omp_zero_threads_onemax
+      COMMAND ${CMAKE_COMMAND} -DMODE=zero_threads "-DPROGRAM=$<TARGET_FILE:onemax>"
+              -DPREFIX=omp_zero_threads_onemax "-DPROGRAM_ARGS=-OBec.rand.seed=7"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
+    set_tests_properties(omp_zero_threads_onemax PROPERTIES TIMEOUT 60 LABELS "example")
   endif()
 endif()
 

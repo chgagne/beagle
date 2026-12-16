@@ -1,6 +1,6 @@
 # Checks of the OpenMP seeding (STATIC builds), on a single-population example.
 #
-#   cmake -DMODE=repeat|restart|restart_threads|reference -DPROGRAM=<executable> -DPREFIX=<name>
+#   cmake -DMODE=repeat|restart|restart_threads|zero_threads|reference -DPROGRAM=<executable> -DPREFIX=<name>
 #         [-DPROGRAM_ARGS=<arg>|<arg>|...] [-DREFERENCE=<file>] -P check_omp_seeding.cmake
 #
 # Run in the example's directory. The caller sets OMP_NUM_THREADS (the test
@@ -20,6 +20,8 @@
 #   -OBec.omp.threads=2 given after -OBrestart=. The restart must stop with the
 #   message naming both counts, not replace the restored randomizers by fresh ones.
 #   The caller sets OMP_NUM_THREADS=4.
+# MODE=zero_threads: a run with -OBec.omp.threads=0 must stop with the message
+#   that the thread count must be at least 1 (it divided by zero before).
 # MODE=reference: one run (the example is run with one thread) ends with the
 #   hall of fame, population, statistics and randomizer state recorded in REFERENCE
 #   (tests/data/omp/onemax-seed7-gen5.digest), which an OMP NONE build wrote: a
@@ -160,6 +162,18 @@ elseif(MODE STREQUAL "restart_threads")
   endif()
   message(STATUS "OK: a restart with another thread count stops with the message")
 
+elseif(MODE STREQUAL "zero_threads")
+  execute_process(COMMAND "${PROGRAM}" ${_args} -OBec.omp.threads=0 "-OBlg.file.name=${PREFIX}.log"
+      -OBlg.console.level=0
+    OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc TIMEOUT 50)
+  if(_rc EQUAL 0)
+    message(FATAL_ERROR "A run with ec.omp.threads=0 exited with 0.")
+  endif()
+  if(NOT "${_out}${_err}" MATCHES "ec\\.omp\\.threads must be at least 1")
+    message(FATAL_ERROR "The run with ec.omp.threads=0 failed ('${_rc}') without the message.\nstdout:\n${_out}\nstderr:\n${_err}")
+  endif()
+  message(STATUS "OK: ec.omp.threads=0 stops with the message")
+
 elseif(MODE STREQUAL "reference")
   if(NOT DEFINED REFERENCE OR NOT EXISTS "${REFERENCE}")
     message(FATAL_ERROR "REFERENCE '${REFERENCE}' not found")
@@ -178,5 +192,5 @@ elseif(MODE STREQUAL "reference")
   message(STATUS "OK: the one-thread run equals the OMP NONE reference")
 
 else()
-  message(FATAL_ERROR "MODE must be repeat, restart, restart_threads or reference")
+  message(FATAL_ERROR "MODE must be repeat, restart, restart_threads, zero_threads or reference")
 endif()

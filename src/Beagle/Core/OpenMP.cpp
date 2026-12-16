@@ -49,6 +49,8 @@ void Beagle::OpenMP::init(Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_R)
+	if(mNumThreads->getWrappedValue() == 0)
+		throw Beagle_RunTimeExceptionM("Parameter ec.omp.threads must be at least 1 (got 0).");
 	omp_set_dynamic(0);
 	setNumThreads(mNumThreads->getWrappedValue());
 #endif
