@@ -358,3 +358,14 @@ TEST_CASE("Evolver::parseCommandLine does not carry a value to the next option")
 	REQUIRE(lTestIndi.getPointer() != nullptr);
 	CHECK(lTestIndi->getWrappedValue() == "");
 }
+
+
+// coreB-11: a milestone whose root element is not <Beagle> stops with an
+// IOException.
+TEST_CASE("Evolver::readMilestone rejects a file without a Beagle root")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	TestEvolver            lEvolver;
+	TempFile               lFile("beagle-test-not-a-milestone.obm", "<Other><Evolver/></Other>");
+	CHECK(ioErrorOf([&] { lEvolver.readMilestone(lFile.mPath, *lSystem); }).find("<Beagle>") != std::string::npos);
+}

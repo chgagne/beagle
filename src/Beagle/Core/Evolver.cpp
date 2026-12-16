@@ -589,7 +589,10 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	// read milestone data
 	Beagle::XML::ConstFinder   lFinderMS(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPosMS = lFinderMS.find("/Beagle");
-	const std::string&         lGenerationStr = lPosMS->getAttribute("generation");
+	if(!lPosMS) {
+		throw Beagle_IOExceptionMessageM(std::string("Milestone file '") + inFileName + "' has no <Beagle> root element!");
+	}
+	const std::string& lGenerationStr = lPosMS->getAttribute("generation");
 	if(lGenerationStr.empty() == false) {
 		mGeneration = str2int(lGenerationStr);
 	}
