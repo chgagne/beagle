@@ -216,3 +216,20 @@ TEST_CASE("gp-10: GP::Tree::readWithContext reports an empty <Genotype>")
 	Beagle::GP::Tree               lTree;
 	CHECK_THROWS_AS(lTree.readWithContext(lRoot, *lContext), Beagle::IOException);
 }
+
+TEST_CASE("gp-14: GP::PrimitiveSuperSet::readWithSystem keeps the root type of the set")
+{
+	Beagle::System::Handle lSystem = makeGPSystem(makeBoolSet(&typeid(Beagle::Bool)));
+	initSystem(*lSystem, {});
+	Beagle::GP::PrimitiveSuperSet::Handle lSuperSet =
+		Beagle::castHandleT<Beagle::GP::PrimitiveSuperSet>(lSystem->getComponent("GP-PrimitiveSuperSet"));
+	Beagle::XML::Document      lDocument;
+	Beagle::XML::ConstIterator lRoot = parseText(lDocument,
+	                                             "<GP-PrimitiveSuperSet><GP-PrimitiveSet><GP-Primitive name=\"AND\"/>"
+	                                             "<GP-Primitive name=\"A\"/></GP-PrimitiveSet></GP-PrimitiveSuperSet>");
+	lSuperSet->readWithSystem(lRoot, *lSystem);
+	REQUIRE(lSuperSet->size() == 1);
+	CHECK((*lSuperSet)[0]->size() == 2);
+	REQUIRE(((*lSuperSet)[0]->getRootType() != NULL));
+	CHECK(*(*lSuperSet)[0]->getRootType() == typeid(Beagle::Bool));
+}
