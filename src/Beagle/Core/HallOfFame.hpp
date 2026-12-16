@@ -114,7 +114,7 @@ public:
 	inline const HallOfFame::Entry& operator[](unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, mEntries.size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(mEntries.size()) - 1);
 		return mEntries[inN];
 		Beagle_StackTraceEndM();
 	}
@@ -127,7 +127,7 @@ public:
 	inline HallOfFame::Entry& operator[](unsigned int inN)
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, mEntries.size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(mEntries.size()) - 1);
 		return mEntries[inN];
 		Beagle_StackTraceEndM();
 	}

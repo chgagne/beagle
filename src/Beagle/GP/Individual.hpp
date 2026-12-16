@@ -82,7 +82,7 @@ public:
 	inline const GP::Tree::Handle& operator[](unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(size()) - 1);
 		return castHandleT<GP::Tree>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -95,7 +95,7 @@ public:
 	inline GP::Tree::Handle& operator[](unsigned int inN)
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(size()) - 1);
 		return castHandleT<GP::Tree>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}

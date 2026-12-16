@@ -413,3 +413,22 @@ TEST_CASE("sle-10: LinGP::InstructionSuperSet::read rejects more sets than it ho
 		parseText(lDocument, "<InstructionSuperSet><InstructionSet/><InstructionSet/></InstructionSuperSet>");
 	CHECK_THROWS_AS(lSuperSet.read(lRoot), Beagle::IOException);
 }
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("R2-1: GP::Individual, GP::Context and GP::Tree bounds assertions reject indices of an empty container (Debug)")
+{
+	// size()-1 wrapped to the largest value on an empty container, so the
+	// assertions accepted every index.
+	Beagle::GP::Individual lIndividual;
+	CHECK_THROWS_AS(lIndividual[0], Beagle::AssertException);
+	const Beagle::GP::Individual& lConstIndividual = lIndividual;
+	CHECK_THROWS_AS(lConstIndividual[0], Beagle::AssertException);
+
+	Beagle::GP::Context lContext;
+	CHECK_THROWS_AS(lContext[0], Beagle::AssertException);
+	CHECK_THROWS_AS(lContext.getCallStackElement(0), Beagle::AssertException);
+
+	Beagle::GP::Tree lTree;
+	CHECK_THROWS_AS(lTree.swap(0, 0), Beagle::AssertException);
+}
+#endif // BEAGLE_NDEBUG

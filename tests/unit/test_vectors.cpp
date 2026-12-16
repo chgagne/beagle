@@ -181,3 +181,29 @@ TEST_CASE("FltVec::MutationGaussianQROp refuses a vector longer than the quasi-r
 		CHECK(inException.getMessage().find("dimensionality") != std::string::npos);
 	}
 }
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("Container, HallOfFame and vector swap bounds assertions reject indices of an empty container (Debug)")
+{
+	// size()-1 wrapped to the largest value on an empty container, so the
+	// assertions accepted every index (ledger R2-1).
+	Beagle::Container lContainer;
+	CHECK_THROWS_AS(lContainer[0], Beagle::AssertException);
+	const Beagle::Container& lConstContainer = lContainer;
+	CHECK_THROWS_AS(lConstContainer[0], Beagle::AssertException);
+
+	Beagle::HallOfFame lHallOfFame;
+	CHECK_THROWS_AS(lHallOfFame[0], Beagle::AssertException);
+	const Beagle::HallOfFame& lConstHallOfFame = lHallOfFame;
+	CHECK_THROWS_AS(lConstHallOfFame[0], Beagle::AssertException);
+
+	Beagle::BitStr::BitString lBitString;
+	CHECK_THROWS_AS(lBitString.swap(0, 0), Beagle::AssertException);
+	Beagle::IntVec::IntegerVector lIntegerVector;
+	CHECK_THROWS_AS(lIntegerVector.swap(0, 0), Beagle::AssertException);
+	Beagle::FltVec::FloatVector lFloatVector;
+	CHECK_THROWS_AS(lFloatVector.swap(0, 0), Beagle::AssertException);
+	Beagle::SAES::PairVector lPairVector;
+	CHECK_THROWS_AS(lPairVector.swap(0, 0), Beagle::AssertException);
+}
+#endif // BEAGLE_NDEBUG

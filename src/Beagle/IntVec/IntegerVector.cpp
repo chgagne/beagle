@@ -95,8 +95,8 @@ const std::string& IntVec::IntegerVector::getType() const
 void IntVec::IntegerVector::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inI), static_cast<long>(size()) - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inJ), static_cast<long>(size()) - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }

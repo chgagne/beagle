@@ -251,7 +251,7 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 	// Check if there aren't any nodes in the tree
 	if(size() == 0) return 0;
 
-	Beagle_UpperBoundCheckAssertM(inNodeIndex, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inNodeIndex), static_cast<long>(size()) - 1);
 	unsigned int lDepth = 1;
 	unsigned int lChildNodeIndex = inNodeIndex + 1;
 	for(unsigned int i = 0; i < (*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
@@ -285,8 +285,8 @@ const std::string& GP::Tree::getType() const
 void GP::Tree::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inI), static_cast<long>(size()) - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inJ), static_cast<long>(size()) - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
