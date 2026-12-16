@@ -286,6 +286,21 @@ TEST_CASE("A legacy key in a configuration sets the current key")
 	CHECK(countOccurrences(lOut, "unknown parameter") == 0);
 }
 
+TEST_CASE("LinGP-InitializationOp registers ec.repro.prob, its old key is a legacy alias")
+{
+	// LinGP::InitializationOp passed its operator name where EC::InitializationOp
+	// takes the key of the reproduction probability.
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	CHECK(lSystem->getRegister().isRegistered("ec.repro.prob"));
+	CHECK_FALSE(lSystem->getRegister().isRegistered("LinGP-InitializationOp"));
+	initSystemConsoleOnly(*lSystem);
+	const std::string lOut = readRegisterText(*lSystem,
+	    "<Entry key=\"LinGP-InitializationOp\">0.375</Entry>");
+	INFO(lOut);
+	CHECK(lSystem->getRegister()["ec.repro.prob"]->serialize() == "0.375");
+	CHECK(countOccurrences(lOut, "unknown parameter") == 0);
+}
+
 TEST_CASE("A legacy key logs its deprecation once")
 {
 	// A legacy key no other test case uses: the message is logged once per

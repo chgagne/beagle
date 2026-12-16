@@ -53,7 +53,6 @@ there), and sets these concepts:
 
 | Key | Type | Default | Description | Registered by |
 |---|---|---|---|---|
-| `LinGP-InitializationOp` | Double | 0.1 | Reproduction probability | `LinGP-InitializationOp` |
 | `lingp.cx1p.prob` | Double | 0.3 | Individual 1-point crossover pb. | `LinGP-CrossoverOnePointOp` |
 | `lingp.cx2p.prob` | Double | 0.3 | Individual 2-points crossover pb. | `LinGP-CrossoverTwoPointsOp` |
 | `lingp.cxunif.distribprob` | Double | 0.5 | Uniform crossover distribution prob. | `LinGP-CrossoverUniformOp` |
@@ -64,11 +63,11 @@ there), and sets these concepts:
 | `lingp.mut.instructpb` | Float | 0.05 | Instruction mutation probability | `LinGP-MutationOp` |
 
 
-**Known defect.** `LinGP-InitializationOp` passes its name to the
-`EC::InitializationOp` constructor where that constructor expects the
-register key of the reproduction probability, so the reproduction
-probability is registered under the key `LinGP-InitializationOp` instead of
-`ec.repro.prob` (first row of the table).
+`LinGP-InitializationOp` reads the reproduction probability from
+`ec.repro.prob`, as the other initialization operators do. Before 4.0.0 it
+registered it under the key `LinGP-InitializationOp`; that key is now a
+deprecated alias of `ec.repro.prob` in configuration files and on the
+command line.
 
 ## Reference manual
 

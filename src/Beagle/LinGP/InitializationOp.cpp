@@ -48,7 +48,7 @@ using namespace Beagle;
 LinGP::InitializationOp::InitializationOp(IntArray inMinInitSize,
         IntArray inMaxInitSize,
         std::string inName) :
-		EC::InitializationOp(inName),
+		EC::InitializationOp("ec.repro.prob", inName),
 		mMinInitSize(new IntArray(inMinInitSize)),
 		mMaxInitSize(new IntArray(inMaxInitSize))
 { }

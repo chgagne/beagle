@@ -3,6 +3,7 @@
 # A legacy key shared by several vector types has one line per current key.
 # Checked against the packages by tests/unit/test_register.cpp; used by
 # tests/check_shipped_names.cmake.
+LinGP-InitializationOp	ec.repro.prob
 ec.rec.nbrind	ec.recomb.nbrind
 ec.rec.prob	ec.recomb.prob
 es.cx1p.prob	-

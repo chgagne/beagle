@@ -562,6 +562,16 @@ Open BEAGLE Change Log
   unit cases on both main loops, and result_maxfctes_default (maxfctes run
   from a directory without beagle.conf reaches the optimum).
 
+- LinGP-InitializationOp reads ec.repro.prob
+  LinGP::InitializationOp passed its operator name to the
+  EC::InitializationOp constructor, whose first argument is the register
+  key of the reproduction probability, so the probability was registered
+  under the key "LinGP-InitializationOp" and ec.repro.prob did not reach
+  it. It now uses ec.repro.prob, as the other initialization operators do.
+  The old key is a legacy alias of ec.repro.prob (LinGP::Package), so a
+  configuration file or -OB argument that sets it still works and logs the
+  deprecation message.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
