@@ -291,7 +291,7 @@ inline std::string int2str(long inInteger)
 inline long str2int(const std::string& inString)
 {
 	std::istringstream lStringIS(inString);
-	long               lInteger;
+	long               lInteger = 0;
 	lStringIS >> lInteger;
 	return lInteger;
 }
@@ -321,7 +321,7 @@ inline std::string uint2str(unsigned long inInteger)
 inline unsigned long str2uint(const std::string& inString)
 {
 	std::istringstream lStringIS(inString);
-	unsigned long      lInteger;
+	unsigned long      lInteger = 0;
 	lStringIS >> lInteger;
 	return lInteger;
 }
@@ -381,7 +381,7 @@ inline double str2dbl(const std::string& inString)
 		return (-1. / lZero);
 	}
 	std::istringstream lStringIS(inString);
-	double             lDouble;
+	double             lDouble = 0.0;
 	lStringIS >> lDouble;
 	return lDouble;
 }

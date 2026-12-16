@@ -61,3 +61,16 @@ TEST_CASE("Vector::read of an empty string, a null iterator or a trailing comma"
 	CHECK(lTrailing.eigen()[0] == 1.0);
 	CHECK(lTrailing.eigen()[1] == 2.0);
 }
+
+TEST_CASE("str2int, str2uint and str2dbl of an empty or blank string give zero")
+{
+	// operator>> leaves its target untouched when the stream holds no character
+	// to read, so the result was the indeterminate value of an uninitialised
+	// local (ledger coreA-08). Zero is what a non-numeric text such as "abc" gives.
+	for(const char* lText : {"", "   "}) {
+		CAPTURE(lText);
+		CHECK(Beagle::str2int(lText) == 0);
+		CHECK(Beagle::str2uint(lText) == 0);
+		CHECK(Beagle::str2dbl(lText) == 0.0);
+	}
+}
