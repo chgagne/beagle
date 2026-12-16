@@ -28,10 +28,14 @@ their own step sizes, see [SAES](saes.md); for CMA-ES, see [CMA](cma.md).
 `FltVec::Package(n)` before it, as the `maxfctfloat` example does, or set
 `fltvec.init.vectorsize`.
 
-**Known defect.** `ES-AlgoOneFifthRule` builds a `MuPlusLambdaOp` with its
-breeder tree but does not add it to the main-loop set
-(`ES::AlgoOneFifthRule::configure`), so a run that relies on this default
-algorithm does not breed. Give the evolver in a configuration file, as below.
+`ES-AlgoOneFifthRule`, the default algorithm, is a (mu+lambda) strategy: its
+main loop is a `MuPlusLambdaOp` whose breeder tree is `ES-AdaptOneFifthRuleOp`
+over the evaluation operator, `FltVec-MutationGaussianOp` and `SelectRandomOp`,
+followed by migration, statistics, termination and milestone operators.
+(Before 4.0.0 it left the `MuPlusLambdaOp` out of the main loop, so a run
+relying on it did not breed.) The `maxfctfloat` example loads the CMA-ES
+package after this one, so its default algorithm is CMA-ES; its 1+1-es
+configurations give this evolver explicitly, as below.
 
 ## Operators
 
@@ -40,7 +44,7 @@ algorithm does not breed. Give the evolver in a configuration file, as below.
 | `ES-AdaptOneFifthRuleOp` | Breeder operator placed above the mutation in a breeder tree. It counts the mutations of its child and the successes (child fitter than its parent). On a success, once at least `es.adapt.period` mutations have been counted, it divides each `fltvec.mutgauss.sigma` by `es.adapt.alpha` if the success rate is above 1/5, and multiplies it by `es.adapt.alpha` if it is below. The two counts are register entries (`es.adapt.count`, `es.adapt.success`), so they are saved in milestones. |
 | `ES-RecombinationOp` | Child equal to the mean of `es.recomb.nbind` individuals of the breeding pool (0: the whole pool) |
 | `ES-RecombinationWeightedOp` | The same with a weighted mean, the i-th of the n individuals weighted by log(n+1) - log(i) |
-| `ES-AlgoOneFifthRule` | The algorithm of the package (see the defect above) |
+| `ES-AlgoOneFifthRule` | The algorithm of the package (see above) |
 
 ## Parameters
 

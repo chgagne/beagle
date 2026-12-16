@@ -52,7 +52,7 @@ out with `-LE <label>`:
 | `unit` | Unit tests, and a check that the shipped configuration files and examples use the current class names and parameter keys |
 | `example` | Each example runs 3 generations with a fixed seed |
 | `conf` | Each shipped configuration file runs 3 generations with a fixed seed |
-| `result` | onemax, onemax_api, zeromin, maxfct, maxfctfloat, even-4 parity and island_maxfct reach their known optimum with a fixed seed (a few seconds) |
+| `result` | onemax, onemax_api, zeromin, maxfct, maxfctfloat, even-4 parity, island_maxfct and maxfctes with its default algorithm reach their known optimum with a fixed seed (a few seconds) |
 | `consumer` | A downstream project builds against the installed package and as a subproject |
 | `slow` | The subproject consumer test (about 2 minutes) |
 

@@ -362,4 +362,18 @@ if(BEAGLE_BUILD_TESTS)
     WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
   set_tests_properties(result_onemax_api_print PROPERTIES TIMEOUT 120 LABELS result
     PASS_REGULAR_EXPRESSION "\\): 11111111111111111111111111111111111111111111111111\nFitness: 50 ones out of 50\n")
+  # maxfctes with the default SAES algorithm: run from an empty directory, so
+  # that no beagle.conf sets the operators. Same function and optimum as
+  # maxfct. Seed 1 first gets within 0.005 of the optimum at generation 13
+  # (clang and GCC); the ceiling is 13 plus 50 percent, 20.
+  set(_default_dir "${PROJECT_BINARY_DIR}/bin/maxfctes/default-algorithm")
+  file(MAKE_DIRECTORY "${_default_dir}")
+  add_test(NAME result_maxfctes_default
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:maxfctes>"
+      "-DPROGRAM_ARGS=-OBec.rand.seed=1|-OBec.term.maxgen=20|-OBms.write.prefix=result-maxfctes_default|-OBlg.file.name=result-maxfctes_default.log"
+      -DMEASURE=Max -DLOWER=0.995 -DUPPER=1.0001 -DOPTIMUM=1.0000139
+      -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
+    WORKING_DIRECTORY "${_default_dir}")
+  set_tests_properties(result_maxfctes_default PROPERTIES TIMEOUT 120 LABELS result)
 endif()

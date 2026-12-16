@@ -110,6 +110,7 @@ void SAES::Algorithm::configure(Evolver& ioEvolver, System& ioSystem)
 	// Set the mainloop operator set
 	EC::MuCommaLambdaOp::Handle lMCLOp = castHandleT<EC::MuCommaLambdaOp>(lMCLOpAlloc->allocate());
 	lMCLOp->setName(lMCLOpName);
+	ioEvolver.getMainLoopSet().push_back(lMCLOp);
 
 	// Set breeder tree
 	BreederNode::Handle lEvalNode = new BreederNode;

@@ -25,13 +25,14 @@ depends on the EC package and sets these concepts:
 | `MutationOp` | `SAES-MutationOp` |
 | `SelectionOp` | `SelectRandomOp` |
 
-**Known defect.** `SAES-Algorithm`, a (mu,lambda) strategy, builds a
-`MuCommaLambdaOp` with its breeder tree but does not add it to the main-loop
-set (`SAES::Algorithm::configure`), so a run that relies on this default
-algorithm does not breed: `-OBdump` of the `maxfctes` example run without a
-configuration file shows a main loop of `MigrationRingOp`,
-`StatsCalcFitnessSimpleOp`, `TermMaxGenOp` and `MilestoneWriteOp` only. Give
-the evolver in a configuration file, as the example does.
+`SAES-Algorithm`, the default algorithm, is a (mu,lambda) strategy: its main
+loop is a `MuCommaLambdaOp` whose breeder tree is the evaluation operator over
+`SAES-MutationOp` and `SelectRandomOp`, followed by migration, statistics,
+termination and milestone operators. (Before 4.0.0 it left the
+`MuCommaLambdaOp` out of the main loop, so a run relying on it did not
+breed.) The `maxfctes` example run from a directory without `beagle.conf`
+uses it, and the `result_maxfctes_default` test checks that it reaches the
+optimum.
 
 ## Genotype
 
@@ -48,7 +49,7 @@ holds `mValue`, the value, and `mStrategy`, its mutation step.
 | `SAES-MutationQROp` | The same with a quasi-random sequence |
 | `SAES-RecombinationOp` | Child equal to the mean of `saes.recomb.nbind` individuals of the breeding pool (0: the whole pool) |
 | `SAES-RecombinationWeightedOp` | The same with a weighted mean |
-| `SAES-Algorithm` | The algorithm of the package (see the defect above) |
+| `SAES-Algorithm` | The algorithm of the package (see above) |
 
 The SA-ES vectors have no crossover operators. The replacement strategies
 `MuCommaLambdaOp` and `MuPlusLambdaOp` come from the EC package
