@@ -417,22 +417,7 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 			detail::CommandLineTokenizer lTokenizer(lParsedString);
 			std::string                  lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
-				// process every option; a legacy key sets its current keys
-				std::map<std::string, std::string>::const_iterator lIterRemoved =
-					getRegister().getRemovedKeys().find(lName);
-				if((getRegister().isRegistered(lName) == false) &&
-				   (lIterRemoved != getRegister().getRemovedKeys().end())) {
-					std::cerr << "Parameter '" << lName << "' was removed in Open BEAGLE 4.0: ";
-					std::cerr << lIterRemoved->second << std::endl;
-					showUsage(inArgv[0], std::cerr);
-					exit(-1);
-				}
-				const std::vector<std::string> lKeys = getRegister().resolveKey(lName, *this);
-				if(lKeys.empty()) {
-					std::cerr << "Keyword '" << lName << "' is not a valid command-line option!" << std::endl;
-					showUsage(inArgv[0], std::cerr);
-					exit(-1);
-				}
+				// process every option
 				if(lTokenizer.getNextToken(lToken)) {
 					if(lToken != "=") {
 						std::cerr << "Invalid argument format: '" << inArgv[i] << "'" << std::endl;
@@ -491,7 +476,22 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 					showUsage(inArgv[0], std::cerr);
 					exit(0);
 				} else {
-					// update register value
+					// update register value; a legacy key sets its current keys
+					std::map<std::string, std::string>::const_iterator lIterRemoved =
+						getRegister().getRemovedKeys().find(lName);
+					if((getRegister().isRegistered(lName) == false) &&
+					   (lIterRemoved != getRegister().getRemovedKeys().end())) {
+						std::cerr << "Parameter '" << lName << "' was removed in Open BEAGLE 4.0: ";
+						std::cerr << lIterRemoved->second << std::endl;
+						showUsage(inArgv[0], std::cerr);
+						exit(-1);
+					}
+					const std::vector<std::string> lKeys = getRegister().resolveKey(lName, *this);
+					if(lKeys.empty()) {
+						std::cerr << "Keyword '" << lName << "' is not a valid command-line option!" << std::endl;
+						showUsage(inArgv[0], std::cerr);
+						exit(-1);
+					}
 					for(unsigned int k = 0; k < lKeys.size(); ++k) {
 						Beagle::XML::Node lNode(lValue, Beagle::XML::eString);
 						getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));

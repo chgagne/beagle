@@ -12,6 +12,7 @@
 #include "Beagle/BitStr.hpp"
 
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -148,4 +149,29 @@ TEST_CASE("Arguments without the -OB prefix are ignored")
 		Run lRun = initializeWith(inEvolver, {"-OBlg.file.name=", "plain", "-x=1"});
 		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
 	});
+}
+
+TEST_CASE("System parser: -OBregister and -OBsystem read their file")
+{
+	// System::parseCommandLine resolved the name as a register key before
+	// testing for the special names, so register, system (and dump, help,
+	// usage) stopped as unknown keywords (ledger coreA-03).
+	const std::filesystem::path lDir = std::filesystem::temp_directory_path() / "beagle_test_cmdline_special";
+	std::filesystem::create_directories(lDir);
+	const std::string lRegisterFile = (lDir / "register.conf").string();
+	const std::string lSystemFile = (lDir / "system.conf").string();
+	{
+		std::ofstream lOut(lRegisterFile);
+		lOut << "<?xml version=\"1.0\"?>\n<Beagle><Register>"
+		     << "<Entry key=\"lg.console.level\">1</Entry></Register></Beagle>\n";
+	}
+	{
+		std::ofstream lOut(lSystemFile);
+		lOut << "<?xml version=\"1.0\"?>\n<Beagle><System><Register>"
+		     << "<Entry key=\"lg.file.level\">1</Entry></Register></System></Beagle>\n";
+	}
+	Run lRun = initializeWith(false, {"-OBlg.file.name=", "-OBregister=" + lRegisterFile, "-OBsystem=" + lSystemFile});
+	CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 1);
+	CHECK(uintEntry(*lRun.mSystem, "lg.file.level") == 1);
+	std::filesystem::remove_all(lDir);
 }
