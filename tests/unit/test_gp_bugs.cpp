@@ -403,3 +403,13 @@ TEST_CASE("sle-05: LinGP::EvaluationOp can be constructed with a name")
 	NamedLinGPEvalOp lEvalOp;
 	CHECK(lEvalOp.getName() == "NamedLinGPEvalOp");
 }
+
+TEST_CASE("sle-10: LinGP::InstructionSuperSet::read rejects more sets than it holds")
+{
+	Beagle::LinGP::InstructionSuperSet lSuperSet;
+	lSuperSet.insert(new Beagle::LinGP::InstructionSet);
+	Beagle::XML::Document      lDocument;
+	Beagle::XML::ConstIterator lRoot =
+		parseText(lDocument, "<InstructionSuperSet><InstructionSet/><InstructionSet/></InstructionSuperSet>");
+	CHECK_THROWS_AS(lSuperSet.read(lRoot), Beagle::IOException);
+}

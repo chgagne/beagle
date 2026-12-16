@@ -68,6 +68,12 @@ void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
 	unsigned int lPSIndex = 0;
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "InstructionSet")) {
+			if(lPSIndex >= mInstructionSets.size()) {
+				std::ostringstream lOSS;
+				lOSS << "more <InstructionSet> tags than the " << mInstructionSets.size();
+				lOSS << " instruction sets of the super set!";
+				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+			}
 			mInstructionSets[lPSIndex++]->read(lChild);
 		}
 	}
