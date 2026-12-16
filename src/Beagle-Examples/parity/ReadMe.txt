@@ -1,6 +1,6 @@
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
-Even-6 parity (parity): A GP example using ADFs with Open BEAGLE
+Even-4 parity (parity): A GP example using ADFs with Open BEAGLE
 
 Copyright (C) 2001-2007
 by Christian Gagne <cgagne@gmail.com>
@@ -19,14 +19,15 @@ Getting started
 Objective
 =========
 
-  Find a program that produces the value of the Boolean even-6 parity given
-  six independent Boolean inputs.
+  Find a program that produces the value of the Boolean even-4 parity given
+  four independent Boolean inputs. The number of inputs is ParityFanInM in
+  ParityEvalOp.hpp (ParitySizeM in ParityFastEvalOp.hpp for parity-fast,
+  built from the same directory).
 
 Terminal set
 ============
 
-  IN0, IN1, IN2, IN3, IN4, and IN5, the inputs of the function.
-  0 and 1, two Boolean constants.
+  IN0, IN1, IN2, and IN3, the inputs of the function.
 
 Function set
 ============
@@ -39,22 +40,25 @@ Function set
 Automatically defined functions
 ===============================
 
-  Two ADFs used, each with two arguments inputs.
+  None with the default configuration (beagle.conf: one tree per
+  individual). With parity-adfs.conf, an individual has 1 to 4 trees: the
+  main tree and up to three ADFs of 2 to 4 arguments.
 
 Fitness cases
 =============
 
-  All the $2^6 = 64$ combinations of the six input Booleans.
+  All the $2^4 = 16$ combinations of the four input Booleans.
 
 Fitness
 =======
 
-  Rate of correct outputs obtained over all the 64 fitness cases.
+  Rate of correct outputs obtained over all the 16 fitness cases.
 
 Stopping criteria
 =================
 
-  When the evolution reaches the maximum number of generations.
+  When the evolution reaches the maximum number of generations, or when an
+  individual gets all the fitness cases right (fitness 1).
 
 Reference
 =========

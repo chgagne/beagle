@@ -607,6 +607,13 @@ Open BEAGLE Change Log
   gp_tree_maxdepth_symbreg (label example): 50 generations of symbreg,
   no tree deeper than 17.
 
+- parity and symbreg ReadMe files match the programs
+  The parity ReadMe described even-6 parity with constants 0 and 1 and two
+  ADFs; the program solves even-4 parity (ParityFanInM is 4), without
+  constants, with ADFs only in parity-adfs.conf, and stops at fitness 1.
+  The symbreg ReadMe listed a PI terminal that SymbRegMain.cpp leaves
+  commented out, and called x^4 + x^3 + x^2 + x quadratic.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
