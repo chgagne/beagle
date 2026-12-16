@@ -175,3 +175,12 @@ TEST_CASE("System parser: -OBregister and -OBsystem read their file")
 	CHECK(uintEntry(*lRun.mSystem, "lg.file.level") == 1);
 	std::filesystem::remove_all(lDir);
 }
+
+TEST_CASE("System parser: a name without '=' in a comma list gets an empty value")
+{
+	// The value of the previous option was kept for a name given without '='
+	// (ledger coreA-04, System part).
+	Run lRun = initializeWith(false, {"-OBlg.console.level=1,lg.file.name"});
+	CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 1);
+	CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
+}
