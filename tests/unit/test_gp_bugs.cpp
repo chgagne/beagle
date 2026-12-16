@@ -204,3 +204,15 @@ TEST_CASE("gp-09: GP::CrossoverOp mates individuals with different numbers of tr
 	Beagle::GP::Context::Handle lContext2 = makeContext(lSystem, lIndiv2);
 	CHECK_NOTHROW(lCrossoverOp.mate(*lIndiv1, *lContext1, *lIndiv2, *lContext2));
 }
+
+TEST_CASE("gp-10: GP::Tree::readWithContext reports an empty <Genotype>")
+{
+	Beagle::System::Handle lSystem = makeGPSystem(makeBoolSet());
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	Beagle::XML::Document          lDocument;
+	Beagle::XML::ConstIterator     lRoot = parseText(lDocument, "<Genotype type=\"GP-Tree\" primitSetId=\"0\"/>");
+	Beagle::GP::Tree               lTree;
+	CHECK_THROWS_AS(lTree.readWithContext(lRoot, *lContext), Beagle::IOException);
+}

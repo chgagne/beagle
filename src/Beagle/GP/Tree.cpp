@@ -445,7 +445,8 @@ void GP::Tree::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Contex
 	if(lSizeText.empty() == false) reserve(str2uint(lSizeText));
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType() != Beagle::XML::eData))
+	if(!lChild) throw Beagle_IOExceptionNodeM(*inIter, "expected a XML tag for the GP tree!");
+	if(lChild->getType() != Beagle::XML::eData)
 		throw Beagle_IOExceptionNodeM(*lChild, "expected a XML tag for the GP tree!");
 
 	clear();
