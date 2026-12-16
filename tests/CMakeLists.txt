@@ -118,6 +118,25 @@ if(BEAGLE_HAVE_LIBZ)
   set_tests_properties(legacy_maxfctfloat-cmaes_load PROPERTIES TIMEOUT 120 LABELS legacy)
 endif()
 
+# example_maxfct_deme_restart: three demes of 20 with ring migration (the default
+# algorithm, no beagle.conf), restarted from the milestone written after the first
+# deme of generation 2, when the second deme's migration buffer holds immigrants.
+# The restarted run must end as the uninterrupted one (not checked with OpenMP
+# DYNAMIC). See tests/check_deme_restart.cmake.
+if(TARGET maxfct)
+  if("${_beagle_omp_mode}" STREQUAL "DYNAMIC")
+    set(_deme_restart_compare OFF)
+  else()
+    set(_deme_restart_compare ON)
+  endif()
+  add_test(NAME example_maxfct_deme_restart
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:maxfct>" -DPREFIX=example_maxfct_deme_restart
+            "-DPROGRAM_ARGS=-OBec.pop.size=20/20/20|-OBec.rand.seed=1" -DCOMPARE=${_deme_restart_compare}
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_deme_restart.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfct")
+  set_tests_properties(example_maxfct_deme_restart PROPERTIES TIMEOUT 120 LABELS example)
+endif()
+
 # --- OpenMP seeding ----------------------------------------------------------
 # With BEAGLE_OMP_MODE=STATIC, one ec.rand.seed fixes the random stream of every
 # thread (RandomizerMulti derives the seeds of threads 1 to N-1 from it), and the
