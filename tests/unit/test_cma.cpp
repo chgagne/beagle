@@ -143,3 +143,19 @@ TEST_CASE("CMA-ES decomposition of a matrix with a NaN fails and leaves B and D 
 	CHECK(lValues.mB.eigen() == Eigen::MatrixXd::Identity(3, 3));
 	CHECK(lValues.mD.eigen() == Eigen::VectorXd::Ones(3));
 }
+
+TEST_CASE("CMA-ES decomposition clamps a slightly negative eigenvalue to a zero axis length, not NaN")
+{
+	// A covariance matrix updated in floating point can lose its positive
+	// semi-definiteness by rounding: here one eigenvalue is -1e-18.
+	Beagle::CMA::CMAValues lValues;
+	lValues.initialize(2, 1.0);
+	Eigen::MatrixXd lC = Eigen::MatrixXd::Zero(2, 2);
+	lC(0, 0) = 1.0;
+	lC(1, 1) = -1e-18;
+	REQUIRE(lValues.decompose(lC));
+	const Eigen::VectorXd& lD = lValues.mD.eigen();
+	CHECK(lD[0] == 1.0);
+	CHECK_FALSE(std::isnan(lD[1]));
+	CHECK(lD[1] == 0.0);
+}
