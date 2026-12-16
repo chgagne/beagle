@@ -294,7 +294,7 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
 			// Not valid.
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
-				std::string("Validation of '").append(getName()).append("' primitive failed. ").append("The primitive is at the root of the ").append(uint2ordinal(ioContext.getGenotypeIndex() + 1)).append(" tree and its type ('").append(lReturnType->name()).append("') does not match the type required as tree root ").append("('").append(lTreeRootType->name()).append("')."));
+				std::string("Validation of '").append(getName()).append("' primitive failed. ").append("The primitive is at the root of the ").append(uint2ordinal(ioContext.getGenotypeIndex() + 1)).append(" tree and its type ('").append((lReturnType == NULL) ? "NULL" : lReturnType->name()).append("') does not match the type required as tree root ").append("('").append(lTreeRootType->name()).append("')."));
 			return false;
 		}
 	}

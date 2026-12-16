@@ -94,6 +94,17 @@ Beagle::GP::Tree::Handle makeTree(unsigned int inSetIndex, const std::vector<Bea
 	return lTree;
 }
 
+// A leaf without a return type (getReturnType gives NULL).
+class UntypedLeaf : public Beagle::GP::Primitive
+{
+public:
+	UntypedLeaf() :
+		Beagle::GP::Primitive(0, "UNTYPED")
+	{ }
+	virtual const std::type_info* getReturnType(Beagle::GP::Context&) const { return NULL; }
+	virtual void                  execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+};
+
 } // namespace
 
 TEST_CASE("gp-04: StatsCalcFitnessKozaOp uses each individual's fitness")
@@ -307,4 +318,24 @@ TEST_CASE("gp-20: GP::TermMaxHitsOp stops with a message on a fitness that is no
 	lDeme.push_back(lIndividual);
 	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
 	CHECK_THROWS_AS(lTermOp.terminate(lDeme, *lContext), Beagle::RunTimeException);
+}
+
+TEST_CASE("gp-11: GP::Primitive::validate logs the rejection of an untyped root")
+{
+	// The root type is Bool and the root primitive has no return type: the root is
+	// rejected (unchanged rule); a Debug build used to dereference the NULL type
+	// while building the verbose log message.
+	Beagle::GP::PrimitiveSet::Handle lSet = makeBoolSet(&typeid(Beagle::Bool));
+	lSet->insert(new UntypedLeaf);
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("UNTYPED"), 1)}));
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle((*lIndividual)[0]);
+	lContext->setGenotypeIndex(0);
+	lContext->pushCallStack(0);
+	bool lValid = true;
+	CHECK_NOTHROW(lValid = (*(*lIndividual)[0])[0].mPrimitive->validate(*lContext));
+	CHECK_FALSE(lValid);
 }
