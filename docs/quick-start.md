@@ -192,7 +192,7 @@ it up to generation 100:
 ```
 ./onemax -OBrestart=beagle.obm.gz -OBec.term.maxgen=100
 ...
-    <Log>Reading evolver and system configuration from milestone file'beagle.obm.gz'</Log>
+    <Log>Reading evolver and system configuration from milestone file 'beagle.obm.gz'</Log>
     <Log>Randomizer seed used: 1</Log>
     <Log>Starting an evolution</Log>
     ...

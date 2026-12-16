@@ -38,6 +38,12 @@ endif()
 if(NOT EXISTS "${_out}")
   message(FATAL_ERROR "${PROGRAM} wrote no ${_out}.\nstdout:\n${_stdout}")
 endif()
+# The console log names the milestone the configuration is read from, with a
+# space before the quote.
+string(FIND "${_stdout}" "configuration from milestone file '${DATA_DIR}/${CASE}-gen3.obm.gz'" _pos)
+if(_pos EQUAL -1)
+  message(FATAL_ERROR "No \"configuration from milestone file '${DATA_DIR}/${CASE}-gen3.obm.gz'\" in the log.\nstdout:\n${_stdout}")
+endif()
 
 if(LOAD_ONLY)
   execute_process(

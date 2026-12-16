@@ -614,6 +614,12 @@ Open BEAGLE Change Log
   The symbreg ReadMe listed a PI terminal that SymbRegMain.cpp leaves
   commented out, and called x^4 + x^3 + x^2 + x quadratic.
 
+- Space restored in the restart log message
+  A restart logged "Reading evolver and system configuration from
+  milestone file'<file>'"; the message now has a space before the quoted
+  file name. Logs of restarted runs differ in this line only. The
+  legacy_<case> tests check it.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
