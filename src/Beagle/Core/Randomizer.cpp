@@ -331,7 +331,7 @@ void Randomizer::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioS
 	if(mSeed != 0) {
 		Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
 		if((!lChild) || (lChild->getType() != Beagle::XML::eString))
-			throw Beagle_IOExceptionNodeM(*lChild, "expected randomizer state!");
+			throw Beagle_IOExceptionNodeM(*inIter, "expected randomizer state!");
 		setState(lChild->getValue());
 	}
 	Beagle_StackTraceEndM();

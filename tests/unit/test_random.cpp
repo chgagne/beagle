@@ -253,3 +253,15 @@ TEST_CASE("Randomizer: setState() rejects a text without 624 words and a count o
 	lTooLarge.replace(lTooLarge.size() - 3, 3, "625");
 	CHECK_THROWS_AS(lRandomizer.setState(lTooLarge), Beagle::RunTimeException);
 }
+
+TEST_CASE("Randomizer: readWithSystem of a nonzero seed without state throws an IOException")
+{
+	// The check for a missing state child dereferenced the null child iterator to
+	// build the message (a crash in Release, ledger coreA-01).
+	std::istringstream     lISS("<Beagle><Randomizer seed=\"5\"/></Beagle>");
+	Beagle::XML::Document  lDocument(lISS);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Randomizer     lRandomizer;
+	CHECK_THROWS_AS(lRandomizer.readWithSystem(lDocument.getFirstDataTag()->getFirstChild(), *lSystem),
+	                Beagle::IOException);
+}
