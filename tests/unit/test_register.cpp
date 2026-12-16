@@ -16,6 +16,7 @@
 #include "Beagle/GP.hpp"
 #include "Beagle/STGP.hpp"
 #include "Beagle/LinGP.hpp"
+#include "Beagle/Island.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -120,7 +121,9 @@ void registerObjectParams(Beagle::Object& ioObject, Beagle::System& ioSystem)
 // A System whose register holds every key a 4.0 object registers: the system
 // components', those of every object the factory can allocate, and those of
 // the abstract operators and GP ephemeral mutations, which are not in it.
-Beagle::System::Handle makeSystemWithAllKeys()
+// With inIsland, also the keys of the Island package and its operators, and
+// ec.transport.timeout, which only a Communications component registers.
+Beagle::System::Handle makeSystemWithAllKeys(bool inIsland = false)
 {
 	ListingFactory* lFactory = new ListingFactory;
 	Beagle::Factory::Handle lFactoryHandle = lFactory;
@@ -135,6 +138,7 @@ Beagle::System::Handle makeSystemWithAllKeys()
 #endif
 	    new ListingRegister);
 	addAllPackages(*lSystem);
+	if(inIsland) lSystem->addPackage(new Beagle::Island::Package);
 	lSystem->registerComponentParams();
 	Beagle::Object::Bag lObjects;
 	for(const std::string& lName : lFactory->listNames()) {
@@ -153,6 +157,7 @@ Beagle::System::Handle makeSystemWithAllKeys()
 	for(unsigned int i = 0; i < lObjects.size(); ++i) {
 		registerObjectParams(*lObjects[i], *lSystem);
 	}
+	if(inIsland) Beagle::Island::Communications::registerTimeoutParam(*lSystem);
 	return lSystem;
 }
 
@@ -289,8 +294,10 @@ std::string entryTypeName(const Beagle::Object& inEntry)
 TEST_CASE("The type in each parameter description is the type of the registered object")
 {
 	// -OBhelp and -OBusage print the type of the description; a value of
-	// another type in a configuration is not converted.
-	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	// another type in a configuration is not converted. The Island keys are
+	// included here only: the legacy-key tests use the packages of
+	// addAllPackages.
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys(true);
 	const ListingRegister& lRegister = dynamic_cast<const ListingRegister&>(lSystem->getRegister());
 	std::ostringstream lMismatches;
 	unsigned int lChecked = 0;
@@ -307,6 +314,8 @@ TEST_CASE("The type in each parameter description is the type of the registered 
 	INFO("Mismatches:\n" << lMismatches.str());
 	CHECK(lMismatches.str().empty());
 	CHECK(lChecked > 100);
+	CHECK(lRegister.isRegistered("ec.transport.maxreplace"));
+	CHECK(lRegister.isRegistered("ec.transport.timeout"));
 }
 
 TEST_CASE("tests/data/legacy-keys.txt matches the register")

@@ -570,7 +570,9 @@ Open BEAGLE Change Log
   it. It now uses ec.repro.prob, as the other initialization operators do.
   The old key is a legacy alias of ec.repro.prob (LinGP::Package), so a
   configuration file or -OB argument that sets it still works and logs the
-  deprecation message.
+  deprecation message. Since ec.repro.prob is shared, an old configuration
+  that sets LinGP-InitializationOp now sets the reproduction probability
+  read by every selection and initialization operator.
 
 - -OBhelp names the type of the registered object
   The register descriptions of ten keys said Float while the operators
@@ -792,6 +794,7 @@ Open BEAGLE Change Log
     (bitstr.* for bit strings, intvec.* for integer vectors, fltvec.* for
     float vectors).
 
+      LinGP-InitializationOp  ec.repro.prob
       ec.rec.nbrind           ec.recomb.nbrind
       ec.rec.prob             ec.recomb.prob
       es.init.strategy        saes.init.strategy
