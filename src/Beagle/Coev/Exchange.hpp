@@ -65,7 +65,9 @@ namespace Coev
  *  The user creates one Exchange per co-evolution and adds the same handle to
  *  the System of every population with System::addComponent(), before
  *  Evolver::initialize. Coev::EvaluationOp and Coev::TermBroadcastOp fetch it
- *  from their System (component name "Coev-Exchange") in their init method.
+ *  from their System in their init method, with find(): the component named
+ *  "Coev-Exchange" (the default name), or else the one Exchange of the System
+ *  under whatever name it was given.
  *  Several co-evolutions can run in one process, each with its own Exchange.
  *
  *  Evaluation: each population adds its evaluation sets with addSet. When the
@@ -133,6 +135,8 @@ public:
 	{
 		return mTrigger;
 	}
+
+	static Handle find(System& ioSystem, const std::string& inOperatorName);
 
 	void abort();
 	void addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& inSet, bool inBlocking);

@@ -54,14 +54,7 @@ void Coev::TermBroadcastOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	EC::TerminationOp::init(ioSystem);
-	Component::Handle lComponent = ioSystem.haveComponent("Coev-Exchange");
-	mExchange = castHandleT<Exchange>(lComponent);
-	if(mExchange == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '") + getName() +
-		                               "' found no Coev::Exchange named 'Coev-Exchange' in its System: "
-		                               "add a Coev::Exchange to the System (System::addComponent) "
-		                               "of every population before initializing the evolver!");
-	}
+	mExchange = Exchange::find(ioSystem, getName());
 	mExchange->registerSystem(ioSystem);
 	Beagle_StackTraceEndM();
 }

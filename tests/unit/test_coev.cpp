@@ -517,3 +517,28 @@ TEST_CASE("Coev::Exchange: one handle in several Systems, registered and initial
 	Beagle::XML::Document lWrong(lWrongIn);
 	CHECK_THROWS_AS(lExchange->readWithSystem(lWrong.getFirstDataTag(), *lSystemA), Beagle::IOException);
 }
+
+TEST_CASE("Coev operators find a Coev::Exchange added under another name")
+{
+	Record                 lRecord;
+	Exchange::Handle       lExchange = new Exchange(1, "MyExchange");
+	Beagle::System::Handle lSystem = makeSystem(lExchange);
+	TestEvalOp             lOp(lRecord, "op");
+	CHECK_NOTHROW(lOp.init(*lSystem));
+	Beagle::Coev::TermBroadcastOp lTermOp;
+	CHECK_NOTHROW(lTermOp.init(*lSystem));
+
+	// Two exchanges in one System, neither of them with the default name: which
+	// one to use is ambiguous.
+	Beagle::System::Handle lTwo = makeSystem(new Exchange(1, "ExchangeA"));
+	lTwo->addComponent(new Exchange(1, "ExchangeB"));
+	TestEvalOp  lOp2(lRecord, "op2");
+	std::string lMessage;
+	try {
+		lOp2.init(*lTwo);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("ExchangeA") != std::string::npos);
+	CHECK(lMessage.find("ExchangeB") != std::string::npos);
+}

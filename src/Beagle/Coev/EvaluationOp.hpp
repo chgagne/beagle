@@ -76,7 +76,7 @@ class Exchange;
  *  not be accurate.
  *
  *  The sets are exchanged through the Coev::Exchange component of the System
- *  (name "Coev-Exchange"), fetched in method init. The same Exchange must be
+ *  (see Exchange::find()), fetched in method init. The same Exchange must be
  *  added to the System of every population of the co-evolution; its trigger
  *  gives the number of evaluation sets that start an evaluation.
  *
