@@ -339,3 +339,31 @@ TEST_CASE("gp-11: GP::Primitive::validate logs the rejection of an untyped root"
 	CHECK_NOTHROW(lValid = (*(*lIndividual)[0])[0].mPrimitive->validate(*lContext));
 	CHECK_FALSE(lValid);
 }
+
+#ifndef BEAGLE_NDEBUG
+// Beagle_ValidateParameterM, which checks gp.try as in the crossover operators, is
+// compiled in Debug builds only.
+TEST_CASE("sle-07: the STGP shrink mutation and constrained initializations reject gp.try=0")
+{
+	Beagle::System::Handle                    lSystem = makeGPSystem(makeBoolSet());
+	Beagle::STGP::MutationShrinkConstrainedOp lShrinkOp;
+	Beagle::STGP::InitGrowConstrainedOp       lGrowOp;
+	Beagle::STGP::InitFullConstrainedOp       lFullOp;
+	initSystem(*lSystem, {&lShrinkOp, &lGrowOp, &lFullOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::UInt>(ioRegister, "gp.try").getWrappedValue() = 0;
+	});
+	const Beagle::GP::PrimitiveSet& lSet =
+		*(*Beagle::castHandleT<Beagle::GP::PrimitiveSuperSet>(lSystem->getComponent("GP-PrimitiveSuperSet")))[0];
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 2), Beagle::GP::Node(lSet.getPrimitiveByName("A"), 1)}));
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	CHECK_THROWS_AS(lShrinkOp.mutate(*lIndividual, *lContext), Beagle::ValidationException);
+	CHECK((*lIndividual)[0]->size() == 2);
+
+	Beagle::GP::Tree::Handle lTree = makeTree(0, {});
+	lContext->setGenotypeHandle(lTree);
+	lContext->setGenotypeIndex(0);
+	CHECK_THROWS_AS(lGrowOp.initTree(*lTree, 1, 3, *lContext), Beagle::ValidationException);
+	CHECK_THROWS_AS(lFullOp.initTree(*lTree, 1, 3, *lContext), Beagle::ValidationException);
+}
+#endif // BEAGLE_NDEBUG

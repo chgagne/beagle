@@ -188,6 +188,7 @@ unsigned int STGP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
 
 	const unsigned int lDepth = inMaxDepth;
 	Beagle_AssertM(lDepth > 0);
+	Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue() > 0, "gp.try", ">0");
 
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
