@@ -38,7 +38,10 @@ struct IntVecFixture
 		Beagle::Register& lRegister = mSystem->getRegister();
 		entry<Beagle::String>(lRegister, "lg.file.name").setWrappedValue("");
 		entry<Beagle::UInt>(lRegister, "lg.console.level").setWrappedValue(0);
-		entry<Beagle::ULong>(lRegister, "ec.rand.seed").setWrappedValue(1);
+		// ec.rand.seed is a ULong, or a ULongArray in an OpenMP build.
+		Beagle::Object::Handle lSeed = lRegister["ec.rand.seed"];
+		if(Beagle::ULong* lULong = dynamic_cast<Beagle::ULong*>(lSeed.getPointer())) lULong->setWrappedValue(1);
+		else entry<Beagle::ULongArray>(lRegister, "ec.rand.seed") = Beagle::ULongArray(1, 1);
 		entry<Beagle::Double>(lRegister, "intvec.mutunif.intpb").setWrappedValue(1.0);
 		if(inMin != INT_MIN || inMax != INT_MAX) {
 			entry<Beagle::IntArray>(lRegister, "intvec.init.minvalue") = Beagle::IntArray(1, inMin);
