@@ -128,6 +128,18 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
 	Beagle_AssertM(ioDeme.size() == 1);
+
+	// Start the run's first generation from the initial lambda. This is done here, not in
+	// init(), so that a run restarted from a milestone keeps the adapted value it restored.
+	if((ioContext.getGeneration() == 1) && (ioContext.getDemeIndex() == 0)) {
+		mLambda->getWrappedValue() = mLambdaInit->getWrappedValue();
+		if(mLambda->getWrappedValue() > mMaxLambda->getWrappedValue()) {
+			mLambda->getWrappedValue() = mMaxLambda->getWrappedValue();
+		}
+		if(mLambda->getWrappedValue() < mMinLambda->getWrappedValue()) {
+			mLambda->getWrappedValue() = mMinLambda->getWrappedValue();
+		}
+	}
 	Beagle_AssertM(mLambda->getWrappedValue() >= 1);
 
 	RouletteT<unsigned int> lRoulette;
@@ -212,15 +224,8 @@ void OneCommaLambdaAdaptedOp::init(System& ioSystem)
 	ReplacementStrategyOp::init(ioSystem);
 	Beagle_ValidateParameterM(
 		mMaxLambda->getWrappedValue() >= mMinLambda->getWrappedValue(),
-		"ec.1cladp.maxLambda",
+		"ec.1cladp.maxlambda",
 		"Maximum lambda value should be higher than minimum lambda value!");
-	mLambda->getWrappedValue() = mLambdaInit->getWrappedValue();
-	if(mLambda->getWrappedValue() > mMaxLambda->getWrappedValue()) {
-		mLambda->getWrappedValue() = mMaxLambda->getWrappedValue();
-	}
-	if(mLambda->getWrappedValue() < mMinLambda->getWrappedValue()) {
-		mLambda->getWrappedValue() = mMinLambda->getWrappedValue();
-	}
 
 	Beagle_StackTraceEndM();
 }

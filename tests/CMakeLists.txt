@@ -137,6 +137,20 @@ if(TARGET maxfct)
   set_tests_properties(example_maxfct_deme_restart PROPERTIES TIMEOUT 120 LABELS example)
 endif()
 
+# example_maxfct_1cladapt_restart: maxfct with OneCommaLambdaAdaptedOp
+# (tests/data/ec/maxfct-1cladapt.conf), whose adapted lambda is a register value:
+# generation 3 restarted to 6 must equal the uninterrupted run to 6.
+# tests/check_omp_seeding.cmake (MODE=restart) does the work; it reads gzip milestones.
+if(TARGET maxfct AND BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
+  add_test(NAME example_maxfct_1cladapt_restart
+    COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:maxfct>"
+            -DPREFIX=example_maxfct_1cladapt_restart
+            "-DPROGRAM_ARGS=-OBconf=${CMAKE_CURRENT_SOURCE_DIR}/data/ec/maxfct-1cladapt.conf|-OBec.rand.seed=1"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfct")
+  set_tests_properties(example_maxfct_1cladapt_restart PROPERTIES TIMEOUT 120 LABELS example)
+endif()
+
 # --- OpenMP seeding ----------------------------------------------------------
 # With BEAGLE_OMP_MODE=STATIC, one ec.rand.seed fixes the random stream of every
 # thread (RandomizerMulti derives the seeds of threads 1 to N-1 from it), and the
