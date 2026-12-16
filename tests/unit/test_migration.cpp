@@ -24,6 +24,10 @@ public:
 	{
 		mMigrationMap = inMap;
 	}
+	void validate(Beagle::System& ioSystem) const
+	{
+		validateMap(mMigrationMap, ioSystem);
+	}
 };
 
 // A MigrationGridOp that exposes the map built by init().
@@ -86,4 +90,23 @@ TEST_CASE("MigrationMapOp replaces the individuals chosen by its replacement ope
 		REQUIRE((lBuffer != NULL));
 		CHECK(lBuffer->getNumberOfImmigrants() == 0);
 	}
+}
+
+TEST_CASE("MigrationMapOp reports both counts of an unbalanced map")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	FixedMapOp             lOp(new Beagle::EC::SelectBestOp, NULL);
+	lOp.registerParams(*lSystem);
+	Beagle::UIntArray::Handle lPopSize = Beagle::castHandleT<Beagle::UIntArray>(lSystem->getRegister()["ec.pop.size"]);
+	lPopSize->resize(2, 10);
+	// The first deme sends two individuals and receives one.
+	lOp.setMap({{0, 2}, {1, 0}});
+	std::string lMessage;
+	try {
+		lOp.validate(*lSystem);
+	} catch(const Beagle::ValidationException& inException) {
+		lMessage = inException.what();
+	}
+	CHECK(lMessage.find("1st deme (2) mismatch") != std::string::npos);
+	CHECK(lMessage.find("in this deme (1)") != std::string::npos);
 }

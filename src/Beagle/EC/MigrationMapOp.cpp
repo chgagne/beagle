@@ -301,8 +301,8 @@ void MigrationMapOp::validateMap(const std::vector<std::vector<unsigned int>>& i
 			throw Beagle::ValidationException(lOSS.str());
 		}
 		for(unsigned int j = 0; j < lMigMapISize; ++j) {
-			lIngoing[i] += inMigrationMap[i][j];
-			lOutgoing[j] += inMigrationMap[i][j];
+			lOutgoing[i] += inMigrationMap[i][j];
+			lIngoing[j] += inMigrationMap[i][j];
 		}
 	}
 	for(unsigned int i = 0; i < lIngoing.size(); ++i) {
@@ -310,7 +310,7 @@ void MigrationMapOp::validateMap(const std::vector<std::vector<unsigned int>>& i
 			std::ostringstream lOSS;
 			lOSS << "Number of emigrants (outgoing) individual for the " << uint2ordinal(i + 1);
 			lOSS << " deme (" << lOutgoing[i] << ") mismatch the number of immigrants (ingoing) ";
-			lOSS << "individuals in this deme (" << lOutgoing[i] << "); ";
+			lOSS << "individuals in this deme (" << lIngoing[i] << "); ";
 			lOSS << "validation of migration map as it requires the number emigrants/immigrants to ";
 			lOSS << "be balanced for each deme.";
 			throw Beagle::ValidationException(lOSS.str());
