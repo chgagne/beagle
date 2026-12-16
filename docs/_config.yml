@@ -20,7 +20,7 @@ search_enabled: true
 heading_anchors: true
 nav_external_links:
   - title: Reference manual
-    url: /beagle/refman/index.html
+    url: /refman/index.html
 aux_links:
   GitHub:
     - https://github.com/chgagne/beagle

@@ -102,9 +102,11 @@ static void setParameters(System& ioSystem)
 
 A parameter is registered by the operator or component that uses it, during
 `Evolver::initialize`, with a default value. `setEntryDefaultValue` replaces
-that default. It must therefore be called before `Evolver::initialize`; the
-command line is read after the registration, so `-OB` arguments still change
-the values. `-OBhelp` shows the new defaults, for example:
+that default. It must therefore be called before `Evolver::initialize`: called
+for an entry that is already registered, it throws a `RunTimeException` ("Could
+not set default value for entry ... as the entry is already registered").
+The command line is read after the registration, so `-OB` arguments still
+change the values. `-OBhelp` shows the new defaults, for example:
 
 ```
   bitstr.cx1p.prob                            <Double> (def: 0.3)
@@ -228,6 +230,9 @@ level 4, detailed) and keeps them; see the call to
 `removeConcept` in `main` above.
 
 ## The result: the hall of fame
+
+`lBestBits`, `lBestFitness` and `lBestGeneration` are declared at the start of
+`main`, before the inner block.
 
 ```cpp
 			HallOfFame::Handle lHallOfFame = lVivarium->getHallOfFame();

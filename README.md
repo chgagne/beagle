@@ -62,11 +62,11 @@ cd build/bin/onemax
 
 The documentation is at [christiangagne.net/beagle](https://christiangagne.net/beagle/). Its pages are the Markdown files in [`docs/`](docs/):
 
-* [Building and installing](https://christiangagne.net/beagle/building.html)
-* [Quick start](https://christiangagne.net/beagle/quick-start.html): running an example, parameters, logs, milestones and restart
-* [API example](https://christiangagne.net/beagle/api-example.html): a run set up entirely in C++ code (example `onemax_api`)
-* [Migrating from 3.x](https://christiangagne.net/beagle/migration-3x.html)
-* [Naming convention](https://christiangagne.net/beagle/naming-convention.html)
+* [Building and installing](https://christiangagne.net/beagle/building.html) ([source](docs/building.md))
+* [Quick start](https://christiangagne.net/beagle/quick-start.html) ([source](docs/quick-start.md)): running an example, parameters, logs, milestones and restart
+* [API example](https://christiangagne.net/beagle/api-example.html) ([source](docs/api-example.md)): a run set up entirely in C++ code (example `onemax_api`)
+* [Migrating from 3.x](https://christiangagne.net/beagle/migration-3x.html) ([source](docs/migration-3x.md))
+* [Naming convention](https://christiangagne.net/beagle/naming-convention.html) ([source](docs/naming-convention.md))
 * [Reference manual](https://christiangagne.net/beagle/refman/index.html), generated from the headers by Doxygen (`-DBEAGLE_BUILD_DOCS=ON`, target `beagle_doc`)
 
 The paper [Genericity in Evolutionary Computation Software Tools: Principles and Case Study](https://doi.org/10.1142/S021821300600262X) is an introduction to generic EC software in general, and to Open BEAGLE in particular.
