@@ -192,3 +192,13 @@ TEST_CASE("System::initialize logs why beagle.conf could not be read")
 	Run lRun = initializeWith(false, {"-OBlg.file.name="});
 	CHECK(lRun.mOutput.find("Tried to read System from file 'beagle.conf', got this exception:") != std::string::npos);
 }
+
+TEST_CASE("System::initialize without Beagle::Package stops with a clear exception")
+{
+	// The factory then has no type for the Logger concept; its allocator was
+	// looked up under the empty name and dereferenced (ledger coreA-12).
+	std::string            lProgram = "test_cmdline";
+	char*                  lArgv[] = {&lProgram[0], nullptr};
+	Beagle::System::Handle lSystem = new Beagle::System;
+	CHECK_THROWS_AS(lSystem->initialize(1, lArgv), Beagle::RunTimeException);
+}

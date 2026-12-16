@@ -128,13 +128,30 @@ System::System(Factory::Handle inFactory,
 	Beagle_StackTraceEndM();
 }
 
+namespace
+{
+
+// Message for a concept whose type has no allocator in the factory; an empty
+// type name means that no package set the concept.
+std::string noConceptAllocator(const std::string& inConcept, const std::string& inTypeName)
+{
+	if(inTypeName.empty())
+		return std::string("The factory has no type for the concept '") + inConcept +
+			"': add a Beagle::Package to the system before initializing it.";
+	return std::string("The factory has no allocator for the type '") + inTypeName +
+		"' of the concept '" + inConcept + "'.";
+}
+
+}
+
 void System::replaceComponentsByConcepts(void)
 {
 	Beagle_StackTraceBeginM();
 	const std::string& lLoggerName = mFactory->getConceptTypeName("Logger");
 	if(lLoggerName != "LoggerXML") {
 		Logger::Alloc::Handle lLoggerAlloc = castHandleT<Logger::Alloc>(mFactory->getAllocator(lLoggerName));
-		Logger::Handle        lNewLogger = castHandleT<Logger>(lLoggerAlloc->allocate());
+		if(!lLoggerAlloc) throw Beagle_RunTimeExceptionM(noConceptAllocator("Logger", lLoggerName));
+		Logger::Handle lNewLogger = castHandleT<Logger>(lLoggerAlloc->allocate());
 		lNewLogger->copyBuffer(*mLogger);
 		mLogger = lNewLogger;
 		(*this)["Logger"] = mLogger;
@@ -143,7 +160,8 @@ void System::replaceComponentsByConcepts(void)
 	const std::string& lRandomizerName = mFactory->getConceptTypeName("Randomizer");
 	if(lRandomizerName != "Randomizer") {
 		Randomizer::Alloc::Handle lRandomizerAlloc = castHandleT<Randomizer::Alloc>(mFactory->getAllocator(lRandomizerName));
-		Randomizer::Handle        lNewRandomizer = castHandleT<Randomizer>(lRandomizerAlloc->allocate());
+		if(!lRandomizerAlloc) throw Beagle_RunTimeExceptionM(noConceptAllocator("Randomizer", lRandomizerName));
+		Randomizer::Handle lNewRandomizer = castHandleT<Randomizer>(lRandomizerAlloc->allocate());
 		mRandomizer = lNewRandomizer;
 		(*this)["Randomizer"] = mRandomizer;
 	}
