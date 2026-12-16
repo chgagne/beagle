@@ -69,7 +69,7 @@ bits) and call `decode` (plain binary) or `decodeGray` (Gray code). The
 | `bitstr.cxunif.distribprob` | Double | 0.5 | Uniform crossover distribution prob. | `BitStr-CrossoverUniformOp` |
 | `bitstr.cxunif.prob` | Double | 0.3 | Individual uniform crossover pb. | `BitStr-CrossoverUniformOp` |
 | `bitstr.init.bitpb` | Float | 0.5 | Initial bit distribution prob. | `BitStr-InitUniformOp` |
-| `bitstr.init.numberbits` | UInt | 0 | Initial number of bits in strings | `BitStr-InitRampedOp`, `BitStr-InitUniformOp` |
+| `bitstr.init.numberbits` | UInt | n, the package argument (0 by default) | Initial number of bits in strings | `BitStr-InitRampedOp`, `BitStr-InitUniformOp` |
 | `bitstr.mutflip.bitpb` | Float | 0.01 | Flip mutation probability | `BitStr-MutationFlipBitOp` |
 | `bitstr.mutflip.indpb` | Double | 1 | Individual flip mutation prob. | `BitStr-MutationFlipBitOp` |
 

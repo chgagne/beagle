@@ -78,7 +78,7 @@ vectors):
 | `intvec.cxupm.prob` | Double | 0.3 | Individual uniform partialy mixed crossover pb. | `IntVec-CrossoverUPMXOp` |
 | `intvec.init.maxvalue` | IntArray | largest int | Maximum initialization values | `IntVec-InitializationOp`, `IntVec-InitializationQROp` |
 | `intvec.init.minvalue` | IntArray | smallest int | Minimum initialization values | `IntVec-InitializationOp`, `IntVec-InitializationQROp` |
-| `intvec.init.vectorsize` | UInt | 0 | Initial integer vectors sizes | `IntVec-InitIndicesOp`, `IntVec-InitializationOp`, `IntVec-InitializationQROp` |
+| `intvec.init.vectorsize` | UInt | n, the package argument (0 by default) | Initial integer vectors sizes | `IntVec-InitIndicesOp`, `IntVec-InitializationOp`, `IntVec-InitializationQROp` |
 | `intvec.int.maxvalue` | IntArray | largest int | Maximum integer values | `IntVec-MutationUniformQROp`, `IntVec-MutationUniformOp` |
 | `intvec.int.minvalue` | IntArray | smallest int | Minimum integer values | `IntVec-MutationUniformQROp`, `IntVec-MutationUniformOp` |
 | `intvec.mutmov.indpb` | Double | 0.1 | Individual reverse sequence mutation prob. | `IntVec-MutationMoveSequenceOp` |

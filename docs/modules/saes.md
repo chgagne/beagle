@@ -61,7 +61,7 @@ ratio lambda/mu is `ec.mulambda.ratio`.
 |---|---|---|---|---|
 | `saes.init.mean` | DoubleArray | 0 | Mean value for SA-ES initialization | `SAES-InitializationOp`, `SAES-InitializationQROp` |
 | `saes.init.strategy` | DoubleArray | 1 | Initial strategy parameter value | `SAES-InitializationOp`, `SAES-InitializationQROp` |
-| `saes.init.vectorsize` | UInt | 0 | Initial SA-ES vectors size | `SAES-InitializationOp`, `SAES-InitializationQROp` |
+| `saes.init.vectorsize` | UInt | n, the package argument (0 by default) | Initial SA-ES vectors size | `SAES-InitializationOp`, `SAES-InitializationQROp` |
 | `saes.mut.minstrategy` | DoubleArray | 0.01 | Minimum SA-ES strategy parameter | `SAES-MutationOp`, `SAES-MutationQROp` |
 | `saes.mut.prob` | Double | 1 | Individual ES mutation prob. | `SAES-MutationOp`, `SAES-MutationQROp` |
 | `saes.recomb.nbind` | UInt | 0 | Number of individuals recombined | `SAES-RecombinationOp`, `SAES-RecombinationWeightedOp` |

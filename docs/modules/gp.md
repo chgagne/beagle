@@ -199,12 +199,15 @@ the normalized value is used for selection. Evaluation operators derive from
 | `gp.mutswap.distrpb` | Float | 0.5 | Swap mutation distrib. prob. | `GP-MutationSwapOp` |
 | `gp.mutswap.indpb` | Double | 0.05 | Individual swap mutation prob. | `GP-MutationSwapOp` |
 | `gp.term.maxhits` | UInt | 0 | Max hits term criterion | `GP-TermMaxHitsOp` |
-| `gp.tree.maxargs` | UIntArray | 0,2 | Max. number of tree arguments | `GP-InitFullOp`, `GP-InitGrowOp`, `GP-InitHalfOp`, `GP-MutationStandardOp` |
+| `gp.tree.maxargs` | UIntArray | 0/2 | Max. number of tree arguments | `GP-InitFullOp`, `GP-InitGrowOp`, `GP-InitHalfOp`, `GP-MutationStandardOp` |
 | `gp.tree.maxdepth` | UInt | 17 | Maximum tree depth | `GP-CrossoverOp`, `GP-MutationInsertOp`, `GP-MutationStandardOp`, `GP-MutationSwapSubtreeOp` |
-| `gp.tree.minargs` | UIntArray | 0,2 | Min. number of tree arguments | `GP-InitFullOp`, `GP-InitGrowOp`, `GP-InitHalfOp`, `GP-MutationStandardOp` |
+| `gp.tree.minargs` | UIntArray | 0/2 | Min. number of tree arguments | `GP-InitFullOp`, `GP-InitGrowOp`, `GP-InitHalfOp`, `GP-MutationStandardOp` |
 | `gp.try` | UInt | 2 | Max number of attempts | `GP-CrossoverOp`, `GP-MutationInsertOp`, `GP-MutationSwapSubtreeOp` |
 | `gp.usage.detail` | Bool | 0 (false) | Flag for whether to detail primitive instances | `GP-PrimitiveUsageStatsOp` |
 
+
+Array values are written with `/` between the elements, as on the command
+line (`0/2`: 0 for the first tree, 2 for the others).
 
 ## Examples
 

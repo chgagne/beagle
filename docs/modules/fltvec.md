@@ -61,7 +61,7 @@ multiple of that increment.
 | `fltvec.float.inc` | DoubleArray | 0 | Increments of valid values | `FltVec-CrossoverBlendOp`, `FltVec-InitGaussianOp`, `FltVec-InitGaussianQROp`, `FltVec-InitUniformOp`, `FltVec-InitUniformQROp`, `FltVec-MutationGaussianOp`, `FltVec-MutationGaussianQROp` |
 | `fltvec.float.maxvalue` | DoubleArray | largest double | Maximum vector values | `FltVec-CrossoverBlendOp`, `FltVec-CrossoverSBXOp`, `FltVec-MutationGaussianOp`, `FltVec-MutationGaussianQROp` |
 | `fltvec.float.minvalue` | DoubleArray | - largest double | Minimum values | `FltVec-CrossoverBlendOp`, `FltVec-CrossoverSBXOp`, `FltVec-MutationGaussianOp`, `FltVec-MutationGaussianQROp` |
-| `fltvec.init.vectorsize` | UInt | 0 | Initial float vectors sizes | `FltVec-InitGaussianOp`, `FltVec-InitGaussianQROp`, `FltVec-InitUniformOp`, `FltVec-InitUniformQROp` |
+| `fltvec.init.vectorsize` | UInt | n, the package argument (0 by default) | Initial float vectors sizes | `FltVec-InitGaussianOp`, `FltVec-InitGaussianQROp`, `FltVec-InitUniformOp`, `FltVec-InitUniformQROp` |
 | `fltvec.initgauss.maxvalue` | DoubleArray | largest double | Maximum initialization values | `FltVec-InitGaussianOp`, `FltVec-InitGaussianQROp` |
 | `fltvec.initgauss.mean` | DoubleArray | 0 | Gaussian mean initialization values | `FltVec-InitGaussianOp`, `FltVec-InitGaussianQROp` |
 | `fltvec.initgauss.minvalue` | DoubleArray | - largest double | Minimum initialization values | `FltVec-InitGaussianOp`, `FltVec-InitGaussianQROp` |
