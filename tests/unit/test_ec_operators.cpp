@@ -85,3 +85,31 @@ TEST_CASE("EvaluationMultipleOp cannot pad a group from a deme with no other ind
 	GroupOp lOp(3);
 	CHECK_THROWS_AS(lOp.enlarge(lIndividuals, lContexts), Beagle::RunTimeException);
 }
+
+TEST_CASE("EvaluationMultipleOp pads a group without drawing the same individual twice")
+{
+	// The padding drew with replacement from the individuals not in the group
+	// (ledger R2-5).
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < 3; ++i)
+		lDeme->push_back(new Beagle::Individual);
+	Beagle::Context::Handle lContext = new Beagle::Context;
+	lContext->setSystemHandle(lSystem);
+	lContext->setDemeHandle(lDeme);
+
+	GroupOp lOp(3);
+	for(unsigned int lRun = 0; lRun < 20; ++lRun) {
+		// The group holds the first individual and needs the two others.
+		Beagle::Individual::Bag lIndividuals;
+		Beagle::Context::Bag    lContexts;
+		lIndividuals.push_back((*lDeme)[0]);
+		lContexts.push_back(lContext);
+		CHECK(lOp.enlarge(lIndividuals, lContexts) == 2);
+		REQUIRE(lIndividuals.size() == 3);
+		CHECK(lIndividuals[1] != lIndividuals[2]);
+		CHECK(lIndividuals[1] != (*lDeme)[0]);
+		CHECK(lIndividuals[2] != (*lDeme)[0]);
+	}
+}

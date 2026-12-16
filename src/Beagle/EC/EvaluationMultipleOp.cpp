@@ -141,6 +141,8 @@ unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
 		unsigned int lIndex =
 			lContext.getSystem().getRandomizer().rollInteger(0, lSelectableIndisCounter - 1);
 		unsigned int lIndiIndex = lSelectableIndis[lIndex];
+		// Draw without replacement: the last candidate takes the drawn one's place.
+		lSelectableIndis[lIndex] = lSelectableIndis[--lSelectableIndisCounter];
 		Beagle_LogVerboseM(
 			lContext.getSystem().getLogger(),
 			std::string("Adding ") + uint2ordinal(lIndiIndex + 1) +
