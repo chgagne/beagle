@@ -49,7 +49,8 @@ using namespace Beagle;
  */
 Island::TermSendOp::TermSendOp(const std::string& inCommsName,
                                const std::string& inName) :
-	SendOp(inCommsName, std::string(), inName)
+	SendOp(inCommsName, std::string(), inName),
+	mSendToChecked(false)
 { }
 
 
@@ -107,9 +108,23 @@ void Island::TermSendOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	SendOp::init(ioSystem);
+	mSendToChecked = false;
 	if(!mSync->getWrappedValue()) return;
-	Communications::Handle       lComms = Communications::find(ioSystem, mCommsName, getName());
-	const std::set<std::string>& lTransportSendTo = lComms->getTransportSendTo();
+	checkTransportSendTo(*Communications::find(ioSystem, mCommsName, getName()));
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief In synchronous mode, check that this operator sends to every island
+ *    that a TransportSendOp initialized so far sends to.
+ *  \param inComms Communications component of the operator.
+ *  \throw Beagle::RunTimeException If an island is missing.
+ */
+void Island::TermSendOp::checkTransportSendTo(Communications& inComms) const
+{
+	Beagle_StackTraceBeginM();
+	const std::set<std::string>& lTransportSendTo = inComms.getTransportSendTo();
 	for(std::set<std::string>::const_iterator lItr = lTransportSendTo.begin(); lItr != lTransportSendTo.end(); ++lItr) {
 		bool lFound = false;
 		for(AddressesType::const_iterator lAddr = mAddresses.begin(); lAddr != mAddresses.end(); ++lAddr) {
@@ -119,7 +134,7 @@ void Island::TermSendOp::init(System& ioSystem)
 			}
 		}
 		if(!lFound) {
-			throw Beagle_RunTimeExceptionM(std::string("'") + getName() + "' of island '" + lComms->getAddress() +
+			throw Beagle_RunTimeExceptionM(std::string("'") + getName() + "' of island '" + inComms.getAddress() +
 			                               "' does not send to island '" + *lItr + "', which a TransportSendOp of "
 			                                                                       "the island sends to: in synchronous migration (ec.transport.sync), "
 			                                                                       "island '" +
@@ -136,10 +151,18 @@ void Island::TermSendOp::init(System& ioSystem)
  *  \brief If termination has been requested, send "Terminate" to the SendTo islands.
  *  \param ioDeme Actual deme of the evolution.
  *  \param ioContext Context of the evolution.
+ *  \throw Beagle::RunTimeException At the first call in synchronous mode, if a
+ *    TransportSendOp sends to an island that this operator does not send to.
  */
 void Island::TermSendOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	if(mSync->getWrappedValue() && !mSendToChecked) {
+		// Every operator is initialized now, including a TransportSendOp
+		// initialized after this one.
+		checkTransportSendTo(*Communications::find(ioContext.getSystem(), mCommsName, getName()));
+		mSendToChecked = true;
+	}
 	SendOp::operate(ioDeme, ioContext);
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
