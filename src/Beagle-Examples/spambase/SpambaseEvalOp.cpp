@@ -74,9 +74,10 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 		lSubSet.resize(Spambase_TestSize);
 	}
 
-	// Evaluate sampled test cases
+	// Evaluate sampled test cases (all the data set when it has fewer rows than
+	// Spambase_TestSize)
 	unsigned int lCorrectCount = 0;
-	for(unsigned int i = 0; i < Spambase_TestSize; ++i) {
+	for(unsigned int i = 0; i < lSubSet.size(); ++i) {
 		const bool             lPositiveID = ((*lDataSet)[lSubSet[i]].first == 1);
 		const Eigen::VectorXd& lData = (*lDataSet)[lSubSet[i]].second.eigen();
 		for(unsigned int j = 0; j < lData.size(); ++j) {
@@ -88,6 +89,6 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 		inIndividual.run(lResult, ioContext);
 		if(lResult.getWrappedValue() == lPositiveID) ++lCorrectCount;
 	}
-	double lFitness = double(lCorrectCount) / Spambase_TestSize;
+	double lFitness = double(lCorrectCount) / lSubSet.size();
 	return new EC::FitnessSimple(lFitness);
 }

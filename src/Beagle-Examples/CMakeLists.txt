@@ -303,6 +303,24 @@ file(GLOB _data CONFIGURE_DEPENDS
   "${_src}/spambase/*.conf" "${_src}/spambase/spambase.data" "${_src}/spambase/ReadMe.txt")
 beagle_add_example(spambase LIBS Beagle::STGP DATA ${_data}
   CONF_ARGS "spambase-hillclimbing:-OBec.term.maxevals=500")
+if(BEAGLE_BUILD_TESTS)
+  # A data file of 50 rows, fewer than the 400 test cases sampled at each
+  # evaluation: the evaluation used to read past the sampled indices. Run from
+  # its own directory, which holds that spambase.data (the program reads it from
+  # the working directory).
+  set(_short_dir "${PROJECT_BINARY_DIR}/bin/spambase/short-data")
+  file(MAKE_DIRECTORY "${_short_dir}")
+  file(STRINGS "${_src}/spambase/spambase.data" _rows LIMIT_COUNT 50)
+  string(REPLACE ";" "\n" _rows "${_rows}")
+  file(WRITE "${_short_dir}/spambase.data" "${_rows}\n")
+  add_test(NAME example_spambase_short_data
+    COMMAND spambase "-OBconf=${_src}/spambase/spambase-generational.conf"
+            -OBec.term.maxgen=2 -OBec.rand.seed=1
+            -OBms.write.prefix=example_spambase_short_data
+            -OBlg.file.name=example_spambase_short_data.log
+    WORKING_DIRECTORY "${_short_dir}")
+  set_tests_properties(example_spambase_short_data PROPERTIES TIMEOUT 120 LABELS example)
+endif()
 
 # symbreg
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/symbreg/*.conf" "${_src}/symbreg/ReadMe.txt")
