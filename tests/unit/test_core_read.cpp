@@ -19,7 +19,9 @@
 #include <string>
 #include <vector>
 
-namespace
+// A named namespace, not an anonymous one: each commit of the series that
+// added these cases used only some of the helpers.
+namespace core_read_test
 {
 
 Beagle::System::Handle makeBitStrSystem()
@@ -63,13 +65,15 @@ std::string writeIndividual(const Beagle::Individual& inIndividual)
 	return lOSS.str();
 }
 
-// A bit string individual of the system's concept, with no fitness.
+// A bit string individual of the system's concept (4 bits), with no fitness.
 Beagle::Individual::Handle makeIndividual(Beagle::System& ioSystem)
 {
 	Beagle::Individual::Handle lIndividual = Beagle::castHandleT<Beagle::Individual>(
 		ioSystem.getFactory().getConceptAllocator("Individual")->allocate());
-	lIndividual->push_back(Beagle::castHandleT<Beagle::Genotype>(
-		ioSystem.getFactory().getConceptAllocator("Genotype")->allocate()));
+	Beagle::BitStr::BitString::Handle lGenotype = Beagle::castHandleT<Beagle::BitStr::BitString>(
+		ioSystem.getFactory().getConceptAllocator("Genotype")->allocate());
+	lGenotype->resize(4, true);
+	lIndividual->push_back(lGenotype);
 	return lIndividual;
 }
 
@@ -94,7 +98,9 @@ std::string ioErrorOf(Function inRead)
 	return "";
 }
 
-}  // namespace
+}  // namespace core_read_test
+
+using namespace core_read_test;
 
 
 // B-001: a <Deme> without a type attribute is allocated from the Deme concept.
@@ -108,4 +114,33 @@ TEST_CASE("Vivarium::readWithContext reads a deme that has no type attribute")
 	Beagle::Vivarium      lVivarium;
 	lVivarium.readWithContext(lDocument.getFirstDataTag(), *lContext);
 	CHECK(lVivarium.size() == 2);
+}
+
+
+// coreB-02: tracing an individual that has no fitness yet (as InitializationOp
+// does for a new individual) stores a copy of it, and a later trace of it with
+// a valid fitness does not dereference the copy's missing fitness.
+TEST_CASE("History::trace accepts an individual with no fitness")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::History::Handle lHistory = new Beagle::History;
+	lHistory->registerParams(*lSystem);
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+
+	Beagle::Individual::Handle lIndividual = makeIndividual(*lSystem);
+	REQUIRE(lIndividual->getFitness().getPointer() == nullptr);
+	lHistory->allocateID(*lIndividual);
+	lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lIndividual, "InitOp", "initialization");
+	REQUIRE(lHistory->getTraces().size() == 1);
+	Beagle::HistoryTrace::Handle lTrace = lHistory->getTraces()[0];
+	REQUIRE(lTrace->size() == 1);
+	Beagle::HistoryEntry::Handle lEntry = (*lTrace)[0];
+	CHECK(lEntry->getIndividual().getPointer() != nullptr);
+
+	lIndividual->setFitness(new Beagle::EC::FitnessSimple(1.0));
+	lHistory->trace(*lContext, std::vector<Beagle::HistoryID>(), lIndividual, "EvalOp", "evaluation");
+	Beagle::Individual::Handle lStored = lEntry->getIndividual();
+	REQUIRE(lStored.getPointer() != nullptr);
+	REQUIRE(lStored->getFitness().getPointer() != nullptr);
+	CHECK(lStored->getFitness()->isValid());
 }

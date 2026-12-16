@@ -271,7 +271,7 @@ void History::trace(Context&                      ioContext,
 		// will be invalid.  Later, when the individual has been evaluated and has
 		// a valid fitness, we will update its fitness.
 		const Factory& lFactory = ioContext.getSystem().getFactory();
-		if(inIndividual->getFitness()->isValid() == false) {
+		if((inIndividual->getFitness() == NULL) || (inIndividual->getFitness()->isValid() == false)) {
 			std::string               lIndividualType = inIndividual->getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
@@ -280,7 +280,7 @@ void History::trace(Context&                      ioContext,
 			lHistoryEntry->setIndividual(lCopyIndiv);
 		} else {
 			Individual::Handle lIndividual = (*mTraces[lHistoryId - mTracesFirst])[lHistoryVar]->getIndividual();
-			if(lIndividual != NULL && lIndividual->getFitness()->isValid() == false) {
+			if((lIndividual != NULL) && ((lIndividual->getFitness() == NULL) || (lIndividual->getFitness()->isValid() == false))) {
 				std::string            lFitnessType = inIndividual->getFitness()->getType();
 				Fitness::Alloc::Handle lFitnessAlloc =
 					castHandleT<Fitness::Alloc>(lFactory.getAllocator(lFitnessType));
