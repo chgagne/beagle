@@ -71,3 +71,23 @@ TEST_CASE("NSGA2Op as a standard operator needs a deme at least as large as the 
 	lMessage = messageOf(lOp, *lDeme, lContext);
 	CHECK(lMessage.find("ec.pop.size") != std::string::npos);
 }
+
+TEST_CASE("ParetoFrontHOF::updateWithDeme returns true when the front changed, false when not")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::EMO::ParetoFrontHOF lFront;
+
+	Beagle::Deme::Handle lDeme = makeDeme({{1.0, 4.0}, {4.0, 1.0}, {0.0, 0.0}});
+	lContext.setDemeHandle(lDeme);
+	CHECK(lFront.updateWithDeme(1, *lDeme, lContext));
+	CHECK(lFront.size() == 2);
+	// The same deme again: nothing added, nothing removed.
+	CHECK_FALSE(lFront.updateWithDeme(1, *lDeme, lContext));
+	// A dominating individual replaces both.
+	Beagle::Deme::Handle lBetter = makeDeme({{5.0, 5.0}});
+	CHECK(lFront.updateWithDeme(1, *lBetter, lContext));
+	CHECK(lFront.size() == 1);
+}
