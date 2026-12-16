@@ -133,23 +133,23 @@ void LinGP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 	for(unsigned int k = 0; k < mMinInitSize->size(); k++) {
 		if((*mMinInitSize)[k] == 0) {
 			std::string lMessage = "LinGP::InitializationOp::initIndividual: Value of the ";
-			lMessage += uint2ordinal(k);
+			lMessage += uint2ordinal(k + 1);
 			lMessage += " minimum initialization size parameter is zero. ";
 			lMessage += "Could not initialize the individuals!";
 			throw Beagle_RunTimeExceptionM(lMessage);
 		}
 		if((*mMaxInitSize)[k] == 0) {
 			std::string lMessage = "LinGP::InitializationOp::initIndividual: Value of the ";
-			lMessage += uint2ordinal(k);
+			lMessage += uint2ordinal(k + 1);
 			lMessage += " maximum initialization size parameter is zero. ";
 			lMessage += "Could not initialize the individuals!";
 			throw Beagle_RunTimeExceptionM(lMessage);
 		}
-		if((*mMaxInitSize)[k] > (*mMaxInitSize)[k]) {
+		if((*mMinInitSize)[k] > (*mMaxInitSize)[k]) {
 			std::string lMessage = "LinGP::InitializationOp::initIndividual: Value of the ";
-			lMessage += uint2ordinal(k);
+			lMessage += uint2ordinal(k + 1);
 			lMessage += " minimum initialization size parameter is bigger than ";
-			lMessage += " maximum initialization size parameter. ";
+			lMessage += "maximum initialization size parameter. ";
 			lMessage += "Could not initialize the individuals!";
 			throw Beagle_RunTimeExceptionM(lMessage);
 		}

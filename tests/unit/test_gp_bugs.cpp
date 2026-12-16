@@ -381,6 +381,23 @@ TEST_CASE("sle-07: the STGP shrink mutation and constrained initializations reje
 #endif // BEAGLE_NDEBUG
 
 
+#ifndef BEAGLE_NDEBUG
+// The size checks of LinGP::InitializationOp are compiled in Debug builds only.
+TEST_CASE("sle-04: LinGP::InitializationOp rejects a minimum size above the maximum size")
+{
+	Beagle::LinGP::InitializationOp lInitOp(Beagle::IntArray(1, 5), Beagle::IntArray(1, 2));
+	Beagle::Individual              lIndividual;
+	Beagle::Context                 lContext;
+	std::string                     lMessage;
+	try {
+		lInitOp.initIndividual(lIndividual, lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("1st minimum initialization size parameter is bigger") != std::string::npos);
+}
+#endif // BEAGLE_NDEBUG
+
 TEST_CASE("sle-05: LinGP::EvaluationOp can be constructed with a name")
 {
 	NamedLinGPEvalOp lEvalOp;
