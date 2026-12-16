@@ -1009,9 +1009,15 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 	Beagle_LogDebugM(
 		ioContext.getSystem().getLogger(),
 		"Reading and parsing XML from file '" << *mTestIndi << "'");
-	std::ifstream         lInFile(mTestIndi->getWrappedValue().c_str());
+	std::ifstream lInFile(mTestIndi->getWrappedValue().c_str());
+	if(lInFile.good() == false) {
+		throw Beagle_RunTimeExceptionM(std::string("Could not open file '") + mTestIndi->getWrappedValue() + "'");
+	}
 	Beagle::XML::Document lXML;
 	lXML.parse(lInFile, mTestIndi->getWrappedValue());
+	if(!lXML.getFirstDataTag()) {
+		throw Beagle_IOExceptionMessageM(std::string("File '") + mTestIndi->getWrappedValue() + "' contains no individual!");
+	}
 	Beagle_LogDebugM(
 		ioContext.getSystem().getLogger(),
 		"Reading individual from XML");
@@ -1021,9 +1027,9 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 	// Evaluate individual
 	EvaluationOp::Alloc::Handle lEvalOpAlloc =
 		castHandleT<EvaluationOp::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("EvaluationOp"));
-	EvaluationOp::Handle lEvalOp = castHandleT<EvaluationOp>(lEvalOpAlloc->allocate());
-	if(lEvalOp == NULL)
+	if(lEvalOpAlloc == NULL)
 		throw Beagle_RunTimeExceptionM("Individual cannot be evaluated because no evaluation operator has been specified.  Consider your call to Evolver's constructor.");
+	EvaluationOp::Handle lEvalOp = castHandleT<EvaluationOp>(lEvalOpAlloc->allocate());
 	lEvalOp->registerParams(ioContext.getSystem());
 	lEvalOp->init(ioContext.getSystem());
 	lEvalOp->test(lIndi, ioContext.getSystemHandle());

@@ -369,3 +369,39 @@ TEST_CASE("Evolver::readMilestone rejects a file without a Beagle root")
 	TempFile               lFile("beagle-test-not-a-milestone.obm", "<Other><Evolver/></Other>");
 	CHECK(ioErrorOf([&] { lEvolver.readMilestone(lFile.mPath, *lSystem); }).find("<Beagle>") != std::string::npos);
 }
+
+
+// coreB-12: ec.test.indi naming a file that cannot be opened or that holds no
+// element, or a system with no evaluation operator, stops with an exception.
+TEST_CASE("Evolver::testIndividual reports a missing file, an empty file and a missing evaluation operator")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	TestEvolver             lEvolver;
+	lEvolver.registerParams(*lSystem);
+	Beagle::String::Handle lTestIndi =
+		Beagle::castHandleT<Beagle::String>(lSystem->getRegister().getEntry("ec.test.indi"));
+
+	const std::string lMissing = (std::filesystem::temp_directory_path() / "beagle-test-no-such-indi.xml").string();
+	std::remove(lMissing.c_str());
+	lTestIndi->getWrappedValue() = lMissing;
+	try {
+		lEvolver.testIndividual(NULL, *lContext);
+		FAIL("no exception for a missing file");
+	} catch(Beagle::RunTimeException& inException) {
+		CHECK(inException.getMessage().find("Could not open file") != std::string::npos);
+	}
+
+	TempFile lEmpty("beagle-test-empty-indi.xml", "");
+	lTestIndi->getWrappedValue() = lEmpty.mPath;
+	CHECK(ioErrorOf([&] { lEvolver.testIndividual(NULL, *lContext); }).find("contains no individual") != std::string::npos);
+
+	TempFile lFile("beagle-test-indi.xml", writeIndividual(*makeIndividual(*lSystem)));
+	lTestIndi->getWrappedValue() = lFile.mPath;
+	try {
+		lEvolver.testIndividual(NULL, *lContext);
+		FAIL("no exception for a missing evaluation operator");
+	} catch(Beagle::RunTimeException& inException) {
+		CHECK(inException.getMessage().find("no evaluation operator") != std::string::npos);
+	}
+}
