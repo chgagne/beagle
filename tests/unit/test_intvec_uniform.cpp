@@ -1,6 +1,11 @@
 // IntVec uniform initialization and mutation: values drawn over the whole
 // [min, max] range of each position, including bounds whose difference does
 // not fit in an int (the default bounds are INT_MIN and INT_MAX).
+//
+// The regression test is the case with bounds -2e9 and 2e9: it fails on the
+// code before the fix (values out of bounds). The INT_MIN to INT_MAX case
+// also passes on that code, whose overflowing int arithmetic wraps to the
+// same values; it is there for UBSan builds, which report that overflow.
 
 #include "doctest.h"
 
