@@ -64,7 +64,7 @@ void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual linear GP mutation prob.",
-		    "Float",
+		    "Double",
 		    "1.0",
 		    "Linear GP mutation probability for each individual."
 		);

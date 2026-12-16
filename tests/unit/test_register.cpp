@@ -39,6 +39,15 @@ public:
 	}
 };
 
+// A register that lists its keys with their objects and descriptions.
+class ListingRegister : public Beagle::Register
+{
+public:
+	const Beagle::Map& getParameters() const {
+		return mParameters;
+	}
+};
+
 void addAllPackages(Beagle::System& ioSystem)
 {
 	ioSystem.addPackage(new Beagle::Package);
@@ -124,7 +133,7 @@ Beagle::System::Handle makeSystemWithAllKeys()
 #else
 	    new Beagle::Randomizer,
 #endif
-	    new Beagle::Register);
+	    new ListingRegister);
 	addAllPackages(*lSystem);
 	lSystem->registerComponentParams();
 	Beagle::Object::Bag lObjects;
@@ -243,6 +252,61 @@ TEST_CASE("Every 4.0.0-alpha2 register key is current, aliased or marked removed
 	for(const std::string& lEntry : lBadTarget) lBadList << lEntry << "\n";
 	INFO("Aliases to an unregistered key:\n" << lBadList.str());
 	CHECK(lBadTarget.empty());
+}
+
+namespace {
+
+// Type name of a register entry, as -OBhelp names it; "" if not a wrapper or
+// array of a fundamental type.
+std::string entryTypeName(const Beagle::Object& inEntry)
+{
+	if(dynamic_cast<const Beagle::Bool*>(&inEntry)) return "Bool";
+	if(dynamic_cast<const Beagle::BoolArray*>(&inEntry)) return "BoolArray";
+	if(dynamic_cast<const Beagle::Char*>(&inEntry)) return "Char";
+	if(dynamic_cast<const Beagle::Double*>(&inEntry)) return "Double";
+	if(dynamic_cast<const Beagle::DoubleArray*>(&inEntry)) return "DoubleArray";
+	if(dynamic_cast<const Beagle::Float*>(&inEntry)) return "Float";
+	if(dynamic_cast<const Beagle::FloatArray*>(&inEntry)) return "FloatArray";
+	if(dynamic_cast<const Beagle::Int*>(&inEntry)) return "Int";
+	if(dynamic_cast<const Beagle::IntArray*>(&inEntry)) return "IntArray";
+	if(dynamic_cast<const Beagle::Long*>(&inEntry)) return "Long";
+	if(dynamic_cast<const Beagle::LongArray*>(&inEntry)) return "LongArray";
+	if(dynamic_cast<const Beagle::Short*>(&inEntry)) return "Short";
+	if(dynamic_cast<const Beagle::ShortArray*>(&inEntry)) return "ShortArray";
+	if(dynamic_cast<const Beagle::String*>(&inEntry)) return "String";
+	if(dynamic_cast<const Beagle::UChar*>(&inEntry)) return "UChar";
+	if(dynamic_cast<const Beagle::UInt*>(&inEntry)) return "UInt";
+	if(dynamic_cast<const Beagle::UIntArray*>(&inEntry)) return "UIntArray";
+	if(dynamic_cast<const Beagle::ULong*>(&inEntry)) return "ULong";
+	if(dynamic_cast<const Beagle::ULongArray*>(&inEntry)) return "ULongArray";
+	if(dynamic_cast<const Beagle::UShort*>(&inEntry)) return "UShort";
+	if(dynamic_cast<const Beagle::UShortArray*>(&inEntry)) return "UShortArray";
+	return "";
+}
+
+}
+
+TEST_CASE("The type in each parameter description is the type of the registered object")
+{
+	// -OBhelp and -OBusage print the type of the description; a value of
+	// another type in a configuration is not converted.
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	const ListingRegister& lRegister = dynamic_cast<const ListingRegister&>(lSystem->getRegister());
+	std::ostringstream lMismatches;
+	unsigned int lChecked = 0;
+	for(const auto& lEntry : lRegister.getParameters()) {
+		REQUIRE(lEntry.second.getPointer() != nullptr);
+		const std::string lType = entryTypeName(*lEntry.second);
+		if(lType.empty()) continue;
+		++lChecked;
+		const std::string& lDescribed = lRegister.getDescription(lEntry.first).mType;
+		if(lDescribed != lType) {
+			lMismatches << lEntry.first << ": described " << lDescribed << ", registered " << lType << "\n";
+		}
+	}
+	INFO("Mismatches:\n" << lMismatches.str());
+	CHECK(lMismatches.str().empty());
+	CHECK(lChecked > 100);
 }
 
 TEST_CASE("tests/data/legacy-keys.txt matches the register")

@@ -572,6 +572,17 @@ Open BEAGLE Change Log
   configuration file or -OB argument that sets it still works and logs the
   deprecation message.
 
+- -OBhelp names the type of the registered object
+  The register descriptions of ten keys said Float while the operators
+  register a Double, so -OBhelp and -OBusage printed <Float> for them:
+  ec.repro.prob (EC::SelectionOp, EC::InitializationOp), the recombination
+  probability of EC::RecombinationOp (ec.recomb.prob, es.recomb.prob,
+  saes.recomb.prob), the uniform crossover distribution probability of
+  EC::CrossoverUniformOpT (bitstr, intvec, fltvec and lingp
+  .cxunif.distribprob), gp.mutinsert.indpb and lingp.mut.indpb. The
+  descriptions now say Double. A unit test checks the description type of
+  every key registered by the built packages against its object.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:

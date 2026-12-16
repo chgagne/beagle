@@ -164,7 +164,7 @@ void RecombinationOp::registerParams(System& ioSystem)
 	{
 		Register::Description lDescription(
 		    "Individual recombination probability",
-		    "Float",
+		    "Double",
 		    "0.5",
 		    "Single individual recombination probability for a generation."
 		);

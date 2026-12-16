@@ -121,10 +121,8 @@ size per deme). With another type, a Debug build stops in
 `Evolver::initialize` with a `Beagle::BadCastException` ("Unable to cast
 object handle into desired type!", raised from the `registerParams` of the
 operator), and a Release build does not detect the error. `-OBhelp` shows the
-type named in each parameter's description, which is a good first check, but
-the reference is the `registerParams` method of the operator (see the
-[reference manual](refman/index.html)): for `ec.repro.prob`, `-OBhelp` says
-`Float` while the operators register a `Double`.
+type of each parameter (the `registerParams` method of the operator, in the
+[reference manual](refman/index.html), shows how it is registered).
 
 **`ec.rand.seed` has a different type with OpenMP.** It is a `ULong` in a build
 with `BEAGLE_OMP_MODE=NONE` and a `ULongArray` (one value, or one per thread)

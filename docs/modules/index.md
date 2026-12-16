@@ -53,9 +53,8 @@ Some modules of earlier versions are not built in 4.0; see
   value and the brief description that `-OBhelp` prints. The tables were
   produced by adding each package to a system, calling `registerParams` of
   each of its operators and components, and reading the register. The type is
-  that of the registered object; for a few keys the type printed by `-OBhelp`
-  is `Float` while the object is a `Double`. Keys registered by the EC
-  operators (`ec.pop.size`, `ec.repro.prob`, ...) are not repeated.
+  that of the registered object, which `-OBhelp` also prints. Keys registered
+  by the EC operators (`ec.pop.size`, `ec.repro.prob`, ...) are not repeated.
 - The **examples** in `src/Beagle-Examples` that use the module. Each is
   built in `build/bin/<name>/` with its configuration files; run it from that
   directory, as in the [Quick start](../quick-start.md). A `beagle.conf` in
