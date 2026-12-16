@@ -293,3 +293,18 @@ TEST_CASE("gp-18: GP::Invoker::getArgType stops with a message when the argument
 	lContext->pushCallStack(0);
 	CHECK_THROWS_AS(lInvoker->getArgType(0, *lContext), Beagle::RunTimeException);
 }
+
+TEST_CASE("gp-20: GP::TermMaxHitsOp stops with a message on a fitness that is not a Koza fitness")
+{
+	Beagle::System::Handle    lSystem = makeGPSystem(makeBoolSet());
+	Beagle::GP::TermMaxHitsOp lTermOp;
+	initSystem(*lSystem, {&lTermOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::UInt>(ioRegister, "gp.term.maxhits").getWrappedValue() = 3;
+	});
+	Beagle::Deme                   lDeme;
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->setFitness(new Beagle::EC::FitnessSimple(0.5));
+	lDeme.push_back(lIndividual);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	CHECK_THROWS_AS(lTermOp.terminate(lDeme, *lContext), Beagle::RunTimeException);
+}

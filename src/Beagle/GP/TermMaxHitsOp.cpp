@@ -107,6 +107,12 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
 	Beagle_StackTraceBeginM();
 	if(mMaxHits->getWrappedValue() == 0) return false;
 	for(unsigned int i = 0; i < inDeme.size(); i++) {
+		if(dynamic_cast<const GP::FitnessKoza*>(inDeme[i]->getFitness().getPointer()) == NULL) {
+			throw Beagle_RunTimeExceptionM(
+				std::string("The ") + uint2ordinal(i + 1) +
+				std::string(" individual of the deme has no Koza fitness (GP::FitnessKoza), which ") +
+				getName() + std::string(" needs to read the number of hits!"));
+		}
 		const GP::FitnessKoza::Handle lFitness =
 			castHandleT<const GP::FitnessKoza>(inDeme[i]->getFitness());
 		if(mMaxHits->getWrappedValue() <= lFitness->getHits()) {
