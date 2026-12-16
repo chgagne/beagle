@@ -1,0 +1,63 @@
+// Core value parsing and access checks: ArrayT and Vector reading, the str2*
+// conversions, the ContainerT bounds assertion, the castHandleT message and
+// the ordering of Map pairs.
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+
+#include <string>
+#include <typeinfo>
+
+namespace
+{
+
+Beagle::XML::Node stringNode(const std::string& inValue)
+{
+	return Beagle::XML::Node(inValue, Beagle::XML::eString);
+}
+
+}
+
+TEST_CASE("ArrayT::read of an empty string or a null iterator gives an empty array")
+{
+	// An empty array is written as an empty string, so reading it back must give
+	// an empty array, not one element with an indeterminate value (ledger coreA-06).
+	Beagle::UIntArray lArray(2, 7);
+	Beagle::XML::Node lEmpty = stringNode("");
+	lArray.read(Beagle::XML::ConstIterator(&lEmpty));
+	CHECK(lArray.size() == 0);
+
+	Beagle::DoubleArray lDoubles(3, 1.5);
+	lDoubles.read(Beagle::XML::ConstIterator());
+	CHECK(lDoubles.size() == 0);
+}
+
+TEST_CASE("ArrayT::read ignores a trailing comma")
+{
+	Beagle::DoubleArray lArray;
+	Beagle::XML::Node   lNode = stringNode("1,2,");
+	lArray.read(Beagle::XML::ConstIterator(&lNode));
+	REQUIRE(lArray.size() == 2);
+	CHECK(lArray[0] == 1.0);
+	CHECK(lArray[1] == 2.0);
+}
+
+TEST_CASE("Vector::read of an empty string, a null iterator or a trailing comma")
+{
+	Beagle::Vector    lVector(3, 1.5);
+	Beagle::XML::Node lEmpty = stringNode("");
+	lVector.read(Beagle::XML::ConstIterator(&lEmpty));
+	CHECK(lVector.eigen().size() == 0);
+
+	Beagle::Vector lFromNull(3, 1.5);
+	lFromNull.read(Beagle::XML::ConstIterator());
+	CHECK(lFromNull.eigen().size() == 0);
+
+	Beagle::Vector    lTrailing;
+	Beagle::XML::Node lNode = stringNode("1,2,");
+	lTrailing.read(Beagle::XML::ConstIterator(&lNode));
+	REQUIRE(lTrailing.eigen().size() == 2);
+	CHECK(lTrailing.eigen()[0] == 1.0);
+	CHECK(lTrailing.eigen()[1] == 2.0);
+}

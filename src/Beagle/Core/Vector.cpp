@@ -73,11 +73,16 @@ bool Vector::isEqual(const Object& inRightObj) const
 void Vector::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
+	mVector.resize(0);
+	// An empty vector is written as an empty string, which reads back as no content.
+	if(!inIter) return;
 	if(inIter->getType() != Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*inIter, "expected string to read vector!");
-	mVector.resize(0);
 	std::istringstream lISS(inIter->getValue());
 	while(lISS.good()) {
+		// Nothing left but blanks (empty string, trailing comma): no element.
+		lISS >> std::ws;
+		if(lISS.eof()) break;
 		double lValue;
 		lISS >> lValue;
 		mVector.conservativeResize(mVector.size() + 1);

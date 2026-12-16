@@ -27,6 +27,7 @@ add_executable(beagle_unit_tests
   test_perthread.cpp
   test_seeding.cpp
   test_cmdline.cpp
+  test_core_io.cpp
   test_timer.cpp
   test_island_core.cpp
   test_core_read.cpp

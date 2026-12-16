@@ -166,11 +166,16 @@ template <class T>
 void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
+	std::vector<T>::clear();
+	// An empty array is written as an empty string, which reads back as no content.
+	if(!inIter) return;
 	if(inIter->getType() != Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*inIter, "expected string to read array!");
-	std::vector<T>::clear();
 	std::istringstream lISS(inIter->getValue());
 	while(lISS.good()) {
+		// Nothing left but blanks (empty string, trailing comma): no element.
+		lISS >> std::ws;
+		if(lISS.eof()) break;
 		T lValue;
 		lISS >> lValue;
 		std::vector<T>::push_back(lValue);
