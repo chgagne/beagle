@@ -193,6 +193,7 @@ void HallOfFame::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioC
 	}
 
 	Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
+	unsigned int       lOldIndivIndex = ioContext.getIndividualIndex();
 	clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
@@ -239,6 +240,7 @@ void HallOfFame::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioC
 		}
 	}
 	ioContext.setIndividualHandle(lOldIndivHandle);
+	ioContext.setIndividualIndex(lOldIndivIndex);
 
 	Beagle_StackTraceEndM();
 }

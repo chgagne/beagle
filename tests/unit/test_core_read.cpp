@@ -405,3 +405,24 @@ TEST_CASE("Evolver::testIndividual reports a missing file, an empty file and a m
 		CHECK(inException.getMessage().find("no evaluation operator") != std::string::npos);
 	}
 }
+
+
+// coreB-13: reading a hall-of-fame restores the context's individual index
+// as well as its individual handle.
+TEST_CASE("HallOfFame::readWithContext restores the context's individual")
+{
+	Beagle::System::Handle     lSystem = makeBitStrSystem();
+	Beagle::Context::Handle    lContext = makeContext(lSystem);
+	Beagle::Individual::Handle lIndividual = makeIndividual(*lSystem);
+	const std::string          lText = writeIndividual(*lIndividual);
+	Beagle::Individual::Handle lCurrent = makeIndividual(*lSystem);
+	lContext->setIndividualHandle(lCurrent);
+	lContext->setIndividualIndex(7);
+	std::istringstream    lStream("<HallOfFame><Member generation=\"1\" deme=\"0\">" + lText + "</Member><Member>" + lText + "</Member></HallOfFame>");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::HallOfFame    lHOF;
+	lHOF.readWithContext(lDocument.getFirstDataTag(), *lContext);
+	CHECK(lHOF.size() == 2);
+	CHECK(lContext->getIndividualHandle() == lCurrent);
+	CHECK(lContext->getIndividualIndex() == 7);
+}
