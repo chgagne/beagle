@@ -78,7 +78,7 @@ void IntVec::InitializationQROp::init(System& ioSystem)
 	QuasiRandom::Handle lQRComponent =
 		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
-		lQRComponent->reset(mIntVectorSize->getWrappedValue() + 1, ioSystem.getRandomizer());
+		lQRComponent->reset(mIntVectorSize->getWrappedValue(), ioSystem.getRandomizer());
 	}
 	Beagle_StackTraceEndM();
 }

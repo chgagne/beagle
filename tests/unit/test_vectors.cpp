@@ -75,3 +75,31 @@ TEST_CASE("IntVec::MutationShuffleSequenceOp reports the mutations it makes, wit
 	// and swaps are unchanged.
 	CHECK(static_cast<const std::vector<int>&>(*lVector) == std::vector<int>({8, 7, 5, 4, 2, 3, 6, 0, 9, 1}));
 }
+TEST_CASE("IntVec::InitializationQROp sizes the quasi-random sequencer to the vector size")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::IntVec::Package(5));
+	Beagle::IntVec::InitializationQROp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	entry<Beagle::IntArray>(lSystem->getRegister(), "intvec.init.minvalue") = Beagle::IntArray(1, 0);
+	entry<Beagle::IntArray>(lSystem->getRegister(), "intvec.init.maxvalue") = Beagle::IntArray(1, 100);
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::QuasiRandom::Handle lQR =
+		Beagle::castHandleT<Beagle::QuasiRandom>(lSystem->getComponent("QuasiRandom"));
+	CHECK(lQR->getDimensionality() == 5);
+
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Individual lIndividual;
+	lOp.initIndividual(lIndividual, lContext);
+	const Beagle::IntVec::IntegerVector& lVector =
+		Beagle::castObjectT<const Beagle::IntVec::IntegerVector&>(*lIndividual[0]);
+	REQUIRE(lVector.size() == 5);
+	for(int lValue : lVector) {
+		CHECK(lValue >= 0);
+		CHECK(lValue <= 100);
+	}
+}
