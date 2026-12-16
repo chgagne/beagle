@@ -110,3 +110,42 @@ TEST_CASE("MigrationMapOp reports both counts of an unbalanced map")
 	CHECK(lMessage.find("1st deme (2) mismatch") != std::string::npos);
 	CHECK(lMessage.find("in this deme (1)") != std::string::npos);
 }
+
+TEST_CASE("MigrationGridOp builds a balanced map when the last row is incomplete")
+{
+	// Three demes on a grid two demes wide: 0 1 on the first row, 2 alone below 0.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	GridOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::UIntArray::Handle lPopSize = Beagle::castHandleT<Beagle::UIntArray>(lSystem->getRegister()["ec.pop.size"]);
+	lPopSize->resize(3, 10);
+	Beagle::UInt::Handle lWidth = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.mig.gridwidth"]);
+	lWidth->getWrappedValue() = 2;
+	Beagle::UInt::Handle lNbMigrants = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.mig.size"]);
+	lNbMigrants->getWrappedValue() = 1;
+	lOp.init(*lSystem);
+	const std::vector<std::vector<unsigned int>> lExpected = {{0, 1, 1}, {1, 0, 0}, {1, 0, 0}};
+	CHECK(lOp.getMap() == lExpected);
+	for(const std::vector<unsigned int>& lRow : lOp.getMap()) CHECK(lRow.size() == 3);
+}
+
+TEST_CASE("MigrationGridOp wraps the incomplete last row of a toroidal grid")
+{
+	// Five demes on a toroidal grid two demes wide: 0 1 / 2 3 / 4. Deme 4 is
+	// its own western and eastern neighbour.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	GridOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::UIntArray::Handle lPopSize = Beagle::castHandleT<Beagle::UIntArray>(lSystem->getRegister()["ec.pop.size"]);
+	lPopSize->resize(5, 10);
+	Beagle::UInt::Handle lWidth = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.mig.gridwidth"]);
+	lWidth->getWrappedValue() = 2;
+	Beagle::UInt::Handle lNbMigrants = Beagle::castHandleT<Beagle::UInt>(lSystem->getRegister()["ec.mig.size"]);
+	lNbMigrants->getWrappedValue() = 1;
+	CHECK_NOTHROW(lOp.init(*lSystem));
+	REQUIRE(lOp.getMap().size() == 5);
+	const std::vector<unsigned int> lExpected = {1, 0, 1, 0, 1};
+	CHECK(lOp.getMap()[4] == lExpected);
+}

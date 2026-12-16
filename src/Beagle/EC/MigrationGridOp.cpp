@@ -186,8 +186,8 @@ void MigrationGridOp::init(System& ioSystem)
 				mMigrationMap[lDemeIndex][lWesternID] = lNbMigrants;
 			}
 
-			// Eastern deme migration
-			if(j != (lGridWidth - 1)) {
+			// Eastern deme migration (the last deme of an incomplete row has none, or wraps)
+			if((j != (lGridWidth - 1)) && ((lDemeIndex + 1) < lNbDemes)) {
 				mMigrationMap[lDemeIndex][lDemeIndex + 1] = lNbMigrants;
 			} else if(lToroidal) {
 				mMigrationMap[lDemeIndex][i * lGridWidth] = lNbMigrants;
