@@ -424,7 +424,8 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 			detail::CommandLineTokenizer lTokenizer(lParsedString);
 			std::string                  lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
-				// process every option
+				// process every option; an option without '=' has an empty value
+				lValue.clear();
 				if(lTokenizer.getNextToken(lToken)) {
 					if(lToken != "=") {
 						std::cerr << "Invalid argument format: '" << inArgv[i] << "'" << std::endl;

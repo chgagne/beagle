@@ -340,3 +340,21 @@ TEST_CASE("Stats::readWithContext reads empty measure values as 0")
 	CHECK(lStats[0].mMax == 3.0);
 	CHECK(lStats[0].mMin == 0.0);
 }
+
+
+// coreB-10 (coreA-04, evolver part): in a comma-separated -OB list, an option
+// without a value does not take the value of the option before it.
+TEST_CASE("Evolver::parseCommandLine does not carry a value to the next option")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	TestEvolver            lEvolver;
+	lEvolver.registerParams(*lSystem);
+	char  lProgram[] = "program";
+	char  lArgument[] = "-OBec.pop.size=7,ec.test.indi";
+	char* lArgv[] = {lProgram, lArgument};
+	lEvolver.parseCommandLine(*lSystem, 2, lArgv);
+	Beagle::String::Handle lTestIndi =
+		Beagle::castHandleT<Beagle::String>(lSystem->getRegister().getEntry("ec.test.indi"));
+	REQUIRE(lTestIndi.getPointer() != nullptr);
+	CHECK(lTestIndi->getWrappedValue() == "");
+}
