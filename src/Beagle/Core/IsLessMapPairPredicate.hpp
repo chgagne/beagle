@@ -77,8 +77,11 @@ public:
 	                       const std::pair<std::string, Object::Handle>& inRightPair) const
 	{
 		Beagle_StackTraceBeginM();
-		if((inLeftPair.first < inRightPair.first) == false) return false;
-		if((!inLeftPair.second) || (!inRightPair.second)) return false;
+		// Lexicographic order: by key, then by value, a null value first.
+		if(inLeftPair.first < inRightPair.first) return true;
+		if(inRightPair.first < inLeftPair.first) return false;
+		if(!inRightPair.second) return false;
+		if(!inLeftPair.second) return true;
 		return inLeftPair.second->isLess(*inRightPair.second);
 		Beagle_StackTraceEndM();
 	}

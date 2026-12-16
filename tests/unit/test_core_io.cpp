@@ -109,3 +109,25 @@ TEST_CASE("castHandleT names the type of the object, not of the handle (Debug)")
 	}
 }
 #endif // BEAGLE_NDEBUG
+
+TEST_CASE("IsLessMapPairPredicate orders pairs by key, then by value")
+{
+	// The predicate required both the key and the value to be less, so pairs
+	// with equal keys and different values, or with a smaller key and a larger
+	// value, compared as equivalent (ledger coreA-15).
+	Beagle::IsLessMapPairPredicate                       lLess;
+	const std::pair<std::string, Beagle::Object::Handle> lA1("a", new Beagle::Int(1));
+	const std::pair<std::string, Beagle::Object::Handle> lA2("a", new Beagle::Int(2));
+	const std::pair<std::string, Beagle::Object::Handle> lB0("b", new Beagle::Int(0));
+	CHECK(lLess(lA1, lA2));
+	CHECK_FALSE(lLess(lA2, lA1));
+	CHECK(lLess(lA2, lB0));
+	CHECK_FALSE(lLess(lB0, lA2));
+	CHECK_FALSE(lLess(lA1, lA1));
+
+	Beagle::Map lLeft, lRight;
+	lLeft["a"] = new Beagle::Int(1);
+	lRight["a"] = new Beagle::Int(2);
+	CHECK(lLeft.isLess(lRight));
+	CHECK_FALSE(lRight.isLess(lLeft));
+}
