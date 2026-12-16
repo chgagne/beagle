@@ -595,6 +595,18 @@ Open BEAGLE Change Log
   difference fits in an int draw the same values as before. No shipped
   example uses these operators. New unit tests in test_intvec_uniform.cpp.
 
+- GP standard mutation respects gp.tree.maxdepth
+  GP::MutationStandardOp took the depth of the parent of the chosen node
+  for the depth of the node, so a new subtree could make the tree one level
+  deeper than gp.tree.maxdepth: with symbreg-generational.conf and seed 1,
+  the tree depth statistics reached 18 with the limit 17. It now uses the
+  depth of the node, in the convention of GP::Tree::getTreeDepth, the
+  crossover and the other mutations (a single node has depth 1). Seeded
+  runs change from the first time this mutation picks a node deeper than
+  gp.tree.maxdepth - gp.mutstd.maxdepth + 1 (13 with the defaults). New test
+  gp_tree_maxdepth_symbreg (label example): 50 generations of symbreg,
+  no tree deeper than 17.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:

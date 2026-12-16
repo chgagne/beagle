@@ -277,6 +277,20 @@ beagle_add_example(spambase LIBS Beagle::STGP DATA ${_data}
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/symbreg/*.conf" "${_src}/symbreg/ReadMe.txt")
 beagle_add_example(symbreg LIBS Beagle::STGP DATA ${_data}
   CONF_ARGS "symbreg-hillclimbing:-OBec.term.maxevals=500")
+if(BEAGLE_BUILD_TESTS)
+  # No tree deeper than gp.tree.maxdepth (17) in 50 generations of
+  # symbreg-generational.conf (crossover, standard, shrink and swap
+  # mutations); the statistics used to report depth 18, from
+  # GP-MutationStandardOp. About 0.2 s.
+  add_test(NAME gp_tree_maxdepth_symbreg
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:symbreg>"
+      "-DPROGRAM_ARGS=-OBconf=symbreg-generational.conf|-OBec.rand.seed=1|-OBec.term.maxgen=50|-OBms.write.prefix=gp_tree_maxdepth_symbreg|-OBlg.file.name=gp_tree_maxdepth_symbreg.log"
+      -DLIMIT=17
+      -P "${PROJECT_SOURCE_DIR}/tests/check_max_tree_depth.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/symbreg")
+  set_tests_properties(gp_tree_maxdepth_symbreg PROPERTIES TIMEOUT 120 LABELS example)
+endif()
 
 # tsp
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/tsp/*.conf" "${_src}/tsp/ReadMe.txt")

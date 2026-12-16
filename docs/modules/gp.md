@@ -168,6 +168,11 @@ reverse. The primitive set must contain the module primitive named by
 | `GP-PrimitiveUsageStatsOp` | Counts how often each primitive is used in the population |
 | `GP-TermMaxHitsOp` | Stops when an individual has `gp.term.maxhits` hits (0: never) |
 
+Tree depths count nodes: a single terminal has depth 1, and
+`gp.tree.maxdepth` 17 allows 17 levels. This is the depth that the tree
+statistics (`treedepth`) and the `depth` attribute of a tree in a milestone
+report. Koza's limit of 17 counts the root as depth 0, that is 18 levels.
+
 `GP::FitnessKoza` (factory name `GP-FitnessKoza`) is Koza's fitness, with
 normalized, adjusted, standardized and raw values and a number of hits; only
 the normalized value is used for selection. Evaluation operators derive from
