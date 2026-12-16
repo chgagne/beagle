@@ -7,7 +7,8 @@
 # should take:
 #   1 index, 2 building, 3 quick-start, 4 api-example, 5 user-guide,
 #   6 architecture, 7 file-formats, 8 tutorials (parent; children ga 1, gp 2),
-#   10 modules/*, 11 migration-3x, 12 naming-convention.
+#   10 modules (parent; children 1 to 12 by module, 13 not-in-4.0),
+#   11 migration-3x, 12 naming-convention.
 # The Doxygen reference manual is generated into refman/ of the built site and
 # linked below under nav_external_links.
 title: Open BEAGLE

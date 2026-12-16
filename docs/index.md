@@ -63,13 +63,14 @@ Representations and algorithms, one library per module:
   individual files.
 - [Tutorials](tutorials/index.md): a genetic algorithm (onemax) and genetic
   programming (symbreg), step by step.
+- [Modules](modules/index.md): one page per module (bit strings, integer and
+  real-valued vectors, evolution strategies, CMA-ES, multi-objective, GP,
+  co-evolution, island model), with their operators and parameters.
 - [Migrating from 3.x](migration-3x.md): what to change in programs and
   configuration files written for earlier versions.
 - [Naming convention](naming-convention.md): the C++ naming rules of the code.
 - [Reference manual](refman/index.html): the classes and methods, generated
   from the headers by Doxygen.
-
-More pages are being written for 4.0: one page per module.
 
 ## How to cite
 

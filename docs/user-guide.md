@@ -96,7 +96,7 @@ Every example's `main` follows the same steps (see the
 2. Add the packages of the representation used, with `System::addPackage`.
    A package adds its classes to the factory, sets default types for
    concepts (genotype, crossover, mutation, ...) and adds the packages it
-   depends on. The module pages list the packages.
+   depends on. The [module pages](modules/index.md) list the packages.
 3. Add the components the problem needs, with `System::addComponent` (a data
    set, a simulator), and set the evaluation operator with
    `System::setEvaluationOp`, which also registers it in the factory under the
@@ -401,7 +401,7 @@ overrides `readWithSystem`, and writes them back in `writeContent` (or
 
 These operators come with the EC package, which every representation package
 depends on. Module packages add their own (initialization, crossover,
-mutation and statistics for their genotype); see the module pages and the
+mutation and statistics for their genotype); see the [module pages](modules/index.md) and the
 [reference manual](refman/index.html).
 
 | Kind | Operators |

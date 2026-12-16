@@ -49,7 +49,8 @@ includes all of it:
 | `Beagle::IslandMPI` | `Beagle::Island` | `Beagle/IslandMPI.hpp` | Island, MPI | MPI transport of the island model (`BEAGLE_MPI` builds only) |
 
 A program links the targets of the modules it uses; each brings its
-dependencies. [Building and installing](building.md) explains the options.
+dependencies. [Building and installing](building.md) explains the options. The
+[module pages](modules/index.md) describe each module.
 
 ## What replaced PACC
 
