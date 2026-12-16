@@ -330,7 +330,7 @@ the representation: a string of `0` and `1` for a bit string, and for a GP
 tree one element per node, named after its primitive, in prefix order:
 
 ```xml
-<Genotype type="GP-Tree" size="78" depth="17" primitSetId="0" nbArgs="0"><MUL><X/><ADD><MUL><MUL><ADD><X/><COS><COS> ...
+<Genotype type="GP-Tree" size="61" depth="17" primitSetId="0" nbArgs="0"><MUL><X/><ADD><MUL><MUL><ADD><SIN><X/></SIN><COS> ...
 ```
 
 (excerpt of the `symbreg` run of the GP tutorial). Modules may add components

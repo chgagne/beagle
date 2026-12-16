@@ -447,38 +447,38 @@ and the last generation:
     </Log>
     <Log>
       <Stats type="Stats" id="vivarium" generation="50" popsize="500">
-        <Item key="processed">410</Item>
-        <Item key="total-processed">22356</Item>
+        <Item key="processed">284</Item>
+        <Item key="total-processed">21143</Item>
         <Measure id="fitness">
-          <Avg>0.881603027699</Avg>
-          <Std>0.158415530295</Std>
-          <Max>0.993906029531</Max>
-          <Min>9.65063291471e-07</Min>
+          <Avg>0.906987150643</Avg>
+          <Std>0.14397630393</Std>
+          <Max>0.988380948452</Max>
+          <Min>0.208239518741</Min>
         </Measure>
         <Measure id="treedepth">
-          <Avg>16.1739997864</Avg>
-          <Std>1.62634992599</Std>
-          <Max>18</Max>
-          <Min>3</Min>
+          <Avg>16.8659992218</Avg>
+          <Std>0.949656605721</Std>
+          <Max>17</Max>
+          <Min>2</Min>
         </Measure>
         <Measure id="treesize">
-          <Avg>60.2179985046</Avg>
-          <Std>12.1218957901</Std>
-          <Max>105</Max>
-          <Min>4</Min>
+          <Avg>59.9099998474</Avg>
+          <Std>7.39535522461</Std>
+          <Max>87</Max>
+          <Min>2</Min>
         </Measure>
       </Stats>
     </Log>
     <Log>Writing milestone file 'beagle.obm.gz'</Log>
-    <Log>Current date and time: 21:16:32 15 Dec 2026</Log>
+    <Log>Current date and time: 22:52:25 15 Dec 2026</Log>
     <Log>End of (unsuccessful) evolution</Log>
   </Logger>
 </Beagle>
 ```
 
 No individual reached the fitness 1, so the run stops after 50 generations,
-"unsuccessful". The best fitness is 0.9939, a root mean square error of about
-0.006 on the 20 points. Between the two generations the trees grew from an
+"unsuccessful". The best fitness is 0.9884, a root mean square error of about
+0.012 on the 20 points. Between the two generations the trees grew from an
 average of 6 nodes to 60.
 
 The best individual is at the end of the log file, `beagle.log` (the tree is
@@ -490,14 +490,14 @@ cut here):
       <HallOfFame type="HallOfFame" size="1">
         <Member generation="50" deme="0">
           <Individual type="GP-Individual">
-            <Fitness type="FitnessSimple" valid="yes">0.993906029531</Fitness>
-            <Genotype type="GP-Tree" size="78" depth="17" primitSetId="0" nbArgs="0"><MUL><X/><ADD><MUL><MUL><ADD><X/><COS><COS> ...
+            <Fitness type="FitnessSimple" valid="yes">0.988380948452</Fitness>
+            <Genotype type="GP-Tree" size="61" depth="17" primitSetId="0" nbArgs="0"><MUL><X/><ADD><MUL><MUL><ADD><SIN><X/></SIN><COS> ...
 ```
 
 A tree is written in prefix form, one XML element per node, named after its
 primitive: `<MUL><X/><ADD>...</ADD></MUL>` is X times (...). An ephemeral
 constant carries its value as an attribute, as in `<E value="0.570331"/>`. The
-tree has 78 nodes and a depth of 17. Such a solution fits the points but is
+tree has 61 nodes and a depth of 17. Such a solution fits the points but is
 much larger than the target polynomial: GP trees tend to grow without bound
 when nothing limits them (*bloat*). The maximum depth is the parameter
 `gp.tree.maxdepth` (17 by default).
@@ -511,13 +511,13 @@ describes them. For example, a smaller maximum depth and more generations:
 ./symbreg -OBconf=symbreg-generational.conf -OBgp.tree.maxdepth=8,ec.term.maxgen=100,ec.rand.seed=1
 ```
 
-With the seed 1, the best fitness after 100 generations is 0.962 and the
-largest tree of the last generation has 57 nodes, against 0.994 and 105 nodes
+With the seed 1, the best fitness after 100 generations is 0.983 and the
+largest tree of the last generation has 42 nodes, against 0.988 and 87 nodes
 for the first run.
 
 **Other algorithms.** Replace `symbreg-generational.conf` by one of the other
 configuration files; with `symbreg-steadystate.conf` and the seed 1, the best
-fitness after 50 generations is 0.915.
+fitness after 50 generations is 0.918.
 
 **Your own data.** `init` samples the polynomial only when the data set is
 empty. The data set is a component of the system, so a configuration file can
