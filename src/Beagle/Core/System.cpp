@@ -355,7 +355,14 @@ void System::initialize(int inArgc, char** inArgv)
 	// read default configuration file
 	try {
 		readFromFile("beagle.conf");
-	} catch(const Exception&) { }
+	} catch(const Exception& lExcept) {
+		std::ostringstream lOSS;
+		lOSS << "Tried to read System from file 'beagle.conf', got this exception: " << lExcept.what();
+		Beagle_AddToLogBufferM(
+			getLogger(),
+			Beagle::Logger::eBasic,
+			lOSS.str());
+	}
 
 	// parse the command-line
 	parseCommandLine(inArgc, inArgv);

@@ -184,3 +184,11 @@ TEST_CASE("System parser: a name without '=' in a comma list gets an empty value
 	CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 1);
 	CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
 }
+
+TEST_CASE("System::initialize logs why beagle.conf could not be read")
+{
+	// The exception was swallowed without a word (ledger coreA-13); the message
+	// is the one Evolver::initialize logs.
+	Run lRun = initializeWith(false, {"-OBlg.file.name="});
+	CHECK(lRun.mOutput.find("Tried to read System from file 'beagle.conf', got this exception:") != std::string::npos);
+}
