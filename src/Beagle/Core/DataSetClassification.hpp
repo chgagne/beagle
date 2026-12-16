@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/DataSetClassification.hpp
  *  \brief  Definition of the type DataSetClassification.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_DataSetClassification_hpp
@@ -52,26 +50,25 @@ namespace Beagle
  *  \brief Component of a data set useful for classification problems.
  *  \ingroup Core
  */
-class DataSetClassification : public Component, public std::vector< std::pair<int,Beagle::Vector> >
+class DataSetClassification : public Component, public std::vector<std::pair<int, Beagle::Vector>>
 {
 
 public:
 
 	//! DataSetClassification allocator type.
-	typedef AllocatorT< DataSetClassification, Component::Alloc > Alloc;
+	typedef AllocatorT<DataSetClassification, Component::Alloc> Alloc;
 	//!< DataSetClassification handle type.
-	typedef PointerT< DataSetClassification, Component::Handle > Handle;
+	typedef PointerT<DataSetClassification, Component::Handle> Handle;
 	//!< DataSetClassification bag type.
-	typedef ContainerT< DataSetClassification, Component::Bag > Bag;
+	typedef ContainerT<DataSetClassification, Component::Bag> Bag;
 
-	explicit DataSetClassification(const std::string& inName=std::string("DataSetClassification"));
+	explicit DataSetClassification(const std::string& inName = std::string("DataSetClassification"));
 	virtual ~DataSetClassification()
 	{ }
 
-	void readCSV(std::istream& ioIS);
+	void         readCSV(std::istream& ioIS);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

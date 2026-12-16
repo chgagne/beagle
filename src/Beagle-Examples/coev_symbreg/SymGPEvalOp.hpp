@@ -29,8 +29,6 @@
  *  \brief  Declaration of the class SymGPEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.8.2.1 $
- *  $Date: 2007/05/09 01:51:22 $
  */
 
 
@@ -47,28 +45,28 @@
  *  \brief GP evaluation class operator for the co-evolutionary symbolic regression.
  *  \ingroup CoSym
  */
-class SymGPEvalOp : public CoSymEvalOp {
+class SymGPEvalOp : public CoSymEvalOp
+{
 
 public:
 
-  //! SymGPEvalOp allocator type.
-  typedef Beagle::AllocatorT<SymGPEvalOp,CoSymEvalOp::Alloc>
-          Alloc;
-  //!< SymGPEvalOp handle type.
-  typedef Beagle::PointerT<SymGPEvalOp,CoSymEvalOp::Handle>
-          Handle;
-  //!< SymGPEvalOp bag type.
-  typedef Beagle::ContainerT<SymGPEvalOp,CoSymEvalOp::Bag>
-          Bag;
+	//! SymGPEvalOp allocator type.
+	typedef Beagle::AllocatorT<SymGPEvalOp, CoSymEvalOp::Alloc>
+		Alloc;
+	//!< SymGPEvalOp handle type.
+	typedef Beagle::PointerT<SymGPEvalOp, CoSymEvalOp::Handle>
+		Handle;
+	//!< SymGPEvalOp bag type.
+	typedef Beagle::ContainerT<SymGPEvalOp, CoSymEvalOp::Bag>
+		Bag;
 
-  explicit SymGPEvalOp();
+	explicit SymGPEvalOp();
 
-  virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
-                        Beagle::Context::Handle ioContext);
+	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
+	                      Beagle::Context::Handle  ioContext);
 
 protected:
-  Beagle::GP::Individual::Handle mLastGenBestIndividual;   //!< Copy of last gen. best individual.
-  
+	Beagle::GP::Individual::Handle mLastGenBestIndividual;   //!< Copy of last gen. best individual.
 };
 
 #endif // SymGPEvalOp_hpp

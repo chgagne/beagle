@@ -29,8 +29,6 @@
  *  \brief  Source code of class SAES::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2008/04/16 15:58:56 $
  */
 
 #include "Beagle/SAES.hpp"
@@ -49,10 +47,10 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 SAES::InitializationOp::InitializationOp(unsigned int inVectorSize,
-                                         std::string inReproProbaName,
-                                         std::string inName) :
-		EC::InitializationOp(inReproProbaName, inName),
-		mVectorSize(new UInt(inVectorSize))
+                                         std::string  inReproProbaName,
+                                         std::string  inName) :
+	EC::InitializationOp(inReproProbaName, inName),
+	mVectorSize(new UInt(inVectorSize))
 { }
 
 
@@ -66,13 +64,12 @@ void SAES::InitializationOp::registerParams(System& ioSystem)
 	EC::InitializationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Initial SA-ES vectors size",
-		    "UInt",
-		    mVectorSize->serialize(),
-		    "SA-ES vectors size used for initialization."
-		);
+			"Initial SA-ES vectors size",
+			"UInt",
+			mVectorSize->serialize(),
+			"SA-ES vectors size used for initialization.");
 		mVectorSize = castHandleT<UInt>(
-		                    ioSystem.getRegister().insertEntry("saes.init.vectorsize", mVectorSize, lDescription));
+			ioSystem.getRegister().insertEntry("saes.init.vectorsize", mVectorSize, lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -81,13 +78,12 @@ void SAES::InitializationOp::registerParams(System& ioSystem)
 		lOSS << "smaller than the vector size, the limit used for the last values of the vector ";
 		lOSS << "is equal to the last value of the maximum value vector.";
 		Register::Description lDescription(
-		    "Maximum SA-ES vector values",
-		    "DoubleArray",
-		    dbl2str(DBL_MAX),
-		    lOSS.str()
-		);
+			"Maximum SA-ES vector values",
+			"DoubleArray",
+			dbl2str(DBL_MAX),
+			lOSS.str());
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("saes.value.max", new DoubleArray(1,DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("saes.value.max", new DoubleArray(1, DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -96,33 +92,30 @@ void SAES::InitializationOp::registerParams(System& ioSystem)
 		lOSS << "smaller than the vector size, the limit used for the last values of the vector ";
 		lOSS << "is equal to the last value of the minimum value vector.";
 		Register::Description lDescription(
-		    "Minimum SA-ES vector values",
-		    "DoubleArray",
-		    dbl2str(-DBL_MAX),
-		    lOSS.str()
-		);
+			"Minimum SA-ES vector values",
+			"DoubleArray",
+			dbl2str(-DBL_MAX),
+			lOSS.str());
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("saes.value.min", new DoubleArray(1,-DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("saes.value.min", new DoubleArray(1, -DBL_MAX), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Mean value for SA-ES initialization",
-		    "DoubleArray",
-		    "0.0",
-		    "Mean of values used when initializing SA-ES vectors."
-		);
+			"Mean value for SA-ES initialization",
+			"DoubleArray",
+			"0.0",
+			"Mean of values used when initializing SA-ES vectors.");
 		mMeanInitValue = castHandleT<DoubleArray>(
-		                         ioSystem.getRegister().insertEntry("saes.init.mean", new DoubleArray(1,0.0), lDescription));
+			ioSystem.getRegister().insertEntry("saes.init.mean", new DoubleArray(1, 0.0), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Initial strategy parameter value",
-		    "DoubleArray",
-		    "1.0",
-		    "Initial strategy parameter value used to initialize SA-ES vectors."
-		);
+			"Initial strategy parameter value",
+			"DoubleArray",
+			"1.0",
+			"Initial strategy parameter value used to initialize SA-ES vectors.");
 		mInitStrategyValue = castHandleT<DoubleArray>(
-		                         ioSystem.getRegister().insertEntry("saes.init.strategy", new DoubleArray(1,1.0), lDescription));
+			ioSystem.getRegister().insertEntry("saes.init.strategy", new DoubleArray(1, 1.0), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -150,19 +143,19 @@ void SAES::InitializationOp::initIndividual(Beagle::Individual& outIndividual, C
 	}
 #endif // BEAGLE_NDEBUG
 
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                  lFactory = ioContext.getSystem().getFactory();
 	SAES::PairVector::Alloc::Handle lVectorAlloc =
 		castHandleT<SAES::PairVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	SAES::PairVector::Handle lVector = castHandleT<SAES::PairVector>(lVectorAlloc->allocate());
 	lVector->resize(mVectorSize->getWrappedValue());
 	outIndividual.clear();
 	outIndividual.push_back(lVector);
-	for(unsigned int j=0; j<lVector->size(); ++j) {
-		const double lMaxVal   = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-		const double lMinVal   = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-		const double lMeanVal  = j<mMeanInitValue->size() ? (*mMeanInitValue)[j] : mMeanInitValue->back();
-		const double lStrategy = j<mInitStrategyValue->size() ? (*mInitStrategyValue)[j] : mInitStrategyValue->back();
-		(*lVector)[j].mValue = ioContext.getSystem().getRandomizer().rollGaussian(lMeanVal,lStrategy);
+	for(unsigned int j = 0; j < lVector->size(); ++j) {
+		const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+		const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+		const double lMeanVal = j < mMeanInitValue->size() ? (*mMeanInitValue)[j] : mMeanInitValue->back();
+		const double lStrategy = j < mInitStrategyValue->size() ? (*mInitStrategyValue)[j] : mInitStrategyValue->back();
+		(*lVector)[j].mValue = ioContext.getSystem().getRandomizer().rollGaussian(lMeanVal, lStrategy);
 		if((*lVector)[j].mValue > lMaxVal) (*lVector)[j].mValue = lMaxVal;
 		if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;
 		(*lVector)[j].mStrategy = lStrategy;
@@ -170,4 +163,3 @@ void SAES::InitializationOp::initIndividual(Beagle::Individual& outIndividual, C
 	Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 	Beagle_StackTraceEndM();
 }
-

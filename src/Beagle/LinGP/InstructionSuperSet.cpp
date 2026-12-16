@@ -29,8 +29,6 @@
  *  \brief  Implementation of the type LinGP::InstructionSuperSet.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 17:03:05 $
  */
 
 #include "Beagle/LinGP.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  */
 void LinGP::InstructionSuperSet::registerParams(System& ioSystem)
 {
-	for(unsigned int i=0; i<mInstructionSets.size(); i++) {
+	for(unsigned int i = 0; i < mInstructionSets.size(); i++) {
 		mInstructionSets[i]->registerParams(ioSystem);
 	}
 }
@@ -68,8 +66,8 @@ void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
 	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "InstructionSuperSet"))
 		throw Beagle_IOExceptionNodeM((*inIter), "tag <InstructionSuperSet> expected!");
 	unsigned int lPSIndex = 0;
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="InstructionSet")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "InstructionSet")) {
 			mInstructionSets[lPSIndex++]->read(lChild);
 		}
 	}
@@ -84,7 +82,7 @@ void LinGP::InstructionSuperSet::read(Beagle::XML::ConstIterator inIter)
 void LinGP::InstructionSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.openTag("InstructionSuperSet", inIndent);
-	for(unsigned int i=0; i<mInstructionSets.size(); i++) {
+	for(unsigned int i = 0; i < mInstructionSets.size(); i++) {
 		mInstructionSets[i]->write(ioStreamer);
 	}
 	ioStreamer.closeTag();

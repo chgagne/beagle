@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_InitFullOp_hpp
@@ -69,31 +67,30 @@ class InitFullOp : public GP::InitializationOp
 public:
 
 	//! GP::InitFullOp allocator type.
-	typedef AllocatorT<InitFullOp,InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitFullOp, InitializationOp::Alloc>
+		Alloc;
 	//! GP::InitFullOp handle type.
-	typedef PointerT<InitFullOp,InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitFullOp, InitializationOp::Handle>
+		Handle;
 	//! GP::InitFullOp bag type.
-	typedef ContainerT<InitFullOp,InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitFullOp, InitializationOp::Bag>
+		Bag;
 
-	explicit InitFullOp(std::string inReproProbaName="ec.repro.prob",
-	                    std::string inName="GP-InitFullOp");
+	explicit InitFullOp(std::string inReproProbaName = "ec.repro.prob",
+	                    std::string inName = "GP-InitFullOp");
 	virtual ~InitFullOp()
 	{ }
 
-	virtual unsigned int initTree(GP::Tree &outTree,
+	virtual unsigned int initTree(GP::Tree&    outTree,
 	                              unsigned int inMinDepth,
 	                              unsigned int inMaxDepth,
-	                              GP::Context &ioContext) const;
+	                              GP::Context& ioContext) const;
 
 protected:
 
-	unsigned int initSubTreeFull(GP::Tree& ioTree,
+	unsigned int initSubTreeFull(GP::Tree&    ioTree,
 	                             unsigned int inSubTreeDepth,
 	                             GP::Context& ioContext) const;
-
 };
 
 }

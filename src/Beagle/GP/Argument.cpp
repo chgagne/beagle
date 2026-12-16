@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -52,13 +50,13 @@ using namespace Beagle;
  *  \param inName Name of the argument primitive.
  */
 GP::Argument::Argument(Object::Alloc::Handle inValueAlloc,
-                       unsigned int inEvalMode,
-                       unsigned int inIndex,
-                       std::string inName) :
-		GP::Primitive(0,inName),
-		mSharedData(new SharedData(inValueAlloc,inEvalMode)),
-		mIndex(inIndex)
-{}
+                       unsigned int          inEvalMode,
+                       unsigned int          inIndex,
+                       std::string           inName) :
+	GP::Primitive(0, inName),
+	mSharedData(new SharedData(inValueAlloc, inEvalMode)),
+	mIndex(inIndex)
+{ }
 
 
 /*!
@@ -68,11 +66,11 @@ GP::Argument::Argument(Object::Alloc::Handle inValueAlloc,
  *  \param inName Name of the argument primitive.
  */
 GP::Argument::Argument(GP::Argument::SharedData::Handle inSharedData,
-                       unsigned int inIndex,
-                       std::string inName) :
-		GP::Primitive(0,inName),
-		mSharedData(inSharedData),
-		mIndex(inIndex)
+                       unsigned int                     inIndex,
+                       std::string                      inName) :
+	GP::Primitive(0, inName),
+	mSharedData(inSharedData),
+	mIndex(inIndex)
 { }
 
 
@@ -99,7 +97,7 @@ const std::type_info* GP::Argument::getReturnType(GP::Context&) const
 {
 	Beagle_StackTraceBeginM();
 	Object::Handle lObjPtr = mSharedData->mTypeAllocator->allocate();
-	const Object& lObj = *lObjPtr;
+	const Object&  lObj = *lObjPtr;
 	return &typeid(lObj);
 	Beagle_StackTraceEndM();
 }
@@ -118,7 +116,7 @@ double GP::Argument::getSelectionWeight(unsigned int inNumberArguments,
 {
 	Beagle_StackTraceBeginM();
 	if(ioContext.getGenotypeIndex() == 0) return 0.0;
-	if((inNumberArguments==0) || (inNumberArguments==GP::Primitive::eAny)) {
+	if((inNumberArguments == 0) || (inNumberArguments == GP::Primitive::eAny)) {
 		const unsigned int lTreeNbArgs = ioContext.getGenotype().getNumberArguments();
 		if(lTreeNbArgs > 0) return double(lTreeNbArgs);
 	}
@@ -136,11 +134,11 @@ double GP::Argument::getSelectionWeight(unsigned int inNumberArguments,
 GP::Primitive::Handle GP::Argument::giveReference(unsigned int /*inNumberArguments*/, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if(mIndex!=eGenerator) return this;
+	if(mIndex != eGenerator) return this;
 	const unsigned int lTreeNbArgs = ioContext.getGenotype().getNumberArguments();
 	Beagle_AssertM(lTreeNbArgs > 0);
 	const unsigned int lGenIndex =
-	    ioContext.getSystem().getRandomizer().rollInteger(0,(lTreeNbArgs-1));
+		ioContext.getSystem().getRandomizer().rollInteger(0, (lTreeNbArgs - 1));
 	return generateArgument(lGenIndex);
 	Beagle_StackTraceEndM();
 }
@@ -155,44 +153,41 @@ void GP::Argument::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the ")+uint2ordinal(mIndex+1)+" argument"
-	);
-	switch (mSharedData->mEvalMode) {
-	case ePreCompute:
-		// The result of evaluating the argument has already been calculated.
-		Beagle_AssertM(mIndex < mSharedData->mCaches.local().back()->size());
-		mSharedData->mTypeAllocator->copy(outResult, *(*mSharedData->mCaches.local().back())[mIndex]);
-		break;
-	case eJustInTime:
-		// Evaluate the argument because we're not caching them.
-		forceEvaluation(outResult, ioContext);
-		break;
-	case eCaching:
-		// Check first if the argument has been evaluated (i.e. is it in the cache?)
-		// If it has been evaluated then get it from the cache; otherwise evaluate it.
-		Beagle_AssertM(mIndex < mSharedData->mCaches.local().back()->size());
-		if((*mSharedData->mCaches.local().back())[mIndex]!=NULL) {
-			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "Getting result from the cache"
-			);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the ") + uint2ordinal(mIndex + 1) + " argument");
+	switch(mSharedData->mEvalMode) {
+		case ePreCompute:
+			// The result of evaluating the argument has already been calculated.
+			Beagle_AssertM(mIndex < mSharedData->mCaches.local().back()->size());
 			mSharedData->mTypeAllocator->copy(outResult, *(*mSharedData->mCaches.local().back())[mIndex]);
-		} else {
-			Object::Bag::Handle lCurrentCache = mSharedData->mCaches.local().back();
-			mSharedData->mCaches.local().pop_back();
+			break;
+		case eJustInTime:
+			// Evaluate the argument because we're not caching them.
 			forceEvaluation(outResult, ioContext);
-			mSharedData->mCaches.local().push_back(lCurrentCache);
-			(*lCurrentCache)[mIndex] = mSharedData->mTypeAllocator->clone(outResult);
-			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "Result added to cache"
-			);
-		}
-		break;
-	default:
-		throw Beagle_InternalExceptionM(std::string("Undefined evaluation mode (")+
-		                                uint2str(mSharedData->mEvalMode)+std::string(") for arguments!"));
+			break;
+		case eCaching:
+			// Check first if the argument has been evaluated (i.e. is it in the cache?)
+			// If it has been evaluated then get it from the cache; otherwise evaluate it.
+			Beagle_AssertM(mIndex < mSharedData->mCaches.local().back()->size());
+			if((*mSharedData->mCaches.local().back())[mIndex] != NULL) {
+				Beagle_LogDebugM(
+					ioContext.getSystem().getLogger(),
+					"Getting result from the cache");
+				mSharedData->mTypeAllocator->copy(outResult, *(*mSharedData->mCaches.local().back())[mIndex]);
+			} else {
+				Object::Bag::Handle lCurrentCache = mSharedData->mCaches.local().back();
+				mSharedData->mCaches.local().pop_back();
+				forceEvaluation(outResult, ioContext);
+				mSharedData->mCaches.local().push_back(lCurrentCache);
+				(*lCurrentCache)[mIndex] = mSharedData->mTypeAllocator->clone(outResult);
+				Beagle_LogDebugM(
+					ioContext.getSystem().getLogger(),
+					"Result added to cache");
+			}
+			break;
+		default:
+			throw Beagle_InternalExceptionM(std::string("Undefined evaluation mode (") +
+			                                uint2str(mSharedData->mEvalMode) + std::string(") for arguments!"));
 	}
 
 	Beagle_StackTraceEndM();
@@ -201,9 +196,8 @@ void GP::Argument::execute(GP::Datum& outResult, GP::Context& ioContext)
 void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Evaluating the ")+uint2ordinal(mIndex+1)+" argument"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Evaluating the ") + uint2ordinal(mIndex + 1) + " argument");
 
 	GP::Context::Handle lActualContext = mSharedData->mEvalContext.local().back();
 	mSharedData->mEvalContext.local().pop_back();
@@ -220,8 +214,6 @@ void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 }
 
 
-
-
 /*!
  *  \brief Return whether selection weight is stable for given number of arguments.
  *  \param inNumberArguments Number of arguments to test weight stability.
@@ -230,7 +222,7 @@ void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 bool GP::Argument::isSelectionWeightStable(unsigned int inNumberArguments) const
 {
 	Beagle_StackTraceBeginM();
-	if((inNumberArguments==0) || (inNumberArguments==GP::Primitive::eAny)) return false;
+	if((inNumberArguments == 0) || (inNumberArguments == GP::Primitive::eAny)) return false;
 	return true;
 	Beagle_StackTraceEndM();
 }
@@ -245,39 +237,39 @@ void GP::Argument::pushExecutionContext(unsigned int inNumberArguments, GP::Cont
 {
 	Beagle_StackTraceBeginM();
 	switch(mSharedData->mEvalMode) {
-	case eCaching: {
-		Object::Bag::Handle lNewCache = new Object::Bag(inNumberArguments, NULL);
-		mSharedData->mCaches.local().push_back(lNewCache);
-		Context::Alloc::Handle lContextAlloc =
-			castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
-		GP::Context::Handle lNewEvalContext =
-			castHandleT<GP::Context>(lContextAlloc->clone(ioContext));
-		mSharedData->mEvalContext.local().push_back(lNewEvalContext);
-		break;
-	}
-	case eJustInTime: {
-		Context::Alloc::Handle lContextAlloc =
-		    castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
-		GP::Context::Handle lNewEvalContext =
-		    castHandleT<GP::Context>(lContextAlloc->clone(ioContext));
-		mSharedData->mEvalContext.local().push_back(lNewEvalContext);
-		break;
-	}
-	case ePreCompute: {
-		Object::Bag::Handle lNewCache = new Object::Bag(inNumberArguments, NULL);
-		lNewCache->resize(inNumberArguments);
-		for(unsigned int i=0; i<inNumberArguments; ++i) {
-			Object::Handle lArgI = mSharedData->mTypeAllocator->allocate();
-			getArgument(i, *lArgI, ioContext);
-			(*lNewCache)[i] = lArgI;
+		case eCaching: {
+			Object::Bag::Handle lNewCache = new Object::Bag(inNumberArguments, NULL);
+			mSharedData->mCaches.local().push_back(lNewCache);
+			Context::Alloc::Handle lContextAlloc =
+				castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+			GP::Context::Handle lNewEvalContext =
+				castHandleT<GP::Context>(lContextAlloc->clone(ioContext));
+			mSharedData->mEvalContext.local().push_back(lNewEvalContext);
+			break;
 		}
-		mSharedData->mCaches.local().push_back(lNewCache);
-		break;
-	}
-	default: {
-		throw Beagle_InternalExceptionM(std::string("Undefined evaluation mode (")+
-		                                uint2str(mSharedData->mEvalMode)+std::string(") for the arguments!"));
-	}
+		case eJustInTime: {
+			Context::Alloc::Handle lContextAlloc =
+				castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+			GP::Context::Handle lNewEvalContext =
+				castHandleT<GP::Context>(lContextAlloc->clone(ioContext));
+			mSharedData->mEvalContext.local().push_back(lNewEvalContext);
+			break;
+		}
+		case ePreCompute: {
+			Object::Bag::Handle lNewCache = new Object::Bag(inNumberArguments, NULL);
+			lNewCache->resize(inNumberArguments);
+			for(unsigned int i = 0; i < inNumberArguments; ++i) {
+				Object::Handle lArgI = mSharedData->mTypeAllocator->allocate();
+				getArgument(i, *lArgI, ioContext);
+				(*lNewCache)[i] = lArgI;
+			}
+			mSharedData->mCaches.local().push_back(lNewCache);
+			break;
+		}
+		default: {
+			throw Beagle_InternalExceptionM(std::string("Undefined evaluation mode (") +
+			                                uint2str(mSharedData->mEvalMode) + std::string(") for the arguments!"));
+		}
 	}
 	Beagle_StackTraceEndM();
 }
@@ -290,23 +282,23 @@ void GP::Argument::popExecutionContext()
 {
 	Beagle_StackTraceBeginM();
 	switch(mSharedData->mEvalMode) {
-	case eCaching: {
-		mSharedData->mCaches.local().pop_back();
-		mSharedData->mEvalContext.local().pop_back();
-		break;
-	}
-	case eJustInTime: {
-		mSharedData->mEvalContext.local().pop_back();
-		break;
-	}
-	case ePreCompute: {
-		mSharedData->mCaches.local().pop_back();
-		break;
-	}
-	default: {
-		throw Beagle_InternalExceptionM(std::string("Undefined evaluation mode (")+
-		                                uint2str(mSharedData->mEvalMode)+std::string(") for the arguments!"));
-	}
+		case eCaching: {
+			mSharedData->mCaches.local().pop_back();
+			mSharedData->mEvalContext.local().pop_back();
+			break;
+		}
+		case eJustInTime: {
+			mSharedData->mEvalContext.local().pop_back();
+			break;
+		}
+		case ePreCompute: {
+			mSharedData->mCaches.local().pop_back();
+			break;
+		}
+		default: {
+			throw Beagle_InternalExceptionM(std::string("Undefined evaluation mode (") +
+			                                uint2str(mSharedData->mEvalMode) + std::string(") for the arguments!"));
+		}
 	}
 	Beagle_StackTraceEndM();
 }
@@ -337,7 +329,7 @@ void GP::Argument::readWithContext(Beagle::XML::ConstIterator inIter, GP::Contex
 	Beagle_StackTraceBeginM();
 	GP::Primitive::readWithContext(inIter, ioContext);
 	std::string lIndexValue = inIter->getAttribute("id");
-	if(lIndexValue.empty()==false) {
+	if(lIndexValue.empty() == false) {
 		mIndex = str2uint(lIndexValue);
 		Beagle_AssertM(mIndex < ioContext.getGenotype().getNumberArguments());
 	}
@@ -370,6 +362,6 @@ bool GP::Argument::validate(GP::Context& ioContext) const
 void GP::Argument::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
-	if(mIndex!=eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));
+	if(mIndex != eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));
 	Beagle_StackTraceEndM();
 }

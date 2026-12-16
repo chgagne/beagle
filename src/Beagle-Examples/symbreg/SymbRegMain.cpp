@@ -31,8 +31,6 @@
  *  \brief  Implementation of the main routine for the symbolic regression problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2008/05/18 19:16:50 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -57,7 +55,7 @@ using namespace Beagle;
  *  \return Return value of the program.
  *  \ingroup SymbReg
  */
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	try {
 
@@ -100,12 +98,13 @@ int main(int argc, char *argv[])
 		inException.terminate();
 	} catch(exception& inException) {
 		cerr << "Standard exception caught:" << endl;
-		cerr << inException.what() << endl << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	} catch(...) {
-		cerr << "Unknown exception caught!" << endl << flush;
+		cerr << "Unknown exception caught!" << endl
+		     << flush;
 		return 1;
 	}
 	return 0;
 }
-

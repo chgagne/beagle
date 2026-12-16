@@ -29,8 +29,6 @@
  *  \brief  Definition of the type LinGP::Context.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_Context_hpp
@@ -65,19 +63,19 @@ class Context : public Beagle::Context
 public:
 
 	//! LinGP::Context allocator type.
-	typedef AllocatorT<Context,Beagle::Context::Alloc> Alloc;
+	typedef AllocatorT<Context, Beagle::Context::Alloc> Alloc;
 	//! LinGP::Context handle type.
-	typedef PointerT<Context,Beagle::Context::Handle> Handle;
+	typedef PointerT<Context, Beagle::Context::Handle> Handle;
 	//! LinGP::Context bag type.
-	typedef ContainerT<Context,Beagle::Context::Bag> Bag;
+	typedef ContainerT<Context, Beagle::Context::Bag> Bag;
 
 	/*!
 	 *  \brief Construct a linear GP context.
 	 */
 	Context() :
-			mExecIndex(0),
-			mExecCount(0),
-			mExecLimit(0)
+		mExecIndex(0),
+		mExecCount(0),
+		mExecLimit(0)
 	{ }
 
 	virtual ~Context()
@@ -197,13 +195,9 @@ protected:
 	unsigned int mExecIndex;         // Index of the instruction actually executed in the genotype
 	unsigned int mExecCount;         // Number of instructions executed
 	unsigned int mExecLimit;         // Maximum number of instructions allowed.
-
 };
 
 }
 }
 
 #endif // Beagle_LinGP_Context_hpp
-
-
-

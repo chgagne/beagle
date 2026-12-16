@@ -31,8 +31,6 @@
  *  \brief  Implementation of the class OneMaxEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/EC.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct the individual evaluation operator for the OneMax problem.
  */
 OneMaxEvalOp::OneMaxEvalOp() :
-		EvaluationOp("OneMaxEvalOp")
+	EvaluationOp("OneMaxEvalOp")
 { }
 
 
@@ -61,8 +59,8 @@ Fitness::Handle OneMaxEvalOp::evaluate(Individual& inIndividual, Context& /*ioCo
 {
 	Beagle_AssertM(inIndividual.size() == 1);
 	BitStr::BitString::Handle lBitString = castHandleT<BitStr::BitString>(inIndividual[0]);
-	unsigned int lCount = 0;
-	for(unsigned int i=0; i<lBitString->size(); ++i) {
+	unsigned int              lCount = 0;
+	for(unsigned int i = 0; i < lBitString->size(); ++i) {
 		if((*lBitString)[i] == true) ++lCount;
 	}
 	return new EC::FitnessSimple(float(lCount));

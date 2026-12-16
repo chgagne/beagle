@@ -41,14 +41,22 @@ using namespace Beagle::XML;
 
 Node::Node() :
 	mType(eRoot),
-	mParent(0), mFirstChild(0), mLastChild(0), mPrevSibling(0), mNextSibling(0)
+	mParent(0),
+	mFirstChild(0),
+	mLastChild(0),
+	mPrevSibling(0),
+	mNextSibling(0)
 { }
 
 
 Node::Node(const std::string& inValue, NodeType inType) :
 	mType(inType),
 	mValue(inValue),
-	mParent(0), mFirstChild(0), mLastChild(0), mPrevSibling(0), mNextSibling(0)
+	mParent(0),
+	mFirstChild(0),
+	mLastChild(0),
+	mPrevSibling(0),
+	mNextSibling(0)
 { }
 
 
@@ -56,7 +64,11 @@ Node::Node(const Node& inNode) :
 	mType(inNode.mType),
 	mValue(inNode.mValue),
 	mAttributes(inNode.mAttributes),
-	mParent(0), mFirstChild(0), mLastChild(0), mPrevSibling(0), mNextSibling(0)
+	mParent(0),
+	mFirstChild(0),
+	mLastChild(0),
+	mPrevSibling(0),
+	mNextSibling(0)
 {
 	copyChildren(inNode);
 }
@@ -106,7 +118,8 @@ Node* Node::addChild(const std::string& inValue, NodeType inType)
 {
 	Node* lChild = new Node(inValue, inType);
 	lChild->mParent = this;
-	if(mLastChild == 0) mFirstChild = lChild;
+	if(mLastChild == 0)
+		mFirstChild = lChild;
 	else {
 		mLastChild->mNextSibling = lChild;
 		lChild->mPrevSibling = mLastChild;
@@ -157,18 +170,19 @@ void Node::setAttribute(const std::string& inName, const std::string& inValue)
 }
 
 
-namespace {
+namespace
+{
 
 bool isNameStartChar(unsigned char inChar)
 {
 	return ((inChar >= 'A') && (inChar <= 'Z')) || ((inChar >= 'a') && (inChar <= 'z')) ||
-	       (inChar == '_') || (inChar == ':') || (inChar >= 0x80);
+		(inChar == '_') || (inChar == ':') || (inChar >= 0x80);
 }
 
 bool isNameChar(unsigned char inChar)
 {
 	return isNameStartChar(inChar) || ((inChar >= '0') && (inChar <= '9')) ||
-	       (inChar == '-') || (inChar == '.');
+		(inChar == '-') || (inChar == '.');
 }
 
 int hexValue(char inChar)
@@ -182,8 +196,8 @@ int hexValue(char inChar)
 // Return the code of the escape sequence _xHHHH_ at position inPos of inName, or -1.
 long escapeAt(const std::string& inName, std::string::size_type inPos)
 {
-	if((inPos + 7 > inName.size()) || (inName[inPos] != '_') || (inName[inPos+1] != 'x') ||
-	   (inName[inPos+6] != '_')) return -1;
+	if((inPos + 7 > inName.size()) || (inName[inPos] != '_') || (inName[inPos + 1] != 'x') ||
+	   (inName[inPos + 6] != '_')) return -1;
 	long lCode = 0;
 	for(std::string::size_type i = inPos + 2; i < inPos + 6; ++i) {
 		const int lDigit = hexValue(inName[i]);
@@ -196,7 +210,7 @@ long escapeAt(const std::string& inName, std::string::size_type inPos)
 // True if inName holds '_', 'x' and four hexadecimal digits at position inPos.
 bool startsHexSequence(const std::string& inName, std::string::size_type inPos)
 {
-	if((inPos + 6 > inName.size()) || (inName[inPos] != '_') || (inName[inPos+1] != 'x')) return false;
+	if((inPos + 6 > inName.size()) || (inName[inPos] != '_') || (inName[inPos + 1] != 'x')) return false;
 	for(std::string::size_type i = inPos + 2; i < inPos + 6; ++i) {
 		if(hexValue(inName[i]) < 0) return false;
 	}
@@ -205,7 +219,8 @@ bool startsHexSequence(const std::string& inName, std::string::size_type inPos)
 
 void appendUTF8(std::string& ioString, long inCode)
 {
-	if(inCode < 0x80) ioString += char(inCode);
+	if(inCode < 0x80)
+		ioString += char(inCode);
 	else if(inCode < 0x800) {
 		ioString += char(0xC0 | (inCode >> 6));
 		ioString += char(0x80 | (inCode & 0x3F));
@@ -241,10 +256,11 @@ std::string Beagle::XML::detail::encodeName(const std::string& inName)
 	lResult.reserve(inName.size() + 8);
 	for(std::string::size_type i = 0; i < inName.size(); ++i) {
 		const unsigned char lChar = inName[i];
-		const bool lValid = (i == 0) ? isNameStartChar(lChar) : isNameChar(lChar);
+		const bool          lValid = (i == 0) ? isNameStartChar(lChar) : isNameChar(lChar);
 		// A literal '_' followed by 'x' and four hexadecimal digits is always
 		// escaped: whatever follows, the decoder could otherwise see a sequence.
-		if(lValid && !((lChar == '_') && startsHexSequence(inName, i))) lResult += char(lChar);
+		if(lValid && !((lChar == '_') && startsHexSequence(inName, i)))
+			lResult += char(lChar);
 		else {
 			char lBuffer[8];
 			std::snprintf(lBuffer, sizeof(lBuffer), "_x%04X_", (unsigned int)lChar);
@@ -265,7 +281,8 @@ std::string Beagle::XML::decodeName(const std::string& inName)
 		if(lCode >= 0) {
 			appendUTF8(lResult, lCode);
 			i += 7;
-		} else lResult += inName[i++];
+		} else
+			lResult += inName[i++];
 	}
 	return lResult;
 }
@@ -273,7 +290,7 @@ std::string Beagle::XML::decodeName(const std::string& inName)
 
 std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText)
 {
-	std::string lResult;
+	std::string            lResult;
 	std::string::size_type lPos = 0;
 	while(lPos < inText.size()) {
 		const std::string::size_type lOpen = inText.find('<', lPos);
@@ -281,9 +298,12 @@ std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText
 		lResult.append(inText, lPos, lOpen - lPos);
 		// Constructs that are not tags are copied unchanged.
 		const char* lEnd = 0;
-		if(startsWith(inText, lOpen, "<!--")) lEnd = "-->";
-		else if(startsWith(inText, lOpen, "<![CDATA[")) lEnd = "]]>";
-		else if(startsWith(inText, lOpen, "<?")) lEnd = "?>";
+		if(startsWith(inText, lOpen, "<!--"))
+			lEnd = "-->";
+		else if(startsWith(inText, lOpen, "<![CDATA["))
+			lEnd = "]]>";
+		else if(startsWith(inText, lOpen, "<?"))
+			lEnd = "?>";
 		if(lEnd != 0) {
 			std::string::size_type lClose = inText.find(lEnd, lOpen + 2);
 			lClose = (lClose == std::string::npos) ? inText.size() : lClose + std::char_traits<char>::length(lEnd);
@@ -294,11 +314,14 @@ std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText
 		if(startsWith(inText, lOpen, "<!")) {
 			// Document type declaration, with an optional internal subset in brackets.
 			std::string::size_type lClose = lOpen + 2;
-			int lDepth = 0;
+			int                    lDepth = 0;
 			for(; lClose < inText.size(); ++lClose) {
-				if(inText[lClose] == '[') ++lDepth;
-				else if(inText[lClose] == ']') --lDepth;
-				else if((inText[lClose] == '>') && (lDepth <= 0)) break;
+				if(inText[lClose] == '[')
+					++lDepth;
+				else if(inText[lClose] == ']')
+					--lDepth;
+				else if((inText[lClose] == '>') && (lDepth <= 0))
+					break;
 			}
 			lClose = (lClose < inText.size()) ? lClose + 1 : inText.size();
 			lResult.append(inText, lOpen, lClose - lOpen);
@@ -312,8 +335,10 @@ std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText
 		if(lNameEnd == std::string::npos) lNameEnd = inText.size();
 		lResult.append(inText, lOpen, lNameBegin - lOpen);
 		const std::string lName = inText.substr(lNameBegin, lNameEnd - lNameBegin);
-		if(!lName.empty() && !isValidName(lName)) lResult += encodeName(lName);
-		else lResult += lName;
+		if(!lName.empty() && !isValidName(lName))
+			lResult += encodeName(lName);
+		else
+			lResult += lName;
 		// Copy the rest of the tag unchanged, up to its closing '>': a '<' inside a
 		// quoted attribute value is not the start of another tag.
 		std::string::size_type lTagEnd = lNameEnd;
@@ -329,7 +354,8 @@ std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText
 			} else if(lChar == '>') {
 				++lTagEnd;
 				break;
-			} else ++lTagEnd;
+			} else
+				++lTagEnd;
 		}
 		lResult.append(inText, lNameEnd, lTagEnd - lNameEnd);
 		lPos = lTagEnd;

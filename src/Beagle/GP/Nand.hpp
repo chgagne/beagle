@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Nand.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Nand_hpp
@@ -74,16 +72,16 @@ class Nand : public Primitive
 public:
 
 	//! GP::Nand allocator type.
-	typedef AllocatorT<Nand,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Nand, Primitive::Alloc>
+		Alloc;
 	//! GP::Nand handle type.
-	typedef PointerT<Nand,Primitive::Handle>
-	Handle;
+	typedef PointerT<Nand, Primitive::Handle>
+		Handle;
 	//! GP::Nand bag type.
-	typedef ContainerT<Nand,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Nand, Primitive::Bag>
+		Bag;
 
-	explicit Nand(std::string inName="NAND");
+	explicit Nand(std::string inName = "NAND");
 	virtual ~Nand()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

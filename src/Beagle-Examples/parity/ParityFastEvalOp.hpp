@@ -31,8 +31,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.3 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 /*!
@@ -102,27 +100,26 @@ class ParityFastEvalOp : public Beagle::GP::EvaluationOp
 public:
 
 	//! ParityFastEvalOp allocator type.
-	typedef Beagle::AllocatorT<ParityFastEvalOp,Beagle::GP::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<ParityFastEvalOp, Beagle::GP::EvaluationOp::Alloc>
+		Alloc;
 	//!< ParityFastEvalOp handle type.
-	typedef Beagle::PointerT<ParityFastEvalOp,Beagle::GP::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<ParityFastEvalOp, Beagle::GP::EvaluationOp::Handle>
+		Handle;
 	//!< ParityFastEvalOp bag type.
-	typedef Beagle::ContainerT<ParityFastEvalOp,Beagle::GP::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<ParityFastEvalOp, Beagle::GP::EvaluationOp::Bag>
+		Bag;
 
 	explicit ParityFastEvalOp();
 
-	virtual void init(Beagle::System& ioSystem);
+	virtual void                    init(Beagle::System& ioSystem);
 	virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
-	        Beagle::GP::Context& ioContext);
+	                                         Beagle::GP::Context&    ioContext);
 
 protected:
-	std::vector< std::vector<Beagle::Int> > mInputs;
-	std::vector<Beagle::Int>                mOutputs;
-	unsigned int                            mNumInts;
-	unsigned int                            mParityRows;
-
+	std::vector<std::vector<Beagle::Int>> mInputs;
+	std::vector<Beagle::Int>              mOutputs;
+	unsigned int                          mNumInts;
+	unsigned int                          mParityRows;
 };
 
 #endif // ParityFastEvalOp_hpp

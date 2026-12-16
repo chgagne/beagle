@@ -29,8 +29,6 @@
  *  \brief  Source code of class FltVec::MutationGaussianOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.30 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -54,14 +52,14 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 FltVec::MutationGaussianOp::MutationGaussianOp(std::string inMutationPbName,
-        std::string inMutateFloatPbName,
-        std::string inMutateGaussMuName,
-        std::string inMutateGaussSigmaName,
-        std::string inName) :
-		MutationOp(inMutationPbName, inName),
-		mMutateFloatPbName(inMutateFloatPbName),
-		mMutateGaussMuName(inMutateGaussMuName),
-		mMutateGaussSigmaName(inMutateGaussSigmaName)
+                                               std::string inMutateFloatPbName,
+                                               std::string inMutateGaussMuName,
+                                               std::string inMutateGaussSigmaName,
+                                               std::string inName) :
+	MutationOp(inMutationPbName, inName),
+	mMutateFloatPbName(inMutateFloatPbName),
+	mMutateGaussMuName(inMutateGaussMuName),
+	mMutateGaussSigmaName(inMutateGaussSigmaName)
 { }
 
 
@@ -74,24 +72,22 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Indiv. Gaussian mutation prob.",
-		    "Double",
-		    "1.0",
-		    "Gaussian mutation probability for each real-valued individual."
-		);
+			"Indiv. Gaussian mutation prob.",
+			"Double",
+			"1.0",
+			"Gaussian mutation probability for each real-valued individual.");
 		mMutationProba = castHandleT<Double>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
 	}
 	MutationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Value's Gaussian mutation prob.",
-		    "Float",
-		    "0.1",
-		    "Single value Gaussian mutation probability for the real-valued individual."
-		);
+			"Value's Gaussian mutation prob.",
+			"Float",
+			"0.1",
+			"Single value Gaussian mutation probability for the real-valued individual.");
 		mMutateFloatPb = castHandleT<Float>(
-		                     ioSystem.getRegister().insertEntry(mMutateFloatPbName, new Float(0.1f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutateFloatPbName, new Float(0.1f), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -102,13 +98,12 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the mu used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the mu vector.";
 		Register::Description lDescription(
-		    "Gaussian mutation mean",
-		    "DoubleArray",
-		    "0.0",
-		    lOSS.str()
-		);
+			"Gaussian mutation mean",
+			"DoubleArray",
+			"0.0",
+			lOSS.str());
 		mMutateGaussMu = castHandleT<DoubleArray>(
-		                     ioSystem.getRegister().insertEntry(mMutateGaussMuName, new DoubleArray(1,0.0), lDescription));
+			ioSystem.getRegister().insertEntry(mMutateGaussMuName, new DoubleArray(1, 0.0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -119,13 +114,12 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the sigma used for the last values of the ";
 		lOSS << "float vector is equal to the last value of the sigma vector.";
 		Register::Description lDescription(
-		    "Gaussian mutation std deviation",
-		    "DoubleArray",
-		    "0.1",
-		    lOSS.str()
-		);
+			"Gaussian mutation std deviation",
+			"DoubleArray",
+			"0.1",
+			lOSS.str());
 		mMutateGaussSigma = castHandleT<DoubleArray>(
-		                        ioSystem.getRegister().insertEntry(mMutateGaussSigmaName, new DoubleArray(1,0.1), lDescription));
+			ioSystem.getRegister().insertEntry(mMutateGaussSigmaName, new DoubleArray(1, 0.1), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -136,13 +130,12 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the maximum value vector.";
 		Register::Description lDescription(
-		    "Maximum vector values",
-		    "DoubleArray",
-		    dbl2str(DBL_MAX),
-		    lOSS.str()
-		);
+			"Maximum vector values",
+			"DoubleArray",
+			dbl2str(DBL_MAX),
+			lOSS.str());
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1, DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -153,13 +146,12 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the minimum value vector.";
 		Register::Description lDescription(
-		    "Minimum values",
-		    "DoubleArray",
-		    dbl2str(-DBL_MAX),
-		    lOSS.str()
-		);
+			"Minimum values",
+			"DoubleArray",
+			dbl2str(-DBL_MAX),
+			lOSS.str());
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1, -DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -170,13 +162,12 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 		lOSS << "increment, the value will be set to the closest valid ";
 		lOSS << "value.";
 		Register::Description lDescription(
-		    "Increments of valid values",
-		    "DoubleArray",
-		    "0.0",
-		    lOSS.str()
-		);
+			"Increments of valid values",
+			"DoubleArray",
+			"0.0",
+			lOSS.str());
 		mIncValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1,0.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1, 0.0), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -193,54 +184,50 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 	Beagle_StackTraceBeginM();
 	bool lMutated = false;
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    string("Gaussian mutations with mean of ")+
-	    mMutateGaussMu->serialize()+
-	    string(", and standard deviation of ")+
-	    mMutateGaussSigma->serialize()
-	);
+		ioContext.getSystem().getLogger(),
+		string("Gaussian mutations with mean of ") +
+			mMutateGaussMu->serialize() +
+			string(", and standard deviation of ") +
+			mMutateGaussSigma->serialize());
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[i]);
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    string("Gaussian mutation the ")+uint2ordinal(i+1)+" float vector"
-		);
+			ioContext.getSystem().getLogger(),
+			string("Gaussian mutation the ") + uint2ordinal(i + 1) + " float vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
-		for(unsigned int j=0; j<lVector->size(); j++) {
+		for(unsigned int j = 0; j < lVector->size(); j++) {
 			const float lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
-				const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-				const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-				const double lIncVal = j<mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
+				const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+				const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+				const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
 				const double lMu =
-				    j<mMutateGaussMu->size() ? (*mMutateGaussMu)[j] : mMutateGaussMu->back();
+					j < mMutateGaussMu->size() ? (*mMutateGaussMu)[j] : mMutateGaussMu->back();
 				const double lSigma =
-				    j<mMutateGaussSigma->size() ? (*mMutateGaussSigma)[j] : mMutateGaussSigma->back();
-				Beagle_AssertM(lSigma>=0.0);
-				const double lMValue = ioContext.getSystem().getRandomizer().rollGaussian(lMu,lSigma);
+					j < mMutateGaussSigma->size() ? (*mMutateGaussSigma)[j] : mMutateGaussSigma->back();
+				Beagle_AssertM(lSigma >= 0.0);
+				const double lMValue = ioContext.getSystem().getRandomizer().rollGaussian(lMu, lSigma);
 				(*lVector)[j] += lMValue;
 				if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;
 				if((*lVector)[j] < lMinVal) (*lVector)[j] = lMinVal;
-				if(std::fabs(lIncVal)>1e-12) {
+				if(std::fabs(lIncVal) > 1e-12) {
 					(*lVector)[j] = lIncVal * round((*lVector)[j] / lIncVal);
 					if((*lVector)[j] > lMaxVal) (*lVector)[j] -= lIncVal;
 					if((*lVector)[j] < lMinVal) (*lVector)[j] += lIncVal;
 				}
 				lMutated = true;
 				Beagle_LogDebugM(
-				    ioContext.getSystem().getLogger(),
-				    string("Gaussian mutating by adding ")+dbl2str(lMValue)+
-				    string(" to the value at the index ")+uint2str(j)+
-				    string(" of the float vector")
-				);
+					ioContext.getSystem().getLogger(),
+					string("Gaussian mutating by adding ") + dbl2str(lMValue) +
+						string(" to the value at the index ") + uint2str(j) +
+						string(" of the float vector"));
 			}
 		}
 		if(lMutated) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The float vector has been mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The float vector has been mutated");
 			Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 		} else {
 			Beagle_LogVerboseM(ioContext.getSystem().getLogger(), "The float vector has not been mutated");
@@ -259,7 +246,7 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 void FltVec::MutationGaussianOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -290,5 +277,3 @@ void FltVec::MutationGaussianOp::writeContent(Beagle::XML::Streamer& ioStreamer,
 	ioStreamer.insertAttribute("mutgausssigma", mMutateGaussSigmaName);
 	Beagle_StackTraceEndM();
 }
-
-

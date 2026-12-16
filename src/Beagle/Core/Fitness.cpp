@@ -31,8 +31,6 @@
  *  \brief  Source code of class Fitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"
@@ -142,8 +140,10 @@ void Fitness::read(Beagle::XML::ConstIterator inIter)
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 	const std::string& lValid = inIter->getAttribute("valid");
-	if(lValid == "yes") setValid();
-	else setInvalid();
+	if(lValid == "yes")
+		setValid();
+	else
+		setInvalid();
 	Beagle_StackTraceEndM();
 }
 

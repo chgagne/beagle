@@ -29,8 +29,6 @@
  *  \brief  Implementation of class GP::ExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/GP.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \param inMessage Message describing the exception.
  */
 GP::ExecutionException::ExecutionException(std::string inMessage) :
-		Exception(inMessage)
+	Exception(inMessage)
 { }
 
 
@@ -55,4 +53,3 @@ const char* GP::ExecutionException::getExceptionName() const throw()
 {
 	return "Beagle::GP::ExecutionException";
 }
-

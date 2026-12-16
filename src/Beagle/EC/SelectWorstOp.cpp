@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/SelectWorstOp.cpp
  *  \brief  Source code of class SelectWorstOp.
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/EC.hpp"
@@ -57,13 +55,13 @@ public:
 	 *  \param inRightPtr Pointer to the right object to compare.
 	 */
 	inline bool operator()(const std::pair<unsigned int, Pointer>& inLeft,
-	                       const std::pair<unsigned int, Pointer>& inRight) const {
+	                       const std::pair<unsigned int, Pointer>& inRight) const
+	{
 		Beagle_StackTraceBeginM();
-		if( (!inLeft.second) || (!inRight.second) ) return false;
+		if((!inLeft.second) || (!inRight.second)) return false;
 		return inLeft.second->isLess(*inRight.second);
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }
@@ -88,7 +86,7 @@ unsigned int SelectWorstOp::selectOneIndividual(Individual::Bag& ioPool, Context
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lWorstIndex = 0;
-	for(unsigned int i=1; i<ioPool.size(); ++i) {
+	for(unsigned int i = 1; i < ioPool.size(); ++i) {
 		if(ioPool[i]->isLess(*ioPool[lWorstIndex])) {
 			lWorstIndex = i;
 		}
@@ -110,34 +108,32 @@ unsigned int SelectWorstOp::selectOneIndividual(Individual::Bag& ioPool, Context
  *  times an individual was selected.  If this is not the desired
  *  output, consider using the method convertToList().
  */
-void SelectWorstOp::selectManyIndividuals(unsigned int inN,
-        Individual::Bag& ioPool,
-        Context& ioContext,
-        std::vector<unsigned int>& outSelections)
+void SelectWorstOp::selectManyIndividuals(unsigned int               inN,
+                                          Individual::Bag&           ioPool,
+                                          Context&                   ioContext,
+                                          std::vector<unsigned int>& outSelections)
 {
 	Beagle_StackTraceBeginM();
 
 	// Check that we're not selecting all the individuals
-	if((inN%ioPool.size()) == 0) {
+	if((inN % ioPool.size()) == 0) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Warning! Selecting the worst ")+uint2str(inN)+" individuals from a pool size of "+
-		    uint2str(ioPool.size())+" (during SelectWorstOp) means that every individual will be selected "+
-		    uint2str(inN/ioPool.size())+" times, thus applying no selective pressure."
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Warning! Selecting the worst ") + uint2str(inN) + " individuals from a pool size of " +
+				uint2str(ioPool.size()) + " (during SelectWorstOp) means that every individual will be selected " +
+				uint2str(inN / ioPool.size()) + " times, thus applying no selective pressure.");
 	}
 
 	// Copy the pool, pairing indices and handles to individuals
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Copying pool's individuals and pairing them to their indices"
-	);
-	typedef std::vector< std::pair< unsigned int, Individual::Handle > > lTempPoolType;
-	lTempPoolType lTempPool;
+		ioContext.getSystem().getLogger(),
+		"Copying pool's individuals and pairing them to their indices");
+	typedef std::vector<std::pair<unsigned int, Individual::Handle>> lTempPoolType;
+	lTempPoolType                                                    lTempPool;
 	lTempPool.resize(ioPool.size());
 	unsigned int lIndex = 0;
-	for(lTempPoolType::iterator lItr=lTempPool.begin(); lItr!=lTempPool.end(); ++lItr) {
-		lItr->first  = lIndex;
+	for(lTempPoolType::iterator lItr = lTempPool.begin(); lItr != lTempPool.end(); ++lItr) {
+		lItr->first = lIndex;
 		lItr->second = ioPool[lIndex++];
 	}
 	Beagle_AssertM(ioPool.size() == lTempPool.size());
@@ -145,32 +141,28 @@ void SelectWorstOp::selectManyIndividuals(unsigned int inN,
 	// Sort population
 	if(inN > ioPool.size()) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Warning sorting entire copy of pool because number to select (")+uint2str(inN)+
-		    ") is greater than size of pool ("+uint2str(ioPool.size())+")"
-		);
-		std::sort(lTempPool.begin(),lTempPool.end(), TempPoolInvPredicate());
+			ioContext.getSystem().getLogger(),
+			std::string("Warning sorting entire copy of pool because number to select (") + uint2str(inN) +
+				") is greater than size of pool (" + uint2str(ioPool.size()) + ")");
+		std::sort(lTempPool.begin(), lTempPool.end(), TempPoolInvPredicate());
 	} else {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Partial sorting top ")+uint2str(inN)+" individuals in copy of pool"
-		);
-		std::partial_sort(lTempPool.begin(), lTempPool.begin()+inN, lTempPool.end(), TempPoolInvPredicate());
+			ioContext.getSystem().getLogger(),
+			std::string("Partial sorting top ") + uint2str(inN) + " individuals in copy of pool");
+		std::partial_sort(lTempPool.begin(), lTempPool.begin() + inN, lTempPool.end(), TempPoolInvPredicate());
 	}
 
 	// Write to the selection table
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Writing selection table"
-	);
+		ioContext.getSystem().getLogger(),
+		"Writing selection table");
 	outSelections.clear();
 	outSelections.resize(lTempPool.size());
-	for (unsigned int i=0; i<inN; i++) {
-		unsigned int lSelection = lTempPool[i%lTempPool.size()].first;
+	for(unsigned int i = 0; i < inN; i++) {
+		unsigned int lSelection = lTempPool[i % lTempPool.size()].first;
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Selecting ")+uint2ordinal(i+1)+" worst ("+uint2ordinal(lSelection+1)+" individual)"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Selecting ") + uint2ordinal(i + 1) + " worst (" + uint2ordinal(lSelection + 1) + " individual)");
 		++(outSelections[lSelection]);
 	}
 

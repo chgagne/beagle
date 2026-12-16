@@ -29,8 +29,6 @@
  *  \brief  Definition of the class ModuleVectorComponent.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef ModuleVectorComponent_hpp
@@ -63,14 +61,14 @@ class ModuleVectorComponent : public Component
 public:
 
 	//! ModuleVectorComponent allocator type.
-	typedef AllocatorT<ModuleVectorComponent,Component::Alloc>
-	Alloc;
+	typedef AllocatorT<ModuleVectorComponent, Component::Alloc>
+		Alloc;
 	//! ModuleVectorComponent handle type.
-	typedef PointerT<ModuleVectorComponent,Component::Handle>
-	Handle;
+	typedef PointerT<ModuleVectorComponent, Component::Handle>
+		Handle;
 	//! ModuleVectorComponent bag type.
-	typedef ContainerT<ModuleVectorComponent,Component::Bag>
-	Bag;
+	typedef ContainerT<ModuleVectorComponent, Component::Bag>
+		Bag;
 
 	explicit ModuleVectorComponent();
 
@@ -99,7 +97,7 @@ public:
 	}
 
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Add a new GP tree to the vector component.
@@ -135,7 +133,6 @@ public:
 protected:
 
 	GP::Tree::Bag mModules;   //!< Vector of the modules acquired.
-
 };
 
 }

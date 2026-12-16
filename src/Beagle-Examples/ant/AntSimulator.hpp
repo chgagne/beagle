@@ -28,8 +28,6 @@
 *  \file   AntSimulator.hpp
 *  \brief  Definition of the type AntSimulator.
 *  \author Christian Gagne <cgagne@gmail.com>
-*  $Revision: 1.3 $
-*  $Date: 2007/08/09 21:43:12 $
 */
 
 #ifndef AntSimulator_hpp
@@ -51,27 +49,36 @@ class AntSimulator : public Beagle::Component
 public:
 
 	//! AntSimulator allocator type.
-	typedef Beagle::AllocatorT<AntSimulator,Beagle::Component::Alloc> Alloc;
+	typedef Beagle::AllocatorT<AntSimulator, Beagle::Component::Alloc> Alloc;
 	//!< AntSimulator handle type.
-	typedef Beagle::PointerT<AntSimulator,Beagle::Component::Handle> Handle;
+	typedef Beagle::PointerT<AntSimulator, Beagle::Component::Handle> Handle;
 	//!< AntSimulator bag type.
-	typedef Beagle::ContainerT<AntSimulator,Beagle::Component::Bag> Bag;
+	typedef Beagle::ContainerT<AntSimulator, Beagle::Component::Bag> Bag;
 
 	//!< Different trail case states possible.
-	enum State {eStart='S', eEmpty='.', ePassed='x',
-	            eFoodPiece='#', eEatenPiece='@',
-	            eAntNorth='^', eAntEast='}', eAntSouth='v', eAntWest='{'};
+	enum State
+	{
+		eStart = 'S',
+		eEmpty = '.',
+		ePassed = 'x',
+		eFoodPiece = '#',
+		eEatenPiece = '@',
+		eAntNorth = '^',
+		eAntEast = '}',
+		eAntSouth = 'v',
+		eAntWest = '{'
+	};
 
-	explicit AntSimulator(unsigned int inMaxMoves=400);
+	explicit AntSimulator(unsigned int inMaxMoves = 400);
 
-	bool moveForward();
+	bool         moveForward();
 	virtual void read(Beagle::XML::ConstIterator inIter);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	void reset();
-	bool senseFood() const;
-	bool turnLeft();
-	bool turnRight();
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void         reset();
+	bool         senseFood() const;
+	bool         turnLeft();
+	bool         turnRight();
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \return Number of columns of the trail.
@@ -211,20 +218,19 @@ public:
 
 protected:
 
-	std::vector< std::vector<char> > mOrigTrail; //!< Initial trail set-up.
-	unsigned int mMaxMoves;       //!< Maximum number of moves allowed.
-	unsigned int mNbPiecesAvail;  //!< Number of food pieces available.
-	unsigned int mRowStart;       //!< Row at which the ant starts collecting food.
-	unsigned int mColStart;       //!< Column at which the ant starts collecting food.
-	unsigned int mDirectionStart; //!< Direction at which the ant is looking when starting.
+	std::vector<std::vector<char>> mOrigTrail; //!< Initial trail set-up.
+	unsigned int                   mMaxMoves;       //!< Maximum number of moves allowed.
+	unsigned int                   mNbPiecesAvail;  //!< Number of food pieces available.
+	unsigned int                   mRowStart;       //!< Row at which the ant starts collecting food.
+	unsigned int                   mColStart;       //!< Column at which the ant starts collecting food.
+	unsigned int                   mDirectionStart; //!< Direction at which the ant is looking when starting.
 
-	std::vector< std::vector<char> > mExecTrail; //!< Execution trail set-up.
-	unsigned int mNbMovesAnt;     //!< Number of moves done by the ant.
-	unsigned int mNbPiecesEaten;  //!< Number of food pieces eaten.
-	unsigned int mRowAnt;         //!< Row of the actual ant position.
-	unsigned int mColAnt;         //!< Column of the actual ant position.
-	char         mDirectionAnt;   //!< Direction in which the ant is looking.
-
+	std::vector<std::vector<char>> mExecTrail; //!< Execution trail set-up.
+	unsigned int                   mNbMovesAnt;     //!< Number of moves done by the ant.
+	unsigned int                   mNbPiecesEaten;  //!< Number of food pieces eaten.
+	unsigned int                   mRowAnt;         //!< Row of the actual ant position.
+	unsigned int                   mColAnt;         //!< Column of the actual ant position.
+	char                           mDirectionAnt;   //!< Direction in which the ant is looking.
 };
 
 

@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/MemberMap.hpp
  *  \brief  Definition of class MemberMap.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_Core_MemberMap_hpp
@@ -63,11 +61,11 @@ class MemberMap : public Map
 public:
 
 	//! MemberMap allocator type.
-	typedef AllocatorT<MemberMap,Map::Alloc> Alloc;
+	typedef AllocatorT<MemberMap, Map::Alloc> Alloc;
 	//! MemberMap handle type.
-	typedef PointerT<MemberMap,Map::Handle> Handle;
+	typedef PointerT<MemberMap, Map::Handle> Handle;
 	//! MemberMap bag type.
-	typedef ContainerT<MemberMap,Map::Bag> Bag;
+	typedef ContainerT<MemberMap, Map::Bag> Bag;
 
 	MemberMap()
 	{ }
@@ -79,15 +77,14 @@ public:
 	 *  \param inKey Key associated to the member.
 	 *  \return Smart pointer to the member, a NULL pointer if the member isn't in the map.
 	 */
-	inline Member::Handle& operator[](std::string inKey) {
+	inline Member::Handle& operator[](std::string inKey)
+	{
 		Beagle_StackTraceBeginM();
 		return castHandleT<Member>(Map::operator[](inKey));
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }
 
 #endif // Beagle_Core_MemberMap_hpp
-

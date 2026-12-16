@@ -30,8 +30,6 @@
  *  \brief  Implementation of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/10 20:32:28 $
  */
 
 #include "Beagle/GP.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \brief Construct a new spambase evaluation operator.
  */
 SpambaseEvalOp::SpambaseEvalOp() :
-		GP::EvaluationOp("SpambaseEvalOp")
+	GP::EvaluationOp("SpambaseEvalOp")
 { }
 
 
@@ -62,14 +60,14 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 {
 	// Get reference to data set
 	DataSetClassification::Handle lDataSet =
-	    castHandleT<DataSetClassification>(ioContext.getSystem().getComponent("DataSet"));
+		castHandleT<DataSetClassification>(ioContext.getSystem().getComponent("DataSet"));
 	if(lDataSet == NULL) {
 		throw Beagle_RunTimeExceptionM("Data set is not present in the system, could not proceed further!");
 	}
 
 	// Generate indices used as data subset for fitness evaluation
 	std::vector<unsigned int> lSubSet(lDataSet->size());
-	for(unsigned int i=0; i<lSubSet.size(); ++i) lSubSet[i] = i;
+	for(unsigned int i = 0; i < lSubSet.size(); ++i) lSubSet[i] = i;
 	Beagle::randomShuffle(lSubSet.begin(), lSubSet.end(),
 	                      ioContext.getSystem().getRandomizer());
 	if(Spambase_TestSize < lSubSet.size()) {
@@ -78,10 +76,10 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 
 	// Evaluate sampled test cases
 	unsigned int lCorrectCount = 0;
-	for(unsigned int i=0; i<Spambase_TestSize; ++i) {
-		const bool lPositiveID = ((*lDataSet)[lSubSet[i]].first == 1);
+	for(unsigned int i = 0; i < Spambase_TestSize; ++i) {
+		const bool             lPositiveID = ((*lDataSet)[lSubSet[i]].first == 1);
 		const Eigen::VectorXd& lData = (*lDataSet)[lSubSet[i]].second.eigen();
-		for(unsigned int j=0; j<lData.size(); ++j) {
+		for(unsigned int j = 0; j < lData.size(); ++j) {
 			std::ostringstream lOSS;
 			lOSS << "IN" << j;
 			setValue(lOSS.str(), Double(lData[j]), ioContext);
@@ -93,5 +91,3 @@ Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Conte
 	double lFitness = double(lCorrectCount) / Spambase_TestSize;
 	return new EC::FitnessSimple(lFitness);
 }
-
-

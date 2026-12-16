@@ -30,8 +30,6 @@
  *  \brief  Implementation of the class LessThan.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:49 $
  */
 
 #include "Beagle/GP.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct a new LessThan primitive.
  */
 LessThan::LessThan() :
-		Beagle::GP::Primitive(2, "LT")
+	Beagle::GP::Primitive(2, "LT")
 { }
 
 
@@ -88,12 +86,8 @@ const std::type_info* LessThan::getReturnType(Beagle::GP::Context& /*ioContext*/
  */
 void LessThan::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {
-	Bool& lResult = castObjectT<Bool&>(outDatum);
+	Bool&  lResult = castObjectT<Bool&>(outDatum);
 	Double lArgs[2];
 	getArguments(lArgs, sizeof(Double), ioContext);
 	lResult = lArgs[0].getWrappedValue() < lArgs[1].getWrappedValue();
 }
-
-
-
-

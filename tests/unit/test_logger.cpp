@@ -14,7 +14,7 @@
 TEST_CASE("A message logged before the logger is initialized is buffered, not a crash")
 {
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		Beagle::System::Handle lSystem = new Beagle::System;
 
@@ -37,7 +37,7 @@ TEST_CASE("A message logged before the logger is initialized is buffered, not a 
 	}
 	std::cout.rdbuf(lOldBuf);
 
-	const std::string lOut = lCapture.str();
+	const std::string            lOut = lCapture.str();
 	const std::string::size_type lEarly = lOut.find("<Log>early</Log>");
 	const std::string::size_type lBuffered = lOut.find("<Log>buffered</Log>");
 	const std::string::size_type lRegistered = lOut.find("<Log>registered</Log>");
@@ -55,7 +55,7 @@ TEST_CASE("A message logged before the logger is initialized is buffered, not a 
 TEST_CASE("Beagle_AddToLogBufferM after the logger is initialized logs directly")
 {
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		Beagle::System::Handle lSystem = new Beagle::System;
 		lSystem->registerComponentParams();
@@ -74,7 +74,7 @@ TEST_CASE("Beagle_AddToLogBufferM after the logger is initialized logs directly"
 	}
 	std::cout.rdbuf(lOldBuf);
 
-	const std::string lOut = lCapture.str();
+	const std::string            lOut = lCapture.str();
 	const std::string::size_type lLate = lOut.find("<Log>late</Log>");
 	const std::string::size_type lAfter = lOut.find("<Log>after</Log>");
 	INFO(lOut);
@@ -87,10 +87,10 @@ TEST_CASE("Beagle_AddToLogBufferM after the logger is initialized logs directly"
 TEST_CASE("LoggerXML::logMessage before init is buffered")
 {
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		Beagle::System::Handle lSystem = new Beagle::System;
-		Beagle::Logger& lLogger = lSystem->getLogger();
+		Beagle::Logger&        lLogger = lSystem->getLogger();
 
 		// Direct calls, not through the macros: they used to throw.
 		CHECK_NOTHROW(lLogger.logMessage("early", Beagle::Logger::eBasic, __FILE__, "test"));
@@ -108,7 +108,7 @@ TEST_CASE("LoggerXML::logMessage before init is buffered")
 	}
 	std::cout.rdbuf(lOldBuf);
 
-	const std::string lOut = lCapture.str();
+	const std::string            lOut = lCapture.str();
 	const std::string::size_type lEarly = lOut.find("<Log>early</Log>");
 	const std::string::size_type lMacro = lOut.find("<Log>macro</Log>");
 	const std::string::size_type lDirect2 = lOut.find("<Log>direct2</Log>");
@@ -123,10 +123,10 @@ TEST_CASE("LoggerXML::logMessage before init is buffered")
 TEST_CASE("LoggerXML::logObject before init is buffered")
 {
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		Beagle::System::Handle lSystem = new Beagle::System;
-		Beagle::Logger& lLogger = lSystem->getLogger();
+		Beagle::Logger&        lLogger = lSystem->getLogger();
 
 		Beagle::UInt lValue(4242);
 		CHECK_NOTHROW(lLogger.logObject(lValue, Beagle::Logger::eBasic, __FILE__, "test"));
@@ -143,7 +143,7 @@ TEST_CASE("LoggerXML::logObject before init is buffered")
 	}
 	std::cout.rdbuf(lOldBuf);
 
-	const std::string lOut = lCapture.str();
+	const std::string            lOut = lCapture.str();
 	const std::string::size_type lObject = lOut.find("4242");
 	const std::string::size_type lMacro = lOut.find("<Log>macro</Log>");
 	INFO(lOut);
@@ -152,10 +152,12 @@ TEST_CASE("LoggerXML::logObject before init is buffered")
 	CHECK(lObject < lMacro);
 }
 
-namespace {
+namespace
+{
 
 // A logger whose sink always fails.
-class ThrowingLogger : public Beagle::Logger {
+class ThrowingLogger : public Beagle::Logger
+{
 public:
 	ThrowingLogger()
 	{
@@ -178,9 +180,9 @@ public:
 
 TEST_CASE("A log entry whose write fails does not terminate the program")
 {
-	ThrowingLogger lLogger;
+	ThrowingLogger     lLogger;
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cerr.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cerr.rdbuf(lCapture.rdbuf());
 	try {
 		{
 			Beagle::Logger::Entry lEntry(lLogger, Beagle::Logger::eBasic, "file.cpp", "function");
@@ -188,7 +190,7 @@ TEST_CASE("A log entry whose write fails does not terminate the program")
 		}
 		{
 			Beagle::Logger::Entry lEntry(lLogger, Beagle::Logger::eBasic, "file.cpp", "function");
-			Beagle::String lObject("object");
+			Beagle::String        lObject("object");
 			lEntry << lObject;
 		}
 	} catch(...) {

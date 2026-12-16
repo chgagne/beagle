@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::InitGrowConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -50,9 +48,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 STGP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
-        std::string inName) :
-        GP::InitGrowOp(inReproProbaName, inName),
-		mNumberAttempts(NULL)
+                                                   std::string inName) :
+	GP::InitGrowOp(inReproProbaName, inName),
+	mNumberAttempts(NULL)
 { }
 
 
@@ -64,26 +62,27 @@ STGP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
  *  \param ioContext Evolutionary context.
  *  \return Generated sub-tree size.
  */
-unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree& ioTree,
-        unsigned int inMinDepth,
-        unsigned int inMaxDepth,
-        GP::Context& ioContext) const
+unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&    ioTree,
+                                                                     unsigned int inMinDepth,
+                                                                     unsigned int inMaxDepth,
+                                                                     GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inMaxDepth >= inMinDepth);
-	Beagle_AssertM(inMinDepth>0);
-	GP::PrimitiveSet& lPrimitSet = ioTree.getPrimitiveSet(ioContext);
+	Beagle_AssertM(inMinDepth > 0);
+	GP::PrimitiveSet&     lPrimitSet = ioTree.getPrimitiveSet(ioContext);
 	GP::Primitive::Handle lPrimit = NULL;
-	const unsigned int lNodeIndex = ioTree.size();
-	for(unsigned int lAttempt=0; lAttempt < mNumberAttempts->getWrappedValue(); ++lAttempt) {
+	const unsigned int    lNodeIndex = ioTree.size();
+	for(unsigned int lAttempt = 0; lAttempt < mNumberAttempts->getWrappedValue(); ++lAttempt) {
 #ifdef BEAGLE_HAVE_RTTI
 		const std::type_info* lDesiredType = NULL;
-		if(ioTree.size()==0) lDesiredType = ioTree.getRootType(ioContext);
+		if(ioTree.size() == 0)
+			lDesiredType = ioTree.getRootType(ioContext);
 		else {
 			const unsigned int lParentIndex = ioContext.getCallStackTop();
-			unsigned int lArgsIndexChild = 0;
-			for(unsigned int lChildIndex=(lParentIndex+1);
-			        lChildIndex!=lNodeIndex; lChildIndex += ioTree[lChildIndex].mSubTreeSize) {
+			unsigned int       lArgsIndexChild = 0;
+			for(unsigned int lChildIndex = (lParentIndex + 1);
+			    lChildIndex != lNodeIndex; lChildIndex += ioTree[lChildIndex].mSubTreeSize) {
 				Beagle_AssertM(lChildIndex <= ioTree.size());
 				++lArgsIndexChild;
 				Beagle_AssertM(lArgsIndexChild < ioTree[lParentIndex].mPrimitive->getNumberArguments());
@@ -97,7 +96,7 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree& i
 		} else if(inMaxDepth == 1) {
 			lPrimit = lPrimitSet.selectWithType(GP::Primitive::eTerminal, lDesiredType, ioContext);
 			if(!lPrimit) return 0;
-			lPrimit = lPrimit->giveReference(GP::Primitive::eTerminal,ioContext);
+			lPrimit = lPrimit->giveReference(GP::Primitive::eTerminal, ioContext);
 		} else {
 			lPrimit = lPrimitSet.selectWithType(GP::Primitive::eAny, lDesiredType, ioContext);
 			if(!lPrimit) return 0;
@@ -108,7 +107,7 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree& i
 			lPrimit = lPrimitSet.select(GP::Primitive::eBranch, ioContext);
 			if(!lPrimit) {
 				string lMessage = "There is no branch (primitive with argument) in the ";
-				lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+				lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
 				lMessage += " primitive set!";
 				throw Beagle_RunTimeExceptionM(lMessage);
 			}
@@ -117,16 +116,16 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree& i
 			lPrimit = lPrimitSet.select(GP::Primitive::eTerminal, ioContext);
 			if(!lPrimit) {
 				string lMessage = "There is no leaf (primitive without argument) in the ";
-				lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+				lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
 				lMessage += " primitive set!";
 				throw Beagle_RunTimeExceptionM(lMessage);
 			}
-			lPrimit = lPrimit->giveReference(GP::Primitive::eTerminal,ioContext);
+			lPrimit = lPrimit->giveReference(GP::Primitive::eTerminal, ioContext);
 		} else {
 			lPrimit = lPrimitSet.select(GP::Primitive::eAny, ioContext);
 			if(!lPrimit) {
 				string lMessage = "There is no primitive in the ";
-				lMessage += uint2ordinal(ioContext.getGenotypeIndex()+1);
+				lMessage += uint2ordinal(ioContext.getGenotypeIndex() + 1);
 				lMessage += " primitive set!";
 				throw Beagle_RunTimeExceptionM(lMessage);
 			}
@@ -137,13 +136,13 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree& i
 		ioContext.pushCallStack(lNodeIndex);
 		if(lPrimit->validate(ioContext)) {
 			unsigned int lSubTreeSize = 1;
-			unsigned int lMinDepth = (inMinDepth > 1) ? (inMinDepth-1) : 1;
-			bool lGoodInit = true;
-			for(unsigned int i=0; i<lPrimit->getNumberArguments(); i++) {
+			unsigned int lMinDepth = (inMinDepth > 1) ? (inMinDepth - 1) : 1;
+			bool         lGoodInit = true;
+			for(unsigned int i = 0; i < lPrimit->getNumberArguments(); i++) {
 				unsigned int lArgSubTreeSize =
-				    initConstrainedSubTreeGrow(ioTree, lMinDepth, inMaxDepth-1, ioContext);
+					initConstrainedSubTreeGrow(ioTree, lMinDepth, inMaxDepth - 1, ioContext);
 				if(lArgSubTreeSize == 0) {
-					for(unsigned int j=1; j<lSubTreeSize; j++) ioTree.pop_back();
+					for(unsigned int j = 1; j < lSubTreeSize; j++) ioTree.pop_back();
 					lGoodInit = false;
 					break;
 				}
@@ -177,13 +176,11 @@ void STGP::InitGrowConstrainedOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "operation. As there is topological constraints on GP trees (i.e. tree ";
 		lOSS << "depth limit), it is often necessary to try a genetic operation several times.";
 		Register::Description lDescription(
-		    "Max number of attempts",
-		    "UInt",
-		    "2",
-		    lOSS.str()
-		);
-		mNumberAttempts = castHandleT<UInt>
-		                  (ioSystem.getRegister().insertEntry("gp.try", new UInt(2), lDescription));
+			"Max number of attempts",
+			"UInt",
+			"2",
+			lOSS.str());
+		mNumberAttempts = castHandleT<UInt>(ioSystem.getRegister().insertEntry("gp.try", new UInt(2), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -197,30 +194,28 @@ void STGP::InitGrowConstrainedOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext Evolutionary context.
  *  \return Size of newly initialized tree.
  */
-unsigned int STGP::InitGrowConstrainedOp::initTree(GP::Tree& outTree,
-        unsigned int inMinDepth,
-        unsigned int inMaxDepth,
-        GP::Context& ioContext) const
+unsigned int STGP::InitGrowConstrainedOp::initTree(GP::Tree&    outTree,
+                                                   unsigned int inMinDepth,
+                                                   unsigned int inMaxDepth,
+                                                   GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 
-	if (mKozaGrow->getWrappedValue()) {
+	if(mKozaGrow->getWrappedValue()) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Setting the minimum depth to 2 (as per 'gp.init.kozagrow')"
-		);
-		inMinDepth=2;
+			ioContext.getSystem().getLogger(),
+			"Setting the minimum depth to 2 (as per 'gp.init.kozagrow')");
+		inMinDepth = 2;
 	}
 
 	Beagle_AssertM(inMaxDepth >= inMinDepth);
-	Beagle_AssertM(inMinDepth>0);
+	Beagle_AssertM(inMinDepth > 0);
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Using the constrained \'grow\' method (with maximum depth ")+uint2str(inMaxDepth)+
-	    std::string(" and minimum depth ")+uint2str(inMinDepth)+std::string(") to initialize the ")+
-	    uint2ordinal(ioContext.getGenotypeIndex()+1)+std::string(" tree")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Using the constrained \'grow\' method (with maximum depth ") + uint2str(inMaxDepth) +
+			std::string(" and minimum depth ") + uint2str(inMinDepth) + std::string(") to initialize the ") +
+			uint2ordinal(ioContext.getGenotypeIndex() + 1) + std::string(" tree"));
 
 	unsigned int lSubTreeSize;
 	do {
@@ -229,4 +224,3 @@ unsigned int STGP::InitGrowConstrainedOp::initTree(GP::Tree& outTree,
 	return lSubTreeSize;
 	Beagle_StackTraceEndM();
 }
-

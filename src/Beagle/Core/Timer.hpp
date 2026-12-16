@@ -48,7 +48,9 @@ class Timer
 public:
 
 	//! Construct a timer; it starts running at once.
-	Timer() : mStart(Clock::now()) { }
+	Timer() :
+		mStart(Clock::now())
+	{ }
 
 	//! \return Seconds elapsed since construction or the last reset().
 	double getValue() const
@@ -73,7 +75,6 @@ private:
 	typedef std::chrono::steady_clock Clock;
 
 	Clock::time_point mStart;   //!< Time of construction or last reset.
-
 };
 
 }

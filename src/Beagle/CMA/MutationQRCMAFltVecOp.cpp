@@ -29,8 +29,6 @@
  *  \brief  Source code of class GA::MutationQRCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/CMA.hpp"
@@ -47,8 +45,8 @@ using namespace Beagle;
  *  \param inName Name of the derandomized CMA-ES mutation operator.
  */
 CMA::MutationQRCMAFltVecOp::MutationQRCMAFltVecOp(std::string inMutationPbName,
-        std::string inName) :
-		MutationCMAFltVecOp(inMutationPbName, inName)
+                                                  std::string inName) :
+	MutationCMAFltVecOp(inMutationPbName, inName)
 { }
 
 
@@ -75,11 +73,11 @@ void CMA::MutationQRCMAFltVecOp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	CMA::MutationCMAFltVecOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
 		if(ioSystem.getRegister().isRegistered("fltvec.init.vectorsize")) {
 			UInt::Handle lFloatVectorSize =
-			    castHandleT<UInt>(ioSystem.getRegister()["fltvec.init.vectorsize"]);
+				castHandleT<UInt>(ioSystem.getRegister()["fltvec.init.vectorsize"]);
 			lQRComponent->reset(lFloatVectorSize->getWrappedValue(), ioSystem.getRandomizer());
 		} else {
 			std::ostringstream lOSS;
@@ -103,16 +101,16 @@ void CMA::MutationQRCMAFltVecOp::init(System& ioSystem)
 bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	
-	if(ioIndividual.size()!=1) throw Beagle_RunTimeExceptionM(
-		    "CMA-ES mutation can't be applied on individuals composed by more than one float vector");
+
+	if(ioIndividual.size() != 1) throw Beagle_RunTimeExceptionM(
+		"CMA-ES mutation can't be applied on individuals composed by more than one float vector");
 
 	// Get the appropriate CMA values from the CMA holder component.
 	Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	if(lHolderComponent==NULL)
+	if(lHolderComponent == NULL)
 		throw Beagle_RunTimeExceptionM("No CMA holder component found in the system!");
 	CMA::CMAHolder::Handle lCMAHolder = castHandleT<CMA::CMAHolder>(lHolderComponent);
-	if(lCMAHolder==NULL)
+	if(lCMAHolder == NULL)
 		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
 	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
 	if(lIterVal == lCMAHolder->end()) {
@@ -124,41 +122,42 @@ bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioCon
 	}
 	CMA::CMAValues& lValues = lIterVal->second;
 
-	FltVec::FloatVector::Handle lVector=castHandleT<FltVec::FloatVector>(ioIndividual[0]);
-	Beagle_AssertM(lVector->size()==(unsigned int)lValues.mD.eigen().size());
-	const double lSigma=lValues.mSigma.getWrappedValue();
+	FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[0]);
+	Beagle_AssertM(lVector->size() == (unsigned int)lValues.mD.eigen().size());
+	const double           lSigma = lValues.mSigma.getWrappedValue();
 	const Eigen::VectorXd& lD = lValues.mD.eigen();
-	Eigen::VectorXd lArz(lVector->size());
-	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
-	#pragma omp critical (Beagle_QuasiRandom)
+	Eigen::VectorXd        lArz(lVector->size());
+	QuasiRandom::Handle    lQRComponent =
+		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+#pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lArz);
 	Beagle_AssertM(lVector->size() == (unsigned int)lArz.size());
-	for(unsigned int i=0; i<lVector->size(); ++i) {
+	for(unsigned int i = 0; i < lVector->size(); ++i) {
 		double lStdErr = lSigma * lD[i];
-		if(isNaN(lStdErr) || (lStdErr<0.)) {
+		if(isNaN(lStdErr) || (lStdErr < 0.)) {
 			lArz[i] = 0.0;
 			std::ostringstream lOSS;
 			lOSS << "WARNING: standard deviation for derandomized CMA-ES mutation over the ";
-			lOSS << uint2ordinal(i+1);
+			lOSS << uint2ordinal(i + 1);
 			lOSS << " principal component is NaN or negative (" << lStdErr << "). ";
 			lOSS << "Mutation of this component has been cancelled.";
 			Beagle_LogBasicM(ioContext.getSystem().getLogger(), lOSS.str());
-		} else lArz[i] *= lStdErr;
+		} else
+			lArz[i] *= lStdErr;
 	}
 	// B D z: column i of B goes with D[i], whatever the order of the eigenvalues.
 	const Eigen::VectorXd lMutFactor = lValues.mB.eigen() * lArz;
-	Beagle_AssertM((unsigned int)lMutFactor.size()==lVector->size());
-	for(unsigned int i=0; i<lVector->size(); ++i) {
-		const double lMaxVal = i<mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();
-		const double lMinVal = i<mMinValue->size() ? (*mMinValue)[i] : mMinValue->back();
+	Beagle_AssertM((unsigned int)lMutFactor.size() == lVector->size());
+	for(unsigned int i = 0; i < lVector->size(); ++i) {
+		const double lMaxVal = i < mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();
+		const double lMinVal = i < mMinValue->size() ? (*mMinValue)[i] : mMinValue->back();
 		(*lVector)[i] += lMutFactor[i];
 		if((*lVector)[i] > lMaxVal) (*lVector)[i] = lMaxVal;
 		if((*lVector)[i] < lMinVal) (*lVector)[i] = lMinVal;
 	}
 
 	Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
-	
+
 	return true;
 	Beagle_StackTraceEndM();
 }

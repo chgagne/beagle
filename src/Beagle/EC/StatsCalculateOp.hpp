@@ -31,8 +31,6 @@
  *  \brief  Definition of the class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_StatsCalculateOp_hpp
@@ -61,13 +59,13 @@ class StatsCalculateOp : public Beagle::Operator
 public:
 
 	//! StatsCalculateOp allocator type
-	typedef Beagle::AbstractAllocT<StatsCalculateOp,Beagle::Operator::Alloc> Alloc;
+	typedef Beagle::AbstractAllocT<StatsCalculateOp, Beagle::Operator::Alloc> Alloc;
 	//! StatsCalculateOp handle type.
-	typedef Beagle::PointerT<StatsCalculateOp,Beagle::Operator::Handle> Handle;
+	typedef Beagle::PointerT<StatsCalculateOp, Beagle::Operator::Handle> Handle;
 	//! StatsCalculateOp bag type.
-	typedef Beagle::ContainerT<StatsCalculateOp,Beagle::Operator::Bag> Bag;
+	typedef Beagle::ContainerT<StatsCalculateOp, Beagle::Operator::Bag> Bag;
 
-	explicit StatsCalculateOp(std::string inName="StatsCalculateOp");
+	explicit StatsCalculateOp(std::string inName = "StatsCalculateOp");
 	virtual ~StatsCalculateOp()
 	{ }
 
@@ -78,22 +76,21 @@ public:
 	 *  \param  ioContext Context of the evolution.
 	 *  \return Handle to the generational statistics of the given deme.
 	 */
-	virtual void calculateStatsDeme(Beagle::Stats& outStats,
-	                                Beagle::Deme& ioDeme,
-	                                Beagle::Context& ioContext) const =0;
+	virtual void calculateStatsDeme(Beagle::Stats&   outStats,
+	                                Beagle::Deme&    ioDeme,
+	                                Beagle::Context& ioContext) const = 0;
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void calculateStatsVivarium(Beagle::Stats& outStats,
+	virtual void calculateStatsVivarium(Beagle::Stats&    outStats,
 	                                    Beagle::Vivarium& ioVivarium,
-	                                    Beagle::Context& ioContext) const;
+	                                    Beagle::Context&  ioContext) const;
 
 protected:
 
-	Beagle::UIntArray::Handle  mPopSize;              //!< Population size for the evolution.
-	unsigned int               mNbDemesCalculated;    //!< Number of demes for which stats is computed.
-	unsigned int               mGenerationCalculated; //!< Actual generation for which stats is computed.
-
+	Beagle::UIntArray::Handle mPopSize;              //!< Population size for the evolution.
+	unsigned int              mNbDemesCalculated;    //!< Number of demes for which stats is computed.
+	unsigned int              mGenerationCalculated; //!< Actual generation for which stats is computed.
 };
 
 }

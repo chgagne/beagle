@@ -27,13 +27,15 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
 // A factory that lists the names of its allocators.
 class ListingFactory : public Beagle::Factory
 {
 public:
-	std::vector<std::string> listNames() const {
+	std::vector<std::string> listNames() const
+	{
 		std::vector<std::string> lNames;
 		for(const auto& lEntry : mAllocatorMap) lNames.push_back(lEntry.first);
 		return lNames;
@@ -44,7 +46,8 @@ public:
 class ListingRegister : public Beagle::Register
 {
 public:
-	const Beagle::Map& getParameters() const {
+	const Beagle::Map& getParameters() const
+	{
 		return mParameters;
 	}
 };
@@ -78,7 +81,8 @@ Beagle::System::Handle makeSystemWithAllPackages()
 class TestEvaluationOp : public Beagle::EvaluationOp
 {
 public:
-	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context&) {
+	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context&)
+	{
 		return NULL;
 	}
 };
@@ -86,7 +90,8 @@ public:
 class TestCrossoverOp : public Beagle::EC::CrossoverOp
 {
 public:
-	virtual bool mate(Beagle::Individual&, Beagle::Context&, Beagle::Individual&, Beagle::Context&) {
+	virtual bool mate(Beagle::Individual&, Beagle::Context&, Beagle::Individual&, Beagle::Context&)
+	{
 		return false;
 	}
 };
@@ -94,7 +99,8 @@ public:
 class TestMutationOp : public Beagle::EC::MutationOp
 {
 public:
-	virtual bool mutate(Beagle::Individual&, Beagle::Context&) {
+	virtual bool mutate(Beagle::Individual&, Beagle::Context&)
+	{
 		return false;
 	}
 };
@@ -102,7 +108,8 @@ public:
 class TestRecombinationOp : public Beagle::EC::RecombinationOp
 {
 public:
-	virtual Beagle::Individual::Handle recombine(Beagle::Individual::Bag&, Beagle::Context&) {
+	virtual Beagle::Individual::Handle recombine(Beagle::Individual::Bag&, Beagle::Context&)
+	{
 		return NULL;
 	}
 };
@@ -125,18 +132,18 @@ void registerObjectParams(Beagle::Object& ioObject, Beagle::System& ioSystem)
 // ec.transport.timeout, which only a Communications component registers.
 Beagle::System::Handle makeSystemWithAllKeys(bool inIsland = false)
 {
-	ListingFactory* lFactory = new ListingFactory;
+	ListingFactory*         lFactory = new ListingFactory;
 	Beagle::Factory::Handle lFactoryHandle = lFactory;
-	Beagle::System::Handle lSystem = new Beagle::System(
-	    lFactoryHandle,
-	    new Beagle::LoggerXML,
+	Beagle::System::Handle  lSystem = new Beagle::System(
+		lFactoryHandle,
+		new Beagle::LoggerXML,
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	    new Beagle::RandomizerMulti,
-	    new Beagle::OpenMP,
+		new Beagle::RandomizerMulti,
+		new Beagle::OpenMP,
 #else
-	    new Beagle::Randomizer,
+		new Beagle::Randomizer,
 #endif
-	    new ListingRegister);
+		new ListingRegister);
 	addAllPackages(*lSystem);
 	if(inIsland) lSystem->addPackage(new Beagle::Island::Package);
 	lSystem->registerComponentParams();
@@ -174,7 +181,7 @@ std::string::size_type countOccurrences(const std::string& inText, const std::st
 {
 	std::string::size_type lCount = 0;
 	for(std::string::size_type lPos = inText.find(inPattern); lPos != std::string::npos;
-	        lPos = inText.find(inPattern, lPos + inPattern.size())) {
+	    lPos = inText.find(inPattern, lPos + inPattern.size())) {
 		++lCount;
 	}
 	return lCount;
@@ -185,15 +192,15 @@ std::string::size_type countOccurrences(const std::string& inText, const std::st
 std::string readRegisterText(Beagle::System& ioSystem, const std::string& inEntries)
 {
 	const std::string lXML = "<?xml version=\"1.0\"?><Beagle><Register>" + inEntries +
-	                         "</Register></Beagle>";
-	std::istringstream lStream(lXML);
-	Beagle::XML::Document lDocument(lStream);
-	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+		"</Register></Beagle>";
+	std::istringstream         lStream(lXML);
+	Beagle::XML::Document      lDocument(lStream);
+	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle//Register");
 	REQUIRE(lPos);
 
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		ioSystem.getRegister().readWithSystem(lPos, ioSystem);
 		ioSystem.getLogger().terminate();
@@ -223,10 +230,10 @@ TEST_CASE("Every 4.0.0-alpha2 register key is current, aliased or marked removed
 	const std::vector<std::string> lKeys = readLines(BEAGLE_TEST_DATA_DIR "/alpha2-register-keys.txt");
 	REQUIRE(lKeys.size() == 150);
 
-	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
-	const Beagle::Register& lRegister = lSystem->getRegister();
-	const std::map< std::string,std::vector<std::string> >& lLegacy = lRegister.getLegacyKeys();
-	const std::map<std::string,std::string>& lRemoved = lRegister.getRemovedKeys();
+	Beagle::System::Handle                                 lSystem = makeSystemWithAllKeys();
+	const Beagle::Register&                                lRegister = lSystem->getRegister();
+	const std::map<std::string, std::vector<std::string>>& lLegacy = lRegister.getLegacyKeys();
+	const std::map<std::string, std::string>&              lRemoved = lRegister.getRemovedKeys();
 
 	std::set<std::string> lCurrentElsewhere;
 #if !defined(BEAGLE_USE_OMP_R)
@@ -239,7 +246,7 @@ TEST_CASE("Every 4.0.0-alpha2 register key is current, aliased or marked removed
 	for(const std::string& lKey : lKeys) {
 		if(lRegister.isRegistered(lKey) || (lCurrentElsewhere.count(lKey) == 1)) continue;
 		if(lRemoved.find(lKey) != lRemoved.end()) continue;
-		std::map< std::string,std::vector<std::string> >::const_iterator lIter = lLegacy.find(lKey);
+		std::map<std::string, std::vector<std::string>>::const_iterator lIter = lLegacy.find(lKey);
 		if(lIter == lLegacy.end()) {
 			lUnknown.push_back(lKey);
 			continue;
@@ -251,15 +258,18 @@ TEST_CASE("Every 4.0.0-alpha2 register key is current, aliased or marked removed
 
 	std::ostringstream lUnknownList;
 	for(const std::string& lKey : lUnknown) lUnknownList << lKey << "\n";
-	INFO("Unknown keys:\n" << lUnknownList.str());
+	INFO("Unknown keys:\n"
+	     << lUnknownList.str());
 	CHECK(lUnknown.empty());
 	std::ostringstream lBadList;
 	for(const std::string& lEntry : lBadTarget) lBadList << lEntry << "\n";
-	INFO("Aliases to an unregistered key:\n" << lBadList.str());
+	INFO("Aliases to an unregistered key:\n"
+	     << lBadList.str());
 	CHECK(lBadTarget.empty());
 }
 
-namespace {
+namespace
+{
 
 // Type name of a register entry, as -OBhelp names it; "" if not a wrapper or
 // array of a fundamental type.
@@ -299,8 +309,8 @@ TEST_CASE("The type in each parameter description is the type of the registered 
 	// addAllPackages.
 	Beagle::System::Handle lSystem = makeSystemWithAllKeys(true);
 	const ListingRegister& lRegister = dynamic_cast<const ListingRegister&>(lSystem->getRegister());
-	std::ostringstream lMismatches;
-	unsigned int lChecked = 0;
+	std::ostringstream     lMismatches;
+	unsigned int           lChecked = 0;
 	for(const auto& lEntry : lRegister.getParameters()) {
 		REQUIRE(lEntry.second.getPointer() != nullptr);
 		const std::string lType = entryTypeName(*lEntry.second);
@@ -311,7 +321,8 @@ TEST_CASE("The type in each parameter description is the type of the registered 
 			lMismatches << lEntry.first << ": described " << lDescribed << ", registered " << lType << "\n";
 		}
 	}
-	INFO("Mismatches:\n" << lMismatches.str());
+	INFO("Mismatches:\n"
+	     << lMismatches.str());
 	CHECK(lMismatches.str().empty());
 	CHECK(lChecked > 100);
 	CHECK(lRegister.isRegistered("ec.transport.maxreplace"));
@@ -320,11 +331,11 @@ TEST_CASE("The type in each parameter description is the type of the registered 
 
 TEST_CASE("tests/data/legacy-keys.txt matches the register")
 {
-	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
-	const Beagle::Register& lRegister = lSystem->getRegister();
-	const std::map< std::string,std::vector<std::string> >& lLegacy = lRegister.getLegacyKeys();
-	const std::map<std::string,std::string>& lRemoved = lRegister.getRemovedKeys();
-	unsigned int lCount = 0;
+	Beagle::System::Handle                                 lSystem = makeSystemWithAllPackages();
+	const Beagle::Register&                                lRegister = lSystem->getRegister();
+	const std::map<std::string, std::vector<std::string>>& lLegacy = lRegister.getLegacyKeys();
+	const std::map<std::string, std::string>&              lRemoved = lRegister.getRemovedKeys();
+	unsigned int                                           lCount = 0;
 	for(const std::string& lLine : readLines(BEAGLE_TEST_DATA_DIR "/legacy-keys.txt")) {
 		const std::string::size_type lTab = lLine.find('\t');
 		REQUIRE(lTab != std::string::npos);
@@ -351,8 +362,8 @@ TEST_CASE("A legacy key in a configuration sets the current key")
 	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	    "<Entry key=\"ga.cx1p.prob\">0.125</Entry>"
-	    "<Entry key=\"ga.mutflip.indpb\">0.75</Entry>");
+	                                          "<Entry key=\"ga.cx1p.prob\">0.125</Entry>"
+	                                          "<Entry key=\"ga.mutflip.indpb\">0.75</Entry>");
 	INFO(lOut);
 	CHECK(lSystem->getRegister()["bitstr.cx1p.prob"]->serialize() == "0.125");
 	CHECK(lSystem->getRegister()["bitstr.mutflip.indpb"]->serialize() == "0.75");
@@ -368,7 +379,7 @@ TEST_CASE("LinGP-InitializationOp registers ec.repro.prob, its old key is a lega
 	CHECK_FALSE(lSystem->getRegister().isRegistered("LinGP-InitializationOp"));
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	    "<Entry key=\"LinGP-InitializationOp\">0.375</Entry>");
+	                                          "<Entry key=\"LinGP-InitializationOp\">0.375</Entry>");
 	INFO(lOut);
 	CHECK(lSystem->getRegister()["ec.repro.prob"]->serialize() == "0.375");
 	CHECK(countOccurrences(lOut, "unknown parameter") == 0);
@@ -382,8 +393,8 @@ TEST_CASE("A legacy key logs its deprecation once")
 	lSystem->getRegister().aliasLegacyKey("ec.pop.size", "test.once.popsize");
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	    "<Entry key=\"test.once.popsize\">17</Entry>"
-	    "<Entry key=\"test.once.popsize\">19</Entry>");
+	                                          "<Entry key=\"test.once.popsize\">17</Entry>"
+	                                          "<Entry key=\"test.once.popsize\">19</Entry>");
 	INFO(lOut);
 	CHECK(countOccurrences(lOut, "Parameter 'test.once.popsize' is deprecated since Open BEAGLE 4.0; "
 	                             "use 'ec.pop.size'.") == 1);
@@ -395,7 +406,7 @@ TEST_CASE("A removed key logs that it was removed and is ignored")
 	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	    "<Entry key=\"lg.show.class\">1</Entry>");
+	                                          "<Entry key=\"lg.show.class\">1</Entry>");
 	INFO(lOut);
 	CHECK(countOccurrences(lOut, "Parameter 'lg.show.class' was removed in Open BEAGLE 4.0: ") == 1);
 	CHECK(countOccurrences(lOut, "unknown parameter") == 0);
@@ -407,29 +418,34 @@ TEST_CASE("An unregistered key still gets the unknown-parameter warning")
 	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	    "<Entry key=\"no.such.key\">1</Entry>");
+	                                          "<Entry key=\"no.such.key\">1</Entry>");
 	CHECK(countOccurrences(lOut, "WARNING: unknown parameter 'no.such.key'; not registered!") == 1);
 }
 
-namespace {
+namespace
+{
 
 // Command-line arguments as the char** that main receives.
 class Arguments
 {
 public:
-	explicit Arguments(const std::vector<std::string>& inArgs) : mArgs(inArgs) {
+	explicit Arguments(const std::vector<std::string>& inArgs) :
+		mArgs(inArgs)
+	{
 		for(std::string& lArg : mArgs) mPointers.push_back(&lArg[0]);
 		mPointers.push_back(NULL);
 	}
-	int argc() const {
+	int argc() const
+	{
 		return int(mArgs.size());
 	}
-	char** argv() {
+	char** argv()
+	{
 		return &mPointers[0];
 	}
 private:
 	std::vector<std::string> mArgs;
-	std::vector<char*> mPointers;
+	std::vector<char*>       mPointers;
 };
 
 // parseCommandLine is protected in System and Evolver; a derived class can
@@ -437,7 +453,8 @@ private:
 class SystemAccess : public Beagle::System
 {
 public:
-	static void parse(Beagle::System& ioSystem, Arguments& ioArgs) {
+	static void parse(Beagle::System& ioSystem, Arguments& ioArgs)
+	{
 		void (Beagle::System::*lParse)(int, char**) = &SystemAccess::parseCommandLine;
 		(ioSystem.*lParse)(ioArgs.argc(), ioArgs.argv());
 	}
@@ -446,7 +463,8 @@ public:
 class EvolverAccess : public Beagle::Evolver
 {
 public:
-	static void parse(Beagle::Evolver& ioEvolver, Beagle::System& ioSystem, Arguments& ioArgs) {
+	static void parse(Beagle::Evolver& ioEvolver, Beagle::System& ioSystem, Arguments& ioArgs)
+	{
 		void (Beagle::Evolver::*lParse)(Beagle::System&, int, char**) = &EvolverAccess::parseCommandLine;
 		(ioEvolver.*lParse)(ioSystem, ioArgs.argc(), ioArgs.argv());
 	}
@@ -457,7 +475,7 @@ public:
 TEST_CASE("A legacy key on the command line sets the current key (System)")
 {
 	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
-	Arguments lArgs({"program", "-OBga.mutflip.indpb=0.5", "-OBga.cx1p.prob=0.25,ga.cmaes.sigma=0.75"});
+	Arguments              lArgs({"program", "-OBga.mutflip.indpb=0.5", "-OBga.cx1p.prob=0.25,ga.cmaes.sigma=0.75"});
 	SystemAccess::parse(*lSystem, lArgs);
 	const Beagle::Register& lRegister = lSystem->getRegister();
 	CHECK(lRegister["bitstr.mutflip.indpb"]->serialize() == "0.5");
@@ -470,9 +488,9 @@ TEST_CASE("A legacy key on the command line sets the current key (System)")
 
 TEST_CASE("A legacy key on the command line sets the current key (Evolver)")
 {
-	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	Beagle::System::Handle  lSystem = makeSystemWithAllKeys();
 	Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
-	Arguments lArgs({"program", "-OBga.mutgauss.sigma=0.375", "-OBga.cmaes.tolval=0.5,ec.pop.size=12"});
+	Arguments               lArgs({"program", "-OBga.mutgauss.sigma=0.375", "-OBga.cmaes.tolval=0.5,ec.pop.size=12"});
 	EvolverAccess::parse(*lEvolver, *lSystem, lArgs);
 	const Beagle::Register& lRegister = lSystem->getRegister();
 	CHECK(lRegister["fltvec.mutgauss.sigma"]->serialize() == "0.375");
@@ -488,7 +506,7 @@ TEST_CASE("A legacy key whose current keys are not registered says so")
 	lSystem->getRegister().aliasLegacyKey("test.hint.current", "test.hint.legacy");
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	    "<Entry key=\"test.hint.legacy\">3</Entry>");
+	                                          "<Entry key=\"test.hint.legacy\">3</Entry>");
 	INFO(lOut);
 	CHECK(countOccurrences(lOut, "Parameter 'test.hint.legacy' is deprecated since Open BEAGLE 4.0 "
 	                             "(now 'test.hint.current', not used by this program).") == 1);
@@ -506,8 +524,8 @@ TEST_CASE("A shared legacy bound sets the integer and the real key")
 	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
 	initSystemConsoleOnly(*lSystem);
 	const std::string lOut = readRegisterText(*lSystem,
-	    "<Entry key=\"ga.init.minvalue\">-2.75</Entry>"
-	    "<Entry key=\"ga.init.maxvalue\">3.5</Entry>");
+	                                          "<Entry key=\"ga.init.minvalue\">-2.75</Entry>"
+	                                          "<Entry key=\"ga.init.maxvalue\">3.5</Entry>");
 	INFO(lOut);
 	const Beagle::Register& lRegister = lSystem->getRegister();
 	CHECK(lRegister["fltvec.initunif.minvalue"]->serialize() == "-2.75");
@@ -516,14 +534,15 @@ TEST_CASE("A shared legacy bound sets the integer and the real key")
 	CHECK(lRegister["intvec.init.maxvalue"]->serialize() == "3,5");
 }
 
-namespace {
+namespace
+{
 
 // Run inCall with console logging and return what was logged.
 template <class Call>
 std::string captureLog(Beagle::System& ioSystem, Call inCall)
 {
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		inCall();
 		ioSystem.getLogger().terminate();

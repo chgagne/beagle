@@ -31,8 +31,6 @@
  *  \brief  Definition of class IsEqualMapPairPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_Core_IsEqualMapPairPredicate_hpp
@@ -75,16 +73,18 @@ public:
 	 *  \param inLeftPair Left map pair object to compare.
 	 *  \param inRightPair Right map pair to compare.
 	 */
-	inline bool operator()(const std::pair<std::string,Object::Handle>& inLeftPair,
-	                       const std::pair<std::string,Object::Handle>& inRightPair) const {
+	inline bool operator()(const std::pair<std::string, Object::Handle>& inLeftPair,
+	                       const std::pair<std::string, Object::Handle>& inRightPair) const
+	{
 		Beagle_StackTraceBeginM();
 		if(inLeftPair.first != inRightPair.first) return false;
-		if( (!inLeftPair.second) && (!inRightPair.second) ) return true;
-		else if( (!inLeftPair.second) || (!inRightPair.second) ) return false;
+		if((!inLeftPair.second) && (!inRightPair.second))
+			return true;
+		else if((!inLeftPair.second) || (!inRightPair.second))
+			return false;
 		return inLeftPair.second->isEqual(*inRightPair.second);
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }

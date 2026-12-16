@@ -28,8 +28,6 @@
  *  \file   MultiplexerEvalOp.cpp
  *  \brief  Implementation of the class MultiplexerEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/GP.hpp"
@@ -44,9 +42,9 @@ using namespace std;
  *  \brief Construct a new Boolean 11-multiplexer evaluation operator.
  */
 MultiplexerEvalOp::MultiplexerEvalOp() :
-		GP::EvaluationOp("MultiplexerEvalOp"),
-		mInputs(2048),
-		mOutputs(2048)
+	GP::EvaluationOp("MultiplexerEvalOp"),
+	mInputs(2048),
+	mOutputs(2048)
 { }
 
 
@@ -57,22 +55,22 @@ MultiplexerEvalOp::MultiplexerEvalOp() :
 void MultiplexerEvalOp::init(System& ioSystem)
 {
 	Beagle_LogInfoM(
-	    ioSystem.getLogger(),
-	    "Configuring the Boolean 11-multiplexer problem"
-	);
+		ioSystem.getLogger(),
+		"Configuring the Boolean 11-multiplexer problem");
 	GP::EvaluationOp::init(ioSystem);
 	mInputs.resize(2048);
 	mOutputs.resize(2048);
-	for(unsigned int i=0; i<2048; ++i) {
+	for(unsigned int i = 0; i < 2048; ++i) {
 		mInputs[i].resize(11);
 		unsigned int lValue = i;
 		unsigned int lDividor = 2048;
-		for(unsigned int j=0; j<11; ++j) {
+		for(unsigned int j = 0; j < 11; ++j) {
 			lDividor /= 2;
 			if(lValue >= lDividor) {
 				mInputs[i][j] = true;
 				lValue -= lDividor;
-			} else mInputs[i][j] = false;
+			} else
+				mInputs[i][j] = false;
 		}
 		unsigned int lIndexOutput = 3;
 		if(mInputs[i][0]) lIndexOutput += 1;
@@ -92,7 +90,7 @@ void MultiplexerEvalOp::init(System& ioSystem)
 Fitness::Handle MultiplexerEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
 	unsigned int lNbGood = 0;
-	for(unsigned int i=0; i<2048; ++i) {
+	for(unsigned int i = 0; i < 2048; ++i) {
 		setValue("A0", mInputs[i][0], ioContext);
 		setValue("A1", mInputs[i][1], ioContext);
 		setValue("A2", mInputs[i][2], ioContext);
@@ -111,4 +109,3 @@ Fitness::Handle MultiplexerEvalOp::evaluate(GP::Individual& inIndividual, GP::Co
 	double lFitness = double(lNbGood) / 2048.;
 	return new EC::FitnessSimple(lFitness);
 }
-

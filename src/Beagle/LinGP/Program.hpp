@@ -29,8 +29,6 @@
  *  \brief  Definition of the type LinGP::Program.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_Program_hpp
@@ -66,21 +64,20 @@ class Program : public Genotype, public std::vector<Instruction::Handle>
 public:
 
 	//! LinGP::Program allocator type.
-	typedef AllocatorT<Program,Genotype::Alloc> Alloc;
+	typedef AllocatorT<Program, Genotype::Alloc> Alloc;
 	//! LinGP::Program handle type.
-	typedef PointerT<Program,Genotype::Handle> Handle;
+	typedef PointerT<Program, Genotype::Handle> Handle;
 	//! LinGP::Program bag type.
-	typedef ContainerT<Program,Genotype::Bag> Bag;
+	typedef ContainerT<Program, Genotype::Bag> Bag;
 
-	explicit Program(unsigned int inSize=0);
+	explicit Program(unsigned int inSize = 0);
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual const std::string&  getType() const;
-	void                        interpret(LinGP::Context& ioContext);
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual const std::string& getType() const;
+	void                       interpret(LinGP::Context& ioContext);
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

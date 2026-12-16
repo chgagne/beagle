@@ -29,8 +29,6 @@
  *  \brief  Implementation of ModuleExpandOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GP::ModuleExpandOp::ModuleExpandOp(std::string inName) :
-		Operator(inName)
+	Operator(inName)
 { }
 
 
@@ -57,26 +55,24 @@ void GP::ModuleExpandOp::registerParams(Beagle::System& ioSystem)
 	Beagle::Operator::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Module primitive name for EMA",
-		    "String",
-		    "MODULE",
-		    "Name of the GP primitive to use as module reference in the GP trees"
-		);
+			"Module primitive name for EMA",
+			"String",
+			"MODULE",
+			"Name of the GP primitive to use as module reference in the GP trees");
 		mModulePrimitName = castHandleT<String>(
-		                        ioSystem.getRegister().insertEntry("gp.ema.modulename", new String("MODULE"), lDescription));
+			ioSystem.getRegister().insertEntry("gp.ema.modulename", new String("MODULE"), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Probability of an individual being expanded. Expansion randomly selects a ";
 		lOSS << "module primitive and inserts it back into the tree.";
 		Register::Description lDescription(
-		    "Probability of an individual being expanded",
-		    "Float",
-		    "0.2",
-		    lOSS.str()
-		);
+			"Probability of an individual being expanded",
+			"Float",
+			"0.2",
+			lOSS.str());
 		mExpandProba = castHandleT<Float>(
-		                   ioSystem.getRegister().insertEntry("gp.ema.expandpb", new Float(0.2f), lDescription));
+			ioSystem.getRegister().insertEntry("gp.ema.expandpb", new Float(0.2f), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -89,74 +85,68 @@ void GP::ModuleExpandOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext Evolutionary context.
  */
 void GP::ModuleExpandOp::expand(unsigned int inNodeToExpand,
-                                GP::Tree& ioTree,
+                                GP::Tree&    ioTree,
                                 GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	// Log tree before expansion.
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Tree before expansion"
-	);
+		ioContext.getSystem().getLogger(),
+		"Tree before expansion");
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    ioTree
-	);
+		ioContext.getSystem().getLogger(),
+		ioTree);
 
 	// Get the module index and reference.
 	Module::Handle lModuleInstance = castHandleT<Module>(ioTree[inNodeToExpand].mPrimitive);
-	unsigned int lModuleIndex = lModuleInstance->getIndex();
+	unsigned int   lModuleIndex = lModuleInstance->getIndex();
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Expanding ")+uint2ordinal(lModuleIndex+1)+
-	    std::string(" module (called from ")+uint2ordinal(inNodeToExpand+1)+
-	    std::string(" node of the tree)")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Expanding ") + uint2ordinal(lModuleIndex + 1) +
+			std::string(" module (called from ") + uint2ordinal(inNodeToExpand + 1) +
+			std::string(" node of the tree)"));
 	ModuleVectorComponent::Handle lModuleVectorComponent =
-	    castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("GP-ModuleVector"));
-	if(lModuleVectorComponent==NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ")+
+		castHandleT<ModuleVectorComponent>(ioContext.getSystem().getComponent("GP-ModuleVector"));
+	if(lModuleVectorComponent == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("GP system is not configured with a module vector. ") +
 		                               std::string("Consider adding a GP::ModuleVectorComponent object to the system."));
 	}
 	Beagle::GP::Tree::Handle lModule = (*lModuleVectorComponent)[lModuleIndex];
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    *lModule
-	);
+		ioContext.getSystem().getLogger(),
+		*lModule);
 
 	// Generate new tree.
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&          lFactory = ioContext.getSystem().getFactory();
 	GP::Tree::Alloc::Handle lTreeAlloc =
 		castHandleT<GP::Tree::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	GP::Tree::Handle lNewTree = castHandleT<GP::Tree>(lTreeAlloc->allocate());
-	std::string lArgName = lModuleInstance->getArgsName();
+	std::string      lArgName = lModuleInstance->getArgsName();
 	ioTree.setContextToNode(inNodeToExpand, ioContext);
-	for(unsigned int i=0; i<lModule->size(); ++i) {
+	for(unsigned int i = 0; i < lModule->size(); ++i) {
 		if((*lModule)[i].mPrimitive->getName() != lArgName) {
 			lNewTree->push_back(GP::Node((*lModule)[i].mPrimitive));
 		} else {
 			GP::Argument::Handle lArg = castHandleT<GP::Argument>((*lModule)[i].mPrimitive);
-			const unsigned int lChildIndex =
-			    ioTree[inNodeToExpand].mPrimitive->getChildrenNodeIndex(lArg->getIndex(), ioContext);
-			lNewTree->insert(lNewTree->end(), ioTree.begin()+lChildIndex,
-			                 ioTree.begin()+lChildIndex+ioTree[lChildIndex].mSubTreeSize);
+			const unsigned int   lChildIndex =
+				ioTree[inNodeToExpand].mPrimitive->getChildrenNodeIndex(lArg->getIndex(), ioContext);
+			lNewTree->insert(lNewTree->end(), ioTree.begin() + lChildIndex,
+			                 ioTree.begin() + lChildIndex + ioTree[lChildIndex].mSubTreeSize);
 		}
 	}
-	ioTree.erase(ioTree.begin()+inNodeToExpand,
-	             ioTree.begin()+inNodeToExpand+ioTree[inNodeToExpand].mSubTreeSize);
-	ioTree.insert(ioTree.begin()+inNodeToExpand, lNewTree->begin(), lNewTree->end());
+	ioTree.erase(ioTree.begin() + inNodeToExpand,
+	             ioTree.begin() + inNodeToExpand + ioTree[inNodeToExpand].mSubTreeSize);
+	ioTree.insert(ioTree.begin() + inNodeToExpand, lNewTree->begin(), lNewTree->end());
 	ioTree.fixSubTreeSize();
 
 	// Log results.
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Tree after expansion"
-	);
+		ioContext.getSystem().getLogger(),
+		"Tree after expansion");
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    ioTree
-	);
-	
+		ioContext.getSystem().getLogger(),
+		ioTree);
+
 	Beagle_StackTraceEndM();
 }
 
@@ -170,28 +160,26 @@ void GP::ModuleExpandOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContex
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Expanding modules of the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
-	if(mExpandProba->getWrappedValue()==0.0) return;
+		ioContext.getSystem().getLogger(),
+		std::string("Expanding modules of the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
+	if(mExpandProba->getWrappedValue() == 0.0) return;
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Expanding modules with probability ")+
-	    dbl2str(mExpandProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Expanding modules with probability ") +
+			dbl2str(mExpandProba->getWrappedValue()));
 
-	GP::Context& lGPContext = castObjectT<GP::Context&>(ioContext);
+	GP::Context&           lGPContext = castObjectT<GP::Context&>(ioContext);
 	GP::Individual::Handle lOldIndividualHandle = lGPContext.getIndividualHandle();
-	unsigned int lOldIndividualIndex = lGPContext.getIndividualIndex();
-	GP::Tree::Handle lOldGenotypeHandle = lGPContext.getGenotypeHandle();
-	unsigned int lOldGenotypeIndex = lGPContext.getGenotypeIndex();
-	const std::string lModuleName = mModulePrimitName->getWrappedValue();
-	for(unsigned int i=0; i<ioDeme.size(); i++) {
-		for(unsigned int j=0; j<ioDeme[i]->size(); ++j) {
+	unsigned int           lOldIndividualIndex = lGPContext.getIndividualIndex();
+	GP::Tree::Handle       lOldGenotypeHandle = lGPContext.getGenotypeHandle();
+	unsigned int           lOldGenotypeIndex = lGPContext.getGenotypeIndex();
+	const std::string      lModuleName = mModulePrimitName->getWrappedValue();
+	for(unsigned int i = 0; i < ioDeme.size(); i++) {
+		for(unsigned int j = 0; j < ioDeme[i]->size(); ++j) {
 			GP::Tree& lTree = castObjectT<GP::Tree&>(*(*ioDeme[i])[j]);
-			for(unsigned int k=0; k<lTree.size(); ++k) {
+			for(unsigned int k = 0; k < lTree.size(); ++k) {
 				if(lTree[k].mPrimitive->getName() == lModuleName) {
 					if(ioContext.getSystem().getRandomizer().rollUniform() <= mExpandProba->getWrappedValue()) {
 						lGPContext.setIndividualHandle(castHandleT<GP::Individual>(ioDeme[i]));
@@ -199,9 +187,8 @@ void GP::ModuleExpandOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContex
 						lGPContext.setGenotypeHandle(castHandleT<GP::Tree>((*ioDeme[i])[j]));
 						lGPContext.setGenotypeIndex(j);
 						Beagle_LogVerboseM(
-						    ioContext.getSystem().getLogger(),
-						    std::string("Expanding the ") +uint2ordinal(i+1)+" individual"
-						);
+							ioContext.getSystem().getLogger(),
+							std::string("Expanding the ") + uint2ordinal(i + 1) + " individual");
 						expand(k, lTree, lGPContext);
 					}
 				}
@@ -214,8 +201,7 @@ void GP::ModuleExpandOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContex
 	lGPContext.setIndividualIndex(lOldIndividualIndex);
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    *(ioContext.getSystem().getComponent("GP-ModuleVector"))
-	);
+		ioContext.getSystem().getLogger(),
+		*(ioContext.getSystem().getComponent("GP-ModuleVector")));
 	Beagle_StackTraceEndM();
 }

@@ -44,7 +44,7 @@ using namespace Beagle;
  *  \brief Construct an empty network.
  */
 Island::LocalNetwork::LocalNetwork() :
-		mAborted(false)
+	mAborted(false)
 { }
 
 
@@ -76,11 +76,11 @@ void Island::LocalNetwork::attach(const std::string& inIsland)
 		throw Beagle_RunTimeExceptionM("an island of an in-process network needs a name!");
 	}
 	std::lock_guard<std::mutex> lLock(mMutex);
-	MailboxMap::iterator lItr = mMailboxes.find(inIsland);
+	MailboxMap::iterator        lItr = mMailboxes.find(inIsland);
 	if(lItr == mMailboxes.end()) {
 		mMailboxes[inIsland].reset(new Mailbox);
 	} else if(lItr->second->mAttached) {
-		throw Beagle_RunTimeExceptionM(std::string("an island named '")+inIsland+
+		throw Beagle_RunTimeExceptionM(std::string("an island named '") + inIsland +
 		                               "' is already attached to this in-process network: "
 		                               "each island needs its own name!");
 	} else {
@@ -104,17 +104,17 @@ void Island::LocalNetwork::attach(const std::string& inIsland)
  *  same generations, with as many demes; asynchronous islands can differ.
  */
 void Island::LocalNetwork::checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval,
-        unsigned int inDemes)
+                                          unsigned int inDemes)
 {
 	Beagle_StackTraceBeginM();
 	std::lock_guard<std::mutex> lLock(mMutex);
 	for(std::map<std::string, Migration>::const_iterator lItr = mMigrations.begin();
-	        lItr != mMigrations.end(); ++lItr) {
+	    lItr != mMigrations.end(); ++lItr) {
 		if(lItr->first == inIsland) continue;
 		if(lItr->second.mSync != inSync) {
-			throw Beagle_RunTimeExceptionM(std::string("island '")+inIsland+"' uses "+
-			                               (inSync ? "synchronous" : "asynchronous")+" migration but island '"+
-			                               lItr->first+"' uses "+(inSync ? "asynchronous" : "synchronous")+
+			throw Beagle_RunTimeExceptionM(std::string("island '") + inIsland + "' uses " +
+			                               (inSync ? "synchronous" : "asynchronous") + " migration but island '" +
+			                               lItr->first + "' uses " + (inSync ? "asynchronous" : "synchronous") +
 			                               " migration: set the same ec.transport.sync on every island!");
 		}
 		if(inSync && (lItr->second.mInterval != inInterval)) {
@@ -155,7 +155,7 @@ void Island::LocalNetwork::detach(const std::string& inIsland)
 {
 	Beagle_StackTraceBeginM();
 	std::lock_guard<std::mutex> lLock(mMutex);
-	MailboxMap::iterator lItr = mMailboxes.find(inIsland);
+	MailboxMap::iterator        lItr = mMailboxes.find(inIsland);
 	if((lItr == mMailboxes.end()) || !lItr->second->mAttached) return;
 	lItr->second->mAttached = false;
 	lItr->second->mQueue.clear();
@@ -175,7 +175,7 @@ void Island::LocalNetwork::drain(const std::string& inIsland, Communications::Me
 {
 	Beagle_StackTraceBeginM();
 	std::lock_guard<std::mutex> lLock(mMutex);
-	Mailbox& lMailbox = getAttachedMailbox(inIsland, "take its messages");
+	Mailbox&                    lMailbox = getAttachedMailbox(inIsland, "take its messages");
 	ioQueue.insert(ioQueue.end(), lMailbox.mQueue.begin(), lMailbox.mQueue.end());
 	lMailbox.mQueue.clear();
 	Beagle_StackTraceEndM();
@@ -189,17 +189,17 @@ void Island::LocalNetwork::drain(const std::string& inIsland, Communications::Me
  *  \throw Beagle::RunTimeException If the network is aborted or the island not attached.
  */
 Island::LocalNetwork::Mailbox& Island::LocalNetwork::getAttachedMailbox(const std::string& inIsland,
-        const char* inAction)
+                                                                        const char*        inAction)
 {
 	Beagle_StackTraceBeginM();
 	if(mAborted) {
-		throw Beagle_RunTimeExceptionM(std::string("the in-process island network was aborted: island '")+
-		                               inIsland+"' cannot "+inAction+"!");
+		throw Beagle_RunTimeExceptionM(std::string("the in-process island network was aborted: island '") +
+		                               inIsland + "' cannot " + inAction + "!");
 	}
 	MailboxMap::iterator lItr = mMailboxes.find(inIsland);
 	if((lItr == mMailboxes.end()) || !lItr->second->mAttached) {
-		throw Beagle_RunTimeExceptionM(std::string("island '")+inIsland+
-		                               "' is not attached to the in-process network: it cannot "+inAction+"!");
+		throw Beagle_RunTimeExceptionM(std::string("island '") + inIsland +
+		                               "' is not attached to the in-process network: it cannot " + inAction + "!");
 	}
 	return *lItr->second;
 	Beagle_StackTraceEndM();
@@ -223,7 +223,7 @@ bool Island::LocalNetwork::isAborted() const
 bool Island::LocalNetwork::isAttached(const std::string& inIsland) const
 {
 	std::lock_guard<std::mutex> lLock(mMutex);
-	MailboxMap::const_iterator lItr = mMailboxes.find(inIsland);
+	MailboxMap::const_iterator  lItr = mMailboxes.find(inIsland);
 	return (lItr != mMailboxes.end()) && lItr->second->mAttached;
 }
 
@@ -263,17 +263,17 @@ void Island::LocalNetwork::notifyAll()
 void Island::LocalNetwork::post(const std::string& inFrom,
                                 const std::string& inTo,
                                 const std::string& inRecipient,
-                                std::string inBody)
+                                std::string        inBody)
 {
 	Beagle_StackTraceBeginM();
 	std::lock_guard<std::mutex> lLock(mMutex);
 	if(mAborted) {
-		throw Beagle_RunTimeExceptionM(std::string("the in-process island network was aborted: island '")+
-		                               inFrom+"' cannot send to island '"+inTo+"'!");
+		throw Beagle_RunTimeExceptionM(std::string("the in-process island network was aborted: island '") +
+		                               inFrom + "' cannot send to island '" + inTo + "'!");
 	}
 	MailboxMap::iterator lItr = mMailboxes.find(inTo);
 	if(lItr == mMailboxes.end()) {
-		throw Beagle_RunTimeExceptionM(std::string("island '")+inFrom+"' sends to island '"+inTo+
+		throw Beagle_RunTimeExceptionM(std::string("island '") + inFrom + "' sends to island '" + inTo +
 		                               "', which is not attached to the in-process network!");
 	}
 	Mailbox& lMailbox = *lItr->second;
@@ -304,36 +304,37 @@ void Island::LocalNetwork::post(const std::string& inFrom,
  *  Messages from other islands, or to other recipients, stay in the mailbox
  *  in their arrival order.
  */
-bool Island::LocalNetwork::waitFor(const std::string& inIsland,
-                                   const std::string& inFrom,
-                                   const std::string& inRecipient,
+bool Island::LocalNetwork::waitFor(const std::string&        inIsland,
+                                   const std::string&        inFrom,
+                                   const std::string&        inRecipient,
                                    std::chrono::milliseconds inTimeout,
-                                   std::string& outBody)
+                                   std::string&              outBody)
 {
 	Beagle_StackTraceBeginM();
 	const std::chrono::steady_clock::time_point lDeadline = std::chrono::steady_clock::now() + inTimeout;
-	std::unique_lock<std::mutex> lLock(mMutex);
-	Mailbox& lMailbox = getAttachedMailbox(inIsland, "receive");
-	MailboxMap::const_iterator lFromItr = mMailboxes.find(inFrom);
+	std::unique_lock<std::mutex>                lLock(mMutex);
+	Mailbox&                                    lMailbox = getAttachedMailbox(inIsland, "receive");
+	MailboxMap::const_iterator                  lFromItr = mMailboxes.find(inFrom);
 	if(lFromItr == mMailboxes.end()) {
-		throw Beagle_RunTimeExceptionM(std::string("island '")+inIsland+"' waits for a message from island '"+
-		                               inFrom+"', which is not attached to the in-process network!");
+		throw Beagle_RunTimeExceptionM(std::string("island '") + inIsland + "' waits for a message from island '" +
+		                               inFrom + "', which is not attached to the in-process network!");
 	}
 	const Mailbox& lFromMailbox = *lFromItr->second;
-	bool lTimedOut = false;
+	bool           lTimedOut = false;
 	for(;;) {
 		if(mAborted) {
-			throw Beagle_RunTimeExceptionM(std::string("the in-process island network was aborted while island '")+
-			                               inIsland+"' was waiting for a message from island '"+inFrom+"'!");
+			throw Beagle_RunTimeExceptionM(std::string("the in-process island network was aborted while island '") +
+			                               inIsland + "' was waiting for a message from island '" + inFrom + "'!");
 		}
 		// The mailbox may have been detached by another thread during the wait.
 		if(!lMailbox.mAttached) {
-			throw Beagle_RunTimeExceptionM(std::string("island '")+inIsland+
+			throw Beagle_RunTimeExceptionM(std::string("island '") + inIsland +
 			                               "' was detached from the in-process network while waiting for a "
-			                               "message from island '"+inFrom+"'!");
+			                               "message from island '" +
+			                               inFrom + "'!");
 		}
 		for(Communications::MessageQueue::iterator lItr = lMailbox.mQueue.begin();
-		        lItr != lMailbox.mQueue.end(); ++lItr) {
+		    lItr != lMailbox.mQueue.end(); ++lItr) {
 			if((lItr->mSender == inFrom) && (lItr->mRecipient == inRecipient)) {
 				outBody = std::move(lItr->mBody);
 				lMailbox.mQueue.erase(lItr);
@@ -343,7 +344,7 @@ bool Island::LocalNetwork::waitFor(const std::string& inIsland,
 		if(!lFromMailbox.mAttached) return false;
 		if(lTimedOut) {
 			std::ostringstream lOSS;
-			lOSS << "island '" << inIsland << "' waited " << (double(inTimeout.count())/1000.0);
+			lOSS << "island '" << inIsland << "' waited " << (double(inTimeout.count()) / 1000.0);
 			lOSS << " s for a message from island '" << inFrom << "' to '" << inRecipient;
 			lOSS << "' and none came (ec.transport.timeout): check that island '" << inFrom;
 			lOSS << "' sends to island '" << inIsland << "' at every migration step, with the same ";

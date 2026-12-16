@@ -29,8 +29,6 @@
  *  \brief  Source code of class IntVec::InitIndicesOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -48,9 +46,9 @@ using namespace Beagle;
  *  \param inReproProbaName Reproduction probability parameter name used in register.
  *  \param inName Name of the operator.
  */
-IntVec::InitIndicesOp::InitIndicesOp(unsigned int inIntVectorSize, 
-        std::string inReproProbaName,
-        std::string inName) :
+IntVec::InitIndicesOp::InitIndicesOp(unsigned int inIntVectorSize,
+                                     std::string  inReproProbaName,
+                                     std::string  inName) :
 	InitializationOp(inReproProbaName, inName),
 	mIntVectorSize(new UInt(inIntVectorSize))
 { }
@@ -65,13 +63,12 @@ void IntVec::InitIndicesOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	EC::InitializationOp::registerParams(ioSystem);
 	Register::Description lDescription(
-	    "Initial integer vectors sizes",
-	    "UInt",
-	    mIntVectorSize->serialize(),
-	    "Integer vector size of initialized individuals."
-	);
+		"Initial integer vectors sizes",
+		"UInt",
+		mIntVectorSize->serialize(),
+		"Integer vector size of initialized individuals.");
 	mIntVectorSize = castHandleT<UInt>(
-	                     ioSystem.getRegister().insertEntry("intvec.init.vectorsize", mIntVectorSize, lDescription));
+		ioSystem.getRegister().insertEntry("intvec.init.vectorsize", mIntVectorSize, lDescription));
 	Beagle_StackTraceEndM();
 }
 
@@ -92,19 +89,17 @@ void IntVec::InitIndicesOp::initIndividual(Beagle::Individual& outIndividual, Co
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                       lFactory = ioContext.getSystem().getFactory();
 	IntVec::IntegerVector::Alloc::Handle lIntegerVectorAlloc =
 		castHandleT<IntVec::IntegerVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	IntVec::IntegerVector::Handle lIntegerVector = castHandleT<IntVec::IntegerVector>(lIntegerVectorAlloc->allocate());
 	lIntegerVector->resize(mIntVectorSize->getWrappedValue());
 	outIndividual.clear();
 	outIndividual.push_back(lIntegerVector);
-	for(unsigned int j=0; j<lIntegerVector->size(); ++j) (*lIntegerVector)[j] = (int)j;
-	Beagle::randomShuffle(lIntegerVector->begin(),lIntegerVector->end(),ioContext.getSystem().getRandomizer());
+	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) (*lIntegerVector)[j] = (int)j;
+	Beagle::randomShuffle(lIntegerVector->begin(), lIntegerVector->end(), ioContext.getSystem().getRandomizer());
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Integer vector initialized as: " << *lIntegerVector
-	);
+		ioContext.getSystem().getLogger(),
+		"Integer vector initialized as: " << *lIntegerVector);
 	Beagle_StackTraceEndM();
 }
-

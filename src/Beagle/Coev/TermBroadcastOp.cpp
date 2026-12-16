@@ -29,8 +29,6 @@
  *  \brief  Source code of class TermBroadcastOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
 #include "Beagle/Coev.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
-		EC::TerminationOp(inName)
+	EC::TerminationOp(inName)
 { }
 
 
@@ -59,7 +57,7 @@ void Coev::TermBroadcastOp::init(System& ioSystem)
 	Component::Handle lComponent = ioSystem.haveComponent("Coev-Exchange");
 	mExchange = castHandleT<Exchange>(lComponent);
 	if(mExchange == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '")+getName()+
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '") + getName() +
 		                               "' found no Coev::Exchange named 'Coev-Exchange' in its System: "
 		                               "add a Coev::Exchange to the System (System::addComponent) "
 		                               "of every population before initializing the evolver!");
@@ -78,24 +76,20 @@ bool Coev::TermBroadcastOp::terminate(const Deme&, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mExchange == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("termination operator '")+getName()+
+		throw Beagle_RunTimeExceptionM(std::string("termination operator '") + getName() +
 		                               "' has no Coev::Exchange: it must be initialized (init) first!");
 	}
 	const bool lTermReached = mExchange->broadcastTermination(ioContext.getContinueFlag() == false);
 
 	if(lTermReached) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    "Termination criterion broadcasted/received"
-		);
+			ioContext.getSystem().getLogger(),
+			"Termination criterion broadcasted/received");
 	} else {
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    "No termination criterion broadcasted"
-		);
+			ioContext.getSystem().getLogger(),
+			"No termination criterion broadcasted");
 	}
 	return lTermReached;
 	Beagle_StackTraceEndM();
 }
-
-

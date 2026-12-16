@@ -29,8 +29,6 @@
  *  \brief  Definition of class GP::MaxTimeExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MaxTimeExecutionException_hpp
@@ -67,18 +65,18 @@ class MaxTimeExecutionException : public ResourcesExceededExecutionException
 public:
 
 	//! MaxTimeExecutionException allocator type.
-	typedef AllocatorT<MaxTimeExecutionException,ResourcesExceededExecutionException::Alloc>
-	Alloc;
+	typedef AllocatorT<MaxTimeExecutionException, ResourcesExceededExecutionException::Alloc>
+		Alloc;
 	//! MaxTimeExecutionException handle type.
-	typedef PointerT<MaxTimeExecutionException,ResourcesExceededExecutionException::Handle>
-	Handle;
+	typedef PointerT<MaxTimeExecutionException, ResourcesExceededExecutionException::Handle>
+		Handle;
 	//! MaxTimeExecutionException bag type.
-	typedef ContainerT<MaxTimeExecutionException,ResourcesExceededExecutionException::Bag>
-	Bag;
+	typedef ContainerT<MaxTimeExecutionException, ResourcesExceededExecutionException::Bag>
+		Bag;
 
-	explicit MaxTimeExecutionException(std::string inMessage="",
-	                                   double inTimeElapsed=0.0,
-	                                   double inMaxTimeAllowed=0.0);
+	explicit MaxTimeExecutionException(std::string inMessage = "",
+	                                   double      inTimeElapsed = 0.0,
+	                                   double      inMaxTimeAllowed = 0.0);
 	virtual ~MaxTimeExecutionException() throw()
 	{ }
 
@@ -108,11 +106,9 @@ protected:
 
 	double mTimeElapsed;     //!< Time elapsed in individual execution before throwing the exception.
 	double mMaxTimeAllowed;  //!< Maximum execution time allowed.
-
 };
 
 }
 }
 
 #endif // Beagle_GP_MaxTimeExecutionException_hpp
-

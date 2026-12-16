@@ -29,8 +29,6 @@
  *  \brief  Definition of the class LinGP::InitializationOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_InitializationOp_hpp
@@ -64,15 +62,15 @@ class InitializationOp : public EC::InitializationOp
 public:
 
 	//! LinGP::InitializationOp allocator type.
-	typedef AllocatorT<InitializationOp,EC::InitializationOp::Alloc> Alloc;
+	typedef AllocatorT<InitializationOp, EC::InitializationOp::Alloc> Alloc;
 	//! LinGP::InitializationOp handle type.
-	typedef PointerT<InitializationOp,EC::InitializationOp::Handle> Handle;
+	typedef PointerT<InitializationOp, EC::InitializationOp::Handle> Handle;
 	//! LinGP::InitializationOp bag type.
-	typedef ContainerT<InitializationOp,EC::InitializationOp::Bag> Bag;
+	typedef ContainerT<InitializationOp, EC::InitializationOp::Bag> Bag;
 
-	explicit InitializationOp(IntArray inMinInitSize=IntArray(1,2),
-	                          IntArray inMaxInitSize=IntArray(1,10),
-	                          std::string inName="LinGP-InitializationOp");
+	explicit InitializationOp(IntArray    inMinInitSize = IntArray(1, 2),
+	                          IntArray    inMaxInitSize = IntArray(1, 10),
+	                          std::string inName = "LinGP-InitializationOp");
 	virtual ~InitializationOp()
 	{ }
 
@@ -115,7 +113,6 @@ protected:
 
 	IntArray::Handle mMinInitSize;  //!< Minimum program size at initialization.
 	IntArray::Handle mMaxInitSize;  //!< Maximum program size at initialization.
-
 };
 
 }

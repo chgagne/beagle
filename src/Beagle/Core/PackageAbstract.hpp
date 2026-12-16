@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/PackageAbstract.hpp
  *  \brief  Definition of the class PackageAbstract.
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2007/09/12 14:23:47 $
  */
 
 #ifndef Beagle_Core_PackageAbstract_hpp
@@ -59,13 +57,13 @@ class PackageAbstract : public NamedObject
 public:
 
 	//! PackageAbstract allocator type.
-	typedef AbstractAllocT< PackageAbstract, NamedObject::Alloc > Alloc;
+	typedef AbstractAllocT<PackageAbstract, NamedObject::Alloc> Alloc;
 	//! PackageAbstract handle type.
-	typedef PointerT< PackageAbstract, NamedObject::Handle > Handle;
+	typedef PointerT<PackageAbstract, NamedObject::Handle> Handle;
 	//! PackageAbstract bag type.
-	typedef ContainerT< PackageAbstract, NamedObject::Bag > Bag;
+	typedef ContainerT<PackageAbstract, NamedObject::Bag> Bag;
 
-	explicit PackageAbstract(std::string inName="PackageAbstract");
+	explicit PackageAbstract(std::string inName = "PackageAbstract");
 	virtual ~PackageAbstract()
 	{ }
 
@@ -73,14 +71,13 @@ public:
 	 *  \brief Configure system by adding necessary objects into it.
 	 *  \param ioSystem System to configure.
 	 */
-	virtual void configure(System& ioSystem) =0;
+	virtual void configure(System& ioSystem) = 0;
 
 	/*!
 	 *  \brief Obtain list of package on which current package depends.
 	 *  \return Bag with the packages instanciation on which current package depends.
 	 */
-	virtual ContainerT< PackageAbstract, NamedObject::Bag > listDependencies(void) =0;
-
+	virtual ContainerT<PackageAbstract, NamedObject::Bag> listDependencies(void) = 0;
 };
 
 }

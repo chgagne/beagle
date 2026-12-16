@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FltVec::InitGaussianOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_InitGaussianOp_hpp
@@ -59,18 +57,18 @@ class InitGaussianOp : public EC::InitializationOp
 public:
 
 	//! FltVec::InitGaussianOp allocator type.
-	typedef AllocatorT<InitGaussianOp,EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitGaussianOp, EC::InitializationOp::Alloc>
+		Alloc;
 	//! FltVec::InitGaussianOp handle type.
-	typedef PointerT<InitGaussianOp,EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitGaussianOp, EC::InitializationOp::Handle>
+		Handle;
 	//! FltVec::InitGaussianOp bag type.
-	typedef ContainerT<InitGaussianOp,EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitGaussianOp, EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitGaussianOp(unsigned int inFloatVectorSize=0,
-	                        std::string inReproProbaName="ec.repro.prob",
-	                        std::string inName="FltVec-InitGaussianOp");
+	explicit InitGaussianOp(unsigned int inFloatVectorSize = 0,
+	                        std::string  inReproProbaName = "ec.repro.prob",
+	                        std::string  inName = "FltVec-InitGaussianOp");
 	virtual ~InitGaussianOp()
 	{ }
 
@@ -100,13 +98,12 @@ public:
 
 protected:
 
-	DoubleArray::Handle  mMaxInitValue;     //!< Maximum value used to initialize floats.
-	DoubleArray::Handle  mMinInitValue;     //!< Minimum value used to initialize floats.
-	DoubleArray::Handle  mIncValue;         //!< Increment of valid value of GA float vectors.
-	DoubleArray::Handle  mMean;             //!< Mean of Gaussian distribution for initialization.
-	DoubleArray::Handle  mStdev;            //!< Standard deviation of Gaussian distribution for initialization.
-	UInt::Handle         mFloatVectorSize;  //!< Individual float vectors size.
-
+	DoubleArray::Handle mMaxInitValue;     //!< Maximum value used to initialize floats.
+	DoubleArray::Handle mMinInitValue;     //!< Minimum value used to initialize floats.
+	DoubleArray::Handle mIncValue;         //!< Increment of valid value of GA float vectors.
+	DoubleArray::Handle mMean;             //!< Mean of Gaussian distribution for initialization.
+	DoubleArray::Handle mStdev;            //!< Standard deviation of Gaussian distribution for initialization.
+	UInt::Handle        mFloatVectorSize;  //!< Individual float vectors size.
 };
 
 }

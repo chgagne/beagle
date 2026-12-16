@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::MutationShrinkConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_STGP_MutationShrinkConstrainedOp_hpp
@@ -67,17 +65,17 @@ class MutationShrinkConstrainedOp : public GP::MutationShrinkOp
 public:
 
 	//! GP::MutationShrinkConstrainedOp allocator type.
-	typedef AllocatorT<MutationShrinkConstrainedOp,GP::MutationShrinkOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationShrinkConstrainedOp, GP::MutationShrinkOp::Alloc>
+		Alloc;
 	//! GP::MutationShrinkConstrainedOp handle type.
-	typedef PointerT<MutationShrinkConstrainedOp,GP::MutationShrinkOp::Handle>
-	Handle;
+	typedef PointerT<MutationShrinkConstrainedOp, GP::MutationShrinkOp::Handle>
+		Handle;
 	//! GP::MutationShrinkConstrainedOp bag type.
-	typedef ContainerT<MutationShrinkConstrainedOp,GP::MutationShrinkOp::Bag>
-	Bag;
+	typedef ContainerT<MutationShrinkConstrainedOp, GP::MutationShrinkOp::Bag>
+		Bag;
 
-	explicit MutationShrinkConstrainedOp(std::string inMutationPbName="gp.mutshrink.indpb",
-	                                     std::string inName="GP-MutationShrinkConstrainedOp");
+	explicit MutationShrinkConstrainedOp(std::string inMutationPbName = "gp.mutshrink.indpb",
+	                                     std::string inName = "GP-MutationShrinkConstrainedOp");
 	virtual ~MutationShrinkConstrainedOp()
 	{ }
 
@@ -86,8 +84,7 @@ public:
 
 protected:
 
-	UInt::Handle  mNumberAttempts;   //!< Number of attempts to shrink mutation an individual.
-
+	UInt::Handle mNumberAttempts;   //!< Number of attempts to shrink mutation an individual.
 };
 
 }

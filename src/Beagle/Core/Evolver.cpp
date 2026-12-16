@@ -31,8 +31,6 @@
  *  \brief  Source code of class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.74 $
- *  $Date: 2007/09/12 12:40:43 $
  */
 
 #include "Beagle/Core.hpp"
@@ -65,20 +63,18 @@ void Evolver::configureDefaultAlgorithm(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Algorithm::Alloc::Handle lAlgoAlloc =
-	    castHandleT<Algorithm::Alloc>(ioSystem.getFactory().getConceptAllocator("Algorithm"));
+		castHandleT<Algorithm::Alloc>(ioSystem.getFactory().getConceptAllocator("Algorithm"));
 	if(lAlgoAlloc == NULL) {
 		Beagle_LogDetailedM(
-		    ioSystem.getLogger(),
-		    "No default algorithm defined, evolver stay empty"
-		);
+			ioSystem.getLogger(),
+			"No default algorithm defined, evolver stay empty");
 		return;
 	}
 	Algorithm::Handle lAlgo = castHandleT<Algorithm>(lAlgoAlloc->allocate());
 	Beagle_LogDetailedM(
-	    ioSystem.getLogger(),
-	    std::string("Configuring evolver with default algorithm '")+
-	    ioSystem.getFactory().getConceptTypeName("Algorithm")+"'"
-	);
+		ioSystem.getLogger(),
+		std::string("Configuring evolver with default algorithm '") +
+			ioSystem.getFactory().getConceptTypeName("Algorithm") + "'");
 	lAlgo->configure(*this, ioSystem);
 	Beagle_StackTraceEndM();
 }
@@ -95,7 +91,7 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 
 	// Initialize the evolution context.
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(ioSystem->getFactory().getConceptAllocator("Context"));
+		castHandleT<Context::Alloc>(ioSystem->getFactory().getConceptAllocator("Context"));
 	Context::Handle lEvolContext = castHandleT<Context>(lContextAlloc->allocate());
 	lEvolContext->setSystemHandle(ioSystem);
 	lEvolContext->setEvolverHandle(this);
@@ -115,23 +111,21 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 
 	if(mVivariumFileName.empty()) {
 		Beagle_LogTraceM(
-		    ioSystem->getLogger(),
-		    std::string("Vivarium resized to ")+uint2str(mPopSize->size())+" demes"
-		);
-		const Factory& lFactory = ioSystem->getFactory();
+			ioSystem->getLogger(),
+			std::string("Vivarium resized to ") + uint2str(mPopSize->size()) + " demes");
+		const Factory&      lFactory = ioSystem->getFactory();
 		Deme::Alloc::Handle lDemeAlloc =
-		    castHandleT<Deme::Alloc>(lFactory.getConceptAllocator("Deme"));
+			castHandleT<Deme::Alloc>(lFactory.getConceptAllocator("Deme"));
 		ioVivarium->clear();
-		for(unsigned int i=0; i<mPopSize->size(); ++i) {
+		for(unsigned int i = 0; i < mPopSize->size(); ++i) {
 			ioVivarium->push_back(castHandleT<Deme>(lDemeAlloc->allocate()));
 		}
 	} else {
 		Beagle_LogTraceM(
-		    ioSystem->getLogger(),
-		    std::string("Reading vivarium from file '")+mVivariumFileName+"'"
-		);
+			ioSystem->getLogger(),
+			std::string("Reading vivarium from file '") + mVivariumFileName + "'");
 		readVivarium(mVivariumFileName, *ioVivarium, *lEvolContext);
-		unsigned int lDemeIndex = mDemeIndex+1;
+		unsigned int lDemeIndex = mDemeIndex + 1;
 		unsigned int lGeneration = mGeneration;
 		if(lDemeIndex == ioVivarium->size()) {
 			++lGeneration;
@@ -141,37 +135,32 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 		lEvolContext->setGeneration(lGeneration);
 	}
 
-	while( lEvolContext->getContinueFlag() ) {
+	while(lEvolContext->getContinueFlag()) {
 		unsigned int lGeneration = lEvolContext->getGeneration();
 		lEvolContext->setSelectionIndex(0);
 
 		Beagle_LogBasicM(
-		    ioSystem->getLogger(),
-		    std::string("Evolving generation ")+uint2str(lGeneration)
-		);
+			ioSystem->getLogger(),
+			std::string("Evolving generation ") + uint2str(lGeneration));
 		if(lGeneration == 0) {
-			for(unsigned int i=lEvolContext->getDemeIndex(); i<ioVivarium->size(); i++) {
+			for(unsigned int i = lEvolContext->getDemeIndex(); i < ioVivarium->size(); i++) {
 				lEvolContext->setDemeIndex(i);
 				lEvolContext->setDemeHandle((*ioVivarium)[i]);
 
 				Beagle_LogInfoM(
-				    ioSystem->getLogger(),
-				    std::string("Applying bootstrap operators to the ")+uint2ordinal(i+1)+
-				    std::string(" deme")
-				);
-				for(unsigned int j=0; j<mBootStrapSet.size(); j++) {
+					ioSystem->getLogger(),
+					std::string("Applying bootstrap operators to the ") + uint2ordinal(i + 1) +
+						std::string(" deme"));
+				for(unsigned int j = 0; j < mBootStrapSet.size(); j++) {
 					Beagle_LogDetailedM(
-					    ioSystem->getLogger(),
-					    std::string("Applying '")+mBootStrapSet[j]->getName()+std::string("'")
-					);
+						ioSystem->getLogger(),
+						std::string("Applying '") + mBootStrapSet[j]->getName() + std::string("'"));
 					mBootStrapSet[j]->operate(*(*ioVivarium)[i], *lEvolContext);
 					// Check if config changed, log Evolver if it has.
 					if(mConfigChanged) {
 						Beagle_LogBasicM(
-						    ioSystem->getLogger(),
-						    "Evolver configuration changed after applying '" <<
-						    mBootStrapSet[j]->getName() << "' operator from bootstrap set"
-						);
+							ioSystem->getLogger(),
+							"Evolver configuration changed after applying '" << mBootStrapSet[j]->getName() << "' operator from bootstrap set");
 						Beagle_LogDetailedM(ioSystem->getLogger(), (*this));
 						mConfigChanged = false;
 					}
@@ -179,34 +168,30 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 				if(lEvolContext->getContinueFlag() == false) break;
 				if(i != lEvolContext->getDemeIndex()) break;
 				if(lGeneration != lEvolContext->getGeneration()) break;
-				if(i == (ioVivarium->size()-1)) {
-					lEvolContext->setGeneration(lGeneration+1);
+				if(i == (ioVivarium->size() - 1)) {
+					lEvolContext->setGeneration(lGeneration + 1);
 					lEvolContext->setDemeIndex(0);
 				}
 			}
 		} else {
-			for(unsigned int i=lEvolContext->getDemeIndex(); i<ioVivarium->size(); i++) {
+			for(unsigned int i = lEvolContext->getDemeIndex(); i < ioVivarium->size(); i++) {
 				lEvolContext->setDemeIndex(i);
 				lEvolContext->setDemeHandle((*ioVivarium)[i]);
 				Beagle_LogInfoM(
-				    ioSystem->getLogger(),
-				    std::string("Applying main-loop operators to the ")+uint2ordinal(i+1)+
-				    std::string(" deme")
-				);
-				for(unsigned int j=0; j<mMainLoopSet.size(); j++) {
+					ioSystem->getLogger(),
+					std::string("Applying main-loop operators to the ") + uint2ordinal(i + 1) +
+						std::string(" deme"));
+				for(unsigned int j = 0; j < mMainLoopSet.size(); j++) {
 					Beagle_LogDetailedM(
-					    ioSystem->getLogger(),
-					    std::string("Applying '")+mMainLoopSet[j]->getName()+std::string("'")
-					);
+						ioSystem->getLogger(),
+						std::string("Applying '") + mMainLoopSet[j]->getName() + std::string("'"));
 					mMainLoopSet[j]->operate(*(*ioVivarium)[i], *lEvolContext);
 
 					// Check if config changed, log Evolver if it has.
-					if (mConfigChanged) {
+					if(mConfigChanged) {
 						Beagle_LogBasicM(
-						    ioSystem->getLogger(),
-						    "Evolver configuration changed after applying '" <<
-						    mMainLoopSet[j]->getName() << "' operator from main-loop set"
-						);
+							ioSystem->getLogger(),
+							"Evolver configuration changed after applying '" << mMainLoopSet[j]->getName() << "' operator from main-loop set");
 						Beagle_LogDetailedM(ioSystem->getLogger(), (*this));
 						mConfigChanged = false;
 					}
@@ -214,8 +199,8 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 				if(lEvolContext->getContinueFlag() == false) break;
 				if(i != lEvolContext->getDemeIndex()) break;
 				if(lGeneration != lEvolContext->getGeneration()) break;
-				if(i == (ioVivarium->size()-1)) {
-					lEvolContext->setGeneration(lGeneration+1);
+				if(i == (ioVivarium->size() - 1)) {
+					lEvolContext->setGeneration(lGeneration + 1);
 					lEvolContext->setDemeIndex(0);
 				}
 			}
@@ -223,28 +208,26 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 	}
 
 	// Log hall-of-fames of the population.
-	for(unsigned int i=0; i<ioVivarium->size(); ++i) {
+	for(unsigned int i = 0; i < ioVivarium->size(); ++i) {
 		HallOfFame::Handle lDemeHoF = (*ioVivarium)[i]->getHallOfFame();
-		if((lDemeHoF!=NULL) && (lDemeHoF->size()>0)) {
-			Beagle_LogInfoM(ioSystem->getLogger(), "Logging hall-of-fame of the " << uint2ordinal(i+1) << " deme");
+		if((lDemeHoF != NULL) && (lDemeHoF->size() > 0)) {
+			Beagle_LogInfoM(ioSystem->getLogger(), "Logging hall-of-fame of the " << uint2ordinal(i + 1) << " deme");
 			Beagle_LogInfoM(ioSystem->getLogger(), *lDemeHoF);
 		}
 	}
 	HallOfFame::Handle lVivaHoF = ioVivarium->getHallOfFame();
-	if((lVivaHoF!=NULL) && (lVivaHoF->size()>0)) {
+	if((lVivaHoF != NULL) && (lVivaHoF->size() > 0)) {
 		Beagle_LogInfoM(
-		    ioSystem->getLogger(),
-		    "Logging hall-of-fame of the vivarium"
-		);
+			ioSystem->getLogger(),
+			"Logging hall-of-fame of the vivarium");
 		Beagle_LogInfoM(ioSystem->getLogger(), *lVivaHoF);
 	}
 
 	// Log date, time, and ending message.
 	ioSystem->getLogger().logCurrentTime(Logger::eBasic);
 	Beagle_LogBasicM(
-	    ioSystem->getLogger(),
-	    ((lEvolContext->isTerminationSuccessful())?("End of (successful) evolution"):("End of (unsuccessful) evolution"))
-	);
+		ioSystem->getLogger(),
+		((lEvolContext->isTerminationSuccessful()) ? ("End of (successful) evolution") : ("End of (unsuccessful) evolution")));
 
 	Beagle_StackTraceEndM();
 }
@@ -278,8 +261,7 @@ void Evolver::initialize(System::Handle ioSystem, int inArgc, char** inArgv)
 		Beagle_AddToLogBufferM(
 			ioSystem->getLogger(),
 			Beagle::Logger::eBasic,
-			lOSS.str()
-		);
+			lOSS.str());
 	}
 
 	// register evolver parameters
@@ -294,8 +276,7 @@ void Evolver::initialize(System::Handle ioSystem, int inArgc, char** inArgv)
 		Beagle_AddToLogBufferM(
 			ioSystem->getLogger(),
 			Beagle::Logger::eBasic,
-			lOSS.str()
-		);
+			lOSS.str());
 	}
 
 	// read configuration file
@@ -332,7 +313,7 @@ void Evolver::initialize(System::Handle ioSystem, const std::string& inFilename)
 	if(inFilename.empty() == false) {
 		readFromFile(inFilename, *ioSystem);
 	}
-	
+
 	// register evolver parameters
 	registerParams(*ioSystem);
 
@@ -340,7 +321,7 @@ void Evolver::initialize(System::Handle ioSystem, const std::string& inFilename)
 	if(inFilename.empty() == false) {
 		ioSystem->readFromFile(inFilename);
 	}
-	
+
 	// initialize system components
 	ioSystem->initComponents();
 
@@ -361,15 +342,13 @@ void Evolver::initOperators(System& ioSystem)
 
 	// initializing the bootstrap operator set
 	Beagle_LogDetailedM(
-	    ioSystem.getLogger(),
-	    "Initializing the bootstrap operator set"
-	);
+		ioSystem.getLogger(),
+		"Initializing the bootstrap operator set");
 	for(unsigned int i = 0; i < mBootStrapSet.size(); i++) {
 		if(mBootStrapSet[i]->isInitialized() == false) {
 			Beagle_LogTraceM(
-			    ioSystem.getLogger(),
-			    std::string("Initializing '") + mBootStrapSet[i]->getName() + "'"
-			);
+				ioSystem.getLogger(),
+				std::string("Initializing '") + mBootStrapSet[i]->getName() + "'");
 			mBootStrapSet[i]->init(ioSystem);
 			mBootStrapSet[i]->setInitializedFlag(true);
 		}
@@ -377,15 +356,13 @@ void Evolver::initOperators(System& ioSystem)
 
 	// initializing the main-loop operator set
 	Beagle_LogDetailedM(
-	    ioSystem.getLogger(),
-	    "Initializing the main-loop operator set"
-	);
+		ioSystem.getLogger(),
+		"Initializing the main-loop operator set");
 	for(unsigned int i = 0; i < mMainLoopSet.size(); i++) {
 		if(mMainLoopSet[i]->isInitialized() == false) {
 			Beagle_LogTraceM(
-			    ioSystem.getLogger(),
-			    std::string("Initializing '") + mMainLoopSet[i]->getName() + "'"
-			);
+				ioSystem.getLogger(),
+				std::string("Initializing '") + mMainLoopSet[i]->getName() + "'");
 			mMainLoopSet[i]->init(ioSystem);
 			mMainLoopSet[i]->setInitializedFlag(true);
 		}
@@ -404,15 +381,14 @@ void Evolver::logWelcomeMessages(System& ioSystem)
 	Beagle_StackTraceBeginM();
 
 	Beagle_LogBasicM(
-	    ioSystem.getLogger(),
-	    "Starting an evolution"
-	);
+		ioSystem.getLogger(),
+		"Starting an evolution");
 
 	ioSystem.getLogger().logCurrentTime(Logger::eBasic);
 	Beagle_LogDetailedM(ioSystem.getLogger(), ioSystem.getRegister());
 	Beagle_LogDetailedM(ioSystem.getLogger(), (*this));
-	
-	mConfigChanged=false;
+
+	mConfigChanged = false;
 
 	Beagle_StackTraceEndM();
 }
@@ -436,18 +412,17 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 
 	// process all command-line arguments
 	std::string lCommandLine = inArgv[0];
-	for(int i = 1; i < inArgc; ++i) lCommandLine += std::string(" ")+inArgv[i];
+	for(int i = 1; i < inArgc; ++i) lCommandLine += std::string(" ") + inArgv[i];
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
-	    Beagle::Logger::eDetailed,
-	    std::string("Parsing command-line: ")+lCommandLine
-	);
+		ioSystem.getLogger(),
+		Beagle::Logger::eDetailed,
+		std::string("Parsing command-line: ") + lCommandLine);
 	for(int i = 1; i < inArgc; i++) {
 		if(memcmp(inArgv[i], "-OB", 3) == 0) {
 			// process every -OB argument
-			std::string lParsedString(inArgv[i]+3);
+			std::string                  lParsedString(inArgv[i] + 3);
 			detail::CommandLineTokenizer lTokenizer(lParsedString);
-			std::string lName, lToken, lValue;
+			std::string                  lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
 				// process every option
 				if(lTokenizer.getNextToken(lToken)) {
@@ -471,13 +446,12 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 						}
 					}
 				}
-				if (lName == "conf" || lName == "ec.conf.file") {
-					if (lName=="ec.conf.file") {
+				if(lName == "conf" || lName == "ec.conf.file") {
+					if(lName == "ec.conf.file") {
 						Beagle_AddToLogBufferM(
-						    ioSystem.getLogger(),
-						    Beagle::Logger::eBasic,
-						    "The register variable 'ec.conf.file' is DEPRECATED, please use 'conf' instead."
-						);
+							ioSystem.getLogger(),
+							Beagle::Logger::eBasic,
+							"The register variable 'ec.conf.file' is DEPRECATED, please use 'conf' instead.");
 					}
 					// read evolver configuration
 					readFromFile(lValue, ioSystem);
@@ -494,8 +468,9 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 					std::string lFilenameBak = lValue + "~";
 					std::remove(lFilenameBak.c_str());
 					std::rename(lValue.c_str(), lFilenameBak.c_str());
-					std::cerr << "Dumping a configuration file named '" << lValue << "'" << std::endl << std::flush;
-					std::ofstream lStream(lValue.c_str());
+					std::cerr << "Dumping a configuration file named '" << lValue << "'" << std::endl
+					          << std::flush;
+					std::ofstream         lStream(lValue.c_str());
 					Beagle::XML::Streamer lStreamer(lStream);
 					lStreamer.insertHeader();
 					lStreamer.openTag("Beagle");
@@ -516,12 +491,11 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 					showHelp(ioSystem, inArgv[0], std::cerr);
 					exit(0);
 				} else if((lName == "restart") || (lName == "ms.restart.file")) {
-					if (lName=="ms.restart.file") {
+					if(lName == "ms.restart.file") {
 						Beagle_AddToLogBufferM(
-						    ioSystem.getLogger(),
-						    Beagle::Logger::eBasic,
-						    "The register variable 'ms.restart.file' is DEPRECATED, please use 'restart' instead."
-						);
+							ioSystem.getLogger(),
+							Beagle::Logger::eBasic,
+							"The register variable 'ms.restart.file' is DEPRECATED, please use 'restart' instead.");
 					}
 					// read milestone configuration
 					readMilestone(lValue, ioSystem);
@@ -539,9 +513,9 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 					exit(0);
 				} else {
 					// update register value; a legacy key sets its current keys
-					const Register& lRegister = ioSystem.getRegister();
-					std::map<std::string,std::string>::const_iterator lIterRemoved =
-					    lRegister.getRemovedKeys().find(lName);
+					const Register&                                    lRegister = ioSystem.getRegister();
+					std::map<std::string, std::string>::const_iterator lIterRemoved =
+						lRegister.getRemovedKeys().find(lName);
 					if((lRegister.isRegistered(lName) == false) && (lIterRemoved != lRegister.getRemovedKeys().end())) {
 						std::cerr << "Parameter '" << lName << "' was removed in Open BEAGLE 4.0: ";
 						std::cerr << lIterRemoved->second << std::endl;
@@ -600,22 +574,21 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	std::ifstream lStream(inFileName.c_str());
 #endif // BEAGLE_HAVE_LIBZ
 	if(lStream.good() == false) {
-		throw Beagle_RunTimeExceptionM(std::string("Could not open file '")+inFileName+"'");
+		throw Beagle_RunTimeExceptionM(std::string("Could not open file '") + inFileName + "'");
 	}
 	std::ostringstream lOSS;
 	lOSS << "Reading evolver and system configuration from milestone file '" << inFileName << "'";
 	Beagle_AddToLogBufferM(
 		ioSystem.getLogger(),
 		Beagle::Logger::eBasic,
-		lOSS.str()
-	);
+		lOSS.str());
 	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
 
 	// read milestone data
-	Beagle::XML::ConstFinder lFinderMS(lDocument.getFirstDataTag());
+	Beagle::XML::ConstFinder   lFinderMS(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPosMS = lFinderMS.find("/Beagle");
-	const std::string& lGenerationStr = lPosMS->getAttribute("generation");
+	const std::string&         lGenerationStr = lPosMS->getAttribute("generation");
 	if(lGenerationStr.empty() == false) {
 		mGeneration = str2int(lGenerationStr);
 	}
@@ -626,25 +599,23 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	mVivariumFileName = inFileName;
 
 	// read evolver configuration
-	Beagle::XML::ConstFinder lFinderEvol(lDocument.getFirstDataTag());
+	Beagle::XML::ConstFinder   lFinderEvol(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPosEvol = lFinderEvol.find("/Beagle/Evolver");
 	if(!lPosEvol) {
 		Beagle_AddToLogBufferM(
-		    ioSystem.getLogger(),
+			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-		    "WARNING: milestone does not contain any valid evolver"
-		);
+			"WARNING: milestone does not contain any valid evolver");
 	} else {
 		// read all evolver instances
 		readWithSystem(lPosEvol, ioSystem);
 		if((lPosEvol = lFinderEvol.findNext())) {
 			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
+				ioSystem.getLogger(),
 				Beagle::Logger::eBasic,
-			    "WARNING: milestone contains multiple evolvers"
-			);
+				"WARNING: milestone contains multiple evolvers");
 			do {
-				readWithSystem(lPosEvol,ioSystem);
+				readWithSystem(lPosEvol, ioSystem);
 			} while((lPosEvol = lFinderEvol.findNext()));
 		}
 	}
@@ -653,14 +624,13 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	registerOperatorParams(ioSystem);
 
 	// read system configuration
-	Beagle::XML::ConstFinder lFinderSys(lDocument.getFirstDataTag());
+	Beagle::XML::ConstFinder   lFinderSys(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPosSys = lFinderSys.find("/Beagle/System");
 	if(!lPosSys) {
 		Beagle_AddToLogBufferM(
-		    ioSystem.getLogger(),
+			ioSystem.getLogger(),
 			Beagle::Logger::eBasic,
-		    "WARNING: milestone does not contain any valid system"
-		);
+			"WARNING: milestone does not contain any valid system");
 	} else {
 		// read all system instances
 		ioSystem.read(lPosSys);
@@ -668,8 +638,7 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 			Beagle_AddToLogBufferM(
 				ioSystem.getLogger(),
 				Beagle::Logger::eBasic,
-				"WARNING: milestone contains multiple systems"
-			);
+				"WARNING: milestone contains multiple systems");
 			do {
 				ioSystem.read(lPosSys);
 			} while((lPosSys = lFinderSys.findNext()));
@@ -699,16 +668,15 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 	std::ifstream lStream(inFileName.c_str());
 #endif // BEAGLE_HAVE_LIBZ
 	if(lStream.good() == false) {
-		throw Beagle_RunTimeExceptionM(std::string("Could not open file '")+inFileName+"'");
+		throw Beagle_RunTimeExceptionM(std::string("Could not open file '") + inFileName + "'");
 	}
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
-	    Beagle::Logger::eBasic,
-	    std::string("Reading file '") + inFileName + "' for evolver configuration"
-	);
+		ioSystem.getLogger(),
+		Beagle::Logger::eBasic,
+		std::string("Reading file '") + inFileName + "' for evolver configuration");
 	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
-	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/Evolver");
 	if(!lPos) {
 		Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, "WARNING: file does not contain any valid evolver");
@@ -725,7 +693,6 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!
@@ -745,29 +712,26 @@ void Evolver::readVivarium(const std::string& inFileName, Vivarium& outVivarium,
 	std::ifstream lStream(inFileName.c_str());
 #endif // BEAGLE_HAVE_LIBZ
 	if(lStream.good() == false) {
-		throw Beagle_RunTimeExceptionM(std::string("Could not open file '")+inFileName+"'");
+		throw Beagle_RunTimeExceptionM(std::string("Could not open file '") + inFileName + "'");
 	}
 	Beagle_LogBasicM(
-	    ioContext.getSystem().getLogger(),
-	    "Reading vivarium from milestone file '" << inFileName << "'"
-	);
+		ioContext.getSystem().getLogger(),
+		"Reading vivarium from milestone file '" << inFileName << "'");
 	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
-	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle/Vivarium");
 	if(!lPos) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    "WARNING: file does not contain any valid vivarium"
-		);
+			ioContext.getSystem().getLogger(),
+			"WARNING: file does not contain any valid vivarium");
 	} else {
 		// read all evolver instances
 		outVivarium.readWithContext(lPos, ioContext);
 		if((lPos = lFinder.findNext())) {
 			Beagle_LogBasicM(
-			    ioContext.getSystem().getLogger(),
-			    "WARNING: file contains multiple vivarium"
-			);
+				ioContext.getSystem().getLogger(),
+				"WARNING: file contains multiple vivarium");
 			do {
 				outVivarium.readWithContext(lPos, ioContext);
 			} while((lPos = lFinder.findNext()));
@@ -788,18 +752,18 @@ void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Evolver"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Evolver"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Evolver> expected!");
 
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
 			if(lChild->getValue() == "BootStrapSet") {
 				mBootStrapSet.clear();
-				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string lOpName = lChild2->getValue();
+						std::string             lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
-						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator named '" << lOpName << "' is unknown ";
@@ -817,11 +781,11 @@ void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 				}
 			} else if(lChild->getValue() == "MainLoopSet") {
 				mMainLoopSet.clear();
-				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string lOpName = lChild2->getValue();
+						std::string             lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
-						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator named '" << lOpName << "' is unknown ";
@@ -854,19 +818,17 @@ void Evolver::registerOperatorParams(System& ioSystem)
 
 	// registering the bootstrap operator set parameters
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
+		ioSystem.getLogger(),
 		Beagle::Logger::eDetailed,
-	    "Registering the evolver bootstrap operator set parameters"
-	);
+		"Registering the evolver bootstrap operator set parameters");
 	for(unsigned int i = 0; i < mBootStrapSet.size(); i++) {
 		if(mBootStrapSet[i]->hasRegisteredParams() == false) {
 			std::ostringstream lOSS;
 			lOSS << "Registering '" << mBootStrapSet[i]->getName() << "' parameters";
 			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
+				ioSystem.getLogger(),
 				Beagle::Logger::eTrace,
-			    lOSS.str()
-			);
+				lOSS.str());
 			mBootStrapSet[i]->registerParams(ioSystem);
 			mBootStrapSet[i]->setRegisteredFlag(true);
 		}
@@ -874,19 +836,17 @@ void Evolver::registerOperatorParams(System& ioSystem)
 
 	// registering the main-loop operator set parameters
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
+		ioSystem.getLogger(),
 		Beagle::Logger::eDetailed,
-	    "Registering the evolver main-loop operator set parameters"
-	);
+		"Registering the evolver main-loop operator set parameters");
 	for(unsigned int i = 0; i < mMainLoopSet.size(); i++) {
 		if(mMainLoopSet[i]->hasRegisteredParams() == false) {
 			std::ostringstream lOSS;
 			lOSS << "Registering '" << mMainLoopSet[i]->getName() << "' parameters";
 			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
+				ioSystem.getLogger(),
 				Beagle::Logger::eTrace,
-			    lOSS.str()
-			);
+				lOSS.str());
 			mMainLoopSet[i]->registerParams(ioSystem);
 			mMainLoopSet[i]->setRegisteredFlag(true);
 		}
@@ -917,26 +877,22 @@ void Evolver::registerParams(System& ioSystem)
 		Register::Description lDescription;
 
 		lDescription = Register::Description(
-		                   "Vivarium and demes sizes",
-		                   "UIntArray",
-		                   "100",
-		                   "Number of demes and size of each deme of the population. The format of an UIntArray is S1:S2:...:Sn, where Si is the ith value. The size of the UIntArray is the number of demes present in the vivarium, while each value of the vector is the size of the corresponding deme."
-		               );
-		mPopSize = castHandleT<UIntArray>
-		           (ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+			"Vivarium and demes sizes",
+			"UIntArray",
+			"100",
+			"Number of demes and size of each deme of the population. The format of an UIntArray is S1:S2:...:Sn, where Si is the ith value. The size of the UIntArray is the number of demes present in the vivarium, while each value of the vector is the size of the corresponding deme.");
+		mPopSize = castHandleT<UIntArray>(ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 	}
 
 	// Add test individual parameter
 	{
 		Register::Description lDescription;
 		lDescription = Register::Description(
-		                   "File name containing individual to test",
-		                   "String",
-		                   "",
-		                   "Name of file containing individual to test.  Providing such a file will mean that it is parsed, the individual will be evaluated, its fitness will be displayed, and OpenBeagle will terminate."
-		               );
-		mTestIndi = castHandleT<String>
-		            (ioSystem.getRegister().insertEntry("ec.test.indi", new String(""), lDescription));
+			"File name containing individual to test",
+			"String",
+			"",
+			"Name of file containing individual to test.  Providing such a file will mean that it is parsed, the individual will be evaluated, its fitness will be displayed, and OpenBeagle will terminate.");
+		mTestIndi = castHandleT<String>(ioSystem.getRegister().insertEntry("ec.test.indi", new String(""), lDescription));
 	}
 
 	// register bootstrap and main-loop operator set parameters
@@ -957,24 +913,25 @@ void Evolver::showHelp(System& ioSystem, const std::string& inProgram, std::ostr
 	Beagle_StackTraceBeginM();
 
 	outStream << "Open BEAGLE detailed help  (package: ";
-	outStream << BEAGLE_PACKAGE << ", version: " << BEAGLE_VERSION << ")" << std::endl << std::endl;
+	outStream << BEAGLE_PACKAGE << ", version: " << BEAGLE_VERSION << ")" << std::endl
+	          << std::endl;
 	outStream << "usage: " << inProgram << " [-OBparameter=value] ..." << std::endl;
 	outStream << "       " << inProgram << " [-OBparam1=value1,param2=value2, ... ,paramN=valueN] ..." << std::endl;
 	outStream << std::endl;
 	outStream << "Common options:" << std::endl;
 	outStream << "--------------" << std::endl;
 	outStream << std::endl;
-	outStream << "-OBconf=String         Read configuration file"     << std::endl;
-	outStream << "-OBdump=String         Dump configuration file"     << std::endl;
-	outStream << "-OBevolver=String      Load evolver from file"      << std::endl;
-	outStream << "-OBhelp                Show detailed help"          << std::endl;
-	outStream << "-OBregister=String     Load register from file"     << std::endl;
+	outStream << "-OBconf=String         Read configuration file" << std::endl;
+	outStream << "-OBdump=String         Dump configuration file" << std::endl;
+	outStream << "-OBevolver=String      Load evolver from file" << std::endl;
+	outStream << "-OBhelp                Show detailed help" << std::endl;
+	outStream << "-OBregister=String     Load register from file" << std::endl;
 	outStream << "-OBrestart=String      Restart evolution from file" << std::endl;
-	outStream << "-OBsystem=String       Load system from file"       << std::endl;
-	outStream << "-OBusage               Show program usage"          << std::endl;
+	outStream << "-OBsystem=String       Load system from file" << std::endl;
+	outStream << "-OBusage               Show program usage" << std::endl;
 	outStream << std::endl;
 	outStream << "Specific options for this program:" << std::endl;
-	outStream << "---------------------------------"  << std::endl;
+	outStream << "---------------------------------" << std::endl;
 	outStream << std::endl;
 
 	ioSystem.getRegister().showHelp(outStream);
@@ -999,16 +956,16 @@ void Evolver::showUsage(System& ioSystem, const std::string& inProgram, std::ost
 	outStream << "Common options:" << std::endl;
 	outStream << "--------------" << std::endl;
 	outStream << std::endl;
-	outStream << "-OBdump=String         Dump configuration file"     << std::endl;
-	outStream << "-OBevolver=String      Load evolver from file"      << std::endl;
-	outStream << "-OBhelp                Show detailed help"          << std::endl;
-	outStream << "-OBregister=String     Load register from file"     << std::endl;
+	outStream << "-OBdump=String         Dump configuration file" << std::endl;
+	outStream << "-OBevolver=String      Load evolver from file" << std::endl;
+	outStream << "-OBhelp                Show detailed help" << std::endl;
+	outStream << "-OBregister=String     Load register from file" << std::endl;
 	outStream << "-OBrestart=String      Restart evolution from file" << std::endl;
-	outStream << "-OBsystem=String       Load system from file"       << std::endl;
-	outStream << "-OBusage               Show program usage"          << std::endl;
+	outStream << "-OBsystem=String       Load system from file" << std::endl;
+	outStream << "-OBusage               Show program usage" << std::endl;
 	outStream << std::endl;
 	outStream << "Specific options for this program:" << std::endl;
-	outStream << "---------------------------------"  << std::endl;
+	outStream << "---------------------------------" << std::endl;
 	outStream << std::endl;
 
 	ioSystem.getRegister().showUsage(outStream);
@@ -1023,36 +980,33 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    "Evaluating individual in file '" << mTestIndi->getWrappedValue() << "'"
-	);
+		ioContext.getSystem().getLogger(),
+		"Evaluating individual in file '" << mTestIndi->getWrappedValue() << "'");
 
 	// Allocate individual
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&            lFactory = ioContext.getSystem().getFactory();
 	Individual::Alloc::Handle lIndiAlloc =
-	    castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+		castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
 	Individual::Handle lIndi = castHandleT<Individual>(lIndiAlloc->allocate());
 
 	// Parse individual
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Reading and parsing XML from file '" << *mTestIndi << "'"
-	);
-	std::ifstream lInFile(mTestIndi->getWrappedValue().c_str());
+		ioContext.getSystem().getLogger(),
+		"Reading and parsing XML from file '" << *mTestIndi << "'");
+	std::ifstream         lInFile(mTestIndi->getWrappedValue().c_str());
 	Beagle::XML::Document lXML;
-	lXML.parse(lInFile,mTestIndi->getWrappedValue());
+	lXML.parse(lInFile, mTestIndi->getWrappedValue());
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Reading individual from XML"
-	);
+		ioContext.getSystem().getLogger(),
+		"Reading individual from XML");
 	ioContext.setIndividualHandle(lIndi);
 	lIndi->readWithContext(lXML.getFirstDataTag(), ioContext);
 
 	// Evaluate individual
 	EvaluationOp::Alloc::Handle lEvalOpAlloc =
-	    castHandleT<EvaluationOp::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("EvaluationOp"));
+		castHandleT<EvaluationOp::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("EvaluationOp"));
 	EvaluationOp::Handle lEvalOp = castHandleT<EvaluationOp>(lEvalOpAlloc->allocate());
-	if(lEvalOp==NULL)
+	if(lEvalOp == NULL)
 		throw Beagle_RunTimeExceptionM("Individual cannot be evaluated because no evaluation operator has been specified.  Consider your call to Evolver's constructor.");
 	lEvalOp->registerParams(ioContext.getSystem());
 	lEvalOp->init(ioContext.getSystem());
@@ -1060,7 +1014,6 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!
@@ -1074,12 +1027,12 @@ void Evolver::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 	ioStreamer.openTag("Evolver", inIndent);
 	ioStreamer.openTag("BootStrapSet", inIndent);
-	for(unsigned int i=0; i<mBootStrapSet.size(); i++) {
+	for(unsigned int i = 0; i < mBootStrapSet.size(); i++) {
 		mBootStrapSet[i]->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();
 	ioStreamer.openTag("MainLoopSet", inIndent);
-	for(unsigned int j=0; j<mMainLoopSet.size(); j++) {
+	for(unsigned int j = 0; j < mMainLoopSet.size(); j++) {
 		mMainLoopSet[j]->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();

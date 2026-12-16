@@ -51,7 +51,7 @@ ConstIterator ConstFinder::find(const std::string& inPath)
 	std::string::size_type lPos = 0;
 	while(lPos < inPath.size()) {
 		if(inPath[lPos] != '/') {
-			if(!mSteps.empty()) throw std::runtime_error(std::string("ConstFinder::find() invalid search path: ")+inPath);
+			if(!mSteps.empty()) throw std::runtime_error(std::string("ConstFinder::find() invalid search path: ") + inPath);
 			const std::string::size_type lEnd = inPath.find('/', lPos);
 			mSteps.push_back("*");
 			mSteps.push_back(inPath.substr(lPos, lEnd - lPos));
@@ -94,13 +94,15 @@ void ConstFinder::search(ConstIterator inPos, unsigned int inStep)
 	if(!inPos || (inStep >= mSteps.size())) return;
 	if(mSteps[inStep] == "..") {
 		if(inPos != mRoot) {
-			if(inStep+1 < mSteps.size()) {
-				if(mSteps[inStep+1] == "..") search(inPos->getParent(), inStep+1);
+			if(inStep + 1 < mSteps.size()) {
+				if(mSteps[inStep + 1] == "..")
+					search(inPos->getParent(), inStep + 1);
 				else {
 					for(ConstIterator lPos = inPos->getParent()->getFirstChild(); lPos; ++lPos)
-						search(lPos, inStep+1);
+						search(lPos, inStep + 1);
 				}
-			} else mMatches.push(inPos->getParent());
+			} else
+				mMatches.push(inPos->getParent());
 		}
 	} else if(mSteps[inStep] == "") {
 		std::queue<ConstIterator> lSearchQueue;
@@ -109,16 +111,20 @@ void ConstFinder::search(ConstIterator inPos, unsigned int inStep)
 			ConstIterator lPos = lSearchQueue.front();
 			lSearchQueue.pop();
 			for(ConstIterator lChild = lPos->getFirstChild(); lChild; ++lChild) lSearchQueue.push(lChild);
-			if(inStep+1 < mSteps.size()) search(lPos, inStep+1);
-			else mMatches.push(lPos);
+			if(inStep + 1 < mSteps.size())
+				search(lPos, inStep + 1);
+			else
+				mMatches.push(lPos);
 		}
 	} else if((mSteps[inStep] == "*") || (inPos->getValue() == mSteps[inStep])) {
-		if(inStep+1 < mSteps.size()) {
-			if(mSteps[inStep+1] == "..") search(inPos, inStep+1);
+		if(inStep + 1 < mSteps.size()) {
+			if(mSteps[inStep + 1] == "..")
+				search(inPos, inStep + 1);
 			else {
 				for(ConstIterator lPos = inPos->getFirstChild(); lPos; ++lPos)
-					search(lPos, inStep+1);
+					search(lPos, inStep + 1);
 			}
-		} else mMatches.push(inPos);
+		} else
+			mMatches.push(inPos);
 	}
 }

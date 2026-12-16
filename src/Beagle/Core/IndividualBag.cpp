@@ -31,8 +31,6 @@
  *  \brief  Implementation of the class IndividualBag.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.19 $
- *  $Date: 2008/02/29 14:12:43 $
  */
 
 #include "Beagle/Core.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \param inModel Initial value of the composing individual handles.
  */
 IndividualBag::IndividualBag(unsigned int inN, Individual::Handle inModel) :
-	ContainerT<Individual,ContainerT<Genotype,Member::Bag>::Bag>(inN, inModel)
+	ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>(inN, inModel)
 { }
 
 
@@ -73,28 +71,27 @@ void IndividualBag::read(Beagle::XML::ConstIterator)
  *    false if nothing was found.
  */
 bool IndividualBag::readFromFile(std::string inFileName,
-                                 System& ioSystem,
+                                 System&     ioSystem,
                                  std::string inBagTag)
 {
 	Beagle_StackTraceBeginM();
-	std::ifstream lIFS(inFileName.c_str());
+	std::ifstream         lIFS(inFileName.c_str());
 	Beagle::XML::Document lParser(lIFS, inFileName);
 	lIFS.close();
-	Beagle::XML::ConstFinder lBagFinder(lParser.getFirstDataTag());
-	Beagle::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//IndividualBag")+inBagTag);
+	Beagle::XML::ConstFinder   lBagFinder(lParser.getFirstDataTag());
+	Beagle::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//IndividualBag") + inBagTag);
 	if(!lIndivTag) return false;
 
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(ioSystem.getFactory().getConceptAllocator("Concept"));
+		castHandleT<Context::Alloc>(ioSystem.getFactory().getConceptAllocator("Concept"));
 	Context::Handle lContext =
-	    castHandleT<Context>(lContextAlloc->allocate());
+		castHandleT<Context>(lContextAlloc->allocate());
 	lContext->setSystemHandle(&ioSystem);
 
 	Beagle_LogInfoM(
-	    ioSystem.getLogger(),
-	    std::string("Reading an individual bag from file '")+inFileName+
-	    std::string("' that is in-between the XML tags '")+inBagTag+std::string("'")
-	);
+		ioSystem.getLogger(),
+		std::string("Reading an individual bag from file '") + inFileName +
+			std::string("' that is in-between the XML tags '") + inBagTag + std::string("'"));
 
 	readIndividuals(lIndivTag, *lContext);
 
@@ -111,9 +108,9 @@ bool IndividualBag::readFromFile(std::string inFileName,
 void IndividualBag::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="IndividualBag"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "IndividualBag"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <IndividualBag> expected!");
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
 			readIndividuals(lChild, ioContext);
 			break;
@@ -134,24 +131,25 @@ void IndividualBag::readIndividuals(Beagle::XML::ConstIterator inIter, Context& 
 
 	clear();
 	Individual::Handle lPrevIndivHandle = ioContext.getIndividualHandle();
-	unsigned int lPrevIndivIndex = ioContext.getIndividualIndex();
+	unsigned int       lPrevIndivIndex = ioContext.getIndividualIndex();
 
-	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+	for(Beagle::XML::ConstIterator lIter = inIter; lIter; ++lIter) {
 		if(lIter->getType() != Beagle::XML::eData) continue;
 		if(lIter->getValue() == "NullHandle") {
 			push_back(NULL);
 			continue;
-		} else if(lIter->getValue() != "Individual") continue;
+		} else if(lIter->getValue() != "Individual")
+			continue;
 
 		Individual::Alloc::Handle lIndivAlloc = NULL;
-		std::string lIndivTypeName = lIter->getAttribute("type");
-		const Factory& lFactory = ioContext.getSystem().getFactory();
+		std::string               lIndivTypeName = lIter->getAttribute("type");
+		const Factory&            lFactory = ioContext.getSystem().getFactory();
 		if(lIndivTypeName.empty()) {
 			lIndivAlloc =
-			    castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+				castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
 		} else {
 			lIndivAlloc =
-			    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
+				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		}
 		Individual::Handle lReadIndiv = castHandleT<Individual>(lIndivAlloc->allocate());
 		const unsigned int lBackIndex = size();
@@ -177,7 +175,7 @@ void IndividualBag::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) cons
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("IndividualBag", inIndent);
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		if((*this)[i] == NULL) {
 			ioStreamer.openTag("NullHandle");
 			ioStreamer.closeTag();

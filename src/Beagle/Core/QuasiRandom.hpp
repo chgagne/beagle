@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/QuasiRandom.hpp
  *  \brief  Definition of the class QuasiRandom.
  *  \author Christian Gagne
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_Core_QuasiRandom_hpp
@@ -73,11 +71,11 @@ class QuasiRandom : public Component
 public:
 
 	//! QuasiRandom allocator type.
-	typedef AllocatorT<QuasiRandom,Component::Alloc> Alloc;
+	typedef AllocatorT<QuasiRandom, Component::Alloc> Alloc;
 	//! QuasiRandom handle type.
-	typedef PointerT<QuasiRandom,Component::Handle> Handle;
+	typedef PointerT<QuasiRandom, Component::Handle> Handle;
 	//! QuasiRandom bag type.
-	typedef ContainerT<QuasiRandom,Component::Bag> Bag;
+	typedef ContainerT<QuasiRandom, Component::Bag> Bag;
 
 	QuasiRandom();
 	QuasiRandom(unsigned int inDimensionality, Randomizer& ioRand);
@@ -85,7 +83,7 @@ public:
 	{ }
 
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	static void computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eigen::MatrixXd& inCovar);
 
@@ -96,11 +94,11 @@ public:
 	void getIntegerSequence(std::vector<long>& outSequence, long inMinValue, long inMaxValue);
 	void getIntegerSequence(std::vector<long>& outSequence, const std::vector<long>& inMinValues, const std::vector<long>& inMaxValues);
 
-	void getUniformVector(Eigen::VectorXd& outVector, double inMinValue=0., double inMaxValue=1.);
+	void getUniformVector(Eigen::VectorXd& outVector, double inMinValue = 0., double inMaxValue = 1.);
 	void getUniformVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inMinValues, const Eigen::VectorXd& inMaxValues);
 
 	std::string getState() const;
-	void setState(const std::string& inState);
+	void        setState(const std::string& inState);
 
 	//! Return dimensionality of low-discrepancy sequences.
 	inline unsigned int getDimensionality() const
@@ -112,14 +110,13 @@ public:
 
 protected:
 
-	std::vector<unsigned int>                mBases;          //!< Prime numbers used as bases.
-	std::vector< std::vector<unsigned int> > mCounters;       //!< Counter in prime bases.
-	std::vector< std::vector<unsigned int> > mPermutations;   //!< Number permutations in given bases.
-	unsigned int mDimensionality; //!< Dimensionality of the numbers.
-	unsigned int mCount;          //!< Count generated numbers.
+	std::vector<unsigned int>              mBases;          //!< Prime numbers used as bases.
+	std::vector<std::vector<unsigned int>> mCounters;       //!< Counter in prime bases.
+	std::vector<std::vector<unsigned int>> mPermutations;   //!< Number permutations in given bases.
+	unsigned int                           mDimensionality; //!< Dimensionality of the numbers.
+	unsigned int                           mCount;          //!< Count generated numbers.
 
 	void generateSequence(std::vector<unsigned long>& outValues, std::vector<unsigned long>& outMaxValues);
-
 };
 
 }

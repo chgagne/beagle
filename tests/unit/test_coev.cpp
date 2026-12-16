@@ -24,7 +24,8 @@
 #include <thread>
 #include <vector>
 
-namespace {
+namespace
+{
 
 using Beagle::Coev::EvaluationOp;
 using Beagle::Coev::Exchange;
@@ -34,13 +35,14 @@ const std::chrono::seconds gTimeout(10);
 // What the evaluation operators saw: one entry per evaluateSets call.
 struct Record
 {
-	std::mutex                            mMutex;
+	std::mutex                             mMutex;
 	std::vector<std::vector<unsigned int>> mCalls;      // IDs given to each call
-	std::vector<std::thread::id>          mThreads;    // thread of each call
-	std::vector<std::string>              mEvaluators; // operator of each call
-	std::vector<std::string>              mErrors;     // messages caught in evaluateSets
+	std::vector<std::thread::id>           mThreads;    // thread of each call
+	std::vector<std::string>               mEvaluators; // operator of each call
+	std::vector<std::string>               mErrors;     // messages caught in evaluateSets
 
-	std::size_t calls() {
+	std::size_t calls()
+	{
 		std::lock_guard<std::mutex> lLock(mMutex);
 		return mCalls.size();
 	}
@@ -50,16 +52,24 @@ struct Record
 class TestEvalOp : public EvaluationOp
 {
 public:
-	enum Mode { eRecord, eThrow, eAddSet };
+	enum Mode
+	{
+		eRecord,
+		eThrow,
+		eAddSet
+	};
 
-	TestEvalOp(Record& ioRecord, std::string inName, Mode inMode=eRecord) :
-		EvaluationOp(inName), mRecord(ioRecord), mMode(inMode)
+	TestEvalOp(Record& ioRecord, std::string inName, Mode inMode = eRecord) :
+		EvaluationOp(inName),
+		mRecord(ioRecord),
+		mMode(inMode)
 	{ }
 
-	virtual void evaluateSets(EvalSetVector& ioSets) {
+	virtual void evaluateSets(EvalSetVector& ioSets)
+	{
 		{
 			std::lock_guard<std::mutex> lLock(mRecord.mMutex);
-			std::vector<unsigned int> lIDs;
+			std::vector<unsigned int>   lIDs;
 			for(const EvalSet& lSet : ioSets) lIDs.push_back(lSet.mID);
 			mRecord.mCalls.push_back(lIDs);
 			mRecord.mThreads.push_back(std::this_thread::get_id());
@@ -105,13 +115,15 @@ Beagle::System::Handle makeSystem(Exchange::Handle inExchange)
 class Workers
 {
 public:
-	~Workers() {
+	~Workers()
+	{
 		for(std::thread& lThread : mThreads) {
 			if(lThread.joinable()) lThread.join();
 		}
 	}
 
-	void start(std::function<void()> inFunction) {
+	void start(std::function<void()> inFunction)
+	{
 		std::packaged_task<void()> lTask(inFunction);
 		mFutures.push_back(lTask.get_future());
 		mThreads.emplace_back(std::move(lTask));
@@ -119,7 +131,8 @@ public:
 
 	// Wait for every worker. On a timeout, abort the exchanges (which releases
 	// the workers) and return false; stop the program if that does not help.
-	bool waitAll(const std::vector<Exchange*>& inExchanges) {
+	bool waitAll(const std::vector<Exchange*>& inExchanges)
+	{
 		bool lInTime = true;
 		for(std::future<void>& lFuture : mFutures) {
 			if(lFuture.wait_for(gTimeout) != std::future_status::ready) {
@@ -142,7 +155,8 @@ public:
 	}
 
 	// Message of the exception thrown by worker inIndex, "" if none.
-	std::string error(std::size_t inIndex) {
+	std::string error(std::size_t inIndex)
+	{
 		try {
 			mFutures[inIndex].get();
 		} catch(Beagle::Exception& inException) {
@@ -153,7 +167,8 @@ public:
 		return "";
 	}
 
-	std::size_t size() const {
+	std::size_t size() const
+	{
 		return mFutures.size();
 	}
 
@@ -167,24 +182,24 @@ private:
 
 TEST_CASE("Coev::Exchange: three blocking sets, given out of order, are evaluated once sorted by ID")
 {
-	Record lRecord;
+	Record           lRecord;
 	Exchange::Handle lExchange = new Exchange(3);
 	CHECK(lExchange->getTrigger() == 3);
 	CHECK(lExchange->getName() == "Coev-Exchange");
 
 	// One System and one operator per population, as in a co-evolution.
-	const unsigned int lIDs[3] = {2, 0, 1};
+	const unsigned int                  lIDs[3] = {2, 0, 1};
 	std::vector<Beagle::System::Handle> lSystems;
-	std::vector<EvaluationOp::Handle> lOps;
-	for(unsigned int i=0; i<3; ++i) {
+	std::vector<EvaluationOp::Handle>   lOps;
+	for(unsigned int i = 0; i < 3; ++i) {
 		lSystems.push_back(makeSystem(lExchange));
 		lOps.push_back(new TestEvalOp(lRecord, "op" + std::to_string(lIDs[i])));
 		lOps.back()->init(*lSystems.back());
 	}
 
 	std::vector<std::thread::id> lWorkerThreads(3);
-	Workers lWorkers;
-	for(unsigned int i=0; i<3; ++i) {
+	Workers                      lWorkers;
+	for(unsigned int i = 0; i < 3; ++i) {
 		lWorkers.start([&, i]() {
 			lWorkerThreads[i] = std::this_thread::get_id();
 			EvaluationOp::EvalSet lSet = makeSet(lIDs[i]);
@@ -194,7 +209,7 @@ TEST_CASE("Coev::Exchange: three blocking sets, given out of order, are evaluate
 		std::this_thread::sleep_for(std::chrono::milliseconds(5));
 	}
 	REQUIRE(lWorkers.waitAll({lExchange.getPointer()}));
-	for(std::size_t i=0; i<lWorkers.size(); ++i) CHECK(lWorkers.error(i) == "");
+	for(std::size_t i = 0; i < lWorkers.size(); ++i) CHECK(lWorkers.error(i) == "");
 
 	REQUIRE(lRecord.calls() == 1);
 	CHECK(lRecord.mCalls[0] == std::vector<unsigned int>({0, 1, 2}));
@@ -203,9 +218,9 @@ TEST_CASE("Coev::Exchange: three blocking sets, given out of order, are evaluate
 
 TEST_CASE("Coev::Exchange: a non-blocking set returns at once; the last set triggers the evaluation")
 {
-	Record lRecord;
+	Record           lRecord;
 	Exchange::Handle lExchange = new Exchange(3);
-	TestEvalOp lFirst(lRecord, "first"), lSecond(lRecord, "second"), lLast(lRecord, "last");
+	TestEvalOp       lFirst(lRecord, "first"), lSecond(lRecord, "second"), lLast(lRecord, "last");
 
 	// Deterministic arrival order 2, 0, 1 from one thread.
 	EvaluationOp::EvalSet lSet2 = makeSet(2), lSet0 = makeSet(0), lSet1 = makeSet(1);
@@ -226,7 +241,8 @@ TEST_CASE("Coev::Exchange: a non-blocking set returns at once; the last set trig
 	struct OrderOp : public EvaluationOp
 	{
 		std::vector<std::size_t> mSizes;
-		virtual void evaluateSets(EvalSetVector& ioSets) {
+		virtual void             evaluateSets(EvalSetVector& ioSets)
+		{
 			for(const EvalSet& lSet : ioSets) mSizes.push_back(lSet.mIndividuals.size());
 		}
 		virtual void makeSets(Beagle::Individual::Bag&, Beagle::Context::Handle) { }
@@ -239,10 +255,10 @@ TEST_CASE("Coev::Exchange: a non-blocking set returns at once; the last set trig
 
 TEST_CASE("Coev::Exchange: a set added while the pending count equals the trigger throws")
 {
-	Record lRecord;
-	Exchange::Handle lExchange = new Exchange(3);
+	Record                 lRecord;
+	Exchange::Handle       lExchange = new Exchange(3);
 	Beagle::System::Handle lSystem = makeSystem(lExchange);
-	TestEvalOp lAdder(lRecord, "adder", TestEvalOp::eAddSet);
+	TestEvalOp             lAdder(lRecord, "adder", TestEvalOp::eAddSet);
 	lAdder.init(*lSystem);
 	TestEvalOp lOther(lRecord, "other");
 
@@ -264,14 +280,14 @@ TEST_CASE("Coev::Exchange: a set added while the pending count equals the trigge
 
 TEST_CASE("Coev::Exchange: evaluateSets throwing makes the waiting threads throw, and the evaluator gets the exception")
 {
-	Record lRecord;
-	Exchange::Handle lExchange = new Exchange(3);
+	Record                            lRecord;
+	Exchange::Handle                  lExchange = new Exchange(3);
 	std::vector<EvaluationOp::Handle> lOps;
-	for(unsigned int i=0; i<3; ++i) {
+	for(unsigned int i = 0; i < 3; ++i) {
 		lOps.push_back(new TestEvalOp(lRecord, "op" + std::to_string(i), TestEvalOp::eThrow));
 	}
 	Workers lWorkers;
-	for(unsigned int i=0; i<3; ++i) {
+	for(unsigned int i = 0; i < 3; ++i) {
 		lWorkers.start([&, i]() {
 			EvaluationOp::EvalSet lSet = makeSet(i);
 			lExchange->addSet(*lOps[i], lSet, true);
@@ -280,7 +296,7 @@ TEST_CASE("Coev::Exchange: evaluateSets throwing makes the waiting threads throw
 	REQUIRE(lWorkers.waitAll({lExchange.getPointer()}));
 	REQUIRE(lRecord.calls() == 1);
 	unsigned int lFailed = 0, lReleased = 0;
-	for(std::size_t i=0; i<lWorkers.size(); ++i) {
+	for(std::size_t i = 0; i < lWorkers.size(); ++i) {
 		const std::string lError = lWorkers.error(i);
 		if(lError.find("evaluateSets failed on purpose") != std::string::npos) {
 			++lFailed;
@@ -297,8 +313,8 @@ TEST_CASE("Coev::Exchange: evaluateSets throwing makes the waiting threads throw
 	// A non-blocking caller of a failed round already returned: it gets the
 	// abort at its next call.
 	{
-		Exchange::Handle lOther = new Exchange(2);
-		TestEvalOp lQuiet(lRecord, "quiet"), lThrower(lRecord, "thrower", TestEvalOp::eThrow);
+		Exchange::Handle      lOther = new Exchange(2);
+		TestEvalOp            lQuiet(lRecord, "quiet"), lThrower(lRecord, "thrower", TestEvalOp::eThrow);
 		EvaluationOp::EvalSet lSetA = makeSet(0), lSetB = makeSet(1);
 		lOther->addSet(lQuiet, lSetA, false);
 		CHECK_THROWS_WITH_AS(lOther->addSet(lThrower, lSetB, true),
@@ -317,32 +333,32 @@ TEST_CASE("Coev::Exchange: evaluateSets throwing makes the waiting threads throw
 
 TEST_CASE("Coev::Exchange: termination is broadcast to every registered System")
 {
-	Exchange::Handle lExchange = new Exchange(3);
+	Exchange::Handle                    lExchange = new Exchange(3);
 	std::vector<Beagle::System::Handle> lSystems;
-	for(unsigned int i=0; i<3; ++i) lSystems.push_back(makeSystem(lExchange));
+	for(unsigned int i = 0; i < 3; ++i) lSystems.push_back(makeSystem(lExchange));
 	// Registering is idempotent (init may run more than once per System).
-	for(unsigned int i=0; i<3; ++i) {
+	for(unsigned int i = 0; i < 3; ++i) {
 		lExchange->registerSystem(*lSystems[i]);
 		lExchange->registerSystem(*lSystems[i]);
 	}
 
 	// Round k: population k%3 reaches its criterion when k%4 == 0.
-	const unsigned int lRounds = 200;
+	const unsigned int            lRounds = 200;
 	std::vector<std::vector<int>> lResults(3, std::vector<int>(lRounds, -1));
-	Workers lWorkers;
-	for(unsigned int i=0; i<3; ++i) {
+	Workers                       lWorkers;
+	for(unsigned int i = 0; i < 3; ++i) {
 		lWorkers.start([&, i]() {
-			for(unsigned int k=0; k<lRounds; ++k) {
+			for(unsigned int k = 0; k < lRounds; ++k) {
 				const bool lMine = (k % 4 == 0) && (k % 3 == i);
 				lResults[i][k] = lExchange->broadcastTermination(lMine) ? 1 : 0;
 			}
 		});
 	}
 	REQUIRE(lWorkers.waitAll({lExchange.getPointer()}));
-	for(std::size_t i=0; i<lWorkers.size(); ++i) CHECK(lWorkers.error(i) == "");
+	for(std::size_t i = 0; i < lWorkers.size(); ++i) CHECK(lWorkers.error(i) == "");
 	unsigned int lWrong = 0;
-	for(unsigned int i=0; i<3; ++i) {
-		for(unsigned int k=0; k<lRounds; ++k) {
+	for(unsigned int i = 0; i < 3; ++i) {
+		for(unsigned int k = 0; k < lRounds; ++k) {
 			if(lResults[i][k] != ((k % 4 == 0) ? 1 : 0)) ++lWrong;
 		}
 	}
@@ -358,37 +374,35 @@ TEST_CASE("Coev::Exchange: termination is broadcast to every registered System")
 
 TEST_CASE("Coev::Exchange: two exchanges used at the same time do not mix their sets")
 {
-	Record lRecordA, lRecordB;
-	Exchange::Handle lExchangeA = new Exchange(2);
-	Exchange::Handle lExchangeB = new Exchange(2);
-	const unsigned int lRounds = 300;
+	Record                            lRecordA, lRecordB;
+	Exchange::Handle                  lExchangeA = new Exchange(2);
+	Exchange::Handle                  lExchangeB = new Exchange(2);
+	const unsigned int                lRounds = 300;
 	std::vector<EvaluationOp::Handle> lOps = {
 		new TestEvalOp(lRecordA, "A0"), new TestEvalOp(lRecordA, "A1"),
-		new TestEvalOp(lRecordB, "B0"), new TestEvalOp(lRecordB, "B1")
-	};
+		new TestEvalOp(lRecordB, "B0"), new TestEvalOp(lRecordB, "B1")};
 	std::vector<Beagle::System::Handle> lSystems = {
-		makeSystem(lExchangeA), makeSystem(lExchangeA), makeSystem(lExchangeB), makeSystem(lExchangeB)
-	};
-	for(unsigned int i=0; i<4; ++i) lOps[i]->init(*lSystems[i]);
+		makeSystem(lExchangeA), makeSystem(lExchangeA), makeSystem(lExchangeB), makeSystem(lExchangeB)};
+	for(unsigned int i = 0; i < 4; ++i) lOps[i]->init(*lSystems[i]);
 
 	Workers lWorkers;
-	for(unsigned int i=0; i<4; ++i) {
+	for(unsigned int i = 0; i < 4; ++i) {
 		// Pair A uses IDs 1 and 0, pair B IDs 11 and 10.
 		const unsigned int lID = (i < 2 ? 0 : 10) + (1 - i % 2);
 		lWorkers.start([&, i, lID]() {
-			for(unsigned int k=0; k<lRounds; ++k) {
+			for(unsigned int k = 0; k < lRounds; ++k) {
 				EvaluationOp::EvalSet lSet = makeSet(lID);
 				lOps[i]->addSet(lSet, true);
 			}
 		});
 	}
 	REQUIRE(lWorkers.waitAll({lExchangeA.getPointer(), lExchangeB.getPointer()}));
-	for(std::size_t i=0; i<lWorkers.size(); ++i) CHECK(lWorkers.error(i) == "");
+	for(std::size_t i = 0; i < lWorkers.size(); ++i) CHECK(lWorkers.error(i) == "");
 
 	REQUIRE(lRecordA.calls() == lRounds);
 	REQUIRE(lRecordB.calls() == lRounds);
 	unsigned int lWrongA = 0, lWrongB = 0;
-	for(unsigned int k=0; k<lRounds; ++k) {
+	for(unsigned int k = 0; k < lRounds; ++k) {
 		if(lRecordA.mCalls[k] != std::vector<unsigned int>({0, 1})) ++lWrongA;
 		if(lRecordB.mCalls[k] != std::vector<unsigned int>({10, 11})) ++lWrongB;
 		if(lRecordA.mEvaluators[k][0] != 'A') ++lWrongA;
@@ -400,14 +414,14 @@ TEST_CASE("Coev::Exchange: two exchanges used at the same time do not mix their 
 
 TEST_CASE("Coev::Exchange: abort releases threads waiting for an evaluation or a termination round")
 {
-	Record lRecord;
-	Exchange::Handle lExchange = new Exchange(2);
+	Record                 lRecord;
+	Exchange::Handle       lExchange = new Exchange(2);
 	Beagle::System::Handle lSystemA = makeSystem(nullptr), lSystemB = makeSystem(nullptr);
 	lExchange->registerSystem(*lSystemA);
 	lExchange->registerSystem(*lSystemB);
-	TestEvalOp lOp(lRecord, "op");
+	TestEvalOp       lOp(lRecord, "op");
 	std::atomic<int> lStarted(0);
-	Workers lWorkers;
+	Workers          lWorkers;
 	lWorkers.start([&]() {
 		++lStarted;
 		EvaluationOp::EvalSet lSet = makeSet(0);
@@ -431,10 +445,10 @@ TEST_CASE("Coev::Exchange: setup errors")
 	CHECK_THROWS_AS(Exchange(0), Beagle::RunTimeException);
 
 	// Operators in a System without the exchange fail at init, naming it.
-	Record lRecord;
+	Record                 lRecord;
 	Beagle::System::Handle lSystem = makeSystem(nullptr);
-	TestEvalOp lOp(lRecord, "op");
-	std::string lMessage;
+	TestEvalOp             lOp(lRecord, "op");
+	std::string            lMessage;
 	try {
 		lOp.init(*lSystem);
 	} catch(Beagle::RunTimeException& inException) {
@@ -478,7 +492,7 @@ TEST_CASE("Coev::Exchange: one handle in several Systems, registered and initial
 	Beagle::Coev::TermBroadcastOp lTermA, lTermB;
 	lTermA.init(*lSystemA);
 	lTermB.init(*lSystemB);
-	Workers lWorkers;
+	Workers          lWorkers;
 	std::vector<int> lResults(2, -1);
 	lWorkers.start([&]() { lResults[0] = lExchange->broadcastTermination(true) ? 1 : 0; });
 	lWorkers.start([&]() { lResults[1] = lExchange->broadcastTermination(false) ? 1 : 0; });
@@ -494,12 +508,12 @@ TEST_CASE("Coev::Exchange: one handle in several Systems, registered and initial
 	while(!lWritten.empty() && (lWritten.back() == '\n')) lWritten.pop_back();
 	CHECK(lWritten == "<Coev-Exchange/>");
 
-	std::istringstream lIn(lOSS.str());
+	std::istringstream    lIn(lOSS.str());
 	Beagle::XML::Document lDocument(lIn);
 	CHECK_NOTHROW(lExchange->readWithSystem(lDocument.getFirstDataTag(), *lSystemA));
 	CHECK(lExchange->getTrigger() == 2);
 
-	std::istringstream lWrongIn("<Other/>");
+	std::istringstream    lWrongIn("<Other/>");
 	Beagle::XML::Document lWrong(lWrongIn);
 	CHECK_THROWS_AS(lExchange->readWithSystem(lWrong.getFirstDataTag(), *lSystemA), Beagle::IOException);
 }

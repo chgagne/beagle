@@ -31,8 +31,6 @@
  *  \brief  Source code of class NamedObject.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/Core.hpp"
@@ -70,4 +68,3 @@ void NamedObject::setName(const std::string& inName)
 	mName = inName;
 	Beagle_StackTraceEndM();
 }
-

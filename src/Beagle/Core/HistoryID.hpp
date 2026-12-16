@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/HistoryID.hpp
  *  \brief  Definition of the class HistoryID.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/31 06:03:26 $
  */
 
 #ifndef Beagle_Core_HistoryID_hpp
@@ -65,29 +63,33 @@ class HistoryID : public Member
 public:
 
 	//! Dummy history ID
-	enum ID {eDummyID=UINT_MAX};
+	enum ID
+	{
+		eDummyID = UINT_MAX
+	};
 
 	//! HistoryID allocator type.
-	typedef AllocatorT<HistoryID,Member::Alloc> Alloc;
+	typedef AllocatorT<HistoryID, Member::Alloc> Alloc;
 	//! HistoryID handle type.
-	typedef PointerT<HistoryID,Member::Handle> Handle;
+	typedef PointerT<HistoryID, Member::Handle> Handle;
 	//! HistoryID bag type.
-	typedef ContainerT<HistoryID,Member::Bag> Bag;
+	typedef ContainerT<HistoryID, Member::Bag> Bag;
 
-	explicit HistoryID(unsigned int inID=eDummyID, unsigned int inVar=0);
+	explicit HistoryID(unsigned int inID = eDummyID, unsigned int inVar = 0);
 	virtual ~HistoryID()
 	{ }
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual const std::string&  getName() const;
-	virtual const std::string&  getType() const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual const std::string& getName() const;
+	virtual const std::string& getType() const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Return the ID of this individual.
 	 */
-	inline unsigned int getID() const {
+	inline unsigned int getID() const
+	{
 		Beagle_StackTraceBeginM();
 		return mID;
 		Beagle_StackTraceEndM();
@@ -97,7 +99,8 @@ public:
 	 *  \brief Set the ID of this individual.
 	 *  \param inID The new ID.
 	 */
-	inline void setID(unsigned int inID) {
+	inline void setID(unsigned int inID)
+	{
 		Beagle_StackTraceBeginM();
 		mID = inID;
 		mVar = 0;
@@ -107,7 +110,8 @@ public:
 	/*!
 	 *  \brief Return the history variation number of this individual.
 	 */
-	inline unsigned int getVar() const {
+	inline unsigned int getVar() const
+	{
 		Beagle_StackTraceBeginM();
 		return mVar;
 		Beagle_StackTraceEndM();
@@ -116,7 +120,8 @@ public:
 	/*!
 	 *  \brief Increment the history variation number of this individual.
 	 */
-	inline void incrementVar() {
+	inline void incrementVar()
+	{
 		Beagle_StackTraceBeginM();
 		++mVar;
 		Beagle_StackTraceEndM();
@@ -125,9 +130,8 @@ public:
 
 protected:
 
-	unsigned int  mID;     //!< ID for the history logging mechanism.
-	unsigned int  mVar;    //!< Variation number for history logging mechanism.
-
+	unsigned int mID;     //!< ID for the history logging mechanism.
+	unsigned int mVar;    //!< Variation number for history logging mechanism.
 };
 
 }

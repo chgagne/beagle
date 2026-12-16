@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/SelectFirstOp.hpp
  *  \brief  Definition of the class SelectFirstOp.
  *  \author Christian Gagne
- *  $Revision $
- *  $Date: 2007/08/29 17:38:32 $
  */
 
 #ifndef Beagle_EC_SelectFirstOp_hpp
@@ -61,22 +59,22 @@ class SelectFirstOp : public Beagle::EC::SelectionOp
 public:
 
 	//! SelectFirstOp allocator type.
-	typedef Beagle::AllocatorT<SelectFirstOp,Beagle::EC::SelectionOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SelectFirstOp, Beagle::EC::SelectionOp::Alloc> Alloc;
 	//! SelectFirstOp handle type.
-	typedef Beagle::PointerT<SelectFirstOp,Beagle::EC::SelectionOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectFirstOp, Beagle::EC::SelectionOp::Handle> Handle;
 	//! SelectFirstOp bag type.
-	typedef Beagle::ContainerT<SelectFirstOp,Beagle::EC::SelectionOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectFirstOp, Beagle::EC::SelectionOp::Bag> Bag;
 
-	explicit SelectFirstOp(std::string inReproProbaName="ec.repro.prob",
-	                       std::string inName="SelectFirstOp");
+	explicit SelectFirstOp(std::string inReproProbaName = "ec.repro.prob",
+	                       std::string inName = "SelectFirstOp");
 	virtual ~SelectFirstOp()
 	{ }
 
 	virtual unsigned int selectOneIndividual(Beagle::Individual::Bag& ioPool, Beagle::Context& ioContext);
-	virtual void         selectManyIndividuals(unsigned int inN,
-	        Beagle::Individual::Bag& ioPool,
-	        Beagle::Context& ioContext,
-	        std::vector<unsigned int>& outSelections);
+	virtual void         selectManyIndividuals(unsigned int               inN,
+	                                           Beagle::Individual::Bag&   ioPool,
+	                                           Beagle::Context&           ioContext,
+	                                           std::vector<unsigned int>& outSelections);
 };
 
 }

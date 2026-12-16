@@ -28,8 +28,6 @@
  *  \file   Beagle/ES/AlgoOneFifthRule.cpp
  *  \brief  Source code of class ES::AlgoOneFifthRule.
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/ES.hpp"
@@ -41,7 +39,7 @@ using namespace Beagle;
  *  \brief Construct (1+1)-ES with one fifth rule algorithm evolutionary algorithm.
  */
 ES::AlgoOneFifthRule::AlgoOneFifthRule(void) :
-		Algorithm("ES-AlgoOneFifthRule")
+	Algorithm("ES-AlgoOneFifthRule")
 { }
 
 
@@ -59,36 +57,36 @@ void ES::AlgoOneFifthRule::configure(Evolver& ioEvolver, System& ioSystem)
 	const Factory& lFactory = ioSystem.getFactory();
 
 	// Get name and allocator of used operators
-	std::string lEvalOpName = lFactory.getConceptTypeName("EvaluationOp");
+	std::string                 lEvalOpName = lFactory.getConceptTypeName("EvaluationOp");
 	EvaluationOp::Alloc::Handle lEvalOpAlloc =
-	    castHandleT<EvaluationOp::Alloc>(lFactory.getAllocator(lEvalOpName));
-	std::string lSelectOpName = "SelectRandomOp";
+		castHandleT<EvaluationOp::Alloc>(lFactory.getAllocator(lEvalOpName));
+	std::string                    lSelectOpName = "SelectRandomOp";
 	EC::SelectionOp::Alloc::Handle lSelectOpAlloc =
-	    castHandleT<EC::SelectionOp::Alloc>(lFactory.getAllocator(lSelectOpName));
-	std::string lInitOpName = lFactory.getConceptTypeName("InitializationOp");
+		castHandleT<EC::SelectionOp::Alloc>(lFactory.getAllocator(lSelectOpName));
+	std::string                         lInitOpName = lFactory.getConceptTypeName("InitializationOp");
 	EC::InitializationOp::Alloc::Handle lInitOpAlloc =
-	    castHandleT<EC::InitializationOp::Alloc>(lFactory.getAllocator(lInitOpName));
-	std::string lAdaptOpName = "ES-AdaptOneFifthRuleOp";
+		castHandleT<EC::InitializationOp::Alloc>(lFactory.getAllocator(lInitOpName));
+	std::string                            lAdaptOpName = "ES-AdaptOneFifthRuleOp";
 	ES::AdaptOneFifthRuleOp::Alloc::Handle lAdaptOpAlloc =
-	    castHandleT<ES::AdaptOneFifthRuleOp::Alloc>(lFactory.getAllocator(lAdaptOpName));
-	std::string lMutOpName = "FltVec-MutationGaussianOp";
+		castHandleT<ES::AdaptOneFifthRuleOp::Alloc>(lFactory.getAllocator(lAdaptOpName));
+	std::string                   lMutOpName = "FltVec-MutationGaussianOp";
 	EC::MutationOp::Alloc::Handle lMutOpAlloc =
-	    castHandleT<EC::MutationOp::Alloc>(lFactory.getAllocator(lMutOpName));
-	std::string lMigOpName = lFactory.getConceptTypeName("MigrationOp");
+		castHandleT<EC::MutationOp::Alloc>(lFactory.getAllocator(lMutOpName));
+	std::string                    lMigOpName = lFactory.getConceptTypeName("MigrationOp");
 	EC::MigrationOp::Alloc::Handle lMigOpAlloc =
-	    castHandleT<EC::MigrationOp::Alloc>(lFactory.getAllocator(lMigOpName));
-	std::string lStatsCalcOpName = lFactory.getConceptTypeName("StatsCalculateOp");
+		castHandleT<EC::MigrationOp::Alloc>(lFactory.getAllocator(lMigOpName));
+	std::string                         lStatsCalcOpName = lFactory.getConceptTypeName("StatsCalculateOp");
 	EC::StatsCalculateOp::Alloc::Handle lStatsCalcOpAlloc =
-	    castHandleT<EC::StatsCalculateOp::Alloc>(lFactory.getAllocator(lStatsCalcOpName));
-	std::string lTermOpName = lFactory.getConceptTypeName("TerminationOp");
+		castHandleT<EC::StatsCalculateOp::Alloc>(lFactory.getAllocator(lStatsCalcOpName));
+	std::string                      lTermOpName = lFactory.getConceptTypeName("TerminationOp");
 	EC::TerminationOp::Alloc::Handle lTermOpAlloc =
-	    castHandleT<EC::TerminationOp::Alloc>(lFactory.getAllocator(lTermOpName));
-	std::string lMsWriteOpName = "MilestoneWriteOp";
+		castHandleT<EC::TerminationOp::Alloc>(lFactory.getAllocator(lTermOpName));
+	std::string                         lMsWriteOpName = "MilestoneWriteOp";
 	EC::MilestoneWriteOp::Alloc::Handle lMsWriteOpAlloc =
-	    castHandleT<EC::MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
-	std::string lMPLOpName = "MuPlusLambdaOp";
+		castHandleT<EC::MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
+	std::string                       lMPLOpName = "MuPlusLambdaOp";
 	EC::MuPlusLambdaOp::Alloc::Handle lMPLOpAlloc =
-	    castHandleT<EC::MuPlusLambdaOp::Alloc>(lFactory.getAllocator(lMPLOpName));
+		castHandleT<EC::MuPlusLambdaOp::Alloc>(lFactory.getAllocator(lMPLOpName));
 
 	// Clear bootstrap and mainloop sets
 	ioEvolver.getBootStrapSet().clear();
@@ -139,14 +137,14 @@ void ES::AlgoOneFifthRule::configure(Evolver& ioEvolver, System& ioSystem)
 	lMigOpML->setName(lMigOpName);
 	ioEvolver.getMainLoopSet().push_back(lMigOpML);
 	EC::StatsCalculateOp::Handle lStatsCalcOpML =
-	    castHandleT<EC::StatsCalculateOp>(lStatsCalcOpAlloc->allocate());
+		castHandleT<EC::StatsCalculateOp>(lStatsCalcOpAlloc->allocate());
 	lStatsCalcOpML->setName(lStatsCalcOpName);
 	ioEvolver.getMainLoopSet().push_back(lStatsCalcOpML);
 	EC::TerminationOp::Handle lTermOpML = castHandleT<EC::TerminationOp>(lTermOpAlloc->allocate());
 	lTermOpML->setName(lTermOpName);
 	ioEvolver.getMainLoopSet().push_back(lTermOpML);
 	EC::MilestoneWriteOp::Handle lMsWriteOpML =
-	    castHandleT<EC::MilestoneWriteOp>(lMsWriteOpAlloc->allocate());
+		castHandleT<EC::MilestoneWriteOp>(lMsWriteOpAlloc->allocate());
 	lMsWriteOpML->setName(lMsWriteOpName);
 	ioEvolver.getMainLoopSet().push_back(lMsWriteOpML);
 

@@ -31,8 +31,6 @@
  *  \brief  Implementation of the class MaxFctFloatEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/EC.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct the individual evaluation operator for maximizing the function.
  */
 MaxFctFloatEvalOp::MaxFctFloatEvalOp() :
-		EvaluationOp("MaxFctFloatEvalOp")
+	EvaluationOp("MaxFctFloatEvalOp")
 { }
 
 
@@ -62,16 +60,16 @@ Fitness::Handle MaxFctFloatEvalOp::evaluate(Individual& inIndividual, Context& /
 	Beagle_AssertM(inIndividual.size() == 1);
 	FltVec::FloatVector::Handle lFloatVector = castHandleT<FltVec::FloatVector>(inIndividual[0]);
 	Beagle_AssertM(lFloatVector->size() == 5);
-	double lU   = 10.0;
+	double lU = 10.0;
 	double lSum = 0.0;
-	for(unsigned int i=0; i<5; ++i) {
+	for(unsigned int i = 0; i < 5; ++i) {
 		double lXi = (*lFloatVector)[i];
-		if(lXi > 200.0)  lXi = 200.0;
+		if(lXi > 200.0) lXi = 200.0;
 		if(lXi < -200.0) lXi = -200.0;
-		lSum += (lXi*lXi) + (lU*lU);
+		lSum += (lXi * lXi) + (lU * lU);
 		lU += lXi;
 	}
-	lSum += (lU*lU);
+	lSum += (lU * lU);
 	double lF = 161.8 / lSum;
 	return new EC::FitnessSimple(lF);
 }

@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/RecombinationOp.cpp
  *  \brief  Source code of class RecombinationOp.
  *  \author Christian Gagne
- *  $Revision: 1.15 $
- *  $Date: 2007/08/31 13:34:01 $
  */
 
 #include "Beagle/EC.hpp"
@@ -63,9 +61,9 @@ RecombinationOp::RecombinationOp(std::string inRecombProbaName, std::string inNu
  *  \param ioContext Evolutionary context of the recombination operation.
  *  \return Recombined individual.
  */
-Individual::Handle RecombinationOp::breed(Individual::Bag& inBreedingPool,
-        BreederNode::Handle inChild,
-        Context& ioContext)
+Individual::Handle RecombinationOp::breed(Individual::Bag&    inBreedingPool,
+                                          BreederNode::Handle inChild,
+                                          Context&            ioContext)
 {
 	Beagle_StackTraceBeginM();
 
@@ -73,36 +71,34 @@ Individual::Handle RecombinationOp::breed(Individual::Bag& inBreedingPool,
 	Individual::Bag::Handle lParents = new Individual::Bag;
 	if(inChild == NULL) {
 		const unsigned int lNbGenerated =
-		    (mNumberRecomb->getWrappedValue()==0) ? inBreedingPool.size() :
-		    minOf<unsigned int>(inBreedingPool.size(), mNumberRecomb->getWrappedValue());
-		if(lNbGenerated == inBreedingPool.size()) (*lParents) = inBreedingPool;
+			(mNumberRecomb->getWrappedValue() == 0) ? inBreedingPool.size() : minOf<unsigned int>(inBreedingPool.size(), mNumberRecomb->getWrappedValue());
+		if(lNbGenerated == inBreedingPool.size())
+			(*lParents) = inBreedingPool;
 		else {
 			std::vector<unsigned int> lIndices(inBreedingPool.size());
-			for(unsigned int i=0; i<lIndices.size(); ++i) lIndices[i] = i;
+			for(unsigned int i = 0; i < lIndices.size(); ++i) lIndices[i] = i;
 			Beagle::randomShuffle(lIndices.begin(), lIndices.end(),
 			                      ioContext.getSystem().getRandomizer());
-			for(unsigned int i=0; i<lNbGenerated; ++i) {
+			for(unsigned int i = 0; i < lNbGenerated; ++i) {
 				lParents->push_back(inBreedingPool[lIndices[i]]);
 			}
 		}
 	} else {
 		Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 		const unsigned int lNbGenerated =
-		    (mNumberRecomb->getWrappedValue()==0) ? inBreedingPool.size() :
-		    minOf<unsigned int>(inBreedingPool.size(), mNumberRecomb->getWrappedValue());
-		for(unsigned int i=0; i<lNbGenerated; ++i) {
+			(mNumberRecomb->getWrappedValue() == 0) ? inBreedingPool.size() : minOf<unsigned int>(inBreedingPool.size(), mNumberRecomb->getWrappedValue());
+		for(unsigned int i = 0; i < lNbGenerated; ++i) {
 			Individual::Handle lIndiv = inChild->getBreederOp()->breed(inBreedingPool,
-			                            inChild->getFirstChild(),
-			                            ioContext);
+			                                                           inChild->getFirstChild(),
+			                                                           ioContext);
 			lParents->push_back(lIndiv);
 		}
 	}
 
 	// Log parents selected for recombination.
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Recombining ")+uint2str(lParents->size())+std::string(" individuals together")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Recombining ") + uint2str(lParents->size()) + std::string(" individuals together"));
 
 	// Do recombination operation on parent and get the resulting child.
 	Individual::Handle lChildIndiv = recombine(*lParents, ioContext);
@@ -114,7 +110,7 @@ Individual::Handle RecombinationOp::breed(Individual::Bag& inBreedingPool,
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 	if(lHistory != NULL) {
 		std::vector<HistoryID> lParentNames;
-		for(unsigned int i=0; i<lParents->size(); ++i) {
+		for(unsigned int i = 0; i < lParents->size(); ++i) {
 			HistoryID::Handle lHID = castHandleT<HistoryID>(lParents->at(i)->getMember("HistoryID"));
 			if(lHID != NULL) lParentNames.push_back(*lHID);
 		}
@@ -153,23 +149,21 @@ void RecombinationOp::registerParams(System& ioSystem)
 		lOSS << "Number of individuals used for each recombination. If this parameter is set to 0, ";
 		lOSS << "the number of individual recombined is equal to the complete population size.";
 		Register::Description lDescription(
-		    "Number of individuals recombined",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Number of individuals recombined",
+			"UInt",
+			"0",
+			lOSS.str());
 		mNumberRecomb = castHandleT<UInt>(
-		                    ioSystem.getRegister().insertEntry(mNumberRecombName, new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry(mNumberRecombName, new UInt(0), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Individual recombination probability",
-		    "Double",
-		    "0.5",
-		    "Single individual recombination probability for a generation."
-		);
+			"Individual recombination probability",
+			"Double",
+			"0.5",
+			"Single individual recombination probability for a generation.");
 		mRecombProba = castHandleT<Double>(
-		                   ioSystem.getRegister().insertEntry(mRecombProbaName, new Double(0.5f), lDescription));
+			ioSystem.getRegister().insertEntry(mRecombProbaName, new Double(0.5f), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -184,34 +178,32 @@ void RecombinationOp::registerParams(System& ioSystem)
 void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_ValidateParameterM(mRecombProba->getWrappedValue()>=0.0, mRecombProbaName, "<0");
+	Beagle_ValidateParameterM(mRecombProba->getWrappedValue() >= 0.0, mRecombProbaName, "<0");
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Recombining individuals of the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Recombining individuals of the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Recombining individuals with probability ")+
-	    dbl2str(mRecombProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Recombining individuals with probability ") +
+			dbl2str(mRecombProba->getWrappedValue()));
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 	Individual::Bag lRecombinedIndiv(ioDeme.size());
-	for(unsigned int i=0; i<lRecombinedIndiv.size(); ++i) {
+	for(unsigned int i = 0; i < lRecombinedIndiv.size(); ++i) {
 		if(ioContext.getSystem().getRandomizer().rollUniform() <= mRecombProba->getWrappedValue()) {
 			Individual::Bag::Handle lParents = new Individual::Bag;
-			const unsigned int lNbGenerated =
-			    (mNumberRecomb->getWrappedValue()==0) ? ioDeme.size() :
-			    minOf<unsigned int>(ioDeme.size(), mNumberRecomb->getWrappedValue());
-			if(lNbGenerated == ioDeme.size()) (*lParents) = ioDeme;
+			const unsigned int      lNbGenerated =
+				(mNumberRecomb->getWrappedValue() == 0) ? ioDeme.size() : minOf<unsigned int>(ioDeme.size(), mNumberRecomb->getWrappedValue());
+			if(lNbGenerated == ioDeme.size())
+				(*lParents) = ioDeme;
 			else {
 				std::vector<unsigned int> lIndices(ioDeme.size());
-				for(unsigned int j=0; j<lIndices.size(); ++j) lIndices[j] = j;
+				for(unsigned int j = 0; j < lIndices.size(); ++j) lIndices[j] = j;
 				Beagle::randomShuffle(lIndices.begin(), lIndices.end(),
 				                      ioContext.getSystem().getRandomizer());
-				for(unsigned int j=0; j<lNbGenerated; ++j) {
+				for(unsigned int j = 0; j < lNbGenerated; ++j) {
 					lParents->push_back(ioDeme[lIndices[j]]);
 				}
 			}
@@ -221,13 +213,12 @@ void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
 			}
 			// Log and update history.
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("The ")+uint2ordinal(i+1)+
-			    std::string(" individual as been replaced by recombination")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("The ") + uint2ordinal(i + 1) +
+					std::string(" individual as been replaced by recombination"));
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParentNames;
-				for(unsigned int j=0; j<lParents->size(); ++j) {
+				for(unsigned int j = 0; j < lParents->size(); ++j) {
 					HistoryID::Handle lHID = castHandleT<HistoryID>(lParents->at(j)->getMember("HistoryID"));
 					if(lHID != NULL) lParentNames.push_back(*lHID);
 				}
@@ -236,7 +227,7 @@ void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
 			}
 		}
 	}
-	for(unsigned int i=0; i<ioDeme.size(); ++i) {
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
 		if(lRecombinedIndiv[i] != NULL) ioDeme[i] = lRecombinedIndiv[i];
 	}
 
@@ -252,15 +243,15 @@ void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
 void RecombinationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 	std::string lRecombProbaReadName = inIter->getAttribute("recombpb");
-	if(lRecombProbaReadName.empty()==false) mRecombProbaName = lRecombProbaReadName;
+	if(lRecombProbaReadName.empty() == false) mRecombProbaName = lRecombProbaReadName;
 	std::string lNumberRecombReadName = inIter->getAttribute("nbrindrecomb");
-	if(lNumberRecombReadName.empty()==false) mNumberRecombName = lNumberRecombReadName;
+	if(lNumberRecombReadName.empty() == false) mNumberRecombName = lNumberRecombReadName;
 	Beagle_StackTraceEndM();
 }
 

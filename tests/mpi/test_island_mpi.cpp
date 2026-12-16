@@ -22,7 +22,8 @@
 using Beagle::Island::Communications;
 using Beagle::Island::CommunicationsMPI;
 
-namespace {
+namespace
+{
 
 int gFailures = 0;
 int gRank = -1;
@@ -61,7 +62,7 @@ struct TestIsland
 	CommunicationsMPI::Handle mComms;
 	Beagle::Context::Handle   mContext;
 
-	explicit TestIsland(double inTimeout=30.0)
+	explicit TestIsland(double inTimeout = 30.0)
 	{
 		mSystem = new Beagle::System;
 		mSystem->addPackage(new Beagle::Island::PackageMPI);
@@ -78,7 +79,7 @@ struct TestIsland
 	void set(const std::string& inKey, const T& inValue)
 	{
 		Beagle::Object::Handle lEntry = mSystem->getRegister().getEntry(inKey);
-		Beagle::castHandleT< Beagle::WrapperT<T> >(lEntry)->setWrappedValue(inValue);
+		Beagle::castHandleT<Beagle::WrapperT<T>>(lEntry)->setWrappedValue(inValue);
 	}
 
 	void addIslands()
@@ -97,11 +98,11 @@ std::string makeBody(const std::string& inSender, const std::string& inRecipient
 {
 	std::ostringstream lOSS;
 	lOSS << inSender << ":" << inRecipient << ":" << inSeq << ":";
-	std::size_t lSize = (inSeq % 10 == 3) ? 300000 : (inSeq * 37) % 101;
-	std::string lBody = lOSS.str();
-	unsigned int lState = inSeq*2654435761u + (unsigned int)inSender.size()*97u + (unsigned char)inRecipient[0];
-	for(std::size_t i=0; i<lSize; ++i) {
-		lState = lState*1664525u + 1013904223u;
+	std::size_t  lSize = (inSeq % 10 == 3) ? 300000 : (inSeq * 37) % 101;
+	std::string  lBody = lOSS.str();
+	unsigned int lState = inSeq * 2654435761u + (unsigned int)inSender.size() * 97u + (unsigned char)inRecipient[0];
+	for(std::size_t i = 0; i < lSize; ++i) {
+		lState = lState * 1664525u + 1013904223u;
 		lBody.push_back((char)(lState >> 24));  // any byte, NUL included
 	}
 	return lBody;
@@ -117,10 +118,11 @@ void testInterleaved()
 	lIsland.addIslands();
 	lIsland.mComms->init(*lIsland.mSystem);
 	const std::string lSelf = lIsland.mComms->getAddress();
-	CHECK(lSelf == (gRank == 0 ? "island1" : gRank == 1 ? "island2" : "island3"));
+	CHECK(lSelf == (gRank == 0 ? "island1" : gRank == 1 ? "island2"
+	                                                    : "island3"));
 
 	if(gRank < 2) {
-		for(unsigned int i=0; i<kMessages; ++i) {
+		for(unsigned int i = 0; i < kMessages; ++i) {
 			lIsland.mComms->sendMessage("island3", "A", makeBody(lSelf, "A", i), *lIsland.mContext);
 			lIsland.mComms->sendMessage("island3", "B", makeBody(lSelf, "B", i), *lIsland.mContext);
 		}
@@ -131,15 +133,15 @@ void testInterleaved()
 	// Let many messages from both senders arrive before taking any.
 	std::this_thread::sleep_for(std::chrono::milliseconds(300));
 	Beagle::Context& lContext = *lIsland.mContext;
-	const char* lSenders[] = {"island1", "island2"};
-	const char* lRecipients[] = {"A", "B"};
-	unsigned int lNext[2][2] = {{0, 0}, {0, 0}};
+	const char*      lSenders[] = {"island1", "island2"};
+	const char*      lRecipients[] = {"A", "B"};
+	unsigned int     lNext[2][2] = {{0, 0}, {0, 0}};
 	// First half by waitForMessage, in an order unrelated to the arrival
 	// order: island2's B messages first, then its A messages, then island1's
 	// (each wait skips the messages of the other sender and recipient).
-	for(int s=1; s>=0; --s) {
-		for(int r=1; r>=0; --r) {
-			for(unsigned int i=0; i<kMessages/2; ++i) {
+	for(int s = 1; s >= 0; --s) {
+		for(int r = 1; r >= 0; --r) {
+			for(unsigned int i = 0; i < kMessages / 2; ++i) {
 				std::string lBody;
 				CHECK(lIsland.mComms->waitForMessage(lSenders[s], lRecipients[r], lBody, lContext));
 				CHECK(lBody == makeBody(lSenders[s], lRecipients[r], lNext[s][r]));
@@ -150,14 +152,16 @@ void testInterleaved()
 	// The rest by getMessageQueue, which gives every message received, in
 	// arrival order: the order per (sender, recipient) must hold.
 	const std::chrono::steady_clock::time_point lDeadline =
-	    std::chrono::steady_clock::now()+std::chrono::seconds(30);
-	unsigned int lLeft = 2*kMessages;
+		std::chrono::steady_clock::now() + std::chrono::seconds(30);
+	unsigned int lLeft = 2 * kMessages;
 	while((lLeft > 0) && (std::chrono::steady_clock::now() < lDeadline)) {
 		Communications::MessageQueue lQueue;
 		lIsland.mComms->getMessageQueue(lQueue);
 		for(const Communications::Message& lMessage : lQueue) {
-			int s = (lMessage.mSender == "island1") ? 0 : (lMessage.mSender == "island2") ? 1 : -1;
-			int r = (lMessage.mRecipient == "A") ? 0 : (lMessage.mRecipient == "B") ? 1 : -1;
+			int s = (lMessage.mSender == "island1") ? 0 : (lMessage.mSender == "island2") ? 1
+																						  : -1;
+			int r = (lMessage.mRecipient == "A") ? 0 : (lMessage.mRecipient == "B") ? 1
+																					: -1;
 			CHECK((s >= 0) && (r >= 0));
 			if((s < 0) || (r < 0)) continue;
 			CHECK(lMessage.mBody == makeBody(lSenders[s], lRecipients[r], lNext[s][r]));
@@ -167,8 +171,8 @@ void testInterleaved()
 		if(lQueue.empty()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
 	}
 	CHECK(lLeft == 0);
-	for(int s=0; s<2; ++s) {
-		for(int r=0; r<2; ++r) CHECK(lNext[s][r] == kMessages);
+	for(int s = 0; s < 2; ++s) {
+		for(int r = 0; r < 2; ++r) CHECK(lNext[s][r] == kMessages);
 	}
 }
 
@@ -189,23 +193,27 @@ void testTimeout()
 
 void waitAlone(TestIsland& lIsland)
 {
-	std::string lBody;
+	std::string                                 lBody;
 	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
 	checkThrows([&]() {
 		lIsland.mComms->waitForMessage("island1", "nobody", lBody, *lIsland.mContext);
-	}, "waited 0.3 s for a message from island 'island1'", __LINE__);
+	},
+	            "waited 0.3 s for a message from island 'island1'", __LINE__);
 	const double lElapsed =
-	    std::chrono::duration<double>(std::chrono::steady_clock::now()-lStart).count();
+		std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
 	CHECK((lElapsed >= 0.3) && (lElapsed < 5.0));
 	checkThrows([&]() {
 		lIsland.mComms->waitForMessage("nowhere", "nobody", lBody, *lIsland.mContext);
-	}, "island 'nowhere' has no address", __LINE__);
+	},
+	            "island 'nowhere' has no address", __LINE__);
 	checkThrows([&]() {
 		lIsland.mComms->sendMessage("nowhere", "nobody", "x", *lIsland.mContext);
-	}, "island 'nowhere' has no address", __LINE__);
+	},
+	            "island 'nowhere' has no address", __LINE__);
 	checkThrows([&]() {
 		lIsland.mComms->sendMessage("island1", CommunicationsMPI::cGoodbye, "x", *lIsland.mContext);
-	}, "is reserved for the transport", __LINE__);
+	},
+	            "is reserved for the transport", __LINE__);
 	// Close with the long timeout too.
 	lIsland.set<double>("ec.transport.timeout", 30.0);
 }
@@ -221,19 +229,20 @@ void testEarlyClose()
 	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
 	if(gRank == 2) {
 		std::this_thread::sleep_for(std::chrono::milliseconds(500));
-		for(unsigned int i=0; i<3; ++i) {
-			lIsland.mComms->sendMessage("island1", "A", std::string(300000+i, 'x'), *lIsland.mContext);
+		for(unsigned int i = 0; i < 3; ++i) {
+			lIsland.mComms->sendMessage("island1", "A", std::string(300000 + i, 'x'), *lIsland.mContext);
 		}
 	}
 	lIsland.mComms->close();
 	const double lElapsed =
-	    std::chrono::duration<double>(std::chrono::steady_clock::now()-lStart).count();
+		std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
 	CHECK(lIsland.mComms->getPendingSends() == 0);
 	CHECK(lElapsed < 10.0);
 	if(gRank == 0) CHECK(lElapsed >= 0.4);  // waited for island3's goodbye
 	checkThrows([&]() {
 		lIsland.mComms->sendMessage("island2", "A", "x", *lIsland.mContext);
-	}, "sent after close()", __LINE__);
+	},
+	            "sent after close()", __LINE__);
 	lIsland.mComms->close();  // a second close does nothing
 }
 
@@ -249,18 +258,18 @@ void testLongClose()
 	lIsland.mComms->init(*lIsland.mSystem);
 	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
 	if(gRank == 2) {
-		for(unsigned int i=0; i<5; ++i) {
+		for(unsigned int i = 0; i < 5; ++i) {
 			std::this_thread::sleep_for(std::chrono::milliseconds(600));
-			lIsland.mComms->sendMessage("island1", "A", std::string(300000+i, 'x'), *lIsland.mContext);
-			lIsland.mComms->sendMessage("island2", "A", std::string(10+i, 'y'), *lIsland.mContext);
+			lIsland.mComms->sendMessage("island1", "A", std::string(300000 + i, 'x'), *lIsland.mContext);
+			lIsland.mComms->sendMessage("island2", "A", std::string(10 + i, 'y'), *lIsland.mContext);
 		}
 	}
 	std::ostringstream lErrors;
-	std::streambuf* lOld = std::cerr.rdbuf(lErrors.rdbuf());
+	std::streambuf*    lOld = std::cerr.rdbuf(lErrors.rdbuf());
 	lIsland.mComms->close();
 	std::cerr.rdbuf(lOld);
 	const double lElapsed =
-	    std::chrono::duration<double>(std::chrono::steady_clock::now()-lStart).count();
+		std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
 	if(!lErrors.str().empty()) std::cerr << "rank " << gRank << ": close() wrote: " << lErrors.str();
 	CHECK(lErrors.str().find("Warning: CommunicationsMPI") == std::string::npos);
 	CHECK(lIsland.mComms->getPendingSends() == 0);
@@ -281,7 +290,7 @@ void testWaitAfterGoodbye()
 		lIsland.mComms->sendMessage("island2", "A", "first", *lIsland.mContext);
 		lIsland.mComms->sendMessage("island2", "A", "second", *lIsland.mContext);
 	} else if(gRank == 1) {
-		std::string lBody;
+		std::string                                 lBody;
 		const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
 		CHECK(lIsland.mComms->waitForMessage("island1", "A", lBody, *lIsland.mContext));
 		CHECK(lBody == "first");
@@ -290,7 +299,7 @@ void testWaitAfterGoodbye()
 		CHECK(!lIsland.mComms->waitForMessage("island1", "A", lBody, *lIsland.mContext));
 		CHECK(!lIsland.mComms->waitForMessage("island1", "B", lBody, *lIsland.mContext));
 		const double lElapsed =
-		    std::chrono::duration<double>(std::chrono::steady_clock::now()-lStart).count();
+			std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
 		CHECK(lElapsed < 10.0);
 	}
 	lIsland.mComms->close();
@@ -308,12 +317,12 @@ void testAddresses()
 	checkThrows([&]() { lIsland.mComms->addAddress("y", 1); }, "same rank 1", __LINE__);
 
 	const std::string lXML =
-	    "<Island-Communications>"
-	    "<Address name=\"island1\"><Rank>0</Rank></Address>"
-	    "<Address name=\"island2\"><Rank>1</Rank></Address>"
-	    "<Address name=\"island3\"><Rank>2</Rank></Address>"
-	    "</Island-Communications>";
-	std::istringstream lStream(lXML);
+		"<Island-Communications>"
+		"<Address name=\"island1\"><Rank>0</Rank></Address>"
+		"<Address name=\"island2\"><Rank>1</Rank></Address>"
+		"<Address name=\"island3\"><Rank>2</Rank></Address>"
+		"</Island-Communications>";
+	std::istringstream    lStream(lXML);
 	Beagle::XML::Document lDocument(lStream);
 	lIsland.mComms->readWithSystem(lDocument.getFirstDataTag(), *lIsland.mSystem);
 	CHECK(lIsland.mComms->getAddresses().size() == 3);  // "x" replaced
@@ -322,7 +331,7 @@ void testAddresses()
 	CHECK(lIsland.mComms->getRank("island3") == 2);
 	CHECK(lIsland.mComms->serialize() == lXML);
 	lIsland.mComms->init(*lIsland.mSystem);
-	CHECK(lIsland.mComms->getAddress() == "island"+std::to_string(gRank+1));
+	CHECK(lIsland.mComms->getAddress() == "island" + std::to_string(gRank + 1));
 
 	const char* lBad[] = {
 		"<Island-Communications><Address><Rank>0</Rank></Address></Island-Communications>",
@@ -332,9 +341,9 @@ void testAddresses()
 		("<Island-Communications><Address name=\"a\"><Rank>0</Rank></Address>"
 		 "<Address name=\"b\"><Rank>0</Rank></Address></Island-Communications>")};
 	for(const char* lText : lBad) {
-		std::istringstream lBadStream(lText);
+		std::istringstream    lBadStream(lText);
 		Beagle::XML::Document lBadDocument(lBadStream);
-		bool lThrown = false;
+		bool                  lThrown = false;
 		try {
 			lIsland.mComms->readWithSystem(lBadDocument.getFirstDataTag(), *lIsland.mSystem);
 		} catch(Beagle::IOException&) {
@@ -356,9 +365,9 @@ void testAddresses()
 	checkThrows([&]() { lOutside.mComms->init(*lOutside.mSystem); },
 	            "island 'island4' has rank 5, but MPI_COMM_WORLD has 3 processes", __LINE__);
 	TestIsland lMissing;
-	lMissing.mComms->addAddress("other", (gRank+1) % 3);
+	lMissing.mComms->addAddress("other", (gRank + 1) % 3);
 	checkThrows([&]() { lMissing.mComms->init(*lMissing.mSystem); },
-	            "no island address has rank "+std::to_string(gRank), __LINE__);
+	            "no island address has rank " + std::to_string(gRank), __LINE__);
 
 	// The MPI transport needs a positive timeout even in asynchronous
 	// migration (close() waits that long for the goodbyes).

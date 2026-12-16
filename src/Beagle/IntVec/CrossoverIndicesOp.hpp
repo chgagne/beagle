@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::CrossoverIndicesOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_CrossoverIndicesOp_hpp
@@ -44,7 +42,7 @@
 
 namespace Beagle
 {
-	
+
 namespace IntVec
 {
 
@@ -60,24 +58,23 @@ class CrossoverIndicesOp : public EC::CrossoverOp
 public:
 
 	//! IntVec::CrossoverIndicesOp allocator type.
-	typedef AllocatorT<CrossoverIndicesOp,EC::CrossoverOp::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverIndicesOp, EC::CrossoverOp::Alloc>
+		Alloc;
 	//! IntVec::CrossoverIndicesOp handle type.
-	typedef PointerT<CrossoverIndicesOp,EC::CrossoverOp::Handle>
-	Handle;
+	typedef PointerT<CrossoverIndicesOp, EC::CrossoverOp::Handle>
+		Handle;
 	//! IntVec::CrossoverIndicesOp bag type.
-	typedef ContainerT<CrossoverIndicesOp,EC::CrossoverOp::Bag>
-	Bag;
+	typedef ContainerT<CrossoverIndicesOp, EC::CrossoverOp::Bag>
+		Bag;
 
-	explicit CrossoverIndicesOp(std::string inMatingPbName="intvec.cxind.prob",
-	                            std::string inName="IntVec-CrossoverIndicesOp");
+	explicit CrossoverIndicesOp(std::string inMatingPbName = "intvec.cxind.prob",
+	                            std::string inName = "IntVec-CrossoverIndicesOp");
 	virtual ~CrossoverIndicesOp()
 	{ }
 
 	virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
 	                  Individual& ioIndiv2, Context& ioContext2);
 	virtual void registerParams(System& ioSystem);
-	
 };
 
 }

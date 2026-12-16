@@ -31,8 +31,6 @@
  *  \brief  Definition of the class IndividualSizeFrequencyStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_EC_IndividualSizeFrequencyStatsOp_hpp
@@ -62,21 +60,20 @@ class IndividualSizeFrequencyStatsOp : public Beagle::Operator
 public:
 
 	//! IndividualSizeFrequencyStatsOp allocator type.
-	typedef Beagle::AllocatorT<IndividualSizeFrequencyStatsOp,Beagle::Operator::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<IndividualSizeFrequencyStatsOp, Beagle::Operator::Alloc>
+		Alloc;
 	//! IndividualSizeFrequencyStatsOp handle type.
-	typedef Beagle::PointerT<IndividualSizeFrequencyStatsOp,Beagle::Operator::Handle>
-	Handle;
+	typedef Beagle::PointerT<IndividualSizeFrequencyStatsOp, Beagle::Operator::Handle>
+		Handle;
 	//! IndividualSizeFrequencyStatsOp bag type.
-	typedef Beagle::ContainerT<IndividualSizeFrequencyStatsOp,Beagle::Operator::Bag>
-	Bag;
+	typedef Beagle::ContainerT<IndividualSizeFrequencyStatsOp, Beagle::Operator::Bag>
+		Bag;
 
-	explicit IndividualSizeFrequencyStatsOp(std::string inName="IndividualSizeFrequencyStatsOp");
+	explicit IndividualSizeFrequencyStatsOp(std::string inName = "IndividualSizeFrequencyStatsOp");
 	virtual ~IndividualSizeFrequencyStatsOp()
 	{ }
 
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-
 };
 
 }

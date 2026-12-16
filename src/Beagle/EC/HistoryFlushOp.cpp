@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/HistoryFlushOp.cpp
  *  \brief  Source code of class HistoryFlushOp.
  *  \author Alexandre Devert
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/EC.hpp"
@@ -69,26 +67,24 @@ void HistoryFlushOp::registerParams(System& ioSystem)
 		lOSS << "Prefix used to name the evolution milestone files. ";
 		lOSS << "An empty string means no milestone.";
 		Register::Description lDescription(
-		    "Milestone filename prefix",
-		    "String",
-		    "beagle",
-		    lOSS.str()
-		);
+			"Milestone filename prefix",
+			"String",
+			"beagle",
+			lOSS.str());
 		mMilestonePrefix = castHandleT<String>(
-		                       ioSystem.getRegister().insertEntry("ms.write.prefix", new String("beagle"), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.prefix", new String("beagle"), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Milestone saving interval (in number of generations). ";
 		lOSS << "When zero, only the last generation milestone is saved.";
 		Register::Description lIntervalDescription(
-		    "Milestone saving interval",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Milestone saving interval",
+			"UInt",
+			"0",
+			lOSS.str());
 		mWritingInterval = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("ms.write.interval", new UInt(0), lIntervalDescription));
+			ioSystem.getRegister().insertEntry("ms.write.interval", new UInt(0), lIntervalDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -96,13 +92,12 @@ void HistoryFlushOp::registerParams(System& ioSystem)
 		lOSS << "should be written after each demes processing. Otherwise milestones are ";
 		lOSS << "written after the processing of a complete populations.";
 		Register::Description lDescription(
-		    "Milestone per deme saving flag",
-		    "Bool",
-		    "0",
-		    lOSS.str()
-		);
+			"Milestone per deme saving flag",
+			"Bool",
+			"0",
+			lOSS.str());
 		mPerDemeMilestone = castHandleT<Bool>(
-		                        ioSystem.getRegister().insertEntry("ms.write.perdeme", new Bool(false), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.perdeme", new Bool(false), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -112,13 +107,12 @@ void HistoryFlushOp::registerParams(System& ioSystem)
 		lOSS << "vivarium, while each value of the vector is the size of the corresponding ";
 		lOSS << "deme.";
 		Register::Description lDescription(
-		    "Vivarium and demes sizes",
-		    "UIntArray",
-		    "100",
-		    lOSS.str()
-		);
+			"Vivarium and demes sizes",
+			"UIntArray",
+			"100",
+			lOSS.str());
 		mPopSize = castHandleT<UIntArray>(
-		               ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+			ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -139,20 +133,19 @@ void HistoryFlushOp::operate(Deme& ioDeme, Context& ioContext)
 		if(mWritingInterval->getWrappedValue() == 0) return;
 		if((ioContext.getGeneration() % mWritingInterval->getWrappedValue()) != 0) return;
 		if((mPerDemeMilestone->getWrappedValue() == false) &&
-		        (ioContext.getDemeIndex() != (mPopSize->size()-1))) return;
+		   (ioContext.getDemeIndex() != (mPopSize->size() - 1))) return;
 	}
 
 	Beagle_LogBasicM(
-	    ioContext.getSystem().getLogger(),
-	    "Flushing history into milestone"
-	);
+		ioContext.getSystem().getLogger(),
+		"Flushing history into milestone");
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 	if(lHistory != NULL) {
 		lHistory->flush();
-		for(unsigned int i=0; i<ioDeme.size(); i++) {
+		for(unsigned int i = 0; i < ioDeme.size(); i++) {
 			std::vector<HistoryID> lParent;
-			HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
+			HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
 			if(lHID != NULL) lParent.push_back(*lHID);
 			lHistory->allocateNewID(*ioDeme[i]);
 			lHistory->trace(ioContext, lParent, ioDeme[i], getName(), "flush");
@@ -161,5 +154,3 @@ void HistoryFlushOp::operate(Deme& ioDeme, Context& ioContext)
 
 	Beagle_StackTraceEndM();
 }
-
-

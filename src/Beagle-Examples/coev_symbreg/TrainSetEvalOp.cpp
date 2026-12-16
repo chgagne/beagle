@@ -29,8 +29,6 @@
  *  \brief  Implementation of the class TrainSetEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.9.2.1 $
- *  $Date: 2007/05/09 01:51:22 $
  */
 
 #include "Beagle/Coev.hpp"
@@ -52,7 +50,7 @@ using namespace Beagle;
  *    co-evolutionary symbolic regression problem.
  */
 TrainSetEvalOp::TrainSetEvalOp() :
-  CoSymEvalOp("TrainSetEvalOp")
+	CoSymEvalOp("TrainSetEvalOp")
 { }
 
 
@@ -63,43 +61,42 @@ TrainSetEvalOp::TrainSetEvalOp() :
  */
 void TrainSetEvalOp::makeSets(Individual::Bag& ioIndivBag, Context::Handle ioContext)
 {
-  // If last generation best individual is NULL handle, choose a random individual.
-  if(mLastGenBestIndividual == NULL) {
-    unsigned int lRandomIndex =
-      ioContext->getSystem().getRandomizer().rollInteger(0, ioContext->getDeme().size()-1);
-    Individual::Handle lIndivToCopy = ioContext->getDeme()[lRandomIndex];
-    Individual::Alloc::Handle lIndivAlloc = castHandleT<Individual::Alloc>(
-        ioContext->getSystem().getFactory().getConceptAllocator("Individual"));
-    mLastGenBestIndividual =
-      castHandleT<Individual>(lIndivAlloc->clone(*lIndivToCopy));
-  }
+	// If last generation best individual is NULL handle, choose a random individual.
+	if(mLastGenBestIndividual == NULL) {
+		unsigned int lRandomIndex =
+			ioContext->getSystem().getRandomizer().rollInteger(0, ioContext->getDeme().size() - 1);
+		Individual::Handle        lIndivToCopy = ioContext->getDeme()[lRandomIndex];
+		Individual::Alloc::Handle lIndivAlloc = castHandleT<Individual::Alloc>(
+			ioContext->getSystem().getFactory().getConceptAllocator("Individual"));
+		mLastGenBestIndividual =
+			castHandleT<Individual>(lIndivAlloc->clone(*lIndivToCopy));
+	}
 
-  // Eval set for best training set
-  Individual::Bag lBestTrainSetIndiv;
-  lBestTrainSetIndiv.push_back(mLastGenBestIndividual);
-  EvalSet lBestTrainEvalSet(lBestTrainSetIndiv, ioContext, 3);
-  addSet(lBestTrainEvalSet, false);
+	// Eval set for best training set
+	Individual::Bag lBestTrainSetIndiv;
+	lBestTrainSetIndiv.push_back(mLastGenBestIndividual);
+	EvalSet lBestTrainEvalSet(lBestTrainSetIndiv, ioContext, 3);
+	addSet(lBestTrainEvalSet, false);
 
-  // Eval set for training sets
-  EvalSet lTrainEvalSet(ioIndivBag, ioContext, 2);
-  addSet(lTrainEvalSet, true);
+	// Eval set for training sets
+	EvalSet lTrainEvalSet(ioIndivBag, ioContext, 2);
+	addSet(lTrainEvalSet, true);
 
-  // Get a copy of the best individual for next generation
-  unsigned int lBestIndivIndex = 0;
-  float lBestIndivIndexFits =
-    castHandleT<EC::FitnessSimple>(ioContext->getDeme()[0]->getFitness())->getValue();
-  for(unsigned int i=1; i<ioContext->getDeme().size(); ++i) {
-    float lFitness =
-      castHandleT<EC::FitnessSimple>(ioContext->getDeme()[i]->getFitness())->getValue();
-    if(lFitness > lBestIndivIndexFits) {
-      lBestIndivIndexFits = lFitness;
-      lBestIndivIndex = i;
-    }
-  }
-  Individual::Handle lIndivToCopy = ioContext->getDeme()[lBestIndivIndex];
-  Individual::Alloc::Handle lIndivAlloc = castHandleT<Individual::Alloc>(
-        ioContext->getSystem().getFactory().getConceptAllocator("Individual"));
-  mLastGenBestIndividual =
-    castHandleT<Individual>(lIndivAlloc->clone(*lIndivToCopy));
+	// Get a copy of the best individual for next generation
+	unsigned int lBestIndivIndex = 0;
+	float        lBestIndivIndexFits =
+		castHandleT<EC::FitnessSimple>(ioContext->getDeme()[0]->getFitness())->getValue();
+	for(unsigned int i = 1; i < ioContext->getDeme().size(); ++i) {
+		float lFitness =
+			castHandleT<EC::FitnessSimple>(ioContext->getDeme()[i]->getFitness())->getValue();
+		if(lFitness > lBestIndivIndexFits) {
+			lBestIndivIndexFits = lFitness;
+			lBestIndivIndex = i;
+		}
+	}
+	Individual::Handle        lIndivToCopy = ioContext->getDeme()[lBestIndivIndex];
+	Individual::Alloc::Handle lIndivAlloc = castHandleT<Individual::Alloc>(
+		ioContext->getSystem().getFactory().getConceptAllocator("Individual"));
+	mLastGenBestIndividual =
+		castHandleT<Individual>(lIndivAlloc->clone(*lIndivToCopy));
 }
-

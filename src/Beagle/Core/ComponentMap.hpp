@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/ComponentMap.hpp
  *  \brief  Definition of class ComponentMap.
  *  \author Christian Gagne
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_ComponentMap_hpp
@@ -63,14 +61,14 @@ class ComponentMap : public Map
 public:
 
 	//! ComponentMap allocator type.
-	typedef AllocatorT<ComponentMap,Map::Alloc>
-	Alloc;
+	typedef AllocatorT<ComponentMap, Map::Alloc>
+		Alloc;
 	//! ComponentMap handle type.
-	typedef PointerT<ComponentMap,Map::Handle>
-	Handle;
+	typedef PointerT<ComponentMap, Map::Handle>
+		Handle;
 	//! ComponentMap bag type.
-	typedef ContainerT<ComponentMap,Map::Bag>
-	Bag;
+	typedef ContainerT<ComponentMap, Map::Bag>
+		Bag;
 
 	ComponentMap()
 	{ }
@@ -82,15 +80,14 @@ public:
 	 *  \param inKey Key associated to the component.
 	 *  \return Smart pointer to the component, a NULL pointer if the component isn't in the map.
 	 */
-	inline Component::Handle& operator[](std::string inKey) {
+	inline Component::Handle& operator[](std::string inKey)
+	{
 		Beagle_StackTraceBeginM();
 		return castHandleT<Component>(Map::operator[](inKey));
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }
 
 #endif // Beagle_Core_ComponentMap_hpp
-

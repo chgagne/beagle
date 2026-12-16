@@ -31,8 +31,6 @@
  *  \brief  Definition of abstract class Allocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 /*!
@@ -92,9 +90,12 @@ namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AbstractAllocT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AbstractAllocT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 /*!
  *  \class Allocator Beagle/Core/Allocator.hpp "Beagle/Core/Allocator.hpp"
@@ -108,11 +109,11 @@ class Allocator : public Object
 public:
 
 	//! Allocator allocator type.
-	typedef AbstractAllocT<Allocator,Object::Alloc> Alloc;
+	typedef AbstractAllocT<Allocator, Object::Alloc> Alloc;
 	//! Allocator handle type.
-	typedef PointerT<Allocator,Object::Handle> Handle;
+	typedef PointerT<Allocator, Object::Handle> Handle;
 	//! Allocator bag type.
-	typedef ContainerT<Allocator,Object::Bag> Bag;
+	typedef ContainerT<Allocator, Object::Bag> Bag;
 
 	Allocator()
 	{ }
@@ -122,10 +123,8 @@ public:
 	virtual Object* allocate() const;
 	virtual Object* clone(const Object& inOriginal) const;
 	virtual void    copy(Object& outCopy, const Object& inOriginal) const;
-
 };
 
 }
 
 #endif // Beagle_Core_Allocator_hpp
-

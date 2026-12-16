@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::DivideT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 #ifndef Beagle_GP_DivideT_hpp
@@ -76,16 +74,16 @@ class DivideT : public Primitive
 public:
 
 	//! GP::DivideT allocator type.
-	typedef AllocatorT<DivideT<T>,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<DivideT<T>, Primitive::Alloc>
+		Alloc;
 	//! GP::DivideT handle type.
-	typedef PointerT<DivideT<T>,Primitive::Handle>
-	Handle;
+	typedef PointerT<DivideT<T>, Primitive::Handle>
+		Handle;
 	//! GP::DivideT bag type.
-	typedef ContainerT<DivideT<T>,Primitive::Bag>
-	Bag;
+	typedef ContainerT<DivideT<T>, Primitive::Bag>
+		Bag;
 
-	explicit DivideT(std::string inName="DIV");
+	explicit DivideT(std::string inName = "DIV");
 	virtual ~DivideT()
 	{ }
 
@@ -96,7 +94,6 @@ public:
 
 	virtual std::string deparse(std::vector<std::string>& lSubTrees) const;
 	virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 
@@ -104,7 +101,7 @@ public:
  *  \brief Divide primitive for the double type. Min divide value is 0.001.
  */
 typedef DivideT<Double>
-Divide;
+	Divide;
 
 }
 }
@@ -116,7 +113,7 @@ Divide;
  */
 template <class T>
 Beagle::GP::DivideT<T>::DivideT(std::string inName) :
-		Beagle::GP::Primitive(2, inName)
+	Beagle::GP::Primitive(2, inName)
 { }
 
 
@@ -126,7 +123,7 @@ Beagle::GP::DivideT<T>::DivideT(std::string inName) :
 template <class T>
 std::string Beagle::GP::DivideT<T>::deparse(std::vector<std::string>& lSubTrees) const
 {
-	Beagle_AssertM(getNumberArguments()==2);
+	Beagle_AssertM(getNumberArguments() == 2);
 	Beagle_AssertM(lSubTrees.size() == 2);
 	std::ostringstream lOSS;
 	lOSS << "(" << lSubTrees[0] << "/" << lSubTrees[1] << ")";
@@ -145,10 +142,10 @@ std::string Beagle::GP::DivideT<T>::deparse(std::vector<std::string>& lSubTrees)
  */
 template <class T>
 const std::type_info* Beagle::GP::DivideT<T>::getArgType([[maybe_unused]] unsigned int inN,
-        Beagle::GP::Context& /*ioContext*/) const
+                                                         Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(T);
 	Beagle_StackTraceEndM();
 }
@@ -183,11 +180,13 @@ void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::C
 {
 	Beagle_StackTraceBeginM();
 	T& lResult = castObjectT<T&>(outResult);
-	T lArg2;
+	T  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
-	if((lArg2 < T(0.001)) && (T(-0.001) < lArg2)) lResult = T(1.0);
-	else lResult /= lArg2;
+	if((lArg2 < T(0.001)) && (T(-0.001) < lArg2))
+		lResult = T(1.0);
+	else
+		lResult /= lArg2;
 	Beagle_StackTraceEndM();
 }
 

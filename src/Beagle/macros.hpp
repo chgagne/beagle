@@ -31,8 +31,6 @@
  *  \brief  Contains some general Beagle macros and global functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2007/09/20 20:09:41 $
  */
 
 /*!
@@ -69,7 +67,7 @@
  *  \return Minimum of the two values.
  *  \deprecated Use inline function minOf instead.
  */
-#define Beagle_MinM(X1,X2) ( ((X1)<(X2)) ? (X1) : (X2) )
+#define Beagle_MinM(X1, X2) (((X1) < (X2)) ? (X1) : (X2))
 
 
 /*!
@@ -80,7 +78,7 @@
  *  \return Maximum of the two values.
  *  \deprecated Use inline function maxOf instead.
  */
-#define Beagle_MaxM(X1,X2) ( ((X1)>(X2)) ? (X1) : (X2) )
+#define Beagle_MaxM(X1, X2) (((X1) > (X2)) ? (X1) : (X2))
 
 /*!
  *  \def    Beagle_Pow2M(X1,X2)
@@ -89,7 +87,7 @@
  *  \return Square of value.
  *  \deprecated Use inline function pow2Of instead.
  */
-#define Beagle_Pow2M(X) ( (X)*(X) )
+#define Beagle_Pow2M(X) ((X) * (X))
 
 
 namespace Beagle
@@ -153,8 +151,10 @@ inline bool isFinite(const T& inValue)
 template <class T>
 inline T maxOf(const T& inValue1, const T& inValue2)
 {
-	if(isNaN(inValue1)) return inValue2;
-	else if(isNaN(inValue2)) return inValue1;
+	if(isNaN(inValue1))
+		return inValue2;
+	else if(isNaN(inValue2))
+		return inValue1;
 	return ((inValue2 < inValue1) ? inValue1 : inValue2);
 }
 
@@ -169,8 +169,10 @@ inline T maxOf(const T& inValue1, const T& inValue2)
 template <class T>
 inline T minOf(const T& inValue1, const T& inValue2)
 {
-	if(isNaN(inValue1)) return inValue2;
-	else if(isNaN(inValue2)) return inValue1;
+	if(isNaN(inValue1))
+		return inValue2;
+	else if(isNaN(inValue2))
+		return inValue1;
 	return ((inValue1 < inValue2) ? inValue1 : inValue2);
 }
 
@@ -197,7 +199,7 @@ inline T pow2Of(const T& inValue)
 template <class T>
 inline T absolute(const T& inValue)
 {
-	return (inValue<0) ? -inValue : inValue;
+	return (inValue < 0) ? -inValue : inValue;
 }
 
 
@@ -261,7 +263,7 @@ inline int absolute(const int& inValue)
  */
 inline double round(double inValue)
 {
-	return (inValue<0.0) ? std::ceil(inValue-0.5) : std::floor(inValue+0.5);
+	return (inValue < 0.0) ? std::ceil(inValue - 0.5) : std::floor(inValue + 0.5);
 }
 
 
@@ -289,7 +291,7 @@ inline std::string int2str(long inInteger)
 inline long str2int(const std::string& inString)
 {
 	std::istringstream lStringIS(inString);
-	long lInteger;
+	long               lInteger;
 	lStringIS >> lInteger;
 	return lInteger;
 }
@@ -319,7 +321,7 @@ inline std::string uint2str(unsigned long inInteger)
 inline unsigned long str2uint(const std::string& inString)
 {
 	std::istringstream lStringIS(inString);
-	unsigned long lInteger;
+	unsigned long      lInteger;
 	lStringIS >> lInteger;
 	return lInteger;
 }
@@ -332,15 +334,19 @@ inline unsigned long str2uint(const std::string& inString)
  *  \return String containing conversion of the double.
  *  \ingroup Utils
  */
-inline std::string dbl2str(double inDouble, unsigned int inPrecision=12)
+inline std::string dbl2str(double inDouble, unsigned int inPrecision = 12)
 {
 	std::ostringstream lStringOS;
 	lStringOS.precision(inPrecision);
-	if(isNaN(inDouble)) lStringOS << "nan";
+	if(isNaN(inDouble))
+		lStringOS << "nan";
 	else if(isInfinity(inDouble)) {
-		if(inDouble < 0.) lStringOS << "-inf";
-		else lStringOS << "inf";
-	} else lStringOS << inDouble;
+		if(inDouble < 0.)
+			lStringOS << "-inf";
+		else
+			lStringOS << "inf";
+	} else
+		lStringOS << inDouble;
 	const std::string lStr = lStringOS.str();
 	return lStr;
 }
@@ -375,7 +381,7 @@ inline double str2dbl(const std::string& inString)
 		return (-1. / lZero);
 	}
 	std::istringstream lStringIS(inString);
-	double lDouble;
+	double             lDouble;
 	lStringIS >> lDouble;
 	return lDouble;
 }
@@ -396,39 +402,39 @@ inline std::string uint2ordinal(unsigned int inNumber)
 	outStream << inNumber;
 	std::string lString = outStream.str();
 	// Insert commas for easier reading
-	if (inNumber>9999) {
-		unsigned int lCount=0;
-		for(unsigned int i = lString.length(); i>1; --i) {
+	if(inNumber > 9999) {
+		unsigned int lCount = 0;
+		for(unsigned int i = lString.length(); i > 1; --i) {
 			++lCount;
-			if (lCount==3) {
-				lString.insert(i-1,",");
-				lCount=0;
+			if(lCount == 3) {
+				lString.insert(i - 1, ",");
+				lCount = 0;
 			}
 		}
 	}
 	// Choose appropriate suffix
 	std::string lSuffix = "th";
 	switch(inNumber % 10) {
-	case 1: {
-		lSuffix = "st";
-		break;
-	}
-	case 2: {
-		lSuffix = "nd";
-		break;
-	}
-	case 3: {
-		lSuffix = "rd";
-		break;
-	}
+		case 1: {
+			lSuffix = "st";
+			break;
+		}
+		case 2: {
+			lSuffix = "nd";
+			break;
+		}
+		case 3: {
+			lSuffix = "rd";
+			break;
+		}
 	}
 	switch(inNumber % 100) {
-	case 11:
-	case 12:
-	case 13: {
-		lSuffix = "th";
-		break;
-	}
+		case 11:
+		case 12:
+		case 13: {
+			lSuffix = "th";
+			break;
+		}
 	}
 	lString.append(lSuffix);
 	return lString;
@@ -441,18 +447,18 @@ inline std::string uint2ordinal(unsigned int inNumber)
  *  \param inLineWidth Line width of the converted string.
  *  \ingroup Utils
  */
-inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
+inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 {
 	// Can't do a line width of zero.  (Setting to zero equates to turning off this algorithm.)
-	if(inLineWidth==0) return;
+	if(inLineWidth == 0) return;
 
-	bool lBreakPointValid = false;
-	bool lNewLine = true;
+	bool         lBreakPointValid = false;
+	bool         lNewLine = true;
 	unsigned int lBestBreakPoint = 0;
 	unsigned int lFixed = 0;
 
 	// Loop through all the characters in the string
-	for (unsigned int i=0; i<ioString.size(); ++i) {
+	for(unsigned int i = 0; i < ioString.size(); ++i) {
 
 		// Find next character if this is a new line
 		if(lNewLine) {
@@ -460,39 +466,39 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
 			std::string::size_type lNextChar = ioString.find_first_not_of(" \t", i);
 			if(lNextChar == std::string::npos) {
 				// The rest of the string is just whitespace. Dump it.
-				ioString.erase(i-1);
+				ioString.erase(i - 1);
 				return;
 			}
 			// Swallow one newline.
-			if(ioString[lNextChar]=='\n') {
+			if(ioString[lNextChar] == '\n') {
 				++lNextChar;
 			}
 			// Remove the whitespace.
 			if(lNextChar > i) {
-				ioString.erase(i,lNextChar-i);
+				ioString.erase(i, lNextChar - i);
 			}
-			lNewLine=false;
+			lNewLine = false;
 		}
 
 		// Check if i has gone over line width (this shouldn't happen).
-		if(i > lFixed+inLineWidth) return;
+		if(i > lFixed + inLineWidth) return;
 
 		// Check if i is at line width
-		if(i == lFixed+inLineWidth) {
+		if(i == lFixed + inLineWidth) {
 			if(!lBreakPointValid) {
 				// Breaking in the middle of a word.
-				ioString.insert(i,"\n");
-				lFixed = i+1;
-				i = lFixed-1; // because at the continue i will be incremented
+				ioString.insert(i, "\n");
+				lFixed = i + 1;
+				i = lFixed - 1; // because at the continue i will be incremented
 				lBreakPointValid = false;
 				lNewLine = true;
 				continue;
 			} else {
 				// Breakpoint valid
-				if(ioString[lBestBreakPoint]==' ' || ioString[lBestBreakPoint]=='\t') {
+				if(ioString[lBestBreakPoint] == ' ' || ioString[lBestBreakPoint] == '\t') {
 					ioString[lBestBreakPoint] = '\n';
-					lFixed = lBestBreakPoint+1;
-					i = lFixed-1;
+					lFixed = lBestBreakPoint + 1;
+					i = lFixed - 1;
 					lBreakPointValid = false;
 					lNewLine = true;
 					continue;
@@ -503,14 +509,14 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth=80)
 		// Check if current char is a newline
 		const char lCurrentChar = ioString[i];
 		if(lCurrentChar == '\n') {
-			lFixed = i+1;
+			lFixed = i + 1;
 			lBreakPointValid = false;
-			lNewLine=true;
+			lNewLine = true;
 			continue;
 		}
 
 		// Look for whitespace to set breakpoints
-		if(lCurrentChar==' ' || lCurrentChar=='\t') {
+		if(lCurrentChar == ' ' || lCurrentChar == '\t') {
 			lBestBreakPoint = i;
 			lBreakPointValid = true;
 		}

@@ -31,8 +31,6 @@
  *  \brief  Definition of class TargetedException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/10 20:32:22 $
  */
 
 #include "Beagle/Core.hpp"
@@ -46,8 +44,8 @@ using namespace Beagle;
  *  \param inFileName    File name where the exception is detected (throwed).
  *  \param inLineNumber  Line number where the exception is detected (throwed).
  */
-TargetedException::TargetedException(std::string inMessage,
-                                     std::string inFileName,
+TargetedException::TargetedException(std::string  inMessage,
+                                     std::string  inFileName,
                                      unsigned int inLineNumber) :
 	Exception(inMessage),
 	mFileName(inFileName),
@@ -62,6 +60,7 @@ TargetedException::TargetedException(std::string inMessage,
 void TargetedException::explain(std::ostream& ioES) throw()
 {
 	ioES << "From file '" << mFileName << "', line " << mLineNumber << " :";
-	ioES << std::endl << std::flush;
+	ioES << std::endl
+	     << std::flush;
 	Exception::explain(ioES);
 }

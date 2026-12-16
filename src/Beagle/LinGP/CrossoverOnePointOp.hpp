@@ -29,8 +29,6 @@
  *  \brief  Definition of the class LinGP::CrossoverOnePointBitStrOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_CrossoverOnePointOp_hpp
@@ -62,25 +60,24 @@ class CrossoverOnePointOp : public EC::CrossoverOnePointOpT<Program>
 public:
 
 	//! LinGP::CrossoverOnePointOp allocator type.
-	typedef AllocatorT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<Program>::Alloc> Alloc;
+	typedef AllocatorT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<Program>::Alloc> Alloc;
 	//! LinGP::CrossoverOnePointOp handle type.
-	typedef PointerT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<Program>::Handle> Handle;
+	typedef PointerT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<Program>::Handle> Handle;
 	//! LinGP::CrossoverOnePointOp bag type.
-	typedef ContainerT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<Program>::Bag> Bag;
+	typedef ContainerT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<Program>::Bag> Bag;
 
 	/*!
 	 *  \brief Construct linear GP one point crossover operator.
 	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
 	 *  \param inName Name of the linear GP one point crossover operator.
 	 */
-	explicit CrossoverOnePointOp(std::string inMatingPbName="lingp.cx1p.prob",
-	                             std::string inName="LinGP-CrossoverOnePointOp") :
-			EC::CrossoverOnePointOpT<Program>(inMatingPbName, inName)
+	explicit CrossoverOnePointOp(std::string inMatingPbName = "lingp.cx1p.prob",
+	                             std::string inName = "LinGP-CrossoverOnePointOp") :
+		EC::CrossoverOnePointOpT<Program>(inMatingPbName, inName)
 	{ }
 
 	virtual ~CrossoverOnePointOp()
 	{ }
-
 };
 
 }

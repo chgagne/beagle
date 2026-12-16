@@ -31,8 +31,6 @@
  *  \brief  Definition of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/09/21 17:45:46 $
  */
 
 #ifndef Beagle_Core_Map_hpp
@@ -72,22 +70,22 @@ namespace Beagle
  */
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
-class Map : public Object, public std::tr1::unordered_map<std::string,Object::Handle,HashString>
+class Map : public Object, public std::tr1::unordered_map<std::string, Object::Handle, HashString>
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
-class Map : public Object, public std::unordered_map<std::string,Object::Handle,HashString>
+class Map : public Object, public std::unordered_map<std::string, Object::Handle, HashString>
 #else // No hash_map found
-class Map : public Object, public std::map< std::string,Object::Handle,std::less<std::string> >
+class Map : public Object, public std::map<std::string, Object::Handle, std::less<std::string>>
 #endif
 {
 
 public:
 
 	//! Map allocator type.
-	typedef AllocatorT<Map,Object::Alloc> Alloc;
+	typedef AllocatorT<Map, Object::Alloc> Alloc;
 	//! Map handle type.
-	typedef PointerT<Map,Object::Handle> Handle;
+	typedef PointerT<Map, Object::Handle> Handle;
 	//! Map bag type.
-	typedef ContainerT<Map,Object::Bag> Bag;
+	typedef ContainerT<Map, Object::Bag> Bag;
 
 	Map()
 	{ }
@@ -97,8 +95,7 @@ public:
 	virtual bool isEqual(const Object& inRightObj) const;
 	virtual bool isLess(const Object& inRightObj) const;
 	virtual void read(Beagle::XML::ConstIterator inIter);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

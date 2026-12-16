@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/MutationMoveSequenceOp.hpp
  *  \brief  Definition of the class IntVec::MutationMoveSequenceOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_MutationMoveSequenceOp_hpp
@@ -55,27 +53,26 @@ namespace IntVec
  */
 class MutationMoveSequenceOp : public EC::MutationOp
 {
-	
+
 public:
-	
+
 	//! IntVec::MutationMoveSequenceOp allocator type.
-	typedef AllocatorT<MutationMoveSequenceOp,EC::MutationOp::Alloc>
+	typedef AllocatorT<MutationMoveSequenceOp, EC::MutationOp::Alloc>
 		Alloc;
 	//! IntVec::MutationMoveSequenceOp handle type.
-	typedef PointerT<MutationMoveSequenceOp,EC::MutationOp::Handle>
+	typedef PointerT<MutationMoveSequenceOp, EC::MutationOp::Handle>
 		Handle;
 	//! IntVec::MutationMoveSequenceOp bag type.
-	typedef ContainerT<MutationMoveSequenceOp,EC::MutationOp::Bag>
+	typedef ContainerT<MutationMoveSequenceOp, EC::MutationOp::Bag>
 		Bag;
-	
-	explicit MutationMoveSequenceOp(std::string inMutationPbName="intvec.mutmov.indpb",
-									   std::string inName="IntVec-MutationMoveSequenceOp");
+
+	explicit MutationMoveSequenceOp(std::string inMutationPbName = "intvec.mutmov.indpb",
+	                                std::string inName = "IntVec-MutationMoveSequenceOp");
 	virtual ~MutationMoveSequenceOp()
 	{ }
-	
+
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
-		
 };
 
 }

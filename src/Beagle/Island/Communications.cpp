@@ -43,8 +43,8 @@ using namespace Beagle;
  *  \param inName Name of the Communications component.
  */
 Island::Communications::Communications(const std::string& inName) :
-		Component(inName),
-		mMessageQueueValid(false)
+	Component(inName),
+	mMessageQueueValid(false)
 { }
 
 
@@ -55,15 +55,15 @@ Island::Communications::Communications(const std::string& inName) :
  *  \param inUser Name of the operator that needs it (for the error message).
  *  \throw Beagle::RunTimeException If the System has no such Communications component.
  */
-Island::Communications::Handle Island::Communications::find(System& ioSystem,
-        const std::string& inName,
-        const std::string& inUser)
+Island::Communications::Handle Island::Communications::find(System&            ioSystem,
+                                                            const std::string& inName,
+                                                            const std::string& inUser)
 {
 	Beagle_StackTraceBeginM();
 	Component::Handle lComponent = ioSystem.haveComponent(inName);
 	if((lComponent == NULL) || (dynamic_cast<Communications*>(lComponent.getPointer()) == NULL)) {
-		throw Beagle_RunTimeExceptionM(std::string("island-model operator '")+inUser+
-		                               "' found no Communications component named '"+inName+
+		throw Beagle_RunTimeExceptionM(std::string("island-model operator '") + inUser +
+		                               "' found no Communications component named '" + inName +
 		                               "' in its System: add a transport (an Island::Communications) "
 		                               "to the System (System::addComponent) before initializing the evolver!");
 	}
@@ -79,11 +79,11 @@ Island::Communications::Handle Island::Communications::find(System& ioSystem,
  *  \param inBody Body of the message.
  *  \return "<generation>/<deme>\n" followed by the body.
  */
-std::string Island::Communications::stampMessage(unsigned int inGeneration,
-        unsigned int inDeme,
-        const std::string& inBody)
+std::string Island::Communications::stampMessage(unsigned int       inGeneration,
+                                                 unsigned int       inDeme,
+                                                 const std::string& inBody)
 {
-	return std::to_string(inGeneration)+"/"+std::to_string(inDeme)+"\n"+inBody;
+	return std::to_string(inGeneration) + "/" + std::to_string(inDeme) + "\n" + inBody;
 }
 
 
@@ -96,28 +96,28 @@ std::string Island::Communications::stampMessage(unsigned int inGeneration,
  *  \return False if the message does not start with a stamp (the outputs are then unchanged).
  */
 bool Island::Communications::unstampMessage(const std::string& inMessage,
-        unsigned int& outGeneration,
-        unsigned int& outDeme,
-        std::string& outBody)
+                                            unsigned int&      outGeneration,
+                                            unsigned int&      outDeme,
+                                            std::string&       outBody)
 {
 	const std::string::size_type lEnd = inMessage.find('\n');
 	if((lEnd == std::string::npos) || (lEnd > 32)) return false;
 	const std::string::size_type lSlash = inMessage.find('/');
-	if((lSlash == 0) || (lSlash >= lEnd-1)) return false;
-	unsigned long lValues[2] = {0, 0};
-	const std::string::size_type lBegin[2] = {0, lSlash+1};
+	if((lSlash == 0) || (lSlash >= lEnd - 1)) return false;
+	unsigned long                lValues[2] = {0, 0};
+	const std::string::size_type lBegin[2] = {0, lSlash + 1};
 	const std::string::size_type lStop[2] = {lSlash, lEnd};
-	for(unsigned int i=0; i<2; ++i) {
-		for(std::string::size_type j=lBegin[i]; j<lStop[i]; ++j) {
+	for(unsigned int i = 0; i < 2; ++i) {
+		for(std::string::size_type j = lBegin[i]; j < lStop[i]; ++j) {
 			const char lChar = inMessage[j];
 			if((lChar < '0') || (lChar > '9')) return false;
-			lValues[i] = lValues[i]*10+(unsigned long)(lChar-'0');
+			lValues[i] = lValues[i] * 10 + (unsigned long)(lChar - '0');
 			if(lValues[i] > 0xFFFFFFFFul) return false;
 		}
 	}
 	outGeneration = (unsigned int)lValues[0];
 	outDeme = (unsigned int)lValues[1];
-	outBody = inMessage.substr(lEnd+1);
+	outBody = inMessage.substr(lEnd + 1);
 	return true;
 }
 
@@ -152,13 +152,12 @@ Bool::Handle Island::Communications::registerSyncParam(System& ioSystem)
 	lOSS << "Requires ec.transport.sendinterval equal to ec.transport.recvinterval on every island. ";
 	lOSS << "If false, an island takes whatever messages have arrived.";
 	Register::Description lDescription(
-	    "Synchronous migration",
-	    "Bool",
-	    "1",
-	    lOSS.str()
-	);
+		"Synchronous migration",
+		"Bool",
+		"1",
+		lOSS.str());
 	return castHandleT<Bool>(
-	           ioSystem.getRegister().insertEntry("ec.transport.sync", new Bool(true), lDescription));
+		ioSystem.getRegister().insertEntry("ec.transport.sync", new Bool(true), lDescription));
 	Beagle_StackTraceEndM();
 }
 
@@ -172,19 +171,18 @@ Double::Handle Island::Communications::registerTimeoutParam(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Register::Description lDescription(
-	    "Migration wait timeout",
-	    "Double",
-	    "60",
-"In synchronous migration, the longest wait, in seconds, for the next message of a "
-	    "neighbour, counted from the start of the wait; the run stops with an error when it is "
-	    "exceeded. In a cycle of N islands an island can lag its successor by up to N-1 "
-	    "migration intervals, so the timeout must exceed the time the slowest islands take for "
-	    "that many generations. With the MPI transport, also the longest time with nothing "
-	    "arriving while closing (waiting for the other islands' goodbyes); the same bound "
-	    "applies. Must be greater than 0 in synchronous migration and with the MPI transport."
-	);
+		"Migration wait timeout",
+		"Double",
+		"60",
+		"In synchronous migration, the longest wait, in seconds, for the next message of a "
+		"neighbour, counted from the start of the wait; the run stops with an error when it is "
+		"exceeded. In a cycle of N islands an island can lag its successor by up to N-1 "
+		"migration intervals, so the timeout must exceed the time the slowest islands take for "
+		"that many generations. With the MPI transport, also the longest time with nothing "
+		"arriving while closing (waiting for the other islands' goodbyes); the same bound "
+		"applies. Must be greater than 0 in synchronous migration and with the MPI transport.");
 	return castHandleT<Double>(
-	           ioSystem.getRegister().insertEntry("ec.transport.timeout", new Double(60.0), lDescription));
+		ioSystem.getRegister().insertEntry("ec.transport.timeout", new Double(60.0), lDescription));
 	Beagle_StackTraceEndM();
 }
 
@@ -270,7 +268,7 @@ double Island::Communications::getTimeout() const
 void Island::Communications::doNotPurge(const std::string& inRecipient)
 {
 	for(DoNotPurgeListType::const_iterator lItr = mDoNotPurgeList.begin();
-	        lItr != mDoNotPurgeList.end(); ++lItr) {
+	    lItr != mDoNotPurgeList.end(); ++lItr) {
 		if(*lItr == inRecipient) return;
 	}
 	mDoNotPurgeList.push_back(inRecipient);
@@ -285,54 +283,50 @@ void Island::Communications::doNotPurge(const std::string& inRecipient)
  *    those of the do-not-purge list.
  */
 void Island::Communications::purgeMessages(Beagle::Context& ioContext,
-        bool inPurgeEverything)
+                                           bool             inPurgeEverything)
 {
 	Beagle_StackTraceBeginM();
-	if (inPurgeEverything) {
+	if(inPurgeEverything) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Getting messages for complete purge"
-		);
+			ioContext.getSystem().getLogger(),
+			"Getting messages for complete purge");
 		getMessageQueue(mMessageQueue);
 		mMessageQueueValid = true;
 	}
 
 	// Loop through messages deleting those that aren't in the do-not-purge list
-	const unsigned int lSizeBefore = (unsigned int)mMessageQueue.size();
+	const unsigned int     lSizeBefore = (unsigned int)mMessageQueue.size();
 	MessageQueue::iterator lMsgItr = mMessageQueue.begin();
-	while (lMsgItr != mMessageQueue.end()) {
+	while(lMsgItr != mMessageQueue.end()) {
 		bool lPurge = true;
-		if (!inPurgeEverything) {
+		if(!inPurgeEverything) {
 			for(DoNotPurgeListType::const_iterator lPurgeItr = mDoNotPurgeList.begin();
-			        lPurgeItr != mDoNotPurgeList.end();
-			        ++lPurgeItr) {
-				if ( *lPurgeItr == lMsgItr->mRecipient ) {
+			    lPurgeItr != mDoNotPurgeList.end();
+			    ++lPurgeItr) {
+				if(*lPurgeItr == lMsgItr->mRecipient) {
 					lPurge = false;
 					break;
 				}
 			}
 		}
-		if (lPurge) {
+		if(lPurge) {
 			Beagle_LogDetailedM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Purging uncleared message: ")+
-			    "Sender: '"+lMsgItr->mSender+
-			    "' Recipient: '"+lMsgItr->mRecipient+
-			    "' Message: '"+lMsgItr->mBody+"'"
-			);
-			lMsgItr = mMessageQueue.erase( lMsgItr );
+				ioContext.getSystem().getLogger(),
+				std::string("Purging uncleared message: ") +
+					"Sender: '" + lMsgItr->mSender +
+					"' Recipient: '" + lMsgItr->mRecipient +
+					"' Message: '" + lMsgItr->mBody + "'");
+			lMsgItr = mMessageQueue.erase(lMsgItr);
 		} else {
 			++lMsgItr;
 		}
 	}
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    uint2str(lSizeBefore-(unsigned int)mMessageQueue.size())+(" messages were purged; ")+
-	    uint2str((unsigned int)mMessageQueue.size())+" messages remain"
-	);
+		ioContext.getSystem().getLogger(),
+		uint2str(lSizeBefore - (unsigned int)mMessageQueue.size()) + (" messages were purged; ") +
+			uint2str((unsigned int)mMessageQueue.size()) + " messages remain");
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!
@@ -344,27 +338,23 @@ void Island::Communications::purgeMessages(Beagle::Context& ioContext,
 void Island::Communications::getMessages(Beagle::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if (!mMessageQueue.empty()) {
+	if(!mMessageQueue.empty()) {
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("There are ")+uint2str((unsigned int)mMessageQueue.size())+
-		    " messages that have not been taken; those of recipients not on the do-not-purge list are deleted"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("There are ") + uint2str((unsigned int)mMessageQueue.size()) +
+				" messages that have not been taken; those of recipients not on the do-not-purge list are deleted");
 		purgeMessages(ioContext);
 	}
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Getting messages"
-	);
+		ioContext.getSystem().getLogger(),
+		"Getting messages");
 	getMessageQueue(mMessageQueue);
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("There are now ")+uint2str((unsigned int)mMessageQueue.size())+" messages in the queue"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("There are now ") + uint2str((unsigned int)mMessageQueue.size()) + " messages in the queue");
 	mMessageQueueValid = true;
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!
@@ -377,26 +367,24 @@ void Island::Communications::getMessages(Beagle::Context& ioContext)
  *  Only the local queue is searched; it is filled by getMessages().
  */
 bool Island::Communications::getNextMessage(const std::string& inRecipient,
-        Message& outMessage,
-        Beagle::Context& ioContext)
+                                            Message&           outMessage,
+                                            Beagle::Context&   ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if (!mMessageQueueValid) {
+	if(!mMessageQueueValid) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    "WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Island-CommunicationsOp' or calling Communications::getMessages()"
-		);
+			ioContext.getSystem().getLogger(),
+			"WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Island-CommunicationsOp' or calling Communications::getMessages()");
 		return false;
 	}
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Searching for message for recipient '")+inRecipient+"' among "+
-	    uint2str((unsigned int)mMessageQueue.size())+" queued messages"
-	);
-	for (MessageQueue::iterator lItr = mMessageQueue.begin();
-	        lItr != mMessageQueue.end();
-	        ++lItr) {
-		if (lItr->mRecipient == inRecipient) {
+		ioContext.getSystem().getLogger(),
+		std::string("Searching for message for recipient '") + inRecipient + "' among " +
+			uint2str((unsigned int)mMessageQueue.size()) + " queued messages");
+	for(MessageQueue::iterator lItr = mMessageQueue.begin();
+	    lItr != mMessageQueue.end();
+	    ++lItr) {
+		if(lItr->mRecipient == inRecipient) {
 			outMessage = *lItr;
 			mMessageQueue.erase(lItr);
 			return true;
@@ -415,8 +403,8 @@ bool Island::Communications::getNextMessage(const std::string& inRecipient,
  *  \return True if a message was found, false otherwise.
  */
 bool Island::Communications::getNextMessage(const std::string& inRecipient,
-        std::string& outMessage,
-        Beagle::Context& ioContext)
+                                            std::string&       outMessage,
+                                            Beagle::Context&   ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Message lMessage;
@@ -442,24 +430,23 @@ bool Island::Communications::getNextMessage(const std::string& inRecipient,
  *  still held by the transport. Otherwise waitForMessage() is called.
  */
 bool Island::Communications::receiveFrom(const std::string& inFrom,
-        const std::string& inRecipient,
-        std::string& outBody,
-        Beagle::Context& ioContext)
+                                         const std::string& inRecipient,
+                                         std::string&       outBody,
+                                         Beagle::Context&   ioContext)
 {
 	Beagle_StackTraceBeginM();
-	for (MessageQueue::iterator lItr = mMessageQueue.begin();
-	        lItr != mMessageQueue.end();
-	        ++lItr) {
-		if ((lItr->mSender == inFrom) && (lItr->mRecipient == inRecipient)) {
+	for(MessageQueue::iterator lItr = mMessageQueue.begin();
+	    lItr != mMessageQueue.end();
+	    ++lItr) {
+		if((lItr->mSender == inFrom) && (lItr->mRecipient == inRecipient)) {
 			outBody = lItr->mBody;
 			mMessageQueue.erase(lItr);
 			return true;
 		}
 	}
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Waiting for a message from island '")+inFrom+"' to '"+inRecipient+"'"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Waiting for a message from island '") + inFrom + "' to '" + inRecipient + "'");
 	return waitForMessage(inFrom, inRecipient, outBody, ioContext);
 	Beagle_StackTraceEndM();
 }
@@ -492,33 +479,29 @@ bool Island::Communications::isStopped(const std::string& inAddress) const
 void Island::Communications::logAllMessages(Beagle::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if (!mMessageQueueValid) {
+	if(!mMessageQueueValid) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    "WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Island-CommunicationsOp' or calling Communications::getMessages()"
-		);
+			ioContext.getSystem().getLogger(),
+			"WARNING: In Communications component: Message queue is not valid.  Consider either inserting the operator 'Island-CommunicationsOp' or calling Communications::getMessages()");
 		return;
 	}
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Logging all queued messages.  There are ")+
-	    uint2str((unsigned int)mMessageQueue.size())+
-	    " messages"
-	);
-	for (MessageQueue::const_iterator lItr = mMessageQueue.begin();
-	        lItr != mMessageQueue.end();
-	        ++lItr) {
+		ioContext.getSystem().getLogger(),
+		std::string("Logging all queued messages.  There are ") +
+			uint2str((unsigned int)mMessageQueue.size()) +
+			" messages");
+	for(MessageQueue::const_iterator lItr = mMessageQueue.begin();
+	    lItr != mMessageQueue.end();
+	    ++lItr) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Message #")+uint2str((unsigned int)(lItr-mMessageQueue.begin()))+": "+
-		    "Sender: '"+lItr->mSender+
-		    "' Recipient: '"+lItr->mRecipient+
-		    "' Message: '"+lItr->mBody+"'"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Message #") + uint2str((unsigned int)(lItr - mMessageQueue.begin())) + ": " +
+				"Sender: '" + lItr->mSender +
+				"' Recipient: '" + lItr->mRecipient +
+				"' Message: '" + lItr->mBody + "'");
 	}
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!
@@ -528,16 +511,15 @@ void Island::Communications::logAllMessages(Beagle::Context& ioContext)
  *  \param ioSystem Evolutionary system.
  */
 void Island::Communications::readWithSystem(Beagle::XML::ConstIterator inIter,
-        Beagle::System& ioSystem)
+                                            Beagle::System&            ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogDebugM(
-	    ioSystem.getLogger(),
-	    "Reading configuration for Communications component"
-	);
+		ioSystem.getLogger(),
+		"Reading configuration for Communications component");
 	Component::readWithSystem(inIter, ioSystem);
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Address")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Address")) {
 			readAddress(lChild, ioSystem);
 		}
 	}

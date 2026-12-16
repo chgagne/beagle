@@ -31,8 +31,6 @@
  *  \brief  Definition of class Vector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -71,13 +69,13 @@ class Vector : public Object
 public:
 
 	//! Vector allocator type.
-	typedef AllocatorT< Vector, Object::Alloc > Alloc;
+	typedef AllocatorT<Vector, Object::Alloc> Alloc;
 	//! Vector handle type.
-	typedef PointerT< Vector, Object::Handle > Handle;
+	typedef PointerT<Vector, Object::Handle> Handle;
 	//! Vector bag type.
-	typedef ContainerT< Vector, Object::Bag > Bag;
+	typedef ContainerT<Vector, Object::Bag> Bag;
 
-	explicit Vector(unsigned int inSize=0, double inValue=0.0);
+	explicit Vector(unsigned int inSize = 0, double inValue = 0.0);
 
 	/*!
 	 *  \brief Construct a vector from an Eigen vector or expression.
@@ -118,13 +116,12 @@ public:
 
 	virtual bool        isEqual(const Object& inRightObj) const;
 	virtual void        read(Beagle::XML::ConstIterator inIter);
-	virtual std::string serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
-	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual std::string serialize(bool inIndent = false, unsigned int inIndentWidth = 0) const;
+	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Eigen::VectorXd mVector;  //!< Vector values.
-
 };
 
 }

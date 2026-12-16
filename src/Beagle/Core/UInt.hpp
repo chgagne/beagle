@@ -31,8 +31,6 @@
  *  \brief  Definition of the type UInt and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_UInt_hpp
@@ -51,15 +49,15 @@ namespace Beagle
  *  \brief Beagle wrapper of the atomic unsigned int type.
  *  \ingroup Adapt
  */
-typedef WrapperT< unsigned int >
-UInt;
+typedef WrapperT<unsigned int>
+	UInt;
 
 /*!
  *  \brief Beagle array of the atomic unsigned int type.
  *  \ingroup Adapt
  */
-typedef ArrayT< unsigned int >
-UIntArray;
+typedef ArrayT<unsigned int>
+	UIntArray;
 
 }
 
@@ -91,7 +89,7 @@ inline bool operator<(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRigh
 inline bool operator<=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftUInt.isLess(inRightUInt) || inLeftUInt.isEqual(inRightUInt) );
+	return (inLeftUInt.isLess(inRightUInt) || inLeftUInt.isEqual(inRightUInt));
 	Beagle_StackTraceEndM();
 }
 
@@ -123,7 +121,7 @@ inline bool operator>(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRigh
 inline bool operator>=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
-	return ( inRightUInt.isLess(inLeftUInt) || inLeftUInt.isEqual(inRightUInt) );
+	return (inRightUInt.isLess(inLeftUInt) || inLeftUInt.isEqual(inRightUInt));
 	Beagle_StackTraceEndM();
 }
 
@@ -155,7 +153,7 @@ inline bool operator==(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
 inline bool operator!=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftUInt.isEqual(inRightUInt) == false);
+	return (inLeftUInt.isEqual(inRightUInt) == false);
 	Beagle_StackTraceEndM();
 }
 
@@ -166,8 +164,7 @@ inline bool operator!=(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  *  \param inRightUInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator==(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline bool operator==(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() == inRightUInt;
@@ -181,8 +178,7 @@ bool operator==(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator!=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline bool operator!=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() != inRightUInt;
@@ -196,8 +192,7 @@ bool operator!=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline bool operator<(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() < inRightUInt;
@@ -211,8 +206,7 @@ bool operator<(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline bool operator<=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() <= inRightUInt;
@@ -226,8 +220,7 @@ bool operator<=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline bool operator>(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() > inRightUInt;
@@ -241,8 +234,7 @@ bool operator>(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline bool operator>=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() >= inRightUInt;
@@ -255,8 +247,7 @@ bool operator>=(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inUInt UInt to increment.
  *  \return UInt incremented.
  */
-inline
-Beagle::UInt& operator++(Beagle::UInt& inUInt)
+inline Beagle::UInt& operator++(Beagle::UInt& inUInt)
 {
 	Beagle_StackTraceBeginM();
 	inUInt.getWrappedValue()++;
@@ -270,8 +261,7 @@ Beagle::UInt& operator++(Beagle::UInt& inUInt)
  *  \param inUInt UInt to increment.
  *  \return UInt before being incremented.
  */
-inline
-Beagle::UInt operator++(Beagle::UInt& inUInt, int)
+inline Beagle::UInt operator++(Beagle::UInt& inUInt, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::UInt lUInt = inUInt;
@@ -287,8 +277,7 @@ Beagle::UInt operator++(Beagle::UInt& inUInt, int)
  *  \param inRightUInt Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() + inRightUInt.getWrappedValue();
@@ -302,8 +291,7 @@ Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  *  \param inRightUInt Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() + inRightUInt;
@@ -317,8 +305,7 @@ Beagle::UInt operator+(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() += inRightUInt.getWrappedValue();
@@ -333,8 +320,7 @@ Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
  *  \param inRightUInt Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() += inRightUInt;
@@ -348,8 +334,7 @@ Beagle::UInt& operator+=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inUInt UInt to decrement.
  *  \return UInt decremented.
  */
-inline
-Beagle::UInt& operator--(Beagle::UInt& inUInt)
+inline Beagle::UInt& operator--(Beagle::UInt& inUInt)
 {
 	Beagle_StackTraceBeginM();
 	inUInt.getWrappedValue()--;
@@ -363,8 +348,7 @@ Beagle::UInt& operator--(Beagle::UInt& inUInt)
  *  \param inUInt UInt to decrement.
  *  \return UInt before being decremented.
  */
-inline
-Beagle::UInt operator--(Beagle::UInt& inUInt, int)
+inline Beagle::UInt operator--(Beagle::UInt& inUInt, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::UInt lUInt = inUInt;
@@ -380,8 +364,7 @@ Beagle::UInt operator--(Beagle::UInt& inUInt, int)
  *  \param inRightUInt Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() - inRightUInt.getWrappedValue();
@@ -395,8 +378,7 @@ Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  *  \param inRightUInt Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() - inRightUInt;
@@ -410,8 +392,7 @@ Beagle::UInt operator-(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() -= inRightUInt.getWrappedValue();
@@ -426,8 +407,7 @@ Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
  *  \param inRightUInt Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() -= inRightUInt;
@@ -442,8 +422,7 @@ Beagle::UInt& operator-=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() * inRightUInt.getWrappedValue();
@@ -457,8 +436,7 @@ Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  *  \param inRightUInt Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() * inRightUInt;
@@ -472,8 +450,7 @@ Beagle::UInt operator*(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() *= inRightUInt.getWrappedValue();
@@ -488,8 +465,7 @@ Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
  *  \param inRightUInt Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() *= inRightUInt;
@@ -504,8 +480,7 @@ Beagle::UInt& operator*=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() / inRightUInt.getWrappedValue();
@@ -519,8 +494,7 @@ Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, const Beagle::UInt& inRig
  *  \param inRightUInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUInt.getWrappedValue() / inRightUInt;
@@ -534,8 +508,7 @@ Beagle::UInt operator/(const Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
  *  \param inRightUInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
+inline Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() /= inRightUInt.getWrappedValue();
@@ -550,8 +523,7 @@ Beagle::UInt& operator/=(Beagle::UInt& inLeftUInt, const Beagle::UInt& inRightUI
  *  \param inRightUInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UInt operator/=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
+inline Beagle::UInt operator/=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUInt.getWrappedValue() /= inRightUInt;
@@ -561,6 +533,3 @@ Beagle::UInt operator/=(Beagle::UInt& inLeftUInt, unsigned int inRightUInt)
 
 
 #endif // Beagle_Core_UInt_hpp
-
-
-

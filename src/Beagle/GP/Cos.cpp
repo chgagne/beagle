@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Cos.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #include "Beagle/GP.hpp"
@@ -49,7 +47,7 @@ using namespace Beagle;
  *  \param inName Name of the cosinus primitive.
  */
 GP::Cos::Cos(std::string inName) :
-		Beagle::GP::Primitive(1, inName)
+	Beagle::GP::Primitive(1, inName)
 { }
 
 
@@ -64,7 +62,7 @@ GP::Cos::Cos(std::string inName) :
 const std::type_info* Beagle::GP::Cos::getArgType([[maybe_unused]] unsigned int inN, GP::Context&) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<1);
+	Beagle_AssertM(inN < 1);
 	return &typeid(Double);
 	Beagle_StackTraceEndM();
 }
@@ -97,4 +95,3 @@ void GP::Cos::execute(GP::Datum& outResult, GP::Context& ioContext)
 	lResult = cos(lResult);
 	Beagle_StackTraceEndM();
 }
-

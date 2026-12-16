@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_BitwiseNot_hpp
@@ -75,16 +73,16 @@ class BitwiseNot : public Primitive
 public:
 
 	//! GP::BitwiseNot allocator type.
-	typedef AllocatorT<BitwiseNot,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<BitwiseNot, Primitive::Alloc>
+		Alloc;
 	//! GP::BitwiseNot handle type.
-	typedef PointerT<BitwiseNot,Primitive::Handle>
-	Handle;
+	typedef PointerT<BitwiseNot, Primitive::Handle>
+		Handle;
 	//! GP::BitwiseNot bag type.
-	typedef ContainerT<BitwiseNot,Primitive::Bag>
-	Bag;
+	typedef ContainerT<BitwiseNot, Primitive::Bag>
+		Bag;
 
-	explicit BitwiseNot(std::string inName="BITWISE-NOT");
+	explicit BitwiseNot(std::string inName = "BITWISE-NOT");
 	virtual ~BitwiseNot()
 	{ }
 
@@ -94,7 +92,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

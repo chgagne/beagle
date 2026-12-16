@@ -28,8 +28,6 @@
  *  \file   Beagle/ES/AdaptOneFifthRuleOp.cpp
  *  \brief  Source code of class ES::AdaptOneFifthRuleOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.9 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #include "Beagle/ES.hpp"
@@ -46,8 +44,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 ES::AdaptOneFifthRuleOp::AdaptOneFifthRuleOp(std::string inSigmaName, std::string inName) :
-		BreederOp(inName),
-		mMutateGaussSigmaName(inSigmaName)
+	BreederOp(inName),
+	mMutateGaussSigmaName(inSigmaName)
 { }
 
 
@@ -78,52 +76,48 @@ void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
 		lOSS << "Number of mutation observations before adapting the value of the sigma ";
 		lOSS << "according to the 1/5th-rule.";
 		Register::Description lDescription(
-		    "Sigma adaptation period",
-		    "UInt",
-		    "10",
-		    lOSS.str()
-		);
+			"Sigma adaptation period",
+			"UInt",
+			"10",
+			lOSS.str());
 		mAdaptationPeriod = castHandleT<UInt>(
-		                        ioSystem.getRegister().insertEntry("es.adapt.period", new UInt(10), lDescription));
+			ioSystem.getRegister().insertEntry("es.adapt.period", new UInt(10), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Number of successful mutation since last adaptation of sigma mutation parameter ";
 		lOSS << "(internal parameter of the 1/5th-rule, do not modify).";
 		Register::Description lDescription(
-		    "Internal adaptation parameter",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Internal adaptation parameter",
+			"UInt",
+			"0",
+			lOSS.str());
 		mSuccessCount = castHandleT<UInt>(
-		                    ioSystem.getRegister().insertEntry("es.adapt.success", new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry("es.adapt.success", new UInt(0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Number of mutation observed since last adaptation of sigma mutation parameter ";
 		lOSS << "(internal parameter of the 1/5th-rule, do not modify).";
 		Register::Description lDescription(
-		    "Internal adaptation parameter",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Internal adaptation parameter",
+			"UInt",
+			"0",
+			lOSS.str());
 		mMutationsCount = castHandleT<UInt>(
-		                      ioSystem.getRegister().insertEntry("es.adapt.count", new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry("es.adapt.count", new UInt(0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Modulation factor when adapting sigma values. Lower value means stronger ";
 		lOSS << "modification of the sigma values at each adaptation. Value domain is ]0,1[.";
 		Register::Description lDescription(
-		    "Sigma adaptation factor",
-		    "Double",
-		    "0.85",
-		    lOSS.str()
-		);
+			"Sigma adaptation factor",
+			"Double",
+			"0.85",
+			lOSS.str());
 		mSigmaAdaptFactor = castHandleT<Double>(
-		                        ioSystem.getRegister().insertEntry("es.adapt.alpha", new Double(0.85), lDescription));
+			ioSystem.getRegister().insertEntry("es.adapt.alpha", new Double(0.85), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -134,13 +128,12 @@ void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the sigma used for the last values of the ";
 		lOSS << "float vector is equal to the last value of the sigma vector.";
 		Register::Description lDescription(
-		    "Gaussian mutation std deviation",
-		    "DoubleArray",
-		    "0.1",
-		    lOSS.str()
-		);
+			"Gaussian mutation std deviation",
+			"DoubleArray",
+			"0.1",
+			lOSS.str());
 		mMutateGaussSigma = castHandleT<DoubleArray>(
-		                        ioSystem.getRegister().insertEntry(mMutateGaussSigmaName, new DoubleArray(1,0.1), lDescription));
+			ioSystem.getRegister().insertEntry(mMutateGaussSigmaName, new DoubleArray(1, 0.1), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -153,15 +146,15 @@ void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
  *  \param ioContext Evolutionary context of the mutation operation.
  *  \return Mutated individual.
  */
-Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag& inBreedingPool,
-        BreederNode::Handle inChild,
-        Context& ioContext)
+Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreedingPool,
+                                                  BreederNode::Handle inChild,
+                                                  Context&            ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	Individual::Handle lIndiv =
-	    inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
+		inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
 
 	// Look whether the mutation is successful.
 	Fitness::Handle lFitParent = inBreedingPool[ioContext.getIndividualIndex()]->getFitness();
@@ -173,52 +166,45 @@ Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag& inBreedingPoo
 		if(lSuccessful) {
 			++mSuccessCount->getWrappedValue();
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "Successful mutation"
-			);
+				ioContext.getSystem().getLogger(),
+				"Successful mutation");
 		} else {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The mutation is not successful"
-			);
+				ioContext.getSystem().getLogger(),
+				"The mutation is not successful");
 		}
 		++mMutationsCount->getWrappedValue();
 
 		// Adapt the sigma if the necessary number of observed mutations is reached.
-		if(lSuccessful && (mMutationsCount->getWrappedValue()>=mAdaptationPeriod->getWrappedValue())) {
+		if(lSuccessful && (mMutationsCount->getWrappedValue() >= mAdaptationPeriod->getWrappedValue())) {
 			const double lSuccessRate = double(mSuccessCount->getWrappedValue()) /
-			                            double(mMutationsCount->getWrappedValue());
+				double(mMutationsCount->getWrappedValue());
 			if(lSuccessRate > 0.2) {
-				for(unsigned int i=0; i<mMutateGaussSigma->size(); ++i) {
+				for(unsigned int i = 0; i < mMutateGaussSigma->size(); ++i) {
 					(*mMutateGaussSigma)[i] /= mSigmaAdaptFactor->getWrappedValue();
 				}
 				Beagle_LogDetailedM(
-				    ioContext.getSystem().getLogger(),
-				    string("Increasing the sigma value by a factor ")+
-				    dbl2str(1./mSigmaAdaptFactor->getWrappedValue())
-				);
+					ioContext.getSystem().getLogger(),
+					string("Increasing the sigma value by a factor ") +
+						dbl2str(1. / mSigmaAdaptFactor->getWrappedValue()));
 				Beagle_LogVerboseM(
-				    ioContext.getSystem().getLogger(),
-				    string("Sigma value after the increase: ")+mMutateGaussSigma->serialize()
-				);
+					ioContext.getSystem().getLogger(),
+					string("Sigma value after the increase: ") + mMutateGaussSigma->serialize());
 			} else if(lSuccessRate < 0.2) {
-				for(unsigned int i=0; i<mMutateGaussSigma->size(); ++i) {
+				for(unsigned int i = 0; i < mMutateGaussSigma->size(); ++i) {
 					(*mMutateGaussSigma)[i] *= mSigmaAdaptFactor->getWrappedValue();
 				}
 				Beagle_LogDetailedM(
-				    ioContext.getSystem().getLogger(),
-				    string("Reducing the sigma value by a factor ")+
-				    dbl2str(mSigmaAdaptFactor->getWrappedValue())
-				);
+					ioContext.getSystem().getLogger(),
+					string("Reducing the sigma value by a factor ") +
+						dbl2str(mSigmaAdaptFactor->getWrappedValue()));
 				Beagle_LogVerboseM(
-				    ioContext.getSystem().getLogger(),
-				    string("Sigma value after the reduction: ")+mMutateGaussSigma->serialize()
-				);
+					ioContext.getSystem().getLogger(),
+					string("Sigma value after the reduction: ") + mMutateGaussSigma->serialize());
 			} else {
 				Beagle_LogDetailedM(
-				    ioContext.getSystem().getLogger(),
-				    "Sigma value unchanged"
-				);
+					ioContext.getSystem().getLogger(),
+					"Sigma value unchanged");
 			}
 		}
 	}
@@ -249,7 +235,7 @@ void ES::AdaptOneFifthRuleOp::operate(Deme& /*ioDeme*/, Context& /*ioContext*/)
 void ES::AdaptOneFifthRuleOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());

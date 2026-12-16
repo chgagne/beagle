@@ -31,8 +31,6 @@
  *  \brief  Source code of class InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.39 $
- *  $Date: 2007/08/31 13:34:01 $
  */
 
 #include "Beagle/EC.hpp"
@@ -64,13 +62,13 @@ InitializationOp::InitializationOp(std::string inReproProbaName, std::string inN
  *  \return Bred individual.
  */
 Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
-        BreederNode::Handle /*inChild*/,
-        Context& ioContext)
+                                           BreederNode::Handle /*inChild*/,
+                                           Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&            lFactory = ioContext.getSystem().getFactory();
 	Individual::Alloc::Handle lIndivAlloc =
-	    castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+		castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
 	Individual::Handle lNewIndiv = castHandleT<Individual>(lIndivAlloc->allocate());
 	initIndividual(*lNewIndiv, ioContext);
 	if(lNewIndiv->getFitness() != NULL) lNewIndiv->getFitness()->setInvalid();
@@ -110,13 +108,12 @@ void InitializationOp::registerParams(System& ioSystem)
 		lOSS << "This parameter is useful only in selection and initialization operators that ";
 		lOSS << "are composing a breeder tree.";
 		Register::Description lDescription(
-		    "Reproduction probability",
-		    "Double",
-		    "0.1",
-		    lOSS.str()
-		);
+			"Reproduction probability",
+			"Double",
+			"0.1",
+			lOSS.str());
 		mReproductionProba = castHandleT<Double>(
-		                         ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1f), lDescription));
+			ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1f), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -126,26 +123,24 @@ void InitializationOp::registerParams(System& ioSystem)
 		lOSS << "vivarium, while each value of the vector is the size of the corresponding ";
 		lOSS << "deme.";
 		Register::Description lDescription(
-		    "Vivarium and demes sizes",
-		    "UIntArray",
-		    "100",
-		    lOSS.str()
-		);
+			"Vivarium and demes sizes",
+			"UIntArray",
+			"100",
+			lOSS.str());
 		mPopSize = castHandleT<UIntArray>(
-		               ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+			ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Name of file to use for seeding the evolution ";
 		lOSS << "with crafted individual. An empty string means no seeding.";
 		Register::Description lDescription(
-		    "Seeds individual filename",
-		    "String",
-		    "",
-		    lOSS.str()
-		);
+			"Seeds individual filename",
+			"String",
+			"",
+			lOSS.str());
 		mSeedsFile = castHandleT<String>(
-		                 ioSystem.getRegister().insertEntry("ec.init.seedsfile", new String(""), lDescription));
+			ioSystem.getRegister().insertEntry("ec.init.seedsfile", new String(""), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -161,64 +156,58 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
 	Beagle_StackTraceBeginM();
 
 #ifndef BEAGLE_NDEBUG
-	if(ioContext.getVivariumHandle()!=NULL) {
+	if(ioContext.getVivariumHandle() != NULL) {
 		Beagle_AssertM(mPopSize->size() == ioContext.getVivarium().size());
 	}
 #endif // BEAGLE_NDEBUG
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Initializing the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Initializing the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	if(!ioDeme.empty()) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Warning!  Applying '")+getName()+"' will overwrite the "+
-		    uint2str(ioDeme.size())+" individual(s) currently in the deme with newly initialized "+
-		    "individuals.  If this is not what you desire consider using OversizeOp instead."
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Warning!  Applying '") + getName() + "' will overwrite the " +
+				uint2str(ioDeme.size()) + " individual(s) currently in the deme with newly initialized " +
+				"individuals.  If this is not what you desire consider using OversizeOp instead.");
 	}
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Resizing the deme from ")+
-	    uint2str(ioDeme.size())+" to "+
-	    uint2str((*mPopSize)[ioContext.getDemeIndex()])+" individuals"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Resizing the deme from ") +
+			uint2str(ioDeme.size()) + " to " +
+			uint2str((*mPopSize)[ioContext.getDemeIndex()]) + " individuals");
 
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&            lFactory = ioContext.getSystem().getFactory();
 	Individual::Alloc::Handle lIndividualAlloc =
-	    castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+		castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
 	ioDeme.clear();
 	const unsigned int lDemeSize = (*mPopSize)[ioContext.getDemeIndex()];
-	for(unsigned int i=0; i<lDemeSize; ++i) {
+	for(unsigned int i = 0; i < lDemeSize; ++i) {
 		ioDeme.push_back(lIndividualAlloc->allocate());
 	}
 
 	unsigned int lSeededIndividuals = 0;
 	if(mSeedsFile->getWrappedValue().empty() == false) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Reading seeds file '")+mSeedsFile->getWrappedValue()+
-		    std::string("' to initialize the ")+uint2ordinal(ioContext.getDemeIndex()+1)+
-		    std::string(" deme")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Reading seeds file '") + mSeedsFile->getWrappedValue() +
+				std::string("' to initialize the ") + uint2ordinal(ioContext.getDemeIndex() + 1) +
+				std::string(" deme"));
 		lSeededIndividuals = readSeeds(mSeedsFile->getWrappedValue(), ioDeme, ioContext);
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    uint2str(lSeededIndividuals)+std::string(" individuals read to seed the deme")
-		);
+			ioContext.getSystem().getLogger(),
+			uint2str(lSeededIndividuals) + std::string(" individuals read to seed the deme"));
 	}
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
 	Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
-	unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
-	for(unsigned int i=lSeededIndividuals; i<ioDeme.size(); ++i) {
+	unsigned int       lOldIndividualIndex = ioContext.getIndividualIndex();
+	for(unsigned int i = lSeededIndividuals; i < ioDeme.size(); ++i) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Initializing the ")+uint2ordinal(i+1)+" individual"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Initializing the ") + uint2ordinal(i + 1) + " individual");
 		ioContext.setIndividualHandle(ioDeme[i]);
 		ioContext.setIndividualIndex(i);
 		initIndividual(*ioDeme[i], ioContext);
@@ -264,8 +253,8 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
  *
  */
 unsigned int InitializationOp::readSeeds(std::string inFileName,
-        Deme& ioDeme,
-        Context& ioContext)
+                                         Deme&       ioDeme,
+                                         Context&    ioContext)
 {
 	Beagle_StackTraceBeginM();
 #ifdef BEAGLE_HAVE_LIBZ
@@ -282,24 +271,23 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
 		throw Beagle_IOExceptionMessageM(lOSS.str());
 	}
 
-	unsigned int lReadIndividuals=0;
-	unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
+	unsigned int       lReadIndividuals = 0;
+	unsigned int       lOldIndivIndex = ioContext.getIndividualIndex();
 	Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
-	for(Beagle::XML::ConstIterator lNode=lParser.getFirstRoot(); lNode; ++lNode) {
-		if((lNode->getType()==Beagle::XML::eData) && (lNode->getValue()=="Beagle")) {
-			for(Beagle::XML::ConstIterator lChild=lNode->getFirstChild(); lChild; ++lChild) {
-				if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Seeds")) {
-					for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-						if((lChild2->getType()==Beagle::XML::eData) && (lChild2->getValue()=="Individual")) {
+	for(Beagle::XML::ConstIterator lNode = lParser.getFirstRoot(); lNode; ++lNode) {
+		if((lNode->getType() == Beagle::XML::eData) && (lNode->getValue() == "Beagle")) {
+			for(Beagle::XML::ConstIterator lChild = lNode->getFirstChild(); lChild; ++lChild) {
+				if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Seeds")) {
+					for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
+						if((lChild2->getType() == Beagle::XML::eData) && (lChild2->getValue() == "Individual")) {
 							if(lReadIndividuals >= ioDeme.size()) break;
 							Beagle_NonNullPointerAssertM(ioDeme[lReadIndividuals]);
 							ioContext.setIndividualIndex(lReadIndividuals);
 							ioContext.setIndividualHandle(ioDeme[lReadIndividuals]);
 							Beagle_LogVerboseM(
-							    ioContext.getSystem().getLogger(),
-							    std::string("Reading the ")+uint2ordinal(lReadIndividuals+1)+
-							    std::string(" individual from seeds file")
-							);
+								ioContext.getSystem().getLogger(),
+								std::string("Reading the ") + uint2ordinal(lReadIndividuals + 1) +
+									std::string(" individual from seeds file"));
 							ioDeme[lReadIndividuals]->readWithContext(lChild2, ioContext);
 							Beagle_LogDebugM(ioContext.getSystem().getLogger(), *ioDeme[lReadIndividuals]);
 							++lReadIndividuals;
@@ -324,7 +312,7 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
 void InitializationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());

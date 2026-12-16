@@ -33,8 +33,6 @@
  *	\author Francois-Michel De Rainville
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: $
- *  $Date: $
  */
 
 #include "Beagle/Core.hpp"
@@ -42,19 +40,20 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
 // The error raised when a milestone's randomizers do not match the thread count.
 std::string threadCountMismatch(unsigned int inRestored, unsigned int inThreads)
 {
 	using Beagle::uint2str;
-	return std::string("The milestone has ")+uint2str(inRestored)+
-	       std::string(" randomizers, and this run has ")+uint2str(inThreads)+
-	       std::string(" threads; set OMP_NUM_THREADS=")+uint2str(inRestored)+
+	return std::string("The milestone has ") + uint2str(inRestored) +
+		std::string(" randomizers, and this run has ") + uint2str(inThreads) +
+		std::string(" threads; set OMP_NUM_THREADS=") + uint2str(inRestored) +
 #if defined(BEAGLE_USE_OMP_R)
-	       std::string(" or ec.omp.threads=")+uint2str(inRestored)+
+		std::string(" or ec.omp.threads=") + uint2str(inRestored) +
 #endif // BEAGLE_USE_OMP_R
-	       std::string(" to restart from it.");
+		std::string(" to restart from it.");
 }
 
 }
@@ -63,8 +62,10 @@ std::string threadCountMismatch(unsigned int inRestored, unsigned int inThreads)
  *  \brief Construct a component formed of multiple randomizers.
  *  \param inRandomizers Bag containing the randomizers to use by the RandomizerMulti.
  */
-Beagle::RandomizerMulti::RandomizerMulti(Randomizer::Bag::Handle inRandomizers)
-	: Beagle::Component("RandomizerMulti"), mRandomizers(inRandomizers), mRestoredCount(0)
+Beagle::RandomizerMulti::RandomizerMulti(Randomizer::Bag::Handle inRandomizers) :
+	Beagle::Component("RandomizerMulti"),
+	mRandomizers(inRandomizers),
+	mRestoredCount(0)
 {
 	if(mRandomizers == 0) {
 		mRandomizers = new Randomizer::Bag(1);
@@ -90,14 +91,13 @@ void Beagle::RandomizerMulti::registerParams(System& ioSystem)
 #endif // BEAGLE_HAVE_DEV_URANDOM
 	lStream << " The drawn seed replaces the zero in the register.";
 	Register::Description lDescription(
-	    "Randomizer seed",
-	    "ULongArray",
-	    "0",
-	    lStream.str()
-	);
+		"Randomizer seed",
+		"ULongArray",
+		"0",
+		lStream.str());
 
 	mRegisteredSeed = castHandleT<ULongArray>(
-	                      ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1,0), lDescription));
+		ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1, 0), lDescription));
 	// The randomizers of the threads do not register ec.rand.seed: init() seeds them.
 	for(unsigned int i = 0; i < mRandomizers->size(); ++i) (*mRandomizers)[i]->setRegisteredFlag(true);
 	Beagle_StackTraceEndM();
@@ -120,7 +120,7 @@ void Beagle::RandomizerMulti::registerParams(System& ioSystem)
 void Beagle::RandomizerMulti::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
+	OpenMP::Handle     lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
 	const unsigned int lNumThreads = lOpenMP->getMaxNumThreads();
 	// A command-line ec.omp.threads given after -OBrestart changes the thread count
 	// once the milestone is read: the restored randomizers no longer fit the run.
@@ -128,8 +128,8 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
 		throw Beagle_RunTimeExceptionM(threadCountMismatch(mRestoredCount, lNumThreads));
 	const unsigned int lNumSeeds = mRegisteredSeed->size();
 	if((lNumSeeds != 1) && (lNumSeeds != lNumThreads)) {
-		throw Beagle_RunTimeExceptionM(std::string("ec.rand.seed has ")+uint2str(lNumSeeds)+
-		                               std::string(" values, and this run has ")+uint2str(lNumThreads)+
+		throw Beagle_RunTimeExceptionM(std::string("ec.rand.seed has ") + uint2str(lNumSeeds) +
+		                               std::string(" values, and this run has ") + uint2str(lNumThreads) +
 		                               std::string(" threads: give one seed (the seed of each thread is derived from it) or one seed per thread"));
 	}
 
@@ -158,9 +158,8 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
 		lSeedsUsed += uint2str(lSeeds[i]);
 	}
 	Beagle_LogBasicM(
-	    ioSystem.getLogger(),
-	    std::string("Randomizer seeds used: ")+lSeedsUsed
-	);
+		ioSystem.getLogger(),
+		std::string("Randomizer seeds used: ") + lSeedsUsed);
 	Beagle_StackTraceEndM();
 }
 
@@ -172,11 +171,12 @@ void Beagle::RandomizerMulti::init(System& ioSystem)
 void Beagle::RandomizerMulti::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="RandomizerMulti"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "RandomizerMulti"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <RandomizerMulti> expected!");
 
 	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioSystem.getComponent("OpenMP"));
-	if(inIter->getChildCount() == 0) return;
+	if(inIter->getChildCount() == 0)
+		return;
 	else if(inIter->getChildCount() != lOpenMP->getMaxNumThreads())
 		throw Beagle_RunTimeExceptionM(threadCountMismatch(inIter->getChildCount(), lOpenMP->getMaxNumThreads()));
 

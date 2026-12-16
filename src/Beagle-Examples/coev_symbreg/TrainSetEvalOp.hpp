@@ -29,8 +29,6 @@
  *  \brief  Declaration of the class TrainSetEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.8.2.1 $
- *  $Date: 2007/05/09 01:51:22 $
  */
 
 #ifndef TrainSetEvalOp_hpp
@@ -41,29 +39,29 @@
 #include <vector>
 
 
-class TrainSetEvalOp : public CoSymEvalOp {
+class TrainSetEvalOp : public CoSymEvalOp
+{
 
 public:
 
-  //! TrainSetEvalOp allocator type.
-  typedef Beagle::AllocatorT<TrainSetEvalOp,CoSymEvalOp::Alloc>
-          Alloc;
-  //!< TrainSetEvalOp handle type.
-  typedef Beagle::PointerT<TrainSetEvalOp,CoSymEvalOp::Handle>
-          Handle;
-  //!< TrainSetEvalOp bag type.
-  typedef Beagle::ContainerT<TrainSetEvalOp,CoSymEvalOp::Bag>
-          Bag;
+	//! TrainSetEvalOp allocator type.
+	typedef Beagle::AllocatorT<TrainSetEvalOp, CoSymEvalOp::Alloc>
+		Alloc;
+	//!< TrainSetEvalOp handle type.
+	typedef Beagle::PointerT<TrainSetEvalOp, CoSymEvalOp::Handle>
+		Handle;
+	//!< TrainSetEvalOp bag type.
+	typedef Beagle::ContainerT<TrainSetEvalOp, CoSymEvalOp::Bag>
+		Bag;
 
-  explicit TrainSetEvalOp();
+	explicit TrainSetEvalOp();
 
-  virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
-                        Beagle::Context::Handle ioContext);
+	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
+	                      Beagle::Context::Handle  ioContext);
 
 protected:
 
-  Beagle::Individual::Handle mLastGenBestIndividual;   //!< Copy of last gen. best individual.
-
+	Beagle::Individual::Handle mLastGenBestIndividual;   //!< Copy of last gen. best individual.
 };
 
 #endif // TrainSetEvalOp_hpp

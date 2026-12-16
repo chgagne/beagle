@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/Factory.hpp
  *  \brief  Definition of the class Factory.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/09/21 17:45:46 $
  */
 
 #ifndef Beagle_Core_Factory_hpp
@@ -90,14 +88,14 @@ class Factory : public Component
 public:
 
 	//! Factory allocator type.
-	typedef AllocatorT< Factory, Component::Alloc >
-	Alloc;
+	typedef AllocatorT<Factory, Component::Alloc>
+		Alloc;
 	//! Factory handle type.
-	typedef PointerT< Factory, Component::Handle >
-	Handle;
+	typedef PointerT<Factory, Component::Handle>
+		Handle;
 	//! Factory bag type.
-	typedef ContainerT< Factory, Component::Bag >
-	Bag;
+	typedef ContainerT<Factory, Component::Bag>
+		Bag;
 
 	Factory();
 	Factory(const Factory& inOriginal);
@@ -115,13 +113,14 @@ public:
 	std::string       removeConcept(const std::string& inConcept);
 	std::string       resolveTypeName(const std::string& inTypeName) const;
 	void              setConcept(const std::string& inConcept, const std::string& inTypeName);
-	virtual void      write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void      write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Get the system whose logger receives the factory's messages.
 	 *  \return System set with setSystem, NULL if none.
 	 */
-	inline System* getSystem() const {
+	inline System* getSystem() const
+	{
 		return mSystem;
 	}
 
@@ -131,7 +130,8 @@ public:
 	 *
 	 *  Called by the System constructors; the factory does not own the system.
 	 */
-	inline void setSystem(System* inSystem) {
+	inline void setSystem(System* inSystem)
+	{
 		mSystem = inSystem;
 	}
 
@@ -144,7 +144,8 @@ public:
 	 *  A legacy (pre-2015) name resolves to the allocator of its current name,
 	 *  see aliasLegacyAllocator.
 	 */
-	inline Allocator::Handle getAllocator(const std::string& inTypeName) const {
+	inline Allocator::Handle getAllocator(const std::string& inTypeName) const
+	{
 		Beagle_StackTraceBeginM();
 		Factory::AllocatorMap::const_iterator lIterAllocMap = mAllocatorMap.find(inTypeName);
 		if(lIterAllocMap == mAllocatorMap.end()) return getLegacyAllocator(inTypeName);
@@ -158,12 +159,13 @@ public:
 	 *  \return Allocator of associated type, NULL pointer if the concept is unknown.
 	 *  \throw Beagle::RunTimeException If the associated type is not found in the allocator map.
 	 */
-	inline Allocator::Handle getConceptAllocator(const std::string& inConcept) const {
+	inline Allocator::Handle getConceptAllocator(const std::string& inConcept) const
+	{
 		Beagle_StackTraceBeginM();
 		Factory::ConceptMap::const_iterator lIterConceptMap = mConceptMap.find(inConcept);
 		if(lIterConceptMap == mConceptMap.end()) return NULL;
 		Factory::AllocatorMap::const_iterator lIterAllocMap =
-		    mAllocatorMap.find(lIterConceptMap->second);
+			mAllocatorMap.find(lIterConceptMap->second);
 		if(lIterAllocMap == mAllocatorMap.end()) {
 			std::ostringstream lOSS;
 			lOSS << "Type named '" << lIterConceptMap->second << "', associated to concept '";
@@ -180,7 +182,8 @@ public:
 	 *  \param inConcept Concept to obtain the type name from.
 	 *  \return Associated type name, empty string if the concept is unknown.
 	 */
-	inline std::string getConceptTypeName(const std::string& inConcept) const {
+	inline std::string getConceptTypeName(const std::string& inConcept) const
+	{
 		Beagle_StackTraceBeginM();
 		Factory::ConceptMap::const_iterator lIterConceptMap = mConceptMap.find(inConcept);
 		if(lIterConceptMap == mConceptMap.end()) return std::string();
@@ -194,21 +197,20 @@ protected:
 	Allocator::Handle getLegacyAllocator(const std::string& inLegacyName) const;
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
-	typedef std::tr1::unordered_map<std::string,Allocator::Handle,HashString> AllocatorMap;
-	typedef std::tr1::unordered_map<std::string,std::string,HashString> ConceptMap;
+	typedef std::tr1::unordered_map<std::string, Allocator::Handle, HashString> AllocatorMap;
+	typedef std::tr1::unordered_map<std::string, std::string, HashString>       ConceptMap;
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
-	typedef std::unordered_map<std::string,Allocator::Handle,HashString> AllocatorMap;
-	typedef std::unordered_map<std::string,std::string,HashString> ConceptMap;
+	typedef std::unordered_map<std::string, Allocator::Handle, HashString> AllocatorMap;
+	typedef std::unordered_map<std::string, std::string, HashString>       ConceptMap;
 #else // No hash_map found
-	typedef std::map<std::string,Allocator::Handle> AllocatorMap;
-	typedef std::map<std::string,std::string> ConceptMap;
+	typedef std::map<std::string, Allocator::Handle> AllocatorMap;
+	typedef std::map<std::string, std::string>       ConceptMap;
 #endif
-	AllocatorMap mAllocatorMap;  //!< Map of stored allocators.
-	ConceptMap   mConceptMap;    //!< Type-concept associations.
-	std::map<std::string,std::string> mLegacyNames;  //!< Legacy name to current name.
-	std::map<std::string,std::string> mRemovedNames; //!< Removed name to reason of removal.
-	System*      mSystem;        //!< System whose logger is used. Non-owning (a handle would make a System/Factory ownership cycle), may be NULL; NULL in copies, and assignment keeps the target's.
-
+	AllocatorMap                       mAllocatorMap;  //!< Map of stored allocators.
+	ConceptMap                         mConceptMap;    //!< Type-concept associations.
+	std::map<std::string, std::string> mLegacyNames;  //!< Legacy name to current name.
+	std::map<std::string, std::string> mRemovedNames; //!< Removed name to reason of removal.
+	System*                            mSystem;        //!< System whose logger is used. Non-owning (a handle would make a System/Factory ownership cycle), may be NULL; NULL in copies, and assignment keeps the target's.
 };
 
 }

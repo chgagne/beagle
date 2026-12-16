@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::MutationShuffleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_MutationShuffleOp_hpp
@@ -55,31 +53,30 @@ class MutationShuffleOp : public EC::MutationOp
 public:
 
 	//! IntVec::MutationShuffleOp allocator type.
-	typedef AllocatorT<MutationShuffleOp,EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationShuffleOp, EC::MutationOp::Alloc>
+		Alloc;
 	//! IntVec::MutationShuffleOp handle type.
-	typedef PointerT<MutationShuffleOp,EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationShuffleOp, EC::MutationOp::Handle>
+		Handle;
 	//! IntVec::MutationShuffleOp bag type.
-	typedef ContainerT<MutationShuffleOp,EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationShuffleOp, EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationShuffleOp(std::string inMutationPbName="intvec.mutshuf.indpb",
-	                                 std::string inIntMutatePbName="intvec.mutshuf.intpb",
-	                                 std::string inName="IntVec-MutationShuffleOp");
+	explicit MutationShuffleOp(std::string inMutationPbName = "intvec.mutshuf.indpb",
+	                           std::string inIntMutatePbName = "intvec.mutshuf.intpb",
+	                           std::string inName = "IntVec-MutationShuffleOp");
 	virtual ~MutationShuffleOp()
 	{ }
 
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Double::Handle mIntMutateProba;   //!< Single integer mutation probability.
 	std::string    mIntMutatePbName;  //!< Single integer mutation probability parameter name.
-
 };
 
 }

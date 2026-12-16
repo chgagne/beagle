@@ -32,8 +32,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.24 $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/EC.hpp"
@@ -66,15 +64,14 @@ void MigrationOp::registerParams(System& ioSystem)
 	{
 		std::ostringstream lOSS;
 		lOSS << "Interval between each migration, in number of generations. ";
-		lOSS <<"An interval of 0 disables migration.";
+		lOSS << "An interval of 0 disables migration.";
 		Register::Description lDescription(
-		    "Interval between migrations",
-		    "UInt",
-		    "1",
-		    lOSS.str()
-		);
+			"Interval between migrations",
+			"UInt",
+			"1",
+			lOSS.str());
 		mMigrationInterval = castHandleT<UInt>(
-		                         ioSystem.getRegister().insertEntry("ec.mig.interval", new UInt(1), lDescription));
+			ioSystem.getRegister().insertEntry("ec.mig.interval", new UInt(1), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -84,13 +81,12 @@ void MigrationOp::registerParams(System& ioSystem)
 		lOSS << "vivarium, while each value of the vector is the size of the corresponding ";
 		lOSS << "deme.";
 		Register::Description lDescription(
-		    "Vivarium and demes sizes",
-		    "UIntArray",
-		    "100",
-		    lOSS.str()
-		);
+			"Vivarium and demes sizes",
+			"UIntArray",
+			"100",
+			lOSS.str());
 		mPopSize = castHandleT<UIntArray>(
-		               ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+			ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -111,9 +107,8 @@ void MigrationOp::operate(Deme& ioDeme, Context& ioContext)
 	if((ioContext.getGeneration() % lMigrationInterval) != 0) return;
 	if(mPopSize->size() < 2) return;
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Migrating individuals from the ")+uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Migrating individuals from the ") + uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	migrate(ioDeme, ioContext);
 
 	Beagle_StackTraceEndM();
@@ -130,11 +125,10 @@ void MigrationOp::init(System& ioSystem)
 
 	if(mPopSize->size() < 2) {
 		Beagle_LogBasicM(
-		    ioSystem.getLogger(),
-		    std::string("WARNING: Migration can't occur because there are fewer than two demes. Consider")+
-		    std::string(" either, removing the migration operator by editing your configuration file, or")+
-		    std::string(" adding demes to the vivarium through the register variable 'ec.pop.size'.")
-		);
+			ioSystem.getLogger(),
+			std::string("WARNING: Migration can't occur because there are fewer than two demes. Consider") +
+				std::string(" either, removing the migration operator by editing your configuration file, or") +
+				std::string(" adding demes to the vivarium through the register variable 'ec.pop.size'."));
 	}
 
 	Beagle_StackTraceEndM();

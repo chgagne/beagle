@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MutationStandardOp_hpp
@@ -67,19 +65,19 @@ class MutationStandardOp : public Beagle::EC::MutationOp
 public:
 
 	//! GP::MutationStandardOp allocator type.
-	typedef AllocatorT<MutationStandardOp,Beagle::EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationStandardOp, Beagle::EC::MutationOp::Alloc>
+		Alloc;
 	//! GP::MutationStandardOp handle type.
-	typedef PointerT<MutationStandardOp,Beagle::EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationStandardOp, Beagle::EC::MutationOp::Handle>
+		Handle;
 	//! GP::MutationStandardOp bag type.
-	typedef ContainerT<MutationStandardOp,Beagle::EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationStandardOp, Beagle::EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationStandardOp(GP::InitializationOp::Handle inInitOp=new Beagle::GP::InitGrowOp,
-	                            std::string inMutationPbName="gp.mutstd.indpb",
-	                            std::string inMaxRegenDepthName="gp.mutstd.maxdepth",
-	                            std::string inName="GP-MutationStandardOp");
+	explicit MutationStandardOp(GP::InitializationOp::Handle inInitOp = new Beagle::GP::InitGrowOp,
+	                            std::string                  inMutationPbName = "gp.mutstd.indpb",
+	                            std::string                  inMaxRegenDepthName = "gp.mutstd.maxdepth",
+	                            std::string                  inName = "GP-MutationStandardOp");
 	virtual ~MutationStandardOp()
 	{ }
 
@@ -87,7 +85,7 @@ public:
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
 	virtual void init(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
@@ -95,7 +93,6 @@ protected:
 	UInt::Handle                 mMaxRegenerationDepth;  //!< Maximum depth of regeneration.
 	UInt::Handle                 mMaxTreeDepth;          //!< Maximum allowed depth of trees.
 	std::string                  mMaxRegenDepthName;     //!< Maximum depth of regeneration parameter name.
-
 };
 
 }

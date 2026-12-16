@@ -28,8 +28,6 @@
  *  \file   beagle/GP/PackageConstrained.hpp
  *  \brief  Definition of the class GP::PackageConstrained.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/10 20:32:21 $
  */
 
 #ifndef Beagle_STGP_PackageConstrained_hpp
@@ -63,23 +61,22 @@ class PackageConstrained : public Beagle::PackageAbstract
 public:
 
 	//! GP::PackageConstrained allocator type.
-	typedef AllocatorT< PackageConstrained, Beagle::PackageAbstract::Alloc > Alloc;
+	typedef AllocatorT<PackageConstrained, Beagle::PackageAbstract::Alloc> Alloc;
 	//! GP::PackageConstrained handle type.
-	typedef PointerT< PackageConstrained, Beagle::PackageAbstract::Handle > Handle;
+	typedef PointerT<PackageConstrained, Beagle::PackageAbstract::Handle> Handle;
 	//! GP::PackageConstrained bag type.
-	typedef ContainerT< PackageConstrained, Beagle::PackageAbstract::Bag > Bag;
+	typedef ContainerT<PackageConstrained, Beagle::PackageAbstract::Bag> Bag;
 
 	PackageConstrained(void);
 	explicit PackageConstrained(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet);
 	explicit PackageConstrained(GP::PrimitiveSet::Handle inPrimitiveSet);
 
-	virtual void                  configure(Beagle::System& ioSystem);
-	virtual Beagle::PackageAbstract::Bag  listDependencies(void);
+	virtual void                         configure(Beagle::System& ioSystem);
+	virtual Beagle::PackageAbstract::Bag listDependencies(void);
 
 protected:
 
 	GP::PrimitiveSuperSet::Handle mPrimitiveSuperSet; //!< Super set of primitives used.
-
 };
 
 }

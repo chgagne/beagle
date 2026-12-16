@@ -31,8 +31,6 @@
  *  \brief  Definition of the template class CrossoverUniformOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #ifndef Beagle_EC_CrossoverUniformOpT_hpp
@@ -66,18 +64,18 @@ class CrossoverUniformOpT : public Beagle::EC::CrossoverOp
 public:
 
 	//! CrossoverUniformOpT allocator type.
-	typedef Beagle::AllocatorT<CrossoverUniformOpT<T>,Beagle::EC::CrossoverOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<CrossoverUniformOpT<T>, Beagle::EC::CrossoverOp::Alloc>
+		Alloc;
 	//! CrossoverUniformOpT handle type.
-	typedef Beagle::PointerT<CrossoverUniformOpT<T>,Beagle::EC::CrossoverOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<CrossoverUniformOpT<T>, Beagle::EC::CrossoverOp::Handle>
+		Handle;
 	//! CrossoverUniformOpT bag type.
-	typedef Beagle::ContainerT<CrossoverUniformOpT<T>,Beagle::EC::CrossoverOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<CrossoverUniformOpT<T>, Beagle::EC::CrossoverOp::Bag>
+		Bag;
 
-	explicit CrossoverUniformOpT(std::string inMatingPbName="ec.cxunif.prob",
-	                             std::string inDistribPbName="ec.cxunif.distribprob",
-	                             std::string inName="CrossoverUniformOpT");
+	explicit CrossoverUniformOpT(std::string inMatingPbName = "ec.cxunif.prob",
+	                             std::string inDistribPbName = "ec.cxunif.distribprob",
+	                             std::string inName = "CrossoverUniformOpT");
 	virtual ~CrossoverUniformOpT()
 	{ }
 
@@ -85,13 +83,12 @@ public:
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	Beagle::Double::Handle  mDistribProba;      //!< Distribution probability of the uniform crossover.
-	std::string             mDistribProbaName;  //!< Name used in the register for the distribution probability.
-
+	Beagle::Double::Handle mDistribProba;      //!< Distribution probability of the uniform crossover.
+	std::string            mDistribProbaName;  //!< Name used in the register for the distribution probability.
 };
 
 }
@@ -107,8 +104,8 @@ protected:
  */
 template <class T>
 Beagle::EC::CrossoverUniformOpT<T>::CrossoverUniformOpT(std::string inMatingPbName,
-        std::string inDistribPbName,
-        std::string inName) :
+                                                        std::string inDistribPbName,
+                                                        std::string inName) :
 	Beagle::EC::CrossoverOp(inMatingPbName, inName),
 	mDistribProbaName(inDistribPbName)
 { }
@@ -124,13 +121,12 @@ void Beagle::EC::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Individual uniform crossover pb.",
-		    "Double",
-		    "0.3",
-		    "GA uniform crossover probability of a single individual."
-		);
+			"Individual uniform crossover pb.",
+			"Double",
+			"0.3",
+			"GA uniform crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(
-		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
 	{
@@ -141,13 +137,12 @@ void Beagle::EC::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem
 		lOSS << "of elements of one individual, and 75% of the elements of the other mated ";
 		lOSS << "individuals.";
 		Register::Description lDescription(
-		    "Uniform crossover distribution prob.",
-		    "Double",
-		    "0.5",
-		    lOSS.str()
-		);
+			"Uniform crossover distribution prob.",
+			"Double",
+			"0.5",
+			lOSS.str());
 		mDistribProba = castHandleT<Double>(
-		                    ioSystem.getRegister().insertEntry(mDistribProbaName, new Double(0.5), lDescription));
+			ioSystem.getRegister().insertEntry(mDistribProbaName, new Double(0.5), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -163,9 +158,9 @@ void Beagle::EC::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem
  */
 template <class T>
 bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
-        Beagle::Context&    ioContext1,
-        Beagle::Individual& ioIndiv2,
-        Beagle::Context&    /*ioContext2*/)
+                                              Beagle::Context&    ioContext1,
+                                              Beagle::Individual& ioIndiv2,
+                                              Beagle::Context& /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
@@ -174,11 +169,11 @@ bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv1);
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv2);
 
-	for(unsigned int i=0; i<lNbGenotypes; ++i) {
+	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
 		typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[i]);
 		typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[i]);
-		unsigned int lSize = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
-		for(unsigned int j=0; j<lSize; ++j) {
+		unsigned int       lSize = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
+		for(unsigned int j = 0; j < lSize; ++j) {
 			double lRolledPb = ioContext1.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mDistribProba->getWrappedValue()) {
 				typename T::value_type lTemp = (*lGenotype1)[j];
@@ -205,7 +200,7 @@ template <class T>
 void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());

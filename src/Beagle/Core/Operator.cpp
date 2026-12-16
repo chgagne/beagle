@@ -31,8 +31,6 @@
  *  \brief  Source code of class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/Core.hpp"
@@ -46,8 +44,11 @@ using namespace Beagle;
  *  \brief Construct a new operator.
  *  \param inName Name of the operator.
  */
-Operator::Operator(std::string inName) : NamedObject(inName), mRegistered(false), mInitialized(false)
-{}
+Operator::Operator(std::string inName) :
+	NamedObject(inName),
+	mRegistered(false),
+	mInitialized(false)
+{ }
 
 
 /*!
@@ -58,7 +59,7 @@ Operator::Operator(std::string inName) : NamedObject(inName), mRegistered(false)
  *  initialization.
  */
 void Operator::init(System& /*ioSystem*/)
-{}
+{ }
 
 
 /*!
@@ -84,7 +85,7 @@ void Operator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSys
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -101,7 +102,7 @@ void Operator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSys
  *  for the operator to register all of its parameters.
  */
 void Operator::registerParams(System& /*ioSystem*/)
-{}
+{ }
 
 
 /*!
@@ -118,4 +119,3 @@ void Operator::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 	Beagle_StackTraceEndM();
 }
-

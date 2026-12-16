@@ -31,8 +31,6 @@
  *  \brief  Definition of class Matrix.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 
@@ -71,18 +69,18 @@ class Matrix : public Object
 public:
 
 	//! Matrix allocator type.
-	typedef AllocatorT< Matrix, Object::Alloc >
-	Alloc;
+	typedef AllocatorT<Matrix, Object::Alloc>
+		Alloc;
 	//! Matrix handle type.
-	typedef PointerT< Matrix, Object::Handle >
-	Handle;
+	typedef PointerT<Matrix, Object::Handle>
+		Handle;
 	//! Matrix bag type.
-	typedef ContainerT< Matrix, Object::Bag >
-	Bag;
+	typedef ContainerT<Matrix, Object::Bag>
+		Bag;
 
-	explicit Matrix(unsigned int inRows=0,
-	                unsigned int inCols=0,
-	                double inValue=0.0);
+	explicit Matrix(unsigned int inRows = 0,
+	                unsigned int inCols = 0,
+	                double       inValue = 0.0);
 
 	/*!
 	 *  \brief Construct a matrix from an Eigen matrix or expression.
@@ -122,23 +120,22 @@ public:
 	}
 
 	virtual const std::string& getName() const;
-	void setName(const std::string& inName);
+	void                       setName(const std::string& inName);
 
 	virtual bool        isEqual(const Object& inRightObj) const;
 	virtual void        read(Beagle::XML::ConstIterator inIter);
-	virtual std::string serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
-	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual std::string serialize(bool inIndent = false, unsigned int inIndentWidth = 0) const;
+	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	void writeElement(Beagle::XML::Streamer& ioStreamer, const std::string& inTag="Matrix") const;
+	void writeElement(Beagle::XML::Streamer& ioStreamer, const std::string& inTag = "Matrix") const;
 
 protected:
 
 	Eigen::MatrixXd mMatrix;  //!< Matrix values.
 	std::string     mName;    //!< Matrix name (empty if none).
 
-	void parse(const std::string& inString);
+	void        parse(const std::string& inString);
 	std::string writeValues() const;
-
 };
 
 }

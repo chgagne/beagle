@@ -30,8 +30,6 @@
 *  \file   Beagle/Core/HistoryEntry.hpp
 *  \brief  Definition of the class HistoryEntry.
 *  \author Alexandre Devert
-*  $Revision: 1.18 $
-*  $Date: 2007/08/17 20:58:00 $
 */
 
 #ifndef Beagle_Core_HistoryEntry_hpp
@@ -68,43 +66,42 @@ class HistoryEntry : public Object
 public:
 
 	//! HistoryEntry allocator type.
-	typedef AllocatorT<HistoryEntry,Object::Alloc> Alloc;
+	typedef AllocatorT<HistoryEntry, Object::Alloc> Alloc;
 	//! HistoryEntry handle type.
-	typedef PointerT<HistoryEntry,Object::Handle> Handle;
+	typedef PointerT<HistoryEntry, Object::Handle> Handle;
 	//! HistoryEntry bag type.
-	typedef ContainerT<HistoryEntry,Object::Bag> Bag;
+	typedef ContainerT<HistoryEntry, Object::Bag> Bag;
 
 	explicit HistoryEntry();
 
 	HistoryEntry(const std::vector<HistoryID>& inParents,
-	             const std::string& inOpName,
-	             const std::string& inAction);
+	             const std::string&            inOpName,
+	             const std::string&            inAction);
 	virtual ~HistoryEntry()
 	{ }
 
-	void                             addAction(const std::string& inAction);
-	void                             addOpName(const std::string& inOpName);
-	const std::vector<HistoryID>&    getParents() const;
-	const std::vector<std::string>&  getActions() const;
-	const std::vector<std::string>&  getOpNames() const;
-	unsigned int                     getGeneration() const;
-	unsigned int                     getIndividualVar() const;
-	Individual::Handle               getIndividual();
-	virtual void                     read(Beagle::XML::ConstIterator inIter);
-	void                             setGeneration(unsigned int inGeneration);
-	void                             setIndividualVar(unsigned int inIndividualVar);
-	void                             setIndividual(Individual::Handle inIndividual);
-	virtual void                     write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void                            addAction(const std::string& inAction);
+	void                            addOpName(const std::string& inOpName);
+	const std::vector<HistoryID>&   getParents() const;
+	const std::vector<std::string>& getActions() const;
+	const std::vector<std::string>& getOpNames() const;
+	unsigned int                    getGeneration() const;
+	unsigned int                    getIndividualVar() const;
+	Individual::Handle              getIndividual();
+	virtual void                    read(Beagle::XML::ConstIterator inIter);
+	void                            setGeneration(unsigned int inGeneration);
+	void                            setIndividualVar(unsigned int inIndividualVar);
+	void                            setIndividual(Individual::Handle inIndividual);
+	virtual void                    write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	std::vector<HistoryID>    mParents;        //!< Parents of the individual.
-	std::vector<std::string>  mActions;        //!< Actions associated with the history entry.
-	std::vector<std::string>  mOpNames;        //!< Operator names associated with the history entry.
-	unsigned int              mGeneration;     //!< Generation at which the action occurred.
-	unsigned int              mIndividualVar;  //!< History variation of the individual.
-	Individual::Handle        mIndividual;     //!< Handle to the individual.
-
+	std::vector<HistoryID>   mParents;        //!< Parents of the individual.
+	std::vector<std::string> mActions;        //!< Actions associated with the history entry.
+	std::vector<std::string> mOpNames;        //!< Operator names associated with the history entry.
+	unsigned int             mGeneration;     //!< Generation at which the action occurred.
+	unsigned int             mIndividualVar;  //!< History variation of the individual.
+	Individual::Handle       mIndividual;     //!< Handle to the individual.
 };
 
 }

@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #include "Beagle/GP.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \param inName Name of the addition primitive.
  */
 GP::BitwiseNot::BitwiseNot(std::string inName) :
-		Beagle::GP::Primitive(1, inName)
+	Beagle::GP::Primitive(1, inName)
 { }
 
 
@@ -64,7 +62,7 @@ GP::BitwiseNot::BitwiseNot(std::string inName) :
 const std::type_info* GP::BitwiseNot::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(Int);
 	Beagle_StackTraceEndM();
 }

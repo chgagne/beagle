@@ -31,8 +31,6 @@
  *  \brief  Definition of the type UShort and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_UShort_hpp
@@ -51,15 +49,15 @@ namespace Beagle
  *  \brief Beagle wrapper of the atomic unsigned short type.
  *  \ingroup Adapt
  */
-typedef WrapperT< unsigned short >
-UShort;
+typedef WrapperT<unsigned short>
+	UShort;
 
 /*!
  *  \brief Beagle array of the atomic unsigned short type.
  *  \ingroup Adapt
  */
-typedef ArrayT< unsigned short >
-UShortArray;
+typedef ArrayT<unsigned short>
+	UShortArray;
 
 }
 
@@ -91,7 +89,7 @@ inline bool operator<(const Beagle::UShort& inLeftUShort, const Beagle::UShort& 
 inline bool operator<=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftUShort.isLess(inRightUShort) || inLeftUShort.isEqual(inRightUShort) );
+	return (inLeftUShort.isLess(inRightUShort) || inLeftUShort.isEqual(inRightUShort));
 	Beagle_StackTraceEndM();
 }
 
@@ -123,7 +121,7 @@ inline bool operator>(const Beagle::UShort& inLeftUShort, const Beagle::UShort& 
 inline bool operator>=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
-	return ( inRightUShort.isLess(inLeftUShort) || inLeftUShort.isEqual(inRightUShort) );
+	return (inRightUShort.isLess(inLeftUShort) || inLeftUShort.isEqual(inRightUShort));
 	Beagle_StackTraceEndM();
 }
 
@@ -155,7 +153,7 @@ inline bool operator==(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
 inline bool operator!=(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftUShort.isEqual(inRightUShort) == false);
+	return (inLeftUShort.isEqual(inRightUShort) == false);
 	Beagle_StackTraceEndM();
 }
 
@@ -166,8 +164,7 @@ inline bool operator!=(const Beagle::UShort& inLeftUShort, const Beagle::UShort&
  *  \param inRightUShort Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator==(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline bool operator==(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() == inRightUShort;
@@ -181,8 +178,7 @@ bool operator==(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort
  *  \param inRightUShort Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator!=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline bool operator!=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() != inRightUShort;
@@ -196,8 +192,7 @@ bool operator!=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort
  *  \param inRightUShort Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline bool operator<(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() < inRightUShort;
@@ -211,8 +206,7 @@ bool operator<(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
  *  \param inRightUShort Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline bool operator<=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() <= inRightUShort;
@@ -226,8 +220,7 @@ bool operator<=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort
  *  \param inRightUShort Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline bool operator>(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() > inRightUShort;
@@ -241,8 +234,7 @@ bool operator>(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
  *  \param inRightUShort Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline bool operator>=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() >= inRightUShort;
@@ -255,8 +247,7 @@ bool operator>=(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort
  *  \param inUShort UShort to increment.
  *  \return UShort incremented.
  */
-inline
-Beagle::UShort& operator++(Beagle::UShort& inUShort)
+inline Beagle::UShort& operator++(Beagle::UShort& inUShort)
 {
 	Beagle_StackTraceBeginM();
 	inUShort.getWrappedValue()++;
@@ -270,8 +261,7 @@ Beagle::UShort& operator++(Beagle::UShort& inUShort)
  *  \param inUShort UShort to increment.
  *  \return UShort before being incremented.
  */
-inline
-Beagle::UShort operator++(Beagle::UShort& inUShort, int)
+inline Beagle::UShort operator++(Beagle::UShort& inUShort, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::UShort lUShort = inUShort;
@@ -287,8 +277,7 @@ Beagle::UShort operator++(Beagle::UShort& inUShort, int)
  *  \param inRightUShort Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() + inRightUShort.getWrappedValue();
@@ -302,8 +291,7 @@ Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, const Beagle::UShor
  *  \param inRightUShort Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() + inRightUShort;
@@ -317,8 +305,7 @@ Beagle::UShort operator+(const Beagle::UShort& inLeftUShort, unsigned short inRi
  *  \param inRightUShort Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() += inRightUShort.getWrappedValue();
@@ -333,8 +320,7 @@ Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, const Beagle::UShort& i
  *  \param inRightUShort Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() += inRightUShort;
@@ -348,8 +334,7 @@ Beagle::UShort& operator+=(Beagle::UShort& inLeftUShort, unsigned short inRightU
  *  \param inUShort UShort to decrement.
  *  \return UShort decremented.
  */
-inline
-Beagle::UShort& operator--(Beagle::UShort& inUShort)
+inline Beagle::UShort& operator--(Beagle::UShort& inUShort)
 {
 	Beagle_StackTraceBeginM();
 	inUShort.getWrappedValue()--;
@@ -363,8 +348,7 @@ Beagle::UShort& operator--(Beagle::UShort& inUShort)
  *  \param inUShort UShort to decrement.
  *  \return UShort before being decremented.
  */
-inline
-Beagle::UShort operator--(Beagle::UShort& inUShort, int)
+inline Beagle::UShort operator--(Beagle::UShort& inUShort, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::UShort lUShort = inUShort;
@@ -374,15 +358,13 @@ Beagle::UShort operator--(Beagle::UShort& inUShort, int)
 }
 
 
-
 /*!
  *  \brief Subtract two UShort.
  *  \param inLeftUShort Left value to subtract.
  *  \param inRightUShort Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() - inRightUShort.getWrappedValue();
@@ -396,8 +378,7 @@ Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, const Beagle::UShor
  *  \param inRightUShort Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() - inRightUShort;
@@ -411,8 +392,7 @@ Beagle::UShort operator-(const Beagle::UShort& inLeftUShort, unsigned short inRi
  *  \param inRightUShort Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() -= inRightUShort.getWrappedValue();
@@ -427,8 +407,7 @@ Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, const Beagle::UShort& i
  *  \param inRightUShort Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() -= inRightUShort;
@@ -443,8 +422,7 @@ Beagle::UShort& operator-=(Beagle::UShort& inLeftUShort, unsigned short inRightU
  *  \param inRightUShort Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() * inRightUShort.getWrappedValue();
@@ -458,8 +436,7 @@ Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, const Beagle::UShor
  *  \param inRightUShort Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() * inRightUShort;
@@ -473,8 +450,7 @@ Beagle::UShort operator*(const Beagle::UShort& inLeftUShort, unsigned short inRi
  *  \param inRightUShort Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() *= inRightUShort.getWrappedValue();
@@ -489,8 +465,7 @@ Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, const Beagle::UShort& i
  *  \param inRightUShort Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() *= inRightUShort;
@@ -505,8 +480,7 @@ Beagle::UShort& operator*=(Beagle::UShort& inLeftUShort, unsigned short inRightU
  *  \param inRightUShort Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() / inRightUShort.getWrappedValue();
@@ -520,8 +494,7 @@ Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, const Beagle::UShor
  *  \param inRightUShort Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUShort.getWrappedValue() / inRightUShort;
@@ -535,8 +508,7 @@ Beagle::UShort operator/(const Beagle::UShort& inLeftUShort, unsigned short inRi
  *  \param inRightUShort Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UShort& operator/=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
+inline Beagle::UShort& operator/=(Beagle::UShort& inLeftUShort, const Beagle::UShort& inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() /= inRightUShort.getWrappedValue();
@@ -551,8 +523,7 @@ Beagle::UShort& operator/=(Beagle::UShort& inLeftUShort, const Beagle::UShort& i
  *  \param inRightUShort Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UShort operator/=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort operator/=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() /= inRightUShort;
@@ -562,6 +533,3 @@ Beagle::UShort operator/=(Beagle::UShort& inLeftUShort, unsigned short inRightUS
 
 
 #endif // Beagle_Core_UShort_hpp
-
-
-

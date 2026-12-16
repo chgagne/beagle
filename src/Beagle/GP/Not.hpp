@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Not.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Not_hpp
@@ -74,16 +72,16 @@ class Not : public Primitive
 public:
 
 	//! GP::Not allocator type.
-	typedef AllocatorT<Not,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Not, Primitive::Alloc>
+		Alloc;
 	//! GP::Not handle type.
-	typedef PointerT<Not,Primitive::Handle>
-	Handle;
+	typedef PointerT<Not, Primitive::Handle>
+		Handle;
 	//! GP::Not bag type.
-	typedef ContainerT<Not,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Not, Primitive::Bag>
+		Bag;
 
-	explicit Not(std::string inName="NOT");
+	explicit Not(std::string inName = "NOT");
 	virtual ~Not()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

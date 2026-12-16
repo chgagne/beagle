@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Xor.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #include "Beagle/GP.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \param inName Name of the addition primitive.
  */
 GP::Xor::Xor(std::string inName) :
-		Beagle::GP::Primitive(2, inName)
+	Beagle::GP::Primitive(2, inName)
 { }
 
 
@@ -63,7 +61,7 @@ GP::Xor::Xor(std::string inName) :
 const std::type_info* GP::Xor::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(Bool);
 	Beagle_StackTraceEndM();
 }
@@ -93,7 +91,7 @@ void GP::Xor::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Bool& lResult = castObjectT<Bool&>(outResult);
-	Bool lArg2;
+	Bool  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
 	lResult = lResult != lArg2;

@@ -29,8 +29,6 @@
  *  \brief  Source code of class FltVec::InitGaussianOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -50,10 +48,10 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 FltVec::InitGaussianOp::InitGaussianOp(unsigned int inFloatVectorSize,
-                                       std::string inReproProbaName,
-                                       std::string inName) :
-		EC::InitializationOp(inReproProbaName, inName),
-		mFloatVectorSize(new UInt(inFloatVectorSize))
+                                       std::string  inReproProbaName,
+                                       std::string  inName) :
+	EC::InitializationOp(inReproProbaName, inName),
+	mFloatVectorSize(new UInt(inFloatVectorSize))
 { }
 
 
@@ -67,13 +65,12 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 	EC::InitializationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Initial float vectors sizes",
-		    "UInt",
-		    mFloatVectorSize->serialize(),
-		    "Float vector size of initialized individuals."
-		);
+			"Initial float vectors sizes",
+			"UInt",
+			mFloatVectorSize->serialize(),
+			"Float vector size of initialized individuals.");
 		mFloatVectorSize = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("fltvec.init.vectorsize", mFloatVectorSize, lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.init.vectorsize", mFloatVectorSize, lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -84,13 +81,12 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the maximum initialization value vector.";
 		Register::Description lDescription(
-		    "Maximum initialization values",
-		    "DoubleArray",
-		    dbl2str(DBL_MAX),
-		    lOSS.str()
-		);
+			"Maximum initialization values",
+			"DoubleArray",
+			dbl2str(DBL_MAX),
+			lOSS.str());
 		mMaxInitValue = castHandleT<DoubleArray>(
-		                    ioSystem.getRegister().insertEntry("fltvec.initgauss.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.initgauss.maxvalue", new DoubleArray(1, DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -101,13 +97,12 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the minimum initialization value vector.";
 		Register::Description lDescription(
-		    "Minimum initialization values",
-		    "DoubleArray",
-		    dbl2str(-DBL_MAX),
-		    lOSS.str()
-		);
+			"Minimum initialization values",
+			"DoubleArray",
+			dbl2str(-DBL_MAX),
+			lOSS.str());
 		mMinInitValue = castHandleT<DoubleArray>(
-		                    ioSystem.getRegister().insertEntry("fltvec.initgauss.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.initgauss.minvalue", new DoubleArray(1, -DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -118,13 +113,12 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 		lOSS << "increment, the value will be set to the closest valid ";
 		lOSS << "value.";
 		Register::Description lDescription(
-		    "Increments of valid values",
-		    "DoubleArray",
-		    "0.0",
-		    lOSS.str()
-		);
+			"Increments of valid values",
+			"DoubleArray",
+			"0.0",
+			lOSS.str());
 		mIncValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1,0.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1, 0.0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -135,13 +129,12 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the mean used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the mu vector.";
 		Register::Description lDescription(
-		    "Gaussian mean initialization values",
-		    "DoubleArray",
-		    "0.0",
-		    lOSS.str()
-		);
+			"Gaussian mean initialization values",
+			"DoubleArray",
+			"0.0",
+			lOSS.str());
 		mMean = castHandleT<DoubleArray>(
-		                    ioSystem.getRegister().insertEntry("fltvec.initgauss.mean", new DoubleArray(1,0.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.initgauss.mean", new DoubleArray(1, 0.0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -152,13 +145,12 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the mean used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the mu vector.";
 		Register::Description lDescription(
-		    "Gaussian stdev initialization values",
-		    "DoubleArray",
-		    "1.0",
-		    lOSS.str()
-		);
+			"Gaussian stdev initialization values",
+			"DoubleArray",
+			"1.0",
+			lOSS.str());
 		mStdev = castHandleT<DoubleArray>(
-		                    ioSystem.getRegister().insertEntry("fltvec.initgauss.stdev", new DoubleArray(1,1.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.initgauss.stdev", new DoubleArray(1, 1.0), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -180,7 +172,7 @@ void FltVec::InitGaussianOp::initIndividual(Beagle::Individual& outIndividual, C
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                     lFactory = ioContext.getSystem().getFactory();
 	FltVec::FloatVector::Alloc::Handle lVectorAlloc =
 		castHandleT<FltVec::FloatVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	FltVec::FloatVector::Handle lVector =
@@ -188,16 +180,16 @@ void FltVec::InitGaussianOp::initIndividual(Beagle::Individual& outIndividual, C
 	lVector->resize(mFloatVectorSize->getWrappedValue());
 	outIndividual.clear();
 	outIndividual.push_back(lVector);
-	for(unsigned int j=0; j<lVector->size(); ++j) {
-		const double lMaxVal = j<mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
-		const double lMinVal = j<mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
-		const double lIncVal = j<mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
-		const double lMean   = j<mMean->size() ? (*mMean)[j] : mMean->back();
-		const double lStdev  = j<mStdev->size() ? (*mStdev)[j] : mStdev->back();
-		(*lVector)[j] = ioContext.getSystem().getRandomizer().rollGaussian(lMean,lStdev);
+	for(unsigned int j = 0; j < lVector->size(); ++j) {
+		const double lMaxVal = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
+		const double lMinVal = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
+		const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
+		const double lMean = j < mMean->size() ? (*mMean)[j] : mMean->back();
+		const double lStdev = j < mStdev->size() ? (*mStdev)[j] : mStdev->back();
+		(*lVector)[j] = ioContext.getSystem().getRandomizer().rollGaussian(lMean, lStdev);
 		if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;
 		if((*lVector)[j] < lMinVal) (*lVector)[j] = lMinVal;
-		if(std::fabs(lIncVal)>1e-12) {
+		if(std::fabs(lIncVal) > 1e-12) {
 			(*lVector)[j] = lIncVal * round((*lVector)[j] / lIncVal);
 			if((*lVector)[j] > lMaxVal) (*lVector)[j] -= lIncVal;
 			if((*lVector)[j] < lMinVal) (*lVector)[j] += lIncVal;
@@ -205,9 +197,7 @@ void FltVec::InitGaussianOp::initIndividual(Beagle::Individual& outIndividual, C
 	}
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    *lVector
-	);
+		ioContext.getSystem().getLogger(),
+		*lVector);
 	Beagle_StackTraceEndM();
 }
-

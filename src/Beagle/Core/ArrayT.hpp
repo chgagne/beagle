@@ -31,8 +31,6 @@
  *  \brief  Definition and implementation of template WrapperT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 
@@ -73,22 +71,22 @@ namespace Beagle
  */
 template <class T>
 class ArrayT : public Object,
-	public std::vector<T>
+               public std::vector<T>
 {
 
 public:
 
 	//! ArrayT allocator type.
-	typedef AllocatorT< ArrayT<T>, Object::Alloc >
-	Alloc;
+	typedef AllocatorT<ArrayT<T>, Object::Alloc>
+		Alloc;
 	//! ArrayT handle type.
-	typedef PointerT< ArrayT<T>, Object::Handle >
-	Handle;
+	typedef PointerT<ArrayT<T>, Object::Handle>
+		Handle;
 	//! ArrayT bag type.
-	typedef ContainerT< ArrayT<T>, Object::Bag >
-	Bag;
+	typedef ContainerT<ArrayT<T>, Object::Bag>
+		Bag;
 
-	explicit ArrayT(unsigned int inSize=0);
+	explicit ArrayT(unsigned int inSize = 0);
 	explicit ArrayT(unsigned int inSize, const T& inModel);
 	virtual ~ArrayT()
 	{ }
@@ -96,8 +94,7 @@ public:
 	virtual bool isEqual(const Object& inRightObj) const;
 	virtual bool isLess(const Object& inRightObj) const;
 	virtual void read(Beagle::XML::ConstIterator inIter);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }
@@ -133,10 +130,10 @@ template <class T>
 bool Beagle::ArrayT<T>::isEqual(const Beagle::Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
-	const Beagle::ArrayT<T>& lLeftArray  = castObjectT<const Beagle::ArrayT<T>&>(*this);
-	const std::vector<T>& lLeftVector    = lLeftArray;
+	const Beagle::ArrayT<T>& lLeftArray = castObjectT<const Beagle::ArrayT<T>&>(*this);
+	const std::vector<T>&    lLeftVector = lLeftArray;
 	const Beagle::ArrayT<T>& lRightArray = castObjectT<const Beagle::ArrayT<T>&>(inRightObj);
-	const std::vector<T>& lRightVector   = lRightArray;
+	const std::vector<T>&    lRightVector = lRightArray;
 	return (lLeftVector == lRightVector);
 	Beagle_StackTraceEndM();
 }
@@ -151,10 +148,10 @@ template <class T>
 bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
-	const Beagle::ArrayT<T>& lLeftArray  = castObjectT<const Beagle::ArrayT<T>&>(*this);
-	const std::vector<T>& lLeftVector    = lLeftArray;
+	const Beagle::ArrayT<T>& lLeftArray = castObjectT<const Beagle::ArrayT<T>&>(*this);
+	const std::vector<T>&    lLeftVector = lLeftArray;
 	const Beagle::ArrayT<T>& lRightArray = castObjectT<const Beagle::ArrayT<T>&>(inRightObj);
-	const std::vector<T>& lRightVector   = lRightArray;
+	const std::vector<T>&    lRightVector = lRightArray;
 	return (lLeftVector < lRightVector);
 	Beagle_StackTraceEndM();
 }
@@ -169,17 +166,17 @@ template <class T>
 void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if(inIter->getType()!=Beagle::XML::eString)
-		throw Beagle_IOExceptionNodeM(*inIter,"expected string to read array!");
+	if(inIter->getType() != Beagle::XML::eString)
+		throw Beagle_IOExceptionNodeM(*inIter, "expected string to read array!");
 	std::vector<T>::clear();
 	std::istringstream lISS(inIter->getValue());
 	while(lISS.good()) {
 		T lValue;
 		lISS >> lValue;
 		std::vector<T>::push_back(lValue);
-		if(lISS.good()==false) break;
-		int lDelim=lISS.get();
-		if((lISS.good()==false) || (lDelim==-1)) break;
+		if(lISS.good() == false) break;
+		int lDelim = lISS.get();
+		if((lISS.good() == false) || (lDelim == -1)) break;
 	}
 	Beagle_StackTraceEndM();
 }
@@ -195,9 +192,9 @@ void Beagle::ArrayT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;
-	for(unsigned int i=0; i<std::vector<T>::size(); ++i) {
+	for(unsigned int i = 0; i < std::vector<T>::size(); ++i) {
 		lOSS << (*this)[i];
-		if(i != (std::vector<T>::size()-1)) lOSS << ',';
+		if(i != (std::vector<T>::size() - 1)) lOSS << ',';
 	}
 	ioStreamer.insertStringContent(lOSS.str());
 	Beagle_StackTraceEndM();
@@ -205,6 +202,3 @@ void Beagle::ArrayT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 
 
 #endif // Beagle_Core_ArrayT_hpp
-
-
-

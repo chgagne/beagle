@@ -31,8 +31,6 @@
  *  \brief  Source code of class SelectWorstTournOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2007/08/29 17:38:32 $
  */
 
 #include "Beagle/EC.hpp"
@@ -62,13 +60,12 @@ void SelectWorstTournOp::registerParams(Beagle::System& ioSystem)
 
 	Beagle::EC::SelectionOp::registerParams(ioSystem);
 	Register::Description lDescription(
-	    "Selection tournaments size",
-	    "UInt",
-	    "2",
-	    "Number of participants for worst tournament selection."
-	);
+		"Selection tournaments size",
+		"UInt",
+		"2",
+		"Number of participants for worst tournament selection.");
 	mNumberParticipants =
-	    castHandleT<UInt>(ioSystem.getRegister().insertEntry("ec.sel.worsttournsize", new UInt(2), lDescription));
+		castHandleT<UInt>(ioSystem.getRegister().insertEntry("ec.sel.worsttournsize", new UInt(2), lDescription));
 
 	Beagle_StackTraceEndM();
 }
@@ -87,36 +84,32 @@ unsigned int SelectWorstTournOp::selectOneIndividual(Individual::Bag& ioPool, Co
 	                          "ec.sel.worsttournsize", ">0");
 
 	unsigned int lChoosenIndividual =
-	    ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioPool.size())-1);
+		ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioPool.size()) - 1);
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Starting by choosing the ")+
-	    uint2ordinal(lChoosenIndividual+1)+" individual"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Starting by choosing the ") +
+			uint2ordinal(lChoosenIndividual + 1) + " individual");
 
-	for(unsigned int j=1; j<mNumberParticipants->getWrappedValue(); j++) {
+	for(unsigned int j = 1; j < mNumberParticipants->getWrappedValue(); j++) {
 		unsigned int lTriedIndividual =
-		    ioContext.getSystem().getRandomizer().rollInteger(0,((unsigned int)ioPool.size())-1);
+			ioContext.getSystem().getRandomizer().rollInteger(0, ((unsigned int)ioPool.size()) - 1);
 		if(ioPool[lTriedIndividual]->isLess(*ioPool[lChoosenIndividual])) {
 			lChoosenIndividual = lTriedIndividual;
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
-			    " individual -> choosing it"
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Trying the ") + uint2ordinal(lTriedIndividual + 1) +
+					" individual -> choosing it");
 		} else {
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Trying the ")+uint2ordinal(lTriedIndividual+1)+
-			    " individual -> the previously choosen one is worse"
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Trying the ") + uint2ordinal(lTriedIndividual + 1) +
+					" individual -> the previously choosen one is worse");
 		}
 	}
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Selecting the " << uint2ordinal(lChoosenIndividual+1) << " individual"
-	);
+		ioContext.getSystem().getLogger(),
+		"Selecting the " << uint2ordinal(lChoosenIndividual + 1) << " individual");
 	Beagle_LogDebugM(ioContext.getSystem().getLogger(), *ioPool[lChoosenIndividual]);
 
 	return lChoosenIndividual;

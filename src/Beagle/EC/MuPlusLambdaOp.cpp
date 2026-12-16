@@ -31,8 +31,6 @@
  *  \brief  Source code of class MuPlusLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2009/01/21 20:28:16 $
  */
 
 #include "Beagle/EC.hpp"
@@ -69,13 +67,12 @@ void MuPlusLambdaOp::registerParams(System& ioSystem)
 	lOSS << "the parent population during a (Mu+Lambda), (Mu,Lambda) or NSGA2 ";
 	lOSS << "replacement process.";
 	Register::Description lDescription(
-	    "(Lambda / Mu) ratio",
-	    "Float",
-	    "7.0",
-	    lOSS.str()
-	);
+		"(Lambda / Mu) ratio",
+		"Float",
+		"7.0",
+		lOSS.str());
 	mLMRatio = castHandleT<Float>(
-	               ioSystem.getRegister().insertEntry(mLMRatioName, new Float(7.0f), lDescription));
+		ioSystem.getRegister().insertEntry(mLMRatioName, new Float(7.0f), lDescription));
 
 	Beagle_StackTraceEndM();
 }
@@ -96,14 +93,13 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 	// If actual deme size is 0, do nothing
 	if(ioDeme.size() == 0) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    "WARNING: actual deme size is 0, do nothing and return from MuPlusLambadaOp operator."
-		);
+			ioContext.getSystem().getLogger(),
+			"WARNING: actual deme size is 0, do nothing and return from MuPlusLambadaOp operator.");
 		return;
 	}
 
 	// Special case: using the (mu+lambda) only to shrink back the population.
-	if(getRootNode()==NULL) {
+	if(getRootNode() == NULL) {
 		UIntArray::Handle lPopSize;
 		if(ioContext.getSystem().getRegister().isRegistered("ec.pop.size")) {
 			lPopSize = castHandleT<UIntArray>(ioContext.getSystem().getRegister()["ec.pop.size"]);
@@ -115,48 +111,47 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 		const unsigned int lDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
 		Beagle_AssertM(ioDeme.size() >= lDemeSize);
 		std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
-		for(unsigned int i=0; i<lDemeSize; ++i) {
-			std::pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
+		for(unsigned int i = 0; i < lDemeSize; ++i) {
+			std::pop_heap(ioDeme.begin(), (ioDeme.end() - i), IsLessPointerPredicate());
 		}
-		ioDeme.erase(ioDeme.begin(), ioDeme.begin()+(ioDeme.size()-lDemeSize));
-		Beagle_AssertM(ioDeme.size()==lDemeSize);
+		ioDeme.erase(ioDeme.begin(), ioDeme.begin() + (ioDeme.size() - lDemeSize));
+		Beagle_AssertM(ioDeme.size() == lDemeSize);
 		return;
 	}
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Using (mu+lambda) replacement strategy to process the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Using (mu+lambda) replacement strategy to process the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
 	RouletteT<unsigned int> lRoulette;
 	buildRoulette(lRoulette, ioContext);
 
 	Individual::Bag lOffsprings;
-	for(unsigned int i=0; i<ioDeme.size(); ++i) {
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
 		lOffsprings.push_back(ioDeme[i]);
 		std::push_heap(lOffsprings.begin(), lOffsprings.end(), IsLessPointerPredicate());
 	}
 
 	unsigned int lLambda =
-	    (unsigned int)std::ceil(mLMRatio->getWrappedValue()*float(ioDeme.size()));
-	for(unsigned int i=0; i<lLambda; ++i) {
-		unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder=getRootNode();
-		for(unsigned int j=0; j<lIndexBreeder; ++j)
-			lSelectedBreeder=lSelectedBreeder->getNextSibling();
+		(unsigned int)std::ceil(mLMRatio->getWrappedValue() * float(ioDeme.size()));
+	for(unsigned int i = 0; i < lLambda; ++i) {
+		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
+		BreederNode::Handle lSelectedBreeder = getRootNode();
+		for(unsigned int j = 0; j < lIndexBreeder; ++j)
+			lSelectedBreeder = lSelectedBreeder->getNextSibling();
 		Beagle_NonNullPointerAssertM(lSelectedBreeder);
 		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 		Individual::Handle lBredIndiv =
-		    lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
+			lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
 		Beagle_NonNullPointerAssertM(lBredIndiv);
 		lOffsprings.push_back(lBredIndiv);
 	}
 
 	Beagle_AssertM(lOffsprings.size() > ioDeme.size());
-	for(unsigned int i=0; i<lOffsprings.size(); ++i) {
-		if((lOffsprings[i]->getFitness()==NULL) || (lOffsprings[i]->getFitness()->isValid()==false)) {
+	for(unsigned int i = 0; i < lOffsprings.size(); ++i) {
+		if((lOffsprings[i]->getFitness() == NULL) || (lOffsprings[i]->getFitness()->isValid() == false)) {
 			ioDeme.clear();
 			ioDeme.insert(ioDeme.end(), lOffsprings.begin(), lOffsprings.end());
 			return;
@@ -164,9 +159,9 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 
 	std::make_heap(lOffsprings.begin(), lOffsprings.end(), IsLessPointerPredicate());
-	for(unsigned int j=0; j<ioDeme.size(); ++j) {
+	for(unsigned int j = 0; j < ioDeme.size(); ++j) {
 		ioDeme[j] = lOffsprings[0];
-		std::pop_heap(lOffsprings.begin(), (lOffsprings.end()-j), IsLessPointerPredicate());
+		std::pop_heap(lOffsprings.begin(), (lOffsprings.end() - j), IsLessPointerPredicate());
 	}
 	Beagle_StackTraceEndM();
 }
@@ -180,7 +175,7 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 void MuPlusLambdaOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -203,10 +198,9 @@ void MuPlusLambdaOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
 	ioStreamer.insertAttribute("ratio_name", mLMRatioName);
-	for(BreederNode::Handle lNode=getRootNode(); lNode!=NULL; lNode=lNode->getNextSibling()) {
+	for(BreederNode::Handle lNode = getRootNode(); lNode != NULL; lNode = lNode->getNextSibling()) {
 		lNode->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
-

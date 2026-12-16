@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FltVec::CrossoverBlendOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_CrossoverBlendOp_hpp
@@ -45,7 +43,7 @@
 
 namespace Beagle
 {
-	
+
 namespace FltVec
 {
 
@@ -73,17 +71,17 @@ class CrossoverBlendOp : public EC::CrossoverOp
 public:
 
 	//! FltVec::CrossoverBlendOp allocator type.
-	typedef AllocatorT<CrossoverBlendOp,EC::CrossoverOp::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverBlendOp, EC::CrossoverOp::Alloc>
+		Alloc;
 	//! FltVec::CrossoverBlendOp handle type.
-	typedef PointerT<CrossoverBlendOp,EC::CrossoverOp::Handle>
-	Handle;
+	typedef PointerT<CrossoverBlendOp, EC::CrossoverOp::Handle>
+		Handle;
 	//! FltVec::CrossoverBlendOp bag type.
-	typedef ContainerT<CrossoverBlendOp,EC::CrossoverOp::Bag>
-	Bag;
+	typedef ContainerT<CrossoverBlendOp, EC::CrossoverOp::Bag>
+		Bag;
 
-	explicit CrossoverBlendOp(std::string inMatingPbName="fltvec.cxblend.prob",
-	                          std::string inName="FltVec-CrossoverBlendOp");
+	explicit CrossoverBlendOp(std::string inMatingPbName = "fltvec.cxblend.prob",
+	                          std::string inName = "FltVec-CrossoverBlendOp");
 	virtual ~CrossoverBlendOp()
 	{ }
 
@@ -97,7 +95,6 @@ protected:
 	DoubleArray::Handle mMinValue;  //!< Min value of initialized float vectors.
 	DoubleArray::Handle mIncValue;  //!< Increment of valid value of initialized float vectors.
 	Double::Handle      mAlpha;     //!< Blend crossover alpha parameter.
-
 };
 
 }

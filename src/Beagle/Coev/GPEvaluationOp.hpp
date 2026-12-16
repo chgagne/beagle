@@ -29,8 +29,6 @@
  *  \brief  Declaration of file Beagle::Coev::GPEvaluation.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:32 $
  */
 
 #ifndef Beagle_Coev_GPEvaluation_hpp
@@ -65,16 +63,16 @@ class GPEvaluationOp : public Beagle::Coev::EvaluationOp
 public:
 
 	//! Coev::GPEvaluationOp allocator type.
-	typedef AbstractAllocT<GPEvaluationOp,Beagle::Coev::EvaluationOp::Alloc>
-	Alloc;
+	typedef AbstractAllocT<GPEvaluationOp, Beagle::Coev::EvaluationOp::Alloc>
+		Alloc;
 	//! Coev::GPEvaluationOp handle type.
-	typedef PointerT<GPEvaluationOp,Beagle::Coev::EvaluationOp::Handle>
-	Handle;
+	typedef PointerT<GPEvaluationOp, Beagle::Coev::EvaluationOp::Handle>
+		Handle;
 	//! Coev::GPEvaluationOp bag type.
-	typedef ContainerT<GPEvaluationOp,Beagle::Coev::EvaluationOp::Bag>
-	Bag;
+	typedef ContainerT<GPEvaluationOp, Beagle::Coev::EvaluationOp::Bag>
+		Bag;
 
-	explicit GPEvaluationOp(std::string inName="Coev-GPEvaluationOp");
+	explicit GPEvaluationOp(std::string inName = "Coev-GPEvaluationOp");
 	virtual ~GPEvaluationOp()
 	{ }
 
@@ -89,7 +87,7 @@ public:
 	 *  Assign fitness value to individuals using method assignFitness, otherwise
 	 *  statistics value will be erroneous.
 	 */
-	virtual void evaluateSets(EvalSetVector& ioSets) =0;
+	virtual void evaluateSets(EvalSetVector& ioSets) = 0;
 
 	/*!
 	 *  \brief Make evaluation sets from given deme.
@@ -103,10 +101,9 @@ public:
 	 *  into a shared structure with a call to method addSet.
 	 */
 	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
-	                      Beagle::Context::Handle ioContext) =0;
+	                      Beagle::Context::Handle  ioContext) = 0;
 
 	void setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
-
 };
 
 }
@@ -114,4 +111,3 @@ public:
 
 
 #endif // Beagle_Coev_GPEvaluation_hpp
-

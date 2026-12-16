@@ -29,8 +29,6 @@
  *  \brief  Implementation of the type LinGP::Program.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #include <algorithm>
@@ -45,7 +43,7 @@ using namespace Beagle;
  *  \param inSize Size of the Program.
  */
 LinGP::Program::Program(unsigned int inSize) :
-		std::vector<Instruction::Handle>(inSize)
+	std::vector<Instruction::Handle>(inSize)
 { }
 
 
@@ -95,24 +93,21 @@ void LinGP::Program::interpret(LinGP::Context& ioContext)
 		throw Beagle_ObjectExceptionM("Interpreted Program is not in the actual individual of the context!");
 
 	Program::Handle lOldProgramHandle = ioContext.getGenotypeHandle();
-	unsigned int lOldProgramIndex  = ioContext.getGenotypeIndex();
+	unsigned int    lOldProgramIndex = ioContext.getGenotypeIndex();
 	ioContext.setGenotypeIndex(lProgramIndex);
 	ioContext.setGenotypeHandle(Handle(this));
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Interpreting the ")+uint2ordinal(lProgramIndex+1)+
-	    std::string(" linear program of the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
-	    std::string(" individual")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Interpreting the ") + uint2ordinal(lProgramIndex + 1) +
+			std::string(" linear program of the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
+			std::string(" individual"));
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    ioContext.getIndividual()
-	);
+		ioContext.getSystem().getLogger(),
+		ioContext.getIndividual());
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the linear program first instruction '")+
-	    (*this)[0]->getName()+"'"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the linear program first instruction '") +
+			(*this)[0]->getName() + "'");
 	(*this)[0]->execute(ioContext);
 	ioContext.setGenotypeIndex(lOldProgramIndex);
 	ioContext.setGenotypeHandle(lOldProgramHandle);
@@ -150,21 +145,21 @@ void LinGP::Program::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 
-	LinGP::Context& lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
+	LinGP::Context&                    lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
 	LinGP::InstructionSuperSet::Handle lInsSS =
-	    castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
+		castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
 	LinGP::InstructionSet::Handle lInstructionSet = lInsSS->getInstructionSets()[ioContext.getGenotypeIndex()];
 
 	clear();
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() != Beagle::XML::eData)
 			throw Beagle_IOExceptionNodeM(*lChild, "tag expected!");
 
 		LinGP::Instruction::Handle lInstruction =
-		    lInstructionSet->getInstructionByName(lChild->getValue());
+			lInstructionSet->getInstructionByName(lChild->getValue());
 		if(lInstruction == NULL) {
 			std::ostringstream lOSS;
-			lOSS << "no instruction named '" <<  lChild->getValue();
+			lOSS << "no instruction named '" << lChild->getValue();
 			lOSS << "' found in the instruction set";
 			throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 		}
@@ -182,8 +177,5 @@ void LinGP::Program::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::
 void LinGP::Program::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.insertAttribute("size", uint2str(size()));
-	for(unsigned int i=0; i<size(); ++i) (*this)[i]->write(ioStreamer, inIndent);
+	for(unsigned int i = 0; i < size(); ++i) (*this)[i]->write(ioStreamer, inIndent);
 }
-
-
-

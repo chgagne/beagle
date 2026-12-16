@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/AlgoGenerational.hpp
  *  \brief  Definition of the class AlgoGenerational.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_EC_AlgoGenerational_hpp
@@ -60,18 +58,17 @@ class AlgoGenerational : public Beagle::Algorithm
 public:
 
 	//! AlgoGenerational allocator type.
-	typedef Beagle::AllocatorT< AlgoGenerational, Beagle::Algorithm::Alloc > Alloc;
+	typedef Beagle::AllocatorT<AlgoGenerational, Beagle::Algorithm::Alloc> Alloc;
 	//! AlgoGenerational handle type.
-	typedef Beagle::PointerT< AlgoGenerational, Beagle::Algorithm::Handle > Handle;
+	typedef Beagle::PointerT<AlgoGenerational, Beagle::Algorithm::Handle> Handle;
 	//! AlgoGenerational bag type.
-	typedef Beagle::ContainerT< AlgoGenerational, Beagle::Algorithm::Bag > Bag;
+	typedef Beagle::ContainerT<AlgoGenerational, Beagle::Algorithm::Bag> Bag;
 
 	AlgoGenerational();
 	virtual ~AlgoGenerational()
 	{ }
 
 	virtual void configure(Beagle::Evolver& ioEvolver, Beagle::System& ioSystem);
-
 };
 
 }

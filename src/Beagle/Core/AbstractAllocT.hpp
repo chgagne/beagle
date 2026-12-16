@@ -31,8 +31,6 @@
  *  \brief  Definition of abstract templated class AbstractAllocT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_AbstractAllocT_hpp
@@ -65,11 +63,11 @@ class AbstractAllocT : public BaseType
 public:
 
 	//! AbstractAllocT allocator type.
-	typedef AbstractAllocT<AbstractAllocT<T,BaseType>,typename BaseType::Alloc> Alloc;
+	typedef AbstractAllocT<AbstractAllocT<T, BaseType>, typename BaseType::Alloc> Alloc;
 	//! AbstractAllocT handle type.
-	typedef PointerT<AbstractAllocT<T,BaseType>,typename BaseType::Handle> Handle;
+	typedef PointerT<AbstractAllocT<T, BaseType>, typename BaseType::Handle> Handle;
 	//! AbstractAllocT bag type.
-	typedef ContainerT<AbstractAllocT<T,BaseType>,typename BaseType::Bag> Bag;
+	typedef ContainerT<AbstractAllocT<T, BaseType>, typename BaseType::Bag> Bag;
 
 	AbstractAllocT()
 	{ }
@@ -80,22 +78,21 @@ public:
 	 *  \brief  Allocate a new object on the heap.
 	 *  \return Pointer to the allocated object.
 	 */
-	virtual Object* allocate() const =0;
+	virtual Object* allocate() const = 0;
 
 	/*!
 	 *  \brief  Allocate a new object on the heap that is a clone of an existing object.
 	 *  \param  inOriginal Constant reference to the original object to clone.
 	 *  \return Pointer to the allocated object.
 	 */
-	virtual Object* clone(const Object& inOriginal) const =0;
+	virtual Object* clone(const Object& inOriginal) const = 0;
 
 	/*!
 	 *  \brief Copy an object to another.
 	 *  \param outCopy Constant reference to the original object to copy.
 	 *  \param inOriginal  Reference to the object that is a copy of the original.
 	 */
-	virtual void copy(Object& outCopy, const Object& inOriginal) const =0;
-
+	virtual void copy(Object& outCopy, const Object& inOriginal) const = 0;
 };
 
 }

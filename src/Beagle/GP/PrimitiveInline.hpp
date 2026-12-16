@@ -29,8 +29,6 @@
  *  \brief  Implementation of some inlined methods of GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/10 20:32:21 $
  */
 
 #ifndef Beagle_GP_PrimitiveInline_hpp
@@ -46,13 +44,13 @@
  *  \param inN Number of the argument to get the index from in the GP tree.
  *  \param ioContext Evolutionary context. 
  */
-inline unsigned int Beagle::GP::Primitive::getArgumentIndex(unsigned int inN,
-        Beagle::GP::Context& ioContext) const
+inline unsigned int Beagle::GP::Primitive::getArgumentIndex(unsigned int         inN,
+                                                            Beagle::GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	GP::Tree& lActualTree = ioContext.getGenotype();
+	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
-	for(unsigned int i=0; i<inN; i++) lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
+	for(unsigned int i = 0; i < inN; i++) lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
 	return lNodeIndex;
 	Beagle_StackTraceEndM();
 }
@@ -67,24 +65,23 @@ inline unsigned int Beagle::GP::Primitive::getArgumentIndex(unsigned int inN,
  *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
  *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
  */
-inline void Beagle::GP::Primitive::getArgument(unsigned int inN,
-        Beagle::GP::Datum& outResult,
-        Beagle::GP::Context& ioContext)
+inline void Beagle::GP::Primitive::getArgument(unsigned int         inN,
+                                               Beagle::GP::Datum&   outResult,
+                                               Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	using namespace Beagle;
-	Beagle_UpperBoundCheckAssertM(inN,mNumberArguments-1);
-	GP::Tree& lActualTree = ioContext.getGenotype();
+	Beagle_UpperBoundCheckAssertM(inN, mNumberArguments - 1);
+	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = getArgumentIndex(inN, ioContext);
 	ioContext.incrementNodesExecuted();
 	ioContext.checkExecutionTime();
 	ioContext.pushCallStack(lNodeIndex);
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the primitive '")+
-	    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("' of the ")+uint2ordinal(lNodeIndex+1)+
-	    std::string(" node of the ")+uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the primitive '") +
+			lActualTree[lNodeIndex].mPrimitive->getName() + std::string("' of the ") + uint2ordinal(lNodeIndex + 1) +
+			std::string(" node of the ") + uint2ordinal(ioContext.getGenotypeIndex() + 1) + " tree");
 	lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
 	ioContext.popCallStack();
 	Beagle_StackTraceEndM();
@@ -100,33 +97,32 @@ inline void Beagle::GP::Primitive::getArgument(unsigned int inN,
  *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
  *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
  */
-inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum outResults[],
-        size_t inSizeTDatum,
-        Beagle::GP::Context& ioContext)
+inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum    outResults[],
+                                                size_t               inSizeTDatum,
+                                                Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	using namespace Beagle;
-	char* lCharResults = reinterpret_cast<char*>(outResults);
-	GP::Tree& lActualTree = ioContext.getGenotype();
+	char*        lCharResults = reinterpret_cast<char*>(outResults);
+	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
 	ioContext.incrementNodesExecuted();
 	ioContext.checkExecutionTime();
 	ioContext.pushCallStack(lNodeIndex);
 	lActualTree[lNodeIndex].mPrimitive->execute(*outResults, ioContext);
 	ioContext.popCallStack();
-	for(unsigned int i=1; i<mNumberArguments; i++) {
+	for(unsigned int i = 1; i < mNumberArguments; i++) {
 		lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
 		ioContext.incrementNodesExecuted();
 		ioContext.checkExecutionTime();
 		ioContext.pushCallStack(lNodeIndex);
-		GP::Datum* lResultsI = reinterpret_cast<GP::Datum*>(lCharResults + (i*inSizeTDatum));
+		GP::Datum* lResultsI = reinterpret_cast<GP::Datum*>(lCharResults + (i * inSizeTDatum));
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Executing the primitive '")+
-		    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("' of the ")+
-		    uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
-		    uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Executing the primitive '") +
+				lActualTree[lNodeIndex].mPrimitive->getName() + std::string("' of the ") +
+				uint2ordinal(lNodeIndex + 1) + std::string(" node of the ") +
+				uint2ordinal(ioContext.getGenotypeIndex() + 1) + " tree");
 		lActualTree[lNodeIndex].mPrimitive->execute(*lResultsI, ioContext);
 		ioContext.popCallStack();
 	}
@@ -142,8 +138,8 @@ inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum outResults[],
  *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
  *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
  */
-inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum& outResult,
-        Beagle::GP::Context& ioContext)
+inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum&   outResult,
+                                                  Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	using namespace Beagle;
@@ -153,19 +149,17 @@ inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum& outResult,
 	ioContext.checkExecutionTime();
 	ioContext.pushCallStack(lNodeIndex);
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the primitive '")+
-	    ioContext.getGenotype()[lNodeIndex].mPrimitive->getName()+std::string("' of the ")+
-	    uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
-	    uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the primitive '") +
+			ioContext.getGenotype()[lNodeIndex].mPrimitive->getName() + std::string("' of the ") +
+			uint2ordinal(lNodeIndex + 1) + std::string(" node of the ") +
+			uint2ordinal(ioContext.getGenotypeIndex() + 1) + " tree");
 	ioContext.getGenotype()[lNodeIndex].mPrimitive->execute(outResult, ioContext);
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Result of executing '")+
-	    ioContext.getGenotype()[lNodeIndex].mPrimitive->getName()+std::string("': ")+
-	    outResult.serialize()
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Result of executing '") +
+			ioContext.getGenotype()[lNodeIndex].mPrimitive->getName() + std::string("': ") +
+			outResult.serialize());
 	ioContext.popCallStack();
 	Beagle_StackTraceEndM();
 }
@@ -179,24 +173,23 @@ inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum& outResult,
  *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
  *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
  */
-inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum& outResult,
-        Beagle::GP::Context& ioContext)
+inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum&   outResult,
+                                                  Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	using namespace Beagle;
 	Beagle_AssertM(getNumberArguments() >= 2);
-	GP::Tree& lActualTree = ioContext.getGenotype();
+	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = getArgumentIndex(1, ioContext);
 	ioContext.incrementNodesExecuted();
 	ioContext.checkExecutionTime();
 	ioContext.pushCallStack(lNodeIndex);
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the primitive '")+
-	    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("' of the ")+
-	    uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
-	    uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the primitive '") +
+			lActualTree[lNodeIndex].mPrimitive->getName() + std::string("' of the ") +
+			uint2ordinal(lNodeIndex + 1) + std::string(" node of the ") +
+			uint2ordinal(ioContext.getGenotypeIndex() + 1) + " tree");
 	lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
 	ioContext.popCallStack();
 	Beagle_StackTraceEndM();
@@ -211,24 +204,23 @@ inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum& outResult,
  *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
  *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
  */
-inline void Beagle::GP::Primitive::get3rdArgument(Beagle::GP::Datum& outResult,
-        Beagle::GP::Context& ioContext)
+inline void Beagle::GP::Primitive::get3rdArgument(Beagle::GP::Datum&   outResult,
+                                                  Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	using namespace Beagle;
 	Beagle_AssertM(getNumberArguments() >= 3);
-	GP::Tree& lActualTree = ioContext.getGenotype();
+	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = getArgumentIndex(2, ioContext);
 	ioContext.incrementNodesExecuted();
 	ioContext.checkExecutionTime();
 	ioContext.pushCallStack(lNodeIndex);
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the primitive '")+
-	    lActualTree[lNodeIndex].mPrimitive->getName()+std::string("' of the ")+
-	    uint2ordinal(lNodeIndex+1)+std::string(" node of the ")+
-	    uint2ordinal(ioContext.getGenotypeIndex()+1)+" tree"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the primitive '") +
+			lActualTree[lNodeIndex].mPrimitive->getName() + std::string("' of the ") +
+			uint2ordinal(lNodeIndex + 1) + std::string(" node of the ") +
+			uint2ordinal(ioContext.getGenotypeIndex() + 1) + " tree");
 	lActualTree[lNodeIndex].mPrimitive->execute(outResult, ioContext);
 	ioContext.popCallStack();
 	Beagle_StackTraceEndM();
@@ -260,4 +252,3 @@ inline void Beagle::GP::Primitive::setNumberArguments(unsigned int inNumberArgum
 
 
 #endif // Beagle_GP_PrimitiveInline_hpp
-

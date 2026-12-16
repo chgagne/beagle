@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.28 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -45,7 +43,7 @@ using namespace Beagle;
  *  \param inModel Initial value of trees handles.
  */
 GP::Individual::Individual(unsigned int inN, GP::Tree::Handle inModel) :
-		Beagle::Individual(inN,inModel)
+	Beagle::Individual(inN, inModel)
 { }
 
 
@@ -59,11 +57,13 @@ GP::Individual::Individual(unsigned int inN, GP::Tree::Handle inModel) :
 unsigned int GP::Individual::chooseRandomTree(GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	unsigned int lChosenNode = ioContext.getSystem().getRandomizer().rollInteger(0, getTotalNodes()-1);
+	unsigned int lChosenNode = ioContext.getSystem().getRandomizer().rollInteger(0, getTotalNodes() - 1);
 	unsigned int lChosenTree = 0;
-	for(; (lChosenTree+1)<size(); lChosenTree++) {
-		if(lChosenNode < (*this)[lChosenTree]->size()) break;
-		else lChosenNode -= (*this)[lChosenTree]->size();
+	for(; (lChosenTree + 1) < size(); lChosenTree++) {
+		if(lChosenNode < (*this)[lChosenTree]->size())
+			break;
+		else
+			lChosenNode -= (*this)[lChosenTree]->size();
 	}
 	return lChosenTree;
 	Beagle_StackTraceEndM();
@@ -79,8 +79,8 @@ unsigned int GP::Individual::chooseRandomTree(GP::Context& ioContext) const
 unsigned int GP::Individual::chooseRandomNode(unsigned int inTree, GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(operator[](inTree)->size()!=0);
-	return ioContext.getSystem().getRandomizer().rollInteger(0, operator[](inTree)->size()-1);
+	Beagle_AssertM(operator[](inTree)->size() != 0);
+	return ioContext.getSystem().getRandomizer().rollInteger(0, operator[](inTree)->size() - 1);
 	Beagle_StackTraceEndM();
 }
 
@@ -91,12 +91,12 @@ unsigned int GP::Individual::chooseRandomNode(unsigned int inTree, GP::Context& 
  *  \return Randomly selected tree
  */
 unsigned int GP::Individual::chooseRandomNodeWithArgs(unsigned int inTree,
-        GP::Context& ioContext) const
+                                                      GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	const GP::Tree& lTree = *(operator[](inTree));
-	unsigned int lSize = lTree.size();
-	if (lSize < 2) {
+	unsigned int    lSize = lTree.size();
+	if(lSize < 2) {
 		std::ostringstream lOSS;
 		lOSS << "In GP::Individual::chooseRandomNodeWithArgs(): ";
 		lOSS << "Could not choose a node with arguments because the specified tree has fewer ";
@@ -108,7 +108,7 @@ unsigned int GP::Individual::chooseRandomNodeWithArgs(unsigned int inTree,
 
 	// Loop through the tree adding appropriate nodes into the roulette
 	RouletteT<unsigned int> lRoulette;
-	for (unsigned int i=0; i<lSize; i++) {
+	for(unsigned int i = 0; i < lSize; i++) {
 		if(lTree[i].mSubTreeSize > 1) lRoulette.insert(i);
 	}
 
@@ -125,14 +125,14 @@ unsigned int GP::Individual::chooseRandomNodeWithArgs(unsigned int inTree,
  *  \return Randomly selected tree
  */
 unsigned int GP::Individual::chooseRandomNodeWithoutArgs(unsigned int inTree,
-        GP::Context& ioContext) const
+                                                         GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	// Loop through the tree adding appropriate nodes into the roulette
-	unsigned int lSize = operator[](inTree)->size();
+	unsigned int            lSize = operator[](inTree)->size();
 	RouletteT<unsigned int> lRoulette;
-	for (unsigned int i=0; i<lSize; i++) {
-		if (operator[](inTree)->operator[](i).mSubTreeSize == 1) {
+	for(unsigned int i = 0; i < lSize; i++) {
+		if(operator[](inTree)->operator[](i).mSubTreeSize == 1) {
 			lRoulette.insert(i);
 		}
 	}
@@ -152,12 +152,12 @@ std::string GP::Individual::deparse(GP::Context& /*ioContext*/,
 	Beagle_StackTraceBeginM();
 	// Create strings for each tree
 	unsigned int lNumTrees = size();
-	Beagle_AssertM(lNumTrees>0);
+	Beagle_AssertM(lNumTrees > 0);
 	std::vector<std::string> lTrees;
 	lTrees.resize(lNumTrees);
 
 	// Get text for each tree
-	for (unsigned int i=0; i<lNumTrees; i++) {
+	for(unsigned int i = 0; i < lNumTrees; i++) {
 		lTrees[i] = (*this)[i]->deparse();
 	}
 
@@ -165,17 +165,17 @@ std::string GP::Individual::deparse(GP::Context& /*ioContext*/,
 	std::ostringstream lResult;
 
 	// Create functions from non-main trees
-	for (unsigned int i=lNumTrees-1; i>0; i--) {
+	for(unsigned int i = lNumTrees - 1; i > 0; i--) {
 		// Write main
 		lResult << inFunctionNamePrefix << "_adf_" << i << "(void) {\n"
-		<< "  return " << lTrees[i] << ";\n"
-		<< "}\n\n";
+		        << "  return " << lTrees[i] << ";\n"
+		        << "}\n\n";
 	}
 
 	// Write main
 	lResult << inFunctionNamePrefix << "_main(void) {\n"
-	<< "  return " <<lTrees[0] << ";\n"
-	<< "}\n\n";
+	        << "  return " << lTrees[0] << ";\n"
+	        << "}\n\n";
 
 	return lResult.str();
 	Beagle_StackTraceEndM();
@@ -218,27 +218,23 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 	if(empty()) throw Beagle_ObjectExceptionM("Could not interpret, individual has no trees!");
 	if((*this)[0]->empty()) throw Beagle_ObjectExceptionM("Could not interpret, 1st tree is empty!");
 	Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
-	unsigned int lOldTreeIndex  = ioContext.getGenotypeIndex();
+	unsigned int lOldTreeIndex = ioContext.getGenotypeIndex();
 	ioContext.setGenotypeIndex(0);
 	ioContext.setGenotypeHandle((*this)[0]);
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Running the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
-	    std::string(" individual")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Running the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
+			std::string(" individual"));
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("The individual is: ")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("The individual is: "));
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    (*this)
-	);
+		ioContext.getSystem().getLogger(),
+		(*this));
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the first tree root node '")+
-	    (*(*this)[0])[0].mPrimitive->getName()+"'"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the first tree root node '") +
+			(*(*this)[0])[0].mPrimitive->getName() + "'");
 	ioContext.setNodesExecutionCount(0);
 	ioContext.incrementNodesExecuted();
 	ioContext.getExecutionTimer().reset();
@@ -247,10 +243,9 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 	ioContext.popCallStack();
 	ioContext.checkExecutionTime();
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Result of executing the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
-	    std::string(" individual: ")+outResult.serialize()
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Result of executing the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
+			std::string(" individual: ") + outResult.serialize());
 	ioContext.setGenotypeIndex(lOldTreeIndex);
 	ioContext.setGenotypeHandle(lOldTreeHandle);
 	Beagle_StackTraceEndM();
@@ -268,30 +263,27 @@ bool GP::Individual::validate(GP::Context& ioContext)
 	bool lResult = true;
 
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Validating ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
-	    std::string(" individual")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Validating ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
+			std::string(" individual"));
 
 	// Store original values.
 	GP::Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
-	unsigned int lOldTreeIndex = ioContext.getGenotypeIndex();
+	unsigned int     lOldTreeIndex = ioContext.getGenotypeIndex();
 
 	// Loop through each of the trees in the individual
-	for (unsigned int i=0; i<size(); i++) {
+	for(unsigned int i = 0; i < size(); i++) {
 		GP::Tree::Handle lTree = (*this)[i];
-		if (lTree == NULL) {
+		if(lTree == NULL) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Skipping ")+uint2ordinal(i+1)+std::string(" tree because it's NULL-valued")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Skipping ") + uint2ordinal(i + 1) + std::string(" tree because it's NULL-valued"));
 			continue;
 		}
 
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Validating ")+uint2ordinal(i+1)+std::string(" tree")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Validating ") + uint2ordinal(i + 1) + std::string(" tree"));
 
 		// Store the new values
 		ioContext.setGenotypeHandle(lTree);
@@ -300,9 +292,8 @@ bool GP::Individual::validate(GP::Context& ioContext)
 		lTree->setContextToNode(0, ioContext);
 		if(!lTree->validateSubTree(0, ioContext)) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Validation of ")+uint2ordinal(i+1)+std::string(" tree failed.")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Validation of ") + uint2ordinal(i + 1) + std::string(" tree failed."));
 			lResult = false;
 			break;
 		}
@@ -310,9 +301,8 @@ bool GP::Individual::validate(GP::Context& ioContext)
 
 	if(lResult) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Individual passed validation testing.")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Individual passed validation testing."));
 	}
 
 	// Restore the original values.

@@ -31,8 +31,6 @@
  *  \brief  Source code of class TermMaxEvalsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/EC.hpp"
@@ -62,13 +60,12 @@ void TermMaxEvalsOp::registerParams(System& ioSystem)
 	lOSS << "Maximum number of fitness evaluations for the evolution. ";
 	lOSS << "A zero value means that there is no evaluation limits.";
 	Register::Description lDescription(
-	    "Max evaluations term criterion",
-	    "UInt",
-	    "5000",
-	    lOSS.str()
-	);
+		"Max evaluations term criterion",
+		"UInt",
+		"5000",
+		lOSS.str());
 	mMaxEvaluations = castHandleT<UInt>(
-	                      ioSystem.getRegister().insertEntry("ec.term.maxevals", new UInt(5000), lDescription));
+		ioSystem.getRegister().insertEntry("ec.term.maxevals", new UInt(5000), lDescription));
 
 	Beagle_StackTraceEndM();
 }
@@ -86,26 +83,21 @@ bool TermMaxEvalsOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	if(mMaxEvaluations->getWrappedValue() == 0) return false;
 	if(ioContext.getTotalProcessedVivarium() >= mMaxEvaluations->getWrappedValue()) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Maximum number of fitness evaluations (") +
-		    uint2str(mMaxEvaluations->getWrappedValue()) +
-		    std::string(") termination criterion reached")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Maximum number of fitness evaluations (") +
+				uint2str(mMaxEvaluations->getWrappedValue()) +
+				std::string(") termination criterion reached"));
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Actual number of fitness evaluations is: ")+
-		    uint2str(ioContext.getTotalProcessedVivarium())
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Actual number of fitness evaluations is: ") +
+				uint2str(ioContext.getTotalProcessedVivarium()));
 		return true;
 	}
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Maximum number of fitness evaluations (") +
-	    uint2str(mMaxEvaluations->getWrappedValue()) +
-	    std::string(") termination criterion not reached ")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Maximum number of fitness evaluations (") +
+			uint2str(mMaxEvaluations->getWrappedValue()) +
+			std::string(") termination criterion not reached "));
 	return false;
 	Beagle_StackTraceEndM();
 }
-
-

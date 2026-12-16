@@ -31,8 +31,6 @@
  *  \brief  Source code of class IfThenElseOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/10 20:32:22 $
  */
 
 #include "Beagle/EC.hpp"
@@ -77,34 +75,29 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	Object::Handle lTestedObject = ioContext.getSystem().getRegister().getEntry(mConditionTag);
-	std::string lTestedValue = lTestedObject->serialize();
+	std::string    lTestedValue = lTestedObject->serialize();
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("if-then-else parameter is '") + mConditionTag + "=" + mConditionValue
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("if-then-else parameter is '") + mConditionTag + "=" + mConditionValue);
 	if(lTestedValue == mConditionValue) {
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    "Applying positive operator set"
-		);
-		for(unsigned int i=0; i<mPositiveOpSet.size(); i++) {
+			ioContext.getSystem().getLogger(),
+			"Applying positive operator set");
+		for(unsigned int i = 0; i < mPositiveOpSet.size(); i++) {
 			Beagle_LogDetailedM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Applying '")+mPositiveOpSet[i]->getName()+"'"
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Applying '") + mPositiveOpSet[i]->getName() + "'");
 			mPositiveOpSet[i]->operate(ioDeme, ioContext);
 		}
 	} else {
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    "Applying negative operator set"
-		);
-		for(unsigned int i=0; i<mNegativeOpSet.size(); i++) {
+			ioContext.getSystem().getLogger(),
+			"Applying negative operator set");
+		for(unsigned int i = 0; i < mNegativeOpSet.size(); i++) {
 			Beagle_LogDetailedM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Applying '")+mNegativeOpSet[i]->getName()+std::string("'")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Applying '") + mNegativeOpSet[i]->getName() + std::string("'"));
 			mNegativeOpSet[i]->operate(ioDeme, ioContext);
 		}
 	}
@@ -125,9 +118,8 @@ void IfThenElseOp::init(System& ioSystem)
 	for(unsigned int i = 0; i < mPositiveOpSet.size(); i++) {
 		if(mPositiveOpSet[i]->isInitialized() == false) {
 			Beagle_LogTraceM(
-			    ioSystem.getLogger(),
-			    std::string("Initializing positive set operator '") + mPositiveOpSet[i]->getName() + "'"
-			);
+				ioSystem.getLogger(),
+				std::string("Initializing positive set operator '") + mPositiveOpSet[i]->getName() + "'");
 			mPositiveOpSet[i]->init(ioSystem);
 			mPositiveOpSet[i]->setInitializedFlag(true);
 		}
@@ -137,9 +129,8 @@ void IfThenElseOp::init(System& ioSystem)
 	for(unsigned int i = 0; i < mNegativeOpSet.size(); i++) {
 		if(mNegativeOpSet[i]->isInitialized() == false) {
 			Beagle_LogTraceM(
-			    ioSystem.getLogger(),
-			    std::string("Initializing negative set operator '") + mNegativeOpSet[i]->getName() + "'"
-			);
+				ioSystem.getLogger(),
+				std::string("Initializing negative set operator '") + mNegativeOpSet[i]->getName() + "'");
 			mNegativeOpSet[i]->init(ioSystem);
 			mNegativeOpSet[i]->setInitializedFlag(true);
 		}
@@ -159,7 +150,7 @@ void IfThenElseOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -172,15 +163,15 @@ void IfThenElseOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
 	}
 	mConditionValue = inIter->getAttribute("value");
 
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
 			if(lChild->getValue() == "PositiveOpSet") {
 				mPositiveOpSet.clear();
-				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string lOpName = lChild2->getValue();
+						std::string             lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
-						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator '" << lOpName << "' not found in factory!";
@@ -196,11 +187,11 @@ void IfThenElseOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
 				}
 			} else if(lChild->getValue() == "NegativeOpSet") {
 				mNegativeOpSet.clear();
-				for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string lOpName = lChild2->getValue();
+						std::string             lOpName = lChild2->getValue();
 						Operator::Alloc::Handle lOpAlloc =
-						    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator '" << lOpName << "' not found in factory!";
@@ -232,17 +223,15 @@ void IfThenElseOp::registerParams(System& ioSystem)
 
 	// register positive set parameters
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
-	    Beagle::Logger::eTrace,
-	    "Registering positive set operator parameters"
-	);
+		ioSystem.getLogger(),
+		Beagle::Logger::eTrace,
+		"Registering positive set operator parameters");
 	for(unsigned int i = 0; i < mPositiveOpSet.size(); i++) {
 		if(mPositiveOpSet[i]->hasRegisteredParams() == false) {
 			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
-			    Beagle::Logger::eTrace,
-			    std::string("Registering '") + mPositiveOpSet[i]->getName() + "' parameters"
-			);
+				ioSystem.getLogger(),
+				Beagle::Logger::eTrace,
+				std::string("Registering '") + mPositiveOpSet[i]->getName() + "' parameters");
 			mPositiveOpSet[i]->registerParams(ioSystem);
 			mPositiveOpSet[i]->setRegisteredFlag(true);
 		}
@@ -250,17 +239,15 @@ void IfThenElseOp::registerParams(System& ioSystem)
 
 	// register negative set parameters
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
-	    Beagle::Logger::eTrace,
-	    "Registering negative set operator parameters"
-	);
+		ioSystem.getLogger(),
+		Beagle::Logger::eTrace,
+		"Registering negative set operator parameters");
 	for(unsigned int i = 0; i < mNegativeOpSet.size(); i++) {
 		if(mNegativeOpSet[i]->hasRegisteredParams() == false) {
 			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
-			    Beagle::Logger::eTrace,
-			    std::string("Registering '") + mNegativeOpSet[i]->getName() + "' parameters"
-			);
+				ioSystem.getLogger(),
+				Beagle::Logger::eTrace,
+				std::string("Registering '") + mNegativeOpSet[i]->getName() + "' parameters");
 			mNegativeOpSet[i]->registerParams(ioSystem);
 			mNegativeOpSet[i]->setRegisteredFlag(true);
 		}
@@ -283,16 +270,12 @@ void IfThenElseOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	ioStreamer.insertAttribute("parameter", mConditionTag);
 	ioStreamer.insertAttribute("value", mConditionValue);
 	ioStreamer.openTag("PositiveOpSet", inIndent);
-	for(unsigned int i=0; i<mPositiveOpSet.size(); ++i) mPositiveOpSet[i]->write(ioStreamer, inIndent);
+	for(unsigned int i = 0; i < mPositiveOpSet.size(); ++i) mPositiveOpSet[i]->write(ioStreamer, inIndent);
 	ioStreamer.closeTag();
 	ioStreamer.openTag("NegativeOpSet", inIndent);
-	for(unsigned int i=0; i<mNegativeOpSet.size(); ++i) mNegativeOpSet[i]->write(ioStreamer, inIndent);
+	for(unsigned int i = 0; i < mNegativeOpSet.size(); ++i) mNegativeOpSet[i]->write(ioStreamer, inIndent);
 	ioStreamer.closeTag();
 	ioStreamer.closeTag();
 
 	Beagle_StackTraceEndM();
 }
-
-
-
-

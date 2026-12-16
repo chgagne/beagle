@@ -31,8 +31,6 @@
  *  \brief  Source code of class InvalidateFitnessOp.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/EC.hpp"
@@ -57,20 +55,19 @@ InvalidateFitnessOp::InvalidateFitnessOp(std::string inName) :
  *  \param ioContext Evolutionary context of the breeding operation.
  *  \return Invalidated bred individual.
  */
-Individual::Handle InvalidateFitnessOp::breed(Individual::Bag& inBreedingPool,
-        BreederNode::Handle inChild,
-        Context& ioContext)
+Individual::Handle InvalidateFitnessOp::breed(Individual::Bag&    inBreedingPool,
+                                              BreederNode::Handle inChild,
+                                              Context&            ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	Individual::Handle lBredIndividual =
-	    inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
-	if((lBredIndividual->getFitness()!=NULL) && (lBredIndividual->getFitness()->isValid())) {
+		inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
+	if((lBredIndividual->getFitness() != NULL) && (lBredIndividual->getFitness()->isValid())) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "Invalidating the fitness of the following bred individual"
-		);
+			ioContext.getSystem().getLogger(),
+			"Invalidating the fitness of the following bred individual");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lBredIndividual);
 		lBredIndividual->getFitness()->setInvalid();
 	}
@@ -102,17 +99,13 @@ void InvalidateFitnessOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    "Invalidating the fitness of every individual in the " <<
-	    uint2ordinal(ioContext.getDemeIndex()+1) << " deme"
-	);
-	for(unsigned int i=0; i<ioDeme.size(); i++) {
+		ioContext.getSystem().getLogger(),
+		"Invalidating the fitness of every individual in the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
+	for(unsigned int i = 0; i < ioDeme.size(); i++) {
 		if(ioDeme[i]->getFitness() != NULL) {
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "Invalidating the fitness of the " << uint2ordinal(i+1) <<
-			    " individual of the " << uint2ordinal(ioContext.getDemeIndex()+1) << " deme"
-			);
+				ioContext.getSystem().getLogger(),
+				"Invalidating the fitness of the " << uint2ordinal(i + 1) << " individual of the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 			ioDeme[i]->getFitness()->setInvalid();
 		}
 	}

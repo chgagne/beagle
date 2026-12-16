@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Operator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 /*!
@@ -135,11 +133,11 @@ class Operator : public NamedObject
 public:
 
 	//! Operator allocator type.
-	typedef AbstractAllocT<Operator,NamedObject::Alloc> Alloc;
+	typedef AbstractAllocT<Operator, NamedObject::Alloc> Alloc;
 	//! Operator handle type.
-	typedef PointerT<Operator,NamedObject::Handle> Handle;
+	typedef PointerT<Operator, NamedObject::Handle> Handle;
 	//! Operator bag type.
-	typedef ContainerT<Operator,NamedObject::Bag> Bag;
+	typedef ContainerT<Operator, NamedObject::Bag> Bag;
 
 	explicit Operator(std::string inName);
 	virtual ~Operator()
@@ -158,25 +156,29 @@ public:
 	virtual void read(Beagle::XML::ConstIterator);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return whether the parameters of this operator have been registered.
-	bool hasRegisteredParams(void) {
+	bool hasRegisteredParams(void)
+	{
 		return mRegistered;
 	}
 
 	//! Return whether this operator has been initialized.
-	bool isInitialized(void) {
+	bool isInitialized(void)
+	{
 		return mInitialized;
 	}
 
 	//! Set the state of the registered flag to value \c inValue.
-	void setRegisteredFlag(bool inValue=true) {
+	void setRegisteredFlag(bool inValue = true)
+	{
 		mRegistered = inValue;
 	}
 
 	//! Set the state of the initialized flag to value \c inValue.
-	void setInitializedFlag(bool inValue=true) {
+	void setInitializedFlag(bool inValue = true)
+	{
 		mInitialized = inValue;
 	}
 
@@ -184,7 +186,6 @@ protected:
 
 	bool mRegistered; //!< Flag that indicates whether operator parameters have been registered.
 	bool mInitialized; //!< Flag that indicates whether this operator has been intialized.
-
 };
 
 }

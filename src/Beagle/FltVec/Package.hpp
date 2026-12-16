@@ -28,8 +28,6 @@
  *  \file   Beagle/FltVec/Package.hpp
  *  \brief  Definition of the class FltVec::Package.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_Package_hpp
@@ -59,24 +57,23 @@ class Package : public PackageAbstract
 public:
 
 	//! FltVec::Package allocator type.
-	typedef AllocatorT< Package, PackageAbstract::Alloc >
-	Alloc;
+	typedef AllocatorT<Package, PackageAbstract::Alloc>
+		Alloc;
 	//! FltVec::Package handle type.
-	typedef PointerT< Package, PackageAbstract::Handle >
-	Handle;
+	typedef PointerT<Package, PackageAbstract::Handle>
+		Handle;
 	//! FltVec::Package bag type.
-	typedef ContainerT< Package, PackageAbstract::Bag >
-	Bag;
+	typedef ContainerT<Package, PackageAbstract::Bag>
+		Bag;
 
-	explicit Package(unsigned int inInitSize=0);
+	explicit Package(unsigned int inInitSize = 0);
 
-	virtual void                  configure(System& ioSystem);
-	virtual PackageAbstract::Bag  listDependencies(void);
+	virtual void                 configure(System& ioSystem);
+	virtual PackageAbstract::Bag listDependencies(void);
 
 protected:
 
 	unsigned int mInitSize;  //!< Size of vector to use at initialization.
-
 };
 
 }

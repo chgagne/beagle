@@ -28,8 +28,6 @@
  *  \file   Beagle/PackageMultiObj.hpp
  *  \brief  Definition of the class PackageMultiObj.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EMO_PackageMultiObj_hpp
@@ -62,17 +60,17 @@ class PackageMultiObj : public PackageAbstract
 public:
 
 	//! PackageMultiObj allocator type.
-	typedef AllocatorT< PackageMultiObj, PackageAbstract::Alloc > Alloc;
+	typedef AllocatorT<PackageMultiObj, PackageAbstract::Alloc> Alloc;
 	//! PackageMultiObj handle type.
-	typedef PointerT< PackageMultiObj, PackageAbstract::Handle > Handle;
+	typedef PointerT<PackageMultiObj, PackageAbstract::Handle> Handle;
 	//! PackageMultiObj bag type.
-	typedef ContainerT< PackageMultiObj, PackageAbstract::Bag > Bag;
+	typedef ContainerT<PackageMultiObj, PackageAbstract::Bag> Bag;
 
 	PackageMultiObj(void);
 	virtual ~PackageMultiObj()
 	{ }
 
-	virtual void         configure(System& ioSystem);
+	virtual void                 configure(System& ioSystem);
 	virtual PackageAbstract::Bag listDependencies(void);
 };
 

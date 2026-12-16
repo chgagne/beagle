@@ -31,8 +31,6 @@
  *  \brief  Definition of the class MigrationBuffer.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/EC.hpp"
@@ -63,18 +61,18 @@ void MigrationBuffer::copy(const Member& inOriginal, System& ioSystem)
 	const MigrationBuffer& lOriginal = castObjectT<const MigrationBuffer&>(inOriginal);
 	mEmigrants.resize(lOriginal.mEmigrants.size());
 	const Factory& lFactory = ioSystem.getFactory();
-	for(unsigned int i=0; i<lOriginal.mEmigrants.size(); ++i) {
-		const std::string& lIndivTypeName = lOriginal.mEmigrants[i]->getType();
+	for(unsigned int i = 0; i < lOriginal.mEmigrants.size(); ++i) {
+		const std::string&        lIndivTypeName = lOriginal.mEmigrants[i]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
-		    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
+			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		mEmigrants[i] = castHandleT<Individual>(lIndivAlloc->allocate());
 		mEmigrants[i]->copy(*lOriginal.mEmigrants[i], ioSystem);
 	}
 	mImmigrants.resize(lOriginal.mImmigrants.size());
-	for(unsigned int i=0; i<lOriginal.mImmigrants.size(); ++i) {
-		const std::string& lIndivTypeName = lOriginal.mImmigrants[i]->getType();
+	for(unsigned int i = 0; i < lOriginal.mImmigrants.size(); ++i) {
+		const std::string&        lIndivTypeName = lOriginal.mImmigrants[i]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
-		    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
+			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		mImmigrants[i] = castHandleT<Individual>(lIndivAlloc->allocate());
 		mImmigrants[i]->copy(*lOriginal.mImmigrants[i], ioSystem);
 	}
@@ -116,27 +114,27 @@ const std::string& MigrationBuffer::getType() const
  *  \param ioContext Evolutionary context.
  */
 void MigrationBuffer::insertEmigrants(const std::vector<unsigned int>& inEmigrantIndices,
-                                      Deme& ioDeme,
-                                      Context& ioContext)
+                                      Deme&                            ioDeme,
+                                      Context&                         ioContext)
 {
 	Beagle_StackTraceBeginM();
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&            lFactory = ioContext.getSystem().getFactory();
 	Individual::Alloc::Handle lIndivAlloc =
-	    castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+		castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
-	for(unsigned int i=0; i<inEmigrantIndices.size(); ++i) {
+	for(unsigned int i = 0; i < inEmigrantIndices.size(); ++i) {
 		Beagle_AssertM(inEmigrantIndices[i] < ioDeme.size());
 		Beagle_NonNullPointerAssertM(ioDeme[inEmigrantIndices[i]]);
-		const std::string& lIndivTypeName = ioDeme[inEmigrantIndices[i]]->getType();
+		const std::string&        lIndivTypeName = ioDeme[inEmigrantIndices[i]]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
-		    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
+			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		Individual::Handle lIndivCopy = castHandleT<Individual>(lIndivAlloc->allocate());
 		lIndivCopy->copy(*ioDeme[inEmigrantIndices[i]], ioContext.getSystem());
 		mEmigrants.push_back(lIndivCopy);
 		if(lHistory != NULL) {
 			lHistory->allocateNewID(*(mEmigrants.back()));
 			std::vector<HistoryID> lParent;
-			HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[inEmigrantIndices[i]]->getMember("HistoryID"));
+			HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[inEmigrantIndices[i]]->getMember("HistoryID"));
 			if(lHID != NULL) lParent.push_back(*lHID);
 			lHistory->trace(ioContext, lParent, mEmigrants.back(), "MigrationBuffer", "migration");
 		}
@@ -151,10 +149,10 @@ void MigrationBuffer::insertEmigrants(const std::vector<unsigned int>& inEmigran
  *  \param ioDeme Deme from from which the replaced individuals are taken.
  */
 void MigrationBuffer::insertReplaced(const std::vector<unsigned int>& inReplacedIndices,
-                                     Deme& ioDeme)
+                                     Deme&                            ioDeme)
 {
 	Beagle_StackTraceBeginM();
-	for(unsigned int i=0; i<inReplacedIndices.size(); ++i) {
+	for(unsigned int i = 0; i < inReplacedIndices.size(); ++i) {
 		mReplacedIndices.push_back(inReplacedIndices[i]);
 	}
 	mergeImmigrantsToDeme(ioDeme);
@@ -170,7 +168,7 @@ void MigrationBuffer::mergeImmigrantsToDeme(Deme& ioDeme)
 {
 	Beagle_StackTraceBeginM();
 	if(ioDeme.size() == 0) return;
-	while((mImmigrants.empty()==false) && (mReplacedIndices.empty()==false)) {
+	while((mImmigrants.empty() == false) && (mReplacedIndices.empty() == false)) {
 		Beagle_AssertM(mReplacedIndices.front() < ioDeme.size());
 		ioDeme[mReplacedIndices.front()] = mImmigrants.front();
 		mReplacedIndices.pop_front();
@@ -187,8 +185,8 @@ void MigrationBuffer::mergeImmigrantsToDeme(Deme& ioDeme)
  *  \param ioContext Evolutionary context.
  */
 void MigrationBuffer::moveMigrants(unsigned int inNbMigrants,
-                                   Deme& ioDestDeme,
-                                   Context& ioContext)
+                                   Deme&        ioDestDeme,
+                                   Context&     ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(inNbMigrants > mEmigrants.size()) {
@@ -199,22 +197,21 @@ void MigrationBuffer::moveMigrants(unsigned int inNbMigrants,
 	}
 
 	MigrationBuffer::Handle lDestMigBuffer =
-	    castHandleT<MigrationBuffer>(ioDestDeme.getMember("MigrationBuffer"));
+		castHandleT<MigrationBuffer>(ioDestDeme.getMember("MigrationBuffer"));
 	if(lDestMigBuffer == NULL) {
-		const Factory& lFactory = ioContext.getSystem().getFactory();
+		const Factory&                 lFactory = ioContext.getSystem().getFactory();
 		MigrationBuffer::Alloc::Handle lMigBufferAlloc =
-		    castHandleT<MigrationBuffer::Alloc>(lFactory.getConceptAllocator("MigrationBuffer"));
+			castHandleT<MigrationBuffer::Alloc>(lFactory.getConceptAllocator("MigrationBuffer"));
 		lDestMigBuffer = castHandleT<MigrationBuffer>(lMigBufferAlloc->allocate());
 		ioDestDeme.addMember(lDestMigBuffer);
 	}
 
 	// Move individual between migrations buffer.
-	for(unsigned int i=0; i<inNbMigrants; ++i) {
+	for(unsigned int i = 0; i < inNbMigrants; ++i) {
 		lDestMigBuffer->mImmigrants.push_back(mEmigrants.front());
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "Emigrant moved into the migration buffer of another deme"
-		);
+			ioContext.getSystem().getLogger(),
+			"Emigrant moved into the migration buffer of another deme");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *mEmigrants.front());
 		mEmigrants.pop_front();
 	}
@@ -233,13 +230,13 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="MigrationBuffer")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "MigrationBuffer")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <MigrationBuffer> expected!");
 	}
 
 	// Be sure that the types are corresponding
 	const std::string& lIndivType = inIter->getAttribute("type");
-	if((lIndivType.empty()==false) && (lIndivType!=getType())) {
+	if((lIndivType.empty() == false) && (lIndivType != getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lIndivType << "' mismatch type of the migration buffer '";
 		lOSS << getType() << "'!";
@@ -247,7 +244,7 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 	}
 
 	// Store current context
-	unsigned int lOldIndivIndex = ioContext.getIndividualIndex();
+	unsigned int       lOldIndivIndex = ioContext.getIndividualIndex();
 	Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
 
 	// Clear migration buffer before reading anything.
@@ -255,14 +252,14 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 
 	// Loop through <MigrationBuffer> elements.
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		// Read emigrants
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Emigrants")) {
-			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if((lChild2->getType()!=Beagle::XML::eData) || (lChild2->getValue()=="Individual")) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Emigrants")) {
+			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
+				if((lChild2->getType() != Beagle::XML::eData) || (lChild2->getValue() == "Individual")) {
 					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 				}
-				const std::string& lIndividualType = lChild2->getAttribute("type");
+				const std::string&        lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;
 				if(lIndividualType.empty()) {
 					lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
@@ -285,17 +282,17 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 				Individual::Handle lIndividual = castHandleT<Individual>(lIndividualAlloc->allocate());
 				ioContext.setIndividualHandle(lIndividual);
 				ioContext.setIndividualIndex(mEmigrants.size());
-				lIndividual->readWithContext(lChild2,ioContext);
+				lIndividual->readWithContext(lChild2, ioContext);
 				mEmigrants.push_back(lIndividual);
 			}
 		}
 		// Read immigrants
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Immigrants")) {
-			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if((lChild2->getType()!=Beagle::XML::eData) || (lChild2->getValue()=="Individual")) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Immigrants")) {
+			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
+				if((lChild2->getType() != Beagle::XML::eData) || (lChild2->getValue() == "Individual")) {
 					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
 				}
-				const std::string& lIndividualType = lChild2->getAttribute("type");
+				const std::string&        lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;
 				if(lIndividualType.empty()) {
 					lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
@@ -318,13 +315,13 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 				Individual::Handle lIndividual = castHandleT<Individual>(lIndividualAlloc->allocate());
 				ioContext.setIndividualHandle(lIndividual);
 				ioContext.setIndividualIndex(mImmigrants.size());
-				lIndividual->readWithContext(lChild2,ioContext);
+				lIndividual->readWithContext(lChild2, ioContext);
 				mImmigrants.push_back(lIndividual);
 			}
 		}
 		// Read replaced individual indices
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="ReplacedIndices")) {
-			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "ReplacedIndices")) {
+			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 				if(lChild2->getType() != Beagle::XML::eString) {
 					throw Beagle_IOExceptionNodeM(*lChild2, "expected list of index!");
 				}
@@ -333,9 +330,9 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 					unsigned int lValue;
 					lISS >> lValue;
 					mReplacedIndices.push_back(lValue);
-					if(lISS.good()==false) break;
-					int lDelim=lISS.get();
-					if((lISS.good()==false) || (lDelim==-1)) break;
+					if(lISS.good() == false) break;
+					int lDelim = lISS.get();
+					if((lISS.good() == false) || (lDelim == -1)) break;
 				}
 			}
 		}
@@ -360,7 +357,7 @@ void MigrationBuffer::writeContent(Beagle::XML::Streamer& ioStreamer, bool inInd
 
 	// Write emigrants.
 	ioStreamer.openTag("Emigrants", inIndent);
-	for(unsigned int i=0; i<mEmigrants.size(); ++i) {
+	for(unsigned int i = 0; i < mEmigrants.size(); ++i) {
 		Beagle_NonNullPointerAssertM(mEmigrants[i]);
 		mEmigrants[i]->write(ioStreamer, inIndent);
 	}
@@ -368,7 +365,7 @@ void MigrationBuffer::writeContent(Beagle::XML::Streamer& ioStreamer, bool inInd
 
 	// Write immigrants.
 	ioStreamer.openTag("Immigrants", inIndent);
-	for(unsigned int i=0; i<mImmigrants.size(); ++i) {
+	for(unsigned int i = 0; i < mImmigrants.size(); ++i) {
 		Beagle_NonNullPointerAssertM(mImmigrants[i]);
 		mImmigrants[i]->write(ioStreamer, inIndent);
 	}
@@ -378,9 +375,9 @@ void MigrationBuffer::writeContent(Beagle::XML::Streamer& ioStreamer, bool inInd
 	ioStreamer.openTag("ReplacedIndices", inIndent);
 	if(mReplacedIndices.empty() == false) {
 		std::ostringstream lOSS;
-		for(unsigned int i=0; i<mReplacedIndices.size(); ++i) {
+		for(unsigned int i = 0; i < mReplacedIndices.size(); ++i) {
 			lOSS << mReplacedIndices[i];
-			if(i != (mReplacedIndices.size()-1)) lOSS << ',';
+			if(i != (mReplacedIndices.size() - 1)) lOSS << ',';
 		}
 		ioStreamer.insertStringContent(lOSS.str());
 	}

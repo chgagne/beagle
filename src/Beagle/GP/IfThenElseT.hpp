@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::IfThenElseT.
  *  \author Matthew Walker 
  *  \author Christian Gagne
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 
@@ -68,22 +66,22 @@ namespace GP
  *  the primitive is less than the second (using operator<).
  *
  */
-template <class ProcessedType, class ConditionType=std::less<ProcessedType> >
+template <class ProcessedType, class ConditionType = std::less<ProcessedType>>
 class IfThenElseT : public GP::Primitive
 {
 
 public:
 
-	typedef AllocatorT<IfThenElseT<ProcessedType,ConditionType>,GP::Primitive::Alloc>
-	Alloc;
-	typedef PointerT<IfThenElseT<ProcessedType,ConditionType>,GP::Primitive::Handle>
-	Handle;
-	typedef ContainerT<IfThenElseT<ProcessedType,ConditionType>,GP::Primitive::Bag>
-	Bag;
+	typedef AllocatorT<IfThenElseT<ProcessedType, ConditionType>, GP::Primitive::Alloc>
+		Alloc;
+	typedef PointerT<IfThenElseT<ProcessedType, ConditionType>, GP::Primitive::Handle>
+		Handle;
+	typedef ContainerT<IfThenElseT<ProcessedType, ConditionType>, GP::Primitive::Bag>
+		Bag;
 
-	explicit IfThenElseT(std::string inName="IFTE");
+	explicit IfThenElseT(std::string inName = "IFTE");
 	virtual ~IfThenElseT()
-	{}
+	{ }
 
 #ifdef BEAGLE_HAVE_RTTI
 	virtual const std::type_info* getArgType(unsigned int inN, GP::Context& ioContext) const;
@@ -91,7 +89,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 } // namespace GP
@@ -102,9 +99,9 @@ public:
  *  \brief Construct if-then-else primitive.
  *  \param inName If-then-else primitive name.
  */
-template <class ProcessedType,class ConditionType>
-Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::IfThenElseT(std::string inName) :
-		Beagle::GP::Primitive(4, inName)
+template <class ProcessedType, class ConditionType>
+Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::IfThenElseT(std::string inName) :
+	Beagle::GP::Primitive(4, inName)
 { }
 
 
@@ -117,13 +114,13 @@ Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::IfThenElseT(std::string in
  *  \return Type_info (RTTI) tagging the data type needed.
  *  \throw  AssertException If the index inN given is greater than 3.
  */
-template <class ProcessedType,class ConditionType>
+template <class ProcessedType, class ConditionType>
 const std::type_info*
-Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::getArgType([[maybe_unused]] unsigned int inN,
-        Beagle::GP::Context& /*ioContext*/) const
+Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::getArgType([[maybe_unused]] unsigned int inN,
+                                                                  Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<4);
+	Beagle_AssertM(inN < 4);
 	return &typeid(ProcessedType);
 	Beagle_StackTraceEndM();
 }
@@ -135,9 +132,9 @@ Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::getArgType([[maybe_unused]
  *  \param  ioContext Evolutionary context.
  *  \return Type_info (RTTI) tagging the data type returned.
  */
-template <class ProcessedType,class ConditionType>
+template <class ProcessedType, class ConditionType>
 const std::type_info*
-Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
+Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
 	return &typeid(ProcessedType);
@@ -155,18 +152,20 @@ Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::getReturnType(Beagle::GP::
  *  Return third argument if the condition evaluated by a ConditionType instance on the two first
  *  arguments of the primitive is true, otherwize return value of the fourth primitive argument.
  */
-template <class ProcessedType,class ConditionType>
-void Beagle::GP::IfThenElseT<ProcessedType,ConditionType>::execute(Beagle::GP::Datum& outResult,
-        Beagle::GP::Context& ioContext)
+template <class ProcessedType, class ConditionType>
+void Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::execute(Beagle::GP::Datum&   outResult,
+                                                                    Beagle::GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	ProcessedType& lResult = castObjectT<ProcessedType&>(outResult);
-	ProcessedType lArg2;
-	ConditionType lCondition;
+	ProcessedType  lArg2;
+	ConditionType  lCondition;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
-	if(lCondition(lResult,lArg2)) getArgument(2, lResult, ioContext);
-	else getArgument(3, lResult, ioContext);
+	if(lCondition(lResult, lArg2))
+		getArgument(2, lResult, ioContext);
+	else
+		getArgument(3, lResult, ioContext);
 	Beagle_StackTraceEndM();
 }
 

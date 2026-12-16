@@ -31,8 +31,6 @@
  *  \brief  Definition of the class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_EC_MutationOp_hpp
@@ -61,17 +59,17 @@ class MutationOp : public Beagle::BreederOp
 public:
 
 	//! MutationOp allocator type.
-	typedef Beagle::AbstractAllocT<MutationOp,Beagle::BreederOp::Alloc>
-	Alloc;
+	typedef Beagle::AbstractAllocT<MutationOp, Beagle::BreederOp::Alloc>
+		Alloc;
 	//! MutationOp handle type.
-	typedef Beagle::PointerT<MutationOp,Beagle::BreederOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MutationOp, Beagle::BreederOp::Handle>
+		Handle;
 	//! MutationOp bag type.
-	typedef Beagle::ContainerT<MutationOp,Beagle::BreederOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MutationOp, Beagle::BreederOp::Bag>
+		Bag;
 
-	explicit MutationOp(std::string inMutationPbName="ec.mut.prob",
-	                    std::string inName="MutationOp");
+	explicit MutationOp(std::string inMutationPbName = "ec.mut.prob",
+	                    std::string inName = "MutationOp");
 	virtual ~MutationOp()
 	{ }
 
@@ -83,19 +81,18 @@ public:
 	 */
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext) = 0;
 
-	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag& inBreedingPool,
-	        Beagle::BreederNode::Handle inChild,
-	        Beagle::Context& ioContext);
-	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual void               registerParams(Beagle::System& ioSystem);
-	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
+	                                         Beagle::BreederNode::Handle inChild,
+	                                         Beagle::Context&            ioContext);
+	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
+	virtual void                       registerParams(Beagle::System& ioSystem);
+	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	virtual void                       readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void                       writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 	Beagle::Double::Handle mMutationProba;   //!< Individual mutation probability.
 	std::string            mMutationPbName;  //!< Mutation probability parameter name.
-
 };
 
 }

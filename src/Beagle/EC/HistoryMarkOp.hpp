@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/HistoryMarkOp.hpp
  *  \brief  Definition of the class HistoryMarkOp.
  *  \author Alexandre Devert
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #ifndef Beagle_EC_HistoryMarkOp_hpp
@@ -59,13 +57,13 @@ class HistoryMarkOp : public Beagle::Operator
 public:
 
 	//! HistoryMarkOp allocator type
-	typedef Beagle::AllocatorT<HistoryMarkOp,Beagle::Operator::Alloc> Alloc;
+	typedef Beagle::AllocatorT<HistoryMarkOp, Beagle::Operator::Alloc> Alloc;
 	//! HistoryMarkOp handle type.
-	typedef Beagle::PointerT<HistoryMarkOp,Beagle::Operator::Handle> Handle;
+	typedef Beagle::PointerT<HistoryMarkOp, Beagle::Operator::Handle> Handle;
 	//! HistoryMarkOp bag type.
-	typedef Beagle::ContainerT<HistoryMarkOp,Beagle::Operator::Bag> Bag;
+	typedef Beagle::ContainerT<HistoryMarkOp, Beagle::Operator::Bag> Bag;
 
-	explicit HistoryMarkOp(std::string inName="HistoryMarkOp");
+	explicit HistoryMarkOp(std::string inName = "HistoryMarkOp");
 	virtual ~HistoryMarkOp()
 	{ }
 
@@ -74,7 +72,6 @@ public:
 protected:
 
 	virtual void mark(Beagle::Individual::Bag& ioIndividuals, Beagle::Context& ioContext);
-
 };
 
 }

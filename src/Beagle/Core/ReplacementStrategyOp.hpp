@@ -31,8 +31,6 @@
  *  \brief  Definition of the class ReplacementStrategyOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_Core_ReplacementStrategyOp_hpp
@@ -72,13 +70,13 @@ class ReplacementStrategyOp : public Operator
 public:
 
 	//! ReplacementStrategyOp allocator type.
-	typedef AbstractAllocT<ReplacementStrategyOp,Operator::Alloc> Alloc;
+	typedef AbstractAllocT<ReplacementStrategyOp, Operator::Alloc> Alloc;
 	//! ReplacementStrategyOp handle type.
-	typedef PointerT<ReplacementStrategyOp,Operator::Handle> Handle;
+	typedef PointerT<ReplacementStrategyOp, Operator::Handle> Handle;
 	//! ReplacementStrategyOp bag type.
-	typedef ContainerT<ReplacementStrategyOp,Operator::Bag> Bag;
+	typedef ContainerT<ReplacementStrategyOp, Operator::Bag> Bag;
 
-	ReplacementStrategyOp(std::string inName="Unnamed");
+	ReplacementStrategyOp(std::string inName = "Unnamed");
 	virtual ~ReplacementStrategyOp()
 	{ }
 
@@ -92,12 +90,13 @@ public:
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \return Breeder root node.
 	 */
-	inline BreederNode::Handle getRootNode() const {
+	inline BreederNode::Handle getRootNode() const
+	{
 		Beagle_StackTraceBeginM();
 		return mBreederRoot;
 		Beagle_StackTraceEndM();
@@ -107,7 +106,8 @@ public:
 	 *  \brief Set breeder root node.
 	 *  \param inRootNode Breeder root node.
 	 */
-	inline void setRootNode(BreederNode::Handle inRootNode) {
+	inline void setRootNode(BreederNode::Handle inRootNode)
+	{
 		Beagle_StackTraceBeginM();
 		mBreederRoot = inRootNode;
 		Beagle_StackTraceEndM();
@@ -120,7 +120,6 @@ protected:
 private:
 
 	BreederNode::Handle mBreederRoot;    //!< Breeder root node.
-
 };
 
 }

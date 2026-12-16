@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_InitGrowOp_hpp
@@ -68,35 +66,34 @@ class InitGrowOp : public GP::InitializationOp
 public:
 
 	//! GP::InitGrowOp allocator type.
-	typedef AllocatorT<InitGrowOp,InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitGrowOp, InitializationOp::Alloc>
+		Alloc;
 	//! GP::InitGrowOp handle type.
-	typedef PointerT<InitGrowOp,InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitGrowOp, InitializationOp::Handle>
+		Handle;
 	//! GP::InitGrowOp bag type.
-	typedef ContainerT<InitGrowOp,InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitGrowOp, InitializationOp::Bag>
+		Bag;
 
-	explicit InitGrowOp(std::string inReproProbaName="ec.repro.prob",
-	                    std::string inName="GP-InitGrowOp");
+	explicit InitGrowOp(std::string inReproProbaName = "ec.repro.prob",
+	                    std::string inName = "GP-InitGrowOp");
 	virtual ~InitGrowOp()
 	{ }
 
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual unsigned int initTree(GP::Tree &outTree,
+	virtual void         registerParams(Beagle::System& ioSystem);
+	virtual unsigned int initTree(GP::Tree&    outTree,
 	                              unsigned int inMinDepth,
 	                              unsigned int inMaxDepth,
-	                              GP::Context &ioContext) const;
+	                              GP::Context& ioContext) const;
 
 protected:
 
-	unsigned int initSubTreeGrow(GP::Tree& ioTree,
+	unsigned int initSubTreeGrow(GP::Tree&    ioTree,
 	                             unsigned int inMinDepth,
 	                             unsigned int inMaxDepth,
 	                             GP::Context& ioContext) const;
 
 	Bool::Handle mKozaGrow;         //!< Flag to force 'grow' as defined by Koza in GPI (and used in GPII).
-
 };
 
 }

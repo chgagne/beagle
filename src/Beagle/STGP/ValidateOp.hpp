@@ -28,8 +28,6 @@
  *  \file   beagle/GP/ValidateOp.hpp
  *  \brief  Definition of the type GP::ValidateOp.
  *  \author Matthew Walker
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #ifndef Beagle_STGP_ValidateOp_hpp
@@ -54,16 +52,16 @@ class ValidateOp : public Operator
 public:
 
 	//! Operator allocator type.
-	typedef AllocatorT<ValidateOp,Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<ValidateOp, Operator::Alloc>
+		Alloc;
 	//! Operator handle type.
-	typedef PointerT<ValidateOp,Operator::Handle>
-	Handle;
+	typedef PointerT<ValidateOp, Operator::Handle>
+		Handle;
 	//! Operator bag type.
-	typedef ContainerT<ValidateOp,Operator::Bag>
-	Bag;
+	typedef ContainerT<ValidateOp, Operator::Bag>
+		Bag;
 
-	explicit ValidateOp(std::string inName="GP-ValidateOp");
+	explicit ValidateOp(std::string inName = "GP-ValidateOp");
 	virtual ~ValidateOp()
 	{ }
 

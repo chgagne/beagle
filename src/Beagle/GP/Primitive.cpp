@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.30 $
- *  $Date: 2007/08/10 20:32:21 $
  */
 
 #include "Beagle/GP.hpp"
@@ -45,8 +43,8 @@ using namespace Beagle;
  *  \param inName Name of the primitive.
  */
 GP::Primitive::Primitive(unsigned int inNumberArguments, std::string inName) :
-		NamedObject(inName),
-		mNumberArguments(inNumberArguments)
+	NamedObject(inName),
+	mNumberArguments(inNumberArguments)
 { }
 
 
@@ -60,14 +58,13 @@ std::string GP::Primitive::deparse(std::vector<std::string>& lSubTrees) const
 	unsigned int lNumArgs = getNumberArguments();
 	Beagle_AssertM(lNumArgs == lSubTrees.size());
 
-	for (unsigned int i=0; i<lNumArgs; i++) {
+	for(unsigned int i = 0; i < lNumArgs; i++) {
 		lOSS << lSubTrees[i];
-		if (i<lNumArgs-1) lOSS << ",";
+		if(i < lNumArgs - 1) lOSS << ",";
 	}
 	lOSS << ")";
 	return lOSS.str();
 }
-
 
 
 #ifdef BEAGLE_HAVE_RTTI
@@ -82,9 +79,7 @@ std::string GP::Primitive::deparse(std::vector<std::string>& lSubTrees) const
 const std::type_info* GP::Primitive::getArgType(unsigned int /*inN*/, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle::InternalException(std::string("Method 'getArgType' of class 'GP::Primitive'").
-	                                append(" is called but is not properly overdefined in primitive '").append(getName()).
-	                                append("'"));
+	throw Beagle::InternalException(std::string("Method 'getArgType' of class 'GP::Primitive'").append(" is called but is not properly overdefined in primitive '").append(getName()).append("'"));
 	Beagle_StackTraceEndM();
 }
 
@@ -100,9 +95,7 @@ const std::type_info* GP::Primitive::getArgType(unsigned int /*inN*/, GP::Contex
 const std::type_info* GP::Primitive::getReturnType(GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle::InternalException(std::string("Method 'getReturnType' of class 'GP::Primitive'").
-	                                append(" is called but is not properly overdefined in primitive '").append(getName()).
-	                                append("'"));
+	throw Beagle::InternalException(std::string("Method 'getReturnType' of class 'GP::Primitive'").append(" is called but is not properly overdefined in primitive '").append(getName()).append("'"));
 	Beagle_StackTraceEndM();
 }
 
@@ -119,10 +112,10 @@ const std::type_info* GP::Primitive::getReturnType(GP::Context& /*ioContext*/) c
 unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inN,mNumberArguments-1);
-	GP::Tree& lActualTree = ioContext.getGenotype();
+	Beagle_UpperBoundCheckAssertM(inN, mNumberArguments - 1);
+	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
-	for(unsigned int i=0; i<inN; i++) lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
+	for(unsigned int i = 0; i < inN; i++) lNodeIndex += lActualTree[lNodeIndex].mSubTreeSize;
 	return lNodeIndex;
 	Beagle_StackTraceEndM();
 }
@@ -137,11 +130,15 @@ unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& 
 double GP::Primitive::getSelectionWeight(unsigned int inNumberArguments, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	if(inNumberArguments == GP::Primitive::eAny) return 1.0;
+	if(inNumberArguments == GP::Primitive::eAny)
+		return 1.0;
 	else if(inNumberArguments == GP::Primitive::eBranch) {
-		if(mNumberArguments > 0) return 1.0;
-		else return 0.0;
-	} else if(inNumberArguments == mNumberArguments) return 1.0;
+		if(mNumberArguments > 0)
+			return 1.0;
+		else
+			return 0.0;
+	} else if(inNumberArguments == mNumberArguments)
+		return 1.0;
 	return 0.0;
 	Beagle_StackTraceEndM();
 }
@@ -155,9 +152,7 @@ double GP::Primitive::getSelectionWeight(unsigned int inNumberArguments, GP::Con
 void GP::Primitive::getValue(Object& /*outValue*/)
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle::InternalException(std::string("Method 'getValue' of class 'GP::Primitive'").
-	                                append(" is called but is not properly overdefined in primitive '").append(getName()).
-	                                append("'"));
+	throw Beagle::InternalException(std::string("Method 'getValue' of class 'GP::Primitive'").append(" is called but is not properly overdefined in primitive '").append(getName()).append("'"));
 	Beagle_StackTraceEndM();
 }
 
@@ -169,7 +164,7 @@ void GP::Primitive::getValue(Object& /*outValue*/)
  *  \return Handle to the refered primitive.
  */
 GP::Primitive::Handle GP::Primitive::giveReference(unsigned int /*inNumberArguments*/,
-        GP::Context& /*ioContext*/)
+                                                   GP::Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
 	return GP::Primitive::Handle(this);
@@ -207,7 +202,7 @@ bool GP::Primitive::isEqual(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const GP::Primitive& lRightPrimitive = castObjectT<const GP::Primitive&>(inRightObj);
 	if((getName() != lRightPrimitive.getName()) ||
-	        (mNumberArguments != lRightPrimitive.mNumberArguments)) return false;
+	   (mNumberArguments != lRightPrimitive.mNumberArguments)) return false;
 	return true;
 	Beagle_StackTraceEndM();
 }
@@ -269,9 +264,7 @@ void GP::Primitive::setNumberOfThreads(unsigned int /*inCount*/)
 void GP::Primitive::setValue(const Object& /*inValue*/)
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle::InternalException(std::string("Method 'setValue' of class 'GP::Primitive'").
-	                                append(" is called but is not properly overdefined in primitive '").append(getName()).
-	                                append("'"));
+	throw Beagle::InternalException(std::string("Method 'setValue' of class 'GP::Primitive'").append(" is called but is not properly overdefined in primitive '").append(getName()).append("'"));
 	Beagle_StackTraceEndM();
 }
 
@@ -291,28 +284,23 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
 	GP::Tree& lActualTree = ioContext.getGenotype();
 
 	// If the primitive is the root of the tree, check its type is correct.
-	if(ioContext.getCallStackTop()==0) {
+	if(ioContext.getCallStackTop() == 0) {
 		const std::type_info* lTreeRootType = lActualTree.getRootType(ioContext);
 		const std::type_info* lReturnType = getReturnType(ioContext);
-		if((lTreeRootType==NULL) || ((lReturnType!=NULL) && ((*lTreeRootType)==(*lReturnType)))) {
+		if((lTreeRootType == NULL) || ((lReturnType != NULL) && ((*lTreeRootType) == (*lReturnType)))) {
 			// Valid.
 			return true;
 		} else {
 			// Not valid.
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Validation of '").append(getName()).append("' primitive failed. ").
-			    append("The primitive is at the root of the ").
-			    append(uint2ordinal(ioContext.getGenotypeIndex()+1)).append(" tree and its type ('").
-			    append(lReturnType->name()).append("') does not match the type required as tree root ").
-			    append("('").append(lTreeRootType->name()).append("').")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Validation of '").append(getName()).append("' primitive failed. ").append("The primitive is at the root of the ").append(uint2ordinal(ioContext.getGenotypeIndex() + 1)).append(" tree and its type ('").append(lReturnType->name()).append("') does not match the type required as tree root ").append("('").append(lTreeRootType->name()).append("')."));
 			return false;
 		}
 	}
 
-	unsigned int lParentIndex    = ioContext.getCallStackElement(ioContext.getCallStackSize()-2);
-	unsigned int lChildIndex     = lParentIndex + 1;
+	unsigned int lParentIndex = ioContext.getCallStackElement(ioContext.getCallStackSize() - 2);
+	unsigned int lChildIndex = lParentIndex + 1;
 	unsigned int lArgsIndexChild = 0;
 	while(lChildIndex != ioContext.getCallStackTop()) {
 		lChildIndex += lActualTree[lChildIndex].mSubTreeSize;
@@ -325,25 +313,17 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
 	unsigned int lActualNodeIndex = ioContext.getCallStackTop();
 	ioContext.popCallStack();
 	const std::type_info* lDesiredType =
-	    lActualTree[lParentIndex].mPrimitive->getArgType(lArgsIndexChild, ioContext);
+		lActualTree[lParentIndex].mPrimitive->getArgType(lArgsIndexChild, ioContext);
 	ioContext.pushCallStack(lActualNodeIndex);
 	const std::type_info* lReturnedType = getReturnType(ioContext);
-	if((lDesiredType==NULL) || (lReturnedType==NULL) || ((*lDesiredType)==(*lReturnedType))) {
+	if((lDesiredType == NULL) || (lReturnedType == NULL) || ((*lDesiredType) == (*lReturnedType))) {
 		// Valid.
 		return true;
 	} else {
 		// Not valid.
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Validation of '").append(getName()).append("' primitive failed.").
-		    append(" The primitive is at the ").
-		    append(uint2ordinal(ioContext.getCallStackTop()+1)).append(" node of the ").
-		    append(uint2ordinal(ioContext.getGenotypeIndex()+1)).append(" tree and its type ('").
-		    append(lReturnedType->name()).append("') does not match the desired type ('").
-		    append(lDesiredType->name()).append("') required by its parent ('").
-		    append(lActualTree[lParentIndex].mPrimitive->getName()).append("') at the ").
-		    append(uint2ordinal(lParentIndex)).append(" node of the same tree.")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Validation of '").append(getName()).append("' primitive failed.").append(" The primitive is at the ").append(uint2ordinal(ioContext.getCallStackTop() + 1)).append(" node of the ").append(uint2ordinal(ioContext.getGenotypeIndex() + 1)).append(" tree and its type ('").append(lReturnedType->name()).append("') does not match the desired type ('").append(lDesiredType->name()).append("') required by its parent ('").append(lActualTree[lParentIndex].mPrimitive->getName()).append("') at the ").append(uint2ordinal(lParentIndex)).append(" node of the same tree."));
 		return false;
 	}
 
@@ -377,5 +357,4 @@ void GP::Primitive::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) cons
  *  \param inIndent Whether XML output should be indented.
  */
 void GP::Primitive::writeContent(Beagle::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
-	{ }
-
+{ }

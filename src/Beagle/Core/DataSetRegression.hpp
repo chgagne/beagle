@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/DataSetRegression.hpp
  *  \brief  Definition of the type DataSetRegression.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_DataSetRegression_hpp
@@ -52,26 +50,25 @@ namespace Beagle
  *  \brief Component of a data set useful for regression problems.
  *  \ingroup Core
  */
-class DataSetRegression : public Component, public std::vector< std::pair<double,Beagle::Vector> >
+class DataSetRegression : public Component, public std::vector<std::pair<double, Beagle::Vector>>
 {
 
 public:
 
 	//! DataSetRegression allocator type.
-	typedef AllocatorT< DataSetRegression, Component::Alloc > Alloc;
+	typedef AllocatorT<DataSetRegression, Component::Alloc> Alloc;
 	//!< DataSetRegression handle type.
-	typedef PointerT< DataSetRegression, Component::Handle > Handle;
+	typedef PointerT<DataSetRegression, Component::Handle> Handle;
 	//!< DataSetRegression bag type.
-	typedef ContainerT< DataSetRegression, Component::Bag > Bag;
+	typedef ContainerT<DataSetRegression, Component::Bag> Bag;
 
-	explicit DataSetRegression(const std::string& inName=std::string("DataSetRegression"));
+	explicit DataSetRegression(const std::string& inName = std::string("DataSetRegression"));
 	virtual ~DataSetRegression()
 	{ }
 
-	void readCSV(std::istream& ioIS);
+	void         readCSV(std::istream& ioIS);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

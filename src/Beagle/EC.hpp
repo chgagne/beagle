@@ -31,8 +31,6 @@
  *  \brief  File to include to import generic EC library classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.53 $
- *  $Date: 2007/08/29 17:38:31 $
  */
 
 /*!

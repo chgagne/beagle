@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/History.cpp
  *  \brief  Source code of class History.
  *  \author Alexandre Devert
- *  $Revision: 1.29 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/Core.hpp"
@@ -47,7 +45,7 @@ History::History() :
 	mTraces(0),
 	mTracesFirst(0),
 	mTracesCount(0)
-{}
+{ }
 
 
 /*!
@@ -72,9 +70,8 @@ void History::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogDetailedM(
-	    ioSystem.getLogger(),
-	    "Post-initializing history component"
-	);
+		ioSystem.getLogger(),
+		"Post-initializing history component");
 	Beagle_StackTraceEndM();
 }
 
@@ -88,23 +85,25 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="History"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "History"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <History> expected!");
 
 	std::string lTracesFirstText = inIter->getAttribute("idfirst");
 	if(lTracesFirstText.empty())
 		throw Beagle_IOExceptionNodeM(*inIter, "attribute 'idfirst' of the tag <History> expected!");
-	else mTracesFirst = str2uint(lTracesFirstText);
+	else
+		mTracesFirst = str2uint(lTracesFirstText);
 
 	std::string lTracesCountText = inIter->getAttribute("idcounter");
 	if(lTracesCountText.empty())
 		throw Beagle_IOExceptionNodeM(*inIter, "attribute 'idcounter' of the tag <History> expected!");
-	else mTracesCount = str2uint(lTracesCountText);
+	else
+		mTracesCount = str2uint(lTracesCountText);
 
 	// Read all the traces first to create the history entries.
 	mTraces.clear();
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Trace")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Trace")) {
 			HistoryTrace::Handle lHistoryTrace = new HistoryTrace();
 			lHistoryTrace->read(lChild);
 			mTraces.push_back(lHistoryTrace);
@@ -112,17 +111,17 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 	}
 
 	// Read the individuals and store them in the history entries.
-	const Factory& lFactory = ioSystem.getFactory();
+	const Factory&         lFactory = ioSystem.getFactory();
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
+		castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
 	Context::Handle lContext = castHandleT<Context>(lContextAlloc->allocate());
 	lContext->setSystemHandle(&ioSystem);
 
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Individual")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Individual")) {
 
 			// Instanciate individual
-			std::string lIndivTypeStr = lChild->getAttribute("type");
+			std::string               lIndivTypeStr = lChild->getAttribute("type");
 			Individual::Alloc::Handle lIndivAlloc = NULL;
 			if(lIndivTypeStr.empty()) {
 				lIndivAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
@@ -141,7 +140,7 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 			if(lHID == NULL) {
 				throw Beagle_IOExceptionNodeM(*lChild, "individuals in History should have an ID!");
 			}
-			HistoryEntry::Handle lHistoryEntry = (*mTraces[lHID->getID()-mTracesFirst])[lHID->getVar()];
+			HistoryEntry::Handle lHistoryEntry = (*mTraces[lHID->getID() - mTracesFirst])[lHID->getVar()];
 			lHistoryEntry->setIndividual(lIndividual);
 		}
 	}
@@ -158,19 +157,17 @@ void History::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
-	    Beagle::Logger::eDetailed,
-	    "Initializing history component"
-	);
+		ioSystem.getLogger(),
+		Beagle::Logger::eDetailed,
+		"Initializing history component");
 	{
 		Register::Description lDescription(
-		    "Flag to activate history storage",
-		    "Bool",
-		    "1",
-		    "Flag to control the storage of History traces.  When set to zero, no traces are stored and hence memory consumption is minimized.  Note that history traces can still be found in the log file if the log level is greater than or equal to 'trace' (level 5)."
-		);
+			"Flag to activate history storage",
+			"Bool",
+			"1",
+			"Flag to control the storage of History traces.  When set to zero, no traces are stored and hence memory consumption is minimized.  Note that history traces can still be found in the log file if the log level is greater than or equal to 'trace' (level 5).");
 		mRecordActivated = castHandleT<Bool>(
-		                       ioSystem.getRegister().insertEntry("hs.record.activated", new Bool(1), lDescription));
+			ioSystem.getRegister().insertEntry("hs.record.activated", new Bool(1), lDescription));
 	}
 	mTracesFirst = 0;
 	mTracesCount = 0;
@@ -197,11 +194,11 @@ void History::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
 	}
 
 	// Write the individuals.
-	for(unsigned int i = 0; i<mTraces.size(); ++i) {
-		for(unsigned int j = 0; j<mTraces[i]->size(); ++j) {
+	for(unsigned int i = 0; i < mTraces.size(); ++i) {
+		for(unsigned int j = 0; j < mTraces[i]->size(); ++j) {
 			HistoryEntry::Handle lHistoryEntry = (*mTraces[i])[j];
-			Individual::Handle lIndividual = lHistoryEntry->getIndividual();
-			if (lIndividual != NULL) lIndividual->write(ioStreamer, false);
+			Individual::Handle   lIndividual = lHistoryEntry->getIndividual();
+			if(lIndividual != NULL) lIndividual->write(ioStreamer, false);
 		}
 	}
 
@@ -212,11 +209,11 @@ void History::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
 /*!
  *  \brief Add an entry for inIndividual into the history.
  */
-void History::trace(Context& ioContext,
+void History::trace(Context&                      ioContext,
                     const std::vector<HistoryID>& inParents,
-                    const Individual::Handle inIndividual,
-                    const std::string& inOpName,
-                    const std::string& inAction)
+                    const Individual::Handle      inIndividual,
+                    const std::string&            inOpName,
+                    const std::string&            inAction)
 {
 	Beagle_StackTraceBeginM();
 
@@ -252,18 +249,18 @@ void History::trace(Context& ioContext,
 
 	// Add entry to the records.
 	if(mRecordActivated->getWrappedValue()) {
-		unsigned int lHistoryId  = lHID->getID();
+		unsigned int lHistoryId = lHID->getID();
 		unsigned int lHistoryVar = lHID->getVar();
 
 		// A new entry is made in the records only if the history id or variation
 		// of the individual is new; otherwise the action and opname are added to
 		// the existing entry for that individual.
-		if(lHistoryId == mTraces.size()+mTracesFirst) {
+		if(lHistoryId == mTraces.size() + mTracesFirst) {
 			mTraces.push_back(lHistoryTrace);
-		} else if(lHistoryVar == (*mTraces[lHistoryId-mTracesFirst]).size()) {
-			(*mTraces[lHistoryId-mTracesFirst]).push_back(lHistoryEntry);
+		} else if(lHistoryVar == (*mTraces[lHistoryId - mTracesFirst]).size()) {
+			(*mTraces[lHistoryId - mTracesFirst]).push_back(lHistoryEntry);
 		} else {
-			HistoryEntry::Handle lIndividualEntry = (*mTraces[lHistoryId-mTracesFirst])[lHistoryVar];
+			HistoryEntry::Handle lIndividualEntry = (*mTraces[lHistoryId - mTracesFirst])[lHistoryVar];
 			lIndividualEntry->addAction(inAction);
 			lIndividualEntry->addOpName(inOpName);
 		}
@@ -275,18 +272,18 @@ void History::trace(Context& ioContext,
 		// a valid fitness, we will update its fitness.
 		const Factory& lFactory = ioContext.getSystem().getFactory();
 		if(inIndividual->getFitness()->isValid() == false) {
-			std::string lIndividualType = inIndividual->getType();
+			std::string               lIndividualType = inIndividual->getType();
 			Individual::Alloc::Handle lIndividualAlloc =
-			    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
+				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			Individual::Handle lCopyIndiv = castHandleT<Individual>(lIndividualAlloc->allocate());
 			lCopyIndiv->copy(*inIndividual, ioContext.getSystem());
 			lHistoryEntry->setIndividual(lCopyIndiv);
 		} else {
-			Individual::Handle lIndividual = (*mTraces[lHistoryId-mTracesFirst])[lHistoryVar]->getIndividual();
+			Individual::Handle lIndividual = (*mTraces[lHistoryId - mTracesFirst])[lHistoryVar]->getIndividual();
 			if(lIndividual != NULL && lIndividual->getFitness()->isValid() == false) {
-				std::string lFitnessType = inIndividual->getFitness()->getType();
+				std::string            lFitnessType = inIndividual->getFitness()->getType();
 				Fitness::Alloc::Handle lFitnessAlloc =
-				    castHandleT<Fitness::Alloc>(lFactory.getAllocator(lFitnessType));
+					castHandleT<Fitness::Alloc>(lFactory.getAllocator(lFitnessType));
 				Fitness::Handle lCopyFitness = castHandleT<Fitness>(lFitnessAlloc->allocate());
 				lCopyFitness->copy(*inIndividual->getFitness(), ioContext.getSystem());
 				lIndividual->setFitness(lCopyFitness);
@@ -299,4 +296,3 @@ void History::trace(Context& ioContext,
 
 	Beagle_StackTraceEndM();
 }
-

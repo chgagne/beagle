@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/RecombinationOp.hpp
  *  \brief  Definition of the class RecombinationOp.
  *  \author Christian Gagne
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_RecombinationOp_hpp
@@ -60,15 +58,15 @@ class RecombinationOp : public Beagle::BreederOp
 public:
 
 	//! RecombinationOp allocator type.
-	typedef Beagle::AbstractAllocT<RecombinationOp,Beagle::BreederOp::Alloc> Alloc;
+	typedef Beagle::AbstractAllocT<RecombinationOp, Beagle::BreederOp::Alloc> Alloc;
 	//! RecombinationOp handle type.
-	typedef Beagle::PointerT<RecombinationOp,Beagle::BreederOp::Handle> Handle;
+	typedef Beagle::PointerT<RecombinationOp, Beagle::BreederOp::Handle> Handle;
 	//! RecombinationOp bag type.
-	typedef Beagle::ContainerT<RecombinationOp,Beagle::BreederOp::Bag> Bag;
+	typedef Beagle::ContainerT<RecombinationOp, Beagle::BreederOp::Bag> Bag;
 
-	explicit RecombinationOp(std::string inRecombProbaName="ec.recomb.prob",
-	                         std::string inNumberRecombName="ec.recomb.nbrind",
-	                         std::string inName="RecombinationOp");
+	explicit RecombinationOp(std::string inRecombProbaName = "ec.recomb.prob",
+	                         std::string inNumberRecombName = "ec.recomb.nbrind",
+	                         std::string inName = "RecombinationOp");
 	virtual ~RecombinationOp()
 	{ }
 
@@ -78,16 +76,16 @@ public:
 	 *  \param ioContext Evolutionary context.
 	 *  \return Individual resulting of recombination.
 	 */
-	virtual Beagle::Individual::Handle recombine(Beagle::Individual::Bag& inIndivPool, Beagle::Context& ioContext) =0;
+	virtual Beagle::Individual::Handle recombine(Beagle::Individual::Bag& inIndivPool, Beagle::Context& ioContext) = 0;
 
-	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag& inBreedingPool,
-	        Beagle::BreederNode::Handle inChild,
-	        Beagle::Context& ioContext);
-	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual void               registerParams(Beagle::System& ioSystem);
-	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
+	                                         Beagle::BreederNode::Handle inChild,
+	                                         Beagle::Context&            ioContext);
+	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
+	virtual void                       registerParams(Beagle::System& ioSystem);
+	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	virtual void                       readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
+	virtual void                       writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
@@ -95,7 +93,6 @@ protected:
 	std::string            mRecombProbaName;   //!< Single individual recombination probability parameter name.
 	Beagle::UInt::Handle   mNumberRecomb;      //!< Number of individuals recombined.
 	std::string            mNumberRecombName;  //!< Number of individuals recombined parameter name.
-
 };
 
 }

@@ -31,8 +31,6 @@
  *  \brief  Definition of the type Char and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #ifndef Beagle_Core_Char_hpp
@@ -50,8 +48,8 @@ namespace Beagle
  *  \brief Beagle wrapper of the atomic char type.
  *  \ingroup Adapt
  */
-typedef WrapperT< char >
-Char;
+typedef WrapperT<char>
+	Char;
 
 }
 
@@ -83,7 +81,7 @@ inline bool operator<(const Beagle::Char& inLeftChar, const Beagle::Char& inRigh
 inline bool operator<=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftChar.isLess(inRightChar) || inLeftChar.isEqual(inRightChar) );
+	return (inLeftChar.isLess(inRightChar) || inLeftChar.isEqual(inRightChar));
 	Beagle_StackTraceEndM();
 }
 
@@ -115,7 +113,7 @@ inline bool operator>(const Beagle::Char& inLeftChar, const Beagle::Char& inRigh
 inline bool operator>=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
-	return ( inRightChar.isLess(inLeftChar) || inLeftChar.isEqual(inRightChar) );
+	return (inRightChar.isLess(inLeftChar) || inLeftChar.isEqual(inRightChar));
 	Beagle_StackTraceEndM();
 }
 
@@ -147,7 +145,7 @@ inline bool operator==(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
 inline bool operator!=(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftChar.isEqual(inRightChar) == false);
+	return (inLeftChar.isEqual(inRightChar) == false);
 	Beagle_StackTraceEndM();
 }
 
@@ -158,8 +156,7 @@ inline bool operator!=(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
  *  \param   inRightChar Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator==(const Beagle::Char& inLeftChar, char inRightChar)
+inline bool operator==(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() == inRightChar;
@@ -173,8 +170,7 @@ bool operator==(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator!=(const Beagle::Char& inLeftChar, char inRightChar)
+inline bool operator!=(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() != inRightChar;
@@ -188,8 +184,7 @@ bool operator!=(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator<(const Beagle::Char& inLeftChar, char inRightChar)
+inline bool operator<(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() < inRightChar;
@@ -203,8 +198,7 @@ bool operator<(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator<=(const Beagle::Char& inLeftChar, char inRightChar)
+inline bool operator<=(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() <= inRightChar;
@@ -218,8 +212,7 @@ bool operator<=(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator>(const Beagle::Char& inLeftChar, char inRightChar)
+inline bool operator>(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() > inRightChar;
@@ -233,8 +226,7 @@ bool operator>(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator>=(const Beagle::Char& inLeftChar, char inRightChar)
+inline bool operator>=(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() >= inRightChar;
@@ -247,8 +239,7 @@ bool operator>=(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inChar Char to increment.
  *  \return  Char incremented.
  */
-inline
-Beagle::Char& operator++(Beagle::Char& inChar)
+inline Beagle::Char& operator++(Beagle::Char& inChar)
 {
 	Beagle_StackTraceBeginM();
 	inChar.getWrappedValue()++;
@@ -262,8 +253,7 @@ Beagle::Char& operator++(Beagle::Char& inChar)
  *  \param   inChar Char to increment.
  *  \return  Char before being incremented.
  */
-inline
-Beagle::Char operator++(Beagle::Char& inChar, int)
+inline Beagle::Char operator++(Beagle::Char& inChar, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::Char lChar = inChar;
@@ -279,8 +269,7 @@ Beagle::Char operator++(Beagle::Char& inChar, int)
  *  \param   inRightChar Right value to add.
  *  \return  Result of the addition.
  */
-inline
-Beagle::Char operator+(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char operator+(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() + inRightChar.getWrappedValue();
@@ -294,8 +283,7 @@ Beagle::Char operator+(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
  *  \param   inRightChar Right value to add.
  *  \return  Result of the addition.
  */
-inline
-Beagle::Char operator+(const Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char operator+(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() + inRightChar;
@@ -309,8 +297,7 @@ Beagle::Char operator+(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Value to add.
  *  \return  Result of the addition.
  */
-inline
-Beagle::Char& operator+=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char& operator+=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() += inRightChar.getWrappedValue();
@@ -325,8 +312,7 @@ Beagle::Char& operator+=(Beagle::Char& inLeftChar, const Beagle::Char& inRightCh
  *  \param   inRightChar Value to add.
  *  \return  Result of the addition.
  */
-inline
-Beagle::Char& operator+=(Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char& operator+=(Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() += inRightChar;
@@ -340,8 +326,7 @@ Beagle::Char& operator+=(Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inChar Char to decrement.
  *  \return  Char decremented.
  */
-inline
-Beagle::Char& operator--(Beagle::Char& inChar)
+inline Beagle::Char& operator--(Beagle::Char& inChar)
 {
 	Beagle_StackTraceBeginM();
 	inChar.getWrappedValue()--;
@@ -355,8 +340,7 @@ Beagle::Char& operator--(Beagle::Char& inChar)
  *  \param   inChar Char to decrement.
  *  \return  Char before being decremented.
  */
-inline
-Beagle::Char operator--(Beagle::Char& inChar, int)
+inline Beagle::Char operator--(Beagle::Char& inChar, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::Char lChar = inChar;
@@ -366,15 +350,13 @@ Beagle::Char operator--(Beagle::Char& inChar, int)
 }
 
 
-
 /*!
  *  \brief   Subtract two Char.
  *  \param   inLeftChar Left value to subtract.
  *  \param   inRightChar Right value to subtract.
  *  \return  Result of the subtract.
  */
-inline
-Beagle::Char operator-(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char operator-(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() - inRightChar.getWrappedValue();
@@ -388,8 +370,7 @@ Beagle::Char operator-(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
  *  \param   inRightChar Right value to subtract.
  *  \return  Result of the subtract.
  */
-inline
-Beagle::Char operator-(const Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char operator-(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() - inRightChar;
@@ -403,8 +384,7 @@ Beagle::Char operator-(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Value to subtract.
  *  \return  Result of the subtraction.
  */
-inline
-Beagle::Char& operator-=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char& operator-=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() -= inRightChar.getWrappedValue();
@@ -419,8 +399,7 @@ Beagle::Char& operator-=(Beagle::Char& inLeftChar, const Beagle::Char& inRightCh
  *  \param   inRightChar Value to subtract.
  *  \return  Result of the subtraction.
  */
-inline
-Beagle::Char& operator-=(Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char& operator-=(Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() -= inRightChar;
@@ -435,8 +414,7 @@ Beagle::Char& operator-=(Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to multiply.
  *  \return  Result of the multiply.
  */
-inline
-Beagle::Char operator*(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char operator*(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() * inRightChar.getWrappedValue();
@@ -450,8 +428,7 @@ Beagle::Char operator*(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
  *  \param   inRightChar Right value to multiply.
  *  \return  Result of the multiply.
  */
-inline
-Beagle::Char operator*(const Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char operator*(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() * inRightChar;
@@ -465,8 +442,7 @@ Beagle::Char operator*(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to multiply.
  *  \return  Result of the multiplication.
  */
-inline
-Beagle::Char& operator*=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char& operator*=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() *= inRightChar.getWrappedValue();
@@ -481,8 +457,7 @@ Beagle::Char& operator*=(Beagle::Char& inLeftChar, const Beagle::Char& inRightCh
  *  \param   inRightChar Right value to multiply.
  *  \return  Result of the multiplication.
  */
-inline
-Beagle::Char& operator*=(Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char& operator*=(Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() *= inRightChar;
@@ -497,8 +472,7 @@ Beagle::Char& operator*=(Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to divide.
  *  \return  Result of the division.
  */
-inline
-Beagle::Char operator/(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char operator/(const Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() / inRightChar.getWrappedValue();
@@ -512,8 +486,7 @@ Beagle::Char operator/(const Beagle::Char& inLeftChar, const Beagle::Char& inRig
  *  \param   inRightChar Right value to divide.
  *  \return  Result of the division.
  */
-inline
-Beagle::Char operator/(const Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char operator/(const Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftChar.getWrappedValue() / inRightChar;
@@ -527,8 +500,7 @@ Beagle::Char operator/(const Beagle::Char& inLeftChar, char inRightChar)
  *  \param   inRightChar Right value to divide.
  *  \return  Result of the division.
  */
-inline
-Beagle::Char& operator/=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
+inline Beagle::Char& operator/=(Beagle::Char& inLeftChar, const Beagle::Char& inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() /= inRightChar.getWrappedValue();
@@ -543,8 +515,7 @@ Beagle::Char& operator/=(Beagle::Char& inLeftChar, const Beagle::Char& inRightCh
  *  \param   inRightChar Right value to divide.
  *  \return  Result of the division.
  */
-inline
-Beagle::Char operator/=(Beagle::Char& inLeftChar, char inRightChar)
+inline Beagle::Char operator/=(Beagle::Char& inLeftChar, char inRightChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftChar.getWrappedValue() /= inRightChar;
@@ -554,6 +525,3 @@ Beagle::Char operator/=(Beagle::Char& inLeftChar, char inRightChar)
 
 
 #endif // Beagle_Core_Char_hpp
-
-
-

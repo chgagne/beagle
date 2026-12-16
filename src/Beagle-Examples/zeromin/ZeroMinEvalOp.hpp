@@ -31,8 +31,6 @@
  *  \brief  Definition of the type ZeroMinEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 /*!
@@ -68,20 +66,19 @@ class ZeroMinEvalOp : public Beagle::EvaluationOp
 public:
 
 	//! ZeroMinEvalOp allocator type.
-	typedef Beagle::AllocatorT<ZeroMinEvalOp,Beagle::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<ZeroMinEvalOp, Beagle::EvaluationOp::Alloc>
+		Alloc;
 	//!< ZeroMinEvalOp handle type.
-	typedef Beagle::PointerT<ZeroMinEvalOp,Beagle::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<ZeroMinEvalOp, Beagle::EvaluationOp::Handle>
+		Handle;
 	//!< ZeroMinEvalOp bag type.
-	typedef Beagle::ContainerT<ZeroMinEvalOp,Beagle::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<ZeroMinEvalOp, Beagle::EvaluationOp::Bag>
+		Bag;
 
 	explicit ZeroMinEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
-	        Beagle::Context& ioContext);
-
+	                                         Beagle::Context&    ioContext);
 };
 
 #endif // ZeroMinEvalOp_hpp

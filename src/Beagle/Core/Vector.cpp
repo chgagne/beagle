@@ -31,8 +31,6 @@
  *  \brief  Source code of class Vector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/Core.hpp"
@@ -75,18 +73,18 @@ bool Vector::isEqual(const Object& inRightObj) const
 void Vector::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if(inIter->getType()!=Beagle::XML::eString)
-		throw Beagle_IOExceptionNodeM(*inIter,"expected string to read vector!");
+	if(inIter->getType() != Beagle::XML::eString)
+		throw Beagle_IOExceptionNodeM(*inIter, "expected string to read vector!");
 	mVector.resize(0);
 	std::istringstream lISS(inIter->getValue());
 	while(lISS.good()) {
 		double lValue;
 		lISS >> lValue;
-		mVector.conservativeResize(mVector.size()+1);
-		mVector[mVector.size()-1] = lValue;
-		if(lISS.good()==false) break;
-		int lDelim=lISS.get();
-		if((lISS.good()==false) || (lDelim==-1)) break;
+		mVector.conservativeResize(mVector.size() + 1);
+		mVector[mVector.size() - 1] = lValue;
+		if(lISS.good() == false) break;
+		int lDelim = lISS.get();
+		if((lISS.good() == false) || (lDelim == -1)) break;
 	}
 	Beagle_StackTraceEndM();
 }
@@ -119,7 +117,7 @@ void Vector::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 	Beagle_StackTraceBeginM();
 	std::ostringstream lContent;
 	lContent.precision(15);
-	for(Eigen::Index i=0; i<mVector.size(); ++i) {
+	for(Eigen::Index i = 0; i < mVector.size(); ++i) {
 		if(i != 0) lContent << ";";
 		lContent << mVector[i];
 	}

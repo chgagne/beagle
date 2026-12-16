@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Sin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #include "Beagle/GP.hpp"
@@ -49,7 +47,7 @@ using namespace Beagle;
  *  \param inName Name of the sinus primitive.
  */
 GP::Sin::Sin(std::string inName) :
-		Beagle::GP::Primitive(1, inName)
+	Beagle::GP::Primitive(1, inName)
 { }
 
 
@@ -65,7 +63,7 @@ GP::Sin::Sin(std::string inName) :
 const std::type_info* GP::Sin::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<1);
+	Beagle_AssertM(inN < 1);
 	return &typeid(Double);
 	Beagle_StackTraceEndM();
 }
@@ -99,4 +97,3 @@ void GP::Sin::execute(GP::Datum& outResult, GP::Context& ioContext)
 	lResult = std::sin(lResult);
 	Beagle_StackTraceEndM();
 }
-

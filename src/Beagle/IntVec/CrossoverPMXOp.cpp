@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverPMXOp.cpp
  *  \brief  Source code of class IntVec::CrossoverPMXOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -43,7 +41,7 @@
  *  \param inName Name of the operator.
  */
 Beagle::IntVec::CrossoverPMXOp::CrossoverPMXOp(std::string inMatingPbName,
-										       std::string inName):
+                                               std::string inName) :
 	EC::CrossoverOp(inMatingPbName, inName)
 { }
 
@@ -57,38 +55,37 @@ Beagle::IntVec::CrossoverPMXOp::CrossoverPMXOp(std::string inMatingPbName,
  *  \return True if the individuals are effectively mated, false if not.
  */
 bool Beagle::IntVec::CrossoverPMXOp::mate(Beagle::Individual& ioIndiv1,
-							   		      Beagle::Context&    ioContext1,
-									      Beagle::Individual& ioIndiv2,
-									      Beagle::Context&    /*ioContext2*/)
+                                          Beagle::Context&    ioContext1,
+                                          Beagle::Individual& ioIndiv2,
+                                          Beagle::Context& /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
 	if(lNbGenotypes == 0) return false;
-	
+
 	Beagle_LogDebugM(
 		ioContext1.getSystem().getLogger(),
-		"Individuals mated (before integer vector partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2
-	);
-	
-	for(unsigned int i=0; i<lNbGenotypes; ++i) {
+		"Individuals mated (before integer vector partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2);
+
+	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
 		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
-		
+
 		std::deque<int> lIndividual1Copy(lIndividual1->begin(), lIndividual1->end());
 		std::deque<int> lIndividual2Copy(lIndividual2->begin(), lIndividual2->end());
-		
+
 		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
-		unsigned int a = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize-1);
-		unsigned int b = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize-1);
-		
-		if(a > b){std::swap(a, b);}
-		for(unsigned int j = a; j <= b; ++j){
-			for(unsigned int k = 0; k < lSize; ++k){
+		unsigned int a = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
+		unsigned int b = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
+
+		if(a > b) { std::swap(a, b); }
+		for(unsigned int j = a; j <= b; ++j) {
+			for(unsigned int k = 0; k < lSize; ++k) {
 				if((*lIndividual1)[k] == lIndividual1Copy[j])
 					(*lIndividual1)[k] = lIndividual2Copy[j];
 				else if((*lIndividual1)[k] == lIndividual2Copy[j])
 					(*lIndividual1)[k] = lIndividual1Copy[j];
-				
+
 				if((*lIndividual2)[k] == lIndividual1Copy[j])
 					(*lIndividual2)[k] = lIndividual2Copy[j];
 				else if((*lIndividual2)[k] == lIndividual2Copy[j])
@@ -96,12 +93,11 @@ bool Beagle::IntVec::CrossoverPMXOp::mate(Beagle::Individual& ioIndiv1,
 			}
 		}
 	}
-	
+
 	Beagle_LogDebugM(
 		ioContext1.getSystem().getLogger(),
-		"Individuals mated (after integer vector partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2
-	);
-	
+		"Individuals mated (after integer vector partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2);
+
 	return true;
 	Beagle_StackTraceEndM();
 }
@@ -116,9 +112,9 @@ void Beagle::IntVec::CrossoverPMXOp::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription("Individual partialy matched crossover pb.",
-										   "Double",
-										   "0.3",
-										   "Integer vector partialy matched crossover probability of a single individual.");
+		                                   "Double",
+		                                   "0.3",
+		                                   "Integer vector partialy matched crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);

@@ -28,8 +28,6 @@
  *  \file   Progn.cpp
  *  \brief  Declaration of class Progn.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #ifndef Progn_hpp
@@ -50,21 +48,20 @@ class Progn : public Beagle::GP::Primitive
 public:
 
 	//! Progn allocator type.
-	typedef Beagle::AllocatorT<Progn,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<Progn, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< Progn handle type.
-	typedef Beagle::PointerT<Progn,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<Progn, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< Progn bag type.
-	typedef Beagle::ContainerT<Progn,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<Progn, Beagle::GP::Primitive::Bag>
+		Bag;
 
-	explicit Progn(unsigned int inNbArguments=2);
+	explicit Progn(unsigned int inNbArguments = 2);
 	virtual ~Progn()
 	{ }
 
 	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
 };
 
 

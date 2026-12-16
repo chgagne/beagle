@@ -29,8 +29,6 @@
  *  \brief  Definition of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_PrimitiveSet_hpp
@@ -73,17 +71,17 @@ class PrimitiveSet : public Primitive::Bag
 public:
 
 	//! GP::PrimitiveSet allocator type.
-	typedef AllocatorT<PrimitiveSet,Primitive::Bag::Alloc>
-	Alloc;
+	typedef AllocatorT<PrimitiveSet, Primitive::Bag::Alloc>
+		Alloc;
 	//! GP::PrimitiveSet handle type.
-	typedef PointerT<PrimitiveSet,Primitive::Bag::Handle>
-	Handle;
+	typedef PointerT<PrimitiveSet, Primitive::Bag::Handle>
+		Handle;
 	//! GP::PrimitiveSet mixed bag type.
-	typedef ContainerT<PrimitiveSet,Primitive::Bag::Bag>
-	Bag;
+	typedef ContainerT<PrimitiveSet, Primitive::Bag::Bag>
+		Bag;
 
 #ifdef BEAGLE_HAVE_RTTI
-	explicit PrimitiveSet(const std::type_info* inRootType=NULL);
+	explicit PrimitiveSet(const std::type_info* inRootType = NULL);
 #else  // BEAGLE_HAVE_RTTI
 	PrimitiveSet()
 	{ }
@@ -98,17 +96,17 @@ public:
 
 	virtual void              registerParams(System& ioSystem);
 	virtual void              setNumberOfThreads(unsigned int inCount);
-	virtual void              insert(Primitive::Handle inPrimitive, double inBias=1.0);
+	virtual void              insert(Primitive::Handle inPrimitive, double inBias = 1.0);
 	virtual Primitive::Handle select(unsigned int inNumberArguments, GP::Context& ioContext);
 
 #ifdef BEAGLE_HAVE_RTTI
-	virtual Primitive::Handle selectWithType(unsigned int inNumberArguments,
-	        const std::type_info* inDesiredType,
-	        GP::Context& ioContext);
+	virtual Primitive::Handle selectWithType(unsigned int          inNumberArguments,
+	                                         const std::type_info* inDesiredType,
+	                                         GP::Context&          ioContext);
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual void              readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
-	virtual void              write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Declare \c inLegacyName as another name of the primitive named \c inName.
@@ -129,7 +127,7 @@ public:
 	/*!
 	 *  \return The aliases declared with addAlias(), legacy name -> current name.
 	 */
-	inline const std::map<std::string,std::string>& getAliases() const
+	inline const std::map<std::string, std::string>& getAliases() const
 	{
 		return mAliases;
 	}
@@ -144,7 +142,7 @@ public:
 		Beagle_StackTraceBeginM();
 		GP::PrimitiveMap::const_iterator lMapIter = mNames.find(inName);
 		if(lMapIter == mNames.end()) {
-			std::map<std::string,std::string>::const_iterator lAlias = mAliases.find(inName);
+			std::map<std::string, std::string>::const_iterator lAlias = mAliases.find(inName);
 			if(lAlias == mAliases.end()) return GP::Primitive::Handle(NULL);
 			lMapIter = mNames.find(lAlias->second);
 		}
@@ -169,23 +167,21 @@ public:
 
 protected:
 
-	typedef std::pair<bool,RouletteT<unsigned int> > RoulettePair;
-	typedef std::map< unsigned int,RoulettePair,std::less<unsigned int> >
-	RouletteMap;
+	typedef std::pair<bool, RouletteT<unsigned int>> RoulettePair;
+	typedef std::map<unsigned int, RoulettePair, std::less<unsigned int>>
+		RouletteMap;
 
-	std::vector<double> mSelectionBiases;  //!< Selection biases.
-	GP::PrimitiveMap    mNames;            //!< Look-up table (by name).
-	RouletteMap         mRoulettes;        //!< Nb. args -> roulette map.
-	std::map<std::string,std::string> mAliases; //!< Legacy name -> current name (addAlias()).
+	std::vector<double>                mSelectionBiases;  //!< Selection biases.
+	GP::PrimitiveMap                   mNames;            //!< Look-up table (by name).
+	RouletteMap                        mRoulettes;        //!< Nb. args -> roulette map.
+	std::map<std::string, std::string> mAliases; //!< Legacy name -> current name (addAlias()).
 
 #ifdef BEAGLE_HAVE_RTTI
 	const std::type_info* mRootType;       //!< Associated root type. Used only with STGP.
 #endif // BEAGLE_HAVE_RTTI
-
 };
 
 }
 }
 
 #endif // Beagle_GP_PrimitiveSet_hpp
-

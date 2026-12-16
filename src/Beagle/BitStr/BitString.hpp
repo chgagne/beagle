@@ -29,8 +29,6 @@
  *  \brief  Definition of the type BitStr::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 
@@ -45,7 +43,7 @@
 
 namespace Beagle
 {
-	
+
 namespace BitStr
 {
 
@@ -75,12 +73,12 @@ public:
 		 *  \param inUpperBound Upper bound of the encoded value.
 		 *  \param inEncoding Encoding of the value (in bits).
 		 */
-		DecodingKey(double       inLowerBound=0.0,
-		            double       inUpperBound=1.0,
-		            unsigned int inEncoding=1) :
-				mLowerBound(inLowerBound),
-				mUpperBound(inUpperBound),
-				mEncoding(inEncoding)
+		DecodingKey(double       inLowerBound = 0.0,
+		            double       inUpperBound = 1.0,
+		            unsigned int inEncoding = 1) :
+			mLowerBound(inLowerBound),
+			mUpperBound(inUpperBound),
+			mEncoding(inEncoding)
 		{ }
 	};
 
@@ -88,34 +86,33 @@ public:
 	typedef std::vector<BitString::DecodingKey> DecodingKeyVector;
 
 	//! BitString allocator type.
-	typedef AllocatorT<BitString,Genotype::Alloc> Alloc;
+	typedef AllocatorT<BitString, Genotype::Alloc> Alloc;
 	//! BitString handle type.
-	typedef PointerT<BitString,Genotype::Handle> Handle;
+	typedef PointerT<BitString, Genotype::Handle> Handle;
 	//! BitString bag type.
-	typedef ContainerT<BitString,Genotype::Bag> Bag;
+	typedef ContainerT<BitString, Genotype::Bag> Bag;
 
-	explicit BitString(unsigned int inSize=0, bool inModel=false);
+	explicit BitString(unsigned int inSize = 0, bool inModel = false);
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	void                        decode(const BitString::DecodingKeyVector& inKeys, std::vector<double>& outVector) const;
-	void                        decodeGray(const BitString::DecodingKeyVector& inKeys, std::vector<double>& outVector) const;
-	virtual unsigned int        getSize() const;
-	virtual const std::string&  getType() const;
-	virtual void				swap(unsigned int inI, unsigned int inJ);
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual bool                isLess(const Object& inRightObj) const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	void                       decode(const BitString::DecodingKeyVector& inKeys, std::vector<double>& outVector) const;
+	void                       decodeGray(const BitString::DecodingKeyVector& inKeys, std::vector<double>& outVector) const;
+	virtual unsigned int       getSize() const;
+	virtual const std::string& getType() const;
+	virtual void               swap(unsigned int inI, unsigned int inJ);
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual bool               isLess(const Object& inRightObj) const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	static void convertBin2Dec(const BitString::DecodingKeyVector& inKeys,
-	                           const std::vector<bool>& inBitString,
-	                           std::vector<double>& outVector);
+	                           const std::vector<bool>&            inBitString,
+	                           std::vector<double>&                outVector);
 	static void convertGray2Bin(const BitString::DecodingKeyVector& inKeys,
-	                            const std::vector<bool>& inGrayBitString,
-	                            std::vector<bool>& outBinBitString);
-
+	                            const std::vector<bool>&            inGrayBitString,
+	                            std::vector<bool>&                  outBinBitString);
 };
 
 }

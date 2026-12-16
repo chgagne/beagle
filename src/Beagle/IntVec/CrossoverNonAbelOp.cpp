@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverNonAbelOp.cpp
  *  \brief  Source code of class IntVec::CrossoverNonAbelOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -45,7 +43,7 @@
  *  \param inName Name of the operator.
  */
 Beagle::IntVec::CrossoverNonAbelOp::CrossoverNonAbelOp(std::string inMatingPbName,
-												       std::string inName):
+                                                       std::string inName) :
 	EC::CrossoverOp(inMatingPbName, inName)
 { }
 
@@ -62,8 +60,7 @@ void Beagle::IntVec::CrossoverNonAbelOp::registerParams(Beagle::System& ioSystem
 			"Individual non-Abel group crossover pb.",
 			"Double",
 			"0.3",
-			"IntVec non-Abel group crossover probability of a single individual."
-		);
+			"IntVec non-Abel group crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
@@ -78,38 +75,36 @@ void Beagle::IntVec::CrossoverNonAbelOp::registerParams(Beagle::System& ioSystem
  *  \param ioContext2 Evolutionary context of the second individual.
  *  \return True if the individuals are effectively mated, false if not.
  */
-bool Beagle::IntVec::CrossoverNonAbelOp::mate(Beagle::Individual& ioIndiv1,
-                                              [[maybe_unused]] Beagle::Context&    ioContext1,
-                                              Beagle::Individual& ioIndiv2,
-                                              Beagle::Context&    /*ioContext2*/)
+bool Beagle::IntVec::CrossoverNonAbelOp::mate(Beagle::Individual&               ioIndiv1,
+                                              [[maybe_unused]] Beagle::Context& ioContext1,
+                                              Beagle::Individual&               ioIndiv2,
+                                              Beagle::Context& /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
 	if(lNbGenotypes == 0) return false;
-	
+
 	Beagle_LogDebugM(
 		ioContext1.getSystem().getLogger(),
-		"Individuals mated (before integer vector non-Abel group crossover): " << ioIndiv1 << "," << ioIndiv2
-	);
-	
-	for(unsigned int i=0; i<lNbGenotypes; ++i) {
+		"Individuals mated (before integer vector non-Abel group crossover): " << ioIndiv1 << "," << ioIndiv2);
+
+	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
 		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
 
 		std::vector<int> lInd1Copy(*lIndividual1);
 		std::vector<int> lInd2Copy(*lIndividual2);
-		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
-		for(unsigned int j = 0; j < lSize; ++j){
+		unsigned int     lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
+		for(unsigned int j = 0; j < lSize; ++j) {
 			(*lIndividual1)[j] = lInd2Copy[(*lIndividual1)[j]];
 			(*lIndividual2)[j] = lInd1Copy[(*lIndividual2)[j]];
 		}
 	}
-	
+
 	Beagle_LogDebugM(
 		ioContext1.getSystem().getLogger(),
-		"Individuals mated (after IntVec non-Abel group crossover): " << ioIndiv1 << "," << ioIndiv2
-	);
-	
+		"Individuals mated (after IntVec non-Abel group crossover): " << ioIndiv1 << "," << ioIndiv2);
+
 	return true;
 	Beagle_StackTraceEndM();
 }

@@ -40,8 +40,8 @@ using namespace Beagle::EC;
 namespace
 {
 
-typedef std::map< unsigned,unsigned int,std::less<unsigned int> >
-CountMap;
+typedef std::map<unsigned, unsigned int, std::less<unsigned int>>
+	CountMap;
 
 /*!
  *  \brief Internal class used to log individual size frequency usage.
@@ -49,10 +49,10 @@ CountMap;
 class UsageCount : public Beagle::Object, public CountMap
 {
 public:
-	explicit UsageCount(unsigned int inDemeID=0, unsigned int inGeneration=0);
+	explicit UsageCount(unsigned int inDemeID = 0, unsigned int inGeneration = 0);
 	virtual ~UsageCount()
 	{ }
-	void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void         write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 	unsigned int mDemeID;
 	unsigned int mGeneration;
 };
@@ -79,7 +79,7 @@ void UsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	ioStreamer.openTag("IndividualSizeFrequencyUsageStats", inIndent);
 	ioStreamer.insertAttribute("deme", uint2str(mDemeID));
 	ioStreamer.insertAttribute("generation", uint2str(mGeneration));
-	for(const_iterator lIter=begin(); lIter!=end(); ++lIter) {
+	for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
 		ioStreamer.openTag("IndividualSize", inIndent);
 		ioStreamer.insertAttribute("size", uint2str(lIter->first));
 		ioStreamer.insertAttribute("count", uint2str(lIter->second));
@@ -111,10 +111,12 @@ void IndividualSizeFrequencyStatsOp::operate(Beagle::Deme& ioDeme, Beagle::Conte
 	Beagle_StackTraceBeginM();
 	// Compute usage statistics
 	UsageCount lCounter(ioContext.getDemeIndex(), ioContext.getGeneration());
-	for(unsigned int i=0; i<ioDeme.size(); ++i) {
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
 		CountMap::iterator lIter = lCounter.find(ioDeme[i]->size());
-		if(lIter == lCounter.end()) lCounter[ioDeme[i]->size()] = 1;
-		else ++(lIter->second);
+		if(lIter == lCounter.end())
+			lCounter[ioDeme[i]->size()] = 1;
+		else
+			++(lIter->second);
 	}
 
 	// Display usage statistics

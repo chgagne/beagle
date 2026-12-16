@@ -31,8 +31,6 @@
  *  \brief  Definition of the class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_EC_CrossoverOp_hpp
@@ -61,17 +59,17 @@ class CrossoverOp : public Beagle::BreederOp
 public:
 
 	//! CrossoverOp allocator type.
-	typedef Beagle::AbstractAllocT<CrossoverOp,Beagle::BreederOp::Alloc>
-	Alloc;
+	typedef Beagle::AbstractAllocT<CrossoverOp, Beagle::BreederOp::Alloc>
+		Alloc;
 	//! CrossoverOp handle type.
-	typedef Beagle::PointerT<CrossoverOp,Beagle::BreederOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<CrossoverOp, Beagle::BreederOp::Handle>
+		Handle;
 	//! CrossoverOp bag type.
-	typedef Beagle::ContainerT<CrossoverOp,Beagle::BreederOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<CrossoverOp, Beagle::BreederOp::Bag>
+		Bag;
 
-	explicit CrossoverOp(std::string inMatingPbName="ec.cx.prob",
-	                     std::string inName="CrossoverOp");
+	explicit CrossoverOp(std::string inMatingPbName = "ec.cx.prob",
+	                     std::string inName = "CrossoverOp");
 	virtual ~CrossoverOp()
 	{ }
 
@@ -86,20 +84,19 @@ public:
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2) = 0;
 
-	virtual Individual::Handle breed(Beagle::Individual::Bag& inBreedingPool,
+	virtual Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
 	                                 Beagle::BreederNode::Handle inChild,
-	                                 Beagle::Context& ioContext);
+	                                 Beagle::Context&            ioContext);
 	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
 	virtual void               registerParams(Beagle::System& ioSystem);
 	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	Beagle::Double::Handle  mMatingProba;      //!< Single individual mating probability
-	std::string             mMatingProbaName;  //!< Single individual mating probability parameter name
-
+	Beagle::Double::Handle mMatingProba;      //!< Single individual mating probability
+	std::string            mMatingProbaName;  //!< Single individual mating probability parameter name
 };
 
 }

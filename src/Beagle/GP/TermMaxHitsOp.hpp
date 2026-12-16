@@ -29,8 +29,6 @@
  *  \brief  Definition of the type TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #ifndef Beagle_GP_TermMaxHitsOp_hpp
@@ -68,29 +66,28 @@ class TermMaxHitsOp : public EC::TerminationOp
 public:
 
 	//! TermMaxHitsOp allocator type.
-	typedef AllocatorT<TermMaxHitsOp,EC::TerminationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<TermMaxHitsOp, EC::TerminationOp::Alloc>
+		Alloc;
 	//!< TermMaxHitsOp handle type.
-	typedef PointerT<TermMaxHitsOp,EC::TerminationOp::Handle>
-	Handle;
+	typedef PointerT<TermMaxHitsOp, EC::TerminationOp::Handle>
+		Handle;
 	//!< TermMaxHitsOp bag type.
-	typedef ContainerT<TermMaxHitsOp,EC::TerminationOp::Bag>
-	Bag;
+	typedef ContainerT<TermMaxHitsOp, EC::TerminationOp::Bag>
+		Bag;
 
-	explicit TermMaxHitsOp(unsigned int inMaxHits=0, std::string inName="GP-TermMaxHitsOp");
+	explicit TermMaxHitsOp(unsigned int inMaxHits = 0, std::string inName = "GP-TermMaxHitsOp");
 	virtual ~TermMaxHitsOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual bool terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	UInt::Handle mMaxHits;          //!< Number of hits needed to stop an evolution.
 	unsigned int mMaxHitsDefault;   //!< Default value of max. hits parameter.
-
 };
 
 }

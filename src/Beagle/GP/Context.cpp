@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision:
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 
@@ -43,8 +41,7 @@ using namespace Beagle;
  *  \brief Default constructor of GP evolutionary context.
  */
 GP::Context::Context() :
-		mAllowedExecutionTime(0.0),
-		mNodesExecutionCount(0),
-		mAllowedNodesExecution(UINT_MAX)
+	mAllowedExecutionTime(0.0),
+	mNodesExecutionCount(0),
+	mAllowedNodesExecution(UINT_MAX)
 { }
-

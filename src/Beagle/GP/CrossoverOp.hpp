@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_CrossoverOp_hpp
@@ -65,18 +63,18 @@ class CrossoverOp : public Beagle::EC::CrossoverOp
 public:
 
 	//! GP::CrossoverOp allocator type.
-	typedef AllocatorT<CrossoverOp,Beagle::EC::CrossoverOp::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverOp, Beagle::EC::CrossoverOp::Alloc>
+		Alloc;
 	//! GP::CrossoverOp handle type.
-	typedef PointerT<CrossoverOp,Beagle::EC::CrossoverOp::Handle>
-	Handle;
+	typedef PointerT<CrossoverOp, Beagle::EC::CrossoverOp::Handle>
+		Handle;
 	//! GP::CrossoverOp bag type.
-	typedef ContainerT<CrossoverOp,Beagle::EC::CrossoverOp::Bag>
-	Bag;
+	typedef ContainerT<CrossoverOp, Beagle::EC::CrossoverOp::Bag>
+		Bag;
 
-	explicit CrossoverOp(std::string inMatingPbName="gp.cx.indpb",
-	                     std::string inDistribPbName="gp.cx.distrpb",
-	                     std::string inName="GP-CrossoverOp");
+	explicit CrossoverOp(std::string inMatingPbName = "gp.cx.indpb",
+	                     std::string inDistribPbName = "gp.cx.distrpb",
+	                     std::string inName = "GP-CrossoverOp");
 	virtual ~CrossoverOp()
 	{ }
 
@@ -84,7 +82,7 @@ public:
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 	void mateTrees(GP::Tree& ioTree1, unsigned int inNode1, GP::Context& ioContext1,
@@ -94,7 +92,6 @@ protected:
 	UInt::Handle  mMaxTreeDepth;       //!< Maximum allowed depth of trees.
 	UInt::Handle  mNumberAttempts;     //!< Number of attempts to mate two individuals.
 	std::string   mDistribPbName;      //!< Distribution probability parameter name.
-
 };
 
 }

@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::CrossoverTwoPointsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_CrossoverTwoPointsOp_hpp
@@ -61,28 +59,27 @@ class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<IntegerVector>
 public:
 
 	//! IntVec::CrossoverTwoPointsOp allocator type.
-	typedef AllocatorT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<IntegerVector>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<IntegerVector>::Alloc>
+		Alloc;
 	//! IntVec::CrossoverTwoPointsOp handle type.
-	typedef PointerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<IntegerVector>::Handle>
-	Handle;
+	typedef PointerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<IntegerVector>::Handle>
+		Handle;
 	//! IntVec::CrossoverTwoPointsOp bag type.
-	typedef ContainerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<IntegerVector>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<IntegerVector>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct integer vector IntVec two points crossover operator.
 	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
 	 *  \param inName Name of the integer vector IntVec two points crossover operator.
 	 */
-	explicit CrossoverTwoPointsOp(std::string inMatingPbName="intvec.cx2p.prob",
-	                              std::string inName="IntVec-CrossoverTwoPointsOp") :
-			EC::CrossoverTwoPointsOpT<IntegerVector>(inMatingPbName, inName)
+	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "intvec.cx2p.prob",
+	                              std::string inName = "IntVec-CrossoverTwoPointsOp") :
+		EC::CrossoverTwoPointsOpT<IntegerVector>(inMatingPbName, inName)
 	{ }
 
 	virtual ~CrossoverTwoPointsOp()
 	{ }
-
 };
 
 }

@@ -53,16 +53,16 @@ using namespace Beagle;
  *  marked registered and initialized here, so that no System writes its flags.
  */
 Coev::Exchange::Exchange(unsigned int inTrigger, std::string inName) :
-		Beagle::Component(inName),
-		mTrigger(inTrigger),
-		mEvalGeneration(0),
-		mFailedGeneration(0),
-		mTermCount(0),
-		mTermReached(false),
-		mTermResult(false),
-		mTermGeneration(0),
-		mAborted(false),
-		mEvaluatingThread(std::thread::id())
+	Beagle::Component(inName),
+	mTrigger(inTrigger),
+	mEvalGeneration(0),
+	mFailedGeneration(0),
+	mTermCount(0),
+	mTermReached(false),
+	mTermResult(false),
+	mTermGeneration(0),
+	mAborted(false),
+	mEvaluatingThread(std::thread::id())
 {
 	Beagle_StackTraceBeginM();
 	if(inTrigger == 0) {
@@ -128,7 +128,7 @@ void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& in
 	}
 	std::unique_lock<std::mutex> lLock(mMutex);
 	if(mAborted) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '") + getName() +
 		                               "' was aborted: no evaluation set can be added!");
 	}
 	if(mPendingSets.size() >= mTrigger) {
@@ -142,8 +142,8 @@ void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& in
 	if(mPendingSets.size() == mTrigger) {
 		std::stable_sort(mPendingSets.begin(), mPendingSets.end(),
 		                 [](const EvaluationOp::EvalSet& inLeft, const EvaluationOp::EvalSet& inRight) {
-			return inLeft.mID < inRight.mID;
-		});
+							 return inLeft.mID < inRight.mID;
+						 });
 		mEvaluatingThread.store(std::this_thread::get_id());
 		try {
 			inEvaluator.evaluateSets(mPendingSets);
@@ -173,12 +173,12 @@ void Coev::Exchange::addSet(EvaluationOp& inEvaluator, EvaluationOp::EvalSet& in
 			return (mEvalGeneration != lGeneration) || mAborted;
 		});
 		if(mEvalGeneration == lGeneration) {
-			throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+			throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '") + getName() +
 			                               "' was aborted while waiting for an evaluation!");
 		}
-		if(mFailedGeneration == lGeneration+1) {
-			throw Beagle_RunTimeExceptionM(std::string("evaluation failed in another population of exchange '")+
-			                               getName()+"': this population's sets were not evaluated!");
+		if(mFailedGeneration == lGeneration + 1) {
+			throw Beagle_RunTimeExceptionM(std::string("evaluation failed in another population of exchange '") +
+			                               getName() + "': this population's sets were not evaluated!");
 		}
 	}
 	Beagle_StackTraceEndM();
@@ -199,17 +199,17 @@ bool Coev::Exchange::broadcastTermination(bool inTermReached)
 {
 	Beagle_StackTraceBeginM();
 	if(mEvaluatingThread.load() == std::this_thread::get_id()) {
-		throw Beagle_RunTimeExceptionM(std::string("termination cannot be broadcast from evaluateSets ")+
-		                               "(co-evolution exchange '"+getName()+"')!");
+		throw Beagle_RunTimeExceptionM(std::string("termination cannot be broadcast from evaluateSets ") +
+		                               "(co-evolution exchange '" + getName() + "')!");
 	}
 	std::unique_lock<std::mutex> lLock(mMutex);
 	if(mAborted) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '") + getName() +
 		                               "' was aborted: termination cannot be broadcast!");
 	}
 	if(mSystems.empty()) {
-		throw Beagle_RunTimeExceptionM(std::string("no System is registered with co-evolution exchange '")+
-		                               getName()+"': termination cannot be broadcast!");
+		throw Beagle_RunTimeExceptionM(std::string("no System is registered with co-evolution exchange '") +
+		                               getName() + "': termination cannot be broadcast!");
 	}
 	if(inTermReached) mTermReached = true;
 	if(++mTermCount >= mSystems.size()) {
@@ -227,7 +227,7 @@ bool Coev::Exchange::broadcastTermination(bool inTermReached)
 		return (mTermGeneration != lGeneration) || mAborted;
 	});
 	if(mTermGeneration == lGeneration) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '")+getName()+
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution exchange '") + getName() +
 		                               "' was aborted while waiting for the termination broadcast!");
 	}
 	// No round can complete before this thread calls again, so mTermResult is this round's.

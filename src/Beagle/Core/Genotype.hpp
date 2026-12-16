@@ -31,8 +31,6 @@
  *  \brief  Definition of the type Genotype.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 #ifndef Beagle_Core_Genotype_hpp
@@ -70,11 +68,11 @@ class Genotype : public Member
 public:
 
 	//! Genotype allocator type.
-	typedef AbstractAllocT<Genotype,Member::Alloc> Alloc;
+	typedef AbstractAllocT<Genotype, Member::Alloc> Alloc;
 	//! Genotype handle type.
-	typedef PointerT<Genotype,Member::Handle> Handle;
+	typedef PointerT<Genotype, Member::Handle> Handle;
 	//! Genotype bag type.
-	typedef ContainerT<Genotype,Member::Bag> Bag;
+	typedef ContainerT<Genotype, Member::Bag> Bag;
 
 	//! Default constructor.
 	Genotype()
@@ -82,13 +80,12 @@ public:
 	virtual ~Genotype()
 	{ }
 
-	virtual const std::string&  getName() const;
-	virtual unsigned int        getSize() const;
-	virtual void				swap(unsigned int inI, unsigned int inJ);
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual const std::string& getName() const;
+	virtual unsigned int       getSize() const;
+	virtual void               swap(unsigned int inI, unsigned int inJ);
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

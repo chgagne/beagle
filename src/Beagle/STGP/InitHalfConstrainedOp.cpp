@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::InitHalfConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -46,10 +44,10 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 STGP::InitHalfConstrainedOp::InitHalfConstrainedOp(std::string inReproProbaName,
-        std::string inName) :
-		Beagle::GP::InitializationOp(inReproProbaName, inName),
-		mInitFullOp(inReproProbaName),
-		mInitGrowOp(inReproProbaName)
+                                                   std::string inName) :
+	Beagle::GP::InitializationOp(inReproProbaName, inName),
+	mInitFullOp(inReproProbaName),
+	mInitGrowOp(inReproProbaName)
 { }
 
 
@@ -74,10 +72,10 @@ void STGP::InitHalfConstrainedOp::registerParams(Beagle::System& ioSystem)
  *  \param inMaxDepth Maximum depth to make tree.
  *  \param ioContext Evolution context.
  */
-unsigned int STGP::InitHalfConstrainedOp::initTree(GP::Tree &outTree,
-        unsigned int inMinDepth,
-        unsigned int inMaxDepth,
-        GP::Context &ioContext) const
+unsigned int STGP::InitHalfConstrainedOp::initTree(GP::Tree&    outTree,
+                                                   unsigned int inMinDepth,
+                                                   unsigned int inMaxDepth,
+                                                   GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	if(ioContext.getSystem().getRandomizer().rollUniform(0.0, 1.0) < 0.5)

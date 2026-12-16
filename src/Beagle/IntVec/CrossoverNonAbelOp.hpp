@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverNonAbelOp.hpp
  *  \brief  Definition of the class IntVec::CrossoverNonAbel.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_CrossoverNonAbelOp_hpp
@@ -40,9 +38,11 @@
 #include <Beagle/Core.hpp>
 #include <Beagle/EC.hpp>
 
-namespace Beagle {
+namespace Beagle
+{
 
-namespace IntVec {
+namespace IntVec
+{
 
 /*!
  *  \class CrossoverNonAbelOp Beagle/IntVec/CrossoverNonAbelOp.hpp
@@ -58,24 +58,24 @@ namespace IntVec {
  *	genetic algorithms for NP-complete combinatorial optimization problems", 1993.
  *
  */
-class CrossoverNonAbelOp : public EC::CrossoverOp {
+class CrossoverNonAbelOp : public EC::CrossoverOp
+{
 public:
 	//! IntVec::CrossoverNonAbel allocator type.
-	typedef AllocatorT<CrossoverNonAbelOp,EC::CrossoverOp::Alloc> Alloc;
+	typedef AllocatorT<CrossoverNonAbelOp, EC::CrossoverOp::Alloc> Alloc;
 	//! IntVec::CrossoverNonAbel handle type.
-	typedef PointerT<CrossoverNonAbelOp,EC::CrossoverOp::Handle> Handle;
+	typedef PointerT<CrossoverNonAbelOp, EC::CrossoverOp::Handle> Handle;
 	//! IntVec::CrossoverNonAbel bag type.
-	typedef ContainerT<CrossoverNonAbelOp,EC::CrossoverOp::Bag> Bag;
-	
-	explicit CrossoverNonAbelOp(std::string inMatingPbName="intvec.cxna.prob",
-								std::string inName="IntVec-CrossoverNonAbelOp");
+	typedef ContainerT<CrossoverNonAbelOp, EC::CrossoverOp::Bag> Bag;
+
+	explicit CrossoverNonAbelOp(std::string inMatingPbName = "intvec.cxna.prob",
+	                            std::string inName = "IntVec-CrossoverNonAbelOp");
 	virtual ~CrossoverNonAbelOp()
 	{ }
-	
+
 	virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
-					  Individual& ioIndiv2, Context& ioContext2);
+	                  Individual& ioIndiv2, Context& ioContext2);
 	virtual void registerParams(System& ioSystem);
-	
 };
 
 }

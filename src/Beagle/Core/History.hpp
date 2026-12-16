@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/History.hpp
  *  \brief  Definition of the class History.
  *  \author Alexandre Devert
- *  $Revision: 1.19 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 /*!
@@ -129,39 +127,38 @@ class History : public Component
 public:
 
 	//! History allocator type.
-	typedef AllocatorT<History,Component::Alloc> Alloc;
+	typedef AllocatorT<History, Component::Alloc> Alloc;
 	//! History handle type.
-	typedef PointerT<History,Component::Handle> Handle;
+	typedef PointerT<History, Component::Handle> Handle;
 	//! History bag type.
-	typedef ContainerT<History,Component::Bag> Bag;
+	typedef ContainerT<History, Component::Bag> Bag;
 
 	explicit History();
 	virtual ~History()
 	{ }
 
-	void                      allocateID(Beagle::Individual& ioIndividual);
-	void                      allocateNewID(Beagle::Individual& ioIndividual);
-	void                      flush();
-	unsigned int              getFirstID() const;
-	const HistoryTrace::Bag&  getTraces() const;
-	void                      incrementHistoryVar(Beagle::Individual& ioIndividual);
-	virtual void              init(System& ioSystem);
-	virtual void              registerParams(System& ioSystem);
-	virtual void              readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	void                      trace(Context& ioContext,
-	                                const std::vector<HistoryID>& inParents,
-	                                const Individual::Handle inIndividual,
-	                                const std::string& inOpName,
-	                                const std::string& inAction);
-	virtual void              writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void                     allocateID(Beagle::Individual& ioIndividual);
+	void                     allocateNewID(Beagle::Individual& ioIndividual);
+	void                     flush();
+	unsigned int             getFirstID() const;
+	const HistoryTrace::Bag& getTraces() const;
+	void                     incrementHistoryVar(Beagle::Individual& ioIndividual);
+	virtual void             init(System& ioSystem);
+	virtual void             registerParams(System& ioSystem);
+	virtual void             readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	void                     trace(Context&                      ioContext,
+	                               const std::vector<HistoryID>& inParents,
+	                               const Individual::Handle      inIndividual,
+	                               const std::string&            inOpName,
+	                               const std::string&            inAction);
+	virtual void             writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	HistoryTrace::Bag  mTraces;            //!< Record of all history traces.
-	Bool::Handle       mRecordActivated;   //!< Whether record is activated or not.
-	unsigned int       mTracesFirst;       //!< The first history trace id in mTraces.
-	unsigned int       mTracesCount;       //!< Total number of traces in the history.
-
+	HistoryTrace::Bag mTraces;            //!< Record of all history traces.
+	Bool::Handle      mRecordActivated;   //!< Whether record is activated or not.
+	unsigned int      mTracesFirst;       //!< The first history trace id in mTraces.
+	unsigned int      mTracesCount;       //!< Total number of traces in the history.
 };
 
 }
@@ -187,8 +184,10 @@ inline void Beagle::History::allocateNewID(Beagle::Individual& ioIndividual)
 {
 	Beagle_StackTraceBeginM();
 	HistoryID::Handle lHID = castHandleT<HistoryID>(ioIndividual.getMember("HistoryID"));
-	if(lHID == NULL) ioIndividual.addMember(new HistoryID(mTracesCount++, 0));
-	else lHID->setID(mTracesCount++);
+	if(lHID == NULL)
+		ioIndividual.addMember(new HistoryID(mTracesCount++, 0));
+	else
+		lHID->setID(mTracesCount++);
 	Beagle_StackTraceEndM();
 }
 
@@ -200,8 +199,10 @@ inline void Beagle::History::incrementHistoryVar(Beagle::Individual& ioIndividua
 {
 	Beagle_StackTraceBeginM();
 	HistoryID::Handle lHID = castHandleT<HistoryID>(ioIndividual.getMember("HistoryID"));
-	if(lHID == NULL) ioIndividual.addMember(new HistoryID(mTracesCount++, 0));
-	else lHID->incrementVar();
+	if(lHID == NULL)
+		ioIndividual.addMember(new HistoryID(mTracesCount++, 0));
+	else
+		lHID->incrementVar();
 	Beagle_StackTraceEndM();
 }
 

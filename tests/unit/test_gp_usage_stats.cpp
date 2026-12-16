@@ -9,12 +9,13 @@
 
 #include <string>
 
-namespace {
+namespace
+{
 
 class UsageStatsProbe : public Beagle::GP::PrimitiveUsageStatsOp
 {
 public:
-	std::string clean(const std::string& inString) {return cleanSerialized(inString);}
+	std::string clean(const std::string& inString) { return cleanSerialized(inString); }
 };
 
 } // namespace

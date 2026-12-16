@@ -28,8 +28,6 @@
  *  \file   beagle/GP/src/ValidateOp.cpp
  *  \brief  Implementation of the type GP::ValidateOp.
  *  \author Matthew Walker
- *  $Revision: 1.9 $
- *  $Date: 2007/08/09 21:43:10 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -42,8 +40,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 STGP::ValidateOp::ValidateOp(std::string inName) :
-		Operator(inName)
-{}
+	Operator(inName)
+{ }
 
 
 /*!
@@ -59,10 +57,10 @@ void STGP::ValidateOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 
 	// Store original values.
 	GP::Individual::Handle lOldIndi = lContext.getIndividualHandle();
-	unsigned int lOldIndiIndex = lContext.getIndividualIndex();
+	unsigned int           lOldIndiIndex = lContext.getIndividualIndex();
 
 	// Loop through every individual in the deme.
-	for (unsigned int i=0; i<ioDeme.size(); i++) {
+	for(unsigned int i = 0; i < ioDeme.size(); i++) {
 		// Get individual.
 		GP::Individual::Handle lIndividual = castHandleT<GP::Individual>(ioDeme[i]);
 
@@ -77,9 +75,8 @@ void STGP::ValidateOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 	}
 
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Every individual passed validation testing.")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Every individual passed validation testing."));
 
 	// Restore original values.
 	lContext.setIndividualHandle(lOldIndi);

@@ -28,8 +28,6 @@
  *  \file   Beagle/FltVec/InitGaussianQROp.hpp
  *  \brief  Definition of the class FltVec::InitGaussianQROp.
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_InitGaussianQROp_hpp
@@ -59,25 +57,24 @@ class InitGaussianQROp : public FltVec::InitGaussianOp
 public:
 
 	//! FltVec::InitGaussianQROp allocator type.
-	typedef AllocatorT<InitGaussianQROp,FltVec::InitGaussianOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitGaussianQROp, FltVec::InitGaussianOp::Alloc>
+		Alloc;
 	//! FltVec::InitGaussianQROp handle type.
-	typedef PointerT<InitGaussianQROp,FltVec::InitGaussianOp::Handle>
-	Handle;
+	typedef PointerT<InitGaussianQROp, FltVec::InitGaussianOp::Handle>
+		Handle;
 	//! FltVec::InitGaussianQROp bag type.
-	typedef ContainerT<InitGaussianQROp,FltVec::InitGaussianOp::Bag>
-	Bag;
+	typedef ContainerT<InitGaussianQROp, FltVec::InitGaussianOp::Bag>
+		Bag;
 
-	explicit InitGaussianQROp(unsigned int inFloatVectorSize=0,
-	                          std::string inReproProbaName="ec.repro.prob",
-	                          std::string inName="FltVec-InitGaussianQROp");
+	explicit InitGaussianQROp(unsigned int inFloatVectorSize = 0,
+	                          std::string  inReproProbaName = "ec.repro.prob",
+	                          std::string  inName = "FltVec-InitGaussianQROp");
 	virtual ~InitGaussianQROp()
 	{ }
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
-
 };
 
 }

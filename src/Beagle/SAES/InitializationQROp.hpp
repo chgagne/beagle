@@ -28,8 +28,6 @@
  *  \file   Beagle/SAES/InitializationQROp.hpp
  *  \brief  Definition of the class SAES::InitializationQROp.
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_SAES_InitializationQROp_hpp
@@ -44,7 +42,7 @@
 
 namespace Beagle
 {
-	
+
 namespace SAES
 {
 
@@ -59,25 +57,24 @@ class InitializationQROp : public SAES::InitializationOp
 public:
 
 	//! SAES::InitializationQROp allocator type.
-	typedef AllocatorT<InitializationQROp,SAES::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitializationQROp, SAES::InitializationOp::Alloc>
+		Alloc;
 	//! SAES::InitializationQROp handle type.
-	typedef PointerT<InitializationQROp,SAES::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitializationQROp, SAES::InitializationOp::Handle>
+		Handle;
 	//! SAES::InitializationQROp bag type.
-	typedef ContainerT<InitializationQROp,SAES::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitializationQROp, SAES::InitializationOp::Bag>
+		Bag;
 
-	explicit InitializationQROp(unsigned int inVectorSize=0,
-	                            std::string inReproProbaName="ec.repro.prob",
-	                            std::string inName="SAES-InitializationQROp");
+	explicit InitializationQROp(unsigned int inVectorSize = 0,
+	                            std::string  inReproProbaName = "ec.repro.prob",
+	                            std::string  inName = "SAES-InitializationQROp");
 	virtual ~InitializationQROp()
 	{ }
 
 	virtual void init(System& ioSystem);
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
-	
 };
 
 }

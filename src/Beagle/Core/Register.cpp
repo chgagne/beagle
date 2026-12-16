@@ -31,8 +31,6 @@
  *  \brief  Source code of class Register.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.40 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/Core.hpp"
@@ -53,7 +51,8 @@
 using namespace Beagle;
 
 
-namespace {
+namespace
+{
 
 /*!
  *  \brief Tell whether a legacy key is translated for the first time in this process.
@@ -62,9 +61,9 @@ namespace {
  */
 bool firstLegacyKeyResolution(const std::string& inLegacyTag)
 {
-	static std::mutex lMutex;
+	static std::mutex            lMutex;
 	static std::set<std::string> lSeen;
-	std::lock_guard<std::mutex> lLock(lMutex);
+	std::lock_guard<std::mutex>  lLock(lMutex);
 	return lSeen.insert(inLegacyTag).second;
 }
 
@@ -87,7 +86,7 @@ std::string joinKeys(const std::vector<std::string>& inKeys)
 /*!
  *  \brief Default constructor of Register::Description.
  */
-Register::Description::Description(void ) :
+Register::Description::Description(void) :
 	mBrief("[No brief]"),
 	mType(""),
 	mDefaultValue(""),
@@ -231,7 +230,7 @@ void Register::addEntry(const std::string& inTag, Object::Handle inEntry, const 
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 	mParameters[inTag] = inEntry;
-	addDescription(inTag,inDescription);
+	addDescription(inTag, inDescription);
 
 	Beagle_StackTraceEndM();
 }
@@ -303,10 +302,10 @@ char* Register::eraseArg(int inN, int& ioArgc, char**& ioArgv) const
 {
 	Beagle_StackTraceBeginM();
 
-	Beagle_BoundCheckAssertM(inN, 1, (ioArgc-1));
-	char *lTemp = ioArgv[inN];
-	for(int i=inN; i<ioArgc-1; i++) ioArgv[i] = ioArgv[i+1];
-	ioArgv[ioArgc-1] = NULL;
+	Beagle_BoundCheckAssertM(inN, 1, (ioArgc - 1));
+	char* lTemp = ioArgv[inN];
+	for(int i = inN; i < ioArgc - 1; i++) ioArgv[i] = ioArgv[i + 1];
+	ioArgv[ioArgc - 1] = NULL;
 	ioArgc--;
 	return lTemp;
 
@@ -404,7 +403,7 @@ std::vector<std::string> Register::resolveKey(const std::string& inTag, System& 
 		lTags.push_back(inTag);
 		return lTags;
 	}
-	std::map< std::string,std::vector<std::string> >::const_iterator lIterLegacy = mLegacyKeys.find(inTag);
+	std::map<std::string, std::vector<std::string>>::const_iterator lIterLegacy = mLegacyKeys.find(inTag);
 	if(lIterLegacy != mLegacyKeys.end()) {
 		for(unsigned int i = 0; i < lIterLegacy->second.size(); ++i) {
 			if(mParameters.find(lIterLegacy->second[i]) != mParameters.end()) {
@@ -414,26 +413,22 @@ std::vector<std::string> Register::resolveKey(const std::string& inTag, System& 
 		if(firstLegacyKeyResolution(inTag)) {
 			// With no current key registered, the legacy key does not apply to
 			// this program: name its current keys without suggesting them.
-			const std::string lMessage = lTags.empty() ?
-			    std::string(" (now ")+joinKeys(lIterLegacy->second)+std::string(", not used by this program).") :
-			    std::string("; use ")+joinKeys(lTags)+std::string(".");
+			const std::string lMessage = lTags.empty() ? std::string(" (now ") + joinKeys(lIterLegacy->second) + std::string(", not used by this program).") : std::string("; use ") + joinKeys(lTags) + std::string(".");
 			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
-			    Logger::eBasic,
-			    std::string("Parameter '")+inTag+
-			    std::string("' is deprecated since Open BEAGLE 4.0")+lMessage
-			);
+				ioSystem.getLogger(),
+				Logger::eBasic,
+				std::string("Parameter '") + inTag +
+					std::string("' is deprecated since Open BEAGLE 4.0") + lMessage);
 		}
 		return lTags;
 	}
-	std::map<std::string,std::string>::const_iterator lIterRemoved = mRemovedKeys.find(inTag);
+	std::map<std::string, std::string>::const_iterator lIterRemoved = mRemovedKeys.find(inTag);
 	if(lIterRemoved != mRemovedKeys.end()) {
 		Beagle_AddToLogBufferM(
-		    ioSystem.getLogger(),
-		    Logger::eBasic,
-		    std::string("Parameter '")+inTag+
-		    std::string("' was removed in Open BEAGLE 4.0: ")+lIterRemoved->second
-		);
+			ioSystem.getLogger(),
+			Logger::eBasic,
+			std::string("Parameter '") + inTag +
+				std::string("' was removed in Open BEAGLE 4.0: ") + lIterRemoved->second);
 	}
 	return lTags;
 	Beagle_StackTraceEndM();
@@ -511,8 +506,8 @@ void Register::read(Beagle::XML::ConstIterator inNode)
 				continue;
 			}
 			// Legacy key: set its registered current keys, with no message (no logger here)
-			std::map< std::string,std::vector<std::string> >::const_iterator lIterLegacy =
-			    mLegacyKeys.find(lEntryKey);
+			std::map<std::string, std::vector<std::string>>::const_iterator lIterLegacy =
+				mLegacyKeys.find(lEntryKey);
 			if(lIterLegacy == mLegacyKeys.end()) continue;
 			for(unsigned int i = 0; i < lIterLegacy->second.size(); ++i) {
 				Map::iterator lIterParam = mParameters.find(lIterLegacy->second[i]);
@@ -540,32 +535,29 @@ void Register::readFromFile(const std::string& inFileName, System& ioSystem)
 	std::ifstream lStream(inFileName.c_str());
 #endif // BEAGLE_HAVE_LIBZ
 	if(lStream.good() == false) {
-		throw Beagle_RunTimeExceptionM(std::string("Could not open file '")+inFileName+"'");
+		throw Beagle_RunTimeExceptionM(std::string("Could not open file '") + inFileName + "'");
 	}
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
-	    Beagle::Logger::eBasic,
-	    std::string("Reading file '")+inFileName+"' for system configuration"
-	);
+		ioSystem.getLogger(),
+		Beagle::Logger::eBasic,
+		std::string("Reading file '") + inFileName + "' for system configuration");
 	Beagle::XML::Document lDocument(lStream, inFileName);
 	lStream.close();
-	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle//Register");
 	if(!lPos) {
 		Beagle_AddToLogBufferM(
-		    ioSystem.getLogger(),
-		    Beagle::Logger::eBasic,
-		    "WARNING: file does not contain any valid system"
-		);
+			ioSystem.getLogger(),
+			Beagle::Logger::eBasic,
+			"WARNING: file does not contain any valid system");
 	} else {
 		// read all system instances
 		readWithSystem(lPos, ioSystem);
 		if((lPos = lFinder.findNext())) {
 			Beagle_AddToLogBufferM(
-			    ioSystem.getLogger(),
-			    Beagle::Logger::eBasic,
-			    "WARNING: file contains multiple systems"
-			);
+				ioSystem.getLogger(),
+				Beagle::Logger::eBasic,
+				"WARNING: file contains multiple systems");
 			do {
 				readWithSystem(lPos, ioSystem);
 			} while((lPos = lFinder.findNext()));
@@ -588,8 +580,8 @@ void Register::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSyste
 
 	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Register"))
 		throw Beagle_IOExceptionNodeM(*inIter, "invalid node type or tag name!");
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Entry")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Entry")) {
 			std::string lEntryKey = lChild->getAttribute("key");
 			if(lEntryKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "no key given for actual entry!");
@@ -598,21 +590,19 @@ void Register::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSyste
 				// A removed key was reported by resolveKey
 				if(mRemovedKeys.find(lEntryKey) == mRemovedKeys.end()) {
 					Beagle_AddToLogBufferM(
-					    ioSystem.getLogger(),
-					    Beagle::Logger::eBasic,
-					    std::string("WARNING: unknown parameter '")+lEntryKey+"'; not registered!"
-					);
+						ioSystem.getLogger(),
+						Beagle::Logger::eBasic,
+						std::string("WARNING: unknown parameter '") + lEntryKey + "'; not registered!");
 				}
 				continue;
 			}
 			for(unsigned int i = 0; i < lTags.size(); ++i) {
 				mParameters[lTags[i]]->read(lChild->getFirstChild());
 				Beagle_AddToLogBufferM(
-				    ioSystem.getLogger(),
-				    Beagle::Logger::eTrace,
-				    std::string("Register entry '")+lTags[i]+std::string("' is now ")+
-				    mParameters[lTags[i]]->serialize()
-				);
+					ioSystem.getLogger(),
+					Beagle::Logger::eTrace,
+					std::string("Register entry '") + lTags[i] + std::string("' is now ") +
+						mParameters[lTags[i]]->serialize());
 			}
 		}
 	}
@@ -633,7 +623,7 @@ void Register::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSyste
  *  the legacy key only.
  */
 void Register::setEntryDefaultValue(const std::string& inTag,
-                                    Object::Handle inValue,
+                                    Object::Handle     inValue,
                                     const std::string& inValueStr)
 {
 	Beagle_StackTraceBeginM();
@@ -669,15 +659,14 @@ void Register::warnLegacyKey(const std::string& inTag, const std::string& inMeth
 {
 	Beagle_StackTraceBeginM();
 	if(mSystem == NULL) return;
-	std::map< std::string,std::vector<std::string> >::const_iterator lIterLegacy = mLegacyKeys.find(inTag);
+	std::map<std::string, std::vector<std::string>>::const_iterator lIterLegacy = mLegacyKeys.find(inTag);
 	if(lIterLegacy == mLegacyKeys.end()) return;
 	Beagle_AddToLogBufferM(
-	    mSystem->getLogger(),
-	    Logger::eBasic,
-	    std::string("WARNING: '")+inTag+std::string("' is a legacy key; Register::")+inMethod+
-	    std::string(" does not translate it. Use ")+joinKeys(lIterLegacy->second)+
-	    std::string(" in C++ code.")
-	);
+		mSystem->getLogger(),
+		Logger::eBasic,
+		std::string("WARNING: '") + inTag + std::string("' is a legacy key; Register::") + inMethod +
+			std::string(" does not translate it. Use ") + joinKeys(lIterLegacy->second) +
+			std::string(" in C++ code."));
 	Beagle_StackTraceEndM();
 }
 
@@ -693,9 +682,9 @@ void Register::showHelp(std::ostream& outStream) const
 	for(DescriptionMap::const_iterator lIter = mDescriptions.begin(); lIter != mDescriptions.end(); ++lIter) {
 		outStream << "  " << lIter->first;
 		if(lIter->second.mType.empty() == false) {
-			unsigned int lCountSize = lIter->first.size()+2;
+			unsigned int lCountSize = lIter->first.size() + 2;
 			Beagle_AssertM(lCountSize <= 46);
-			outStream << std::string(46-lCountSize, ' ');
+			outStream << std::string(46 - lCountSize, ' ');
 			outStream << "<" << lIter->second.mType << "> (def: ";
 			outStream << lIter->second.mDefaultValue << ")";
 		}
@@ -705,11 +694,13 @@ void Register::showHelp(std::ostream& outStream) const
 		std::string lBlank("    ");
 		lDescription = lBlank + lDescription;
 		for(unsigned int i = 0; i < lDescription.size(); i++) {
-			if(lDescription[i] == '\n') lDescription.insert(i+1, "    ");
+			if(lDescription[i] == '\n') lDescription.insert(i + 1, "    ");
 		}
-		outStream << lDescription << std::endl << std::endl;
+		outStream << lDescription << std::endl
+		          << std::endl;
 	}
-	outStream << std::endl << std::flush;
+	outStream << std::endl
+	          << std::flush;
 
 	Beagle_StackTraceEndM();
 }
@@ -725,16 +716,17 @@ void Register::showUsage(std::ostream& outStream) const
 
 	for(DescriptionMap::const_iterator lIter = mDescriptions.begin(); lIter != mDescriptions.end(); ++lIter) {
 		outStream << " -OB" << lIter->first;
-		unsigned int lCountSize = lIter->first.size()+4;
+		unsigned int lCountSize = lIter->first.size() + 4;
 		if(lIter->second.mType.empty() == false) {
 			outStream << "=<" << lIter->second.mType << ">";
-			lCountSize += lIter->second.mType.size()+3;
+			lCountSize += lIter->second.mType.size() + 3;
 		}
 		Beagle_AssertM(lCountSize <= 46);
-		outStream << std::string(46-lCountSize, ' ');
+		outStream << std::string(46 - lCountSize, ' ');
 		outStream << lIter->second.mBrief << std::endl;
 	}
-	outStream << std::endl << std::flush;
+	outStream << std::endl
+	          << std::flush;
 
 	Beagle_StackTraceEndM();
 }
@@ -750,13 +742,13 @@ void Register::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	Beagle_StackTraceBeginM();
 
 	ioStreamer.openTag("Register", inIndent);
-	std::set< std::string > lSortedKeys;
-	for(Map::const_iterator lIter=mParameters.begin(); lIter != mParameters.end(); ++lIter) {
+	std::set<std::string> lSortedKeys;
+	for(Map::const_iterator lIter = mParameters.begin(); lIter != mParameters.end(); ++lIter) {
 		lSortedKeys.insert(lIter->first);
 	}
-	for(std::set< std::string >::const_iterator lIter=lSortedKeys.begin(); lIter != lSortedKeys.end(); ++lIter) {
-		Map::const_iterator lParameter=mParameters.find(*lIter);
-		DescriptionMap::const_iterator lDescription=mDescriptions.find(*lIter);
+	for(std::set<std::string>::const_iterator lIter = lSortedKeys.begin(); lIter != lSortedKeys.end(); ++lIter) {
+		Map::const_iterator            lParameter = mParameters.find(*lIter);
+		DescriptionMap::const_iterator lDescription = mDescriptions.find(*lIter);
 		if(lDescription != mDescriptions.end()) {
 			std::ostringstream lOSS;
 			lOSS << lParameter->first << " [";
@@ -773,4 +765,3 @@ void Register::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 	Beagle_StackTraceEndM();
 }
-

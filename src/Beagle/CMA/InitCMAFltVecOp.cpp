@@ -29,8 +29,6 @@
  *  \brief  Source code of class GA::InitCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 20:57:59 $
  */
 
 #include "Beagle/CMA.hpp"
@@ -50,9 +48,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 CMA::InitCMAFltVecOp::InitCMAFltVecOp(unsigned int inFloatVectorSize,
-                                     std::string inReproProbaName,
-                                     std::string inName) :
-		FltVec::InitGaussianOp(inFloatVectorSize, inReproProbaName, inName)
+                                      std::string  inReproProbaName,
+                                      std::string  inName) :
+	FltVec::InitGaussianOp(inFloatVectorSize, inReproProbaName, inName)
 { }
 
 
@@ -66,15 +64,13 @@ void CMA::InitCMAFltVecOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 	Beagle_StackTraceBeginM();
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    string("Initializing the ")+uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		string("Initializing the ") + uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    "Resizing the deme to one individual (CMA-ES initialization)"
-	);
+		ioContext.getSystem().getLogger(),
+		"Resizing the deme to one individual (CMA-ES initialization)");
 
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&            lFactory = ioContext.getSystem().getFactory();
 	Individual::Alloc::Handle lIndividualAlloc =
 		castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
 	ioDeme.clear();
@@ -83,27 +79,24 @@ void CMA::InitCMAFltVecOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 	unsigned int lSeededIndividuals = 0;
 	if(mSeedsFile->getWrappedValue().empty() == false) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    string("Reading seeds file '")+mSeedsFile->getWrappedValue()+
-		    string("' to initialize the ")+uint2ordinal(ioContext.getDemeIndex()+1)+
-		    string(" deme")
-		);
+			ioContext.getSystem().getLogger(),
+			string("Reading seeds file '") + mSeedsFile->getWrappedValue() +
+				string("' to initialize the ") + uint2ordinal(ioContext.getDemeIndex() + 1) +
+				string(" deme"));
 		lSeededIndividuals = readSeeds(mSeedsFile->getWrappedValue(), ioDeme, ioContext);
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    uint2str(lSeededIndividuals)+string(" individuals read to seed the deme")
-		);
+			ioContext.getSystem().getLogger(),
+			uint2str(lSeededIndividuals) + string(" individuals read to seed the deme"));
 	}
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
 	Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
-	unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
-	for(unsigned int i=lSeededIndividuals; i<ioDeme.size(); ++i) {
+	unsigned int       lOldIndividualIndex = ioContext.getIndividualIndex();
+	for(unsigned int i = lSeededIndividuals; i < ioDeme.size(); ++i) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    string("Initializing the ")+uint2ordinal(i+1)+" individual"
-		);
+			ioContext.getSystem().getLogger(),
+			string("Initializing the ") + uint2ordinal(i + 1) + " individual");
 		ioContext.setIndividualHandle(ioDeme[i]);
 		ioContext.setIndividualIndex(i);
 		initIndividual(*ioDeme[i], ioContext);
@@ -119,4 +112,3 @@ void CMA::InitCMAFltVecOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 	ioContext.setIndividualHandle(lOldIndividualHandle);
 	Beagle_StackTraceEndM();
 }
-

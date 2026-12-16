@@ -125,18 +125,18 @@ class CommunicationsMPI : public Communications
 public:
 
 	//! CommunicationsMPI allocator type.
-	typedef AllocatorT< CommunicationsMPI, Communications::Alloc > Alloc;
+	typedef AllocatorT<CommunicationsMPI, Communications::Alloc> Alloc;
 	//! CommunicationsMPI handle type.
-	typedef PointerT< CommunicationsMPI, Communications::Handle > Handle;
+	typedef PointerT<CommunicationsMPI, Communications::Handle> Handle;
 	//! CommunicationsMPI bag type.
-	typedef ContainerT< CommunicationsMPI, Communications::Bag > Bag;
+	typedef ContainerT<CommunicationsMPI, Communications::Bag> Bag;
 
 	//! MPI tag of the messages of the transport.
 	static const int cTag = 1;
 	//! Recipient of the goodbye message sent by close() (never delivered to an operator).
 	static const char* const cGoodbye;
 
-	explicit CommunicationsMPI(const std::string& inName="Island-Communications");
+	explicit CommunicationsMPI(const std::string& inName = "Island-Communications");
 	CommunicationsMPI(const CommunicationsMPI& inOriginal);
 	virtual ~CommunicationsMPI();
 	CommunicationsMPI& operator=(const CommunicationsMPI& inOriginal);
@@ -150,19 +150,19 @@ public:
 	virtual void sendMessage(const std::string& inAddress,
 	                         const std::string& inRecipient,
 	                         const std::string& inMessage,
-	                         Beagle::Context& ioContext);
+	                         Beagle::Context&   ioContext);
 	virtual void getMessageQueue(MessageQueue& ioQueue);
 	virtual bool waitForMessage(const std::string& inFrom,
 	                            const std::string& inRecipient,
-	                            std::string& outBody,
-	                            Beagle::Context& ioContext);
+	                            std::string&       outBody,
+	                            Beagle::Context&   ioContext);
 
 	virtual void init(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return the addresses: island name to rank.
-	inline const std::map<std::string,int>& getAddresses() const
+	inline const std::map<std::string, int>& getAddresses() const
 	{
 		return mRanks;
 	}
@@ -184,13 +184,12 @@ protected:
 	std::string getSenderName(int inRank) const;
 	void        receiveArrived();
 
-	std::map<std::string,int> mRanks;     //!< Island name to rank.
-	MessageQueue              mArrived;   //!< Messages received and not taken yet, oldest first.
-	std::vector<PendingSend*> mSends;     //!< Sends in progress.
-	std::set<std::string>     mGoodbyes;  //!< Islands whose goodbye was received.
-	int                       mRank;      //!< Rank of this process (-1 before init()).
-	bool                      mClosed;    //!< True once close() was called.
-
+	std::map<std::string, int> mRanks;     //!< Island name to rank.
+	MessageQueue               mArrived;   //!< Messages received and not taken yet, oldest first.
+	std::vector<PendingSend*>  mSends;     //!< Sends in progress.
+	std::set<std::string>      mGoodbyes;  //!< Islands whose goodbye was received.
+	int                        mRank;      //!< Rank of this process (-1 before init()).
+	bool                       mClosed;    //!< True once close() was called.
 };
 
 } // End of namespace Beagle::Island

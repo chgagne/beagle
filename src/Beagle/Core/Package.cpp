@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/Package.cpp
  *  \brief  Source code of class Package.
  *  \author Christian Gagne
- *  $Revision: 1.8 $
- *  $Date: 2007/09/20 14:46:33 $
  */
 
 #include "Beagle/Core.hpp"
@@ -167,26 +165,26 @@ void Package::configure(System& ioSystem)
 	lFactory.markRemoved("HPC-SendProcessedToSupervisorOp", lNoHPC);
 	lFactory.markRemoved("SwitchTypeOp", lNoHPC);
 	lFactory.markRemoved("GA-AlgoSAESPlus",
-	    "there is no (mu+lambda) SA-ES algorithm; use SAES-Algorithm, a (mu,lambda) SA-ES, "
-	    "with MuPlusLambdaOp in place of MuCommaLambdaOp in the evolver.");
+	                     "there is no (mu+lambda) SA-ES algorithm; use SAES-Algorithm, a (mu,lambda) SA-ES, "
+	                     "with MuPlusLambdaOp in place of MuCommaLambdaOp in the evolver.");
 	const std::string lNoESVecCrossover =
-	    "SA-ES vectors have no crossover operators; "
-	    "use SAES-RecombinationOp or SAES-RecombinationWeightedOp.";
+		"SA-ES vectors have no crossover operators; "
+		"use SAES-RecombinationOp or SAES-RecombinationWeightedOp.";
 	lFactory.markRemoved("GA-CrossoverBlendESVecOp", lNoESVecCrossover);
 	lFactory.markRemoved("GA-CrossoverOnePointESVecOp", lNoESVecCrossover);
 	lFactory.markRemoved("GA-CrossoverTwoPointsESVecOp", lNoESVecCrossover);
 	lFactory.markRemoved("GA-CrossoverUniformESVecOp", lNoESVecCrossover);
 
 	// Register keys removed in Open BEAGLE 4.0, whatever the packages loaded
-	Register& lRegister = ioSystem.getRegister();
+	Register&         lRegister = ioSystem.getRegister();
 	const std::string lNoLogType =
-	    "log messages no longer carry a type or a class; "
-	    "use 'lg.show.file' or 'lg.show.function' to show where they come from.";
+		"log messages no longer carry a type or a class; "
+		"use 'lg.show.file' or 'lg.show.function' to show where they come from.";
 	lRegister.markKeyRemoved("lg.show.class", lNoLogType);
 	lRegister.markKeyRemoved("lg.show.type", lNoLogType);
 	const std::string lNoESVecCrossoverKey =
-	    "SA-ES vectors have no crossover operators; "
-	    "use SAES-RecombinationOp or SAES-RecombinationWeightedOp ('saes.recomb.prob').";
+		"SA-ES vectors have no crossover operators; "
+		"use SAES-RecombinationOp or SAES-RecombinationWeightedOp ('saes.recomb.prob').";
 	lRegister.markKeyRemoved("es.cx1p.prob", lNoESVecCrossoverKey);
 	lRegister.markKeyRemoved("es.cx2p.prob", lNoESVecCrossoverKey);
 	lRegister.markKeyRemoved("es.cxblend.alpha", lNoESVecCrossoverKey);

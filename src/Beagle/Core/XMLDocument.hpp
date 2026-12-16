@@ -68,7 +68,7 @@ public:
 	//! Construct an empty document.
 	Document();
 	//! Construct a document by parsing \c inStream (named \c inName in error messages).
-	Document(std::istream& inStream, const std::string& inName="");
+	Document(std::istream& inStream, const std::string& inName = "");
 	~Document();
 
 	//! Return the first root element (type eData) of the document, or an invalid iterator.
@@ -78,14 +78,13 @@ public:
 	//! Parse the file named \c inFileName.
 	void parse(const std::string& inFileName);
 	//! Parse stream \c inStream, named \c inName in error messages.
-	void parse(std::istream& inStream, const std::string& inName="");
+	void parse(std::istream& inStream, const std::string& inName = "");
 	//! Delete every root node.
 	void eraseRoots();
 
 private:
 
 	Node mRoot; //!< Root (type eRoot) holding the root nodes.
-
 };
 
 } // namespace XML

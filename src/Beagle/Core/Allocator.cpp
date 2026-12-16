@@ -31,8 +31,6 @@
  *  \brief  Source code of class Allocator.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"
@@ -82,11 +80,10 @@ Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOriginal) const
  *  \param outCopy Constant reference to the original object to copy.
  *  \param inOriginal  Reference to the object that is a copy of the original.
  */
-void Beagle::Allocator::copy(Beagle::Object& outCopy,
+void Beagle::Allocator::copy(Beagle::Object&       outCopy,
                              const Beagle::Object& inOriginal) const
 {
 	Beagle_StackTraceBeginM();
 	outCopy = inOriginal;
 	Beagle_StackTraceEndM();
 }
-

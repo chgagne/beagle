@@ -31,8 +31,6 @@
  *  \brief  Source code of class StatsCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/EC.hpp"
@@ -63,16 +61,16 @@ StatsCalculateOp::StatsCalculateOp(std::string inName) :
  *  \param  ioVivarium Vivarium to evaluate the statistics.
  *  \param  ioContext Context of the evolution.
  */
-void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
-        Vivarium& ioVivarium,
-        Context& ioContext) const
+void StatsCalculateOp::calculateStatsVivarium(Stats&    outStats,
+                                              Vivarium& ioVivarium,
+                                              Context&  ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	outStats.clear();
 	outStats.clearItems();
 
 	unsigned int lPopSize = 0;
-	for(unsigned int i=0; i<ioVivarium.size(); ++i) {
+	for(unsigned int i = 0; i < ioVivarium.size(); ++i) {
 		Beagle::Stats::Handle lDemeStats = ioVivarium[i]->getStats();
 		Beagle_NonNullPointerAssertM(lDemeStats);
 		lPopSize += lDemeStats->getPopSize();
@@ -84,28 +82,28 @@ void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
 	if(ioVivarium.size() == 0) return;
 
 	outStats.resize(ioVivarium[0]->getStats()->size());
-	for(unsigned int i=0; i<outStats.size(); ++i) {
-		double lSumXi     = 0.0;
+	for(unsigned int i = 0; i < outStats.size(); ++i) {
+		double lSumXi = 0.0;
 		double lSumXiPow2 = 0.0;
-		double lMax       = (*ioVivarium[0]->getStats())[i].mMax;
-		double lMin       = (*ioVivarium[0]->getStats())[i].mMin;
+		double lMax = (*ioVivarium[0]->getStats())[i].mMax;
+		double lMin = (*ioVivarium[0]->getStats())[i].mMin;
 
-		for(unsigned int j=0; j<ioVivarium.size(); ++j) {
+		for(unsigned int j = 0; j < ioVivarium.size(); ++j) {
 			Beagle_AssertM(outStats.size() == ioVivarium[j]->getStats()->size());
-			const Measure& lMeasure  = (*ioVivarium[j]->getStats())[i];
+			const Measure& lMeasure = (*ioVivarium[j]->getStats())[i];
 			unsigned int   lDemeSize = ioVivarium[j]->getStats()->getPopSize();
 			if(lDemeSize != 0) {
-				double lSumFit  =  lMeasure.mAvg * lDemeSize;
-				double lTmpVar1 =  pow2Of<double>(lSumFit) / lDemeSize;
-				double lTmpVar2 =  pow2Of<double>(lMeasure.mStd) * (lDemeSize-1);
-				lSumXi          += lSumFit;
-				lSumXiPow2      += lTmpVar1 + lTmpVar2;
-				lMax            =  maxOf<double>(lMax, lMeasure.mMax);
-				lMin            =  minOf<double>(lMin, lMeasure.mMin);
+				double lSumFit = lMeasure.mAvg * lDemeSize;
+				double lTmpVar1 = pow2Of<double>(lSumFit) / lDemeSize;
+				double lTmpVar2 = pow2Of<double>(lMeasure.mStd) * (lDemeSize - 1);
+				lSumXi += lSumFit;
+				lSumXiPow2 += lTmpVar1 + lTmpVar2;
+				lMax = maxOf<double>(lMax, lMeasure.mMax);
+				lMin = minOf<double>(lMin, lMeasure.mMin);
 			}
 		}
 
-		outStats[i].mID  = (*ioVivarium[0]->getStats())[i].mID;
+		outStats[i].mID = (*ioVivarium[0]->getStats())[i].mID;
 		if(lPopSize == 0) {
 			outStats[i].mAvg = 0.0;
 			outStats[i].mStd = 0.0;
@@ -117,9 +115,9 @@ void StatsCalculateOp::calculateStatsVivarium(Stats& outStats,
 			outStats[i].mMax = lMax;
 			outStats[i].mMin = lMin;
 		} else {
-			double lAverage  = lSumXi / lPopSize;
+			double lAverage = lSumXi / lPopSize;
 			double lVariance =
-			    lSumXiPow2 - (pow2Of<double>(lAverage*((double)lPopSize)) / ((double)lPopSize));
+				lSumXiPow2 - (pow2Of<double>(lAverage * ((double)lPopSize)) / ((double)lPopSize));
 			double lStdError = sqrt(lVariance / (lPopSize - 1));
 			outStats[i].mAvg = lAverage;
 			outStats[i].mStd = lStdError;
@@ -146,13 +144,12 @@ void StatsCalculateOp::registerParams(System& ioSystem)
 	lOSS << "vivarium, while each value of the vector is the size of the corresponding ";
 	lOSS << "deme.";
 	Register::Description lDescription(
-	    "Vivarium and demes sizes",
-	    "UIntArray",
-	    "100",
-	    lOSS.str()
-	);
+		"Vivarium and demes sizes",
+		"UIntArray",
+		"100",
+		lOSS.str());
 	mPopSize = castHandleT<UIntArray>(
-	               ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+		ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 
 	Beagle_StackTraceEndM();
 }
@@ -167,10 +164,9 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    string("Calculating stats for the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		string("Calculating stats for the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	if(ioContext.getGeneration() != mGenerationCalculated) {
 		mGenerationCalculated = ioContext.getGeneration();
@@ -178,9 +174,9 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 
 	if(ioDeme.getStats() == NULL) {
-		const Factory& lFactory = ioContext.getSystem().getFactory();
+		const Factory&       lFactory = ioContext.getSystem().getFactory();
 		Stats::Alloc::Handle lStatsAlloc =
-		    castHandleT<Stats::Alloc>(lFactory.getConceptAllocator("Stats"));
+			castHandleT<Stats::Alloc>(lFactory.getConceptAllocator("Stats"));
 		Stats::Handle lStats = castHandleT<Stats>(lStatsAlloc->allocate());
 		ioDeme.addMember(lStats);
 	}
@@ -194,14 +190,13 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 
 	if(++mNbDemesCalculated == mPopSize->size()) {
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    "Calculating stats for the vivarium"
-		);
+			ioContext.getSystem().getLogger(),
+			"Calculating stats for the vivarium");
 
 		if(ioContext.getVivarium().getStats() == NULL) {
-			const Factory& lFactory = ioContext.getSystem().getFactory();
+			const Factory&       lFactory = ioContext.getSystem().getFactory();
 			Stats::Alloc::Handle lStatsAlloc =
-			    castHandleT<Stats::Alloc>(lFactory.getConceptAllocator("Stats"));
+				castHandleT<Stats::Alloc>(lFactory.getConceptAllocator("Stats"));
 			Stats::Handle lStats = castHandleT<Stats>(lStatsAlloc->allocate());
 			ioContext.getVivarium().addMember(lStats);
 		}
@@ -215,4 +210,3 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 	Beagle_StackTraceEndM();
 }
-

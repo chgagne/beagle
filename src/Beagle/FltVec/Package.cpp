@@ -28,8 +28,6 @@
  *  \file   Beagle/FltVec/Package.cpp
  *  \brief  Source code of class FltVec::Package.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -42,8 +40,8 @@ using namespace Beagle;
  *  \param inInitSize Size of vectors generated at initialization.
  */
 FltVec::Package::Package(unsigned int inInitSize) :
-		PackageAbstract("FltVec-Package"),
-		mInitSize(inInitSize)
+	PackageAbstract("FltVec-Package"),
+	mInitSize(inInitSize)
 { }
 
 
@@ -112,8 +110,8 @@ void FltVec::Package::configure(System& ioSystem)
 
 	// Set default initialization size
 	ioSystem.getRegister().setEntryDefaultValue("fltvec.init.vectorsize",
-	        new UInt(mInitSize),
-	        uint2str(mInitSize));
+	                                            new UInt(mInitSize),
+	                                            uint2str(mInitSize));
 
 	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
 	Register& lRegister = ioSystem.getRegister();

@@ -31,8 +31,6 @@
  *  \brief  Definition of the class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_SelectionOp_hpp
@@ -61,14 +59,14 @@ class SelectionOp : public Beagle::BreederOp
 public:
 
 	//! SelectionOp allocator type.
-	typedef Beagle::AbstractAllocT<SelectionOp,Beagle::BreederOp::Alloc> Alloc;
+	typedef Beagle::AbstractAllocT<SelectionOp, Beagle::BreederOp::Alloc> Alloc;
 	//! SelectionOp handle type.
-	typedef Beagle::PointerT<SelectionOp,Beagle::BreederOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectionOp, Beagle::BreederOp::Handle> Handle;
 	//! SelectionOp bag type.
-	typedef Beagle::ContainerT<SelectionOp,Beagle::BreederOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectionOp, Beagle::BreederOp::Bag> Bag;
 
-	explicit SelectionOp(std::string inReproProbaName="ec.repro.prob",
-	                     std::string inName="EC-SelectionOp");
+	explicit SelectionOp(std::string inReproProbaName = "ec.repro.prob",
+	                     std::string inName = "EC-SelectionOp");
 	virtual ~SelectionOp()
 	{ }
 
@@ -79,29 +77,28 @@ public:
 	 *  \return Index of the choosen individual in the pool.
 	 */
 	virtual unsigned int selectOneIndividual(Beagle::Individual::Bag& ioPool,
-	        Beagle::Context& ioContext) = 0;
+	                                         Beagle::Context&         ioContext) = 0;
 
-	virtual void selectManyIndividuals(unsigned int inN,
-	                                   Beagle::Individual::Bag& ioPool,
-	                                   Beagle::Context& ioContext,
+	virtual void selectManyIndividuals(unsigned int               inN,
+	                                   Beagle::Individual::Bag&   ioPool,
+	                                   Beagle::Context&           ioContext,
 	                                   std::vector<unsigned int>& outSelections);
 
 	void convertToList(unsigned int inN, std::vector<unsigned int>& ioSelections);
 
-	virtual Individual::Handle breed(Beagle::Individual::Bag& inBreedingPool,
+	virtual Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
 	                                 Beagle::BreederNode::Handle inChild,
-	                                 Beagle::Context& ioContext);
+	                                 Beagle::Context&            ioContext);
 	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
 	virtual void               registerParams(Beagle::System& ioSystem);
 	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	Beagle::Double::Handle  mReproductionProba;    //!< Reproduction probability.
-	std::string             mReproProbaName;       //!< Reproduction probability name.
-
+	Beagle::Double::Handle mReproductionProba;    //!< Reproduction probability.
+	std::string            mReproProbaName;       //!< Reproduction probability name.
 };
 
 }

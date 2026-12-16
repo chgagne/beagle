@@ -29,8 +29,6 @@
  *  \brief  Definition of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_GP_Tree_hpp
@@ -71,7 +69,7 @@ struct Node
 	Primitive::Handle mPrimitive;    //!< Smart pointer to the associated primitive.
 	unsigned int      mSubTreeSize;  //!< Sub-tree size, including actual node.
 
-	explicit Node(Primitive::Handle inPrimitive=NULL, unsigned int inSubTreeSize=0);
+	explicit Node(Primitive::Handle inPrimitive = NULL, unsigned int inSubTreeSize = 0);
 	bool operator==(const Node& inRightNode) const;
 };
 
@@ -88,35 +86,35 @@ class Tree : public Genotype, public std::vector<Node>
 public:
 
 	//! GP::Tree allocator type.
-	typedef AllocatorT<Tree,Genotype::Alloc> Alloc;
+	typedef AllocatorT<Tree, Genotype::Alloc> Alloc;
 	//! GP::Tree handle type.
-	typedef PointerT<Tree,Genotype::Handle> Handle;
+	typedef PointerT<Tree, Genotype::Handle> Handle;
 	//! GP::Tree bag type.
-	typedef ContainerT<Tree,Genotype::Bag> Bag;
+	typedef ContainerT<Tree, Genotype::Bag> Bag;
 
-	explicit Tree(unsigned int inSize=0,
-	              unsigned int inPrimitiveSetIndex=UINT_MAX,
-	              unsigned int inNumberArguments=0);
+	explicit Tree(unsigned int inSize = 0,
+	              unsigned int inPrimitiveSetIndex = UINT_MAX,
+	              unsigned int inNumberArguments = 0);
 
 	virtual void         copy(const Member& inOriginal, System& ioSystem);
-	virtual unsigned int fixSubTreeSize(unsigned int inNodeIndex=0);
+	virtual unsigned int fixSubTreeSize(unsigned int inNodeIndex = 0);
 	GP::PrimitiveSet&    getPrimitiveSet(GP::Context& ioContext) const;
 
 #ifdef BEAGLE_HAVE_RTTI
 	virtual const std::type_info* getRootType(GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual unsigned int        getSize() const;
-	virtual const std::string&  getType() const;
-	virtual void				swap(unsigned int inI, unsigned int inJ);
-	unsigned int                getTreeDepth(unsigned int inNodeIndex=0) const;
-	void                        interpret(GP::Datum& outResult, GP::Context& ioContext);
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual std::string         deparse() const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
-	void                        setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext) const;
-	bool                        validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext) const;
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual unsigned int       getSize() const;
+	virtual const std::string& getType() const;
+	virtual void               swap(unsigned int inI, unsigned int inJ);
+	unsigned int               getTreeDepth(unsigned int inNodeIndex = 0) const;
+	void                       interpret(GP::Datum& outResult, GP::Context& ioContext);
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual std::string        deparse() const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
+	void                       setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext) const;
+	bool                       validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext) const;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Get the number of arguments for this particular tree
@@ -181,8 +179,8 @@ protected:
 	                            unsigned int inN) const;
 	unsigned int readSubTree(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
 	unsigned int writeSubTree(Beagle::XML::Streamer& ioStreamer,
-	                          unsigned int inN,
-	                          bool inIndent=true) const;
+	                          unsigned int           inN,
+	                          bool                   inIndent = true) const;
 
 	unsigned int mPrimitiveSetIndex;     //!< Primitive set index associated to current GP tree.
 	unsigned int mNumberArguments;       //!< Number of ADF arguments to the GP tree.
@@ -190,7 +188,6 @@ protected:
 #ifdef BEAGLE_HAVE_RTTI
 	const std::type_info* mRootType;     //!< Desired type as the tree's root.
 #endif // BEAGLE_HAVE_RTTI
-
 };
 
 }

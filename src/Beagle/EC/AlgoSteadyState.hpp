@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/AlgoSteadyState.hpp
  *  \brief  Definition of the class AlgoSteadyState.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_EC_AlgoSteadyState_hpp
@@ -58,18 +56,17 @@ class AlgoSteadyState : public Beagle::Algorithm
 public:
 
 	//! AlgoSteadyState allocator type.
-	typedef Beagle::AllocatorT< AlgoSteadyState, Beagle::Algorithm::Alloc > Alloc;
+	typedef Beagle::AllocatorT<AlgoSteadyState, Beagle::Algorithm::Alloc> Alloc;
 	//! AlgoSteadyState handle type.
-	typedef Beagle::PointerT< AlgoSteadyState, Beagle::Algorithm::Handle > Handle;
+	typedef Beagle::PointerT<AlgoSteadyState, Beagle::Algorithm::Handle> Handle;
 	//! AlgoSteadyState bag type.
-	typedef Beagle::ContainerT< AlgoSteadyState, Beagle::Algorithm::Bag > Bag;
+	typedef Beagle::ContainerT<AlgoSteadyState, Beagle::Algorithm::Bag> Bag;
 
 	AlgoSteadyState();
 	virtual ~AlgoSteadyState()
 	{ }
 
 	virtual void configure(Beagle::Evolver& ioEvolver, Beagle::System& ioSystem);
-
 };
 
 }

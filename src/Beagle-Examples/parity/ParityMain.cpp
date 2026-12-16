@@ -30,8 +30,6 @@
  *  \brief  Implementation of the main routine for the even-4 parity problem.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.17 $
- *  $Date: 2008/05/18 19:16:50 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -57,7 +55,7 @@ using namespace Beagle;
  *  \return Return value of the program.
  *  \ingroup Parity
  */
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	try {
 		// Build primitives
@@ -69,11 +67,11 @@ int main(int argc, char *argv[])
 		lSet->insert(new GP::Or);
 		lSet->insert(new GP::Nand);
 		lSet->insert(new GP::Nor);
-		for (unsigned int i=0; i<ParityFanInM; i++) {
-			lSet->insert(new GP::TokenT<Bool>(std::string("IN")+uint2str(i)));
+		for(unsigned int i = 0; i < ParityFanInM; i++) {
+			lSet->insert(new GP::TokenT<Bool>(std::string("IN") + uint2str(i)));
 		}
 		lSuperSet->insert(lSet);
-		
+
 		// Build a system
 		System::Handle lSystem = new System;
 
@@ -98,10 +96,12 @@ int main(int argc, char *argv[])
 		inException.terminate();
 	} catch(exception& inException) {
 		cerr << "Standard exception caught:" << endl;
-		cerr << inException.what() << endl << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	} catch(...) {
-		cerr << "Unknown exception caught!" << endl << flush;
+		cerr << "Unknown exception caught!" << endl
+		     << flush;
 		return 1;
 	}
 	return 0;

@@ -31,8 +31,6 @@
  *  \brief  Source code of class Object.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2007/09/14 20:19:50 $
  */
 
 #include "Beagle/Core.hpp"
@@ -40,7 +38,6 @@
 #include <sstream>
 
 using namespace Beagle;
-
 
 
 /*!
@@ -120,7 +117,7 @@ const std::string& Object::getName() const
 bool Object::isEqual(const Object&) const
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle_UndefinedMethodInternalExceptionM("isEqual","Object",getName());
+	throw Beagle_UndefinedMethodInternalExceptionM("isEqual", "Object", getName());
 	Beagle_StackTraceEndM();
 }
 
@@ -133,7 +130,7 @@ bool Object::isEqual(const Object&) const
 bool Object::isLess(const Object&) const
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle_UndefinedMethodInternalExceptionM("isLess","Object",getName());
+	throw Beagle_UndefinedMethodInternalExceptionM("isLess", "Object", getName());
 	Beagle_StackTraceEndM();
 }
 
@@ -160,7 +157,7 @@ void Object::read(Beagle::XML::ConstIterator)
 std::string Object::serialize(bool inIndent, unsigned int inIndentWidth) const
 {
 	Beagle_StackTraceBeginM();
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS, inIndentWidth);
 	write(lStreamer, inIndent);
 	std::string lStr = lOSS.str();
@@ -179,5 +176,3 @@ void Object::write(Beagle::XML::Streamer&, bool) const
 	throw Beagle_UndefinedMethodInternalExceptionM("write", "Object", getName());
 	Beagle_StackTraceEndM();
 }
-
-

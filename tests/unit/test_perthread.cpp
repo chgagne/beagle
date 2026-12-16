@@ -31,7 +31,7 @@ TEST_CASE("resize keeps slot 0 and fills new slots")
 	Beagle::PerThreadT<int> lValues(5);
 	lValues.resize(4);
 	REQUIRE(lValues.size() == 4);
-	for(unsigned int i=0; i<4; ++i) CHECK(lValues[i] == 5);
+	for(unsigned int i = 0; i < 4; ++i) CHECK(lValues[i] == 5);
 	lValues[0] = 9;
 	lValues[2] = 1;
 	lValues.resize(6);
@@ -50,8 +50,8 @@ TEST_CASE("Slots of different threads do not share a cache line")
 {
 	Beagle::PerThreadT<int> lValues(1);
 	lValues.resize(4);
-	for(unsigned int i=1; i<4; ++i) {
-		const std::uintptr_t lPrevious = reinterpret_cast<std::uintptr_t>(&lValues[i-1]);
+	for(unsigned int i = 1; i < 4; ++i) {
+		const std::uintptr_t lPrevious = reinterpret_cast<std::uintptr_t>(&lValues[i - 1]);
 		const std::uintptr_t lCurrent = reinterpret_cast<std::uintptr_t>(&lValues[i]);
 		CHECK(lCurrent - lPrevious >= 64);
 		CHECK(lCurrent % 64 == 0);
@@ -72,22 +72,22 @@ TEST_CASE("TokenT construction value fills every slot on resize")
 
 TEST_CASE("TokenT keeps one value per thread")
 {
-	constexpr int lThreads = 4;
+	constexpr int                      lThreads = 4;
 	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(-1.0));
 	lToken.setNumberOfThreads(lThreads);
 	int lFailures = 0;
 	int lTeam = 0;
-#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+#pragma omp parallel num_threads(lThreads) reduction(+ : lFailures)
 	{
 		const int lThread = omp_get_thread_num();
 		if(lThread == 0) lTeam = omp_get_num_threads();
-		for(int lRound=0; lRound<1000; ++lRound) {
-			lToken.setValue(Beagle::Double(lThread*1000+lRound));
+		for(int lRound = 0; lRound < 1000; ++lRound) {
+			lToken.setValue(Beagle::Double(lThread * 1000 + lRound));
 #pragma omp barrier
 			Beagle::Double lRead;
 			lToken.getValue(lRead);
-			if(lRead.getWrappedValue() != double(lThread*1000+lRound)) ++lFailures;
-			if(lToken.getToken().getWrappedValue() != double(lThread*1000+lRound)) ++lFailures;
+			if(lRead.getWrappedValue() != double(lThread * 1000 + lRound)) ++lFailures;
+			if(lToken.getToken().getWrappedValue() != double(lThread * 1000 + lRound)) ++lFailures;
 #pragma omp barrier
 		}
 	}
@@ -97,7 +97,7 @@ TEST_CASE("TokenT keeps one value per thread")
 
 TEST_CASE("A serial setValue or setToken reaches every thread")
 {
-	constexpr int lThreads = 4;
+	constexpr int                      lThreads = 4;
 	Beagle::GP::TokenT<Beagle::Double> lToken("X", Beagle::Double(1.0));
 	lToken.setNumberOfThreads(lThreads);
 	// Resizing to the same count again (as GP::EvaluationOp does each generation) keeps the slots.
@@ -105,7 +105,7 @@ TEST_CASE("A serial setValue or setToken reaches every thread")
 	lToken.setNumberOfThreads(lThreads);
 	int lFailures = 0;
 	int lTeam = 0;
-#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+#pragma omp parallel num_threads(lThreads) reduction(+ : lFailures)
 	{
 		if(omp_get_thread_num() == 0) lTeam = omp_get_num_threads();
 		if(lToken.getToken().getWrappedValue() != 7.0) ++lFailures;
@@ -115,7 +115,7 @@ TEST_CASE("A serial setValue or setToken reaches every thread")
 
 	lToken.setToken(Beagle::Double(8.5));
 	lTeam = 0;
-#pragma omp parallel num_threads(lThreads) reduction(+:lFailures)
+#pragma omp parallel num_threads(lThreads) reduction(+ : lFailures)
 	{
 		if(omp_get_thread_num() == 0) lTeam = omp_get_num_threads();
 		if(lToken.getToken().getWrappedValue() != 8.5) ++lFailures;
@@ -125,14 +125,17 @@ TEST_CASE("A serial setValue or setToken reaches every thread")
 }
 #endif // BEAGLE_HAVE_OPENMP
 
-namespace {
+namespace
+{
 
 // A terminal whose selection weight cannot be computed.
 class ThrowingWeight : public Beagle::GP::Primitive
 {
 public:
-	ThrowingWeight() : Beagle::GP::Primitive(0, "THROWS") { }
-	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+	ThrowingWeight() :
+		Beagle::GP::Primitive(0, "THROWS")
+	{ }
+	virtual void   execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
 	virtual double getSelectionWeight(unsigned int, Beagle::GP::Context&) const
 	{
 		throw Beagle_RunTimeExceptionM("selection weight unavailable");
@@ -150,7 +153,7 @@ public:
 // critical section must be released (the second call would hang otherwise).
 TEST_CASE("An exception from PrimitiveSet::select called serially propagates")
 {
-	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::System::Handle      lSystem = new Beagle::System;
 	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
 	lContext->setSystemHandle(lSystem);
 	Beagle::GP::PrimitiveSet lSet;
@@ -165,7 +168,7 @@ TEST_CASE("An exception from PrimitiveSet::select called serially propagates")
 // std::terminate) and release the critical section.
 TEST_CASE("An exception from Tree::getRootType called serially propagates")
 {
-	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::System::Handle      lSystem = new Beagle::System;
 	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
 	lContext->setSystemHandle(lSystem);
 	Beagle::GP::Tree lTree;
@@ -176,12 +179,12 @@ TEST_CASE("An exception from Tree::getRootType called serially propagates")
 #ifdef BEAGLE_HAVE_OPENMP
 TEST_CASE("An exception from Tree::getRootType inside a parallel region reaches the caller")
 {
-	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::System::Handle      lSystem = new Beagle::System;
 	Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
 	lContext->setSystemHandle(lSystem);
 	Beagle::GP::Tree lTree;
-	int lCaught = 0;
-#pragma omp parallel num_threads(4) reduction(+:lCaught)
+	int              lCaught = 0;
+#pragma omp parallel num_threads(4) reduction(+ : lCaught)
 	{
 		try {
 			lTree.getRootType(*lContext);

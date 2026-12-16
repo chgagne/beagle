@@ -29,8 +29,6 @@
  *  \brief  Definition of the class BitStr::CrossoverTwoPointsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 
@@ -61,28 +59,27 @@ class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<BitStr::BitString>
 public:
 
 	//! BitStr::CrossoverTwoPointsOp allocator type.
-	typedef AllocatorT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<BitStr::BitString>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<BitStr::BitString>::Alloc>
+		Alloc;
 	//! BitStr::CrossoverTwoPointsOp handle type.
-	typedef PointerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<BitStr::BitString>::Handle>
-	Handle;
+	typedef PointerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<BitStr::BitString>::Handle>
+		Handle;
 	//! BitStr::CrossoverTwoPointsOp bag type.
-	typedef ContainerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<BitStr::BitString>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<BitStr::BitString>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct bit string two points crossover operator.
 	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
 	 *  \param inName Name of the bit string two points crossover operator.
 	 */
-	explicit CrossoverTwoPointsOp(std::string inMatingPbName="bitstr.cx2p.prob",
-	                              std::string inName="BitStr-CrossoverTwoPointsOp") :
-			EC::CrossoverTwoPointsOpT<BitStr::BitString>(inMatingPbName, inName)
+	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "bitstr.cx2p.prob",
+	                              std::string inName = "BitStr-CrossoverTwoPointsOp") :
+		EC::CrossoverTwoPointsOpT<BitStr::BitString>(inMatingPbName, inName)
 	{ }
 
 	virtual ~CrossoverTwoPointsOp()
 	{ }
-
 };
 
 }

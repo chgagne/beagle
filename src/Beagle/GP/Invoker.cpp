@@ -29,8 +29,6 @@
  *  \brief  Implementation of GP::Invoker.
  *  \author Christian Gagne
  *  \author Matthew Walker
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -47,11 +45,11 @@ using namespace Beagle;
  */
 GP::Invoker::Invoker(unsigned int inIndex,
                      unsigned int inNumberArgs,
-                     std::string inName,
-                     std::string inArgsName) :
-		GP::Primitive(inNumberArgs, inName),
-		mArgsName(inArgsName),
-		mIndex(inIndex)
+                     std::string  inName,
+                     std::string  inArgsName) :
+	GP::Primitive(inNumberArgs, inName),
+	mArgsName(inArgsName),
+	mIndex(inIndex)
 { }
 
 
@@ -83,7 +81,7 @@ const std::type_info* GP::Invoker::getArgType([[maybe_unused]] unsigned int inN,
 	GP::Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
 	ioContext.setGenotypeHandle(lTree);
 	GP::Argument::Handle lArg =
-	    castHandleT<GP::Argument>(lTree->getPrimitiveSet(ioContext).getPrimitiveByName(mArgsName));
+		castHandleT<GP::Argument>(lTree->getPrimitiveSet(ioContext).getPrimitiveByName(mArgsName));
 	const std::type_info* lArgType = lArg->getReturnType(ioContext);
 	ioContext.setGenotypeHandle(lOldTreeHandle);
 	return lArgType;
@@ -101,8 +99,8 @@ const std::type_info* GP::Invoker::getReturnType(GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	if(mIndex == eGenerator) return NULL;
-	GP::Tree::Handle lTree = getInvokedTree(ioContext);
-	GP::Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
+	GP::Tree::Handle   lTree = getInvokedTree(ioContext);
+	GP::Tree::Handle   lOldTreeHandle = ioContext.getGenotypeHandle();
 	const unsigned int lOldTreeIndex = ioContext.getGenotypeIndex();
 	ioContext.setGenotypeHandle(lTree);
 	ioContext.setGenotypeIndex(mIndex);
@@ -127,7 +125,7 @@ double GP::Invoker::getSelectionWeight(unsigned int inNumberArguments,
 {
 	Beagle_StackTraceBeginM();
 	// If not a generator, return the default primitive weight value.
-	if(mIndex!=eGenerator)
+	if(mIndex != eGenerator)
 		return Beagle::GP::Primitive::getSelectionWeight(inNumberArguments, ioContext);
 
 	// Get the number of possibles trees that can be invoked in the actual context.
@@ -145,11 +143,11 @@ double GP::Invoker::getSelectionWeight(unsigned int inNumberArguments,
  *  \return Handle to the reference generated.
  */
 GP::Primitive::Handle GP::Invoker::giveReference(unsigned int inNumberArguments,
-        GP::Context& ioContext)
+                                                 GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	// If not an invoker, return this directly.
-	if(mIndex!=eGenerator) return this;
+	if(mIndex != eGenerator) return this;
 
 	// Generate new invoker.
 	std::vector<unsigned int> lCandidates;
@@ -157,7 +155,7 @@ GP::Primitive::Handle GP::Invoker::giveReference(unsigned int inNumberArguments,
 
 	unsigned int lIndex = UINT_MAX;
 	if(lCandidates.size() > 0) {
-		lIndex = lCandidates[ioContext.getSystem().getRandomizer().rollInteger(0,lCandidates.size()-1)];
+		lIndex = lCandidates[ioContext.getSystem().getRandomizer().rollInteger(0, lCandidates.size() - 1)];
 	}
 	Handle lGeneratedInvoker = generateInvoker(lIndex, getName(), mArgsName, ioContext);
 
@@ -181,8 +179,8 @@ void GP::Invoker::execute(GP::Datum& outResult, GP::Context& ioContext)
 		invoke(outResult, lTree, ioContext);
 	} else {
 		GP::Argument::Handle lArg =
-		    castHandleT<GP::Argument>(lTree->getPrimitiveSet(ioContext).getPrimitiveByName(mArgsName));
-		if(lArg==NULL) {
+			castHandleT<GP::Argument>(lTree->getPrimitiveSet(ioContext).getPrimitiveByName(mArgsName));
+		if(lArg == NULL) {
 			std::string lMessage = "The argument named '";
 			lMessage += mArgsName;
 			lMessage += " associated to the invoker named '";
@@ -209,7 +207,8 @@ bool GP::Invoker::isSelectionWeightStable(unsigned int inNumberArguments) const
 	Beagle_StackTraceBeginM();
 	const unsigned int lNbArgsPrimit = getNumberArguments();
 	if((inNumberArguments == GP::Primitive::eAny) ||
-	        (lNbArgsPrimit == GP::Primitive::eAny)) return false;
+	   (lNbArgsPrimit == GP::Primitive::eAny))
+		return false;
 	else if(inNumberArguments == GP::Primitive::eBranch) {
 		return (lNbArgsPrimit == 0);
 	}
@@ -228,10 +227,10 @@ void GP::Invoker::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context
 	Beagle_StackTraceBeginM();
 	GP::Primitive::readWithContext(inIter, ioContext);
 	std::string lIndexValue = inIter->getAttribute("id");
-	if(lIndexValue.empty()==false) mIndex = str2uint(lIndexValue);
+	if(lIndexValue.empty() == false) mIndex = str2uint(lIndexValue);
 	unsigned int lArgsCount = 0;
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if(lChild->getType()==Beagle::XML::eData) ++lArgsCount;
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if(lChild->getType() == Beagle::XML::eData) ++lArgsCount;
 	}
 	setNumberArguments(lArgsCount);
 	Beagle_StackTraceEndM();
@@ -249,8 +248,8 @@ bool GP::Invoker::validate(GP::Context& ioContext) const
 	Beagle_StackTraceBeginM();
 	std::vector<unsigned int> lCandidates;
 	getCandidatesToInvoke(lCandidates, getNumberArguments(), ioContext);
-	for(unsigned int i=0; i<lCandidates.size(); ++i) {
-		if(mIndex==lCandidates[i]) return GP::Primitive::validate(ioContext);
+	for(unsigned int i = 0; i < lCandidates.size(); ++i) {
+		if(mIndex == lCandidates[i]) return GP::Primitive::validate(ioContext);
 	}
 	return false;
 	Beagle_StackTraceEndM();
@@ -265,7 +264,6 @@ bool GP::Invoker::validate(GP::Context& ioContext) const
 void GP::Invoker::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
-	if(mIndex!=eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));
+	if(mIndex != eGenerator) ioStreamer.insertAttribute("id", uint2str(mIndex));
 	Beagle_StackTraceEndM();
 }
-

@@ -29,8 +29,6 @@
  *  \brief  Definition of the class LinGP::CrossoverTwoPointsOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_CrossoverTwoPointsOp_hpp
@@ -62,25 +60,24 @@ class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<Program>
 public:
 
 	//! LinGP::CrossoverTwoPointsOp allocator type.
-	typedef AllocatorT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<Program>::Alloc> Alloc;
+	typedef AllocatorT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<Program>::Alloc> Alloc;
 	//! LinGP::CrossoverTwoPointsOp handle type.
-	typedef PointerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<Program>::Handle> Handle;
+	typedef PointerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<Program>::Handle> Handle;
 	//! LinGP::CrossoverTwoPointsOp bag type.
-	typedef ContainerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<Program>::Bag> Bag;
+	typedef ContainerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<Program>::Bag> Bag;
 
 	/*!
 	 *  \brief Construct linear GP two points crossover operator.
 	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
 	 *  \param inName Name of the linear GP two points crossover operator.
 	 */
-	explicit CrossoverTwoPointsOp(std::string inMatingPbName="lingp.cx2p.prob",
-	                              std::string inName="LinGP-CrossoverTwoPointsOp") :
-			EC::CrossoverTwoPointsOpT<Program>(inMatingPbName, inName)
+	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "lingp.cx2p.prob",
+	                              std::string inName = "LinGP-CrossoverTwoPointsOp") :
+		EC::CrossoverTwoPointsOpT<Program>(inMatingPbName, inName)
 	{ }
 
 	virtual ~CrossoverTwoPointsOp()
 	{ }
-
 };
 
 }

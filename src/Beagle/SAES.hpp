@@ -29,8 +29,6 @@
  *  \brief  File to include to import all the SA-ES specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.30 $
- *  $Date: 2007/08/08 14:51:33 $
  */
 
 /*!
@@ -68,4 +66,3 @@
 #include "Beagle/SAES/RecombinationWeightedOp.hpp"
 
 #endif // Beagle_SAES_hpp
-

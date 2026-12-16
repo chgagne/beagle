@@ -31,8 +31,6 @@
  *  \brief  Source code of class Vivarium.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/Core.hpp"
@@ -84,12 +82,12 @@ void Vivarium::copy(const Vivarium& inOriginal, System& ioSystem)
 
 	// Copy members
 	mMemberMap.clear();
-	for(MemberMap::const_iterator lIterMap=inOriginal.mMemberMap.begin();
-	        lIterMap!=inOriginal.mMemberMap.end(); ++lIterMap) {
-		Member::Handle lOrigMember = castHandleT<Member>(lIterMap->second);
-		const std::string& lMemberType = lOrigMember->getType();
+	for(MemberMap::const_iterator lIterMap = inOriginal.mMemberMap.begin();
+	    lIterMap != inOriginal.mMemberMap.end(); ++lIterMap) {
+		Member::Handle        lOrigMember = castHandleT<Member>(lIterMap->second);
+		const std::string&    lMemberType = lOrigMember->getType();
 		Member::Alloc::Handle lMemberAlloc =
-		    castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
+			castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
 		Member::Handle lMember = castHandleT<Member>(lMemberAlloc->allocate());
 		lMember->copy(*lOrigMember, ioSystem);
 		mMemberMap[lIterMap->first] = lMember;
@@ -97,10 +95,10 @@ void Vivarium::copy(const Vivarium& inOriginal, System& ioSystem)
 
 	// Copy demes
 	resize(inOriginal.size());
-	for(unsigned int i=0; i<inOriginal.size(); ++i) {
-		const std::string& lDemeTypeName = inOriginal[i]->getType();
+	for(unsigned int i = 0; i < inOriginal.size(); ++i) {
+		const std::string&  lDemeTypeName = inOriginal[i]->getType();
 		Deme::Alloc::Handle lDemeAlloc =
-		    castHandleT<Deme::Alloc>(lFactory.getAllocator(lDemeTypeName));
+			castHandleT<Deme::Alloc>(lFactory.getAllocator(lDemeTypeName));
 		Deme::Handle lDeme = castHandleT<Deme>(lDemeAlloc->allocate());
 		lDeme->copy(*inOriginal[i], ioSystem);
 		(*this)[i] = lDeme;
@@ -142,7 +140,7 @@ const std::string& Vivarium::getType() const
 void Vivarium::read(Beagle::XML::ConstIterator)
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle_UndefinedMethodInternalExceptionM("read","Vivarium",getType());
+	throw Beagle_UndefinedMethodInternalExceptionM("read", "Vivarium", getType());
 	Beagle_StackTraceEndM();
 }
 
@@ -158,11 +156,11 @@ void Vivarium::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+	for(Beagle::XML::ConstIterator lIter = inIter; lIter; ++lIter) {
 		if(lIter->getType() != Beagle::XML::eData) continue;
 		if(lIter->getValue() == "Population") continue;
-		const std::string& lMemberName = lIter->getValue();
-		const std::string& lMemberType = lIter->getAttribute("type");
+		const std::string&    lMemberName = lIter->getValue();
+		const std::string&    lMemberType = lIter->getAttribute("type");
 		Member::Alloc::Handle lMemberAlloc = NULL;
 		if(lMemberType.empty()) {
 			lMemberAlloc = castHandleT<Member::Alloc>(lFactory.getConceptAllocator(lMemberName));
@@ -199,20 +197,20 @@ void Vivarium::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext
 void Vivarium::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Population")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Population")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
 	}
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	unsigned int lPrevDemeIndex = ioContext.getDemeIndex();
-	Deme::Handle lPrevDemeHandle = ioContext.getDemeHandle();
+	unsigned int   lPrevDemeIndex = ioContext.getDemeIndex();
+	Deme::Handle   lPrevDemeHandle = ioContext.getDemeHandle();
 	clear();
-	for(Beagle::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
-		if((lIter->getType()!=Beagle::XML::eData) || (lIter->getValue()!="Deme")) continue;
-		const std::string& lDemeType = lIter->getAttribute("type");
+	for(Beagle::XML::ConstIterator lIter = inIter->getFirstChild(); lIter; ++lIter) {
+		if((lIter->getType() != Beagle::XML::eData) || (lIter->getValue() != "Deme")) continue;
+		const std::string&  lDemeType = lIter->getAttribute("type");
 		Deme::Alloc::Handle lDemeAlloc = NULL;
 		if(lDemeType.empty()) {
 			Deme::Alloc::Handle lDemeAlloc =
-			    castHandleT<Deme::Alloc>(lFactory.getConceptAllocator("Deme"));
+				castHandleT<Deme::Alloc>(lFactory.getConceptAllocator("Deme"));
 			if(lDemeAlloc == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Deme object can't be read, ";
@@ -250,12 +248,12 @@ void Vivarium::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioCont
 void Vivarium::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Vivarium")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Vivarium")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Vivarium> expected!");
 	}
 	// Be sure that the types are corresponding
 	const std::string& lVivariumType = inIter->getAttribute("type");
-	if((lVivariumType.empty()==false) && (lVivariumType!=getType())) {
+	if((lVivariumType.empty() == false) && (lVivariumType != getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lVivariumType << "' mismatch type of the vivarium '";
 		lOSS << getType() << "'!";
@@ -264,8 +262,8 @@ void Vivarium::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioCon
 	// Read members
 	readMembers(inIter->getFirstChild(), ioContext);
 	// Read population
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Population")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Population")) {
 			readPopulation(lChild, ioContext);
 		}
 	}
@@ -329,8 +327,8 @@ void Vivarium::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) co
 void Vivarium::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
-	for(MemberMap::const_iterator lIterMap=mMemberMap.begin();
-	        lIterMap!=mMemberMap.end(); ++lIterMap) {
+	for(MemberMap::const_iterator lIterMap = mMemberMap.begin();
+	    lIterMap != mMemberMap.end(); ++lIterMap) {
 		ioStreamer.openTag(lIterMap->first, inIndent);
 		Member::Handle lMember = castHandleT<Member>(lIterMap->second);
 		ioStreamer.insertAttribute("type", lMember->getType());
@@ -351,7 +349,7 @@ void Vivarium::writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent)
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Population", inIndent);
 	ioStreamer.insertAttribute("size", uint2str(size()));
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		Beagle_NonNullPointerAssertM((*this)[i]);
 		(*this)[i]->write(ioStreamer, inIndent);
 	}

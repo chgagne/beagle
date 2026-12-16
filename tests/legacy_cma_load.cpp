@@ -22,7 +22,8 @@
 
 using namespace Beagle;
 
-namespace {
+namespace
+{
 
 int gFailures = 0;
 
@@ -41,9 +42,9 @@ std::vector<double> numbers(const std::string& inText)
 	for(std::string::size_type i = 0; i < lText.size(); ++i) {
 		if((lText[i] == ',') || (lText[i] == ';')) lText[i] = ' ';
 	}
-	std::istringstream lISS(lText);
+	std::istringstream  lISS(lText);
 	std::vector<double> lValues;
-	std::string lToken;
+	std::string         lToken;
 	while(lISS >> lToken) lValues.push_back(std::strtod(lToken.c_str(), 0));
 	return lValues;
 }
@@ -79,13 +80,13 @@ int main(int argc, char* argv[])
 	}
 	try {
 		System::Handle lSystem = new System();
-		igzstream lStream(argv[1]);
+		igzstream      lStream(argv[1]);
 		if(!lStream.good()) {
 			std::cerr << "cannot open " << argv[1] << std::endl;
 			return 1;
 		}
-		XML::Document lDocument(lStream, argv[1]);
-		XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+		XML::Document      lDocument(lStream, argv[1]);
+		XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 		XML::ConstIterator lHolderTag = lFinder.find("/Beagle/System/CMAHolder");
 		check(bool(lHolderTag), "the milestone has /Beagle/System/CMAHolder");
 		if(!lHolderTag) return 1;
@@ -104,21 +105,22 @@ int main(int argc, char* argv[])
 		if(!lValuesTag) return 1;
 		const char* lNames[5] = {"B", "D", "PC", "PS", "Xmean"};
 		for(unsigned int k = 0; k < 5; ++k) {
-			const std::string lName = lNames[k];
+			const std::string  lName = lNames[k];
 			XML::ConstIterator lTag = lValuesTag->getFirstChild();
 			while(lTag && ((lTag->getType() != XML::eData) || (lTag->getValue() != lName))) ++lTag;
 			if(lName == "B") {
 				checkValues(lName, lTag, values(lValues.mB.eigen()), lValues.mB.serialize());
 			} else {
-				const Vector& lVector = (lName == "D") ? lValues.mD : (lName == "PC") ? lValues.mPC :
-				                        (lName == "PS") ? lValues.mPS : lValues.mXmean;
+				const Vector& lVector = (lName == "D") ? lValues.mD : (lName == "PC") ? lValues.mPC
+					: (lName == "PS")                                                 ? lValues.mPS
+																					  : lValues.mXmean;
 				checkValues(lName, lTag, values(lVector.eigen()), lVector.serialize());
 			}
 		}
 
 		// B was written by PACC's eigen decomposition: orthonormal to the written precision.
 		const Eigen::MatrixXd& lB = lValues.mB.eigen();
-		const double lError = ((lB.transpose() * lB) - Eigen::MatrixXd::Identity(5, 5)).cwiseAbs().maxCoeff();
+		const double           lError = ((lB.transpose() * lB) - Eigen::MatrixXd::Identity(5, 5)).cwiseAbs().maxCoeff();
 		check(lError < 1e-13, "B read is orthonormal");
 		std::cout << "CMA values read: B " << lB.rows() << "x" << lB.cols()
 		          << ", |B^T B - I| = " << lError << std::endl;

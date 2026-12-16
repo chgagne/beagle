@@ -31,8 +31,6 @@
  *  \brief  Definition of the class IndividualBag.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.11 $
- *  $Date: 2008/02/29 14:12:43 $
  */
 
 
@@ -57,28 +55,27 @@ namespace Beagle
  *  \ingroup Core
  *  \ingroup Pop
  */
-class IndividualBag : public ContainerT<Individual,ContainerT<Genotype,Member::Bag>::Bag>
+class IndividualBag : public ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>
 {
 
 public:
 
 	//! IndividualBag's allocator type.
-	typedef AllocatorT<IndividualBag,ContainerT<Individual,ContainerT<Genotype,Member::Bag>::Bag>::Alloc> Alloc;
+	typedef AllocatorT<IndividualBag, ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>::Alloc> Alloc;
 	//! IndividualBag's handle type.
-	typedef PointerT<IndividualBag,ContainerT<Individual,ContainerT<Genotype,Member::Bag>::Bag>::Handle> Handle;
+	typedef PointerT<IndividualBag, ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>::Handle> Handle;
 	//! IndividualBag's bag type.
-	typedef ContainerT<IndividualBag,ContainerT<Individual,ContainerT<Genotype,Member::Bag>::Bag>::Bag> Bag;
+	typedef ContainerT<IndividualBag, ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>::Bag> Bag;
 
-	explicit IndividualBag(unsigned int inN=0, Individual::Handle inModel=NULL);
+	explicit IndividualBag(unsigned int inN = 0, Individual::Handle inModel = NULL);
 	virtual ~IndividualBag()
 	{ }
 
 	virtual void read(Beagle::XML::ConstIterator inIter);
-	virtual bool readFromFile(std::string inFileName, System& ioSystem, std::string inBagTag="Deme");
+	virtual bool readFromFile(std::string inFileName, System& ioSystem, std::string inBagTag = "Deme");
 	virtual void readIndividuals(Beagle::XML::ConstIterator inIter, Context& ioContext);
 	virtual void readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

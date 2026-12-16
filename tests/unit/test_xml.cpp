@@ -11,7 +11,8 @@
 #include <sstream>
 #include <string>
 
-namespace {
+namespace
+{
 
 // Open BEAGLE 4.0 (decision X2): written by pugixml through Beagle::XML. The 2017
 // string, recorded with PACC::XML::Streamer, was
@@ -29,11 +30,12 @@ const char* const kRecordedXML =
 	"  <Genotype type=\"FltVec-FloatVector\" size=\"3\">1.5;-0.25;2</Genotype>\n"
 	"</Values>\n";
 
-struct Values {
-	Beagle::Float mFloat;
-	Beagle::Int mInt;
-	Beagle::Bool mBool;
-	Beagle::String mString;
+struct Values
+{
+	Beagle::Float               mFloat;
+	Beagle::Int                 mInt;
+	Beagle::Bool                mBool;
+	Beagle::String              mString;
 	Beagle::FltVec::FloatVector mVector;
 };
 
@@ -60,7 +62,7 @@ void writeTagged(Beagle::XML::Streamer& ioStreamer, const char* inTag, const Bea
 
 std::string serialize(const Values& inValues)
 {
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	lStreamer.openTag("Values");
 	writeTagged(lStreamer, "Float", inValues.mFloat);
@@ -81,13 +83,13 @@ TEST_CASE("Float, Int, Bool, String and a FltVec::FloatVector of 3 values serial
 
 TEST_CASE("Reading that XML back yields equal objects")
 {
-	std::istringstream lISS(kRecordedXML);
-	Beagle::XML::Document lDocument(lISS);
+	std::istringstream         lISS(kRecordedXML);
+	Beagle::XML::Document      lDocument(lISS);
 	Beagle::XML::ConstIterator lRoot = lDocument.getFirstDataTag();
 	REQUIRE(lRoot);
 	REQUIRE(lRoot->getValue() == "Values");
 
-	Values lRead;
+	Values                     lRead;
 	Beagle::XML::ConstIterator lChild = lRoot->getFirstChild();
 	REQUIRE(lChild);
 	CHECK(lChild->getValue() == "Float");

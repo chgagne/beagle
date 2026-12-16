@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::EphemeralDouble.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/GP.hpp"
@@ -44,7 +42,7 @@ using namespace Beagle;
  *  \param inName Name of the ephemeral primitive.
  */
 GP::EphemeralDouble::EphemeralDouble(Double::Handle inValue, std::string inName) :
-		EphemeralT<Double>(inValue, inName)
+	EphemeralT<Double>(inValue, inName)
 { }
 
 
@@ -57,8 +55,7 @@ GP::EphemeralDouble::EphemeralDouble(Double::Handle inValue, std::string inName)
 GP::Primitive::Handle GP::EphemeralDouble::generate(std::string inName, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Double::Handle lValue = new Double(ioContext.getSystem().getRandomizer().rollUniform(-1.,1.));
+	Double::Handle lValue = new Double(ioContext.getSystem().getRandomizer().rollUniform(-1., 1.));
 	return new EphemeralDouble(lValue, inName);
 	Beagle_StackTraceEndM();
 }
-

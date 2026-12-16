@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::MutationUniformQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_MutationUniformQROp_hpp
@@ -55,22 +53,21 @@ class MutationUniformQROp : public IntVec::MutationUniformOp
 public:
 
 	//! IntVec::MutationUniformQROp allocator type.
-	typedef AllocatorT<MutationUniformQROp,IntVec::MutationUniformOp::Alloc> Alloc;
+	typedef AllocatorT<MutationUniformQROp, IntVec::MutationUniformOp::Alloc> Alloc;
 	//! IntVec::MutationUniformQROp handle type.
-	typedef PointerT<MutationUniformQROp,IntVec::MutationUniformOp::Handle>	Handle;
+	typedef PointerT<MutationUniformQROp, IntVec::MutationUniformOp::Handle> Handle;
 	//! IntVec::MutationUniformQROp bag type.
-	typedef ContainerT<MutationUniformQROp,IntVec::MutationUniformOp::Bag> Bag;
+	typedef ContainerT<MutationUniformQROp, IntVec::MutationUniformOp::Bag> Bag;
 
-	explicit MutationUniformQROp(std::string inMutationPbName="intvec.mutunif.indpb",
-	                             std::string inIntMutatePbName="intvec.mutunif.intpb",
-	                             std::string inName="IntVec-MutationUniformQROp");
+	explicit MutationUniformQROp(std::string inMutationPbName = "intvec.mutunif.indpb",
+	                             std::string inIntMutatePbName = "intvec.mutunif.intpb",
+	                             std::string inName = "IntVec-MutationUniformQROp");
 	virtual ~MutationUniformQROp()
 	{ }
 
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
-
 };
 
 }

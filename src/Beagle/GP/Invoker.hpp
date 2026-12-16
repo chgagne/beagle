@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Invoker.
  *  \author Christian Gagne
  *  \author Matthew Walker
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Invoker_hpp
@@ -73,22 +71,25 @@ class Invoker : public Primitive
 public:
 
 	//! Specify the constants for specific kind of Invoker.
-	enum InvokerKind {eGenerator=UINT_MAX};
+	enum InvokerKind
+	{
+		eGenerator = UINT_MAX
+	};
 
 	//! GP::Invoker allocator type.
-	typedef AbstractAllocT<Invoker,Primitive::Alloc>
-	Alloc;
+	typedef AbstractAllocT<Invoker, Primitive::Alloc>
+		Alloc;
 	//! GP::Invoker handle type.
-	typedef PointerT<Invoker,Primitive::Handle>
-	Handle;
+	typedef PointerT<Invoker, Primitive::Handle>
+		Handle;
 	//! GP::Invoker bag type.
-	typedef ContainerT<Invoker,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Invoker, Primitive::Bag>
+		Bag;
 
-	explicit Invoker(unsigned int inIndex=eGenerator,
-	                 unsigned int inNumberArgs=Beagle::GP::Primitive::eAny,
-	                 std::string  inName="INVK",
-	                 std::string  inArgsName="ARG");
+	explicit Invoker(unsigned int inIndex = eGenerator,
+	                 unsigned int inNumberArgs = Beagle::GP::Primitive::eAny,
+	                 std::string  inName = "INVK",
+	                 std::string  inArgsName = "ARG");
 	virtual ~Invoker()
 	{ }
 
@@ -100,9 +101,9 @@ public:
 	 *  \param inArgsName Name of the arguments associated to the invoker created.
 	 */
 	virtual Handle generateInvoker(unsigned int inIndex,
-	                               std::string inName,
-	                               std::string inArgsName,
-	                               GP::Context& ioContext) const =0;
+	                               std::string  inName,
+	                               std::string  inArgsName,
+	                               GP::Context& ioContext) const = 0;
 
 	/*!
 	 *  \brief Return indices of the trees that can be invoked by the invoker.
@@ -111,15 +112,15 @@ public:
 	 *  \param ioContext Evolutionary context.
 	 */
 	virtual void getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
-	                                   unsigned int inNumberArguments,
-	                                   GP::Context& ioContext) const =0;
+	                                   unsigned int               inNumberArguments,
+	                                   GP::Context&               ioContext) const = 0;
 
 	/*!
 	 *  \brief Get reference the tree to invoke.
 	 *  \param ioContext Evolutionary context.
 	 *  \return Handle to the invoked tree.
 	 */
-	virtual GP::Tree::Handle getInvokedTree(GP::Context& ioContext) const =0;
+	virtual GP::Tree::Handle getInvokedTree(GP::Context& ioContext) const = 0;
 
 	/*!
 	 *  \brief Invoke GP tree to execute.
@@ -127,20 +128,20 @@ public:
 	 *  \param ioTree Tree to invoke.
 	 *  \param ioContext Evolutionary context.
 	 */
-	virtual void invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context& ioContext) =0;
+	virtual void invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context& ioContext) = 0;
 
 #ifdef BEAGLE_HAVE_RTTI
 	virtual const std::type_info* getArgType(unsigned int inN, GP::Context& ioContext) const;
 	virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual double getSelectionWeight(unsigned int inNumberArguments, GP::Context& ioContext) const;
+	virtual double                getSelectionWeight(unsigned int inNumberArguments, GP::Context& ioContext) const;
 	virtual GP::Primitive::Handle giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
-	virtual void   execute(GP::Datum& outResult, GP::Context& ioContext);
-	virtual bool   isSelectionWeightStable(unsigned int inNumberArguments) const;
-	virtual void   readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
-	virtual bool   validate(GP::Context& ioContext) const;
-	virtual void   writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                  execute(GP::Datum& outResult, GP::Context& ioContext);
+	virtual bool                  isSelectionWeightStable(unsigned int inNumberArguments) const;
+	virtual void                  readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual bool                  validate(GP::Context& ioContext) const;
+	virtual void                  writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \return Name of the argument primitives associated to the invoker.
@@ -166,7 +167,6 @@ protected:
 
 	std::string  mArgsName;  //!< Invoker arguments primitive name.
 	unsigned int mIndex;     //!< Index of the associated tree to invoker.
-
 };
 
 }

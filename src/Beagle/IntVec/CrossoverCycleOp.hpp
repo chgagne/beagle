@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverCycleOp.hpp
  *  \brief  Definition of the class IntVec::CrossoverCycleOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_CrossoverCycleOp_hpp
@@ -46,7 +44,7 @@ namespace Beagle
 
 namespace IntVec
 {
-	
+
 /*!
  *  \class CrossoverCycleOp Beagle/IntVec/CrossoverCycleOp.hpp
  *    "Beagle/IntVec/CrossoverCycleOp.hpp"
@@ -61,25 +59,25 @@ namespace IntVec
  *	traveling salesman problem", 1987.
  *
  */
-class CrossoverCycleOp : public EC::CrossoverOp {
-	
+class CrossoverCycleOp : public EC::CrossoverOp
+{
+
 public:
 	//! IntVec::CrossoverCycleOp allocator type.
-	typedef AllocatorT<CrossoverCycleOp,EC::CrossoverOp::Alloc> Alloc;
+	typedef AllocatorT<CrossoverCycleOp, EC::CrossoverOp::Alloc> Alloc;
 	//! IntVec::CrossoverCycleOp handle type.
-	typedef PointerT<CrossoverCycleOp,EC::CrossoverOp::Handle> Handle;
+	typedef PointerT<CrossoverCycleOp, EC::CrossoverOp::Handle> Handle;
 	//! IntVec::CrossoverCycleOp bag type.
-	typedef ContainerT<CrossoverCycleOp,EC::CrossoverOp::Bag> Bag;
-	
-	explicit CrossoverCycleOp(std::string inMatingPbName="intvec.cxc.prob",
-							  std::string inName="IntVec-CrossoverCycleOp");
+	typedef ContainerT<CrossoverCycleOp, EC::CrossoverOp::Bag> Bag;
+
+	explicit CrossoverCycleOp(std::string inMatingPbName = "intvec.cxc.prob",
+	                          std::string inName = "IntVec-CrossoverCycleOp");
 	virtual ~CrossoverCycleOp()
 	{ }
-	
+
 	virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
-					  Individual& ioIndiv2, Context& ioContext2);
+	                  Individual& ioIndiv2, Context& ioContext2);
 	virtual void registerParams(System& ioSystem);
-					
 };
 
 }

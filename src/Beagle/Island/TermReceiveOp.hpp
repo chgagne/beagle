@@ -68,17 +68,17 @@ class TermReceiveOp : public EC::TerminationOp
 public:
 
 	//! TermReceiveOp allocator type
-	typedef AllocatorT<TermReceiveOp,EC::TerminationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<TermReceiveOp, EC::TerminationOp::Alloc>
+		Alloc;
 	//! TermReceiveOp handle type.
-	typedef PointerT<TermReceiveOp,EC::TerminationOp::Handle>
-	Handle;
+	typedef PointerT<TermReceiveOp, EC::TerminationOp::Handle>
+		Handle;
 	//! TermReceiveOp bag type.
-	typedef ContainerT<TermReceiveOp,EC::TerminationOp::Bag>
-	Bag;
+	typedef ContainerT<TermReceiveOp, EC::TerminationOp::Bag>
+		Bag;
 
-	explicit TermReceiveOp(const std::string& inCommsName="Island-Communications",
-	                       const std::string& inName="Island-TermReceiveOp");
+	explicit TermReceiveOp(const std::string& inCommsName = "Island-Communications",
+	                       const std::string& inName = "Island-TermReceiveOp");
 	virtual ~TermReceiveOp()
 	{ }
 
@@ -86,7 +86,7 @@ public:
 	virtual void registerParams(System& ioSystem);
 	virtual bool terminate(const Deme& inDeme, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return the name of the Communications component.
 	inline const std::string& getCommsName() const
@@ -98,7 +98,6 @@ protected:
 
 	std::string  mCommsName; //!< Name of Communications component
 	Bool::Handle mSync;      //!< Synchronous migration flag (ec.transport.sync)
-
 };
 
 } // End of namespace Beagle::Island

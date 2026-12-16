@@ -29,8 +29,6 @@
  *  \brief  Definition of the class BitStr::CrossoverOnePointOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 
@@ -61,28 +59,27 @@ class CrossoverOnePointOp : public EC::CrossoverOnePointOpT<BitStr::BitString>
 public:
 
 	//! BitStr::CrossoverOnePointOp allocator type.
-	typedef AllocatorT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<BitStr::BitString>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<BitStr::BitString>::Alloc>
+		Alloc;
 	//! BitStr::CrossoverOnePointOp handle type.
-	typedef PointerT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<BitStr::BitString>::Handle>
-	Handle;
+	typedef PointerT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<BitStr::BitString>::Handle>
+		Handle;
 	//! BitStr::CrossoverOnePointOp bag type.
-	typedef ContainerT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<BitStr::BitString>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<BitStr::BitString>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct bit string one point crossover operator.
 	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
 	 *  \param inName Name of the bit string one point crossover operator.
 	 */
-	explicit CrossoverOnePointOp(std::string inMatingPbName="bitstr.cx1p.prob",
-	                             std::string inName="BitStr-CrossoverOnePointOp") :
-			EC::CrossoverOnePointOpT<BitStr::BitString>(inMatingPbName, inName)
+	explicit CrossoverOnePointOp(std::string inMatingPbName = "bitstr.cx1p.prob",
+	                             std::string inName = "BitStr-CrossoverOnePointOp") :
+		EC::CrossoverOnePointOpT<BitStr::BitString>(inMatingPbName, inName)
 	{ }
 
 	virtual ~CrossoverOnePointOp()
 	{ }
-
 };
 
 }

@@ -31,8 +31,6 @@
  *  \brief  Definition of the class MigrationMapOp.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.14 $
- *  $Date: 2007/08/13 13:04:34 $
  */
 
 #ifndef Beagle_EC_MigrationMapOp_hpp
@@ -72,19 +70,19 @@ class MigrationMapOp : public Beagle::EC::MigrationOp
 public:
 
 	//! MigrationMapOp allocator type
-	typedef Beagle::AllocatorT<MigrationMapOp,Beagle::EC::MigrationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MigrationMapOp, Beagle::EC::MigrationOp::Alloc>
+		Alloc;
 	//! MigrationMapOp handle type.
-	typedef Beagle::PointerT<MigrationMapOp,Beagle::EC::MigrationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MigrationMapOp, Beagle::EC::MigrationOp::Handle>
+		Handle;
 	//! MigrationMapOp bag type.
-	typedef Beagle::ContainerT<MigrationMapOp,Beagle::EC::MigrationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MigrationMapOp, Beagle::EC::MigrationOp::Bag>
+		Bag;
 
-	explicit MigrationMapOp(std::string inName="MigrationMapOp");
+	explicit MigrationMapOp(std::string inName = "MigrationMapOp");
 	explicit MigrationMapOp(Beagle::EC::SelectionOp::Handle inSelectionOp,
 	                        Beagle::EC::SelectionOp::Handle inReplacementOp,
-	                        std::string inName="MigrationMapOp");
+	                        std::string                     inName = "MigrationMapOp");
 	virtual ~MigrationMapOp()
 	{ }
 
@@ -92,23 +90,21 @@ public:
 	virtual void init(Beagle::System& ioSystem);
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void writeContent(Beagle::XML::Streamer &ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	void logMap(const std::vector< std::vector<unsigned int> >& inMigrationMap,
-	            Beagle::System& ioSystem) const;
-	void validateMap(const std::vector< std::vector<unsigned int> >& inMigrationMap,
-	                 Beagle::System& ioSystem) const;
+	void logMap(const std::vector<std::vector<unsigned int>>& inMigrationMap,
+	            Beagle::System&                               ioSystem) const;
+	void validateMap(const std::vector<std::vector<unsigned int>>& inMigrationMap,
+	                 Beagle::System&                               ioSystem) const;
 
 	Beagle::EC::SelectionOp::Handle mSelectionOp;   //!< To select the emigrants.
 	Beagle::EC::SelectionOp::Handle mReplacementOp; //!< To select individuals replaced by immigrants.
 
 	//! Migration matrix listing number of emigrants between each deme.
-	std::vector< std::vector<unsigned int> > mMigrationMap;
-
-
+	std::vector<std::vector<unsigned int>> mMigrationMap;
 };
 
 }

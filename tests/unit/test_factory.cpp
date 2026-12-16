@@ -23,7 +23,8 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
 // One System holding every package the built module libraries provide.
 Beagle::System::Handle makeSystemWithAllPackages()
@@ -57,7 +58,7 @@ std::string::size_type countOccurrences(const std::string& inText, const std::st
 {
 	std::string::size_type lCount = 0;
 	for(std::string::size_type lPos = inText.find(inPattern); lPos != std::string::npos;
-	        lPos = inText.find(inPattern, lPos + inPattern.size())) {
+	    lPos = inText.find(inPattern, lPos + inPattern.size())) {
 		++lCount;
 	}
 	return lCount;
@@ -71,7 +72,7 @@ std::string::size_type countOccurrences(const std::string& inText, const std::st
 TEST_CASE("A legacy name logs its deprecation once")
 {
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		Beagle::System::Handle lSystem = makeSystemWithAllPackages();
 		lSystem->getFactory().aliasLegacyAllocator("BitStr-InitUniformOp", "Test-OnceInitBitStrOp");
@@ -103,15 +104,15 @@ TEST_CASE("Every 4.0.0-alpha2 short name resolves or is marked removed")
 
 	// The logger is not initialized: deprecation messages stay in its buffer.
 	std::vector<std::string> lUnknown, lBadError;
-	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
-	const Beagle::Factory& lFactory = lSystem->getFactory();
+	Beagle::System::Handle   lSystem = makeSystemWithAllPackages();
+	const Beagle::Factory&   lFactory = lSystem->getFactory();
 	for(const std::string& lName : lNames) {
 		try {
 			if(lFactory.getAllocator(lName) == NULL) lUnknown.push_back(lName);
 		} catch(Beagle::RunTimeException& inException) {
 			const std::string lMessage = inException.getMessage();
 			if((lMessage.find("'" + lName + "'") == std::string::npos) ||
-			        (lMessage.find("removed in Open BEAGLE 4.0") == std::string::npos)) {
+			   (lMessage.find("removed in Open BEAGLE 4.0") == std::string::npos)) {
 				lBadError.push_back(lName + ": " + lMessage);
 			}
 		}
@@ -119,11 +120,13 @@ TEST_CASE("Every 4.0.0-alpha2 short name resolves or is marked removed")
 
 	std::ostringstream lUnknownList;
 	for(const std::string& lName : lUnknown) lUnknownList << lName << "\n";
-	INFO("Unknown names:\n" << lUnknownList.str());
+	INFO("Unknown names:\n"
+	     << lUnknownList.str());
 	CHECK(lUnknown.empty());
 	std::ostringstream lBadList;
 	for(const std::string& lEntry : lBadError) lBadList << lEntry << "\n";
-	INFO("Unexpected errors:\n" << lBadList.str());
+	INFO("Unexpected errors:\n"
+	     << lBadList.str());
 	CHECK(lBadError.empty());
 }
 
@@ -131,7 +134,7 @@ TEST_CASE("Legacy and canonical names give the same allocator")
 {
 	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
 	const Beagle::Factory& lFactory = lSystem->getFactory();
-	const char* lPairs[][2] = {
+	const char*            lPairs[][2] = {
 		{"GA-CrossoverOnePointBitStrOp", "BitStr-CrossoverOnePointOp"},
 		{"GA-MutationGaussianFltVecOp", "FltVec-MutationGaussianOp"},
 		{"GA-InitIntVecOp", "IntVec-InitializationOp"},
@@ -150,7 +153,7 @@ TEST_CASE("Legacy and canonical names give the same allocator")
 TEST_CASE("A removed name throws, and setConcept stores the current name")
 {
 	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
-	Beagle::Factory& lFactory = lSystem->getFactory();
+	Beagle::Factory&       lFactory = lSystem->getFactory();
 	CHECK_THROWS_WITH_AS(lFactory.getAllocator("HPC-AlgoSequential"),
 	                     doctest::Contains("Name 'HPC-AlgoSequential' was removed in Open BEAGLE 4.0: "),
 	                     Beagle::RunTimeException);
@@ -165,7 +168,7 @@ TEST_CASE("tests/data/legacy-names.txt matches the factory")
 	REQUIRE(lFile.good());
 	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
 	const Beagle::Factory& lFactory = lSystem->getFactory();
-	unsigned int lCount = 0;
+	unsigned int           lCount = 0;
 	for(std::string lLine; std::getline(lFile, lLine);) {
 		if(lLine.empty() || (lLine[0] == '#')) continue;
 		const std::string::size_type lTab = lLine.find('\t');
@@ -192,26 +195,26 @@ TEST_CASE("Destroying a System detaches only its own factory link")
 	// Two systems share one factory; the factory logs through the last one
 	// constructed. Destroying the other one must not detach it.
 	Beagle::Factory::Handle lFactory = new Beagle::Factory;
-	Beagle::System::Handle lFirst = new Beagle::System(
-	    lFactory,
-	    new Beagle::LoggerXML,
+	Beagle::System::Handle  lFirst = new Beagle::System(
+		lFactory,
+		new Beagle::LoggerXML,
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	    new Beagle::RandomizerMulti,
-	    new Beagle::OpenMP,
+		new Beagle::RandomizerMulti,
+		new Beagle::OpenMP,
 #else
-	    new Beagle::Randomizer,
+		new Beagle::Randomizer,
 #endif
-	    new Beagle::Register);
+		new Beagle::Register);
 	Beagle::System::Handle lSecond = new Beagle::System(
-	    lFactory,
-	    new Beagle::LoggerXML,
+		lFactory,
+		new Beagle::LoggerXML,
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	    new Beagle::RandomizerMulti,
-	    new Beagle::OpenMP,
+		new Beagle::RandomizerMulti,
+		new Beagle::OpenMP,
 #else
-	    new Beagle::Randomizer,
+		new Beagle::Randomizer,
 #endif
-	    new Beagle::Register);
+		new Beagle::Register);
 	REQUIRE((lFactory->getSystem() == lSecond.getPointer()));
 	lFirst = NULL;
 	CHECK((lFactory->getSystem() == lSecond.getPointer()));

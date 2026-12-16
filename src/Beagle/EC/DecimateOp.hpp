@@ -31,8 +31,6 @@
  *  \brief  Definition of the class DecimateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_EC_DecimateOp_hpp
@@ -81,17 +79,17 @@ class DecimateOp : public Beagle::Operator
 public:
 
 	//! DecimateOp allocator type.
-	typedef Beagle::AllocatorT<DecimateOp,Beagle::Operator::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<DecimateOp, Beagle::Operator::Alloc>
+		Alloc;
 	//! DecimateOp handle type.
-	typedef Beagle::PointerT<DecimateOp,Beagle::Operator::Handle>
-	Handle;
+	typedef Beagle::PointerT<DecimateOp, Beagle::Operator::Handle>
+		Handle;
 	//! DecimateOp bag type.
-	typedef Beagle::ContainerT<DecimateOp,Beagle::Operator::Bag>
-	Bag;
+	typedef Beagle::ContainerT<DecimateOp, Beagle::Operator::Bag>
+		Bag;
 
-	explicit DecimateOp(std::string inDecimationRatioName="ec.decimation.ratio",
-	                    std::string inName="DecimateOp");
+	explicit DecimateOp(std::string inDecimationRatioName = "ec.decimation.ratio",
+	                    std::string inName = "DecimateOp");
 	virtual ~DecimateOp()
 	{ }
 
@@ -100,10 +98,9 @@ public:
 
 protected:
 
-	Beagle::UIntArray::Handle  mPopSize;              //!< Population size for the evolution.
-	Beagle::Float::Handle      mDecimationRatio;      //!< Decimation ratio for the actual population.
-	std::string                mDecimationRatioName;  //!< Decimation ratio parameter name.
-
+	Beagle::UIntArray::Handle mPopSize;              //!< Population size for the evolution.
+	Beagle::Float::Handle     mDecimationRatio;      //!< Decimation ratio for the actual population.
+	std::string               mDecimationRatioName;  //!< Decimation ratio parameter name.
 };
 
 }
@@ -111,4 +108,3 @@ protected:
 }
 
 #endif // Beagle_EC_DecimateOp_hpp
-

@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_Randomizer_hpp
@@ -101,16 +99,16 @@ class Randomizer : public Component
 public:
 
 	//! Randomizer allocator type.
-	typedef AllocatorT<Randomizer,Component::Alloc>
-	Alloc;
+	typedef AllocatorT<Randomizer, Component::Alloc>
+		Alloc;
 	//! Randomizer handle type.
-	typedef PointerT<Randomizer,Component::Handle>
-	Handle;
+	typedef PointerT<Randomizer, Component::Handle>
+		Handle;
 	//! Randomizer bag type.
-	typedef ContainerT<Randomizer,Component::Bag>
-	Bag;
+	typedef ContainerT<Randomizer, Component::Bag>
+		Bag;
 
-	Randomizer(unsigned long inSeed=0);
+	Randomizer(unsigned long inSeed = 0);
 	virtual ~Randomizer()
 	{ }
 
@@ -118,52 +116,62 @@ public:
 	virtual void init(System& ioSystem);
 	virtual void initWithSeed(unsigned long inSeed, System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return a uniformly distributed random integer in range [0,\c inValue[.
-	unsigned long operator()(unsigned long inValue) {
-		return randInt(inValue-1);
+	unsigned long operator()(unsigned long inValue)
+	{
+		return randInt(inValue - 1);
 	}
 	//! Return a uniformly distributed random boolean.
-	bool getBoolean() {
+	bool getBoolean()
+	{
 		return randInt(1);
 	}
 	//! Return a uniformly distributed random integer in range [0,2^32[.
-	unsigned long getInteger() {
+	unsigned long getInteger()
+	{
 		return randInt();
 	}
 	//! Return a uniformly distributed random integer in range [0,\c inValue].
-	unsigned long getInteger(unsigned long inValue) {
+	unsigned long getInteger(unsigned long inValue)
+	{
 		return randInt(inValue);
 	}
 	//! Return a uniformly distributed random integer in range [\c inLow,\c inHigh].
-	long getInteger(long inLow, long inHigh) {
-		return randInt(inHigh-inLow)+inLow;
+	long getInteger(long inLow, long inHigh)
+	{
+		return randInt(inHigh - inLow) + inLow;
 	}
 	//! Return a uniformly distributed random floating point number in range [0,1].
-	double getFloat() {
+	double getFloat()
+	{
 		return rand();
 	}
 	//! Return a uniformly distributed random floating point number in range [0,\c inValue].
-	double getFloat(const double& inValue) {
+	double getFloat(const double& inValue)
+	{
 		return rand(inValue);
 	}
 	//! Return a uniformly distributed random floating point number in range [\c inLow,\c inHigh].
-	double getFloat(const double& inLow, const double& inHigh) {
-		return inLow+rand()*(inHigh-inLow);
+	double getFloat(const double& inLow, const double& inHigh)
+	{
+		return inLow + rand() * (inHigh - inLow);
 	}
 	//! Return a 53 bits uniformly distributed random floating point number in range [\c inLow,\c inHigh[. Default is [0,1[.
-	double getFloat53(const double& inLow=0, const double& inHigh=1) {
-		return inLow+rand53()*(inHigh-inLow);
+	double getFloat53(const double& inLow = 0, const double& inHigh = 1)
+	{
+		return inLow + rand53() * (inHigh - inLow);
 	}
 	//! Return a gaussian distributed random float with mean \c inMean and standard deviation \c inStdDev. Default is N(0,1).
-	double getGaussian(const double& inMean=0, const double& inStdDev=1) {
+	double getGaussian(const double& inMean = 0, const double& inStdDev = 1)
+	{
 		return randNorm(inMean, inStdDev);
 	}
 
-	std::string getState() const;
-	void setState(const std::string& inState);
-	void seed(unsigned long inSeed);
+	std::string          getState() const;
+	void                 setState(const std::string& inState);
+	void                 seed(unsigned long inSeed);
 	static unsigned long drawSeed();
 
 	/*!
@@ -171,7 +179,8 @@ public:
 	 *  \param inMean Mean of the Gaussain distribution.
 	 *  \param inStdDev Standard-error of the Gaussian distribution.
 	 */
-	inline double rollGaussian(double inMean=0.0, double inStdDev=1.0) {
+	inline double rollGaussian(double inMean = 0.0, double inStdDev = 1.0)
+	{
 		Beagle_StackTraceBeginM();
 		Beagle_AssertM(inStdDev >= 0.0);
 		return randNorm(inMean, inStdDev);
@@ -184,10 +193,11 @@ public:
 	 *  \param inUpper Upper bound of the distribution.
 	 *  \return Random positive integer generated in [inLower, inUpper].
 	 */
-	inline unsigned long rollInteger(unsigned long inLower=0, unsigned long inUpper=ULONG_MAX) {
+	inline unsigned long rollInteger(unsigned long inLower = 0, unsigned long inUpper = ULONG_MAX)
+	{
 		Beagle_StackTraceBeginM();
 		Beagle_AssertM(inLower <= inUpper);
-		return randInt(inUpper-inLower)+inLower;
+		return randInt(inUpper - inLower) + inLower;
 		Beagle_StackTraceEndM();
 	}
 
@@ -197,49 +207,59 @@ public:
 	 *  \param inUpper Upper bound of the uniform distribution.
 	 *  \return Random number generated in [inLower,inUpper).
 	 */
-	inline double rollUniform(double inLower=0.0, double inUpper=1.0) {
+	inline double rollUniform(double inLower = 0.0, double inUpper = 1.0)
+	{
 		Beagle_StackTraceBeginM();
 		Beagle_AssertM(inLower <= inUpper);
-		return (randExc() * (inUpper-inLower)) + inLower;
+		return (randExc() * (inUpper - inLower)) + inLower;
 		Beagle_StackTraceEndM();
 	}
 
 protected:
 
 	//! Number of words in a Mersenne Twister block (MTRand::N).
-	enum { N = 624 };
+	enum
+	{
+		N = 624
+	};
 
 	// Conversions ported verbatim from MTRand (PACC/Util/MTRand.hpp, removed in 4.0,
 	// line numbers given for each). MTRand's uint32 is unsigned long.
 
 	//! Real number in [0,1] (MTRand.hpp lines 164-165).
-	double rand() {
-		return double(randInt()) * (1.0/4294967295.0);
+	double rand()
+	{
+		return double(randInt()) * (1.0 / 4294967295.0);
 	}
 	//! Real number in [0,n] (MTRand.hpp lines 167-168).
-	double rand(const double& n) {
+	double rand(const double& n)
+	{
 		return rand() * n;
 	}
 	//! Real number in [0,1) (MTRand.hpp lines 170-171).
-	double randExc() {
-		return double(randInt()) * (1.0/4294967296.0);
+	double randExc()
+	{
+		return double(randInt()) * (1.0 / 4294967296.0);
 	}
 	//! Real number in (0,1) (MTRand.hpp lines 176-177).
-	double randDblExc() {
-		return ( double(randInt()) + 0.5 ) * (1.0/4294967296.0);
+	double randDblExc()
+	{
+		return (double(randInt()) + 0.5) * (1.0 / 4294967296.0);
 	}
 	//! 53-bit real number in [0,1) (MTRand.hpp lines 182-186).
-	double rand53() {
+	double rand53()
+	{
 		unsigned long a = randInt() >> 5, b = randInt() >> 6;
-		return ( a * 67108864.0 + b ) * (1.0/9007199254740992.0);  // by Isaku Wada
+		return (a * 67108864.0 + b) * (1.0 / 9007199254740992.0);  // by Isaku Wada
 	}
 	/*!
 	 *  \brief Normal number by the Box-Muller method (MTRand.hpp lines 188-197).
 	 *
 	 *  As M. Parizeau noted in MTRand, the second argument is a standard deviation.
 	 */
-	double randNorm(const double& mean, const double& variance) {
-		double r = std::sqrt( -2.0 * std::log( 1.0-randDblExc()) ) * variance;
+	double randNorm(const double& mean, const double& variance)
+	{
+		double r = std::sqrt(-2.0 * std::log(1.0 - randDblExc())) * variance;
 		double phi = 2.0 * 3.14159265358979323846264338328 * randExc();
 		return mean + r * std::cos(phi);
 	}
@@ -249,7 +269,8 @@ protected:
 	 *  MTRand returns the tempered word at index N-left of its block, then decrements
 	 *  left; mBlock holds the words already tempered by std::mt19937.
 	 */
-	unsigned long randInt() {
+	unsigned long randInt()
+	{
 		if(mLeft == 0) reload();
 		return mBlock[N - mLeft--];
 	}
@@ -261,7 +282,8 @@ protected:
 	 *  \c n >= 2^32 every draw is accepted, and the result is the 32-bit word masked
 	 *  (so values above 2^32-1 never occur).
 	 */
-	unsigned long randInt(const unsigned long& n) {
+	unsigned long randInt(const unsigned long& n)
+	{
 		unsigned long used = n;
 		used |= used >> 1;
 		used |= used >> 2;
@@ -271,11 +293,11 @@ protected:
 		unsigned long i;
 		do
 			i = randInt() & used;  // toss unused bits to shorten search
-		while( i > n );
+		while(i > n);
 		return i;
 	}
 
-	void reload();
+	void                 reload();
 	static unsigned long hash(std::time_t t, std::clock_t c);
 
 	std::mt19937  mEngine;       //!< Mersenne Twister engine, at the end of MTRand's current block.
@@ -306,9 +328,9 @@ inline unsigned long deriveThreadSeed(unsigned long inMaster, unsigned int inThr
 {
 	if(inThread == 0) return inMaster;
 	const std::uint64_t lGamma = 0x9E3779B97F4A7C15ULL;
-	for(std::uint64_t lAttempt = 0; ; ++lAttempt) {
+	for(std::uint64_t lAttempt = 0;; ++lAttempt) {
 		const std::uint64_t lIndex = std::uint64_t(inThread) + (lAttempt << 32);
-		std::uint64_t lZ = std::uint64_t(inMaster) + lIndex * lGamma;
+		std::uint64_t       lZ = std::uint64_t(inMaster) + lIndex * lGamma;
 		lZ = (lZ ^ (lZ >> 30)) * 0xBF58476D1CE4E5B9ULL;
 		lZ = (lZ ^ (lZ >> 27)) * 0x94D049BB133111EBULL;
 		lZ ^= (lZ >> 31);

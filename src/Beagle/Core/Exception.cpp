@@ -31,8 +31,6 @@
  *  \brief  Implementation of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/09/12 14:23:47 $
  */
 
 #include "Beagle/Core.hpp"
@@ -55,21 +53,22 @@ Exception::Exception(std::string inMessage) :
  */
 void Exception::explain(std::ostream& ioES) throw()
 {
-	std::string lMessage = std::string("'")+mMessage+std::string("'");
+	std::string lMessage = std::string("'") + mMessage + std::string("'");
 
 #ifndef BEAGLE_NDEBUG
 	if(!mStackTrace.empty()) {
 		lMessage += "\nIn:";
-		for (unsigned int i=0; i<mStackTrace.size(); i++) {
-			lMessage += std::string("\n")+uint2str(i)+std::string(": ")+mStackTrace[i].mName+
-			            std::string("\t(")+mStackTrace[i].mFilename+std::string(", line ")+
-			            int2str(mStackTrace[i].mLineNumber)+std::string(")");
+		for(unsigned int i = 0; i < mStackTrace.size(); i++) {
+			lMessage += std::string("\n") + uint2str(i) + std::string(": ") + mStackTrace[i].mName +
+				std::string("\t(") + mStackTrace[i].mFilename + std::string(", line ") +
+				int2str(mStackTrace[i].mLineNumber) + std::string(")");
 		}
 	}
 #endif // BEAGLE_NDEBUG
 
 	wrapString(lMessage);
-	ioES << lMessage << std::endl << std::flush;
+	ioES << lMessage << std::endl
+	     << std::flush;
 }
 
 
@@ -79,9 +78,11 @@ void Exception::explain(std::ostream& ioES) throw()
  */
 void Exception::terminate(std::ostream& ioES) throw()
 {
-	ioES << getExceptionName() << ":" << std::endl << std::flush;
+	ioES << getExceptionName() << ":" << std::endl
+	     << std::flush;
 	explain(ioES);
-	ioES << std::endl << std::flush;
+	ioES << std::endl
+	     << std::flush;
 	abort();
 }
 
@@ -93,5 +94,3 @@ const char* Exception::what() const throw()
 {
 	return mMessage.c_str();
 }
-
-

@@ -28,8 +28,6 @@
  *  \file   IfFoodAhead.cpp
  *  \brief  Declaration of class IfFoodAhead.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #ifndef IfFoodAhead_hpp
@@ -50,21 +48,20 @@ class IfFoodAhead : public Beagle::GP::Primitive
 public:
 
 	//! IfFoodAhead allocator type.
-	typedef Beagle::AllocatorT<IfFoodAhead,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<IfFoodAhead, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< IfFoodAhead handle type.
-	typedef Beagle::PointerT<IfFoodAhead,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<IfFoodAhead, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< IfFoodAhead bag type.
-	typedef Beagle::ContainerT<IfFoodAhead,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<IfFoodAhead, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit IfFoodAhead();
 	virtual ~IfFoodAhead()
 	{ }
 
 	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
 };
 
 

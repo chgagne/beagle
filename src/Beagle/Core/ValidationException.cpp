@@ -31,8 +31,6 @@
  *  \brief  Implementation of class ValidationException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:47 $
  */
 
 #include "Beagle/Core.hpp"
@@ -57,4 +55,3 @@ const char* ValidationException::getExceptionName() const throw()
 {
 	return "Beagle::ValidationException";
 }
-

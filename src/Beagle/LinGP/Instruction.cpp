@@ -29,8 +29,6 @@
  *  \brief  Implementation of the type LinGP::Instruction.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 17:03:05 $
  */
 
 #include "Beagle/LinGP.hpp"
@@ -44,7 +42,7 @@ using namespace Beagle;
  *  \param inName Name of the instruction.
  */
 LinGP::Instruction::Instruction(const char* inName) :
-		mName(inName)
+	mName(inName)
 { }
 
 
@@ -53,7 +51,7 @@ LinGP::Instruction::Instruction(const char* inName) :
  *  \param inName Name of the Instruction.
  */
 LinGP::Instruction::Instruction(std::string inName) :
-		mName(inName)
+	mName(inName)
 { }
 
 
@@ -117,4 +115,3 @@ void LinGP::Instruction::write(Beagle::XML::Streamer& ioStreamer, bool inIndent)
 	ioStreamer.openTag(mName, inIndent);
 	ioStreamer.closeTag();
 }
-

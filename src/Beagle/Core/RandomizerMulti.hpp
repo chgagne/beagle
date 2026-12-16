@@ -47,8 +47,6 @@
  *	\author Francois-Michel De Rainville
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: $
- *  $Date: $
  */
 
 namespace Beagle
@@ -65,22 +63,23 @@ class RandomizerMulti : public Beagle::Component
 public:
 	//! RandomizerMulti allocator type.
 	typedef AllocatorT<RandomizerMulti, Component::Alloc>
-	Alloc;
+		Alloc;
 	//! RandomizerMulti handle type.
 	typedef PointerT<RandomizerMulti, Component::Handle>
-	Handle;
+		Handle;
 	//! RandomizerMulti bag type.
 	typedef ContainerT<RandomizerMulti, Component::Bag>
-	Bag;
+		Bag;
 
 	RandomizerMulti(Randomizer::Bag::Handle inRandomizers = 0);
-	virtual ~RandomizerMulti() {}
+	virtual ~RandomizerMulti() { }
 
 	/*!
 	 *  \brief Return a handle to the Randomizer associated to the index \c inIndex.
 	 *  \param inIndex Index of the Randomizer.
 	 */
-	inline Randomizer::Handle operator[](unsigned int inIndex) {
+	inline Randomizer::Handle operator[](unsigned int inIndex)
+	{
 		return (*mRandomizers)[inIndex];
 	}
 
@@ -88,19 +87,20 @@ public:
 	 *  \brief Return a const handle to the Randomizer associated to the index \c inIndex.
 	 *  \param inIndex Index of the Randomizer.
 	 */
-	inline const Randomizer::Handle operator[](unsigned int inIndex) const {
+	inline const Randomizer::Handle operator[](unsigned int inIndex) const
+	{
 		return (*mRandomizers)[inIndex];
 	}
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
-	ULongArray::Handle mRegisteredSeed;  	//!< Registered seeds of the random number generators.
+	ULongArray::Handle      mRegisteredSeed;   //!< Registered seeds of the random number generators.
 	Randomizer::Bag::Handle mRandomizers;   //!< Bag of random number generators, one per thread.
-	unsigned int mRestoredCount;            //!< Number of randomizers read from a milestone (0: none read).
+	unsigned int            mRestoredCount;            //!< Number of randomizers read from a milestone (0: none read).
 };
 
 }

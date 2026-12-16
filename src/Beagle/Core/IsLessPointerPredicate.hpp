@@ -31,8 +31,6 @@
  *  \brief  Definition of class IsLessPointerPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_Core_IsLessPointerPredicate_hpp
@@ -71,13 +69,13 @@ public:
 	 *  \param inLeftPtr Pointer to the left object to compare.
 	 *  \param inRightPtr Pointer to the right object to compare.
 	 */
-	inline bool operator()(const Pointer& inLeftPtr, const Pointer& inRightPtr) const {
+	inline bool operator()(const Pointer& inLeftPtr, const Pointer& inRightPtr) const
+	{
 		Beagle_StackTraceBeginM();
-		if( (!inLeftPtr) || (!inRightPtr) ) return false;
+		if((!inLeftPtr) || (!inRightPtr)) return false;
 		return inLeftPtr->isLess(*inRightPtr);
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }

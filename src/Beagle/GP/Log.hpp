@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Log.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Log_hpp
@@ -74,16 +72,16 @@ class Log : public Primitive
 public:
 
 	//! GP::Log allocator type.
-	typedef AllocatorT<Log,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Log, Primitive::Alloc>
+		Alloc;
 	//! GP::Log handle type.
-	typedef PointerT<Log,Primitive::Handle>
-	Handle;
+	typedef PointerT<Log, Primitive::Handle>
+		Handle;
 	//! GP::Log bag type.
-	typedef ContainerT<Log,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Log, Primitive::Bag>
+		Bag;
 
-	explicit Log(std::string inName="LOG");
+	explicit Log(std::string inName = "LOG");
 	virtual ~Log()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

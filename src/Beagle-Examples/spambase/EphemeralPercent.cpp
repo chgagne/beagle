@@ -30,8 +30,6 @@
  *  \brief  Implementation of the class EphemeralPercent.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:49 $
  */
 
 #include "Beagle/GP.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \param inValue Value of the ephemeral.
  */
 EphemeralPercent::EphemeralPercent(Beagle::Double::Handle inValue) :
-		GP::EphemeralT<Double>(inValue, "EPR")
+	GP::EphemeralT<Double>(inValue, "EPR")
 { }
 
 
@@ -60,11 +58,6 @@ EphemeralPercent::EphemeralPercent(Beagle::Double::Handle inValue) :
  */
 GP::Primitive::Handle EphemeralPercent::generate(std::string /*inName*/, GP::Context& ioContext)
 {
-	Double::Handle lValue = new Double(ioContext.getSystem().getRandomizer().rollUniform(0.,100.));
+	Double::Handle lValue = new Double(ioContext.getSystem().getRandomizer().rollUniform(0., 100.));
 	return new EphemeralPercent(lValue);
 }
-
-
-
-
-

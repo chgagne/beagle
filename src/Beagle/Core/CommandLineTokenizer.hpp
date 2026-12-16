@@ -46,7 +46,10 @@ class CommandLineTokenizer
 {
 public:
 
-	explicit CommandLineTokenizer(const std::string& inText) : mText(inText), mPos(0) { }
+	explicit CommandLineTokenizer(const std::string& inText) :
+		mText(inText),
+		mPos(0)
+	{ }
 
 	bool getNextToken(std::string& outToken)
 	{
@@ -64,7 +67,6 @@ private:
 
 	std::string mText;     //!< Text to split.
 	std::size_t mPos;      //!< Index of the next character to read.
-
 };
 
 }

@@ -30,8 +30,6 @@
  *  \file   TSPEvalOp.cpp
  *  \brief  Implementation of the class TSPEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.11 $
- *  $Date: 2007/08/09 21:43:11 $
  */
 
 #include "Beagle/EC.hpp"
@@ -49,7 +47,7 @@ using namespace Beagle;
  *  \brief Construct the individual evaluation operator for the TSP problem.
  */
 TSPEvalOp::TSPEvalOp() :
-		EvaluationOp("TSPEvalOp")
+	EvaluationOp("TSPEvalOp")
 { }
 
 
@@ -64,12 +62,12 @@ Fitness::Handle TSPEvalOp::evaluate(Individual& inIndividual, Context& /*ioConte
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inIndividual.size() == 1);
 	IntVec::IntegerVector::Handle lPath = castHandleT<IntVec::IntegerVector>(inIndividual[0]);
-	const unsigned int lRootIndex = (mDistanceMap->getNumberOfTowns()-1);
-	double lTripDistance = mDistanceMap->getDistance(lRootIndex,(*lPath)[0]);
-	for(unsigned int i=1; i<lPath->size(); ++i) {
-		lTripDistance += mDistanceMap->getDistance((*lPath)[i-1],(*lPath)[i]);
+	const unsigned int            lRootIndex = (mDistanceMap->getNumberOfTowns() - 1);
+	double                        lTripDistance = mDistanceMap->getDistance(lRootIndex, (*lPath)[0]);
+	for(unsigned int i = 1; i < lPath->size(); ++i) {
+		lTripDistance += mDistanceMap->getDistance((*lPath)[i - 1], (*lPath)[i]);
 	}
-	lTripDistance += mDistanceMap->getDistance((*lPath)[lPath->size()-1],lRootIndex);
+	lTripDistance += mDistanceMap->getDistance((*lPath)[lPath->size() - 1], lRootIndex);
 	return new EC::FitnessSimpleMin(float(lTripDistance));
 	Beagle_StackTraceEndM();
 }
@@ -87,10 +85,9 @@ void TSPEvalOp::registerParams(Beagle::System& ioSystem)
 		"Initial integer vectors sizes",
 		"UInt",
 		"0",
-		"Integer vector size of initialized individuals."
-	);
+		"Integer vector size of initialized individuals.");
 	mIntVectorSize = castHandleT<UInt>(
-	    ioSystem.getRegister().insertEntry("intvec.init.vectorsize", new UInt(0), lDescription));
+		ioSystem.getRegister().insertEntry("intvec.init.vectorsize", new UInt(0), lDescription));
 	Beagle_StackTraceEndM();
 }
 
@@ -106,11 +103,9 @@ void TSPEvalOp::init(Beagle::System& ioSystem)
 	// Get reference to TSP distance map component
 	mDistanceMap = castHandleT<TSPDistanceMap>(ioSystem.getComponent("TSPDistanceMap"));
 	if(mDistanceMap == NULL) {
-	    throw Beagle_RunTimeExceptionM("A TSP distance map component should be present in the system!");
+		throw Beagle_RunTimeExceptionM("A TSP distance map component should be present in the system!");
 	}
 	// Overwrite value of the "intvec.init.vectorsize" parameter to fit distance map
-	mIntVectorSize->getWrappedValue() = mDistanceMap->getNumberOfTowns()-1;
+	mIntVectorSize->getWrappedValue() = mDistanceMap->getNumberOfTowns() - 1;
 	Beagle_StackTraceEndM();
 }
-
-

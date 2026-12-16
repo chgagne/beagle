@@ -29,8 +29,6 @@
  *  \brief  Source code of class Coev::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2007/08/17 18:09:09 $
  */
 
 #include "Beagle/Coev.hpp"
@@ -44,7 +42,7 @@ using namespace Beagle;
  *  \brief Construct an evaluation set.
  */
 Coev::EvaluationOp::EvalSet::EvalSet() :
-		mID(0)
+	mID(0)
 { }
 
 
@@ -55,11 +53,11 @@ Coev::EvaluationOp::EvalSet::EvalSet() :
  *  \param inID ID of the evaluation set; the sets are given to evaluateSets sorted by ID.
  */
 Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
-                                     Context::Handle inContext,
-                                     unsigned int inID) :
-		mIndividuals(inIndividuals),
-		mContext(inContext),
-		mID(inID)
+                                     Context::Handle  inContext,
+                                     unsigned int     inID) :
+	mIndividuals(inIndividuals),
+	mContext(inContext),
+	mID(inID)
 { }
 
 
@@ -71,7 +69,7 @@ Coev::EvaluationOp::EvalSet::EvalSet(Individual::Bag& inIndividuals,
  *  Coev::Exchange added to the System.
  */
 Coev::EvaluationOp::EvaluationOp(std::string inName) :
-		Beagle::EvaluationOp(inName)
+	Beagle::EvaluationOp(inName)
 { }
 
 
@@ -85,7 +83,7 @@ void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
 {
 	Beagle_StackTraceBeginM();
 	if(mExchange == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution evaluation operator '")+getName()+
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution evaluation operator '") + getName() +
 		                               "' has no Coev::Exchange: it must be initialized (init) first!");
 	}
 	mExchange->addSet(*this, inEvalSet, inBlocking);
@@ -105,7 +103,7 @@ void Coev::EvaluationOp::init(System& ioSystem)
 	Component::Handle lComponent = ioSystem.haveComponent("Coev-Exchange");
 	mExchange = castHandleT<Exchange>(lComponent);
 	if(mExchange == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '")+getName()+
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '") + getName() +
 		                               "' found no Coev::Exchange named 'Coev-Exchange' in its System: "
 		                               "add a Coev::Exchange to the System (System::addComponent) "
 		                               "of every population before initializing the evolver!");
@@ -121,16 +119,16 @@ void Coev::EvaluationOp::init(System& ioSystem)
  *  \param ioContext Evolutionary context.
  */
 void Coev::EvaluationOp::assignFitness(Fitness::Handle inFitness,
-                                       Individual& ioIndividual,
-                                       Context& ioContext) const
+                                       Individual&     ioIndividual,
+                                       Context&        ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	ioIndividual.setFitness(inFitness);
 	inFitness->setValid();
-	ioContext.setProcessedDeme(ioContext.getProcessedDeme()+1);
-	ioContext.setTotalProcessedDeme(ioContext.getTotalProcessedDeme()+1);
-	ioContext.setProcessedVivarium(ioContext.getProcessedVivarium()+1);
-	ioContext.setTotalProcessedVivarium(ioContext.getTotalProcessedVivarium()+1);
+	ioContext.setProcessedDeme(ioContext.getProcessedDeme() + 1);
+	ioContext.setTotalProcessedDeme(ioContext.getTotalProcessedDeme() + 1);
+	ioContext.setProcessedVivarium(ioContext.getProcessedVivarium() + 1);
+	ioContext.setTotalProcessedVivarium(ioContext.getTotalProcessedVivarium() + 1);
 	Beagle_StackTraceEndM();
 }
 
@@ -142,28 +140,27 @@ void Coev::EvaluationOp::assignFitness(Fitness::Handle inFitness,
  *  \param ioContext Evolutionary context of the breeding operation.
  *  \return Evaluated bred individual.
  */
-Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
-        BreederNode::Handle inChild,
-        Context& ioContext)
+Individual::Handle Coev::EvaluationOp::breed(Individual::Bag&    inBreedingPool,
+                                             BreederNode::Handle inChild,
+                                             Context&            ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 
 	Deme& lDeme = *ioContext.getDemeHandle();
-	if((lDeme.getStats()==NULL) || lDeme.getStats()->isValid()) {
+	if((lDeme.getStats() == NULL) || lDeme.getStats()->isValid()) {
 		prepareStats(lDeme, ioContext);
 	}
 
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	Individual::Handle lBredIndividual =
-	    inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
+		inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
 
-	if((lBredIndividual->getFitness()==NULL) || (lBredIndividual->getFitness()->isValid()==false)) {
+	if((lBredIndividual->getFitness() == NULL) || (lBredIndividual->getFitness()->isValid() == false)) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Evaluating the fitness of a new bred individual"
-		);
+			ioContext.getSystem().getLogger(),
+			"Evaluating the fitness of a new bred individual");
 
 		Individual::Bag lNonEvalIndiv;
 		lNonEvalIndiv.push_back(lBredIndividual);
@@ -174,12 +171,11 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
 
 		if(mDemeHOFSize->getWrappedValue() > 0) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "Updating the deme hall-of-fame"
-			);
+				ioContext.getSystem().getLogger(),
+				"Updating the deme hall-of-fame");
 			HallOfFame::Handle lHoF = lDeme.getHallOfFame();
 			if(lHoF == NULL) {
-				const Factory& lFactory = ioContext.getSystem().getFactory();
+				const Factory&                  lFactory = ioContext.getSystem().getFactory();
 				const HallOfFame::Alloc::Handle lHoFAlloc =
 					castHandleT<HallOfFame::Alloc>(lFactory.getConceptAllocator("HallOfFame"));
 				lHoF = castHandleT<HallOfFame>(lHoFAlloc->allocate());
@@ -189,12 +185,11 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
 		}
 		if(mVivaHOFSize->getWrappedValue() > 0) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "Updating the vivarium hall-of-fame"
-			);
+				ioContext.getSystem().getLogger(),
+				"Updating the vivarium hall-of-fame");
 			HallOfFame::Handle lHoF = ioContext.getVivarium().getHallOfFame();
 			if(lHoF == NULL) {
-				const Factory& lFactory = ioContext.getSystem().getFactory();
+				const Factory&                  lFactory = ioContext.getSystem().getFactory();
 				const HallOfFame::Alloc::Handle lHoFAlloc =
 					castHandleT<HallOfFame::Alloc>(lFactory.getConceptAllocator("HallOfFame"));
 				lHoF = castHandleT<HallOfFame>(lHoFAlloc->allocate());
@@ -216,7 +211,7 @@ Individual::Handle Coev::EvaluationOp::breed(Individual::Bag& inBreedingPool,
 Fitness::Handle Coev::EvaluationOp::evaluate(Individual&, Context&)
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle_UndefinedMethodInternalExceptionM("evaluate","Coev::EvaluationOp",getName());
+	throw Beagle_UndefinedMethodInternalExceptionM("evaluate", "Coev::EvaluationOp", getName());
 	Beagle_StackTraceEndM();
 }
 
@@ -230,30 +225,27 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Evaluating the individuals fitness of the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme in co-evolution mode"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Evaluating the individuals fitness of the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme in co-evolution mode");
 
 	prepareStats(ioDeme, ioContext);
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Calling co-evolution evaluation hook for the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Calling co-evolution evaluation hook for the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	Context::Handle lContext = &ioContext;
 	makeSets(ioDeme, lContext);
 
 	if(mDemeHOFSize->getWrappedValue() > 0) {
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    "Updating the deme's hall-of-fame"
-		);
+			ioContext.getSystem().getLogger(),
+			"Updating the deme's hall-of-fame");
 		HallOfFame::Handle lHoF = ioDeme.getHallOfFame();
 		if(lHoF == NULL) {
-			const Factory& lFactory = ioContext.getSystem().getFactory();
+			const Factory&                  lFactory = ioContext.getSystem().getFactory();
 			const HallOfFame::Alloc::Handle lHoFAlloc =
 				castHandleT<HallOfFame::Alloc>(lFactory.getConceptAllocator("HallOfFame"));
 			lHoF = castHandleT<HallOfFame>(lHoFAlloc->allocate());
@@ -265,12 +257,11 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 
 	if(mVivaHOFSize->getWrappedValue() > 0) {
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    "Updating the vivarium's hall-of-fame"
-		);
+			ioContext.getSystem().getLogger(),
+			"Updating the vivarium's hall-of-fame");
 		HallOfFame::Handle lHoF = ioContext.getVivarium().getHallOfFame();
 		if(lHoF == NULL) {
-			const Factory& lFactory = ioContext.getSystem().getFactory();
+			const Factory&                  lFactory = ioContext.getSystem().getFactory();
 			const HallOfFame::Alloc::Handle lHoFAlloc =
 				castHandleT<HallOfFame::Alloc>(lFactory.getConceptAllocator("HallOfFame"));
 			lHoF = castHandleT<HallOfFame>(lHoFAlloc->allocate());
@@ -281,8 +272,3 @@ void Coev::EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 	Beagle_StackTraceEndM();
 }
-
-
-
-
-

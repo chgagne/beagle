@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Log.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/GP.hpp"
@@ -49,7 +47,7 @@ using namespace Beagle;
  *  \param inName Name of the neperian logarithm primitive.
  */
 GP::Log::Log(std::string inName) :
-		Beagle::GP::Primitive(1, inName)
+	Beagle::GP::Primitive(1, inName)
 { }
 
 
@@ -65,7 +63,7 @@ GP::Log::Log(std::string inName) :
 const std::type_info* GP::Log::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<1);
+	Beagle_AssertM(inN < 1);
 	return &typeid(Double);
 	Beagle_StackTraceEndM();
 }
@@ -99,8 +97,9 @@ void GP::Log::execute(GP::Datum& outResult, GP::Context& ioContext)
 	Beagle_StackTraceBeginM();
 	Double& lResult = castObjectT<Double&>(outResult);
 	get1stArgument(lResult, ioContext);
-	if(fabs(lResult) > 0.000001) lResult = log(fabs(lResult));
-	else lResult = 1.;
+	if(fabs(lResult) > 0.000001)
+		lResult = log(fabs(lResult));
+	else
+		lResult = 1.;
 	Beagle_StackTraceEndM();
 }
-

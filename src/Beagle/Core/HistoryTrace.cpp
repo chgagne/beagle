@@ -30,14 +30,11 @@
  *  \file   Beagle/Core/HistoryTrace.cpp
  *  \brief  Source code of class HistoryTrace.
  *  \author Alexandre Devert
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/Core.hpp"
 
 using namespace Beagle;
-
 
 
 /*!
@@ -59,7 +56,7 @@ void HistoryTrace::read(Beagle::XML::ConstIterator inIter)
 
 	clear();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Trace"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Trace"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Trace> expected!");
 
 	std::string lDemeIDText = inIter->getAttribute("deme");
@@ -97,7 +94,7 @@ void HistoryTrace::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	if(mIndividualID != HistoryID::eDummyID) {
 		ioStreamer.insertAttribute("id", uint2str(mIndividualID));
 	}
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		at(i)->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();

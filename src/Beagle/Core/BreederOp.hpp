@@ -31,8 +31,6 @@
  *  \brief  Definition of the class BreederOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_BreederOp_hpp
@@ -73,21 +71,21 @@ class BreederOp : public Operator
 public:
 
 	//! BreederOp allocator type.
-	typedef AbstractAllocT<BreederOp,Operator::Alloc>
-	Alloc;
+	typedef AbstractAllocT<BreederOp, Operator::Alloc>
+		Alloc;
 	//! BreederOp handle type.
-	typedef PointerT<BreederOp,Operator::Handle>
-	Handle;
+	typedef PointerT<BreederOp, Operator::Handle>
+		Handle;
 	//! BreederOp bag type.
-	typedef ContainerT<BreederOp,Operator::Bag>
-	Bag;
+	typedef ContainerT<BreederOp, Operator::Bag>
+		Bag;
 
-	BreederOp(std::string inName="Unnamed");
+	BreederOp(std::string inName = "Unnamed");
 	virtual ~BreederOp()
 	{ }
 
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.
@@ -96,9 +94,9 @@ public:
 	 *  \param ioContext Evolutionary context of the breeding operation.
 	 *  \return Bred individual.
 	 */
-	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
+	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
 	                                 BreederNode::Handle inChild,
-	                                 Context& ioContext) = 0;
+	                                 Context&            ioContext) = 0;
 
 	/*!
 	 *  \return Return selection probability of breeder operator.
@@ -112,11 +110,9 @@ public:
 	 *  \param ioContext Evolutionary context of the operation.
 	 */
 	virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
-
 };
 
 }
 
 
 #endif // Beagle_Core_BreederOp_hpp
-

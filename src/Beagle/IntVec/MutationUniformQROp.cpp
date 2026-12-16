@@ -29,8 +29,6 @@
  *  \brief  Source code of class IntVec::MutationUniformQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -48,8 +46,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 IntVec::MutationUniformQROp::MutationUniformQROp(std::string inMutationPbName,
-        std::string inIntMutatePbName,
-        std::string inName) :
+                                                 std::string inIntMutatePbName,
+                                                 std::string inName) :
 	IntVec::MutationUniformOp(inMutationPbName, inIntMutatePbName, inName)
 { }
 
@@ -63,11 +61,11 @@ void IntVec::MutationUniformQROp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	IntVec::MutationUniformOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
 		if(ioSystem.getRegister().isRegistered("intvec.init.vectorsize")) {
 			UInt::Handle lIntVectorSize =
-			    castHandleT<UInt>(ioSystem.getRegister()["intvec.init.vectorsize"]);
+				castHandleT<UInt>(ioSystem.getRegister()["intvec.init.vectorsize"]);
 			lQRComponent->reset(lIntVectorSize->getWrappedValue(), ioSystem.getRandomizer());
 		} else {
 			std::ostringstream lOSS;
@@ -91,38 +89,35 @@ void IntVec::MutationUniformQROp::init(System& ioSystem)
 bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue()>=0.0, mIntMutatePbName, "<0");
+	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue() >= 0.0, mIntMutatePbName, "<0");
 
 	bool lMutated = false;
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    "Integer uniform mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		"Integer uniform mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue()));
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		IntVec::IntegerVector::Handle lIV = castHandleT<IntVec::IntegerVector>(ioIndividual[i]);
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Uniformly mutating the " << uint2ordinal(i+1) << " integer vector"
-		);
+			ioContext.getSystem().getLogger(),
+			"Uniformly mutating the " << uint2ordinal(i + 1) << " integer vector");
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    *lIV
-		);
+			ioContext.getSystem().getLogger(),
+			*lIV);
 
 		std::vector<long> lMaxValue(lIV->size());
 		std::vector<long> lMinValue(lIV->size());
-		for(unsigned int j=0; j<lIV->size(); ++j) {
-			lMaxValue[j] = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-			lMinValue[j] = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+		for(unsigned int j = 0; j < lIV->size(); ++j) {
+			lMaxValue[j] = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+			lMinValue[j] = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 		}
 
-		std::vector<long> lQRValues(lIV->size());
+		std::vector<long>   lQRValues(lIV->size());
 		QuasiRandom::Handle lQRComponent =
-		    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
-		#pragma omp critical (Beagle_QuasiRandom)
+			castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+#pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
-		for(unsigned int j=0; j<lIV->size(); j++) {
+		for(unsigned int j = 0; j < lIV->size(); j++) {
 			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mIntMutateProba->getWrappedValue()) {
 				(*lIV)[j] = lQRValues[j];
@@ -132,24 +127,20 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 
 		if(lMutated) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The integer vector has been mutated using quasi-random numbers"
-			);
+				ioContext.getSystem().getLogger(),
+				"The integer vector has been mutated using quasi-random numbers");
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    *lIV
-			);
+				ioContext.getSystem().getLogger(),
+				*lIV);
 		} else {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The integer vector has not been mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The integer vector has not been mutated");
 		}
 	}
 	return lMutated;
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!

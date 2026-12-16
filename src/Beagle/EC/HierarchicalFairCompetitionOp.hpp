@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Beagle::EC::HierarchicalFairCompetitionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 
@@ -90,16 +88,16 @@ class HierarchicalFairCompetitionOp : public Beagle::ReplacementStrategyOp
 public:
 
 	//! HierarchicalFairCompetitionOp allocator type.
-	typedef Beagle::AllocatorT<HierarchicalFairCompetitionOp,Beagle::ReplacementStrategyOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<HierarchicalFairCompetitionOp, Beagle::ReplacementStrategyOp::Alloc>
+		Alloc;
 	//! HierarchicalFairCompetitionOp handle type.
-	typedef Beagle::PointerT<HierarchicalFairCompetitionOp,Beagle::ReplacementStrategyOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<HierarchicalFairCompetitionOp, Beagle::ReplacementStrategyOp::Handle>
+		Handle;
 	//! HierarchicalFairCompetitionOp bag type.
-	typedef Beagle::ContainerT<HierarchicalFairCompetitionOp,Beagle::ReplacementStrategyOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<HierarchicalFairCompetitionOp, Beagle::ReplacementStrategyOp::Bag>
+		Bag;
 
-	HierarchicalFairCompetitionOp(std::string inName="HierarchicalFairCompetitionOp");
+	HierarchicalFairCompetitionOp(std::string inName = "HierarchicalFairCompetitionOp");
 	virtual ~HierarchicalFairCompetitionOp()
 	{ }
 
@@ -115,7 +113,6 @@ protected:
 	Beagle::UInt::Handle      mMigrationInterval;  //!< Random ring migration interval (in generation).
 	Beagle::UInt::Handle      mNumberMigrants;     //!< Number of migrants.
 	Beagle::UIntArray::Handle mPopSize;            //!< Population size for the evolution.
-
 };
 
 }

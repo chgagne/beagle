@@ -31,8 +31,6 @@
  *  \brief  Implementation of class RunTimeException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/Core.hpp"
@@ -48,8 +46,8 @@ using namespace Beagle;
  */
 RunTimeException::RunTimeException(std::string  inMessage,
                                    std::string  inFileName,
-                                   unsigned int    inLineNumber) :
-	TargetedException(inMessage,inFileName,inLineNumber)
+                                   unsigned int inLineNumber) :
+	TargetedException(inMessage, inFileName, inLineNumber)
 { }
 
 
@@ -61,4 +59,3 @@ const char* RunTimeException::getExceptionName() const throw()
 {
 	return "Beagle::RunTimeException";
 }
-

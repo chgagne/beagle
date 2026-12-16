@@ -29,8 +29,6 @@
  *  \brief  Definition of the class BitStr::InitUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 
@@ -60,18 +58,18 @@ class InitUniformOp : public EC::InitializationOp
 public:
 
 	//! BitStr::InitUniformOp allocator type.
-	typedef AllocatorT<InitUniformOp,EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitUniformOp, EC::InitializationOp::Alloc>
+		Alloc;
 	//! BitStr::InitUniformOp handle type.
-	typedef PointerT<InitUniformOp,EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitUniformOp, EC::InitializationOp::Handle>
+		Handle;
 	//! BitStr::InitUniformOp bag type.
-	typedef ContainerT<InitUniformOp,EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitUniformOp, EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitUniformOp(unsigned int inNumberBits=0,
-	                      std::string inReproProbaName="ec.repro.prob",
-	                      std::string inName="BitStr-InitUniformOp");
+	explicit InitUniformOp(unsigned int inNumberBits = 0,
+	                       std::string  inReproProbaName = "ec.repro.prob",
+	                       std::string  inName = "BitStr-InitUniformOp");
 	virtual ~InitUniformOp()
 	{ }
 
@@ -103,7 +101,6 @@ protected:
 
 	UInt::Handle  mNumberBits;   //!< Number of bits in string.
 	Float::Handle mBitOneProba;  //!< Probability that a bit is initialized to one.
-
 };
 
 }

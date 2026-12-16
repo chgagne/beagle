@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverPMXOp.hpp
  *  \brief  Definition of the class IntVec::CrossoverPMXOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_CrossoverPMXOp_hpp
@@ -61,28 +59,28 @@ namespace IntVec
  *	the traveling salesman problem", 1985.
  *
  */
-class CrossoverPMXOp : public EC::CrossoverOp {
-	
+class CrossoverPMXOp : public EC::CrossoverOp
+{
+
 public:
-	
+
 	//! IntVec::CrossoverPMXOp allocator type.
-	typedef AllocatorT<CrossoverPMXOp,EC::CrossoverOp::Alloc> Alloc;
+	typedef AllocatorT<CrossoverPMXOp, EC::CrossoverOp::Alloc> Alloc;
 	//! IntVec::CrossoverPMXOp handle type.
-	typedef PointerT<CrossoverPMXOp,EC::CrossoverOp::Handle> Handle;
+	typedef PointerT<CrossoverPMXOp, EC::CrossoverOp::Handle> Handle;
 	//! IntVec::CrossoverPMXOp bag type.
-	typedef ContainerT<CrossoverPMXOp,EC::CrossoverOp::Bag> Bag;
-	
-	explicit CrossoverPMXOp(std::string inMatingPbName="intvec.cxpm.prob",
-	                        std::string inName="IntVec-CrossoverPMXOp");
+	typedef ContainerT<CrossoverPMXOp, EC::CrossoverOp::Bag> Bag;
+
+	explicit CrossoverPMXOp(std::string inMatingPbName = "intvec.cxpm.prob",
+	                        std::string inName = "IntVec-CrossoverPMXOp");
 	virtual ~CrossoverPMXOp()
 	{ }
-	
+
 	virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
 	                  Individual& ioIndiv2, Context& ioContext2);
 	virtual void registerParams(System& ioSystem);
-	
 };
-	
+
 }
 }
 

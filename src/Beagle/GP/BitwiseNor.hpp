@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_BitwiseNor_hpp
@@ -75,16 +73,16 @@ class BitwiseNor : public Primitive
 public:
 
 	//! GP::BitwiseNor allocator type.
-	typedef AllocatorT<BitwiseNor,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<BitwiseNor, Primitive::Alloc>
+		Alloc;
 	//! GP::BitwiseNor handle type.
-	typedef PointerT<BitwiseNor,Primitive::Handle>
-	Handle;
+	typedef PointerT<BitwiseNor, Primitive::Handle>
+		Handle;
 	//! GP::BitwiseNor bag type.
-	typedef ContainerT<BitwiseNor,Primitive::Bag>
-	Bag;
+	typedef ContainerT<BitwiseNor, Primitive::Bag>
+		Bag;
 
-	explicit BitwiseNor(std::string inName="BITWISE-NOR");
+	explicit BitwiseNor(std::string inName = "BITWISE-NOR");
 	virtual ~BitwiseNor()
 	{ }
 
@@ -94,7 +92,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

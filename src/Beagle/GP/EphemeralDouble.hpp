@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::EphemeralDouble.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_EphemeralDouble_hpp
@@ -71,21 +69,20 @@ class EphemeralDouble : public EphemeralT<Double>
 public:
 
 	//! GP::EphemeralDouble allocator type.
-	typedef AllocatorT<EphemeralDouble,EphemeralT<Double>::Alloc>
-	Alloc;
+	typedef AllocatorT<EphemeralDouble, EphemeralT<Double>::Alloc>
+		Alloc;
 	//! GP::EphemeralDouble handle type.
-	typedef PointerT<EphemeralDouble,EphemeralT<Double>::Handle>
-	Handle;
+	typedef PointerT<EphemeralDouble, EphemeralT<Double>::Handle>
+		Handle;
 	//! GP::EphemeralDouble bag type.
-	typedef ContainerT<EphemeralDouble,EphemeralT<Double>::Bag>
-	Bag;
+	typedef ContainerT<EphemeralDouble, EphemeralT<Double>::Bag>
+		Bag;
 
-	explicit EphemeralDouble(Double::Handle inValue=NULL, std::string inName="E");
+	explicit EphemeralDouble(Double::Handle inValue = NULL, std::string inName = "E");
 	virtual ~EphemeralDouble()
 	{ }
 
 	virtual GP::Primitive::Handle generate(std::string inName, GP::Context& ioContext);
-
 };
 
 }
@@ -93,4 +90,3 @@ public:
 
 
 #endif // Beagle_GP_EphemeralDouble_hpp
-

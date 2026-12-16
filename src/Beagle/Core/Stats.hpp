@@ -31,8 +31,6 @@
  *  \brief  Definition of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/09/21 17:45:46 $
  */
 
 #ifndef Beagle_Core_Stats_hpp
@@ -73,7 +71,8 @@ namespace Beagle
  *  \ingroup Core
  *  \ingroup FitStats
  */
-struct Measure {
+struct Measure
+{
 	std::string mID;    //!< ID of the measure.
 	double      mAvg;   //!< Average of the statistic measure.
 	double      mStd;   //!< Standard deviation of the statistic measure.
@@ -81,10 +80,10 @@ struct Measure {
 	double      mMin;   //!< Minimum of the statistic measure.
 
 	explicit Measure(std::string inID = "",
-	                 double inAvg = 0.0,
-	                 double inStd = 0.0,
-	                 double inMax = 0.0,
-	                 double inMin = 0.0);
+	                 double      inAvg = 0.0,
+	                 double      inStd = 0.0,
+	                 double      inMax = 0.0,
+	                 double      inMin = 0.0);
 };
 
 
@@ -100,24 +99,24 @@ class Stats : public Member, public std::vector<Measure>
 public:
 
 	//! Stats allocator type.
-	typedef AllocatorT<Stats,Member::Alloc> Alloc;
+	typedef AllocatorT<Stats, Member::Alloc> Alloc;
 	//! Stats handle type.
-	typedef PointerT<Stats,Member::Handle> Handle;
+	typedef PointerT<Stats, Member::Handle> Handle;
 	//! Stats bag type.
-	typedef ContainerT<Stats,Member::Bag> Bag;
+	typedef ContainerT<Stats, Member::Bag> Bag;
 
-	explicit Stats(std::string  inID="",
-	               unsigned int inGeneration=0,
-	               unsigned int inPopSize=0,
-	               bool         inValid=false);
+	explicit Stats(std::string  inID = "",
+	               unsigned int inGeneration = 0,
+	               unsigned int inPopSize = 0,
+	               bool         inValid = false);
 	virtual ~Stats()
 	{ }
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual const std::string&  getName() const;
-	virtual const std::string&  getType() const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual const std::string& getName() const;
+	virtual const std::string& getType() const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Add an item to the statistics.
@@ -125,20 +124,22 @@ public:
 	 *  \param inValue Value of item to add.
 	 *  \throw RunTimeException If the item is already in the stats.
 	 */
-	inline void addItem(std::string inTag, double inValue) {
+	inline void addItem(std::string inTag, double inValue)
+	{
 		Beagle_StackTraceBeginM();
 		ItemMap::const_iterator lIterObj = mItemMap.find(inTag);
 		if(lIterObj != mItemMap.end()) {
 			throw Beagle_RunTimeExceptionM("Could not add item to statistics as it already exist!");
 		}
-		mItemMap.insert(std::make_pair(inTag,inValue));
+		mItemMap.insert(std::make_pair(inTag, inValue));
 		Beagle_StackTraceEndM();
 	}
 
 	/*!
 	 *  \brief Clear items of the statistics.
 	 */
-	inline void clearItems() {
+	inline void clearItems()
+	{
 		Beagle_StackTraceBeginM();
 		mItemMap.clear();
 		Beagle_StackTraceEndM();
@@ -150,7 +151,8 @@ public:
 	 *  \return Value item deleted.
 	 *  \throw  RunTimeException If the item is not in the stats.
 	 */
-	inline double deleteItem(std::string inTag) {
+	inline double deleteItem(std::string inTag)
+	{
 		Beagle_StackTraceBeginM();
 		ItemMap::iterator lIterObj = mItemMap.find(inTag);
 		if(lIterObj == mItemMap.end()) {
@@ -170,7 +172,8 @@ public:
 	 *  \return Value of item.
 	 *  \throw  RunTimeException if there is no entry associated with the tag.
 	 */
-	inline double& getItem(std::string inTag) {
+	inline double& getItem(std::string inTag)
+	{
 		Beagle_StackTraceBeginM();
 		ItemMap::iterator lIterObj = mItemMap.find(inTag);
 		if(lIterObj == mItemMap.end()) {
@@ -188,7 +191,8 @@ public:
 	 *  \return Value of item.
 	 *  \throw  RunTimeException if there is no entry associated with the tag.
 	 */
-	inline const double& getItem(std::string inTag) const {
+	inline const double& getItem(std::string inTag) const
+	{
 		Beagle_StackTraceBeginM();
 		ItemMap::const_iterator lIterObj = mItemMap.find(inTag);
 		if(lIterObj == mItemMap.end()) {
@@ -203,7 +207,8 @@ public:
 	/*!
 	 *  \return Id of the stats.
 	 */
-	inline std::string getID() const {
+	inline std::string getID() const
+	{
 		Beagle_StackTraceBeginM();
 		return mID;
 		Beagle_StackTraceEndM();
@@ -212,7 +217,8 @@ public:
 	/*!
 	 *  \return Generation of the stats.
 	 */
-	inline unsigned int getGeneration() const {
+	inline unsigned int getGeneration() const
+	{
 		Beagle_StackTraceBeginM();
 		return mGeneration;
 		Beagle_StackTraceEndM();
@@ -221,7 +227,8 @@ public:
 	/*!
 	 *  \return Population size associated to the stats.
 	 */
-	inline unsigned int getPopSize() const {
+	inline unsigned int getPopSize() const
+	{
 		Beagle_StackTraceBeginM();
 		return mPopSize;
 		Beagle_StackTraceEndM();
@@ -231,7 +238,8 @@ public:
 	 *  \brief Is given item is in the statistics.
 	 *  \param inTag Tag of the statistics item.
 	 */
-	inline bool existItem(std::string inTag) const {
+	inline bool existItem(std::string inTag) const
+	{
 		Beagle_StackTraceBeginM();
 		ItemMap::const_iterator lIterObj = mItemMap.find(inTag);
 		return (lIterObj != mItemMap.end());
@@ -242,7 +250,8 @@ public:
 	 *  \brief Return validity of the stats.
 	 *  \return True if stats are valid, false if not.
 	 */
-	inline bool isValid() const {
+	inline bool isValid() const
+	{
 		Beagle_StackTraceBeginM();
 		return mValid;
 		Beagle_StackTraceEndM();
@@ -253,7 +262,8 @@ public:
 	 *  \param inTag Tag of the statistics item.
 	 *  \param inValue Value of item to modify.
 	 */
-	inline void modifyItem(std::string inTag, double inValue) {
+	inline void modifyItem(std::string inTag, double inValue)
+	{
 		Beagle_StackTraceBeginM();
 		mItemMap[inTag] = inValue;
 		Beagle_StackTraceEndM();
@@ -262,7 +272,8 @@ public:
 	/*!
 	 *  \brief Invalidate the stats.
 	 */
-	inline void setInvalid() {
+	inline void setInvalid()
+	{
 		Beagle_StackTraceBeginM();
 		mValid = false;
 		Beagle_StackTraceEndM();
@@ -271,7 +282,8 @@ public:
 	/*!
 	 *  \brief Validate the stats.
 	 */
-	inline void setValid() {
+	inline void setValid()
+	{
 		Beagle_StackTraceBeginM();
 		mValid = true;
 		Beagle_StackTraceEndM();
@@ -284,10 +296,11 @@ public:
 	 *  \param inPopSize Population size.
 	 *  \param inValid If the stats are valid or not.
 	 */
-	inline void setGenerationValues(std::string inID,
+	inline void setGenerationValues(std::string  inID,
 	                                unsigned int inGeneration,
 	                                unsigned int inPopSize,
-	                                bool inValid=true) {
+	                                bool         inValid = true)
+	{
 		Beagle_StackTraceBeginM();
 		mID = inID;
 		mGeneration = inGeneration;
@@ -299,19 +312,18 @@ public:
 protected:
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
-	typedef std::tr1::unordered_map< std::string,double,HashString > ItemMap;
+	typedef std::tr1::unordered_map<std::string, double, HashString> ItemMap;
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
-	typedef std::unordered_map< std::string,double,HashString> > ItemMap;
+	typedef std::unordered_map<std::string, double, HashString> > ItemMap;
 #else // No hash_map found
-	typedef std::map< std::string,double,std::less<std::string> > ItemMap;
+	typedef std::map<std::string, double, std::less<std::string>> ItemMap;
 #endif
 
-	ItemMap         mItemMap;     //!< Statistics item evaluated.
-	std::string     mID;          //!< ID of the stats.
-	unsigned int    mGeneration;  //!< Generation at which the measure had been taken.
-	unsigned int    mPopSize;     //!< Population size.
-	bool            mValid;       //!< Flag that indicate whether the stats are valids.
-
+	ItemMap      mItemMap;     //!< Statistics item evaluated.
+	std::string  mID;          //!< ID of the stats.
+	unsigned int mGeneration;  //!< Generation at which the measure had been taken.
+	unsigned int mPopSize;     //!< Population size.
+	bool         mValid;       //!< Flag that indicate whether the stats are valids.
 };
 
 }

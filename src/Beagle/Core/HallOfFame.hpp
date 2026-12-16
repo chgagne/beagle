@@ -31,8 +31,6 @@
  *  \brief  Definition of the class HallOfFame.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: $
- *  $Date: 2007/09/12 14:23:47 $
  */
 
 #ifndef Beagle_Core_HallOfFame_hpp
@@ -73,48 +71,50 @@ public:
 	 *  \ingroup Core
 	 *  \ingroup Pop
 	 */
-	struct Entry {
+	struct Entry
+	{
 		Individual::Handle mIndividual;    //!< Individual member of the hall-of-fame.
 		unsigned int       mGeneration;    //!< Generation of introduction in the hall-of-fame.
 		unsigned int       mDemeIndex;     //!< Deme index to which the member belong.
 
-		Entry(Individual::Handle inIndividual=NULL,
-		      unsigned int inGeneration=0,
-		      unsigned int inDemeIndex=0);
+		Entry(Individual::Handle inIndividual = NULL,
+		      unsigned int       inGeneration = 0,
+		      unsigned int       inDemeIndex = 0);
 		bool operator==(const HallOfFame::Entry& inRightEntry) const;
 		bool operator<(const HallOfFame::Entry& inRightEntry) const;
 		bool operator>(const HallOfFame::Entry& inRightEntry) const;
 	};
 
 	//! HallOfFame allocator type.
-	typedef AllocatorT<HallOfFame,Member::Alloc> Alloc;
+	typedef AllocatorT<HallOfFame, Member::Alloc> Alloc;
 	//! HallOfFame handle type.
-	typedef PointerT<HallOfFame,Member::Handle> Handle;
+	typedef PointerT<HallOfFame, Member::Handle> Handle;
 	//! HallOfFame bag type.
-	typedef ContainerT<HallOfFame,Member::Bag> Bag;
+	typedef ContainerT<HallOfFame, Member::Bag> Bag;
 
-	explicit HallOfFame(unsigned int inN=0);
+	explicit HallOfFame(unsigned int inN = 0);
 	explicit HallOfFame(unsigned int inN, const HallOfFame::Entry& inModel);
 	virtual ~HallOfFame()
 	{ }
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual const std::string&  getName() const;
-	virtual const std::string&  getType() const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	void                        sort();
-	virtual bool                updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
-	virtual bool                updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual const std::string& getName() const;
+	virtual const std::string& getType() const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	void                       sort();
+	virtual bool               updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
+	virtual bool               updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief  Access to a constant reference to the Nth member of the hall-of-fame.
 	 *  \param  inN Indice of the member to get.
 	 *  \return Constant reference to the member at the indice N.
 	 */
-	inline const HallOfFame::Entry& operator[](unsigned int inN) const {
+	inline const HallOfFame::Entry& operator[](unsigned int inN) const
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,mEntries.size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, mEntries.size() - 1);
 		return mEntries[inN];
 		Beagle_StackTraceEndM();
 	}
@@ -124,9 +124,10 @@ public:
 	 *  \param  inN Indice of the member to get.
 	 *  \return Reference to the member at the indice N.
 	 */
-	inline HallOfFame::Entry& operator[](unsigned int inN) {
+	inline HallOfFame::Entry& operator[](unsigned int inN)
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,mEntries.size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, mEntries.size() - 1);
 		return mEntries[inN];
 		Beagle_StackTraceEndM();
 	}
@@ -134,7 +135,8 @@ public:
 	/*!
 	 *  \brief  Clear individuals from hall of fame
 	 */
-	inline void clear() {
+	inline void clear()
+	{
 		Beagle_StackTraceBeginM();
 		mEntries.clear();
 		Beagle_StackTraceEndM();
@@ -143,7 +145,8 @@ public:
 	/*!
 	 *  \return Number of members in the hall-of-fame.
 	 */
-	inline unsigned int size() const {
+	inline unsigned int size() const
+	{
 		Beagle_StackTraceBeginM();
 		return mEntries.size();
 		Beagle_StackTraceEndM();
@@ -151,12 +154,10 @@ public:
 
 protected:
 
-	std::vector< HallOfFame::Entry > mEntries;   //!< Vector of members of the hall-of-fame.
-
+	std::vector<HallOfFame::Entry> mEntries;   //!< Vector of members of the hall-of-fame.
 };
 
 }
 
 
 #endif // Beagle_Core_HallOfFame_hpp
-

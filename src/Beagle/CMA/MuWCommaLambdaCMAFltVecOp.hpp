@@ -29,8 +29,6 @@
  *  \brief  Definition of the class MuWCommaLambdaCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 
@@ -78,17 +76,17 @@ class MuWCommaLambdaCMAFltVecOp : public EC::MuCommaLambdaOp
 public:
 
 	//! MuWCommaLambdaCMAFltVecOp allocator type.
-	typedef AllocatorT<MuWCommaLambdaCMAFltVecOp,EC::MuCommaLambdaOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MuWCommaLambdaCMAFltVecOp, EC::MuCommaLambdaOp::Alloc>
+		Alloc;
 	//! MuWCommaLambdaCMAFltVecOp handle type.
-	typedef PointerT<MuWCommaLambdaCMAFltVecOp,EC::MuCommaLambdaOp::Handle>
-	Handle;
+	typedef PointerT<MuWCommaLambdaCMAFltVecOp, EC::MuCommaLambdaOp::Handle>
+		Handle;
 	//! MuWCommaLambdaCMAFltVecOp bag type.
-	typedef ContainerT<MuWCommaLambdaCMAFltVecOp,EC::MuCommaLambdaOp::Bag>
-	Bag;
+	typedef ContainerT<MuWCommaLambdaCMAFltVecOp, EC::MuCommaLambdaOp::Bag>
+		Bag;
 
-	explicit MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName="cma.mulambdaratio",
-	                                   std::string inName="CMA-MuWCommaLambdaCMAFltVecOp");
+	explicit MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName = "cma.mulambdaratio",
+	                                   std::string inName = "CMA-MuWCommaLambdaCMAFltVecOp");
 	virtual ~MuWCommaLambdaCMAFltVecOp()
 	{ }
 
@@ -97,33 +95,30 @@ public:
 
 protected:
 
-	virtual void           generateChildren(Deme& ioDeme,
-	                                        Context& ioContext,
-	                                        unsigned int inNbChildren,
-	                                        unsigned int inN,
-	                                        CMAValues& ioCMAValues,
-	                                        const Vector& inSelectionWeights) const;
-	virtual double         generateSelectionWeights(unsigned int inPopSize,
-	        Vector& outSelectionWeights) const;
+	virtual void       generateChildren(Deme&         ioDeme,
+	                                    Context&      ioContext,
+	                                    unsigned int  inNbChildren,
+	                                    unsigned int  inN,
+	                                    CMAValues&    ioCMAValues,
+	                                    const Vector& inSelectionWeights) const;
+	virtual double     generateSelectionWeights(unsigned int inPopSize,
+	                                            Vector&      outSelectionWeights) const;
 	virtual CMAValues& getCMAValues(unsigned int inIndex,
-	                                    unsigned int inN,
-	                                    Context& ioContext) const;
-	virtual void           updateValues(Deme& ioDeme,
-	                                    Context& ioContext,
-	                                    unsigned int inN,
-	                                    double inMuEff,
-	                                    const Vector& inSelectionWeights,
-	                                    CMAValues& ioCMAValues) const;
+	                                unsigned int inN,
+	                                Context&     ioContext) const;
+	virtual void       updateValues(Deme&         ioDeme,
+	                                Context&      ioContext,
+	                                unsigned int  inN,
+	                                double        inMuEff,
+	                                const Vector& inSelectionWeights,
+	                                CMAValues&    ioCMAValues) const;
 
-	Double::Handle       mSigma;       //!< Initial CMA-ES sigma value.
-	DoubleArray::Handle  mMaxValue;    //!< Maximum float vector values.
-	DoubleArray::Handle  mMinValue;    //!< Minimum float vector values.
-
+	Double::Handle      mSigma;       //!< Initial CMA-ES sigma value.
+	DoubleArray::Handle mMaxValue;    //!< Maximum float vector values.
+	DoubleArray::Handle mMinValue;    //!< Minimum float vector values.
 };
 
 }
 }
 
 #endif // Beagle_GA_MuWCommaLambdaCMAFltVecOp_hpp
-
-

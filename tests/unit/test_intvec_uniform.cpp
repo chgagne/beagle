@@ -16,7 +16,8 @@
 #include <climits>
 #include <string>
 
-namespace {
+namespace
+{
 
 // The register entry of key inTag, as a T.
 template <class T>
@@ -29,12 +30,13 @@ T& entry(Beagle::Register& ioRegister, const std::string& inTag)
 
 struct IntVecFixture
 {
-	Beagle::System::Handle mSystem;
-	Beagle::Context mContext;
-	Beagle::IntVec::InitializationOp mInitOp;
+	Beagle::System::Handle            mSystem;
+	Beagle::Context                   mContext;
+	Beagle::IntVec::InitializationOp  mInitOp;
 	Beagle::IntVec::MutationUniformOp mMutOp;
 
-	IntVecFixture(int inMin, int inMax) : mSystem(new Beagle::System)
+	IntVecFixture(int inMin, int inMax) :
+		mSystem(new Beagle::System)
 	{
 		mSystem->addPackage(new Beagle::IntVec::Package(40));
 		mSystem->registerComponentParams();
@@ -45,8 +47,10 @@ struct IntVecFixture
 		entry<Beagle::UInt>(lRegister, "lg.console.level").setWrappedValue(0);
 		// ec.rand.seed is a ULong, or a ULongArray in an OpenMP build.
 		Beagle::Object::Handle lSeed = lRegister["ec.rand.seed"];
-		if(Beagle::ULong* lULong = dynamic_cast<Beagle::ULong*>(lSeed.getPointer())) lULong->setWrappedValue(1);
-		else entry<Beagle::ULongArray>(lRegister, "ec.rand.seed") = Beagle::ULongArray(1, 1);
+		if(Beagle::ULong* lULong = dynamic_cast<Beagle::ULong*>(lSeed.getPointer()))
+			lULong->setWrappedValue(1);
+		else
+			entry<Beagle::ULongArray>(lRegister, "ec.rand.seed") = Beagle::ULongArray(1, 1);
 		entry<Beagle::Double>(lRegister, "intvec.mutunif.intpb").setWrappedValue(1.0);
 		if(inMin != INT_MIN || inMax != INT_MAX) {
 			entry<Beagle::IntArray>(lRegister, "intvec.init.minvalue") = Beagle::IntArray(1, inMin);
@@ -66,14 +70,19 @@ struct IntVecFixture
 		outOutside = outLow = outHigh = 0;
 		Beagle::Individual lIndividual;
 		for(unsigned int lRound = 0; lRound < 50; ++lRound) {
-			if(lRound == 0) mInitOp.initIndividual(lIndividual, mContext);
-			else mMutOp.mutate(lIndividual, mContext);
+			if(lRound == 0)
+				mInitOp.initIndividual(lIndividual, mContext);
+			else
+				mMutOp.mutate(lIndividual, mContext);
 			const Beagle::IntVec::IntegerVector& lVector =
-			    Beagle::castObjectT<const Beagle::IntVec::IntegerVector&>(*lIndividual[0]);
+				Beagle::castObjectT<const Beagle::IntVec::IntegerVector&>(*lIndividual[0]);
 			for(int lValue : lVector) {
-				if(lValue < inMin || lValue > inMax) ++outOutside;
-				else if(lValue <= lMiddle) ++outLow;
-				else ++outHigh;
+				if(lValue < inMin || lValue > inMax)
+					++outOutside;
+				else if(lValue <= lMiddle)
+					++outLow;
+				else
+					++outHigh;
 			}
 		}
 	}
@@ -84,7 +93,7 @@ struct IntVecFixture
 TEST_CASE("IntVec uniform operators draw over the default bounds INT_MIN to INT_MAX")
 {
 	IntVecFixture lFixture(INT_MIN, INT_MAX);
-	unsigned int lOutside, lLow, lHigh;
+	unsigned int  lOutside, lLow, lHigh;
 	lFixture.run(INT_MIN, INT_MAX, lOutside, lLow, lHigh);
 	CHECK(lOutside == 0);
 	// 2000 draws: both halves of the range are reached.
@@ -96,7 +105,7 @@ TEST_CASE("IntVec uniform operators stay within bounds wider than INT_MAX")
 {
 	// max - min = 4e9 does not fit in an int.
 	IntVecFixture lFixture(-2000000000, 2000000000);
-	unsigned int lOutside, lLow, lHigh;
+	unsigned int  lOutside, lLow, lHigh;
 	lFixture.run(-2000000000, 2000000000, lOutside, lLow, lHigh);
 	CHECK(lOutside == 0);
 	CHECK(lLow > 800);
@@ -106,7 +115,7 @@ TEST_CASE("IntVec uniform operators stay within bounds wider than INT_MAX")
 TEST_CASE("IntVec uniform operators draw small ranges as before")
 {
 	IntVecFixture lFixture(-3, 4);
-	unsigned int lOutside, lLow, lHigh;
+	unsigned int  lOutside, lLow, lHigh;
 	lFixture.run(-3, 4, lOutside, lLow, lHigh);
 	CHECK(lOutside == 0);
 	CHECK(lLow > 0);

@@ -31,8 +31,6 @@
  *  \brief  Definition of the class MigrationBuffer.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_MigrationBuffer_hpp
@@ -60,11 +58,11 @@ class MigrationBuffer : public Beagle::Member
 public:
 
 	//! MigrationBuffer allocator type.
-	typedef Beagle::AllocatorT<MigrationBuffer,Beagle::Member::Alloc> Alloc;
+	typedef Beagle::AllocatorT<MigrationBuffer, Beagle::Member::Alloc> Alloc;
 	//! MigrationBuffer handle type.
-	typedef Beagle::PointerT<MigrationBuffer,Beagle::Member::Handle> Handle;
+	typedef Beagle::PointerT<MigrationBuffer, Beagle::Member::Handle> Handle;
 	//! MigrationBuffer mixed bag type.
-	typedef Beagle::ContainerT<MigrationBuffer,Beagle::Member::Bag> Bag;
+	typedef Beagle::ContainerT<MigrationBuffer, Beagle::Member::Bag> Bag;
 
 	//! Construct migration buffer
 	MigrationBuffer()
@@ -72,22 +70,23 @@ public:
 	virtual ~MigrationBuffer()
 	{ }
 
-	void                        clear();
-	virtual void                copy(const Beagle::Member& inOriginal, Beagle::System& ioSystem);
-	virtual const std::string&  getName() const;
-	virtual const std::string&  getType() const;
-	void                        insertEmigrants(const std::vector<unsigned int>& inEmigrantIndices, Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-	void                        insertReplaced(const std::vector<unsigned int>& inReplacedIndices, Beagle::Deme& ioDeme);
-	void                        mergeImmigrantsToDeme(Beagle::Deme& ioDeme);
-	void                        moveMigrants(unsigned int inNbMigrants, Beagle::Deme& ioDestDeme, Beagle::Context& ioContext);
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer &ioStreamer, bool inIndent=true) const;
+	void                       clear();
+	virtual void               copy(const Beagle::Member& inOriginal, Beagle::System& ioSystem);
+	virtual const std::string& getName() const;
+	virtual const std::string& getType() const;
+	void                       insertEmigrants(const std::vector<unsigned int>& inEmigrantIndices, Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	void                       insertReplaced(const std::vector<unsigned int>& inReplacedIndices, Beagle::Deme& ioDeme);
+	void                       mergeImmigrantsToDeme(Beagle::Deme& ioDeme);
+	void                       moveMigrants(unsigned int inNbMigrants, Beagle::Deme& ioDestDeme, Beagle::Context& ioContext);
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Return number of emigrants available in current migration buffer.
 	 *  \return Number of emigrants available in current migration buffer.
 	 */
-	inline unsigned int getNumberOfEmigrants() const {
+	inline unsigned int getNumberOfEmigrants() const
+	{
 		Beagle_StackTraceBeginM();
 		return mEmigrants.size();
 		Beagle_StackTraceEndM();
@@ -97,7 +96,8 @@ public:
 	 *  \brief Return number of immigrants available in current migration buffer.
 	 *  \return Number of emigrants available in current migration buffer.
 	 */
-	inline unsigned int getNumberOfImmigrants() const {
+	inline unsigned int getNumberOfImmigrants() const
+	{
 		Beagle_StackTraceBeginM();
 		return mImmigrants.size();
 		Beagle_StackTraceEndM();
@@ -108,7 +108,6 @@ protected:
 	std::deque<Beagle::Individual::Handle> mEmigrants;         //!< Buffer of emigrant individuals.
 	std::deque<Beagle::Individual::Handle> mImmigrants;        //!< Individuals waiting to be inserted in deme.
 	std::deque<unsigned int>               mReplacedIndices;   //!< Individual to be replaced by immigrants.
-
 };
 
 }

@@ -29,8 +29,6 @@
  *  \brief  Definition of ModuleCompressOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.9 $
- *  $Date: 2007/08/09 21:43:10 $
  */
 
 #ifndef Beagle_GP_ModuleCompressOp_hpp
@@ -70,16 +68,16 @@ class ModuleCompressOp : public Operator
 public:
 
 	//! ModuleCompressOp allocator type.
-	typedef AllocatorT<ModuleCompressOp,Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<ModuleCompressOp, Operator::Alloc>
+		Alloc;
 	//! ModuleCompressOp handle type.
-	typedef PointerT<ModuleCompressOp,Operator::Handle>
-	Handle;
+	typedef PointerT<ModuleCompressOp, Operator::Handle>
+		Handle;
 	//! ModuleCompressOp bag type.
-	typedef ContainerT<ModuleCompressOp,Operator::Bag>
-	Bag;
+	typedef ContainerT<ModuleCompressOp, Operator::Bag>
+		Bag;
 
-	explicit ModuleCompressOp(std::string inName="GP-ModuleCompressOp");
+	explicit ModuleCompressOp(std::string inName = "GP-ModuleCompressOp");
 	virtual ~ModuleCompressOp()
 	{ }
 
@@ -91,14 +89,13 @@ public:
 protected:
 
 	bool listCompressionCandidates(std::vector<unsigned int>& outCandidates,
-	                               unsigned int inNodeIndex,
-	                               const GP::Tree& inTree) const;
+	                               unsigned int               inNodeIndex,
+	                               const GP::Tree&            inTree) const;
 
 	String::Handle mModulePrimitName;     //!< Name of modules primitives.
 	UInt::Handle   mMaxModulesVectorSize; //!< Maximum number of modules.
 	UInt::Handle   mMaxModulesArgs;       //!< Maximum number of arguments to modules.
 	Float::Handle  mCompressProba;        //!< Probability of compressing a given module in tree.
-
 };
 
 }

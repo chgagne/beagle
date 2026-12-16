@@ -31,8 +31,6 @@
  *  \brief  Implementation of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/Core.hpp"
@@ -51,11 +49,11 @@ using namespace Beagle;
  *  \param inFileName   Name of the file where the error state had been detected.
  *  \param inLineNumber Line number in the filename.
  */
-ObjectException::ObjectException(const Object&   inObject,
-                                 std::string  inMessage,
-                                 std::string  inFileName,
-                                 unsigned int    inLineNumber) :
-	TargetedException(inMessage,inFileName,inLineNumber)
+ObjectException::ObjectException(const Object& inObject,
+                                 std::string   inMessage,
+                                 std::string   inFileName,
+                                 unsigned int  inLineNumber) :
+	TargetedException(inMessage, inFileName, inLineNumber)
 {
 	Beagle_StackTraceBeginM();
 	setObjectState(inObject);
@@ -73,7 +71,9 @@ void ObjectException::explain(std::ostream& ioES) throw()
 	ioES << "Object name: " << mObjectName << std::endl;
 	ioES << "Object RTTI name: " << mObjectTypeName << std::endl;
 	ioES << "Object reference counter value: " << mObjectRefCounter << std::endl;
-	ioES << "Serialized Object: " << std::endl << mSerializedObject << std::endl << std::flush;
+	ioES << "Serialized Object: " << std::endl
+	     << mSerializedObject << std::endl
+	     << std::flush;
 }
 
 
@@ -112,4 +112,3 @@ void ObjectException::setObjectState(const Object& inObject)
 	}
 	Beagle_StackTraceEndM();
 }
-

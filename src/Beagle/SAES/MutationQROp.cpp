@@ -29,8 +29,6 @@
  *  \brief  Source code of class SAES::MutationQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/SAES.hpp"
@@ -50,9 +48,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 SAES::MutationQROp::MutationQROp(std::string inMutationPbName,
-        std::string inMinStrategyName,
-        std::string inName) :
-		SAES::MutationOp(inMutationPbName, inMinStrategyName, inName)
+                                 std::string inMinStrategyName,
+                                 std::string inName) :
+	SAES::MutationOp(inMutationPbName, inMinStrategyName, inName)
 { }
 
 
@@ -79,12 +77,12 @@ void SAES::MutationQROp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	SAES::MutationOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
 		if(ioSystem.getRegister().isRegistered("saes.init.vectorsize")) {
 			UInt::Handle lVectorSize =
-			    castHandleT<UInt>(ioSystem.getRegister()["saes.init.vectorsize"]);
-			lQRComponent->reset(lVectorSize->getWrappedValue()+1, ioSystem.getRandomizer());
+				castHandleT<UInt>(ioSystem.getRegister()["saes.init.vectorsize"]);
+			lQRComponent->reset(lVectorSize->getWrappedValue() + 1, ioSystem.getRandomizer());
 		} else {
 			std::ostringstream lOSS;
 			lOSS << "Could not post-initialize operator '" << getName() << "'. Looking for ";
@@ -109,32 +107,30 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 	Beagle_StackTraceBeginM();
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    "Applying SA-ES derandomized mutation to an individual"
-	);
+		ioContext.getSystem().getLogger(),
+		"Applying SA-ES derandomized mutation to an individual");
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		PairVector::Handle lVector = castHandleT<PairVector>(ioIndividual[i]);
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Mutating the " << uint2ordinal(i+1) << " SA-ES vector"
-		);
+			ioContext.getSystem().getLogger(),
+			"Mutating the " << uint2ordinal(i + 1) << " SA-ES vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 
-		Eigen::VectorXd lQRValues(lVector->size()+1);
+		Eigen::VectorXd     lQRValues(lVector->size() + 1);
 		QuasiRandom::Handle lQRComponent =
-		    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
-		#pragma omp critical (Beagle_QuasiRandom)
+			castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+#pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
-		Beagle_AssertM((lVector->size()+1) == (unsigned int)lQRValues.size());
+		Beagle_AssertM((lVector->size() + 1) == (unsigned int)lQRValues.size());
 
 		const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
 		const double lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());
 		const double lN = lQRValues[lVector->size()];
-		for(unsigned int j=0; j<lVector->size(); j++) {
-			const double lMaxVal      = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-			const double lMinVal      = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-			const double lMinStrategy = j<mMinStrategy->size() ? (*mMinStrategy)[j] : mMinStrategy->back();
+		for(unsigned int j = 0; j < lVector->size(); j++) {
+			const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+			const double lMinStrategy = j < mMinStrategy->size() ? (*mMinStrategy)[j] : mMinStrategy->back();
 			const double lNi = lQRValues[j];
 
 			(*lVector)[j].mStrategy *= std::exp((lTPrime * lN) + (lT * lNi));
@@ -144,12 +140,8 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 			if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;
 
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "SA-ES mutating by adding " << (*lVector)[j].mStrategy * lNi <<
-			    " to the value and multiplying the strategy by " <<
-			    std::exp((lTPrime * lN) + (lT * lNi)) <<
-			    " to mutate the pair " << j << " of the ES vector"
-			);
+				ioContext.getSystem().getLogger(),
+				"SA-ES mutating by adding " << (*lVector)[j].mStrategy * lNi << " to the value and multiplying the strategy by " << std::exp((lTPrime * lN) + (lT * lNi)) << " to mutate the pair " << j << " of the ES vector");
 		}
 
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
@@ -157,4 +149,3 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 	return true;
 	Beagle_StackTraceEndM();
 }
-

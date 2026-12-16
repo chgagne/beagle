@@ -31,8 +31,6 @@
  *  \brief  Definition of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 /*!
@@ -91,9 +89,10 @@
  *    appear in an exception's stack trace
  *  \ingroup Except
  */
+// clang-format off: the two macros open and close a try block across a function body.
 #ifndef BEAGLE_NDEBUG
 #define Beagle_StackTraceBeginM() \
-  try {
+	try {
 #else // BEAGLE_NDEBUG
 #define Beagle_StackTraceBeginM()
 #endif // BEAGLE_NDEBUG
@@ -104,10 +103,10 @@
 // (-Wterminate); the warning is silenced for the rethrow statement only.
 #if defined(__GNUC__) && !defined(__clang__)
 #define BEAGLE_RETHROW_M \
-  _Pragma("GCC diagnostic push") \
-  _Pragma("GCC diagnostic ignored \"-Wterminate\"") \
-  throw; \
-  _Pragma("GCC diagnostic pop")
+	_Pragma("GCC diagnostic push") \
+	_Pragma("GCC diagnostic ignored \"-Wterminate\"") \
+	throw; \
+	_Pragma("GCC diagnostic pop")
 #else
 #define BEAGLE_RETHROW_M throw;
 #endif
@@ -122,23 +121,27 @@
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_StackTraceEndM() \
-  } \
-  catch (Beagle::Exception& inException) { \
-    inException.pushStackTrace(__PRETTY_FUNCTION__,__FILE__,__LINE__); \
-    BEAGLE_RETHROW_M \
-  }
+	} \
+	catch(Beagle::Exception& inException) { \
+		inException.pushStackTrace(__PRETTY_FUNCTION__, __FILE__, __LINE__); \
+		BEAGLE_RETHROW_M \
+	}
 #else // BEAGLE_NDEBUG
 #define Beagle_StackTraceEndM()
 #endif // BEAGLE_NDEBUG
+// clang-format on
 
 
 namespace Beagle
 {
 
 // Forward declarations
-template <class T, class BaseType> class AbstractAllocT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AbstractAllocT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 /*!
  *  \class Exception Beagle/Core/Exception.hpp "Beagle/Core/Exception.hpp"
@@ -152,34 +155,35 @@ class Exception : public Object, public std::exception
 public:
 
 	//! Exception allocator type.
-	typedef AbstractAllocT<Exception,Object::Alloc>
-	Alloc;
+	typedef AbstractAllocT<Exception, Object::Alloc>
+		Alloc;
 	//! Exception handle type.
-	typedef PointerT<Exception,Object::Handle>
-	Handle;
+	typedef PointerT<Exception, Object::Handle>
+		Handle;
 	//! Exception bag type.
-	typedef ContainerT<Exception,Object::Bag>
-	Bag;
+	typedef ContainerT<Exception, Object::Bag>
+		Bag;
 
-	explicit Exception(std::string inMessage="");
+	explicit Exception(std::string inMessage = "");
 	virtual ~Exception() throw()
 	{ }
 
-	virtual void explain(std::ostream& ioES=std::cerr) throw();
-	void terminate(std::ostream& ioES=std::cerr) throw();
+	virtual void        explain(std::ostream& ioES = std::cerr) throw();
+	void                terminate(std::ostream& ioES = std::cerr) throw();
 	virtual const char* what() const throw();
 
 	/*!
 	 *  \brief  Getting the actual name of a Beagle exception.
 	 *  \return Exception name.
 	 */
-	virtual const char* getExceptionName() const throw() =0;
+	virtual const char* getExceptionName() const throw() = 0;
 
 	/*!
 	 *  \brief  Return error message of the actual exception.
 	 *  \return Error message.
 	 */
-	inline std::string getMessage() const throw() {
+	inline std::string getMessage() const throw()
+	{
 		return mMessage;
 	}
 
@@ -189,15 +193,17 @@ public:
 	 *  \param inFilename Source filename where stack tracing is done.
 	 *  \param inLineNumber Line number in source where stack tracing is done.
 	 */
-	inline void pushStackTrace(const char* inName, const char* inFilename, unsigned int inLineNumber) {
-		mStackTrace.push_back(StackTraceItem(inName,inFilename,inLineNumber));
+	inline void pushStackTrace(const char* inName, const char* inFilename, unsigned int inLineNumber)
+	{
+		mStackTrace.push_back(StackTraceItem(inName, inFilename, inLineNumber));
 	}
 
 	/*!
 	 *  \brief Set error message of actual exception.
 	 *  \param inMessage Value of error message.
 	 */
-	inline void setMessage(std::string inMessage) {
+	inline void setMessage(std::string inMessage)
+	{
 		mMessage = inMessage;
 	}
 
@@ -206,7 +212,8 @@ protected:
 	/*!
 	 *  \brief Internal struct to store stack trace elements.
 	 */
-	struct StackTraceItem {
+	struct StackTraceItem
+	{
 		std::string  mName;        //!< Name of the method/function traced.
 		std::string  mFilename;    //!< Source filename where stack tracing is done.
 		unsigned int mLineNumber;  //!< Line number in source where stack tracing is done.
@@ -217,16 +224,17 @@ protected:
 		 *  \param inFilename Source filename where stack tracing is done.
 		 *  \param inLineNumber Line number in source where stack tracing is done.
 		 */
-		explicit StackTraceItem(const char* inName="",
-		                        const char* inFilename="",
-		                        unsigned int inLineNumber=0) :
-			mName(inName), mFilename(inFilename), mLineNumber(inLineNumber)
-		{}
+		explicit StackTraceItem(const char*  inName = "",
+		                        const char*  inFilename = "",
+		                        unsigned int inLineNumber = 0) :
+			mName(inName),
+			mFilename(inFilename),
+			mLineNumber(inLineNumber)
+		{ }
 	};
 
-	std::vector< StackTraceItem > mStackTrace;  //!< Stack trace of the calls
-	std::string                   mMessage;     //!< Exception message describing the abnormal situation.
-
+	std::vector<StackTraceItem> mStackTrace;  //!< Stack trace of the calls
+	std::string                 mMessage;     //!< Exception message describing the abnormal situation.
 };
 
 }

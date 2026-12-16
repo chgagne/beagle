@@ -105,7 +105,7 @@ public:
 	void abort();
 	void attach(const std::string& inIsland);
 	void checkMigration(const std::string& inIsland, bool inSync, unsigned int inInterval,
-	                    unsigned int inDemes=0);
+	                    unsigned int inDemes = 0);
 	void detach(const std::string& inIsland);
 	void drain(const std::string& inIsland, Communications::MessageQueue& ioQueue);
 	bool isAborted() const;
@@ -114,12 +114,12 @@ public:
 	void post(const std::string& inFrom,
 	          const std::string& inTo,
 	          const std::string& inRecipient,
-	          std::string inBody);
-	bool waitFor(const std::string& inIsland,
-	             const std::string& inFrom,
-	             const std::string& inRecipient,
+	          std::string        inBody);
+	bool waitFor(const std::string&        inIsland,
+	             const std::string&        inFrom,
+	             const std::string&        inRecipient,
 	             std::chrono::milliseconds inTimeout,
-	             std::string& outBody);
+	             std::string&              outBody);
 
 protected:
 
@@ -129,9 +129,11 @@ protected:
 		Communications::MessageQueue mQueue;     //!< Messages received, oldest first.
 		std::condition_variable      mCondition; //!< Signals a new message, a detach or an abort.
 		bool                         mAttached;  //!< Whether the island is attached.
-		Mailbox() : mAttached(true) { }
+		Mailbox() :
+			mAttached(true)
+		{ }
 	};
-	typedef std::map< std::string, std::unique_ptr<Mailbox> > MailboxMap;
+	typedef std::map<std::string, std::unique_ptr<Mailbox>> MailboxMap;
 	//! Migration mode of an island.
 	struct Migration
 	{
@@ -143,11 +145,10 @@ protected:
 	Mailbox& getAttachedMailbox(const std::string& inIsland, const char* inAction);
 	void     notifyAll();
 
-	mutable std::mutex                  mMutex;      //!< Protects every member below.
-	MailboxMap                          mMailboxes;  //!< Mailbox of each island ever attached.
-	std::map<std::string, Migration>    mMigrations; //!< Migration mode recorded for each island.
-	bool                                mAborted;    //!< Whether the network was aborted.
-
+	mutable std::mutex               mMutex;      //!< Protects every member below.
+	MailboxMap                       mMailboxes;  //!< Mailbox of each island ever attached.
+	std::map<std::string, Migration> mMigrations; //!< Migration mode recorded for each island.
+	bool                             mAborted;    //!< Whether the network was aborted.
 };
 
 } // End of namespace Beagle::Island

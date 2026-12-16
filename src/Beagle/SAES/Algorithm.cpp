@@ -28,8 +28,6 @@
  *  \file   Beagle/SAES/Algorithm.cpp
  *  \brief  Source code of class SAES::Algorithm.
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/SAES.hpp"
@@ -41,7 +39,7 @@ using namespace Beagle;
  *  \brief Construct anisotropic (\mu,\lambda) self-adaptive evolution strategy algorithm.
  */
 SAES::Algorithm::Algorithm(void) :
-		Beagle::Algorithm("SAES-Algorithm")
+	Beagle::Algorithm("SAES-Algorithm")
 { }
 
 
@@ -58,33 +56,33 @@ void SAES::Algorithm::configure(Evolver& ioEvolver, System& ioSystem)
 	const Factory& lFactory = ioSystem.getFactory();
 
 	// Get name and allocator of used operators
-	std::string lEvalOpName = lFactory.getConceptTypeName("EvaluationOp");
+	std::string                 lEvalOpName = lFactory.getConceptTypeName("EvaluationOp");
 	EvaluationOp::Alloc::Handle lEvalOpAlloc =
-	    castHandleT<EvaluationOp::Alloc>(lFactory.getAllocator(lEvalOpName));
-	std::string lSelectOpName = "SelectRandomOp";
+		castHandleT<EvaluationOp::Alloc>(lFactory.getAllocator(lEvalOpName));
+	std::string                    lSelectOpName = "SelectRandomOp";
 	EC::SelectionOp::Alloc::Handle lSelectOpAlloc =
-	    castHandleT<EC::SelectionOp::Alloc>(lFactory.getAllocator(lSelectOpName));
-	std::string lInitOpName = lFactory.getConceptTypeName("InitializationOp");
+		castHandleT<EC::SelectionOp::Alloc>(lFactory.getAllocator(lSelectOpName));
+	std::string                         lInitOpName = lFactory.getConceptTypeName("InitializationOp");
 	EC::InitializationOp::Alloc::Handle lInitOpAlloc =
-	    castHandleT<EC::InitializationOp::Alloc>(lFactory.getAllocator(lInitOpName));
-	std::string lMutOpName = "SAES-MutationOp";
+		castHandleT<EC::InitializationOp::Alloc>(lFactory.getAllocator(lInitOpName));
+	std::string                   lMutOpName = "SAES-MutationOp";
 	EC::MutationOp::Alloc::Handle lMutOpAlloc =
-	    castHandleT<EC::MutationOp::Alloc>(lFactory.getAllocator(lMutOpName));
-	std::string lMigOpName = lFactory.getConceptTypeName("MigrationOp");
+		castHandleT<EC::MutationOp::Alloc>(lFactory.getAllocator(lMutOpName));
+	std::string                    lMigOpName = lFactory.getConceptTypeName("MigrationOp");
 	EC::MigrationOp::Alloc::Handle lMigOpAlloc =
-	    castHandleT<EC::MigrationOp::Alloc>(lFactory.getAllocator(lMigOpName));
-	std::string lStatsCalcOpName = lFactory.getConceptTypeName("StatsCalculateOp");
+		castHandleT<EC::MigrationOp::Alloc>(lFactory.getAllocator(lMigOpName));
+	std::string                         lStatsCalcOpName = lFactory.getConceptTypeName("StatsCalculateOp");
 	EC::StatsCalculateOp::Alloc::Handle lStatsCalcOpAlloc =
-	    castHandleT<EC::StatsCalculateOp::Alloc>(lFactory.getAllocator(lStatsCalcOpName));
-	std::string lTermOpName = lFactory.getConceptTypeName("TerminationOp");
+		castHandleT<EC::StatsCalculateOp::Alloc>(lFactory.getAllocator(lStatsCalcOpName));
+	std::string                      lTermOpName = lFactory.getConceptTypeName("TerminationOp");
 	EC::TerminationOp::Alloc::Handle lTermOpAlloc =
-	    castHandleT<EC::TerminationOp::Alloc>(lFactory.getAllocator(lTermOpName));
-	std::string lMsWriteOpName = "MilestoneWriteOp";
+		castHandleT<EC::TerminationOp::Alloc>(lFactory.getAllocator(lTermOpName));
+	std::string                         lMsWriteOpName = "MilestoneWriteOp";
 	EC::MilestoneWriteOp::Alloc::Handle lMsWriteOpAlloc =
-	    castHandleT<EC::MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
-	std::string lMCLOpName = "MuCommaLambdaOp";
+		castHandleT<EC::MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
+	std::string                        lMCLOpName = "MuCommaLambdaOp";
 	EC::MuCommaLambdaOp::Alloc::Handle lMCLOpAlloc =
-	    castHandleT<EC::MuCommaLambdaOp::Alloc>(lFactory.getAllocator(lMCLOpName));
+		castHandleT<EC::MuCommaLambdaOp::Alloc>(lFactory.getAllocator(lMCLOpName));
 
 	// Clear bootstrap and mainloop sets
 	ioEvolver.getBootStrapSet().clear();
@@ -131,14 +129,14 @@ void SAES::Algorithm::configure(Evolver& ioEvolver, System& ioSystem)
 	lMigOpML->setName(lMigOpName);
 	ioEvolver.getMainLoopSet().push_back(lMigOpML);
 	EC::StatsCalculateOp::Handle lStatsCalcOpML =
-	    castHandleT<EC::StatsCalculateOp>(lStatsCalcOpAlloc->allocate());
+		castHandleT<EC::StatsCalculateOp>(lStatsCalcOpAlloc->allocate());
 	lStatsCalcOpML->setName(lStatsCalcOpName);
 	ioEvolver.getMainLoopSet().push_back(lStatsCalcOpML);
 	EC::TerminationOp::Handle lTermOpML = castHandleT<EC::TerminationOp>(lTermOpAlloc->allocate());
 	lTermOpML->setName(lTermOpName);
 	ioEvolver.getMainLoopSet().push_back(lTermOpML);
 	EC::MilestoneWriteOp::Handle lMsWriteOpML =
-	    castHandleT<EC::MilestoneWriteOp>(lMsWriteOpAlloc->allocate());
+		castHandleT<EC::MilestoneWriteOp>(lMsWriteOpAlloc->allocate());
 	lMsWriteOpML->setName(lMsWriteOpName);
 	ioEvolver.getMainLoopSet().push_back(lMsWriteOpML);
 

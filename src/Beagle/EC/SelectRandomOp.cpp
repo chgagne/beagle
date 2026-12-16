@@ -31,8 +31,6 @@
  *  \brief  Source code of class SelectRandomOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/EC.hpp"
@@ -60,8 +58,6 @@ unsigned int SelectRandomOp::selectOneIndividual(Individual::Bag& ioPool, Contex
 {
 	Beagle_StackTraceBeginM();
 	if(ioPool.size() < 2) return 0;
-	return ioContext.getSystem().getRandomizer().rollInteger(0, ioPool.size()-1);
+	return ioContext.getSystem().getRandomizer().rollInteger(0, ioPool.size() - 1);
 	Beagle_StackTraceEndM();
 }
-
-

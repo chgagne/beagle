@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverUPMXOp.cpp
  *  \brief  Source code of class IntVec::CrossoverUPMXOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -45,8 +43,8 @@
  *  \param inName Name of the operator.
  */
 Beagle::IntVec::CrossoverUPMXOp::CrossoverUPMXOp(std::string inMatingPbName,
-									    		 std::string inDistribPbName,
-											     std::string inName):
+                                                 std::string inDistribPbName,
+                                                 std::string inName) :
 	EC::CrossoverOp(inMatingPbName, inName),
 	mDistribProbaName(inDistribPbName)
 { }
@@ -61,38 +59,37 @@ Beagle::IntVec::CrossoverUPMXOp::CrossoverUPMXOp(std::string inMatingPbName,
  *  \return True if the individuals are effectively mated, false if not.
  */
 bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
-									       Beagle::Context&    ioContext1,
-									       Beagle::Individual& ioIndiv2,
-									       Beagle::Context&    /*ioContext2*/)
+                                           Beagle::Context&    ioContext1,
+                                           Beagle::Individual& ioIndiv2,
+                                           Beagle::Context& /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
 	if(lNbGenotypes == 0) return false;
-	
+
 	Beagle_LogDebugM(
-	    ioContext1.getSystem().getLogger(),
-		"Individuals mated (before uniform partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2
-	);
-	
-	for(unsigned int i=0; i<lNbGenotypes; ++i) {
+		ioContext1.getSystem().getLogger(),
+		"Individuals mated (before uniform partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2);
+
+	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
 		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
-		
+
 		Beagle_AssertM(lIndividual1->size() == lIndividual2->size());
-		
+
 		unsigned int lSize = lIndividual1->size();
-		
+
 		unsigned int* lPos1 = new unsigned int[lSize];
 		unsigned int* lPos2 = new unsigned int[lSize];
-		
-		for(unsigned int j = 0; j < lSize; ++j){
+
+		for(unsigned int j = 0; j < lSize; ++j) {
 			lPos1[(*lIndividual1)[j]] = j;
 			lPos2[(*lIndividual2)[j]] = j;
 		}
-		
-		for(unsigned int j = 0; j < lSize; ++j){
+
+		for(unsigned int j = 0; j < lSize; ++j) {
 			float lRndNum = ioContext1.getSystem().getRandomizer().rollUniform();
-			if(lRndNum <= mDistribProba->getWrappedValue()){
+			if(lRndNum <= mDistribProba->getWrappedValue()) {
 				// Keep track of the matched values
 				int lTemp1 = (*lIndividual1)[j];
 				int lTemp2 = (*lIndividual2)[j];
@@ -104,16 +101,15 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 				std::swap(lPos2[lTemp1], lPos2[lTemp2]);
 			}
 		}
-		
+
 		delete[] lPos1;
 		delete[] lPos2;
 	}
-	
+
 	Beagle_LogDebugM(
-	  ioContext1.getSystem().getLogger(),
-	  "Individuals mated (after uniform partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2
-	);
-	
+		ioContext1.getSystem().getLogger(),
+		"Individuals mated (after uniform partially matched crossover): " << ioIndiv1 << ", " << ioIndiv2);
+
 	return true;
 	Beagle_StackTraceEndM();
 }
@@ -127,7 +123,7 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 void Beagle::IntVec::CrossoverUPMXOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -155,8 +151,7 @@ void Beagle::IntVec::CrossoverUPMXOp::registerParams(Beagle::System& ioSystem)
 			"Individual uniform partialy mixed crossover pb.",
 			"Double",
 			"0.3",
-			"Integer vector uniform partialy mixed crossover probability of a single individual."
-		);
+			"Integer vector uniform partialy mixed crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
@@ -167,9 +162,9 @@ void Beagle::IntVec::CrossoverUPMXOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "be matched and swapped. Value of 0.25 means that 25% of the elements will ";
 		lOSS << "be matched and swapped resulting generaly in a 50% (or less) crossover. ";
 		Register::Description lDescription("Uniform matching distribution prob.",
-										   "Double",
-										   "0.25",
-										   lOSS.str());
+		                                   "Double",
+		                                   "0.25",
+		                                   lOSS.str());
 		mDistribProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mDistribProbaName, new Double(0.25), lDescription));
 	}
 	Beagle_StackTraceEndM();

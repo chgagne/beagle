@@ -31,8 +31,6 @@
  *  \brief  Definition of the class SelectRouletteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_SelectRouletteOp_hpp
@@ -65,23 +63,22 @@ class SelectRouletteOp : public Beagle::EC::SelectionOp
 public:
 
 	//! SelectRouletteOp allocator type.
-	typedef Beagle::AllocatorT<SelectRouletteOp,Beagle::EC::SelectionOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SelectRouletteOp, Beagle::EC::SelectionOp::Alloc> Alloc;
 	//! SelectRouletteOp handle type.
-	typedef Beagle::PointerT<SelectRouletteOp,Beagle::EC::SelectionOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectRouletteOp, Beagle::EC::SelectionOp::Handle> Handle;
 	//! SelectRouletteOp bag type.
-	typedef Beagle::ContainerT<SelectRouletteOp,Beagle::EC::SelectionOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectRouletteOp, Beagle::EC::SelectionOp::Bag> Bag;
 
-	explicit SelectRouletteOp(std::string inReproProbaName="ec.repro.prob",
-	                          std::string inName="SelectRouletteOp");
+	explicit SelectRouletteOp(std::string inReproProbaName = "ec.repro.prob",
+	                          std::string inName = "SelectRouletteOp");
 	virtual ~SelectRouletteOp()
 	{ }
 
 	virtual unsigned int selectOneIndividual(Beagle::Individual::Bag& ioPool, Beagle::Context& ioContext);
-	virtual void         selectManyIndividuals(unsigned int inN,
-	        Beagle::Individual::Bag& ioPool,
-	        Beagle::Context& ioContext,
-	        std::vector<unsigned int>& outSelections);
-
+	virtual void         selectManyIndividuals(unsigned int               inN,
+	                                           Beagle::Individual::Bag&   ioPool,
+	                                           Beagle::Context&           ioContext,
+	                                           std::vector<unsigned int>& outSelections);
 };
 
 }

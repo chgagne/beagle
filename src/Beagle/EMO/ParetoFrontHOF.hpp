@@ -29,8 +29,6 @@
  *  \brief  Definition of the class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision:  $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EMO_ParetoFrontHOF_hpp
@@ -72,24 +70,22 @@ class ParetoFrontHOF : public HallOfFame
 public:
 
 	//! ParetoFrontHOF allocator type.
-	typedef AllocatorT<ParetoFrontHOF,HallOfFame::Alloc> Alloc;
+	typedef AllocatorT<ParetoFrontHOF, HallOfFame::Alloc> Alloc;
 	//! ParetoFrontHOF handle type.
-	typedef PointerT<ParetoFrontHOF,HallOfFame::Handle> Handle;
+	typedef PointerT<ParetoFrontHOF, HallOfFame::Handle> Handle;
 	//! ParetoFrontHOF bag type.
-	typedef ContainerT<ParetoFrontHOF,HallOfFame::Bag> Bag;
+	typedef ContainerT<ParetoFrontHOF, HallOfFame::Bag> Bag;
 
-	explicit ParetoFrontHOF(unsigned int inN=0, const HallOfFame::Entry& inModel=HallOfFame::Entry());
+	explicit ParetoFrontHOF(unsigned int inN = 0, const HallOfFame::Entry& inModel = HallOfFame::Entry());
 	virtual ~ParetoFrontHOF()
 	{ }
 
-    virtual const std::string&  getType() const;
-	virtual bool                updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
-	virtual bool                updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext);
-
+	virtual const std::string& getType() const;
+	virtual bool               updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext);
+	virtual bool               updateWithIndividual(unsigned int inSizeHOF, const Individual& inIndividual, Context& ioContext);
 };
 
 }
 }
 
 #endif // Beagle_ParetoFrontHOF_hpp
-

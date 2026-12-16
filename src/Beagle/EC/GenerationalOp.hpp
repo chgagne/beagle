@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Beagle::EC::GenerationalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 
@@ -63,16 +61,16 @@ class GenerationalOp : public Beagle::ReplacementStrategyOp
 public:
 
 	//! GenerationalOp allocator type.
-	typedef Beagle::AllocatorT<GenerationalOp,Beagle::ReplacementStrategyOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<GenerationalOp, Beagle::ReplacementStrategyOp::Alloc>
+		Alloc;
 	//! GenerationalOp handle type.
-	typedef Beagle::PointerT<GenerationalOp,Beagle::ReplacementStrategyOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<GenerationalOp, Beagle::ReplacementStrategyOp::Handle>
+		Handle;
 	//! GenerationalOp bag type.
-	typedef Beagle::ContainerT<GenerationalOp,Beagle::ReplacementStrategyOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<GenerationalOp, Beagle::ReplacementStrategyOp::Bag>
+		Bag;
 
-	GenerationalOp(std::string inName="GenerationalOp");
+	GenerationalOp(std::string inName = "GenerationalOp");
 	virtual ~GenerationalOp()
 	{ }
 
@@ -81,8 +79,7 @@ public:
 
 protected:
 
-	Beagle::UInt::Handle  mElitismKeepSize;      //!< Number of individuals keep with elitism
-
+	Beagle::UInt::Handle mElitismKeepSize;      //!< Number of individuals keep with elitism
 };
 
 }

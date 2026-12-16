@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::InitIndicesOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_InitIndicesOp_hpp
@@ -56,18 +54,18 @@ class InitIndicesOp : public EC::InitializationOp
 public:
 
 	//! IntVec::InitIndicesOp allocator type.
-	typedef AllocatorT<InitIndicesOp,EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitIndicesOp, EC::InitializationOp::Alloc>
+		Alloc;
 	//! IntVec::InitIndicesOp handle type.
-	typedef PointerT<InitIndicesOp,EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitIndicesOp, EC::InitializationOp::Handle>
+		Handle;
 	//! IntVec::InitIndicesOp bag type.
-	typedef ContainerT<InitIndicesOp,EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitIndicesOp, EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitIndicesOp(unsigned int inIntVectorSize=0,
-	                       std::string inReproProbaName="ec.repro.prob",
-	                       std::string inName="IntVec-InitIndicesOp");
+	explicit InitIndicesOp(unsigned int inIntVectorSize = 0,
+	                       std::string  inReproProbaName = "ec.repro.prob",
+	                       std::string  inName = "IntVec-InitIndicesOp");
 	virtual ~InitIndicesOp()
 	{ }
 
@@ -99,7 +97,6 @@ public:
 protected:
 
 	UInt::Handle mIntVectorSize;  //!< Individual integer vectors size.
-
 };
 
 }

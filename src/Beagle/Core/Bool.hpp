@@ -31,8 +31,6 @@
  *  \brief  Definition of type Bool and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #ifndef Beagle_Core_Bool_hpp
@@ -51,15 +49,15 @@ namespace Beagle
  *  \brief Beagle wrapper of the atomic bool type.
  *  \ingroup Adapt
  */
-typedef WrapperT< bool >
-Bool;
+typedef WrapperT<bool>
+	Bool;
 
 /*!
  *  \brief Beagle array of the atomic bool type.
  *  \ingroup Adapt
  */
-typedef ArrayT< bool >
-BoolArray;
+typedef ArrayT<bool>
+	BoolArray;
 
 }
 
@@ -91,7 +89,7 @@ inline bool operator==(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRig
 inline bool operator!=(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRightBool)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftBool.isEqual(inRightBool) == false);
+	return (inLeftBool.isEqual(inRightBool) == false);
 	Beagle_StackTraceEndM();
 }
 
@@ -101,8 +99,7 @@ inline bool operator!=(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRig
  *  \param   inBool Bool to negate.
  *  \return  Result of the negation.
  */
-inline
-Beagle::Bool operator!(const Beagle::Bool& inBool)
+inline Beagle::Bool operator!(const Beagle::Bool& inBool)
 {
 	Beagle_StackTraceBeginM();
 	return !(inBool.getWrappedValue());
@@ -116,8 +113,7 @@ Beagle::Bool operator!(const Beagle::Bool& inBool)
  *  \param   inRightBool Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator==(const Beagle::Bool& inLeftBool, bool inRightBool)
+inline bool operator==(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftBool.getWrappedValue() == inRightBool;
@@ -131,8 +127,7 @@ bool operator==(const Beagle::Bool& inLeftBool, bool inRightBool)
  *  \param   inRightBool Right value to compare.
  *  \return  Result of the comparison.
  */
-inline
-bool operator!=(const Beagle::Bool& inLeftBool, bool inRightBool)
+inline bool operator!=(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftBool.getWrappedValue() != inRightBool;
@@ -146,9 +141,8 @@ bool operator!=(const Beagle::Bool& inLeftBool, bool inRightBool)
  *  \param   inRightBool Right value.
  *  \return  Result of the logical AND.
  */
-inline
-Beagle::Bool operator&&(const Beagle::Bool& inLeftBool,
-                        const Beagle::Bool& inRightBool)
+inline Beagle::Bool operator&&(const Beagle::Bool& inLeftBool,
+                               const Beagle::Bool& inRightBool)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftBool.getWrappedValue() && inRightBool.getWrappedValue();
@@ -162,8 +156,7 @@ Beagle::Bool operator&&(const Beagle::Bool& inLeftBool,
  *  \param   inRightBool Right value.
  *  \return  Result of the logical AND.
  */
-inline
-Beagle::Bool operator&&(const Beagle::Bool& inLeftBool, bool inRightBool)
+inline Beagle::Bool operator&&(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftBool.getWrappedValue() && inRightBool;
@@ -177,9 +170,8 @@ Beagle::Bool operator&&(const Beagle::Bool& inLeftBool, bool inRightBool)
  *  \param   inRightBool Right value.
  *  \return  Result of the logical OR.
  */
-inline
-Beagle::Bool operator||(const Beagle::Bool& inLeftBool,
-                        const Beagle::Bool& inRightBool)
+inline Beagle::Bool operator||(const Beagle::Bool& inLeftBool,
+                               const Beagle::Bool& inRightBool)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftBool.getWrappedValue() || inRightBool.getWrappedValue();
@@ -193,8 +185,7 @@ Beagle::Bool operator||(const Beagle::Bool& inLeftBool,
  *  \param   inRightBool Right value.
  *  \return  Result of the logical OR.
  */
-inline
-Beagle::Bool operator||(const Beagle::Bool& inLeftBool, bool inRightBool)
+inline Beagle::Bool operator||(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftBool.getWrappedValue() || inRightBool;
@@ -203,6 +194,3 @@ Beagle::Bool operator||(const Beagle::Bool& inLeftBool, bool inRightBool)
 
 
 #endif // Beagle_Core_Bool_hpp
-
-
-

@@ -30,8 +30,6 @@
  *  \brief  Definition of LessThan primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:49 $
  */
 
 #ifndef LessThan_hpp
@@ -56,14 +54,14 @@ class LessThan : public Beagle::GP::Primitive
 public:
 
 	//! LessThan allocator type.
-	typedef Beagle::AllocatorT<LessThan,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<LessThan, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< LessThan handle type.
-	typedef Beagle::PointerT<LessThan,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<LessThan, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< LessThan bag type.
-	typedef Beagle::ContainerT<LessThan,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<LessThan, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit LessThan();
 	virtual ~LessThan()
@@ -74,8 +72,7 @@ public:
 	virtual const std::type_info* getReturnType(Beagle::GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual void                  execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
+	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
 };
 
 

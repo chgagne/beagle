@@ -30,8 +30,6 @@
  *  \brief  Implementation of the main routine for the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:21 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -60,7 +58,7 @@ using namespace Beagle;
  *  \return Return value of the program.
  *  \ingroup Spambase
  */
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	try {
 
@@ -140,18 +138,19 @@ int main(int argc, char *argv[])
 		lSet->insert(new GP::TokenT<Double>("IN54"));
 		lSet->insert(new GP::TokenT<Double>("IN55"));
 		lSet->insert(new GP::TokenT<Double>("IN56"));
-		
+
 		// Build a system.
 		System::Handle lSystem = new System();
 
 		// Add constrained GP package
 		lSystem->addPackage(new STGP::PackageConstrained(lSet));
-		
+
 		// Read and add classification data set of spambase data
 		DataSetClassification::Handle lDataSet = new DataSetClassification("DataSet");
-		std::ifstream lIFS("spambase.data");
+		std::ifstream                 lIFS("spambase.data");
 		if(!lIFS) {
-			throw Beagle_RunTimeExceptionM("Could not open spambase data file 'spambase.data'!");;
+			throw Beagle_RunTimeExceptionM("Could not open spambase data file 'spambase.data'!");
+			;
 		}
 		lDataSet->readCSV(lIFS);
 		lIFS.close();
@@ -174,12 +173,13 @@ int main(int argc, char *argv[])
 		inException.terminate();
 	} catch(exception& inException) {
 		cerr << "Standard exception caught:" << endl;
-		cerr << inException.what() << endl << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	} catch(...) {
-		cerr << "Unknown exception caught!" << endl << flush;
+		cerr << "Unknown exception caught!" << endl
+		     << flush;
 		return 1;
 	}
 	return 0;
 }
-

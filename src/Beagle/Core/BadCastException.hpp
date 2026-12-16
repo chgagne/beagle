@@ -31,8 +31,6 @@
  *  \brief  Definition of class BadCastException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_BadCastException_hpp
@@ -55,15 +53,17 @@
  *  \ingroup Except
  */
 #define Beagle_BadCastExceptionM(MESS) \
-  Beagle::BadCastException(MESS,__FILE__,__LINE__)
+	Beagle::BadCastException(MESS, __FILE__, __LINE__)
 
 
 namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class ContainerT;
 
 /*!
  *  \class BadCastException Beagle/Core/BadCastException.hpp "Beagle/Core/BadCastException.hpp"
@@ -78,23 +78,22 @@ class BadCastException : public TargetedException
 public:
 
 	//! BadCastException allocator type.
-	typedef AllocatorT<BadCastException,TargetedException::Alloc>
-	Alloc;
+	typedef AllocatorT<BadCastException, TargetedException::Alloc>
+		Alloc;
 	//! BadCastException handle type.
-	typedef PointerT<BadCastException,TargetedException::Handle>
-	Handle;
+	typedef PointerT<BadCastException, TargetedException::Handle>
+		Handle;
 	//! BadCastException bag type.
-	typedef ContainerT<BadCastException,TargetedException::Bag>
-	Bag;
+	typedef ContainerT<BadCastException, TargetedException::Bag>
+		Bag;
 
-	explicit BadCastException(std::string  inMessage="",
-	                          std::string  inFileName="",
-	                          unsigned int inLineNumber=0);
+	explicit BadCastException(std::string  inMessage = "",
+	                          std::string  inFileName = "",
+	                          unsigned int inLineNumber = 0);
 	virtual ~BadCastException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }

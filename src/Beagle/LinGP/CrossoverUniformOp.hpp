@@ -29,8 +29,6 @@
  *  \brief  Definition of the class LinGP::CrossoverUniformOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_CrossoverUniformOp_hpp
@@ -62,11 +60,11 @@ class CrossoverUniformOp : public EC::CrossoverUniformOpT<Program>
 public:
 
 	//! LinGP::CrossoverUniformOp allocator type.
-	typedef AllocatorT<CrossoverUniformOp,EC::CrossoverUniformOpT<Program>::Alloc> Alloc;
+	typedef AllocatorT<CrossoverUniformOp, EC::CrossoverUniformOpT<Program>::Alloc> Alloc;
 	//! LinGP::CrossoverUniformOp handle type.
-	typedef PointerT<CrossoverUniformOp,EC::CrossoverUniformOpT<Program>::Handle> Handle;
+	typedef PointerT<CrossoverUniformOp, EC::CrossoverUniformOpT<Program>::Handle> Handle;
 	//! LinGP::CrossoverUniformOp bag type.
-	typedef ContainerT<CrossoverUniformOp,EC::CrossoverUniformOpT<Program>::Bag> Bag;
+	typedef ContainerT<CrossoverUniformOp, EC::CrossoverUniformOpT<Program>::Bag> Bag;
 
 	/*!
 	 *  \brief Construct linear GP uniform crossover operator.
@@ -74,15 +72,14 @@ public:
 	 *  \param inDistribPbName Name of the distribution probability parameter used in the register.
 	 *  \param inName Name of the linear GP uniform crossover operator.
 	 */
-	explicit CrossoverUniformOp(std::string inMatingPbName="lingp.cxunif.prob",
-	                            std::string inDistribPbName="lingp.cxunif.distribprob",
-	                            std::string inName="LinGP-CrossoverUniformOp") :
-			EC::CrossoverUniformOpT<Program>(inMatingPbName, inDistribPbName, inName)
+	explicit CrossoverUniformOp(std::string inMatingPbName = "lingp.cxunif.prob",
+	                            std::string inDistribPbName = "lingp.cxunif.distribprob",
+	                            std::string inName = "LinGP-CrossoverUniformOp") :
+		EC::CrossoverUniformOpT<Program>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
 	virtual ~CrossoverUniformOp()
 	{ }
-
 };
 
 }

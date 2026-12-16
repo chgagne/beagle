@@ -29,8 +29,6 @@
  *  \brief  File to include to import all the GP specific Beagle classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2007/08/10 20:32:21 $
  */
 
 /*!
@@ -125,4 +123,3 @@
 #include "Beagle/GP/BitwiseNot.hpp"
 
 #endif // Beagle_GP_hpp
-

@@ -31,8 +31,6 @@
  *  \brief  Source code of class Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #include "Beagle/Core.hpp"
@@ -62,4 +60,3 @@ Context::Context() :
 	mContinueFlag(true),
 	mSuccessfulTermination(false)
 { }
-

@@ -28,8 +28,6 @@
  *  \file   AntEvalOp.hpp
  *  \brief  Definition of the type AntEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/09 21:43:12 $
  */
 
 /*!
@@ -87,22 +85,22 @@ class AntEvalOp : public Beagle::GP::EvaluationOp
 public:
 
 	//! AntEvalOp allocator type.
-	typedef Beagle::AllocatorT<AntEvalOp,Beagle::GP::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<AntEvalOp, Beagle::GP::EvaluationOp::Alloc>
+		Alloc;
 	//!< AntEvalOp handle type.
-	typedef Beagle::PointerT<AntEvalOp,Beagle::GP::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<AntEvalOp, Beagle::GP::EvaluationOp::Handle>
+		Handle;
 	//!< AntEvalOp bag type.
-	typedef Beagle::ContainerT<AntEvalOp,Beagle::GP::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<AntEvalOp, Beagle::GP::EvaluationOp::Bag>
+		Bag;
 
 	explicit AntEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
-	        Beagle::GP::Context& ioContext);
-	virtual void init(Beagle::System& ioSystem);
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual void setNumberOfThreads(unsigned int inCount);
+	                                         Beagle::GP::Context&    ioContext);
+	virtual void                    init(Beagle::System& ioSystem);
+	virtual void                    registerParams(Beagle::System& ioSystem);
+	virtual void                    setNumberOfThreads(unsigned int inCount);
 
 	/*!
 	 *  \return Constant reference to ant simulator.
@@ -127,9 +125,7 @@ public:
 protected:
 
 	Beagle::PerThreadT<AntSimulator::Handle> mSimulator;  //!< Ant simulators used to evaluate the fitnesses, one per thread.
-	Beagle::String::Handle mTrailFileName;  //!< File from which the simulator is initialized.
-
-
+	Beagle::String::Handle                   mTrailFileName;  //!< File from which the simulator is initialized.
 };
 
 #endif // AntEvalOp_hpp

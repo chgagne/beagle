@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/OneCommaLambdaAdaptedOp.hpp
  *  \brief  Definition of the class OneCommaLambdaAdaptedOp.
  *  \author Christian Gagne
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -70,16 +68,16 @@ class OneCommaLambdaAdaptedOp : public Beagle::ReplacementStrategyOp
 public:
 
 	//! OneCommaLambdaAdaptedOp allocator type.
-	typedef Beagle::AllocatorT<OneCommaLambdaAdaptedOp,Beagle::ReplacementStrategyOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<OneCommaLambdaAdaptedOp, Beagle::ReplacementStrategyOp::Alloc>
+		Alloc;
 	//! OneCommaLambdaAdaptedOp handle type.
-	typedef Beagle::PointerT<OneCommaLambdaAdaptedOp,Beagle::ReplacementStrategyOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<OneCommaLambdaAdaptedOp, Beagle::ReplacementStrategyOp::Handle>
+		Handle;
 	//! OneCommaLambdaAdaptedOp bag type.
-	typedef Beagle::ContainerT<OneCommaLambdaAdaptedOp,Beagle::ReplacementStrategyOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<OneCommaLambdaAdaptedOp, Beagle::ReplacementStrategyOp::Bag>
+		Bag;
 
-	explicit OneCommaLambdaAdaptedOp(std::string inName="OneCommaLambdaAdaptedOp");
+	explicit OneCommaLambdaAdaptedOp(std::string inName = "OneCommaLambdaAdaptedOp");
 	virtual ~OneCommaLambdaAdaptedOp()
 	{ }
 
@@ -94,7 +92,6 @@ protected:
 	Beagle::UInt::Handle  mLambdaInit;               //!< Initial lambda value.
 	Beagle::UInt::Handle  mMaxLambda;                //!< Maximum value of lambda.
 	Beagle::UInt::Handle  mMinLambda;                //!< Minimum value of lambda.
-
 };
 
 }

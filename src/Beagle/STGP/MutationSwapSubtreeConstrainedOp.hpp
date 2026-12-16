@@ -30,8 +30,6 @@
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.9 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_STGP_MutationSwapSubtreeConstrainedOp_hpp
@@ -73,23 +71,22 @@ class MutationSwapSubtreeConstrainedOp : public GP::MutationSwapSubtreeOp
 public:
 
 	//! GP::MutationSwapSubtreeConstrainedOp allocator type.
-	typedef AllocatorT<MutationSwapSubtreeConstrainedOp,GP::MutationSwapSubtreeOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationSwapSubtreeConstrainedOp, GP::MutationSwapSubtreeOp::Alloc>
+		Alloc;
 	//! GP::MutationSwapSubtreeConstrainedOp handle type.
-	typedef PointerT<MutationSwapSubtreeConstrainedOp,GP::MutationSwapSubtreeOp::Handle>
-	Handle;
+	typedef PointerT<MutationSwapSubtreeConstrainedOp, GP::MutationSwapSubtreeOp::Handle>
+		Handle;
 	//! GP::MutationSwapSubtreeConstrainedOp bag type.
-	typedef ContainerT<MutationSwapSubtreeConstrainedOp,GP::MutationSwapSubtreeOp::Bag>
-	Bag;
+	typedef ContainerT<MutationSwapSubtreeConstrainedOp, GP::MutationSwapSubtreeOp::Bag>
+		Bag;
 
-	explicit MutationSwapSubtreeConstrainedOp(std::string inMutationPbName="gp.mutsst.indpb",
-	        std::string inDistribPbName="gp.mutsst.distrpb",
-	        std::string inName="GP-MutationSwapSubtreeConstrainedOp");
+	explicit MutationSwapSubtreeConstrainedOp(std::string inMutationPbName = "gp.mutsst.indpb",
+	                                          std::string inDistribPbName = "gp.mutsst.distrpb",
+	                                          std::string inName = "GP-MutationSwapSubtreeConstrainedOp");
 	virtual ~MutationSwapSubtreeConstrainedOp()
 	{ }
 
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-
 };
 
 }

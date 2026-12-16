@@ -31,8 +31,6 @@
  *  \brief  Definition of the type Int and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_Core_Int_hpp
@@ -51,15 +49,15 @@ namespace Beagle
  *  \brief Beagle wrapper of the atomic int type.
  *  \ingroup Adapt
  */
-typedef WrapperT< int >
-Int;
+typedef WrapperT<int>
+	Int;
 
 /*!
  *  \brief Beagle array of the atomic int type.
  *  \ingroup Adapt
  */
-typedef ArrayT< int >
-IntArray;
+typedef ArrayT<int>
+	IntArray;
 
 /*!
  *  \brief Evaluate absolute value of a Beagle::Int.
@@ -105,7 +103,7 @@ inline bool operator<(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
 inline bool operator<=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftInt.isLess(inRightInt) || inLeftInt.isEqual(inRightInt) );
+	return (inLeftInt.isLess(inRightInt) || inLeftInt.isEqual(inRightInt));
 	Beagle_StackTraceEndM();
 }
 
@@ -137,7 +135,7 @@ inline bool operator>(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
 inline bool operator>=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
-	return ( inRightInt.isLess(inLeftInt) || inLeftInt.isEqual(inRightInt) );
+	return (inRightInt.isLess(inLeftInt) || inLeftInt.isEqual(inRightInt));
 	Beagle_StackTraceEndM();
 }
 
@@ -169,7 +167,7 @@ inline bool operator==(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 inline bool operator!=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftInt.isEqual(inRightInt) == false);
+	return (inLeftInt.isEqual(inRightInt) == false);
 	Beagle_StackTraceEndM();
 }
 
@@ -180,8 +178,7 @@ inline bool operator!=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
  *  \param inRightInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator==(const Beagle::Int& inLeftInt, int inRightInt)
+inline bool operator==(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() == inRightInt;
@@ -195,8 +192,7 @@ bool operator==(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator!=(const Beagle::Int& inLeftInt, int inRightInt)
+inline bool operator!=(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() != inRightInt;
@@ -210,8 +206,7 @@ bool operator!=(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<(const Beagle::Int& inLeftInt, int inRightInt)
+inline bool operator<(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() < inRightInt;
@@ -225,8 +220,7 @@ bool operator<(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<=(const Beagle::Int& inLeftInt, int inRightInt)
+inline bool operator<=(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() <= inRightInt;
@@ -240,8 +234,7 @@ bool operator<=(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>(const Beagle::Int& inLeftInt, int inRightInt)
+inline bool operator>(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() > inRightInt;
@@ -255,8 +248,7 @@ bool operator>(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>=(const Beagle::Int& inLeftInt, int inRightInt)
+inline bool operator>=(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() >= inRightInt;
@@ -269,8 +261,7 @@ bool operator>=(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inInt Int to increment.
  *  \return Int incremented.
  */
-inline
-Beagle::Int& operator++(Beagle::Int& inInt)
+inline Beagle::Int& operator++(Beagle::Int& inInt)
 {
 	Beagle_StackTraceBeginM();
 	inInt.getWrappedValue()++;
@@ -284,8 +275,7 @@ Beagle::Int& operator++(Beagle::Int& inInt)
  *  \param inInt Int to increment.
  *  \return Int before being incremented.
  */
-inline
-Beagle::Int operator++(Beagle::Int& inInt, int)
+inline Beagle::Int operator++(Beagle::Int& inInt, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::Int lInt = inInt;
@@ -301,8 +291,7 @@ Beagle::Int operator++(Beagle::Int& inInt, int)
  *  \param inRightInt Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Int operator+(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int operator+(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() + inRightInt.getWrappedValue();
@@ -316,8 +305,7 @@ Beagle::Int operator+(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
  *  \param inRightInt Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Int operator+(const Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int operator+(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() + inRightInt;
@@ -331,8 +319,7 @@ Beagle::Int operator+(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Int& operator+=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int& operator+=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() += inRightInt.getWrappedValue();
@@ -347,8 +334,7 @@ Beagle::Int& operator+=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
  *  \param inRightInt Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Int& operator+=(Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int& operator+=(Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() += inRightInt;
@@ -362,8 +348,7 @@ Beagle::Int& operator+=(Beagle::Int& inLeftInt, int inRightInt)
  *  \param inInt Int to decrement.
  *  \return Int decremented.
  */
-inline
-Beagle::Int& operator--(Beagle::Int& inInt)
+inline Beagle::Int& operator--(Beagle::Int& inInt)
 {
 	Beagle_StackTraceBeginM();
 	inInt.getWrappedValue()--;
@@ -377,8 +362,7 @@ Beagle::Int& operator--(Beagle::Int& inInt)
  *  \param inInt Int to decrement.
  *  \return Int before being decremented.
  */
-inline
-Beagle::Int operator--(Beagle::Int& inInt, int)
+inline Beagle::Int operator--(Beagle::Int& inInt, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::Int lInt = inInt;
@@ -388,15 +372,13 @@ Beagle::Int operator--(Beagle::Int& inInt, int)
 }
 
 
-
 /*!
  *  \brief Subtract two Int.
  *  \param inLeftInt Left value to subtract.
  *  \param inRightInt Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::Int operator-(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int operator-(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() - inRightInt.getWrappedValue();
@@ -410,8 +392,7 @@ Beagle::Int operator-(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
  *  \param inRightInt Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::Int operator-(const Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int operator-(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() - inRightInt;
@@ -425,8 +406,7 @@ Beagle::Int operator-(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::Int& operator-=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int& operator-=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() -= inRightInt.getWrappedValue();
@@ -441,8 +421,7 @@ Beagle::Int& operator-=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
  *  \param inRightInt Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::Int& operator-=(Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int& operator-=(Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() -= inRightInt;
@@ -457,8 +436,7 @@ Beagle::Int& operator-=(Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::Int operator*(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int operator*(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() * inRightInt.getWrappedValue();
@@ -472,8 +450,7 @@ Beagle::Int operator*(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
  *  \param inRightInt Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::Int operator*(const Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int operator*(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() * inRightInt;
@@ -487,8 +464,7 @@ Beagle::Int operator*(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::Int& operator*=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int& operator*=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() *= inRightInt.getWrappedValue();
@@ -503,8 +479,7 @@ Beagle::Int& operator*=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
  *  \param inRightInt Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::Int& operator*=(Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int& operator*=(Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() *= inRightInt;
@@ -519,8 +494,7 @@ Beagle::Int& operator*=(Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Int operator/(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int operator/(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() / inRightInt.getWrappedValue();
@@ -534,8 +508,7 @@ Beagle::Int operator/(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
  *  \param inRightInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Int operator/(const Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int operator/(const Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftInt.getWrappedValue() / inRightInt;
@@ -549,8 +522,7 @@ Beagle::Int operator/(const Beagle::Int& inLeftInt, int inRightInt)
  *  \param inRightInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Int& operator/=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
+inline Beagle::Int& operator/=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() /= inRightInt.getWrappedValue();
@@ -565,8 +537,7 @@ Beagle::Int& operator/=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
  *  \param inRightInt Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Int operator/=(Beagle::Int& inLeftInt, int inRightInt)
+inline Beagle::Int operator/=(Beagle::Int& inLeftInt, int inRightInt)
 {
 	Beagle_StackTraceBeginM();
 	inLeftInt.getWrappedValue() /= inRightInt;
@@ -576,6 +547,3 @@ Beagle::Int operator/=(Beagle::Int& inLeftInt, int inRightInt)
 
 
 #endif // Beagle_Core_Int_hpp
-
-
-

@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Sin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #ifndef Beagle_GP_Sin_hpp
@@ -74,16 +72,16 @@ class Sin : public Primitive
 public:
 
 	//! GP::Sin allocator type.
-	typedef AllocatorT<Sin,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Sin, Primitive::Alloc>
+		Alloc;
 	//! GP::Sin handle type.
-	typedef PointerT<Sin,Primitive::Handle>
-	Handle;
+	typedef PointerT<Sin, Primitive::Handle>
+		Handle;
 	//! GP::Sin bag type.
-	typedef ContainerT<Sin,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Sin, Primitive::Bag>
+		Bag;
 
-	explicit Sin(std::string inName="SIN");
+	explicit Sin(std::string inName = "SIN");
 	virtual ~Sin()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

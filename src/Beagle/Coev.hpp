@@ -29,8 +29,6 @@
  *  \brief  File to include to import all the co-evolution specific classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/08 19:26:32 $
  */
 
 /*!
@@ -98,4 +96,3 @@
 #include "Beagle/Coev/TermBroadcastOp.hpp"
 
 #endif // Beagle_Coev_hpp
-

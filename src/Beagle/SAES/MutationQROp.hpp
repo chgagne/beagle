@@ -29,8 +29,6 @@
  *  \brief  Definition of the class SAES::MutationQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_SAES_MutationQROp_hpp
@@ -45,7 +43,7 @@
 
 namespace Beagle
 {
-	
+
 namespace SAES
 {
 
@@ -60,25 +58,24 @@ class MutationQROp : public SAES::MutationOp
 public:
 
 	//! SAES::MutationQROp allocator type.
-	typedef AllocatorT<MutationQROp,SAES::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationQROp, SAES::MutationOp::Alloc>
+		Alloc;
 	//! SAES::MutationQROp handle type.
-	typedef PointerT<MutationQROp,SAES::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationQROp, SAES::MutationOp::Handle>
+		Handle;
 	//! SAES::MutationQROp bag type.
-	typedef ContainerT<MutationQROp,SAES::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationQROp, SAES::MutationOp::Bag>
+		Bag;
 
-	explicit MutationQROp(std::string inMutationPbName="saes.mut.prob",
-	                      std::string inMinStrategyName="saes.mut.minstrategy",
-	                      std::string inName="SAES-MutationQROp");
+	explicit MutationQROp(std::string inMutationPbName = "saes.mut.prob",
+	                      std::string inMinStrategyName = "saes.mut.minstrategy",
+	                      std::string inName = "SAES-MutationQROp");
 	virtual ~MutationQROp()
 	{ }
 
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Individual& ioIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
-
 };
 
 }

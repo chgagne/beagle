@@ -82,15 +82,15 @@ class CommunicationsLocal : public Communications
 public:
 
 	//! CommunicationsLocal allocator type.
-	typedef AbstractAllocT< CommunicationsLocal, Communications::Alloc > Alloc;
+	typedef AbstractAllocT<CommunicationsLocal, Communications::Alloc> Alloc;
 	//! CommunicationsLocal handle type.
-	typedef PointerT< CommunicationsLocal, Communications::Handle > Handle;
+	typedef PointerT<CommunicationsLocal, Communications::Handle> Handle;
 	//! CommunicationsLocal bag type.
-	typedef ContainerT< CommunicationsLocal, Communications::Bag > Bag;
+	typedef ContainerT<CommunicationsLocal, Communications::Bag> Bag;
 
 	CommunicationsLocal(LocalNetwork::Handle inNetwork,
-	                    const std::string& inIslandName,
-	                    const std::string& inName="Island-Communications");
+	                    const std::string&   inIslandName,
+	                    const std::string&   inName = "Island-Communications");
 	virtual ~CommunicationsLocal();
 
 	virtual void readAddress(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
@@ -98,16 +98,16 @@ public:
 	virtual void sendMessage(const std::string& inAddress,
 	                         const std::string& inRecipient,
 	                         const std::string& inMessage,
-	                         Beagle::Context& ioContext);
+	                         Beagle::Context&   ioContext);
 	virtual void getMessageQueue(MessageQueue& ioQueue);
 	virtual bool waitForMessage(const std::string& inFrom,
 	                            const std::string& inRecipient,
-	                            std::string& outBody,
-	                            Beagle::Context& ioContext);
+	                            std::string&       outBody,
+	                            Beagle::Context&   ioContext);
 
 	virtual void init(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return the network of the island.
 	inline LocalNetwork::Handle getNetwork() const
@@ -125,7 +125,6 @@ protected:
 
 	LocalNetwork::Handle     mNetwork;    //!< Network of the island.
 	std::vector<std::string> mAddresses;  //!< Addresses read from \c <Address> elements.
-
 };
 
 } // End of namespace Beagle::Island

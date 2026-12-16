@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 #ifndef Beagle_GP_ArgumentT_hpp
@@ -72,18 +70,18 @@ class ArgumentT : public GP::Argument
 public:
 
 	//! GP::Argument allocator type.
-	typedef AllocatorT<ArgumentT<T>,GP::Argument::Alloc>
-	Alloc;
+	typedef AllocatorT<ArgumentT<T>, GP::Argument::Alloc>
+		Alloc;
 	//! GP::Argument handle type.
-	typedef PointerT<ArgumentT<T>,GP::Argument::Handle>
-	Handle;
+	typedef PointerT<ArgumentT<T>, GP::Argument::Handle>
+		Handle;
 	//! GP::Argument bag type.
-	typedef ContainerT<ArgumentT<T>,GP::Argument::Bag>
-	Bag;
+	typedef ContainerT<ArgumentT<T>, GP::Argument::Bag>
+		Bag;
 
-	explicit ArgumentT(unsigned int inEvalMode=eCaching,
-	                   unsigned int inIndex=eGenerator,
-	                   std::string inName="ARG");
+	explicit ArgumentT(unsigned int inEvalMode = eCaching,
+	                   unsigned int inIndex = eGenerator,
+	                   std::string  inName = "ARG");
 	virtual ~ArgumentT()
 	{ }
 
@@ -94,7 +92,6 @@ protected:
 
 	explicit ArgumentT(Beagle::GP::Argument::SharedData::Handle inSharedData,
 	                   unsigned int inIndex, std::string inName);
-
 };
 
 }
@@ -111,8 +108,8 @@ protected:
 template <class T>
 Beagle::GP::ArgumentT<T>::ArgumentT(unsigned int inEvalMode,
                                     unsigned int inIndex,
-                                    std::string inName) :
-		Beagle::GP::Argument(new typename T::Alloc, inEvalMode, inIndex, inName)
+                                    std::string  inName) :
+	Beagle::GP::Argument(new typename T::Alloc, inEvalMode, inIndex, inName)
 { }
 
 
@@ -124,9 +121,9 @@ Beagle::GP::ArgumentT<T>::ArgumentT(unsigned int inEvalMode,
  */
 template <class T>
 Beagle::GP::ArgumentT<T>::ArgumentT(Beagle::GP::Argument::SharedData::Handle inSharedData,
-                                    unsigned int inIndex,
-                                    std::string inName) :
-		Beagle::GP::Argument(inSharedData, inIndex, inName)
+                                    unsigned int                             inIndex,
+                                    std::string                              inName) :
+	Beagle::GP::Argument(inSharedData, inIndex, inName)
 { }
 
 
@@ -136,7 +133,7 @@ Beagle::GP::ArgumentT<T>::ArgumentT(Beagle::GP::Argument::SharedData::Handle inS
 template <class T>
 std::string Beagle::GP::ArgumentT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("deparse","GP::ArgumentT<T>",getName());
+	throw Beagle_UndefinedMethodInternalExceptionM("deparse", "GP::ArgumentT<T>", getName());
 }
 
 

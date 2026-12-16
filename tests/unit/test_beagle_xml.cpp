@@ -29,7 +29,8 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
 // --- Canonical tree dumps, recorded with PACC and compared with Beagle::XML --
 //
@@ -43,17 +44,23 @@ std::string quoted(const std::string& inText)
 {
 	std::string lOut = "\"";
 	for(unsigned char lChar : inText) {
-		if(lChar == '\\') lOut += "\\\\";
-		else if(lChar == '"') lOut += "\\\"";
-		else if(lChar == '\n') lOut += "\\n";
-		else if(lChar == '\r') lOut += "\\r";
-		else if(lChar == '\t') lOut += "\\t";
+		if(lChar == '\\')
+			lOut += "\\\\";
+		else if(lChar == '"')
+			lOut += "\\\"";
+		else if(lChar == '\n')
+			lOut += "\\n";
+		else if(lChar == '\r')
+			lOut += "\\r";
+		else if(lChar == '\t')
+			lOut += "\\t";
 		else if(lChar < 0x20 || lChar >= 0x7F) {
 			static const char* const lHex = "0123456789abcdef";
 			lOut += "\\x";
 			lOut += lHex[lChar >> 4];
 			lOut += lHex[lChar & 15];
-		} else lOut += char(lChar);
+		} else
+			lOut += char(lChar);
 	}
 	return lOut + "\"";
 }
@@ -83,7 +90,7 @@ void dumpSiblings(Iterator inFirst, unsigned int inDepth, std::ostream& ioOut)
 std::string dumpBeagle(std::istream& ioStream, const std::string& inName)
 {
 	Beagle::XML::Document lDocument(ioStream, inName);
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	dumpSiblings(lDocument.getFirstRoot(), 0, lOSS);
 	return lOSS.str();
 }
@@ -100,7 +107,7 @@ const std::string kExpectedDir = std::string(BEAGLE_TEST_DATA_DIR) + "/xml-expec
 // A name ending in .gz is read through gzstream.
 std::string readExpected(const std::string& inName)
 {
-	const std::string lPath = kExpectedDir + inName;
+	const std::string  lPath = kExpectedDir + inName;
 	std::ostringstream lOSS;
 	if(inName.size() > 3 && inName.compare(inName.size() - 3, 3, ".gz") == 0) {
 #ifdef BEAGLE_HAVE_LIBZ
@@ -160,7 +167,7 @@ const char* const kDocument =
 TEST_CASE("Beagle::XML::Document reads elements, attributes, text, comments and CDATA as PACC did")
 {
 	Beagle::XML::Document lDocument;
-	std::istringstream lISS(kDocument);
+	std::istringstream    lISS(kDocument);
 	lDocument.parse(lISS, "doc.xml");
 
 	Beagle::XML::ConstIterator lFirst = lDocument.getFirstRoot();
@@ -231,7 +238,7 @@ TEST_CASE("Beagle::XML::Document reads elements, attributes, text, comments and 
 
 TEST_CASE("Beagle::XML::Node built on its own wraps a value, as Evolver does for -OB arguments")
 {
-	Beagle::XML::Node lNode("0.25", Beagle::XML::eString);
+	Beagle::XML::Node          lNode("0.25", Beagle::XML::eString);
 	Beagle::XML::ConstIterator lIter(&lNode);
 	REQUIRE(lIter);
 	CHECK(lIter->getType() == Beagle::XML::eString);
@@ -248,18 +255,18 @@ TEST_CASE("Beagle::XML::ConstFinder finds the paths Beagle uses as PACC::XML::Co
 		"<Beagle><System><Register><Entry key=\"a\"/></Register></System>"
 		"<Evolver><Register/></Evolver><Vivarium><Population><Deme><Individual/>"
 		"<Individual/></Deme></Population></Vivarium></Beagle>";
-	Beagle::XML::Document lDocument;
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lText);
-	std::ostringstream lRecord;
+	std::ostringstream         lRecord;
 
 	const char* const lPaths[] = {"/Beagle", "/Beagle/Evolver", "/Beagle/System", "/Beagle/Vivarium",
 	                              "/Beagle//Register", "Beagle//Register", "//Individual", "Register",
 	                              "System", "/Beagle/*", "//Entry/..", "/Other", "//*"};
 	for(const char* lPath : lPaths) {
 		CAPTURE(lPath);
-		Beagle::XML::ConstFinder lFinder(lRoot);
+		Beagle::XML::ConstFinder   lFinder(lRoot);
 		Beagle::XML::ConstIterator lFound = lFinder.find(lPath);
-		unsigned int lCount = 0;
+		unsigned int               lCount = 0;
 		lRecord << lPath << '\n';
 		while(lFound) {
 			lRecord << "  " << lFound->getValue() << ' ' << lFound->getChildCount() << '\n';
@@ -276,9 +283,9 @@ TEST_CASE("Beagle::XML::ConstFinder finds the paths Beagle uses as PACC::XML::Co
 
 TEST_CASE("Beagle::XML::Streamer writes special characters that read back unchanged (Review Focus 1)")
 {
-	const std::string lAttribute = "  <tag> & \"double\" 'single' caf\xC3\xA9 \xE9 tab\there  ";
-	const std::string lText = "a < b && c > d \"q\" 'r' caf\xC3\xA9 \xE9";
-	std::ostringstream lOSS;
+	const std::string     lAttribute = "  <tag> & \"double\" 'single' caf\xC3\xA9 \xE9 tab\there  ";
+	const std::string     lText = "a < b && c > d \"q\" 'r' caf\xC3\xA9 \xE9";
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	lStreamer.insertHeader();
 	lStreamer.openTag("Root");
@@ -292,7 +299,7 @@ TEST_CASE("Beagle::XML::Streamer writes special characters that read back unchan
 	lStreamer.closeTag();
 	lStreamer.closeTag();
 
-	Beagle::XML::Document lDocument;
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lOSS.str());
 	REQUIRE(lRoot);
 	CHECK(lRoot->getAttribute("value") == lAttribute);
@@ -308,7 +315,7 @@ TEST_CASE("Beagle::XML::Streamer writes special characters that read back unchan
 
 TEST_CASE("Beagle::XML::Streamer formats numbers through the stream precision, as PACC's Streamer did")
 {
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	CHECK(lStreamer.getPrecision() == 6);  // the stream default, as for PACC's Streamer
 	for(int lPass = 0; lPass < 2; ++lPass) {
@@ -329,14 +336,14 @@ TEST_CASE("Beagle::XML::Streamer formats numbers through the stream precision, a
 	// The same text read by both layers, and each streamer's own text.
 	checkParse("streamer-numbers-beagle-text.txt", lOSS.str());
 	checkParse("streamer-numbers.txt", lOSS.str());  // PACC's Streamer wrote the same tree
-	std::istringstream lStream(lOSS.str());
+	std::istringstream    lStream(lOSS.str());
 	Beagle::XML::Document lDocument(lStream);
 	CHECK(lDocument.getFirstDataTag()->getAttribute("d") == "0.123457");
 }
 
 TEST_CASE("Beagle::XML::Streamer declares UTF-8 only")
 {
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	CHECK_THROWS_AS(lStreamer.insertHeader("ISO-8859-1"), std::invalid_argument);
 	CHECK(lOSS.str().empty());
@@ -348,9 +355,9 @@ TEST_CASE("Beagle::XML::Streamer writes the tree PACC's Streamer wrote for the s
 {
 	// Indented elements, a one-line child holding nested elements, text between
 	// child elements, unconverted plain text, a comment and numeric attributes.
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
-	auto lWrite = [](auto& ioStreamer) {
+	auto                  lWrite = [](auto& ioStreamer) {
 		ioStreamer.openTag("Population");
 		ioStreamer.insertAttribute("size", 2);
 		for(int i = 0; i < 2; ++i) {
@@ -383,7 +390,7 @@ TEST_CASE("Beagle::XML::Streamer writes the tree PACC's Streamer wrote for the s
 	};
 	lWrite(lStreamer);
 	checkParse("streamer-parity.txt", lOSS.str());  // PACC's Streamer wrote the same tree
-	std::istringstream lStream(lOSS.str());
+	std::istringstream    lStream(lOSS.str());
 	Beagle::XML::Document lDocument(lStream);
 	REQUIRE(lDocument.getFirstDataTag());
 	CHECK(lDocument.getFirstDataTag()->getChildCount() == 2);
@@ -391,7 +398,7 @@ TEST_CASE("Beagle::XML::Streamer writes the tree PACC's Streamer wrote for the s
 
 TEST_CASE("Beagle::XML::Streamer writes each element when it closes (Review Focus 2)")
 {
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	lStreamer.insertHeader();
 	lStreamer.openTag("Beagle");
@@ -408,7 +415,7 @@ TEST_CASE("Beagle::XML::Streamer writes each element when it closes (Review Focu
 		// The entry is out, after the opening tags of its still-open ancestors.
 		const std::string lSoFar = lOSS.str();
 		CHECK(lSoFar.find("<Log level=\"2\">first message</Log>") != std::string::npos);
-		Beagle::XML::Document lDocument;
+		Beagle::XML::Document      lDocument;
 		Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lSoFar + lClosers);
 		REQUIRE(lRoot);
 		CHECK(lRoot->getAttribute("version") == "4.0.0");
@@ -428,7 +435,7 @@ TEST_CASE("Beagle::XML::Streamer writes each element when it closes (Review Focu
 	lStreamer.insertComment("between");
 	lStreamer.closeTag();
 	{
-		Beagle::XML::Document lDocument;
+		Beagle::XML::Document      lDocument;
 		Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lOSS.str() + lClosers);
 		REQUIRE(lRoot);
 		CHECK(lRoot->getFirstChild()->getChildCount() == 2);
@@ -452,7 +459,7 @@ TEST_CASE("Beagle::XML::Streamer writes each element when it closes (Review Focu
 
 TEST_CASE("Beagle::XML::Streamer with an indentation width of 0 writes one line, as Object::serialize needs")
 {
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS, 0);
 	lStreamer.openTag("Genotype");
 	lStreamer.insertAttribute("size", 2);
@@ -468,7 +475,7 @@ TEST_CASE("Beagle::XML::Streamer with an indentation width of 0 writes one line,
 
 	// Top-level content without any element is written as given (the value of a
 	// parameter, for instance).
-	std::ostringstream lValue;
+	std::ostringstream    lValue;
 	Beagle::XML::Streamer lValueStreamer(lValue, 0);
 	lValueStreamer.insertStringContent("0.125", false);
 	CHECK(lValue.str() == "0.125");
@@ -476,7 +483,7 @@ TEST_CASE("Beagle::XML::Streamer with an indentation width of 0 writes one line,
 
 TEST_CASE("Beagle::XML::Streamer inserts unconverted content as markup when it is well-formed, else as text")
 {
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	lStreamer.openTag("Log", false);
 	lStreamer.insertStringContent("tree: <Genotype size=\"1\"><X/></Genotype> done", false);
@@ -485,8 +492,8 @@ TEST_CASE("Beagle::XML::Streamer inserts unconverted content as markup when it i
 	lStreamer.insertStringContent("1 < 2 & 3", false);
 	lStreamer.closeTag();
 
-	const std::string lText = "<R>" + lOSS.str() + "</R>";
-	Beagle::XML::Document lDocument;
+	const std::string          lText = "<R>" + lOSS.str() + "</R>";
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lText);
 	REQUIRE(lRoot);
 	Beagle::XML::ConstIterator lLog = lRoot->getFirstChild();
@@ -499,7 +506,7 @@ TEST_CASE("Beagle::XML::Streamer inserts unconverted content as markup when it i
 TEST_CASE("Beagle::XML::Document reports malformed input with the file name and line (Review Focus 5)")
 {
 	Beagle::XML::Document lDocument;
-	std::istringstream lMismatch("<Beagle>\n  <Register>\n</Beagle>\n");
+	std::istringstream    lMismatch("<Beagle>\n  <Register>\n</Beagle>\n");
 	try {
 		lDocument.parse(lMismatch, "bad.conf");
 		FAIL("no exception");
@@ -535,7 +542,7 @@ TEST_CASE("Beagle::XML::Document reads an ISO-8859-1 file written by devel's PAC
 		"<Beagle name=\"caf\xE9\">\n"
 		"    <Text>\xE9t\xE9 &amp; hiver</Text>\n"
 		"</Beagle>\n";
-	Beagle::XML::Document lDocument;
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lText);
 	REQUIRE(lRoot);
 	// Decoded to UTF-8.
@@ -571,7 +578,7 @@ TEST_CASE("Element names that are not XML names are escaped reversibly (decision
 	}
 
 	// Written by the Streamer: well-formed, and read back as the same names.
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	lStreamer.insertHeader();
 	lStreamer.openTag("Genotype");
@@ -586,7 +593,7 @@ TEST_CASE("Element names that are not XML names are escaped reversibly (decision
 	pugi::xml_document lPugi;
 	CHECK(lPugi.load_string(lWritten.c_str()));
 
-	Beagle::XML::Document lDocument;
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lWritten);
 	REQUIRE(lRoot);
 	std::vector<std::string> lExpected(std::begin(lNames), std::end(lNames));
@@ -598,10 +605,9 @@ TEST_CASE("Element names that are not XML names are escaped reversibly (decision
 	const std::string lExpectedFile = "beagle_xml_escaped_names_expected.xml";
 	std::ofstream(lFile.c_str()) << lWritten;
 	std::ofstream(lExpectedFile.c_str())
-		<< "<Genotype><_x0030_/><_x0031_/><_x002D_2.5/><_x002E_5/><a_x0020_b/>"
-		<< "<_x005F_x0030_/><a_x002B_b/><_x005F_x005F_/><Add/><x_x002Gy/></Genotype>";
-	const std::string lCommand = std::string("\"") + BEAGLE_TEST_PYTHON + "\" \"" + BEAGLE_TEST_TOOLS_DIR
-	                             + "/xml-tree-equal.py\" " + lFile + " " + lExpectedFile;
+	    << "<Genotype><_x0030_/><_x0031_/><_x002D_2.5/><_x002E_5/><a_x0020_b/>"
+	    << "<_x005F_x0030_/><a_x002B_b/><_x005F_x005F_/><Add/><x_x002Gy/></Genotype>";
+	const std::string lCommand = std::string("\"") + BEAGLE_TEST_PYTHON + "\" \"" + BEAGLE_TEST_TOOLS_DIR + "/xml-tree-equal.py\" " + lFile + " " + lExpectedFile;
 	CHECK(std::system(lCommand.c_str()) == 0);
 	std::remove(lFile.c_str());
 	std::remove(lExpectedFile.c_str());
@@ -615,7 +621,7 @@ TEST_CASE("Files from earlier versions with names such as <0/> read as PACC read
 		"<!-- <0/> stays in the comment -->\n"
 		"<Genotype size=\"5\"><NOT><0/></NOT><1>t</1><-2.5 v=\"1\"/><.5/>"
 		"<![CDATA[<0/>]]><?pi <0/>?><OR><0/><1/></OR></Genotype>\n";
-	Beagle::XML::Document lDocument;
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lText);
 	REQUIRE(lRoot);
 	CHECK(childNames(lRoot) == std::vector<std::string>({"NOT", "1", "-2.5", ".5", "<0/>", "pi <0/>", "OR"}));
@@ -634,13 +640,13 @@ TEST_CASE("A '<' inside a quoted attribute value is not a tag (name escaping lea
 		pugi::xml_document lPugi;
 		REQUIRE(lPugi.load_string(lInputs[i]));
 		CHECK(std::string(lPugi.first_child().attribute("v").value()) == lValues[i]);
-		Beagle::XML::Document lDocument;
+		Beagle::XML::Document      lDocument;
 		Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lInputs[i]);
 		REQUIRE(lRoot);
 		CHECK(lRoot->getAttribute("v") == lValues[i]);
 	}
 	// Both quote styles, and a name that does need escaping, in the same tag.
-	Beagle::XML::Document lDocument;
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, "<E v=\"a'<2\" w='b\"<3'><1 u=\"<0\"/></E>");
 	REQUIRE(lRoot);
 	CHECK(lRoot->getAttribute("w") == "b\"<3");
@@ -650,8 +656,8 @@ TEST_CASE("A '<' inside a quoted attribute value is not a tag (name escaping lea
 
 TEST_CASE("An ISO-8859-1 declaration after leading white space is honoured")
 {
-	const std::string lText = "\n \t<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><a v=\"\xE9\"/>";
-	Beagle::XML::Document lDocument;
+	const std::string          lText = "\n \t<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><a v=\"\xE9\"/>";
+	Beagle::XML::Document      lDocument;
 	Beagle::XML::ConstIterator lRoot = parseFirstDataTag(lDocument, lText);
 	REQUIRE(lRoot);
 	CHECK(lRoot->getAttribute("v") == "\xC3\xA9");
@@ -669,7 +675,7 @@ TEST_CASE("Milestones written by devel read as the same trees as with PACC")
 		const std::string lExpectedName = std::string("milestone-") + lName + ".txt.gz";
 		const std::string lExpected = readExpected(lExpectedName);
 		CHECK(!lExpected.empty());
-		igzstream lStream(lPath.c_str());
+		igzstream             lStream(lPath.c_str());
 		Beagle::XML::Document lBeagle(lStream, lPath);
 		REQUIRE(lBeagle.getFirstDataTag());
 		CHECK(lBeagle.getFirstDataTag()->getValue() == "Beagle");
@@ -684,9 +690,9 @@ TEST_CASE("Consecutive text contents of an indented element read back as PACC wr
 {
 	// AntSimulator writes its trail one row at a time: PACC put each text content on
 	// its own line, so the text read back holds the line breaks and indentation.
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
-	auto lWrite = [](auto& ioStreamer) {
+	auto                  lWrite = [](auto& ioStreamer) {
 		ioStreamer.openTag("System");
 		ioStreamer.openTag("Trail");
 		ioStreamer.insertAttribute("rows", 3);
@@ -708,8 +714,8 @@ TEST_CASE("Consecutive text contents of an indented element read back as PACC wr
 	};
 	lWrite(lStreamer);
 	checkParse("streamer-trail.txt", lOSS.str());  // PACC's Streamer wrote the same tree
-	std::istringstream lStream(lOSS.str());
-	Beagle::XML::Document lDocument(lStream);
+	std::istringstream         lStream(lOSS.str());
+	Beagle::XML::Document      lDocument(lStream);
 	Beagle::XML::ConstIterator lTrail = lDocument.getFirstDataTag()->getFirstChild();
 	REQUIRE(lTrail);
 	CHECK(lTrail->getFirstChild()->getValue() == "S@@.\n    ..x.\n    ....");
@@ -721,7 +727,7 @@ TEST_CASE("Text outside any element parses as PACC parsed it")
 	checkParse("bare-text-1.txt", "0.485843");
 	checkParse("bare-text-2.txt", "  1.5 \n");
 	checkParse("bare-text-3.txt", "<?xml version=\"1.0\"?>\n<A/>tail<B>x</B>");
-	std::istringstream lISS("0.485843");
+	std::istringstream    lISS("0.485843");
 	Beagle::XML::Document lDocument(lISS);
 	REQUIRE(lDocument.getFirstRoot());
 	CHECK(lDocument.getFirstRoot()->getType() == Beagle::XML::eString);
@@ -733,7 +739,7 @@ TEST_CASE("Every shipped configuration file reads as the same tree as with PACC"
 	// The .conf and .xml files of src/Beagle-Examples (the examples' configurations
 	// and the ant trails).
 	const std::filesystem::path lExamples =
-	    std::filesystem::path(BEAGLE_TEST_DATA_DIR) / ".." / ".." / "src" / "Beagle-Examples";
+		std::filesystem::path(BEAGLE_TEST_DATA_DIR) / ".." / ".." / "src" / "Beagle-Examples";
 	REQUIRE(std::filesystem::is_directory(lExamples));
 	unsigned int lCount = 0;
 	for(const std::filesystem::directory_entry& lEntry : std::filesystem::recursive_directory_iterator(lExamples)) {
@@ -742,7 +748,8 @@ TEST_CASE("Every shipped configuration file reads as the same tree as with PACC"
 		const std::string lPath = lEntry.path().string();
 		CAPTURE(lPath);
 		std::string lExpectedName = "conf-" + std::filesystem::relative(lEntry.path(), lExamples).generic_string() + ".txt";
-		for(char& lChar : lExpectedName) if(lChar == '/') lChar = '_';
+		for(char& lChar : lExpectedName)
+			if(lChar == '/') lChar = '_';
 		const std::string lExpected = readExpected(lExpectedName);
 		CHECK(!lExpected.empty());
 		std::ifstream lStream(lPath.c_str());

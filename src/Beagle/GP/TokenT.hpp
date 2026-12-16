@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::TokenT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 /*!
@@ -86,16 +84,16 @@ class TokenT : public Primitive
 public:
 
 	//! GP::TokenT allocator type.
-	typedef AllocatorT<TokenT<T>,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<TokenT<T>, Primitive::Alloc>
+		Alloc;
 	//! GP::TokenT handle type.
-	typedef PointerT<TokenT<T>,Primitive::Handle>
-	Handle;
+	typedef PointerT<TokenT<T>, Primitive::Handle>
+		Handle;
 	//! GP::TokenT bag type.
-	typedef ContainerT<TokenT<T>,Primitive::Bag>
-	Bag;
+	typedef ContainerT<TokenT<T>, Primitive::Bag>
+		Bag;
 
-	explicit TokenT(std::string inName="TOKEN");
+	explicit TokenT(std::string inName = "TOKEN");
 	explicit TokenT(std::string inName, const T& inToken);
 	virtual ~TokenT()
 	{ }
@@ -144,8 +142,10 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 #ifdef BEAGLE_HAVE_OPENMP
-		if(omp_in_parallel()) mToken.local() = inToken;
-		else mToken.setAll(inToken);
+		if(omp_in_parallel())
+			mToken.local() = inToken;
+		else
+			mToken.setAll(inToken);
 #else // BEAGLE_HAVE_OPENMP
 		mToken.local() = inToken;
 #endif // BEAGLE_HAVE_OPENMP
@@ -155,7 +155,6 @@ public:
 protected:
 
 	PerThreadT<T> mToken;  //!< Value of the token, one per thread.
-
 };
 
 }
@@ -168,7 +167,7 @@ protected:
  */
 template <class T>
 Beagle::GP::TokenT<T>::TokenT(std::string inName) :
-		Beagle::GP::Primitive(0, inName)
+	Beagle::GP::Primitive(0, inName)
 { }
 
 
@@ -179,8 +178,8 @@ Beagle::GP::TokenT<T>::TokenT(std::string inName) :
  */
 template <class T>
 Beagle::GP::TokenT<T>::TokenT(std::string inName, const T& inToken) :
-		Beagle::GP::Primitive(0, inName),
-		mToken(inToken)
+	Beagle::GP::Primitive(0, inName),
+	mToken(inToken)
 { }
 
 

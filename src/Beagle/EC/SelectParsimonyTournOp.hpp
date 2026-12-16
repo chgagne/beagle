@@ -31,8 +31,6 @@
  *  \brief  Definition of the class SelectParsimonyTournOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_SelectParsimonyTournOp_hpp
@@ -69,14 +67,14 @@ class SelectParsimonyTournOp : public Beagle::EC::SelectionOp
 public:
 
 	//! SelectParsimonyTournOp allocator type.
-	typedef Beagle::AllocatorT<SelectParsimonyTournOp,Beagle::EC::SelectionOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SelectParsimonyTournOp, Beagle::EC::SelectionOp::Alloc> Alloc;
 	//! SelectParsimonyTournOp handle type.
-	typedef Beagle::PointerT<SelectParsimonyTournOp,Beagle::EC::SelectionOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectParsimonyTournOp, Beagle::EC::SelectionOp::Handle> Handle;
 	//! SelectParsimonyTournOp bag type.
-	typedef Beagle::ContainerT<SelectParsimonyTournOp,Beagle::EC::SelectionOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectParsimonyTournOp, Beagle::EC::SelectionOp::Bag> Bag;
 
-	explicit SelectParsimonyTournOp(std::string inReproProbaName="ec.repro.prob",
-	                                std::string inName="SelectParsimonyTournOp");
+	explicit SelectParsimonyTournOp(std::string inReproProbaName = "ec.repro.prob",
+	                                std::string inName = "SelectParsimonyTournOp");
 	virtual ~SelectParsimonyTournOp()
 	{ }
 
@@ -86,7 +84,6 @@ public:
 protected:
 
 	Beagle::UInt::Handle mNumberParticipants;  //!< Number of participants to each tournament.
-
 };
 
 }

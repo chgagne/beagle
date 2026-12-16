@@ -29,8 +29,6 @@
  *  \brief  Source code of class Coev::GPEvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
 #include "Beagle/Coev.hpp"
@@ -45,7 +43,7 @@ using namespace Beagle;
  *  \param inName Name of the co-evolutionary GP evaluation operator.
  */
 Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
-		Beagle::Coev::EvaluationOp(inName)
+	Beagle::Coev::EvaluationOp(inName)
 { }
 
 
@@ -56,23 +54,22 @@ Coev::GPEvaluationOp::GPEvaluationOp(std::string inName) :
  *  \param ioContext Context of the evaluation.
  *  \throw Beagle::RunTimeException If the named primitive is not found in any sets.
  */
-void Coev::GPEvaluationOp::setValue(std::string inName,
+void Coev::GPEvaluationOp::setValue(std::string   inName,
                                     const Object& inValue,
-                                    GP::Context& ioContext) const
+                                    GP::Context&  ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	GP::PrimitiveSuperSet::Handle lSuperSet =
-	    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
+		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
 	if(lSuperSet == NULL) {
 		throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system");
 	}
 	bool lValueFound = false;
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Setting the primitives named '")+inName+
-	    std::string("' to the value: ")+inValue.serialize()
-	);
-	for(unsigned int i=0; i<lSuperSet->size(); i++) {
+		ioContext.getSystem().getLogger(),
+		std::string("Setting the primitives named '") + inName +
+			std::string("' to the value: ") + inValue.serialize());
+	for(unsigned int i = 0; i < lSuperSet->size(); i++) {
 		GP::Primitive::Handle lPrimitive = (*lSuperSet)[i]->getPrimitiveByName(inName);
 		if(!lPrimitive) continue;
 		lValueFound = true;
@@ -88,4 +85,3 @@ void Coev::GPEvaluationOp::setValue(std::string inName,
 	}
 	Beagle_StackTraceEndM();
 }
-

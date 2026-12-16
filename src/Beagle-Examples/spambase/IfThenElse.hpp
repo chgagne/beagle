@@ -30,8 +30,6 @@
  *  \brief  Definition of IfThenElse primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:49 $
  */
 
 #ifndef IfThenElse_hpp
@@ -56,14 +54,14 @@ class IfThenElse : public Beagle::GP::Primitive
 public:
 
 	//! IfThenElse allocator type.
-	typedef Beagle::AllocatorT<IfThenElse,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<IfThenElse, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< IfThenElse handle type.
-	typedef Beagle::PointerT<IfThenElse,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<IfThenElse, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< IfThenElse bag type.
-	typedef Beagle::ContainerT<IfThenElse,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<IfThenElse, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit IfThenElse();
 	virtual ~IfThenElse()
@@ -74,8 +72,7 @@ public:
 	virtual const std::type_info* getReturnType(Beagle::GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual void                  execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
+	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
 };
 
 

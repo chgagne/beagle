@@ -28,8 +28,6 @@
  *  \file   Beagle/SAES/Algorithm.hpp
  *  \brief  Definition of the class SAES::Algorithm.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:33 $
  */
 
 #ifndef Beagle_SAES_Algorithm_hpp
@@ -60,16 +58,15 @@ class Algorithm : public Beagle::Algorithm
 public:
 
 	//! Algorithm allocator type.
-	typedef AllocatorT< Algorithm, Beagle::Algorithm::Alloc > Alloc;
+	typedef AllocatorT<Algorithm, Beagle::Algorithm::Alloc> Alloc;
 	//! Algorithm handle type.
-	typedef PointerT< Algorithm, Beagle::Algorithm::Handle > Handle;
+	typedef PointerT<Algorithm, Beagle::Algorithm::Handle> Handle;
 	//! Algorithm bag type.
-	typedef ContainerT< Algorithm, Beagle::Algorithm::Bag > Bag;
+	typedef ContainerT<Algorithm, Beagle::Algorithm::Bag> Bag;
 
 	Algorithm(void);
 
 	virtual void configure(Evolver& ioEvolver, System& ioSystem);
-
 };
 
 }

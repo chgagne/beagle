@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_BitwiseXor_hpp
@@ -75,16 +73,16 @@ class BitwiseXor : public Primitive
 public:
 
 	//! GP::BitwiseXor allocator type.
-	typedef AllocatorT<BitwiseXor,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<BitwiseXor, Primitive::Alloc>
+		Alloc;
 	//! GP::BitwiseXor handle type.
-	typedef PointerT<BitwiseXor,Primitive::Handle>
-	Handle;
+	typedef PointerT<BitwiseXor, Primitive::Handle>
+		Handle;
 	//! GP::BitwiseXor bag type.
-	typedef ContainerT<BitwiseXor,Primitive::Bag>
-	Bag;
+	typedef ContainerT<BitwiseXor, Primitive::Bag>
+		Bag;
 
-	explicit BitwiseXor(std::string inName="BITWISE-XOR");
+	explicit BitwiseXor(std::string inName = "BITWISE-XOR");
 	virtual ~BitwiseXor()
 	{ }
 
@@ -94,7 +92,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

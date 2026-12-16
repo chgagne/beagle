@@ -29,8 +29,6 @@
  *  \brief  Definition of class GP::ResourcesExceededExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_ResourcesExceededExecutionException_hpp
@@ -66,25 +64,23 @@ class ResourcesExceededExecutionException : public ExecutionException
 public:
 
 	//! ResourcesExceededExecutionException allocator type.
-	typedef AllocatorT<ResourcesExceededExecutionException,ExecutionException::Alloc>
-	Alloc;
+	typedef AllocatorT<ResourcesExceededExecutionException, ExecutionException::Alloc>
+		Alloc;
 	//! ResourcesExceededExecutionException handle type.
-	typedef PointerT<ResourcesExceededExecutionException,ExecutionException::Handle>
-	Handle;
+	typedef PointerT<ResourcesExceededExecutionException, ExecutionException::Handle>
+		Handle;
 	//! ResourcesExceededExecutionException bag type.
-	typedef ContainerT<ResourcesExceededExecutionException,ExecutionException::Bag>
-	Bag;
+	typedef ContainerT<ResourcesExceededExecutionException, ExecutionException::Bag>
+		Bag;
 
-	explicit ResourcesExceededExecutionException(std::string inMessage="");
+	explicit ResourcesExceededExecutionException(std::string inMessage = "");
 	virtual ~ResourcesExceededExecutionException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }
 }
 
 #endif // Beagle_GP_ResourcesExceededExecutionException_hpp
-

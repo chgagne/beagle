@@ -28,8 +28,6 @@
  *  \file   beagle/GP/MutationInsertOp.hpp
  *  \brief  Definition of the class GP::MutationInsertOp.
  *  \author Christian Gagne
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MutationInsertOp_hpp
@@ -69,17 +67,17 @@ class MutationInsertOp : public Beagle::EC::MutationOp
 public:
 
 	//! GP::MutationInsertOp allocator type.
-	typedef AllocatorT<MutationInsertOp,Beagle::EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationInsertOp, Beagle::EC::MutationOp::Alloc>
+		Alloc;
 	//! GP::MutationInsertOp handle type.
-	typedef PointerT<MutationInsertOp,Beagle::EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationInsertOp, Beagle::EC::MutationOp::Handle>
+		Handle;
 	//! GP::MutationInsertOp bag type.
-	typedef ContainerT<MutationInsertOp,Beagle::EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationInsertOp, Beagle::EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationInsertOp(std::string inMutationPbName="gp.mutinsert.indpb",
-	                          std::string inName="GP-MutationInsertOp");
+	explicit MutationInsertOp(std::string inMutationPbName = "gp.mutinsert.indpb",
+	                          std::string inName = "GP-MutationInsertOp");
 	virtual ~MutationInsertOp()
 	{ }
 
@@ -90,7 +88,6 @@ protected:
 
 	Beagle::UInt::Handle mMaxTreeDepth;    //!< Maximum allowed tree depth.
 	Beagle::UInt::Handle mNumberAttempts;  //!< Maximum number of attempts.
-
 };
 
 }

@@ -29,8 +29,6 @@
  *  \brief  Declaration of the class CoSymEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.14.2.1 $
- *  $Date: 2007/05/09 01:51:22 $
  */
 
 /*!
@@ -86,31 +84,31 @@
  *    symbolic regression.
  *  \ingroup CoSym
  */
-class CoSymEvalOp : public Beagle::Coev::GPEvaluationOp {
+class CoSymEvalOp : public Beagle::Coev::GPEvaluationOp
+{
 
 public:
 
-  //! CoSymEvalOp allocator type.
-  typedef Beagle::AbstractAllocT<CoSymEvalOp,Beagle::Coev::GPEvaluationOp::Alloc>
-          Alloc;
-  //!< CoSymEvalOp handle type.
-  typedef Beagle::PointerT<CoSymEvalOp,Beagle::Coev::GPEvaluationOp::Handle>
-          Handle;
-  //!< CoSymEvalOp bag type.
-  typedef Beagle::ContainerT<CoSymEvalOp,Beagle::Coev::GPEvaluationOp::Bag>
-          Bag;
+	//! CoSymEvalOp allocator type.
+	typedef Beagle::AbstractAllocT<CoSymEvalOp, Beagle::Coev::GPEvaluationOp::Alloc>
+		Alloc;
+	//!< CoSymEvalOp handle type.
+	typedef Beagle::PointerT<CoSymEvalOp, Beagle::Coev::GPEvaluationOp::Handle>
+		Handle;
+	//!< CoSymEvalOp bag type.
+	typedef Beagle::ContainerT<CoSymEvalOp, Beagle::Coev::GPEvaluationOp::Bag>
+		Bag;
 
-  explicit CoSymEvalOp(std::string inName="CoSymEvalOp");
+	explicit CoSymEvalOp(std::string inName = "CoSymEvalOp");
 
-  virtual void evaluateSets(Beagle::Coev::GPEvaluationOp::EvalSetVector& ioSets);
-  virtual void makeSets(Beagle::Individual::Bag& ioIndivBag, Beagle::Context::Handle ioContext) =0;
+	virtual void evaluateSets(Beagle::Coev::GPEvaluationOp::EvalSetVector& ioSets);
+	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag, Beagle::Context::Handle ioContext) = 0;
 
 protected:
 
-  double evaluateRMS(Beagle::FltVec::FloatVector& inTrainSet,
-                     Beagle::GP::Individual& inExpression,
-                     Beagle::GP::Context& ioContext) const;
-
+	double evaluateRMS(Beagle::FltVec::FloatVector& inTrainSet,
+	                   Beagle::GP::Individual&      inExpression,
+	                   Beagle::GP::Context&         ioContext) const;
 };
 
 #endif // CoSymEvalOp_hpp

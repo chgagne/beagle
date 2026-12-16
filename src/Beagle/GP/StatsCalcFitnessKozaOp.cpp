@@ -29,8 +29,6 @@
  *  \brief  Source code of class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/17 20:57:59 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,7 +44,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GP::StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
-		EC::StatsCalculateOp(inName)
+	EC::StatsCalculateOp(inName)
 { }
 
 
@@ -56,9 +54,9 @@ GP::StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
  *  \param ioDeme Deme to evalute the statistics.
  *  \param ioContext Context of the evolution.
  */
-void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
-        Beagle::Deme& ioDeme,
-        Beagle::Context& ioContext) const
+void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats&   outStats,
+                                                    Beagle::Deme&    ioDeme,
+                                                    Beagle::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 
@@ -68,7 +66,7 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
 	outStats.addItem("total-processed", ioContext.getTotalProcessedDeme());
 
 	if(ioDeme.size() == 0) {
-		outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+		outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 		                             ioContext.getGeneration(), 0, true);
 
 		outStats.resize(7);
@@ -117,12 +115,12 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
 	}
 
 	const GP::Individual::Handle lFirstIndiv =
-	    castHandleT<GP::Individual>(ioDeme[0]);
+		castHandleT<GP::Individual>(ioDeme[0]);
 	const GP::FitnessKoza::Handle lFirstIndivFitness =
-	    castHandleT<GP::FitnessKoza>(lFirstIndiv->getFitness());
+		castHandleT<GP::FitnessKoza>(lFirstIndiv->getFitness());
 
 	if(ioDeme.size() == 1) {
-		outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+		outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 		                             ioContext.getGeneration(), 1, true);
 
 		outStats.resize(7);
@@ -170,50 +168,50 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
 		return;
 	}
 
-	double lSumNrm         = (double)lFirstIndivFitness->getNormalizedFitness();
-	double lPow2SumNrm     = pow2Of<double>(lSumNrm);
-	float  lMaxNrm         = lFirstIndivFitness->getNormalizedFitness();
-	float  lMinNrm         = lFirstIndivFitness->getNormalizedFitness();
-	double lSumAdj         = (double)lFirstIndivFitness->getAdjustedFitness();
-	double lPow2SumAdj     = pow2Of<double>(lSumAdj);
-	float  lMaxAdj         = lFirstIndivFitness->getAdjustedFitness();
-	float  lMinAdj         = lFirstIndivFitness->getAdjustedFitness();
-	double lSumStd         = (double)lFirstIndivFitness->getStandardizedFitness();
-	double lPow2SumStd     = pow2Of<double>(lSumStd);
-	float  lMaxStd         = (double)lFirstIndivFitness->getStandardizedFitness();
-	float  lMinStd         = lFirstIndivFitness->getStandardizedFitness();
-	double lSumRaw         = lFirstIndivFitness->getRawFitness();
-	double lPow2SumRaw     = pow2Of<double>(lSumRaw);
-	float  lMaxRaw         = (double)lFirstIndivFitness->getRawFitness();
-	float  lMinRaw         = lFirstIndivFitness->getRawFitness();
-	double lSumHit         = lFirstIndivFitness->getHits();
-	double lPow2SumHit     = pow2Of<double>(lSumHit);
-	unsigned int lMaxHit   = lFirstIndivFitness->getHits();
-	unsigned int lMinHit   = lFirstIndivFitness->getHits();
+	double       lSumNrm = (double)lFirstIndivFitness->getNormalizedFitness();
+	double       lPow2SumNrm = pow2Of<double>(lSumNrm);
+	float        lMaxNrm = lFirstIndivFitness->getNormalizedFitness();
+	float        lMinNrm = lFirstIndivFitness->getNormalizedFitness();
+	double       lSumAdj = (double)lFirstIndivFitness->getAdjustedFitness();
+	double       lPow2SumAdj = pow2Of<double>(lSumAdj);
+	float        lMaxAdj = lFirstIndivFitness->getAdjustedFitness();
+	float        lMinAdj = lFirstIndivFitness->getAdjustedFitness();
+	double       lSumStd = (double)lFirstIndivFitness->getStandardizedFitness();
+	double       lPow2SumStd = pow2Of<double>(lSumStd);
+	float        lMaxStd = (double)lFirstIndivFitness->getStandardizedFitness();
+	float        lMinStd = lFirstIndivFitness->getStandardizedFitness();
+	double       lSumRaw = lFirstIndivFitness->getRawFitness();
+	double       lPow2SumRaw = pow2Of<double>(lSumRaw);
+	float        lMaxRaw = (double)lFirstIndivFitness->getRawFitness();
+	float        lMinRaw = lFirstIndivFitness->getRawFitness();
+	double       lSumHit = lFirstIndivFitness->getHits();
+	double       lPow2SumHit = pow2Of<double>(lSumHit);
+	unsigned int lMaxHit = lFirstIndivFitness->getHits();
+	unsigned int lMinHit = lFirstIndivFitness->getHits();
 
 	unsigned int lMaxDepth = lFirstIndiv->getMaxTreeDepth();
 	unsigned int lMinDepth = lMaxDepth;
-	double lSumDepth       = (double)lMaxDepth;
-	double lPow2SumDepth   = pow2Of<double>(lSumDepth);
-	unsigned int lMaxSize  = lFirstIndiv->getTotalNodes();
-	unsigned int lMinSize  = lMaxSize;
-	double lSumSize        = (double)lMaxSize;
-	double lPow2SumSize    = pow2Of<double>(lSumSize);
+	double       lSumDepth = (double)lMaxDepth;
+	double       lPow2SumDepth = pow2Of<double>(lSumDepth);
+	unsigned int lMaxSize = lFirstIndiv->getTotalNodes();
+	unsigned int lMinSize = lMaxSize;
+	double       lSumSize = (double)lMaxSize;
+	double       lPow2SumSize = pow2Of<double>(lSumSize);
 
-	for(unsigned int i=1; i<ioDeme.size(); i++) {
+	for(unsigned int i = 1; i < ioDeme.size(); i++) {
 		const GP::Individual::Handle lIndiv =
-		    castHandleT<GP::Individual>(ioDeme[i]);
+			castHandleT<GP::Individual>(ioDeme[i]);
 		const GP::FitnessKoza::Handle lIndivFitness =
-		    castHandleT<GP::FitnessKoza>(lFirstIndiv->getFitness());
-		lSumNrm     += (double)lIndivFitness->getNormalizedFitness();
+			castHandleT<GP::FitnessKoza>(lFirstIndiv->getFitness());
+		lSumNrm += (double)lIndivFitness->getNormalizedFitness();
 		lPow2SumNrm += pow2Of<double>((double)lIndivFitness->getNormalizedFitness());
-		lSumAdj     += (double)lIndivFitness->getAdjustedFitness();
+		lSumAdj += (double)lIndivFitness->getAdjustedFitness();
 		lPow2SumAdj += pow2Of<double>((double)lIndivFitness->getAdjustedFitness());
-		lSumStd     += (double)lIndivFitness->getStandardizedFitness();
+		lSumStd += (double)lIndivFitness->getStandardizedFitness();
 		lPow2SumStd += pow2Of<double>(lIndivFitness->getStandardizedFitness());
-		lSumRaw     += (double)lIndivFitness->getRawFitness();
+		lSumRaw += (double)lIndivFitness->getRawFitness();
 		lPow2SumRaw += pow2Of<double>((double)lIndivFitness->getRawFitness());
-		lSumHit     += (double)lIndivFitness->getHits();
+		lSumHit += (double)lIndivFitness->getHits();
 		lPow2SumHit += pow2Of<double>((double)lIndivFitness->getHits());
 		if(lIndivFitness->getNormalizedFitness() > lMaxNrm) {
 			lMaxNrm = lIndivFitness->getNormalizedFitness();
@@ -231,54 +229,54 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
 		}
 
 		unsigned int lTmpDepth = lIndiv->getMaxTreeDepth();
-		lSumDepth     += (double)lTmpDepth;
+		lSumDepth += (double)lTmpDepth;
 		lPow2SumDepth += pow2Of<double>((double)lTmpDepth);
-		lMaxDepth     =  maxOf(lMaxDepth, lTmpDepth);
-		lMinDepth     =  minOf(lMinDepth, lTmpDepth);
+		lMaxDepth = maxOf(lMaxDepth, lTmpDepth);
+		lMinDepth = minOf(lMinDepth, lTmpDepth);
 
 		unsigned int lTmpSize = lIndiv->getTotalNodes();
-		lSumSize     += (double)lTmpSize;
+		lSumSize += (double)lTmpSize;
 		lPow2SumSize += pow2Of<double>((double)lTmpSize);
-		lMaxSize     =  maxOf(lMaxSize, lTmpSize);
-		lMinSize     =  minOf(lMinSize, lTmpSize);
+		lMaxSize = maxOf(lMaxSize, lTmpSize);
+		lMinSize = minOf(lMinSize, lTmpSize);
 	}
 
-	float lNrmAverage  = (float)(lSumNrm / ioDeme.size());
+	float lNrmAverage = (float)(lSumNrm / ioDeme.size());
 	float lNrmStdError =
-	    (float)(lPow2SumNrm - (pow2Of<double>(lSumNrm) / ioDeme.size())) / (ioDeme.size() - 1);
-	lNrmStdError       = sqrt(lNrmStdError);
+		(float)(lPow2SumNrm - (pow2Of<double>(lSumNrm) / ioDeme.size())) / (ioDeme.size() - 1);
+	lNrmStdError = sqrt(lNrmStdError);
 
-	float lAdjAverage  = (float)(lSumAdj / ioDeme.size());
+	float lAdjAverage = (float)(lSumAdj / ioDeme.size());
 	float lAdjStdError =
-	    (float)(lPow2SumAdj - (pow2Of<double>(lSumAdj) / ioDeme.size())) / (ioDeme.size() - 1);
-	lAdjStdError       = sqrt(lAdjStdError);
+		(float)(lPow2SumAdj - (pow2Of<double>(lSumAdj) / ioDeme.size())) / (ioDeme.size() - 1);
+	lAdjStdError = sqrt(lAdjStdError);
 
-	float lStdAverage  = (float)(lSumStd / ioDeme.size());
+	float lStdAverage = (float)(lSumStd / ioDeme.size());
 	float lStdStdError =
-	    (float)(lPow2SumStd - (pow2Of<double>(lSumStd) / ioDeme.size())) / (ioDeme.size() - 1);
-	lStdStdError       = sqrt(lStdStdError);
+		(float)(lPow2SumStd - (pow2Of<double>(lSumStd) / ioDeme.size())) / (ioDeme.size() - 1);
+	lStdStdError = sqrt(lStdStdError);
 
-	float lRawAverage  = (float)(lSumRaw / ioDeme.size());
+	float lRawAverage = (float)(lSumRaw / ioDeme.size());
 	float lRawStdError =
-	    (float)(lPow2SumRaw - (pow2Of<double>(lSumRaw) / ioDeme.size())) / (ioDeme.size() - 1);
-	lRawStdError       = sqrt(lRawStdError);
+		(float)(lPow2SumRaw - (pow2Of<double>(lSumRaw) / ioDeme.size())) / (ioDeme.size() - 1);
+	lRawStdError = sqrt(lRawStdError);
 
-	float lHitAverage  = (float)(lSumHit / ioDeme.size());
+	float lHitAverage = (float)(lSumHit / ioDeme.size());
 	float lHitStdError =
-	    (float)(lPow2SumHit - (pow2Of<double>(lSumHit) / ioDeme.size())) / (ioDeme.size() - 1);
-	lHitStdError       = sqrt(lHitStdError);
+		(float)(lPow2SumHit - (pow2Of<double>(lSumHit) / ioDeme.size())) / (ioDeme.size() - 1);
+	lHitStdError = sqrt(lHitStdError);
 
-	float lDepthAverage  = (float)(lSumDepth / ioDeme.size());
+	float lDepthAverage = (float)(lSumDepth / ioDeme.size());
 	float lDepthStdError =
-	    (float)(lPow2SumDepth - (pow2Of<double>(lSumDepth) / ioDeme.size())) / (ioDeme.size() - 1);
-	lDepthStdError       = sqrt(lDepthStdError);
+		(float)(lPow2SumDepth - (pow2Of<double>(lSumDepth) / ioDeme.size())) / (ioDeme.size() - 1);
+	lDepthStdError = sqrt(lDepthStdError);
 
-	float lSizeAverage  = (float)(lSumSize / ioDeme.size());
+	float lSizeAverage = (float)(lSumSize / ioDeme.size());
 	float lSizeStdError =
-	    (float)(lPow2SumSize - (pow2Of<double>(lSumSize) / ioDeme.size())) / (ioDeme.size() - 1);
-	lSizeStdError       = sqrt(lSizeStdError);
+		(float)(lPow2SumSize - (pow2Of<double>(lSumSize) / ioDeme.size())) / (ioDeme.size() - 1);
+	lSizeStdError = sqrt(lSizeStdError);
 
-	outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+	outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 	                             ioContext.getGeneration(), ioDeme.size(), true);
 
 	outStats.resize(7);
@@ -323,8 +321,6 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats& outStats,
 	outStats[6].mStd = lSizeStdError;
 	outStats[6].mMax = (float)lMaxSize;
 	outStats[6].mMin = (float)lMinSize;
-	
+
 	Beagle_StackTraceEndM();
 }
-
-

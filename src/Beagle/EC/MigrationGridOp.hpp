@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Beagle::EC::MigrationGridOp.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_MigrationGridOp_hpp
@@ -62,19 +60,19 @@ class MigrationGridOp : public Beagle::EC::MigrationMapOp
 public:
 
 	//! MigrationGridOp allocator type
-	typedef Beagle::AllocatorT<MigrationGridOp,Beagle::EC::MigrationMapOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MigrationGridOp, Beagle::EC::MigrationMapOp::Alloc>
+		Alloc;
 	//! MigrationGridOp handle type.
-	typedef Beagle::PointerT<MigrationGridOp,Beagle::EC::MigrationMapOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MigrationGridOp, Beagle::EC::MigrationMapOp::Handle>
+		Handle;
 	//! MigrationGridOp bag type.
-	typedef Beagle::ContainerT<MigrationGridOp,Beagle::EC::MigrationMapOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MigrationGridOp, Beagle::EC::MigrationMapOp::Bag>
+		Bag;
 
-	explicit MigrationGridOp(std::string inName="MigrationGridOp");
+	explicit MigrationGridOp(std::string inName = "MigrationGridOp");
 	explicit MigrationGridOp(SelectionOp::Handle inSelectionOp,
 	                         SelectionOp::Handle inReplacementOp,
-	                         std::string inName="MigrationGridOp");
+	                         std::string         inName = "MigrationGridOp");
 	virtual ~MigrationGridOp()
 	{ }
 
@@ -86,7 +84,6 @@ protected:
 	Beagle::UInt::Handle mNumberMigrants; //!< Number of migrants.
 	Beagle::UInt::Handle mGridWidth;      //!< Width of the grid (height is determined automatically).
 	Beagle::Bool::Handle mToroidal;       //!< If grid will be toroidal (wraps left-right, top-bottom).
-
 };
 
 }

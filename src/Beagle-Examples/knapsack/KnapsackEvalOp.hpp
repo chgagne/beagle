@@ -31,8 +31,6 @@
  *  \brief  Definition of the type KnapsackEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/13 13:21:04 $
  */
 
 /*!
@@ -72,28 +70,27 @@ class KnapsackEvalOp : public Beagle::EvaluationOp
 public:
 
 	//! KnapsackEvalOp allocator type.
-	typedef Beagle::AllocatorT<KnapsackEvalOp,Beagle::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<KnapsackEvalOp, Beagle::EvaluationOp::Alloc>
+		Alloc;
 	//!< KnapsackEvalOp handle type.
-	typedef Beagle::PointerT<KnapsackEvalOp,Beagle::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<KnapsackEvalOp, Beagle::EvaluationOp::Handle>
+		Handle;
 	//!< KnapsackEvalOp bag type.
-	typedef Beagle::ContainerT<KnapsackEvalOp,Beagle::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<KnapsackEvalOp, Beagle::EvaluationOp::Bag>
+		Bag;
 
 	explicit KnapsackEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
-	        Beagle::Context& ioContext);
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual void init(Beagle::System& ioSystem);
+	                                         Beagle::Context&    ioContext);
+	virtual void                    registerParams(Beagle::System& ioSystem);
+	virtual void                    init(Beagle::System& ioSystem);
 
 protected:
 	Beagle::Vector::Handle mObjectValues;    //!< Knapsack objects value.
 	Beagle::Vector::Handle mObjectWeights;   //!< Knapsack objects weight.
 	Beagle::UInt::Handle   mIntVectorSize;   //!< Individual integer vectors size.
 	float                  mSumWeight;       //!< Sum of objects weight that can be in knapsack.
-
 };
 
 #endif // KnapsackEvalOp_hpp

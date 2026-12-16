@@ -29,8 +29,6 @@
  *  \brief  Source code of class FltVec::FloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \param inModel Default values of the floats.
  */
 FltVec::FloatVector::FloatVector(unsigned int inSize, float inModel) :
-		std::vector<double>(inSize, inModel)
+	std::vector<double>(inSize, inModel)
 { }
 
 
@@ -99,8 +97,8 @@ const std::string& FltVec::FloatVector::getType() const
 void FltVec::FloatVector::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() -1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() -1);
+	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
+	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM()
 }
@@ -161,20 +159,20 @@ void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Con
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=Beagle::XML::eString))
+	if((!lChild) || (lChild->getType() != Beagle::XML::eString))
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the float vector!");
 
 	clear();
 	std::istringstream lISS(lChild->getValue());
 	while(lISS.good()) {
-		double lValue=DBL_MAX;
+		double lValue = DBL_MAX;
 		lISS >> lValue;
 		push_back(lValue);
-		if(lISS.good()==false) break;
-		int lDelim=lISS.get();
-		if((lISS.good()==false) || (lDelim==-1)) break;
+		if(lISS.good() == false) break;
+		int lDelim = lISS.get();
+		if((lISS.good() == false) || (lDelim == -1)) break;
 	}
-	
+
 	Beagle_StackTraceEndM();
 }
 
@@ -189,9 +187,9 @@ void FltVec::FloatVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		lOSS << (*this)[i];
-		if(i!=(size()-1)) lOSS << ';';
+		if(i != (size() - 1)) lOSS << ';';
 	}
 	ioStreamer.insertStringContent(lOSS.str());
 	Beagle_StackTraceEndM();

@@ -31,8 +31,6 @@
  *  \brief  Source code of class Matrix.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/Core.hpp"
@@ -54,7 +52,7 @@ using namespace Beagle;
  */
 Matrix::Matrix(unsigned int inRows,
                unsigned int inCols,
-               double inValue) :
+               double       inValue) :
 	Object(),
 	mMatrix(Eigen::MatrixXd::Constant(inRows, inCols, inValue))
 { }
@@ -114,13 +112,13 @@ bool Matrix::isEqual(const Object& inRightObj) const
 void Matrix::parse(const std::string& inString)
 {
 	Beagle_StackTraceBeginM();
-	std::vector<double> lValues;
-	unsigned int lRows = 0;
-	unsigned int lCols = 0;
-	unsigned int lColumn = 0;
+	std::vector<double>    lValues;
+	unsigned int           lRows = 0;
+	unsigned int           lCols = 0;
+	unsigned int           lColumn = 0;
 	std::string::size_type lPos = 0;
-	const std::string lWhiteSpace(" \n\r\t,");
-	bool lFinished = false;
+	const std::string      lWhiteSpace(" \n\r\t,");
+	bool                   lFinished = false;
 	while(!lFinished) {
 		// Next token: skip white space, then ';' alone or a run of other characters.
 		std::string lToken;
@@ -134,8 +132,8 @@ void Matrix::parse(const std::string& inString)
 		} else {
 			const std::string::size_type lBegin = lPos;
 			while((lPos < inString.size()) && (inString[lPos] != ';') &&
-			        (lWhiteSpace.find(inString[lPos]) == std::string::npos)) ++lPos;
-			lToken = inString.substr(lBegin, lPos-lBegin);
+			      (lWhiteSpace.find(inString[lPos]) == std::string::npos)) ++lPos;
+			lToken = inString.substr(lBegin, lPos - lBegin);
 		}
 		if(lToken == ";") {
 			// either end of string or end of row
@@ -157,8 +155,8 @@ void Matrix::parse(const std::string& inString)
 		}
 	}
 	mMatrix.resize(lRows, lCols);
-	for(unsigned int i=0; i<lRows; ++i) {
-		for(unsigned int j=0; j<lCols; ++j) mMatrix(i,j) = lValues[(i*lCols)+j];
+	for(unsigned int i = 0; i < lRows; ++i) {
+		for(unsigned int j = 0; j < lCols; ++j) mMatrix(i, j) = lValues[(i * lCols) + j];
 	}
 	Beagle_StackTraceEndM();
 }
@@ -186,17 +184,17 @@ void Matrix::read(Beagle::XML::ConstIterator inIter)
 			}
 		}
 		const char* lDims[2] = {"rows", "cols"};
-		for(unsigned int k=0; k<2; ++k) {
+		for(unsigned int k = 0; k < 2; ++k) {
 			if(!inIter->isDefined(lDims[k])) continue;
 			int lValue = 0;
 			try {
 				lValue = std::stoi(inIter->getAttribute(lDims[k]));
 			} catch(std::exception&) {
-				throw Beagle_IOExceptionNodeM(*inIter, std::string("Matrix::read() invalid '")+lDims[k]+"' attribute!");
+				throw Beagle_IOExceptionNodeM(*inIter, std::string("Matrix::read() invalid '") + lDims[k] + "' attribute!");
 			}
-			const Eigen::Index lActual = (k==0) ? mMatrix.rows() : mMatrix.cols();
+			const Eigen::Index lActual = (k == 0) ? mMatrix.rows() : mMatrix.cols();
 			if(lActual != lValue)
-				throw Beagle_IOExceptionNodeM(*inIter, std::string("Matrix::read() invalid '")+lDims[k]+"' attribute!");
+				throw Beagle_IOExceptionNodeM(*inIter, std::string("Matrix::read() invalid '") + lDims[k] + "' attribute!");
 		}
 	} else if(inIter->getType() == Beagle::XML::eString) {
 		parse(inIter->getValue());
@@ -235,11 +233,13 @@ std::string Matrix::writeValues() const
 	Beagle_StackTraceBeginM();
 	std::ostringstream lContent;
 	lContent.precision(15);
-	for(Eigen::Index i=0; i<mMatrix.rows(); ++i) {
-		for(Eigen::Index j=0; j<mMatrix.cols(); ++j) {
-			if(j != 0) lContent << ",";
-			else if(i != 0) lContent << ";";
-			lContent << mMatrix(i,j);
+	for(Eigen::Index i = 0; i < mMatrix.rows(); ++i) {
+		for(Eigen::Index j = 0; j < mMatrix.cols(); ++j) {
+			if(j != 0)
+				lContent << ",";
+			else if(i != 0)
+				lContent << ";";
+			lContent << mMatrix(i, j);
 		}
 	}
 	return lContent.str();

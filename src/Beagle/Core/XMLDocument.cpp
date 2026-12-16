@@ -46,7 +46,8 @@
 using namespace Beagle::XML;
 
 
-namespace {
+namespace
+{
 
 // pugixml options: every node type, entity decoding, end-of-line normalization;
 // attribute white space is kept as written (PACC did not normalize it). Parsed as a
@@ -61,7 +62,7 @@ bool isWideEncoding(const std::string& inText)
 	if(inText.size() < 2) return false;
 	const unsigned char lC0 = inText[0], lC1 = inText[1];
 	return ((lC0 == 0xFE) && (lC1 == 0xFF)) || ((lC0 == 0xFF) && (lC1 == 0xFE)) ||
-	       (lC0 == 0) || (lC1 == 0);
+		(lC0 == 0) || (lC1 == 0);
 }
 
 // True if the XML declaration at the start of the text names ISO-8859-1 (latin1),
@@ -85,7 +86,7 @@ bool isDeclaredLatin1(const std::string& inText)
 	if(lClose == std::string::npos) return false;
 	const std::string lEncoding = lDecl.substr(lPos + 1, lClose - lPos - 1);
 	return (lEncoding == "iso-8859-1") || (lEncoding == "iso_8859-1") || (lEncoding == "iso8859-1") ||
-	       (lEncoding == "latin1") || (lEncoding == "latin-1") || (lEncoding == "l1");
+		(lEncoding == "latin1") || (lEncoding == "latin-1") || (lEncoding == "l1");
 }
 
 std::string latin1ToUTF8(const std::string& inText)
@@ -94,7 +95,8 @@ std::string latin1ToUTF8(const std::string& inText)
 	lResult.reserve(inText.size() + inText.size() / 8);
 	for(std::string::size_type i = 0; i < inText.size(); ++i) {
 		const unsigned char lChar = inText[i];
-		if(lChar < 0x80) lResult += char(lChar);
+		if(lChar < 0x80)
+			lResult += char(lChar);
 		else {
 			lResult += char(0xC0 | (lChar >> 6));
 			lResult += char(0x80 | (lChar & 0x3F));
@@ -105,7 +107,7 @@ std::string latin1ToUTF8(const std::string& inText)
 
 std::string trim(const char* inText)
 {
-	const std::string lText(inText);
+	const std::string            lText(inText);
 	const std::string::size_type lBegin = lText.find_first_not_of(" \t\r\n");
 	if(lBegin == std::string::npos) return std::string();
 	const std::string::size_type lEnd = lText.find_last_not_of(" \t\r\n");
@@ -204,7 +206,7 @@ ConstIterator Document::getFirstRoot() const
 void Document::parse(const std::string& inFileName)
 {
 	std::ifstream lStream(inFileName.c_str(), std::ios::binary);
-	if(!lStream.good()) throw std::runtime_error(std::string("Document::parse() unable to open file ")+inFileName);
+	if(!lStream.good()) throw std::runtime_error(std::string("Document::parse() unable to open file ") + inFileName);
 	parse(lStream, inFileName);
 }
 
@@ -230,13 +232,13 @@ void Document::parse(std::istream& inStream, const std::string& inName)
 		lEncoding = pugi::encoding_utf8;
 	}
 
-	pugi::xml_document lDocument;
+	pugi::xml_document           lDocument;
 	const pugi::xml_parse_result lResult =
-	    lDocument.load_buffer(lText.data(), lText.size(), kParseOptions, lEncoding);
+		lDocument.load_buffer(lText.data(), lText.size(), kParseOptions, lEncoding);
 	if(!lResult && (lResult.status != pugi::status_no_document_element)) {
 		std::string::size_type lOffset = std::string::size_type(lResult.offset);
 		if(lOffset > lText.size()) lOffset = lText.size();
-		const long lLine = 1 + std::count(lText.begin(), lText.begin() + lOffset, '\n');
+		const long         lLine = 1 + std::count(lText.begin(), lText.begin() + lOffset, '\n');
 		std::ostringstream lOSS;
 		lOSS << "XML parse error";
 		if(!inName.empty()) lOSS << " in file \"" << inName << "\",";

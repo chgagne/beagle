@@ -28,8 +28,6 @@
  *  \file   beagle/GP/src/PackageBase.cpp
  *  \brief  Source code of class GP::PackageBase.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/GP.hpp"
@@ -41,8 +39,8 @@ using namespace Beagle;
  *  \brief Construct package with basic GP objects.
  */
 GP::PackageBase::PackageBase() :
-		Beagle::PackageAbstract("GP-PackageBase"),
-		mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
+	Beagle::PackageAbstract("GP-PackageBase"),
+	mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
 { }
 
 
@@ -51,8 +49,8 @@ GP::PackageBase::PackageBase() :
  *  \param inPrimitiveSuperSet Super set of primitives to use.
  */
 GP::PackageBase::PackageBase(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet) :
-		Beagle::PackageAbstract("GP-PackageBase"),
-		mPrimitiveSuperSet(inPrimitiveSuperSet)
+	Beagle::PackageAbstract("GP-PackageBase"),
+	mPrimitiveSuperSet(inPrimitiveSuperSet)
 { }
 
 
@@ -61,8 +59,8 @@ GP::PackageBase::PackageBase(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet) 
  *  \param inPrimitiveSet Set of primitives to use.
  */
 GP::PackageBase::PackageBase(GP::PrimitiveSet::Handle inPrimitiveSet) :
-		Beagle::PackageAbstract("GP-PackageBase"),
-		mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
+	Beagle::PackageAbstract("GP-PackageBase"),
+	mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
 {
 	Beagle_StackTraceBeginM();
 	mPrimitiveSuperSet->insert(inPrimitiveSet);
@@ -186,11 +184,11 @@ void GP::PackageBase::configure(Beagle::System& ioSystem)
 
 	// Set some default parameters
 	ioSystem.getRegister().setEntryDefaultValue("ec.pop.size",
-	        new UIntArray(1,500),
-	        "500");
+	                                            new UIntArray(1, 500),
+	                                            "500");
 	ioSystem.getRegister().setEntryDefaultValue("ec.sel.tournsize",
-	        new UInt(7),
-	        "7");
+	                                            new UInt(7),
+	                                            "7");
 
 	Beagle_StackTraceEndM();
 }

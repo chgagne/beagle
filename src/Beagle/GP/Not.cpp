@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Not.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #include "Beagle/GP.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \param inName Name of the addition primitive.
  */
 GP::Not::Not(std::string inName) :
-		Beagle::GP::Primitive(1, inName)
+	Beagle::GP::Primitive(1, inName)
 { }
 
 
@@ -63,7 +61,7 @@ GP::Not::Not(std::string inName) :
 const std::type_info* GP::Not::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(Bool);
 	Beagle_StackTraceEndM();
 }

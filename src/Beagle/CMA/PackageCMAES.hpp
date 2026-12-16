@@ -28,8 +28,6 @@
  *  \file   beagle/GA/PackageCMAES.hpp
  *  \brief  Definition of the class GA::PackageCMAES.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_CMA_PackageCMAES_hpp
@@ -63,24 +61,23 @@ class PackageCMAES : public PackageAbstract
 public:
 
 	//! GA::PackageCMAES allocator type.
-	typedef AllocatorT< PackageCMAES, Package::Alloc >
-	Alloc;
+	typedef AllocatorT<PackageCMAES, Package::Alloc>
+		Alloc;
 	//! GA::PackageCMAES handle type.
-	typedef PointerT< PackageCMAES, Package::Handle >
-	Handle;
+	typedef PointerT<PackageCMAES, Package::Handle>
+		Handle;
 	//! GA::PackageCMAES bag type.
-	typedef ContainerT< PackageCMAES, Package::Bag >
-	Bag;
+	typedef ContainerT<PackageCMAES, Package::Bag>
+		Bag;
 
-	explicit PackageCMAES(unsigned int inInitSize=0);
+	explicit PackageCMAES(unsigned int inInitSize = 0);
 
-	virtual void          configure(System& ioSystem);
-	virtual PackageAbstract::Bag  listDependencies(void);
+	virtual void                 configure(System& ioSystem);
+	virtual PackageAbstract::Bag listDependencies(void);
 
 protected:
 
 	unsigned int mInitSize;  //!< Size of vector to use at initialization.
-
 };
 
 }

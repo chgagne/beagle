@@ -31,8 +31,6 @@
  *  \brief  Definition of the template class CrossoverOnePointOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #ifndef Beagle_EC_CrossoverOnePointOpT_hpp
@@ -65,24 +63,23 @@ class CrossoverOnePointOpT : public Beagle::EC::CrossoverOp
 public:
 
 	//! CrossoverOnePointOpT allocator type.
-	typedef Beagle::AllocatorT<CrossoverOnePointOpT<T>,Beagle::EC::CrossoverOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<CrossoverOnePointOpT<T>, Beagle::EC::CrossoverOp::Alloc>
+		Alloc;
 	//! CrossoverOnePointOpT handle type.
-	typedef Beagle::PointerT<CrossoverOnePointOpT<T>,Beagle::EC::CrossoverOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<CrossoverOnePointOpT<T>, Beagle::EC::CrossoverOp::Handle>
+		Handle;
 	//! CrossoverOnePointOpT bag type.
-	typedef Beagle::ContainerT<CrossoverOnePointOpT<T>,Beagle::EC::CrossoverOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<CrossoverOnePointOpT<T>, Beagle::EC::CrossoverOp::Bag>
+		Bag;
 
-	explicit CrossoverOnePointOpT(std::string inMatingPbName="ec.cx1p.prob",
-	                              std::string inName="CrossoverOnePointOpT");
+	explicit CrossoverOnePointOpT(std::string inMatingPbName = "ec.cx1p.prob",
+	                              std::string inName = "CrossoverOnePointOpT");
 	virtual ~CrossoverOnePointOpT()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
-
 };
 
 }
@@ -97,7 +94,7 @@ public:
  */
 template <class T>
 Beagle::EC::CrossoverOnePointOpT<T>::CrossoverOnePointOpT(std::string inMatingPbName,
-        std::string inName) :
+                                                          std::string inName) :
 	Beagle::EC::CrossoverOp(inMatingPbName, inName)
 { }
 
@@ -112,13 +109,12 @@ void Beagle::EC::CrossoverOnePointOpT<T>::registerParams(Beagle::System& ioSyste
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lProbaDescription(
-		    "Individual 1-point crossover pb.",
-		    "Double",
-		    "0.3",
-		    "GA one-point crossover probability of a single individual."
-		);
+			"Individual 1-point crossover pb.",
+			"Double",
+			"0.3",
+			"GA one-point crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(
-		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lProbaDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lProbaDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM();
@@ -135,9 +131,9 @@ void Beagle::EC::CrossoverOnePointOpT<T>::registerParams(Beagle::System& ioSyste
  */
 template <class T>
 bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
-        Beagle::Context&    ioContext1,
-        Beagle::Individual& ioIndiv2,
-        Beagle::Context&    /*ioContext2*/)
+                                               Beagle::Context&    ioContext1,
+                                               Beagle::Individual& ioIndiv2,
+                                               Beagle::Context& /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
@@ -145,18 +141,17 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 	if(lNbGenotypes == 1) {
 		typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[0]);
 		typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[0]);
-		unsigned int lSize = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
+		unsigned int       lSize = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
 		if(lSize < 2) return false;
-		unsigned int lMatingPoint = ioContext1.getSystem().getRandomizer().rollInteger(1, (lSize-1));
+		unsigned int lMatingPoint = ioContext1.getSystem().getRandomizer().rollInteger(1, (lSize - 1));
 
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 		Beagle_LogVerboseM(
-		    ioContext1.getSystem().getLogger(),
-		    "Mating individuals before the " << uint2ordinal(lMatingPoint+1) << " element"
-		);
+			ioContext1.getSystem().getLogger(),
+			"Mating individuals before the " << uint2ordinal(lMatingPoint + 1) << " element");
 
-		for(unsigned int i=0; i<lMatingPoint; ++i) {
+		for(unsigned int i = 0; i < lMatingPoint; ++i) {
 			typename T::value_type lTemp = (*lGenotype1)[i];
 			(*lGenotype1)[i] = (*lGenotype2)[i];
 			(*lGenotype2)[i] = lTemp;
@@ -165,29 +160,29 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 	} else {
-		unsigned int lTotalSize = 0;
+		unsigned int              lTotalSize = 0;
 		std::vector<unsigned int> lSizes;
-		for(unsigned int i=0; i<lNbGenotypes; i++) {
+		for(unsigned int i = 0; i < lNbGenotypes; i++) {
 			typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[i]);
 			typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[i]);
-			unsigned int lSizeI = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
+			unsigned int       lSizeI = minOf<unsigned int>(lGenotype1->size(), lGenotype2->size());
 			lSizes.push_back(lSizeI);
 			lTotalSize += lSizeI;
 		}
 		if(lTotalSize < 2) return false;
 		unsigned int lMatingPoint =
-		    ioContext1.getSystem().getRandomizer().rollInteger(1, (lTotalSize-1));
+			ioContext1.getSystem().getRandomizer().rollInteger(1, (lTotalSize - 1));
 		unsigned int lMatingGenotype = 0;
-		for(; (lMatingGenotype+1)<lNbGenotypes; lMatingGenotype++) {
-			if(lMatingPoint < lSizes[lMatingGenotype]) break;
-			else lMatingPoint -= lSizes[lMatingGenotype];
+		for(; (lMatingGenotype + 1) < lNbGenotypes; lMatingGenotype++) {
+			if(lMatingPoint < lSizes[lMatingGenotype])
+				break;
+			else
+				lMatingPoint -= lSizes[lMatingGenotype];
 		}
 
 		Beagle_LogVerboseM(
-		    ioContext1.getSystem().getLogger(),
-		    "Mating the " << uint2ordinal(lMatingGenotype+1) <<
-		    " genotypes before the " << uint2ordinal(lMatingPoint+1) << " element"
-		);
+			ioContext1.getSystem().getLogger(),
+			"Mating the " << uint2ordinal(lMatingGenotype + 1) << " genotypes before the " << uint2ordinal(lMatingPoint + 1) << " element");
 
 		typename T::Handle lGenotype1 = castHandleT<T>(ioIndiv1[lMatingGenotype]);
 		typename T::Handle lGenotype2 = castHandleT<T>(ioIndiv2[lMatingGenotype]);
@@ -195,7 +190,7 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype1);
 		Beagle_LogDebugM(ioContext1.getSystem().getLogger(), *lGenotype2);
 
-		for(unsigned int i=0; i<lMatingPoint; ++i) {
+		for(unsigned int i = 0; i < lMatingPoint; ++i) {
 			typename T::value_type lTemp = (*lGenotype1)[i];
 			(*lGenotype1)[i] = (*lGenotype2)[i];
 			(*lGenotype2)[i] = lTemp;
@@ -207,7 +202,6 @@ bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,
 
 	return true;
 	Beagle_StackTraceEndM();
-
 }
 
 #endif // Beagle_EC_CrossoverOnePointOpT_hpp

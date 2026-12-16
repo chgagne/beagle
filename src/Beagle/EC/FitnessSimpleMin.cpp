@@ -31,8 +31,6 @@
  *  \brief  Source code of class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/EC.hpp"
@@ -94,7 +92,7 @@ bool FitnessSimpleMin::isDominated(const Fitness& inRightFitness) const
 	Beagle_StackTraceBeginM();
 	const FitnessSimpleMin& lRightFitness = castObjectT<const FitnessSimpleMin&>(inRightFitness);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	return mValue > lRightFitness.mValue;
 	Beagle_StackTraceEndM();
 }
@@ -114,7 +112,7 @@ bool FitnessSimpleMin::isLess(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const FitnessSimpleMin& lRightFitness = castObjectT<const FitnessSimpleMin&>(inRightObj);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	return mValue > lRightFitness.mValue;
 	Beagle_StackTraceEndM();
 }
@@ -127,8 +125,10 @@ bool FitnessSimpleMin::isLess(const Object& inRightObj) const
 void FitnessSimpleMin::setValue(double inValue)
 {
 	Beagle_StackTraceBeginM();
-	if(isFinite(inValue)) mValue = inValue;
-	else mValue = DBL_MAX;
+	if(isFinite(inValue))
+		mValue = inValue;
+	else
+		mValue = DBL_MAX;
 	setValid();
 	Beagle_StackTraceEndM();
 }

@@ -29,8 +29,6 @@
  *  \brief  Source code of class FitnessMultiObjMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/EMO.hpp"
@@ -44,7 +42,7 @@ using namespace Beagle;
  *  \param inValue Default initial value of the multiobjective fitness measures.
  */
 EMO::FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, double inValue) :
-		FitnessMultiObj(inSize, inValue)
+	FitnessMultiObj(inSize, inValue)
 { }
 
 
@@ -53,7 +51,7 @@ EMO::FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, double inValue)
  *  \param inFitness Value of the fitness.
  */
 EMO::FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<double>& inFitness) :
-		FitnessMultiObj(inFitness)
+	FitnessMultiObj(inFitness)
 { }
 
 
@@ -94,12 +92,14 @@ bool EMO::FitnessMultiObjMin::isDominated(const Fitness& inRightFitness) const
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObjMin& lRightFitness = castObjectT<const FitnessMultiObjMin&>(inRightFitness);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	Beagle_AssertM(size() == lRightFitness.size());
 	bool lNotEqual = false;
-	for(unsigned int i=0; i<size(); ++i) {
-		if((*this)[i] < lRightFitness[i]) return false;
-		else if((*this)[i] > lRightFitness[i]) lNotEqual = true;
+	for(unsigned int i = 0; i < size(); ++i) {
+		if((*this)[i] < lRightFitness[i])
+			return false;
+		else if((*this)[i] > lRightFitness[i])
+			lNotEqual = true;
 	}
 	return lNotEqual;
 	Beagle_StackTraceEndM();
@@ -116,11 +116,13 @@ bool EMO::FitnessMultiObjMin::isLess(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObjMin& lRightFitness = castObjectT<const FitnessMultiObjMin&>(inRightObj);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	Beagle_AssertM(size() == lRightFitness.size());
-	for(unsigned int i=0; i<size(); ++i) {
-		if((*this)[i] > lRightFitness[i]) return true;
-		else if((*this)[i] < lRightFitness[i]) return false;
+	for(unsigned int i = 0; i < size(); ++i) {
+		if((*this)[i] > lRightFitness[i])
+			return true;
+		else if((*this)[i] < lRightFitness[i])
+			return false;
 	}
 	return false;
 	Beagle_StackTraceEndM();

@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::Exp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/GP.hpp"
@@ -49,7 +47,7 @@ using namespace Beagle;
  *  \param inName Name of the exponential primitive.
  */
 GP::Exp::Exp(std::string inName) :
-		Beagle::GP::Primitive(1, inName)
+	Beagle::GP::Primitive(1, inName)
 { }
 
 
@@ -64,7 +62,7 @@ GP::Exp::Exp(std::string inName) :
 const std::type_info* GP::Exp::getArgType([[maybe_unused]] unsigned int inN, GP::Context&) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<1);
+	Beagle_AssertM(inN < 1);
 	return &typeid(Double);
 	Beagle_StackTraceEndM();
 }
@@ -94,8 +92,9 @@ void GP::Exp::execute(GP::Datum& outResult, GP::Context& ioContext)
 	Beagle_StackTraceBeginM();
 	Double& lResult = castObjectT<Double&>(outResult);
 	get1stArgument(lResult, ioContext);
-	if(lResult < 80.) lResult = std::exp(lResult);
-	else lResult = 1.;
+	if(lResult < 80.)
+		lResult = std::exp(lResult);
+	else
+		lResult = 1.;
 	Beagle_StackTraceEndM();
 }
-

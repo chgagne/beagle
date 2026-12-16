@@ -31,8 +31,6 @@
  *  \brief  Definition of class OperatorMap.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_Core_OperatorMap_hpp
@@ -64,11 +62,11 @@ class OperatorMap : public Map
 public:
 
 	//! OperatorMap allocator type.
-	typedef AllocatorT<OperatorMap,Map::Alloc> Alloc;
+	typedef AllocatorT<OperatorMap, Map::Alloc> Alloc;
 	//! OperatorMap handle type.
-	typedef PointerT<OperatorMap,Map::Handle> Handle;
+	typedef PointerT<OperatorMap, Map::Handle> Handle;
 	//! OperatorMap bag type.
-	typedef ContainerT<OperatorMap,Map::Bag> Bag;
+	typedef ContainerT<OperatorMap, Map::Bag> Bag;
 
 	OperatorMap()
 	{ }
@@ -80,16 +78,14 @@ public:
 	 *  \param inKey Key associated to the operator.
 	 *  \return Smart pointer to the operator.
 	 */
-	inline Operator::Handle& operator[](std::string inKey) {
+	inline Operator::Handle& operator[](std::string inKey)
+	{
 		Beagle_StackTraceBeginM();
 		return castHandleT<Operator>(Map::operator[](inKey));
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }
 
 #endif // Beagle_Core_OperatorMap_hpp
-
-

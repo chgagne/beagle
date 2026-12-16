@@ -29,8 +29,6 @@
  *  \brief  Implementation of the class IPDEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14.2.1 $
- *  $Date: 2007/05/09 01:51:22 $
  */
 
 #include "Beagle/Coev.hpp"
@@ -49,26 +47,26 @@ using namespace Beagle;
  *    is always the set of the first population and ioSets[1] the one of the second.
  */
 IPDEvalOp::IPDEvalOp(unsigned int inSetID) :
-  Coev::EvaluationOp("IPDEvalOp"),
-  mSetID(inSetID)
+	Coev::EvaluationOp("IPDEvalOp"),
+	mSetID(inSetID)
 { }
 
 
 Object* IPDEvalOp::Alloc::allocate() const
 {
-  return new IPDEvalOp(mSetID);
+	return new IPDEvalOp(mSetID);
 }
 
 
 Object* IPDEvalOp::Alloc::clone(const Object& inOriginal) const
 {
-  return new IPDEvalOp(castObjectT<const IPDEvalOp&>(inOriginal));
+	return new IPDEvalOp(castObjectT<const IPDEvalOp&>(inOriginal));
 }
 
 
 void IPDEvalOp::Alloc::copy(Object& outCopy, const Object& inOriginal) const
 {
-  castObjectT<IPDEvalOp&>(outCopy) = castObjectT<const IPDEvalOp&>(inOriginal);
+	castObjectT<IPDEvalOp&>(outCopy) = castObjectT<const IPDEvalOp&>(inOriginal);
 }
 
 
@@ -78,34 +76,34 @@ void IPDEvalOp::Alloc::copy(Object& outCopy, const Object& inOriginal) const
  */
 void IPDEvalOp::evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets)
 {
-  Beagle_AssertM(ioSets.size() == 2);
-  Beagle_AssertM(ioSets[0].mIndividuals.size() > 0);
-  Beagle_AssertM(ioSets[1].mIndividuals.size() > 0);
-  // Shuffle first population.
-  randomShuffle(ioSets[0].mIndividuals.begin(), ioSets[0].mIndividuals.end(),
-                ioSets[0].mContext->getSystem().getRandomizer());
-  // Shuffle second population if its size is > than first population.
-  if(ioSets[1].mIndividuals.size() > ioSets[0].mIndividuals.size()) {
-    randomShuffle(ioSets[1].mIndividuals.begin(), ioSets[1].mIndividuals.end(),
-                  ioSets[1].mContext->getSystem().getRandomizer());
-  }
-  // Mate individuals one by one, until all individuals are evaluated.
-  unsigned int lMaxSize = maxOf(ioSets[0].mIndividuals.size(), ioSets[1].mIndividuals.size());
-  for(unsigned int i=0; i<lMaxSize; ++i) {
-    unsigned int lIndex1 = i % ioSets[0].mIndividuals.size();
-    Individual& lIndividual1 = *ioSets[0].mIndividuals[lIndex1];
-    unsigned int lScore1 = 0;
-    unsigned int lIndex2 = i % ioSets[1].mIndividuals.size();
-    Individual& lIndividual2 = *ioSets[1].mIndividuals[lIndex2]; 
-    unsigned int lScore2 = 0;
-    playIPD(lIndividual1, lIndividual2, lScore1, lScore2);
-    if(i < ioSets[0].mIndividuals.size()) {
-      assignFitness(new EC::FitnessSimple(float(lScore1)), lIndividual1, *ioSets[0].mContext);
-    }
-    if(i < ioSets[1].mIndividuals.size()) {
-      assignFitness(new EC::FitnessSimple(float(lScore2)), lIndividual2, *ioSets[1].mContext);
-    }
-  }
+	Beagle_AssertM(ioSets.size() == 2);
+	Beagle_AssertM(ioSets[0].mIndividuals.size() > 0);
+	Beagle_AssertM(ioSets[1].mIndividuals.size() > 0);
+	// Shuffle first population.
+	randomShuffle(ioSets[0].mIndividuals.begin(), ioSets[0].mIndividuals.end(),
+	              ioSets[0].mContext->getSystem().getRandomizer());
+	// Shuffle second population if its size is > than first population.
+	if(ioSets[1].mIndividuals.size() > ioSets[0].mIndividuals.size()) {
+		randomShuffle(ioSets[1].mIndividuals.begin(), ioSets[1].mIndividuals.end(),
+		              ioSets[1].mContext->getSystem().getRandomizer());
+	}
+	// Mate individuals one by one, until all individuals are evaluated.
+	unsigned int lMaxSize = maxOf(ioSets[0].mIndividuals.size(), ioSets[1].mIndividuals.size());
+	for(unsigned int i = 0; i < lMaxSize; ++i) {
+		unsigned int lIndex1 = i % ioSets[0].mIndividuals.size();
+		Individual&  lIndividual1 = *ioSets[0].mIndividuals[lIndex1];
+		unsigned int lScore1 = 0;
+		unsigned int lIndex2 = i % ioSets[1].mIndividuals.size();
+		Individual&  lIndividual2 = *ioSets[1].mIndividuals[lIndex2];
+		unsigned int lScore2 = 0;
+		playIPD(lIndividual1, lIndividual2, lScore1, lScore2);
+		if(i < ioSets[0].mIndividuals.size()) {
+			assignFitness(new EC::FitnessSimple(float(lScore1)), lIndividual1, *ioSets[0].mContext);
+		}
+		if(i < ioSets[1].mIndividuals.size()) {
+			assignFitness(new EC::FitnessSimple(float(lScore2)), lIndividual2, *ioSets[1].mContext);
+		}
+	}
 }
 
 
@@ -116,8 +114,8 @@ void IPDEvalOp::evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets)
  */
 void IPDEvalOp::makeSets(Individual::Bag& ioIndivBag, Context::Handle ioContext)
 {
-  EvalSet lEvalSet(ioIndivBag, ioContext, mSetID);
-  addSet(lEvalSet);
+	EvalSet lEvalSet(ioIndivBag, ioContext, mSetID);
+	addSet(lEvalSet);
 }
 
 
@@ -131,57 +129,53 @@ void IPDEvalOp::makeSets(Individual::Bag& ioIndivBag, Context::Handle ioContext)
 void IPDEvalOp::playIPD(const Beagle::Individual& inInd1, const Beagle::Individual& inInd2,
                         unsigned int& outScoreInd1, unsigned int& outScoreInd2) const
 {
-  Beagle_AssertM(inInd1.size() == 1);
-  Beagle_AssertM(inInd2.size() == 1);
-  const BitStr::BitString& lBS1 = castObjectT<const BitStr::BitString&>(*inInd1[0]);
-  const BitStr::BitString& lBS2 = castObjectT<const BitStr::BitString&>(*inInd2[0]);
-  bool lMove1 = lBS1[0];
-  bool lMove2 = lBS2[0];
-  if(lMove1) {
-    if(lMove2) {        // All cooperate
-      outScoreInd1 = 5;
-      outScoreInd2 = 5;
-    }
-    else {              // 1: cooperate, 2: defect
-      outScoreInd1 = 0;
-      outScoreInd2 = 3;
-    }
-  }
-  else {
-    if(lMove2) {        // 1: defect, 2: cooperate
-      outScoreInd1 = 3;
-      outScoreInd2 = 0;
-    }
-    else {              // All defect
-      outScoreInd1 = 1;
-      outScoreInd2 = 1;
-    }
-  }
-  for(unsigned int i=0; i<7; ++i) {
-    bool lLastMove1 = lMove1;
-    if(lMove2) lMove1 = lBS1[1];
-    else lMove1 = lBS1[2];
-    if(lLastMove1) lMove2 = lBS2[1];
-    else lMove2 = lBS2[2];
-    if(lMove1) {
-      if(lMove2) {        // All cooperate
-        outScoreInd1 += 5;
-        outScoreInd2 += 5;
-      }
-      else {              // 1: cooperate, 2: defect
-        outScoreInd2 += 3;
-      }
-    }
-    else {
-      if(lMove2) {        // 1: defect, 2: cooperate
-        outScoreInd1 += 3;
-      }
-      else {              // All defect
-        outScoreInd1 += 1;
-        outScoreInd2 += 1;
-      }
-    }
-  }
+	Beagle_AssertM(inInd1.size() == 1);
+	Beagle_AssertM(inInd2.size() == 1);
+	const BitStr::BitString& lBS1 = castObjectT<const BitStr::BitString&>(*inInd1[0]);
+	const BitStr::BitString& lBS2 = castObjectT<const BitStr::BitString&>(*inInd2[0]);
+	bool                     lMove1 = lBS1[0];
+	bool                     lMove2 = lBS2[0];
+	if(lMove1) {
+		if(lMove2) {        // All cooperate
+			outScoreInd1 = 5;
+			outScoreInd2 = 5;
+		} else {              // 1: cooperate, 2: defect
+			outScoreInd1 = 0;
+			outScoreInd2 = 3;
+		}
+	} else {
+		if(lMove2) {        // 1: defect, 2: cooperate
+			outScoreInd1 = 3;
+			outScoreInd2 = 0;
+		} else {              // All defect
+			outScoreInd1 = 1;
+			outScoreInd2 = 1;
+		}
+	}
+	for(unsigned int i = 0; i < 7; ++i) {
+		bool lLastMove1 = lMove1;
+		if(lMove2)
+			lMove1 = lBS1[1];
+		else
+			lMove1 = lBS1[2];
+		if(lLastMove1)
+			lMove2 = lBS2[1];
+		else
+			lMove2 = lBS2[2];
+		if(lMove1) {
+			if(lMove2) {        // All cooperate
+				outScoreInd1 += 5;
+				outScoreInd2 += 5;
+			} else {              // 1: cooperate, 2: defect
+				outScoreInd2 += 3;
+			}
+		} else {
+			if(lMove2) {        // 1: defect, 2: cooperate
+				outScoreInd1 += 3;
+			} else {              // All defect
+				outScoreInd1 += 1;
+				outScoreInd2 += 1;
+			}
+		}
+	}
 }
-
-

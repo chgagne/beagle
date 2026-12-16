@@ -31,8 +31,6 @@
  *  \brief  Definition of the class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_Core_LoggerXML_hpp
@@ -59,39 +57,37 @@ class LoggerXML : public Logger
 public:
 
 	//! LoggerXML allocator type.
-	typedef AllocatorT<LoggerXML,Logger::Alloc> Alloc;
+	typedef AllocatorT<LoggerXML, Logger::Alloc> Alloc;
 	//! LoggerXML handle type.
-	typedef PointerT<LoggerXML,Logger::Handle> Handle;
+	typedef PointerT<LoggerXML, Logger::Handle> Handle;
 	//! LoggerXML bag type.
-	typedef ContainerT<LoggerXML,Logger::Bag> Bag;
+	typedef ContainerT<LoggerXML, Logger::Bag> Bag;
 
 	LoggerXML();
 	virtual ~LoggerXML();
 
 	virtual void init(System& ioSystem);
 	virtual void logMessage(const std::string& inMessage,
-	                        unsigned int inLevel,
+	                        unsigned int       inLevel,
 	                        const std::string& inFile,
 	                        const std::string& inFunction);
-	virtual void logObject(const Object& inObject,
-	                       unsigned int inLevel,
+	virtual void logObject(const Object&      inObject,
+	                       unsigned int       inLevel,
 	                       const std::string& inFile,
 	                       const std::string& inFunction);
 	virtual void terminate();
 
 protected:
 
-	std::ofstream       mStream;           //!< Output stream for file log.
+	std::ofstream         mStream;           //!< Output stream for file log.
 	Beagle::XML::Streamer mStreamerConsole;  //!< Streamer used to output messages at standard output.
 	Beagle::XML::Streamer mStreamerFile;     //!< Streamer used to output messages in file.
 
-	friend class AllocatorT<LoggerXML,Logger::Alloc>;  // Necessary to instanciate allocators
+	friend class AllocatorT<LoggerXML, Logger::Alloc>;  // Necessary to instanciate allocators
 	LoggerXML(const LoggerXML&);                       // Disable copy constructor
 	void operator=(const LoggerXML&);                  // Disable copy operator
-
 };
 
 }
 
 #endif // Beagle_Core_LoggerXML_hpp
-

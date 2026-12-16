@@ -31,8 +31,6 @@
  *  \brief  Definition of class template PointerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_PointerT_hpp
@@ -79,7 +77,7 @@ public:
 	 *  \brief Copy construct a smart pointer.
 	 *  \param inPointerT  Smart pointer to copy.
 	 */
-	inline PointerT(const PointerT<T,BaseType>& inPointerT) :
+	inline PointerT(const PointerT<T, BaseType>& inPointerT) :
 		BaseType(inPointerT)
 	{ }
 
@@ -94,7 +92,8 @@ public:
 	 *  \param inObjPtr Pointer to the object to refer.
 	 *  \return Actual smart pointer.
 	 */
-	inline PointerT<T,BaseType>& operator=(const T* inObjPtr) {
+	inline PointerT<T, BaseType>& operator=(const T* inObjPtr)
+	{
 		Beagle_StackTraceBeginM();
 		BaseType::operator=(inObjPtr);
 		return *this;
@@ -106,7 +105,8 @@ public:
 	 *  \param inPointerT Smart pointer to copy.
 	 *  \return Actual smart pointer.
 	 */
-	inline PointerT<T,BaseType>& operator=(const PointerT<T,BaseType>& inPointerT) {
+	inline PointerT<T, BaseType>& operator=(const PointerT<T, BaseType>& inPointerT)
+	{
 		Beagle_StackTraceBeginM();
 		BaseType::operator=(inPointerT);
 		return *this;
@@ -118,7 +118,8 @@ public:
 	 *  \return Reference to the T-type object pointed.
 	 *  \throw Beagle::AssertException If the pointer to the T-type object is NULL.
 	 */
-	inline T& operator*() {
+	inline T& operator*()
+	{
 		Beagle_StackTraceBeginM();
 		return static_cast<T&>(Beagle::Pointer::operator*());
 		Beagle_StackTraceEndM();
@@ -129,7 +130,8 @@ public:
 	 *  \return Constant reference to the T-type object pointed.
 	 *  \throw Beagle::AssertException If the pointer to the T-type object is NULL.
 	 */
-	inline const T& operator*() const {
+	inline const T& operator*() const
+	{
 		Beagle_StackTraceBeginM();
 		return static_cast<const T&>(Beagle::Pointer::operator*());
 		Beagle_StackTraceEndM();
@@ -140,7 +142,8 @@ public:
 	 *  \return Pointer to the T-type object pointed.
 	 *  \throw Beagle::AssertException If the pointer to the T-type object is NULL.
 	 */
-	inline T* operator->() {
+	inline T* operator->()
+	{
 		Beagle_StackTraceBeginM();
 		return static_cast<T*>(Beagle::Pointer::operator->());
 		Beagle_StackTraceEndM();
@@ -151,7 +154,8 @@ public:
 	 *  \return Constant pointer to the T-type object pointed.
 	 *  \throw Beagle::AssertException If the pointer to the T-type object is NULL.
 	 */
-	inline const T* operator->() const {
+	inline const T* operator->() const
+	{
 		Beagle_StackTraceBeginM();
 		return static_cast<const T*>(Beagle::Pointer::operator->());
 		Beagle_StackTraceEndM();
@@ -162,7 +166,8 @@ public:
 	 *  \param inObjPtr Object pointer to compare.
 	 *  \return True if they both refer to the same T-type object (or are both NULL), false if not.
 	 */
-	inline bool operator==(const T* inObjPtr) const {
+	inline bool operator==(const T* inObjPtr) const
+	{
 		Beagle_StackTraceBeginM();
 		return Beagle::Pointer::operator==(inObjPtr);
 		Beagle_StackTraceEndM();
@@ -173,7 +178,8 @@ public:
 	 *  \param inPointerT Smart pointer to compare.
 	 *  \return True if they both refer to the same T-type object (or are both NULL), false if not.
 	 */
-	inline bool operator==(const PointerT<T,BaseType>& inPointerT) const {
+	inline bool operator==(const PointerT<T, BaseType>& inPointerT) const
+	{
 		Beagle_StackTraceBeginM();
 		return Beagle::Pointer::operator==(inPointerT);
 		Beagle_StackTraceEndM();
@@ -184,7 +190,8 @@ public:
 	 *  \param inObjPtr Object pointer to compare.
 	 *  \return False if they both refer to the same T-type object (or are both NULL), true if not.
 	 */
-	inline bool operator!=(const T* inObjPtr) const {
+	inline bool operator!=(const T* inObjPtr) const
+	{
 		Beagle_StackTraceBeginM();
 		return Beagle::Pointer::operator!=(inObjPtr);
 		Beagle_StackTraceEndM();
@@ -195,7 +202,8 @@ public:
 	 *  \param inPointerT Smart pointer to compare.
 	 *  \return False if they both refer to the same T-type object (or are both NULL), true if not.
 	 */
-	inline bool operator!=(const PointerT<T,BaseType>& inPointerT) const {
+	inline bool operator!=(const PointerT<T, BaseType>& inPointerT) const
+	{
 		Beagle_StackTraceBeginM();
 		return Beagle::Pointer::operator!=(inPointerT);
 		Beagle_StackTraceEndM();
@@ -205,7 +213,8 @@ public:
 	 *  \brief  Return T-type pointer to the referenced object.
 	 *  \return C++ pointer to the T-type object.
 	 */
-	inline T* getPointer() {
+	inline T* getPointer()
+	{
 		Beagle_StackTraceBeginM();
 		return static_cast<T*>(Beagle::Pointer::getPointer());
 		Beagle_StackTraceEndM();
@@ -215,16 +224,14 @@ public:
 	 *  \brief  Return constant T-type pointer to the referenced object.
 	 *  \return Constant C++ pointer to the T-type object.
 	 */
-	inline const T* getPointer() const {
+	inline const T* getPointer() const
+	{
 		Beagle_StackTraceBeginM();
 		return static_cast<const T*>(Beagle::Pointer::getPointer());
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }
 
 #endif // Beagle_Core_PointerT_hpp
-
-

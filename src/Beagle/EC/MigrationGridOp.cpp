@@ -31,8 +31,6 @@
  *  \brief  Source code of class MigrationGridOp.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/EC.hpp"
@@ -60,7 +58,7 @@ MigrationGridOp::MigrationGridOp(std::string inName) :
  */
 MigrationGridOp::MigrationGridOp(SelectionOp::Handle inSelectionOp,
                                  SelectionOp::Handle inReplacementOp,
-                                 std::string inName) :
+                                 std::string         inName) :
 	MigrationMapOp(inSelectionOp, inReplacementOp, inName),
 	mGridWidth(NULL),
 	mToroidal(NULL)
@@ -81,13 +79,12 @@ void MigrationGridOp::registerParams(System& ioSystem)
 	MigrationMapOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Size of each migration",
-		    "UInt",
-		    "5",
-		    "Number of individuals migrating between each deme, at a each migration."
-		);
+			"Size of each migration",
+			"UInt",
+			"5",
+			"Number of individuals migrating between each deme, at a each migration.");
 		mNumberMigrants = castHandleT<UInt>(
-		                      ioSystem.getRegister().insertEntry("ec.mig.size", new UInt(5), lDescription));
+			ioSystem.getRegister().insertEntry("ec.mig.size", new UInt(5), lDescription));
 	}
 	// Grid width
 	{
@@ -95,13 +92,12 @@ void MigrationGridOp::registerParams(System& ioSystem)
 		lOSS << "Width of migration grid.  If set to zero the operator will attempt to ";
 		lOSS << "form an approximately square grid.";
 		Register::Description lDescription(
-		    "Width of migration grid",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Width of migration grid",
+			"UInt",
+			"0",
+			lOSS.str());
 		mGridWidth = castHandleT<UInt>(
-		                 ioSystem.getRegister().insertEntry("ec.mig.gridwidth",  new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry("ec.mig.gridwidth", new UInt(0), lDescription));
 	}
 	// Flag to make grid toroidal
 	{
@@ -110,13 +106,12 @@ void MigrationGridOp::registerParams(System& ioSystem)
 		lOSS << "will migrate individuals to the bottom (and vice versa) and demes on the left ";
 		lOSS << "of the grid will migrate to the right (and vice versa).";
 		Register::Description lDescription(
-		    "Flag to make grid toroidal",
-		    "Bool",
-		    "1",
-		    lOSS.str()
-		);
+			"Flag to make grid toroidal",
+			"Bool",
+			"1",
+			lOSS.str());
 		mToroidal = castHandleT<Bool>(
-		                ioSystem.getRegister().insertEntry("ec.mig.toroidal", new Bool(true), lDescription));
+			ioSystem.getRegister().insertEntry("ec.mig.toroidal", new Bool(true), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -139,21 +134,19 @@ void MigrationGridOp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 
 	const unsigned int lNbDemes = mPopSize->size();
-	bool lToroidal = mToroidal->getWrappedValue();
+	bool               lToroidal = mToroidal->getWrappedValue();
 
 	// No toroidal grid with less than 5 demes.
-	if(lToroidal && lNbDemes<5) {
+	if(lToroidal && lNbDemes < 5) {
 		Beagle_LogBasicM(
-		    ioSystem.getLogger(),
-		    std::string("WARNING: In MigrationGridOp: Toroidal grids are not generated for configurations ")+
-		    "of fewer than five demes; value of ec.mig.toroidal will be reset to false"
-		);
+			ioSystem.getLogger(),
+			std::string("WARNING: In MigrationGridOp: Toroidal grids are not generated for configurations ") +
+				"of fewer than five demes; value of ec.mig.toroidal will be reset to false");
 		lToroidal = false;
 	}
 	Beagle_LogVerboseM(
-	    ioSystem.getLogger(),
-	    std::string("The grid will ")+((lToroidal)?("be"):("not be"))+" toroidal"
-	);
+		ioSystem.getLogger(),
+		std::string("The grid will ") + ((lToroidal) ? ("be") : ("not be")) + " toroidal");
 
 	// What will be the base size of the grid?
 	unsigned int lGridWidth = mGridWidth->getWrappedValue();
@@ -164,50 +157,48 @@ void MigrationGridOp::init(System& ioSystem)
 	const unsigned int lGridHeight = lNbDemes / lGridWidth;
 	const unsigned int lGridExtras = lNbDemes % lGridWidth;
 	Beagle_LogVerboseM(
-	    ioSystem.getLogger(),
-	    std::string("The migration grid will be ")+
-	    uint2str(lGridWidth)+" demes across by "+uint2str(lGridHeight)+" demes down"+
-	    ((lGridExtras==0)?(""):(std::string(" (plus ")+uint2str(lGridExtras)+" demes in an extra row)"))
-	);
+		ioSystem.getLogger(),
+		std::string("The migration grid will be ") +
+			uint2str(lGridWidth) + " demes across by " + uint2str(lGridHeight) + " demes down" +
+			((lGridExtras == 0) ? ("") : (std::string(" (plus ") + uint2str(lGridExtras) + " demes in an extra row)")));
 
 	// Specify the migration map by specifying the demes that provide immigrants
 	mMigrationMap.resize(lNbDemes);
-	for(unsigned int i=0; i<lNbDemes; ++i) {
+	for(unsigned int i = 0; i < lNbDemes; ++i) {
 		mMigrationMap[i].clear();
 		mMigrationMap[i].resize(lNbDemes, 0);
 	}
 	const unsigned int lNbMigrants = mNumberMigrants->getWrappedValue();
-	unsigned int lDemeIndex = 0;
-	for(unsigned int i=0; (i<(lGridHeight+1)) && (lDemeIndex < lNbDemes); ++i) {
-		for(unsigned int j=0; (j<lGridWidth)  && (lDemeIndex < lNbDemes); ++j) {
+	unsigned int       lDemeIndex = 0;
+	for(unsigned int i = 0; (i < (lGridHeight + 1)) && (lDemeIndex < lNbDemes); ++i) {
+		for(unsigned int j = 0; (j < lGridWidth) && (lDemeIndex < lNbDemes); ++j) {
 
 			Beagle_LogDebugM(
-			    ioSystem.getLogger(),
-			    std::string("Configuring emigrants connections for ")+uint2ordinal(lDemeIndex+1)+" deme"
-			);
+				ioSystem.getLogger(),
+				std::string("Configuring emigrants connections for ") + uint2ordinal(lDemeIndex + 1) + " deme");
 
 			// Western deme migration
 			if(j != 0) {
-				mMigrationMap[lDemeIndex][lDemeIndex-1] = lNbMigrants;
+				mMigrationMap[lDemeIndex][lDemeIndex - 1] = lNbMigrants;
 			} else if(lToroidal) {
 				unsigned int lWesternID = lDemeIndex + lGridWidth - 1;
-				if(lWesternID >= lNbDemes) lWesternID = lNbDemes-1;
+				if(lWesternID >= lNbDemes) lWesternID = lNbDemes - 1;
 				mMigrationMap[lDemeIndex][lWesternID] = lNbMigrants;
 			}
 
 			// Eastern deme migration
-			if(j != (lGridWidth-1)) {
-				mMigrationMap[lDemeIndex][lDemeIndex+1] = lNbMigrants;
+			if(j != (lGridWidth - 1)) {
+				mMigrationMap[lDemeIndex][lDemeIndex + 1] = lNbMigrants;
 			} else if(lToroidal) {
-				mMigrationMap[lDemeIndex][i*lGridWidth] = lNbMigrants;
+				mMigrationMap[lDemeIndex][i * lGridWidth] = lNbMigrants;
 			}
 
 			// Northern deme migration
 			if(i != 0) {
-				mMigrationMap[lDemeIndex][lDemeIndex-lGridWidth] = lNbMigrants;
+				mMigrationMap[lDemeIndex][lDemeIndex - lGridWidth] = lNbMigrants;
 			} else if(lToroidal) {
 				const unsigned int lNorthDemeIndex =
-				    (j<lGridExtras) ? ((lGridWidth*lGridHeight)+j) : ((lGridWidth*(lGridHeight-1))+j);
+					(j < lGridExtras) ? ((lGridWidth * lGridHeight) + j) : ((lGridWidth * (lGridHeight - 1)) + j);
 				mMigrationMap[lDemeIndex][lNorthDemeIndex] = lNbMigrants;
 			}
 
@@ -217,7 +208,7 @@ void MigrationGridOp::init(System& ioSystem)
 				if(lToroidal) {
 					mMigrationMap[lDemeIndex][j] = lNbMigrants;
 				}
-			} else if(i == (lGridHeight-1)) {
+			} else if(i == (lGridHeight - 1)) {
 				// This could be the last row
 				if(j >= lGridExtras) {
 					// This is the bottom of the grid, but not on the extra row
@@ -226,11 +217,11 @@ void MigrationGridOp::init(System& ioSystem)
 					}
 				} else {
 					// There are demes directly below this one in the 'extra' row
-					mMigrationMap[lDemeIndex][lDemeIndex+lGridWidth] = lNbMigrants;
+					mMigrationMap[lDemeIndex][lDemeIndex + lGridWidth] = lNbMigrants;
 				}
 			} else {
 				// There are demes directly below this one.
-				mMigrationMap[lDemeIndex][lDemeIndex+lGridWidth] = lNbMigrants;
+				mMigrationMap[lDemeIndex][lDemeIndex + lGridWidth] = lNbMigrants;
 			}
 
 			// Increase lDemeIndex.

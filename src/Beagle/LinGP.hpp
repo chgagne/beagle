@@ -29,8 +29,6 @@
  *  \brief  File to include to import all the linear GP specific Beagle classes.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 /*!
@@ -74,4 +72,3 @@
 #include "Beagle/LinGP/Package.hpp"
 
 #endif // Beagle_LinGP_hpp
-

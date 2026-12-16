@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP/FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 /*!
@@ -73,30 +71,30 @@ class FitnessKoza : public EC::FitnessSimple
 public:
 
 	//! GP::FitnessKoza allocator type.
-	typedef AllocatorT<FitnessKoza,EC::FitnessSimple::Alloc>
-	Alloc;
+	typedef AllocatorT<FitnessKoza, EC::FitnessSimple::Alloc>
+		Alloc;
 	//! GP::FitnessKoza handle type.
-	typedef PointerT<FitnessKoza,EC::FitnessSimple::Handle>
-	Handle;
+	typedef PointerT<FitnessKoza, EC::FitnessSimple::Handle>
+		Handle;
 	//! GP::FitnessKoza bag type.
-	typedef ContainerT<FitnessKoza,EC::FitnessSimple::Bag>
-	Bag;
+	typedef ContainerT<FitnessKoza, EC::FitnessSimple::Bag>
+		Bag;
 
 	FitnessKoza();
-	explicit FitnessKoza(float inNormalizedFitness,
-	                     float inAdjustedFitness,
-	                     float inStandardizedFitness,
-	                     float inRawFitness,
+	explicit FitnessKoza(float        inNormalizedFitness,
+	                     float        inAdjustedFitness,
+	                     float        inStandardizedFitness,
+	                     float        inRawFitness,
 	                     unsigned int inHits);
 
-	virtual const std::string&  getType() const;
-	virtual void                read(Beagle::XML::ConstIterator inIter);
-	virtual void                setFitness(float inNormalizedFitness,
-	                                       float inAdjustedFitness,
-	                                       float inStandardizedFitness,
-	                                       float inRawFitness,
-	                                       unsigned int inHits);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual const std::string& getType() const;
+	virtual void               read(Beagle::XML::ConstIterator inIter);
+	virtual void               setFitness(float        inNormalizedFitness,
+	                                      float        inAdjustedFitness,
+	                                      float        inStandardizedFitness,
+	                                      float        inRawFitness,
+	                                      unsigned int inHits);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Return normalized fitness value.
@@ -159,11 +157,9 @@ private:
 	float        mStandardizedFitness;  //!< Standardized fitness measure.
 	float        mRawFitness;           //!< Standardized fitness measure.
 	unsigned int mHits;                 //!< Number of hits.
-
 };
 
 }
 }
 
 #endif // Beagle_GP_FitnessKoza_hpp
-

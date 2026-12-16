@@ -28,8 +28,6 @@
  *  \file   Beagle/SAES/RecombinationWeightedOp.hpp
  *  \brief  Definition of the class SAES::RecombinationWeightedOp.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_SAES_RecombinationWeightedOp_hpp
@@ -43,7 +41,7 @@
 
 namespace Beagle
 {
-	
+
 namespace SAES
 {
 
@@ -59,23 +57,22 @@ class RecombinationWeightedOp : public EC::RecombinationOp
 public:
 
 	//! SAES::RecombinationWeightedOp allocator type.
-	typedef AllocatorT<RecombinationWeightedOp,EC::RecombinationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<RecombinationWeightedOp, EC::RecombinationOp::Alloc>
+		Alloc;
 	//! SAES::RecombinationWeightedOp handle type.
-	typedef PointerT<RecombinationWeightedOp,EC::RecombinationOp::Handle>
-	Handle;
+	typedef PointerT<RecombinationWeightedOp, EC::RecombinationOp::Handle>
+		Handle;
 	//! SAES::RecombinationWeightedOp bag type.
-	typedef ContainerT<RecombinationWeightedOp,EC::RecombinationOp::Bag>
-	Bag;
+	typedef ContainerT<RecombinationWeightedOp, EC::RecombinationOp::Bag>
+		Bag;
 
-	explicit RecombinationWeightedOp(std::string inRecombPbName="saes.recomb.prob",
-	                                 std::string inNumberRecombName="saes.recomb.nbind",
-	                                 std::string inName="SAES-RecombinationWeightedOp");
+	explicit RecombinationWeightedOp(std::string inRecombPbName = "saes.recomb.prob",
+	                                 std::string inNumberRecombName = "saes.recomb.nbind",
+	                                 std::string inName = "SAES-RecombinationWeightedOp");
 	virtual ~RecombinationWeightedOp()
 	{ }
 
 	virtual Individual::Handle recombine(Individual::Bag& inIndivPool, Context& ioContext);
-
 };
 
 }

@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/Algorithm.hpp
  *  \brief  Definition of the class Algorithm.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_Algorithm_hpp
@@ -60,13 +58,13 @@ class Algorithm : public NamedObject
 public:
 
 	//! Algorithm allocator type.
-	typedef AbstractAllocT< Algorithm, Object::Alloc > Alloc;
+	typedef AbstractAllocT<Algorithm, Object::Alloc> Alloc;
 	//! Algorithm handle type.
-	typedef PointerT< Algorithm, Object::Handle > Handle;
+	typedef PointerT<Algorithm, Object::Handle> Handle;
 	//! Algorithm bag type.
-	typedef ContainerT< Algorithm, Object::Bag > Bag;
+	typedef ContainerT<Algorithm, Object::Bag> Bag;
 
-	explicit Algorithm(std::string inName="UnnamedAlgorithm");
+	explicit Algorithm(std::string inName = "UnnamedAlgorithm");
 	virtual ~Algorithm()
 	{ }
 
@@ -75,8 +73,7 @@ public:
 	 *  \param ioEvolver Evolver modified by setting the algorithm.
 	 *  \param ioSystem Evolutionary system.
 	 */
-	virtual void configure(Evolver& ioEvolver, System& ioSystem) =0;
-
+	virtual void configure(Evolver& ioEvolver, System& ioSystem) = 0;
 };
 
 }

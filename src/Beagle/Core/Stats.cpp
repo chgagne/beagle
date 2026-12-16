@@ -31,8 +31,6 @@
  *  \brief  Source code of class Stats.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/10/09 15:16:11 $
  */
 
 #include "Beagle/Core.hpp"
@@ -125,12 +123,12 @@ const std::string& Stats::getType() const
 void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Stats"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Stats"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Stats> expected!");
 
 	// Be sure that the types are corresponding
 	std::string lIndivType = inIter->getAttribute("type");
-	if((lIndivType.empty()==false) && (lIndivType!=getType())) {
+	if((lIndivType.empty() == false) && (lIndivType != getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lIndivType << "' mismatch type of the statistics '";
 		lOSS << getType() << "'!";
@@ -145,20 +143,24 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 		mID = inIter->getAttribute("id");
 
 		std::string lGenerationStr = inIter->getAttribute("generation");
-		if(lGenerationStr.empty() == false) mGeneration = str2uint(lGenerationStr);
-		else mGeneration = 0;
+		if(lGenerationStr.empty() == false)
+			mGeneration = str2uint(lGenerationStr);
+		else
+			mGeneration = 0;
 
 		std::string lPopSizeStr = inIter->getAttribute("popsize");
-		if(lPopSizeStr.empty() == false) mPopSize = str2uint(lPopSizeStr);
-		else mPopSize = 0;
+		if(lPopSizeStr.empty() == false)
+			mPopSize = str2uint(lPopSizeStr);
+		else
+			mPopSize = 0;
 
-		unsigned int lSize=0;
-		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-			if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Measure")) ++lSize;
+		unsigned int lSize = 0;
+		for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+			if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Measure")) ++lSize;
 		}
 		resize(lSize);
-		unsigned int lIndexMeasure=0;
-		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		unsigned int lIndexMeasure = 0;
+		for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 			if(lChild->getType() == Beagle::XML::eData) {
 				if(lChild->getValue() == "Item") {
 					std::string lKey = lChild->getAttribute("key");
@@ -178,31 +180,39 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 						lOSS << "expected an item value while reading a statistics item!";
 						throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
 					}
-					mItemMap.insert(std::make_pair(lKey,str2dbl(lChild2->getValue())));
+					mItemMap.insert(std::make_pair(lKey, str2dbl(lChild2->getValue())));
 				} else if(lChild->getValue() == "Measure") {
-					(*this)[lIndexMeasure].mID  = lChild->getAttribute("id");
+					(*this)[lIndexMeasure].mID = lChild->getAttribute("id");
 					(*this)[lIndexMeasure].mAvg = 0.0;
 					(*this)[lIndexMeasure].mStd = 0.0;
 					(*this)[lIndexMeasure].mMax = 0.0;
 					(*this)[lIndexMeasure].mMin = 0.0;
-					for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
+					for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 						if(lChild2->getType() == Beagle::XML::eData) {
 							if(lChild2->getValue() == "Avg") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString) continue;
-								else (*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
+								if(lChild3->getType() != Beagle::XML::eString)
+									continue;
+								else
+									(*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Std") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString) continue;
-								else (*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
+								if(lChild3->getType() != Beagle::XML::eString)
+									continue;
+								else
+									(*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Max") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString) continue;
-								else (*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
+								if(lChild3->getType() != Beagle::XML::eString)
+									continue;
+								else
+									(*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Min") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString) continue;
-								else (*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());
+								if(lChild3->getType() != Beagle::XML::eString)
+									continue;
+								else
+									(*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());
 							}
 						}
 					}
@@ -210,8 +220,10 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 				}
 			}
 		}
-	} else if(lValid == "no") mValid = false;
-	else throw Beagle_IOExceptionNodeM((*inIter), "bad stats validity value!");
+	} else if(lValid == "no")
+		mValid = false;
+	else
+		throw Beagle_IOExceptionNodeM((*inIter), "bad stats validity value!");
 	Beagle_StackTraceEndM();
 }
 
@@ -229,34 +241,35 @@ void Stats::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 		ioStreamer.insertAttribute("generation", uint2str(mGeneration));
 		ioStreamer.insertAttribute("popsize", uint2str(mPopSize));
 		std::set<std::string> lSortedItemKey;
-		for(ItemMap::const_iterator lIterMap=mItemMap.begin(); lIterMap!=mItemMap.end(); ++lIterMap) {
+		for(ItemMap::const_iterator lIterMap = mItemMap.begin(); lIterMap != mItemMap.end(); ++lIterMap) {
 			lSortedItemKey.insert(lIterMap->first);
 		}
-		for(std::set<std::string>::const_iterator lIterSet=lSortedItemKey.begin();
-		        lIterSet!=lSortedItemKey.end(); ++lIterSet) {
+		for(std::set<std::string>::const_iterator lIterSet = lSortedItemKey.begin();
+		    lIterSet != lSortedItemKey.end(); ++lIterSet) {
 			ioStreamer.openTag("Item", false);
 			ioStreamer.insertAttribute("key", *lIterSet);
 			ItemMap::const_iterator lIterMap = mItemMap.find(*lIterSet);
-			ioStreamer.insertStringContent(dbl2str(lIterMap->second,12));
+			ioStreamer.insertStringContent(dbl2str(lIterMap->second, 12));
 			ioStreamer.closeTag();
 		}
-		for(unsigned int i=0; i<size(); ++i) {
+		for(unsigned int i = 0; i < size(); ++i) {
 			ioStreamer.openTag("Measure", inIndent);
 			ioStreamer.insertAttribute("id", (*this)[i].mID);
 			ioStreamer.openTag("Avg", false);
-			ioStreamer.insertStringContent(dbl2str((*this)[i].mAvg,12));
+			ioStreamer.insertStringContent(dbl2str((*this)[i].mAvg, 12));
 			ioStreamer.closeTag();
 			ioStreamer.openTag("Std", false);
-			ioStreamer.insertStringContent(dbl2str((*this)[i].mStd,12));
+			ioStreamer.insertStringContent(dbl2str((*this)[i].mStd, 12));
 			ioStreamer.closeTag();
 			ioStreamer.openTag("Max", false);
-			ioStreamer.insertStringContent(dbl2str((*this)[i].mMax,12));
+			ioStreamer.insertStringContent(dbl2str((*this)[i].mMax, 12));
 			ioStreamer.closeTag();
 			ioStreamer.openTag("Min", false);
-			ioStreamer.insertStringContent(dbl2str((*this)[i].mMin,12));
+			ioStreamer.insertStringContent(dbl2str((*this)[i].mMin, 12));
 			ioStreamer.closeTag();
 			ioStreamer.closeTag();
 		}
-	} else ioStreamer.insertAttribute("valid", "no");
+	} else
+		ioStreamer.insertAttribute("valid", "no");
 	Beagle_StackTraceEndM();
 }

@@ -29,8 +29,6 @@
  *  \brief  Definition of the class SAES::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_SAES_InitializationOp_hpp
@@ -66,18 +64,18 @@ class InitializationOp : public EC::InitializationOp
 public:
 
 	//! SAES::InitializationOp allocator type.
-	typedef AllocatorT<InitializationOp,EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitializationOp, EC::InitializationOp::Alloc>
+		Alloc;
 	//! SAES::InitializationOp handle type.
-	typedef PointerT<InitializationOp,EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitializationOp, EC::InitializationOp::Handle>
+		Handle;
 	//! SAES::InitializationOp bag type.
-	typedef ContainerT<InitializationOp,EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitializationOp, EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitializationOp(unsigned int inVectorSize=0,
-	                          std::string inReproProbaName="ec.repro.prob",
-	                          std::string inName="SAES-InitializationOp");
+	explicit InitializationOp(unsigned int inVectorSize = 0,
+	                          std::string  inReproProbaName = "ec.repro.prob",
+	                          std::string  inName = "SAES-InitializationOp");
 	virtual ~InitializationOp()
 	{ }
 
@@ -107,12 +105,11 @@ public:
 
 protected:
 
-	DoubleArray::Handle  mMaxValue;           //!< Maximum of ES vector values.
-	DoubleArray::Handle  mMinValue;           //!< Minimum of ES vector values.
-	DoubleArray::Handle  mMeanInitValue;      //!< Mean value of Gaussian distribution at initialization.
-	DoubleArray::Handle  mInitStrategyValue;  //!< Mutation strategy value at initialization.
-	UInt::Handle         mVectorSize;         //!< Individual float vectors size.
-
+	DoubleArray::Handle mMaxValue;           //!< Maximum of ES vector values.
+	DoubleArray::Handle mMinValue;           //!< Minimum of ES vector values.
+	DoubleArray::Handle mMeanInitValue;      //!< Mean value of Gaussian distribution at initialization.
+	DoubleArray::Handle mInitStrategyValue;  //!< Mutation strategy value at initialization.
+	UInt::Handle        mVectorSize;         //!< Individual float vectors size.
 };
 
 }

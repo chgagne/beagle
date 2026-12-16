@@ -29,8 +29,6 @@
  *  \brief  Source code of class FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,11 +44,11 @@ using namespace Beagle;
  *  \brief Default construct a Koza's fitness object.
  */
 GP::FitnessKoza::FitnessKoza() :
-		EC::FitnessSimple(),
-		mAdjustedFitness(0.),
-		mStandardizedFitness(0.),
-		mRawFitness(0.),
-		mHits(0)
+	EC::FitnessSimple(),
+	mAdjustedFitness(0.),
+	mStandardizedFitness(0.),
+	mRawFitness(0.),
+	mHits(0)
 { }
 
 
@@ -62,10 +60,10 @@ GP::FitnessKoza::FitnessKoza() :
  *  \param inRawFitness Raw fitness value.
  *  \param inHits Number of hits.
  */
-GP::FitnessKoza::FitnessKoza(float inNormalizedFitness,
-                             float inAdjustedFitness,
-                             float inStandardizedFitness,
-                             float inRawFitness,
+GP::FitnessKoza::FitnessKoza(float        inNormalizedFitness,
+                             float        inAdjustedFitness,
+                             float        inStandardizedFitness,
+                             float        inRawFitness,
                              unsigned int inHits)
 {
 	Beagle_StackTraceBeginM();
@@ -104,7 +102,7 @@ void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
 
 	std::string lValid = inIter->getAttribute("valid");
 	if(lValid.empty() || (lValid == "yes")) {
-	
+
 		// Check type of fitness read
 		std::string lType = inIter->getAttribute("type");
 		if((lType.empty() == false) && (lType != getType())) {
@@ -115,7 +113,7 @@ void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
 		}
 
 		// Read values of Koza's fitness
-		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 			if(lChild->getType() == Beagle::XML::eData) {
 				if(lChild->getValue() == "Normalized") {
 					Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
@@ -153,8 +151,7 @@ void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
 
 	} else if(lValid == "no") {
 		setInvalid();
-	}
-	else {
+	} else {
 		throw Beagle_IOExceptionNodeM(*inIter, "bad fitness validity value!");
 	}
 
@@ -170,21 +167,29 @@ void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
  *  \param inRawFitness Raw fitness value.
  *  \param inHits Number of hits.
  */
-void GP::FitnessKoza::setFitness(float inNormalizedFitness,
-                                 float inAdjustedFitness,
-                                 float inStandardizedFitness,
-                                 float inRawFitness,
+void GP::FitnessKoza::setFitness(float        inNormalizedFitness,
+                                 float        inAdjustedFitness,
+                                 float        inStandardizedFitness,
+                                 float        inRawFitness,
                                  unsigned int inHits)
 {
 	Beagle_StackTraceBeginM();
-	if(isFinite(inNormalizedFitness)) mValue = inNormalizedFitness;
-	else mValue = -FLT_MAX;
-	if(isFinite(inAdjustedFitness)) mAdjustedFitness = inAdjustedFitness;
-	else mAdjustedFitness = 0.;
-	if(isFinite(inStandardizedFitness)) mStandardizedFitness = inStandardizedFitness;
-	else mStandardizedFitness = 0.;
-	if(isFinite(inRawFitness)) mRawFitness = inRawFitness;
-	else mRawFitness = 0.;
+	if(isFinite(inNormalizedFitness))
+		mValue = inNormalizedFitness;
+	else
+		mValue = -FLT_MAX;
+	if(isFinite(inAdjustedFitness))
+		mAdjustedFitness = inAdjustedFitness;
+	else
+		mAdjustedFitness = 0.;
+	if(isFinite(inStandardizedFitness))
+		mStandardizedFitness = inStandardizedFitness;
+	else
+		mStandardizedFitness = 0.;
+	if(isFinite(inRawFitness))
+		mRawFitness = inRawFitness;
+	else
+		mRawFitness = 0.;
 	mHits = inHits;
 	setValid();
 	Beagle_StackTraceEndM();
@@ -216,4 +221,3 @@ void GP::FitnessKoza::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inI
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
-

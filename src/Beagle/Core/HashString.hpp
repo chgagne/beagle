@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/HashString.hpp
  *  \brief  Definition of HashString Map.
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2007/10/09 17:45:54 $
  */
 
 #ifndef Beagle_Core_HashString_hpp
@@ -45,16 +43,15 @@
 #ifdef BEAGLE_HAVE_STDINT_H
 #include "stdint.h"
 #else // BEAGLE_HAVE_STDINT_H
-#define uint8_t  unsigned char
+#define uint8_t unsigned char
 #define uint16_t unsigned short
 #define uint32_t unsigned int
 #endif // BEAGLE_HAVE_STDINT_H
 
 #ifdef BEAGLE_WORDS_BIGENDIAN
-#define get16bits(d) ((((uint32_t)(((const uint8_t *)(d))[1])) << 8)\
-                       +(uint32_t)(((const uint8_t *)(d))[0]) )
+#define get16bits(d) ((((uint32_t)(((const uint8_t*)(d))[1])) << 8) + (uint32_t)(((const uint8_t*)(d))[0]))
 #else // BEAGLE_WORDS_BIGENDIAN
-#define get16bits(d) (*((const uint16_t *) (d)))
+#define get16bits(d) (*((const uint16_t*)(d)))
 #endif // BEAGLE_WORDS_BIGENDIAN
 
 /*
@@ -94,44 +91,45 @@ public:
 	 *  http://www.azillionmonkeys.com/qed/hash.html.
 	 *  Complete copyright of that function is retained by the author.
 	 */
-	inline unsigned int operator()(const std::string& inString) const {
+	inline unsigned int operator()(const std::string& inString) const
+	{
 		const char* data = inString.data();
-		int len = (int)inString.size();
+		int         len = (int)inString.size();
 
 		uint32_t hash = len, tmp;
-		int rem;
+		int      rem;
 
-		if (len <= 0 || data == NULL) return 0;
+		if(len <= 0 || data == NULL) return 0;
 
 		rem = len & 3;
 		len >>= 2;
 
 		/* Main loop */
-		for (; len > 0; len--) {
-			hash  += get16bits (data);
-			tmp    = (get16bits (data+2) << 11) ^ hash;
-			hash   = (hash << 16) ^ tmp;
-			data  += 2*sizeof (uint16_t);
-			hash  += hash >> 11;
+		for(; len > 0; len--) {
+			hash += get16bits(data);
+			tmp = (get16bits(data + 2) << 11) ^ hash;
+			hash = (hash << 16) ^ tmp;
+			data += 2 * sizeof(uint16_t);
+			hash += hash >> 11;
 		}
 
 		/* Handle end cases */
-		switch (rem) {
-		case 3:
-			hash += get16bits (data);
-			hash ^= hash << 16;
-			hash ^= data[sizeof (uint16_t)] << 18;
-			hash += hash >> 11;
-			break;
-		case 2:
-			hash += get16bits (data);
-			hash ^= hash << 11;
-			hash += hash >> 17;
-			break;
-		case 1:
-			hash += *data;
-			hash ^= hash << 10;
-			hash += hash >> 1;
+		switch(rem) {
+			case 3:
+				hash += get16bits(data);
+				hash ^= hash << 16;
+				hash ^= data[sizeof(uint16_t)] << 18;
+				hash += hash >> 11;
+				break;
+			case 2:
+				hash += get16bits(data);
+				hash ^= hash << 11;
+				hash += hash >> 17;
+				break;
+			case 1:
+				hash += *data;
+				hash ^= hash << 10;
+				hash += hash >> 1;
 		}
 
 		/* Force "avalanching" of final 127 bits */
@@ -144,7 +142,6 @@ public:
 
 		return hash;
 	}
-
 };
 
 }

@@ -31,8 +31,6 @@
  *  \brief  Definition of class ObjectException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_ObjectException_hpp
@@ -51,16 +49,19 @@
  *  \ingroup Except
  */
 #define Beagle_ObjectExceptionM(MESS) \
-  Beagle::ObjectException((*this),MESS,__FILE__,__LINE__)
+	Beagle::ObjectException((*this), MESS, __FILE__, __LINE__)
 
 
 namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 /*!
  *  \class ObjectException Beagle/Core/ObjectException.hpp "Beagle/Core/ObjectException.hpp"
@@ -74,31 +75,32 @@ class ObjectException : public TargetedException
 public:
 
 	//! ObjectException allocator type.
-	typedef AllocatorT<ObjectException,TargetedException::Alloc>
-	Alloc;
+	typedef AllocatorT<ObjectException, TargetedException::Alloc>
+		Alloc;
 	//! ObjectException handle type.
-	typedef PointerT<ObjectException,TargetedException::Handle>
-	Handle;
+	typedef PointerT<ObjectException, TargetedException::Handle>
+		Handle;
 	//! ObjectException bag type.
-	typedef ContainerT<ObjectException,TargetedException::Bag>
-	Bag;
+	typedef ContainerT<ObjectException, TargetedException::Bag>
+		Bag;
 
 	explicit ObjectException(const Object& inObject,
-	                         std::string   inMessage="",
-	                         std::string   inFileName="",
-	                         unsigned int  inLineNumber=0);
+	                         std::string   inMessage = "",
+	                         std::string   inFileName = "",
+	                         unsigned int  inLineNumber = 0);
 	virtual ~ObjectException() throw()
 	{ }
 
-	virtual void        explain(std::ostream& ioES=std::cerr) throw();
+	virtual void        explain(std::ostream& ioES = std::cerr) throw();
 	virtual const char* getExceptionName() const throw();
-	void        setObjectState(const Object& inObject);
+	void                setObjectState(const Object& inObject);
 
 	/*!
 	 *  \brief Getting the name of the object related to the exception.
 	 *  \return Name of the object related to the exception.
 	 */
-	inline const std::string& getObjectName() const throw() {
+	inline const std::string& getObjectName() const throw()
+	{
 		return mObjectName;
 	}
 
@@ -106,7 +108,8 @@ public:
 	 *  \brief Getting the value of the reference counter of the object related to the exception.
 	 *  \return Reference counter value of the object related to the exception.
 	 */
-	inline unsigned int getObjectRefCounter() const throw() {
+	inline unsigned int getObjectRefCounter() const throw()
+	{
 		return mObjectRefCounter;
 	}
 
@@ -116,7 +119,8 @@ public:
 	 *  \warning The RTTI name of the Object is determined only when the preprocessing flag
 	 *    BEAGLE_HAVE_RTTI is defined.
 	 */
-	inline const std::string& getObjectTypeName() const throw() {
+	inline const std::string& getObjectTypeName() const throw()
+	{
 		return mObjectTypeName;
 	}
 
@@ -124,7 +128,8 @@ public:
 	 *  \brief Getting the serialization of the object related to the exception.
 	 *  \return String containing the serialization of the object related to the exception.
 	 */
-	inline const std::string& getSerializedObject() const throw() {
+	inline const std::string& getSerializedObject() const throw()
+	{
 		return mSerializedObject;
 	}
 
@@ -138,7 +143,6 @@ private:
 	std::string  mObjectTypeName;    //!< RTTI name of the erroneous Object.
 	std::string  mSerializedObject;  //!< Serialize representation of the erroneous Object.
 	unsigned int mObjectRefCounter;  //!< Value of the reference counter of the Object.
-
 };
 
 }

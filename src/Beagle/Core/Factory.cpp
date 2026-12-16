@@ -31,8 +31,6 @@
  *  \brief  Source code of class Factory.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2007/08/10 20:32:22 $
  */
 
 #include "Beagle/Core.hpp"
@@ -44,7 +42,8 @@
 using namespace Beagle;
 
 
-namespace {
+namespace
+{
 
 /*!
  *  \brief Tell whether a legacy name is resolved for the first time in this process.
@@ -53,9 +52,9 @@ namespace {
  */
 bool firstLegacyResolution(const std::string& inLegacyName)
 {
-	static std::mutex lMutex;
+	static std::mutex            lMutex;
 	static std::set<std::string> lSeen;
-	std::lock_guard<std::mutex> lLock(lMutex);
+	std::lock_guard<std::mutex>  lLock(lMutex);
 	return lSeen.insert(inLegacyName).second;
 }
 
@@ -223,20 +222,19 @@ std::string Factory::resolveTypeName(const std::string& inTypeName) const
 {
 	Beagle_StackTraceBeginM();
 	if(mAllocatorMap.find(inTypeName) != mAllocatorMap.end()) return inTypeName;
-	std::map<std::string,std::string>::const_iterator lIterLegacy = mLegacyNames.find(inTypeName);
+	std::map<std::string, std::string>::const_iterator lIterLegacy = mLegacyNames.find(inTypeName);
 	if(lIterLegacy != mLegacyNames.end()) {
 		if((mSystem != NULL) && firstLegacyResolution(inTypeName)) {
 			Beagle_AddToLogBufferM(
-			    mSystem->getLogger(),
-			    Logger::eBasic,
-			    std::string("Name '")+inTypeName+
-			    std::string("' is deprecated since Open BEAGLE 4.0; use '")+
-			    lIterLegacy->second+std::string("'.")
-			);
+				mSystem->getLogger(),
+				Logger::eBasic,
+				std::string("Name '") + inTypeName +
+					std::string("' is deprecated since Open BEAGLE 4.0; use '") +
+					lIterLegacy->second + std::string("'."));
 		}
 		return lIterLegacy->second;
 	}
-	std::map<std::string,std::string>::const_iterator lIterRemoved = mRemovedNames.find(inTypeName);
+	std::map<std::string, std::string>::const_iterator lIterRemoved = mRemovedNames.find(inTypeName);
 	if(lIterRemoved != mRemovedNames.end()) {
 		std::ostringstream lOSS;
 		lOSS << "Name '" << inTypeName << "' was removed in Open BEAGLE 4.0: ";
@@ -278,11 +276,11 @@ void Factory::insertAllocator(const std::string& inTypeName, Allocator::Handle i
 void Factory::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Factory")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Factory")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Factory> expected!");
 	}
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Concept")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Concept")) {
 			std::string lConceptName = lChild->getAttribute("name");
 			if(lConceptName.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "no name attribute given for current Concept tag!");
@@ -314,11 +312,11 @@ void Factory::read(Beagle::XML::ConstIterator inIter)
 void Factory::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Factory")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Factory")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Factory> expected!");
 	}
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Concept")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Concept")) {
 			std::string lConceptName = lChild->getAttribute("name");
 			if(lConceptName.empty()) {
 				throw Beagle_IOExceptionNodeM(*lChild, "no name attribute given for current Concept tag!");
@@ -336,10 +334,9 @@ void Factory::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 			}
 			setConcept(lConceptName, lTypeName);
 			Beagle_LogTraceM(
-			    ioSystem.getLogger(),
-			    std::string("Type associated to concept '")+lConceptName+
-			    std::string("' is now '")+getConceptTypeName(lConceptName)+std::string("'")
-			);
+				ioSystem.getLogger(),
+				std::string("Type associated to concept '") + lConceptName +
+					std::string("' is now '") + getConceptTypeName(lConceptName) + std::string("'"));
 		}
 	}
 	Beagle_StackTraceEndM();
@@ -413,13 +410,13 @@ void Factory::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Factory", inIndent);
-	std::map< std::string, std::string > lSortedMap;
-	for(Factory::ConceptMap::const_iterator lIter=mConceptMap.begin();
-	        lIter!=mConceptMap.end(); ++lIter) {
+	std::map<std::string, std::string> lSortedMap;
+	for(Factory::ConceptMap::const_iterator lIter = mConceptMap.begin();
+	    lIter != mConceptMap.end(); ++lIter) {
 		lSortedMap[lIter->first] = lIter->second;
 	}
-	for(std::map< std::string, std::string >::const_iterator lIterSM=lSortedMap.begin();
-	        lIterSM!=lSortedMap.end(); ++lIterSM) {
+	for(std::map<std::string, std::string>::const_iterator lIterSM = lSortedMap.begin();
+	    lIterSM != lSortedMap.end(); ++lIterSM) {
 		ioStreamer.openTag("Concept", false);
 		ioStreamer.insertAttribute("name", lIterSM->first);
 		ioStreamer.insertAttribute("type", lIterSM->second);

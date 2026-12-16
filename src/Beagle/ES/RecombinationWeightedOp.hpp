@@ -28,8 +28,6 @@
  *  \file   Beagle/ES/RecombinationWeightedOp.hpp
  *  \brief  Definition of the class ES::RecombinationWeightedOp.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_ES_RecombinationWeightedOp_hpp
@@ -60,23 +58,22 @@ class RecombinationWeightedOp : public EC::RecombinationOp
 public:
 
 	//! ES::RecombinationWeightedOp allocator type.
-	typedef AllocatorT<RecombinationWeightedOp,EC::RecombinationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<RecombinationWeightedOp, EC::RecombinationOp::Alloc>
+		Alloc;
 	//! ES::RecombinationWeightedOp handle type.
-	typedef PointerT<RecombinationWeightedOp,EC::RecombinationOp::Handle>
-	Handle;
+	typedef PointerT<RecombinationWeightedOp, EC::RecombinationOp::Handle>
+		Handle;
 	//! ES::RecombinationWeightedOp bag type.
-	typedef ContainerT<RecombinationWeightedOp,EC::RecombinationOp::Bag>
-	Bag;
+	typedef ContainerT<RecombinationWeightedOp, EC::RecombinationOp::Bag>
+		Bag;
 
-	explicit RecombinationWeightedOp(std::string inRecombPbName="es.recomb.prob",
-	                                 std::string inNumberRecombName="es.recomb.nbind",
-	                                 std::string inName="ES-RecombinationWeightedOp");
+	explicit RecombinationWeightedOp(std::string inRecombPbName = "es.recomb.prob",
+	                                 std::string inNumberRecombName = "es.recomb.nbind",
+	                                 std::string inName = "ES-RecombinationWeightedOp");
 	virtual ~RecombinationWeightedOp()
 	{ }
 
 	virtual Individual::Handle recombine(Individual::Bag& inIndivPool, Context& ioContext);
-
 };
 
 }

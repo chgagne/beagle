@@ -28,8 +28,6 @@
  *  \file   ParityMain.cpp
  *  \brief  Implementation of the main routine for the Boolean 6-multiplexer problem.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/17 18:09:20 $
  */
 
 #include "Beagle/GP.hpp"
@@ -55,7 +53,7 @@ using namespace Beagle;
  *  \return Return value of the program.
  *  \ingroup Multiplexer
  */
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	try {
 		// Build primitives.
@@ -75,16 +73,16 @@ int main(int argc, char *argv[])
 		lSet->insert(new GP::TokenT<Bool>("D5"));
 		lSet->insert(new GP::TokenT<Bool>("D6"));
 		lSet->insert(new GP::TokenT<Bool>("D7"));
-		
+
 		// Build system
 		System::Handle lSystem = new System;
 
 		// Add GP package
 		lSystem->addPackage(new GP::PackageBase(lSet));
-		
+
 		// Set fitness evaluation operator allocator
 		lSystem->setEvaluationOp("MultiplexerEvalOp", new MultiplexerEvalOp::Alloc);
-		
+
 		// Initialize the evolver
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
@@ -99,12 +97,13 @@ int main(int argc, char *argv[])
 		inException.terminate();
 	} catch(exception& inException) {
 		cerr << "Standard exception caught:" << endl;
-		cerr << inException.what() << endl << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	} catch(...) {
-		cerr << "Unknown exception caught!" << endl << flush;
+		cerr << "Unknown exception caught!" << endl
+		     << flush;
 		return 1;
 	}
 	return 0;
 }
-

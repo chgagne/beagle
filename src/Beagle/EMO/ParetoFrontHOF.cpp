@@ -29,8 +29,6 @@
  *  \brief  Source code of class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision:  $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/EMO.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \param inModel Model of elements in the hall-of-fame.
  */
 EMO::ParetoFrontHOF::ParetoFrontHOF(unsigned int inN, const HallOfFame::Entry& inModel) :
-		HallOfFame(inN, inModel)
+	HallOfFame(inN, inModel)
 { }
 
 
@@ -81,37 +79,37 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
 		return true;
 	}
 
-	unsigned int lIndividualsAdded=0;
-	unsigned int lIndividualsRemoved=0;
+	unsigned int lIndividualsAdded = 0;
+	unsigned int lIndividualsRemoved = 0;
 
-	for(unsigned int i=0; i<inDeme.size(); ++i) {
-		bool lIsDominated=false;
+	for(unsigned int i = 0; i < inDeme.size(); ++i) {
+		bool            lIsDominated = false;
 		Fitness::Handle lIndivFitness = inDeme[i]->getFitness();
-		for(unsigned int j=0; j<mEntries.size(); ++j) {
+		for(unsigned int j = 0; j < mEntries.size(); ++j) {
 			Fitness::Handle lEntryFitness = mEntries[j].mIndividual->getFitness();
 			if(lIndivFitness->isDominated(*lEntryFitness)) {
-				lIsDominated=true;
+				lIsDominated = true;
 				break;
 			} else if(lEntryFitness->isDominated(*lIndivFitness)) {
 				Beagle_LogDebugM(ioContext.getSystem().getLogger(), *mEntries[j].mIndividual);
-				mEntries.erase(mEntries.begin()+j);
+				mEntries.erase(mEntries.begin() + j);
 				--j;
 				++lIndividualsRemoved;
 			}
 		}
 
-		if(lIsDominated==false) {
+		if(lIsDominated == false) {
 			// Test if the individual is unique, and if so add it to the Pareto front.
 			bool lIsIdentical = false;
-			for(unsigned int k=0; k<mEntries.size(); ++k) {
+			for(unsigned int k = 0; k < mEntries.size(); ++k) {
 				if(inDeme[i]->isIdentical(*mEntries[k].mIndividual)) {
 					lIsIdentical = true;
 					break;
 				}
 			}
 			if(lIsIdentical == false) {
-				const Factory& lFactory = ioContext.getSystem().getFactory();
-				const std::string& lIndividualType = inDeme[i]->getType();
+				const Factory&            lFactory = ioContext.getSystem().getFactory();
+				const std::string&        lIndividualType = inDeme[i]->getType();
 				Individual::Alloc::Handle lIndividualAlloc =
 					castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 				if(lIndividualAlloc == NULL) {
@@ -132,16 +130,14 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
 
 	if(lIndividualsAdded != 0) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "There are " << lIndividualsAdded << " individuals added to the Pareto front"
-		);
+			ioContext.getSystem().getLogger(),
+			"There are " << lIndividualsAdded << " individuals added to the Pareto front");
 	}
 
 	if(lIndividualsRemoved != 0) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "There are " << lIndividualsRemoved << " individuals removed from the Pareto front"
-		);
+			ioContext.getSystem().getLogger(),
+			"There are " << lIndividualsRemoved << " individuals removed from the Pareto front");
 	}
 
 	// Return if Pareto front has changed.
@@ -159,9 +155,9 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
  *  \param ioContext Evolution context.
  *  \return True if the Pareto front had been modified, false if not.
  */
-bool EMO::ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
-        const Individual& inIndividual,
-        Context& ioContext)
+bool EMO::ParetoFrontHOF::updateWithIndividual(unsigned int      inSizeHOF,
+                                               const Individual& inIndividual,
+                                               Context&          ioContext)
 {
 	Beagle_StackTraceBeginM();
 
@@ -171,33 +167,33 @@ bool EMO::ParetoFrontHOF::updateWithIndividual(unsigned int inSizeHOF,
 		return true;
 	}
 
-	bool lParetoFrontModified=false;
-	bool lIsDominated=false;
+	bool            lParetoFrontModified = false;
+	bool            lIsDominated = false;
 	Fitness::Handle lIndivFitness = inIndividual.getFitness();
-	for(unsigned int i=0; i<mEntries.size(); ++i) {
+	for(unsigned int i = 0; i < mEntries.size(); ++i) {
 		Fitness::Handle lEntryFitness = mEntries[i].mIndividual->getFitness();
 		if(lIndivFitness->isDominated(*lEntryFitness)) {
-			lIsDominated=true;
+			lIsDominated = true;
 			break;
 		} else if(lEntryFitness->isDominated(*lIndivFitness)) {
 			Beagle_LogDebugM(ioContext.getSystem().getLogger(), *mEntries[i].mIndividual);
-			mEntries.erase(mEntries.begin()+i);
+			mEntries.erase(mEntries.begin() + i);
 			--i;
 			lParetoFrontModified = true;
 		}
 	}
-	if(lIsDominated==false) {
+	if(lIsDominated == false) {
 		// Test if the individual is unique, and if so add it to the Pareto front.
 		bool lIsIdentical = false;
-		for(unsigned int j=0; j<mEntries.size(); ++j) {
+		for(unsigned int j = 0; j < mEntries.size(); ++j) {
 			if(inIndividual.isIdentical(*mEntries[j].mIndividual)) {
 				lIsIdentical = true;
 				break;
 			}
 		}
 		if(lIsIdentical == false) {
-			const Factory& lFactory = ioContext.getSystem().getFactory();
-			const std::string& lIndividualType = inIndividual.getType();
+			const Factory&            lFactory = ioContext.getSystem().getFactory();
+			const std::string&        lIndividualType = inIndividual.getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			if(lIndividualAlloc == NULL) {

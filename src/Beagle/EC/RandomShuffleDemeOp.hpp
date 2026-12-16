@@ -31,8 +31,6 @@
  *  \brief  Definition of the class RandomShuffleDemeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_RandomShuffleDemeOp_hpp
@@ -61,18 +59,17 @@ class RandomShuffleDemeOp : public Beagle::Operator
 public:
 
 	//! RandomShuffleDemeOp allocator type
-	typedef Beagle::AllocatorT<RandomShuffleDemeOp,Beagle::Operator::Alloc> Alloc;
+	typedef Beagle::AllocatorT<RandomShuffleDemeOp, Beagle::Operator::Alloc> Alloc;
 	//! RandomShuffleDemeOp handle type.
-	typedef Beagle::PointerT<RandomShuffleDemeOp,Beagle::Operator::Handle> Handle;
+	typedef Beagle::PointerT<RandomShuffleDemeOp, Beagle::Operator::Handle> Handle;
 	//! RandomShuffleDemeOp bag type.
-	typedef Beagle::ContainerT<RandomShuffleDemeOp,Beagle::Operator::Bag> Bag;
+	typedef Beagle::ContainerT<RandomShuffleDemeOp, Beagle::Operator::Bag> Bag;
 
-	explicit RandomShuffleDemeOp(std::string inName="RandomShuffleDemeOp");
+	explicit RandomShuffleDemeOp(std::string inName = "RandomShuffleDemeOp");
 	virtual ~RandomShuffleDemeOp()
 	{ }
 
 	virtual void operate(Deme& ioDeme, Context& ioContext);
-
 };
 
 }

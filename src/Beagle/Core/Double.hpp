@@ -31,8 +31,6 @@
  *  \brief  Definition of the type Double and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_Core_Double_hpp
@@ -51,15 +49,15 @@ namespace Beagle
  *  \brief Beagle wrapper of the atomic double type.
  *  \ingroup Adapt
  */
-typedef WrapperT< double >
-Double;
+typedef WrapperT<double>
+	Double;
 
 /*!
  *  \brief Beagle array of the atomic double type.
  *  \ingroup Adapt
  */
-typedef ArrayT< double >
-DoubleArray;
+typedef ArrayT<double>
+	DoubleArray;
 
 /*!
  *  \brief Evaluate absolute value of a Beagle::Double.
@@ -105,7 +103,7 @@ inline bool operator<(const Beagle::Double& inLeftDouble, const Beagle::Double& 
 inline bool operator<=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftDouble.isLess(inRightDouble) || inLeftDouble.isEqual(inRightDouble) );
+	return (inLeftDouble.isLess(inRightDouble) || inLeftDouble.isEqual(inRightDouble));
 	Beagle_StackTraceEndM();
 }
 
@@ -137,7 +135,7 @@ inline bool operator>(const Beagle::Double& inLeftDouble, const Beagle::Double& 
 inline bool operator>=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
-	return ( inRightDouble.isLess(inLeftDouble) || inLeftDouble.isEqual(inRightDouble) );
+	return (inRightDouble.isLess(inLeftDouble) || inLeftDouble.isEqual(inRightDouble));
 	Beagle_StackTraceEndM();
 }
 
@@ -169,7 +167,7 @@ inline bool operator==(const Beagle::Double& inLeftDouble, const Beagle::Double&
 inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftDouble.isEqual(inRightDouble) == false);
+	return (inLeftDouble.isEqual(inRightDouble) == false);
 	Beagle_StackTraceEndM();
 }
 
@@ -180,8 +178,7 @@ inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double&
  *  \param inRightDouble Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator==(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline bool operator==(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() == inRightDouble;
@@ -195,8 +192,7 @@ bool operator==(const Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator!=(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline bool operator!=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() != inRightDouble;
@@ -210,8 +206,7 @@ bool operator!=(const Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline bool operator<(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() < inRightDouble;
@@ -225,8 +220,7 @@ bool operator<(const Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<=(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline bool operator<=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() <= inRightDouble;
@@ -240,8 +234,7 @@ bool operator<=(const Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline bool operator>(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() > inRightDouble;
@@ -255,8 +248,7 @@ bool operator>(const Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>=(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline bool operator>=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() >= inRightDouble;
@@ -270,8 +262,7 @@ bool operator>=(const Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Double operator+(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator+(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() + inRightDouble.getWrappedValue();
@@ -285,8 +276,7 @@ Beagle::Double operator+(const Beagle::Double& inLeftDouble, const Beagle::Doubl
  *  \param inRightDouble Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() + inRightDouble;
@@ -300,8 +290,7 @@ Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRightDoubl
  *  \param inRightDouble Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() += inRightDouble.getWrappedValue();
@@ -316,8 +305,7 @@ Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& in
  *  \param inRightDouble Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() += inRightDouble;
@@ -332,8 +320,7 @@ Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::Double operator-(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator-(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() - inRightDouble.getWrappedValue();
@@ -347,8 +334,7 @@ Beagle::Double operator-(const Beagle::Double& inLeftDouble, const Beagle::Doubl
  *  \param inRightDouble Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() - inRightDouble;
@@ -362,8 +348,7 @@ Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRightDoubl
  *  \param inRightDouble Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() -= inRightDouble.getWrappedValue();
@@ -378,8 +363,7 @@ Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& in
  *  \param inRightDouble Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() -= inRightDouble;
@@ -394,8 +378,7 @@ Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::Double operator*(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator*(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() * inRightDouble.getWrappedValue();
@@ -409,8 +392,7 @@ Beagle::Double operator*(const Beagle::Double& inLeftDouble, const Beagle::Doubl
  *  \param inRightDouble Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() * inRightDouble;
@@ -424,8 +406,7 @@ Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRightDoubl
  *  \param inRightDouble Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() *= inRightDouble.getWrappedValue();
@@ -440,8 +421,7 @@ Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& in
  *  \param inRightDouble Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() *= inRightDouble;
@@ -456,8 +436,7 @@ Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
  *  \param inRightDouble Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Double operator/(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator/(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() / inRightDouble.getWrappedValue();
@@ -471,8 +450,7 @@ Beagle::Double operator/(const Beagle::Double& inLeftDouble, const Beagle::Doubl
  *  \param inRightDouble Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftDouble.getWrappedValue() / inRightDouble;
@@ -486,8 +464,7 @@ Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRightDoubl
  *  \param inRightDouble Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
+inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() /= inRightDouble.getWrappedValue();
@@ -502,8 +479,7 @@ Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& in
  *  \param inRightDouble Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::Double operator/=(Beagle::Double& inLeftDouble, double inRightDouble)
+inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
 	Beagle_StackTraceBeginM();
 	inLeftDouble.getWrappedValue() /= inRightDouble;
@@ -513,6 +489,3 @@ Beagle::Double operator/=(Beagle::Double& inLeftDouble, double inRightDouble)
 
 
 #endif // Beagle_Core_Double_hpp
-
-
-

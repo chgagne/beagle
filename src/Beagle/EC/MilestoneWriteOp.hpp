@@ -31,8 +31,6 @@
  *  \brief  Definition of the class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_EC_MilestoneWriteOp_hpp
@@ -59,16 +57,16 @@ class MilestoneWriteOp : public Beagle::Operator
 public:
 
 	//! MilestoneWriteOp allocator type
-	typedef Beagle::AllocatorT<MilestoneWriteOp,Beagle::Operator::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MilestoneWriteOp, Beagle::Operator::Alloc>
+		Alloc;
 	//! MilestoneWriteOp handle type.
-	typedef Beagle::PointerT<MilestoneWriteOp,Beagle::Operator::Handle>
-	Handle;
+	typedef Beagle::PointerT<MilestoneWriteOp, Beagle::Operator::Handle>
+		Handle;
 	//! MilestoneWriteOp bag type.
-	typedef Beagle::ContainerT<MilestoneWriteOp,Beagle::Operator::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MilestoneWriteOp, Beagle::Operator::Bag>
+		Bag;
 
-	explicit MilestoneWriteOp(std::string inName="MilestoneWriteOp");
+	explicit MilestoneWriteOp(std::string inName = "MilestoneWriteOp");
 	virtual ~MilestoneWriteOp()
 	{ }
 
@@ -84,9 +82,8 @@ private:
 	Beagle::UIntArray::Handle mPopSize;             //!< Population size for the evolution.
 
 #ifdef BEAGLE_HAVE_LIBZ
-	Beagle::Bool::Handle      mCompressMilestone;   //!< True: compress file, false: keep as clear text.
+	Beagle::Bool::Handle mCompressMilestone;   //!< True: compress file, false: keep as clear text.
 #endif // BEAGLE_HAVE_LIBZ
-
 };
 
 }

@@ -30,8 +30,6 @@
  *  \brief  Implementation of the class IfThenElse.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:49 $
  */
 
 #include "Beagle/GP.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \brief Construct a new IfThenElse primitive.
  */
 IfThenElse::IfThenElse() :
-		Beagle::GP::Primitive(3, "IF")
+	Beagle::GP::Primitive(3, "IF")
 { }
 
 
@@ -90,10 +88,8 @@ void IfThenElse::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {
 	Bool lCondition;
 	get1stArgument(lCondition, ioContext);
-	if(lCondition == true) get2ndArgument(outDatum, ioContext);
-	else get3rdArgument(outDatum, ioContext);
+	if(lCondition == true)
+		get2ndArgument(outDatum, ioContext);
+	else
+		get3rdArgument(outDatum, ioContext);
 }
-
-
-
-

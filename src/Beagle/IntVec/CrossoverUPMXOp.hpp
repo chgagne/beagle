@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverUPMXOp.hpp
  *  \brief  Definition of the class IntVec::CrossoverUPMXOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_CrossoverUPMXOp_hpp
@@ -41,8 +39,10 @@
 #include <Beagle/EC.hpp>
 
 
-namespace Beagle {
-namespace IntVec {
+namespace Beagle
+{
+namespace IntVec
+{
 
 /*!
  *  \class CrossoverUPMXOp Beagle/IntVec/CrossoverUPMXOp.hpp
@@ -58,34 +58,34 @@ namespace IntVec {
  *	performance for control parameter optimization", 2000.
  *
  */
-class CrossoverUPMXOp : public EC::CrossoverOp {
-	
+class CrossoverUPMXOp : public EC::CrossoverOp
+{
+
 public:
 	//! IntVec::CrossoverUPMXOp allocator type.
-	typedef AllocatorT<CrossoverUPMXOp,EC::CrossoverOp::Alloc> Alloc;
+	typedef AllocatorT<CrossoverUPMXOp, EC::CrossoverOp::Alloc> Alloc;
 	//! IntVec::CrossoverUPMXOp handle type.
-	typedef PointerT<CrossoverUPMXOp,EC::CrossoverOp::Handle> Handle;
+	typedef PointerT<CrossoverUPMXOp, EC::CrossoverOp::Handle> Handle;
 	//! IntVec::CrossoverUPMXOp bag type.
-	typedef ContainerT<CrossoverUPMXOp,EC::CrossoverOp::Bag> Bag;
-	
-	explicit CrossoverUPMXOp(std::string inMatingPbName="intvec.cxupm.prob",
-							 std::string inDistribPbName="intvec.cxupm.distribprob",
-							 std::string inName="IntVec-CrossoverUPMXOp");
+	typedef ContainerT<CrossoverUPMXOp, EC::CrossoverOp::Bag> Bag;
+
+	explicit CrossoverUPMXOp(std::string inMatingPbName = "intvec.cxupm.prob",
+	                         std::string inDistribPbName = "intvec.cxupm.distribprob",
+	                         std::string inName = "IntVec-CrossoverUPMXOp");
 	virtual ~CrossoverUPMXOp()
 	{ }
-	
+
 	virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
-					  Individual& ioIndiv2, Context& ioContext2);
+	                  Individual& ioIndiv2, Context& ioContext2);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+
 protected:
-	Double::Handle mDistribProba;		//!< Distribution probability of the uniform partialy matched crossover.
-	std::string    mDistribProbaName;	//!< Name used in the register for the distribution probability.
-	
+	Double::Handle mDistribProba;  //!< Distribution probability of the uniform partialy matched crossover.
+	std::string    mDistribProbaName; //!< Name used in the register for the distribution probability.
 };
-		
+
 }
 }
 

@@ -30,8 +30,6 @@
  *  \file   TSPEvalOp.hpp
  *  \brief  Definition of the type TSPEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.7 $
- *  $Date: 2007/08/09 21:43:11 $
  */
 
 /*!
@@ -68,27 +66,26 @@ class TSPEvalOp : public Beagle::EvaluationOp
 public:
 
 	//! TSPEvalOp allocator type.
-	typedef Beagle::AllocatorT<TSPEvalOp,Beagle::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<TSPEvalOp, Beagle::EvaluationOp::Alloc>
+		Alloc;
 	//!< TSPEvalOp handle type.
-	typedef Beagle::PointerT<TSPEvalOp,Beagle::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<TSPEvalOp, Beagle::EvaluationOp::Handle>
+		Handle;
 	//!< TSPEvalOp bag type.
-	typedef Beagle::ContainerT<TSPEvalOp,Beagle::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<TSPEvalOp, Beagle::EvaluationOp::Bag>
+		Bag;
 
 	TSPEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
-	        Beagle::Context& ioContext);
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual void init(Beagle::System& ioSystem);
+	                                         Beagle::Context&    ioContext);
+	virtual void                    registerParams(Beagle::System& ioSystem);
+	virtual void                    init(Beagle::System& ioSystem);
 
 protected:
 
 	TSPDistanceMap::Handle mDistanceMap;    //!< Distance map for TSP evaluation.
 	Beagle::UInt::Handle   mIntVectorSize;  //!< Individual integer vectors size.
-
 };
 
 #endif // TSPEvalOp_hpp

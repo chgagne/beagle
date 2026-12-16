@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/AlgoSequential.hpp
  *  \brief  Definition of the class AlgoSequential.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_EC_AlgoSequential_hpp
@@ -60,18 +58,17 @@ class AlgoSequential : public Beagle::Algorithm
 public:
 
 	//! AlgoSequential allocator type.
-	typedef Beagle::AllocatorT< AlgoSequential, Beagle::Algorithm::Alloc > Alloc;
+	typedef Beagle::AllocatorT<AlgoSequential, Beagle::Algorithm::Alloc> Alloc;
 	//! AlgoSequential handle type.
-	typedef Beagle::PointerT< AlgoSequential, Beagle::Algorithm::Handle > Handle;
+	typedef Beagle::PointerT<AlgoSequential, Beagle::Algorithm::Handle> Handle;
 	//! AlgoSequential bag type.
-	typedef Beagle::ContainerT< AlgoSequential, Beagle::Algorithm::Bag > Bag;
+	typedef Beagle::ContainerT<AlgoSequential, Beagle::Algorithm::Bag> Bag;
 
 	AlgoSequential(void);
 	virtual ~AlgoSequential()
 	{ }
 
 	virtual void configure(Beagle::Evolver& ioEvolver, Beagle::System& ioSystem);
-
 };
 
 }

@@ -29,8 +29,6 @@
  *  \brief  Implementation of the type GP::Tree.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.40 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -47,8 +45,8 @@ using namespace Beagle;
  *  \param inSubTreeSize Sub-tree size, including actual node.
  */
 GP::Node::Node(GP::Primitive::Handle inPrimitive, unsigned int inSubTreeSize) :
-		mPrimitive(inPrimitive),
-		mSubTreeSize(inSubTreeSize)
+	mPrimitive(inPrimitive),
+	mSubTreeSize(inSubTreeSize)
 { }
 
 
@@ -75,14 +73,14 @@ GP::Tree::Tree(unsigned int inSize,
                unsigned int inPrimitiveSetIndex,
                unsigned int inNumberArguments) :
 #ifdef BEAGLE_HAVE_RTTI
-		std::vector<Node>(inSize),
-		mPrimitiveSetIndex(inPrimitiveSetIndex),
-		mNumberArguments(inNumberArguments),
-		mRootType(NULL)
+	std::vector<Node>(inSize),
+	mPrimitiveSetIndex(inPrimitiveSetIndex),
+	mNumberArguments(inNumberArguments),
+	mRootType(NULL)
 #else // BEAGLE_HAVE_RTTI
-		std::vector<Node>(inSize),
-		mPrimitiveSetIndex(inPrimitiveSetIndex),
-		mNumberArguments(inNumberArguments)
+	std::vector<Node>(inSize),
+	mPrimitiveSetIndex(inPrimitiveSetIndex),
+	mNumberArguments(inNumberArguments)
 #endif // BEAGLE_HAVE_RTTI
 { }
 
@@ -108,7 +106,7 @@ void GP::Tree::copy(const Member& inOriginal, System& /*ioSystem*/)
 std::string GP::Tree::deparse() const
 {
 	Beagle_StackTraceBeginM();
-	std::string lResult;
+	std::string                   lResult;
 	[[maybe_unused]] unsigned int lSizeSubTree = deparseSubTree(lResult, 0);
 	Beagle_AssertM(lSizeSubTree == size());
 	return lResult;
@@ -126,12 +124,12 @@ unsigned int GP::Tree::deparseSubTree(std::string& outResult, unsigned int inN) 
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN < size());
-	unsigned int lNumberArguments = (*this)[inN].mPrimitive->getNumberArguments();
+	unsigned int             lNumberArguments = (*this)[inN].mPrimitive->getNumberArguments();
 	std::vector<std::string> lSubTrees;
 	lSubTrees.resize(lNumberArguments);
 	unsigned int lSubTreeSize = 1;
-	for(unsigned int i=0; i<lNumberArguments; ++i) {
-		lSubTreeSize += deparseSubTree(lSubTrees[i], (lSubTreeSize+inN));
+	for(unsigned int i = 0; i < lNumberArguments; ++i) {
+		lSubTreeSize += deparseSubTree(lSubTrees[i], (lSubTreeSize + inN));
 	}
 	Beagle_AssertM(lSubTreeSize == (*this)[inN].mSubTreeSize);
 	outResult = (*this)[inN].mPrimitive->deparse(lSubTrees);
@@ -151,8 +149,8 @@ unsigned int GP::Tree::fixSubTreeSize(unsigned int inNodeIndex)
 	Beagle_StackTraceBeginM();
 	// Check if this is a terminal
 	const unsigned int lNumArgs =
-	    (*this)[inNodeIndex].mPrimitive->getNumberArguments();
-	if(lNumArgs==0) {
+		(*this)[inNodeIndex].mPrimitive->getNumberArguments();
+	if(lNumArgs == 0) {
 		// This is a terminal
 		(*this)[inNodeIndex].mSubTreeSize = 1;
 		return 1;
@@ -160,8 +158,8 @@ unsigned int GP::Tree::fixSubTreeSize(unsigned int inNodeIndex)
 		// This is a branch
 		// Loop through the args, correcting each of those
 		unsigned int lSubTreeSize = 1;
-		unsigned int lNodeIndex = inNodeIndex+1;
-		for(unsigned int i=0; i<lNumArgs; i++) {
+		unsigned int lNodeIndex = inNodeIndex + 1;
+		for(unsigned int i = 0; i < lNumArgs; i++) {
 			const unsigned int lThisSubTreeSize = fixSubTreeSize(lNodeIndex);
 			lSubTreeSize += lThisSubTreeSize;
 			lNodeIndex += lThisSubTreeSize;
@@ -182,7 +180,7 @@ GP::PrimitiveSet& GP::Tree::getPrimitiveSet(GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	GP::PrimitiveSuperSet::Handle lSuperSet =
-	    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
+		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
 	if(lSuperSet == NULL) {
 		throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system!");
 	}
@@ -203,10 +201,10 @@ const std::type_info* GP::Tree::getRootType(GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	const std::type_info* lType = mRootType;
-	std::exception_ptr lException;
+	std::exception_ptr    lException;
 	// An exception must not leave an OpenMP critical section (a structured block): it
 	// is caught and rethrown after the block, as in GP::PrimitiveSet::select.
-#pragma omp critical (Beagle_Tree_RootType)
+#pragma omp critical(Beagle_Tree_RootType)
 	{
 		try {
 			if(mRootType == NULL) {
@@ -222,7 +220,7 @@ const std::type_info* GP::Tree::getRootType(GP::Context& ioContext) const
 		}
 	}
 	if(lException) std::rethrow_exception(lException);
-    return lType;
+	return lType;
 	Beagle_StackTraceEndM();
 }
 
@@ -251,14 +249,14 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 {
 	Beagle_StackTraceBeginM();
 	// Check if there aren't any nodes in the tree
-	if(size()==0) return 0;
+	if(size() == 0) return 0;
 
-	Beagle_UpperBoundCheckAssertM(inNodeIndex,size()-1);
+	Beagle_UpperBoundCheckAssertM(inNodeIndex, size() - 1);
 	unsigned int lDepth = 1;
 	unsigned int lChildNodeIndex = inNodeIndex + 1;
-	for(unsigned int i=0; i<(*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
+	for(unsigned int i = 0; i < (*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
 		unsigned int lChildDepth = getTreeDepth(lChildNodeIndex);
-		lDepth = maxOf<unsigned int>(lDepth, lChildDepth+1);
+		lDepth = maxOf<unsigned int>(lDepth, lChildDepth + 1);
 		lChildNodeIndex += (*this)[lChildNodeIndex].mSubTreeSize;
 	}
 	return lDepth;
@@ -287,8 +285,8 @@ const std::string& GP::Tree::getType() const
 void GP::Tree::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() -1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() -1);
+	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
+	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
@@ -309,9 +307,9 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
 	if(empty()) throw Beagle_ObjectExceptionM("Could not interpret, tree is empty!");
 	GP::Individual::Handle lIndiv = ioContext.getIndividualHandle();
 	if(lIndiv == NULL)
-		throw Beagle_RunTimeExceptionM(std::string("GP::Tree::interpret(): The handle to the current ")+
-		                               std::string("individual is NULL. This handle is obtained from the Context. The most likely ")+
-		                               std::string("cause of this error is that the Context has not been set correctly. Consider ")+
+		throw Beagle_RunTimeExceptionM(std::string("GP::Tree::interpret(): The handle to the current ") +
+		                               std::string("individual is NULL. This handle is obtained from the Context. The most likely ") +
+		                               std::string("cause of this error is that the Context has not been set correctly. Consider ") +
 		                               std::string("Context::setIndividualHandle()."));
 
 	// Check that this tree is part of the individual specified in the Context
@@ -323,23 +321,20 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
 		throw Beagle_ObjectExceptionM("Interpreted tree is not in the actual individual of the context!");
 
 	Tree::Handle lOldTreeHandle = ioContext.getGenotypeHandle();
-	unsigned int lOldTreeIndex  = ioContext.getGenotypeIndex();
+	unsigned int lOldTreeIndex = ioContext.getGenotypeIndex();
 	ioContext.setGenotypeIndex(lTreeIndex);
 	ioContext.setGenotypeHandle(Handle(this));
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Interpreting the ")+uint2ordinal(lTreeIndex+1)+
-	    std::string(" tree of the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
-	    std::string(" individual")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Interpreting the ") + uint2ordinal(lTreeIndex + 1) +
+			std::string(" tree of the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
+			std::string(" individual"));
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    ioContext.getGenotype()
-	);
+		ioContext.getSystem().getLogger(),
+		ioContext.getGenotype());
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Executing the tree root node '")+(*this)[0].mPrimitive->getName()+"'"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Executing the tree root node '") + (*this)[0].mPrimitive->getName() + "'");
 	ioContext.setNodesExecutionCount(0);
 	ioContext.incrementNodesExecuted();
 	ioContext.getExecutionTimer().reset();
@@ -348,10 +343,9 @@ void GP::Tree::interpret(GP::Datum& outResult, GP::Context& ioContext)
 	ioContext.popCallStack();
 	ioContext.checkExecutionTime();
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Result of executing the ")+uint2ordinal(ioContext.getGenotypeIndex()+1)+
-	    std::string(" tree: ")+outResult.serialize()
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Result of executing the ") + uint2ordinal(ioContext.getGenotypeIndex() + 1) +
+			std::string(" tree: ") + outResult.serialize());
 	ioContext.setGenotypeIndex(lOldTreeIndex);
 	ioContext.setGenotypeHandle(lOldTreeHandle);
 	Beagle_StackTraceEndM();
@@ -394,9 +388,9 @@ void GP::Tree::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Contex
 	}
 
 	// Get reference to primitive super set
-	GP::Context& lGPContext = castObjectT<GP::Context&>(ioContext);
+	GP::Context&                  lGPContext = castObjectT<GP::Context&>(ioContext);
 	GP::PrimitiveSuperSet::Handle lSuperSet =
-	    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
+		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
 	if(lSuperSet == NULL) {
 		throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system");
 	}
@@ -448,24 +442,22 @@ void GP::Tree::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Contex
 
 	// Get size attribute and reserve size accordingly
 	std::string lSizeText = inIter->getAttribute("size");
-	if(lSizeText.empty()==false) reserve(str2uint(lSizeText));
+	if(lSizeText.empty() == false) reserve(str2uint(lSizeText));
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=Beagle::XML::eData))
+	if((!lChild) || (lChild->getType() != Beagle::XML::eData))
 		throw Beagle_IOExceptionNodeM(*lChild, "expected a XML tag for the GP tree!");
 
 	clear();
 	readSubTree(lChild, lGPContext);
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Result of reading tree:")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Result of reading tree:"));
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    *this
-	);
+		ioContext.getSystem().getLogger(),
+		*this);
 
 	Beagle_StackTraceEndM();
 }
@@ -486,23 +478,23 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 		throw Beagle_IOExceptionNodeM(*inIter, "tag expected!");
 
 	GP::PrimitiveSuperSet::Handle lSuperSet =
-	    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
+		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
 	if(lSuperSet == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("There are no primitive super sets in the ")+
-		                               std::string("System. GP evolution is probably badly configured. ")+
+		throw Beagle_RunTimeExceptionM(std::string("There are no primitive super sets in the ") +
+		                               std::string("System. GP evolution is probably badly configured. ") +
 		                               std::string("For more help, see the examples provided with Beagle."));
 	}
 	if(lSuperSet->empty()) {
-		throw Beagle_RunTimeExceptionM(std::string("There are no primitive sets in the primitive ")+
-		                               std::string("super set. Consider Beagle::GP::PrimitiveSuperSet::insert() and Beagle::")+
+		throw Beagle_RunTimeExceptionM(std::string("There are no primitive sets in the primitive ") +
+		                               std::string("super set. Consider Beagle::GP::PrimitiveSuperSet::insert() and Beagle::") +
 		                               std::string("GP::PrimitiveSet. For more help, see the examples provided with Beagle."));
 	}
 
 	unsigned int lPrimitiveSetIndex = getPrimitiveSetIndex();
 	if(lPrimitiveSetIndex >= lSuperSet->size()) {
-		throw Beagle_RunTimeExceptionM(std::string("While attempting to read a tree, the ")+
-		                               std::string("primitiveSetIndex of the tree was discovered to be larger than the number of ")+
-		                               std::string("PrimitiveSets in the PrimitiveSuperSet. This tree can only be read when there ")+
+		throw Beagle_RunTimeExceptionM(std::string("While attempting to read a tree, the ") +
+		                               std::string("primitiveSetIndex of the tree was discovered to be larger than the number of ") +
+		                               std::string("PrimitiveSets in the PrimitiveSuperSet. This tree can only be read when there ") +
 		                               std::string("are sufficient PrimitiveSets in the super set."));
 	}
 	GP::PrimitiveSet::Handle lPrimitiveSet = (*lSuperSet)[lPrimitiveSetIndex];
@@ -510,18 +502,18 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 	GP::Primitive::Handle lPrimitive = lPrimitiveSet->getPrimitiveByName(inIter->getValue());
 	if(lPrimitive == NULL) {
 		std::ostringstream lOSS;
-		lOSS << "no primitive named '" <<  inIter->getValue();
+		lOSS << "no primitive named '" << inIter->getValue();
 		lOSS << "' found in the primitive set";
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 	unsigned int lNodeIdx = size();
 
 	unsigned int lNbArgs = 0;
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) ++lNbArgs;
 	}
 	GP::Primitive::Handle lNewReference = lPrimitive->giveReference(lNbArgs, ioContext);
-	if(lNewReference==NULL) {
+	if(lNewReference == NULL) {
 		std::ostringstream lOSS;
 		lOSS << "While reading a subtree, a primitive (named '";
 		lOSS << inIter->getValue() << "') gave an unexpected NULL reference.";
@@ -533,7 +525,7 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 	} else {
 		// The tag is a legacy name (GP::PrimitiveSet::addAlias()): the primitive reads a
 		// copy of the element (its attributes, without children) under its current name.
-		Beagle::XML::Node lRenamed(lPrimitive->getName(), Beagle::XML::eData);
+		Beagle::XML::Node                 lRenamed(lPrimitive->getName(), Beagle::XML::eData);
 		const Beagle::XML::AttributeList& lAttributes = inIter->getAttributes();
 		for(Beagle::XML::AttributeList::const_iterator lAttr = lAttributes.begin(); lAttr != lAttributes.end(); ++lAttr)
 			lRenamed.setAttribute(lAttr->first, lAttr->second);
@@ -542,7 +534,7 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 
 	unsigned int lSubTreeSize = 1;
 	unsigned int lNbrGPChild = 0;
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
 			lSubTreeSize += readSubTree(lChild, ioContext);
 			++lNbrGPChild;
@@ -572,9 +564,9 @@ void GP::Tree::setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext
 {
 	Beagle_StackTraceBeginM();
 	if(inNodeIndex >= size()) {
-		throw Beagle_RunTimeExceptionM(std::string("In GP::Tree::setContextToNode(): Failed to set ")+
-		                               std::string("the context to the ")+uint2ordinal(inNodeIndex+1)+
-		                               std::string(" node because there are only ")+uint2str(size())+
+		throw Beagle_RunTimeExceptionM(std::string("In GP::Tree::setContextToNode(): Failed to set ") +
+		                               std::string("the context to the ") + uint2ordinal(inNodeIndex + 1) +
+		                               std::string(" node because there are only ") + uint2str(size()) +
 		                               std::string(" nodes in this tree."));
 	}
 	ioContext.emptyCallStack();
@@ -582,9 +574,9 @@ void GP::Tree::setContextToNode(unsigned int inNodeIndex, GP::Context& ioContext
 	ioContext.pushCallStack(lIndex);
 	while(lIndex < inNodeIndex) {
 		unsigned int lChildIndex = lIndex + 1;
-		unsigned int lArgument=0;
-		for(; lArgument<(*this)[lIndex].mPrimitive->getNumberArguments(); lArgument++) {
-			if((lChildIndex+(*this)[lChildIndex].mSubTreeSize) > inNodeIndex) break;
+		unsigned int lArgument = 0;
+		for(; lArgument < (*this)[lIndex].mPrimitive->getNumberArguments(); lArgument++) {
+			if((lChildIndex + (*this)[lChildIndex].mSubTreeSize) > inNodeIndex) break;
 			lChildIndex += (*this)[lChildIndex].mSubTreeSize;
 		}
 		Beagle_AssertM(lArgument < (*this)[lIndex].mPrimitive->getNumberArguments());
@@ -610,15 +602,14 @@ bool GP::Tree::validateSubTree(unsigned int inNodeIndex, GP::Context& ioContext)
 	Beagle_AssertM(inNodeIndex == ioContext.getCallStackTop());
 	if((*this)[inNodeIndex].mPrimitive->validate(ioContext) == false) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Subtree validation failed because the primitive ('")+
-		    (*this)[inNodeIndex].mPrimitive->getName()+std::string("', ")+
-		    uint2ordinal(inNodeIndex+1)+std::string(" node) failed validation.")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Subtree validation failed because the primitive ('") +
+				(*this)[inNodeIndex].mPrimitive->getName() + std::string("', ") +
+				uint2ordinal(inNodeIndex + 1) + std::string(" node) failed validation."));
 		return false;
 	}
 	unsigned int lChildNodeIndex = inNodeIndex + 1;
-	for(unsigned int i=0; i<(*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
+	for(unsigned int i = 0; i < (*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
 		ioContext.pushCallStack(lChildNodeIndex);
 		bool lChildValidation = validateSubTree(lChildNodeIndex, ioContext);
 		ioContext.popCallStack();
@@ -658,8 +649,8 @@ void GP::Tree::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) co
  *  \throw Beagle::AssertException When sub-tree size doesn't match.
  */
 unsigned int GP::Tree::writeSubTree(Beagle::XML::Streamer& ioStreamer,
-                                    unsigned int inN,
-                                    bool inIndent) const
+                                    unsigned int           inN,
+                                    bool                   inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_AssertM(inN < size());
@@ -667,13 +658,11 @@ unsigned int GP::Tree::writeSubTree(Beagle::XML::Streamer& ioStreamer,
 	ioStreamer.openTag((*this)[inN].mPrimitive->getName(), inIndent);
 	(*this)[inN].mPrimitive->writeContent(ioStreamer, inIndent);
 	unsigned int lSubTreeSize = 1;
-	for(unsigned int i=0; i<lNumberArguments; ++i) {
-		lSubTreeSize += writeSubTree(ioStreamer, (lSubTreeSize+inN), inIndent);
+	for(unsigned int i = 0; i < lNumberArguments; ++i) {
+		lSubTreeSize += writeSubTree(ioStreamer, (lSubTreeSize + inN), inIndent);
 	}
 	Beagle_AssertM(lSubTreeSize == (*this)[inN].mSubTreeSize);
 	ioStreamer.closeTag();
 	return lSubTreeSize;
 	Beagle_StackTraceEndM();
 }
-
-

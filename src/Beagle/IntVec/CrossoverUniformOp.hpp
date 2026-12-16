@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::CrossoverUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_CrossoverUniformOp_hpp
@@ -59,14 +57,14 @@ class CrossoverUniformOp : public EC::CrossoverUniformOpT<IntegerVector>
 public:
 
 	//! IntVec::CrossoverUniformOp allocator type.
-	typedef AllocatorT<CrossoverUniformOp,EC::CrossoverUniformOpT<IntegerVector>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverUniformOp, EC::CrossoverUniformOpT<IntegerVector>::Alloc>
+		Alloc;
 	//! IntVec::CrossoverUniformOp handle type.
-	typedef PointerT<CrossoverUniformOp,EC::CrossoverUniformOpT<IntegerVector>::Handle>
-	Handle;
+	typedef PointerT<CrossoverUniformOp, EC::CrossoverUniformOpT<IntegerVector>::Handle>
+		Handle;
 	//! IntVec::CrossoverUniformOp bag type.
-	typedef ContainerT<CrossoverUniformOp,EC::CrossoverUniformOpT<IntegerVector>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverUniformOp, EC::CrossoverUniformOpT<IntegerVector>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct integer vector IntVec uniform crossover operator.
@@ -74,15 +72,14 @@ public:
 	 *  \param inDistribPbName Name of the distribution probability parameter used in the register.
 	 *  \param inName Name of the integer vector IntVec uniform crossover operator.
 	 */
-	explicit CrossoverUniformOp(std::string inMatingPbName="intvec.cxunif.prob",
-	                            std::string inDistribPbName="intvec.cxunif.distribprob",
-	                            std::string inName="IntVec-CrossoverUniformOp") :
-			EC::CrossoverUniformOpT<IntegerVector>(inMatingPbName, inDistribPbName, inName)
+	explicit CrossoverUniformOp(std::string inMatingPbName = "intvec.cxunif.prob",
+	                            std::string inDistribPbName = "intvec.cxunif.distribprob",
+	                            std::string inName = "IntVec-CrossoverUniformOp") :
+		EC::CrossoverUniformOpT<IntegerVector>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
 	virtual ~CrossoverUniformOp()
 	{ }
-
 };
 
 }

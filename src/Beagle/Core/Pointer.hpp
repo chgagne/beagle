@@ -31,8 +31,6 @@
  *  \brief  Definition of class Pointer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_Pointer_hpp
@@ -70,7 +68,7 @@ public:
 	 *  \param inObjPtr Pointer to the object to be referenced.
 	 */
 	inline Pointer(const Object* inObjPtr) :
-		mObjectPointer( (inObjPtr!=NULL) ? (const_cast<Object*>(inObjPtr)->refer()) : NULL )
+		mObjectPointer((inObjPtr != NULL) ? (const_cast<Object*>(inObjPtr)->refer()) : NULL)
 	{ }
 
 	/*!
@@ -78,16 +76,16 @@ public:
 	 *  \param inPointer Smart pointer to copy.
 	 */
 	inline Pointer(const Pointer& inPointer) :
-		mObjectPointer( (inPointer.getPointer()!=NULL) ?
-		                (const_cast<Beagle::Object*>(inPointer.getPointer())->refer()) : NULL )
+		mObjectPointer((inPointer.getPointer() != NULL) ? (const_cast<Beagle::Object*>(inPointer.getPointer())->refer()) : NULL)
 	{ }
 
 	/*!
 	 *  \brief Destruct a smart pointer by unrefering the pointed object.
 	 */
-	inline ~Pointer() {
+	inline ~Pointer()
+	{
 		Beagle_StackTraceBeginM();
-		if(mObjectPointer!=NULL) mObjectPointer->unrefer();
+		if(mObjectPointer != NULL) mObjectPointer->unrefer();
 		mObjectPointer = NULL;
 		Beagle_StackTraceEndM();
 	}
@@ -97,15 +95,18 @@ public:
 	 *  \param inObjPtr Pointer to the object to refer.
 	 *  \return Actual smart pointer.
 	 */
-	inline Pointer& operator=(const Object* inObjPtr) {
+	inline Pointer& operator=(const Object* inObjPtr)
+	{
 		Beagle_StackTraceBeginM();
-		if(mObjectPointer==inObjPtr) return *this;
+		if(mObjectPointer == inObjPtr) return *this;
 		// Refer the new object before unrefering the old one: the new object may be
 		// owned only by the old one, which unrefer would then destroy.
 		Object* lOldPointer = mObjectPointer;
-		if(inObjPtr) mObjectPointer = const_cast<Object*>(inObjPtr)->refer();
-		else mObjectPointer = NULL;
-		if(lOldPointer!=NULL) lOldPointer->unrefer();
+		if(inObjPtr)
+			mObjectPointer = const_cast<Object*>(inObjPtr)->refer();
+		else
+			mObjectPointer = NULL;
+		if(lOldPointer != NULL) lOldPointer->unrefer();
 		return *this;
 		Beagle_StackTraceEndM();
 	}
@@ -115,15 +116,17 @@ public:
 	 *  \param inPointer Smart pointer to copy.
 	 *  \return Actual smart pointer.
 	 */
-	inline Pointer& operator=(const Pointer& inPointer) {
+	inline Pointer& operator=(const Pointer& inPointer)
+	{
 		Beagle_StackTraceBeginM();
-		if(mObjectPointer==inPointer.getPointer()) return *this;
+		if(mObjectPointer == inPointer.getPointer()) return *this;
 		// Refer the new object before unrefering the old one (see operator=(const Object*)).
 		Object* lOldPointer = mObjectPointer;
-		if(inPointer.getPointer()!=NULL)
+		if(inPointer.getPointer() != NULL)
 			mObjectPointer = const_cast<Object*>(inPointer.getPointer())->refer();
-		else mObjectPointer = NULL;
-		if(lOldPointer!=NULL) lOldPointer->unrefer();
+		else
+			mObjectPointer = NULL;
+		if(lOldPointer != NULL) lOldPointer->unrefer();
 		return *this;
 		Beagle_StackTraceEndM();
 	}
@@ -133,7 +136,8 @@ public:
 	 *  \return Reference to the object pointed.
 	 *  \throw Beagle::AssertException If the pointer to the object is NULL.
 	 */
-	inline Object& operator*() {
+	inline Object& operator*()
+	{
 		Beagle_StackTraceBeginM();
 		Beagle_NonNullPointerAssertM(mObjectPointer);
 		return *mObjectPointer;
@@ -145,7 +149,8 @@ public:
 	 *  \return Constant reference to the object pointed.
 	 *  \throw Beagle::AssertException If the pointer to the object is NULL.
 	 */
-	inline const Object& operator*() const {
+	inline const Object& operator*() const
+	{
 		Beagle_StackTraceBeginM();
 		Beagle_NonNullPointerAssertM(mObjectPointer);
 		return *mObjectPointer;
@@ -157,7 +162,8 @@ public:
 	 *  \return Pointer to the object pointed.
 	 *  \throw  Beagle::AssertException If the pointer to the object is NULL.
 	 */
-	inline Object* operator->() {
+	inline Object* operator->()
+	{
 		Beagle_StackTraceBeginM();
 		Beagle_NonNullPointerAssertM(mObjectPointer);
 		return mObjectPointer;
@@ -169,7 +175,8 @@ public:
 	 *  \return Constant pointer to the object pointed.
 	 *  \throw  Beagle::AssertException If the pointer to the object is NULL.
 	 */
-	inline const Object* operator->() const {
+	inline const Object* operator->() const
+	{
 		Beagle_StackTraceBeginM();
 		Beagle_NonNullPointerAssertM(mObjectPointer);
 		return mObjectPointer;
@@ -180,7 +187,8 @@ public:
 	 *  \brief  Test whether the pointer is NULL or not.
 	 *  \return True if the pointer is NULL, false if it is not.
 	 */
-	inline bool operator!() const {
+	inline bool operator!() const
+	{
 		Beagle_StackTraceBeginM();
 		return (!mObjectPointer);
 		Beagle_StackTraceEndM();
@@ -191,7 +199,8 @@ public:
 	 *  \param inObjPtr Right hand side object pointer to compare.
 	 *  \return True if they both refer to the same object (or are both NULL), false if not.
 	 */
-	inline bool operator==(const Object* inObjPtr) const {
+	inline bool operator==(const Object* inObjPtr) const
+	{
 		Beagle_StackTraceBeginM();
 		return (mObjectPointer == inObjPtr);
 		Beagle_StackTraceEndM();
@@ -202,7 +211,8 @@ public:
 	 *  \param inPointer Right hand side smart pointer to compare.
 	 *  \return True if they both refer to the same object (or are both NULL), false if not.
 	 */
-	inline bool operator==(const Pointer& inPointer) const {
+	inline bool operator==(const Pointer& inPointer) const
+	{
 		Beagle_StackTraceBeginM();
 		return (mObjectPointer == inPointer.getPointer());
 		Beagle_StackTraceEndM();
@@ -213,7 +223,8 @@ public:
 	 *  \param inObjPtr Right hand side object pointer to compare.
 	 *  \return False if they both refer to the same object (or are both NULL), true if not.
 	 */
-	inline bool operator!=(const Object* inObjPtr) const {
+	inline bool operator!=(const Object* inObjPtr) const
+	{
 		Beagle_StackTraceBeginM();
 		return (mObjectPointer != inObjPtr);
 		Beagle_StackTraceEndM();
@@ -224,7 +235,8 @@ public:
 	 *  \param inPointer Right hand side smart pointer to compare.
 	 *  \return False if they both refer to the same object (or are both NULL), true if not.
 	 */
-	inline bool operator!=(const Pointer& inPointer) const {
+	inline bool operator!=(const Pointer& inPointer) const
+	{
 		Beagle_StackTraceBeginM();
 		return (mObjectPointer != inPointer.getPointer());
 		Beagle_StackTraceEndM();
@@ -234,7 +246,8 @@ public:
 	 *  \brief Return pointer to the referenced object.
 	 *  \return C++ pointer to the object.
 	 */
-	inline Object* getPointer() {
+	inline Object* getPointer()
+	{
 		Beagle_StackTraceBeginM();
 		return mObjectPointer;
 		Beagle_StackTraceEndM();
@@ -244,7 +257,8 @@ public:
 	 *  \brief Return constant pointer to the referenced object.
 	 *  \return Constant C++ pointer to the object.
 	 */
-	inline const Object* getPointer() const {
+	inline const Object* getPointer() const
+	{
 		Beagle_StackTraceBeginM();
 		return mObjectPointer;
 		Beagle_StackTraceEndM();
@@ -253,7 +267,6 @@ public:
 private:
 
 	Object* mObjectPointer;  //!< Pointer to the object refered.
-
 };
 
 }

@@ -50,14 +50,14 @@ using namespace Beagle;
  *  \throw Beagle::RunTimeException If the network is null, or the name empty or already attached.
  */
 Island::CommunicationsLocal::CommunicationsLocal(LocalNetwork::Handle inNetwork,
-        const std::string& inIslandName,
-        const std::string& inName) :
-		Communications(inName),
-		mNetwork(inNetwork)
+                                                 const std::string&   inIslandName,
+                                                 const std::string&   inName) :
+	Communications(inName),
+	mNetwork(inNetwork)
 {
 	Beagle_StackTraceBeginM();
 	if(mNetwork == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("CommunicationsLocal of island '")+inIslandName+
+		throw Beagle_RunTimeExceptionM(std::string("CommunicationsLocal of island '") + inIslandName +
 		                               "' needs a LocalNetwork!");
 	}
 	mNetwork->attach(inIslandName);
@@ -99,9 +99,11 @@ void Island::CommunicationsLocal::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	Communications::init(ioSystem);
 	const Register& lRegister = ioSystem.getRegister();
-	const char* lKey = NULL;
-	if(lRegister.isRegistered("ec.transport.recvinterval")) lKey = "ec.transport.recvinterval";
-	else if(lRegister.isRegistered("ec.transport.sendinterval")) lKey = "ec.transport.sendinterval";
+	const char*     lKey = NULL;
+	if(lRegister.isRegistered("ec.transport.recvinterval"))
+		lKey = "ec.transport.recvinterval";
+	else if(lRegister.isRegistered("ec.transport.sendinterval"))
+		lKey = "ec.transport.sendinterval";
 	if(lKey != NULL) {
 		const unsigned int lInterval = castHandleT<UInt>(lRegister.getEntry(lKey))->getWrappedValue();
 		// The number of demes is the size of ec.pop.size (0, not checked, if it is not registered).
@@ -166,9 +168,9 @@ void Island::CommunicationsLocal::readWithSystem(Beagle::XML::ConstIterator inIt
  *  \param inMessage Body of the message.
  */
 void Island::CommunicationsLocal::sendMessage(const std::string& inAddress,
-        const std::string& inRecipient,
-        const std::string& inMessage,
-        Context&)
+                                              const std::string& inRecipient,
+                                              const std::string& inMessage,
+                                              Context&)
 {
 	Beagle_StackTraceBeginM();
 	mNetwork->post(getAddress(), inAddress, inRecipient, inMessage);
@@ -186,15 +188,15 @@ void Island::CommunicationsLocal::sendMessage(const std::string& inAddress,
  *    message, or if the network is aborted.
  */
 bool Island::CommunicationsLocal::waitForMessage(const std::string& inFrom,
-        const std::string& inRecipient,
-        std::string& outBody,
-        Context&)
+                                                 const std::string& inRecipient,
+                                                 std::string&       outBody,
+                                                 Context&)
 {
 	Beagle_StackTraceBeginM();
 	// Negative means no wait; the wait is capped at about 115 days so that the
 	// deadline does not overflow the clock.
-	const double lTimeout = std::min(std::max(getTimeout(), 0.0), 1.0e7);
-	const std::chrono::milliseconds lWait((long long)std::ceil(lTimeout*1000.0));
+	const double                    lTimeout = std::min(std::max(getTimeout(), 0.0), 1.0e7);
+	const std::chrono::milliseconds lWait((long long)std::ceil(lTimeout * 1000.0));
 	return mNetwork->waitFor(getAddress(), inFrom, inRecipient, lWait, outBody);
 	Beagle_StackTraceEndM();
 }

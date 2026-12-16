@@ -31,8 +31,6 @@
  *  \brief  Class Object and related functions/operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 /*!
@@ -177,14 +175,15 @@ public:
 	virtual bool               isEqual(const Object& inRightObj) const;
 	virtual bool               isLess(const Object& inRightObj) const;
 	virtual void               read(Beagle::XML::ConstIterator inIter);
-	virtual std::string        serialize(bool inIndent=false, unsigned int inIndentWidth=0) const;
-	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual std::string        serialize(bool inIndent = false, unsigned int inIndentWidth = 0) const;
+	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief  Gives the number of smart pointers that refer to the actual object.
 	 *  \return Value of the reference counter.
 	 */
-	inline unsigned int getRefCounter() const {
+	inline unsigned int getRefCounter() const
+	{
 		return mRefCounter.load();
 	}
 
@@ -192,7 +191,8 @@ public:
 	 *  \brief  Increments the reference counter and returns a pointer to the actual object.
 	 *  \return Pointer to the actual object.
 	 */
-	inline Object* refer() {
+	inline Object* refer()
+	{
 		mRefCounter.fetch_add(1, std::memory_order_relaxed);
 		return this;
 	}
@@ -200,14 +200,14 @@ public:
 	/*!
 	 *  \brief  Decrement the reference counter and deletes the actual object if it reaches zero.
 	 */
-	inline void unrefer() {
+	inline void unrefer()
+	{
 		if(mRefCounter.fetch_sub(1, std::memory_order_acq_rel) == 1) delete this;
 	}
 
 private:
 
 	std::atomic<unsigned int> mRefCounter;  //!< Number of smart pointers that refer to the actual object.
-
 };
 
 }
@@ -239,7 +239,7 @@ inline bool operator<(const Beagle::Object& inLeftObj, const Beagle::Object& inR
  */
 inline bool operator<=(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
-	return ( inLeftObj.isLess(inRightObj) || inLeftObj.isEqual(inRightObj) );
+	return (inLeftObj.isLess(inRightObj) || inLeftObj.isEqual(inRightObj));
 }
 
 
@@ -269,7 +269,7 @@ inline bool operator>(const Beagle::Object& inLeftObj, const Beagle::Object& inR
  */
 inline bool operator>=(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
-	return ( inRightObj.isLess(inLeftObj) || inLeftObj.isEqual(inRightObj) );
+	return (inRightObj.isLess(inLeftObj) || inLeftObj.isEqual(inRightObj));
 }
 
 
@@ -299,12 +299,8 @@ inline bool operator==(const Beagle::Object& inLeftObj, const Beagle::Object& in
  */
 inline bool operator!=(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
-	return ( inLeftObj.isEqual(inRightObj) == false);
+	return (inLeftObj.isEqual(inRightObj) == false);
 }
 
 
 #endif // Beagle_Core_Object_hpp
-
-
-
-
