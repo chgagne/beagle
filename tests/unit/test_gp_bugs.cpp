@@ -5,9 +5,12 @@
 
 #include "Beagle/Core.hpp"
 #include "Beagle/GP.hpp"
+#include "Beagle/STGP.hpp"
 
+#include <functional>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -17,6 +20,78 @@ Beagle::XML::ConstIterator parseText(Beagle::XML::Document& ioDocument, const st
 	std::istringstream lISS(inText);
 	ioDocument.parse(lISS, "test");
 	return ioDocument.getFirstDataTag();
+}
+
+// The value of a register entry, to change it before the components are initialized.
+template <class T>
+T& entry(Beagle::Register& ioRegister, const std::string& inKey)
+{
+	Beagle::Object::Handle lEntry = ioRegister[inKey];
+	REQUIRE(lEntry.getPointer() != nullptr);
+	return Beagle::castObjectT<T&>(*lEntry);
+}
+
+// The boolean primitives AND, OR, NOT, A and B in one set.
+Beagle::GP::PrimitiveSet::Handle makeBoolSet(const std::type_info* inRootType = NULL)
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet(inRootType);
+	lSet->insert(new Beagle::GP::And);
+	lSet->insert(new Beagle::GP::Or);
+	lSet->insert(new Beagle::GP::Not);
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("A", Beagle::Bool(true)));
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("B", Beagle::Bool(false)));
+	return lSet;
+}
+
+// A system with the GP package on inSuperSet and the STGP package.
+Beagle::System::Handle makeGPSystem(Beagle::GP::PrimitiveSuperSet::Handle inSuperSet)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::GP::PackageBase(inSuperSet));
+	lSystem->addPackage(new Beagle::STGP::PackageConstrained);
+	return lSystem;
+}
+
+Beagle::System::Handle makeGPSystem(Beagle::GP::PrimitiveSet::Handle inSet)
+{
+	Beagle::GP::PrimitiveSuperSet::Handle lSuperSet = new Beagle::GP::PrimitiveSuperSet;
+	lSuperSet->insert(inSet);
+	return makeGPSystem(lSuperSet);
+}
+
+// Registers the parameters of the system and of the operators, lets inSet change the
+// register (the logger is silent by default), then initializes the system and the
+// operators, in the order of Evolver::initialize.
+void initSystem(Beagle::System& ioSystem, const std::vector<Beagle::Operator*>& inOps,
+                std::function<void(Beagle::Register&)> inSet = nullptr)
+{
+	ioSystem.replaceComponentsByConcepts();
+	ioSystem.registerComponentParams();
+	for(Beagle::Operator* lOp : inOps) lOp->registerParams(ioSystem);
+	Beagle::Register& lRegister = ioSystem.getRegister();
+	entry<Beagle::UInt>(lRegister, "lg.console.level").getWrappedValue() = 0;
+	entry<Beagle::String>(lRegister, "lg.file.name").getWrappedValue() = "";
+	if(inSet) inSet(lRegister);
+	ioSystem.initComponents();
+	for(Beagle::Operator* lOp : inOps) lOp->init(ioSystem);
+}
+
+Beagle::GP::Context::Handle makeContext(Beagle::System::Handle ioSystem, Beagle::GP::Individual::Handle inIndividual)
+{
+	Beagle::GP::Context::Handle lContext = Beagle::castHandleT<Beagle::GP::Context>(
+		ioSystem->getFactory().getConceptAllocator("Context")->allocate());
+	lContext->setSystemHandle(ioSystem);
+	lContext->setIndividualHandle(inIndividual);
+	return lContext;
+}
+
+// A tree of the given primitive set index, from a list of (primitive, subtree size).
+Beagle::GP::Tree::Handle makeTree(unsigned int inSetIndex, const std::vector<Beagle::GP::Node>& inNodes)
+{
+	Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+	lTree->setPrimitiveSetIndex(inSetIndex);
+	for(const Beagle::GP::Node& lNode : inNodes) lTree->push_back(lNode);
+	return lTree;
 }
 
 } // namespace
@@ -71,4 +146,41 @@ TEST_CASE("gp-06: FitnessKoza::read marks a valid fitness as valid")
 	CHECK(lFitness.isValid());
 	CHECK(lFitness.getNormalizedFitness() == doctest::Approx(0.5));
 	CHECK(lFitness.getHits() == 7);
+}
+
+TEST_CASE("gp-03: GP::InitGrowOp with gp.init.kozagrow and maximum depth 1 makes a leaf")
+{
+	Beagle::System::Handle lSystem = makeGPSystem(makeBoolSet());
+	Beagle::GP::InitGrowOp lInitOp;
+	initSystem(*lSystem, {&lInitOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::Bool>(ioRegister, "gp.init.kozagrow").getWrappedValue() = true;
+	});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	for(unsigned int i = 0; i < 20; ++i) {
+		Beagle::GP::Tree::Handle lTree = makeTree(0, {});
+		lContext->setGenotypeHandle(lTree);
+		lContext->setGenotypeIndex(0);
+		CHECK(lInitOp.initTree(*lTree, 1, 1, *lContext) == 1);
+		CHECK(lTree->size() == 1);
+	}
+}
+
+TEST_CASE("sle-08: STGP::InitGrowConstrainedOp with gp.init.kozagrow and maximum depth 1 makes a leaf")
+{
+	Beagle::System::Handle              lSystem = makeGPSystem(makeBoolSet());
+	Beagle::STGP::InitGrowConstrainedOp lInitOp;
+	initSystem(*lSystem, {&lInitOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::Bool>(ioRegister, "gp.init.kozagrow").getWrappedValue() = true;
+	});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	for(unsigned int i = 0; i < 20; ++i) {
+		Beagle::GP::Tree::Handle lTree = makeTree(0, {});
+		lContext->setGenotypeHandle(lTree);
+		lContext->setGenotypeIndex(0);
+		lContext->emptyCallStack();
+		CHECK(lInitOp.initTree(*lTree, 1, 1, *lContext) == 1);
+		CHECK(lTree->size() == 1);
+	}
 }
