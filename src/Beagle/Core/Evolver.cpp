@@ -761,16 +761,22 @@ void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 				mBootStrapSet.clear();
 				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string             lOpName = lChild2->getValue();
-						Operator::Alloc::Handle lOpAlloc =
-							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+						std::string       lOpName = lChild2->getValue();
+						Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator named '" << lOpName << "' is unknown ";
 							lOSS << "to the object factory!";
 							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
 						}
-						Operator::Handle lOp = castHandleT<Operator>(lOpAlloc->allocate());
+						// Checked here: castHandleT does not check the type in a Release build.
+						Object::Handle lObject = lOpAlloc->allocate();
+						if(dynamic_cast<Operator*>(lObject.getPointer()) == NULL) {
+							std::ostringstream lOSS;
+							lOSS << "Object '" << lOpName << "' is not an operator!";
+							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
+						}
+						Operator::Handle lOp = castHandleT<Operator>(lObject);
 						lOp->setName(lOpName);
 						mBootStrapSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
@@ -783,16 +789,22 @@ void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 				mMainLoopSet.clear();
 				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string             lOpName = lChild2->getValue();
-						Operator::Alloc::Handle lOpAlloc =
-							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+						std::string       lOpName = lChild2->getValue();
+						Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator named '" << lOpName << "' is unknown ";
 							lOSS << "to the object factory!";
 							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
 						}
-						Operator::Handle lOp = castHandleT<Operator>(lOpAlloc->allocate());
+						// Checked here: castHandleT does not check the type in a Release build.
+						Object::Handle lObject = lOpAlloc->allocate();
+						if(dynamic_cast<Operator*>(lObject.getPointer()) == NULL) {
+							std::ostringstream lOSS;
+							lOSS << "Object '" << lOpName << "' is not an operator!";
+							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
+						}
+						Operator::Handle lOp = castHandleT<Operator>(lObject);
 						lOp->setName(lOpName);
 						mMainLoopSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);

@@ -117,21 +117,21 @@ void BreederNode::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSy
 	setNextSibling(NULL);
 
 	if(inIter->getType() == Beagle::XML::eData) {
-		std::string             lOpName = inIter->getValue();
-		Operator::Alloc::Handle lOpAlloc =
-			castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+		std::string       lOpName = inIter->getValue();
+		Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
 		if(lOpAlloc == NULL) {
 			std::ostringstream lOSS;
 			lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
 			throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 		}
-		try {
-			mBreederOp = castHandleT<BreederOp>(lOpAlloc->allocate());
-		} catch(BadCastException&) {
+		// Checked here: castHandleT does not check the type in a Release build.
+		Object::Handle lObject = lOpAlloc->allocate();
+		if(dynamic_cast<BreederOp*>(lObject.getPointer()) == NULL) {
 			std::ostringstream lOSS;
 			lOSS << "Operator '" << lOpName << "' is not a breeder operator!";
 			throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 		}
+		mBreederOp = castHandleT<BreederOp>(lObject);
 		mBreederOp->setName(lOpName);
 		mBreederOp->readWithSystem(inIter, ioSystem);
 		// Read under the name as written, keep the current name
@@ -140,23 +140,22 @@ void BreederNode::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSy
 
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
-			std::string             lOpName = lChild->getValue();
-			Operator::Alloc::Handle lOpAlloc =
-				castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+			std::string       lOpName = lChild->getValue();
+			Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
 			if(lOpAlloc == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
 				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 			}
 
-			PointerT<BreederOp, Operator::Handle> lOp;
-			try {
-				lOp = castHandleT<BreederOp>(lOpAlloc->allocate());
-			} catch(BadCastException&) {
+			// Checked here: castHandleT does not check the type in a Release build.
+			Object::Handle lObject = lOpAlloc->allocate();
+			if(dynamic_cast<BreederOp*>(lObject.getPointer()) == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Operator '" << lOpName << "' is not a breeder operator!";
 				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
 			}
+			PointerT<BreederOp, Operator::Handle> lOp = castHandleT<BreederOp>(lObject);
 			lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
 			if(getFirstChild() == NULL) {
 				setFirstChild(new BreederNode(lOp));

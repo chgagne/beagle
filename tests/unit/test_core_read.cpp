@@ -223,3 +223,46 @@ TEST_CASE("IndividualBag::readFromFile reads the individuals of the named tag")
 	CHECK(lBag.size() == 2);
 	CHECK_FALSE(lBag.readFromFile(lFile.mPath, *lSystem, "NoSuchTag"));
 }
+
+
+// coreB-07: an object that is not a breeder operator (or not an operator at
+// all) in a breeder tree or an operator set stops the read with an
+// IOException, in Release as in Debug.
+TEST_CASE("Breeder trees and operator sets reject objects of the wrong type")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	auto                   lReadStrategy = [&](const std::string& inXML) {
+		std::istringstream                    lStream(inXML);
+		Beagle::XML::Document                 lDocument(lStream);
+		Beagle::XML::ConstIterator            lPos = lDocument.getFirstDataTag();
+		Beagle::ReplacementStrategyOp::Handle lOp = Beagle::castHandleT<Beagle::ReplacementStrategyOp>(
+			lSystem->getFactory().getAllocator(lPos->getValue())->allocate());
+		lOp->setName(lPos->getValue());
+		lOp->readWithSystem(lPos, *lSystem);
+	};
+	auto lReadNode = [&](const std::string& inXML) {
+		std::istringstream          lStream(inXML);
+		Beagle::XML::Document       lDocument(lStream);
+		Beagle::BreederNode::Handle lNode = new Beagle::BreederNode;
+		lNode->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+	};
+	auto lReadEvolver = [&](const std::string& inXML) {
+		std::istringstream    lStream(inXML);
+		Beagle::XML::Document lDocument(lStream);
+		Beagle::Evolver       lEvolver;
+		lEvolver.readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+	};
+
+	// ReplacementStrategyOp::readWithSystem, top of the tree
+	CHECK(ioErrorOf([&] { lReadStrategy("<MuPlusLambdaOp><TermMaxGenOp/></MuPlusLambdaOp>"); }).find("Operator 'TermMaxGenOp' is not a breeder operator!") != std::string::npos);
+	CHECK(ioErrorOf([&] { lReadStrategy("<MuPlusLambdaOp><Beagle::Int/></MuPlusLambdaOp>"); }).find("Operator 'Beagle::Int' is not a breeder operator!") != std::string::npos);
+	// BreederNode::readWithSystem, a child of a node
+	CHECK(ioErrorOf([&] { lReadStrategy("<MuPlusLambdaOp><BitStr-MutationFlipBitOp><TermMaxGenOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>"); }).find("Operator 'TermMaxGenOp' is not a breeder operator!") != std::string::npos);
+	CHECK(ioErrorOf([&] { lReadStrategy("<MuPlusLambdaOp><BitStr-MutationFlipBitOp><Beagle::Int/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>"); }).find("Operator 'Beagle::Int' is not a breeder operator!") != std::string::npos);
+	// BreederNode::readWithSystem, the node itself
+	CHECK(ioErrorOf([&] { lReadNode("<TermMaxGenOp/>"); }).find("Operator 'TermMaxGenOp' is not a breeder operator!") != std::string::npos);
+	CHECK(ioErrorOf([&] { lReadNode("<Beagle::Int/>"); }).find("Operator 'Beagle::Int' is not a breeder operator!") != std::string::npos);
+	// Evolver::readWithSystem, both operator sets
+	CHECK(ioErrorOf([&] { lReadEvolver("<Evolver><BootStrapSet><Beagle::Int/></BootStrapSet></Evolver>"); }).find("Object 'Beagle::Int' is not an operator!") != std::string::npos);
+	CHECK(ioErrorOf([&] { lReadEvolver("<Evolver><MainLoopSet><Beagle::Int/></MainLoopSet></Evolver>"); }).find("Object 'Beagle::Int' is not an operator!") != std::string::npos);
+}
