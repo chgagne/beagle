@@ -258,3 +258,16 @@ Each has its own entry in the ChangeLog.
   were ignored before ("unknown parameter"), so several examples ran with the
   default crossover and mutation probabilities; they now run with the values
   the files state, which changes their results.
+- The default algorithms of the ES and SAES packages (`ES-AlgoOneFifthRule`,
+  `SAES-Algorithm`) now breed: their main loop lacked the replacement
+  strategy. Runs whose configuration file gives the evolver are unchanged.
+- `GP::MutationStandardOp` keeps trees within `gp.tree.maxdepth` (it allowed
+  one level more). Seeded GP runs change from the first standard mutation of
+  a node deeper than `gp.tree.maxdepth - gp.mutstd.maxdepth + 1`.
+- `LinGP::InitializationOp` reads `ec.repro.prob`. Its old key,
+  `LinGP-InitializationOp`, is a deprecated alias of `ec.repro.prob`, which
+  every selection and initialization operator reads.
+- `IntVec::InitializationOp` and `IntVec::MutationUniformOp` stay within
+  their bounds when max - min exceeds the range of `int` (GCC builds drew
+  values out of range). Bounds whose difference fits in an `int` draw the
+  same values as before.
