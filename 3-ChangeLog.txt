@@ -66,12 +66,13 @@ Open BEAGLE Change Log
 
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their
-  configuration files, checks that four examples with a known optimum reach
+  configuration files, checks that seven examples with a known optimum reach
   it with a fixed seed, and tests that build a downstream project as a
   subproject and against the installed package. The tests carry the ctest
   labels unit, example (each example, 3 generations), conf (each shipped
-  configuration file, 3 generations), result (onemax, zeromin, maxfct and
-  even-4 parity reach their optimum), consumer and slow.
+  configuration file, 3 generations), result (onemax, onemax_api, zeromin,
+  maxfct, maxfctfloat, even-4 parity and island_maxfct reach their optimum),
+  consumer and slow.
 
 - Beagle/macros.hpp no longer defines explicit or bool
   Every earlier release defined explicit as an empty macro in every file
