@@ -143,3 +143,31 @@ TEST_CASE("IntVec::InitializationQROp sizes the quasi-random sequencer to the ve
 		CHECK(lValue <= 100);
 	}
 }
+TEST_CASE("FltVec::MutationGaussianQROp refuses a vector longer than the quasi-random dimensionality")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::FltVec::Package(2));
+	Beagle::FltVec::InitGaussianOp       lInitOp;
+	Beagle::FltVec::MutationGaussianQROp lOp;
+	lSystem->registerComponentParams();
+	lInitOp.registerParams(*lSystem);
+	lOp.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	entry<Beagle::Float>(lSystem->getRegister(), "fltvec.mutgauss.floatpb").setWrappedValue(1.0f);
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	CHECK_NOTHROW(lOp.mutate(lIndividual, lContext));
+
+	lIndividual[0] = new Beagle::FltVec::FloatVector(6, 0.0);
+	try {
+		lOp.mutate(lIndividual, lContext);
+		FAIL("mutate did not throw");
+	} catch(Beagle::RunTimeException& inException) {
+		CHECK(inException.getMessage().find("dimensionality") != std::string::npos);
+	}
+}

@@ -132,6 +132,13 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 		Eigen::VectorXd lQRValues(lVector->size());
 #pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
+		if(lVector->size() > (unsigned int)lQRValues.size()) {
+			std::ostringstream lOSS;
+			lOSS << "The " << uint2ordinal(i + 1) << " float vector to mutate by '" << getName() << "' has ";
+			lOSS << lVector->size() << " values, more than the dimensionality of the QuasiRandom component (";
+			lOSS << lQRValues.size() << ", set from 'fltvec.init.vectorsize' at initialization)!";
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
 		Beagle_AssertM(lVector->size() == (unsigned int)lQRValues.size());
 
 		for(unsigned int j = 0; j < lVector->size(); j++) {
