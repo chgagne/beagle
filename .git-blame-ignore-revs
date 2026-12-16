@@ -1,0 +1,5 @@
+# Revisions that git blame skips (git config blame.ignoreRevsFile .git-blame-ignore-revs).
+# GitHub reads this file automatically.
+
+# Reformat with clang-format (Phase 10, 2026-12-16)
+09905405942d1ff497099fdf20f8ddfb8a523ad4
