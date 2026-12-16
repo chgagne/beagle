@@ -7,7 +7,11 @@ DOXYFILE_ENCODING      = UTF-8
 PROJECT_NAME           = "Open BEAGLE"
 PROJECT_NUMBER         = "@BEAGLE_VERSION_STRING@"
 OUTPUT_DIRECTORY       = "@BEAGLE_DOXYGEN_OUTPUT_DIR@"
-CREATE_SUBDIRS         = YES
+# Flat output, file names in lower case on every platform (the default
+# follows the file system: mixed case on Linux, lower case on macOS), so that
+# the pages in docs/ can link to refman/namespace_beagle_1_1_<module>.html.
+CREATE_SUBDIRS         = NO
+CASE_SENSE_NAMES       = NO
 TAB_SIZE               = 2
 INLINE_INHERITED_MEMB  = YES
 
