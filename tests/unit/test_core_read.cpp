@@ -188,3 +188,22 @@ TEST_CASE("HistoryTrace and HistoryEntry initialise their members")
 		lEntry->~HistoryEntry();
 	}
 }
+
+
+// coreB-03: a file with two <Evolver> elements reads both (the second one
+// replaces the operator sets of the first), as readMilestone does.
+TEST_CASE("Evolver::readFromFile reads a file with several evolvers")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	Beagle::Evolver        lEvolver;
+	TempFile               lFile("beagle-test-two-evolvers.conf",
+	                             "<Beagle>"
+	                             "<Evolver><BootStrapSet><BitStr-InitUniformOp/></BootStrapSet><MainLoopSet/></Evolver>"
+	                             "<Evolver><MainLoopSet><BitStr-MutationFlipBitOp/></MainLoopSet></Evolver>"
+	                             "</Beagle>");
+	lEvolver.readFromFile(lFile.mPath, *lSystem);
+	REQUIRE(lEvolver.getBootStrapSet().size() == 1);
+	CHECK(lEvolver.getBootStrapSet()[0]->getName() == "BitStr-InitUniformOp");
+	REQUIRE(lEvolver.getMainLoopSet().size() == 1);
+	CHECK(lEvolver.getMainLoopSet()[0]->getName() == "BitStr-MutationFlipBitOp");
+}

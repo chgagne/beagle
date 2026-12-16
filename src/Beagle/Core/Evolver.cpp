@@ -686,7 +686,7 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 		if((lPos = lFinder.findNext())) {
 			Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, "WARNING: file contains multiple evolvers");
 			do {
-				read(lPos);
+				readWithSystem(lPos, ioSystem);
 			} while((lPos = lFinder.findNext()));
 		}
 	}
