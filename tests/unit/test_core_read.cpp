@@ -266,3 +266,39 @@ TEST_CASE("Breeder trees and operator sets reject objects of the wrong type")
 	CHECK(ioErrorOf([&] { lReadEvolver("<Evolver><BootStrapSet><Beagle::Int/></BootStrapSet></Evolver>"); }).find("Object 'Beagle::Int' is not an operator!") != std::string::npos);
 	CHECK(ioErrorOf([&] { lReadEvolver("<Evolver><MainLoopSet><Beagle::Int/></MainLoopSet></Evolver>"); }).find("Object 'Beagle::Int' is not an operator!") != std::string::npos);
 }
+
+
+// coreB-09: lines of any length are read; a line of 4095 characters (which
+// filled the old 4096-byte buffer exactly) is not rejected, and a longer line
+// neither is truncated nor ends the read.
+TEST_CASE("DataSetRegression and DataSetClassification read long CSV lines")
+{
+	for(const unsigned int lLength : {4095U, 5001U}) {
+		CAPTURE(lLength);
+		// "0,0,...,0,7": lLength characters, the last value is the target.
+		std::string lLong;
+		while(lLong.size() + 1 < lLength) lLong += "0,";
+		lLong += "7";
+		REQUIRE(lLong.size() == lLength);
+		const std::size_t lValues = std::count(lLong.begin(), lLong.end(), ',');
+		{
+			std::istringstream        lIS(lLong + "\n1,2,3\n");
+			Beagle::DataSetRegression lData;
+			lData.readCSV(lIS);
+			REQUIRE(lData.size() == 2);
+			CHECK(std::size_t(lData[0].second.eigen().size()) == lValues);
+			CHECK(lData[0].first == 7.0);
+			CHECK(lData[1].second.eigen().size() == 2);
+			CHECK(lData[1].first == 3.0);
+		}
+		{
+			std::istringstream            lIS(lLong + "\n1,2,3\n");
+			Beagle::DataSetClassification lData;
+			lData.readCSV(lIS);
+			REQUIRE(lData.size() == 2);
+			CHECK(std::size_t(lData[0].second.eigen().size()) == lValues);
+			CHECK(lData[0].first == 7);
+			CHECK(lData[1].first == 3);
+		}
+	}
+}
