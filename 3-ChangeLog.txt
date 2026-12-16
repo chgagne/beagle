@@ -671,6 +671,80 @@ Open BEAGLE Change Log
   not apply as they are; git blame can skip the reformat commit with
   git config blame.ignoreRevsFile .git-blame-ignore-revs.
 
+- Defects found by the 4.0 code review (Phase 10)
+  None of these changes the output of a seeded run of a shipped
+  configuration; each has a test that failed before the fix.
+  * EC: the AlgoGenerational and AlgoSteadyState default algorithms built
+    their GenerationalOp/SteadyStateOp but never ran it, so they did not
+    breed (the same defect was fixed in ES and SAES above). A milestone
+    whose migration buffer holds immigrants (multi-deme runs, milestone
+    written inside a generation) could not be read back. MigrationMapOp
+    with a replacement operator emigrated the individuals chosen for
+    replacement and never merged immigrants. MigrationGridOp wrote past its
+    map when the deme count is not a multiple of the grid width.
+    RegisterReadOp never found its register (relative path) and would have
+    looped forever on it. SelectRouletteOp built its roulette from the
+    context deme plus the pool and wrote past its result vector when asked
+    for fewer individuals than the pool holds. OneCommaLambdaAdaptedOp
+    reset its adapted lambda on a restart. EvaluationMultipleOp could draw
+    out of range instead of throwing when a group cannot be filled.
+  * Core: a deme without a type attribute crashed Vivarium::readPopulation
+    (shadowed variable). A History component crashed on the first
+    individual (NULL fitness). Evolver::readFromFile threw on a file with
+    several evolvers; IndividualBag::readFromFile could not work (concept
+    name, path, start node). In Release builds, a configuration that puts a
+    non-breeder operator in a breeder tree, or a non-operator in an
+    operator set, is now refused with an IOException instead of running
+    with a wrong cast. CSV data sets read lines of any length (a line over
+    4095 characters was silently truncated and ended the read). An -OB
+    option without '=' in a comma list took the previous option's value,
+    in Evolver and System. A restart file without a <Beagle> root,
+    ec.test.indi with a missing file or no evaluation operator, empty
+    <Data>, <Avg> and similar elements, and a nonzero-seed <Randomizer>
+    without state crashed; they now throw. System::parseCommandLine
+    rejected -OBdump, -OBhelp, -OBregister, -OBsystem and -OBusage.
+    System::initialize now logs why beagle.conf could not be read, and
+    stops with a message when no Beagle::Package was added.
+    ec.omp.threads=0 stops with a message. Arrays read from an empty
+    string or with a trailing comma no longer get a garbage element, and an
+    empty array element reads back as empty. str2int, str2uint and str2dbl
+    return 0 on an empty string. Debug bounds assertions on an empty
+    container fire. Uninitialised members of HistoryTrace and HistoryEntry,
+    a wrong attribute test in HistoryTrace::read, and the context index left
+    by HallOfFame::readWithContext are fixed.
+  * Vectors, ES, EMO: IntVec::MutationShuffleSequenceOp never reported its
+    mutations, so mutated individuals kept their old fitness.
+    IntVec::InitializationQROp read past its bounds vectors. An empty
+    genotype (bit string, integer, float or SA-ES vector) crashed on read
+    and now reads back as empty. FltVec::MutationGaussianQROp refuses a
+    vector longer than its quasi-random dimensionality instead of reading
+    out of range. The FloatVector fill value is a double. A slightly
+    negative CMA-ES eigenvalue is clamped to 0 instead of giving NaN.
+    NSGA2Op stops with a message when the deme cannot fill the population.
+    ParetoFrontHOF::updateWithDeme returned true when the front did not
+    change.
+  * Coev, Island: with ec.transport.maxreplace=0 in asynchronous mode,
+    migration messages were never taken and piled up. TermSendOp now also
+    checks its islands when it is initialized before the TransportSendOp.
+    A Coev::Exchange added under another name is found.
+  * GP, STGP, LinGP: GP::FitnessKoza lost its measures when copied and
+    stayed invalid when read; GP::StatsCalcFitnessKozaOp used the first
+    individual's fitness for every individual. gp.init.kozagrow with a
+    maximum depth of 1 grew trees without bound in Release. GP::CrossoverOp
+    no longer asserts on individuals with different tree counts.
+    GP::MutationStandardOp crashed with modules. An empty tree, a
+    non-ephemeral named in gp.muteph.primit, a non-Koza fitness under
+    TermMaxHitsOp, and a missing argument primitive in an invoker stop with
+    a message instead of crashing. Reading a primitive super set keeps the
+    root types set in code. DivideT on an integer type divided by zero.
+    gp.try is validated in the STGP shrink mutation and constrained inits
+    (Debug builds). LinGP::EvaluationOp's constructor was not defined, so
+    subclasses did not link; the LinGP init size check compared the
+    maximum with itself; InstructionSuperSet::read is bounded.
+  * Examples: ant could not restart from some milestones (the eaten piece
+    under the ant was lost). spambase read out of range on a data set of
+    fewer than 400 rows. The knapsack size message names the right keys.
+
 - Issue #6 fixed
   The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC
   checks, dropping the flags set earlier. The build was rewritten (see
