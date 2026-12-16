@@ -625,6 +625,33 @@ Open BEAGLE Change Log
   file name. Logs of restarted runs differ in this line only. The
   legacy_<case> tests check it.
 
+- onemax_api example: Open BEAGLE set up in code (issue #18)
+  New example src/Beagle-Examples/onemax_api runs the OneMax problem of
+  onemax with the algorithm of onemax-generational.conf, built through API
+  calls only: parameter values set in the Register, the bootstrap and
+  main-loop operator sets filled in code, and the best individual read from
+  the hall of fame after the run. It needs no configuration file and still
+  accepts -OB arguments. Tests: example_onemax_api and result_onemax_api
+  (two tests: the optimum is reached, and the printed result). The
+  documentation page api-example walks through it.
+
+- Documentation site and reference manual
+  The guides are Markdown pages in docs/ (building and installing, quick
+  start, the API example, user guide, architecture, file formats,
+  tutorials, one page per built module, migration from 3.x, naming
+  convention), ported from the Google Code wiki (branch wiki) and the 3.0.0
+  manual and checked against the 4.0 sources. Doxyfile is replaced by
+  Doxyfile.in, configured by CMake: new option BEAGLE_BUILD_DOCS (default
+  OFF) adds the target beagle_doc, which generates the reference manual
+  of the built modules with Doxygen into <build>/doc/html (warnings logged
+  to <build>/doc/doxygen-warnings.log, not an error). The workflow
+  .github/workflows/docs.yml builds the site with Jekyll and the reference
+  manual, checks the internal links with lychee on pull requests that
+  touch the docs, and deploys to GitHub Pages
+  (https://christiangagne.net/beagle/) on v4* tags and manual runs. The
+  README points to the site; its dead links (Google Code wiki, former
+  reference manual host) are removed.
+
 - BEAGLE_VERSION_SUFFIX
   New CMake cache variable, appended to the project version in the version
   string (BEAGLE_VERSION in Beagle/config.hpp, logs, milestones, the
@@ -633,6 +660,15 @@ Open BEAGLE Change Log
   tagged for a release set it ("-rc1", then empty).
 
 - Issue #6 fixed
+  The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC
+  checks, dropping the flags set earlier. The build was rewritten (see
+  "Build system rewritten as modern CMake"); it sets no
+  CMAKE_REQUIRED_FLAGS and runs no check that needs one.
+
+- Issue #3 (RouletteT.hpp does not build with stricter compilers) fixed
+  RouletteT::insert called push_back, a member of its dependent base
+  class, without this->, which GCC and clang reject. The fix (this->push_back)
+  was committed to master in 2015 and is first released in 4.0.0.
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
   native Windows builds are no longer supported. On supported platforms,

@@ -2,42 +2,25 @@
 
 Open BEAGLE
 
-Copyright (C) 1999-2009
+Copyright (C) 1999-2015
 by Christian Gagne <cgagne@gmail.com>
 and Marc Parizeau <parizeau@gel.ulaval.ca>
+with the contributions of many collaborators
 
 +=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+
 
 
-ABOUT
-=====
+Open BEAGLE is a C++ evolutionary computation framework.
 
-Open BEAGLE is a versatile C++ evolutionary computation framework.
-It provides a software environment to do any kind of EC, with a
-fully-featured support for genetic programming and vector-based
-evolutionary algorithms such genetic algorithms and evolution
-strategies.
+README.md         overview, short build instructions, citation
+2-License.txt     the licence (GNU LGPL version 3)
+3-ChangeLog.txt   changes by release; "Upgrading from the 2009-2017
+                  build" in the 4.0.0 entry lists what earlier users
+                  must change
 
+Documentation (building and installing, quick start, user guide,
+tutorials, module pages, migration from 3.x, reference manual):
+https://christiangagne.net/beagle/
 
-INSTRUCTIONS TO BUILD THE FRAMEWORK
-===================================
-
-See the Building section of README.md. Open BEAGLE no longer depends on PACC.
-
-
-GETTING STARTED
-===============
-
-You can experiment with the different examples provided in folder
-'examples'. The ReadMe.txt files of these examples explain
-how to build them, The usage of the example binaries is provided by
-executing them with the command-line argument '-OBusage'.
-Detailed help is also provided with argument '-OBhelp'.
-
-
-DOCUMENTATIONS
-==============
-
-Consult the Open BEAGLE web page (http://beagle.gel.ulaval.ca)
-to get all the necessary documents to use this framework.
-
+Each example in src/Beagle-Examples has a ReadMe.txt. Run an example
+with -OBusage or -OBhelp to list its parameters.
