@@ -39,9 +39,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an uninitialized history entry.
+ *  \brief Construct an empty history entry, at generation 0 and variation 0.
  */
-HistoryEntry::HistoryEntry()
+HistoryEntry::HistoryEntry() :
+	mGeneration(0),
+	mIndividualVar(0)
 { }
 
 
@@ -53,7 +55,9 @@ HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
                            const std::string&            inAction) :
 	mParents(inParents),
 	mActions(1, inAction),
-	mOpNames(1, inOpName)
+	mOpNames(1, inOpName),
+	mGeneration(0),
+	mIndividualVar(0)
 { }
 
 

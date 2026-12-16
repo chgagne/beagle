@@ -43,7 +43,9 @@ using namespace Beagle;
  *  \param inModel Initial value of the traces.
  */
 HistoryTrace::HistoryTrace(unsigned int inN, HistoryEntry::Handle inModel) :
-	HistoryEntry::Bag(inN, inModel)
+	HistoryEntry::Bag(inN, inModel),
+	mDemeID(0),
+	mIndividualID(HistoryID::eDummyID)
 { }
 
 

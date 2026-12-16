@@ -156,3 +156,35 @@ TEST_CASE("HistoryTrace::read gives the dummy ID to a trace without an id")
 	CHECK(lTrace.getDemeID() == 2);
 	CHECK(lTrace.getIndividualID() == Beagle::HistoryID::eDummyID);
 }
+
+
+// coreB-14: a default-constructed trace or entry has defined members. Built in
+// storage filled with a pattern, so that a member left uninitialised shows.
+TEST_CASE("HistoryTrace and HistoryEntry initialise their members")
+{
+	{
+		alignas(Beagle::HistoryTrace) unsigned char lStorage[sizeof(Beagle::HistoryTrace)];
+		std::fill(lStorage, lStorage + sizeof(lStorage), static_cast<unsigned char>(0x5A));
+		Beagle::HistoryTrace* lTrace = new(lStorage) Beagle::HistoryTrace;
+		CHECK(lTrace->getDemeID() == 0);
+		CHECK(lTrace->getIndividualID() == Beagle::HistoryID::eDummyID);
+		lTrace->~HistoryTrace();
+	}
+	{
+		alignas(Beagle::HistoryEntry) unsigned char lStorage[sizeof(Beagle::HistoryEntry)];
+		std::fill(lStorage, lStorage + sizeof(lStorage), static_cast<unsigned char>(0x5A));
+		Beagle::HistoryEntry* lEntry = new(lStorage) Beagle::HistoryEntry;
+		CHECK(lEntry->getGeneration() == 0);
+		CHECK(lEntry->getIndividualVar() == 0);
+		lEntry->~HistoryEntry();
+	}
+	{
+		alignas(Beagle::HistoryEntry) unsigned char lStorage[sizeof(Beagle::HistoryEntry)];
+		std::fill(lStorage, lStorage + sizeof(lStorage), static_cast<unsigned char>(0x5A));
+		Beagle::HistoryEntry* lEntry =
+			new(lStorage) Beagle::HistoryEntry(std::vector<Beagle::HistoryID>(), "Op", "action");
+		CHECK(lEntry->getGeneration() == 0);
+		CHECK(lEntry->getIndividualVar() == 0);
+		lEntry->~HistoryEntry();
+	}
+}
