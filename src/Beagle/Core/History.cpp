@@ -125,8 +125,21 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 			Individual::Alloc::Handle lIndivAlloc = NULL;
 			if(lIndivTypeStr.empty()) {
 				lIndivAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+				if(lIndivAlloc == NULL) {
+					std::ostringstream lOSS;
+					lOSS << "Individual object can't be read, ";
+					lOSS << "it appears that its type is not given and that there is not ";
+					lOSS << "valid concept allocator associated to it!";
+					throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+				}
 			} else {
 				lIndivAlloc = castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeStr));
+				if(lIndivAlloc == NULL) {
+					std::ostringstream lOSS;
+					lOSS << "Type '" << lIndivTypeStr << "' associated to individual object ";
+					lOSS << "is not valid!";
+					throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+				}
 			}
 			Individual::Handle lIndividual = castHandleT<Individual>(lIndivAlloc->allocate());
 

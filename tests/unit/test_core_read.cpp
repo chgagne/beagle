@@ -426,3 +426,44 @@ TEST_CASE("HallOfFame::readWithContext restores the context's individual")
 	CHECK(lContext->getIndividualHandle() == lCurrent);
 	CHECK(lContext->getIndividualIndex() == 7);
 }
+
+
+// R2-2: an <Individual> of an unknown type, or with no type and no Individual
+// concept, stops IndividualBag::readIndividuals and History::readWithSystem
+// with an IOException naming the type, not a null pointer dereference.
+TEST_CASE("IndividualBag and History readers reject an individual of an unknown type")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	{
+		std::istringstream    lStream("<Deme><Individual type=\"NoSuchIndividual\"/></Deme>");
+		Beagle::XML::Document lDocument(lStream);
+		Beagle::IndividualBag lBag;
+		const std::string     lMessage = ioErrorOf([&]() {
+			lBag.readIndividuals(lDocument.getFirstDataTag()->getFirstChild(), *lContext);
+		});
+		CHECK(lMessage.find("NoSuchIndividual") != std::string::npos);
+	}
+	{
+		std::istringstream lStream(
+			"<History idfirst=\"0\" idcounter=\"0\"><Individual type=\"NoSuchIndividual\"/></History>");
+		Beagle::XML::Document   lDocument(lStream);
+		Beagle::History::Handle lHistory = new Beagle::History;
+		const std::string       lMessage = ioErrorOf([&]() {
+			lHistory->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+		});
+		CHECK(lMessage.find("NoSuchIndividual") != std::string::npos);
+	}
+	{
+		// No type and no Individual concept in a bare system.
+		Beagle::System::Handle  lBare = new Beagle::System;
+		Beagle::Context::Handle lBareContext = makeContext(lBare);
+		std::istringstream      lStream("<Deme><Individual/></Deme>");
+		Beagle::XML::Document   lDocument(lStream);
+		Beagle::IndividualBag   lBag;
+		const std::string       lMessage = ioErrorOf([&]() {
+			lBag.readIndividuals(lDocument.getFirstDataTag()->getFirstChild(), *lBareContext);
+		});
+		CHECK(lMessage.find("Individual") != std::string::npos);
+	}
+}

@@ -147,9 +147,22 @@ void IndividualBag::readIndividuals(Beagle::XML::ConstIterator inIter, Context& 
 		if(lIndivTypeName.empty()) {
 			lIndivAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+			if(lIndivAlloc == NULL) {
+				std::ostringstream lOSS;
+				lOSS << "Individual object can't be read, ";
+				lOSS << "it appears that its type is not given and that there is not ";
+				lOSS << "valid concept allocator associated to it!";
+				throw Beagle_IOExceptionNodeM(*lIter, lOSS.str());
+			}
 		} else {
 			lIndivAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
+			if(lIndivAlloc == NULL) {
+				std::ostringstream lOSS;
+				lOSS << "Type '" << lIndivTypeName << "' associated to individual object ";
+				lOSS << "is not valid!";
+				throw Beagle_IOExceptionNodeM(*lIter, lOSS.str());
+			}
 		}
 		Individual::Handle lReadIndiv = castHandleT<Individual>(lIndivAlloc->allocate());
 		const unsigned int lBackIndex = size();
