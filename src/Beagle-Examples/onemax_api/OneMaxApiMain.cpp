@@ -28,6 +28,12 @@
  *  \file   OneMaxApiMain.cpp
  *  \brief  OneMax set up entirely through API calls, without configuration file.
  *  \ingroup OneMaxApi
+ */
+
+/*!
+ *  \defgroup OneMaxApi OneMax API Example
+ *  \brief OneMax through the API (onemax_api): Open BEAGLE set up in code, without
+ *    configuration file.
  *
  *  The onemax example takes its algorithm and parameters from a configuration file
  *  (onemax-generational.conf). This program builds the same genetic algorithm in code:
@@ -177,7 +183,8 @@ int main(int argc, char** argv)
 			// fame of the vivarium (ec.hof.vivasize individuals, default 1).
 			HallOfFame::Handle lHallOfFame = lVivarium->getHallOfFame();
 			if((lHallOfFame == NULL) || (lHallOfFame->size() == 0)) {
-				std::cerr << "The hall of fame is empty." << std::endl;
+				std::cerr << "The hall of fame of the vivarium is empty (is ec.hof.vivasize 0?)."
+				          << std::endl;
 				return 1;
 			}
 			lHallOfFame->sort();  // best first

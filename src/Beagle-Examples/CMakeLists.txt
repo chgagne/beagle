@@ -354,4 +354,12 @@ if(BEAGLE_BUILD_TESTS)
       -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
     WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
   set_tests_properties(result_onemax_api PROPERTIES TIMEOUT 120 LABELS result)
+  # The plain run (the program's own parameters, 200 generations at most)
+  # reads the best individual from the vivarium hall of fame and prints it:
+  # 50 ones and its fitness.
+  add_test(NAME result_onemax_api_print
+    COMMAND onemax_api -OBlg.file.name=result-onemax_api_print.log
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
+  set_tests_properties(result_onemax_api_print PROPERTIES TIMEOUT 120 LABELS result
+    PASS_REGULAR_EXPRESSION "\\): 11111111111111111111111111111111111111111111111111\nFitness: 50 ones out of 50\n")
 endif()
