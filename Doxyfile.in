@@ -1,7 +1,7 @@
 # Doxygen configuration for the Open BEAGLE reference manual.
 # CMake fills in the @VARIABLES@ (target beagle_doc, option BEAGLE_BUILD_DOCS)
-# and writes the result to <build>/Doxyfile. Written for Doxygen 1.12 or later;
-# every setting not listed keeps its default.
+# and writes the result to <build>/Doxyfile. Used with Doxygen 1.9.8 (the docs
+# workflow, Ubuntu 24.04) and 1.18; every setting not listed keeps its default.
 
 DOXYFILE_ENCODING      = UTF-8
 PROJECT_NAME           = "Open BEAGLE"

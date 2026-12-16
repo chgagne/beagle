@@ -2,8 +2,11 @@
 # reference manual (site path refman/), published at
 # https://christiangagne.net/beagle/.
 #
-# Pull requests that touch the docs only build the site and check its links.
-# A v4* tag or a manual run also deploys it. Deploying needs the repository's
+# Pull requests that touch the docs or the headers only build the site and
+# check its links. A v4* tag also deploys it. A pushed tag runs the workflow
+# file of the tagged commit, so a failed tag deploy is fixed on devel with a
+# new tag. Manual runs (workflow_dispatch) are offered only once the default
+# branch, master, carries this file, that is from 4.0.0. Deploying needs the repository's
 # Pages source set to "GitHub Actions" (Settings > Pages); until then the
 # deploy job fails and the live site is unchanged.
 name: Docs
@@ -13,6 +16,8 @@ on:
     paths:
       - 'docs/**'
       - 'Doxyfile.in'
+      - 'src/Beagle/**'
+      - 'CMakeLists.txt'
       - 'README.md'
       - '.github/workflows/docs.yml'
   push:
@@ -31,10 +36,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
 
       - name: Build the site with Jekyll
         uses: actions/jekyll-build-pages@v1

@@ -647,9 +647,10 @@ Open BEAGLE Change Log
   to <build>/doc/doxygen-warnings.log, not an error). The workflow
   .github/workflows/docs.yml builds the site with Jekyll and the reference
   manual, checks the internal links with lychee on pull requests that
-  touch the docs, and deploys to GitHub Pages
-  (https://christiangagne.net/beagle/) on v4* tags and manual runs. The
-  README points to the site; its dead links (Google Code wiki, former
+  touch the docs or the library headers, and deploys to GitHub Pages
+  (https://christiangagne.net/beagle/) on v4* tags; manual runs become
+  available once master, the default branch, carries the workflow (4.0.0).
+  The README points to the site; its dead links (Google Code wiki, former
   reference manual host) are removed.
 
 - BEAGLE_VERSION_SUFFIX
