@@ -118,7 +118,8 @@ In a configuration file, the parameters are `Entry` elements of the
 
 Its first part, the `Evolver` element, lists the operators applied at
 generation 0 (`BootStrapSet`) and at every later generation (`MainLoopSet`).
-The file formats page describes both parts.
+The [file formats](file-formats.md#configuration-files) page describes both
+parts.
 
 Three options list what a program accepts:
 

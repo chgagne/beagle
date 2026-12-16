@@ -55,15 +55,21 @@ Representations and algorithms, one library per module:
 - [Quick start](quick-start.md): running an example with a configuration file,
   parameters, logs, milestones and restart.
 - [API example](api-example.md): a run set up entirely in C++ code.
+- [User guide](user-guide.md): the rules for application classes, setting up
+  a run, parameters, custom algorithms and operators.
+- [Architecture](architecture.md): the classes of the framework and how they
+  work together.
+- [File formats](file-formats.md): configuration files, logs, milestones and
+  individual files.
+- [Tutorials](tutorials/index.md): a genetic algorithm (onemax) and genetic
+  programming (symbreg), step by step.
 - [Migrating from 3.x](migration-3x.md): what to change in programs and
   configuration files written for earlier versions.
 - [Naming convention](naming-convention.md): the C++ naming rules of the code.
 - [Reference manual](refman/index.html): the classes and methods, generated
   from the headers by Doxygen.
 
-More pages are being written for 4.0: a user guide, an architecture overview,
-the file formats, tutorials on genetic algorithms and genetic programming, and
-one page per module.
+More pages are being written for 4.0: one page per module.
 
 ## How to cite
 
