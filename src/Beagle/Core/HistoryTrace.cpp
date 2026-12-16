@@ -74,6 +74,7 @@ void HistoryTrace::read(Beagle::XML::ConstIterator inIter)
 		mIndividualID = str2uint(lIndividualIDText);
 
 	for(Beagle::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
+		if(lChild->getType() != Beagle::XML::eData) continue;
 		HistoryEntry::Handle lHistoryEntry = new HistoryEntry();
 		lHistoryEntry->read(lChild);
 		push_back(lHistoryEntry);

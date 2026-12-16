@@ -467,3 +467,15 @@ TEST_CASE("IndividualBag and History readers reject an individual of an unknown 
 		CHECK(lMessage.find("Individual") != std::string::npos);
 	}
 }
+
+
+// R2-6 (coreB-15): a comment inside a <Trace> is skipped, not read as an <Entry>.
+TEST_CASE("HistoryTrace::read skips comments between entries")
+{
+	std::istringstream lStream(
+		"<Trace deme=\"0\" id=\"3\"><!-- first --><Entry var=\"0\" generation=\"1\"/><!-- end --></Trace>");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::HistoryTrace  lTrace;
+	CHECK_NOTHROW(lTrace.read(lDocument.getFirstDataTag()));
+	CHECK(lTrace.size() == 1);
+}
