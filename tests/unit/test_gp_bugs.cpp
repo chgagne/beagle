@@ -5,6 +5,7 @@
 
 #include "Beagle/Core.hpp"
 #include "Beagle/GP.hpp"
+#include "Beagle/LinGP.hpp"
 #include "Beagle/STGP.hpp"
 
 #include <functional>
@@ -103,6 +104,17 @@ public:
 	{ }
 	virtual const std::type_info* getReturnType(Beagle::GP::Context&) const { return NULL; }
 	virtual void                  execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+};
+
+// A linear GP evaluation operator built with the constructor that takes a name.
+class NamedLinGPEvalOp : public Beagle::LinGP::EvaluationOp
+{
+public:
+	NamedLinGPEvalOp() :
+		Beagle::LinGP::EvaluationOp("NamedLinGPEvalOp")
+	{ }
+	using Beagle::LinGP::EvaluationOp::evaluate;
+	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::LinGP::Context&) { return NULL; }
 };
 
 } // namespace
@@ -367,3 +379,10 @@ TEST_CASE("sle-07: the STGP shrink mutation and constrained initializations reje
 	CHECK_THROWS_AS(lFullOp.initTree(*lTree, 1, 3, *lContext), Beagle::ValidationException);
 }
 #endif // BEAGLE_NDEBUG
+
+
+TEST_CASE("sle-05: LinGP::EvaluationOp can be constructed with a name")
+{
+	NamedLinGPEvalOp lEvalOp;
+	CHECK(lEvalOp.getName() == "NamedLinGPEvalOp");
+}

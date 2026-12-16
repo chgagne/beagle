@@ -69,7 +69,13 @@ public:
 	//! LinGP::EvaluationOp bag type.
 	typedef ContainerT<EvaluationOp, Beagle::EvaluationOp::Bag> Bag;
 
-	explicit EvaluationOp(std::string inName = "LinGP-EvaluationOp");
+	/*!
+	 *  \brief Construct a linear GP evaluation operator.
+	 *  \param inName Name of the operator.
+	 */
+	explicit EvaluationOp(std::string inName = "LinGP-EvaluationOp") :
+		Beagle::EvaluationOp(inName)
+	{ }
 	virtual ~EvaluationOp()
 	{ }
 
