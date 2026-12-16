@@ -654,10 +654,11 @@ Open BEAGLE Change Log
 
 - BEAGLE_VERSION_SUFFIX
   New CMake cache variable, appended to the project version in the version
-  string (BEAGLE_VERSION in Beagle/config.hpp, logs, milestones, the
-  reference manual and the installed package version). Default "-dev" on
-  the development branch, as the version string was before; the commits
-  tagged for a release set it ("-rc1", then empty).
+  string (BEAGLE_VERSION in Beagle/config.hpp, logs, milestones and the
+  reference manual). Default "-dev" on the development branch, as the
+  version string was before; the commits tagged for a release set it
+  ("-rc1", then empty). The installed package version stays numeric
+  (4.0.0), so find_package does not see the suffix.
 
 - Issue #6 fixed
   The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC

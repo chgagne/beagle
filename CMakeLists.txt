@@ -48,8 +48,9 @@ include(CheckIncludeFileCXX)
 # config.hpp
 # ---------------------------------------------------------------------------
 set(BEAGLE_PACKAGE OpenBEAGLE)
-# The version string of logs, milestones, the reference manual and the package
-# version file: the project version plus this suffix. "-dev" on devel; the
+# The version string of logs, milestones and the reference manual: the project
+# version plus this suffix. The package version file stays numeric
+# (PROJECT_VERSION). "-dev" on devel; the
 # commits tagged for a release set the default ("-rc1", then empty).
 set(BEAGLE_VERSION_SUFFIX "-dev" CACHE STRING
   "Text appended to the version number (-dev on devel, empty for a release)")
@@ -247,7 +248,7 @@ if(BEAGLE_INSTALL)
     INSTALL_DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
   write_basic_package_version_file(
     "${PROJECT_BINARY_DIR}/OpenBEAGLEConfigVersion.cmake"
-    VERSION ${BEAGLE_VERSION_STRING}
+    VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion)
   install(FILES
     "${PROJECT_BINARY_DIR}/OpenBEAGLEConfig.cmake"

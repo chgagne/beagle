@@ -84,13 +84,14 @@ Pass options to the first command, for example
 The version string is the project version (`4.0.0`) followed by
 `BEAGLE_VERSION_SUFFIX`. It is the `BEAGLE_VERSION` macro of
 `Beagle/config.hpp`, the version printed in logs and written in milestones,
-the `PROJECT_NUMBER` of the reference manual and the version of the installed
-CMake package (`OpenBEAGLE_VERSION`). The default is `-dev` on the development
+and the `PROJECT_NUMBER` of the reference manual. The default is `-dev` on the development
 branch; the commit of each release tag sets it (`-rc1` for a release
 candidate, empty for a release). The value is cached: a build directory
 configured before a checkout of another version keeps its suffix until it is
 reconfigured with `-DBEAGLE_VERSION_SUFFIX=<suffix>` or recreated.
-`find_package(OpenBEAGLE 4)` accepts every suffix.
+The installed CMake package keeps the numeric version (`OpenBEAGLE_VERSION`
+is `4.0.0` whatever the suffix), so `find_package(OpenBEAGLE 4)` and
+`find_package(OpenBEAGLE 4.0.0 EXACT)` work the same for every build.
 
 ### Eigen
 
