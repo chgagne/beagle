@@ -10,6 +10,30 @@
 #include <fstream>
 #include <string>
 
+namespace
+{
+
+// An EvaluationMultipleOp that is never asked to evaluate; it exposes enlargeGroup.
+class GroupOp : public Beagle::EC::EvaluationMultipleOp
+{
+public:
+	explicit GroupOp(unsigned int inIndisPerGroup) :
+		Beagle::EC::EvaluationMultipleOp(inIndisPerGroup)
+	{ }
+	void combineFitnesses(Beagle::Fitness::Handle, const Beagle::Fitness::Handle) const override
+	{ }
+	Beagle::Fitness::Bag::Handle evaluateCase(Beagle::Individual::Bag&, Beagle::Context::Bag&) override
+	{
+		return NULL;
+	}
+	unsigned int enlarge(Beagle::Individual::Bag& ioIndividuals, Beagle::Context::Bag& ioContexts)
+	{
+		return enlargeGroup(ioIndividuals, ioContexts);
+	}
+};
+
+}
+
 TEST_CASE("RegisterReadOp reads the register of its file at the reading interval")
 {
 	const std::filesystem::path lFile = std::filesystem::temp_directory_path() / "beagle_test_register_read.conf";
@@ -38,4 +62,26 @@ TEST_CASE("RegisterReadOp reads the register of its file at the reading interval
 	CHECK(lRead->getWrappedValue() == 3);
 
 	std::filesystem::remove(lFile);
+}
+
+TEST_CASE("EvaluationMultipleOp cannot pad a group from a deme with no other individual")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	lDeme->push_back(new Beagle::Individual);
+	lDeme->push_back(new Beagle::Individual);
+	Beagle::Context::Handle lContext = new Beagle::Context;
+	lContext->setSystemHandle(lSystem);
+	lContext->setDemeHandle(lDeme);
+
+	// The group already holds every individual of the deme and needs one more.
+	Beagle::Individual::Bag lIndividuals;
+	Beagle::Context::Bag    lContexts;
+	for(unsigned int i = 0; i < lDeme->size(); ++i) {
+		lIndividuals.push_back((*lDeme)[i]);
+		lContexts.push_back(lContext);
+	}
+	GroupOp lOp(3);
+	CHECK_THROWS_AS(lOp.enlarge(lIndividuals, lContexts), Beagle::RunTimeException);
 }

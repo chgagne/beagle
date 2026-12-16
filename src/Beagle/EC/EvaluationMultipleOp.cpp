@@ -132,7 +132,7 @@ unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
 	}
 
 	// Check there are sufficient individuals to choose
-	if(lSelectableIndis.size() < lNumToAdd) {
+	if(lSelectableIndisCounter < lNumToAdd) {
 		throw Beagle_RunTimeExceptionM("There are insufficient individuals in the deme to perform evaluation");
 	}
 
