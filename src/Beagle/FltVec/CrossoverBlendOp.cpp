@@ -29,8 +29,6 @@
  *  \brief  Source code of class FltVec::CrossoverBlendFltVec.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -51,7 +49,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 Beagle::FltVec::CrossoverBlendOp::CrossoverBlendOp(string inMatingPbName, string inName) :
-		EC::CrossoverOp(inMatingPbName, inName)
+	EC::CrossoverOp(inMatingPbName, inName)
 { }
 
 
@@ -64,13 +62,12 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Individual blend crossover prob.",
-		    "Double",
-		    "0.3",
-		    "Real-valued FltVec blend crossover probability of a single individual."
-		);
+			"Individual blend crossover prob.",
+			"Double",
+			"0.3",
+			"Real-valued FltVec blend crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(
-		                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
 	{
@@ -82,13 +79,12 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the maximum value vector.";
 		Register::Description lDescription(
-		    "Maximum vector values",
-		    "DoubleArray",
-		    dbl2str(DBL_MAX),
-		    lOSS.str()
-		);
+			"Maximum vector values",
+			"DoubleArray",
+			dbl2str(DBL_MAX),
+			lOSS.str());
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1, DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -99,13 +95,12 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the minimum value vector.";
 		Register::Description lDescription(
-		    "Minimum values",
-		    "DoubleArray",
-		    dbl2str(-DBL_MAX),
-		    lOSS.str()
-		);
+			"Minimum values",
+			"DoubleArray",
+			dbl2str(-DBL_MAX),
+			lOSS.str());
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1, -DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -116,23 +111,21 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "increment, the value will be set to the closest valid ";
 		lOSS << "value.";
 		Register::Description lDescription(
-		    "Increments of valid values",
-		    "DoubleArray",
-		    "0.0",
-		    lOSS.str()
-		);
+			"Increments of valid values",
+			"DoubleArray",
+			"0.0",
+			lOSS.str());
 		mIncValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1,0.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1, 0.0), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Blend crossover alpha value",
-		    "Double",
-		    "0.5",
-		    "FltVec blend crossover alpha parameter moduling amplitude of operation."
-		);
+			"Blend crossover alpha value",
+			"Double",
+			"0.5",
+			"FltVec blend crossover alpha parameter moduling amplitude of operation.");
 		mAlpha = castHandleT<Double>(
-		             ioSystem.getRegister().insertEntry("fltvec.cxblend.alpha", new Double(0.5), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.cxblend.alpha", new Double(0.5), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -147,9 +140,9 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
  *  \return True if the individuals are effectively mated, false if not.
  */
 bool Beagle::FltVec::CrossoverBlendOp::mate(Beagle::Individual& ioIndiv1,
-        Beagle::Context&    ioContext1,
-        Beagle::Individual& ioIndiv2,
-        Beagle::Context&    /*ioContext2*/)
+                                            Beagle::Context&    ioContext1,
+                                            Beagle::Individual& ioIndiv2,
+                                            Beagle::Context& /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
@@ -158,21 +151,21 @@ bool Beagle::FltVec::CrossoverBlendOp::mate(Beagle::Individual& ioIndiv1,
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv1);
 	Beagle_LogDebugM(ioContext1.getSystem().getLogger(), ioIndiv2);
 
-	for(unsigned int i=0; i<lNbGenotypes; ++i) {
+	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
 		FltVec::FloatVector::Handle lFloatVector1 = castHandleT<FloatVector>(ioIndiv1[i]);
 		FltVec::FloatVector::Handle lFloatVector2 = castHandleT<FloatVector>(ioIndiv2[i]);
-		const unsigned int lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
-		for(unsigned int j=0; j<lSize; ++j) {
-			const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-			const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-			const double lIncVal = j<mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
+		const unsigned int          lSize = minOf<unsigned int>(lFloatVector1->size(), lFloatVector2->size());
+		for(unsigned int j = 0; j < lSize; ++j) {
+			const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+			const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
 			const double lU_i = ioContext1.getSystem().getRandomizer().rollUniform();
-			const double lGamma_i = ((1.0+2.0*mAlpha->getWrappedValue())*lU_i)-mAlpha->getWrappedValue();
+			const double lGamma_i = ((1.0 + 2.0 * mAlpha->getWrappedValue()) * lU_i) - mAlpha->getWrappedValue();
 			const double lX1_i = (*lFloatVector1)[j];
 			const double lX2_i = (*lFloatVector2)[j];
-			(*lFloatVector1)[j] = ((1.0-lGamma_i)*lX1_i) + (lGamma_i*lX2_i);
-			(*lFloatVector2)[j] = (lGamma_i*lX1_i) + ((1.0-lGamma_i)*lX2_i);
-			if(lIncVal!=0.0) {
+			(*lFloatVector1)[j] = ((1.0 - lGamma_i) * lX1_i) + (lGamma_i * lX2_i);
+			(*lFloatVector2)[j] = (lGamma_i * lX1_i) + ((1.0 - lGamma_i) * lX2_i);
+			if(lIncVal != 0.0) {
 				(*lFloatVector1)[j] = lIncVal * round((*lFloatVector1)[j] / lIncVal);
 				(*lFloatVector2)[j] = lIncVal * round((*lFloatVector2)[j] / lIncVal);
 			}
@@ -189,5 +182,3 @@ bool Beagle::FltVec::CrossoverBlendOp::mate(Beagle::Individual& ioIndiv1,
 	return true;
 	Beagle_StackTraceEndM();
 }
-
-

@@ -31,8 +31,6 @@
  *  \brief  Definition of class template AllocatorT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_AllocatorT_hpp
@@ -51,8 +49,10 @@ namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class PointerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class PointerT;
 
 /*!
  *  \class AllocatorT Beagle/Core/AllocatorT.hpp "Beagle/Core/AllocatorT.hpp"
@@ -69,11 +69,11 @@ class AllocatorT : public BaseType
 public:
 
 	//! AllocatorT allocator type.
-	typedef AllocatorT<AllocatorT<T,BaseType>,typename BaseType::Alloc> Alloc;
+	typedef AllocatorT<AllocatorT<T, BaseType>, typename BaseType::Alloc> Alloc;
 	//! AllocatorT handle type.
-	typedef PointerT<AllocatorT<T,BaseType>,typename BaseType::Handle> Handle;
+	typedef PointerT<AllocatorT<T, BaseType>, typename BaseType::Handle> Handle;
 	//! AllocatorT bag type.
-	typedef ContainerT<AllocatorT<T,BaseType>,typename BaseType::Bag> Bag;
+	typedef ContainerT<AllocatorT<T, BaseType>, typename BaseType::Bag> Bag;
 
 	AllocatorT()
 	{ }
@@ -83,7 +83,6 @@ public:
 	virtual Object* allocate() const;
 	virtual Object* clone(const Object& inOrigObj) const;
 	virtual void    copy(Object& outCopy, const Object& inOriginal) const;
-
 };
 
 }
@@ -94,7 +93,7 @@ public:
  *  \return Pointer to the allocated T-type object.
  */
 template <class T, class BaseType>
-Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
+Beagle::Object* Beagle::AllocatorT<T, BaseType>::allocate() const
 {
 	Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
@@ -115,12 +114,12 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::allocate() const
  *  \throw  BasCastException If the type of the parameter is not as specified.
  */
 template <class T, class BaseType>
-Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOriginal) const
+Beagle::Object* Beagle::AllocatorT<T, BaseType>::clone(const Beagle::Object& inOriginal) const
 {
 	Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
 	const T& lOrigT = castObjectT<const T&>(inOriginal);
-	T* lCopy = new T(lOrigT);
+	T*       lCopy = new T(lOrigT);
 	if(!lCopy) throw Beagle_InternalExceptionM("Out of memory!");
 	return lCopy;
 #else // BEAGLE_NDEBUG
@@ -138,11 +137,11 @@ Beagle::Object* Beagle::AllocatorT<T,BaseType>::clone(const Beagle::Object& inOr
  *  \throw BasCastException If the types of the parameters are not as specified.
  */
 template <class T, class BaseType>
-void Beagle::AllocatorT<T,BaseType>::copy(Beagle::Object& outCopy,
-        const Beagle::Object& inOriginal) const
+void Beagle::AllocatorT<T, BaseType>::copy(Beagle::Object&       outCopy,
+                                           const Beagle::Object& inOriginal) const
 {
 	Beagle_StackTraceBeginM();
-	T& lCopyT = castObjectT<T&>(outCopy);
+	T&       lCopyT = castObjectT<T&>(outCopy);
 	const T& lOriginalT = castObjectT<const T&>(inOriginal);
 	lCopyT = lOriginalT;
 	Beagle_StackTraceEndM();

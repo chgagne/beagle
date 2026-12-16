@@ -31,8 +31,6 @@
  *  \brief  Source code of class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/EC.hpp"
@@ -87,7 +85,7 @@ double FitnessSimple::getDistance(const Fitness& inRightFitness) const
 {
 	Beagle_StackTraceBeginM();
 	const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightFitness);
-	if((isValid()==false) || (lRightFitness.isValid()==false)) {
+	if((isValid() == false) || (lRightFitness.isValid() == false)) {
 		std::ostringstream lOSS;
 		lOSS << "Can't return the distance between two simple fitness values as one or both ";
 		lOSS << "are invalid!";
@@ -157,7 +155,7 @@ bool FitnessSimple::isDominated(const Fitness& inRightFitness) const
 	Beagle_StackTraceBeginM();
 	const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightFitness);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	return mValue < lRightFitness.mValue;
 	Beagle_StackTraceEndM();
 }
@@ -173,7 +171,7 @@ bool FitnessSimple::isEqual(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightObj);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return true;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return true;
 	return mValue == lRightFitness.mValue;
 	Beagle_StackTraceEndM();
 }
@@ -189,7 +187,7 @@ bool FitnessSimple::isLess(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const FitnessSimple& lRightFitness = castObjectT<const FitnessSimple&>(inRightObj);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	return mValue < lRightFitness.mValue;
 	Beagle_StackTraceEndM();
 }
@@ -202,7 +200,7 @@ bool FitnessSimple::isLess(const Object& inRightObj) const
 void FitnessSimple::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Fitness"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Fitness"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
 	const std::string& lValid = inIter->getAttribute("valid");
@@ -242,8 +240,10 @@ void FitnessSimple::read(Beagle::XML::ConstIterator inIter)
 void FitnessSimple::setValue(double inValue)
 {
 	Beagle_StackTraceBeginM();
-	if(isFinite(inValue)) mValue = inValue;
-	else mValue = -DBL_MAX;
+	if(isFinite(inValue))
+		mValue = inValue;
+	else
+		mValue = -DBL_MAX;
 	setValid();
 	Beagle_StackTraceEndM();
 }

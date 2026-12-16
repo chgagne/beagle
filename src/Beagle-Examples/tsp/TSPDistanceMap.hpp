@@ -30,8 +30,6 @@
  *  \file   TSPDistanceMap.hpp
  *  \brief  Definition of the type TSPDistanceMap.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.1 $
- *  $Date: 2007/08/09 21:43:11 $
  */
 
 
@@ -53,21 +51,21 @@ class TSPDistanceMap : public Beagle::Component
 public:
 
 	//! TSPDistanceMap allocator type.
-	typedef Beagle::AllocatorT<TSPDistanceMap,Beagle::Component::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<TSPDistanceMap, Beagle::Component::Alloc>
+		Alloc;
 	//!< TSPDistanceMap handle type.
-	typedef Beagle::PointerT<TSPDistanceMap,Beagle::Component::Handle>
-	Handle;
+	typedef Beagle::PointerT<TSPDistanceMap, Beagle::Component::Handle>
+		Handle;
 	//!< TSPDistanceMap bag type.
-	typedef Beagle::ContainerT<TSPDistanceMap,Beagle::Component::Bag>
-	Bag;
+	typedef Beagle::ContainerT<TSPDistanceMap, Beagle::Component::Bag>
+		Bag;
 
-	explicit TSPDistanceMap(unsigned int inNumberOfTowns=25);
+	explicit TSPDistanceMap(unsigned int inNumberOfTowns = 25);
 
 	virtual void init(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual void registerParams(Beagle::System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Get distance between two towns in the map.
@@ -100,7 +98,6 @@ protected:
 
 	Beagle::Matrix       mDistancesMatrix;  //!< Distances between nodes of the graph.
 	Beagle::UInt::Handle mNumberOfTowns;    //!< Number of towns of the problem.
-
 };
 
 #endif // TSPDistanceMap_hpp

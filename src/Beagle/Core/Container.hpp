@@ -31,8 +31,6 @@
  *  \brief  Container class for implementing the Bag data type.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 /*!
@@ -88,9 +86,12 @@ namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class ContainerT;
-template <class T, class BaseType> class PointerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class ContainerT;
+template <class T, class BaseType>
+class PointerT;
 
 /*!
  *  \class Container Beagle/Core/Container.hpp "Beagle/Core/Container.hpp"
@@ -104,29 +105,30 @@ class Container : public Object, public std::vector<Object::Handle>
 public:
 
 	//! Container's allocator type.
-	typedef AllocatorT<Container,Object::Alloc> Alloc;
+	typedef AllocatorT<Container, Object::Alloc> Alloc;
 	//! Container's handle type.
-	typedef PointerT<Container,Object::Handle> Handle;
+	typedef PointerT<Container, Object::Handle> Handle;
 	//! Container's bag type.
-	typedef ContainerT<Container,Object::Bag> Bag;
+	typedef ContainerT<Container, Object::Bag> Bag;
 
-	explicit Container(unsigned int inN=0, Object::Handle inModel=NULL);
+	explicit Container(unsigned int inN = 0, Object::Handle inModel = NULL);
 	virtual ~Container()
 	{ }
 
 	virtual bool isEqual(const Object& inRightObj) const;
 	virtual bool isLess(const Object& inRightObj) const;
 	virtual void read(Beagle::XML::ConstIterator inIter);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief  Standard const operator for accessing elements by index.
 	 *  \param  inN Index of element (first is 0).
 	 *  \return Smart pointer to element.
 	 */
-	inline const Object::Handle& operator[](unsigned int inN) const {
+	inline const Object::Handle& operator[](unsigned int inN) const
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
 		return std::vector<Pointer>::operator[](inN);
 		Beagle_StackTraceEndM();
 	}
@@ -136,13 +138,13 @@ public:
 	 *  \param inN Index of element (first is 0).
 	 *  \return Smart pointer to element.
 	 */
-	inline Object::Handle& operator[](unsigned int inN) {
+	inline Object::Handle& operator[](unsigned int inN)
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
 		return std::vector<Pointer>::operator[](inN);
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }

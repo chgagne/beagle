@@ -28,8 +28,6 @@
  *  \file   IfFoodAhead.cpp
  *  \brief  Implementation of class IfFoodAhead.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/EC.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \brief Construct if-food-ahead primitive.
  */
 IfFoodAhead::IfFoodAhead() :
-		GP::Primitive(2,"IFA")
+	GP::Primitive(2, "IFA")
 { }
 
 
@@ -56,6 +54,8 @@ void IfFoodAhead::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {
 	const AntSimulator& lSimulator = castObjectT<AntSimulator&>(outDatum);
 	if(lSimulator.getMovesDone() >= lSimulator.getMaxMoves()) return;
-	if(lSimulator.senseFood()) get1stArgument(outDatum, ioContext);
-	else get2ndArgument(outDatum, ioContext);
+	if(lSimulator.senseFood())
+		get1stArgument(outDatum, ioContext);
+	else
+		get2ndArgument(outDatum, ioContext);
 }

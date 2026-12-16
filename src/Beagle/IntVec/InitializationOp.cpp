@@ -29,8 +29,6 @@
  *  \brief  Source code of class IntVec::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2008/03/20 14:01:14 $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -49,8 +47,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 IntVec::InitializationOp::InitializationOp(unsigned int inIntVectorSize,
-                                           std::string inReproProbaName,
-                                           std::string inName) :
+                                           std::string  inReproProbaName,
+                                           std::string  inName) :
 	EC::InitializationOp(inReproProbaName, inName),
 	mIntVectorSize(new UInt(inIntVectorSize))
 { }
@@ -72,27 +70,26 @@ void IntVec::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                       lFactory = ioContext.getSystem().getFactory();
 	IntVec::IntegerVector::Alloc::Handle lIntegerVectorAlloc =
 		castHandleT<IntVec::IntegerVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	IntVec::IntegerVector::Handle lIntegerVector = castHandleT<IntVec::IntegerVector>(lIntegerVectorAlloc->allocate());
 	lIntegerVector->resize(mIntVectorSize->getWrappedValue());
 	outIndividual.clear();
 	outIndividual.push_back(lIntegerVector);
-	for(unsigned int j=0; j<lIntegerVector->size(); ++j) {
-		const int lMaxVal = j<mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
-		const int lMinVal = j<mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
+	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) {
+		const int lMaxVal = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
+		const int lMinVal = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
 		Beagle_AssertM(lMaxVal >= lMinVal);
 		// The range and the sum are computed in 64 bits: with the default bounds,
 		// INT_MIN and INT_MAX, lMaxVal-lMinVal does not fit in an int.
 		const long long lRange = (long long)lMaxVal - (long long)lMinVal;
-		const long long lRandVal = (long long)ioContext.getSystem().getRandomizer().rollInteger(0,(unsigned long)lRange);
-		(*lIntegerVector)[j] = (int)(lRandVal+lMinVal);
+		const long long lRandVal = (long long)ioContext.getSystem().getRandomizer().rollInteger(0, (unsigned long)lRange);
+		(*lIntegerVector)[j] = (int)(lRandVal + lMinVal);
 	}
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Integer vector initialized as: " << *lIntegerVector
-	);
+		ioContext.getSystem().getLogger(),
+		"Integer vector initialized as: " << *lIntegerVector);
 	Beagle_StackTraceEndM();
 }
 
@@ -107,13 +104,12 @@ void IntVec::InitializationOp::registerParams(System& ioSystem)
 	EC::InitializationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Initial integer vectors sizes",
-		    "UInt",
-		    mIntVectorSize->serialize(),
-		    "Integer vector size of initialized individuals."
-		);
+			"Initial integer vectors sizes",
+			"UInt",
+			mIntVectorSize->serialize(),
+			"Integer vector size of initialized individuals.");
 		mIntVectorSize = castHandleT<UInt>(
-		                     ioSystem.getRegister().insertEntry("intvec.init.vectorsize", mIntVectorSize, lDescription));
+			ioSystem.getRegister().insertEntry("intvec.init.vectorsize", mIntVectorSize, lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -124,13 +120,12 @@ void IntVec::InitializationOp::registerParams(System& ioSystem)
 		lOSS << "integer vector size, the limit used for the last values of the integer vector ";
 		lOSS << "is equal to the last value of the maximum initialization value vector.";
 		Register::Description lDescription(
-		    "Maximum initialization values",
-		    "IntArray",
-		    int2str(INT_MAX),
-		    lOSS.str()
-		);
+			"Maximum initialization values",
+			"IntArray",
+			int2str(INT_MAX),
+			lOSS.str());
 		mMaxInitValue = castHandleT<IntArray>(
-		                    ioSystem.getRegister().insertEntry("intvec.init.maxvalue", new IntArray(1,INT_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("intvec.init.maxvalue", new IntArray(1, INT_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -141,13 +136,12 @@ void IntVec::InitializationOp::registerParams(System& ioSystem)
 		lOSS << "integer vector size, the limit used for the last values of the integer vector ";
 		lOSS << "is equal to the last value of the minimum initialization value vector.";
 		Register::Description lDescription(
-		    "Minimum initialization values",
-		    "IntArray",
-		    int2str(INT_MIN),
-		    lOSS.str()
-		);
+			"Minimum initialization values",
+			"IntArray",
+			int2str(INT_MIN),
+			lOSS.str());
 		mMinInitValue = castHandleT<IntArray>(
-		                    ioSystem.getRegister().insertEntry("intvec.init.minvalue", new IntArray(1,INT_MIN), lDescription));
+			ioSystem.getRegister().insertEntry("intvec.init.minvalue", new IntArray(1, INT_MIN), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }

@@ -31,8 +31,6 @@
  *  \brief  Source code of class RandomShuffleDemeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/EC.hpp"

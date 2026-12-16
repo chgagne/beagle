@@ -31,8 +31,6 @@
  *  \brief  Source code of class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.33 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/EC.hpp"
@@ -72,11 +70,11 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
 	Beagle_StackTraceBeginM();
 	unsigned int lSelectedIndiv = selectOneIndividual(inBreedingPool, ioContext);
 	Beagle_AssertM(lSelectedIndiv < inBreedingPool.size());
-	const Factory& lFactory = ioContext.getSystem().getFactory();
-	Individual::Handle lOriginalIndiv = inBreedingPool[lSelectedIndiv];
-	std::string lIndividualType = lOriginalIndiv->getType();
+	const Factory&            lFactory = ioContext.getSystem().getFactory();
+	Individual::Handle        lOriginalIndiv = inBreedingPool[lSelectedIndiv];
+	std::string               lIndividualType = lOriginalIndiv->getType();
 	Individual::Alloc::Handle lIndividualAlloc =
-	    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
+		castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 	Individual::Handle lClonedIndiv = castHandleT<Individual>(lIndividualAlloc->allocate());
 	Beagle_NonNullPointerAssertM(lClonedIndiv);
 	lClonedIndiv->copy(*lOriginalIndiv, ioContext.getSystem());
@@ -85,7 +83,7 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 	if(lHistory != NULL) {
-		HistoryID::Handle lHID = castHandleT<HistoryID>(lOriginalIndiv->getMember("HistoryID"));
+		HistoryID::Handle      lHID = castHandleT<HistoryID>(lOriginalIndiv->getMember("HistoryID"));
 		std::vector<HistoryID> lParent;
 		if(lHID != NULL) lParent.push_back(*lHID);
 		lHistory->allocateNewID(*lClonedIndiv);
@@ -106,23 +104,21 @@ void SelectionOp::convertToList(unsigned int inN, std::vector<unsigned int>& ioS
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lLength = ioSelections.size();
-	ioSelections.reserve(lLength+inN);
-	for (unsigned int i=0; i<lLength; i++) {
-		if(ioSelections[i]>0) {
-			ioSelections.insert(ioSelections.end(),ioSelections[i],i);
+	ioSelections.reserve(lLength + inN);
+	for(unsigned int i = 0; i < lLength; i++) {
+		if(ioSelections[i] > 0) {
+			ioSelections.insert(ioSelections.end(), ioSelections[i], i);
 		}
 	}
-	ioSelections.erase(ioSelections.begin(), ioSelections.begin()+lLength);
-	if (ioSelections.size() != inN) {
-		throw Beagle_RunTimeExceptionM
-		(std::string("After converting from a selection table to a selection list, the final")+
-		 " number of individuals in the list ("+uint2str(ioSelections.size())+") did not"+
-		 " match the expected number ("+uint2str(inN)+").");
+	ioSelections.erase(ioSelections.begin(), ioSelections.begin() + lLength);
+	if(ioSelections.size() != inN) {
+		throw Beagle_RunTimeExceptionM(std::string("After converting from a selection table to a selection list, the final") +
+		                               " number of individuals in the list (" + uint2str(ioSelections.size()) + ") did not" +
+		                               " match the expected number (" + uint2str(inN) + ").");
 	}
 
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!
@@ -150,13 +146,12 @@ void SelectionOp::registerParams(System& ioSystem)
 	lOSS << "This parameter is useful only in selection and initialization operators that ";
 	lOSS << "are composing a breeder tree.";
 	Register::Description lDescription(
-	    "Reproduction probability",
-	    "Double",
-	    "0.1",
-	    lOSS.str()
-	);
+		"Reproduction probability",
+		"Double",
+		"0.1",
+		lOSS.str());
 	mReproductionProba = castHandleT<Double>(
-	                         ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1f), lDescription));
+		ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1f), lDescription));
 
 	Beagle_StackTraceEndM();
 }
@@ -171,30 +166,28 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Applying selection on the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Applying selection on the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	if(ioContext.getGeneration() == 0) {
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Note that the reproduction probability parameter named '") + mReproProbaName +
-		    std::string("' is ignored when no breeder is set in the evolver, as it seems ") +
-		    " actually the case."
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Note that the reproduction probability parameter named '") + mReproProbaName +
+				std::string("' is ignored when no breeder is set in the evolver, as it seems ") +
+				" actually the case.");
 	}
 
 	// Select individuals
 	std::vector<unsigned int> lIndices(ioDeme.size(), 0);
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
-	int lNumThreads = lOpenMP->getMaxNumThreads();
-	int lSize = ioDeme.size();
-	const Factory& lFactory = ioContext.getSystem().getFactory();
-	const std::string& lContextName = lFactory.getConceptTypeName("Context");
+	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	int                    lNumThreads = lOpenMP->getMaxNumThreads();
+	int                    lSize = ioDeme.size();
+	const Factory&         lFactory = ioContext.getSystem().getFactory();
+	const std::string&     lContextName = lFactory.getConceptTypeName("Context");
 	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
-	Context::Bag lContexts(lNumThreads);
+	Context::Bag           lContexts(lNumThreads);
 	for(int i = 0; i < lNumThreads; ++i)
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 
@@ -205,12 +198,12 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 #pragma omp parallel shared(lIndices, lContexts, lNumThreads)
 	{
 		std::vector<unsigned int> lIndicesVector(lSize, 0);
-		unsigned int lNbIndividual = lNbIndividualInt;
+		unsigned int              lNbIndividual = lNbIndividualInt;
 		if(lOpenMP->getThreadNum() < lNbIndividualFrac)
 			++lNbIndividual;
 		selectManyIndividuals(lNbIndividual, ioDeme, *lContexts[lOpenMP->getThreadNum()], lIndicesVector);
 
-#pragma omp critical (Beagle_SelectionOp_Reduce_Indices)
+#pragma omp critical(Beagle_SelectionOp_Reduce_Indices)
 		{
 			for(int i = 0; i < lSize; ++i)
 				lIndices[i] += lIndicesVector[i];
@@ -218,16 +211,15 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 
 #else
-	selectManyIndividuals(ioDeme.size(),ioDeme,ioContext,lIndices);
+	selectManyIndividuals(ioDeme.size(), ioDeme, ioContext, lIndices);
 #endif
 
 	// Output selection counts to log
-	for(unsigned int j=0; j<ioDeme.size(); ++j) {
+	for(unsigned int j = 0; j < ioDeme.size(); ++j) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    uint2ordinal(j+1)+" individual selected "+
-		    uint2str(lIndices[j])+" times"
-		);
+			ioContext.getSystem().getLogger(),
+			uint2ordinal(j + 1) + " individual selected " +
+				uint2str(lIndices[j]) + " times");
 	}
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
@@ -237,7 +229,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 	// because history tracking changes the id of individuals during passive copy.
 	std::vector<unsigned int> lIndicesCopy(lIndices);
 
-	unsigned int lNextEmpty  = 0;
+	unsigned int lNextEmpty = 0;
 	unsigned int lNextFilled = 0;
 	while((lNextFilled < ioDeme.size()) && (lIndices[lNextFilled] <= 1)) lNextFilled++;
 	while(lNextFilled < ioDeme.size()) {
@@ -246,13 +238,12 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 			// This is an 'active copy' : selected individuals replace unselected individuals
 			ioDeme[lNextEmpty]->copy(*ioDeme[lNextFilled], ioContext.getSystem());
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    uint2ordinal(lNextFilled+1)+" individual has replaced the "+
-			    uint2ordinal(lNextEmpty+1)+" individual"
-			);
+				ioContext.getSystem().getLogger(),
+				uint2ordinal(lNextFilled + 1) + " individual has replaced the " +
+					uint2ordinal(lNextEmpty + 1) + " individual");
 
 			if(lHistory != NULL) {
-				HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[lNextEmpty]->getMember("HistoryID"));
+				HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[lNextEmpty]->getMember("HistoryID"));
 				std::vector<HistoryID> lParent;
 				if(lHID != NULL) lParent.push_back(*lHID);
 				lHistory->allocateNewID(*ioDeme[lNextEmpty]);
@@ -265,14 +256,13 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 	}
 
 	// Log the individuals that will be passively copied
-	for(unsigned int j=0; j<ioDeme.size(); ++j) {
-		if (lIndicesCopy[j] != 0) {
+	for(unsigned int j = 0; j < ioDeme.size(); ++j) {
+		if(lIndicesCopy[j] != 0) {
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    uint2ordinal(j+1)+" individual will be passively copied into the new generation"
-			);
-			if (lHistory != NULL) {
-				HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[j]->getMember("HistoryID"));
+				ioContext.getSystem().getLogger(),
+				uint2ordinal(j + 1) + " individual will be passively copied into the new generation");
+			if(lHistory != NULL) {
+				HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[j]->getMember("HistoryID"));
 				std::vector<HistoryID> lParent;
 				if(lHID != NULL) lParent.push_back(*lHID);
 				lHistory->allocateNewID(*ioDeme[j]);
@@ -293,7 +283,7 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 void SelectionOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -316,32 +306,30 @@ void SelectionOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*io
  *  times an individual was selected.  If this is not the desired
  *  output, consider using the method convertToList().
  */
-void SelectionOp::selectManyIndividuals(unsigned int inN,
-                                        Individual::Bag& ioPool,
-                                        Context& ioContext,
+void SelectionOp::selectManyIndividuals(unsigned int               inN,
+                                        Individual::Bag&           ioPool,
+                                        Context&                   ioContext,
                                         std::vector<unsigned int>& outSelections)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Selecting ")+uint2str(inN)+" individuals from a pool of "+uint2str(ioPool.size())+
-	    " individuals"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Selecting ") + uint2str(inN) + " individuals from a pool of " + uint2str(ioPool.size()) +
+			" individuals");
 
 	// Initialize the vector
-	outSelections.resize( ioPool.size() );
-	for (unsigned int i=0; i<outSelections.size(); i++) {
-		outSelections[i]=0;
+	outSelections.resize(ioPool.size());
+	for(unsigned int i = 0; i < outSelections.size(); i++) {
+		outSelections[i] = 0;
 	}
 
 	// Fill the vector with the number of times an indi was selected
-	for (unsigned int i=0; i<inN; i++) {
-		outSelections[ selectOneIndividual(ioPool,ioContext) ]++;
+	for(unsigned int i = 0; i < inN; i++) {
+		outSelections[selectOneIndividual(ioPool, ioContext)]++;
 	}
 
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!

@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverCycleOp.cpp
  *  \brief  Source code of class IntVec::CrossoverCycleOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -37,22 +35,22 @@
 #include <algorithm>
 #include <string>
 
-#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)	// std::tr1::unordered_map
+#if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) // std::tr1::unordered_map
 #include <tr1/unordered_map>
 typedef std::tr1::unordered_map<int, int> CCXMap;
-#elif defined(BEAGLE_HAVE_UNORDERED_MAP)		// std::unordered_map
+#elif defined(BEAGLE_HAVE_UNORDERED_MAP)  // std::unordered_map
 #include <unordered_map>
 typedef std::unordered_map<int, int> CCXMap;
-#elif defined(BEAGLE_HAVE_STD_HASHMAP)			// std::hash_map
+#elif defined(BEAGLE_HAVE_STD_HASHMAP)   // std::hash_map
 #include <hash_map>
 typedef std::hash_map<int, int> CCXMap;
-#elif defined(BEAGLE_HAVE_STDEXT_HASHMAP)		// stdext::hash_map
+#elif defined(BEAGLE_HAVE_STDEXT_HASHMAP)  // stdext::hash_map
 #include <hash_map>
 typedef stdext::hash_map<int, int> CCXMap;
-#elif defined(BEAGLE_HAVE_GNUCXX_HASHMAP)		// __gnu_cxx::hash_map
+#elif defined(BEAGLE_HAVE_GNUCXX_HASHMAP)  // __gnu_cxx::hash_map
 #include <ext/hash_map>
 typedef __gnu_cxx::hash_map<int, int> CCXMap;
-#else											// std::map
+#else           // std::map
 #include <map>
 typedef std::map<int, int> CCXMap;
 #endif
@@ -81,8 +79,7 @@ void Beagle::IntVec::CrossoverCycleOp::registerParams(Beagle::System& ioSystem)
 			"Individual cycle crossover pb.",
 			"Double",
 			"0.3",
-			"IntVec cycle crossover probability of a single individual."
-		);
+			"IntVec cycle crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
@@ -98,39 +95,38 @@ void Beagle::IntVec::CrossoverCycleOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext2 Evolutionary context of the second individual.
  *  \return True if the individuals are effectively mated, false if not.
  */
-bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual& ioIndiv1,
-                                            [[maybe_unused]] Beagle::Context&    ioContext1,
-											Beagle::Individual& ioIndiv2,
-											Beagle::Context&    /*ioContext2*/)
+bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual&               ioIndiv1,
+                                            [[maybe_unused]] Beagle::Context& ioContext1,
+                                            Beagle::Individual&               ioIndiv2,
+                                            Beagle::Context& /*ioContext2*/)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lNbGenotypes = minOf<unsigned int>(ioIndiv1.size(), ioIndiv2.size());
 	if(lNbGenotypes == 0) return false;
-	
+
 	Beagle_LogDebugM(
 		ioContext1.getSystem().getLogger(),
-		"Individuals mated (before integer vector cycle crossover): " << ioIndiv1 << ", " << ioIndiv2
-	);
-	
-	for(unsigned int i=0; i<lNbGenotypes; ++i) {
+		"Individuals mated (before integer vector cycle crossover): " << ioIndiv1 << ", " << ioIndiv2);
+
+	for(unsigned int i = 0; i < lNbGenotypes; ++i) {
 		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
 
 		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
-		CCXMap lParent1;
-		for(unsigned int j = 0; j < lSize; ++j){
+		CCXMap       lParent1;
+		for(unsigned int j = 0; j < lSize; ++j) {
 			lParent1.insert(std::make_pair((*lIndividual1)[j], j));
 		}
-		CCXMap lChild1;
+		CCXMap           lChild1;
 		std::vector<int> lChild2(lSize);
-		
+
 		// i = 1, X'_i = X_i
 		lChild1.insert(std::make_pair((*lIndividual1)[0], 0));
 		lChild2[0] = (*lIndividual2)[0];
 		// Search for Y_i in X
 		CCXMap::const_iterator lParent1Iter = lParent1.find((*lIndividual2)[0]);
 		// Continue until Y_i is present in X'_i (a cycle)
-		while(lChild1.find(lParent1Iter->first) == lChild1.end()){
+		while(lChild1.find(lParent1Iter->first) == lChild1.end()) {
 			// Insert Y_i at X_i
 			lChild1.insert(std::make_pair(lParent1Iter->first, lParent1Iter->second));
 			// The two childs are symetric
@@ -140,24 +136,23 @@ bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual& ioIndiv1,
 		}
 		// Complete the childs by swapping what is not contained in the cycle
 		CCXMap lChild1Copy(lChild1.begin(), lChild1.end());
-		for(unsigned int j = 0; j < lSize; ++j){
-			if(lChild1Copy.find((*lIndividual1)[j]) == lChild1Copy.end()){
+		for(unsigned int j = 0; j < lSize; ++j) {
+			if(lChild1Copy.find((*lIndividual1)[j]) == lChild1Copy.end()) {
 				lChild1.insert(std::make_pair((*lIndividual2)[j], j));
 				lChild2[j] = (*lIndividual1)[j];
 			}
 		}
 		// Transfer childs in lIndividuals
-		for(CCXMap::const_iterator lChildIter = lChild1.begin(); lChildIter != lChild1.end() ; ++lChildIter){
+		for(CCXMap::const_iterator lChildIter = lChild1.begin(); lChildIter != lChild1.end(); ++lChildIter) {
 			(*lIndividual1)[lChildIter->second] = lChildIter->first;
 			(*lIndividual2)[lChildIter->second] = lChild2[lChildIter->second];
 		}
 	}
-	
+
 	Beagle_LogDebugM(
 		ioContext1.getSystem().getLogger(),
-		"Individuals mated (after integer vector cycle crossover): " << ioIndiv1 << ", " << ioIndiv2;
-	);
-	
+		"Individuals mated (after integer vector cycle crossover): " << ioIndiv1 << ", " << ioIndiv2;);
+
 	return true;
 	Beagle_StackTraceEndM();
 }

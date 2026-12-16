@@ -29,8 +29,6 @@
  *  \brief  Source code of class IntVec::MutationShuffleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -48,8 +46,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 IntVec::MutationShuffleOp::MutationShuffleOp(std::string inMutationPbName,
-        std::string inIntMutatePbName,
-        std::string inName) :
+                                             std::string inIntMutatePbName,
+                                             std::string inName) :
 	EC::MutationOp(inMutationPbName, inName),
 	mIntMutatePbName(inIntMutatePbName)
 { }
@@ -64,30 +62,27 @@ IntVec::MutationShuffleOp::MutationShuffleOp(std::string inMutationPbName,
 bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue()>=0.0, mIntMutatePbName, "<0");
+	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue() >= 0.0, mIntMutatePbName, "<0");
 
 	bool lMutated = false;
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    "Integer shuffle mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		"Integer shuffle mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue()));
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		IntVec::IntegerVector::Handle lIV = castHandleT<IntVec::IntegerVector>(ioIndividual[i]);
 		if(lIV->size() <= 2) continue;
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Shuffle mutating the " << uint2ordinal(i+1) << " integer vector"
-		);
+			ioContext.getSystem().getLogger(),
+			"Shuffle mutating the " << uint2ordinal(i + 1) << " integer vector");
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "The integer vector before shuffle mutation: " << *lIV
-		);
-		for(unsigned int j=0; j<lIV->size(); j++) {
+			ioContext.getSystem().getLogger(),
+			"The integer vector before shuffle mutation: " << *lIV);
+		for(unsigned int j = 0; j < lIV->size(); j++) {
 			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mIntMutateProba->getWrappedValue()) {
 				unsigned int lSwapIndex =
-				    ioContext.getSystem().getRandomizer().rollInteger(0, lIV->size()-2);
+					ioContext.getSystem().getRandomizer().rollInteger(0, lIV->size() - 2);
 				if(lSwapIndex >= j) ++lSwapIndex;
 				const int lTmpVal = (*lIV)[lSwapIndex];
 				(*lIV)[lSwapIndex] = (*lIV)[j];
@@ -97,18 +92,15 @@ bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context
 		}
 		if(lMutated) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The integer vector has been shuffle mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The integer vector has been shuffle mutated");
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "The integer vector after shuffle mutation: " << *lIV
-			);
+				ioContext.getSystem().getLogger(),
+				"The integer vector after shuffle mutation: " << *lIV);
 		} else {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The integer vector has not been mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The integer vector has not been mutated");
 		}
 	}
 	return lMutated;
@@ -124,7 +116,7 @@ bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context
 void IntVec::MutationShuffleOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -146,24 +138,22 @@ void IntVec::MutationShuffleOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Individual shuffle mutation prob.",
-		    "Double",
-		    "0.1",
-		    "Integer vector shuffle mutation probability for each individual."
-		);
+			"Individual shuffle mutation prob.",
+			"Double",
+			"0.1",
+			"Integer vector shuffle mutation probability for each individual.");
 		mMutationProba = castHandleT<Double>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Int shuffle mutation probability",
-		    "Double",
-		    "0.1",
-		    "Probability for each integer to be modified by mutation, when an individual is mutated."
-		);
+			"Int shuffle mutation probability",
+			"Double",
+			"0.1",
+			"Probability for each integer to be modified by mutation, when an individual is mutated.");
 		mIntMutateProba = castHandleT<Double>(
-		                      ioSystem.getRegister().insertEntry(mIntMutatePbName, new Double(0.1), lDescription));
+			ioSystem.getRegister().insertEntry(mIntMutatePbName, new Double(0.1), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }

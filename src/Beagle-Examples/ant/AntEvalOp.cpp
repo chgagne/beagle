@@ -28,8 +28,6 @@
  *  \file   AntEvalOp.cpp
  *  \brief  Implementation of class AntEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/09 21:43:12 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,7 +44,7 @@ using namespace std;
  *  \brief Construct a new artificial ant evaluation operator.
  */
 AntEvalOp::AntEvalOp() :
-		GP::EvaluationOp("AntEvalOp")
+	GP::EvaluationOp("AntEvalOp")
 { }
 
 
@@ -61,13 +59,12 @@ void AntEvalOp::registerParams(System& ioSystem)
 	lOSS << "Name of the file to read the trail configuration from, in order to evaluate performance ";
 	lOSS << "of artificial ants.";
 	Register::Description lDescription(
-	    "Ant trail filename",
-	    "String",
-	    "santafe.trail",
-	    lOSS.str()
-	);
+		"Ant trail filename",
+		"String",
+		"santafe.trail",
+		lOSS.str());
 	mTrailFileName = castHandleT<String>(
-	                     ioSystem.getRegister().insertEntry("ant.trail.filename", new String("santafe.trail"), lDescription));
+		ioSystem.getRegister().insertEntry("ant.trail.filename", new String("santafe.trail"), lDescription));
 }
 
 
@@ -98,7 +95,7 @@ void AntEvalOp::setNumberOfThreads(unsigned int inCount)
 {
 	const unsigned int lOldCount = mSimulator.size();
 	mSimulator.resize(inCount);
-	for(unsigned int i=lOldCount; i<inCount; ++i) {
+	for(unsigned int i = lOldCount; i < inCount; ++i) {
 		if(mSimulator[0] != NULL) mSimulator[i] = new AntSimulator(*mSimulator[0]);
 	}
 }
@@ -121,7 +118,7 @@ void AntEvalOp::init(System& ioSystem)
 		setNumberOfThreads(lCount);
 		return;
 	}
-	std::ifstream lIFS(mTrailFileName->getWrappedValue().c_str());
+	std::ifstream         lIFS(mTrailFileName->getWrappedValue().c_str());
 	Beagle::XML::Document lDocument(lIFS, mTrailFileName->getWrappedValue());
 	mSimulator[0]->read(lDocument.getFirstDataTag());
 	lIFS.close();

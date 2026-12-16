@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Or.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Or_hpp
@@ -74,16 +72,16 @@ class Or : public Primitive
 public:
 
 	//! GP::Or allocator type.
-	typedef AllocatorT<Or,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Or, Primitive::Alloc>
+		Alloc;
 	//! GP::Or handle type.
-	typedef PointerT<Or,Primitive::Handle>
-	Handle;
+	typedef PointerT<Or, Primitive::Handle>
+		Handle;
 	//! GP::Or bag type.
-	typedef ContainerT<Or,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Or, Primitive::Bag>
+		Bag;
 
-	explicit Or(std::string inName="OR");
+	explicit Or(std::string inName = "OR");
 	virtual ~Or()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

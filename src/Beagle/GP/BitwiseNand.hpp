@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_BitwiseNand_hpp
@@ -75,16 +73,16 @@ class BitwiseNand : public Primitive
 public:
 
 	//! GP::BitwiseNand allocator type.
-	typedef AllocatorT<BitwiseNand,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<BitwiseNand, Primitive::Alloc>
+		Alloc;
 	//! GP::BitwiseNand handle type.
-	typedef PointerT<BitwiseNand,Primitive::Handle>
-	Handle;
+	typedef PointerT<BitwiseNand, Primitive::Handle>
+		Handle;
 	//! GP::BitwiseNand bag type.
-	typedef ContainerT<BitwiseNand,Primitive::Bag>
-	Bag;
+	typedef ContainerT<BitwiseNand, Primitive::Bag>
+		Bag;
 
-	explicit BitwiseNand(std::string inName="BITWISE-NAND");
+	explicit BitwiseNand(std::string inName = "BITWISE-NAND");
 	virtual ~BitwiseNand()
 	{ }
 
@@ -94,7 +92,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

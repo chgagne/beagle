@@ -29,8 +29,6 @@
  *  \brief  Implementation of the main routine of co-evolutionary symbolic regression.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.10.2.1 $
- *  $Date: 2007/05/09 01:51:22 $
  */
 
 #include "Beagle/Coev.hpp"
@@ -62,41 +60,40 @@ using namespace Beagle;
  *  the other populations stop with an exception instead of waiting for this one forever.
  */
 static void evolvePopulation(System::Handle (*inBuild)(),
-                             Coev::Exchange::Handle inExchange,
+                             Coev::Exchange::Handle   inExchange,
                              std::vector<std::string> inArgs,
-                             const std::string& inName,
-                             std::atomic<bool>& outFailed)
+                             const std::string&       inName,
+                             std::atomic<bool>&       outFailed)
 {
-  try {
-    System::Handle lSystem = inBuild();
-    lSystem->addComponent(inExchange);
-    std::vector<char*> lArgv;
-    for(unsigned int i=0; i<inArgs.size(); ++i) lArgv.push_back(&inArgs[i][0]);
-    Evolver::Handle lEvolver = new Evolver;
-    lEvolver->initialize(lSystem, int(lArgv.size()), lArgv.data());
-    Vivarium::Handle lVivarium = new Vivarium;
-    lEvolver->evolve(lVivarium, lSystem);
-    // A population that ends releases the others: a misconfigured run (for example one
-    // configuration without Coev-TermBroadcastOp) ends with an error instead of hanging.
-    inExchange->abort();
-  }
-  catch(Exception& inException) {
-    outFailed = true;
-    inExchange->abort();
-    std::cerr << "Population " << inName << ":" << std::endl;
-    inException.explain(std::cerr);
-  }
-  catch(std::exception& inException) {
-    outFailed = true;
-    inExchange->abort();
-    std::cerr << "Population " << inName << ", standard exception caught:" << std::endl
-              << inException.what() << std::endl << std::flush;
-  }
-  catch(...) {
-    outFailed = true;
-    inExchange->abort();
-    std::cerr << "Population " << inName << ", unknown exception caught!" << std::endl << std::flush;
-  }
+	try {
+		System::Handle lSystem = inBuild();
+		lSystem->addComponent(inExchange);
+		std::vector<char*> lArgv;
+		for(unsigned int i = 0; i < inArgs.size(); ++i) lArgv.push_back(&inArgs[i][0]);
+		Evolver::Handle lEvolver = new Evolver;
+		lEvolver->initialize(lSystem, int(lArgv.size()), lArgv.data());
+		Vivarium::Handle lVivarium = new Vivarium;
+		lEvolver->evolve(lVivarium, lSystem);
+		// A population that ends releases the others: a misconfigured run (for example one
+		// configuration without Coev-TermBroadcastOp) ends with an error instead of hanging.
+		inExchange->abort();
+	} catch(Exception& inException) {
+		outFailed = true;
+		inExchange->abort();
+		std::cerr << "Population " << inName << ":" << std::endl;
+		inException.explain(std::cerr);
+	} catch(std::exception& inException) {
+		outFailed = true;
+		inExchange->abort();
+		std::cerr << "Population " << inName << ", standard exception caught:" << std::endl
+		          << inException.what() << std::endl
+		          << std::flush;
+	} catch(...) {
+		outFailed = true;
+		inExchange->abort();
+		std::cerr << "Population " << inName << ", unknown exception caught!" << std::endl
+		          << std::flush;
+	}
 }
 
 
@@ -106,20 +103,20 @@ static void evolvePopulation(System::Handle (*inBuild)(),
  */
 static System::Handle buildSymGPSystem()
 {
-  GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
-  lSet->insert(new GP::Add);
-  lSet->insert(new GP::Subtract);
-  lSet->insert(new GP::Multiply);
-  lSet->insert(new GP::Divide);
-  lSet->insert(new GP::TokenT<Double>("X"));
-  lSet->insert(new GP::EphemeralDouble);
-  System::Handle lSystem = new System;
-  lSystem->addPackage(new GP::PackageBase(lSet));
-  lSystem->addPackage(new Coev::Package);
-  // Expressions minimize the RMS error.
-  lSystem->getFactory().setConcept("Fitness", "FitnessSimpleMin");
-  lSystem->setEvaluationOp("SymGPEvalOp", new SymGPEvalOp::Alloc);
-  return lSystem;
+	GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
+	lSet->insert(new GP::Add);
+	lSet->insert(new GP::Subtract);
+	lSet->insert(new GP::Multiply);
+	lSet->insert(new GP::Divide);
+	lSet->insert(new GP::TokenT<Double>("X"));
+	lSet->insert(new GP::EphemeralDouble);
+	System::Handle lSystem = new System;
+	lSystem->addPackage(new GP::PackageBase(lSet));
+	lSystem->addPackage(new Coev::Package);
+	// Expressions minimize the RMS error.
+	lSystem->getFactory().setConcept("Fitness", "FitnessSimpleMin");
+	lSystem->setEvaluationOp("SymGPEvalOp", new SymGPEvalOp::Alloc);
+	return lSystem;
 }
 
 
@@ -130,12 +127,12 @@ static System::Handle buildSymGPSystem()
  */
 static System::Handle buildTrainSetSystem()
 {
-  const unsigned int lVectorSize=20;
-  System::Handle lSystem = new System;
-  lSystem->addPackage(new FltVec::Package(lVectorSize));
-  lSystem->addPackage(new Coev::Package);
-  lSystem->setEvaluationOp("TrainSetEvalOp", new TrainSetEvalOp::Alloc);
-  return lSystem;
+	const unsigned int lVectorSize = 20;
+	System::Handle     lSystem = new System;
+	lSystem->addPackage(new FltVec::Package(lVectorSize));
+	lSystem->addPackage(new Coev::Package);
+	lSystem->setEvaluationOp("TrainSetEvalOp", new TrainSetEvalOp::Alloc);
+	return lSystem;
 }
 
 
@@ -156,54 +153,55 @@ static System::Handle buildTrainSetSystem()
  */
 int main(int argc, char** argv)
 {
-  try {
-    // Deduce the directory of the configuration files from argv[0].
-    std::string lProgramName = argv[0];
-    std::string::size_type lSlashPos = lProgramName.find_last_of("/\\");
-    std::string lDirectory;
-    if(lSlashPos != std::string::npos) lDirectory.assign(lProgramName, 0, lSlashPos+1);
+	try {
+		// Deduce the directory of the configuration files from argv[0].
+		std::string            lProgramName = argv[0];
+		std::string::size_type lSlashPos = lProgramName.find_last_of("/\\");
+		std::string            lDirectory;
+		if(lSlashPos != std::string::npos) lDirectory.assign(lProgramName, 0, lSlashPos + 1);
 
-    // Command-line of each population: program name, configuration file, then the arguments.
-    std::vector<std::string> lArgs1(1, lProgramName);
-    std::vector<std::string> lArgs2(1, lProgramName);
-    lArgs1.push_back("-OBconf="+lDirectory+"symgp-thread.conf");
-    lArgs2.push_back("-OBconf="+lDirectory+"trainset-thread.conf");
-    const std::string lPrefix = "-prefix=";
-    const std::string lRestart1 = "-restart-symgp=";
-    const std::string lRestart2 = "-restart-trainset=";
-    for(int i=1; i<argc; ++i) {
-      const std::string lArg = argv[i];
-      if(lArg.compare(0, lPrefix.size(), lPrefix) == 0) {
-        const std::string lName = lArg.substr(lPrefix.size());
-        lArgs1.push_back("-OBms.write.prefix="+lName+"-symgp");
-        lArgs1.push_back("-OBlg.file.name="+lName+"-symgp.log");
-        lArgs2.push_back("-OBms.write.prefix="+lName+"-trainset");
-        lArgs2.push_back("-OBlg.file.name="+lName+"-trainset.log");
-      } else if(lArg.compare(0, lRestart1.size(), lRestart1) == 0) {
-        lArgs1.push_back("-OBrestart="+lArg.substr(lRestart1.size()));
-      } else if(lArg.compare(0, lRestart2.size(), lRestart2) == 0) {
-        lArgs2.push_back("-OBrestart="+lArg.substr(lRestart2.size()));
-      } else {
-        lArgs1.push_back(lArg);
-        lArgs2.push_back(lArg);
-      }
-    }
+		// Command-line of each population: program name, configuration file, then the arguments.
+		std::vector<std::string> lArgs1(1, lProgramName);
+		std::vector<std::string> lArgs2(1, lProgramName);
+		lArgs1.push_back("-OBconf=" + lDirectory + "symgp-thread.conf");
+		lArgs2.push_back("-OBconf=" + lDirectory + "trainset-thread.conf");
+		const std::string lPrefix = "-prefix=";
+		const std::string lRestart1 = "-restart-symgp=";
+		const std::string lRestart2 = "-restart-trainset=";
+		for(int i = 1; i < argc; ++i) {
+			const std::string lArg = argv[i];
+			if(lArg.compare(0, lPrefix.size(), lPrefix) == 0) {
+				const std::string lName = lArg.substr(lPrefix.size());
+				lArgs1.push_back("-OBms.write.prefix=" + lName + "-symgp");
+				lArgs1.push_back("-OBlg.file.name=" + lName + "-symgp.log");
+				lArgs2.push_back("-OBms.write.prefix=" + lName + "-trainset");
+				lArgs2.push_back("-OBlg.file.name=" + lName + "-trainset.log");
+			} else if(lArg.compare(0, lRestart1.size(), lRestart1) == 0) {
+				lArgs1.push_back("-OBrestart=" + lArg.substr(lRestart1.size()));
+			} else if(lArg.compare(0, lRestart2.size(), lRestart2) == 0) {
+				lArgs2.push_back("-OBrestart=" + lArg.substr(lRestart2.size()));
+			} else {
+				lArgs1.push_back(lArg);
+				lArgs2.push_back(lArg);
+			}
+		}
 
-    // One exchange shared by the two populations: 4 sets (2 per population) start an evaluation.
-    Coev::Exchange::Handle lExchange = new Coev::Exchange(4);
-    std::atomic<bool> lFailed1(false);
-    std::atomic<bool> lFailed2(false);
-    std::thread lThread1(evolvePopulation, buildSymGPSystem, lExchange, lArgs1,
-                         std::string("symgp"), std::ref(lFailed1));
-    std::thread lThread2(evolvePopulation, buildTrainSetSystem, lExchange, lArgs2,
-                         std::string("trainset"), std::ref(lFailed2));
-    lThread1.join();
-    lThread2.join();
-    return (lFailed1 || lFailed2) ? 1 : 0;
-  }
-  catch(std::exception& inException) {
-    std::cerr << "Standard exception caught:" << std::endl << std::flush;
-    std::cerr << inException.what() << std::endl << std::flush;
-    return 1;
-  }
+		// One exchange shared by the two populations: 4 sets (2 per population) start an evaluation.
+		Coev::Exchange::Handle lExchange = new Coev::Exchange(4);
+		std::atomic<bool>      lFailed1(false);
+		std::atomic<bool>      lFailed2(false);
+		std::thread            lThread1(evolvePopulation, buildSymGPSystem, lExchange, lArgs1,
+		                                std::string("symgp"), std::ref(lFailed1));
+		std::thread            lThread2(evolvePopulation, buildTrainSetSystem, lExchange, lArgs2,
+		                                std::string("trainset"), std::ref(lFailed2));
+		lThread1.join();
+		lThread2.join();
+		return (lFailed1 || lFailed2) ? 1 : 0;
+	} catch(std::exception& inException) {
+		std::cerr << "Standard exception caught:" << std::endl
+		          << std::flush;
+		std::cerr << inException.what() << std::endl
+		          << std::flush;
+		return 1;
+	}
 }

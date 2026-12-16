@@ -28,8 +28,6 @@
  *  \file   TurnRight.cpp
  *  \brief  Declaration of class TurnRight.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #ifndef TurnRight_hpp
@@ -50,21 +48,20 @@ class TurnRight : public Beagle::GP::Primitive
 public:
 
 	//! TurnRight allocator type.
-	typedef Beagle::AllocatorT<TurnRight,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<TurnRight, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< TurnRight handle type.
-	typedef Beagle::PointerT<TurnRight,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<TurnRight, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< TurnRight bag type.
-	typedef Beagle::ContainerT<TurnRight,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<TurnRight, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit TurnRight();
 	virtual ~TurnRight()
 	{ }
 
 	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
 };
 
 

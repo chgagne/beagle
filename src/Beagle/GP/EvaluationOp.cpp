@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/10 20:32:21 $
  */
 
 #include "Beagle/GP.hpp"
@@ -45,7 +43,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GP::EvaluationOp::EvaluationOp(std::string inName) :
-		Beagle::EvaluationOp(inName)
+	Beagle::EvaluationOp(inName)
 { }
 
 
@@ -56,7 +54,7 @@ GP::EvaluationOp::EvaluationOp(std::string inName) :
  *  \return Handle to the fitness value of the GP individual.
  */
 Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
-        Beagle::Context& ioContext)
+                                           Beagle::Context&    ioContext)
 {
 	Beagle_StackTraceBeginM();
 	return evaluate(castObjectT<GP::Individual&>(inIndividual), castObjectT<GP::Context&>(ioContext));
@@ -84,7 +82,7 @@ void GP::EvaluationOp::operate(Deme& ioDeme, Beagle::Context& ioContext)
 	if(lNumThreads == 0) lNumThreads = 1;
 #endif // BEAGLE_HAVE_OPENMP
 	GP::PrimitiveSuperSet::Handle lSuperSet =
-	    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().haveComponent("GP-PrimitiveSuperSet"));
+		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().haveComponent("GP-PrimitiveSuperSet"));
 	if(lSuperSet != NULL) lSuperSet->setNumberOfThreads(lNumThreads);
 	setNumberOfThreads(lNumThreads);
 	Beagle::EvaluationOp::operate(ioDeme, ioContext);
@@ -111,23 +109,22 @@ void GP::EvaluationOp::setNumberOfThreads(unsigned int /*inCount*/)
  *  \param ioContext Context of the evaluation.
  *  \throw Beagle::RunTimeException If the named primitive is not found in any sets.
  */
-void GP::EvaluationOp::setValue(std::string inName,
+void GP::EvaluationOp::setValue(std::string   inName,
                                 const Object& inValue,
-                                GP::Context& ioContext) const
+                                GP::Context&  ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	GP::PrimitiveSuperSet::Handle lSuperSet =
-	    castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
+		castHandleT<GP::PrimitiveSuperSet>(ioContext.getSystem().getComponent("GP-PrimitiveSuperSet"));
 	if(lSuperSet == NULL) {
 		throw Beagle_RunTimeExceptionM("There should be a GP::PrimitiveSuperSet component in the system");
 	}
 	bool lValueFound = false;
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Setting the primitives named '")+inName+
-	    std::string("' to the value: ")+inValue.serialize()
-	);
-	for(unsigned int i=0; i<lSuperSet->size(); i++) {
+		ioContext.getSystem().getLogger(),
+		std::string("Setting the primitives named '") + inName +
+			std::string("' to the value: ") + inValue.serialize());
+	for(unsigned int i = 0; i < lSuperSet->size(); i++) {
 		Primitive::Handle lPrimitive = (*lSuperSet)[i]->getPrimitiveByName(inName);
 		if(!lPrimitive) continue;
 		lValueFound = true;
@@ -143,4 +140,3 @@ void GP::EvaluationOp::setValue(std::string inName,
 	}
 	Beagle_StackTraceEndM();
 }
-

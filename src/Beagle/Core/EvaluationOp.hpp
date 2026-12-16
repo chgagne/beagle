@@ -31,8 +31,6 @@
  *  \brief  Definition of the class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_Core_EvaluationOp_hpp
@@ -71,16 +69,16 @@ class EvaluationOp : public BreederOp
 public:
 
 	//! EvaluationOp allocator type.
-	typedef AbstractAllocT<EvaluationOp,BreederOp::Alloc>
-	Alloc;
+	typedef AbstractAllocT<EvaluationOp, BreederOp::Alloc>
+		Alloc;
 	//! EvaluationOp handle type.
-	typedef PointerT<EvaluationOp,BreederOp::Handle>
-	Handle;
+	typedef PointerT<EvaluationOp, BreederOp::Handle>
+		Handle;
 	//! EvaluationOp bag type.
-	typedef ContainerT<EvaluationOp,BreederOp::Bag>
-	Bag;
+	typedef ContainerT<EvaluationOp, BreederOp::Bag>
+		Bag;
 
-	explicit EvaluationOp(std::string inName="EvaluationOp");
+	explicit EvaluationOp(std::string inName = "EvaluationOp");
 	virtual ~EvaluationOp()
 	{ }
 
@@ -92,9 +90,9 @@ public:
 	 */
 	virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext) = 0;
 
-	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
+	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
 	                                 BreederNode::Handle inChild,
-	                                 Context& ioContext);
+	                                 Context&            ioContext);
 	virtual double             getBreedingProba(BreederNode::Handle inChild);
 	virtual void               registerParams(System& ioSystem);
 	virtual void               operate(Deme& ioDeme, Context& ioContext);
@@ -109,7 +107,6 @@ protected:
 
 	UInt::Handle mVivaHOFSize;
 	UInt::Handle mDemeHOFSize;
-
 };
 
 }

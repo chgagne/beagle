@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/AdaptBreedingProbaOp.hpp
  *  \brief  Definition of class AdaptBreedingProbaOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 
@@ -78,34 +76,33 @@ class AdaptBreedingProbaOp : public Beagle::BreederOp
 public:
 
 	//! AdaptBreedingProbaOp allocator type.
-	typedef Beagle::AllocatorT<AdaptBreedingProbaOp,Beagle::BreederOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<AdaptBreedingProbaOp, Beagle::BreederOp::Alloc>
+		Alloc;
 	//! AdaptBreedingProbaOp handle type.
-	typedef Beagle::PointerT<AdaptBreedingProbaOp,Beagle::BreederOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<AdaptBreedingProbaOp, Beagle::BreederOp::Handle>
+		Handle;
 	//! AdaptBreedingProbaOp bag type.
-	typedef Beagle::ContainerT<AdaptBreedingProbaOp,Beagle::BreederOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<AdaptBreedingProbaOp, Beagle::BreederOp::Bag>
+		Bag;
 
-	explicit AdaptBreedingProbaOp(std::string inName="AdaptBreedingProbaOp");
+	explicit AdaptBreedingProbaOp(std::string inName = "AdaptBreedingProbaOp");
 	virtual ~AdaptBreedingProbaOp()
 	{ }
 
-	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag& inBreedingPool,
-	        Beagle::BreederNode::Handle inChild,
-	        Beagle::Context& ioContext);
+	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
+	                                         Beagle::BreederNode::Handle inChild,
+	                                         Beagle::Context&            ioContext);
 	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
 	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void                       registerParams(Beagle::System& ioSystem);
 
 protected:
 
-	Beagle::DoubleArray::Handle  mAdaptedProbas;     //!< Selection proba different operators.
-	Beagle::UIntArray::Handle    mSuccessCount;      //!< Number of successful variations observed.
-	Beagle::UIntArray::Handle    mVariationCount;    //!< Number of variations observed.
-	Beagle::UInt::Handle         mAdaptationPeriod;  //!< Number of variations between adaptation.
-	Beagle::Double::Handle       mAdaptationFactor;  //!< Adaptation factor used to modify breeding proba.
-
+	Beagle::DoubleArray::Handle mAdaptedProbas;     //!< Selection proba different operators.
+	Beagle::UIntArray::Handle   mSuccessCount;      //!< Number of successful variations observed.
+	Beagle::UIntArray::Handle   mVariationCount;    //!< Number of variations observed.
+	Beagle::UInt::Handle        mAdaptationPeriod;  //!< Number of variations between adaptation.
+	Beagle::Double::Handle      mAdaptationFactor;  //!< Adaptation factor used to modify breeding proba.
 };
 
 }

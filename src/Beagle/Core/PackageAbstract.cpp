@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/PackageAbstract.cpp
  *  \brief  Source code of class PackageAbstract.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:38 $
  */
 
 #include "Beagle/Core.hpp"

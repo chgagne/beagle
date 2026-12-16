@@ -28,8 +28,6 @@
  *  \file   beagle/GP/PackageBase.hpp
  *  \brief  Definition of the class GP::PackageBase.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/09 21:43:10 $
  */
 
 #ifndef Beagle_GP_PackageBase_hpp
@@ -62,23 +60,22 @@ class PackageBase : public Beagle::PackageAbstract
 public:
 
 	//! GP::PackageBase allocator type.
-	typedef AllocatorT< PackageBase, Beagle::Package::Alloc > Alloc;
+	typedef AllocatorT<PackageBase, Beagle::Package::Alloc> Alloc;
 	//! GP::PackageBase handle type.
-	typedef PointerT< PackageBase, Beagle::Package::Handle > Handle;
+	typedef PointerT<PackageBase, Beagle::Package::Handle> Handle;
 	//! GP::PackageBase bag type.
-	typedef ContainerT< PackageBase, Beagle::Package::Bag > Bag;
+	typedef ContainerT<PackageBase, Beagle::Package::Bag> Bag;
 
 	PackageBase(void);
 	explicit PackageBase(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet);
 	explicit PackageBase(GP::PrimitiveSet::Handle inPrimitiveSet);
 
-	virtual void                  configure(Beagle::System& ioSystem);
-	virtual Beagle::PackageAbstract::Bag  listDependencies(void);
+	virtual void                         configure(Beagle::System& ioSystem);
+	virtual Beagle::PackageAbstract::Bag listDependencies(void);
 
 protected:
 
 	GP::PrimitiveSuperSet::Handle mPrimitiveSuperSet; //!< Super set of primitives used.
-
 };
 
 }

@@ -29,8 +29,6 @@
  *  \brief  Source code of class BitStr::InitRampedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 
@@ -49,10 +47,10 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 BitStr::InitRampedOp::InitRampedOp(unsigned int inNumberBits,
-        std::string inReproProbaName,
-        std::string inName) :
-		EC::InitializationOp(inReproProbaName, inName),
-		mNumberBits(new UInt(inNumberBits))
+                                   std::string  inReproProbaName,
+                                   std::string  inName) :
+	EC::InitializationOp(inReproProbaName, inName),
+	mNumberBits(new UInt(inNumberBits))
 { }
 
 
@@ -66,13 +64,12 @@ void BitStr::InitRampedOp::registerParams(System& ioSystem)
 	EC::InitializationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Initial number of bits in strings",
-		    "UInt",
-		    mNumberBits->serialize(),
-		    "Number of bits used to initialize individuals."
-		);
+			"Initial number of bits in strings",
+			"UInt",
+			mNumberBits->serialize(),
+			"Number of bits used to initialize individuals.");
 		mNumberBits = castHandleT<UInt>(
-		                  ioSystem.getRegister().insertEntry("bitstr.init.numberbits", mNumberBits, lDescription));
+			ioSystem.getRegister().insertEntry("bitstr.init.numberbits", mNumberBits, lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -94,7 +91,7 @@ void BitStr::InitRampedOp::initIndividual(Individual& outIndividual, Context& io
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                   lFactory = ioContext.getSystem().getFactory();
 	BitStr::BitString::Alloc::Handle lBitStringAlloc =
 		castHandleT<BitStr::BitString::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	BitStr::BitString::Handle lBitString = castHandleT<BitStr::BitString>(lBitStringAlloc->allocate());
@@ -102,14 +99,14 @@ void BitStr::InitRampedOp::initIndividual(Individual& outIndividual, Context& io
 	outIndividual.clear();
 	outIndividual.push_back(lBitString);
 	const unsigned int lNumberTrueBits =
-	    ioContext.getSystem().getRandomizer().rollInteger(0, mNumberBits->getWrappedValue());
+		ioContext.getSystem().getRandomizer().rollInteger(0, mNumberBits->getWrappedValue());
 	std::vector<unsigned int> lIndices(mNumberBits->getWrappedValue());
-	for(unsigned int i=0; i<lIndices.size(); ++i) lIndices[i] = i;
+	for(unsigned int i = 0; i < lIndices.size(); ++i) lIndices[i] = i;
 	Beagle::randomShuffle(lIndices.begin(), lIndices.end(), ioContext.getSystem().getRandomizer());
-	for(unsigned int i=0; i<lNumberTrueBits; ++i) {
+	for(unsigned int i = 0; i < lNumberTrueBits; ++i) {
 		(*lBitString)[lIndices[i]] = true;
 	}
-	for(unsigned int i=lNumberTrueBits; i<lIndices.size(); ++i) {
+	for(unsigned int i = lNumberTrueBits; i < lIndices.size(); ++i) {
 		(*lBitString)[lIndices[i]] = false;
 	}
 	Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lBitString);

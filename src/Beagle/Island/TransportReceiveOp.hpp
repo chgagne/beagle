@@ -95,22 +95,22 @@ class TransportReceiveOp : public Operator
 public:
 
 	//! TransportReceiveOp allocator type.
-	typedef AllocatorT<TransportReceiveOp,Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<TransportReceiveOp, Operator::Alloc>
+		Alloc;
 	//! TransportReceiveOp handle type.
-	typedef PointerT<TransportReceiveOp,Operator::Handle>
-	Handle;
+	typedef PointerT<TransportReceiveOp, Operator::Handle>
+		Handle;
 	//! TransportReceiveOp bag type.
-	typedef ContainerT<TransportReceiveOp,Operator::Bag>
-	Bag;
+	typedef ContainerT<TransportReceiveOp, Operator::Bag>
+		Bag;
 
-	explicit TransportReceiveOp(const std::string& inCommsName="Island-Communications",
-	                            const std::string& inTransCompName="Island-TransportComponent",
-	                            const std::string& inName="Island-TransportReceiveOp");
+	explicit TransportReceiveOp(const std::string& inCommsName = "Island-Communications",
+	                            const std::string& inTransCompName = "Island-TransportComponent",
+	                            const std::string& inName = "Island-TransportReceiveOp");
 	explicit TransportReceiveOp(EC::SelectionOp::Handle inReplacementOp,
-	                            const std::string& inCommsName="Island-Communications",
-	                            const std::string& inTransCompName="Island-TransportComponent",
-	                            const std::string& inName="Island-TransportReceiveOp");
+	                            const std::string&      inCommsName = "Island-Communications",
+	                            const std::string&      inTransCompName = "Island-TransportComponent",
+	                            const std::string&      inName = "Island-TransportReceiveOp");
 	virtual ~TransportReceiveOp();
 
 	void addReceiveFrom(const std::string& inAddress);
@@ -122,22 +122,22 @@ public:
 
 	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void operate(Deme &ioDeme, Context &ioContext);
-	virtual void receive(Individual::Bag& outIndividuals, Context &ioContext);
+	virtual void operate(Deme& ioDeme, Context& ioContext);
+	virtual void receive(Individual::Bag& outIndividuals, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(Beagle::XML::Streamer &ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	void checkStamp(const std::string& inMessage,
-	                const std::string& inSender,
+	void checkStamp(const std::string&    inMessage,
+	                const std::string&    inSender,
 	                const Communications& inComms,
-	                std::string& outBody,
-	                Context& ioContext) const;
+	                std::string&          outBody,
+	                Context&              ioContext) const;
 	void readBag(const std::string& inMessage,
 	             const std::string& inSender,
-	             Individual::Bag& ioIndividuals,
-	             Context& ioContext) const;
+	             Individual::Bag&   ioIndividuals,
+	             Context&           ioContext) const;
 
 	//! Replacement selection operator
 	EC::SelectionOp::Handle mReplacementOp;
@@ -157,7 +157,6 @@ protected:
 	Bool::Handle mSync;
 	//! Islands to receive from in synchronous mode, in order.
 	std::vector<std::string> mReceiveFrom;
-
 };
 
 } // End of namespace Beagle::Island

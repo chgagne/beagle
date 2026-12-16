@@ -29,8 +29,6 @@
  *  \brief  Source code of class LinGP::InitializationOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.8 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #include <sstream>
@@ -45,12 +43,12 @@ using namespace Beagle;
  *  \param inBitStringSize Size of the programs initialized.
  *  \param inName Name of the operator.
  */
-LinGP::InitializationOp::InitializationOp(IntArray inMinInitSize,
-        IntArray inMaxInitSize,
-        std::string inName) :
-		EC::InitializationOp("ec.repro.prob", inName),
-		mMinInitSize(new IntArray(inMinInitSize)),
-		mMaxInitSize(new IntArray(inMaxInitSize))
+LinGP::InitializationOp::InitializationOp(IntArray    inMinInitSize,
+                                          IntArray    inMaxInitSize,
+                                          std::string inName) :
+	EC::InitializationOp("ec.repro.prob", inName),
+	mMinInitSize(new IntArray(inMinInitSize)),
+	mMaxInitSize(new IntArray(inMaxInitSize))
 { }
 
 
@@ -63,9 +61,9 @@ void LinGP::InitializationOp::registerParams(Beagle::System& ioSystem)
 	EC::InitializationOp::registerParams(ioSystem);
 	{
 		std::string lDefaultValue;
-		for(unsigned int i=0; i<mMinInitSize->size(); i++) {
+		for(unsigned int i = 0; i < mMinInitSize->size(); i++) {
 			lDefaultValue += uint2str((*mMinInitSize)[i]);
-			if(i != (mMinInitSize->size()-1)) lDefaultValue += "/";
+			if(i != (mMinInitSize->size() - 1)) lDefaultValue += "/";
 		}
 		std::ostringstream lOSS;
 		lOSS << "Minimum program size for individuals at initialization. ";
@@ -74,19 +72,18 @@ void LinGP::InitializationOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "number of instructions composing the programs. ";
 		lOSS << "IntArray format is S1/S2/.../Sn, where Si is ith value.";
 		Register::Description lDescription(
-		    "Min individual init. sizes",
-		    "IntArray",
-		    lDefaultValue,
-		    lOSS.str()
-		);
+			"Min individual init. sizes",
+			"IntArray",
+			lDefaultValue,
+			lOSS.str());
 		mMinInitSize = castHandleT<IntArray>(
-		                   ioSystem.getRegister().insertEntry("lingp.init.minsize", mMinInitSize, lDescription));
+			ioSystem.getRegister().insertEntry("lingp.init.minsize", mMinInitSize, lDescription));
 	}
 	{
 		std::string lDefaultValue;
-		for(unsigned int i=0; i<mMaxInitSize->size(); i++) {
+		for(unsigned int i = 0; i < mMaxInitSize->size(); i++) {
 			lDefaultValue += uint2str((*mMaxInitSize)[i]);
-			if(i != (mMaxInitSize->size()-1)) lDefaultValue += "/";
+			if(i != (mMaxInitSize->size() - 1)) lDefaultValue += "/";
 		}
 		std::ostringstream lOSS;
 		lOSS << "Maximum program size for individuals at initialization. ";
@@ -95,13 +92,12 @@ void LinGP::InitializationOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "number of instructions composing the programs. ";
 		lOSS << "IntArray format is S1/S2/.../Sn, where Si is ith value.";
 		Register::Description lDescription(
-		    "Max individual init. sizes",
-		    "IntArray",
-		    lDefaultValue,
-		    lOSS.str()
-		);
+			"Max individual init. sizes",
+			"IntArray",
+			lDefaultValue,
+			lOSS.str());
 		mMaxInitSize = castHandleT<IntArray>(
-		                   ioSystem.getRegister().insertEntry("lingp.init.maxsize", mMaxInitSize, lDescription));
+			ioSystem.getRegister().insertEntry("lingp.init.maxsize", mMaxInitSize, lDescription));
 	}
 }
 
@@ -112,7 +108,7 @@ void LinGP::InitializationOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext Evolution context.
  */
 void LinGP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
-        Beagle::Context& ioContext)
+                                             Beagle::Context&    ioContext)
 {
 #ifndef BEAGLE_NDEBUG
 	if(mMinInitSize->size() == 0) {
@@ -134,7 +130,7 @@ void LinGP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 
-	for(unsigned int k=0; k<mMinInitSize->size(); k++) {
+	for(unsigned int k = 0; k < mMinInitSize->size(); k++) {
 		if((*mMinInitSize)[k] == 0) {
 			std::string lMessage = "LinGP::InitializationOp::initIndividual: Value of the ";
 			lMessage += uint2ordinal(k);
@@ -161,42 +157,37 @@ void LinGP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 #endif // BEAGLE_NDEBUG
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Resizing the individual to ")+
-	    uint2str(mMinInitSize->size())+" programs"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Resizing the individual to ") +
+			uint2str(mMinInitSize->size()) + " programs");
 	outIndividual.resize(mMinInitSize->size());
-	LinGP::Context& lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
+	LinGP::Context&                    lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
 	LinGP::InstructionSuperSet::Handle lInsSS =
-	    castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
+		castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
 
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                lFactory = ioContext.getSystem().getFactory();
 	LinGP::Program::Alloc::Handle lProgramAlloc =
 		castHandleT<LinGP::Program::Alloc>(lFactory.getConceptAllocator("Genotype"));
 
-	for(unsigned int i=0; i<outIndividual.size(); ++i) {
+	for(unsigned int i = 0; i < outIndividual.size(); ++i) {
 		outIndividual[i] = castHandleT<LinGP::Program>(lProgramAlloc->allocate());
 		LinGP::Program::Handle lActualProgram = castHandleT<LinGP::Program>(outIndividual[i]);
-		unsigned int lInitProgramSize =
-		    lLinGPContext.getSystem().getRandomizer().rollInteger((*mMinInitSize)[i], (*mMaxInitSize)[i]);
+		unsigned int           lInitProgramSize =
+			lLinGPContext.getSystem().getRandomizer().rollInteger((*mMinInitSize)[i], (*mMaxInitSize)[i]);
 		lActualProgram->resize(lInitProgramSize);
-		for(unsigned int j=0; j<lInitProgramSize; ++j) {
+		for(unsigned int j = 0; j < lInitProgramSize; ++j) {
 			(*lActualProgram)[j] =
-			    lInsSS->getInstructionSets()[i]->selectRandomInstruction(lLinGPContext.getSystem())->giveReference(lLinGPContext);
+				lInsSS->getInstructionSets()[i]->selectRandomInstruction(lLinGPContext.getSystem())->giveReference(lLinGPContext);
 		}
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Program ")+uint2str(i+1)+
-		    std::string(" has ")+uint2str(lInitProgramSize)+" initialized instructions"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Program ") + uint2str(i + 1) +
+				std::string(" has ") + uint2str(lInitProgramSize) + " initialized instructions");
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    uint2ordinal(i+1)+std::string(" program is initialized as")
-		);
+			ioContext.getSystem().getLogger(),
+			uint2ordinal(i + 1) + std::string(" program is initialized as"));
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    *lActualProgram
-		);
+			ioContext.getSystem().getLogger(),
+			*lActualProgram);
 	}
 }
-

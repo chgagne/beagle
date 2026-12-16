@@ -38,20 +38,20 @@ using namespace Beagle;
 namespace
 {
 
-typedef std::map< std::string,unsigned int,std::less<std::string> >
-CountMap;
+typedef std::map<std::string, unsigned int, std::less<std::string>>
+	CountMap;
 
 /*!
  *  \brief Internal class used to log primitive usage.
  */
 class PrimitUsageCount : public Beagle::Object,
-			public std::vector<CountMap>
+                         public std::vector<CountMap>
 {
 public:
-	explicit PrimitUsageCount(unsigned int inDemeID=0, unsigned int inGeneration=0);
+	explicit PrimitUsageCount(unsigned int inDemeID = 0, unsigned int inGeneration = 0);
 	virtual ~PrimitUsageCount()
 	{ }
-	void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	void         write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 	unsigned int mDemeID;
 	unsigned int mGeneration;
 };
@@ -62,8 +62,8 @@ public:
  */
 PrimitUsageCount::PrimitUsageCount(unsigned int inDemeID,
                                    unsigned int inGeneration) :
-		mDemeID(inDemeID),
-		mGeneration(inGeneration)
+	mDemeID(inDemeID),
+	mGeneration(inGeneration)
 { }
 
 
@@ -79,12 +79,12 @@ void PrimitUsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) c
 	ioStreamer.insertAttribute("deme", int2str(mDemeID));
 	ioStreamer.insertAttribute("generation", int2str(mGeneration));
 	// Loop through trees
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		ioStreamer.openTag("Tree", inIndent);
 		ioStreamer.insertAttribute("index", i);
 		// Loop through primitives
 		unsigned int lTotal = 0;
-		for(CountMap::const_iterator lIter=(*this)[i].begin(); lIter!=(*this)[i].end(); ++lIter) {
+		for(CountMap::const_iterator lIter = (*this)[i].begin(); lIter != (*this)[i].end(); ++lIter) {
 			ioStreamer.openTag("Primitive", inIndent);
 			ioStreamer.insertAttribute("name", lIter->first);
 			ioStreamer.insertAttribute("count", int2str(lIter->second));
@@ -108,8 +108,8 @@ void PrimitUsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) c
  *  \param inName Name of the primitive.
  */
 GP::PrimitiveUsageStatsOp::PrimitiveUsageStatsOp(std::string inName) :
-		Operator(inName),
-		mDetailedPrimitives(NULL)
+	Operator(inName),
+	mDetailedPrimitives(NULL)
 { }
 
 
@@ -118,13 +118,11 @@ void GP::PrimitiveUsageStatsOp::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Flag for whether to detail primitive instances",
-		    "Bool",
-		    "0",
-		    "Set this flag if you wish to separate counts of specific primitive instances"
-		);
-		mDetailedPrimitives = castHandleT<Bool>
-		                      (ioSystem.getRegister().insertEntry("gp.usage.detail", new Bool(false), lDescription));
+			"Flag for whether to detail primitive instances",
+			"Bool",
+			"0",
+			"Set this flag if you wish to separate counts of specific primitive instances");
+		mDetailedPrimitives = castHandleT<Bool>(ioSystem.getRegister().insertEntry("gp.usage.detail", new Bool(false), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -136,15 +134,15 @@ std::string GP::PrimitiveUsageStatsOp::cleanSerialized(const std::string& inStri
 
 	// Remove starting '<'
 	// Remove ending '/>'
-	if (inString[0] != '<') return inString;
-	if (inString[inString.length()-1] != '>') return inString;
-	if (inString[inString.length()-2] != '/') return inString;
+	if(inString[0] != '<') return inString;
+	if(inString[inString.length() - 1] != '>') return inString;
+	if(inString[inString.length() - 2] != '/') return inString;
 
-	lString.assign(inString,1,inString.length()-3);
+	lString.assign(inString, 1, inString.length() - 3);
 
 	// pugixml writes "<X />" when it indents; drop the space before "/>".
 	std::string::size_type lEnd = lString.find_last_not_of(' ');
-	lString.erase((lEnd == std::string::npos) ? 0 : lEnd+1);
+	lString.erase((lEnd == std::string::npos) ? 0 : lEnd + 1);
 
 	// Element names that are not XML names are written escaped (Beagle::XML::encodeName());
 	// show the primitive's own name.
@@ -153,13 +151,12 @@ std::string GP::PrimitiveUsageStatsOp::cleanSerialized(const std::string& inStri
 	lString.replace(0, lNameEnd, Beagle::XML::decodeName(lString.substr(0, lNameEnd)));
 
 	// Replace double quotes with singles
-	for (unsigned int i=0; i<lString.length(); ++i) {
-		if (lString[i]=='\"') lString[i]='\'';
+	for(unsigned int i = 0; i < lString.length(); ++i) {
+		if(lString[i] == '\"') lString[i] = '\'';
 	}
 
 	return lString;
 }
-
 
 
 /*!
@@ -171,44 +168,42 @@ void GP::PrimitiveUsageStatsOp::operate(Beagle::Deme& ioDeme, Beagle::Context& i
 {
 	Beagle_StackTraceBeginM();
 	PrimitUsageCount lCounter(ioContext.getDemeIndex(), ioContext.getGeneration());
-	unsigned int lMaxTreeSize = 0;
-	bool lDetailedPrimitives = mDetailedPrimitives->getWrappedValue();
+	unsigned int     lMaxTreeSize = 0;
+	bool             lDetailedPrimitives = mDetailedPrimitives->getWrappedValue();
 
 	// Compute usage statistics
-	for(unsigned int i=0; i<ioDeme.size(); ++i) {
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
 		GP::Individual::Handle lIndi = castHandleT<GP::Individual>(ioDeme[i]);
 		// Get size of tree; ensure sufficient space in counter
-		if (lMaxTreeSize < lIndi->size()) {
+		if(lMaxTreeSize < lIndi->size()) {
 			lMaxTreeSize = lIndi->size();
 			lCounter.resize(lMaxTreeSize);
 		}
 		// Loop through trees
-		for(unsigned int j=0; j<lIndi->size(); ++j) {
+		for(unsigned int j = 0; j < lIndi->size(); ++j) {
 			GP::Tree::Handle lTree = castHandleT<GP::Tree>((*lIndi)[j]);
 			// Loop through nodes of the tree
-			for(unsigned int k=0; k<lTree->size(); ++k) {
-				GP::Node& lNode = (*lTree)[k];
+			for(unsigned int k = 0; k < lTree->size(); ++k) {
+				GP::Node&   lNode = (*lTree)[k];
 				std::string lPrimitName;
-				if (lDetailedPrimitives) {
+				if(lDetailedPrimitives) {
 					lPrimitName = cleanSerialized(lNode.mPrimitive->serialize());
 				} else {
 					lPrimitName = lNode.mPrimitive->getName();
 				}
 				CountMap::iterator lIter = lCounter[j].find(lPrimitName);
-				if(lIter == lCounter[j].end()) lCounter[j][lPrimitName] = 1;
-				else ++(lIter->second);
+				if(lIter == lCounter[j].end())
+					lCounter[j][lPrimitName] = 1;
+				else
+					++(lIter->second);
 			}
 		}
 	}
 
 	// Display usage statistics
 	Beagle_LogM(
-	    ioContext.getSystem().getLogger(),
-	    Logger::eStats,
-	    lCounter
-	);
+		ioContext.getSystem().getLogger(),
+		Logger::eStats,
+		lCounter);
 	Beagle_StackTraceEndM();
 }
-
-
-

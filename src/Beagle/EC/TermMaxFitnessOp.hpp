@@ -31,8 +31,6 @@
  *  \brief  Definition of the class TermMaxFitnessOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_TermMaxFitnessOp_hpp
@@ -60,26 +58,25 @@ class TermMaxFitnessOp : public Beagle::EC::TerminationOp
 public:
 
 	//! TermMaxFitnessOp allocator type
-	typedef Beagle::AllocatorT<TermMaxFitnessOp,Beagle::EC::TerminationOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<TermMaxFitnessOp, Beagle::EC::TerminationOp::Alloc> Alloc;
 	//! TermMaxFitnessOp handle type.
-	typedef Beagle::PointerT<TermMaxFitnessOp,Beagle::EC::TerminationOp::Handle> Handle;
+	typedef Beagle::PointerT<TermMaxFitnessOp, Beagle::EC::TerminationOp::Handle> Handle;
 	//! TermMaxFitnessOp bag type.
-	typedef Beagle::ContainerT<TermMaxFitnessOp,Beagle::EC::TerminationOp::Bag> Bag;
+	typedef Beagle::ContainerT<TermMaxFitnessOp, Beagle::EC::TerminationOp::Bag> Bag;
 
-	explicit TermMaxFitnessOp(float inMaxFitness=1.0, std::string inName="TermMaxFitnessOp");
+	explicit TermMaxFitnessOp(float inMaxFitness = 1.0, std::string inName = "TermMaxFitnessOp");
 	virtual ~TermMaxFitnessOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual bool terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	Beagle::Float::Handle  mMaxFitness;        //!< Maximum fitness of an individual for an evolution.
-	float                  mMaxFitnessDefault; //!< Default maximum fitness value.
-
+	Beagle::Float::Handle mMaxFitness;        //!< Maximum fitness of an individual for an evolution.
+	float                 mMaxFitnessDefault; //!< Default maximum fitness value.
 };
 
 }

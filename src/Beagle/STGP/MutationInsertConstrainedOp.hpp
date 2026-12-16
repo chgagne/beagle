@@ -28,8 +28,6 @@
  *  \file   beagle/GP/MutationInsertConstrainedOp.hpp
  *  \brief  Definition of the class GP::MutationInsertConstrainedOp.
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:35 $
  *
  *  This operator mutate a GP tree by inserting a new branch at a random position in a tree,
  *  using the original subtree at this position as one argument, and if necessary randomly
@@ -70,22 +68,21 @@ class MutationInsertConstrainedOp : public Beagle::GP::MutationInsertOp
 public:
 
 	//! GP::MutationInsertConstrainedOp allocator type.
-	typedef AllocatorT<MutationInsertConstrainedOp,Beagle::GP::MutationInsertOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationInsertConstrainedOp, Beagle::GP::MutationInsertOp::Alloc>
+		Alloc;
 	//! GP::MutationInsertConstrainedOp handle type.
-	typedef PointerT<MutationInsertConstrainedOp,Beagle::GP::MutationInsertOp::Handle>
-	Handle;
+	typedef PointerT<MutationInsertConstrainedOp, Beagle::GP::MutationInsertOp::Handle>
+		Handle;
 	//! GP::MutationInsertConstrainedOp bag type.
-	typedef ContainerT<MutationInsertConstrainedOp,Beagle::GP::MutationInsertOp::Bag>
-	Bag;
+	typedef ContainerT<MutationInsertConstrainedOp, Beagle::GP::MutationInsertOp::Bag>
+		Bag;
 
-	explicit MutationInsertConstrainedOp(std::string inMutationPbName="gp.mutinsert.indpb",
-	                                     std::string inName="GP-MutationInsertConstrainedOp");
+	explicit MutationInsertConstrainedOp(std::string inMutationPbName = "gp.mutinsert.indpb",
+	                                     std::string inName = "GP-MutationInsertConstrainedOp");
 	virtual ~MutationInsertConstrainedOp()
 	{ }
 
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-
 };
 
 }

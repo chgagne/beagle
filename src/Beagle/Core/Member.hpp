@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/Member.hpp
  *  \brief  Definition of class Member.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_Core_Member_hpp
@@ -70,11 +68,11 @@ class Member : public Object
 public:
 
 	//! Member allocator type.
-	typedef AbstractAllocT<Member,Object::Alloc> Alloc;
+	typedef AbstractAllocT<Member, Object::Alloc> Alloc;
 	//! Member handle type.
-	typedef PointerT<Member,Object::Handle> Handle;
+	typedef PointerT<Member, Object::Handle> Handle;
 	//! Member bag type.
-	typedef ContainerT<Member,Object::Bag> Bag;
+	typedef ContainerT<Member, Object::Bag> Bag;
 
 	Member()
 	{ }
@@ -86,25 +84,24 @@ public:
 	 *  \param inOriginal Member to copy.
 	 *  \param ioSystem Evolutionary system to use for making the copy.
 	 */
-	virtual void copy(const Member& inOriginal, System& ioSystem) =0;
+	virtual void copy(const Member& inOriginal, System& ioSystem) = 0;
 
 	/*!
 	 *  \brief Get the name of the member (as held in the member map).
 	 *  \return Name of the member.
 	 */
-	virtual const std::string& getName() const =0;
+	virtual const std::string& getName() const = 0;
 
 	/*!
 	 *  \brief Get exact type of the member.
 	 *  \return Exact type of the member.
 	 */
-	virtual const std::string& getType() const =0;
+	virtual const std::string& getType() const = 0;
 
 	virtual void read(Beagle::XML::ConstIterator inIter);
 	virtual void readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

@@ -29,8 +29,6 @@
  *  \brief  Source code of class IntVec::IntegerVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -46,7 +44,7 @@ using namespace Beagle;
  *  \param inModel Default values of the integers.
  */
 IntVec::IntegerVector::IntegerVector(unsigned int inSize, int inModel) :
-		std::vector<int>(inSize, inModel)
+	std::vector<int>(inSize, inModel)
 { }
 
 
@@ -97,8 +95,8 @@ const std::string& IntVec::IntegerVector::getType() const
 void IntVec::IntegerVector::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() -1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() -1);
+	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
+	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
@@ -113,7 +111,7 @@ bool IntVec::IntegerVector::isEqual(const Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
 	const IntVec::IntegerVector& lRightVector = castObjectT<const IntVec::IntegerVector&>(inRightObj);
-	if(size()!=lRightVector.size()) return false;
+	if(size() != lRightVector.size()) return false;
 	const std::vector<int>& lLeft = *this;
 	const std::vector<int>& lRight = lRightVector;
 	return (lLeft == lRight);
@@ -130,7 +128,7 @@ bool IntVec::IntegerVector::isLess(const Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
 	const IntVec::IntegerVector& lRightVector = castObjectT<const IntVec::IntegerVector&>(inRightObj);
-	if(size()!=lRightVector.size()) return false;
+	if(size() != lRightVector.size()) return false;
 	const std::vector<int>& lLeft = *this;
 	const std::vector<int>& lRight = lRightVector;
 	return (lLeft < lRight);
@@ -159,18 +157,18 @@ void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, C
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=Beagle::XML::eString))
+	if((!lChild) || (lChild->getType() != Beagle::XML::eString))
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the float vector!");
 
 	clear();
 	std::istringstream lISS(lChild->getValue());
 	while(lISS.good()) {
-		int lValue=INT_MAX;
+		int lValue = INT_MAX;
 		lISS >> lValue;
 		push_back(lValue);
-		if(lISS.good()==false) break;
-		int lDelim=lISS.get();
-		if((lISS.good()==false) || (lDelim==-1)) break;
+		if(lISS.good() == false) break;
+		int lDelim = lISS.get();
+		if((lISS.good() == false) || (lDelim == -1)) break;
 	}
 	Beagle_StackTraceEndM();
 }
@@ -186,9 +184,9 @@ void IntVec::IntegerVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		lOSS << (*this)[i];
-		if(i!=(size()-1)) lOSS << ';';
+		if(i != (size() - 1)) lOSS << ';';
 	}
 	ioStreamer.insertStringContent(lOSS.str());
 	Beagle_StackTraceEndM();

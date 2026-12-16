@@ -31,8 +31,6 @@
  *  \brief  Implementation of castObjectT templated functions.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_castObjectT_hpp
@@ -193,7 +191,7 @@ inline typename CastType::Handle& castHandleT(Beagle::Object::Handle& inObject)
 #else // BEAGLE_NDEBUG
 #ifdef BEAGLE_HAVE_DYNAMIC_CAST
 	if(inObject.getPointer()) {
-		if( dynamic_cast<CastType*>(inObject.getPointer()) == NULL ) {
+		if(dynamic_cast<CastType*>(inObject.getPointer()) == NULL) {
 			std::string lMessage("Unable to cast object handle into desired type! ");
 			lMessage += "Type of the object to cast: ";
 			lMessage += typeid(inObject).name();
@@ -230,7 +228,7 @@ inline const typename CastType::Handle& castHandleT(const Beagle::Object::Handle
 #else // BEAGLE_NDEBUG
 #ifdef BEAGLE_HAVE_DYNAMIC_CAST
 	if(inObject.getPointer()) {
-		if( dynamic_cast<const CastType*>(inObject.getPointer()) == NULL ) {
+		if(dynamic_cast<const CastType*>(inObject.getPointer()) == NULL) {
 			std::string lMessage("Unable to cast object handle into desired type! ");
 			lMessage += "Type of the object to cast: ";
 			lMessage += typeid(inObject).name();

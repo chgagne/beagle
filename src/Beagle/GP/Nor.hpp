@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Nor.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Nor_hpp
@@ -74,16 +72,16 @@ class Nor : public Primitive
 public:
 
 	//! GP::Nor allocator type.
-	typedef AllocatorT<Nor,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Nor, Primitive::Alloc>
+		Alloc;
 	//! GP::Nor handle type.
-	typedef PointerT<Nor,Primitive::Handle>
-	Handle;
+	typedef PointerT<Nor, Primitive::Handle>
+		Handle;
 	//! GP::Nor bag type.
-	typedef ContainerT<Nor,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Nor, Primitive::Bag>
+		Bag;
 
-	explicit Nor(std::string inName="NOR");
+	explicit Nor(std::string inName = "NOR");
 	virtual ~Nor()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

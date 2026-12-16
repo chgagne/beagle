@@ -31,8 +31,6 @@
  *  \brief  Implementation of the class KnapsackEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2007/08/17 18:09:18 $
  */
 
 #include "Beagle/EC.hpp"
@@ -50,8 +48,8 @@ using namespace Beagle;
  *  \brief Construct the individual evaluation operator for the Knapsack problem.
  */
 KnapsackEvalOp::KnapsackEvalOp() :
-		EvaluationOp("KnapsackEvalOp"),
-		mSumWeight(0.0)
+	EvaluationOp("KnapsackEvalOp"),
+	mSumWeight(0.0)
 { }
 
 
@@ -65,11 +63,11 @@ Fitness::Handle KnapsackEvalOp::evaluate(Individual& inIndividual, Context& /*io
 {
 	Beagle_AssertM(inIndividual.size() == 1);
 	BitStr::BitString::Handle lBitString = castHandleT<BitStr::BitString>(inIndividual[0]);
-	float lValue  = 0.0;
-	float lWeight = 0.0;
-	for(unsigned int i=0; i<lBitString->size(); ++i) {
+	float                     lValue = 0.0;
+	float                     lWeight = 0.0;
+	for(unsigned int i = 0; i < lBitString->size(); ++i) {
 		if((*lBitString)[i]) {
-			lValue  += mObjectValues->eigen()[i];
+			lValue += mObjectValues->eigen()[i];
 			lWeight += mObjectWeights->eigen()[i];
 		}
 	}
@@ -93,13 +91,12 @@ void KnapsackEvalOp::registerParams(System& ioSystem)
 		lOSS << "If the object values is not specified, it will be randomly generated ";
 		lOSS << "at the initialization time.";
 		Register::Description lDescription(
-		    "Knapsack object values",
-		    "Vector",
-		    "",
-		    lOSS.str()
-		);
+			"Knapsack object values",
+			"Vector",
+			"",
+			lOSS.str());
 		mObjectValues = castHandleT<Vector>(
-		                    ioSystem.getRegister().insertEntry("ks.object.values", new Vector(0), lDescription));
+			ioSystem.getRegister().insertEntry("ks.object.values", new Vector(0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -107,23 +104,21 @@ void KnapsackEvalOp::registerParams(System& ioSystem)
 		lOSS << "If the object weights is not specified, it will be randomly generated ";
 		lOSS << "at the initialization time.";
 		Register::Description lDescription(
-		    "Knapsack object weights",
-		    "Vector",
-		    "",
-		    lOSS.str()
-		);
+			"Knapsack object weights",
+			"Vector",
+			"",
+			lOSS.str());
 		mObjectWeights = castHandleT<Vector>(
-		                     ioSystem.getRegister().insertEntry("ks.object.weights", new Vector(0), lDescription));
+			ioSystem.getRegister().insertEntry("ks.object.weights", new Vector(0), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Initial number of bits in strings",
-		    "UInt",
-		    "0",
-		    "Number of bits of initialized bit strings, set to the number of objects."
-		);
+			"Initial number of bits in strings",
+			"UInt",
+			"0",
+			"Number of bits of initialized bit strings, set to the number of objects.");
 		mIntVectorSize = castHandleT<UInt>(
-		                     ioSystem.getRegister().insertEntry("bitstr.init.numberbits", new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry("bitstr.init.numberbits", new UInt(0), lDescription));
 	}
 }
 
@@ -136,13 +131,13 @@ void KnapsackEvalOp::init(System& ioSystem)
 {
 	Beagle::EvaluationOp::init(ioSystem);
 
-	float lSumValue  = 0.0;
-	if((mObjectValues->eigen().size()==0) && (mObjectWeights->eigen().size()==0)) {
+	float lSumValue = 0.0;
+	if((mObjectValues->eigen().size() == 0) && (mObjectWeights->eigen().size() == 0)) {
 		mObjectValues->eigen().resize(BEAGLE_KNAPSACK_NBOBJECTS);
 		mObjectWeights->eigen().resize(BEAGLE_KNAPSACK_NBOBJECTS);
 		mSumWeight = 0.0;
-		for(unsigned int i=0; i<BEAGLE_KNAPSACK_NBOBJECTS; ++i) {
-			lSumValue  += mObjectValues->eigen()[i]  = ioSystem.getRandomizer().rollUniform(1.0, 10.0);
+		for(unsigned int i = 0; i < BEAGLE_KNAPSACK_NBOBJECTS; ++i) {
+			lSumValue += mObjectValues->eigen()[i] = ioSystem.getRandomizer().rollUniform(1.0, 10.0);
 			mSumWeight += mObjectWeights->eigen()[i] = ioSystem.getRandomizer().rollUniform(1.0, 10.0);
 		}
 	} else if(mObjectValues->eigen().size() != mObjectWeights->eigen().size()) {
@@ -152,8 +147,8 @@ void KnapsackEvalOp::init(System& ioSystem)
 		throw Beagle_RunTimeExceptionM(lOSS.str().c_str());
 	} else {
 		mSumWeight = 0.0;
-		for(unsigned int i=0; i<mObjectValues->eigen().size(); ++i) {
-			lSumValue  += mObjectValues->eigen()[i];
+		for(unsigned int i = 0; i < mObjectValues->eigen().size(); ++i) {
+			lSumValue += mObjectValues->eigen()[i];
 			mSumWeight += mObjectWeights->eigen()[i];
 		}
 	}
@@ -161,23 +156,18 @@ void KnapsackEvalOp::init(System& ioSystem)
 	mIntVectorSize->getWrappedValue() = mObjectValues->eigen().size();
 
 	Beagle_LogInfoM(
-	    ioSystem.getLogger(),
-	    std::string("Sum of possible knapsack value is ")+dbl2str(lSumValue)+
-	    std::string(", while sum of possible knapsack weight is ")+dbl2str(mSumWeight)
-	);
+		ioSystem.getLogger(),
+		std::string("Sum of possible knapsack value is ") + dbl2str(lSumValue) +
+			std::string(", while sum of possible knapsack weight is ") + dbl2str(mSumWeight));
 	Beagle_LogInfoM(
-	    ioSystem.getLogger(),
-	    "Objects value and weights that can be put knapsack"
-	);
+		ioSystem.getLogger(),
+		"Objects value and weights that can be put knapsack");
 	Beagle_LogM(
-	    ioSystem.getLogger(),
-	    Logger::eInfo,
-	    *mObjectValues
-	);
+		ioSystem.getLogger(),
+		Logger::eInfo,
+		*mObjectValues);
 	Beagle_LogM(
-	    ioSystem.getLogger(),
-	    Logger::eInfo,
-	    *mObjectWeights
-	);
+		ioSystem.getLogger(),
+		Logger::eInfo,
+		*mObjectWeights);
 }
-

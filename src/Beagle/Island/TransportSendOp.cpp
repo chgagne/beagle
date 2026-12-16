@@ -49,13 +49,13 @@ using namespace Beagle;
  *  \param inName Name of this operator.
  */
 Island::TransportSendOp::TransportSendOp(const std::string& inCommsName,
-        const std::string& inTransCompName,
-        const std::string& inDefaultRecipient,
-        const std::string& inName) :
-		SendOp(inCommsName,inDefaultRecipient,inName),
-		mSelectionOp( new EC::SelectRandomOp ),
-		mTransCompName(inTransCompName)
-{}
+                                         const std::string& inTransCompName,
+                                         const std::string& inDefaultRecipient,
+                                         const std::string& inName) :
+	SendOp(inCommsName, inDefaultRecipient, inName),
+	mSelectionOp(new EC::SelectRandomOp),
+	mTransCompName(inTransCompName)
+{ }
 
 
 /*!
@@ -67,21 +67,21 @@ Island::TransportSendOp::TransportSendOp(const std::string& inCommsName,
  *  \param inName Name of this operator.
  */
 Island::TransportSendOp::TransportSendOp(EC::SelectionOp::Handle inSelectionOp,
-        const std::string& inCommsName,
-        const std::string& inTransCompName,
-        const std::string& inDefaultRecipient,
-        const std::string& inName) :
-		SendOp(inCommsName,inDefaultRecipient,inName),
-		mSelectionOp(inSelectionOp),
-		mTransCompName(inTransCompName)
-{}
+                                         const std::string&      inCommsName,
+                                         const std::string&      inTransCompName,
+                                         const std::string&      inDefaultRecipient,
+                                         const std::string&      inName) :
+	SendOp(inCommsName, inDefaultRecipient, inName),
+	mSelectionOp(inSelectionOp),
+	mTransCompName(inTransCompName)
+{ }
 
 
 /*!
  *  \brief TransportSendOp destructor.
  */
 Island::TransportSendOp::~TransportSendOp()
-{}
+{ }
 
 
 /*!
@@ -97,23 +97,21 @@ void Island::TransportSendOp::registerParams(System& ioSystem)
 		lOSS << "Interval between each transport send, in number of generations. ";
 		lOSS << "An interval of 0 disables send.";
 		Register::Description lDescription(
-		    "Interval between send transportations",
-		    "UInt",
-		    "1",
-		    lOSS.str()
-		);
+			"Interval between send transportations",
+			"UInt",
+			"1",
+			lOSS.str());
 		mTransportInterval = castHandleT<UInt>(
-		                         ioSystem.getRegister().insertEntry("ec.transport.sendinterval", new UInt(1), lDescription));
+			ioSystem.getRegister().insertEntry("ec.transport.sendinterval", new UInt(1), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Proportion to transport",
-		    "Float",
-		    "0.05",
-		    "Proportion of the deme to send, rounded up (sent individuals are not removed from the deme)"
-		);
+			"Proportion to transport",
+			"Float",
+			"0.05",
+			"Proportion of the deme to send, rounded up (sent individuals are not removed from the deme)");
 		mProportionToSend = castHandleT<Float>(
-		                        ioSystem.getRegister().insertEntry("ec.transport.send", new Float(0.05f), lDescription));
+			ioSystem.getRegister().insertEntry("ec.transport.send", new Float(0.05f), lDescription));
 	}
 	mSync = Communications::registerSyncParam(ioSystem);
 	if(mSelectionOp != NULL) mSelectionOp->registerParams(ioSystem);
@@ -136,7 +134,7 @@ void Island::TransportSendOp::init(System& ioSystem)
 	SendOp::init(ioSystem);
 	// For TermSendOp's check (synchronous migration).
 	Communications::Handle lComms = Communications::find(ioSystem, mCommsName, getName());
-	for(AddressesType::const_iterator lItr=mAddresses.begin(); lItr!=mAddresses.end(); ++lItr) {
+	for(AddressesType::const_iterator lItr = mAddresses.begin(); lItr != mAddresses.end(); ++lItr) {
 		lComms->addTransportSendTo(lItr->first);
 	}
 	if(mSelectionOp != NULL) {
@@ -152,7 +150,7 @@ void Island::TransportSendOp::init(System& ioSystem)
  *  \param ioDeme Reference to the deme on which the operation takes place.
  *  \param ioContext Evolutionary context of the operation.
  */
-void Island::TransportSendOp::operate(Deme &ioDeme, Context &ioContext)
+void Island::TransportSendOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	const unsigned int lTransportInterval = mTransportInterval->getWrappedValue();
@@ -161,20 +159,18 @@ void Island::TransportSendOp::operate(Deme &ioDeme, Context &ioContext)
 	const bool lSync = mSync->getWrappedValue();
 
 	Individual::Bag lBag;
-	if (ioDeme.empty()) {
+	if(ioDeme.empty()) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    "WARNING: There are no individuals in the deme, unable to transport any individuals"
-		);
+			ioContext.getSystem().getLogger(),
+			"WARNING: There are no individuals in the deme, unable to transport any individuals");
 		if(!lSync) return;
 	} else {
 		const unsigned int lNumberToSend =
-		    static_cast<unsigned int>(std::ceil(mProportionToSend->getWrappedValue() * ioDeme.size()));
+			static_cast<unsigned int>(std::ceil(mProportionToSend->getWrappedValue() * ioDeme.size()));
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Selecting ")+uint2str(lNumberToSend)+" individuals for transportation from "+
-		    uint2ordinal(ioContext.getDemeIndex()+1)+" deme using '"+mSelectionOp->getName()+"'"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Selecting ") + uint2str(lNumberToSend) + " individuals for transportation from " +
+				uint2ordinal(ioContext.getDemeIndex() + 1) + " deme using '" + mSelectionOp->getName() + "'");
 		std::vector<unsigned int> lIndices;
 		if(lNumberToSend > 0) {
 			const unsigned int lOldSelectionIndex = ioContext.getSelectionIndex();
@@ -187,30 +183,28 @@ void Island::TransportSendOp::operate(Deme &ioDeme, Context &ioContext)
 			mSelectionOp->convertToList(lNumberSelected, lIndices);
 			if(lNumberSelected < lNumberToSend) {
 				Beagle_LogBasicM(
-				    ioContext.getSystem().getLogger(),
-				    std::string("WARNING: '")+mSelectionOp->getName()+"' selected "+uint2str(lNumberSelected)+
-				    " individuals of the "+uint2str(lNumberToSend)+" requested; sending "+uint2str(lNumberSelected)
-				);
+					ioContext.getSystem().getLogger(),
+					std::string("WARNING: '") + mSelectionOp->getName() + "' selected " + uint2str(lNumberSelected) +
+						" individuals of the " + uint2str(lNumberToSend) + " requested; sending " + uint2str(lNumberSelected));
 			}
 			Beagle::randomShuffle(lIndices.begin(), lIndices.end(), ioContext.getSystem().getRandomizer());
 		}
 
 		// Record the emigrants' slots for TransportReceiveOp
 		TransportComponent::Handle lTransComp =
-		    castHandleT<TransportComponent>(ioContext.getSystem().getComponent(mTransCompName));
+			castHandleT<TransportComponent>(ioContext.getSystem().getComponent(mTransCompName));
 		lTransComp->insertIndices(lIndices, ioContext.getDemeIndex());
 
 		lBag.resize(lIndices.size());
-		for(unsigned int i=0; i<lIndices.size(); i++) {
+		for(unsigned int i = 0; i < lIndices.size(); i++) {
 			lBag[i] = ioDeme[lIndices[i]];
 		}
 	}
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Transporting ")+uint2str((unsigned int)lBag.size())+" individuals"
-	);
-	send(lBag,ioContext);
+		ioContext.getSystem().getLogger(),
+		std::string("Transporting ") + uint2str((unsigned int)lBag.size()) + " individuals");
+	send(lBag, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -224,10 +218,10 @@ void Island::TransportSendOp::readWithSystem(Beagle::XML::ConstIterator inIter, 
 {
 	Beagle_StackTraceBeginM();
 	SendOp::readWithSystem(inIter, ioSystem);
-	if (inIter->isDefined("select")) {
-		const std::string lSelectOpName = inIter->getAttribute("select");
+	if(inIter->isDefined("select")) {
+		const std::string       lSelectOpName = inIter->getAttribute("select");
 		Operator::Alloc::Handle lSelectOpAlloc =
-		    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lSelectOpName));
+			castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lSelectOpName));
 		if(lSelectOpAlloc == NULL) {
 			std::ostringstream lOSS;
 			lOSS << "Operator '" << lSelectOpName << "' not found in factory!";
@@ -246,12 +240,13 @@ void Island::TransportSendOp::readWithSystem(Beagle::XML::ConstIterator inIter, 
  *  \param inIndividuals Individuals to send.
  *  \param ioContext Evolutionary context of the operation.
  */
-void Island::TransportSendOp::send(const Individual::Bag& inIndividuals, Context &ioContext)
+void Island::TransportSendOp::send(const Individual::Bag& inIndividuals, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	if(mSync->getWrappedValue()) {
 		sendToAll(Communications::stampMessage(ioContext.getGeneration(), ioContext.getDemeIndex(),
-		                                       inIndividuals.serialize()), ioContext);
+		                                       inIndividuals.serialize()),
+		          ioContext);
 	} else {
 		sendToAll(inIndividuals.serialize(), ioContext);
 	}
@@ -266,13 +261,13 @@ void Island::TransportSendOp::send(const Individual::Bag& inIndividuals, Context
  *
  *  Writes attributes \c comms and \c select, and the \c <SendTo> children.
  */
-void Island::TransportSendOp::write(Beagle::XML::Streamer &ioStreamer, bool inIndent) const
+void Island::TransportSendOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
-	ioStreamer.insertAttribute("comms",mCommsName);
-	if (mSelectionOp!=NULL) {
-		ioStreamer.insertAttribute("select",mSelectionOp->getName());
+	ioStreamer.insertAttribute("comms", mCommsName);
+	if(mSelectionOp != NULL) {
+		ioStreamer.insertAttribute("select", mSelectionOp->getName());
 	}
 	writeAddresses(ioStreamer, inIndent);
 	ioStreamer.closeTag();

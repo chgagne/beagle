@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Beagle::EC::FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 #ifndef Beagle_EC_FitnessSimple_hpp
@@ -59,34 +57,35 @@ class FitnessSimple : public Beagle::Fitness
 public:
 
 	//! FitnessSimple allocator type.
-	typedef Beagle::AllocatorT<FitnessSimple,Beagle::Fitness::Alloc> Alloc;
+	typedef Beagle::AllocatorT<FitnessSimple, Beagle::Fitness::Alloc> Alloc;
 	//! FitnessSimple handle type.
-	typedef Beagle::PointerT<FitnessSimple,Beagle::Fitness::Handle> Handle;
+	typedef Beagle::PointerT<FitnessSimple, Beagle::Fitness::Handle> Handle;
 	//! FitnessSimple bag type.
-	typedef Beagle::ContainerT<FitnessSimple,Beagle::Fitness::Bag> Bag;
+	typedef Beagle::ContainerT<FitnessSimple, Beagle::Fitness::Bag> Bag;
 
 	FitnessSimple();
 	explicit FitnessSimple(double inValue);
 	virtual ~FitnessSimple()
 	{ }
 
-	virtual void                copy(const Beagle::Member& inOriginal, Beagle::System& ioSystem);
-	virtual double              getDistance(const Beagle::Fitness& inRightFitness) const;
-	virtual unsigned int        getNumberOfObjectives() const;
-	virtual double              getObjective(unsigned int inObjIndex) const;
-	virtual const std::string&  getType() const;
-	virtual bool                isDominated(const Beagle::Fitness& inRightFitness) const;
-	virtual bool                isEqual(const Beagle::Object& inRightObj) const;
-	virtual bool                isLess(const Beagle::Object& inRightObj) const;
-	virtual void                read(Beagle::XML::ConstIterator inIter);
-	virtual void                setValue(double inValue);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               copy(const Beagle::Member& inOriginal, Beagle::System& ioSystem);
+	virtual double             getDistance(const Beagle::Fitness& inRightFitness) const;
+	virtual unsigned int       getNumberOfObjectives() const;
+	virtual double             getObjective(unsigned int inObjIndex) const;
+	virtual const std::string& getType() const;
+	virtual bool               isDominated(const Beagle::Fitness& inRightFitness) const;
+	virtual bool               isEqual(const Beagle::Object& inRightObj) const;
+	virtual bool               isLess(const Beagle::Object& inRightObj) const;
+	virtual void               read(Beagle::XML::ConstIterator inIter);
+	virtual void               setValue(double inValue);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Return fitness value.
 	 *  \return Fitness value.
 	 */
-	inline double getValue() const {
+	inline double getValue() const
+	{
 		Beagle_StackTraceBeginM();
 		return mValue;
 		Beagle_StackTraceEndM();
@@ -95,7 +94,6 @@ public:
 protected:
 
 	double mValue;  //!< Unique measure of the fitness.
-
 };
 
 }
@@ -103,4 +101,3 @@ protected:
 }
 
 #endif // Beagle_EC_FitnessSimple_hpp
-

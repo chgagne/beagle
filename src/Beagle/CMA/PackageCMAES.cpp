@@ -28,8 +28,6 @@
  *  \file   beagle/GA/src/PackageCMAES.cpp
  *  \brief  Source code of class GA::PackageCMAES.
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/CMA.hpp"
@@ -42,8 +40,8 @@ using namespace Beagle;
  *  \brief Construct package with CMA-ES objects.
  */
 CMA::PackageCMAES::PackageCMAES(unsigned int inInitSize) :
-		PackageAbstract("CMA-PackageCMAES"),
-		mInitSize(inInitSize)
+	PackageAbstract("CMA-PackageCMAES"),
+	mInitSize(inInitSize)
 { }
 
 
@@ -99,18 +97,18 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 
 	// Set default initialization size
 	ioSystem.getRegister().setEntryDefaultValue("fltvec.init.vectorsize",
-	        new UInt(mInitSize),
-	        uint2str(mInitSize));
+	                                            new UInt(mInitSize),
+	                                            uint2str(mInitSize));
 
 	// Set default pop size, as advised in CMA tutorial of Hansen
 	const unsigned int lLambda = 4 + (unsigned int)std::floor(3. * std::log((double)mInitSize));
 	const unsigned int lMu = (unsigned int)std::ceil((double(lLambda) - 1.) / 2.);
 	ioSystem.getRegister().setEntryDefaultValue("ec.pop.size",
-	        new UIntArray(1,lMu),
-	        uint2str(lMu));
+	                                            new UIntArray(1, lMu),
+	                                            uint2str(lMu));
 	ioSystem.getRegister().setEntryDefaultValue("cma.mulambdaratio",
-	        new Float(2.f),
-	        "2.0");
+	                                            new Float(2.f),
+	                                            "2.0");
 
 	// Legacy register keys (Open BEAGLE 4.0.0-alpha2 and earlier)
 	Register& lRegister = ioSystem.getRegister();

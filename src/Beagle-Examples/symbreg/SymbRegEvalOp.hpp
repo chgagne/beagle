@@ -31,8 +31,6 @@
  *  \brief  Definition of the type SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/09 21:43:12 $
  */
 
 /*!
@@ -95,22 +93,21 @@ class SymbRegEvalOp : public Beagle::GP::EvaluationOp
 public:
 
 	//! SymbRegEvalOp allocator type.
-	typedef Beagle::AllocatorT< SymbRegEvalOp, Beagle::GP::EvaluationOp::Alloc > Alloc;
+	typedef Beagle::AllocatorT<SymbRegEvalOp, Beagle::GP::EvaluationOp::Alloc> Alloc;
 	//!< SymbRegEvalOp handle type.
-	typedef Beagle::PointerT< SymbRegEvalOp, Beagle::GP::EvaluationOp::Handle > Handle;
+	typedef Beagle::PointerT<SymbRegEvalOp, Beagle::GP::EvaluationOp::Handle> Handle;
 	//!< SymbRegEvalOp bag type.
-	typedef Beagle::ContainerT <SymbRegEvalOp, Beagle::GP::EvaluationOp::Bag > Bag;
+	typedef Beagle::ContainerT<SymbRegEvalOp, Beagle::GP::EvaluationOp::Bag> Bag;
 
 	SymbRegEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
-	        Beagle::GP::Context& ioContext);
-	virtual void init(Beagle::System& ioSystem);
+	                                         Beagle::GP::Context&    ioContext);
+	virtual void                    init(Beagle::System& ioSystem);
 
 protected:
 
 	Beagle::DataSetRegression::Handle mDataSet;  //!< Set of sampled data.
-
 };
 
 #endif // SymbRegEvalOp_hpp

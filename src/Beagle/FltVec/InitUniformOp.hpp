@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FltVec::InitUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_InitUniformOp_hpp
@@ -59,18 +57,18 @@ class InitUniformOp : public EC::InitializationOp
 public:
 
 	//! FltVec::InitUniformOp allocator type.
-	typedef AllocatorT<InitUniformOp,EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitUniformOp, EC::InitializationOp::Alloc>
+		Alloc;
 	//! FltVec::InitUniformOp handle type.
-	typedef PointerT<InitUniformOp,EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitUniformOp, EC::InitializationOp::Handle>
+		Handle;
 	//! FltVec::InitUniformOp bag type.
-	typedef ContainerT<InitUniformOp,EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitUniformOp, EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitUniformOp(unsigned int inFloatVectorSize=0,
-	                       std::string inReproProbaName="ec.repro.prob",
-	                       std::string inName="FltVec-InitUniformOp");
+	explicit InitUniformOp(unsigned int inFloatVectorSize = 0,
+	                       std::string  inReproProbaName = "ec.repro.prob",
+	                       std::string  inName = "FltVec-InitUniformOp");
 	virtual ~InitUniformOp()
 	{ }
 
@@ -100,11 +98,10 @@ public:
 
 protected:
 
-	DoubleArray::Handle  mMaxInitValue;      //!< Maximum value used to initialize floats.
-	DoubleArray::Handle  mMinInitValue;      //!< Minimum value used to initialize floats.
-	DoubleArray::Handle  mIncValue;          //!< Increment of valid value of GA float vectors.
-	UInt::Handle         mFloatVectorSize;   //!< Individual float vectors size.
-
+	DoubleArray::Handle mMaxInitValue;      //!< Maximum value used to initialize floats.
+	DoubleArray::Handle mMinInitValue;      //!< Minimum value used to initialize floats.
+	DoubleArray::Handle mIncValue;          //!< Increment of valid value of GA float vectors.
+	UInt::Handle        mFloatVectorSize;   //!< Individual float vectors size.
 };
 
 }

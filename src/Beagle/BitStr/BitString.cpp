@@ -29,8 +29,6 @@
  *  \brief  Source code of class BitStr::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \param inModel Default values of the bits.
  */
 BitStr::BitString::BitString(unsigned int inSize, bool inModel) :
-		std::vector<bool>(inSize, inModel)
+	std::vector<bool>(inSize, inModel)
 { }
 
 
@@ -59,8 +57,8 @@ BitStr::BitString::BitString(unsigned int inSize, bool inModel) :
  *  \param outVector Floating-point number vector resulting from decoding.
  */
 void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVector& inKeys,
-                                       const std::vector<bool>& inBitString,
-                                       std::vector<double>& outVector)
+                                       const std::vector<bool>&                    inBitString,
+                                       std::vector<double>&                        outVector)
 {
 	Beagle_StackTraceBeginM();
 #ifdef BEAGLE_HAVE_LONG_LONG
@@ -70,22 +68,22 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
 #endif // BEAGLE_HAVE_LONG_LONG
 
 #ifndef BEAGLE_NDEBUG
-	for(unsigned int i=0; i<inKeys.size(); i++) {
+	for(unsigned int i = 0; i < inKeys.size(); i++) {
 		if(inKeys[i].mLowerBound >= inKeys[i].mUpperBound) {
 			std::ostringstream lOSS;
 			lOSS << "In BitStr::BitString::convertBin2Dec(): ";
-			lOSS <<  "the lower bound value of the " <<  uint2ordinal(i+1);
-			lOSS <<  " key (" <<  inKeys[i].mLowerBound;
-			lOSS <<  ") is bigger or equal to the associated upper bound (";
-			lOSS <<  inKeys[i].mUpperBound <<  ")!";
+			lOSS << "the lower bound value of the " << uint2ordinal(i + 1);
+			lOSS << " key (" << inKeys[i].mLowerBound;
+			lOSS << ") is bigger or equal to the associated upper bound (";
+			lOSS << inKeys[i].mUpperBound << ")!";
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}
-		if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding >= 8*sizeof(EncodingType))) {
+		if((inKeys[i].mEncoding < 1) || (inKeys[i].mEncoding >= 8 * sizeof(EncodingType))) {
 			std::ostringstream lOSS;
-			lOSS <<  "In BitStr::BitString::convertBin2Dec(): the ";
-			lOSS <<  uint2ordinal(i+1) << " encoding value (" << inKeys[i].mEncoding;
-			lOSS <<  ") is not in the valid interval (which is [1,";
-			lOSS <<  (8*sizeof(EncodingType))-1 << "])!";
+			lOSS << "In BitStr::BitString::convertBin2Dec(): the ";
+			lOSS << uint2ordinal(i + 1) << " encoding value (" << inKeys[i].mEncoding;
+			lOSS << ") is not in the valid interval (which is [1,";
+			lOSS << (8 * sizeof(EncodingType)) - 1 << "])!";
 			throw Beagle_RunTimeExceptionM(lOSS.str());
 		}
 	}
@@ -93,9 +91,9 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
 
 	outVector.resize(inKeys.size());
 	std::vector<bool>::const_iterator lBit = inBitString.begin();
-	for(unsigned int j=0; j<inKeys.size(); j++) {
-		EncodingType lGene=0;
-		for(unsigned int k=0; k<inKeys[j].mEncoding; ++k) {
+	for(unsigned int j = 0; j < inKeys.size(); j++) {
+		EncodingType lGene = 0;
+		for(unsigned int k = 0; k < inKeys[j].mEncoding; ++k) {
 			lGene <<= 1;
 			lGene |= ((*lBit++) ? 1 : 0);
 		}
@@ -104,7 +102,7 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
 		lDiv = ~lDiv;
 		double lTempVal = double(lGene) / double(lDiv);
 		outVector[j] =
-		    inKeys[j].mLowerBound + (lTempVal * (inKeys[j].mUpperBound - inKeys[j].mLowerBound));
+			inKeys[j].mLowerBound + (lTempVal * (inKeys[j].mUpperBound - inKeys[j].mLowerBound));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -117,17 +115,19 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
  *  \param outBinBitString Binary bit string resulting from decoding.
  */
 void BitStr::BitString::convertGray2Bin(const BitStr::BitString::DecodingKeyVector& inKeys,
-                                        const std::vector<bool>& inGrayBitString,
-                                        std::vector<bool>& outBinBitString)
+                                        const std::vector<bool>&                    inGrayBitString,
+                                        std::vector<bool>&                          outBinBitString)
 {
 	Beagle_StackTraceBeginM();
 	outBinBitString.resize(inGrayBitString.size());
 	unsigned int lPosBS = 0;
-	for(unsigned int i=0; i<inKeys.size(); ++i) {
-		for(unsigned int j=0; j<inKeys[i].mEncoding; ++j) {
-			if(j==0) outBinBitString[lPosBS] = inGrayBitString[lPosBS];
-			else outBinBitString[lPosBS] =
-				    ((bool)inGrayBitString[lPosBS] != (bool)outBinBitString[lPosBS-1]);
+	for(unsigned int i = 0; i < inKeys.size(); ++i) {
+		for(unsigned int j = 0; j < inKeys[i].mEncoding; ++j) {
+			if(j == 0)
+				outBinBitString[lPosBS] = inGrayBitString[lPosBS];
+			else
+				outBinBitString[lPosBS] =
+					((bool)inGrayBitString[lPosBS] != (bool)outBinBitString[lPosBS - 1]);
 			++lPosBS;
 		}
 	}
@@ -155,20 +155,20 @@ void BitStr::BitString::copy(const Member& inOriginal, System& /*ioSystem*/)
  *  \param outVector Vector of floating-point number containing the decoded values.
  */
 void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKeys,
-                               std::vector<double>& outVector) const
+                               std::vector<double>&                        outVector) const
 {
 	Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
 	unsigned int lNbBits = 0;
-	for(unsigned int i=0; i<inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
+	for(unsigned int i = 0; i < inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
 	if(lNbBits != size()) {
 		std::ostringstream lOSS;
 		lOSS << "In BitStr::BitString::decode(): ";
-		lOSS <<  "The total number of bits specified by the encoding keys (";
-		lOSS <<  lNbBits;
-		lOSS <<  ") is different from the number of bits of the genotype string (";
-		lOSS <<  size();
-		lOSS <<  ") !";
+		lOSS << "The total number of bits specified by the encoding keys (";
+		lOSS << lNbBits;
+		lOSS << ") is different from the number of bits of the genotype string (";
+		lOSS << size();
+		lOSS << ") !";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 #endif // BEAGLE_NDEBUG
@@ -184,21 +184,21 @@ void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKey
  *  \param outVector Vector of floating-point number containing the decoded values.
  */
 void BitStr::BitString::decodeGray(const BitStr::BitString::DecodingKeyVector& inKeys,
-                                   std::vector<double>& outVector) const
+                                   std::vector<double>&                        outVector) const
 {
 	Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
 	unsigned int lNbBits = 0;
-	for(unsigned int i=0; i<inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
+	for(unsigned int i = 0; i < inKeys.size(); i++) lNbBits += inKeys[i].mEncoding;
 
 	if(lNbBits != size()) {
 		std::ostringstream lOSS;
 		lOSS << "In BitStr::BitString::decodeGray(): ";
-		lOSS <<  "the total number of bits specified by the encoding keys (";
-		lOSS <<  lNbBits;
-		lOSS <<  ") is different from the number of bits of the genotype string (";
-		lOSS <<  size();
-		lOSS <<  ")!";
+		lOSS << "the total number of bits specified by the encoding keys (";
+		lOSS << lNbBits;
+		lOSS << ") is different from the number of bits of the genotype string (";
+		lOSS << size();
+		lOSS << ")!";
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 #endif // BEAGLE_NDEBUG
@@ -243,8 +243,8 @@ const std::string& BitStr::BitString::getType() const
 void BitStr::BitString::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() -1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() -1);
+	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
+	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
 	std::vector<bool>::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
@@ -278,9 +278,9 @@ bool BitStr::BitString::isLess(const Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
 	const BitStr::BitString& lRightBS = castObjectT<const BitStr::BitString&>(inRightObj);
-	unsigned int lSizeCompared = minOf<unsigned int>(size(),lRightBS.size());
-	return std::lexicographical_compare(begin(), begin()+lSizeCompared,
-	                                    lRightBS.begin(), lRightBS.begin()+lSizeCompared);
+	unsigned int             lSizeCompared = minOf<unsigned int>(size(), lRightBS.size());
+	return std::lexicographical_compare(begin(), begin() + lSizeCompared,
+	                                    lRightBS.begin(), lRightBS.begin() + lSizeCompared);
 	Beagle_StackTraceEndM();
 }
 
@@ -306,7 +306,7 @@ void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Conte
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=Beagle::XML::eString)) {
+	if((!lChild) || (lChild->getType() != Beagle::XML::eString)) {
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the bit string!");
 	}
 
@@ -315,7 +315,7 @@ void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Conte
 	while(lISS.eof() == false) {
 		char lBuf = '\0';
 		lISS >> lBuf;
-		if(lBuf=='\0') break;
+		if(lBuf == '\0') break;
 		if((lBuf != '0') && (lBuf != '1')) {
 			throw Beagle_IOExceptionNodeM(*lChild, "bit string value is not 0 or 1!");
 		}
@@ -335,7 +335,7 @@ void BitStr::BitString::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*i
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
-	for(unsigned int i=0; i<size(); i++) lOSS << ((*this)[i] ? '1' : '0');
+	for(unsigned int i = 0; i < size(); i++) lOSS << ((*this)[i] ? '1' : '0');
 	ioStreamer.insertStringContent(lOSS.str());
 	Beagle_StackTraceEndM();
 }

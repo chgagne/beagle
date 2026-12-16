@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/HistoryMarkOp.cpp
  *  \brief  Source code of class HistoryMarkOp.
  *  \author Alexandre Devert
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/EC.hpp"
@@ -76,11 +74,10 @@ void HistoryMarkOp::mark(Individual::Bag& ioIndividuals, Context& ioContext)
 
 	// Mark
 	if(lHistory != NULL) {
-		for (unsigned int i=0; i<ioIndividuals.size(); ++i) {
+		for(unsigned int i = 0; i < ioIndividuals.size(); ++i) {
 			lHistory->trace(ioContext, std::vector<HistoryID>(), ioIndividuals[i], getName(), "mark");
 		}
 	}
 
 	Beagle_StackTraceEndM();
 }
-

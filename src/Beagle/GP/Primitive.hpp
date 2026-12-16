@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.22 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 /*!
@@ -79,20 +77,25 @@ class Primitive : public NamedObject
 public:
 
 	//! Specify the constants for specific kind of primitive arguments.
-	enum ArgumentKind {eTerminal=0, eBranch=(UINT_MAX-1), eAny=UINT_MAX};
+	enum ArgumentKind
+	{
+		eTerminal = 0,
+		eBranch = (UINT_MAX - 1),
+		eAny = UINT_MAX
+	};
 
 	//! GP::Primitive allocator type.
-	typedef AbstractAllocT<Primitive,Object::Alloc>
-	Alloc;
+	typedef AbstractAllocT<Primitive, Object::Alloc>
+		Alloc;
 	//! GP::Primitive handle type.
-	typedef PointerT<Primitive,Object::Handle>
-	Handle;
+	typedef PointerT<Primitive, Object::Handle>
+		Handle;
 	//! GP::Primitive bag type.
-	typedef ContainerT<Primitive,Object::Bag>
-	Bag;
+	typedef ContainerT<Primitive, Object::Bag>
+		Bag;
 
-	explicit Primitive(unsigned int inNumberArguments=GP::Primitive::eAny,
-	                   std::string inName="UnnamedPrimitive");
+	explicit Primitive(unsigned int inNumberArguments = GP::Primitive::eAny,
+	                   std::string  inName = "UnnamedPrimitive");
 	virtual ~Primitive()
 	{ }
 
@@ -101,55 +104,52 @@ public:
 	 *  \param outDatum Result of the execution.
 	 *  \param ioContext Evolutionary context.
 	 */
-	virtual void execute(GP::Datum& outDatum, GP::Context& ioContext) =0;
+	virtual void execute(GP::Datum& outDatum, GP::Context& ioContext) = 0;
 
 #ifdef BEAGLE_HAVE_RTTI
 	virtual const std::type_info* getArgType(unsigned int inN, GP::Context& ioContext) const;
 	virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual std::string  deparse(std::vector<std::string>& lSubTrees) const;
-	unsigned int         getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const;
-	inline  unsigned int getNumberArguments() const;
-	virtual double       getSelectionWeight(unsigned int inNumberArguments,
-	                                        GP::Context& ioContext) const;
-	virtual void         getValue(Object& outValue);
-	virtual bool         haveValue() const;
-	virtual Handle       giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
-	virtual bool         isEqual(const Object& inRightObj) const;
-	virtual bool         isSelectionWeightStable(unsigned int inNumberArguments) const;
-	virtual void         registerParams(System& ioSystem);
-	virtual void         readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
-	inline  void         setNumberArguments(unsigned int inNumberArguments);
-	virtual void         setNumberOfThreads(unsigned int inCount);
-	virtual void         setValue(const Object& inValue);
-	virtual bool         validate(GP::Context& ioContext) const;
-	virtual void         write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void         writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual std::string deparse(std::vector<std::string>& lSubTrees) const;
+	unsigned int        getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const;
+	inline unsigned int getNumberArguments() const;
+	virtual double      getSelectionWeight(unsigned int inNumberArguments,
+	                                       GP::Context& ioContext) const;
+	virtual void        getValue(Object& outValue);
+	virtual bool        haveValue() const;
+	virtual Handle      giveReference(unsigned int inNumberArguments, GP::Context& ioContext);
+	virtual bool        isEqual(const Object& inRightObj) const;
+	virtual bool        isSelectionWeightStable(unsigned int inNumberArguments) const;
+	virtual void        registerParams(System& ioSystem);
+	virtual void        readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
+	inline void         setNumberArguments(unsigned int inNumberArguments);
+	virtual void        setNumberOfThreads(unsigned int inCount);
+	virtual void        setValue(const Object& inValue);
+	virtual bool        validate(GP::Context& ioContext) const;
+	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void        writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	inline unsigned int getArgumentIndex(unsigned int inN,
+	inline unsigned int getArgumentIndex(unsigned int         inN,
 	                                     Beagle::GP::Context& ioContext) const;
-	inline void getArgument(unsigned int inN,
-	                        Beagle::GP::Datum& outResult,
-	                        Beagle::GP::Context& ioContext);
-	inline void getArguments(Beagle::GP::Datum outResults[],
-	                         size_t inSizeTDatum,
-	                         Beagle::GP::Context& ioContext);
-	inline void get1stArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
-	inline void get2ndArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
-	inline void get3rdArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
+	inline void         getArgument(unsigned int         inN,
+	                                Beagle::GP::Datum&   outResult,
+	                                Beagle::GP::Context& ioContext);
+	inline void         getArguments(Beagle::GP::Datum    outResults[],
+	                                 size_t               inSizeTDatum,
+	                                 Beagle::GP::Context& ioContext);
+	inline void         get1stArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
+	inline void         get2ndArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
+	inline void         get3rdArgument(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
 
 private:
 
 	unsigned int mNumberArguments;  //!< Number of arguments of the primitive.
-
 };
 
 }
 }
 
 #endif // Beagle_GP_Primitive_hpp
-
-

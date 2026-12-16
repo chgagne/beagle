@@ -28,8 +28,6 @@
  *  \file   Move.cpp
  *  \brief  Declaration of class Move.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #ifndef Move_hpp
@@ -50,21 +48,20 @@ class Move : public Beagle::GP::Primitive
 public:
 
 	//! Move allocator type.
-	typedef Beagle::AllocatorT<Move,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<Move, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< Move handle type.
-	typedef Beagle::PointerT<Move,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<Move, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< Move bag type.
-	typedef Beagle::ContainerT<Move,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<Move, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit Move();
 	virtual ~Move()
 	{ }
 
 	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
 };
 
 

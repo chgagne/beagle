@@ -29,8 +29,6 @@
  *  \brief  Definition of the class PrimitiveUsageStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_PrimitiveUsageStatsOp_hpp
@@ -58,17 +56,17 @@ class PrimitiveUsageStatsOp : public Beagle::Operator
 public:
 
 	//! GP::PrimitiveUsageStatsOp allocator type.
-	typedef AllocatorT<PrimitiveUsageStatsOp,Beagle::Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<PrimitiveUsageStatsOp, Beagle::Operator::Alloc>
+		Alloc;
 	//! GP::PrimitiveUsageStatsOp handle type.
-	typedef PointerT<PrimitiveUsageStatsOp,Beagle::Operator::Handle>
-	Handle;
+	typedef PointerT<PrimitiveUsageStatsOp, Beagle::Operator::Handle>
+		Handle;
 	//! GP::PrimitiveUsageStatsOp bag type.
-	typedef ContainerT<PrimitiveUsageStatsOp,Beagle::Operator::Bag>
-	Bag;
+	typedef ContainerT<PrimitiveUsageStatsOp, Beagle::Operator::Bag>
+		Bag;
 
-	explicit PrimitiveUsageStatsOp(std::string inName="GP-PrimitiveUsageStatsOp");
-	virtual  ~PrimitiveUsageStatsOp()
+	explicit PrimitiveUsageStatsOp(std::string inName = "GP-PrimitiveUsageStatsOp");
+	virtual ~PrimitiveUsageStatsOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
@@ -78,7 +76,6 @@ protected:
 	std::string cleanSerialized(const std::string& inString);
 
 	Bool::Handle mDetailedPrimitives; //!< Flag for whether primitives are stored with their attributes or just their names
-
 };
 
 }

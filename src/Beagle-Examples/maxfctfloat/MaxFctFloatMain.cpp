@@ -31,8 +31,6 @@
  *  \brief  Implementation of the main routine for the maximisation problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:19 $
  */
 
 #include "Beagle/EC.hpp"
@@ -66,7 +64,7 @@ int main(int argc, char** argv)
 		// (one-fifth rule) is used by the 1+1-es configurations. CMA-ES is
 		// added last, so that its concepts (algorithm, initialization,
 		// mutation) are the defaults.
-		const unsigned int lVectorSize=5;
+		const unsigned int lVectorSize = 5;
 		lSystem->addPackage(new FltVec::Package(lVectorSize));
 		lSystem->addPackage(new ES::Package);
 		lSystem->addPackage(new CMA::PackageCMAES(lVectorSize));
@@ -82,8 +80,10 @@ int main(int argc, char** argv)
 	} catch(Exception& inException) {
 		inException.terminate(cerr);
 	} catch(std::exception& inException) {
-		cerr << "Standard exception caught:" << endl << flush;
-		cerr << inException.what() << endl << flush;
+		cerr << "Standard exception caught:" << endl
+		     << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	}
 	return 0;

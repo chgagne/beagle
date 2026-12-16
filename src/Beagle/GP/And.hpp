@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::And.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 /*!
@@ -80,16 +78,16 @@ class And : public Primitive
 public:
 
 	//! GP::And allocator type.
-	typedef AllocatorT<And,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<And, Primitive::Alloc>
+		Alloc;
 	//! GP::And handle type.
-	typedef PointerT<And,Primitive::Handle>
-	Handle;
+	typedef PointerT<And, Primitive::Handle>
+		Handle;
 	//! GP::And bag type.
-	typedef ContainerT<And,Primitive::Bag>
-	Bag;
+	typedef ContainerT<And, Primitive::Bag>
+		Bag;
 
-	explicit And(std::string inName="AND");
+	explicit And(std::string inName = "AND");
 	virtual ~And()
 	{ }
 
@@ -99,7 +97,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

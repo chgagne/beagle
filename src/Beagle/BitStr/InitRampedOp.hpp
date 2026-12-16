@@ -29,8 +29,6 @@
  *  \brief  Definition of the class BitStr::InitRampedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 
@@ -67,18 +65,18 @@ class InitRampedOp : public EC::InitializationOp
 public:
 
 	//! BitStr::InitRampedOp allocator type.
-	typedef AllocatorT<InitRampedOp,EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitRampedOp, EC::InitializationOp::Alloc>
+		Alloc;
 	//! BitStr::InitRampedOp handle type.
-	typedef PointerT<InitRampedOp,EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitRampedOp, EC::InitializationOp::Handle>
+		Handle;
 	//! BitStr::InitRampedOp bag type.
-	typedef ContainerT<InitRampedOp,EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitRampedOp, EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitRampedOp(unsigned int inNumberBits=0,
-	                      std::string inReproProbaName="ec.repro.prob",
-	                      std::string inName="BitStr-InitRampedOp");
+	explicit InitRampedOp(unsigned int inNumberBits = 0,
+	                      std::string  inReproProbaName = "ec.repro.prob",
+	                      std::string  inName = "BitStr-InitRampedOp");
 	virtual ~InitRampedOp()
 	{ }
 
@@ -108,8 +106,7 @@ public:
 
 protected:
 
-	UInt::Handle  mNumberBits;   //!< Number of bits in string.
-
+	UInt::Handle mNumberBits;   //!< Number of bits in string.
 };
 
 }

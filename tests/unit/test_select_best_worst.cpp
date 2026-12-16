@@ -8,7 +8,8 @@
 
 #include <vector>
 
-namespace {
+namespace
+{
 
 // A pool of individuals with simple (maximised) fitness values.
 Beagle::Individual::Bag makePool(const std::vector<float>& inFitness)
@@ -26,7 +27,7 @@ Beagle::Individual::Bag makePool(const std::vector<float>& inFitness)
 std::vector<unsigned int> selected(const std::vector<unsigned int>& inSelections)
 {
 	std::vector<unsigned int> lIndices;
-	for(unsigned int i=0; i<inSelections.size(); ++i) {
+	for(unsigned int i = 0; i < inSelections.size(); ++i) {
 		if(inSelections[i] > 0) lIndices.push_back(i);
 	}
 	return lIndices;
@@ -37,12 +38,12 @@ std::vector<unsigned int> selected(const std::vector<unsigned int>& inSelections
 TEST_CASE("SelectBestOp and SelectWorstOp select the best and worst individuals")
 {
 	Beagle::System::Handle lSystem = new Beagle::System;
-	Beagle::Context lContext;
+	Beagle::Context        lContext;
 	lContext.setSystemHandle(lSystem);
 	// Fitness values: index 3 is the best, index 1 the worst.
 	Beagle::Individual::Bag lPool = makePool({5.f, 1.f, 3.f, 9.f, 7.f, 2.f});
 
-	Beagle::EC::SelectBestOp lBest;
+	Beagle::EC::SelectBestOp  lBest;
 	Beagle::EC::SelectWorstOp lWorst;
 
 	CHECK(lBest.selectOneIndividual(lPool, lContext) == 3);

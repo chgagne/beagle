@@ -29,8 +29,6 @@
  *  \brief  Definition of the type LinGP::InstructionSet.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_InstructionSet_hpp
@@ -66,32 +64,30 @@ class InstructionSet : public Instruction::Bag
 public:
 
 	//! LinGP::InstructionSet allocator type.
-	typedef AllocatorT<InstructionSet,Instruction::Bag::Alloc> Alloc;
+	typedef AllocatorT<InstructionSet, Instruction::Bag::Alloc> Alloc;
 	//! LinGP::InstructionSet handle type.
-	typedef PointerT<InstructionSet,Instruction::Bag::Handle> Handle;
+	typedef PointerT<InstructionSet, Instruction::Bag::Handle> Handle;
 	//! LinGP::InstructionSet mixed bag type.
-	typedef ContainerT<InstructionSet,Instruction::Bag::Bag> Bag;
+	typedef ContainerT<InstructionSet, Instruction::Bag::Bag> Bag;
 
 	explicit InstructionSet()
 	{ }
 	virtual ~InstructionSet()
 	{ }
 
-	Instruction::Handle          getInstructionByName(std::string inName) const;
-	virtual void                 registerParams(System& ioSystem);
-	virtual void                 insert(Instruction::Handle inInstruction);
-	virtual Instruction::Handle  selectRandomInstruction(System& ioSystem) const;
-	virtual void                 read(Beagle::XML::ConstIterator inIter);
-	virtual void                 write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	Instruction::Handle         getInstructionByName(std::string inName) const;
+	virtual void                registerParams(System& ioSystem);
+	virtual void                insert(Instruction::Handle inInstruction);
+	virtual Instruction::Handle selectRandomInstruction(System& ioSystem) const;
+	virtual void                read(Beagle::XML::ConstIterator inIter);
+	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Map mNameLUT;      //!< Look-up table (by name) of the instructions.
-
 };
 
 }
 }
 
 #endif // Beagle_InstructionSet_hpp
-

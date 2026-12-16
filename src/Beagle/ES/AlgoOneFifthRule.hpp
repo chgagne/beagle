@@ -28,8 +28,6 @@
  *  \file   Beagle/ES/AlgoOneFifthRule.hpp
  *  \brief  Definition of the class ES::AlgoOneFifthRule.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:33 $
  */
 
 #ifndef Beagle_ES_AlgoOneFifthRule_hpp
@@ -60,16 +58,15 @@ class AlgoOneFifthRule : public Algorithm
 public:
 
 	//! AlgoOneFifthRule allocator type.
-	typedef AllocatorT< AlgoOneFifthRule, Algorithm::Alloc > Alloc;
+	typedef AllocatorT<AlgoOneFifthRule, Algorithm::Alloc> Alloc;
 	//! AlgoOneFifthRule handle type.
-	typedef PointerT< AlgoOneFifthRule, Algorithm::Handle > Handle;
+	typedef PointerT<AlgoOneFifthRule, Algorithm::Handle> Handle;
 	//! AlgoOneFifthRule bag type.
-	typedef ContainerT< AlgoOneFifthRule, Algorithm::Bag > Bag;
+	typedef ContainerT<AlgoOneFifthRule, Algorithm::Bag> Bag;
 
 	AlgoOneFifthRule(void);
 
 	virtual void configure(Evolver& ioEvolver, System& ioSystem);
-
 };
 
 }

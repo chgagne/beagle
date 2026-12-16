@@ -661,6 +661,16 @@ Open BEAGLE Change Log
   ("-rc1", then empty). The installed package version stays numeric
   (4.0.0), so find_package does not see the suffix.
 
+- Sources formatted with clang-format
+  The built sources and the tests were reformatted once with the new
+  .clang-format (scripts/format.sh, clang-format 23), and a CI job checks
+  it. Only whitespace changed: spaces around binary operators and after
+  commas, inline method braces on their own line, aligned declarations,
+  one-tab constructor initializers. The CVS $Revision$ and $Date$ lines of
+  the file headers are removed. Patches made against older sources will
+  not apply as they are; git blame can skip the reformat commit with
+  git config blame.ignoreRevsFile .git-blame-ignore-revs.
+
 - Issue #6 fixed
   The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC
   checks, dropping the flags set earlier. The build was rewritten (see

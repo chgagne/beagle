@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GA::MutationCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_CMA_MutationCMAFltVecOp_hpp
@@ -70,17 +68,17 @@ class MutationCMAFltVecOp : public EC::MutationOp
 public:
 
 	//! GA::MutationCMAFltVecOp allocator type.
-	typedef AllocatorT<MutationCMAFltVecOp,EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationCMAFltVecOp, EC::MutationOp::Alloc>
+		Alloc;
 	//! GA::MutationCMAFltVecOp handle type.
-	typedef PointerT<MutationCMAFltVecOp,EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationCMAFltVecOp, EC::MutationOp::Handle>
+		Handle;
 	//! GA::MutationCMAFltVecOp bag type.
-	typedef ContainerT<MutationCMAFltVecOp,EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationCMAFltVecOp, EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationCMAFltVecOp(std::string inMutationPbName="cma.mutpb",
-	                             std::string inName="CMA-MutationCMAFltVecOp");
+	explicit MutationCMAFltVecOp(std::string inMutationPbName = "cma.mutpb",
+	                             std::string inName = "CMA-MutationCMAFltVecOp");
 	virtual ~MutationCMAFltVecOp()
 	{ }
 
@@ -91,7 +89,6 @@ protected:
 
 	DoubleArray::Handle mMaxValue;    //!< Max value of GA float vectors.
 	DoubleArray::Handle mMinValue;    //!< Min value of GA float vectors.
-
 };
 
 }

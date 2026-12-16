@@ -28,8 +28,6 @@
  *  \file   Beagle/ES/Package.cpp
  *  \brief  Source code of class ES::Package.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/ES.hpp"
@@ -41,7 +39,7 @@ using namespace Beagle;
  *  \brief Construct package with ES objects.
  */
 ES::Package::Package() :
-		PackageAbstract("ES-Package")
+	PackageAbstract("ES-Package")
 { }
 
 

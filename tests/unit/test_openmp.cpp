@@ -14,13 +14,15 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
-struct Observations {
+struct Observations
+{
 	std::set<const Beagle::Context*> mContexts;
-	std::set<int> mThreads;
-	int mTeamSize = 0;
-	unsigned int mEvaluations = 0;
+	std::set<int>                    mThreads;
+	int                              mTeamSize = 0;
+	unsigned int                     mEvaluations = 0;
 };
 
 Observations* gObservations = NULL;
@@ -28,13 +30,17 @@ Observations* gObservations = NULL;
 class CountingEvalOp : public Beagle::EvaluationOp
 {
 public:
-	typedef Beagle::AllocatorT<CountingEvalOp,Beagle::EvaluationOp::Alloc> Alloc;
-	CountingEvalOp() : Beagle::EvaluationOp("CountingEvalOp") { }
-	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext) {
+	typedef Beagle::AllocatorT<CountingEvalOp, Beagle::EvaluationOp::Alloc> Alloc;
+	CountingEvalOp() :
+		Beagle::EvaluationOp("CountingEvalOp")
+	{ }
+	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext)
+	{
 		Beagle::BitStr::BitString::Handle lBits = Beagle::castHandleT<Beagle::BitStr::BitString>(inIndividual[0]);
-		unsigned int lCount = 0;
-		for(unsigned int i=0; i<lBits->size(); ++i) if((*lBits)[i]) ++lCount;
-#pragma omp critical (Beagle_TestOpenMP)
+		unsigned int                      lCount = 0;
+		for(unsigned int i = 0; i < lBits->size(); ++i)
+			if((*lBits)[i]) ++lCount;
+#pragma omp critical(Beagle_TestOpenMP)
 		{
 			gObservations->mContexts.insert(&ioContext);
 			gObservations->mThreads.insert(omp_get_thread_num());
@@ -58,8 +64,7 @@ Observations runOneMax(unsigned int inThreads)
 	const std::string lThreadsArg = "-OBec.rand.seed=1";
 #endif
 	std::vector<std::string> lArgs = {
-		"test_openmp", lThreadsArg, "-OBec.term.maxgen=1", "-OBec.pop.size=60", "-OBlg.console.level=0", "-OBlg.file.name=", "-OBms.write.interval=0"
-	};
+		"test_openmp", lThreadsArg, "-OBec.term.maxgen=1", "-OBec.pop.size=60", "-OBlg.console.level=0", "-OBlg.file.name=", "-OBms.write.interval=0"};
 	std::vector<char*> lArgv;
 	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
 	{
@@ -79,7 +84,7 @@ Observations runOneMax(unsigned int inThreads)
 
 TEST_CASE("Two Systems in sequence each use their own OpenMP component")
 {
-	const int lSavedThreads = omp_get_max_threads();
+	const int          lSavedThreads = omp_get_max_threads();
 	const Observations lA = runOneMax(2);
 	const Observations lB = runOneMax(3);
 	omp_set_num_threads(lSavedThreads);

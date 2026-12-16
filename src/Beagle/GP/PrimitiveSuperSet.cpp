@@ -29,8 +29,6 @@
  *  \brief  Implementation of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -42,7 +40,7 @@ using namespace Beagle;
  *  \brief Construct primitive super set.
  */
 GP::PrimitiveSuperSet::PrimitiveSuperSet() :
-		Component("GP-PrimitiveSuperSet")
+	Component("GP-PrimitiveSuperSet")
 {
 	Beagle_StackTraceBeginM();
 	addBasicPrimitives();
@@ -107,16 +105,14 @@ void GP::PrimitiveSuperSet::registerParams(Beagle::System& ioSystem)
 	Beagle_StackTraceBeginM();
 	Component::registerParams(ioSystem);
 	Beagle_AddToLogBufferM(
-	    ioSystem.getLogger(),
-	    Beagle::Logger::eDetailed,
-	    "Registering the parameters of the primitive superset"
-	);
-	for(unsigned int i=0; i<mPrimitSets.size(); i++) {
+		ioSystem.getLogger(),
+		Beagle::Logger::eDetailed,
+		"Registering the parameters of the primitive superset");
+	for(unsigned int i = 0; i < mPrimitSets.size(); i++) {
 		Beagle_AddToLogBufferM(
-		    ioSystem.getLogger(),
-		    Beagle::Logger::eVerbose,
-		    std::string("Initializing ")+uint2ordinal(i+1)+std::string(" primitive set")
-		);
+			ioSystem.getLogger(),
+			Beagle::Logger::eVerbose,
+			std::string("Initializing ") + uint2ordinal(i + 1) + std::string(" primitive set"));
 		mPrimitSets[i]->registerParams(ioSystem);
 	}
 	Beagle_StackTraceEndM();
@@ -133,10 +129,10 @@ void GP::PrimitiveSuperSet::registerParams(Beagle::System& ioSystem)
 void GP::PrimitiveSuperSet::setNumberOfThreads(unsigned int inCount)
 {
 	Beagle_StackTraceBeginM();
-	for(unsigned int i=0; i<mPrimitSets.size(); ++i) {
+	for(unsigned int i = 0; i < mPrimitSets.size(); ++i) {
 		mPrimitSets[i]->setNumberOfThreads(inCount);
 	}
-	for(GP::PrimitiveMap::iterator lIter=mPrimitMap.begin(); lIter!=mPrimitMap.end(); ++lIter) {
+	for(GP::PrimitiveMap::iterator lIter = mPrimitMap.begin(); lIter != mPrimitMap.end(); ++lIter) {
 		castHandleT<GP::Primitive>(lIter->second)->setNumberOfThreads(inCount);
 	}
 	Beagle_StackTraceEndM();
@@ -151,7 +147,7 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet, bool
 {
 	Beagle_StackTraceBeginM();
 	mPrimitSets.push_back(inPrimitiveSet);
-	for(unsigned int i=0; i<inPrimitiveSet->size(); ++i) addPrimitive((*inPrimitiveSet)[i], inReplace);
+	for(unsigned int i = 0; i < inPrimitiveSet->size(); ++i) addPrimitive((*inPrimitiveSet)[i], inReplace);
 	Beagle_StackTraceEndM();
 }
 
@@ -165,13 +161,13 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet, bool
 void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="GP-PrimitiveSuperSet"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "GP-PrimitiveSuperSet"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <GP-PrimitiveSuperSet> expected!");
-	const Factory& lFactory = ioSystem.getFactory();
+	const Factory&         lFactory = ioSystem.getFactory();
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
+		castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
 	GP::Context::Handle lGPContext =
-	    castHandleT<GP::Context>(lContextAlloc->allocate());
+		castHandleT<GP::Context>(lContextAlloc->allocate());
 	lGPContext->setSystemHandle(System::Handle(&ioSystem));
 	GP::PrimitiveSet::Alloc::Handle lPrimitSetsAlloc =
 		castHandleT<GP::PrimitiveSet::Alloc>(lFactory.getConceptAllocator("GP-PrimitiveSet"));
@@ -180,13 +176,13 @@ void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Be
 	// primitive names in the file still resolve.
 	GP::PrimitiveSet::Bag lPreviousSets = mPrimitSets;
 	mPrimitSets.clear();
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="GP-PrimitiveSet")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "GP-PrimitiveSet")) {
 			GP::PrimitiveSet::Handle lPrimitSet =
 				castHandleT<GP::PrimitiveSet>(lPrimitSetsAlloc->allocate());
 			if(mPrimitSets.size() < lPreviousSets.size()) {
-				const std::map<std::string,std::string>& lAliases = lPreviousSets[mPrimitSets.size()]->getAliases();
-				for(std::map<std::string,std::string>::const_iterator lIt = lAliases.begin(); lIt != lAliases.end(); ++lIt)
+				const std::map<std::string, std::string>& lAliases = lPreviousSets[mPrimitSets.size()]->getAliases();
+				for(std::map<std::string, std::string>::const_iterator lIt = lAliases.begin(); lIt != lAliases.end(); ++lIt)
 					lPrimitSet->addAlias(lIt->first, lIt->second);
 			}
 			lPrimitSet->readWithContext(lChild, *lGPContext);
@@ -206,8 +202,7 @@ void GP::PrimitiveSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inInde
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("GP-PrimitiveSuperSet", inIndent);
-	for(unsigned int i=0; i<mPrimitSets.size(); i++) mPrimitSets[i]->write(ioStreamer, inIndent);
+	for(unsigned int i = 0; i < mPrimitSets.size(); i++) mPrimitSets[i]->write(ioStreamer, inIndent);
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
-

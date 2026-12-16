@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_InitializationOp_hpp
@@ -58,18 +56,18 @@ class InitializationOp : public EC::InitializationOp
 public:
 
 	//! IntVec::InitializationOp allocator type.
-	typedef AllocatorT<InitializationOp,EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitializationOp, EC::InitializationOp::Alloc>
+		Alloc;
 	//! IntVec::InitializationOp handle type.
-	typedef PointerT<InitializationOp,EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitializationOp, EC::InitializationOp::Handle>
+		Handle;
 	//! IntVec::InitializationOp bag type.
-	typedef ContainerT<InitializationOp,EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitializationOp, EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitializationOp(unsigned int inIntVectorSize=0,
-	                          std::string inReproProbaName="ec.repro.prob",
-	                          std::string inName="IntVec-InitializationOp");
+	explicit InitializationOp(unsigned int inIntVectorSize = 0,
+	                          std::string  inReproProbaName = "ec.repro.prob",
+	                          std::string  inName = "IntVec-InitializationOp");
 	virtual ~InitializationOp()
 	{ }
 
@@ -100,10 +98,9 @@ public:
 
 protected:
 
-	IntArray::Handle  mMaxInitValue;   //!< Maximum value used to initialize integers.
-	IntArray::Handle  mMinInitValue;   //!< Minimum value used to initialize integers.
-	UInt::Handle      mIntVectorSize;  //!< Individual integer vectors size.
-
+	IntArray::Handle mMaxInitValue;   //!< Maximum value used to initialize integers.
+	IntArray::Handle mMinInitValue;   //!< Minimum value used to initialize integers.
+	UInt::Handle     mIntVectorSize;  //!< Individual integer vectors size.
 };
 
 }

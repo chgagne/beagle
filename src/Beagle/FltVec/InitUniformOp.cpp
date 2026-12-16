@@ -29,8 +29,6 @@
  *  \brief  Source code of class FltVec::InitUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.25 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -49,10 +47,10 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 FltVec::InitUniformOp::InitUniformOp(unsigned int inFloatVectorSize,
-                                     std::string inReproProbaName,
-                                     std::string inName) :
-		EC::InitializationOp(inReproProbaName, inName),
-		mFloatVectorSize(new UInt(inFloatVectorSize))
+                                     std::string  inReproProbaName,
+                                     std::string  inName) :
+	EC::InitializationOp(inReproProbaName, inName),
+	mFloatVectorSize(new UInt(inFloatVectorSize))
 { }
 
 
@@ -66,13 +64,12 @@ void FltVec::InitUniformOp::registerParams(System& ioSystem)
 	EC::InitializationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Initial float vectors sizes",
-		    "UInt",
-		    mFloatVectorSize->serialize(),
-		    "Float vector size of initialized individuals."
-		);
+			"Initial float vectors sizes",
+			"UInt",
+			mFloatVectorSize->serialize(),
+			"Float vector size of initialized individuals.");
 		mFloatVectorSize = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("fltvec.init.vectorsize", mFloatVectorSize, lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.init.vectorsize", mFloatVectorSize, lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -83,13 +80,12 @@ void FltVec::InitUniformOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the maximum initialization value vector.";
 		Register::Description lDescription(
-		    "Maximum initialization values",
-		    "DoubleArray",
-		    "1.0",
-		    lOSS.str()
-		);
+			"Maximum initialization values",
+			"DoubleArray",
+			"1.0",
+			lOSS.str());
 		mMaxInitValue = castHandleT<DoubleArray>(
-		                    ioSystem.getRegister().insertEntry("fltvec.initunif.maxvalue", new DoubleArray(1,1.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.initunif.maxvalue", new DoubleArray(1, 1.0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -100,13 +96,12 @@ void FltVec::InitUniformOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the minimum initialization value vector.";
 		Register::Description lDescription(
-		    "Minimum initialization values",
-		    "DoubleArray",
-		    "-1.0",
-		    lOSS.str()
-		);
+			"Minimum initialization values",
+			"DoubleArray",
+			"-1.0",
+			lOSS.str());
 		mMinInitValue = castHandleT<DoubleArray>(
-		                    ioSystem.getRegister().insertEntry("fltvec.initunif.minvalue", new DoubleArray(1,-1.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.initunif.minvalue", new DoubleArray(1, -1.0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -117,13 +112,12 @@ void FltVec::InitUniformOp::registerParams(System& ioSystem)
 		lOSS << "increment, the value will be set to the closest valid ";
 		lOSS << "value.";
 		Register::Description lDescription(
-		    "Increments of valid values",
-		    "DoubleArray",
-		    "0.0",
-		    lOSS.str()
-		);
+			"Increments of valid values",
+			"DoubleArray",
+			"0.0",
+			lOSS.str());
 		mIncValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1,0.0), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.inc", new DoubleArray(1, 0.0), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -145,7 +139,7 @@ void FltVec::InitUniformOp::initIndividual(Beagle::Individual& outIndividual, Co
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                     lFactory = ioContext.getSystem().getFactory();
 	FltVec::FloatVector::Alloc::Handle lFloatVectorAlloc =
 		castHandleT<FltVec::FloatVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	FltVec::FloatVector::Handle lFloatVector =
@@ -153,12 +147,12 @@ void FltVec::InitUniformOp::initIndividual(Beagle::Individual& outIndividual, Co
 	lFloatVector->resize(mFloatVectorSize->getWrappedValue());
 	outIndividual.clear();
 	outIndividual.push_back(lFloatVector);
-	for(unsigned int j=0; j<lFloatVector->size(); ++j) {
-		const double lMaxVal = j<mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
-		const double lMinVal = j<mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
-		const double lIncVal = j<mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
-		(*lFloatVector)[j] = ioContext.getSystem().getRandomizer().rollUniform(lMinVal,lMaxVal);
-		if(std::fabs(lIncVal)>1e-12) {
+	for(unsigned int j = 0; j < lFloatVector->size(); ++j) {
+		const double lMaxVal = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
+		const double lMinVal = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
+		const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
+		(*lFloatVector)[j] = ioContext.getSystem().getRandomizer().rollUniform(lMinVal, lMaxVal);
+		if(std::fabs(lIncVal) > 1e-12) {
 			(*lFloatVector)[j] = lIncVal * round((*lFloatVector)[j] / lIncVal);
 			if((*lFloatVector)[j] > lMaxVal) (*lFloatVector)[j] -= lIncVal;
 			if((*lFloatVector)[j] < lMinVal) (*lFloatVector)[j] += lIncVal;
@@ -168,4 +162,3 @@ void FltVec::InitUniformOp::initIndividual(Beagle::Individual& outIndividual, Co
 	Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lFloatVector);
 	Beagle_StackTraceEndM();
 }
-

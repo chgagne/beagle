@@ -29,8 +29,6 @@
  *  \brief  Definition of the class BitStr::CrossoverUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 
@@ -62,14 +60,14 @@ class CrossoverUniformOp : public EC::CrossoverUniformOpT<BitStr::BitString>
 public:
 
 	//! BitStr::CrossoverUniformOp allocator type.
-	typedef AllocatorT<CrossoverUniformOp,EC::CrossoverUniformOpT<BitStr::BitString>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverUniformOp, EC::CrossoverUniformOpT<BitStr::BitString>::Alloc>
+		Alloc;
 	//! BitStr::CrossoverUniformOp handle type.
-	typedef PointerT<CrossoverUniformOp,EC::CrossoverUniformOpT<BitStr::BitString>::Handle>
-	Handle;
+	typedef PointerT<CrossoverUniformOp, EC::CrossoverUniformOpT<BitStr::BitString>::Handle>
+		Handle;
 	//! BitStr::CrossoverUniformOp bag type.
-	typedef ContainerT<CrossoverUniformOp,EC::CrossoverUniformOpT<BitStr::BitString>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverUniformOp, EC::CrossoverUniformOpT<BitStr::BitString>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct bit string uniform crossover operator.
@@ -77,15 +75,14 @@ public:
 	 *  \param inDistribPbName Name of the distribution probability parameter used in the register.
 	 *  \param inName Name of the bit string BitStr uniform crossover operator.
 	 */
-	explicit CrossoverUniformOp(std::string inMatingPbName="bitstr.cxunif.prob",
-	                            std::string inDistribPbName="bitstr.cxunif.distribprob",
-	                            std::string inName="BitStr-CrossoverUniformOp") :
-			EC::CrossoverUniformOpT<BitStr::BitString>(inMatingPbName, inDistribPbName, inName)
+	explicit CrossoverUniformOp(std::string inMatingPbName = "bitstr.cxunif.prob",
+	                            std::string inDistribPbName = "bitstr.cxunif.distribprob",
+	                            std::string inName = "BitStr-CrossoverUniformOp") :
+		EC::CrossoverUniformOpT<BitStr::BitString>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
 	virtual ~CrossoverUniformOp()
 	{ }
-
 };
 
 }

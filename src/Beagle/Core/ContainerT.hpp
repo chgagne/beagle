@@ -31,8 +31,6 @@
  *  \brief  Definition of template ContainerT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/09/12 14:23:47 $
  */
 
 #ifndef Beagle_Core_ContainerT_hpp
@@ -66,13 +64,13 @@ class ContainerT : public BaseType
 public:
 
 	//! ContainerT allocator type.
-	typedef AllocatorT< ContainerT<T,BaseType>, typename BaseType::Alloc > Alloc;
+	typedef AllocatorT<ContainerT<T, BaseType>, typename BaseType::Alloc> Alloc;
 	//! ContainerT handle type.
-	typedef PointerT< ContainerT<T,BaseType>, typename BaseType::Handle > Handle;
+	typedef PointerT<ContainerT<T, BaseType>, typename BaseType::Handle> Handle;
 	//! ContainerT bag type.
-	typedef ContainerT< ContainerT<T,BaseType>, typename BaseType::Bag > Bag;
+	typedef ContainerT<ContainerT<T, BaseType>, typename BaseType::Bag> Bag;
 
-	explicit ContainerT(unsigned int inN=0, typename T::Handle inModel=NULL);
+	explicit ContainerT(unsigned int inN = 0, typename T::Handle inModel = NULL);
 	virtual ~ContainerT()
 	{ }
 
@@ -81,9 +79,10 @@ public:
 	 *  \param  inN Indice of the constant handle (T::Handle) to get.
 	 *  \return Constant handle (T::Handle) at the indice N.
 	 */
-	inline const typename T::Handle& operator[](unsigned int inN) const {
+	inline const typename T::Handle& operator[](unsigned int inN) const
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -93,9 +92,10 @@ public:
 	 *  \param  inN Indice of the handle (T::Handle) to get.
 	 *  \return Pointer (T::Handle) at the indice N.
 	 */
-	inline typename T::Handle& operator[](unsigned int inN) {
+	inline typename T::Handle& operator[](unsigned int inN)
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -105,9 +105,10 @@ public:
 	 *  \param  inN Index of the handle (T::Handle) to get.
 	 *  \return Pointer (T::Handle) at the index N.
 	 */
-	inline typename T::Handle& at(unsigned int inN) {
+	inline typename T::Handle& at(unsigned int inN)
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -117,9 +118,10 @@ public:
 	 *  \param  inN Index of the handle (T::Handle) to get.
 	 *  \return const Pointer (T::Handle) at the index N.
 	 */
-	inline const typename T::Handle& at(unsigned int inN) const {
+	inline const typename T::Handle& at(unsigned int inN) const
+	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,BaseType::size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, BaseType::size() - 1);
 		return castHandleT<T>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -128,7 +130,8 @@ public:
 	 *  \brief  Access to a handle to the last element of the ContainerT.
 	 *  \return Pointer (T::Handle) at the index N.
 	 */
-	inline typename T::Handle& back() {
+	inline typename T::Handle& back()
+	{
 		Beagle_StackTraceBeginM();
 		if(BaseType::empty()) {
 			std::ostringstream lOSS;
@@ -144,7 +147,8 @@ public:
 	 *  \brief  Access to a handle to the last element of the ContainerT.
 	 *  \return Pointer (T::Handle) at the index N.
 	 */
-	inline const typename T::Handle& back() const {
+	inline const typename T::Handle& back() const
+	{
 		Beagle_StackTraceBeginM();
 		if(BaseType::empty()) {
 			std::ostringstream lOSS;
@@ -155,8 +159,6 @@ public:
 		return castHandleT<T>(std::vector<Pointer>::back());
 		Beagle_StackTraceEndM();
 	}
-
-
 };
 
 }
@@ -168,10 +170,9 @@ public:
  *  \param inModel Initial value of the composing elements.
  */
 template <class T, class BaseType>
-Beagle::ContainerT<T,BaseType>::ContainerT(unsigned int inN, typename T::Handle inModel) :
+Beagle::ContainerT<T, BaseType>::ContainerT(unsigned int inN, typename T::Handle inModel) :
 	BaseType(inN, inModel)
 { }
 
 
 #endif // Beagle_Core_ContainerT_hpp
-

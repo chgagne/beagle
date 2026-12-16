@@ -29,8 +29,6 @@
  *  \brief  Implementation of class GP::ResourcesExceededExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #include "Beagle/GP.hpp"
@@ -43,8 +41,8 @@ using namespace Beagle;
  *  \param inMessage Message describing the exception.
  */
 GP::ResourcesExceededExecutionException::ResourcesExceededExecutionException(
-    std::string inMessage) :
-		GP::ExecutionException(inMessage)
+	std::string inMessage) :
+	GP::ExecutionException(inMessage)
 { }
 
 
@@ -56,4 +54,3 @@ const char* GP::ResourcesExceededExecutionException::getExceptionName() const th
 {
 	return "Beagle::GP::ResourcesExceededExecutionException";
 }
-

@@ -58,7 +58,8 @@ namespace XML
  *  \brief Types of tree node (same enumerators and order as Beagle::XML::NodeType).
  *  \ingroup Core
  */
-enum NodeType {
+enum NodeType
+{
 	eCDATA,   //!< CDATA section (<![CDATA[ ... ]]>).
 	eComment, //!< Comment (<!-- ... -->).
 	eData,    //!< Element.
@@ -71,7 +72,7 @@ enum NodeType {
 };
 
 //! Attribute name/value pairs of a node, in document order.
-typedef std::vector< std::pair<std::string,std::string> > AttributeList;
+typedef std::vector<std::pair<std::string, std::string>> AttributeList;
 
 /*!
  *  \class Node Beagle/Core/XMLNode.hpp "Beagle/Core/XMLNode.hpp"
@@ -94,7 +95,7 @@ public:
 	//! Construct an empty root node.
 	Node();
 	//! Construct a node of type \c inType with value \c inValue.
-	Node(const std::string& inValue, NodeType inType=eData);
+	Node(const std::string& inValue, NodeType inType = eData);
 	//! Deep copy of node \c inNode and of its children (the copy has no parent).
 	Node(const Node& inNode);
 	//! Replace this node's content and children with a deep copy of \c inNode.
@@ -102,32 +103,32 @@ public:
 	~Node();
 
 	//! Return the first child of this node, or NULL.
-	const Node* getFirstChild() const {return mFirstChild;}
+	const Node* getFirstChild() const { return mFirstChild; }
 	//! Return the last child of this node, or NULL.
-	const Node* getLastChild() const {return mLastChild;}
+	const Node* getLastChild() const { return mLastChild; }
 	//! Return the next sibling of this node, or NULL.
-	const Node* getNextSibling() const {return mNextSibling;}
+	const Node* getNextSibling() const { return mNextSibling; }
 	//! Return the previous sibling of this node, or NULL.
-	const Node* getPreviousSibling() const {return mPrevSibling;}
+	const Node* getPreviousSibling() const { return mPrevSibling; }
 	//! Return the parent of this node, or NULL.
-	const Node* getParent() const {return mParent;}
+	const Node* getParent() const { return mParent; }
 	//! Return the node type.
-	const NodeType& getType() const {return mType;}
+	const NodeType& getType() const { return mType; }
 	//! Return the node value (element name for eData nodes).
-	const std::string& getValue() const {return mValue;}
+	const std::string& getValue() const { return mValue; }
 	//! Return the value of attribute \c inName, or the empty string if it is absent.
 	const std::string& getAttribute(const std::string& inName) const;
 	//! Return true if attribute \c inName is defined.
 	bool isDefined(const std::string& inName) const;
 	//! Return the attributes in document order.
-	const AttributeList& getAttributes() const {return mAttributes;}
+	const AttributeList& getAttributes() const { return mAttributes; }
 	//! Return the number of children.
 	unsigned int getChildCount() const;
 
 	//! Set attribute \c inName to \c inValue (replacing a previous value).
 	void setAttribute(const std::string& inName, const std::string& inValue);
 	//! Append a new child of type \c inType and value \c inValue; return it.
-	Node* addChild(const std::string& inValue, NodeType inType=eData);
+	Node* addChild(const std::string& inValue, NodeType inType = eData);
 	//! Delete all children.
 	void eraseChildren();
 
@@ -143,7 +144,6 @@ private:
 	Node*         mNextSibling; //!< Next sibling.
 
 	void copyChildren(const Node& inNode);
-
 };
 
 /*!

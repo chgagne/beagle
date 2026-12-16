@@ -29,8 +29,6 @@
  *  \brief  Definition of class GP::PrimitiveMap.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_PrimitiveMap_hpp
@@ -63,14 +61,14 @@ class PrimitiveMap : public Map
 public:
 
 	//! PrimitiveMap allocator type.
-	typedef AllocatorT<GP::PrimitiveMap,Map::Alloc>
-	Alloc;
+	typedef AllocatorT<GP::PrimitiveMap, Map::Alloc>
+		Alloc;
 	//! PrimitiveMap handle type.
-	typedef PointerT<GP::PrimitiveMap,Map::Handle>
-	Handle;
+	typedef PointerT<GP::PrimitiveMap, Map::Handle>
+		Handle;
 	//! PrimitiveMap bag type.
-	typedef ContainerT<GP::PrimitiveMap,Map::Bag>
-	Bag;
+	typedef ContainerT<GP::PrimitiveMap, Map::Bag>
+		Bag;
 
 	PrimitiveMap()
 	{ }
@@ -88,7 +86,6 @@ public:
 		return castHandleT<GP::Primitive>(Map::operator[](inKey));
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }

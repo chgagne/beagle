@@ -29,8 +29,6 @@
  *  \brief  Source code of class SAES::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/SAES.hpp"
@@ -52,8 +50,8 @@ using namespace Beagle;
 SAES::MutationOp::MutationOp(std::string inMutationPbName,
                              std::string inMinStrategyName,
                              std::string inName) :
-		EC::MutationOp(inMutationPbName, inName),
-		mMinStrategyName(inMinStrategyName)
+	EC::MutationOp(inMutationPbName, inName),
+	mMinStrategyName(inMinStrategyName)
 { }
 
 
@@ -66,25 +64,23 @@ void SAES::MutationOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Individual ES mutation prob.",
-		    "Double",
-		    "1.0",
-		    "SA-ES mutation probability for each individual."
-		);
+			"Individual ES mutation prob.",
+			"Double",
+			"1.0",
+			"SA-ES mutation probability for each individual.");
 		mMutationProba = castHandleT<Double>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{
-		mMinStrategy = new DoubleArray(1,0.01);
+		mMinStrategy = new DoubleArray(1, 0.01);
 		Register::Description lDescription(
-		    "Minimum SA-ES strategy parameter",
-		    "DoubleArray",
-		    "0.01",
-		    "Minimum mutation strategy value allowed."
-		);
+			"Minimum SA-ES strategy parameter",
+			"DoubleArray",
+			"0.01",
+			"Minimum mutation strategy value allowed.");
 		mMinStrategy = castHandleT<DoubleArray>(
-		                   ioSystem.getRegister().insertEntry(mMinStrategyName, new DoubleArray(1,0.01), lDescription));
+			ioSystem.getRegister().insertEntry(mMinStrategyName, new DoubleArray(1, 0.01), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -93,13 +89,12 @@ void SAES::MutationOp::registerParams(System& ioSystem)
 		lOSS << "smaller than the vector size, the limit used for the last values of the vector ";
 		lOSS << "is equal to the last value of the maximum value vector.";
 		Register::Description lDescription(
-		    "Maximum SA-ES vector values",
-		    "DoubleArray",
-		    dbl2str(DBL_MAX),
-		    lOSS.str()
-		);
+			"Maximum SA-ES vector values",
+			"DoubleArray",
+			dbl2str(DBL_MAX),
+			lOSS.str());
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("saes.value.max", new DoubleArray(1,DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("saes.value.max", new DoubleArray(1, DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -108,13 +103,12 @@ void SAES::MutationOp::registerParams(System& ioSystem)
 		lOSS << "smaller than the vector size, the limit used for the last values of the vector ";
 		lOSS << "is equal to the last value of the minimum value vector.";
 		Register::Description lDescription(
-		    "Minimum SA-ES vector values",
-		    "DoubleArray",
-		    dbl2str(-DBL_MAX),
-		    lOSS.str()
-		);
+			"Minimum SA-ES vector values",
+			"DoubleArray",
+			dbl2str(-DBL_MAX),
+			lOSS.str());
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("saes.value.min", new DoubleArray(1,-DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("saes.value.min", new DoubleArray(1, -DBL_MAX), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -131,25 +125,23 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
 	Beagle_StackTraceBeginM();
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    "Applying evolution strategy mutation to an individual"
-	);
+		ioContext.getSystem().getLogger(),
+		"Applying evolution strategy mutation to an individual");
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		SAES::PairVector::Handle lVector = castHandleT<SAES::PairVector>(ioIndividual[i]);
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Mutating the " << uint2ordinal(i+1) << " ES vector"
-		);
+			ioContext.getSystem().getLogger(),
+			"Mutating the " << uint2ordinal(i + 1) << " ES vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 
 		const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
 		const double lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());
 		const double lN = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
-		for(unsigned int j=0; j<lVector->size(); j++) {
-			const double lMaxVal      = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-			const double lMinVal      = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-			const double lMinStrategy = j<mMinStrategy->size() ? (*mMinStrategy)[j] : mMinStrategy->back();
+		for(unsigned int j = 0; j < lVector->size(); j++) {
+			const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+			const double lMinStrategy = j < mMinStrategy->size() ? (*mMinStrategy)[j] : mMinStrategy->back();
 			const double lNi = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
 
 			(*lVector)[j].mStrategy *= std::exp((lTPrime * lN) + (lT * lNi));
@@ -159,12 +151,8 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
 			if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;
 
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "SA-ES mutating by adding " << ((*lVector)[j].mStrategy * lNi) <<
-			    " to the value and multiplying the strategy by " <<
-			    std::exp((lTPrime * lN) + (lT * lNi)) <<
-			    " to mutate the pair " << j << " of the vector"
-			);
+				ioContext.getSystem().getLogger(),
+				"SA-ES mutating by adding " << ((*lVector)[j].mStrategy * lNi) << " to the value and multiplying the strategy by " << std::exp((lTPrime * lN) + (lT * lNi)) << " to mutate the pair " << j << " of the vector");
 		}
 
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
@@ -182,7 +170,7 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
 void SAES::MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -207,4 +195,3 @@ void SAES::MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIn
 	ioStreamer.insertAttribute("minstrategy", mMinStrategyName);
 	Beagle_StackTraceEndM();
 }
-

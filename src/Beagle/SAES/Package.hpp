@@ -28,8 +28,6 @@
  *  \file   Beagle/SAES/Package.hpp
  *  \brief  Definition of the class SAES::Package.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:33 $
  */
 
 #ifndef Beagle_SAES_Package_hpp
@@ -59,24 +57,23 @@ class Package : public PackageAbstract
 public:
 
 	//! SAES::Package allocator type.
-	typedef AllocatorT< Package, PackageAbstract::Alloc >
-	Alloc;
+	typedef AllocatorT<Package, PackageAbstract::Alloc>
+		Alloc;
 	//! SAES::Package handle type.
-	typedef PointerT< Package, PackageAbstract::Handle >
-	Handle;
+	typedef PointerT<Package, PackageAbstract::Handle>
+		Handle;
 	//! SAES::Package bag type.
-	typedef ContainerT< Package, PackageAbstract::Bag >
-	Bag;
+	typedef ContainerT<Package, PackageAbstract::Bag>
+		Bag;
 
-	explicit Package(unsigned int inInitSize=0);
+	explicit Package(unsigned int inInitSize = 0);
 
-	virtual void                  configure(System& ioSystem);
-	virtual PackageAbstract::Bag  listDependencies(void);
+	virtual void                 configure(System& ioSystem);
+	virtual PackageAbstract::Bag listDependencies(void);
 
 protected:
 
 	unsigned int mInitSize;  //!< Size of vector to use at initialization.
-
 };
 
 }

@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_BitwiseOr_hpp
@@ -75,16 +73,16 @@ class BitwiseOr : public Primitive
 public:
 
 	//! GP::BitwiseOr allocator type.
-	typedef AllocatorT<BitwiseOr,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<BitwiseOr, Primitive::Alloc>
+		Alloc;
 	//! GP::BitwiseOr handle type.
-	typedef PointerT<BitwiseOr,Primitive::Handle>
-	Handle;
+	typedef PointerT<BitwiseOr, Primitive::Handle>
+		Handle;
 	//! GP::BitwiseOr bag type.
-	typedef ContainerT<BitwiseOr,Primitive::Bag>
-	Bag;
+	typedef ContainerT<BitwiseOr, Primitive::Bag>
+		Bag;
 
-	explicit BitwiseOr(std::string inName="BITWISE-OR");
+	explicit BitwiseOr(std::string inName = "BITWISE-OR");
 	virtual ~BitwiseOr()
 	{ }
 
@@ -94,7 +92,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

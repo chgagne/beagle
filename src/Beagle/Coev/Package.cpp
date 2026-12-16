@@ -28,8 +28,6 @@
  *  \file   beagle/Coev/src/Package.cpp
  *  \brief  Source code of class Coev::Package.
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
 #include "Beagle/Coev.hpp"
@@ -42,7 +40,7 @@ using namespace Beagle;
  *  \brief Construct package with island-model distribution basic objects.
  */
 Coev::Package::Package() :
-		PackageAbstract("Coev-Package")
+	PackageAbstract("Coev-Package")
 { }
 
 

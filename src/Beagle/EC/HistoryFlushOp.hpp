@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/HistoryFlushOp.hpp
  *  \brief  Definition of the class Beagle::EC::HistoryFlushOp.
  *  \author Alexandre Devert
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #ifndef Beagle_EC_HistoryFlushOp_hpp
@@ -59,13 +57,13 @@ class HistoryFlushOp : public Beagle::Operator
 public:
 
 	//! HistoryFlushOp allocator type
-	typedef Beagle::AllocatorT<HistoryFlushOp,Beagle::Operator::Alloc> Alloc;
+	typedef Beagle::AllocatorT<HistoryFlushOp, Beagle::Operator::Alloc> Alloc;
 	//! HistoryFlushOp handle type.
-	typedef Beagle::PointerT<HistoryFlushOp,Beagle::Operator::Handle> Handle;
+	typedef Beagle::PointerT<HistoryFlushOp, Beagle::Operator::Handle> Handle;
 	//! HistoryFlushOp bag type.
-	typedef Beagle::ContainerT<HistoryFlushOp,Beagle::Operator::Bag> Bag;
+	typedef Beagle::ContainerT<HistoryFlushOp, Beagle::Operator::Bag> Bag;
 
-	explicit HistoryFlushOp(std::string inName="HistoryFlushOp");
+	explicit HistoryFlushOp(std::string inName = "HistoryFlushOp");
 	virtual ~HistoryFlushOp()
 	{ }
 
@@ -74,11 +72,10 @@ public:
 
 private:
 
-	Beagle::String::Handle     mMilestonePrefix;     //!< Prefix of the milestone filenames.
-	Beagle::UInt::Handle       mWritingInterval;     //!< Milestone's writing interval (in generation).
-	Beagle::Bool::Handle       mPerDemeMilestone;    //!< True: write a milestone for every deme.
-	Beagle::UIntArray::Handle  mPopSize;             //!< Population size for the evolution.
-
+	Beagle::String::Handle    mMilestonePrefix;     //!< Prefix of the milestone filenames.
+	Beagle::UInt::Handle      mWritingInterval;     //!< Milestone's writing interval (in generation).
+	Beagle::Bool::Handle      mPerDemeMilestone;    //!< True: write a milestone for every deme.
+	Beagle::UIntArray::Handle mPopSize;             //!< Population size for the evolution.
 };
 
 }

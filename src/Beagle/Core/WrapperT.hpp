@@ -31,8 +31,6 @@
  *  \brief  Definition and implementation of template WrapperT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 /*!
@@ -99,14 +97,14 @@ class WrapperT : public Object
 public:
 
 	//! WrapperT allocator type.
-	typedef AllocatorT< WrapperT<T>, Object::Alloc >
-	Alloc;
+	typedef AllocatorT<WrapperT<T>, Object::Alloc>
+		Alloc;
 	//! WrapperT handle type.
-	typedef PointerT< WrapperT<T>, Object::Handle >
-	Handle;
+	typedef PointerT<WrapperT<T>, Object::Handle>
+		Handle;
 	//! WrapperT bag type.
-	typedef ContainerT< WrapperT<T>, Object::Bag >
-	Bag;
+	typedef ContainerT<WrapperT<T>, Object::Bag>
+		Bag;
 
 	WrapperT()
 	{ }
@@ -123,7 +121,8 @@ public:
 	 *  \brief Cast the actual wrapper type into the wrapped type.
 	 *  \return A reference to the wrapped value.
 	 */
-	inline operator T() const {
+	inline operator T() const
+	{
 		Beagle_StackTraceBeginM();
 		return mWrappedValue;
 		Beagle_StackTraceEndM();
@@ -133,7 +132,8 @@ public:
 	 *  \brief Get the wrapped type value.
 	 *  \return A reference to the wrapped value.
 	 */
-	inline T& getWrappedValue() {
+	inline T& getWrappedValue()
+	{
 		Beagle_StackTraceBeginM();
 		return mWrappedValue;
 		Beagle_StackTraceEndM();
@@ -143,7 +143,8 @@ public:
 	 *  \brief Get the wrapped type value.
 	 *  \return A constant reference to the wrapped value.
 	 */
-	inline const T& getWrappedValue() const {
+	inline const T& getWrappedValue() const
+	{
 		Beagle_StackTraceBeginM();
 		return mWrappedValue;
 		Beagle_StackTraceEndM();
@@ -154,7 +155,8 @@ public:
 	 *  \brief Set the wrapped type value.
 	 *  \param inNewValue Set the wrapped value.
 	 */
-	inline void setWrappedValue(const T& inNewValue) {
+	inline void setWrappedValue(const T& inNewValue)
+	{
 		Beagle_StackTraceBeginM();
 		mWrappedValue = inNewValue;
 		Beagle_StackTraceEndM();
@@ -162,7 +164,6 @@ public:
 
 private:
 	T mWrappedValue;   //!< Wrapped type value.
-
 };
 
 }
@@ -217,11 +218,13 @@ template <class T>
 void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if(!inIter) mWrappedValue = T();
+	if(!inIter)
+		mWrappedValue = T();
 	else {
 		if(inIter->getType() != Beagle::XML::eString)
 			throw Beagle_IOExceptionNodeM(*inIter, "value of wrapper not found");
-		if(inIter->getValue().empty()) mWrappedValue = T();
+		if(inIter->getValue().empty())
+			mWrappedValue = T();
 		else {
 			std::istringstream lISS(inIter->getValue());
 			lISS >> mWrappedValue;
@@ -248,6 +251,3 @@ void Beagle::WrapperT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inInde
 
 
 #endif // Beagle_Core_WrapperT_hpp
-
-
-

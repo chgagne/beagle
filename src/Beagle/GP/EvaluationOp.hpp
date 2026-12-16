@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_EvaluationOp_hpp
@@ -67,23 +65,23 @@ class EvaluationOp : public Beagle::EvaluationOp
 public:
 
 	//! GP::EvaluationOp allocator type.
-	typedef AbstractAllocT<EvaluationOp,Beagle::EvaluationOp::Alloc>
-	Alloc;
+	typedef AbstractAllocT<EvaluationOp, Beagle::EvaluationOp::Alloc>
+		Alloc;
 	//! GP::EvaluationOp handle type.
-	typedef PointerT<EvaluationOp,Beagle::EvaluationOp::Handle>
-	Handle;
+	typedef PointerT<EvaluationOp, Beagle::EvaluationOp::Handle>
+		Handle;
 	//! GP::EvaluationOp bag type.
-	typedef ContainerT<EvaluationOp,Beagle::EvaluationOp::Bag>
-	Bag;
+	typedef ContainerT<EvaluationOp, Beagle::EvaluationOp::Bag>
+		Bag;
 
-	explicit EvaluationOp(std::string inName="GP-EvaluationOp");
+	explicit EvaluationOp(std::string inName = "GP-EvaluationOp");
 	virtual ~EvaluationOp()
 	{ }
 
 	virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, Beagle::Context& ioContext);
 	virtual void            operate(Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void            setNumberOfThreads(unsigned int inCount);
-	void setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
+	void                    setValue(std::string inName, const Object& inValue, GP::Context& ioContext) const;
 
 	/*!
 	 *  \brief Evaluate the fitness of the given GP individual.
@@ -91,8 +89,7 @@ public:
 	 *  \param ioContext Evolutionary context.
 	 *  \return Handle to the fitness value of the GP individual.
 	 */
-	virtual Fitness::Handle evaluate(GP::Individual& inIndividual, GP::Context& ioContext) =0;
-
+	virtual Fitness::Handle evaluate(GP::Individual& inIndividual, GP::Context& ioContext) = 0;
 };
 
 }

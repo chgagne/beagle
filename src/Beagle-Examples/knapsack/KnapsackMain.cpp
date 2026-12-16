@@ -31,8 +31,6 @@
  *  \brief  Implementation of the main routine for the Knapsack problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:18 $
  */
 
 #include "Beagle/EC.hpp"
@@ -78,8 +76,10 @@ int main(int argc, char** argv)
 	} catch(Exception& inException) {
 		inException.terminate(cerr);
 	} catch(std::exception& inException) {
-		cerr << "Standard exception caught:" << endl << flush;
-		cerr << inException.what() << endl << flush;
+		cerr << "Standard exception caught:" << endl
+		     << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	}
 	return 0;

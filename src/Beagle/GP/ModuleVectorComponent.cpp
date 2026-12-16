@@ -29,8 +29,6 @@
  *  \brief  Implementation of class ModuleVectorComponent.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \brief Construct module vector GP system component for evolutionary module acquisition.
  */
 GP::ModuleVectorComponent::ModuleVectorComponent() :
-		Component("GP-ModuleVector")
+	Component("GP-ModuleVector")
 { }
 
 
@@ -55,25 +53,26 @@ GP::ModuleVectorComponent::ModuleVectorComponent() :
 void GP::ModuleVectorComponent::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="GP-ModuleVector"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "GP-ModuleVector"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <GP-ModuleVector> expected!");
 
-	const Factory& lFactory = ioSystem.getFactory();
+	const Factory&         lFactory = ioSystem.getFactory();
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
+		castHandleT<Context::Alloc>(lFactory.getConceptAllocator("Context"));
 	GP::Context::Handle lGPContext =
-	    castHandleT<GP::Context>(lContextAlloc->allocate());
+		castHandleT<GP::Context>(lContextAlloc->allocate());
 	lGPContext->setSystemHandle(System::Handle(&ioSystem));
 	GP::Tree::Alloc::Handle lTreeAlloc =
 		castHandleT<GP::Tree::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	mModules.clear();
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Genotype")) {
-			if(lChild->getFirstChild()==NULL) mModules.push_back(NULL);
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Genotype")) {
+			if(lChild->getFirstChild() == NULL)
+				mModules.push_back(NULL);
 			else {
 				mModules.push_back(lTreeAlloc->allocate());
 				lGPContext->setGenotypeHandle(mModules.back());
-				lGPContext->setGenotypeIndex(mModules.size()-1);
+				lGPContext->setGenotypeIndex(mModules.size() - 1);
 				mModules.back()->readWithContext(lChild, *lGPContext);
 			}
 		}
@@ -91,11 +90,12 @@ void GP::ModuleVectorComponent::write(Beagle::XML::Streamer& ioStreamer, bool in
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("GP-ModuleVector", inIndent);
-	for(unsigned int i=0; i<mModules.size(); ++i) {
-		if(mModules[i]==NULL) {
+	for(unsigned int i = 0; i < mModules.size(); ++i) {
+		if(mModules[i] == NULL) {
 			ioStreamer.openTag("Genotype", inIndent);
 			ioStreamer.closeTag();
-		} else mModules[i]->write(ioStreamer, inIndent);
+		} else
+			mModules[i]->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();

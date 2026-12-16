@@ -31,8 +31,6 @@
  *  \brief  Definition of class InternalException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 #ifndef Beagle_Core_InternalException_hpp
@@ -52,11 +50,10 @@
  *  \param NAME   Name of the instance that generated this exception.
  *  \ingroup Except
  */
-#define Beagle_UndefinedMethodInternalExceptionM(METHOD,OBJECT,NAME) \
-  Beagle::InternalException( \
-    std::string("Method '").append(METHOD).append("' of class '").append(OBJECT).append( \
-      "' is called but is not properly overdefined in subclass with name '").append(NAME).append("'."), \
-    __FILE__,__LINE__)
+#define Beagle_UndefinedMethodInternalExceptionM(METHOD, OBJECT, NAME) \
+	Beagle::InternalException( \
+		std::string("Method '").append(METHOD).append("' of class '").append(OBJECT).append("' is called but is not properly overdefined in subclass with name '").append(NAME).append("'."), \
+		__FILE__, __LINE__)
 
 
 /*!
@@ -66,16 +63,19 @@
  *  \ingroup Except
  */
 #define Beagle_InternalExceptionM(MESS) \
-  Beagle::InternalException(MESS,__FILE__,__LINE__)
+	Beagle::InternalException(MESS, __FILE__, __LINE__)
 
 
 namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 /*!
  *  \class InternalException Beagle/Core/InternalException.hpp "Beagle/Core/InternalException.hpp"
@@ -89,20 +89,19 @@ class InternalException : public TargetedException
 public:
 
 	//! InternalException allocator type.
-	typedef AllocatorT<InternalException,TargetedException::Alloc> Alloc;
+	typedef AllocatorT<InternalException, TargetedException::Alloc> Alloc;
 	//! InternalException handle type.
-	typedef PointerT<InternalException,TargetedException::Handle> Handle;
+	typedef PointerT<InternalException, TargetedException::Handle> Handle;
 	//! InternalException bag type.
-	typedef ContainerT<InternalException,TargetedException::Bag> Bag;
+	typedef ContainerT<InternalException, TargetedException::Bag> Bag;
 
-	explicit InternalException(std::string  inMessage="",
-	                           std::string  inFileName="",
-	                           unsigned int inLineNumber=0);
+	explicit InternalException(std::string  inMessage = "",
+	                           std::string  inFileName = "",
+	                           unsigned int inLineNumber = 0);
 	virtual ~InternalException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }

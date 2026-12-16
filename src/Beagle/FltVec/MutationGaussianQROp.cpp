@@ -29,8 +29,6 @@
  *  \brief  Source code of class FltVec::MutationGaussianQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -54,15 +52,15 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 FltVec::MutationGaussianQROp::MutationGaussianQROp(std::string inMutationPbName,
-        std::string inMutateFloatPbName,
-        std::string inMutateGaussMuName,
-        std::string inMutateGaussSigmaName,
-        std::string inName) :
-		FltVec::MutationGaussianOp(inMutationPbName,
-		                           inMutateFloatPbName,
-		                           inMutateGaussMuName,
-		                           inMutateGaussSigmaName,
-		                           inName)
+                                                   std::string inMutateFloatPbName,
+                                                   std::string inMutateGaussMuName,
+                                                   std::string inMutateGaussSigmaName,
+                                                   std::string inName) :
+	FltVec::MutationGaussianOp(inMutationPbName,
+	                           inMutateFloatPbName,
+	                           inMutateGaussMuName,
+	                           inMutateGaussSigmaName,
+	                           inName)
 { }
 
 
@@ -89,11 +87,11 @@ void FltVec::MutationGaussianQROp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	FltVec::MutationGaussianOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
 		if(ioSystem.getRegister().isRegistered("fltvec.init.vectorsize")) {
 			UInt::Handle lFloatVectorSize =
-			    castHandleT<UInt>(ioSystem.getRegister()["fltvec.init.vectorsize"]);
+				castHandleT<UInt>(ioSystem.getRegister()["fltvec.init.vectorsize"]);
 			lQRComponent->reset(lFloatVectorSize->getWrappedValue(), ioSystem.getRandomizer());
 		} else {
 			std::ostringstream lOSS;
@@ -119,68 +117,60 @@ bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Cont
 	Beagle_StackTraceBeginM();
 	bool lMutated = false;
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    "Derandomized Gaussian mutations with mean of " << *mMutateGaussMu <<
-	    ", and standard deviation of " << *mMutateGaussSigma
-	);
+		ioContext.getSystem().getLogger(),
+		"Derandomized Gaussian mutations with mean of " << *mMutateGaussMu << ", and standard deviation of " << *mMutateGaussSigma);
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[i]);
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Gaussian derandomized mutation the " << uint2ordinal(i+1) << " float vector"
-		);
+			ioContext.getSystem().getLogger(),
+			"Gaussian derandomized mutation the " << uint2ordinal(i + 1) << " float vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 
 		QuasiRandom::Handle lQRComponent =
-		    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+			castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 		Eigen::VectorXd lQRValues(lVector->size());
-		#pragma omp critical (Beagle_QuasiRandom)
+#pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
 		Beagle_AssertM(lVector->size() == (unsigned int)lQRValues.size());
 
-		for(unsigned int j=0; j<lVector->size(); j++) {
+		for(unsigned int j = 0; j < lVector->size(); j++) {
 			const float lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mMutateFloatPb->getWrappedValue()) {
-				const double lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-				const double lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-				const double lIncVal = j<mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
+				const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+				const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+				const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
 				const double lMu =
-				    j<mMutateGaussMu->size() ? (*mMutateGaussMu)[j] : mMutateGaussMu->back();
+					j < mMutateGaussMu->size() ? (*mMutateGaussMu)[j] : mMutateGaussMu->back();
 				const double lSigma =
-				    j<mMutateGaussSigma->size() ? (*mMutateGaussSigma)[j] : mMutateGaussSigma->back();
-				Beagle_AssertM(lSigma>=0.0);
+					j < mMutateGaussSigma->size() ? (*mMutateGaussSigma)[j] : mMutateGaussSigma->back();
+				Beagle_AssertM(lSigma >= 0.0);
 				const double lMValue = (lQRValues[j] * lSigma) + lMu;
 				(*lVector)[j] += lMValue;
 				if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;
 				if((*lVector)[j] < lMinVal) (*lVector)[j] = lMinVal;
-				if(std::fabs(lIncVal)>1e-12) {
+				if(std::fabs(lIncVal) > 1e-12) {
 					(*lVector)[j] = lIncVal * round((*lVector)[j] / lIncVal);
 					if((*lVector)[j] > lMaxVal) (*lVector)[j] -= lIncVal;
 					if((*lVector)[j] < lMinVal) (*lVector)[j] += lIncVal;
 				}
 				lMutated = true;
 				Beagle_LogDebugM(
-				    ioContext.getSystem().getLogger(),
-				    "Gaussian mutating by adding " << lMValue <<
-				    " to the value at the index " << j << " of the float vector"
-				);
+					ioContext.getSystem().getLogger(),
+					"Gaussian mutating by adding " << lMValue << " to the value at the index " << j << " of the float vector");
 			}
 		}
 		if(lMutated) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The float vector has been mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The float vector has been mutated");
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    *lVector
-			);
+				ioContext.getSystem().getLogger(),
+				*lVector);
 		} else {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The float vector has not been mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The float vector has not been mutated");
 		}
 	}
 	return lMutated;

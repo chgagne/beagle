@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::InitHalfConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_STGP_InitHalfConstrainedOp_hpp
@@ -68,31 +66,30 @@ class InitHalfConstrainedOp : public GP::InitializationOp
 public:
 
 	//! GP::InitHalfConstrainedOp allocator type.
-	typedef AllocatorT<InitHalfConstrainedOp,InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitHalfConstrainedOp, InitializationOp::Alloc>
+		Alloc;
 	//! GP::InitHalfConstrainedOp handle type.
-	typedef PointerT<InitHalfConstrainedOp,InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitHalfConstrainedOp, InitializationOp::Handle>
+		Handle;
 	//! GP::InitGrowOp bag type.
-	typedef ContainerT<InitHalfConstrainedOp,InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitHalfConstrainedOp, InitializationOp::Bag>
+		Bag;
 
-	explicit InitHalfConstrainedOp(std::string inReproProbaName="ec.repro.prob",
-	                               std::string inName="GP-InitHalfConstrainedOp");
+	explicit InitHalfConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
+	                               std::string inName = "GP-InitHalfConstrainedOp");
 	virtual ~InitHalfConstrainedOp()
 	{ }
 
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual unsigned int initTree(GP::Tree &outTree,
+	virtual void         registerParams(Beagle::System& ioSystem);
+	virtual unsigned int initTree(GP::Tree&    outTree,
 	                              unsigned int inMinDepth,
 	                              unsigned int inMaxDepth,
-	                              GP::Context &ioContext) const;
+	                              GP::Context& ioContext) const;
 
 protected:
 
 	InitFullConstrainedOp mInitFullOp;  //!< Full initialization operator.
 	InitGrowConstrainedOp mInitGrowOp;  //!< Grow initialization operator.
-
 };
 
 }

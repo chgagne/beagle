@@ -31,8 +31,6 @@
  *  \brief  Definition of class AssertException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #ifndef Beagle_Core_AssertException_hpp
@@ -53,7 +51,7 @@
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_AssertM(COND) \
-  if( !(COND) ) throw Beagle::AssertException("Assertion failed.",__FILE__,__LINE__)
+	if(!(COND)) throw Beagle::AssertException("Assertion failed.", __FILE__, __LINE__)
 #else // BEAGLE_NDEBUG
 #define Beagle_AssertM(COND)
 #endif // BEAGLE_NDEBUG
@@ -68,7 +66,7 @@
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_NonNullPointerAssertM(PTR) \
-  if( !(PTR) ) throw Beagle::AssertException("Pointer asserted is NULL.",__FILE__,__LINE__)
+	if(!(PTR)) throw Beagle::AssertException("Pointer asserted is NULL.", __FILE__, __LINE__)
 #else  // BEAGLE_NDEBUG
 #define Beagle_NonNullPointerAssertM(PTR)
 #endif // BEAGLE_NDEBUG
@@ -84,23 +82,23 @@
  *  \ingroup Except
  */
 #ifndef BEAGLE_NDEBUG
-#define Beagle_BoundCheckAssertM(INDEX,LOWBOUND,UPBOUND) \
-  if( (INDEX) < (LOWBOUND) ) { \
-    std::ostringstream lOSS; \
-    lOSS << "Out of bound assertion: Index (" << INDEX << ") is less than the lower bound accepted (" << LOWBOUND << ")."; \
-    throw Beagle::AssertException( \
-      lOSS.str(), \
-     __FILE__,__LINE__); \
-  } \
-  if( (INDEX) > (UPBOUND) ) { \
-    std::ostringstream lOSS; \
-    lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
-    throw Beagle::AssertException( \
-      lOSS.str(), \
-     __FILE__,__LINE__); \
-  }
+#define Beagle_BoundCheckAssertM(INDEX, LOWBOUND, UPBOUND) \
+	if((INDEX) < (LOWBOUND)) { \
+		std::ostringstream lOSS; \
+		lOSS << "Out of bound assertion: Index (" << INDEX << ") is less than the lower bound accepted (" << LOWBOUND << ")."; \
+		throw Beagle::AssertException( \
+			lOSS.str(), \
+			__FILE__, __LINE__); \
+	} \
+	if((INDEX) > (UPBOUND)) { \
+		std::ostringstream lOSS; \
+		lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
+		throw Beagle::AssertException( \
+			lOSS.str(), \
+			__FILE__, __LINE__); \
+	}
 #else  // BEAGLE_NDEBUG
-#define Beagle_BoundCheckAssertM(INDEX,LOWBOUND,UPBOUND)
+#define Beagle_BoundCheckAssertM(INDEX, LOWBOUND, UPBOUND)
 #endif // BEAGLE_NDEBUG
 
 
@@ -113,16 +111,16 @@
  *  \ingroup Except
  */
 #ifndef BEAGLE_NDEBUG
-#define Beagle_UpperBoundCheckAssertM(INDEX,UPBOUND) \
-  if( (INDEX) > (UPBOUND) ) { \
-    std::ostringstream lOSS; \
-    lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
-    throw Beagle::AssertException( \
-      lOSS.str(), \
-     __FILE__,__LINE__); \
-  }
+#define Beagle_UpperBoundCheckAssertM(INDEX, UPBOUND) \
+	if((INDEX) > (UPBOUND)) { \
+		std::ostringstream lOSS; \
+		lOSS << "Out of bound assertion: Index (" << INDEX << ") is more than the upper bound accepted (" << UPBOUND << ")."; \
+		throw Beagle::AssertException( \
+			lOSS.str(), \
+			__FILE__, __LINE__); \
+	}
 #else  // BEAGLE_NDEBUG
-#define Beagle_UpperBoundCheckAssertM(INDEX,UPBOUND)
+#define Beagle_UpperBoundCheckAssertM(INDEX, UPBOUND)
 #endif // BEAGLE_NDEBUG
 
 
@@ -130,9 +128,12 @@ namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 /*!
  *  \class AssertException Beagle/Core/AssertException.hpp "Beagle/Core/AssertException.hpp"
@@ -146,28 +147,24 @@ class AssertException : public TargetedException
 public:
 
 	//! AssertException allocator type.
-	typedef AllocatorT<AssertException,TargetedException::Alloc>
-	Alloc;
+	typedef AllocatorT<AssertException, TargetedException::Alloc>
+		Alloc;
 	//! AssertException handle type.
-	typedef PointerT<AssertException,TargetedException::Handle>
-	Handle;
+	typedef PointerT<AssertException, TargetedException::Handle>
+		Handle;
 	//! AssertException bag type.
-	typedef ContainerT<AssertException,TargetedException::Bag>
-	Bag;
+	typedef ContainerT<AssertException, TargetedException::Bag>
+		Bag;
 
-	explicit AssertException(std::string  inMessage="",
-	                         std::string  inFileName="",
-	                         unsigned int inLineNumber=0);
+	explicit AssertException(std::string  inMessage = "",
+	                         std::string  inFileName = "",
+	                         unsigned int inLineNumber = 0);
 	virtual ~AssertException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }
 
 #endif // Beagle_Core_AssertException_hpp
-
-
-

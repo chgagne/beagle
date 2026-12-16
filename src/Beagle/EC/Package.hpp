@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/Package.hpp
  *  \brief  Definition of the class Package.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_Package_hpp
@@ -60,11 +58,11 @@ class Package : public Beagle::PackageAbstract
 public:
 
 	//! Package allocator type.
-	typedef AllocatorT< Package,Beagle::PackageAbstract::Alloc > Alloc;
+	typedef AllocatorT<Package, Beagle::PackageAbstract::Alloc> Alloc;
 	//! Package handle type.
-	typedef PointerT< Package,Beagle::PackageAbstract::Handle > Handle;
+	typedef PointerT<Package, Beagle::PackageAbstract::Handle> Handle;
 	//! Package bag type.
-	typedef ContainerT< Package,Beagle::PackageAbstract::Bag > Bag;
+	typedef ContainerT<Package, Beagle::PackageAbstract::Bag> Bag;
 
 	Package();
 	virtual ~Package()
@@ -72,7 +70,6 @@ public:
 
 	virtual void                 configure(Beagle::System& ioSystem);
 	virtual PackageAbstract::Bag listDependencies(void);
-
 };
 
 }

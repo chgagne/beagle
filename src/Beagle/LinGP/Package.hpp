@@ -28,8 +28,6 @@
  *  \file   beagle/LinGP/Package.hpp
  *  \brief  Definition of the class LinGP::Package.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 17:03:04 $
  */
 
 #ifndef Beagle_LinGP_Package_hpp
@@ -62,17 +60,16 @@ class Package : public PackageAbstract
 public:
 
 	//! LinGP::Package allocator type.
-	typedef AllocatorT< Package, PackageAbstract::Alloc > Alloc;
+	typedef AllocatorT<Package, PackageAbstract::Alloc> Alloc;
 	//! LinGP::Package handle type.
-	typedef PointerT< Package, PackageAbstract::Handle > Handle;
+	typedef PointerT<Package, PackageAbstract::Handle> Handle;
 	//! LinGP::Package bag type.
-	typedef ContainerT< Package, PackageAbstract::Bag > Bag;
+	typedef ContainerT<Package, PackageAbstract::Bag> Bag;
 
 	Package(void);
 
-	virtual void                  configure(Beagle::System& ioSystem);
-	virtual PackageAbstract::Bag  listDependencies(void);
-
+	virtual void                 configure(Beagle::System& ioSystem);
+	virtual PackageAbstract::Bag listDependencies(void);
 };
 
 }

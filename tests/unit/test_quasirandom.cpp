@@ -10,20 +10,21 @@
 
 #include "Beagle/Core.hpp"
 
-namespace {
+namespace
+{
 
 // Relative comparison for the values that go through log, cos and sin, where
 // floating-point contraction may differ between compilers.
 bool isNear(double inA, double inB)
 {
-	return std::fabs(inA-inB) <= 1e-14 * std::fabs(inB);
+	return std::fabs(inA - inB) <= 1e-14 * std::fabs(inB);
 }
 
 }
 
 TEST_CASE("QuasiRandom: dimension 3, seed 1, scrambling and uniform vectors")
 {
-	Beagle::Randomizer lRand(1);
+	Beagle::Randomizer  lRand(1);
 	Beagle::QuasiRandom lQR;
 	lQR.reset(3, lRand);
 	CHECK(lQR.getDimensionality() == 3);
@@ -42,20 +43,19 @@ TEST_CASE("QuasiRandom: dimension 3, seed 1, scrambling and uniform vectors")
 		{0.12244897959183673, 0.55555555555555558, 0.875},
 		{0.97959183673469385, 0.88888888888888884, 0.0625},
 		{0.55102040816326525, 0.037037037037037035, 0.5625},
-		{0.40816326530612246, 0.37037037037037035, 0.3125}
-	};
-	for(unsigned int i=0; i<10; ++i) {
+		{0.40816326530612246, 0.37037037037037035, 0.3125}};
+	for(unsigned int i = 0; i < 10; ++i) {
 		CAPTURE(i);
 		Eigen::VectorXd lV;
 		lQR.getUniformVector(lV);
 		REQUIRE(lV.size() == 3);
-		for(unsigned int j=0; j<3; ++j) CHECK(lV[j] == lExpected[i][j]);
+		for(unsigned int j = 0; j < 3; ++j) CHECK(lV[j] == lExpected[i][j]);
 	}
 }
 
 TEST_CASE("QuasiRandom: dimension 3, seed 1, Gaussian vectors")
 {
-	Beagle::Randomizer lRand(1);
+	Beagle::Randomizer  lRand(1);
 	Beagle::QuasiRandom lQR;
 	lQR.reset(3, lRand);
 
@@ -69,19 +69,18 @@ TEST_CASE("QuasiRandom: dimension 3, seed 1, Gaussian vectors")
 		{0.82493899941831461, -0.41429993707519425, -0.78467162486649678},
 		{1.2647023919293192, 0.63515741377801982, 0.051029935718019441},
 		{-0.56450623154578206, 0.37128158923913845, -1.6210277750153419},
-		{-0.10050565447535967, -1.7256154450059236, 0.51081845420021188}
-	};
+		{-0.10050565447535967, -1.7256154450059236, 0.51081845420021188}};
 	// The recorded Gaussian vectors follow 10 uniform vectors of the same sequence.
-	for(unsigned int i=0; i<10; ++i) {
+	for(unsigned int i = 0; i < 10; ++i) {
 		Eigen::VectorXd lV;
 		lQR.getUniformVector(lV);
 	}
-	for(unsigned int i=0; i<10; ++i) {
+	for(unsigned int i = 0; i < 10; ++i) {
 		CAPTURE(i);
 		Eigen::VectorXd lV;
 		lQR.getGaussianVector(lV);
 		REQUIRE(lV.size() == 3);
-		for(unsigned int j=0; j<3; ++j) {
+		for(unsigned int j = 0; j < 3; ++j) {
 			CAPTURE(j);
 			CHECK(isNear(lV[j], lExpected[i][j]));
 		}
@@ -90,10 +89,10 @@ TEST_CASE("QuasiRandom: dimension 3, seed 1, Gaussian vectors")
 
 TEST_CASE("QuasiRandom: dimension 3, seed 1, integer sequences in [-50,50]")
 {
-	Beagle::Randomizer lRand(1);
+	Beagle::Randomizer  lRand(1);
 	Beagle::QuasiRandom lQR;
 	lQR.reset(3, lRand);
-	for(unsigned int i=0; i<20; ++i) {
+	for(unsigned int i = 0; i < 20; ++i) {
 		Eigen::VectorXd lV;
 		lQR.getUniformVector(lV);
 	}
@@ -108,27 +107,26 @@ TEST_CASE("QuasiRandom: dimension 3, seed 1, integer sequences in [-50,50]")
 		{25, -49, 34},
 		{-42, -16, -29},
 		{43, 17, 21},
-		{1, -38, -4}
-	};
-	for(unsigned int i=0; i<10; ++i) {
+		{1, -38, -4}};
+	for(unsigned int i = 0; i < 10; ++i) {
 		CAPTURE(i);
 		std::vector<long> lS;
 		lQR.getIntegerSequence(lS, -50, 50);
 		REQUIRE(lS.size() == 3);
-		for(unsigned int j=0; j<3; ++j) CHECK(lS[j] == lExpected[i][j]);
+		for(unsigned int j = 0; j < 3; ++j) CHECK(lS[j] == lExpected[i][j]);
 	}
 }
 
 TEST_CASE("QuasiRandom: setState restores the position in the sequence")
 {
-	Beagle::Randomizer lRand(1);
+	Beagle::Randomizer  lRand(1);
 	Beagle::QuasiRandom lFirst;
 	lFirst.reset(3, lRand);
-	for(unsigned int i=0; i<7; ++i) {
+	for(unsigned int i = 0; i < 7; ++i) {
 		Eigen::VectorXd lV;
 		lFirst.getUniformVector(lV);
 	}
-	CHECK(lFirst.getState().substr(lFirst.getState().rfind(',')+1) == "7");
+	CHECK(lFirst.getState().substr(lFirst.getState().rfind(',') + 1) == "7");
 
 	Beagle::QuasiRandom lSecond;
 	lSecond.setState(lFirst.getState());
@@ -137,7 +135,7 @@ TEST_CASE("QuasiRandom: setState restores the position in the sequence")
 	lSecond.getUniformVector(lB);
 	REQUIRE(lA.size() == 3);
 	REQUIRE(lB.size() == 3);
-	for(unsigned int j=0; j<3; ++j) CHECK(lA[j] == lB[j]);
+	for(unsigned int j = 0; j < 3; ++j) CHECK(lA[j] == lB[j]);
 }
 
 // Golden property for the Eigen switch: the covariance square root S computed by
@@ -145,19 +143,20 @@ TEST_CASE("QuasiRandom: setState restores the position in the sequence")
 // order and signs of the eigenvectors underneath.
 TEST_CASE("QuasiRandom::computeSqRootCovar: S·Sᵀ = C for a 3x3 SPD matrix, to 1e-12")
 {
-	const double lC[3][3] = {{4.0, 1.0, 0.5},
-	                         {1.0, 3.0, 0.25},
-	                         {0.5, 0.25, 2.0}};
+	const double    lC[3][3] = {{4.0, 1.0, 0.5},
+	                            {1.0, 3.0, 0.25},
+	                            {0.5, 0.25, 2.0}};
 	Eigen::MatrixXd lCovar(3, 3);
-	for(unsigned int i=0; i<3; ++i) for(unsigned int j=0; j<3; ++j) lCovar(i, j) = lC[i][j];
+	for(unsigned int i = 0; i < 3; ++i)
+		for(unsigned int j = 0; j < 3; ++j) lCovar(i, j) = lC[i][j];
 	Eigen::MatrixXd lSqRoot;
 	Beagle::QuasiRandom::computeSqRootCovar(lSqRoot, lCovar);
 	REQUIRE(lSqRoot.rows() == 3);
 	REQUIRE(lSqRoot.cols() == 3);
-	for(unsigned int i=0; i<3; ++i) {
-		for(unsigned int j=0; j<3; ++j) {
+	for(unsigned int i = 0; i < 3; ++i) {
+		for(unsigned int j = 0; j < 3; ++j) {
 			double lSST = 0.0;
-			for(unsigned int k=0; k<3; ++k) lSST += lSqRoot(i, k) * lSqRoot(j, k);
+			for(unsigned int k = 0; k < 3; ++k) lSST += lSqRoot(i, k) * lSqRoot(j, k);
 			CAPTURE(i);
 			CAPTURE(j);
 			CHECK(std::fabs(lSST - lC[i][j]) < 1e-12);

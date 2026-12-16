@@ -29,8 +29,6 @@
  *  \brief  Source code of class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/EMO.hpp"
@@ -44,8 +42,8 @@ using namespace Beagle;
  *  \param inValue Default initial value of the multiobjective fitness measures.
  */
 EMO::FitnessMultiObj::FitnessMultiObj(unsigned int inSize, double inValue) :
-		Fitness(inSize != 0),
-		std::vector<double>(inSize, inValue)
+	Fitness(inSize != 0),
+	std::vector<double>(inSize, inValue)
 { }
 
 
@@ -54,8 +52,8 @@ EMO::FitnessMultiObj::FitnessMultiObj(unsigned int inSize, double inValue) :
  *  \param inFitness Value of the fitness.
  */
 EMO::FitnessMultiObj::FitnessMultiObj(const std::vector<double>& inFitness) :
-		Fitness(true),
-		std::vector<double>(inFitness)
+	Fitness(true),
+	std::vector<double>(inFitness)
 { }
 
 
@@ -82,7 +80,7 @@ double EMO::FitnessMultiObj::getDistance(const Fitness& inRightFitness) const
 {
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObj& lRightFitness = castObjectT<const FitnessMultiObj&>(inRightFitness);
-	if((isValid()==false) || (lRightFitness.isValid()==false)) {
+	if((isValid() == false) || (lRightFitness.isValid() == false)) {
 		throw Beagle_RunTimeExceptionM("Can't compute distance between invalid fitnesses!");
 	}
 	if(size() != lRightFitness.size()) {
@@ -93,7 +91,7 @@ double EMO::FitnessMultiObj::getDistance(const Fitness& inRightFitness) const
 		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	double lSumSquare = 0.;
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		const double lDiff = (*this)[i] - lRightFitness[i];
 		lSumSquare += lDiff * lDiff;
 	}
@@ -163,12 +161,14 @@ bool EMO::FitnessMultiObj::isDominated(const Fitness& inRightFitness) const
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObj& lRightFitness = castObjectT<const FitnessMultiObj&>(inRightFitness);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	Beagle_AssertM(size() == lRightFitness.size());
 	bool lNotEqual = false;
-	for(unsigned int i=0; i<size(); ++i) {
-		if((*this)[i] > lRightFitness[i]) return false;
-		else if((*this)[i] < lRightFitness[i]) lNotEqual = true;
+	for(unsigned int i = 0; i < size(); ++i) {
+		if((*this)[i] > lRightFitness[i])
+			return false;
+		else if((*this)[i] < lRightFitness[i])
+			lNotEqual = true;
 	}
 	return lNotEqual;
 	Beagle_StackTraceEndM();
@@ -185,9 +185,9 @@ bool EMO::FitnessMultiObj::isEqual(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObj& lRightFitness = castObjectT<const FitnessMultiObj&>(inRightObj);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return true;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return true;
 	Beagle_AssertM(size() == lRightFitness.size());
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		if((*this)[i] != lRightFitness[i]) return false;
 	}
 	return true;
@@ -205,11 +205,13 @@ bool EMO::FitnessMultiObj::isLess(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const FitnessMultiObj& lRightFitness = castObjectT<const FitnessMultiObj&>(inRightObj);
 	if(isValid() != lRightFitness.isValid()) return false;
-	if((isValid()==false) && (lRightFitness.isValid()==false)) return false;
+	if((isValid() == false) && (lRightFitness.isValid() == false)) return false;
 	Beagle_AssertM(size() == lRightFitness.size());
-	for(unsigned int i=0; i<size(); ++i) {
-		if((*this)[i] < lRightFitness[i]) return true;
-		else if((*this)[i] > lRightFitness[i]) return false;
+	for(unsigned int i = 0; i < size(); ++i) {
+		if((*this)[i] < lRightFitness[i])
+			return true;
+		else if((*this)[i] > lRightFitness[i])
+			return false;
 	}
 	return false;
 	Beagle_StackTraceEndM();
@@ -223,12 +225,12 @@ bool EMO::FitnessMultiObj::isLess(const Object& inRightObj) const
 void EMO::FitnessMultiObj::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Fitness"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Fitness"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Fitness> expected!");
 
 	const std::string& lValid = inIter->getAttribute("valid");
 	if(lValid.empty() || (lValid == "yes")) {
-	
+
 		// Check type of fitness read
 		const std::string& lType = inIter->getAttribute("type");
 		if((lType.empty() == false) && (lType != getType())) {
@@ -240,7 +242,7 @@ void EMO::FitnessMultiObj::read(Beagle::XML::ConstIterator inIter)
 
 		// Read objective values
 		clear();
-		for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+		for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 			if((lChild->getType() != Beagle::XML::eData) || (lChild->getValue() != "Obj")) continue;
 			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 			if(!lChild2) throw Beagle_IOExceptionNodeM(*lChild, "needed a double value in the <Obj> tag!");
@@ -249,12 +251,11 @@ void EMO::FitnessMultiObj::read(Beagle::XML::ConstIterator inIter)
 			push_back(str2dbl(lChild2->getValue()));
 		}
 		setValid();
-		
+
 	} else if(lValid == "no") {
 		clear();
 		setInvalid();
-	}
-	else {
+	} else {
 		throw Beagle_IOExceptionNodeM(*inIter, "bad fitness validity value!");
 	}
 	Beagle_StackTraceEndM();
@@ -270,7 +271,7 @@ void EMO::FitnessMultiObj::writeContent(Beagle::XML::Streamer& ioStreamer, bool 
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		ioStreamer.openTag("Obj", false);
 		ioStreamer.insertStringContent(dbl2str((*this)[i]));
 		ioStreamer.closeTag();

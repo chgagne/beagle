@@ -31,8 +31,6 @@
  *  \brief  Class NamedObject declaration.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -68,16 +66,16 @@ class NamedObject : public Object
 public:
 
 	//! NamedObject allocator type.
-	typedef AllocatorT<NamedObject,Object::Alloc>
-	Alloc;
+	typedef AllocatorT<NamedObject, Object::Alloc>
+		Alloc;
 	//! NamedObject handle type.
-	typedef PointerT<NamedObject,Object::Handle>
-	Handle;
+	typedef PointerT<NamedObject, Object::Handle>
+		Handle;
 	//! NamedObject bag type.
-	typedef ContainerT<NamedObject,Object::Bag>
-	Bag;
+	typedef ContainerT<NamedObject, Object::Bag>
+		Bag;
 
-	explicit NamedObject(const std::string& inName="Unnamed Object");
+	explicit NamedObject(const std::string& inName = "Unnamed Object");
 	virtual ~NamedObject()
 	{ }
 
@@ -87,7 +85,6 @@ public:
 private:
 
 	std::string mName;  //!< Name of Object
-
 };
 
 }

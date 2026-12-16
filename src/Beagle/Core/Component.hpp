@@ -31,8 +31,6 @@
  *  \brief  Definition of class Component.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.19 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_Component_hpp
@@ -70,41 +68,45 @@ class Component : public NamedObject
 public:
 
 	//! Component allocator type.
-	typedef AllocatorT<Component,NamedObject::Alloc> Alloc;
+	typedef AllocatorT<Component, NamedObject::Alloc> Alloc;
 
 	//! Component handle type.
-	typedef PointerT<Component,NamedObject::Handle> Handle;
+	typedef PointerT<Component, NamedObject::Handle> Handle;
 
 	//! Component bag type.
-	typedef ContainerT<Component,NamedObject::Bag> Bag;
+	typedef ContainerT<Component, NamedObject::Bag> Bag;
 
-	explicit Component(std::string inName="Unnamed component");
+	explicit Component(std::string inName = "Unnamed component");
 	virtual ~Component()
 	{ }
 
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return whether the parameters of this component have been registered.
-	bool hasRegisteredParams(void) const {
+	bool hasRegisteredParams(void) const
+	{
 		return mRegistered;
 	}
 
 	//! Return whether this component has been initialized.
-	bool isInitialized(void) const {
+	bool isInitialized(void) const
+	{
 		return mInitialized;
 	}
 
 	//! Set the state of the registered flag to value \c inValue.
-	void setRegisteredFlag(bool inValue=true) {
+	void setRegisteredFlag(bool inValue = true)
+	{
 		mRegistered = inValue;
 	}
 
 	//! Set the state of the initialized flag to value \c inValue.
-	void setInitializedFlag(bool inValue=true) {
+	void setInitializedFlag(bool inValue = true)
+	{
 		mInitialized = inValue;
 	}
 
@@ -112,7 +114,6 @@ protected:
 
 	bool mRegistered; //!< Flag that indicates whether component parameters have been registered.
 	bool mInitialized; //!< Flag that indicates whether this component has been initialized.
-
 };
 
 }

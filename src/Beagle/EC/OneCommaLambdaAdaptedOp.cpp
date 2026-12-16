@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/OneCommaLambdaAdaptedOp.cpp
  *  \brief  Source code of class OneCommaLambdaAdaptedOp.
  *  \author Christian Gagne
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/EC.hpp"
@@ -63,56 +61,51 @@ void OneCommaLambdaAdaptedOp::registerParams(System& ioSystem)
 	ReplacementStrategyOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Factor used to adapt lambda for (1,lambda_adapt)",
-		    "Float",
-		    "0.9",
-		    "Factor used to change lambda value for each adaptation."
-		);
+			"Factor used to adapt lambda for (1,lambda_adapt)",
+			"Float",
+			"0.9",
+			"Factor used to change lambda value for each adaptation.");
 		mLambdaFactorAdapt = castHandleT<Float>(
-		                         ioSystem.getRegister().insertEntry("ec.1cladp.adaptfactor", new Float(0.9), lDescription));
+			ioSystem.getRegister().insertEntry("ec.1cladp.adaptfactor", new Float(0.9), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Adapted number of offsprings generated",
-		    "UInt",
-		    "5",
-		    std::string("Actual adapted value of lambda, that is the number of children generated ")+
-		    std::string("at each generation in the (1,lambda_adapt) remplacement strategy.")
-		);
+			"Adapted number of offsprings generated",
+			"UInt",
+			"5",
+			std::string("Actual adapted value of lambda, that is the number of children generated ") +
+				std::string("at each generation in the (1,lambda_adapt) remplacement strategy."));
 		mLambda = castHandleT<UInt>(
-		              ioSystem.getRegister().insertEntry("ec.1cladp.lambda", new UInt(5), lDescription));
+			ioSystem.getRegister().insertEntry("ec.1cladp.lambda", new UInt(5), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Initial lambda value",
-		    "UInt",
-		    "5",
-		    std::string("Initial value used as number of children generated at each generation in the ")+
-		    std::string("(1,lambda_adapt) remplacement strategy.")
-		);
+			"Initial lambda value",
+			"UInt",
+			"5",
+			std::string("Initial value used as number of children generated at each generation in the ") +
+				std::string("(1,lambda_adapt) remplacement strategy."));
 		mLambdaInit = castHandleT<UInt>(
-		                  ioSystem.getRegister().insertEntry("ec.1cladp.lambdainit", new UInt(5), lDescription));
+			ioSystem.getRegister().insertEntry("ec.1cladp.lambdainit", new UInt(5), lDescription));
 	}
 
 	{
 		Register::Description lDescription(
-		    "Minimum lambda value",
-		    "UInt",
-		    "2",
-		    "Minimum lambda value possible."
-		);
+			"Minimum lambda value",
+			"UInt",
+			"2",
+			"Minimum lambda value possible.");
 		mMinLambda = castHandleT<UInt>(
-		                 ioSystem.getRegister().insertEntry("ec.1cladp.minlambda", new UInt(2), lDescription));
+			ioSystem.getRegister().insertEntry("ec.1cladp.minlambda", new UInt(2), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Maximum lambda value",
-		    "UInt",
-		    "200",
-		    "Maximum lambda value possible."
-		);
+			"Maximum lambda value",
+			"UInt",
+			"200",
+			"Maximum lambda value possible.");
 		mMaxLambda = castHandleT<UInt>(
-		                 ioSystem.getRegister().insertEntry("ec.1cladp.maxlambda", new UInt(200), lDescription));
+			ioSystem.getRegister().insertEntry("ec.1cladp.maxlambda", new UInt(200), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -129,10 +122,9 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 	Beagle_StackTraceBeginM();
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Using (1,lambda_adapt) replacement strategy to process the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Using (1,lambda_adapt) replacement strategy to process the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
 	Beagle_AssertM(ioDeme.size() == 1);
@@ -143,19 +135,19 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 
 	Individual::Handle lParentIndividual = ioDeme[0];
 	Individual::Handle lBestOffspring = NULL;
-	unsigned int lNbOffspringsBetterThanParent = 0;
+	unsigned int       lNbOffspringsBetterThanParent = 0;
 
-	for(unsigned int i=0; i<mLambda->getWrappedValue(); ++i) {
+	for(unsigned int i = 0; i < mLambda->getWrappedValue(); ++i) {
 
 		// Generate new individual
-		unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder=getRootNode();
-		for(unsigned int j=0; j<lIndexBreeder; ++j)
+		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
+		BreederNode::Handle lSelectedBreeder = getRootNode();
+		for(unsigned int j = 0; j < lIndexBreeder; ++j)
 			lSelectedBreeder = lSelectedBreeder->getNextSibling();
 		Beagle_NonNullPointerAssertM(lSelectedBreeder);
 		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 		Individual::Handle lBredIndiv =
-		    lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
+			lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
 		Beagle_NonNullPointerAssertM(lBredIndiv);
 
 		// See if generated individual is best so far
@@ -166,13 +158,12 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 			lBestOffspring = lBredIndiv;
 		}
 		if((*lBredIndiv) > (*lParentIndividual)) ++lNbOffspringsBetterThanParent;
-
 	}
 
 	// Too many good offsprings, reduce population size
 	if(lNbOffspringsBetterThanParent > 1) {
 		unsigned int lNewLambda = (unsigned int)std::floor(double(mLambda->getWrappedValue()) *
-		                          mLambdaFactorAdapt->getWrappedValue());
+		                                                   mLambdaFactorAdapt->getWrappedValue());
 		if(lNewLambda == mLambda->getWrappedValue()) --lNewLambda;
 		if(lNewLambda < mMinLambda->getWrappedValue()) lNewLambda = mMinLambda->getWrappedValue();
 		if(lNewLambda > mMaxLambda->getWrappedValue()) lNewLambda = mMaxLambda->getWrappedValue();
@@ -181,31 +172,26 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 		lOSS << "Too many offsprings better than the parent (" << lNbOffspringsBetterThanParent;
 		lOSS << "), lambda value has been decreased to " << lNewLambda << " offsprings per generation";
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    lOSS.str()
-		);
+			ioContext.getSystem().getLogger(),
+			lOSS.str());
 	}
 	// No good offspring, increase population size
 	else if(lNbOffspringsBetterThanParent == 0) {
 		unsigned int lNewLambda = (unsigned int)std::ceil(double(mLambda->getWrappedValue()) /
-		                          mLambdaFactorAdapt->getWrappedValue());
+		                                                  mLambdaFactorAdapt->getWrappedValue());
 		if(lNewLambda == mLambda->getWrappedValue()) ++lNewLambda;
 		if(lNewLambda < mMinLambda->getWrappedValue()) lNewLambda = mMinLambda->getWrappedValue();
 		if(lNewLambda > mMaxLambda->getWrappedValue()) lNewLambda = mMaxLambda->getWrappedValue();
 		mLambda->getWrappedValue() = lNewLambda;
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    "No offspring better than the parent, lambda value has been increased to " << 
-			lNewLambda << " offsprings per generation"
-		);
+			ioContext.getSystem().getLogger(),
+			"No offspring better than the parent, lambda value has been increased to " << lNewLambda << " offsprings per generation");
 	}
 	// One good offspring, everything is ok
 	else {
 		Beagle_LogDetailedM(
-		    ioContext.getSystem().getLogger(),
-		    "One offspring better than the parent is correct, lambda value (" <<
-			mLambda->getWrappedValue() << ") is unchanged"
-		);
+			ioContext.getSystem().getLogger(),
+			"One offspring better than the parent is correct, lambda value (" << mLambda->getWrappedValue() << ") is unchanged");
 	}
 
 	// Use best children as parent for next generation
@@ -225,10 +211,9 @@ void OneCommaLambdaAdaptedOp::init(System& ioSystem)
 
 	ReplacementStrategyOp::init(ioSystem);
 	Beagle_ValidateParameterM(
-	    mMaxLambda->getWrappedValue() >= mMinLambda->getWrappedValue(),
-	    "ec.1cladp.maxLambda",
-	    "Maximum lambda value should be higher than minimum lambda value!"
-	);
+		mMaxLambda->getWrappedValue() >= mMinLambda->getWrappedValue(),
+		"ec.1cladp.maxLambda",
+		"Maximum lambda value should be higher than minimum lambda value!");
 	mLambda->getWrappedValue() = mLambdaInit->getWrappedValue();
 	if(mLambda->getWrappedValue() > mMaxLambda->getWrappedValue()) {
 		mLambda->getWrappedValue() = mMaxLambda->getWrappedValue();

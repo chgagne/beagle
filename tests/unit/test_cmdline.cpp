@@ -17,14 +17,17 @@
 #include <string>
 #include <vector>
 
-namespace {
+namespace
+{
 
 // The smallest evaluation operator the default algorithm accepts.
 class NullEvalOp : public Beagle::EvaluationOp
 {
 public:
-	typedef Beagle::AllocatorT<NullEvalOp,Beagle::EvaluationOp::Alloc> Alloc;
-	NullEvalOp() : Beagle::EvaluationOp("NullEvalOp") { }
+	typedef Beagle::AllocatorT<NullEvalOp, Beagle::EvaluationOp::Alloc> Alloc;
+	NullEvalOp() :
+		Beagle::EvaluationOp("NullEvalOp")
+	{ }
 	Beagle::Fitness::Handle evaluate(Beagle::Individual&, Beagle::Context&) override
 	{
 		return new Beagle::EC::FitnessSimple(0.0f);
@@ -35,9 +38,10 @@ public:
 // captured, and returns the System. The log file name is left empty, so nothing is
 // written, except in the test with spaces in the log name, which writes
 // cmdline_two in the working directory.
-struct Run {
+struct Run
+{
 	Beagle::System::Handle mSystem;
-	std::string mOutput;
+	std::string            mOutput;
 };
 
 Run initializeWith(bool inUseEvolver, std::vector<std::string> inArgs)
@@ -56,7 +60,7 @@ Run initializeWith(bool inUseEvolver, std::vector<std::string> inArgs)
 	lRun.mSystem->addPackage(new Beagle::BitStr::Package(8));
 	lRun.mSystem->setEvaluationOp("NullEvalOp", new NullEvalOp::Alloc);
 	std::ostringstream lCapture;
-	std::streambuf* lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
+	std::streambuf*    lOldBuf = std::cout.rdbuf(lCapture.rdbuf());
 	try {
 		if(inUseEvolver) {
 			Beagle::Evolver lEvolver;
@@ -114,7 +118,7 @@ TEST_CASE("Several -OB arguments accumulate, later ones win")
 {
 	forBothParsers([](bool inEvolver) {
 		Run lRun = initializeWith(inEvolver,
-		    {"-OBlg.file.name=", "-OBlg.console.level=3", "-OBlg.console.level=4"});
+		                          {"-OBlg.file.name=", "-OBlg.console.level=3", "-OBlg.console.level=4"});
 		CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 4);
 	});
 }

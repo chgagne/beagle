@@ -31,8 +31,6 @@
  *  \brief  Source code of class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.26 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"
@@ -84,12 +82,12 @@ void Deme::copy(const Deme& inOriginal, System& ioSystem)
 
 	// Copy members
 	mMemberMap.clear();
-	for(MemberMap::const_iterator lIterMap=inOriginal.mMemberMap.begin();
-	        lIterMap!=inOriginal.mMemberMap.end(); ++lIterMap) {
-		const Member::Handle lOrigMember = castHandleT<Member>(lIterMap->second);
-		const std::string& lMemberType = lOrigMember->getType();
+	for(MemberMap::const_iterator lIterMap = inOriginal.mMemberMap.begin();
+	    lIterMap != inOriginal.mMemberMap.end(); ++lIterMap) {
+		const Member::Handle  lOrigMember = castHandleT<Member>(lIterMap->second);
+		const std::string&    lMemberType = lOrigMember->getType();
 		Member::Alloc::Handle lMemberAlloc =
-		    castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
+			castHandleT<Member::Alloc>(lFactory.getAllocator(lMemberType));
 		Member::Handle lMember = castHandleT<Member>(lMemberAlloc->allocate());
 		lMember->copy(*lOrigMember, ioSystem);
 		mMemberMap[lIterMap->first] = lMember;
@@ -97,10 +95,10 @@ void Deme::copy(const Deme& inOriginal, System& ioSystem)
 
 	// Copy individuals
 	resize(inOriginal.size());
-	for(unsigned int i=0; i<inOriginal.size(); ++i) {
-		const std::string& lIndivTypeName = inOriginal[i]->getType();
+	for(unsigned int i = 0; i < inOriginal.size(); ++i) {
+		const std::string&        lIndivTypeName = inOriginal[i]->getType();
 		Individual::Alloc::Handle lIndivAlloc =
-		    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
+			castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
 		Individual::Handle lIndividual = castHandleT<Individual>(lIndivAlloc->allocate());
 		lIndividual->copy(*inOriginal[i], ioSystem);
 		(*this)[i] = lIndividual;
@@ -158,11 +156,11 @@ void Deme::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 	Beagle_StackTraceBeginM();
 	mMemberMap.clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
-	for(Beagle::XML::ConstIterator lIter=inIter; lIter; ++lIter) {
+	for(Beagle::XML::ConstIterator lIter = inIter; lIter; ++lIter) {
 		if(lIter->getType() != Beagle::XML::eData) continue;
 		if(lIter->getValue() == "Population") continue;
-		const std::string& lMemberName = lIter->getValue();
-		const std::string& lMemberType = lIter->getAttribute("type");
+		const std::string&    lMemberName = lIter->getValue();
+		const std::string&    lMemberType = lIter->getAttribute("type");
 		Member::Alloc::Handle lMemberAlloc = NULL;
 		if(lMemberType.empty()) {
 			lMemberAlloc = castHandleT<Member::Alloc>(lFactory.getConceptAllocator(lMemberName));
@@ -199,16 +197,16 @@ void Deme::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 void Deme::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Population")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Population")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Population> expected!");
 	}
-	const Factory& lFactory = ioContext.getSystem().getFactory();
-	unsigned int lPrevIndividualIndex = ioContext.getIndividualIndex();
+	const Factory&     lFactory = ioContext.getSystem().getFactory();
+	unsigned int       lPrevIndividualIndex = ioContext.getIndividualIndex();
 	Individual::Handle lPrevIndividualHandle = ioContext.getIndividualHandle();
 	clear();
-	for(Beagle::XML::ConstIterator lIter=inIter->getFirstChild(); lIter; ++lIter) {
-		if((lIter->getType()!=Beagle::XML::eData) || (lIter->getValue()!="Individual")) continue;
-		const std::string& lIndividualType = lIter->getAttribute("type");
+	for(Beagle::XML::ConstIterator lIter = inIter->getFirstChild(); lIter; ++lIter) {
+		if((lIter->getType() != Beagle::XML::eData) || (lIter->getValue() != "Individual")) continue;
+		const std::string&        lIndividualType = lIter->getAttribute("type");
 		Individual::Alloc::Handle lIndividualAlloc = NULL;
 		if(lIndividualType.empty()) {
 			lIndividualAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
@@ -249,12 +247,12 @@ void Deme::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 void Deme::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Deme")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Deme")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Deme> expected!");
 	}
 	// Be sure that the types are corresponding
 	const std::string& lDemeType = inIter->getAttribute("type");
-	if((lDemeType.empty()==false) && (lDemeType!=getType())) {
+	if((lDemeType.empty() == false) && (lDemeType != getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lDemeType << "' mismatch type of the deme '";
 		lOSS << getType() << "'!";
@@ -263,8 +261,8 @@ void Deme::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext
 	// Read members
 	readMembers(inIter->getFirstChild(), ioContext);
 	// Read population
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Population")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Population")) {
 			readPopulation(lChild, ioContext);
 		}
 	}
@@ -328,8 +326,8 @@ void Deme::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 void Deme::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
-	for(MemberMap::const_iterator lIterMap=mMemberMap.begin();
-	        lIterMap!=mMemberMap.end(); ++lIterMap) {
+	for(MemberMap::const_iterator lIterMap = mMemberMap.begin();
+	    lIterMap != mMemberMap.end(); ++lIterMap) {
 		ioStreamer.openTag(lIterMap->first, inIndent);
 		Member::Handle lMember = castHandleT<Member>(lIterMap->second);
 		ioStreamer.insertAttribute("type", lMember->getType());
@@ -350,11 +348,10 @@ void Deme::writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Population", inIndent);
 	ioStreamer.insertAttribute("size", uint2str(size()));
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		Beagle_NonNullPointerAssertM((*this)[i]);
 		(*this)[i]->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
-

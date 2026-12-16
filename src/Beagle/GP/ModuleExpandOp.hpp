@@ -29,8 +29,6 @@
  *  \brief  Definition of ModuleExpandOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.9 $
- *  $Date: 2007/08/09 21:43:10 $
  */
 
 #ifndef Beagle_GP_ModuleExpandOp_hpp
@@ -70,16 +68,16 @@ class ModuleExpandOp : public Operator
 public:
 
 	//! ModuleExpandOp allocator type.
-	typedef AllocatorT<ModuleExpandOp,Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<ModuleExpandOp, Operator::Alloc>
+		Alloc;
 	//! ModuleExpandOp handle type.
-	typedef PointerT<ModuleExpandOp,Operator::Handle>
-	Handle;
+	typedef PointerT<ModuleExpandOp, Operator::Handle>
+		Handle;
 	//! ModuleExpandOp bag type.
-	typedef ContainerT<ModuleExpandOp,Operator::Bag>
-	Bag;
+	typedef ContainerT<ModuleExpandOp, Operator::Bag>
+		Bag;
 
-	explicit ModuleExpandOp(std::string inName="GP-ModuleExpandOp");
+	explicit ModuleExpandOp(std::string inName = "GP-ModuleExpandOp");
 	virtual ~ModuleExpandOp()
 	{ }
 
@@ -91,7 +89,6 @@ protected:
 
 	String::Handle mModulePrimitName;  //!< Name of modules primitives.
 	Float::Handle  mExpandProba;       //!< Probability of expanding a given module in tree.
-
 };
 
 }

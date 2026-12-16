@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/HistoryID.cpp
  *  \brief  Source code of class HistoryID.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/27 13:22:06 $
  */
 
 #include "Beagle/Core.hpp"
@@ -101,13 +99,13 @@ void HistoryID::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*io
 	Beagle_StackTraceBeginM();
 
 	// Be sure that root tag is HistoryID
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="HistoryID")) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "HistoryID")) {
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <HistoryID> expected!");
 	}
 
 	// Be sure that the types are corresponding
 	std::string lType = inIter->getAttribute("type");
-	if((lType.empty()==false) && (lType!=getType())) {
+	if((lType.empty() == false) && (lType != getType())) {
 		std::ostringstream lOSS;
 		lOSS << "type given '" << lType << "' mismatch type of the history ID '";
 		lOSS << getType() << "'!";

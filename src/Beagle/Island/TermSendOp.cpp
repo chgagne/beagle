@@ -49,7 +49,7 @@ using namespace Beagle;
  */
 Island::TermSendOp::TermSendOp(const std::string& inCommsName,
                                const std::string& inName) :
-		SendOp(inCommsName,std::string(),inName)
+	SendOp(inCommsName, std::string(), inName)
 { }
 
 
@@ -74,25 +74,23 @@ void Island::TermSendOp::registerParams(System& ioSystem)
 	SendOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Flag for sending termination-on-success",
-		    "Bool",
-		    "1",
-		    "Flag to indicate if termination messages should be sent when the evolution succeeds "
-		    "(asynchronous migration only; always sent in synchronous migration)."
-		);
+			"Flag for sending termination-on-success",
+			"Bool",
+			"1",
+			"Flag to indicate if termination messages should be sent when the evolution succeeds "
+			"(asynchronous migration only; always sent in synchronous migration).");
 		mSendOnSuccess = castHandleT<Bool>(
-		                     ioSystem.getRegister().insertEntry("ec.term.sendonsuccess", new Bool(true), lDescription));
+			ioSystem.getRegister().insertEntry("ec.term.sendonsuccess", new Bool(true), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Flag for sending termination-on-failure",
-		    "Bool",
-		    "0",
-		    "Flag to indicate if termination messages should be sent when the evolution fails "
-		    "(asynchronous migration only; always sent in synchronous migration)."
-		);
+			"Flag for sending termination-on-failure",
+			"Bool",
+			"0",
+			"Flag to indicate if termination messages should be sent when the evolution fails "
+			"(asynchronous migration only; always sent in synchronous migration).");
 		mSendOnFailure = castHandleT<Bool>(
-		                     ioSystem.getRegister().insertEntry("ec.term.sendonfailure", new Bool(false), lDescription));
+			ioSystem.getRegister().insertEntry("ec.term.sendonfailure", new Bool(false), lDescription));
 	}
 	mSync = Communications::registerSyncParam(ioSystem);
 	Beagle_StackTraceEndM();
@@ -110,22 +108,24 @@ void Island::TermSendOp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	SendOp::init(ioSystem);
 	if(!mSync->getWrappedValue()) return;
-	Communications::Handle lComms = Communications::find(ioSystem, mCommsName, getName());
+	Communications::Handle       lComms = Communications::find(ioSystem, mCommsName, getName());
 	const std::set<std::string>& lTransportSendTo = lComms->getTransportSendTo();
-	for(std::set<std::string>::const_iterator lItr=lTransportSendTo.begin(); lItr!=lTransportSendTo.end(); ++lItr) {
+	for(std::set<std::string>::const_iterator lItr = lTransportSendTo.begin(); lItr != lTransportSendTo.end(); ++lItr) {
 		bool lFound = false;
-		for(AddressesType::const_iterator lAddr=mAddresses.begin(); lAddr!=mAddresses.end(); ++lAddr) {
+		for(AddressesType::const_iterator lAddr = mAddresses.begin(); lAddr != mAddresses.end(); ++lAddr) {
 			if(lAddr->first == *lItr) {
 				lFound = true;
 				break;
 			}
 		}
 		if(!lFound) {
-			throw Beagle_RunTimeExceptionM(std::string("'")+getName()+"' of island '"+lComms->getAddress()+
-			                               "' does not send to island '"+*lItr+"', which a TransportSendOp of "
-			                               "the island sends to: in synchronous migration (ec.transport.sync), "
-			                               "island '"+*lItr+"' would wait for this island after it stops. Add "
-			                               "<SendTo address=\""+*lItr+"\"/> to '"+getName()+"'!");
+			throw Beagle_RunTimeExceptionM(std::string("'") + getName() + "' of island '" + lComms->getAddress() +
+			                               "' does not send to island '" + *lItr + "', which a TransportSendOp of "
+			                                                                       "the island sends to: in synchronous migration (ec.transport.sync), "
+			                                                                       "island '" +
+			                               *lItr + "' would wait for this island after it stops. Add "
+			                                       "<SendTo address=\"" +
+			                               *lItr + "\"/> to '" + getName() + "'!");
 		}
 	}
 	Beagle_StackTraceEndM();
@@ -142,44 +142,38 @@ void Island::TermSendOp::operate(Deme& ioDeme, Context& ioContext)
 	Beagle_StackTraceBeginM();
 	SendOp::operate(ioDeme, ioContext);
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    "Checking if termination has been requested"
-	);
-	if (ioContext.getContinueFlag()) return;
+		ioContext.getSystem().getLogger(),
+		"Checking if termination has been requested");
+	if(ioContext.getContinueFlag()) return;
 	const bool lSuccess = ioContext.isTerminationSuccessful();
-	if (mSync->getWrappedValue()) {
+	if(mSync->getWrappedValue()) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    std::string(lSuccess ? "Successful" : "Unsuccessful")+
-		    " termination has been detected; propagating termination request (synchronous migration)"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string(lSuccess ? "Successful" : "Unsuccessful") +
+				" termination has been detected; propagating termination request (synchronous migration)");
 		sendToAll(Communications::stampMessage(ioContext.getGeneration(), ioContext.getDemeIndex(), "Terminate"),
 		          ioContext);
-	} else if (lSuccess) {
-		if (mSendOnSuccess->getWrappedValue()) {
+	} else if(lSuccess) {
+		if(mSendOnSuccess->getWrappedValue()) {
 			Beagle_LogInfoM(
-			    ioContext.getSystem().getLogger(),
-			    "Successful termination has been detected; propagating termination request"
-			);
-			sendToAll("Terminate",ioContext);
+				ioContext.getSystem().getLogger(),
+				"Successful termination has been detected; propagating termination request");
+			sendToAll("Terminate", ioContext);
 		} else {
 			Beagle_LogInfoM(
-			    ioContext.getSystem().getLogger(),
-			    "Successful termination has been detected; termination request not propagated (see 'ec.term.sendonsuccess')"
-			);
+				ioContext.getSystem().getLogger(),
+				"Successful termination has been detected; termination request not propagated (see 'ec.term.sendonsuccess')");
 		}
 	} else {
-		if (mSendOnFailure->getWrappedValue()) {
+		if(mSendOnFailure->getWrappedValue()) {
 			Beagle_LogInfoM(
-			    ioContext.getSystem().getLogger(),
-			    "Unsuccessful termination has been detected; propagating termination request"
-			);
-			sendToAll("Terminate",ioContext);
+				ioContext.getSystem().getLogger(),
+				"Unsuccessful termination has been detected; propagating termination request");
+			sendToAll("Terminate", ioContext);
 		} else {
 			Beagle_LogInfoM(
-			    ioContext.getSystem().getLogger(),
-			    "Unsuccessful termination has been detected; termination will not be propagated (see 'ec.term.sendonfailure')"
-			);
+				ioContext.getSystem().getLogger(),
+				"Unsuccessful termination has been detected; termination will not be propagated (see 'ec.term.sendonfailure')");
 		}
 	}
 	Beagle_StackTraceEndM();

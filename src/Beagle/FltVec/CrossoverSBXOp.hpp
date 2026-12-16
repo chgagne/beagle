@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FltVec::CrossoverSBXOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_CrossoverSBXOp_hpp
@@ -73,17 +71,17 @@ class CrossoverSBXOp : public EC::CrossoverOp
 public:
 
 	//! FltVec::CrossoverSBXOp allocator type.
-	typedef AllocatorT<CrossoverSBXOp,EC::CrossoverOp::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverSBXOp, EC::CrossoverOp::Alloc>
+		Alloc;
 	//! FltVec::CrossoverSBXOp handle type.
-	typedef PointerT<CrossoverSBXOp,EC::CrossoverOp::Handle>
-	Handle;
+	typedef PointerT<CrossoverSBXOp, EC::CrossoverOp::Handle>
+		Handle;
 	//! FltVec::CrossoverSBXOp bag type.
-	typedef ContainerT<CrossoverSBXOp,EC::CrossoverOp::Bag>
-	Bag;
+	typedef ContainerT<CrossoverSBXOp, EC::CrossoverOp::Bag>
+		Bag;
 
-	explicit CrossoverSBXOp(std::string inMatingPbName="fltvec.cxsbx.prob",
-	                        std::string inName="FltVec-CrossoverSBXOp");
+	explicit CrossoverSBXOp(std::string inMatingPbName = "fltvec.cxsbx.prob",
+	                        std::string inName = "FltVec-CrossoverSBXOp");
 	virtual ~CrossoverSBXOp()
 	{ }
 
@@ -95,8 +93,7 @@ protected:
 
 	DoubleArray::Handle mMaxValue;  //!< Max value of float vectors.
 	DoubleArray::Handle mMinValue;  //!< Min value of float vectors.
-	Double::Handle mNu;             //!< SBX Nu parameter.
-
+	Double::Handle      mNu;             //!< SBX Nu parameter.
 };
 
 }

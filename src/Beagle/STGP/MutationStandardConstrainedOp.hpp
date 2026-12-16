@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::MutationStandardConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_STGP_MutationStandardConstrainedOp_hpp
@@ -68,20 +66,20 @@ class MutationStandardConstrainedOp : public GP::MutationStandardOp
 public:
 
 	//! GP::MutationStandardConstrainedOp allocator type.
-	typedef AllocatorT<MutationStandardConstrainedOp,GP::MutationStandardOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationStandardConstrainedOp, GP::MutationStandardOp::Alloc>
+		Alloc;
 	//! GP::MutationStandardConstrainedOp handle type.
-	typedef PointerT<MutationStandardConstrainedOp,GP::MutationStandardOp::Handle>
-	Handle;
+	typedef PointerT<MutationStandardConstrainedOp, GP::MutationStandardOp::Handle>
+		Handle;
 	//! GP::MutationStandardConstrainedOp bag type.
-	typedef ContainerT<MutationStandardConstrainedOp,GP::MutationStandardOp::Bag>
-	Bag;
+	typedef ContainerT<MutationStandardConstrainedOp, GP::MutationStandardOp::Bag>
+		Bag;
 
-	explicit MutationStandardConstrainedOp(GP::InitializationOp::Handle inInitOp=
+	explicit MutationStandardConstrainedOp(GP::InitializationOp::Handle inInitOp =
 	                                           new Beagle::STGP::InitGrowConstrainedOp,
-	                                       std::string inMutationPbName="gp.mutstd.indpb",
-	                                       std::string inMaxRegenDepthName="gp.mutstd.maxdepth",
-	                                       std::string inName="GP-MutationStandardConstrainedOp");
+	                                       std::string inMutationPbName = "gp.mutstd.indpb",
+	                                       std::string inMaxRegenDepthName = "gp.mutstd.maxdepth",
+	                                       std::string inName = "GP-MutationStandardConstrainedOp");
 	virtual ~MutationStandardConstrainedOp()
 	{ }
 
@@ -90,8 +88,7 @@ public:
 
 protected:
 
-	UInt::Handle  mNumberAttempts;  //!< Number of attempts in each initialization.
-
+	UInt::Handle mNumberAttempts;  //!< Number of attempts in each initialization.
 };
 
 }

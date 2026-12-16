@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_GP_Argument_hpp
@@ -75,30 +73,33 @@ class Argument : public Primitive
 public:
 
 	//! Specify the constants for specific kind of arguments.
-	enum ArgumentKind {eGenerator=UINT_MAX};
+	enum ArgumentKind
+	{
+		eGenerator = UINT_MAX
+	};
 
 	//!< Modes available for ADF arguments computation.
 	enum ArgumentsEvaluationMode
 	{
-	    eCaching=0,        //!< Compute arguments on-the-fly and cache results.
-	    eJustInTime=1,     //!< Compute arguments on-the-fly but don't cache results.
-	    ePreCompute=2      //!< Pre-compute values of all arguments.
+		eCaching = 0,        //!< Compute arguments on-the-fly and cache results.
+		eJustInTime = 1,     //!< Compute arguments on-the-fly but don't cache results.
+		ePreCompute = 2      //!< Pre-compute values of all arguments.
 	};
 
 	//! GP::Argument allocator type.
-	typedef AllocatorT<Argument,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Argument, Primitive::Alloc>
+		Alloc;
 	//! GP::Argument handle type.
-	typedef PointerT<Argument,Primitive::Handle>
-	Handle;
+	typedef PointerT<Argument, Primitive::Handle>
+		Handle;
 	//! GP::Argument bag type.
-	typedef ContainerT<Argument,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Argument, Primitive::Bag>
+		Bag;
 
 	explicit Argument(Object::Alloc::Handle inValueAlloc,
-	                  unsigned int inEvalMode=eCaching,
-	                  unsigned int inIndex=eGenerator,
-	                  std::string inName="ARG");
+	                  unsigned int          inEvalMode = eCaching,
+	                  unsigned int          inIndex = eGenerator,
+	                  std::string           inName = "ARG");
 	virtual ~Argument()
 	{ }
 
@@ -108,19 +109,19 @@ public:
 	virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual double getSelectionWeight(unsigned int inNumberArguments,
-	                                  GP::Context& ioContext) const;
+	virtual double                getSelectionWeight(unsigned int inNumberArguments,
+	                                                 GP::Context& ioContext) const;
 	virtual GP::Primitive::Handle giveReference(unsigned int inNumberArguments,
-	        GP::Context& ioContext);
-	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-	virtual void forceEvaluation(GP::Datum& outResult, GP::Context& ioContext);
-	virtual bool isSelectionWeightStable(unsigned int inNumberArguments) const;
-	virtual void readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
-	virtual void pushExecutionContext(unsigned int inNumberArguments, GP::Context& ioContext);
-	virtual void popExecutionContext();
-	virtual void setNumberOfThreads(unsigned int inCount);
-	virtual bool validate(GP::Context& ioContext) const;
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	                                            GP::Context& ioContext);
+	virtual void                  execute(GP::Datum& outResult, GP::Context& ioContext);
+	virtual void                  forceEvaluation(GP::Datum& outResult, GP::Context& ioContext);
+	virtual bool                  isSelectionWeightStable(unsigned int inNumberArguments) const;
+	virtual void                  readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
+	virtual void                  pushExecutionContext(unsigned int inNumberArguments, GP::Context& ioContext);
+	virtual void                  popExecutionContext();
+	virtual void                  setNumberOfThreads(unsigned int inCount);
+	virtual bool                  validate(GP::Context& ioContext) const;
+	virtual void                  writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \return Evaluation mode of the argument.
@@ -147,20 +148,20 @@ protected:
 	/*!
 	 *  \brief Class defining an internal data structure of the arguments.
 	 */
-class SharedData : public Beagle::Object
+	class SharedData : public Beagle::Object
 	{
 	public:
-		typedef AllocatorT<SharedData,Beagle::Object::Alloc>
-		Alloc;
-		typedef PointerT<SharedData,Beagle::Object::Handle>
-		Handle;
-		typedef ContainerT<SharedData,Beagle::Object::Bag>
-		Bag;
+		typedef AllocatorT<SharedData, Beagle::Object::Alloc>
+			Alloc;
+		typedef PointerT<SharedData, Beagle::Object::Handle>
+			Handle;
+		typedef ContainerT<SharedData, Beagle::Object::Bag>
+			Bag;
 
 		explicit SharedData(Object::Alloc::Handle inCacheAlloc,
-		                    unsigned int inEvalMode=GP::Argument::eJustInTime) :
-				mTypeAllocator(inCacheAlloc),
-				mEvalMode(inEvalMode)
+		                    unsigned int          inEvalMode = GP::Argument::eJustInTime) :
+			mTypeAllocator(inCacheAlloc),
+			mEvalMode(inEvalMode)
 		{
 			clear();
 		}
@@ -170,8 +171,8 @@ class SharedData : public Beagle::Object
 
 		void clear()
 		{
-			for(unsigned int i=0; i<mEvalContext.size(); ++i) mEvalContext[i].clear();
-			for(unsigned int i=0; i<mCaches.size(); ++i) mCaches[i].clear();
+			for(unsigned int i = 0; i < mEvalContext.size(); ++i) mEvalContext[i].clear();
+			for(unsigned int i = 0; i < mCaches.size(); ++i) mCaches[i].clear();
 		}
 
 		/*!
@@ -193,12 +194,11 @@ class SharedData : public Beagle::Object
 	SharedData::Handle mSharedData;    //!< Shared data between the arguments.
 	unsigned int       mIndex;         //!< Argument index in GP tree.
 
-	friend class AllocatorT<Argument,Primitive::Alloc>;
+	friend class AllocatorT<Argument, Primitive::Alloc>;
 
 	Argument()
 	{ }            //!< Default constructor disabled.
 	explicit Argument(SharedData::Handle inSharedData, unsigned int inIndex, std::string inName);
-
 };
 
 }

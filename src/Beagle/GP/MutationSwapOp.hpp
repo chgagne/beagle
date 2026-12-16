@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MutationSwapOp_hpp
@@ -78,31 +76,30 @@ class MutationSwapOp : public Beagle::EC::MutationOp
 public:
 
 	//! GP::MutationSwapOp allocator type.
-	typedef AllocatorT<MutationSwapOp,Beagle::EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationSwapOp, Beagle::EC::MutationOp::Alloc>
+		Alloc;
 	//! GP::MutationSwapOp handle type.
-	typedef PointerT<MutationSwapOp,Beagle::EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationSwapOp, Beagle::EC::MutationOp::Handle>
+		Handle;
 	//! GP::MutationSwapOp bag type.
-	typedef ContainerT<MutationSwapOp,Beagle::EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationSwapOp, Beagle::EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationSwapOp(std::string inMutationPbName="gp.mutswap.indpb",
-	                        std::string inDistribPbName="gp.mutswap.distrpb",
-	                        std::string inName="GP-MutationSwapOp");
+	explicit MutationSwapOp(std::string inMutationPbName = "gp.mutswap.indpb",
+	                        std::string inDistribPbName = "gp.mutswap.distrpb",
+	                        std::string inName = "GP-MutationSwapOp");
 	virtual ~MutationSwapOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Float::Handle mDistributionProba;  //!< Swap mutation distribution probability.
 	std::string   mDistribPbName;      //!< Swap mutation distribution prob. parameter name.
-
 };
 
 }

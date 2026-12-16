@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::MutationSwapConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_STGP_MutationSwapConstrainedOp_hpp
@@ -67,18 +65,18 @@ class MutationSwapConstrainedOp : public GP::MutationSwapOp
 public:
 
 	//! GP::MutationSwapConstrainedOp allocator type.
-	typedef AllocatorT<MutationSwapConstrainedOp,GP::MutationSwapOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationSwapConstrainedOp, GP::MutationSwapOp::Alloc>
+		Alloc;
 	//! GP::MutationSwapConstrainedOp handle type.
-	typedef PointerT<MutationSwapConstrainedOp,GP::MutationSwapOp::Handle>
-	Handle;
+	typedef PointerT<MutationSwapConstrainedOp, GP::MutationSwapOp::Handle>
+		Handle;
 	//! GP::MutationSwapConstrainedOp bag type.
-	typedef ContainerT<MutationSwapConstrainedOp,GP::MutationSwapOp::Bag>
-	Bag;
+	typedef ContainerT<MutationSwapConstrainedOp, GP::MutationSwapOp::Bag>
+		Bag;
 
-	explicit MutationSwapConstrainedOp(std::string inMutationPbName="gp.mutswap.indpb",
-	                                   std::string inDistribPbName="gp.mutswap.distrpb",
-	                                   std::string inName="GP-MutationSwapConstrainedOp");
+	explicit MutationSwapConstrainedOp(std::string inMutationPbName = "gp.mutswap.indpb",
+	                                   std::string inDistribPbName = "gp.mutswap.distrpb",
+	                                   std::string inName = "GP-MutationSwapConstrainedOp");
 	virtual ~MutationSwapConstrainedOp()
 	{ }
 
@@ -87,8 +85,7 @@ public:
 
 protected:
 
-	UInt::Handle  mNumberAttempts;     //!< Number of attempts to swap mutate an individual.
-
+	UInt::Handle mNumberAttempts;     //!< Number of attempts to swap mutate an individual.
 };
 
 }

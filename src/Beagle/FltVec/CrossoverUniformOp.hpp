@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FltVec::CrossoverUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_CrossoverUniformOp_hpp
@@ -61,14 +59,14 @@ class CrossoverUniformOp : public EC::CrossoverUniformOpT<FltVec::FloatVector>
 public:
 
 	//! FltVec::CrossoverUniformOp allocator type.
-	typedef AllocatorT<CrossoverUniformOp,EC::CrossoverUniformOpT<FltVec::FloatVector>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverUniformOp, EC::CrossoverUniformOpT<FltVec::FloatVector>::Alloc>
+		Alloc;
 	//! FltVec::CrossoverUniformOp handle type.
-	typedef PointerT<CrossoverUniformOp,EC::CrossoverUniformOpT<FltVec::FloatVector>::Handle>
-	Handle;
+	typedef PointerT<CrossoverUniformOp, EC::CrossoverUniformOpT<FltVec::FloatVector>::Handle>
+		Handle;
 	//! FltVec::CrossoverUniformOp bag type.
-	typedef ContainerT<CrossoverUniformOp,EC::CrossoverUniformOpT<FltVec::FloatVector>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverUniformOp, EC::CrossoverUniformOpT<FltVec::FloatVector>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct float vector uniform crossover operator.
@@ -76,15 +74,14 @@ public:
 	 *  \param inDistribPbName Name of the distribution probability parameter used in the register.
 	 *  \param inName Name of the float vector GA uniform crossover operator.
 	 */
-	explicit CrossoverUniformOp(std::string inMatingPbName="fltvec.cxunif.prob",
-	                            std::string inDistribPbName="fltvec.cxunif.distribprob",
-	                            std::string inName="FltVec-CrossoverUniformOp") :
-			EC::CrossoverUniformOpT<FltVec::FloatVector>(inMatingPbName, inDistribPbName, inName)
+	explicit CrossoverUniformOp(std::string inMatingPbName = "fltvec.cxunif.prob",
+	                            std::string inDistribPbName = "fltvec.cxunif.distribprob",
+	                            std::string inName = "FltVec-CrossoverUniformOp") :
+		EC::CrossoverUniformOpT<FltVec::FloatVector>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
 	virtual ~CrossoverUniformOp()
 	{ }
-
 };
 
 }

@@ -31,8 +31,6 @@
  *  \brief  Definition of the class TermMaxEvalsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_TermMaxEvalsOp_hpp
@@ -59,13 +57,13 @@ class TermMaxEvalsOp : public Beagle::EC::TerminationOp
 public:
 
 	//! TermMaxEvalsOp allocator type
-	typedef Beagle::AllocatorT<TermMaxEvalsOp,Beagle::EC::TerminationOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<TermMaxEvalsOp, Beagle::EC::TerminationOp::Alloc> Alloc;
 	//! TermMaxEvalsOp handle type.
-	typedef Beagle::PointerT<TermMaxEvalsOp,Beagle::EC::TerminationOp::Handle> Handle;
+	typedef Beagle::PointerT<TermMaxEvalsOp, Beagle::EC::TerminationOp::Handle> Handle;
 	//! TermMaxEvalsOp bag type.
-	typedef Beagle::ContainerT<TermMaxEvalsOp,Beagle::EC::TerminationOp::Bag> Bag;
+	typedef Beagle::ContainerT<TermMaxEvalsOp, Beagle::EC::TerminationOp::Bag> Bag;
 
-	explicit TermMaxEvalsOp(std::string inName="TermMaxEvalsOp");
+	explicit TermMaxEvalsOp(std::string inName = "TermMaxEvalsOp");
 	virtual ~TermMaxEvalsOp()
 	{ }
 
@@ -75,7 +73,6 @@ public:
 protected:
 
 	Beagle::UInt::Handle mMaxEvaluations;   //!< Maximum number of fitness evaluations of the evolution.
-
 };
 
 }

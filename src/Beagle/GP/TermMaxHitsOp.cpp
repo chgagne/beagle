@@ -29,8 +29,6 @@
  *  \brief  Implementation of the class TermMaxHitsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2007/08/08 19:26:41 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,9 +44,9 @@ using namespace Beagle;
  *  \param inName Name of the evaluation operator.
  */
 GP::TermMaxHitsOp::TermMaxHitsOp(unsigned int inMaxHits, std::string inName) :
-		EC::TerminationOp(inName),
-		mMaxHits(NULL),
-		mMaxHitsDefault(inMaxHits)
+	EC::TerminationOp(inName),
+	mMaxHits(NULL),
+	mMaxHitsDefault(inMaxHits)
 { }
 
 
@@ -65,13 +63,12 @@ void GP::TermMaxHitsOp::registerParams(Beagle::System& ioSystem)
 	lOSS << "in order for the evolution process to terminate. ";
 	lOSS << "If 0, termination criteria is ignored.";
 	Register::Description lDescription(
-	    "Max hits term criterion",
-	    "UInt",
-	    uint2str(mMaxHitsDefault),
-	    lOSS.str()
-	);
+		"Max hits term criterion",
+		"UInt",
+		uint2str(mMaxHitsDefault),
+		lOSS.str());
 	mMaxHits = castHandleT<UInt>(
-	               ioSystem.getRegister().insertEntry("gp.term.maxhits", new UInt(mMaxHitsDefault), lDescription));
+		ioSystem.getRegister().insertEntry("gp.term.maxhits", new UInt(mMaxHitsDefault), lDescription));
 	Beagle_StackTraceEndM();
 }
 
@@ -85,7 +82,7 @@ void GP::TermMaxHitsOp::registerParams(Beagle::System& ioSystem)
 void GP::TermMaxHitsOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -109,32 +106,29 @@ bool GP::TermMaxHitsOp::terminate(const Beagle::Deme& inDeme, Beagle::Context& i
 {
 	Beagle_StackTraceBeginM();
 	if(mMaxHits->getWrappedValue() == 0) return false;
-	for(unsigned int i=0; i<inDeme.size(); i++) {
+	for(unsigned int i = 0; i < inDeme.size(); i++) {
 		const GP::FitnessKoza::Handle lFitness =
-		    castHandleT<const GP::FitnessKoza>(inDeme[i]->getFitness());
+			castHandleT<const GP::FitnessKoza>(inDeme[i]->getFitness());
 		if(mMaxHits->getWrappedValue() <= lFitness->getHits()) {
 			Beagle_LogInfoM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Maximum number of hits (") +
-			    uint2str(mMaxHits->getWrappedValue()) +
-			    std::string(") termination criterion reached")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Maximum number of hits (") +
+					uint2str(mMaxHits->getWrappedValue()) +
+					std::string(") termination criterion reached"));
 			Beagle_LogInfoM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("The ")+uint2ordinal(i+1) +
-			    std::string(" individual of the deme has ") +
-			    uint2str(lFitness->getHits())+std::string(" hits")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("The ") + uint2ordinal(i + 1) +
+					std::string(" individual of the deme has ") +
+					uint2str(lFitness->getHits()) + std::string(" hits"));
 			ioContext.setTerminationSuccessful();
 			return true;
 		}
 	}
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Maximum number of hits (") +
-	    uint2str(mMaxHits->getWrappedValue()) +
-	    std::string(") termination criterion not reached")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Maximum number of hits (") +
+			uint2str(mMaxHits->getWrappedValue()) +
+			std::string(") termination criterion not reached"));
 	return false;
 	Beagle_StackTraceEndM();
 }
@@ -149,10 +143,10 @@ void GP::TermMaxHitsOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) 
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
-	if(mMaxHits != NULL) ioStreamer.insertAttribute("hits", uint2str(mMaxHits->getWrappedValue()));
-	else ioStreamer.insertAttribute("hits", uint2str(mMaxHitsDefault));
+	if(mMaxHits != NULL)
+		ioStreamer.insertAttribute("hits", uint2str(mMaxHits->getWrappedValue()));
+	else
+		ioStreamer.insertAttribute("hits", uint2str(mMaxHitsDefault));
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
-
-

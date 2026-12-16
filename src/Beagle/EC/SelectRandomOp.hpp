@@ -31,8 +31,6 @@
  *  \brief  Definition of the class SelectRandomOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_SelectRandomOp_hpp
@@ -62,19 +60,18 @@ class SelectRandomOp : public Beagle::EC::SelectionOp
 public:
 
 	//! SelectRandomOp allocator type.
-	typedef Beagle::AllocatorT<SelectRandomOp,Beagle::EC::SelectionOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SelectRandomOp, Beagle::EC::SelectionOp::Alloc> Alloc;
 	//! SelectRandomOp handle type.
-	typedef Beagle::PointerT<SelectRandomOp,Beagle::EC::SelectionOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectRandomOp, Beagle::EC::SelectionOp::Handle> Handle;
 	//! SelectRandomOp bag type.
-	typedef Beagle::ContainerT<SelectRandomOp,Beagle::EC::SelectionOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectRandomOp, Beagle::EC::SelectionOp::Bag> Bag;
 
-	explicit SelectRandomOp(std::string inReproProbaName="ec.repro.prob",
-	                        std::string inName="SelectRandomOp");
+	explicit SelectRandomOp(std::string inReproProbaName = "ec.repro.prob",
+	                        std::string inName = "SelectRandomOp");
 	virtual ~SelectRandomOp()
 	{ }
 
 	virtual unsigned int selectOneIndividual(Beagle::Individual::Bag& ioPool, Beagle::Context& ioContext);
-
 };
 
 }

@@ -73,32 +73,32 @@ class TransportSendOp : public SendOp
 public:
 
 	//! TransportSendOp allocator type.
-	typedef AllocatorT<TransportSendOp,SendOp::Alloc>
-	Alloc;
+	typedef AllocatorT<TransportSendOp, SendOp::Alloc>
+		Alloc;
 	//! TransportSendOp handle type.
-	typedef PointerT<TransportSendOp,SendOp::Handle>
-	Handle;
+	typedef PointerT<TransportSendOp, SendOp::Handle>
+		Handle;
 	//! TransportSendOp bag type.
-	typedef ContainerT<TransportSendOp,SendOp::Bag>
-	Bag;
+	typedef ContainerT<TransportSendOp, SendOp::Bag>
+		Bag;
 
-	explicit TransportSendOp(const std::string& inCommsName="Island-Communications",
-	                         const std::string& inTransCompName="Island-TransportComponent",
-	                         const std::string& inDefaultRecipient="Island-TransportReceiveOp",
-	                         const std::string& inName="Island-TransportSendOp");
+	explicit TransportSendOp(const std::string& inCommsName = "Island-Communications",
+	                         const std::string& inTransCompName = "Island-TransportComponent",
+	                         const std::string& inDefaultRecipient = "Island-TransportReceiveOp",
+	                         const std::string& inName = "Island-TransportSendOp");
 	explicit TransportSendOp(EC::SelectionOp::Handle inSelectionOp,
-	                         const std::string& inCommsName="Island-Communications",
-	                         const std::string& inTransCompName="Island-TransportComponent",
-	                         const std::string& inDefaultRecipient="Island-TransportReceiveOp",
-	                         const std::string& inName="Island-TransportSendOp");
+	                         const std::string&      inCommsName = "Island-Communications",
+	                         const std::string&      inTransCompName = "Island-TransportComponent",
+	                         const std::string&      inDefaultRecipient = "Island-TransportReceiveOp",
+	                         const std::string&      inName = "Island-TransportSendOp");
 	virtual ~TransportSendOp();
 
 	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void operate(Deme &ioDeme, Context &ioContext);
+	virtual void operate(Deme& ioDeme, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void send(const Individual::Bag& inIndividuals, Context &ioContext);
-	virtual void write(Beagle::XML::Streamer &ioStreamer, bool inIndent=true) const;
+	virtual void send(const Individual::Bag& inIndividuals, Context& ioContext);
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
@@ -112,7 +112,6 @@ protected:
 	Bool::Handle mSync;
 	//! Name of transport component
 	std::string mTransCompName;
-
 };
 
 } // End of namespace Beagle::Island

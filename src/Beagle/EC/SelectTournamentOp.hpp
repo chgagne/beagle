@@ -31,8 +31,6 @@
  *  \brief  Definition of the class SelectTournamentOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_SelectTournamentOp_hpp
@@ -62,14 +60,14 @@ class SelectTournamentOp : public Beagle::EC::SelectionOp
 public:
 
 	//! SelectTournamentOp allocator type.
-	typedef Beagle::AllocatorT<SelectTournamentOp,Beagle::EC::SelectionOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SelectTournamentOp, Beagle::EC::SelectionOp::Alloc> Alloc;
 	//! SelectTournamentOp handle type.
-	typedef Beagle::PointerT<SelectTournamentOp,Beagle::EC::SelectionOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectTournamentOp, Beagle::EC::SelectionOp::Handle> Handle;
 	//! SelectTournamentOp bag type.
-	typedef Beagle::ContainerT<SelectTournamentOp,Beagle::EC::SelectionOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectTournamentOp, Beagle::EC::SelectionOp::Bag> Bag;
 
-	explicit SelectTournamentOp(std::string inReproProbaName="ec.repro.prob",
-	                            std::string inName="SelectTournamentOp");
+	explicit SelectTournamentOp(std::string inReproProbaName = "ec.repro.prob",
+	                            std::string inName = "SelectTournamentOp");
 	virtual ~SelectTournamentOp()
 	{ }
 
@@ -79,7 +77,6 @@ public:
 protected:
 
 	Beagle::UInt::Handle mNumberParticipants;  //!< Number of participants to each tournament.
-
 };
 
 }

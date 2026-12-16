@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_GP_Individual_hpp
@@ -59,22 +57,22 @@ class Individual : public Beagle::Individual
 public:
 
 	//! GP::Individual allocator type.
-	typedef AllocatorT<GP::Individual,Beagle::Individual::Alloc> Alloc;
+	typedef AllocatorT<GP::Individual, Beagle::Individual::Alloc> Alloc;
 	//! GP::Individual handle type.
-	typedef PointerT<GP::Individual,Beagle::Individual::Handle> Handle;
+	typedef PointerT<GP::Individual, Beagle::Individual::Handle> Handle;
 	//! GP::Individual bag type.
-	typedef ContainerT<GP::Individual,Beagle::Individual::Bag> Bag;
+	typedef ContainerT<GP::Individual, Beagle::Individual::Bag> Bag;
 
-	explicit Individual(unsigned int inN=0, GP::Tree::Handle inModel=NULL);
+	explicit Individual(unsigned int inN = 0, GP::Tree::Handle inModel = NULL);
 
-	unsigned int                chooseRandomTree(GP::Context& ioContext) const;
-	unsigned int                chooseRandomNode(unsigned int inTree, GP::Context& ioContext) const;
-	unsigned int                chooseRandomNodeWithArgs(unsigned int inTree, GP::Context& ioContext) const;
-	unsigned int                chooseRandomNodeWithoutArgs(unsigned int inTree, GP::Context& ioContext) const;
-	std::string                 deparse(GP::Context& ioContext, const std::string& inFunctionNamePrefix="individual") const;
-	virtual const std::string&  getType() const;
-	void                        run(GP::Datum& outResult, GP::Context& ioContext);
-	bool                        validate(GP::Context& ioContext);
+	unsigned int               chooseRandomTree(GP::Context& ioContext) const;
+	unsigned int               chooseRandomNode(unsigned int inTree, GP::Context& ioContext) const;
+	unsigned int               chooseRandomNodeWithArgs(unsigned int inTree, GP::Context& ioContext) const;
+	unsigned int               chooseRandomNodeWithoutArgs(unsigned int inTree, GP::Context& ioContext) const;
+	std::string                deparse(GP::Context& ioContext, const std::string& inFunctionNamePrefix = "individual") const;
+	virtual const std::string& getType() const;
+	void                       run(GP::Datum& outResult, GP::Context& ioContext);
+	bool                       validate(GP::Context& ioContext);
 
 	/*!
 	 *  \brief Acces to a constant handle the nth tree of the GP::Individual.
@@ -84,7 +82,7 @@ public:
 	inline const GP::Tree::Handle& operator[](unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
 		return castHandleT<GP::Tree>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -97,7 +95,7 @@ public:
 	inline GP::Tree::Handle& operator[](unsigned int inN)
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
 		return castHandleT<GP::Tree>(std::vector<Pointer>::operator[](inN));
 		Beagle_StackTraceEndM();
 	}
@@ -109,7 +107,7 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 		unsigned int lDepth = 0;
-		for(unsigned int i=0; i<size(); ++i) lDepth = maxOf(lDepth, (*this)[i]->getTreeDepth());
+		for(unsigned int i = 0; i < size(); ++i) lDepth = maxOf(lDepth, (*this)[i]->getTreeDepth());
 		return lDepth;
 		Beagle_StackTraceEndM();
 	}
@@ -121,11 +119,10 @@ public:
 	{
 		Beagle_StackTraceBeginM();
 		unsigned int lNumberNodes = 0;
-		for(unsigned int i=0; i<size(); ++i) lNumberNodes += (*this)[i]->size();
+		for(unsigned int i = 0; i < size(); ++i) lNumberNodes += (*this)[i]->size();
 		return lNumberNodes;
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }

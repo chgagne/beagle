@@ -29,8 +29,6 @@
  *  \brief  Source code of class GA::TermCMAOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/10 20:32:21 $
  */
 
 #include "Beagle/CMA.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 CMA::TermCMAOp::TermCMAOp(std::string inName) :
-		EC::TerminationOp(inName)
+	EC::TerminationOp(inName)
 { }
 
 
@@ -57,33 +55,30 @@ void CMA::TermCMAOp::registerParams(System& ioSystem)
 	TerminationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "CMA-ES sigma value",
-		    "Double",
-		    "0.5",
-		    "Initial CMA-ES sigma value moduling the mutation step size."
-		);
+			"CMA-ES sigma value",
+			"Double",
+			"0.5",
+			"Initial CMA-ES sigma value moduling the mutation step size.");
 		mSigma = castHandleT<Double>(
-		             ioSystem.getRegister().insertEntry("cma.sigma", new Double(0.5), lDescription));
+			ioSystem.getRegister().insertEntry("cma.sigma", new Double(0.5), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "CMA-ES tolerance on values",
-		    "Double",
-		    "1e-12",
-		    "Tolerance on variations of the values, used in the CMA-ES termination criterion."
-		);
+			"CMA-ES tolerance on values",
+			"Double",
+			"1e-12",
+			"Tolerance on variations of the values, used in the CMA-ES termination criterion.");
 		mTolX = castHandleT<Double>(
-		            ioSystem.getRegister().insertEntry("cma.tolval", new Double(1e-12), lDescription));
+			ioSystem.getRegister().insertEntry("cma.tolval", new Double(1e-12), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "CMA-ES tolerance on condition",
-		    "Double",
-		    "1e14",
-		    "Tolerance on condition number of matrix C, used in the CMA-ES termination criterion."
-		);
+			"CMA-ES tolerance on condition",
+			"Double",
+			"1e14",
+			"Tolerance on condition number of matrix C, used in the CMA-ES termination criterion.");
 		mTolCond = castHandleT<Double>(
-		               ioSystem.getRegister().insertEntry("cma.tolcond", new Double(1e14), lDescription));
+			ioSystem.getRegister().insertEntry("cma.tolcond", new Double(1e14), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -102,25 +97,23 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	// If generation 0, termination criteria not tested.
 	if(ioContext.getGeneration() == 0) {
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    "CMA-ES termination criteria are not tested at generation 0"
-		);
+			ioContext.getSystem().getLogger(),
+			"CMA-ES termination criteria are not tested at generation 0");
 		return false;
 	}
 
 	// Get the appropriate CMA values from the CMA holder component.
 	Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	if(lHolderComponent==NULL)
+	if(lHolderComponent == NULL)
 		throw Beagle_RunTimeExceptionM("No CMA holder component found in the system!");
 	CMA::CMAHolder::Handle lCMAHolder = castHandleT<CMA::CMAHolder>(lHolderComponent);
-	if(lCMAHolder==NULL)
+	if(lCMAHolder == NULL)
 		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
 	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
 	if(lIterVal == lCMAHolder->end()) {
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    "CMA-ES termination criteria not tested as no CMA holder component are found in the system"
-		);
+			ioContext.getSystem().getLogger(),
+			"CMA-ES termination criteria not tested as no CMA holder component are found in the system");
 		return false;
 	}
 	CMA::CMAValues& lValues = lIterVal->second;
@@ -142,16 +135,16 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	const Eigen::VectorXd& lD = lValues.mD.eigen();
 	const Eigen::VectorXd& lPC = lValues.mPC.eigen();
 	const Eigen::VectorXd& lXmean = lValues.mXmean.eigen();
-	const Eigen::MatrixXd lBD = lValues.mB.eigen() * lD.asDiagonal();
-	const Eigen::MatrixXd lC = lBD * lBD.transpose();
+	const Eigen::MatrixXd  lBD = lValues.mB.eigen() * lD.asDiagonal();
+	const Eigen::MatrixXd  lC = lBD * lBD.transpose();
 
 	// conditioncov: whether condition number of matrix C exceed some value.
-	double lNormC  = 0.0;
+	double lNormC = 0.0;
 	double lNormCi = 0.0;
-	for(unsigned int i=0; i<lN; ++i) {
+	for(unsigned int i = 0; i < lN; ++i) {
 		const double ldi2 = lD[i] * lD[i];
 		if(ldi2 > lNormC) lNormC = ldi2;
-		if((1.0/ldi2) > lNormCi) lNormCi = (1.0 / ldi2);
+		if((1.0 / ldi2) > lNormCi) lNormCi = (1.0 / ldi2);
 	}
 	const double lC_condition = lNormC * lNormCi;
 	if(lC_condition > mTolCond->getWrappedValue()) {
@@ -163,37 +156,41 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 		return true;
 	}
 
-	const double lTolX    = mTolX->getWrappedValue();
+	const double lTolX = mTolX->getWrappedValue();
 	const double lSigma_0 = mSigma->getWrappedValue();
 	const double lSigma_g = lValues.mSigma.getWrappedValue();
-	const double lTolVal  = lTolX * lSigma_0;
+	const double lTolVal = lTolX * lSigma_0;
 
 	// [(sigma_0 * sqrt(C(i,i))) < TolX, forall(i)]: whether standard deviation of the normal
 	// distribution on all components is smaller than TolX.
-	unsigned int lTolXCiiCount=0;
-	for(unsigned int i=0; i<lN; ++i) {
-		if((lSigma_g * std::sqrt(lC(i,i))) < lTolVal) ++lTolXCiiCount;
-		else break;
+	unsigned int lTolXCiiCount = 0;
+	for(unsigned int i = 0; i < lN; ++i) {
+		if((lSigma_g * std::sqrt(lC(i, i))) < lTolVal)
+			++lTolXCiiCount;
+		else
+			break;
 	}
 
 	// [|sigma_g * P_c(i)| < TolX, forall(i)]: whether all components
 	// of cumulation path p_c are smaller than TolX.
-	unsigned int lTolXPcCount=0;
-	for(unsigned int i=0; i<lN; ++i) {
-		if(std::fabs(lSigma_g * lPC[i]) < lTolVal) ++lTolXPcCount;
-		else break;
+	unsigned int lTolXPcCount = 0;
+	for(unsigned int i = 0; i < lN; ++i) {
+		if(std::fabs(lSigma_g * lPC[i]) < lTolVal)
+			++lTolXPcCount;
+		else
+			break;
 	}
-	if((lTolXCiiCount==lN) && (lTolXPcCount==lN)) {
+	if((lTolXCiiCount == lN) && (lTolXPcCount == lN)) {
 		std::ostringstream lOSS;
 		lOSS << "Terminating as all standard deviations of matrix C (i.e. C(i,i) * sigma_g) (";
-		for(unsigned int i=0; i<lN; ++i) {
-			lOSS << (lSigma_g * std::sqrt(lC(i,i)));
-			if(i!=(lN-1)) lOSS << ";";
+		for(unsigned int i = 0; i < lN; ++i) {
+			lOSS << (lSigma_g * std::sqrt(lC(i, i)));
+			if(i != (lN - 1)) lOSS << ";";
 		}
 		lOSS << ") and all components of cumulation path (i.e. |sigma_g * P_c|) (";
-		for(unsigned int i=0; i<lN; ++i) {
+		for(unsigned int i = 0; i < lN; ++i) {
 			lOSS << std::fabs(lSigma_g * lPC[i]);
-			if(i!=(lN-1)) lOSS << ";";
+			if(i != (lN - 1)) lOSS << ";";
 		}
 		lOSS << ") are smaller than the given minimum (TolX * sigma_0) tolerance (";
 		lOSS << lTolVal << ") [TolX]";
@@ -204,23 +201,27 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	// noeffectaxis: whether modifications over all the principal components of C
 	// does not change xmean.
 	unsigned int lNoEffectAxisCount = 0;
-	for(unsigned int i=0; i<lN; ++i) {
+	for(unsigned int i = 0; i < lN; ++i) {
 		const Eigen::VectorXd lBDColI = lBD.col(i) * lValues.mSigma.getWrappedValue();
-		unsigned int lNoEffectAxisCountJ = 0;
-		for(unsigned int j=0; j<lN; ++j) {
+		unsigned int          lNoEffectAxisCountJ = 0;
+		for(unsigned int j = 0; j < lN; ++j) {
 			double lXModJ = lXmean[j] + lBDColI[j];
-			if(lXModJ == lXmean[j]) ++lNoEffectAxisCountJ;
-			else break;
+			if(lXModJ == lXmean[j])
+				++lNoEffectAxisCountJ;
+			else
+				break;
 		}
-		if(lNoEffectAxisCountJ == lN) ++lNoEffectAxisCount;
-		else break;
+		if(lNoEffectAxisCountJ == lN)
+			++lNoEffectAxisCount;
+		else
+			break;
 	}
 	if(lNoEffectAxisCount == lN) {
 		std::ostringstream lOSS;
 		lOSS << "Terminating as perturbations of the xmean vector (";
 		lOSS << lValues.mXmean.serialize();
 		lOSS << ") over all principal components of C, using a actual sigma (";
-		lOSS <<  lValues.mSigma.getWrappedValue();
+		lOSS << lValues.mSigma.getWrappedValue();
 		lOSS << "), does not change values of xmean [noeffectaxis]";
 		Beagle_LogInfoM(ioContext.getSystem().getLogger(), lOSS.str());
 		return true;
@@ -228,17 +229,19 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 
 	// noeffectcoord: whether modifications over all the coordinates does not change xmean.
 	unsigned int lNoEffectCoordCount = 0;
-	for(unsigned int i=0; i<lN; ++i) {
+	for(unsigned int i = 0; i < lN; ++i) {
 		const double lXModI =
-		    lXmean[i] + (lValues.mSigma.getWrappedValue() * std::sqrt(lC(i,i)));
-		if(lXModI == lXmean[i]) ++lNoEffectCoordCount;
-		else break;
+			lXmean[i] + (lValues.mSigma.getWrappedValue() * std::sqrt(lC(i, i)));
+		if(lXModI == lXmean[i])
+			++lNoEffectCoordCount;
+		else
+			break;
 	}
 	if(lNoEffectCoordCount == lN) {
 		std::ostringstream lOSS;
 		lOSS << "Terminating as perturbations over different coordinates of xmean vector (";
 		lOSS << lValues.mXmean.serialize();
-		lOSS << "), using a actual sigma (" <<  lValues.mSigma.getWrappedValue();
+		lOSS << "), using a actual sigma (" << lValues.mSigma.getWrappedValue();
 		lOSS << "), does not change values of xmean [noeffectcoord]";
 		Beagle_LogInfoM(ioContext.getSystem().getLogger(), lOSS.str());
 		return true;
@@ -249,4 +252,3 @@ bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 	return false;
 	Beagle_StackTraceEndM();
 }
-

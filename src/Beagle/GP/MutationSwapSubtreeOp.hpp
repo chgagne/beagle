@@ -30,8 +30,6 @@
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MutationSwapSubtreeOp_hpp
@@ -72,25 +70,25 @@ class MutationSwapSubtreeOp : public Beagle::EC::MutationOp
 public:
 
 	//! GP::MutationSwapSubtreeOp allocator type.
-	typedef AllocatorT<MutationSwapSubtreeOp,Beagle::EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationSwapSubtreeOp, Beagle::EC::MutationOp::Alloc>
+		Alloc;
 	//! GP::MutationSwapSubtreeOp handle type.
-	typedef PointerT<MutationSwapSubtreeOp,Beagle::EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationSwapSubtreeOp, Beagle::EC::MutationOp::Handle>
+		Handle;
 	//! GP::MutationSwapSubtreeOp bag type.
-	typedef ContainerT<MutationSwapSubtreeOp,Beagle::EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationSwapSubtreeOp, Beagle::EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationSwapSubtreeOp(std::string inMutationPbName="gp.mutsst.indpb",
-	                               std::string inDistribPbName="gp.mutsst.distrpb",
-	                               std::string inName="GP-MutationSwapSubtreeOp");
+	explicit MutationSwapSubtreeOp(std::string inMutationPbName = "gp.mutsst.indpb",
+	                               std::string inDistribPbName = "gp.mutsst.distrpb",
+	                               std::string inName = "GP-MutationSwapSubtreeOp");
 	virtual ~MutationSwapSubtreeOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
@@ -101,7 +99,6 @@ protected:
 	UInt::Handle  mMaxTreeDepth;       //!< Maximum allowed depth of trees.
 	UInt::Handle  mNumberAttempts;     //!< Number of attempts in each initialization.
 	std::string   mDistribPbName;      //!< Swap subtree mutation distribution prob. parameter name.
-
 };
 
 }

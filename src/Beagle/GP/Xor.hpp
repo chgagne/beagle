@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Xor.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #ifndef Beagle_GP_Xor_hpp
@@ -74,16 +72,16 @@ class Xor : public Primitive
 public:
 
 	//! GP::Xor allocator type.
-	typedef AllocatorT<Xor,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Xor, Primitive::Alloc>
+		Alloc;
 	//! GP::Xor handle type.
-	typedef PointerT<Xor,Primitive::Handle>
-	Handle;
+	typedef PointerT<Xor, Primitive::Handle>
+		Handle;
 	//! GP::Xor bag type.
-	typedef ContainerT<Xor,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Xor, Primitive::Bag>
+		Bag;
 
-	explicit Xor(std::string inName="XOR");
+	explicit Xor(std::string inName = "XOR");
 	virtual ~Xor()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

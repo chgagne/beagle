@@ -28,8 +28,6 @@
  *  \file   TurnRight.cpp
  *  \brief  Implementation of class TurnRight.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/EC.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \brief Construct a turn right primitive.
  */
 TurnRight::TurnRight() :
-		GP::Primitive(0,"R")
+	GP::Primitive(0, "R")
 { }
 
 

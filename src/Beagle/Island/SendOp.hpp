@@ -62,27 +62,27 @@ class SendOp : public Operator
 public:
 
 	//! SendOp allocator type.
-	typedef AllocatorT<SendOp,Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<SendOp, Operator::Alloc>
+		Alloc;
 	//! SendOp handle type.
-	typedef PointerT<SendOp,Operator::Handle>
-	Handle;
+	typedef PointerT<SendOp, Operator::Handle>
+		Handle;
 	//! SendOp bag type.
-	typedef ContainerT<SendOp,Operator::Bag>
-	Bag;
+	typedef ContainerT<SendOp, Operator::Bag>
+		Bag;
 
-	explicit SendOp(const std::string& inCommsName="Island-Communications",
-	                const std::string& inDefaultRecipient=std::string(),
-	                const std::string& inName="Island-SendOp");
+	explicit SendOp(const std::string& inCommsName = "Island-Communications",
+	                const std::string& inDefaultRecipient = std::string(),
+	                const std::string& inName = "Island-SendOp");
 	virtual ~SendOp();
 
-	virtual void addAddress(const std::string& inAddress, const std::string& inRecipient=std::string());
+	virtual void        addAddress(const std::string& inAddress, const std::string& inRecipient = std::string());
 	virtual std::string getDefaultRecipient() const;
-	virtual void operate(Deme& ioDeme, Context& ioContext);
-	virtual void init(System& ioSystem);
-	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void sendToAll(const std::string& inMessage, Context &ioContext);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void        operate(Deme& ioDeme, Context& ioContext);
+	virtual void        init(System& ioSystem);
+	virtual void        readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void        sendToAll(const std::string& inMessage, Context& ioContext);
+	virtual void        write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return the name of the Communications component.
 	inline const std::string& getCommsName() const
@@ -93,9 +93,9 @@ public:
 protected:
 
 	//! Typedef of vector of pairs of addresses and recipients to send to
-	typedef std::vector< std::pair<std::string, std::string> > AddressesType;
+	typedef std::vector<std::pair<std::string, std::string>> AddressesType;
 
-	virtual void writeAddresses(Beagle::XML::Streamer &ioStreamer, bool inIndent=true) const;
+	virtual void writeAddresses(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Name of Communications component
 	std::string mCommsName;
@@ -103,7 +103,6 @@ protected:
 	AddressesType mAddresses;
 	//! Default recipient
 	std::string mDefaultRecipient;
-
 };
 
 } // End of namespace Beagle::Island

@@ -31,8 +31,6 @@
  *  \brief  Implementation of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/10 20:32:28 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,7 +44,7 @@ using namespace Beagle;
  *  \brief Construct a new symbolic regression evaluation operator.
  */
 SymbRegEvalOp::SymbRegEvalOp() :
-		GP::EvaluationOp("SymbRegEvalOp")
+	GP::EvaluationOp("SymbRegEvalOp")
 { }
 
 
@@ -59,17 +57,17 @@ SymbRegEvalOp::SymbRegEvalOp() :
 Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
 	double lSquareError = 0.;
-	for(unsigned int i=0; i<mDataSet->size(); i++) {
+	for(unsigned int i = 0; i < mDataSet->size(); i++) {
 		Beagle_AssertM((*mDataSet)[i].second.eigen().size() == 1);
 		const Double lX((*mDataSet)[i].second.eigen()[0]);
 		setValue("X", lX, ioContext);
 		const Double lY((*mDataSet)[i].first);
-		Double lResult;
+		Double       lResult;
 		inIndividual.run(lResult, ioContext);
-		const double lError = lY-lResult;
-		lSquareError += (lError*lError);
+		const double lError = lY - lResult;
+		lSquareError += (lError * lError);
 	}
-	const double lMSE  = lSquareError / mDataSet->size();
+	const double lMSE = lSquareError / mDataSet->size();
 	const double lRMSE = sqrt(lMSE);
 	const double lFitness = 1. / (1. + lRMSE);
 	return new EC::FitnessSimple(lFitness);
@@ -93,9 +91,9 @@ void SymbRegEvalOp::init(System& ioSystem)
 	// If data set is empty, initialize it with random samples of quartic polynomial
 	if(mDataSet->size() == 0) {
 		mDataSet->resize(20);
-		for(unsigned int i=0; i<mDataSet->size(); i++) {
+		for(unsigned int i = 0; i < mDataSet->size(); i++) {
 			const double lX = ioSystem.getRandomizer().rollUniform(-1., 1.);
-			const double lY = lX*(lX*(lX*(lX+1.)+1.)+1.);
+			const double lY = lX * (lX * (lX * (lX + 1.) + 1.) + 1.);
 			(*mDataSet)[i].first = lY;
 			(*mDataSet)[i].second.eigen().resize(1);
 			(*mDataSet)[i].second.eigen()[0] = lX;

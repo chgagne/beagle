@@ -29,8 +29,6 @@
  *  \brief  Source code of class NPGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/EMO.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \param inName Name of the NPGA2 operator.
  */
 EMO::NPGA2Op::NPGA2Op(std::string inName) :
-		Operator(inName)
+	Operator(inName)
 { }
 
 
@@ -57,13 +55,13 @@ EMO::NPGA2Op::NPGA2Op(std::string inName) :
  *  \param inIndividualPool Pool of individuals to evaluate distance on.
  *  \return Niche count value.
  */
-float EMO::NPGA2Op::evalNicheCount(const Individual& inEvalIndividual,
-                              const Individual::Bag& inIndividualPool) const
+float EMO::NPGA2Op::evalNicheCount(const Individual&      inEvalIndividual,
+                                   const Individual::Bag& inIndividualPool) const
 {
 	Beagle_StackTraceBeginM();
-	double lNicheCount = 0.;
+	double                lNicheCount = 0.;
 	const Fitness::Handle lEvalFitness = inEvalIndividual.getFitness();
-	for(unsigned int i=0; i<inIndividualPool.size(); ++i) {
+	for(unsigned int i = 0; i < inIndividualPool.size(); ++i) {
 		float lDistance = lEvalFitness->getDistance(*inIndividualPool[i]->getFitness());
 		if(lDistance < mNicheRadius->getWrappedValue()) {
 			lNicheCount += (1.0 - (lDistance / mNicheRadius->getWrappedValue()));
@@ -85,23 +83,21 @@ void EMO::NPGA2Op::registerParams(System& ioSystem)
 	Operator::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "NPGA2 tournaments size",
-		    "UInt",
-		    "2",
-		    "Number of participants to tournaments in NPGA2 selection."
-		);
+			"NPGA2 tournaments size",
+			"UInt",
+			"2",
+			"Number of participants to tournaments in NPGA2 selection.");
 		mNumberParticipants = castHandleT<UInt>(
-		                          ioSystem.getRegister().insertEntry("ec.npga2.tournsize", new UInt(2), lDescription));
+			ioSystem.getRegister().insertEntry("ec.npga2.tournsize", new UInt(2), lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "NPGA2 niche radius",
-		    "Float",
-		    "1.0",
-		    "Nice radius (sigma share) used to evaluate niche count in NPGA2 selection."
-		);
+			"NPGA2 niche radius",
+			"Float",
+			"1.0",
+			"Nice radius (sigma share) used to evaluate niche count in NPGA2 selection.");
 		mNicheRadius = castHandleT<Float>(
-		                   ioSystem.getRegister().insertEntry("ec.npga2.nicheradius", new Float(1.0f), lDescription));
+			ioSystem.getRegister().insertEntry("ec.npga2.nicheradius", new Float(1.0f), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -119,39 +115,38 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 	if(ioDeme.size() == 0) return;
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Applying NPGA2 multiobjective selection on the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Applying NPGA2 multiobjective selection on the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	std::vector<bool> lAlreadySelectedIndiv(ioDeme.size(), false);
 	Individual::Bag   lSelectedIndividual;
 	const Factory&    lFactory = ioContext.getSystem().getFactory();
 
 	// Generate new generation by selection
-	for(unsigned int i=0; i<ioDeme.size(); ++i) {
+	for(unsigned int i = 0; i < ioDeme.size(); ++i) {
 
 		// First participant
 		unsigned int lFirstParticipant =
-		    ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
+			ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size() - 1);
 		std::vector<unsigned int> lNDParticipants(1, lFirstParticipant);
 
 		// Following participants to tournament
-		for(unsigned int j=1; j<mNumberParticipants->getWrappedValue(); ++j) {
+		for(unsigned int j = 1; j < mNumberParticipants->getWrappedValue(); ++j) {
 			unsigned int lParticipant =
-			    ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size()-1);
+				ioContext.getSystem().getRandomizer().rollInteger(0, ioDeme.size() - 1);
 			// Test if participant is dominated or dominate other participants
-			bool lIsDominated = false;
+			bool            lIsDominated = false;
 			Fitness::Handle lPartFitness = ioDeme[lParticipant]->getFitness();
-			for(unsigned int k=0; k<lNDParticipants.size(); ++k) {
+			for(unsigned int k = 0; k < lNDParticipants.size(); ++k) {
 				Fitness::Handle lFitnessNDk = ioDeme[lNDParticipants[k]]->getFitness();
 				if(lPartFitness->isDominated(*lFitnessNDk)) {
 					lIsDominated = true;
 				} else if(lFitnessNDk->isDominated(*lPartFitness)) {
-					lNDParticipants.erase(lNDParticipants.begin()+k);
+					lNDParticipants.erase(lNDParticipants.begin() + k);
 				}
 			}
-			if(lIsDominated==false) lNDParticipants.push_back(lParticipant);
+			if(lIsDominated == false) lNDParticipants.push_back(lParticipant);
 		}
 
 		// Test if there is a tie. If so evaluate niche count.
@@ -159,7 +154,7 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 		unsigned int lWinner = lNDParticipants[0];
 		if(lNDParticipants.size() > 1) {
 			float lLowestNicheCount = evalNicheCount(*ioDeme[lNDParticipants[0]], lSelectedIndividual);
-			for(unsigned int j=1; j<lNDParticipants.size(); ++j) {
+			for(unsigned int j = 1; j < lNDParticipants.size(); ++j) {
 				float lNicheCount = evalNicheCount(*ioDeme[lNDParticipants[j]], lSelectedIndividual);
 				if(lNicheCount < lLowestNicheCount) {
 					lLowestNicheCount = lNicheCount;
@@ -170,28 +165,26 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 
 		// Put winner in selected individual bag
 		if(lAlreadySelectedIndiv[lWinner]) {
-			std::string lIndividualType = ioDeme[lWinner]->getType();
+			std::string               lIndividualType = ioDeme[lWinner]->getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			Individual::Handle lIndividual = castHandleT<Individual>(lIndividualAlloc->allocate());
 			lIndividual->copy(*ioDeme[lWinner], ioContext.getSystem());
 			lSelectedIndividual.push_back(lIndividual);
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    uint2ordinal(lWinner+1)+" individual selected again in NPGA2 selection process"
-			);
+				ioContext.getSystem().getLogger(),
+				uint2ordinal(lWinner + 1) + " individual selected again in NPGA2 selection process");
 		} else {
 			lSelectedIndividual.push_back(ioDeme[lWinner]);
 			lAlreadySelectedIndiv[lWinner] = true;
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    uint2ordinal(lWinner+1)+" individual selected in NPGA2 selection process"
-			);
+				ioContext.getSystem().getLogger(),
+				uint2ordinal(lWinner + 1) + " individual selected in NPGA2 selection process");
 		}
 	}
 
 	// Copy selected individuals into deme
-	for(unsigned int j=0; j<ioDeme.size(); ++j) ioDeme[j] = lSelectedIndividual[j];
+	for(unsigned int j = 0; j < ioDeme.size(); ++j) ioDeme[j] = lSelectedIndividual[j];
 	Beagle_StackTraceEndM();
 }
 
@@ -206,29 +199,26 @@ void EMO::NPGA2Op::init(System& ioSystem)
 
 	if(ioSystem.getRegister().isRegistered("ec.hof.vivasize")) {
 		UInt::Handle lVivaHOFSize =
-		    castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.vivasize"));
+			castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.vivasize"));
 		if(lVivaHOFSize->getWrappedValue() > 0) {
 			Beagle_LogInfoM(
-			    ioSystem.getLogger(),
-			    std::string("WARNING: the vivarium hall-of-fame size (parameter 'ec.hof.vivasize') ")+
-			    std::string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ")+
-			    std::string("EA context")
-			);
+				ioSystem.getLogger(),
+				std::string("WARNING: the vivarium hall-of-fame size (parameter 'ec.hof.vivasize') ") +
+					std::string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ") +
+					std::string("EA context"));
 		}
 	}
 	if(ioSystem.getRegister().isRegistered("ec.hof.demesize")) {
 		UInt::Handle lVivaHOFSize =
-		    castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.demesize"));
+			castHandleT<UInt>(ioSystem.getRegister().getEntry("ec.hof.demesize"));
 		if(lVivaHOFSize->getWrappedValue() > 0) {
 			Beagle_LogInfoM(
-			    ioSystem.getLogger(),
-			    std::string("WARNING: the demes hall-of-fame size (parameter 'ec.hof.demesize') ")+
-			    std::string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ")+
-			    std::string("EA context")
-			);
+				ioSystem.getLogger(),
+				std::string("WARNING: the demes hall-of-fame size (parameter 'ec.hof.demesize') ") +
+					std::string("is non-zero; the hall-of-fame is not meaningful in a multiobjective ") +
+					std::string("EA context"));
 		}
 	}
 
 	Beagle_StackTraceEndM();
 }
-

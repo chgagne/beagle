@@ -41,7 +41,7 @@ using namespace Beagle;
  *  \brief Construct the package of the MPI island transport.
  */
 Island::PackageMPI::PackageMPI() :
-		PackageAbstract("Island-PackageMPI")
+	PackageAbstract("Island-PackageMPI")
 { }
 
 

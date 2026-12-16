@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GA::CMAHolder.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_GA_CMAHolder_hpp
@@ -89,28 +87,27 @@ struct CMAValues
  *  See also: http://www.bionik.tu-berlin.de/user/niko/cmaes_inmatlab.html
  */
 class CMAHolder : public Beagle::Component,
-			public std::map< unsigned int,CMAValues,std::less<unsigned int> >
+                  public std::map<unsigned int, CMAValues, std::less<unsigned int>>
 {
 
 public:
 
 	//! GA::CMAHolder allocator type.
-	typedef AllocatorT<CMAHolder,Beagle::Component::Alloc>
-	Alloc;
+	typedef AllocatorT<CMAHolder, Beagle::Component::Alloc>
+		Alloc;
 	//! GA::CMAHolder handle type.
-	typedef PointerT<CMAHolder,Beagle::Component::Handle>
-	Handle;
+	typedef PointerT<CMAHolder, Beagle::Component::Handle>
+		Handle;
 	//! GA::CMAHolder bag type.
-	typedef ContainerT<CMAHolder,Beagle::Component::Bag>
-	Bag;
+	typedef ContainerT<CMAHolder, Beagle::Component::Bag>
+		Bag;
 
 	explicit CMAHolder();
 	virtual ~CMAHolder()
 	{ }
 
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

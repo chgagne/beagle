@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::MutationUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_MutationUniformOp_hpp
@@ -55,22 +53,22 @@ class MutationUniformOp : public EC::MutationOp
 public:
 
 	//! IntVec::MutationUniformOp allocator type.
-	typedef AllocatorT<MutationUniformOp,EC::MutationOp::Alloc> Alloc;
+	typedef AllocatorT<MutationUniformOp, EC::MutationOp::Alloc> Alloc;
 	//! IntVec::MutationUniformOp handle type.
-	typedef PointerT<MutationUniformOp,EC::MutationOp::Handle> Handle;
+	typedef PointerT<MutationUniformOp, EC::MutationOp::Handle> Handle;
 	//! IntVec::MutationUniformOp bag type.
-	typedef ContainerT<MutationUniformOp,EC::MutationOp::Bag> Bag;
+	typedef ContainerT<MutationUniformOp, EC::MutationOp::Bag> Bag;
 
-	explicit MutationUniformOp(std::string inMutationPbName="intvec.mutunif.indpb",
-		std::string inIntMutatePbName="intvec.mutunif.intpb",
-	    std::string inName="IntVec-MutationUniformOp");
+	explicit MutationUniformOp(std::string inMutationPbName = "intvec.mutunif.indpb",
+	                           std::string inIntMutatePbName = "intvec.mutunif.intpb",
+	                           std::string inName = "IntVec-MutationUniformOp");
 	virtual ~MutationUniformOp()
 	{ }
 
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
@@ -78,7 +76,6 @@ protected:
 	IntArray::Handle mMinValue;         //!< Integers minimum value.
 	Double::Handle   mIntMutateProba;   //!< Single integer mutation probability.
 	std::string      mIntMutatePbName;  //!< Single integer mutation probability parameter name.
-
 };
 
 }

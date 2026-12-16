@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::InitFullConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_STGP_InitFullConstrainedOp_hpp
@@ -70,34 +68,33 @@ class InitFullConstrainedOp : public GP::InitFullOp
 public:
 
 	//! GP::InitFullConstrainedOp allocator type.
-	typedef AllocatorT<InitFullConstrainedOp,GP::InitFullOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitFullConstrainedOp, GP::InitFullOp::Alloc>
+		Alloc;
 	//! GP::InitFullConstrainedOp handle type.
-	typedef PointerT<InitFullConstrainedOp,GP::InitFullOp::Handle>
-	Handle;
+	typedef PointerT<InitFullConstrainedOp, GP::InitFullOp::Handle>
+		Handle;
 	//! GP::InitFullConstrainedOp bag type.
-	typedef ContainerT<InitFullConstrainedOp,GP::InitFullOp::Bag>
-	Bag;
+	typedef ContainerT<InitFullConstrainedOp, GP::InitFullOp::Bag>
+		Bag;
 
-	explicit InitFullConstrainedOp(std::string inReproProbaName="ec.repro.prob",
-	                               std::string inName="GP-InitFullConstrainedOp");
+	explicit InitFullConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
+	                               std::string inName = "GP-InitFullConstrainedOp");
 	virtual ~InitFullConstrainedOp()
 	{ }
 
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual unsigned int initTree(GP::Tree& outTree,
+	virtual void         registerParams(Beagle::System& ioSystem);
+	virtual unsigned int initTree(GP::Tree&    outTree,
 	                              unsigned int inMinDepth,
 	                              unsigned int inMaxDepth,
 	                              GP::Context& ioContext) const;
 
 protected:
 
-	unsigned int initConstrainedSubTreeFull(GP::Tree& ioTree,
+	unsigned int initConstrainedSubTreeFull(GP::Tree&    ioTree,
 	                                        unsigned int inSubTreeDepth,
 	                                        GP::Context& ioContext) const;
 
 	UInt::Handle mNumberAttempts;   //!< Number of attempts in each initialization.
-
 };
 
 }

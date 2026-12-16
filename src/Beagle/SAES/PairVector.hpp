@@ -29,8 +29,6 @@
  *  \brief  Definition of the type SAES::PairVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 
@@ -59,7 +57,7 @@ struct Pair
 	double mValue;      //!< Value of the element of the ES vector.
 	double mStrategy;   //!< Strategy parameter to use for ES mutation of the value.
 
-	Pair(double inValue=0.0, double inStrategy=1.0);
+	Pair(double inValue = 0.0, double inStrategy = 1.0);
 	bool operator==(const Pair& inRightPair) const;
 };
 
@@ -75,26 +73,24 @@ class PairVector : public Genotype, public std::vector<Pair>
 public:
 
 	//! PairVector allocator type.
-	typedef AllocatorT<PairVector,Genotype::Alloc> Alloc;
+	typedef AllocatorT<PairVector, Genotype::Alloc> Alloc;
 	//! PairVector handle type.
-	typedef PointerT<PairVector,Genotype::Handle> Handle;
+	typedef PointerT<PairVector, Genotype::Handle> Handle;
 	//! PairVector bag type.
-	typedef ContainerT<PairVector,Genotype::Bag> Bag;
+	typedef ContainerT<PairVector, Genotype::Bag> Bag;
 
-	explicit PairVector(unsigned int inSize=0, Pair inModel=Pair(0.f,1.f));
+	explicit PairVector(unsigned int inSize = 0, Pair inModel = Pair(0.f, 1.f));
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual unsigned int        getSize() const;
-	virtual const std::string&  getType() const;
-	virtual void				swap(unsigned int inI, unsigned inJ);
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual unsigned int       getSize() const;
+	virtual const std::string& getType() const;
+	virtual void               swap(unsigned int inI, unsigned inJ);
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }
 }
 
 #endif // Beagle_SAES_PairVector_hpp
-

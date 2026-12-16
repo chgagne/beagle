@@ -28,8 +28,6 @@
  *  \file   beagle/ES/RecombinationOp.hpp
  *  \brief  Definition of the class ES::RecombinationOp.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_ES_RecombinationOp_hpp
@@ -44,7 +42,7 @@
 
 namespace Beagle
 {
-	
+
 namespace ES
 {
 
@@ -60,23 +58,22 @@ class RecombinationOp : public EC::RecombinationOp
 public:
 
 	//! ES::RecombinationOp allocator type.
-	typedef AllocatorT<RecombinationOp,EC::RecombinationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<RecombinationOp, EC::RecombinationOp::Alloc>
+		Alloc;
 	//! ES::RecombinationOp handle type.
-	typedef PointerT<RecombinationOp,EC::RecombinationOp::Handle>
-	Handle;
+	typedef PointerT<RecombinationOp, EC::RecombinationOp::Handle>
+		Handle;
 	//! ES::RecombinationOp bag type.
-	typedef ContainerT<RecombinationOp,EC::RecombinationOp::Bag>
-	Bag;
+	typedef ContainerT<RecombinationOp, EC::RecombinationOp::Bag>
+		Bag;
 
-	explicit RecombinationOp(std::string inRecombPbName="es.recomb.prob",
-	                         std::string inNumberRecombName="es.recomb.nbind",
-	                         std::string inName="ES-RecombinationOp");
+	explicit RecombinationOp(std::string inRecombPbName = "es.recomb.prob",
+	                         std::string inNumberRecombName = "es.recomb.nbind",
+	                         std::string inName = "ES-RecombinationOp");
 	virtual ~RecombinationOp()
 	{ }
 
 	virtual Individual::Handle recombine(Individual::Bag& inIndivPool, Context& ioContext);
-
 };
 
 }

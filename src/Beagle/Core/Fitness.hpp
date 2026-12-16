@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Fitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 /*!
@@ -112,30 +110,31 @@ class Fitness : public Member
 public:
 
 	//! Fitness allocator type.
-	typedef AbstractAllocT<Fitness,Member::Alloc> Alloc;
+	typedef AbstractAllocT<Fitness, Member::Alloc> Alloc;
 	//! Fitness handle type.
-	typedef PointerT<Fitness,Member::Handle> Handle;
+	typedef PointerT<Fitness, Member::Handle> Handle;
 	//! Fitness bag type.
-	typedef ContainerT<Fitness,Member::Bag> Bag;
+	typedef ContainerT<Fitness, Member::Bag> Bag;
 
-	explicit Fitness(bool inValid=false);
+	explicit Fitness(bool inValid = false);
 	virtual ~Fitness()
 	{ }
 
-	virtual double              getDistance(const Fitness& inRightFitness) const;
-	virtual const std::string&  getName() const;
-	virtual unsigned int        getNumberOfObjectives() const;
-	virtual double              getObjective(unsigned int inObjIndex) const;
-	virtual bool                isDominated(const Fitness& inRightFitness) const;
-	virtual void                read(Beagle::XML::ConstIterator inIter);
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual double             getDistance(const Fitness& inRightFitness) const;
+	virtual const std::string& getName() const;
+	virtual unsigned int       getNumberOfObjectives() const;
+	virtual double             getObjective(unsigned int inObjIndex) const;
+	virtual bool               isDominated(const Fitness& inRightFitness) const;
+	virtual void               read(Beagle::XML::ConstIterator inIter);
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Return validity of the fitness.
 	 *  \return True if fitness is valid, false if not.
 	 */
-	inline bool isValid() const {
+	inline bool isValid() const
+	{
 		Beagle_StackTraceBeginM();
 		return mValid;
 		Beagle_StackTraceEndM();
@@ -144,7 +143,8 @@ public:
 	/*!
 	 *  \brief Invalidate the fitness.
 	 */
-	inline void setInvalid() {
+	inline void setInvalid()
+	{
 		Beagle_StackTraceBeginM();
 		mValid = false;
 		Beagle_StackTraceEndM();
@@ -153,7 +153,8 @@ public:
 	/*!
 	 *  \brief Validate the fitness.
 	 */
-	inline void setValid() {
+	inline void setValid()
+	{
 		Beagle_StackTraceBeginM();
 		mValid = true;
 		Beagle_StackTraceEndM();
@@ -162,7 +163,6 @@ public:
 private:
 
 	bool mValid;  //!< Flag set if the fitness is valid (unset if not).
-
 };
 
 }

@@ -58,20 +58,20 @@ class CommunicationsOp : public Beagle::Operator
 public:
 
 	//! CommunicationsOp allocator type.
-	typedef AllocatorT< CommunicationsOp, Operator::Alloc > Alloc;
+	typedef AllocatorT<CommunicationsOp, Operator::Alloc> Alloc;
 	//! CommunicationsOp handle type.
-	typedef PointerT  < CommunicationsOp, Operator::Handle > Handle;
+	typedef PointerT<CommunicationsOp, Operator::Handle> Handle;
 	//! CommunicationsOp bag type.
-	typedef ContainerT< CommunicationsOp, Operator::Bag > Bag;
+	typedef ContainerT<CommunicationsOp, Operator::Bag> Bag;
 
-	explicit CommunicationsOp(const std::string& inCommsName="Island-Communications",
-	                          const std::string& inName="Island-CommunicationsOp");
+	explicit CommunicationsOp(const std::string& inCommsName = "Island-Communications",
+	                          const std::string& inName = "Island-CommunicationsOp");
 	virtual ~CommunicationsOp()
-	{}
+	{ }
 
 	virtual void operate(Deme& ioDeme, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return the name of the Communications component.
 	inline const std::string& getCommsName() const
@@ -83,7 +83,6 @@ protected:
 
 	//! Name of Communications component.
 	std::string mCommsName;
-
 };
 
 } // End of namespace Beagle::Island

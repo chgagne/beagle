@@ -29,8 +29,6 @@
  *  \brief  Definition of the type GP::Datum.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Datum_hpp

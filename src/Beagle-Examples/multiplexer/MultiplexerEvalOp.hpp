@@ -28,8 +28,6 @@
  *  \file   MultiplexerEvalOp.hpp
  *  \brief  Definition of the type MultiplexerEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 /*!
@@ -86,26 +84,25 @@ class MultiplexerEvalOp : public Beagle::GP::EvaluationOp
 public:
 
 	//! MultiplexerEvalOp allocator type.
-	typedef Beagle::AllocatorT<MultiplexerEvalOp,Beagle::GP::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MultiplexerEvalOp, Beagle::GP::EvaluationOp::Alloc>
+		Alloc;
 	//!< MultiplexerEvalOp handle type.
-	typedef Beagle::PointerT<MultiplexerEvalOp,Beagle::GP::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MultiplexerEvalOp, Beagle::GP::EvaluationOp::Handle>
+		Handle;
 	//!< MultiplexerEvalOp bag type.
-	typedef Beagle::ContainerT<MultiplexerEvalOp,Beagle::GP::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MultiplexerEvalOp, Beagle::GP::EvaluationOp::Bag>
+		Bag;
 
 	explicit MultiplexerEvalOp();
 
-	virtual void init(Beagle::System& ioSystem);
+	virtual void                    init(Beagle::System& ioSystem);
 	virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
-	        Beagle::GP::Context& ioContext);
+	                                         Beagle::GP::Context&    ioContext);
 
 protected:
 
-	std::vector< std::vector<Beagle::Bool> > mInputs;
-	std::vector<Beagle::Bool>                mOutputs;
-
+	std::vector<std::vector<Beagle::Bool>> mInputs;
+	std::vector<Beagle::Bool>              mOutputs;
 };
 
 #endif // MultiplexerEvalOp_hpp

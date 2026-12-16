@@ -31,8 +31,6 @@
  *  \brief  Source code of class Genotype.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"

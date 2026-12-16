@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/MutationShuffleSequenceOp.hpp
  *  \brief  Definition of the class IntVec::MutationReverseSequenceOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_MutationShuffleSequenceOp_hpp
@@ -53,24 +51,23 @@ namespace IntVec
  */
 class MutationShuffleSequenceOp : public EC::MutationOp
 {
-	
+
 public:
-	
+
 	//! IntVec::MutationShuffleSequenceOp allocator type.
-	typedef AllocatorT<MutationShuffleSequenceOp,EC::MutationOp::Alloc> Alloc;
+	typedef AllocatorT<MutationShuffleSequenceOp, EC::MutationOp::Alloc> Alloc;
 	//! IntVec::MutationShuffleSequenceOp handle type.
-	typedef PointerT<MutationShuffleSequenceOp,EC::MutationOp::Handle> Handle;
+	typedef PointerT<MutationShuffleSequenceOp, EC::MutationOp::Handle> Handle;
 	//! IntVec::MutationShuffleSequenceOp bag type.
-	typedef ContainerT<MutationShuffleSequenceOp,EC::MutationOp::Bag> Bag;
-	
-	explicit MutationShuffleSequenceOp(std::string inMutationPbName="intvec.mutshf.indpb",
-	                                   std::string inName="IntVec-MutationShuffleSequenceOp");
+	typedef ContainerT<MutationShuffleSequenceOp, EC::MutationOp::Bag> Bag;
+
+	explicit MutationShuffleSequenceOp(std::string inMutationPbName = "intvec.mutshf.indpb",
+	                                   std::string inName = "IntVec-MutationShuffleSequenceOp");
 	virtual ~MutationShuffleSequenceOp()
 	{ }
-	
+
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
-	
 };
 
 }

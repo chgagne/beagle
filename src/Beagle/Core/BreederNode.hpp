@@ -31,8 +31,6 @@
  *  \brief  Definition of the class BreederNode.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 
@@ -71,30 +69,31 @@ class BreederNode : public Object
 public:
 
 	//! BreederNode allocator type.
-	typedef AllocatorT<BreederNode,Object::Alloc>
-	Alloc;
+	typedef AllocatorT<BreederNode, Object::Alloc>
+		Alloc;
 	//! BreederNode handle type.
-	typedef PointerT<BreederNode,Object::Handle>
-	Handle;
+	typedef PointerT<BreederNode, Object::Handle>
+		Handle;
 	//! BreederNode bag type.
-	typedef ContainerT<BreederNode,Object::Bag>
-	Bag;
+	typedef ContainerT<BreederNode, Object::Bag>
+		Bag;
 
-	BreederNode(PointerT<BreederOp,Operator::Handle> inBreederOp=NULL,
-	            PointerT<BreederNode,Object::Handle> inFirstChild=NULL,
-	            PointerT<BreederNode,Object::Handle> inNextSibling=NULL);
+	BreederNode(PointerT<BreederOp, Operator::Handle> inBreederOp = NULL,
+	            PointerT<BreederNode, Object::Handle> inFirstChild = NULL,
+	            PointerT<BreederNode, Object::Handle> inNextSibling = NULL);
 	virtual ~BreederNode()
 	{ }
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \return Breeder operator associated to node.
 	 */
-	inline PointerT<BreederOp,Operator::Handle> getBreederOp() const {
+	inline PointerT<BreederOp, Operator::Handle> getBreederOp() const
+	{
 		Beagle_StackTraceBeginM();
 		return mBreederOp;
 		Beagle_StackTraceEndM();
@@ -103,7 +102,8 @@ public:
 	/*!
 	 *  \return First child to the breeder.
 	 */
-	inline PointerT<BreederNode,Object::Handle> getFirstChild() const {
+	inline PointerT<BreederNode, Object::Handle> getFirstChild() const
+	{
 		Beagle_StackTraceBeginM();
 		return mChild;
 		Beagle_StackTraceEndM();
@@ -112,7 +112,8 @@ public:
 	/*!
 	 *  \return Next sibbling to the breeder.
 	 */
-	inline PointerT<BreederNode,Object::Handle> getNextSibling() const {
+	inline PointerT<BreederNode, Object::Handle> getNextSibling() const
+	{
 		Beagle_StackTraceBeginM();
 		return mSibling;
 		Beagle_StackTraceEndM();
@@ -122,7 +123,8 @@ public:
 	 *  \brief Set breeder operator associated to actual node.
 	 *  \param inBreederOp New breeder operator associated to breeder node.
 	 */
-	inline void setBreederOp(PointerT<BreederOp,Operator::Handle> inBreederOp) {
+	inline void setBreederOp(PointerT<BreederOp, Operator::Handle> inBreederOp)
+	{
 		Beagle_StackTraceBeginM();
 		mBreederOp = inBreederOp;
 		Beagle_StackTraceEndM();
@@ -132,7 +134,8 @@ public:
 	 *  \brief Set first child of the breeder.
 	 *  \param inChild New first child.
 	 */
-	inline void setFirstChild(PointerT<BreederNode,Object::Handle> inChild) {
+	inline void setFirstChild(PointerT<BreederNode, Object::Handle> inChild)
+	{
 		Beagle_StackTraceBeginM();
 		mChild = inChild;
 		Beagle_StackTraceEndM();
@@ -142,23 +145,22 @@ public:
 	 *  \brief Set next sibbling of the breeder.
 	 *  \param inSibling New next sibling.
 	 */
-	inline void setNextSibling(PointerT<BreederNode,Object::Handle> inSibling) {
+	inline void setNextSibling(PointerT<BreederNode, Object::Handle> inSibling)
+	{
 		Beagle_StackTraceBeginM();
 		mSibling = inSibling;
 		Beagle_StackTraceEndM();
 	}
 
 private:
-	PointerT<BreederOp,Operator::Handle> mBreederOp;  //!< Breeder operator associated to the node.
-	PointerT<BreederNode,Object::Handle> mChild;      //!< First breeder node child.
-	PointerT<BreederNode,Object::Handle> mSibling;    //!< Next breeder node sibling.
+	PointerT<BreederOp, Operator::Handle> mBreederOp;  //!< Breeder operator associated to the node.
+	PointerT<BreederNode, Object::Handle> mChild;      //!< First breeder node child.
+	PointerT<BreederNode, Object::Handle> mSibling;    //!< Next breeder node sibling.
 
 public:
 	virtual void read(Beagle::XML::ConstIterator inIter);       // Undefined read method!
-
 };
 
 }
 
 #endif // Beagle_Core_BreederNode_hpp
-

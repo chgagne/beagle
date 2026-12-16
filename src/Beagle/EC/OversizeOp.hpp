@@ -31,8 +31,6 @@
  *  \brief  Definition of the class OversizeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -64,27 +62,26 @@ class OversizeOp : public Beagle::ReplacementStrategyOp
 public:
 
 	//! OversizeOp allocator type.
-	typedef Beagle::AllocatorT<OversizeOp,Beagle::ReplacementStrategyOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<OversizeOp, Beagle::ReplacementStrategyOp::Alloc> Alloc;
 	//! OversizeOp handle type.
-	typedef Beagle::PointerT<OversizeOp,Beagle::ReplacementStrategyOp::Handle> Handle;
+	typedef Beagle::PointerT<OversizeOp, Beagle::ReplacementStrategyOp::Handle> Handle;
 	//! OversizeOp bag type.
-	typedef Beagle::ContainerT<OversizeOp,Beagle::ReplacementStrategyOp::Bag> Bag;
+	typedef Beagle::ContainerT<OversizeOp, Beagle::ReplacementStrategyOp::Bag> Bag;
 
-	OversizeOp(std::string inOversizeRatioName="ec.oversize.ratio",
-	           std::string inName="OversizeOp");
+	OversizeOp(std::string inOversizeRatioName = "ec.oversize.ratio",
+	           std::string inName = "OversizeOp");
 	virtual ~OversizeOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Beagle::Float::Handle mOversizeRatio;        //!< Oversize ratio to use for replacement operator.
 	std::string           mOversizeRatioName;    //!< Oversize ratio parameter name used in register.
-
 };
 
 }

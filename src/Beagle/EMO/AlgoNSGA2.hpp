@@ -28,8 +28,6 @@
  *  \file   beagle/AlgoNSGA2.hpp
  *  \brief  Definition of the class AlgoNSGA2.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_EMO_AlgoNSGA2_hpp
@@ -60,18 +58,17 @@ class AlgoNSGA2 : public Algorithm
 public:
 
 	//! AlgoNSGA2 allocator type.
-	typedef AllocatorT< AlgoNSGA2, Algorithm::Alloc > Alloc;
+	typedef AllocatorT<AlgoNSGA2, Algorithm::Alloc> Alloc;
 	//! AlgoNSGA2 handle type.
-	typedef PointerT< AlgoNSGA2, Algorithm::Handle > Handle;
+	typedef PointerT<AlgoNSGA2, Algorithm::Handle> Handle;
 	//! AlgoNSGA2 bag type.
-	typedef ContainerT< AlgoNSGA2, Algorithm::Bag > Bag;
+	typedef ContainerT<AlgoNSGA2, Algorithm::Bag> Bag;
 
 	AlgoNSGA2(void);
 	virtual ~AlgoNSGA2()
 	{ }
 
 	virtual void configure(Evolver& ioEvolver, System& ioSystem);
-
 };
 
 }

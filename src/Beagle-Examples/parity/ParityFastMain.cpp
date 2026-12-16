@@ -31,8 +31,6 @@
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
  *  \author Matthew Walker
- *  $Revision: 1.8 $
- *  $Date: 2008/05/18 19:16:50 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -58,7 +56,7 @@ using namespace Beagle;
  *  \return Return value of the program.
  *  \ingroup Parity
  */
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	try {
 
@@ -80,8 +78,8 @@ int main(int argc, char *argv[])
 		lSet->insert(new GP::BitwiseOr("OR"));
 		lSet->insert(new GP::BitwiseNand("NAND"));
 		lSet->insert(new GP::BitwiseNor("NOR"));
-		for (unsigned int i=0; i<ParitySizeM; i++) {
-			lSet->insert(new GP::TokenT<Int>(std::string("IN")+uint2str(i)));
+		for(unsigned int i = 0; i < ParitySizeM; i++) {
+			lSet->insert(new GP::TokenT<Int>(std::string("IN") + uint2str(i)));
 		}
 		lSuperSet->insert(lSet);
 
@@ -109,10 +107,12 @@ int main(int argc, char *argv[])
 		inException.terminate();
 	} catch(exception& inException) {
 		cerr << "Standard exception caught:" << endl;
-		cerr << inException.what() << endl << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	} catch(...) {
-		cerr << "Unknown exception caught!" << endl << flush;
+		cerr << "Unknown exception caught!" << endl
+		     << flush;
 		return 1;
 	}
 	return 0;

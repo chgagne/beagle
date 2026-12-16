@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FltVec::MutationGaussianOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_MutationGaussianOp_hpp
@@ -60,27 +58,27 @@ class MutationGaussianOp : public EC::MutationOp
 public:
 
 	//! FltVec::MutationGaussianOp allocator type.
-	typedef AllocatorT<MutationGaussianOp,EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationGaussianOp, EC::MutationOp::Alloc>
+		Alloc;
 	//! FltVec::MutationGaussianOp handle type.
-	typedef PointerT<MutationGaussianOp,EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationGaussianOp, EC::MutationOp::Handle>
+		Handle;
 	//! FltVec::MutationGaussianOp bag type.
-	typedef ContainerT<MutationGaussianOp,EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationGaussianOp, EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationGaussianOp(std::string inMutationPbName="fltvec.mutgauss.indpb",
-	                            std::string inMutateFloatPbName="fltvec.mutgauss.floatpb",
-	                            std::string inMutateGaussMuName="fltvec.mutgauss.mu",
-	                            std::string inMutateGaussSigmaName="fltvec.mutgauss.sigma",
-	                            std::string inName="FltVec-MutationGaussianOp");
+	explicit MutationGaussianOp(std::string inMutationPbName = "fltvec.mutgauss.indpb",
+	                            std::string inMutateFloatPbName = "fltvec.mutgauss.floatpb",
+	                            std::string inMutateGaussMuName = "fltvec.mutgauss.mu",
+	                            std::string inMutateGaussSigmaName = "fltvec.mutgauss.sigma",
+	                            std::string inName = "FltVec-MutationGaussianOp");
 	virtual ~MutationGaussianOp()
 	{ }
 
 	virtual void registerParams(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
@@ -93,7 +91,6 @@ protected:
 	std::string         mMutateFloatPbName;    //!< Single value mutation probability parameter name.
 	std::string         mMutateGaussMuName;    //!< Gaussian mutation mean parameter name.
 	std::string         mMutateGaussSigmaName; //!< Gaussian mutation std deviation parameter name.
-
 };
 
 }

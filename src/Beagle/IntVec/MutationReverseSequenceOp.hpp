@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/MutationReverseSequenceOp.hpp
  *  \brief  Definition of the class IntVec::MutationReverseSequenceOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_MutationReverseSequenceOp_hpp
@@ -52,24 +50,23 @@ namespace IntVec
  */
 class MutationReverseSequenceOp : public EC::MutationOp
 {
-	
+
 public:
-	
+
 	//! IntVec::MutationReverseSequenceOp allocator type.
-	typedef AllocatorT<MutationReverseSequenceOp,EC::MutationOp::Alloc> Alloc;
+	typedef AllocatorT<MutationReverseSequenceOp, EC::MutationOp::Alloc> Alloc;
 	//! IntVec::MutationReverseSequenceOp handle type.
-	typedef PointerT<MutationReverseSequenceOp,EC::MutationOp::Handle> Handle;
+	typedef PointerT<MutationReverseSequenceOp, EC::MutationOp::Handle> Handle;
 	//! IntVec::MutationReverseSequenceOp bag type.
-	typedef ContainerT<MutationReverseSequenceOp,EC::MutationOp::Bag> Bag;
-	
-	explicit MutationReverseSequenceOp(std::string inMutationPbName="intvec.mutrev.indpb",
-	                                   std::string inName="IntVec-MutationReverseSequenceOp");
+	typedef ContainerT<MutationReverseSequenceOp, EC::MutationOp::Bag> Bag;
+
+	explicit MutationReverseSequenceOp(std::string inMutationPbName = "intvec.mutrev.indpb",
+	                                   std::string inName = "IntVec-MutationReverseSequenceOp");
 	virtual ~MutationReverseSequenceOp()
 	{ }
-	
+
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
-	
 };
 
 }

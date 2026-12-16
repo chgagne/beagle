@@ -45,8 +45,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 Island::TermReceiveOp::TermReceiveOp(const std::string& inCommsName, const std::string& inName) :
-		EC::TerminationOp(inName),
-		mCommsName(inCommsName)
+	EC::TerminationOp(inName),
+	mCommsName(inCommsName)
 { }
 
 
@@ -87,45 +87,41 @@ bool Island::TermReceiveOp::terminate(const Deme&, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    "Checking messages for termination request"
-	);
+		ioContext.getSystem().getLogger(),
+		"Checking messages for termination request");
 	Communications::Handle lComms = Communications::find(ioContext.getSystem(), mCommsName, getName());
-	const bool lSync = mSync->getWrappedValue();
+	const bool             lSync = mSync->getWrappedValue();
 
 	Communications::Message lMessage;
-	while ((!lSync || lComms->isMessageQueueValid()) &&
-	        lComms->getNextMessage(getName(), lMessage, ioContext)) {
+	while((!lSync || lComms->isMessageQueueValid()) &&
+	      lComms->getNextMessage(getName(), lMessage, ioContext)) {
 		// A synchronous Terminate carries a generation/deme stamp.
 		unsigned int lGeneration = 0, lDeme = 0;
-		std::string lBody = lMessage.mBody;
-		if (lSync) Communications::unstampMessage(lMessage.mBody, lGeneration, lDeme, lBody);
-		if (lSync && (lBody=="Terminate")) {
+		std::string  lBody = lMessage.mBody;
+		if(lSync) Communications::unstampMessage(lMessage.mBody, lGeneration, lDeme, lBody);
+		if(lSync && (lBody == "Terminate")) {
 			Beagle_LogBasicM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("WARNING: '")+getName()+"' ignores the Terminate message from island '"+
-			    lMessage.mSender+"': in synchronous migration (ec.transport.sync), the recipient of "
-			    "TermSendOp must be the TransportReceiveOp (its default; remove the recipient "
-			    "attribute of its SendTo), otherwise this island waits for a migration message "
-			    "that does not come and times out"
-			);
-		} else if (lSync) {
+				ioContext.getSystem().getLogger(),
+				std::string("WARNING: '") + getName() + "' ignores the Terminate message from island '" +
+					lMessage.mSender + "': in synchronous migration (ec.transport.sync), the recipient of "
+									   "TermSendOp must be the TransportReceiveOp (its default; remove the recipient "
+									   "attribute of its SendTo), otherwise this island waits for a migration message "
+									   "that does not come and times out");
+		} else if(lSync) {
 			Beagle_LogDetailedM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Ignoring message '")+lMessage.mBody+"' from island '"+lMessage.mSender+
-			    "': in synchronous migration, termination comes with the migration messages"
-			);
-		} else if (lMessage.mBody=="Terminate") {
+				ioContext.getSystem().getLogger(),
+				std::string("Ignoring message '") + lMessage.mBody + "' from island '" + lMessage.mSender +
+					"': in synchronous migration, termination comes with the migration messages");
+		} else if(lMessage.mBody == "Terminate") {
 			lComms->setStopped(lMessage.mSender);
 		}
 	}
 
 	const std::set<std::string>& lStopped = lComms->getStoppedAddresses();
-	if (!lStopped.empty()) {
+	if(!lStopped.empty()) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Island '")+*lStopped.begin()+"' has stopped; termination requested"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Island '") + *lStopped.begin() + "' has stopped; termination requested");
 		return true;
 	}
 	return false;
@@ -142,7 +138,7 @@ void Island::TermReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 {
 	Beagle_StackTraceBeginM();
 	EC::TerminationOp::readWithSystem(inIter, ioSystem);
-	if (inIter->isDefined("comms")) mCommsName = inIter->getAttribute("comms");
+	if(inIter->isDefined("comms")) mCommsName = inIter->getAttribute("comms");
 	Beagle_StackTraceEndM();
 }
 

@@ -29,8 +29,6 @@
  *  \brief  File to include to import all the float vector specific classes.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.30 $
- *  $Date: 2007/08/08 14:51:33 $
  */
 
 /*!
@@ -70,4 +68,3 @@
 #include "Beagle/FltVec/Package.hpp"
 
 #endif // Beagle_FltVec_hpp
-

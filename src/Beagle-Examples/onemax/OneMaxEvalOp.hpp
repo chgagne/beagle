@@ -31,8 +31,6 @@
  *  \brief  Definition of the type OneMaxEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 /*!
@@ -69,20 +67,19 @@ class OneMaxEvalOp : public Beagle::EvaluationOp
 public:
 
 	//! OneMaxEvalOp allocator type.
-	typedef Beagle::AllocatorT<OneMaxEvalOp,Beagle::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<OneMaxEvalOp, Beagle::EvaluationOp::Alloc>
+		Alloc;
 	//!< OneMaxEvalOp handle type.
-	typedef Beagle::PointerT<OneMaxEvalOp,Beagle::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<OneMaxEvalOp, Beagle::EvaluationOp::Handle>
+		Handle;
 	//!< OneMaxEvalOp bag type.
-	typedef Beagle::ContainerT<OneMaxEvalOp,Beagle::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<OneMaxEvalOp, Beagle::EvaluationOp::Bag>
+		Bag;
 
 	explicit OneMaxEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
-	        Beagle::Context& ioContext);
-
+	                                         Beagle::Context&    ioContext);
 };
 
 #endif // OneMaxEvalOp_hpp

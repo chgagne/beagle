@@ -31,8 +31,6 @@
  *  \brief  Definition of the class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -64,31 +62,30 @@ class MuCommaLambdaOp : public Beagle::ReplacementStrategyOp
 public:
 
 	//! MuCommaLambdaOp allocator type.
-	typedef Beagle::AllocatorT<MuCommaLambdaOp,Beagle::ReplacementStrategyOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MuCommaLambdaOp, Beagle::ReplacementStrategyOp::Alloc>
+		Alloc;
 	//! MuCommaLambdaOp handle type.
-	typedef Beagle::PointerT<MuCommaLambdaOp,Beagle::ReplacementStrategyOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MuCommaLambdaOp, Beagle::ReplacementStrategyOp::Handle>
+		Handle;
 	//! MuCommaLambdaOp bag type.
-	typedef Beagle::ContainerT<MuCommaLambdaOp,Beagle::ReplacementStrategyOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MuCommaLambdaOp, Beagle::ReplacementStrategyOp::Bag>
+		Bag;
 
-	MuCommaLambdaOp(std::string inLMRatioName="ec.mulambda.ratio",
-	                std::string inName="MuCommaLambdaOp");
+	MuCommaLambdaOp(std::string inLMRatioName = "ec.mulambda.ratio",
+	                std::string inName = "MuCommaLambdaOp");
 	virtual ~MuCommaLambdaOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Beagle::UInt::Handle  mElitismKeepSize;  //!< Number of individuals keep with elitism
 	Beagle::Float::Handle mLMRatio;          //!< (Lambda / Mu) ratio to use for replacement operator.
 	std::string           mLMRatioName;      //!< (Lambda / Mu) ratio parameter name used in register.
-
 };
 
 }

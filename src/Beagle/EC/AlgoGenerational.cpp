@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/AlgoGenerational.cpp
  *  \brief  Source code of class AlgoGenerational.
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/EC.hpp"
@@ -62,36 +60,36 @@ void AlgoGenerational::configure(Evolver& ioEvolver, System& ioSystem)
 	const Factory& lFactory = ioSystem.getFactory();
 
 	// Get name and allocator of used operators
-	std::string lEvalOpName = lFactory.getConceptTypeName("EvaluationOp");
+	std::string                 lEvalOpName = lFactory.getConceptTypeName("EvaluationOp");
 	EvaluationOp::Alloc::Handle lEvalOpAlloc =
-	    castHandleT<EvaluationOp::Alloc>(lFactory.getAllocator(lEvalOpName));
-	std::string lSelectOpName = lFactory.getConceptTypeName("SelectionOp");
+		castHandleT<EvaluationOp::Alloc>(lFactory.getAllocator(lEvalOpName));
+	std::string                lSelectOpName = lFactory.getConceptTypeName("SelectionOp");
 	SelectionOp::Alloc::Handle lSelectOpAlloc =
-	    castHandleT<SelectionOp::Alloc>(lFactory.getAllocator(lSelectOpName));
-	std::string lInitOpName = lFactory.getConceptTypeName("InitializationOp");
+		castHandleT<SelectionOp::Alloc>(lFactory.getAllocator(lSelectOpName));
+	std::string                     lInitOpName = lFactory.getConceptTypeName("InitializationOp");
 	InitializationOp::Alloc::Handle lInitOpAlloc =
-	    castHandleT<InitializationOp::Alloc>(lFactory.getAllocator(lInitOpName));
-	std::string lCxOpName = lFactory.getConceptTypeName("CrossoverOp");
+		castHandleT<InitializationOp::Alloc>(lFactory.getAllocator(lInitOpName));
+	std::string                lCxOpName = lFactory.getConceptTypeName("CrossoverOp");
 	CrossoverOp::Alloc::Handle lCxOpAlloc =
-	    castHandleT<CrossoverOp::Alloc>(lFactory.getAllocator(lCxOpName));
-	std::string lMutOpName = lFactory.getConceptTypeName("MutationOp");
+		castHandleT<CrossoverOp::Alloc>(lFactory.getAllocator(lCxOpName));
+	std::string               lMutOpName = lFactory.getConceptTypeName("MutationOp");
 	MutationOp::Alloc::Handle lMutOpAlloc =
-	    castHandleT<MutationOp::Alloc>(lFactory.getAllocator(lMutOpName));
-	std::string lMigOpName = lFactory.getConceptTypeName("MigrationOp");
+		castHandleT<MutationOp::Alloc>(lFactory.getAllocator(lMutOpName));
+	std::string                lMigOpName = lFactory.getConceptTypeName("MigrationOp");
 	MigrationOp::Alloc::Handle lMigOpAlloc =
-	    castHandleT<MigrationOp::Alloc>(lFactory.getAllocator(lMigOpName));
-	std::string lStatsCalcOpName = lFactory.getConceptTypeName("StatsCalculateOp");
+		castHandleT<MigrationOp::Alloc>(lFactory.getAllocator(lMigOpName));
+	std::string                     lStatsCalcOpName = lFactory.getConceptTypeName("StatsCalculateOp");
 	StatsCalculateOp::Alloc::Handle lStatsCalcOpAlloc =
-	    castHandleT<StatsCalculateOp::Alloc>(lFactory.getAllocator(lStatsCalcOpName));
-	std::string lTermOpName = lFactory.getConceptTypeName("TerminationOp");
+		castHandleT<StatsCalculateOp::Alloc>(lFactory.getAllocator(lStatsCalcOpName));
+	std::string                  lTermOpName = lFactory.getConceptTypeName("TerminationOp");
 	TerminationOp::Alloc::Handle lTermOpAlloc =
-	    castHandleT<TerminationOp::Alloc>(lFactory.getAllocator(lTermOpName));
-	std::string lMsWriteOpName = "MilestoneWriteOp";
+		castHandleT<TerminationOp::Alloc>(lFactory.getAllocator(lTermOpName));
+	std::string                     lMsWriteOpName = "MilestoneWriteOp";
 	MilestoneWriteOp::Alloc::Handle lMsWriteOpAlloc =
-	    castHandleT<MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
-	std::string lGenOpName = "GenerationalOp";
+		castHandleT<MilestoneWriteOp::Alloc>(lFactory.getAllocator(lMsWriteOpName));
+	std::string                   lGenOpName = "GenerationalOp";
 	GenerationalOp::Alloc::Handle lGenOpAlloc =
-	    castHandleT<GenerationalOp::Alloc>(lFactory.getAllocator(lGenOpName));
+		castHandleT<GenerationalOp::Alloc>(lFactory.getAllocator(lGenOpName));
 
 	// Clear bootstrap and mainloop sets
 	ioEvolver.getBootStrapSet().clear();
@@ -161,14 +159,14 @@ void AlgoGenerational::configure(Evolver& ioEvolver, System& ioSystem)
 	lMigOpML->setName(lMigOpName);
 	ioEvolver.getMainLoopSet().push_back(lMigOpML);
 	StatsCalculateOp::Handle lStatsCalcOpML =
-	    castHandleT<StatsCalculateOp>(lStatsCalcOpAlloc->allocate());
+		castHandleT<StatsCalculateOp>(lStatsCalcOpAlloc->allocate());
 	lStatsCalcOpML->setName(lStatsCalcOpName);
 	ioEvolver.getMainLoopSet().push_back(lStatsCalcOpML);
 	TerminationOp::Handle lTermOpML = castHandleT<TerminationOp>(lTermOpAlloc->allocate());
 	lTermOpML->setName(lTermOpName);
 	ioEvolver.getMainLoopSet().push_back(lTermOpML);
 	MilestoneWriteOp::Handle lMsWriteOpML =
-	    castHandleT<MilestoneWriteOp>(lMsWriteOpAlloc->allocate());
+		castHandleT<MilestoneWriteOp>(lMsWriteOpAlloc->allocate());
 	lMsWriteOpML->setName(lMsWriteOpName);
 	ioEvolver.getMainLoopSet().push_back(lMsWriteOpML);
 

@@ -29,8 +29,6 @@
  *  \brief  Definition of the type LinGP::Memory.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_Memory_hpp
@@ -63,20 +61,20 @@ class Memory : public Container
 public:
 
 	//! LinGP::Memory allocator type.
-	typedef AllocatorT<Memory,Container::Alloc> Alloc;
+	typedef AllocatorT<Memory, Container::Alloc> Alloc;
 	//! LinGP::Memory handle type.
-	typedef PointerT<Memory,Container::Handle> Handle;
+	typedef PointerT<Memory, Container::Handle> Handle;
 	//! LinGP::Memory bag type.
-	typedef ContainerT<Memory,Container::Bag> Bag;
+	typedef ContainerT<Memory, Container::Bag> Bag;
 
 	/*!
 	 *  \brief Construct a shared memory for linear GP.
 	 *  \param inTypeAlloc Type allocator of data in the shared memory.
 	 *  \param inN Number of data in the shared memory.
 	 */
-	explicit Memory(unsigned int inN=0, Object::Handle inModel=NULL) :
-			Container(inN, inModel),
-			mIndex(0)
+	explicit Memory(unsigned int inN = 0, Object::Handle inModel = NULL) :
+		Container(inN, inModel),
+		mIndex(0)
 	{ }
 
 	virtual ~Memory()
@@ -102,13 +100,9 @@ public:
 protected:
 
 	unsigned int mIndex;   // Index in the memory.
-
 };
 
 }
 }
 
 #endif // Beagle_LinGP_Memory_hpp
-
-
-

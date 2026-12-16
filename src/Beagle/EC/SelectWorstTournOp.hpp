@@ -31,8 +31,6 @@
  *  \brief  Definition of the class SelectWorstTournOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2007/08/29 17:38:32 $
  */
 
 #ifndef Beagle_EC_SelectWorstTournOp_hpp
@@ -61,14 +59,14 @@ class SelectWorstTournOp : public Beagle::EC::SelectionOp
 public:
 
 	//! SelectWorstTournOp allocator type.
-	typedef Beagle::AllocatorT<SelectWorstTournOp,Beagle::EC::SelectionOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SelectWorstTournOp, Beagle::EC::SelectionOp::Alloc> Alloc;
 	//! SelectWorstTournOp handle type.
-	typedef Beagle::PointerT<SelectWorstTournOp,Beagle::EC::SelectionOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectWorstTournOp, Beagle::EC::SelectionOp::Handle> Handle;
 	//! SelectWorstTournOp bag type.
-	typedef Beagle::ContainerT<SelectWorstTournOp,Beagle::EC::SelectionOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectWorstTournOp, Beagle::EC::SelectionOp::Bag> Bag;
 
-	explicit SelectWorstTournOp(std::string inReproProbaName="ec.repro.prob",
-	                            std::string inName="SelectWorstTournOp");
+	explicit SelectWorstTournOp(std::string inReproProbaName = "ec.repro.prob",
+	                            std::string inName = "SelectWorstTournOp");
 	virtual ~SelectWorstTournOp()
 	{ }
 
@@ -78,7 +76,6 @@ public:
 protected:
 
 	Beagle::UInt::Handle mNumberParticipants;  //!< Number of participants to each tournament.
-
 };
 
 }

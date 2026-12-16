@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  */
 GP::MutationShrinkOp::MutationShrinkOp(std::string inMutationPbName,
                                        std::string inName) :
-		Beagle::EC::MutationOp(inMutationPbName, inName)
+	Beagle::EC::MutationOp(inMutationPbName, inName)
 { }
 
 
@@ -65,13 +63,12 @@ void GP::MutationShrinkOp::registerParams(Beagle::System& ioSystem)
 	lOSS << "or more arguments) with one of his child node. This erases ";
 	lOSS << "the chosen node and the other child nodes.";
 	Register::Description lProbaDescription(
-	    "Individual shrink mutation prob.",
-	    "Double",
-	    "0.05",
-	    lOSS.str()
-	);
+		"Individual shrink mutation prob.",
+		"Double",
+		"0.05",
+		lOSS.str());
 	mMutationProba = castHandleT<Double>(
-	                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lProbaDescription));
+		ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lProbaDescription));
 	Beagle::EC::MutationOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM();
 }
@@ -86,39 +83,35 @@ void GP::MutationShrinkOp::registerParams(Beagle::System& ioSystem)
 bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	GP::Individual& lIndividual  = castObjectT<GP::Individual&>(ioIndividual);
-	GP::Context& lContext        = castObjectT<GP::Context&>(ioContext);
+	GP::Individual& lIndividual = castObjectT<GP::Individual&>(ioIndividual);
+	GP::Context&    lContext = castObjectT<GP::Context&>(ioContext);
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Individual before GP shrink mutation"
-	);
+		ioContext.getSystem().getLogger(),
+		"Individual before GP shrink mutation");
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    lIndividual
-	);
+		ioContext.getSystem().getLogger(),
+		lIndividual);
 
 	unsigned int lChosenTree = lIndividual.chooseRandomTree(lContext);
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Applying shrink mutation to ")+uint2ordinal(lChosenTree+1)+std::string(" tree")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Applying shrink mutation to ") + uint2ordinal(lChosenTree + 1) + std::string(" tree"));
 
 	GP::Tree::Handle lActualTree = lIndividual[lChosenTree];
 	if(lActualTree->size() < 2) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Shrink mutation failed because the chosen tree has a size less than two (hence it doesn't have any primitives with arguments).")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Shrink mutation failed because the chosen tree has a size less than two (hence it doesn't have any primitives with arguments)."));
 		return false;
 	}
 
 	GP::Tree::Handle lOldTreeHandle = lContext.getGenotypeHandle();
-	unsigned int lOldTreeIndex = lContext.getGenotypeIndex();
+	unsigned int     lOldTreeIndex = lContext.getGenotypeIndex();
 
 	unsigned int lChosenNode = lIndividual.chooseRandomNodeWithArgs(lChosenTree, lContext);
 
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&          lFactory = ioContext.getSystem().getFactory();
 	GP::Tree::Alloc::Handle lTreeAlloc =
 		castHandleT<GP::Tree::Alloc>(lFactory.getConceptAllocator("Genotype"));
 
@@ -130,50 +123,46 @@ bool GP::MutationShrinkOp::mutate(Beagle::Individual& ioIndividual, Beagle::Cont
 	lIndividual[lChosenTree]->clear();
 	lIndividual[lChosenTree]->insert(lIndividual[lChosenTree]->end(),
 	                                 lActualTree->begin(),
-	                                 lActualTree->begin()+lChosenNode);
+	                                 lActualTree->begin() + lChosenNode);
 	unsigned int lChosenArg = lContext.getSystem().getRandomizer().rollInteger(0,
-	                          (*lActualTree)[lChosenNode].mPrimitive->getNumberArguments()-1);
+	                                                                           (*lActualTree)[lChosenNode].mPrimitive->getNumberArguments() - 1);
 	unsigned int lChosenArgIndex = lChosenNode + 1;
-	for(unsigned int k=0; k<lChosenArg; k++) {
+	for(unsigned int k = 0; k < lChosenArg; k++) {
 		lChosenArgIndex += (*lActualTree)[lChosenArgIndex].mSubTreeSize;
 	}
 	unsigned int lChosenArgSubTreeSize = (*lActualTree)[lChosenArgIndex].mSubTreeSize;
 	lIndividual[lChosenTree]->insert(lIndividual[lChosenTree]->end(),
-	                                 lActualTree->begin()+lChosenArgIndex,
-	                                 lActualTree->begin()+lChosenArgIndex+lChosenArgSubTreeSize);
+	                                 lActualTree->begin() + lChosenArgIndex,
+	                                 lActualTree->begin() + lChosenArgIndex + lChosenArgSubTreeSize);
 	unsigned int lChosenNodeSubTreeSize = (*lActualTree)[lChosenNode].mSubTreeSize;
 	lIndividual[lChosenTree]->insert(lIndividual[lChosenTree]->end(),
-	                                 lActualTree->begin()+lChosenNode+lChosenNodeSubTreeSize,
+	                                 lActualTree->begin() + lChosenNode + lChosenNodeSubTreeSize,
 	                                 lActualTree->end());
 	lActualTree->setContextToNode(lChosenNode, lContext);
 	unsigned int lDiffSize =
-	    (*lActualTree)[lChosenNode].mSubTreeSize - (*lActualTree)[lChosenArgIndex].mSubTreeSize;
-	for(unsigned int l=0; l<(lContext.getCallStackSize()-1); l++) {
+		(*lActualTree)[lChosenNode].mSubTreeSize - (*lActualTree)[lChosenArgIndex].mSubTreeSize;
+	for(unsigned int l = 0; l < (lContext.getCallStackSize() - 1); l++) {
 		(*lIndividual[lChosenTree])[lContext.getCallStackElement(l)].mSubTreeSize -= lDiffSize;
 	}
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Replacing the ")+uint2ordinal(lChosenNode+1)+
-	    std::string(" node of the ")+uint2ordinal(lChosenTree+1)+
-	    std::string(" tree with its ")+uint2ordinal(lChosenArg+1)+
-	    std::string(" argument, that is the ")+
-	    uint2ordinal(lChosenArgIndex+1)+std::string(" node")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Replacing the ") + uint2ordinal(lChosenNode + 1) +
+			std::string(" node of the ") + uint2ordinal(lChosenTree + 1) +
+			std::string(" tree with its ") + uint2ordinal(lChosenArg + 1) +
+			std::string(" argument, that is the ") +
+			uint2ordinal(lChosenArgIndex + 1) + std::string(" node"));
 
 	lContext.setGenotypeHandle(lOldTreeHandle);
 	lContext.setGenotypeIndex(lOldTreeIndex);
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Individual after GP shrink mutation"
-	);
+		ioContext.getSystem().getLogger(),
+		"Individual after GP shrink mutation");
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    ioIndividual
-	);
+		ioContext.getSystem().getLogger(),
+		ioIndividual);
 
 	return true;
 	Beagle_StackTraceEndM();
 }
-

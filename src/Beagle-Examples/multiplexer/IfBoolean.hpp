@@ -29,8 +29,6 @@
  *  \file   IfBoolean.hpp
  *  \brief  Definition of IfBoolean primitive used in the multiplexer problem.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #ifndef IfBoolean_hpp
@@ -51,21 +49,20 @@ class IfBoolean : public Beagle::GP::Primitive
 public:
 
 	//! IfBoolean allocator type.
-	typedef Beagle::AllocatorT<IfBoolean,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<IfBoolean, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< IfBoolean handle type.
-	typedef Beagle::PointerT<IfBoolean,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<IfBoolean, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< IfBoolean bag type.
-	typedef Beagle::ContainerT<IfBoolean,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<IfBoolean, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit IfBoolean();
 	virtual ~IfBoolean()
 	{ }
 
 	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
 };
 
 

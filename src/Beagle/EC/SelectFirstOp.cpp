@@ -31,8 +31,6 @@
  *  \brief  Source code of class SelectFirstOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.1 $
- *  $Date: 2007/08/29 17:38:32 $
  */
 
 #include "Beagle/EC.hpp"
@@ -76,17 +74,17 @@ unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& /*ioPool*/, Con
  *  times an individual was selected.  If this is not the desired
  *  output, consider using the method convertToList().
  */
-void SelectFirstOp::selectManyIndividuals(unsigned int inN,
-        Individual::Bag& ioPool,
-        Context& /*ioContext*/,
-        std::vector<unsigned int>& outSelections)
+void SelectFirstOp::selectManyIndividuals(unsigned int     inN,
+                                          Individual::Bag& ioPool,
+                                          Context& /*ioContext*/,
+                                          std::vector<unsigned int>& outSelections)
 {
 	Beagle_StackTraceBeginM();
 	const unsigned int lDivNP = inN / ioPool.size();
 	const unsigned int lModNP = inN % ioPool.size();
 	outSelections.resize(ioPool.size());
-	for(unsigned int i=0; i<ioPool.size(); ++i) {
-		outSelections[i] = (i<lModNP) ? lDivNP+1 : lDivNP;
+	for(unsigned int i = 0; i < ioPool.size(); ++i) {
+		outSelections[i] = (i < lModNP) ? lDivNP + 1 : lDivNP;
 	}
 	Beagle_StackTraceEndM();
 }

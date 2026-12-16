@@ -31,8 +31,6 @@
  *  \brief  Definition of class ValidationException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_Core_ValidationException_hpp
@@ -56,11 +54,11 @@
  *  \ingroup Except
  */
 #ifndef BEAGLE_NDEBUG
-#define Beagle_ValidateParameterM(COND,PARAM,MESS) \
-  if( !(COND) ) throw Beagle::ValidationException( \
-    std::string("The parameter ").append(PARAM).append(" is invalid (").append(MESS).append(")."))
+#define Beagle_ValidateParameterM(COND, PARAM, MESS) \
+	if(!(COND)) throw Beagle::ValidationException( \
+		std::string("The parameter ").append(PARAM).append(" is invalid (").append(MESS).append(")."))
 #else  // BEAGLE_NDEBUG
-#define Beagle_ValidateParameterM(COND,PARAM,MESS)
+#define Beagle_ValidateParameterM(COND, PARAM, MESS)
 #endif // BEAGLE_NDEBUG
 
 
@@ -68,9 +66,12 @@ namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 /*!
  *  \class ValidationException Beagle/Core/ValidationException.hpp "Beagle/Core/ValidationException.hpp"
@@ -84,21 +85,19 @@ class ValidationException : public Exception
 public:
 
 	//! ValidationException allocator type.
-	typedef AllocatorT<ValidationException,Exception::Alloc> Alloc;
+	typedef AllocatorT<ValidationException, Exception::Alloc> Alloc;
 	//! ValidationException handle type.
-	typedef PointerT<ValidationException,Exception::Handle> Handle;
+	typedef PointerT<ValidationException, Exception::Handle> Handle;
 	//! ValidationException bag type.
-	typedef ContainerT<ValidationException,Exception::Bag> Bag;
+	typedef ContainerT<ValidationException, Exception::Bag> Bag;
 
-	explicit ValidationException(std::string inMessage="");
+	explicit ValidationException(std::string inMessage = "");
 	virtual ~ValidationException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }
 
 #endif // Beagle_Core_ValidationException_hpp
-

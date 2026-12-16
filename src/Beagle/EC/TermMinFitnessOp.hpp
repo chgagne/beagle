@@ -31,8 +31,6 @@
  *  \brief  Definition of the class TermMinFitnessOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_TermMinFitnessOp_hpp
@@ -60,26 +58,25 @@ class TermMinFitnessOp : public Beagle::EC::TerminationOp
 public:
 
 	//! TermMinFitnessOp allocator type
-	typedef Beagle::AllocatorT<TermMinFitnessOp,Beagle::EC::TerminationOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<TermMinFitnessOp, Beagle::EC::TerminationOp::Alloc> Alloc;
 	//! TermMinFitnessOp handle type.
-	typedef Beagle::PointerT<TermMinFitnessOp,Beagle::EC::TerminationOp::Handle> Handle;
+	typedef Beagle::PointerT<TermMinFitnessOp, Beagle::EC::TerminationOp::Handle> Handle;
 	//! TermMinFitnessOp bag type.
-	typedef Beagle::ContainerT<TermMinFitnessOp,Beagle::EC::TerminationOp::Bag> Bag;
+	typedef Beagle::ContainerT<TermMinFitnessOp, Beagle::EC::TerminationOp::Bag> Bag;
 
-	explicit TermMinFitnessOp(float inMinFitness=0.0, std::string inName="TermMinFitnessOp");
+	explicit TermMinFitnessOp(float inMinFitness = 0.0, std::string inName = "TermMinFitnessOp");
 	virtual ~TermMinFitnessOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual bool terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Beagle::Float::Handle mMinFitness;        //!< Minimum fitness of an individual for an evolution.
 	float                 mMinFitnessDefault; //!< Default minimum fitness value.
-
 };
 
 }

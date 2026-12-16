@@ -29,8 +29,6 @@
  *  \brief  Implementation of some inlined methods of LinGP::Instruction.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/01 19:49:30 $
  */
 
 #ifndef Beagle_LinGP_InstructionInline_hpp
@@ -48,26 +46,24 @@
  */
 inline void Beagle::LinGP::Instruction::execNextInstruction(LinGP::Context& ioContext)
 {
-	if((ioContext.getExecIndex()+1) >= ioContext.getGenotype().size()) {
+	if((ioContext.getExecIndex() + 1) >= ioContext.getGenotype().size()) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "End of program reached"
-		);
+			ioContext.getSystem().getLogger(),
+			"End of program reached");
 		return;
 	}
 	if((ioContext.getExecLimit() != 0) &&
-	        (ioContext.getExecCount() >= ioContext.getExecLimit())) {
+	   (ioContext.getExecCount() >= ioContext.getExecLimit())) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "Maximum number of instruction executions reached"
-		);
+			ioContext.getSystem().getLogger(),
+			"Maximum number of instruction executions reached");
 		return;
 	}
 
 	unsigned int lActualExecIndex = ioContext.getExecIndex();
-	ioContext.setExecIndex(lActualExecIndex+1);
-	ioContext.setExecCount(ioContext.getExecCount()+1);
-	ioContext.getGenotype()[lActualExecIndex+1]->execute(ioContext);
+	ioContext.setExecIndex(lActualExecIndex + 1);
+	ioContext.setExecCount(ioContext.getExecCount() + 1);
+	ioContext.getGenotype()[lActualExecIndex + 1]->execute(ioContext);
 	ioContext.setExecIndex(lActualExecIndex);
 }
 
@@ -78,32 +74,29 @@ inline void Beagle::LinGP::Instruction::execNextInstruction(LinGP::Context& ioCo
  *  \param ioContext Evolutionary context.
  *  \throw Beagle::AssertException If Argument index is invalid.
  */
-inline void Beagle::LinGP::Instruction::execInstruction(unsigned int inIndex,
-        LinGP::Context& ioContext)
+inline void Beagle::LinGP::Instruction::execInstruction(unsigned int    inIndex,
+                                                        LinGP::Context& ioContext)
 {
 	if(inIndex >= ioContext.getGenotype().size()) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "End of program reached"
-		);
+			ioContext.getSystem().getLogger(),
+			"End of program reached");
 		return;
 	}
 	if((ioContext.getExecLimit() != 0) &&
-	        (ioContext.getExecCount() >= ioContext.getExecLimit())) {
+	   (ioContext.getExecCount() >= ioContext.getExecLimit())) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "Maximum number of instruction executions reached"
-		);
+			ioContext.getSystem().getLogger(),
+			"Maximum number of instruction executions reached");
 		return;
 	}
 
 	unsigned int lActualExecIndex = ioContext.getExecIndex();
 	ioContext.setExecIndex(inIndex);
-	ioContext.setExecCount(ioContext.getExecCount()+1);
+	ioContext.setExecCount(ioContext.getExecCount() + 1);
 	ioContext.getGenotype()[inIndex]->execute(ioContext);
 	ioContext.setExecIndex(lActualExecIndex);
 }
 
 
 #endif // Beagle_LinGP_InstructionInline_hpp
-

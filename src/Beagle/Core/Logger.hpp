@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2007/08/29 17:38:31 $
  */
 
 #ifndef Beagle_Core_Logger_hpp
@@ -63,7 +61,10 @@
  *  \ingroup Sys
  */
 #define Beagle_LogM(ioLogger, inLevel, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,inLevel,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, inLevel, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 
 /*!
  *  \def Beagle_AddToLogBufferM
@@ -74,7 +75,9 @@
  *  \ingroup Sys
  */
 #define Beagle_AddToLogBufferM(ioLogger, inLevel, inMessage) \
-{ioLogger.addToBuffer(inMessage, inLevel, __FILE__, __PRETTY_FUNCTION__);}
+	{ \
+		ioLogger.addToBuffer(inMessage, inLevel, __FILE__, __PRETTY_FUNCTION__); \
+	}
 
 /*!
  *  \def Beagle_LogBasicM
@@ -84,7 +87,10 @@
  *  \ingroup Sys
  */
 #define Beagle_LogBasicM(ioLogger, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,Beagle::Logger::eBasic,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eBasic, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 
 /*!
  *  \def Beagle_LogStatsM
@@ -94,7 +100,10 @@
  *  \ingroup Sys
  */
 #define Beagle_LogStatsM(ioLogger, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,Beagle::Logger::eStats,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eStats, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 
 /*!
  *  \def Beagle_LogInfoM
@@ -104,7 +113,10 @@
  *  \ingroup Sys
  */
 #define Beagle_LogInfoM(ioLogger, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,Beagle::Logger::eInfo,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eInfo, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 
 /*!
  *  \def Beagle_LogDetailedM
@@ -114,7 +126,10 @@
  *  \ingroup Sys
  */
 #define Beagle_LogDetailedM(ioLogger, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,Beagle::Logger::eDetailed,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eDetailed, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 
 /*!
  *  \def Beagle_LogTraceM
@@ -124,7 +139,10 @@
  *  \ingroup Sys
  */
 #define Beagle_LogTraceM(ioLogger, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,Beagle::Logger::eTrace,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eTrace, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 
 /*!
  *  \def Beagle_LogVerboseM
@@ -136,7 +154,10 @@
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_LogVerboseM(ioLogger, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,Beagle::Logger::eVerbose,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eVerbose, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 #else  // BEAGLE_NDEBUG
 #define Beagle_LogVerboseM(ioLogger, inLog)
 #endif // BEAGLE_NDEBUG
@@ -150,9 +171,12 @@
  *  \param inLog Message to log.
  *  \ingroup Sys
  */
-#if defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
+#if defined(BEAGLE_FULL_DEBUG) && !defined(BEAGLE_NDEBUG)
 #define Beagle_LogDebugM(ioLogger, inLog) \
-{Beagle::Logger::Entry lEntry(ioLogger,Beagle::Logger::eDebug,__FILE__,__PRETTY_FUNCTION__); lEntry << inLog;}
+	{ \
+		Beagle::Logger::Entry lEntry(ioLogger, Beagle::Logger::eDebug, __FILE__, __PRETTY_FUNCTION__); \
+		lEntry << inLog; \
+	}
 #else  // defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
 #define Beagle_LogDebugM(ioLogger, inLog)
 #endif // defined (BEAGLE_FULL_DEBUG) && ! defined (BEAGLE_NDEBUG)
@@ -198,15 +222,16 @@ public:
 	/*!
 	 *  \brief Available log levels (a level imply all previous levels).
 	 */
-	enum LogLevel {
-		eNothing=0,   //!< Nothing.
-		eBasic=1,     //!< Essential informations.
-		eStats=2,     //!< eBasic    + evolution statistics.
-		eInfo=3,      //!< eStats    + general informations.
-		eDetailed=4,  //!< eInfo     + detailed operations.
-		eTrace=5,     //!< eDetailed + trace of algorithms.
-		eVerbose=6,   //!< eTrace    + details on everything (disabled in optimization mode).
-		eDebug=7      //!< Debug (enabled only in full debug mode).
+	enum LogLevel
+	{
+		eNothing = 0,   //!< Nothing.
+		eBasic = 1,     //!< Essential informations.
+		eStats = 2,     //!< eBasic    + evolution statistics.
+		eInfo = 3,      //!< eStats    + general informations.
+		eDetailed = 4,  //!< eInfo     + detailed operations.
+		eTrace = 5,     //!< eDetailed + trace of algorithms.
+		eVerbose = 6,   //!< eTrace    + details on everything (disabled in optimization mode).
+		eDebug = 7      //!< Debug (enabled only in full debug mode).
 	};
 
 	// Forward declaration of class Logger::Entry
@@ -214,14 +239,15 @@ public:
 
 
 	//! Logger allocator type.
-	typedef AbstractAllocT<Logger,Component::Alloc> Alloc;
+	typedef AbstractAllocT<Logger, Component::Alloc> Alloc;
 	//! Logger handle type.
-	typedef PointerT<Logger,Component::Handle> Handle;
+	typedef PointerT<Logger, Component::Handle> Handle;
 	//! Logger bag type.
-	typedef ContainerT<Logger,Component::Bag> Bag;
+	typedef ContainerT<Logger, Component::Bag> Bag;
 
 	//! Construct default logger.
-	Logger(void) : Component("Logger")
+	Logger(void) :
+		Component("Logger")
 	{ }
 	virtual ~Logger()
 	{ }
@@ -237,9 +263,9 @@ public:
 	 *  specific format.
 	 */
 	virtual void logMessage(const std::string& inMessage,
-	                        unsigned int inLevel,
+	                        unsigned int       inLevel,
 	                        const std::string& inFile,
-	                        const std::string& inFunction) =0;
+	                        const std::string& inFunction) = 0;
 
 	/*!
 	 *  \brief Log object to console and file devices.
@@ -250,11 +276,11 @@ public:
 	 *
 	 *  This method must be overridden in a subclass for serializing the object
 	 *  in a specific format.
-	 */	
-	virtual void logObject(const Object& inObject,
-	                       unsigned int inLevel,
+	 */
+	virtual void logObject(const Object&      inObject,
+	                       unsigned int       inLevel,
 	                       const std::string& inFile,
-	                       const std::string& inFunction) =0;
+	                       const std::string& inFunction) = 0;
 
 	/*!
 	 *  \brief Terminate logging process.
@@ -262,7 +288,7 @@ public:
 	 *  This method must overridden in a subclass for terminating the logging
 	 *  process. For instance, it should close any openned files.
 	 */
-	virtual void terminate() =0;
+	virtual void terminate() = 0;
 
 	/*!
 	 *  \return Log level used for the console.
@@ -284,18 +310,19 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-            void addToBuffer(std::string inMessage,
-			                 unsigned int inLevel,
-			                 std::string inFile,
-			                 std::string inFunction);
-	        void copyBuffer(const Logger& inLogger);
- 	        void logCurrentTime(unsigned int inLevel);
+	void         addToBuffer(std::string  inMessage,
+	                         unsigned int inLevel,
+	                         std::string  inFile,
+	                         std::string  inFunction);
+	void         copyBuffer(const Logger& inLogger);
+	void         logCurrentTime(unsigned int inLevel);
 	virtual void init(System& ioSystem);
 	virtual void registerParams(System& ioSystem);
 
 protected:
 
-	struct Message {
+	struct Message
+	{
 		std::string  mMessage;
 		unsigned int mLevel;
 		std::string  mFile;
@@ -304,14 +331,12 @@ protected:
 		Message(const std::string& inMessage,
 		        unsigned int       inLevel,
 		        const std::string& inFile,
-		        const std::string& inFunction
-		       ) :
+		        const std::string& inFunction) :
 			mMessage(inMessage),
 			mLevel(inLevel),
 			mFile(inFile),
 			mFunction(inFunction)
 		{ }
-
 	};
 
 	UInt::Handle       mConsoleLevel;     //!< Console log level.
@@ -322,7 +347,6 @@ protected:
 	Bool::Handle       mShowFunction;     //!< Show source function that produce messages.
 	Bool::Handle       mShowTime;         //!< Show messages log time.
 	std::list<Message> mBuffer;           //!< Messages buffer.
-
 };
 
 }
@@ -343,7 +367,8 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, std::st
 inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, const Beagle::Object& inObject);
 
 
-namespace Beagle {
+namespace Beagle
+{
 
 /*!
  *  \brief Internal logger class, for management and printing of log messages.
@@ -353,10 +378,11 @@ namespace Beagle {
  *  then added to the log buffer, as with Beagle_AddToLogBufferM, and emitted in
  *  order by Logger::init, which filters it by level.
  */
-class Logger::Entry : public std::ostringstream {
-	
+class Logger::Entry : public std::ostringstream
+{
+
 public:
-	
+
 	/*!
 	 *  \brief Construct a Logger::Entry object.
 	 *  \param inLogger Logger in which logging is done.
@@ -373,7 +399,7 @@ public:
 		mSkip(inLogger.isInitialized() &&
 		      (inLogger.getConsoleLevel() < inLevel) && (inLogger.getFileLevel() < inLevel))
 	{ }
-	
+
 	/*!
 	 *  \brief Close a log line by emptying it.
 	 *
@@ -381,15 +407,18 @@ public:
 	 *  failing sink) is reported with one line on std::cerr instead of terminating
 	 *  the program.
 	 */
-	~Entry() {
+	~Entry()
+	{
 		if(mSkip) return;
 		try {
 			if(mLogger.isInitialized() == false) {
 				mLogger.addToBuffer((mObject == NULL) ? str() : mObject->serialize(), mLevel, mFile, mFunction);
 				return;
 			}
-			if(mObject == NULL) mLogger.logMessage(str(), mLevel, mFile, mFunction);
-			else mLogger.logObject(*mObject, mLevel, mFile, mFunction);
+			if(mObject == NULL)
+				mLogger.logMessage(str(), mLevel, mFile, mFunction);
+			else
+				mLogger.logObject(*mObject, mLevel, mFile, mFunction);
 		} catch(const std::exception& inException) {
 			reportFailure(inException.what());
 		} catch(...) {
@@ -420,13 +449,12 @@ private:
 		} catch(...) { }
 	}
 
-	Logger&                mLogger;    //!< Logger in which logging is made.
-	Logger::LogLevel       mLevel;     //!< Level used for the message.
-	std::string            mFile;      //!< File in which message is produced.
-	std::string            mFunction;  //!< Exact function in which message is produced.
-	Beagle::Object const*  mObject;    //!< Object logged.
-	bool                   mSkip;      //!< Whether we should not log anything.
-
+	Logger&               mLogger;    //!< Logger in which logging is made.
+	Logger::LogLevel      mLevel;     //!< Level used for the message.
+	std::string           mFile;      //!< File in which message is produced.
+	std::string           mFunction;  //!< Exact function in which message is produced.
+	Beagle::Object const* mObject;    //!< Object logged.
+	bool                  mSkip;      //!< Whether we should not log anything.
 };
 
 }
@@ -673,7 +701,8 @@ inline Beagle::Logger::Entry& operator<<(Beagle::Logger::Entry& ioEntry, const B
 {
 	Beagle_StackTraceBeginM();
 	if(ioEntry.mSkip) return ioEntry;
-	if(ioEntry.str().empty()) ioEntry.mObject = &inObject;
+	if(ioEntry.str().empty())
+		ioEntry.mObject = &inObject;
 	else {
 		std::ostringstream& lOSS = ioEntry;
 		lOSS << inObject.serialize();

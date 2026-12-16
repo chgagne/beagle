@@ -154,8 +154,8 @@ static void buildOperators(Evolver& ioEvolver)
 int main(int argc, char** argv)
 {
 	try {
-		std::string lBestBits;          // best individual, as a string of 0 and 1
-		double lBestFitness = 0.0;      // its fitness, the number of ones
+		std::string  lBestBits;          // best individual, as a string of 0 and 1
+		double       lBestFitness = 0.0;      // its fitness, the number of ones
 		unsigned int lBestGeneration = 0; // generation where it entered the hall of fame
 		{
 			// The System holds what the run shares: the Register of parameters, the Factory
@@ -188,9 +188,9 @@ int main(int argc, char** argv)
 				return 1;
 			}
 			lHallOfFame->sort();  // best first
-			const HallOfFame::Entry& lBest = (*lHallOfFame)[0];
+			const HallOfFame::Entry&  lBest = (*lHallOfFame)[0];
 			BitStr::BitString::Handle lBits =
-			    castHandleT<BitStr::BitString>((*lBest.mIndividual)[0]);
+				castHandleT<BitStr::BitString>((*lBest.mIndividual)[0]);
 			for(unsigned int i = 0; i < lBits->size(); ++i) lBestBits += ((*lBits)[i] ? '1' : '0');
 			lBestFitness = castHandleT<EC::FitnessSimple>(lBest.mIndividual->getFitness())->getValue();
 			lBestGeneration = lBest.mGeneration;
@@ -202,8 +202,10 @@ int main(int argc, char** argv)
 	} catch(Exception& inException) {
 		inException.terminate(std::cerr);
 	} catch(std::exception& inException) {
-		std::cerr << "Standard exception caught:" << std::endl << std::flush;
-		std::cerr << inException.what() << std::endl << std::flush;
+		std::cerr << "Standard exception caught:" << std::endl
+		          << std::flush;
+		std::cerr << inException.what() << std::endl
+		          << std::flush;
 		return 1;
 	}
 	return 0;

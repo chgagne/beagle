@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FitnessMultiObjMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 #ifndef Beagle_EMO_FitnessMultiObjMin_hpp
@@ -65,26 +63,24 @@ class FitnessMultiObjMin : public FitnessMultiObj
 public:
 
 	//! FitnessMultiObjMin allocator type.
-	typedef AllocatorT<FitnessMultiObjMin,FitnessMultiObj::Alloc> Alloc;
+	typedef AllocatorT<FitnessMultiObjMin, FitnessMultiObj::Alloc> Alloc;
 	//! FitnessMultiObjMin handle type.
-	typedef PointerT<FitnessMultiObjMin,FitnessMultiObj::Handle> Handle;
+	typedef PointerT<FitnessMultiObjMin, FitnessMultiObj::Handle> Handle;
 	//! FitnessMultiObjMin bag type.
-	typedef ContainerT<FitnessMultiObj,FitnessMultiObj::Bag> Bag;
+	typedef ContainerT<FitnessMultiObj, FitnessMultiObj::Bag> Bag;
 
-	explicit FitnessMultiObjMin(unsigned int inSize=0, double inValue=0.f);
+	explicit FitnessMultiObjMin(unsigned int inSize = 0, double inValue = 0.f);
 	explicit FitnessMultiObjMin(const std::vector<double>& inFitness);
 	virtual ~FitnessMultiObjMin()
 	{ }
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual const std::string&  getType() const;
-	virtual bool                isDominated(const Fitness& inRightFitness) const;
-	virtual bool                isLess(const Object& inRightObj) const;
-
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual const std::string& getType() const;
+	virtual bool               isDominated(const Fitness& inRightFitness) const;
+	virtual bool               isLess(const Object& inRightObj) const;
 };
 
 }
 }
 
 #endif // Beagle_FitnessMultiObjMin_hpp
-

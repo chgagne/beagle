@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::InitializationQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_InitializationQROp_hpp
@@ -44,7 +42,7 @@
 
 namespace Beagle
 {
-	
+
 namespace IntVec
 {
 
@@ -59,25 +57,24 @@ class InitializationQROp : public IntVec::InitializationOp
 public:
 
 	//! IntVec::InitializationQROp allocator type.
-	typedef AllocatorT<InitializationQROp,IntVec::InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitializationQROp, IntVec::InitializationOp::Alloc>
+		Alloc;
 	//! IntVec::InitializationQROp handle type.
-	typedef PointerT<InitializationQROp,IntVec::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitializationQROp, IntVec::InitializationOp::Handle>
+		Handle;
 	//! IntVec::InitializationQROp bag type.
-	typedef ContainerT<InitializationQROp,IntVec::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitializationQROp, IntVec::InitializationOp::Bag>
+		Bag;
 
-	explicit InitializationQROp(unsigned int inIntVectorSize=0,
-	                        std::string inReproProbaName="ec.repro.prob",
-	                        std::string inName="IntVec-InitializationQROp");
+	explicit InitializationQROp(unsigned int inIntVectorSize = 0,
+	                            std::string  inReproProbaName = "ec.repro.prob",
+	                            std::string  inName = "IntVec-InitializationQROp");
 	virtual ~InitializationQROp()
 	{ }
 
 	virtual void init(System& ioSystem);
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
 	virtual void registerParams(System& ioSystem);
-	
 };
 
 }

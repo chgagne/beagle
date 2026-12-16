@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Exp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Exp_hpp
@@ -74,16 +72,16 @@ class Exp : public Primitive
 public:
 
 	//! GP::Exp allocator type.
-	typedef AllocatorT<Exp,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Exp, Primitive::Alloc>
+		Alloc;
 	//! GP::Exp handle type.
-	typedef PointerT<Exp,Primitive::Handle>
-	Handle;
+	typedef PointerT<Exp, Primitive::Handle>
+		Handle;
 	//! GP::Exp bag type.
-	typedef ContainerT<Exp,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Exp, Primitive::Bag>
+		Bag;
 
-	explicit Exp(std::string inName="EXP");
+	explicit Exp(std::string inName = "EXP");
 	virtual ~Exp()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

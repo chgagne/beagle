@@ -31,8 +31,6 @@
  *  \brief  Definition of the class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 #ifndef Beagle_EC_FitnessSimpleMin_hpp
@@ -60,23 +58,22 @@ class FitnessSimpleMin : public Beagle::EC::FitnessSimple
 public:
 
 	//! FitnessSimpleMin allocator type.
-	typedef Beagle::AllocatorT<FitnessSimpleMin,Beagle::EC::FitnessSimple::Alloc> Alloc;
+	typedef Beagle::AllocatorT<FitnessSimpleMin, Beagle::EC::FitnessSimple::Alloc> Alloc;
 	//! FitnessSimpleMin handle type.
-	typedef Beagle::PointerT<FitnessSimpleMin,Beagle::EC::FitnessSimple::Handle> Handle;
+	typedef Beagle::PointerT<FitnessSimpleMin, Beagle::EC::FitnessSimple::Handle> Handle;
 	//! FitnessSimpleMin bag type.
-	typedef Beagle::ContainerT<FitnessSimpleMin,Beagle::EC::FitnessSimple::Bag> Bag;
+	typedef Beagle::ContainerT<FitnessSimpleMin, Beagle::EC::FitnessSimple::Bag> Bag;
 
 	FitnessSimpleMin() { }
 	explicit FitnessSimpleMin(double inFitness);
 	virtual ~FitnessSimpleMin()
 	{ }
 
-	virtual void                copy(const Beagle::Member& inOriginal, Beagle::System& ioSystem);
-	virtual const std::string&  getType() const;
-	virtual bool                isDominated(const Beagle::Fitness& inRightFitness) const;
-	virtual bool                isLess(const Beagle::Object& inRightObj) const;
-	virtual void                setValue(double inFitness);
-
+	virtual void               copy(const Beagle::Member& inOriginal, Beagle::System& ioSystem);
+	virtual const std::string& getType() const;
+	virtual bool               isDominated(const Beagle::Fitness& inRightFitness) const;
+	virtual bool               isLess(const Beagle::Object& inRightObj) const;
+	virtual void               setValue(double inFitness);
 };
 
 }
@@ -84,4 +81,3 @@ public:
 }
 
 #endif // Beagle_EC_FitnessSimpleMin_hpp
-

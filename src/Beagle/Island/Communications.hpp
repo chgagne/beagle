@@ -115,11 +115,11 @@ class Communications : public Beagle::Component
 public:
 
 	//! Communications allocator type.
-	typedef AbstractAllocT< Communications, Component::Alloc > Alloc;
+	typedef AbstractAllocT<Communications, Component::Alloc> Alloc;
 	//! Communications handle type.
-	typedef PointerT  < Communications, Component::Handle > Handle;
+	typedef PointerT<Communications, Component::Handle> Handle;
 	//! Communications bag type.
-	typedef ContainerT< Communications, Component::Bag > Bag;
+	typedef ContainerT<Communications, Component::Bag> Bag;
 
 	//! A message: its sender's address, its recipient and its body.
 	struct Message
@@ -129,9 +129,9 @@ public:
 		std::string mBody;       //!< Body of the message.
 	};
 	//! Queue of messages, oldest first.
-	typedef std::vector< Message > MessageQueue;
+	typedef std::vector<Message> MessageQueue;
 
-	explicit Communications(const std::string& inName="Island-Communications");
+	explicit Communications(const std::string& inName = "Island-Communications");
 	virtual ~Communications()
 	{ }
 
@@ -141,13 +141,13 @@ public:
 	 *  \param ioSystem Evolutionary system.
 	 */
 	virtual void readAddress(Beagle::XML::ConstIterator inIter,
-	                         Beagle::System& ioSystem) =0;
+	                         Beagle::System&            ioSystem) = 0;
 
 	/*!
 	 *  \brief Return true if the address \c inAddress is known.
 	 *  \param inAddress Address (island name) to check.
 	 */
-	virtual bool haveAddress(const std::string& inAddress) =0;
+	virtual bool haveAddress(const std::string& inAddress) = 0;
 
 	/*!
 	 *  \brief Send a message to an island.
@@ -159,13 +159,13 @@ public:
 	virtual void sendMessage(const std::string& inAddress,
 	                         const std::string& inRecipient,
 	                         const std::string& inMessage,
-	                         Beagle::Context& ioContext) =0;
+	                         Beagle::Context&   ioContext) = 0;
 
 	/*!
 	 *  \brief Append the messages received since the last call to \c ioQueue.
 	 *  \param ioQueue Queue to append to (in arrival order); nothing in it is removed.
 	 */
-	virtual void getMessageQueue(MessageQueue& ioQueue) =0;
+	virtual void getMessageQueue(MessageQueue& ioQueue) = 0;
 
 	/*!
 	 *  \brief Wait for the oldest message from \c inFrom to \c inRecipient.
@@ -179,8 +179,8 @@ public:
 	 */
 	virtual bool waitForMessage(const std::string& inFrom,
 	                            const std::string& inRecipient,
-	                            std::string& outBody,
-	                            Beagle::Context& ioContext) =0;
+	                            std::string&       outBody,
+	                            Beagle::Context&   ioContext) = 0;
 
 	//! Return the address (island name) of this island.
 	inline const std::string& getAddress() const
@@ -196,18 +196,18 @@ public:
 
 	void doNotPurge(const std::string& inRecipient);
 	void purgeMessages(Beagle::Context& ioContext,
-	                   bool inPurgeEverything=false);
+	                   bool             inPurgeEverything = false);
 	void getMessages(Beagle::Context& ioContext);
 	bool getNextMessage(const std::string& inRecipient,
-	                    std::string& outMessage,
-	                    Beagle::Context& ioContext);
+	                    std::string&       outMessage,
+	                    Beagle::Context&   ioContext);
 	bool getNextMessage(const std::string& inRecipient,
-	                    Message& outMessage,
-	                    Beagle::Context& ioContext);
+	                    Message&           outMessage,
+	                    Beagle::Context&   ioContext);
 	bool receiveFrom(const std::string& inFrom,
 	                 const std::string& inRecipient,
-	                 std::string& outBody,
-	                 Beagle::Context& ioContext);
+	                 std::string&       outBody,
+	                 Beagle::Context&   ioContext);
 	void logAllMessages(Beagle::Context& ioContext);
 
 	void setStopped(const std::string& inAddress);
@@ -221,13 +221,13 @@ public:
 	bool   isSync() const;
 	double getTimeout() const;
 
-	static std::string stampMessage(unsigned int inGeneration,
-	                                unsigned int inDeme,
+	static std::string stampMessage(unsigned int       inGeneration,
+	                                unsigned int       inDeme,
 	                                const std::string& inBody);
-	static bool unstampMessage(const std::string& inMessage,
-	                           unsigned int& outGeneration,
-	                           unsigned int& outDeme,
-	                           std::string& outBody);
+	static bool        unstampMessage(const std::string& inMessage,
+	                                  unsigned int&      outGeneration,
+	                                  unsigned int&      outDeme,
+	                                  std::string&       outBody);
 
 	void addTransportSendTo(const std::string& inAddress);
 	//! Return the islands that a TransportSendOp of this island sends to (recorded at its init).
@@ -236,16 +236,16 @@ public:
 		return mTransportSendTo;
 	}
 
-	static Handle find(Beagle::System& ioSystem,
-	                   const std::string& inName,
-	                   const std::string& inUser);
+	static Handle                 find(Beagle::System&    ioSystem,
+	                                   const std::string& inName,
+	                                   const std::string& inUser);
 	static Beagle::Bool::Handle   registerSyncParam(Beagle::System& ioSystem);
 	static Beagle::Double::Handle registerTimeoutParam(Beagle::System& ioSystem);
 
 	virtual void init(Beagle::System& ioSystem);
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter,
-	                            Beagle::System& ioSystem);
+	                            Beagle::System&            ioSystem);
 
 protected:
 
@@ -268,7 +268,6 @@ protected:
 	std::set<std::string>  mTransportSendTo;    //!< Islands a TransportSendOp sends to.
 	Beagle::Bool::Handle   mSync;               //!< ec.transport.sync
 	Beagle::Double::Handle mTimeout;            //!< ec.transport.timeout
-
 };
 
 } // End of namespace Beagle::Island

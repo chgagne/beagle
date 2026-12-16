@@ -29,8 +29,6 @@
  *  \brief  Definition of the type FltVec::FloatVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #ifndef Beagle_GA_FloatVector_hpp
@@ -59,27 +57,25 @@ class FloatVector : public Genotype, public std::vector<double>
 public:
 
 	//! FltVec::FloatVector allocator type.
-	typedef AllocatorT<FloatVector,Genotype::Alloc> Alloc;
+	typedef AllocatorT<FloatVector, Genotype::Alloc> Alloc;
 	//! FltVec::FloatVector handle type.
-	typedef PointerT<FloatVector,Genotype::Handle> Handle;
+	typedef PointerT<FloatVector, Genotype::Handle> Handle;
 	//! FltVec::FloatVector bag type.
-	typedef ContainerT<FloatVector,Genotype::Bag> Bag;
+	typedef ContainerT<FloatVector, Genotype::Bag> Bag;
 
-	explicit FloatVector(unsigned int inSize=0, float inModel=0.f);
+	explicit FloatVector(unsigned int inSize = 0, float inModel = 0.f);
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual unsigned int        getSize() const;
-	virtual const std::string&  getType() const;
-	virtual void				swap(unsigned int inI, unsigned inJ);
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual bool                isLess(const Object& inRightObj) const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual unsigned int       getSize() const;
+	virtual const std::string& getType() const;
+	virtual void               swap(unsigned int inI, unsigned inJ);
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual bool               isLess(const Object& inRightObj) const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }
 }
 
 #endif // Beagle_FltVec_FloatVector_hpp
-

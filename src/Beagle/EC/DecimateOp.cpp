@@ -31,8 +31,6 @@
  *  \brief  Source code of class DecimateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/EC.hpp"
@@ -71,13 +69,12 @@ void DecimateOp::registerParams(System& ioSystem)
 		lOSS << "vivarium, while each value of the vector is the size of the corresponding ";
 		lOSS << "deme.";
 		Register::Description lDescription(
-		    "Vivarium and demes sizes",
-		    "UIntArray",
-		    "100",
-		    lOSS.str()
-		);
+			"Vivarium and demes sizes",
+			"UIntArray",
+			"100",
+			lOSS.str());
 		mPopSize = castHandleT<UIntArray>(
-		               ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+			ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -86,13 +83,12 @@ void DecimateOp::registerParams(System& ioSystem)
 		lOSS << "If the ratio value is -1.0, the deme is resized to the size given in parameter ";
 		lOSS << "'ec.pop.size'.";
 		Register::Description lDescription(
-		    "Decimation ratio",
-		    "Float",
-		    "-1",
-		    lOSS.str()
-		);
+			"Decimation ratio",
+			"Float",
+			"-1",
+			lOSS.str());
 		mDecimationRatio = castHandleT<Float>(
-		                       ioSystem.getRegister().insertEntry(mDecimationRatioName, new Float(-1.0f), lDescription));
+			ioSystem.getRegister().insertEntry(mDecimationRatioName, new Float(-1.0f), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -106,15 +102,14 @@ void DecimateOp::registerParams(System& ioSystem)
 void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_ValidateParameterM((mDecimationRatio->getWrappedValue()<=1.0),
+	Beagle_ValidateParameterM((mDecimationRatio->getWrappedValue() <= 1.0),
 	                          mDecimationRatioName,
 	                          "The decimation ratio must be less than or equal to 1.0.");
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Applying decimation operation on the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Applying decimation operation on the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	// Calculate the number of individuals to keep from the deme
 	unsigned int lMu = 0;
@@ -122,16 +117,15 @@ void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
 		Beagle_AssertM(ioContext.getDemeIndex() < mPopSize->size());
 		lMu = (*mPopSize)[ioContext.getDemeIndex()];
 	} else {
-		lMu = (unsigned int)std::ceil(mDecimationRatio->getWrappedValue()*float(ioDeme.size()));
+		lMu = (unsigned int)std::ceil(mDecimationRatio->getWrappedValue() * float(ioDeme.size()));
 		Beagle_AssertM(ioContext.getDemeIndex() < mPopSize->size());
 		int lDiffSize = (*mPopSize)[ioContext.getDemeIndex()] - lMu;
 		if((lDiffSize >= -1) && (lDiffSize <= 1)) lMu = (*mPopSize)[ioContext.getDemeIndex()];
 	}
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Keeping ")+uint2str(lMu)+" of the "+uint2str(ioDeme.size())+
-	    " individuals from the "+uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Keeping ") + uint2str(lMu) + " of the " + uint2str(ioDeme.size()) +
+			" individuals from the " + uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
 	// Check that the number of individuals to keep (mu) isn't greater than the deme size
 	if(lMu > ioDeme.size()) {
@@ -140,26 +134,23 @@ void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
 		lOSS << ") is less than the desired decimation size (" << lMu;
 		lOSS << "). Decimation is thus not applied.";
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    lOSS.str()
-		);
+			ioContext.getSystem().getLogger(),
+			lOSS.str());
 		return;
 	}
 
 	// Copy the individuals to be kept into the deme
 	std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
 	Individual::Bag lSurvivors;
-	for(unsigned int i=0; i<lMu; ++i) {
+	for(unsigned int i = 0; i < lMu; ++i) {
 		lSurvivors.push_back(ioDeme.front());
-		std::pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
+		std::pop_heap(ioDeme.begin(), (ioDeme.end() - i), IsLessPointerPredicate());
 	}
 	ioDeme.clear();
 	ioDeme.insert(ioDeme.begin(), lSurvivors.begin(), lSurvivors.end());
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("There are now ")+uint2str(ioDeme.size())+" individuals in the "+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("There are now ") + uint2str(ioDeme.size()) + " individuals in the " +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_StackTraceEndM();
 }
-

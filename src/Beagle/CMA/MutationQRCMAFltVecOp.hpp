@@ -28,8 +28,6 @@
  *  \file   beagle/GA/MutationQRCMAFltVecOp.hpp
  *  \brief  Definition of the class GA::MutationQRCMAFltVecOp.
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_CMA_MutationQRCMAFltVecOp_hpp
@@ -74,24 +72,23 @@ class MutationQRCMAFltVecOp : public MutationCMAFltVecOp
 public:
 
 	//! GA::MutationQRCMAFltVecOp allocator type.
-	typedef AllocatorT<MutationQRCMAFltVecOp,MutationCMAFltVecOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationQRCMAFltVecOp, MutationCMAFltVecOp::Alloc>
+		Alloc;
 	//! GA::MutationQRCMAFltVecOp handle type.
-	typedef PointerT<MutationQRCMAFltVecOp,MutationCMAFltVecOp::Handle>
-	Handle;
+	typedef PointerT<MutationQRCMAFltVecOp, MutationCMAFltVecOp::Handle>
+		Handle;
 	//! GA::MutationQRCMAFltVecOp bag type.
-	typedef ContainerT<MutationQRCMAFltVecOp,MutationCMAFltVecOp::Bag>
-	Bag;
+	typedef ContainerT<MutationQRCMAFltVecOp, MutationCMAFltVecOp::Bag>
+		Bag;
 
-	explicit MutationQRCMAFltVecOp(std::string inMutationPbName="cma.mutpb",
-	                               std::string inName="CMA-MutationQRCMAFltVecOp");
+	explicit MutationQRCMAFltVecOp(std::string inMutationPbName = "cma.mutpb",
+	                               std::string inName = "CMA-MutationQRCMAFltVecOp");
 	virtual ~MutationQRCMAFltVecOp()
 	{ }
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
-
 };
 
 }

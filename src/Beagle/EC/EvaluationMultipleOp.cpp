@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/EvaluationMultipleOp.cpp
  *  \brief  Source code of class EvaluationMultipleOp.
  *  \author Matthew Walker
- *  $Revision: 1.25 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/EC.hpp"
@@ -50,7 +48,7 @@ using namespace Beagle::EC;
  *  \param inName Name of the operator.
  */
 EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCaseAndGroup,
-        std::string inName) :
+                                           std::string  inName) :
 	EvaluationOp(inName),
 	mIndisPerCase(inIndisPerCaseAndGroup),
 	mIndisPerGroup(inIndisPerCaseAndGroup)
@@ -64,8 +62,8 @@ EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCaseAndGroup,
  *  \param inName Name of the operator.
  */
 EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCase,
-        unsigned int inIndisPerGroup,
-        std::string inName) :
+                                           unsigned int inIndisPerGroup,
+                                           std::string  inName) :
 	EvaluationOp(inName),
 	mIndisPerCase(inIndisPerCase),
 	mIndisPerGroup(inIndisPerGroup)
@@ -77,8 +75,8 @@ EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCase,
  *  \return Evaluated bred individual.
  */
 Individual::Handle EvaluationMultipleOp::breed(Individual::Bag&,
-        BreederNode::Handle,
-        Context&)
+                                               BreederNode::Handle,
+                                               Context&)
 {
 	Beagle_StackTraceBeginM();
 	throw Beagle_UndefinedMethodInternalExceptionM("EvaluationMultipleOp", "breed", getName());
@@ -96,7 +94,7 @@ Individual::Handle EvaluationMultipleOp::breed(Individual::Bag&,
  *  The new individuals are chosen from the current deme.
  */
 unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
-        Context::Bag& ioContexts)
+                                                Context::Bag&    ioContexts)
 {
 	Beagle_StackTraceBeginM();
 	Context& lContext = castObjectT<Context&>(*(ioContexts[0]));
@@ -104,9 +102,8 @@ unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
 	// Calculate the number of individuals to add
 	unsigned int lNumToAdd = mIndisPerGroup - ioIndividuals.size();
 	Beagle_LogVerboseM(
-	    lContext.getSystem().getLogger(),
-	    std::string("Adding ")+uint2str(lNumToAdd)+std::string(" individuals to the group (for padding)")
-	);
+		lContext.getSystem().getLogger(),
+		std::string("Adding ") + uint2str(lNumToAdd) + std::string(" individuals to the group (for padding)"));
 
 	// Resize the bags
 	unsigned int lIndisCounter = ioIndividuals.size();
@@ -114,14 +111,14 @@ unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
 	ioContexts.resize(mIndisPerGroup);
 
 	// Loop through all the individuals in the deme
-	Deme& lDeme = lContext.getDeme();
+	Deme&                     lDeme = lContext.getDeme();
 	std::vector<unsigned int> lSelectableIndis;
 	lSelectableIndis.resize(lDeme.size());
 	unsigned int lSelectableIndisCounter = 0;
-	for (unsigned int i=0; i<lDeme.size(); i++) {
+	for(unsigned int i = 0; i < lDeme.size(); i++) {
 		// Loop through all the individuals in the bag
 		bool lAdd = true;
-		for(unsigned int j=0; j<ioIndividuals.size(); j++) {
+		for(unsigned int j = 0; j < ioIndividuals.size(); j++) {
 			if(lDeme[i] == ioIndividuals[j]) {
 				lAdd = false;
 				break;
@@ -140,30 +137,28 @@ unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
 	}
 
 	// Add individuals
-	for(unsigned int i=0; i<lNumToAdd; i++) {
+	for(unsigned int i = 0; i < lNumToAdd; i++) {
 		unsigned int lIndex =
-		    lContext.getSystem().getRandomizer().rollInteger(0,lSelectableIndisCounter-1);
+			lContext.getSystem().getRandomizer().rollInteger(0, lSelectableIndisCounter - 1);
 		unsigned int lIndiIndex = lSelectableIndis[lIndex];
 		Beagle_LogVerboseM(
-		    lContext.getSystem().getLogger(),
-		    std::string("Adding ")+uint2ordinal(lIndiIndex+1)+
-		    std::string(" individual to the group (for padding)")
-		);
+			lContext.getSystem().getLogger(),
+			std::string("Adding ") + uint2ordinal(lIndiIndex + 1) +
+				std::string(" individual to the group (for padding)"));
 		Beagle_AssertM(lIndiIndex < lDeme.size());
-		ioIndividuals[lIndisCounter] = lDeme[ lIndiIndex ];
+		ioIndividuals[lIndisCounter] = lDeme[lIndiIndex];
 		Context::Alloc::Handle lContextAlloc =
-		    castHandleT<Context::Alloc>(lContext.getSystem().getFactory().getConceptAllocator("Context"));
+			castHandleT<Context::Alloc>(lContext.getSystem().getFactory().getConceptAllocator("Context"));
 		ioContexts[lIndisCounter] = castHandleT<Context>(lContextAlloc->clone(*(ioContexts[0])));
-		ioContexts[lIndisCounter]->setIndividualHandle( ioIndividuals[lIndisCounter] );
-		ioContexts[lIndisCounter]->setIndividualIndex( lIndiIndex );
+		ioContexts[lIndisCounter]->setIndividualHandle(ioIndividuals[lIndisCounter]);
+		ioContexts[lIndisCounter]->setIndividualIndex(lIndiIndex);
 		lIndisCounter++;
 	}
-	Beagle_AssertM( lIndisCounter==ioIndividuals.size() );
+	Beagle_AssertM(lIndisCounter == ioIndividuals.size());
 
 	return lNumToAdd;
 	Beagle_StackTraceEndM();
 }
-
 
 
 /*!
@@ -189,14 +184,14 @@ Fitness::Handle EvaluationMultipleOp::evaluate([[maybe_unused]] Individual& inIn
 	Context::Bag lContexts;
 	lContexts.resize(1);
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+		castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
 	lContexts[0] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 
 	// Call evalutate()
-	Fitness::Bag::Handle lFitnessBag = evaluateIndividuals(lIndividuals,lContexts);
+	Fitness::Bag::Handle lFitnessBag = evaluateIndividuals(lIndividuals, lContexts);
 
 	// Return fitness
-	Beagle_AssertM( !lFitnessBag->empty() );
+	Beagle_AssertM(!lFitnessBag->empty());
 	return lFitnessBag->at(0);
 	Beagle_StackTraceEndM();
 }
@@ -209,124 +204,114 @@ Fitness::Handle EvaluationMultipleOp::evaluate([[maybe_unused]] Individual& inIn
  *  \return Handle to a bag of fitness values, one for each individual.
  */
 Fitness::Bag::Handle EvaluationMultipleOp::evaluateIndividuals(Individual::Bag& ioIndividuals,
-        Context::Bag& ioContexts)
+                                                               Context::Bag&    ioContexts)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(ioIndividuals.size()==ioContexts.size());
-	Beagle_AssertM(ioIndividuals.size()!=0);
+	Beagle_AssertM(ioIndividuals.size() == ioContexts.size());
+	Beagle_AssertM(ioIndividuals.size() != 0);
 
 	Context& lContext = castObjectT<Context&>(*(ioContexts[0]));
 
 	// Check if sufficient individuals are in the bag
-	Beagle_AssertM( ioIndividuals.size() <= mIndisPerGroup );
+	Beagle_AssertM(ioIndividuals.size() <= mIndisPerGroup);
 	unsigned int lNumToIgnore = 0;
-	if (ioIndividuals.size() != mIndisPerGroup) {
+	if(ioIndividuals.size() != mIndisPerGroup) {
 		lNumToIgnore = enlargeGroup(ioIndividuals, ioContexts);
 	}
 
 	// Create bag of null-fitnesses
 	Fitness::Bag::Handle lFitnessBagAll = new Fitness::Bag;
-	lFitnessBagAll->resize( ioIndividuals.size() );
-	Beagle_NonNullPointerAssertM( lFitnessBagAll );
+	lFitnessBagAll->resize(ioIndividuals.size());
+	Beagle_NonNullPointerAssertM(lFitnessBagAll);
 
 	// Set up cases
-	if (mCases == NULL) setupCases(ioIndividuals.size(),lContext);
+	if(mCases == NULL) setupCases(ioIndividuals.size(), lContext);
 	Case::Bag::Handle lCases = pruneIgnorableCases(lNumToIgnore);
 
 	// Call evaluateCase for each case
-	for (unsigned int i=0; i<lCases->size(); i++) {
+	for(unsigned int i = 0; i < lCases->size(); i++) {
 		Beagle_LogVerboseM(
-		    lContext.getSystem().getLogger(),
-		    std::string("Evaluating the ")+uint2ordinal(i+1)+std::string(" case")
-		);
+			lContext.getSystem().getLogger(),
+			std::string("Evaluating the ") + uint2ordinal(i + 1) + std::string(" case"));
 		Case& lCase = *(lCases->at(i));
-		Beagle_AssertM( lCase.mIndices.size() == mIndisPerCase );
+		Beagle_AssertM(lCase.mIndices.size() == mIndisPerCase);
 
 		// Setup bags of individuals and contexts
 		Individual::Bag lIndividuals;
-		Context::Bag lContexts;
-		lIndividuals.resize( mIndisPerCase );
-		lContexts.resize( mIndisPerCase );
-		for (unsigned int j=0; j<mIndisPerCase; j++) {
+		Context::Bag    lContexts;
+		lIndividuals.resize(mIndisPerCase);
+		lContexts.resize(mIndisPerCase);
+		for(unsigned int j = 0; j < mIndisPerCase; j++) {
 			unsigned int lIndex = lCase.mIndices[j];
-			lIndividuals[j] = ioIndividuals[ lIndex ];
-			lContexts[j] = ioContexts[ lIndex ];
+			lIndividuals[j] = ioIndividuals[lIndex];
+			lContexts[j] = ioContexts[lIndex];
 		}
 
 		// Log individual's details
 		std::ostringstream lOSS;
-		for (unsigned int j=0; j<lIndividuals.size(); j++) {
-			if (j!=0) lOSS << ", ";
-			lOSS << uint2ordinal(lContexts[j]->getIndividualIndex()+1);
+		for(unsigned int j = 0; j < lIndividuals.size(); j++) {
+			if(j != 0) lOSS << ", ";
+			lOSS << uint2ordinal(lContexts[j]->getIndividualIndex() + 1);
 		}
 		Beagle_LogDebugM(
-		    lContext.getSystem().getLogger(),
-		    uint2ordinal(i+1) << " case: " << lOSS.str()
-		);
+			lContext.getSystem().getLogger(),
+			uint2ordinal(i + 1) << " case: " << lOSS.str());
 
 		// Call evalutateCase()
 		Fitness::Bag::Handle lFitnessBagCase =
-		    evaluateCase(lIndividuals, lContexts);
+			evaluateCase(lIndividuals, lContexts);
 
 		// Log resulting fitnesses
-		Beagle_NonNullPointerAssertM( lFitnessBagCase );
+		Beagle_NonNullPointerAssertM(lFitnessBagCase);
 		Beagle_LogDebugM(
-		    lContext.getSystem().getLogger(),
-		    "Evaluation of the case is complete. The fitnesses are as follows:"
-		);
-		for (unsigned int j=0; j<mIndisPerCase; j++) {
-			Beagle_NonNullPointerAssertM( lFitnessBagCase->at(j) );
+			lContext.getSystem().getLogger(),
+			"Evaluation of the case is complete. The fitnesses are as follows:");
+		for(unsigned int j = 0; j < mIndisPerCase; j++) {
+			Beagle_NonNullPointerAssertM(lFitnessBagCase->at(j));
 			Beagle_LogDebugM(
-			    lContext.getSystem().getLogger(),
-			    std::string("Fitness of the ")+
-			    uint2ordinal(ioContexts[lCase.mIndices[j]]->getIndividualIndex()+1)+
-			    std::string(" individual")
-			);
+				lContext.getSystem().getLogger(),
+				std::string("Fitness of the ") +
+					uint2ordinal(ioContexts[lCase.mIndices[j]]->getIndividualIndex() + 1) +
+					std::string(" individual"));
 			Beagle_LogDebugM(lContext.getSystem().getLogger(), *(*lFitnessBagCase)[j]);
 
 			// Need to assign fitness values from case to lFitnessBagAll
 			unsigned int lIndex = lCase.mIndices[j];
 			Beagle_LogDebugM(
-			    lContext.getSystem().getLogger(),
-			    "Setting fitness for lFitnessBagAll at index " << uint2str(lIndex)
-			);
+				lContext.getSystem().getLogger(),
+				"Setting fitness for lFitnessBagAll at index " << uint2str(lIndex));
 			Beagle_AssertM(lIndex < lFitnessBagAll->size());
-			if (lFitnessBagAll->at(lIndex)==NULL) {
+			if(lFitnessBagAll->at(lIndex) == NULL) {
 				(*lFitnessBagAll)[lIndex] = lFitnessBagCase->at(j);
 			} else {
 				combineFitnesses(lFitnessBagAll->at(lIndex),
-				                 lFitnessBagCase->at(j) );
+				                 lFitnessBagCase->at(j));
 				Beagle_LogDebugM(
-				    lContext.getSystem().getLogger(),
-				    "Fitness of the " << uint2ordinal(ioContexts[lIndex]->getIndividualIndex()+1) <<
-				    " individual has been combined to"
-				);
+					lContext.getSystem().getLogger(),
+					"Fitness of the " << uint2ordinal(ioContexts[lIndex]->getIndividualIndex() + 1) << " individual has been combined to");
 				Beagle_LogDebugM(lContext.getSystem().getLogger(), *(*lFitnessBagAll)[lIndex]);
 			}
 		}
 	}
 
 	Beagle_LogDebugM(
-	    lContext.getSystem().getLogger(),
-	    "Evaluation of all cases is complete. Fitnesses are as follows:"
-	);
-	for (unsigned int i=0;
-	        i<ioIndividuals.size();
-	        i++) {
-		if (i>=mIndisPerGroup-lNumToIgnore) {
+		lContext.getSystem().getLogger(),
+		"Evaluation of all cases is complete. Fitnesses are as follows:");
+	for(unsigned int i = 0;
+	    i < ioIndividuals.size();
+	    i++) {
+		if(i >= mIndisPerGroup - lNumToIgnore) {
 			// Nullify ignorable individuals' fitness scores
 			Beagle_LogDebugM(
-			    lContext.getSystem().getLogger(),
-			    "Ignoring fitness of the " << uint2ordinal(ioContexts[i]->getIndividualIndex()+1) << " individual"
-			);
+				lContext.getSystem().getLogger(),
+				"Ignoring fitness of the " << uint2ordinal(ioContexts[i]->getIndividualIndex() + 1) << " individual");
 			(*lFitnessBagAll)[i] = NULL;
 			continue;
 		}
-		Beagle_NonNullPointerAssertM( lFitnessBagAll->at(i) );
+		Beagle_NonNullPointerAssertM(lFitnessBagAll->at(i));
 		Beagle_LogDebugM(
-		    lContext.getSystem().getLogger(),
-		    "Fitness of the " << uint2ordinal(ioContexts[i]->getIndividualIndex()+1) << " individual"
-		);
+			lContext.getSystem().getLogger(),
+			"Fitness of the " << uint2ordinal(ioContexts[i]->getIndividualIndex() + 1) << " individual");
 		Beagle_LogDebugM(lContext.getSystem().getLogger(), *(*lFitnessBagAll)[i]);
 	}
 
@@ -344,62 +329,58 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    "Evaluating the fitness of the individuals in the " << 
-	    uint2ordinal(ioContext.getDemeIndex()+1) << " deme"
-	);
+		ioContext.getSystem().getLogger(),
+		"Evaluating the fitness of the individuals in the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 
-	Beagle_AssertM( ioDeme.size()!=0 );
+	Beagle_AssertM(ioDeme.size() != 0);
 
 	// Prepare stats
-	prepareStats(ioDeme,ioContext);
+	prepareStats(ioDeme, ioContext);
 
 	// Generate a vector of indicies into the population
 	std::vector<unsigned int> lEvalVector;
-	for(unsigned int i=0; i<ioDeme.size(); i++) {
+	for(unsigned int i = 0; i < ioDeme.size(); i++) {
 		if((ioDeme[i]->getFitness() == NULL) ||
-		        (ioDeme[i]->getFitness()->isValid() == false)) {
+		   (ioDeme[i]->getFitness()->isValid() == false)) {
 			lEvalVector.push_back(i);
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "Added " << uint2ordinal(i+1) << " individual for evaluation."
-			);
+				ioContext.getSystem().getLogger(),
+				"Added " << uint2ordinal(i + 1) << " individual for evaluation.");
 		}
 	}
 	Beagle::randomShuffle(lEvalVector.begin(), lEvalVector.end(),
 	                      ioContext.getSystem().getRandomizer());
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "There are " << lEvalVector.size() << " individuals to be evaluated."
-	);
+		ioContext.getSystem().getLogger(),
+		"There are " << lEvalVector.size() << " individuals to be evaluated.");
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
-	while ( !lEvalVector.empty() ) {
+	while(!lEvalVector.empty()) {
 		// Put individuals and context into bags.
 		Individual::Bag lIndividuals;
-		Context::Bag lContexts;
-		lIndividuals.resize( mIndisPerGroup );
-		lContexts.resize( mIndisPerGroup );
-		unsigned int lIndiCounter =0;
+		Context::Bag    lContexts;
+		lIndividuals.resize(mIndisPerGroup);
+		lContexts.resize(mIndisPerGroup);
+		unsigned int lIndiCounter = 0;
 
-		for (unsigned int i=0; i<mIndisPerGroup; i++) {
+		for(unsigned int i = 0; i < mIndisPerGroup; i++) {
 			// Set individual
 			lIndividuals[i] = ioDeme[lEvalVector.back()];
 			lIndiCounter++;
 			// Set context
 			Context::Alloc::Handle lContextAlloc =
-			    castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+				castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
 			Context::Handle lContext = castHandleT<Context>(lContextAlloc->clone(ioContext));
-			lContext->setIndividualIndex( lEvalVector.back() );
-			lContext->setIndividualHandle( ioDeme[lEvalVector.back()] );
+			lContext->setIndividualIndex(lEvalVector.back());
+			lContext->setIndividualHandle(ioDeme[lEvalVector.back()]);
 			lContexts[i] = lContext;
 			// Remove this index from the evaluation vector
 			lEvalVector.pop_back();
 			if(lEvalVector.empty()) {
-				lIndividuals.resize( lIndiCounter );
-				lContexts.resize( lIndiCounter );
+				lIndividuals.resize(lIndiCounter);
+				lContexts.resize(lIndiCounter);
 				break;
 			}
 		}
@@ -407,29 +388,27 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 		// Evaluate individuals
 		std::ostringstream lOSS;
 		lOSS << "Evaluating the fitness of the ";
-		for(unsigned int i=0; i<lIndiCounter; i++) {
+		for(unsigned int i = 0; i < lIndiCounter; i++) {
 			// Add to message
-			if (i==lIndiCounter-1) lOSS << " and ";
-			lOSS << uint2ordinal(lContexts[i]->getIndividualIndex()+1);
-			if (i<lIndiCounter-2) lOSS << ", ";
+			if(i == lIndiCounter - 1) lOSS << " and ";
+			lOSS << uint2ordinal(lContexts[i]->getIndividualIndex() + 1);
+			if(i < lIndiCounter - 2) lOSS << ", ";
 		}
 		lOSS << " individuals";
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    lOSS.str()
-		);
+			ioContext.getSystem().getLogger(),
+			lOSS.str());
 		Fitness::Bag::Handle lFitnessBag = evaluateIndividuals(lIndividuals, lContexts);
 
 		// Assign fitnesses
-		for (unsigned int i=0; i<lIndiCounter; i++) {
+		for(unsigned int i = 0; i < lIndiCounter; i++) {
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    "Considering fitness of the " << uint2ordinal(lContexts[i]->getIndividualIndex()+1) << " individual"
-			);
-			Beagle_AssertM( i < lFitnessBag->size() );
+				ioContext.getSystem().getLogger(),
+				"Considering fitness of the " << uint2ordinal(lContexts[i]->getIndividualIndex() + 1) << " individual");
+			Beagle_AssertM(i < lFitnessBag->size());
 			Fitness::Handle lFitness = lFitnessBag->at(i);
-			Beagle_NonNullPointerAssertM( lFitness );
-			lIndividuals[i]->setFitness( lFitness );
+			Beagle_NonNullPointerAssertM(lFitness);
+			lIndividuals[i]->setFitness(lFitness);
 			lIndividuals[i]->getFitness()->setValid();
 			if(lHistory != NULL) {
 				lHistory->allocateID(*lIndividuals[i]);
@@ -437,16 +416,15 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 			}
 
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    *lIndividuals[i]->getFitness()
-			);
+				ioContext.getSystem().getLogger(),
+				*lIndividuals[i]->getFitness());
 		}
 
 		// Update stats
-		updateStats(lIndividuals.size(),ioContext);
+		updateStats(lIndividuals.size(), ioContext);
 	}
 
-	updateHallOfFameWithDeme(ioDeme,ioContext);
+	updateHallOfFameWithDeme(ioDeme, ioContext);
 	Beagle_StackTraceEndM();
 }
 
@@ -460,25 +438,25 @@ EvaluationMultipleOp::Case::Bag::Handle
 EvaluationMultipleOp::pruneIgnorableCases(unsigned int inNumToIgnore)
 {
 	Beagle_StackTraceBeginM();
-	if (inNumToIgnore==0) return mCases;
+	if(inNumToIgnore == 0) return mCases;
 
 	Case::Bag::Handle lCases = new Case::Bag;
-	lCases->resize( mCases->size() );
+	lCases->resize(mCases->size());
 	unsigned int lCaseCounter = 0;
 
 	// Check every case
-	for (unsigned int i=0; i<mCases->size(); i++) {
+	for(unsigned int i = 0; i < mCases->size(); i++) {
 		// Check if any of the indices are not able to be ignored
 		Case& lCase = *(mCases->at(i));
-		bool lAdd = false;
-		for (unsigned int j=0; j<lCase.mIndices.size(); j++) {
-			if (lCase.mIndices[j] < mIndisPerGroup-inNumToIgnore) {
-				lAdd=true;
+		bool  lAdd = false;
+		for(unsigned int j = 0; j < lCase.mIndices.size(); j++) {
+			if(lCase.mIndices[j] < mIndisPerGroup - inNumToIgnore) {
+				lAdd = true;
 				break;
 			}
 		}
 		// If it cannot be ignored, add it to the bag of "un-ignorables"
-		if (lAdd) {
+		if(lAdd) {
 			(*lCases)[lCaseCounter] = (*mCases)[i];
 			lCaseCounter++;
 		}
@@ -516,28 +494,26 @@ void EvaluationMultipleOp::setupCases(unsigned int inSize, [[maybe_unused]] Cont
 
 	// Create cases with each case containing one individual
 	mCases = new Case::Bag;
-	Beagle_NonNullPointerAssertM( mCases );
-	for (unsigned int i=0; i<inSize; i++) {
+	Beagle_NonNullPointerAssertM(mCases);
+	for(unsigned int i = 0; i < inSize; i++) {
 		Case::Handle lCase = new Case;
-		lCase->mIndices.push_back( i );
-		setupCaseRecursive(inSize,i,lCase);
+		lCase->mIndices.push_back(i);
+		setupCaseRecursive(inSize, i, lCase);
 	}
 
 	// Log cases
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    mCases->size() << " evaluation cases were created"
-	);
-	for (unsigned int i=0; i<mCases->size(); i++) {
+		ioContext.getSystem().getLogger(),
+		mCases->size() << " evaluation cases were created");
+	for(unsigned int i = 0; i < mCases->size(); i++) {
 		std::ostringstream lOSS;
-		for (unsigned int j=0; j<mCases->at(i)->mIndices.size(); j++) {
-			if (j!=0) lOSS << ", ";
+		for(unsigned int j = 0; j < mCases->at(i)->mIndices.size(); j++) {
+			if(j != 0) lOSS << ", ";
 			lOSS << mCases->at(i)->mIndices[j];
 		}
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    uint2ordinal(i+1) << " case: " << lOSS.str()
-		);
+			ioContext.getSystem().getLogger(),
+			uint2ordinal(i + 1) << " case: " << lOSS.str());
 	}
 	Beagle_StackTraceEndM();
 }
@@ -552,28 +528,28 @@ void EvaluationMultipleOp::setupCases(unsigned int inSize, [[maybe_unused]] Cont
  *  \param inCase The case on which to work.
  */
 void EvaluationMultipleOp::setupCaseRecursive(unsigned int inSize,
-        unsigned int inLastIndex,
-        Case::Handle inCase)
+                                              unsigned int inLastIndex,
+                                              Case::Handle inCase)
 {
 	Beagle_StackTraceBeginM();
 	unsigned int lCaseSize = inCase->mIndices.size();
 
 	// Check if the case is finished.
-	if (lCaseSize == mIndisPerCase) {
+	if(lCaseSize == mIndisPerCase) {
 		unsigned int lSize = mCases->size();
-		mCases->resize( lSize + 1 );
-		(*mCases)[lSize]=inCase;
+		mCases->resize(lSize + 1);
+		(*mCases)[lSize] = inCase;
 		return;
 	}
 
 	// Case isn't finished, add another individual to it.
-	Beagle_AssertM( lCaseSize<mIndisPerCase );
-	for (unsigned int i=inLastIndex+1;
-	        i<inSize;
-	        i++) {
+	Beagle_AssertM(lCaseSize < mIndisPerCase);
+	for(unsigned int i = inLastIndex + 1;
+	    i < inSize;
+	    i++) {
 		Case::Handle lNewCase = new Case(*(inCase));
 		lNewCase->mIndices.push_back(i);
-		setupCaseRecursive(inSize,i,lNewCase);
+		setupCaseRecursive(inSize, i, lNewCase);
 	}
 	Beagle_StackTraceEndM();
 }

@@ -28,8 +28,6 @@
  *  \file   TurnLeft.cpp
  *  \brief  Declaration of class TurnLeft.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #ifndef TurnLeft_hpp
@@ -50,21 +48,20 @@ class TurnLeft : public Beagle::GP::Primitive
 public:
 
 	//! TurnLeft allocator type.
-	typedef Beagle::AllocatorT<TurnLeft,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<TurnLeft, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< TurnLeft handle type.
-	typedef Beagle::PointerT<TurnLeft,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<TurnLeft, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< TurnLeft bag type.
-	typedef Beagle::ContainerT<TurnLeft,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<TurnLeft, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit TurnLeft();
 	virtual ~TurnLeft()
 	{ }
 
 	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
 };
 
 

@@ -60,17 +60,17 @@ class InitializationOp : public Beagle::EC::InitializationOp
 public:
 
 	//! InitializationOp allocator type.
-	typedef AbstractAllocT<InitializationOp,Beagle::EC::InitializationOp::Alloc>
-	Alloc;
+	typedef AbstractAllocT<InitializationOp, Beagle::EC::InitializationOp::Alloc>
+		Alloc;
 	//! InitializationOp handle type.
-	typedef PointerT<InitializationOp,Beagle::EC::InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitializationOp, Beagle::EC::InitializationOp::Handle>
+		Handle;
 	//! InitializationOp  bag type.
-	typedef ContainerT<InitializationOp,Beagle::EC::InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitializationOp, Beagle::EC::InitializationOp::Bag>
+		Bag;
 
-	explicit InitializationOp(std::string inReproProbaName="ec.repro.prob",
-	                          std::string inName="GP-InitializationOp");
+	explicit InitializationOp(std::string inReproProbaName = "ec.repro.prob",
+	                          std::string inName = "GP-InitializationOp");
 	virtual ~InitializationOp()
 	{ }
 
@@ -85,10 +85,10 @@ public:
 	 *  \param ioContext Evolution context.
 	 *  \return The size of the initialized tree.
 	 */
-	virtual unsigned int initTree(GP::Tree& outTree,
+	virtual unsigned int initTree(GP::Tree&    outTree,
 	                              unsigned int inMinDepth,
 	                              unsigned int inMaxDepth,
-	                              GP::Context &ioContext) const =0;
+	                              GP::Context& ioContext) const = 0;
 
 protected:
 
@@ -98,7 +98,6 @@ protected:
 	UInt::Handle      mMinNumberTrees;   //!< Maximum number of trees in generated individuals.
 	UIntArray::Handle mMaxTreeArgs;      //!< Maximum number of arguments in trees.
 	UIntArray::Handle mMinTreeArgs;      //!< Maximum number of arguments in trees.
-
 };
 
 }

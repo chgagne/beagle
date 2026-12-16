@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.21 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #ifndef Beagle_Core_Individual_hpp
@@ -72,43 +70,44 @@ class Individual : public Genotype::Bag
 public:
 
 	//! Individual allocator type.
-	typedef AllocatorT<Individual,Genotype::Bag::Alloc> Alloc;
+	typedef AllocatorT<Individual, Genotype::Bag::Alloc> Alloc;
 	//! Individual handle type.
-	typedef PointerT<Individual,Genotype::Bag::Handle> Handle;
+	typedef PointerT<Individual, Genotype::Bag::Handle> Handle;
 	//! Individual bag type.
 	typedef IndividualBag Bag;
 
-	explicit Individual(unsigned int inN=0, Genotype::Handle inModel=NULL);
+	explicit Individual(unsigned int inN = 0, Genotype::Handle inModel = NULL);
 	virtual ~Individual()
 	{ }
 
-	virtual void                addMember(Member::Handle inMember);
-	virtual void                copy(const Individual& inOriginal, System& ioSystem);
-	virtual double              getDistanceGenotype(const Individual& inRightIndividual) const;
-	virtual double              getDistancePhenotype(const Individual& inRightIndividual) const;
-	virtual const std::string&  getName() const;
-	virtual unsigned int        getSize() const;
-	virtual const std::string&  getType() const;
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual bool                isIdentical(const Individual& inRightIndividual) const;
-	virtual bool                isLess(const Object& inRightObj) const;
-	virtual bool                readFromFile(std::string inFileName, System& ioSystem);
-	virtual void                readFitness(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readGenotypes(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual Member::Handle      removeMember(const std::string& inName);
-	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeFitness(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeGenotypes(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               addMember(Member::Handle inMember);
+	virtual void               copy(const Individual& inOriginal, System& ioSystem);
+	virtual double             getDistanceGenotype(const Individual& inRightIndividual) const;
+	virtual double             getDistancePhenotype(const Individual& inRightIndividual) const;
+	virtual const std::string& getName() const;
+	virtual unsigned int       getSize() const;
+	virtual const std::string& getType() const;
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual bool               isIdentical(const Individual& inRightIndividual) const;
+	virtual bool               isLess(const Object& inRightObj) const;
+	virtual bool               readFromFile(std::string inFileName, System& ioSystem);
+	virtual void               readFitness(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               readGenotypes(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual Member::Handle     removeMember(const std::string& inName);
+	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writeFitness(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writeGenotypes(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Get the fitness value of the individual.
 	 *  \return Fitness value.
 	 */
-	inline const Fitness::Handle getFitness() const {
+	inline const Fitness::Handle getFitness() const
+	{
 		Beagle_StackTraceBeginM();
 		return mFitness;
 		Beagle_StackTraceEndM();
@@ -118,7 +117,8 @@ public:
 	 *  \brief Get the fitness value of the individual.
 	 *  \return Fitness value.
 	 */
-	inline Fitness::Handle getFitness() {
+	inline Fitness::Handle getFitness()
+	{
 		Beagle_StackTraceBeginM();
 		return mFitness;
 		Beagle_StackTraceEndM();
@@ -129,7 +129,8 @@ public:
 	 *  \param inName Name of the member to obtain.
 	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
 	 */
-	inline const Member::Handle getMember(const std::string& inName) const {
+	inline const Member::Handle getMember(const std::string& inName) const
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::const_iterator lIterMap = mMemberMap.find(inName);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Member>(lIterMap->second);
@@ -141,7 +142,8 @@ public:
 	 *  \param inName Name of the member to obtain.
 	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
 	 */
-	inline Member::Handle getMember(const std::string& inName) {
+	inline Member::Handle getMember(const std::string& inName)
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::const_iterator lIterMap = mMemberMap.find(inName);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Member>(lIterMap->second);
@@ -152,7 +154,8 @@ public:
 	 *  \brief Set the fitness value of the individual.
 	 *  \param inFitness Set the fitness value.
 	 */
-	inline void setFitness(Fitness::Handle inFitness) {
+	inline void setFitness(Fitness::Handle inFitness)
+	{
 		Beagle_StackTraceBeginM();
 		mFitness = inFitness;
 		Beagle_StackTraceEndM();
@@ -160,13 +163,12 @@ public:
 
 protected:
 
-	MemberMap        mMemberMap;     //!< Members of the individual.
-	Fitness::Handle  mFitness;       //!< Fitness value.
+	MemberMap       mMemberMap;     //!< Members of the individual.
+	Fitness::Handle mFitness;       //!< Fitness value.
 
 public:
 
 	virtual void read(Beagle::XML::ConstIterator inIter);   // Undefined!
-
 };
 
 }

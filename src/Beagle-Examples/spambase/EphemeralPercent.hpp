@@ -30,8 +30,6 @@
  *  \brief  Definition of the EphemeralPercent primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:49 $
  */
 
 #ifndef EphemeralPercent_hpp
@@ -52,21 +50,20 @@ class EphemeralPercent : public Beagle::GP::EphemeralT<Beagle::Double>
 public:
 
 	//! EphemeralPercent allocator type.
-	typedef Beagle::AllocatorT<EphemeralPercent,Beagle::GP::EphemeralT<Beagle::Double>::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<EphemeralPercent, Beagle::GP::EphemeralT<Beagle::Double>::Alloc>
+		Alloc;
 	//!< EphemeralPercent handle type.
-	typedef Beagle::PointerT<EphemeralPercent,Beagle::GP::EphemeralT<Beagle::Double>::Handle>
-	Handle;
+	typedef Beagle::PointerT<EphemeralPercent, Beagle::GP::EphemeralT<Beagle::Double>::Handle>
+		Handle;
 	//!< EphemeralPercent bag type.
-	typedef Beagle::ContainerT<EphemeralPercent,Beagle::GP::EphemeralT<Beagle::Double>::Bag>
-	Bag;
+	typedef Beagle::ContainerT<EphemeralPercent, Beagle::GP::EphemeralT<Beagle::Double>::Bag>
+		Bag;
 
-	explicit EphemeralPercent(Beagle::Double::Handle inValue=NULL);
+	explicit EphemeralPercent(Beagle::Double::Handle inValue = NULL);
 	virtual ~EphemeralPercent()
 	{ }
 
 	virtual Beagle::GP::Primitive::Handle generate(std::string inName, Beagle::GP::Context& ioContext);
-
 };
 
 

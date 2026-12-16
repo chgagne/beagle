@@ -31,8 +31,6 @@
  *  \brief  Source code of class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/09/13 13:17:43 $
  */
 
 #include "Beagle/Core.hpp"
@@ -55,9 +53,9 @@ std::uint32_t temper(std::uint32_t inWord)
 {
 	std::uint32_t s1 = inWord;
 	s1 ^= (s1 >> 11);
-	s1 ^= (s1 <<  7) & 0x9d2c5680UL;
+	s1 ^= (s1 << 7) & 0x9d2c5680UL;
 	s1 ^= (s1 << 15) & 0xefc60000UL;
-	return ( s1 ^ (s1 >> 18) );
+	return (s1 ^ (s1 >> 18));
 }
 
 // Inverse of x ^= (x >> inShift): each pass recovers inShift more top bits.
@@ -95,16 +93,21 @@ class BlockSeedSequence
 {
 public:
 	typedef std::uint32_t result_type;
-	explicit BlockSeedSequence(const std::uint32_t* inWords) : mWords(inWords) { }
+	explicit BlockSeedSequence(const std::uint32_t* inWords) :
+		mWords(inWords)
+	{ }
 	template <class OutputIt>
-	void generate(OutputIt inBegin, OutputIt inEnd) const {
-		for(std::size_t i=0; inBegin != inEnd; ++inBegin, ++i) *inBegin = mWords[i % std::mt19937::state_size];
+	void generate(OutputIt inBegin, OutputIt inEnd) const
+	{
+		for(std::size_t i = 0; inBegin != inEnd; ++inBegin, ++i) *inBegin = mWords[i % std::mt19937::state_size];
 	}
-	std::size_t size() const {
+	std::size_t size() const
+	{
 		return std::mt19937::state_size;
 	}
 	template <class OutputIt>
-	void param(OutputIt inDest) const {
+	void param(OutputIt inDest) const
+	{
 		std::copy(mWords, mWords + std::mt19937::state_size, inDest);
 	}
 private:
@@ -157,7 +160,7 @@ void Randomizer::seed(unsigned long inSeed)
  */
 void Randomizer::reload()
 {
-	for(unsigned int i=0; i<N; ++i) mBlock[i] = static_cast<std::uint32_t>(mEngine());
+	for(unsigned int i = 0; i < N; ++i) mBlock[i] = static_cast<std::uint32_t>(mEngine());
 	mLeft = N;
 }
 
@@ -198,8 +201,8 @@ void Randomizer::setState(const string& inState)
 	unsigned long lLeft = 0;
 	lStream >> lLeft;
 	if(lStream.fail() || (lLeft > N)) {
-		throw Beagle_RunTimeExceptionM(std::string("invalid randomizer state: expected ")+
-		                               uint2str(N)+" words and a count of at most "+uint2str(N));
+		throw Beagle_RunTimeExceptionM(std::string("invalid randomizer state: expected ") +
+		                               uint2str(N) + " words and a count of at most " + uint2str(N));
 	}
 	for(unsigned int i = 0; i < N; ++i) mBlock[i] = temper(lWords[i]);
 	BlockSeedSequence lSequence(lWords);
@@ -220,21 +223,19 @@ unsigned long Randomizer::hash(std::time_t t, std::clock_t c)
 
 	static std::atomic<unsigned long> differ(0);  // guarantee time-based seeds will change
 
-	unsigned long h1 = 0;
-	unsigned char *p = (unsigned char *) &t;
-	for( size_t i = 0; i < sizeof(t); ++i )
-	{
+	unsigned long  h1 = 0;
+	unsigned char* p = (unsigned char*)&t;
+	for(size_t i = 0; i < sizeof(t); ++i) {
 		h1 *= UCHAR_MAX + 2U;
 		h1 += p[i];
 	}
 	unsigned long h2 = 0;
-	p = (unsigned char *) &c;
-	for( size_t j = 0; j < sizeof(c); ++j )
-	{
+	p = (unsigned char*)&c;
+	for(size_t j = 0; j < sizeof(c); ++j) {
 		h2 *= UCHAR_MAX + 2U;
 		h2 += p[j];
 	}
-	return ( h1 + differ.fetch_add(1, std::memory_order_relaxed) ) ^ h2;
+	return (h1 + differ.fetch_add(1, std::memory_order_relaxed)) ^ h2;
 }
 
 
@@ -250,15 +251,17 @@ unsigned long Randomizer::drawSeed()
 	unsigned long lSeed = 0;
 #ifdef BEAGLE_HAVE_DEV_URANDOM
 	std::ifstream lURandom("/dev/urandom", std::ios::binary);
-	for(unsigned int lTry=0; (lSeed==0) && (lTry<8); ++lTry) {
+	for(unsigned int lTry = 0; (lSeed == 0) && (lTry < 8); ++lTry) {
 		unsigned long lDrawn = 0;
 		lURandom.read((char*)&lDrawn, sizeof(unsigned long));
-		if(lURandom.good()) lSeed = lDrawn;
-		else break;
+		if(lURandom.good())
+			lSeed = lDrawn;
+		else
+			break;
 	}
 	lURandom.close();
 #endif // BEAGLE_HAVE_DEV_URANDOM
-	for(unsigned long lSalt=0; lSeed==0; ++lSalt) lSeed = hash(time(NULL), clock()+lSalt);
+	for(unsigned long lSalt = 0; lSeed == 0; ++lSalt) lSeed = hash(time(NULL), clock() + lSalt);
 	return lSeed;
 	Beagle_StackTraceEndM();
 }
@@ -281,15 +284,13 @@ void Randomizer::init(System& ioSystem)
 		mSeed = drawSeed();
 		seed(mSeed);
 		mRegisteredSeed->getWrappedValue() = mSeed;
-	} else if(mRegisteredSeed->getWrappedValue() != mSeed)
-	{
+	} else if(mRegisteredSeed->getWrappedValue() != mSeed) {
 		seed(mRegisteredSeed->getWrappedValue());
 		mSeed = mRegisteredSeed->getWrappedValue();
 	}
 	Beagle_LogBasicM(
-	    ioSystem.getLogger(),
-	    std::string("Randomizer seed used: ")+uint2str(mSeed)
-	);
+		ioSystem.getLogger(),
+		std::string("Randomizer seed used: ") + uint2str(mSeed));
 
 	Beagle_StackTraceEndM();
 }
@@ -319,7 +320,7 @@ void Randomizer::initWithSeed(unsigned long inSeed, System& /*ioSystem*/)
 void Randomizer::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Randomizer"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Randomizer"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Randomizer> expected!");
 
 	string lSeedStr = inIter->getAttribute("seed");
@@ -327,9 +328,9 @@ void Randomizer::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioS
 		throw Beagle_IOExceptionNodeM(*inIter, "expected randomizer seed!");
 	mSeed = str2uint(lSeedStr);
 
-	if(mSeed!=0) {
+	if(mSeed != 0) {
 		Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-		if((!lChild) || (lChild->getType()!=Beagle::XML::eString))
+		if((!lChild) || (lChild->getType() != Beagle::XML::eString))
 			throw Beagle_IOExceptionNodeM(*lChild, "expected randomizer state!");
 		setState(lChild->getValue());
 	}
@@ -359,19 +360,17 @@ void Randomizer::registerParams(System& ioSystem)
 	// component registers first, so that RandomizerMulti can always cast it; such a
 	// Randomizer has no use for init().
 	Register::Description lDescription(
-	    "Randomizer seed",
-	    "ULongArray",
-	    "0",
-	    lStream.str()
-	);
-	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1,0), lDescription);
+		"Randomizer seed",
+		"ULongArray",
+		"0",
+		lStream.str());
+	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULongArray(1, 0), lDescription);
 #else // BEAGLE_USE_OMP_R || BEAGLE_USE_OMP_NR
 	Register::Description lDescription(
-	    "Randomizer seed",
-	    "ULong",
-	    "0",
-	    lStream.str()
-	);
+		"Randomizer seed",
+		"ULong",
+		"0",
+		lStream.str());
 	Object::Handle lEntry = ioSystem.getRegister().insertEntry("ec.rand.seed", new ULong(0), lDescription);
 #endif // BEAGLE_USE_OMP_R || BEAGLE_USE_OMP_NR
 	if(dynamic_cast<ULong*>(lEntry.getPointer()) != NULL) mRegisteredSeed = castHandleT<ULong>(lEntry);
@@ -388,6 +387,6 @@ void Randomizer::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("seed", uint2str(mSeed));
-	if(mSeed!=0) ioStreamer.insertStringContent(getState());
+	if(mSeed != 0) ioStreamer.insertStringContent(getState());
 	Beagle_StackTraceEndM();
 }

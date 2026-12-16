@@ -22,16 +22,15 @@ TEST_CASE("Randomizer: seed 1 gives the recorded first 5 doubles and 5 integers 
 		0.99718480813317001,
 		0.72032448928803205,
 		0.93255736120045185,
-		0.00011438108049333096
-	};
-	for(unsigned int i=0; i<5; ++i) {
+		0.00011438108049333096};
+	for(unsigned int i = 0; i < 5; ++i) {
 		CAPTURE(i);
 		CHECK(lRandomizer.rollUniform() == lDoubles[i]);
 	}
 
 	// rollInteger(0,99) draws in [0,99], that is [0,100).
 	const unsigned long lIntegers[5] = {9, 75, 5, 79, 64};
-	for(unsigned int i=0; i<5; ++i) {
+	for(unsigned int i = 0; i < 5; ++i) {
 		CAPTURE(i);
 		CHECK(lRandomizer.rollInteger(0, 99) == lIntegers[i]);
 	}
@@ -42,9 +41,9 @@ TEST_CASE("Randomizer: seed 1 gives the recorded first 5 doubles and 5 integers 
 // library code passes it (see Beagle/EC/CrossoverOp.cpp).
 TEST_CASE("randomShuffle: seed 1 gives the recorded permutation of 0..9")
 {
-	Beagle::Randomizer lRandomizer(1);
+	Beagle::Randomizer        lRandomizer(1);
 	std::vector<unsigned int> lValues;
-	for(unsigned int i=0; i<10; ++i) lValues.push_back(i);
+	for(unsigned int i = 0; i < 10; ++i) lValues.push_back(i);
 
 	Beagle::randomShuffle(lValues.begin(), lValues.end(), lRandomizer);
 
@@ -58,16 +57,18 @@ TEST_CASE("randomShuffle: seed 1 gives the recorded permutation of 0..9")
 // its state text, before the PACC::Randomizer base is replaced (Phase 4).
 // Recorded from the PACC 1.4.1 code (2026-12-12).
 
-namespace {
+namespace
+{
 
-struct DrawRow {
+struct DrawRow
+{
 	unsigned long mInteger;     // getInteger()
 	unsigned long mInteger99;   // getInteger(99)
 	unsigned long mIntegerBig;  // getInteger(5000000000UL), a bound above 2^32
-	double mFloat;              // getFloat()
-	double mFloatRange;         // getFloat(2.5,7.5)
-	double mFloat53;            // getFloat53()
-	double mGaussian;           // getGaussian(1.0,2.0)
+	double        mFloat;              // getFloat()
+	double        mFloatRange;         // getFloat(2.5,7.5)
+	double        mFloat53;            // getFloat53()
+	double        mGaussian;           // getGaussian(1.0,2.0)
 	unsigned long mCall10;      // operator()(10)
 };
 
@@ -97,7 +98,7 @@ const DrawRow kDrawRows[20] = {
 
 void checkDrawRows(Beagle::Randomizer& ioRandomizer)
 {
-	for(unsigned int i=0; i<20; ++i) {
+	for(unsigned int i = 0; i < 20; ++i) {
 		CAPTURE(i);
 		const DrawRow& lRow = kDrawRows[i];
 		CHECK(ioRandomizer.getInteger() == lRow.mInteger);
@@ -119,11 +120,11 @@ void checkDrawRows(Beagle::Randomizer& ioRandomizer)
 // Reads tests/data/randomizer-states.txt: one "<label> <state>" per line,
 // where the label is seed<S>-draws<N>, the state getState() returned after
 // N calls to getInteger() on a Randomizer seeded with S.
-std::map<std::string,std::string> readRecordedStates()
+std::map<std::string, std::string> readRecordedStates()
 {
-	std::map<std::string,std::string> lStates;
-	std::ifstream lFile(BEAGLE_TEST_DATA_DIR "/randomizer-states.txt");
-	std::string lLabel, lState;
+	std::map<std::string, std::string> lStates;
+	std::ifstream                      lFile(BEAGLE_TEST_DATA_DIR "/randomizer-states.txt");
+	std::string                        lLabel, lState;
 	while(lFile >> lLabel >> lState) lStates[lLabel] = lState;
 	return lStates;
 }
@@ -142,18 +143,18 @@ TEST_CASE("Randomizer: seeds 1 and 4294967297 give the recorded draws of every p
 
 TEST_CASE("Randomizer: getState() gives the recorded text after 0, 1, 623, 624, 625, 700, 1248 and 1249 draws")
 {
-	const std::map<std::string,std::string> lStates = readRecordedStates();
+	const std::map<std::string, std::string> lStates = readRecordedStates();
 	REQUIRE(lStates.size() == 9);
 	// The text is the 624 words of MTRand's current block then its "left"
 	// count, comma separated: "left" is 624 right after seeding, 0 after
 	// 624 draws, and 623 again after the 625th draw reloads the block.
-	CHECK(lStates.at("seed1-draws0").substr(lStates.at("seed1-draws0").size()-4) == ",624");
-	CHECK(lStates.at("seed1-draws624").substr(lStates.at("seed1-draws624").size()-2) == ",0");
+	CHECK(lStates.at("seed1-draws0").substr(lStates.at("seed1-draws0").size() - 4) == ",624");
+	CHECK(lStates.at("seed1-draws624").substr(lStates.at("seed1-draws624").size() - 2) == ",0");
 	const unsigned int lDraws[] = {0, 1, 623, 624, 625, 700, 1248, 1249};
 	Beagle::Randomizer lRandomizer(1);
-	unsigned int lDone = 0;
+	unsigned int       lDone = 0;
 	for(unsigned int lTarget : lDraws) {
-		for(; lDone<lTarget; ++lDone) lRandomizer.getInteger();
+		for(; lDone < lTarget; ++lDone) lRandomizer.getInteger();
 		CAPTURE(lTarget);
 		CHECK(lRandomizer.getState() == lStates.at("seed1-draws" + std::to_string(lTarget)));
 	}
@@ -163,7 +164,7 @@ TEST_CASE("Randomizer: getState() gives the recorded text after 0, 1, 623, 624, 
 
 TEST_CASE("Randomizer: setState() of a recorded state gives the recorded next integers and states")
 {
-	const std::map<std::string,std::string> lStates = readRecordedStates();
+	const std::map<std::string, std::string> lStates = readRecordedStates();
 	REQUIRE(lStates.size() == 9);
 
 	// The state after 700 draws, restored into a fresh randomizer.
@@ -173,9 +174,8 @@ TEST_CASE("Randomizer: setState() of a recorded state gives the recorded next in
 		3308150152UL, 4164247848UL, 3142750405UL, 1305147909UL, 1115396103UL,
 		1347569102UL, 1104104229UL, 972645225UL, 2715722062UL, 2887654945UL,
 		1483041307UL, 3345445555UL, 3421322317UL, 2201865246UL, 1916183467UL,
-		2642542766UL, 3361883145UL, 196113219UL, 4254043907UL, 1915982787UL
-	};
-	for(unsigned int i=0; i<20; ++i) {
+		2642542766UL, 3361883145UL, 196113219UL, 4254043907UL, 1915982787UL};
+	for(unsigned int i = 0; i < 20; ++i) {
 		CAPTURE(i);
 		CHECK(lRandomizer.getInteger() == lNext[i]);
 	}
@@ -190,13 +190,13 @@ TEST_CASE("Randomizer: setState() of a recorded state gives the recorded next in
 
 	// From a restored state, drawing continues the original sequence, across
 	// block reloads and from both forms of a block boundary ("left" 624 and 0).
-	const unsigned int lPairs[][2] = {{0,1}, {0,624}, {0,625}, {1,623}, {624,625}, {625,700}, {700,1248}, {1248,1249}, {624,1249}};
+	const unsigned int lPairs[][2] = {{0, 1}, {0, 624}, {0, 625}, {1, 623}, {624, 625}, {625, 700}, {700, 1248}, {1248, 1249}, {624, 1249}};
 	for(const auto& lPair : lPairs) {
 		CAPTURE(lPair[0]);
 		CAPTURE(lPair[1]);
 		Beagle::Randomizer lRestored(5);
 		lRestored.setState(lStates.at("seed1-draws" + std::to_string(lPair[0])));
-		for(unsigned int i=lPair[0]; i<lPair[1]; ++i) lRestored.getInteger();
+		for(unsigned int i = lPair[0]; i < lPair[1]; ++i) lRestored.getInteger();
 		CHECK(lRestored.getState() == lStates.at("seed1-draws" + std::to_string(lPair[1])));
 	}
 }
@@ -205,10 +205,10 @@ TEST_CASE("Randomizer: a component written before init() carries the first state
 {
 	// The constructor sets mSeed to the first word of MTRand's state after
 	// seeding (2017 behaviour); writeContent() writes it and the state text.
-	const std::map<std::string,std::string> lStates = readRecordedStates();
-	Beagle::Randomizer lRandomizer(1);
-	std::ostringstream lOSS;
-	Beagle::XML::Streamer lStreamer(lOSS);
+	const std::map<std::string, std::string> lStates = readRecordedStates();
+	Beagle::Randomizer                       lRandomizer(1);
+	std::ostringstream                       lOSS;
+	Beagle::XML::Streamer                    lStreamer(lOSS);
 	lRandomizer.write(lStreamer, false);
 	const std::string lXML = lOSS.str();
 	CHECK(lXML.find("<Randomizer seed=\"2629073562\">") != std::string::npos);
@@ -222,7 +222,7 @@ TEST_CASE("Randomizer: seed() updates the seed that writeContent() saves")
 	// was written with another seed and the state of that other seed.
 	Beagle::Randomizer lRandomizer;
 	lRandomizer.seed(42);
-	std::ostringstream lOSS;
+	std::ostringstream    lOSS;
 	Beagle::XML::Streamer lStreamer(lOSS);
 	lRandomizer.write(lStreamer, false);
 	const std::string lXML = lOSS.str();
@@ -232,12 +232,12 @@ TEST_CASE("Randomizer: seed() updates the seed that writeContent() saves")
 	// The saved state restores the same next draws.
 	Beagle::Randomizer lRestored;
 	lRestored.setState(lRandomizer.getState());
-	for(int i=0; i<10; ++i) CHECK(lRestored.getInteger() == lRandomizer.getInteger());
+	for(int i = 0; i < 10; ++i) CHECK(lRestored.getInteger() == lRandomizer.getInteger());
 
 	// A seed of zero is saved as zero (no state text), as init() reads it.
 	Beagle::Randomizer lZero(5);
 	lZero.seed(0);
-	std::ostringstream lOSSZero;
+	std::ostringstream    lOSSZero;
 	Beagle::XML::Streamer lStreamerZero(lOSSZero);
 	lZero.write(lStreamerZero, false);
 	CHECK(lOSSZero.str().find("<Randomizer seed=\"0\"") != std::string::npos);
@@ -246,10 +246,10 @@ TEST_CASE("Randomizer: seed() updates the seed that writeContent() saves")
 TEST_CASE("Randomizer: setState() rejects a text without 624 words and a count of at most 624")
 {
 	// New in 4.0 (std::mt19937 port): PACC left the generator in an undefined state.
-	const std::map<std::string,std::string> lStates = readRecordedStates();
-	Beagle::Randomizer lRandomizer(1);
+	const std::map<std::string, std::string> lStates = readRecordedStates();
+	Beagle::Randomizer                       lRandomizer(1);
 	CHECK_THROWS_AS(lRandomizer.setState("1,2,3"), Beagle::RunTimeException);
 	std::string lTooLarge = lStates.at("seed1-draws0");
-	lTooLarge.replace(lTooLarge.size()-3, 3, "625");
+	lTooLarge.replace(lTooLarge.size() - 3, 3, "625");
 	CHECK_THROWS_AS(lRandomizer.setState(lTooLarge), Beagle::RunTimeException);
 }

@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/HistoryEntry.cpp
  *  \brief  Source code of class HistoryEntry.
  *  \author Alexandre Devert
- *  $Revision: 1.22 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/Core.hpp"
@@ -44,19 +42,19 @@ using namespace Beagle;
  *  \brief Construct an uninitialized history entry.
  */
 HistoryEntry::HistoryEntry()
-{}
+{ }
 
 
 /*!
  *  \brief Construct a history entry for the individual.
  */
 HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
-                           const std::string& inOpName,
-                           const std::string& inAction) :
+                           const std::string&            inOpName,
+                           const std::string&            inAction) :
 	mParents(inParents),
 	mActions(1, inAction),
 	mOpNames(1, inOpName)
-{}
+{ }
 
 
 /*!
@@ -66,7 +64,7 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Entry"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Entry"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Entry> expected!");
 
 	std::string lIndividualVarText = inIter->getAttribute("var");
@@ -76,7 +74,7 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 		mIndividualVar = str2uint(lIndividualVarText);
 
 	std::string lGenerationText = inIter->getAttribute("generation");
-	if (lGenerationText.empty())
+	if(lGenerationText.empty())
 		throw Beagle_IOExceptionNodeM(*inIter, "attribute 'generation' of the tag <Entry> expected!");
 	else
 		mGeneration = str2uint(lGenerationText);
@@ -86,12 +84,12 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 	mOpNames.clear();
 
 	for(Beagle::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
-		if(lChild->getType()==Beagle::XML::eData) {
-			if(lChild->getValue()=="Parent") {
+		if(lChild->getType() == Beagle::XML::eData) {
+			if(lChild->getValue() == "Parent") {
 				unsigned int lHistoryId = str2uint(lChild->getAttribute("id"));
 				unsigned int lHistoryVar = str2uint(lChild->getAttribute("var"));
 				mParents.push_back(HistoryID(lHistoryId, lHistoryVar));
-			} else if(lChild->getValue()=="Operations") {
+			} else if(lChild->getValue() == "Operations") {
 				mActions.push_back(lChild->getAttribute("action"));
 				mOpNames.push_back(lChild->getAttribute("opname"));
 			}
@@ -115,14 +113,14 @@ void HistoryEntry::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	ioStreamer.insertAttribute("var", uint2str(mIndividualVar));
 	ioStreamer.insertAttribute("generation", uint2str(mGeneration));
 
-	for(unsigned int i=0; i<mParents.size(); ++i) {
+	for(unsigned int i = 0; i < mParents.size(); ++i) {
 		ioStreamer.openTag("Parent", inIndent);
 		ioStreamer.insertAttribute("id", uint2str(mParents[i].getID()));
 		ioStreamer.insertAttribute("var", uint2str(mParents[i].getVar()));
 		ioStreamer.closeTag();
 	}
 
-	for(unsigned int i=0; i<mOpNames.size(); ++i) {
+	for(unsigned int i = 0; i < mOpNames.size(); ++i) {
 		ioStreamer.openTag("Operations", inIndent);
 		ioStreamer.insertAttribute("action", mActions[i]);
 		ioStreamer.insertAttribute("opname", mOpNames[i]);

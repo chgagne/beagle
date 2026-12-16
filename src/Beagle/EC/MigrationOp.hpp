@@ -32,8 +32,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.15 $
- *  $Date: 2007/08/13 13:04:34 $
  */
 
 #ifndef Beagle_EC_MigrationOp_hpp
@@ -60,16 +58,16 @@ class MigrationOp : public Beagle::Operator
 public:
 
 	//! MigrationOp allocator type
-	typedef Beagle::AbstractAllocT<MigrationOp,Beagle::Operator::Alloc>
-	Alloc;
+	typedef Beagle::AbstractAllocT<MigrationOp, Beagle::Operator::Alloc>
+		Alloc;
 	//! MigrationOp handle type.
-	typedef Beagle::PointerT<MigrationOp,Beagle::Operator::Handle>
-	Handle;
+	typedef Beagle::PointerT<MigrationOp, Beagle::Operator::Handle>
+		Handle;
 	//! MigrationOp bag type.
-	typedef Beagle::ContainerT<MigrationOp,Beagle::Operator::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MigrationOp, Beagle::Operator::Bag>
+		Bag;
 
-	explicit MigrationOp(std::string inName="MigrationOp");
+	explicit MigrationOp(std::string inName = "MigrationOp");
 	virtual ~MigrationOp()
 	{ }
 
@@ -78,7 +76,7 @@ public:
 	 *  \param ioDeme Deme containing individuals to migrate.
 	 *  \param ioContext Evolution context.
 	 */
-	virtual void migrate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) =0;
+	virtual void migrate(Beagle::Deme& ioDeme, Beagle::Context& ioContext) = 0;
 
 	virtual void init(Beagle::System& ioSystem);
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
@@ -88,7 +86,6 @@ protected:
 
 	Beagle::UInt::Handle      mMigrationInterval;  //!< Random ring migration interval (in generation).
 	Beagle::UIntArray::Handle mPopSize;            //!< Population size for the evolution.
-
 };
 
 }

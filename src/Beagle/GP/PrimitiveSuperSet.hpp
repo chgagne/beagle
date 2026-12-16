@@ -29,8 +29,6 @@
  *  \brief  Definition of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 
@@ -64,11 +62,11 @@ class PrimitiveSuperSet : public Component
 public:
 
 	//! GP::PrimitiveSuperSet allocator type.
-	typedef AllocatorT<PrimitiveSuperSet,Component::Alloc> Alloc;
+	typedef AllocatorT<PrimitiveSuperSet, Component::Alloc> Alloc;
 	//! GP::PrimitiveSuperSet handle type.
-	typedef PointerT<PrimitiveSuperSet,Component::Handle> Handle;
+	typedef PointerT<PrimitiveSuperSet, Component::Handle> Handle;
 	//! GP::PrimitiveSuperSet bag type.
-	typedef ContainerT<PrimitiveSuperSet,Component::Bag> Bag;
+	typedef ContainerT<PrimitiveSuperSet, Component::Bag> Bag;
 
 	explicit PrimitiveSuperSet();
 
@@ -98,9 +96,9 @@ public:
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void setNumberOfThreads(unsigned int inCount);
-	virtual void insert(PrimitiveSet::Handle inPrimitiveSet, bool inReplace=false);
+	virtual void insert(PrimitiveSet::Handle inPrimitiveSet, bool inReplace = false);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Add new primitive to the super set.
@@ -112,10 +110,10 @@ public:
 	 *  configuration file. If a primitive of the same name is already in the super set, the added
 	 *  primitive will not be inserted in the super set primitives map unless inReplace is set.
 	 */
-	inline void addPrimitive(GP::Primitive::Handle inPrimitive, bool inReplace=false)
+	inline void addPrimitive(GP::Primitive::Handle inPrimitive, bool inReplace = false)
 	{
 		Beagle_StackTraceBeginM();
-		if (inReplace) {
+		if(inReplace) {
 			mPrimitMap[inPrimitive->getName()] = inPrimitive;
 		} else {
 			GP::PrimitiveMap::const_iterator lMapIter = mPrimitMap.find(inPrimitive->getName());
@@ -206,7 +204,6 @@ protected:
 
 	GP::PrimitiveSet::Bag mPrimitSets;  //!< Bag of primitive sets.
 	GP::PrimitiveMap      mPrimitMap;   //!< Map of available primitives.
-
 };
 
 }

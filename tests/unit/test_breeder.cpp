@@ -10,19 +10,20 @@
 #include <sstream>
 #include <string>
 
-namespace {
+namespace
+{
 
 // Read the replacement strategy given as XML text into a new operator of
 // the same name, allocated by the system's factory.
 Beagle::ReplacementStrategyOp::Handle readStrategy(Beagle::System& ioSystem, const std::string& inXML)
 {
-	std::istringstream lStream(inXML);
-	Beagle::XML::Document lDocument(lStream);
+	std::istringstream         lStream(inXML);
+	Beagle::XML::Document      lDocument(lStream);
 	Beagle::XML::ConstIterator lPos = lDocument.getFirstDataTag();
 	REQUIRE(lPos);
-	const std::string lName = lPos->getValue();
+	const std::string                     lName = lPos->getValue();
 	Beagle::ReplacementStrategyOp::Handle lOp =
-	    Beagle::castHandleT<Beagle::ReplacementStrategyOp>(ioSystem.getFactory().getAllocator(lName)->allocate());
+		Beagle::castHandleT<Beagle::ReplacementStrategyOp>(ioSystem.getFactory().getAllocator(lName)->allocate());
 	lOp->setName(lName);
 	lOp->readWithSystem(lPos, ioSystem);
 	return lOp;
@@ -50,10 +51,10 @@ Beagle::System::Handle makeBitStrSystem()
 
 TEST_CASE("A breeder tree of known operators is read in full")
 {
-	Beagle::System::Handle lSystem = makeBitStrSystem();
+	Beagle::System::Handle                lSystem = makeBitStrSystem();
 	Beagle::ReplacementStrategyOp::Handle lOp = readStrategy(*lSystem,
-	    "<MuPlusLambdaOp><BitStr-MutationFlipBitOp><SelectRandomOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>");
-	Beagle::BreederNode::Handle lRoot = lOp->getRootNode();
+	                                                         "<MuPlusLambdaOp><BitStr-MutationFlipBitOp><SelectRandomOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>");
+	Beagle::BreederNode::Handle           lRoot = lOp->getRootNode();
 	REQUIRE(lRoot.getPointer() != nullptr);
 	CHECK(lRoot->getBreederOp()->getName() == "BitStr-MutationFlipBitOp");
 	REQUIRE(lRoot->getFirstChild().getPointer() != nullptr);
@@ -65,16 +66,16 @@ TEST_CASE("An unknown operator at the top of a breeder tree stops the read")
 	// The maxfctfloat 1+1-es case: an ES operator in a program without the
 	// ES package used to leave the replacement strategy with no tree.
 	Beagle::System::Handle lSystem = makeBitStrSystem();
-	const std::string lError = readError(*lSystem,
-	    "<MuPlusLambdaOp><ES-AdaptOneFifthRuleOp><SelectRandomOp/></ES-AdaptOneFifthRuleOp></MuPlusLambdaOp>");
+	const std::string      lError = readError(*lSystem,
+	                                          "<MuPlusLambdaOp><ES-AdaptOneFifthRuleOp><SelectRandomOp/></ES-AdaptOneFifthRuleOp></MuPlusLambdaOp>");
 	CHECK(lError.find("Operator named 'ES-AdaptOneFifthRuleOp' is unknown to the object factory!") != std::string::npos);
 }
 
 TEST_CASE("An unknown operator inside a breeder tree stops the read")
 {
 	Beagle::System::Handle lSystem = makeBitStrSystem();
-	const std::string lError = readError(*lSystem,
-	    "<MuPlusLambdaOp><BitStr-MutationFlipBitOp><NoSuchSelectOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>");
+	const std::string      lError = readError(*lSystem,
+	                                          "<MuPlusLambdaOp><BitStr-MutationFlipBitOp><NoSuchSelectOp/></BitStr-MutationFlipBitOp></MuPlusLambdaOp>");
 	CHECK(lError.find("Operator named 'NoSuchSelectOp' is unknown to the object factory!") != std::string::npos);
 }
 
@@ -83,21 +84,21 @@ TEST_CASE("Operators read under a legacy name take the current name")
 	// The name an operator is read with is the name it is written back with
 	// (milestones, -OBdump, logs): a legacy name read from a configuration
 	// must not be written back.
-	Beagle::System::Handle lSystem = makeBitStrSystem();
+	Beagle::System::Handle                lSystem = makeBitStrSystem();
 	Beagle::ReplacementStrategyOp::Handle lOp = readStrategy(*lSystem,
-	    "<MuPlusLambdaOp><GA-MutationFlipBitStrOp>"
-	    "<GA-CrossoverOnePointBitStrOp><SelectRandomOp/><SelectRandomOp/></GA-CrossoverOnePointBitStrOp>"
-	    "</GA-MutationFlipBitStrOp></MuPlusLambdaOp>");
-	Beagle::BreederNode::Handle lRoot = lOp->getRootNode();
+	                                                         "<MuPlusLambdaOp><GA-MutationFlipBitStrOp>"
+	                                                         "<GA-CrossoverOnePointBitStrOp><SelectRandomOp/><SelectRandomOp/></GA-CrossoverOnePointBitStrOp>"
+	                                                         "</GA-MutationFlipBitStrOp></MuPlusLambdaOp>");
+	Beagle::BreederNode::Handle           lRoot = lOp->getRootNode();
 	REQUIRE(lRoot.getPointer() != nullptr);
 	CHECK(lRoot->getBreederOp()->getName() == "BitStr-MutationFlipBitOp");
 	REQUIRE(lRoot->getFirstChild().getPointer() != nullptr);
 	CHECK(lRoot->getFirstChild()->getBreederOp()->getName() == "BitStr-CrossoverOnePointOp");
 
 	Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
-	std::istringstream lStream(
-	    "<Evolver><BootStrapSet><GA-InitBitStrOp/></BootStrapSet>"
-	    "<MainLoopSet><GA-MutationFlipBitStrOp/></MainLoopSet></Evolver>");
+	std::istringstream      lStream(
+		"<Evolver><BootStrapSet><GA-InitBitStrOp/></BootStrapSet>"
+		"<MainLoopSet><GA-MutationFlipBitStrOp/></MainLoopSet></Evolver>");
 	Beagle::XML::Document lDocument(lStream);
 	lEvolver->readWithSystem(lDocument.getFirstDataTag(), *lSystem);
 	REQUIRE(lEvolver->getBootStrapSet().size() == 1);

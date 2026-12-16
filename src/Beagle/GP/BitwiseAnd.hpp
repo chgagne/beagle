@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 /*!
@@ -81,16 +79,16 @@ class BitwiseAnd : public Primitive
 public:
 
 	//! GP::BitwiseAnd allocator type.
-	typedef AllocatorT<BitwiseAnd,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<BitwiseAnd, Primitive::Alloc>
+		Alloc;
 	//! GP::BitwiseAnd handle type.
-	typedef PointerT<BitwiseAnd,Primitive::Handle>
-	Handle;
+	typedef PointerT<BitwiseAnd, Primitive::Handle>
+		Handle;
 	//! GP::BitwiseAnd bag type.
-	typedef ContainerT<BitwiseAnd,Primitive::Bag>
-	Bag;
+	typedef ContainerT<BitwiseAnd, Primitive::Bag>
+		Bag;
 
-	explicit BitwiseAnd(std::string inName="BITWISE-AND");
+	explicit BitwiseAnd(std::string inName = "BITWISE-AND");
 	virtual ~BitwiseAnd()
 	{ }
 
@@ -100,7 +98,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

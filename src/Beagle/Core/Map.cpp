@@ -31,8 +31,6 @@
  *  \brief  Source code of class Map.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/09/21 17:45:46 $
  */
 
 #include "Beagle/Core.hpp"
@@ -76,8 +74,8 @@ bool Map::isLess(const Object& inRightObj) const
 	Beagle_StackTraceBeginM();
 	const Map& lRightMap = castObjectT<const Map&>(inRightObj);
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
-	typedef std::map< std::string, Object::Handle, std::less<std::string> > RBTreeMap;
-	RBTreeMap lLeftRBTMap, lRightRBTMap;
+	typedef std::map<std::string, Object::Handle, std::less<std::string>> RBTreeMap;
+	RBTreeMap                                                             lLeftRBTMap, lRightRBTMap;
 	for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
 		lLeftRBTMap[lIter->first] = lIter->second;
 	}
@@ -108,11 +106,11 @@ bool Map::isLess(const Object& inRightObj) const
 void Map::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="Map"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Map"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Map> expected!");
 
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="Entry")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Entry")) {
 			const std::string& lKey = lChild->getAttribute("key");
 			if(lKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "no key attribute for actual entry!");
@@ -139,8 +137,8 @@ void Map::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Map", inIndent);
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) | defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
-	typedef std::map< std::string, Object::Handle, std::less<std::string> > RBTreeMap;
-	RBTreeMap lRBTMap;
+	typedef std::map<std::string, Object::Handle, std::less<std::string>> RBTreeMap;
+	RBTreeMap                                                             lRBTMap;
 	for(const_iterator lIter = begin(); lIter != end(); ++lIter) {
 		lRBTMap[lIter->first] = lIter->second;
 	}
@@ -161,4 +159,3 @@ void Map::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }
-

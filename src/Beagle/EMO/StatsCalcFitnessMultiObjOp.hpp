@@ -29,8 +29,6 @@
  *  \brief  Definition of the class StatsCalcFitnessMultiObjOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EMO_StatsCalcFitnessMultiObjOp_hpp
@@ -74,22 +72,20 @@ class StatsCalcFitnessMultiObjOp : public EC::StatsCalculateOp
 public:
 
 	//! StatsCalcFitnessMultiObjOp allocator type
-	typedef AllocatorT<StatsCalcFitnessMultiObjOp,StatsCalculateOp::Alloc> Alloc;
+	typedef AllocatorT<StatsCalcFitnessMultiObjOp, StatsCalculateOp::Alloc> Alloc;
 	//! StatsCalcFitnessMultiObjOp handle type.
-	typedef PointerT<StatsCalcFitnessMultiObjOp,StatsCalculateOp::Handle> Handle;
+	typedef PointerT<StatsCalcFitnessMultiObjOp, StatsCalculateOp::Handle> Handle;
 	//! StatsCalcFitnessMultiObjOp bag type.
-	typedef ContainerT<StatsCalcFitnessMultiObjOp,StatsCalculateOp::Bag> Bag;
+	typedef ContainerT<StatsCalcFitnessMultiObjOp, StatsCalculateOp::Bag> Bag;
 
-	explicit StatsCalcFitnessMultiObjOp(std::string inName="StatsCalcFitnessMultiObjOp");
+	explicit StatsCalcFitnessMultiObjOp(std::string inName = "StatsCalcFitnessMultiObjOp");
 	virtual ~StatsCalcFitnessMultiObjOp()
 	{ }
 
 	virtual void calculateStatsDeme(Stats& outStats, Deme& ioDeme, Context& ioContext) const;
-
 };
 
 }
 }
 
 #endif // Beagle_StatsCalcFitnessMultiObjOp.cpp_hpp
-

@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::And.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #include "Beagle/GP.hpp"
@@ -47,7 +45,7 @@ using namespace Beagle;
  *  \param inName Name of the addition primitive.
  */
 GP::And::And(std::string inName) :
-		Beagle::GP::Primitive(2, inName)
+	Beagle::GP::Primitive(2, inName)
 { }
 
 
@@ -62,7 +60,7 @@ GP::And::And(std::string inName) :
 const std::type_info* GP::And::getArgType([[maybe_unused]] unsigned int inN, GP::Context&) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(Bool);
 	Beagle_StackTraceEndM();
 }
@@ -91,10 +89,9 @@ void GP::And::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Bool& lResult = castObjectT<Bool&>(outResult);
-	Bool lArg2;
+	Bool  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
 	lResult = lResult && lArg2;
 	Beagle_StackTraceEndM();
 }
-

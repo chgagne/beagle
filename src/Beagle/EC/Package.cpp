@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/Package.cpp
  *  \brief  Source code of class Package.
  *  \author Christian Gagne
- *  $Revision: 1.8 $
- *  $Date: 2007/09/20 14:46:33 $
  */
 
 #include "Beagle/EC.hpp"

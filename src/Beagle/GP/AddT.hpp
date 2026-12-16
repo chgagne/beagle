@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::AddT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 /*!
@@ -81,16 +79,16 @@ class AddT : public Primitive
 public:
 
 	//! GP::AddT allocator type.
-	typedef AllocatorT<AddT<T>,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<AddT<T>, Primitive::Alloc>
+		Alloc;
 	//! GP::AddT handle type.
-	typedef PointerT<AddT<T>,Primitive::Handle>
-	Handle;
+	typedef PointerT<AddT<T>, Primitive::Handle>
+		Handle;
 	//! GP::AddT bag type.
-	typedef ContainerT<AddT<T>,Primitive::Bag>
-	Bag;
+	typedef ContainerT<AddT<T>, Primitive::Bag>
+		Bag;
 
-	explicit AddT(std::string inName="ADD");
+	explicit AddT(std::string inName = "ADD");
 	virtual ~AddT()
 	{ }
 
@@ -101,7 +99,6 @@ public:
 
 	virtual std::string deparse(std::vector<std::string>& lSubTrees) const;
 	virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 
@@ -109,7 +106,7 @@ public:
  *  \brief Add primitive for the double type.
  */
 typedef AddT<Double>
-Add;
+	Add;
 
 }
 }
@@ -121,7 +118,7 @@ Add;
  */
 template <class T>
 Beagle::GP::AddT<T>::AddT(std::string inName) :
-		Beagle::GP::Primitive(2, inName)
+	Beagle::GP::Primitive(2, inName)
 { }
 
 
@@ -131,7 +128,7 @@ Beagle::GP::AddT<T>::AddT(std::string inName) :
 template <class T>
 std::string Beagle::GP::AddT<T>::deparse(std::vector<std::string>& lSubTrees) const
 {
-	Beagle_AssertM(getNumberArguments()==2);
+	Beagle_AssertM(getNumberArguments() == 2);
 	Beagle_AssertM(lSubTrees.size() == 2);
 	std::ostringstream lOSS;
 	lOSS << "(" << lSubTrees[0] << "+" << lSubTrees[1] << ")";
@@ -150,10 +147,10 @@ std::string Beagle::GP::AddT<T>::deparse(std::vector<std::string>& lSubTrees) co
  */
 template <class T>
 const std::type_info* Beagle::GP::AddT<T>::getArgType([[maybe_unused]] unsigned int inN,
-        Beagle::GP::Context& /*ioContext*/) const
+                                                      Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(T);
 	Beagle_StackTraceEndM();
 }

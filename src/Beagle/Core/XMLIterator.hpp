@@ -41,9 +41,13 @@
 
 #ifndef BEAGLE_NDEBUG
 #define Beagle_XMLIteratorAssertM(COND, MESSAGE) \
-	do { if(!(COND)) throw std::logic_error(MESSAGE); } while(0)
+	do { \
+		if(!(COND)) throw std::logic_error(MESSAGE); \
+	} while(0)
 #else
-#define Beagle_XMLIteratorAssertM(COND, MESSAGE) do { } while(0)
+#define Beagle_XMLIteratorAssertM(COND, MESSAGE) \
+	do { \
+	} while(0)
 #endif
 
 
@@ -68,9 +72,13 @@ class ConstIterator
 public:
 
 	//! Construct an iterator that points to no node.
-	ConstIterator() : mNode(0) {}
+	ConstIterator() :
+		mNode(0)
+	{ }
 	//! Construct an iterator on node \c inNode.
-	ConstIterator(const Node* inNode) : mNode(inNode) {}
+	ConstIterator(const Node* inNode) :
+		mNode(inNode)
+	{ }
 
 	//! Move to the next sibling (prefix).
 	ConstIterator& operator++()
@@ -121,16 +129,15 @@ public:
 	}
 
 	//! Return true if both iterators point to the same node.
-	bool operator==(const ConstIterator& inIter) const {return mNode == inIter.mNode;}
+	bool operator==(const ConstIterator& inIter) const { return mNode == inIter.mNode; }
 	//! Return true if the iterators point to different nodes.
-	bool operator!=(const ConstIterator& inIter) const {return mNode != inIter.mNode;}
+	bool operator!=(const ConstIterator& inIter) const { return mNode != inIter.mNode; }
 	//! Return true if the iterator points to a node.
-	operator bool() const {return mNode != 0;}
+	operator bool() const { return mNode != 0; }
 
 protected:
 
 	const Node* mNode; //!< Current node.
-
 };
 
 } // namespace XML

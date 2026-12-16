@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_GP_StatsCalcFitnessSimpleOp_hpp
@@ -71,23 +69,22 @@ class StatsCalcFitnessSimpleOp : public Beagle::EC::StatsCalcFitnessSimpleOp
 public:
 
 	//! StatsCalcFitnessSimpleOp allocator type
-	typedef AllocatorT<StatsCalcFitnessSimpleOp,Beagle::EC::StatsCalcFitnessSimpleOp::Alloc>
-	Alloc;
+	typedef AllocatorT<StatsCalcFitnessSimpleOp, Beagle::EC::StatsCalcFitnessSimpleOp::Alloc>
+		Alloc;
 	//! StatsCalcFitnessSimpleOp handle type.
-	typedef PointerT<StatsCalcFitnessSimpleOp,Beagle::EC::StatsCalcFitnessSimpleOp::Handle>
-	Handle;
+	typedef PointerT<StatsCalcFitnessSimpleOp, Beagle::EC::StatsCalcFitnessSimpleOp::Handle>
+		Handle;
 	//! StatsCalcFitnessSimpleOp bag type.
-	typedef ContainerT<StatsCalcFitnessSimpleOp,Beagle::EC::StatsCalcFitnessSimpleOp::Bag>
-	Bag;
+	typedef ContainerT<StatsCalcFitnessSimpleOp, Beagle::EC::StatsCalcFitnessSimpleOp::Bag>
+		Bag;
 
-	explicit StatsCalcFitnessSimpleOp(std::string inName="GP-StatsCalcFitnessSimpleOp");
+	explicit StatsCalcFitnessSimpleOp(std::string inName = "GP-StatsCalcFitnessSimpleOp");
 	virtual ~StatsCalcFitnessSimpleOp()
 	{ }
 
-	virtual void calculateStatsDeme(Beagle::Stats& outStats,
-	                                Beagle::Deme& ioDeme,
+	virtual void calculateStatsDeme(Beagle::Stats&   outStats,
+	                                Beagle::Deme&    ioDeme,
 	                                Beagle::Context& ioContext) const;
-
 };
 
 }

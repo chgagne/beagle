@@ -31,8 +31,6 @@
  *  \brief  Source code of class BreederOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #include "Beagle/Core.hpp"
@@ -69,5 +67,3 @@ void BreederOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
  */
 void BreederOp::writeContent(Beagle::XML::Streamer&, bool) const
 { }
-
-

@@ -29,8 +29,6 @@
  *  \brief  Source code of class LinGP::Package.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.2 $
- *  $Date: 2007/09/12 14:23:47 $
  */
 
 #include "Beagle/LinGP.hpp"
@@ -42,7 +40,7 @@ using namespace Beagle;
  *  \brief Construct package with LinGP objects.
  */
 LinGP::Package::Package() :
-		PackageAbstract("LinGP-Package")
+	PackageAbstract("LinGP-Package")
 { }
 
 

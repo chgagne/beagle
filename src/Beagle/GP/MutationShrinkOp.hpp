@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::MutationShrinkOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MutationShrinkOp_hpp
@@ -77,23 +75,22 @@ class MutationShrinkOp : public Beagle::EC::MutationOp
 public:
 
 	//! GP::MutationShrinkOp allocator type.
-	typedef AllocatorT<MutationShrinkOp,Beagle::EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationShrinkOp, Beagle::EC::MutationOp::Alloc>
+		Alloc;
 	//! GP::MutationShrinkOp handle type.
-	typedef PointerT<MutationShrinkOp,Beagle::EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationShrinkOp, Beagle::EC::MutationOp::Handle>
+		Handle;
 	//! GP::MutationShrinkOp bag type.
-	typedef ContainerT<MutationShrinkOp,Beagle::EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationShrinkOp, Beagle::EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationShrinkOp(std::string inMutationPbName="gp.mutshrink.indpb",
-	                          std::string inName="GP-MutationShrinkOp");
+	explicit MutationShrinkOp(std::string inMutationPbName = "gp.mutshrink.indpb",
+	                          std::string inName = "GP-MutationShrinkOp");
 	virtual ~MutationShrinkOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
-
 };
 
 }

@@ -24,15 +24,14 @@ TEST_CASE("deriveThreadSeed: recorded seeds for threads 1 to 3")
 	const unsigned long lMasters[4] = {1UL, 5UL, 4294967295UL, 18446744073709551615UL};
 	const unsigned long lExpected[4][3] = {
 		{2298633409UL, 1703865447UL, 4214379870UL},
-		{2743714650UL, 2476160760UL,  275497287UL},
-		{2951840192UL,  323015604UL, 1193762419UL},
-		{ 459615264UL, 3690365641UL, 2993848809UL}
-	};
-	for(unsigned int m=0; m<4; ++m) {
-		for(unsigned int t=1; t<4; ++t) {
+		{2743714650UL, 2476160760UL, 275497287UL},
+		{2951840192UL, 323015604UL, 1193762419UL},
+		{459615264UL, 3690365641UL, 2993848809UL}};
+	for(unsigned int m = 0; m < 4; ++m) {
+		for(unsigned int t = 1; t < 4; ++t) {
 			CAPTURE(m);
 			CAPTURE(t);
-			CHECK(Beagle::deriveThreadSeed(lMasters[m], t) == lExpected[m][t-1]);
+			CHECK(Beagle::deriveThreadSeed(lMasters[m], t) == lExpected[m][t - 1]);
 		}
 	}
 }
@@ -50,8 +49,8 @@ TEST_CASE("deriveThreadSeed: a zero low word is skipped")
 
 TEST_CASE("deriveThreadSeed: derived seeds fit in 32 bits and are not zero")
 {
-	for(unsigned long lMaster=0; lMaster<64; ++lMaster) {
-		for(unsigned int t=1; t<64; ++t) {
+	for(unsigned long lMaster = 0; lMaster < 64; ++lMaster) {
+		for(unsigned int t = 1; t < 64; ++t) {
 			const unsigned long lSeed = Beagle::deriveThreadSeed(lMaster, t);
 			CHECK(lSeed != 0);
 			CHECK(lSeed <= 0xffffffffUL);
@@ -61,15 +60,15 @@ TEST_CASE("deriveThreadSeed: derived seeds fit in 32 bits and are not zero")
 
 TEST_CASE("Randomizer::drawSeed never returns 0")
 {
-	for(unsigned int i=0; i<1000; ++i) CHECK(Beagle::Randomizer::drawSeed() != 0);
+	for(unsigned int i = 0; i < 1000; ++i) CHECK(Beagle::Randomizer::drawSeed() != 0);
 }
 
 TEST_CASE("Randomizer::initWithSeed keeps a state restored from a milestone")
 {
-	Beagle::System lSystem;
+	Beagle::System     lSystem;
 	Beagle::Randomizer lOriginal;
 	lOriginal.initWithSeed(7UL, lSystem);
-	for(unsigned int i=0; i<10; ++i) lOriginal.rollInteger(0, 1000);  // move off the seeded state
+	for(unsigned int i = 0; i < 10; ++i) lOriginal.rollInteger(0, 1000);  // move off the seeded state
 	const std::string lAdvanced = lOriginal.getState();
 	CHECK(lAdvanced != Beagle::Randomizer(7UL).getState());
 
@@ -78,7 +77,7 @@ TEST_CASE("Randomizer::initWithSeed keeps a state restored from a milestone")
 		Beagle::XML::Streamer lStreamer(lOut);
 		lOriginal.write(lStreamer, false);
 	}
-	std::istringstream lIn(lOut.str());
+	std::istringstream    lIn(lOut.str());
 	Beagle::XML::Document lDocument(lIn);
 
 	Beagle::Randomizer lRestored;
@@ -94,15 +93,21 @@ TEST_CASE("Randomizer::initWithSeed keeps a state restored from a milestone")
 	CHECK(lReseeded);
 }
 
-namespace {
+namespace
+{
 
 // A user component holding a Randomizer, named so that it registers its
 // parameters before RandomizerMulti (System::registerComponentParams walks the
 // components in name order).
-struct ACompWithRandomizer : public Beagle::Component {
+struct ACompWithRandomizer : public Beagle::Component
+{
 	Beagle::Randomizer::Handle mRandomizer;
-	ACompWithRandomizer() : Beagle::Component("AComp"), mRandomizer(new Beagle::Randomizer) { }
-	void registerParams(Beagle::System& ioSystem) override {
+	ACompWithRandomizer() :
+		Beagle::Component("AComp"),
+		mRandomizer(new Beagle::Randomizer)
+	{ }
+	void registerParams(Beagle::System& ioSystem) override
+	{
 		Beagle::Component::registerParams(ioSystem);
 		mRandomizer->registerParams(ioSystem);
 	}
@@ -114,7 +119,7 @@ TEST_CASE("A Randomizer that registers ec.rand.seed before RandomizerMulti leave
 {
 	std::vector<std::string> lArgs = {"test_seeding", "-OBlg.console.level=0", "-OBlg.file.name=",
 	                                  "-OBec.rand.seed=5"};
-	std::vector<char*> lArgv;
+	std::vector<char*>       lArgv;
 	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
 	Beagle::System::Handle lSystem = new Beagle::System;
 	lSystem->addComponent(new ACompWithRandomizer);
@@ -136,13 +141,17 @@ TEST_CASE("A Randomizer that registers ec.rand.seed before RandomizerMulti leave
 #ifdef BEAGLE_HAVE_OPENMP
 #include <omp.h>
 
-namespace {
+namespace
+{
 
 // Restores the OpenMP thread count in its destructor, so that a test that
 // sets it (makeSystem) cannot leave it changed, even when it throws.
-struct ThreadsGuard {
+struct ThreadsGuard
+{
 	int mSaved;
-	ThreadsGuard() : mSaved(omp_get_max_threads()) { }
+	ThreadsGuard() :
+		mSaved(omp_get_max_threads())
+	{ }
 	~ThreadsGuard() { omp_set_num_threads(mSaved); }
 	ThreadsGuard(const ThreadsGuard&) = delete;
 	ThreadsGuard& operator=(const ThreadsGuard&) = delete;
@@ -180,7 +189,7 @@ Beagle::ULongArray getRegisteredSeed(Beagle::System& ioSystem)
 void checkSeeds(Beagle::System& ioSystem, const std::vector<unsigned long>& inSeeds)
 {
 	Beagle::RandomizerMulti::Handle lMulti = getMulti(ioSystem);
-	for(unsigned int i=0; i<inSeeds.size(); ++i) {
+	for(unsigned int i = 0; i < inSeeds.size(); ++i) {
 		CAPTURE(i);
 		Beagle::Randomizer lExpected(inSeeds[i]);
 		// Compared as a flag: the state texts run to 624 words.
@@ -193,7 +202,7 @@ void checkSeeds(Beagle::System& ioSystem, const std::vector<unsigned long>& inSe
 
 TEST_CASE("RandomizerMulti: one seed derives the seed of every thread")
 {
-	ThreadsGuard lGuard;
+	ThreadsGuard           lGuard;
 	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=5"});
 	checkSeeds(*lSystem, {5UL, 2743714650UL, 2476160760UL, 275497287UL});
 	// The register keeps the value as given.
@@ -204,14 +213,14 @@ TEST_CASE("RandomizerMulti: one seed derives the seed of every thread")
 
 TEST_CASE("RandomizerMulti: with one thread, the seed is used as is")
 {
-	ThreadsGuard lGuard;
+	ThreadsGuard           lGuard;
 	Beagle::System::Handle lSystem = makeSystem(1, {"-OBec.rand.seed=5"});
 	checkSeeds(*lSystem, {5UL});
 }
 
 TEST_CASE("RandomizerMulti: one seed per thread is used as given")
 {
-	ThreadsGuard lGuard;
+	ThreadsGuard           lGuard;
 	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=11/12/13/14"});
 	checkSeeds(*lSystem, {11UL, 12UL, 13UL, 14UL});
 	CHECK(getRegisteredSeed(*lSystem).size() == 4);
@@ -220,7 +229,7 @@ TEST_CASE("RandomizerMulti: one seed per thread is used as given")
 TEST_CASE("RandomizerMulti: a seed list of another length is an error naming both counts")
 {
 	ThreadsGuard lGuard;
-	std::string lMessage;
+	std::string  lMessage;
 	try {
 		makeSystem(4, {"-OBec.rand.seed=11/12"});
 	} catch(const Beagle::Exception& inException) {
@@ -233,30 +242,30 @@ TEST_CASE("RandomizerMulti: a seed list of another length is an error naming bot
 
 TEST_CASE("RandomizerMulti: seed 0 draws one master seed, kept in the register")
 {
-	ThreadsGuard lGuard;
-	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=0"});
+	ThreadsGuard             lGuard;
+	Beagle::System::Handle   lSystem = makeSystem(4, {"-OBec.rand.seed=0"});
 	const Beagle::ULongArray lRegistered = getRegisteredSeed(*lSystem);
 	REQUIRE(lRegistered.size() == 1);
 	const unsigned long lMaster = lRegistered[0];
 	CHECK(lMaster != 0);
 	std::vector<unsigned long> lSeeds;
-	for(unsigned int i=0; i<4; ++i) lSeeds.push_back(Beagle::deriveThreadSeed(lMaster, i));
+	for(unsigned int i = 0; i < 4; ++i) lSeeds.push_back(Beagle::deriveThreadSeed(lMaster, i));
 	checkSeeds(*lSystem, lSeeds);
 }
 
 TEST_CASE("A plain Randomizer registered in an OpenMP build cannot be initialised from ec.rand.seed")
 {
-	ThreadsGuard lGuard;
+	ThreadsGuard           lGuard;
 	Beagle::System::Handle lSystem = makeSystem(2, {"-OBec.rand.seed=5"});
-	Beagle::Randomizer lStray;
+	Beagle::Randomizer     lStray;
 	lStray.registerParams(*lSystem);   // the entry is RandomizerMulti's ULongArray
 	CHECK_THROWS_AS(lStray.init(*lSystem), Beagle::RunTimeException);
 }
 
 TEST_CASE("RandomizerMulti: a 0 in a seed list is drawn and written back, the others kept")
 {
-	ThreadsGuard lGuard;
-	Beagle::System::Handle lSystem = makeSystem(4, {"-OBec.rand.seed=11/0/13/14"});
+	ThreadsGuard             lGuard;
+	Beagle::System::Handle   lSystem = makeSystem(4, {"-OBec.rand.seed=11/0/13/14"});
 	const Beagle::ULongArray lRegistered = getRegisteredSeed(*lSystem);
 	REQUIRE(lRegistered.size() == 4);
 	CHECK(lRegistered[0] == 11UL);

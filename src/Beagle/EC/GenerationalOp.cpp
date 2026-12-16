@@ -31,8 +31,6 @@
  *  \brief  Source code of class GenerationalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/17 20:58:00 $
  */
 
 #include "Beagle/EC.hpp"
@@ -61,13 +59,12 @@ void GenerationalOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	ReplacementStrategyOp::registerParams(ioSystem);
 	Register::Description lDescription(
-	    "Elitism keep size",
-	    "UInt",
-	    "1",
-	    "Number of individuals keep as is with strong n-elitism."
-	);
+		"Elitism keep size",
+		"UInt",
+		"1",
+		"Number of individuals keep as is with strong n-elitism.");
 	mElitismKeepSize = castHandleT<UInt>(
-	                       ioSystem.getRegister().insertEntry("ec.elite.keepsize", new UInt(1), lDescription));
+		ioSystem.getRegister().insertEntry("ec.elite.keepsize", new UInt(1), lDescription));
 	Beagle_StackTraceEndM();
 }
 
@@ -87,53 +84,49 @@ void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
 	                          "The elistism keepsize must be less than the deme size!");
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    "Processing using generational replacement strategy the " <<
-	    uint2ordinal(ioContext.getDemeIndex()+1) << " deme"
-	);
+		ioContext.getSystem().getLogger(),
+		"Processing using generational replacement strategy the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
 	RouletteT<unsigned int> lRoulette;
 	buildRoulette(lRoulette, ioContext);
 
 	Individual::Bag lOffsprings;
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&  lFactory = ioContext.getSystem().getFactory();
 	if(mElitismKeepSize->getWrappedValue() > 0) {
 		History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 		std::make_heap(ioDeme.begin(), ioDeme.end(), IsLessPointerPredicate());
-		for(unsigned int i=0; i<mElitismKeepSize->getWrappedValue(); ++i) {
-			std::string lIndividualType = ioDeme[0]->getType();
+		for(unsigned int i = 0; i < mElitismKeepSize->getWrappedValue(); ++i) {
+			std::string               lIndividualType = ioDeme[0]->getType();
 			Individual::Alloc::Handle lIndividualAlloc =
-			    castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
+				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
 			Individual::Handle lEliteIndiv = castHandleT<Individual>(lIndividualAlloc->allocate());
 			lEliteIndiv->copy(*ioDeme[0], ioContext.getSystem());
 			lOffsprings.push_back(lEliteIndiv);
 			if(lHistory != NULL) {
-				HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[0]->getMember("HistoryID"));
+				HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[0]->getMember("HistoryID"));
 				std::vector<HistoryID> lParent;
 				if(lHID != NULL) lParent.push_back(*lHID);
 				lHistory->allocateNewID(*lEliteIndiv);
 				lHistory->trace(ioContext, lParent, lEliteIndiv, getName(), "elitism");
 			}
-			std::pop_heap(ioDeme.begin(), (ioDeme.end()-i), IsLessPointerPredicate());
+			std::pop_heap(ioDeme.begin(), (ioDeme.end() - i), IsLessPointerPredicate());
 		}
 	}
 
-	for(unsigned int i=mElitismKeepSize->getWrappedValue(); i<ioDeme.size(); ++i) {
-		unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder=getRootNode();
-		for(unsigned int j=0; j<lIndexBreeder; ++j)
-			lSelectedBreeder=lSelectedBreeder->getNextSibling();
+	for(unsigned int i = mElitismKeepSize->getWrappedValue(); i < ioDeme.size(); ++i) {
+		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
+		BreederNode::Handle lSelectedBreeder = getRootNode();
+		for(unsigned int j = 0; j < lIndexBreeder; ++j)
+			lSelectedBreeder = lSelectedBreeder->getNextSibling();
 		Beagle_NonNullPointerAssertM(lSelectedBreeder);
 		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 		Individual::Handle lBredIndiv =
-		    lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
+			lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
 		Beagle_NonNullPointerAssertM(lBredIndiv);
 		lOffsprings.push_back(lBredIndiv);
 	}
 
-	for(unsigned int j=0; j<lOffsprings.size(); ++j) ioDeme[j] = lOffsprings[j];
+	for(unsigned int j = 0; j < lOffsprings.size(); ++j) ioDeme[j] = lOffsprings[j];
 	Beagle_StackTraceEndM();
 }
-
-

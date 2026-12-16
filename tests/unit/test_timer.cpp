@@ -11,10 +11,11 @@
 #include <type_traits>
 #include <utility>
 
-namespace {
+namespace
+{
 
 using ExecutionTimer =
-    std::decay_t<decltype(std::declval<Beagle::GP::Context&>().getExecutionTimer())>;
+	std::decay_t<decltype(std::declval<Beagle::GP::Context&>().getExecutionTimer())>;
 
 void sleepMs(int inMs)
 {

@@ -29,8 +29,6 @@
  *  \brief  Source code of class LinGP::MutationOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #include <algorithm>
@@ -50,8 +48,8 @@ using namespace Beagle;
 LinGP::MutationOp::MutationOp(std::string inMutationPbName,
                               std::string inInstructMutatePbName,
                               std::string inName) :
-		EC::MutationOp(inMutationPbName, inName),
-		mInstructMutatePbName(inInstructMutatePbName)
+	EC::MutationOp(inMutationPbName, inName),
+	mInstructMutatePbName(inInstructMutatePbName)
 { }
 
 
@@ -63,24 +61,22 @@ void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
 {
 	{
 		Register::Description lDescription(
-		    "Individual linear GP mutation prob.",
-		    "Double",
-		    "1.0",
-		    "Linear GP mutation probability for each individual."
-		);
+			"Individual linear GP mutation prob.",
+			"Double",
+			"1.0",
+			"Linear GP mutation probability for each individual.");
 		mMutationProba = castHandleT<Double>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Instruction mutation probability",
-		    "Float",
-		    "0.05",
-		    "Probability for each instruction inverted by mutation, when an individual is mutated."
-		);
+			"Instruction mutation probability",
+			"Float",
+			"0.05",
+			"Probability for each instruction inverted by mutation, when an individual is mutated.");
 		mInstructMutateProba = castHandleT<Float>(
-		                           ioSystem.getRegister().insertEntry(mInstructMutatePbName, new Float(0.05f), lDescription));
+			ioSystem.getRegister().insertEntry(mInstructMutatePbName, new Float(0.05f), lDescription));
 	}
 }
 
@@ -93,51 +89,45 @@ void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
  */
 bool LinGP::MutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
-	Beagle_ValidateParameterM(mInstructMutateProba->getWrappedValue()>=0.0,
+	Beagle_ValidateParameterM(mInstructMutateProba->getWrappedValue() >= 0.0,
 	                          mInstructMutatePbName, "<0");
 	bool lMutated = false;
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Linear GP mutation probability is: ")+
-	    dbl2str(mInstructMutateProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Linear GP mutation probability is: ") +
+			dbl2str(mInstructMutateProba->getWrappedValue()));
 
-	LinGP::Context& lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
+	LinGP::Context&                    lLinGPContext = castObjectT<LinGP::Context&>(ioContext);
 	LinGP::InstructionSuperSet::Handle lInsSS =
-	    castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
+		castHandleT<LinGP::InstructionSuperSet>(lLinGPContext.getSystem().getComponent("LinGP-InstructionSuperSet"));
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		LinGP::Program::Handle lProgram = castHandleT<LinGP::Program>(ioIndividual[i]);
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Mutating the ")+uint2ordinal(i+1)+" program"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Mutating the ") + uint2ordinal(i + 1) + " program");
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    *lProgram
-		);
-		for(unsigned int j=0; j<lProgram->size(); j++) {
+			ioContext.getSystem().getLogger(),
+			*lProgram);
+		for(unsigned int j = 0; j < lProgram->size(); j++) {
 			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mInstructMutateProba->getWrappedValue()) {
 				(*lProgram)[j] =
-				    lInsSS->getInstructionSets()[i]->selectRandomInstruction(lLinGPContext.getSystem())->giveReference(lLinGPContext);
+					lInsSS->getInstructionSets()[i]->selectRandomInstruction(lLinGPContext.getSystem())->giveReference(lLinGPContext);
 				lMutated = true;
 			}
 		}
 		if(lMutated) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("The program has been mutated")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("The program has been mutated"));
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    *lProgram
-			);
+				ioContext.getSystem().getLogger(),
+				*lProgram);
 		} else {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("The program has not been mutated")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("The program has not been mutated"));
 		}
 	}
 	return lMutated;
@@ -173,4 +163,3 @@ void LinGP::MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inI
 	EC::MutationOp::writeContent(ioStreamer, inIndent);
 	ioStreamer.insertAttribute("mutinstructpb", mInstructMutatePbName);
 }
-

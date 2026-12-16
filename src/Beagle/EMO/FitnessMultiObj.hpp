@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 /*!
@@ -105,28 +103,27 @@ class FitnessMultiObj : public Fitness, public std::vector<double>
 public:
 
 	//! FitnessMultiObj allocator type.
-	typedef AllocatorT<FitnessMultiObj,Fitness::Alloc> Alloc;
+	typedef AllocatorT<FitnessMultiObj, Fitness::Alloc> Alloc;
 	//! FitnessMultiObj handle type.
-	typedef PointerT<FitnessMultiObj,Fitness::Handle> Handle;
+	typedef PointerT<FitnessMultiObj, Fitness::Handle> Handle;
 	//! FitnessMultiObj bag type.
-	typedef ContainerT<FitnessMultiObj,Fitness::Bag> Bag;
+	typedef ContainerT<FitnessMultiObj, Fitness::Bag> Bag;
 
-	explicit FitnessMultiObj(unsigned int inSize=0, double inValue=0.f);
+	explicit FitnessMultiObj(unsigned int inSize = 0, double inValue = 0.f);
 	explicit FitnessMultiObj(const std::vector<double>& inFitness);
 	virtual ~FitnessMultiObj()
 	{ }
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual double              getDistance(const Fitness& inRightFitness) const;
-	virtual unsigned int        getNumberOfObjectives() const;
-	virtual double              getObjective(unsigned int inObjIndex) const;
-	virtual const std::string&  getType() const;
-	virtual bool                isDominated(const Fitness& inRightFitness) const;
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual bool                isLess(const Object& inRightObj) const;
-	virtual void                read(Beagle::XML::ConstIterator inIter);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual double             getDistance(const Fitness& inRightFitness) const;
+	virtual unsigned int       getNumberOfObjectives() const;
+	virtual double             getObjective(unsigned int inObjIndex) const;
+	virtual const std::string& getType() const;
+	virtual bool               isDominated(const Fitness& inRightFitness) const;
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual bool               isLess(const Object& inRightObj) const;
+	virtual void               read(Beagle::XML::ConstIterator inIter);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

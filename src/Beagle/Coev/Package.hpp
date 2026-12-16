@@ -28,8 +28,6 @@
  *  \file   beagle/Coev/Package.hpp
  *  \brief  Definition of the class Coev::Package.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:31 $
  */
 
 #ifndef Beagle_Coev_Package_hpp
@@ -62,19 +60,18 @@ class Package : public Beagle::PackageAbstract
 public:
 
 	//! Coev::Package allocator type.
-	typedef AllocatorT< Package, Beagle::PackageAbstract::Alloc > Alloc;
+	typedef AllocatorT<Package, Beagle::PackageAbstract::Alloc> Alloc;
 	//! Coev::Package handle type.
-	typedef PointerT< Package, Beagle::PackageAbstract::Handle > Handle;
+	typedef PointerT<Package, Beagle::PackageAbstract::Handle> Handle;
 	//! Coev::Package bag type.
-	typedef ContainerT< Package, Beagle::PackageAbstract::Bag > Bag;
+	typedef ContainerT<Package, Beagle::PackageAbstract::Bag> Bag;
 
 	Package(void);
 	virtual ~Package()
 	{ }
 
-	virtual void                  configure(System& ioSystem);
-	virtual PackageAbstract::Bag  listDependencies(void);
-
+	virtual void                 configure(System& ioSystem);
+	virtual PackageAbstract::Bag listDependencies(void);
 };
 
 }

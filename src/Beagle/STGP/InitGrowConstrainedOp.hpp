@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::InitGrowConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_STGP_InitGrowConstrainedOp_hpp
@@ -70,29 +68,29 @@ class InitGrowConstrainedOp : public GP::InitGrowOp
 public:
 
 	//! GP::InitGrowConstrainedOp allocator type.
-	typedef AllocatorT<InitGrowConstrainedOp,GP::InitGrowOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitGrowConstrainedOp, GP::InitGrowOp::Alloc>
+		Alloc;
 	//! GP::InitGrowConstrainedOp handle type.
-	typedef PointerT<InitGrowConstrainedOp,GP::InitGrowOp::Handle>
-	Handle;
+	typedef PointerT<InitGrowConstrainedOp, GP::InitGrowOp::Handle>
+		Handle;
 	//! GP::InitGrowConstrainedOp bag type.
-	typedef ContainerT<InitGrowConstrainedOp,GP::InitGrowOp::Bag>
-	Bag;
+	typedef ContainerT<InitGrowConstrainedOp, GP::InitGrowOp::Bag>
+		Bag;
 
-	explicit InitGrowConstrainedOp(std::string inReproProbaName="ec.repro.prob",
-	                               std::string inName="GP-InitGrowConstrainedOp");
+	explicit InitGrowConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
+	                               std::string inName = "GP-InitGrowConstrainedOp");
 	virtual ~InitGrowConstrainedOp()
 	{ }
 
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual unsigned int initTree(GP::Tree& outTree,
+	virtual void         registerParams(Beagle::System& ioSystem);
+	virtual unsigned int initTree(GP::Tree&    outTree,
 	                              unsigned int inMinDepth,
 	                              unsigned int inMaxDepth,
 	                              GP::Context& ioContext) const;
 
 protected:
 
-	unsigned int initConstrainedSubTreeGrow(GP::Tree& ioTree,
+	unsigned int initConstrainedSubTreeGrow(GP::Tree&    ioTree,
 	                                        unsigned int inMinDepth,
 	                                        unsigned int inMaxDepth,
 	                                        GP::Context& ioContext) const;

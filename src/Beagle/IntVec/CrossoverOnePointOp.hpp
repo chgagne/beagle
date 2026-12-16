@@ -29,8 +29,6 @@
  *  \brief  Definition of the class IntVec::CrossoverOnePointOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_IntVec_CrossoverOnePointOp_hpp
@@ -44,7 +42,7 @@
 
 namespace Beagle
 {
-	
+
 namespace IntVec
 {
 
@@ -60,28 +58,27 @@ class CrossoverOnePointOp : public EC::CrossoverOnePointOpT<IntegerVector>
 public:
 
 	//! IntVec::CrossoverOnePointOp allocator type.
-	typedef AllocatorT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<IntegerVector>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<IntegerVector>::Alloc>
+		Alloc;
 	//! IntVec::CrossoverOnePointOp handle type.
-	typedef PointerT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<IntegerVector>::Handle>
-	Handle;
+	typedef PointerT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<IntegerVector>::Handle>
+		Handle;
 	//! IntVec::CrossoverOnePointOp bag type.
-	typedef ContainerT<CrossoverOnePointOp,EC::CrossoverOnePointOpT<IntegerVector>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverOnePointOp, EC::CrossoverOnePointOpT<IntegerVector>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct an integer vector one point crossover operator.
 	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
 	 *  \param inName Name of the integer vector IntVec one point crossover operator.
 	 */
-	explicit CrossoverOnePointOp(std::string inMatingPbName="intvec.cx1p.prob",
-	                             std::string inName="IntVec-CrossoverOnePointOp") :
-			EC::CrossoverOnePointOpT<IntVec::IntegerVector>(inMatingPbName, inName)
+	explicit CrossoverOnePointOp(std::string inMatingPbName = "intvec.cx1p.prob",
+	                             std::string inName = "IntVec-CrossoverOnePointOp") :
+		EC::CrossoverOnePointOpT<IntVec::IntegerVector>(inMatingPbName, inName)
 	{ }
 
 	virtual ~CrossoverOnePointOp()
 	{ }
-
 };
 
 }

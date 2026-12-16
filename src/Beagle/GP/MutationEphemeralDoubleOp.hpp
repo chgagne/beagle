@@ -29,8 +29,6 @@
  *  \brief  Definition and implementation of class GP::MutationEphemeralDoubleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MutationEphemeralDoubleOp_hpp
@@ -70,14 +68,14 @@ class MutationEphemeralDoubleOp : public Beagle::GP::MutationEphemeralOpT<Double
 public:
 
 	//! GP::MutationEphemeralDoubleOp allocator type.
-	typedef AllocatorT<MutationEphemeralDoubleOp,Beagle::GP::MutationEphemeralOpT<Double>::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationEphemeralDoubleOp, Beagle::GP::MutationEphemeralOpT<Double>::Alloc>
+		Alloc;
 	//! GP::MutationEphemeralDoubleOp handle type.
-	typedef PointerT<MutationEphemeralDoubleOp,Beagle::GP::MutationEphemeralOpT<Double>::Handle>
-	Handle;
+	typedef PointerT<MutationEphemeralDoubleOp, Beagle::GP::MutationEphemeralOpT<Double>::Handle>
+		Handle;
 	//! GP::MutationEphemeralDoubleOp bag type.
-	typedef ContainerT<MutationEphemeralDoubleOp,Beagle::GP::MutationEphemeralOpT<Double>::Bag>
-	Bag;
+	typedef ContainerT<MutationEphemeralDoubleOp, Beagle::GP::MutationEphemeralOpT<Double>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct a GP Double-typed ephemeral mutation operator.
@@ -86,16 +84,14 @@ public:
 	 *    primitive that are mutated.
 	 *  \param inName Name of the operator.
 	 */
-	explicit MutationEphemeralDoubleOp(std::string inMutationPbName="gp.mutephdbl.indpb",
-	                                   std::string inEphemeralNameParamName="gp.mutephdbl.primit",
-	                                   std::string inName="GP-MutationEphemeralDoubleOp") :
-			Beagle::GP::MutationEphemeralOpT<Double>(inMutationPbName, inEphemeralNameParamName, inName)
+	explicit MutationEphemeralDoubleOp(std::string inMutationPbName = "gp.mutephdbl.indpb",
+	                                   std::string inEphemeralNameParamName = "gp.mutephdbl.primit",
+	                                   std::string inName = "GP-MutationEphemeralDoubleOp") :
+		Beagle::GP::MutationEphemeralOpT<Double>(inMutationPbName, inEphemeralNameParamName, inName)
 	{ }
 
 	virtual ~MutationEphemeralDoubleOp()
 	{ }
-
-
 };
 
 }

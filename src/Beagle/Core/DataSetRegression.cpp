@@ -30,8 +30,6 @@
  *  \file   Beagle/Core/DataSetRegression.cpp
  *  \brief  Implementation of the class DataSetRegression.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"
@@ -58,25 +56,27 @@ void DataSetRegression::readCSV(std::istream& ioIS)
 {
 	clear();
 	char lBuf[4096];
-	for(ioIS.getline(lBuf,4096); ioIS.gcount()<4096; ioIS.getline(lBuf,4096)) {
+	for(ioIS.getline(lBuf, 4096); ioIS.gcount() < 4096; ioIS.getline(lBuf, 4096)) {
 		std::string lStr(lBuf);
 		if(lStr.empty()) {
-			if(ioIS.good()==false) break;
-			else continue;
+			if(ioIS.good() == false)
+				break;
+			else
+				continue;
 		}
-		resize(size()+1);
+		resize(size() + 1);
 		Eigen::VectorXd& lValues = back().second.eigen();
 		lValues.resize(0);
 		std::istringstream lISS(lStr);
-		double lDbl=0.0;
-		for(lISS >> lDbl; (lISS.peek()==',') && lISS.good(); lISS >> lDbl) {
+		double             lDbl = 0.0;
+		for(lISS >> lDbl; (lISS.peek() == ',') && lISS.good(); lISS >> lDbl) {
 			const Eigen::Index lSize = lValues.size();
 			lValues.conservativeResize(lSize + 1);
 			lValues[lSize] = lDbl;
 			lISS.get();
 		}
 		back().first = lDbl;
-		if(ioIS.good()==false) break;
+		if(ioIS.good() == false) break;
 	}
 	if(ioIS.gcount() == 4096) {
 		std::ostringstream lOSS;
@@ -100,7 +100,7 @@ void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System
 
 	// Get size of data set
 	unsigned int lCount = 0;
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Data")) {
 			++lCount;
 		}
@@ -118,7 +118,7 @@ void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System
 
 	// Read data set
 	lCount = 0;
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Data")) {
 			std::string lTargetAttr = lChild->getAttribute("target");
 			if(lTargetAttr.empty()) {
@@ -138,7 +138,6 @@ void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System
 }
 
 
-
 /*!
  *  \brief Write data set for regression into XML streamer.
  *  \param ioStreamer XML streamer.
@@ -148,7 +147,7 @@ void DataSetRegression::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*i
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		ioStreamer.openTag("Data", false);
 		ioStreamer.insertAttribute("target", dbl2str((*this)[i].first));
 		(*this)[i].second.write(ioStreamer, false);

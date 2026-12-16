@@ -31,8 +31,6 @@
  *  \brief  Implementation of class ReplacementStrategyOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.19 $
- *  $Date: 2007/08/10 20:32:22 $
  */
 
 #include "Beagle/Core.hpp"
@@ -57,30 +55,28 @@ ReplacementStrategyOp::ReplacementStrategyOp(std::string inName) :
  *  \param ioContext Evolutionary context used.
  */
 void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette,
-        Context& ioContext) const
+                                          Context&                 ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(getRootNode());
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    "Building routing tables of the replacement strategy"
-	);
+		ioContext.getSystem().getLogger(),
+		"Building routing tables of the replacement strategy");
 
 	outRoulette.clear();
-	unsigned int i=0;
-	for(BreederNode::Handle lChild=getRootNode(); lChild!=NULL; lChild=lChild->getNextSibling()) {
+	unsigned int i = 0;
+	for(BreederNode::Handle lChild = getRootNode(); lChild != NULL; lChild = lChild->getNextSibling()) {
 		outRoulette.insert(i++, lChild->getBreederOp()->getBreedingProba(lChild->getFirstChild()));
 	}
 
 	if(std::fabs(1.0 - outRoulette.back().first) > 0.0001) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Sum of probabilities of breeder operators children to ") +
-		    std::string("replacement strategy named '") + getName() +
-		    std::string("' is different from 1.0 (value: ") + dbl2str(outRoulette.back().first) +
-		    std::string(")")
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Sum of probabilities of breeder operators children to ") +
+				std::string("replacement strategy named '") + getName() +
+				std::string("' is different from 1.0 (value: ") + dbl2str(outRoulette.back().first) +
+				std::string(")"));
 	}
 
 	outRoulette.optimize();
@@ -126,18 +122,18 @@ void ReplacementStrategyOp::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 
 	setRootNode(NULL);
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
-			std::string lOpName = lChild->getValue();
+			std::string             lOpName = lChild->getValue();
 			Operator::Alloc::Handle lOpAlloc =
-			    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+				castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
 			if(lOpAlloc == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
@@ -159,8 +155,8 @@ void ReplacementStrategyOp::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 				getRootNode()->readWithSystem(lChild, ioSystem);
 			} else {
 				BreederNode::Handle lBreederChild;
-				for(lBreederChild=getRootNode(); lBreederChild->getNextSibling()!=NULL;
-				        lBreederChild=lBreederChild->getNextSibling());
+				for(lBreederChild = getRootNode(); lBreederChild->getNextSibling() != NULL;
+				    lBreederChild = lBreederChild->getNextSibling());
 				lBreederChild->setNextSibling(new BreederNode(lOp));
 				lBreederChild->getNextSibling()->readWithSystem(lChild, ioSystem);
 			}
@@ -181,11 +177,10 @@ void ReplacementStrategyOp::write(Beagle::XML::Streamer& ioStreamer, bool inInde
 	Beagle_StackTraceBeginM();
 
 	ioStreamer.openTag(getName(), inIndent);
-	for(BreederNode::Handle lNode=getRootNode(); lNode!=NULL; lNode=lNode->getNextSibling()) {
+	for(BreederNode::Handle lNode = getRootNode(); lNode != NULL; lNode = lNode->getNextSibling()) {
 		lNode->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();
 
 	Beagle_StackTraceEndM();
 }
-

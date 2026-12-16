@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::StatsCalcFitnessSimpleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 20:57:59 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,7 +44,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GP::StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
-		Beagle::EC::StatsCalcFitnessSimpleOp(inName)
+	Beagle::EC::StatsCalcFitnessSimpleOp(inName)
 { }
 
 
@@ -56,9 +54,9 @@ GP::StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
  *  \param ioDeme Deme to evalute the statistics.
  *  \param ioContext Context of the evolution.
  */
-void GP::StatsCalcFitnessSimpleOp::calculateStatsDeme(Beagle::Stats& outStats,
-        Beagle::Deme& ioDeme,
-        Beagle::Context& ioContext) const
+void GP::StatsCalcFitnessSimpleOp::calculateStatsDeme(Beagle::Stats&   outStats,
+                                                      Beagle::Deme&    ioDeme,
+                                                      Beagle::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	outStats.clear();
@@ -67,10 +65,10 @@ void GP::StatsCalcFitnessSimpleOp::calculateStatsDeme(Beagle::Stats& outStats,
 	outStats.addItem("total-processed", ioContext.getTotalProcessedDeme());
 
 	if(ioDeme.size() == 0) {
-		outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+		outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 		                             ioContext.getGeneration(), 0, true);
 		outStats.resize(3);
-		outStats[0].mID  = "fitness";
+		outStats[0].mID = "fitness";
 		outStats[0].mAvg = 0.0;
 		outStats[0].mStd = 0.0;
 		outStats[0].mMax = 0.0;
@@ -91,15 +89,15 @@ void GP::StatsCalcFitnessSimpleOp::calculateStatsDeme(Beagle::Stats& outStats,
 	}
 
 	const GP::Individual::Handle lFirstIndiv =
-	    castHandleT<GP::Individual>(ioDeme[0]);
+		castHandleT<GP::Individual>(ioDeme[0]);
 	const EC::FitnessSimple::Handle lFirstIndivFitness =
-	    castHandleT<EC::FitnessSimple>(lFirstIndiv->getFitness());
+		castHandleT<EC::FitnessSimple>(lFirstIndiv->getFitness());
 
 	if(ioDeme.size() == 1) {
-		outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+		outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 		                             ioContext.getGeneration(), 1, true);
 		outStats.resize(3);
-		outStats[0].mID  = "fitness";
+		outStats[0].mID = "fitness";
 		outStats[0].mAvg = lFirstIndivFitness->getValue();
 		outStats[0].mStd = 0.0;
 		outStats[0].mMax = lFirstIndivFitness->getValue();
@@ -126,58 +124,58 @@ void GP::StatsCalcFitnessSimpleOp::calculateStatsDeme(Beagle::Stats& outStats,
 
 	unsigned int lMaxDepth = lFirstIndiv->getMaxTreeDepth();
 	unsigned int lMinDepth = lMaxDepth;
-	double lSumDepth       = (double)lMaxDepth;
-	double lPow2SumDepth   = pow2Of<double>(lSumDepth);
-	unsigned int lMaxSize  = lFirstIndiv->getTotalNodes();
-	unsigned int lMinSize  = lMaxSize;
-	double lSumSize        = (double)lMaxSize;
-	double lPow2SumSize    = pow2Of<double>(lSumSize);
+	double       lSumDepth = (double)lMaxDepth;
+	double       lPow2SumDepth = pow2Of<double>(lSumDepth);
+	unsigned int lMaxSize = lFirstIndiv->getTotalNodes();
+	unsigned int lMinSize = lMaxSize;
+	double       lSumSize = (double)lMaxSize;
+	double       lPow2SumSize = pow2Of<double>(lSumSize);
 
-	for(unsigned int i=1; i<ioDeme.size(); i++) {
+	for(unsigned int i = 1; i < ioDeme.size(); i++) {
 
 		const GP::Individual::Handle lIndiv =
-		    castHandleT<GP::Individual>(ioDeme[i]);
+			castHandleT<GP::Individual>(ioDeme[i]);
 		const EC::FitnessSimple::Handle lIndivFitness =
-		    castHandleT<EC::FitnessSimple>(lIndiv->getFitness());
+			castHandleT<EC::FitnessSimple>(lIndiv->getFitness());
 
-		lSum     += (double)lIndivFitness->getValue();
+		lSum += (double)lIndivFitness->getValue();
 		lPow2Sum += pow2Of<double>((double)lIndivFitness->getValue());
-		lMax     =  maxOf<double>(lMax, (double)lIndivFitness->getValue());
-		lMin     =  minOf<double>(lMin, (double)lIndivFitness->getValue());
+		lMax = maxOf<double>(lMax, (double)lIndivFitness->getValue());
+		lMin = minOf<double>(lMin, (double)lIndivFitness->getValue());
 
 		unsigned int lTmpDepth = lIndiv->getMaxTreeDepth();
-		lSumDepth     += (double)lTmpDepth;
+		lSumDepth += (double)lTmpDepth;
 		lPow2SumDepth += pow2Of<double>((double)lTmpDepth);
-		lMaxDepth     =  maxOf(lMaxDepth, lTmpDepth);
-		lMinDepth     =  minOf(lMinDepth, lTmpDepth);
+		lMaxDepth = maxOf(lMaxDepth, lTmpDepth);
+		lMinDepth = minOf(lMinDepth, lTmpDepth);
 
 		unsigned int lTmpSize = lIndiv->getTotalNodes();
-		lSumSize     += (double)lTmpSize;
+		lSumSize += (double)lTmpSize;
 		lPow2SumSize += pow2Of<double>((double)lTmpSize);
-		lMaxSize     =  maxOf(lMaxSize, lTmpSize);
-		lMinSize     =  minOf(lMinSize, lTmpSize);
+		lMaxSize = maxOf(lMaxSize, lTmpSize);
+		lMinSize = minOf(lMinSize, lTmpSize);
 	}
 
-	double lAverage  = lSum / ioDeme.size();
-	double lStdError = (lPow2Sum - (pow2Of<double>(lSum)/ioDeme.size())) / (ioDeme.size()-1);
-	lStdError        = sqrt(lStdError);
+	double lAverage = lSum / ioDeme.size();
+	double lStdError = (lPow2Sum - (pow2Of<double>(lSum) / ioDeme.size())) / (ioDeme.size() - 1);
+	lStdError = sqrt(lStdError);
 
-	float lDepthAverage  = (float)(lSumDepth / ioDeme.size());
+	float lDepthAverage = (float)(lSumDepth / ioDeme.size());
 	float lDepthStdError =
-	    (float)(lPow2SumDepth - (pow2Of<double>(lSumDepth) / ioDeme.size())) / (ioDeme.size() - 1);
-	lDepthStdError       = sqrt(lDepthStdError);
+		(float)(lPow2SumDepth - (pow2Of<double>(lSumDepth) / ioDeme.size())) / (ioDeme.size() - 1);
+	lDepthStdError = sqrt(lDepthStdError);
 
-	float lSizeAverage  = (float)(lSumSize / ioDeme.size());
+	float lSizeAverage = (float)(lSumSize / ioDeme.size());
 	float lSizeStdError =
-	    (float)(lPow2SumSize - (pow2Of<double>(lSumSize) / ioDeme.size())) / (ioDeme.size() - 1);
-	lSizeStdError       = sqrt(lSizeStdError);
+		(float)(lPow2SumSize - (pow2Of<double>(lSumSize) / ioDeme.size())) / (ioDeme.size() - 1);
+	lSizeStdError = sqrt(lSizeStdError);
 
-	outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+	outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 	                             ioContext.getGeneration(),
 	                             ioDeme.size(),
 	                             true);
 	outStats.resize(3);
-	outStats[0].mID  = "fitness";
+	outStats[0].mID = "fitness";
 	outStats[0].mAvg = lAverage;
 	outStats[0].mStd = lStdError;
 	outStats[0].mMax = lMax;

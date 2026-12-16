@@ -32,8 +32,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.27 $
- *  $Date: 2007/09/21 17:45:46 $
  */
 
 /*!
@@ -174,18 +172,18 @@ class System : public ComponentMap
 public:
 
 	//! System allocator type.
-	typedef AllocatorT<System,ComponentMap::Alloc> Alloc;
+	typedef AllocatorT<System, ComponentMap::Alloc> Alloc;
 	//! System handle type.
-	typedef PointerT<System,ComponentMap::Handle> Handle;
+	typedef PointerT<System, ComponentMap::Handle> Handle;
 	//! System bag type.
-	typedef ContainerT<System,ComponentMap::Bag> Bag;
+	typedef ContainerT<System, ComponentMap::Bag> Bag;
 
 	System(void);
 	explicit System(Factory::Handle inFactory,
-	                Logger::Handle inLogger,
+	                Logger::Handle  inLogger,
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 	                RandomizerMulti::Handle inRandomizer,
-	                OpenMP::Handle inOpenMP,
+	                OpenMP::Handle          inOpenMP,
 #else
 	                Randomizer::Handle inRandomizer,
 #endif
@@ -212,52 +210,59 @@ public:
 	virtual void                    readFromFile(const std::string& inFilename);
 	virtual void                    registerComponentParams(void);
 	virtual void                    setEvaluationOp(const std::string& inName, Allocator::Handle inEvalOpAlloc);
-	virtual void                    write(Beagle::XML::Streamer& outStreamer, bool inIndent=true) const;
+	virtual void                    write(Beagle::XML::Streamer& outStreamer, bool inIndent = true) const;
 
 	//! Return a const reference to the factory.
-	inline const Factory& getFactory(void) const {
+	inline const Factory& getFactory(void) const
+	{
 		Beagle_StackTraceBeginM();
 		return *mFactory;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a reference to the factory.
-	inline Factory& getFactory(void) {
+	inline Factory& getFactory(void)
+	{
 		Beagle_StackTraceBeginM();
 		return *mFactory;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a handle to the factory.
-	inline Factory::Handle getFactoryHandle(void) {
+	inline Factory::Handle getFactoryHandle(void)
+	{
 		Beagle_StackTraceBeginM();
 		return mFactory;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a const reference to the logger.
-	inline const Logger& getLogger(void) const {
+	inline const Logger& getLogger(void) const
+	{
 		Beagle_StackTraceBeginM();
 		return *mLogger;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a reference to the logger.
-	inline Logger& getLogger(void) {
+	inline Logger& getLogger(void)
+	{
 		Beagle_StackTraceBeginM();
 		return *mLogger;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a handle to the logger.
-	inline Logger::Handle getLoggerHandle(void) {
+	inline Logger::Handle getLoggerHandle(void)
+	{
 		Beagle_StackTraceBeginM();
 		return mLogger;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a const reference to the randomizer.
-	inline const Randomizer& getRandomizer(void) const {
+	inline const Randomizer& getRandomizer(void) const
+	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 		return *((*mRandomizer)[mOpenMP->getThreadNum()]);
@@ -268,7 +273,8 @@ public:
 	}
 
 	//! Return a reference to the randomizer.
-	inline Randomizer& getRandomizer(void) {
+	inline Randomizer& getRandomizer(void)
+	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 		return *((*mRandomizer)[mOpenMP->getThreadNum()]);
@@ -279,7 +285,8 @@ public:
 	}
 
 	//! Return a handle to the randomizer.
-	inline Randomizer::Handle getRandomizerHandle(void) {
+	inline Randomizer::Handle getRandomizerHandle(void)
+	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 		return (*mRandomizer)[mOpenMP->getThreadNum()];
@@ -290,21 +297,24 @@ public:
 	}
 
 	//! Return a const reference to the register.
-	inline const Register& getRegister(void) const {
+	inline const Register& getRegister(void) const
+	{
 		Beagle_StackTraceBeginM();
 		return *mRegister;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a reference to the register.
-	inline Register& getRegister(void) {
+	inline Register& getRegister(void)
+	{
 		Beagle_StackTraceBeginM();
 		return *mRegister;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a handle to the register.
-	inline Register::Handle getRegisterHandle(void) {
+	inline Register::Handle getRegisterHandle(void)
+	{
 		Beagle_StackTraceBeginM();
 		return mRegister;
 		Beagle_StackTraceEndM();
@@ -315,31 +325,30 @@ protected:
 	friend class Evolver;
 
 	void parseCommandLine(int inArgc, char** inArgv);
-	void showHelp(const std::string& inProgram, std::ostream& outStream=std::cerr) const;
-	void showUsage(const std::string& inProgram, std::ostream& outStream=std::cerr) const;
+	void showHelp(const std::string& inProgram, std::ostream& outStream = std::cerr) const;
+	void showUsage(const std::string& inProgram, std::ostream& outStream = std::cerr) const;
 
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDSET)
-	typedef std::tr1::unordered_set<std::string,HashString> StringSet;
+	typedef std::tr1::unordered_set<std::string, HashString> StringSet;
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDSET)
-	typedef std::unordered_set<std::string,HashString> StringSet;
+	typedef std::unordered_set<std::string, HashString> StringSet;
 #else // No unordered_set found
 	typedef std::set<std::string> StringSet;
 #endif
 
-	StringSet           mPackages;    //!< Packages that have been added in.
-	Factory::Handle     mFactory;     //!< Object factory system component.
-	Logger::Handle      mLogger;      //!< Logger system component.
+	StringSet       mPackages;    //!< Packages that have been added in.
+	Factory::Handle mFactory;     //!< Object factory system component.
+	Logger::Handle  mLogger;      //!< Logger system component.
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	RandomizerMulti::Handle  mRandomizer;  //!< Randomizer system component.
-	OpenMP::Handle			 mOpenMP;
+	RandomizerMulti::Handle mRandomizer;  //!< Randomizer system component.
+	OpenMP::Handle          mOpenMP;
 #else
-	Randomizer::Handle  mRandomizer;  //!< Randomizer system component.
+	Randomizer::Handle mRandomizer;  //!< Randomizer system component.
 #endif
 
-	Register::Handle    mRegister;    //!< Register system component.
-
+	Register::Handle mRegister;    //!< Register system component.
 };
 
 }

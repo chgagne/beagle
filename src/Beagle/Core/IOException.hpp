@@ -31,8 +31,6 @@
  *  \brief  Definition of class IOException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 #ifndef Beagle_Core_IOException_hpp
@@ -55,7 +53,7 @@
  *  \ingroup Except
  */
 #define Beagle_IOExceptionMessageM(MESS) \
-  Beagle::IOException((MESS),__FILE__,__LINE__)
+	Beagle::IOException((MESS), __FILE__, __LINE__)
 
 
 /*!
@@ -65,17 +63,20 @@
  *  \param MESS Exception message.
  *  \ingroup Except
  */
-#define Beagle_IOExceptionNodeM(XMLNODE,MESS) \
-  Beagle::IOException((XMLNODE),(MESS),__FILE__,__LINE__)
+#define Beagle_IOExceptionNodeM(XMLNODE, MESS) \
+	Beagle::IOException((XMLNODE), (MESS), __FILE__, __LINE__)
 
 
 namespace Beagle
 {
 
 // Forward declarations
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 
 /*!
@@ -91,27 +92,25 @@ class IOException : public TargetedException
 public:
 
 	//! IOException allocator type.
-	typedef AllocatorT<IOException,TargetedException::Alloc> Alloc;
+	typedef AllocatorT<IOException, TargetedException::Alloc> Alloc;
 	//! IOException handle type.
-	typedef PointerT<IOException,TargetedException::Handle> Handle;
+	typedef PointerT<IOException, TargetedException::Handle> Handle;
 	//! IOException bag type.
-	typedef ContainerT<IOException,TargetedException::Bag> Bag;
+	typedef ContainerT<IOException, TargetedException::Bag> Bag;
 
-	explicit IOException(std::string  inMessage="",
-	                     std::string  inFileName="",
-	                     unsigned int inLineNumber=0);
+	explicit IOException(std::string  inMessage = "",
+	                     std::string  inFileName = "",
+	                     unsigned int inLineNumber = 0);
 	explicit IOException(const Beagle::XML::Node& inIter,
-	                     std::string  inMessage="",
-	                     std::string  inFileName="",
-	                     unsigned int inLineNumber=0);
+	                     std::string              inMessage = "",
+	                     std::string              inFileName = "",
+	                     unsigned int             inLineNumber = 0);
 	virtual ~IOException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }
 
 #endif // Beagle_Core_IOException_hpp
-

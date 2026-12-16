@@ -29,8 +29,6 @@
  *  \brief  Definition of the class NPGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -80,16 +78,16 @@ class NPGA2Op : public Operator
 public:
 
 	//! NPGA2Op allocator type.
-	typedef AllocatorT<NPGA2Op,Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<NPGA2Op, Operator::Alloc>
+		Alloc;
 	//! NPGA2Op handle type.
-	typedef PointerT<NPGA2Op,Operator::Handle>
-	Handle;
+	typedef PointerT<NPGA2Op, Operator::Handle>
+		Handle;
 	//! NPGA2Op bag type.
-	typedef ContainerT<NPGA2Op,Operator::Bag>
-	Bag;
+	typedef ContainerT<NPGA2Op, Operator::Bag>
+		Bag;
 
-	NPGA2Op(std::string inName="NPGA2Op");
+	NPGA2Op(std::string inName = "NPGA2Op");
 	virtual ~NPGA2Op()
 	{ }
 
@@ -99,17 +97,14 @@ public:
 
 protected:
 
-	float evalNicheCount(const Individual& inEvalIndividual,
+	float evalNicheCount(const Individual&      inEvalIndividual,
 	                     const Individual::Bag& inIndividualPool) const;
 
 	UInt::Handle  mNumberParticipants;  //!< Number of participants to each tournament.
 	Float::Handle mNicheRadius;         //!< Minimal distance used for niche counting.
-
 };
 
 }
 }
 
 #endif // Beagle_NPGA2Op_hpp
-
-

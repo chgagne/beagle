@@ -60,19 +60,18 @@ class PackageMPI : public Beagle::PackageAbstract
 public:
 
 	//! Island::PackageMPI allocator type.
-	typedef AllocatorT< PackageMPI, Beagle::PackageAbstract::Alloc > Alloc;
+	typedef AllocatorT<PackageMPI, Beagle::PackageAbstract::Alloc> Alloc;
 	//! Island::PackageMPI handle type.
-	typedef PointerT< PackageMPI, Beagle::PackageAbstract::Handle > Handle;
+	typedef PointerT<PackageMPI, Beagle::PackageAbstract::Handle> Handle;
 	//! Island::PackageMPI bag type.
-	typedef ContainerT< PackageMPI, Beagle::PackageAbstract::Bag > Bag;
+	typedef ContainerT<PackageMPI, Beagle::PackageAbstract::Bag> Bag;
 
 	PackageMPI(void);
 	virtual ~PackageMPI()
 	{ }
 
-	virtual void                  configure(System& ioSystem);
-	virtual PackageAbstract::Bag  listDependencies(void);
-
+	virtual void                 configure(System& ioSystem);
+	virtual PackageAbstract::Bag listDependencies(void);
 };
 
 } // End of namespace Beagle::Island

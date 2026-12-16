@@ -31,8 +31,6 @@
  *  \brief  Definition of the class MuPlusLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -64,30 +62,29 @@ class MuPlusLambdaOp : public Beagle::ReplacementStrategyOp
 public:
 
 	//! MuPlusLambdaOp allocator type.
-	typedef Beagle::AllocatorT<MuPlusLambdaOp,Beagle::ReplacementStrategyOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MuPlusLambdaOp, Beagle::ReplacementStrategyOp::Alloc>
+		Alloc;
 	//! MuPlusLambdaOp handle type.
-	typedef Beagle::PointerT<MuPlusLambdaOp,Beagle::ReplacementStrategyOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MuPlusLambdaOp, Beagle::ReplacementStrategyOp::Handle>
+		Handle;
 	//! MuPlusLambdaOp bag type.
-	typedef Beagle::ContainerT<MuPlusLambdaOp,Beagle::ReplacementStrategyOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MuPlusLambdaOp, Beagle::ReplacementStrategyOp::Bag>
+		Bag;
 
-	explicit MuPlusLambdaOp(std::string inLMRatioName="ec.mulambda.ratio",
-	                        std::string inName="MuPlusLambdaOp");
+	explicit MuPlusLambdaOp(std::string inLMRatioName = "ec.mulambda.ratio",
+	                        std::string inName = "MuPlusLambdaOp");
 	virtual ~MuPlusLambdaOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Beagle::Float::Handle mLMRatio;         //!< (Lambda / Mu) ratio to use for replacement operator.
 	std::string           mLMRatioName;     //!< (Lambda / Mu) ratio parameter name used in register.
-
 };
 
 }

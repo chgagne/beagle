@@ -48,13 +48,13 @@ using namespace Beagle;
  *  \param inName Name of this operator.
  */
 Island::TransportReceiveOp::TransportReceiveOp(const std::string& inCommsName,
-        const std::string& inTransCompName,
-        const std::string& inName) :
-		Operator(inName),
-		mReplacementOp(new EC::SelectRandomOp),
-		mCommsName(inCommsName),
-		mTransCompName(inTransCompName)
-{}
+                                               const std::string& inTransCompName,
+                                               const std::string& inName) :
+	Operator(inName),
+	mReplacementOp(new EC::SelectRandomOp),
+	mCommsName(inCommsName),
+	mTransCompName(inTransCompName)
+{ }
 
 
 /*!
@@ -65,21 +65,21 @@ Island::TransportReceiveOp::TransportReceiveOp(const std::string& inCommsName,
  *  \param inName Name of this operator.
  */
 Island::TransportReceiveOp::TransportReceiveOp(EC::SelectionOp::Handle inReplacementOp,
-        const std::string& inCommsName,
-        const std::string& inTransCompName,
-        const std::string& inName) :
-		Operator(inName),
-		mReplacementOp(inReplacementOp),
-		mCommsName(inCommsName),
-		mTransCompName(inTransCompName)
-{}
+                                               const std::string&      inCommsName,
+                                               const std::string&      inTransCompName,
+                                               const std::string&      inName) :
+	Operator(inName),
+	mReplacementOp(inReplacementOp),
+	mCommsName(inCommsName),
+	mTransCompName(inTransCompName)
+{ }
 
 
 /*!
  *  \brief TransportReceiveOp destructor.
  */
 Island::TransportReceiveOp::~TransportReceiveOp()
-{}
+{ }
 
 
 /*!
@@ -105,60 +105,53 @@ void Island::TransportReceiveOp::registerParams(System& ioSystem)
 		lOSS << "Interval between each transport receive, in number of generations. ";
 		lOSS << "An interval of 0 disables receive.";
 		Register::Description lDescription(
-		    "Interval between receive transportations",
-		    "UInt",
-		    "1",
-		    lOSS.str()
-		);
+			"Interval between receive transportations",
+			"UInt",
+			"1",
+			lOSS.str());
 		mTransportInterval = castHandleT<UInt>(
-		                         ioSystem.getRegister().insertEntry("ec.transport.recvinterval",new UInt(1), lDescription));
+			ioSystem.getRegister().insertEntry("ec.transport.recvinterval", new UInt(1), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Maximum proportion of the deme to replace by immigrants at each receive (rounded, ";
 		lOSS << "at least one individual if not 0). The best immigrants are kept; the others are discarded.";
 		Register::Description lDescription(
-		    "Maximum proportion of the population to replace",
-		    "Double",
-		    "0.20",
-		    lOSS.str()
-		);
-		mMaxReplace = castHandleT<Double>
-		              (ioSystem.getRegister().insertEntry("ec.transport.maxreplace",
-		                                                  new Double(0.20),
-		                                                  lDescription));
+			"Maximum proportion of the population to replace",
+			"Double",
+			"0.20",
+			lOSS.str());
+		mMaxReplace = castHandleT<Double>(ioSystem.getRegister().insertEntry("ec.transport.maxreplace",
+		                                                                     new Double(0.20),
+		                                                                     lDescription));
 	}
 	{
 		Register::Description lDescription(
-		    "Flag for use of replacement selection operator",
-		    "Bool",
-		    "0",
-		    std::string("Flag for use of the replacement selection operator (attribute 'replace' of ")+
-		    "the receive operator) to choose the individuals replaced by immigrants that did not get "+
-		    "the slot of a sent individual."
-		);
-		mUseReplaceOp = castHandleT<Bool>
-		                (ioSystem.getRegister().insertEntry("ec.transport.replaceop",
-		                                                    new Bool(false),
-		                                                    lDescription));
+			"Flag for use of replacement selection operator",
+			"Bool",
+			"0",
+			std::string("Flag for use of the replacement selection operator (attribute 'replace' of ") +
+				"the receive operator) to choose the individuals replaced by immigrants that did not get " +
+				"the slot of a sent individual.");
+		mUseReplaceOp = castHandleT<Bool>(ioSystem.getRegister().insertEntry("ec.transport.replaceop",
+		                                                                     new Bool(false),
+		                                                                     lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Flag to indicate if incoming individuals should replace sent individuals.  "
-		<< "If both this and 'ec.transport.replaceop' are set, then sent individuals are replaced "
-		<< "first and any unplaced individuals will replace those selected by the replacement selection "
-		<< "operator.  If this is set and 'ec.transport.replaceop' is not set then unplaced individuals "
-		<< "will be discarded.";
+		     << "If both this and 'ec.transport.replaceop' are set, then sent individuals are replaced "
+		     << "first and any unplaced individuals will replace those selected by the replacement selection "
+		     << "operator.  If this is set and 'ec.transport.replaceop' is not set then unplaced individuals "
+		     << "will be discarded.";
 		Register::Description lDescription(
-		    "Flag for incoming individuals to replace sent individuals",
-		    "Bool",
-		    "1",
-		    lOSS.str()
-		);
-		mReplaceSent = castHandleT<Bool>
-		               (ioSystem.getRegister().insertEntry("ec.transport.replacesent",
-		                                                   new Bool(true),
-		                                                   lDescription));
+			"Flag for incoming individuals to replace sent individuals",
+			"Bool",
+			"1",
+			lOSS.str());
+		mReplaceSent = castHandleT<Bool>(ioSystem.getRegister().insertEntry("ec.transport.replacesent",
+		                                                                    new Bool(true),
+		                                                                    lDescription));
 	}
 	mSync = Communications::registerSyncParam(ioSystem);
 	if(mReplacementOp != NULL) mReplacementOp->registerParams(ioSystem);
@@ -184,11 +177,12 @@ void Island::TransportReceiveOp::init(System& ioSystem)
 	Communications::Handle lComms = Communications::find(ioSystem, mCommsName, getName());
 	lComms->doNotPurge(getName());
 	// A misspelled island would otherwise be waited for until the timeout.
-	for(unsigned int i=0; i<mReceiveFrom.size(); ++i) {
+	for(unsigned int i = 0; i < mReceiveFrom.size(); ++i) {
 		if(!lComms->haveAddress(mReceiveFrom[i])) {
-			throw Beagle_RunTimeExceptionM(std::string("'")+getName()+"' of island '"+lComms->getAddress()+
-			                               "' receives from island '"+mReceiveFrom[i]+"', which its "
-			                               "Communications component '"+mCommsName+"' does not know!");
+			throw Beagle_RunTimeExceptionM(std::string("'") + getName() + "' of island '" + lComms->getAddress() +
+			                               "' receives from island '" + mReceiveFrom[i] + "', which its "
+			                                                                              "Communications component '" +
+			                               mCommsName + "' does not know!");
 		}
 	}
 	if(mReplacementOp != NULL) {
@@ -199,7 +193,7 @@ void Island::TransportReceiveOp::init(System& ioSystem)
 		Register& lRegister = ioSystem.getRegister();
 		if(lRegister.isRegistered("ec.transport.sendinterval")) {
 			const unsigned int lSendInterval =
-			    castHandleT<UInt>(lRegister.getEntry("ec.transport.sendinterval"))->getWrappedValue();
+				castHandleT<UInt>(lRegister.getEntry("ec.transport.sendinterval"))->getWrappedValue();
 			const unsigned int lRecvInterval = mTransportInterval->getWrappedValue();
 			if(lSendInterval != lRecvInterval) {
 				std::ostringstream lOSS;
@@ -211,10 +205,9 @@ void Island::TransportReceiveOp::init(System& ioSystem)
 		}
 		if(mReceiveFrom.empty()) {
 			Beagle_LogBasicM(
-			    ioSystem.getLogger(),
-			    std::string("WARNING: '")+getName()+"' is in synchronous mode (ec.transport.sync) "
-			    "but has no <ReceiveFrom> island: it will receive nothing"
-			);
+				ioSystem.getLogger(),
+				std::string("WARNING: '") + getName() + "' is in synchronous mode (ec.transport.sync) "
+														"but has no <ReceiveFrom> island: it will receive nothing");
 		}
 	}
 	Beagle_StackTraceEndM();
@@ -226,94 +219,87 @@ void Island::TransportReceiveOp::init(System& ioSystem)
  *  \param ioDeme Reference to the deme on which the operation takes place.
  *  \param ioContext Evolutionary context of the operation.
  */
-void Island::TransportReceiveOp::operate(Deme &ioDeme, Context &ioContext)
+void Island::TransportReceiveOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	const unsigned int lTransportInterval = mTransportInterval->getWrappedValue();
 	if((lTransportInterval == 0) ||
-	        (ioContext.getGeneration() == 0) ||
-	        (ioContext.getGeneration() % lTransportInterval) != 0) {
+	   (ioContext.getGeneration() == 0) ||
+	   (ioContext.getGeneration() % lTransportInterval) != 0) {
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Transport interval is set to ")+uint2str(lTransportInterval)+" generations for '"+
-		    getName()+"'.  Skipping this "+uint2ordinal(ioContext.getGeneration())+" generation"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Transport interval is set to ") + uint2str(lTransportInterval) + " generations for '" +
+				getName() + "'.  Skipping this " + uint2ordinal(ioContext.getGeneration()) + " generation");
 		return;
 	}
 
 	// In asynchronous mode, a zero maxreplace skips the receive (as before);
 	// in synchronous mode the messages of this step must be taken anyway.
-	const bool lSync = mSync->getWrappedValue();
+	const bool   lSync = mSync->getWrappedValue();
 	const double lMaxReplaceProp = mMaxReplace->getWrappedValue();
 	if(!lSync && (lMaxReplaceProp == 0.0)) return;
 
 	Individual::Bag lBag;
 	receive(lBag, ioContext);
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Received ")+uint2str((unsigned int)lBag.size())+" individuals"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Received ") + uint2str((unsigned int)lBag.size()) + " individuals");
 	if(lBag.empty()) return;
 	if((lMaxReplaceProp == 0.0) || ioDeme.empty()) {
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Transportation complete; 0 individuals incorporated into deme; ")+
-		    uint2str((unsigned int)lBag.size())+" individuals discarded"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Transportation complete; 0 individuals incorporated into deme; ") +
+				uint2str((unsigned int)lBag.size()) + " individuals discarded");
 		return;
 	}
 
 	// Number of individuals to replace: at most the number received.
-	unsigned int lMaxReplace = (unsigned int)(lMaxReplaceProp*double(ioDeme.size())+0.5);
-	if(lMaxReplace==0) lMaxReplace=1;
+	unsigned int lMaxReplace = (unsigned int)(lMaxReplaceProp * double(ioDeme.size()) + 0.5);
+	if(lMaxReplace == 0) lMaxReplace = 1;
 	const unsigned int lNumberToReplace = std::min((unsigned int)lBag.size(), lMaxReplace);
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("The maximum number of individuals to replace is ")+uint2str(lMaxReplace)+
-	    "; replacing up to "+uint2str(lNumberToReplace)+" individuals"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("The maximum number of individuals to replace is ") + uint2str(lMaxReplace) +
+			"; replacing up to " + uint2str(lNumberToReplace) + " individuals");
 
-	if (!(mReplaceSent->getWrappedValue() || mUseReplaceOp->getWrappedValue())) {
+	if(!(mReplaceSent->getWrappedValue() || mUseReplaceOp->getWrappedValue())) {
 		Beagle_LogBasicM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Warning!  No individuals will be replaced in TransportReceiveOp because both ")+
-		    "'ec.transport.replaceop' and 'ec.transport.replacesent' are set to false"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Warning!  No individuals will be replaced in TransportReceiveOp because both ") +
+				"'ec.transport.replaceop' and 'ec.transport.replacesent' are set to false");
 	}
 
 	// Slots of the sent individuals first (oldest first). Each slot is used
 	// once: an index recorded twice (emigrants selected with replacement), or
 	// out of the deme, is skipped.
 	std::vector<unsigned int> lIndices;
-	std::vector<bool> lTaken(ioDeme.size(), false);
-	if (mReplaceSent->getWrappedValue()) {
+	std::vector<bool>         lTaken(ioDeme.size(), false);
+	if(mReplaceSent->getWrappedValue()) {
 		TransportComponent::Handle lTransComp =
-		    castHandleT<TransportComponent>(ioContext.getSystem().getComponent(mTransCompName));
+			castHandleT<TransportComponent>(ioContext.getSystem().getComponent(mTransCompName));
 		std::vector<unsigned int> lSent;
 		lTransComp->getIndices(lNumberToReplace, lSent, ioContext.getDemeIndex());
-		for(unsigned int i=0; i<lSent.size(); ++i) {
+		for(unsigned int i = 0; i < lSent.size(); ++i) {
 			if((lSent[i] < ioDeme.size()) && !lTaken[lSent[i]]) {
 				lTaken[lSent[i]] = true;
 				lIndices.push_back(lSent[i]);
 			}
 		}
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Obtained ")+uint2str((unsigned int)lIndices.size())+" indices from transport component"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Obtained ") + uint2str((unsigned int)lIndices.size()) + " indices from transport component");
 	}
 
 	// Then individuals chosen by the replacement operator, for the rest
-	if (mUseReplaceOp->getWrappedValue() && (lIndices.size() < lNumberToReplace)) {
+	if(mUseReplaceOp->getWrappedValue() && (lIndices.size() < lNumberToReplace)) {
 		const unsigned int lNumberToSelect = lNumberToReplace - (unsigned int)lIndices.size();
 		Beagle_LogTraceM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Selecting (with '")+mReplacementOp->getName()+"') "+
-		    uint2str(lNumberToSelect)+" individuals from the "+
-		    uint2ordinal(ioContext.getDemeIndex()+1)+" deme to be replaced by incoming individuals"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Selecting (with '") + mReplacementOp->getName() + "') " +
+				uint2str(lNumberToSelect) + " individuals from the " +
+				uint2ordinal(ioContext.getDemeIndex() + 1) + " deme to be replaced by incoming individuals");
 		std::vector<unsigned int> lIndices2;
-		const unsigned int lOldSelectionIndex = ioContext.getSelectionIndex();
+		const unsigned int        lOldSelectionIndex = ioContext.getSelectionIndex();
 		ioContext.setSelectionIndex(0);
 		mReplacementOp->selectManyIndividuals(lNumberToSelect, ioDeme, ioContext, lIndices2);
 		ioContext.setSelectionIndex(lOldSelectionIndex);
@@ -323,7 +309,7 @@ void Island::TransportReceiveOp::operate(Deme &ioDeme, Context &ioContext)
 		// Picks of a slot already taken (or picked twice) are dropped, not
 		// re-selected: fewer individuals may then be replaced.
 		unsigned int lAdded = 0;
-		for(unsigned int i=0; (i<lIndices2.size()) && (lAdded<lNumberToSelect); ++i) {
+		for(unsigned int i = 0; (i < lIndices2.size()) && (lAdded < lNumberToSelect); ++i) {
 			if((lIndices2[i] < ioDeme.size()) && !lTaken[lIndices2[i]]) {
 				lTaken[lIndices2[i]] = true;
 				lIndices.push_back(lIndices2[i]);
@@ -332,35 +318,32 @@ void Island::TransportReceiveOp::operate(Deme &ioDeme, Context &ioContext)
 		}
 		if(lAdded < lNumberToSelect) {
 			Beagle_LogDetailedM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("'")+mReplacementOp->getName()+"' picked "+uint2str(lNumberToSelect-lAdded)+
-			    " slots already taken; they are not replaced"
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("'") + mReplacementOp->getName() + "' picked " + uint2str(lNumberToSelect - lAdded) +
+					" slots already taken; they are not replaced");
 		}
 	}
 	Beagle_AssertM(lIndices.size() <= lBag.size());
 
 	// The best immigrant goes into the first slot, and so on
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
-	for (unsigned int i=0; i<lIndices.size(); i++) {
+	for(unsigned int i = 0; i < lIndices.size(); i++) {
 		const unsigned int lReplaceIndex = lIndices[i];
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Replacing ")+uint2ordinal(lReplaceIndex+1)+" individual"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Replacing ") + uint2ordinal(lReplaceIndex + 1) + " individual");
 		ioDeme[lReplaceIndex]->copy(*lBag[i], ioContext.getSystem());
 		ioDeme[lReplaceIndex]->getFitness()->setInvalid();
-		if (lHistory != NULL) {
+		if(lHistory != NULL) {
 			lHistory->allocateNewID(*(ioDeme[lReplaceIndex]));
 			lHistory->trace(ioContext, std::vector<HistoryID>(), ioDeme[lReplaceIndex], getName(), "migration");
 		}
 	}
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Transportation complete; ")+
-	    uint2str((unsigned int)lIndices.size())+" individuals incorporated into deme; "+
-	    uint2str((unsigned int)(lBag.size()-lIndices.size()))+" individuals discarded"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Transportation complete; ") +
+			uint2str((unsigned int)lIndices.size()) + " individuals incorporated into deme; " +
+			uint2str((unsigned int)(lBag.size() - lIndices.size())) + " individuals discarded");
 	Beagle_StackTraceEndM();
 }
 
@@ -374,13 +357,13 @@ void Island::TransportReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIte
 {
 	Beagle_StackTraceBeginM();
 	Operator::readWithSystem(inIter, ioSystem);
-	if (inIter->isDefined("comms")) {
+	if(inIter->isDefined("comms")) {
 		mCommsName = inIter->getAttribute("comms");
 	}
-	if (inIter->isDefined("replace")) {
-		const std::string lReplaceOpName = inIter->getAttribute("replace");
+	if(inIter->isDefined("replace")) {
+		const std::string       lReplaceOpName = inIter->getAttribute("replace");
 		Operator::Alloc::Handle lReplaceOpAlloc =
-		    castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lReplaceOpName));
+			castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lReplaceOpName));
 		if(lReplaceOpAlloc == NULL) {
 			std::ostringstream lOSS;
 			lOSS << "Operator '" << lReplaceOpName << "' not found in factory!";
@@ -390,12 +373,12 @@ void Island::TransportReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIte
 		mReplacementOp->setName(ioSystem.getFactory().resolveTypeName(lReplaceOpName));
 	}
 	mReceiveFrom.clear();
-	for (Beagle::XML::ConstIterator lItr = inIter->getFirstChild(); lItr; ++lItr) {
-		if ((lItr->getType() == Beagle::XML::eData) && (lItr->getValue() == "ReceiveFrom")) {
-			if (!lItr->isDefined("address")) {
+	for(Beagle::XML::ConstIterator lItr = inIter->getFirstChild(); lItr; ++lItr) {
+		if((lItr->getType() == Beagle::XML::eData) && (lItr->getValue() == "ReceiveFrom")) {
+			if(!lItr->isDefined("address")) {
 				throw Beagle_IOExceptionNodeM(*lItr,
-				                              std::string("attribute 'address' of tag <ReceiveFrom> expected for operator '")+
-				                              getName()+"'");
+				                              std::string("attribute 'address' of tag <ReceiveFrom> expected for operator '") +
+				                                  getName() + "'");
 			}
 			addReceiveFrom(lItr->getAttribute("address"));
 		}
@@ -412,15 +395,15 @@ void Island::TransportReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIte
  *  \param ioContext Evolutionary context.
  */
 void Island::TransportReceiveOp::readBag(const std::string& inMessage,
-        const std::string& inSender,
-        Individual::Bag& ioIndividuals,
-        Context& ioContext) const
+                                         const std::string& inSender,
+                                         Individual::Bag&   ioIndividuals,
+                                         Context&           ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	std::istringstream lISS(inMessage);
-	Beagle::XML::Document lParser(lISS, std::string("message from island '")+inSender+"'");
+	std::istringstream         lISS(inMessage);
+	Beagle::XML::Document      lParser(lISS, std::string("message from island '") + inSender + "'");
 	Beagle::XML::ConstIterator lNode = lParser.getFirstDataTag();
-	if (!lNode) return;
+	if(!lNode) return;
 	Individual::Bag lIndividuals;
 	lIndividuals.readWithContext(lNode, ioContext);
 	ioIndividuals.insert(ioIndividuals.end(), lIndividuals.begin(), lIndividuals.end());
@@ -448,16 +431,16 @@ void Island::TransportReceiveOp::readBag(const std::string& inMessage,
  *  place of the migration message of the same step (which follows it and is
  *  no longer read).
  */
-void Island::TransportReceiveOp::checkStamp(const std::string& inMessage,
-        const std::string& inSender,
-        const Communications& inComms,
-        std::string& outBody,
-        Context& ioContext) const
+void Island::TransportReceiveOp::checkStamp(const std::string&    inMessage,
+                                            const std::string&    inSender,
+                                            const Communications& inComms,
+                                            std::string&          outBody,
+                                            Context&              ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	const unsigned int lGeneration = ioContext.getGeneration();
 	const unsigned int lDeme = ioContext.getDemeIndex();
-	unsigned int lSentGeneration = 0, lSentDeme = 0;
+	unsigned int       lSentGeneration = 0, lSentDeme = 0;
 	if(!Communications::unstampMessage(inMessage, lSentGeneration, lSentDeme, outBody)) {
 		std::ostringstream lOSS;
 		lOSS << "island '" << inComms.getAddress() << "' (generation " << lGeneration << ", deme " << lDeme;
@@ -474,11 +457,11 @@ void Island::TransportReceiveOp::checkStamp(const std::string& inMessage,
 		// The message the sender would have sent next.
 		const unsigned int lInterval = mTransportInterval->getWrappedValue();
 		const unsigned int lDemes =
-		    (ioContext.getVivariumHandle() == NULL) ? 1 : (unsigned int)ioContext.getVivarium().size();
-		if((lSentGeneration > 0) && ((lSentGeneration % lInterval) == 0) && ((lSentDeme+1) < lDemes)) {
-			lExpectedDeme = lSentDeme+1;
+			(ioContext.getVivariumHandle() == NULL) ? 1 : (unsigned int)ioContext.getVivarium().size();
+		if((lSentGeneration > 0) && ((lSentGeneration % lInterval) == 0) && ((lSentDeme + 1) < lDemes)) {
+			lExpectedDeme = lSentDeme + 1;
 		} else {
-			lExpectedGeneration = (lSentGeneration/lInterval+1)*lInterval;
+			lExpectedGeneration = (lSentGeneration / lInterval + 1) * lInterval;
 			lExpectedDeme = 0;
 		}
 	}
@@ -513,25 +496,24 @@ void Island::TransportReceiveOp::checkStamp(const std::string& inMessage,
  *  mode, a transport that reports that the island can send no more) marks
  *  the sender as stopped. Each message is read into its own bag.
  */
-void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Context &ioContext)
+void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	outIndividuals.clear();
 	Communications::Handle lComms = Communications::find(ioContext.getSystem(), mCommsName, getName());
 
-	if (mSync->getWrappedValue()) {
-		for (unsigned int i=0; i<mReceiveFrom.size(); ++i) {
+	if(mSync->getWrappedValue()) {
+		for(unsigned int i = 0; i < mReceiveFrom.size(); ++i) {
 			const std::string& lFrom = mReceiveFrom[i];
-			if (lComms->isStopped(lFrom)) continue;
+			if(lComms->isStopped(lFrom)) continue;
 			std::string lMessage;
 			std::string lBody;
-			const bool lReceived = lComms->receiveFrom(lFrom, getName(), lMessage, ioContext);
-			if (lReceived) checkStamp(lMessage, lFrom, *lComms, lBody, ioContext);
-			if (!lReceived || (lBody == "Terminate")) {
+			const bool  lReceived = lComms->receiveFrom(lFrom, getName(), lMessage, ioContext);
+			if(lReceived) checkStamp(lMessage, lFrom, *lComms, lBody, ioContext);
+			if(!lReceived || (lBody == "Terminate")) {
 				Beagle_LogInfoM(
-				    ioContext.getSystem().getLogger(),
-				    std::string("Island '")+lFrom+"' has stopped; no longer waiting for it"
-				);
+					ioContext.getSystem().getLogger(),
+					std::string("Island '") + lFrom + "' has stopped; no longer waiting for it");
 				lComms->setStopped(lFrom);
 				continue;
 			}
@@ -539,12 +521,11 @@ void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Contex
 		}
 	} else {
 		Communications::Message lMessage;
-		while (lComms->getNextMessage(getName(), lMessage, ioContext)) {
-			if (lMessage.mBody == "Terminate") {
+		while(lComms->getNextMessage(getName(), lMessage, ioContext)) {
+			if(lMessage.mBody == "Terminate") {
 				Beagle_LogInfoM(
-				    ioContext.getSystem().getLogger(),
-				    std::string("Island '")+lMessage.mSender+"' has stopped"
-				);
+					ioContext.getSystem().getLogger(),
+					std::string("Island '") + lMessage.mSender + "' has stopped");
 				lComms->setStopped(lMessage.mSender);
 				continue;
 			}
@@ -554,9 +535,8 @@ void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Contex
 
 	std::stable_sort(outIndividuals.begin(), outIndividuals.end(), IsMorePointerPredicate());
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Received a total of ")+uint2str((unsigned int)outIndividuals.size())+" individuals"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Received a total of ") + uint2str((unsigned int)outIndividuals.size()) + " individuals");
 	Beagle_StackTraceEndM();
 }
 
@@ -568,15 +548,15 @@ void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Contex
  *
  *  Writes attributes \c comms and \c replace, and the \c <ReceiveFrom> children.
  */
-void Island::TransportReceiveOp::write(Beagle::XML::Streamer &ioStreamer, bool inIndent) const
+void Island::TransportReceiveOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
-	ioStreamer.insertAttribute("comms",mCommsName);
-	if (mReplacementOp!=NULL) {
-		ioStreamer.insertAttribute("replace",mReplacementOp->getName());
+	ioStreamer.insertAttribute("comms", mCommsName);
+	if(mReplacementOp != NULL) {
+		ioStreamer.insertAttribute("replace", mReplacementOp->getName());
 	}
-	for (unsigned int i=0; i<mReceiveFrom.size(); ++i) {
+	for(unsigned int i = 0; i < mReceiveFrom.size(); ++i) {
 		ioStreamer.openTag("ReceiveFrom", inIndent);
 		ioStreamer.insertAttribute("address", mReceiveFrom[i]);
 		ioStreamer.closeTag();

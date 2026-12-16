@@ -28,8 +28,6 @@
  *  \file   Move.cpp
  *  \brief  Implementation of class Move.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/GP.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \brief Construct a move primitive.
  */
 Move::Move() :
-		GP::Primitive(0,"M")
+	GP::Primitive(0, "M")
 { }
 
 

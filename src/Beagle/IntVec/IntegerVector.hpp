@@ -29,8 +29,6 @@
  *  \brief  Definition of the type IntVec::IntegerVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 /*!
@@ -63,23 +61,22 @@ class IntegerVector : public Genotype, public std::vector<int>
 public:
 
 	//! IntegerVector allocator type.
-	typedef AllocatorT<IntegerVector,Genotype::Alloc> Alloc;
+	typedef AllocatorT<IntegerVector, Genotype::Alloc> Alloc;
 	//! IntegerVector handle type.
-	typedef PointerT<IntegerVector,Genotype::Handle> Handle;
+	typedef PointerT<IntegerVector, Genotype::Handle> Handle;
 	//! IntegerVector bag type.
-	typedef ContainerT<IntegerVector,Genotype::Bag> Bag;
+	typedef ContainerT<IntegerVector, Genotype::Bag> Bag;
 
-	explicit IntegerVector(unsigned int inSize=0, int inModel=0);
+	explicit IntegerVector(unsigned int inSize = 0, int inModel = 0);
 
-	virtual void                copy(const Member& inOriginal, System& ioSystem);
-	virtual unsigned int        getSize() const;
-	virtual const std::string&  getType() const;
-	virtual bool                isEqual(const Object& inRightObj) const;
-	virtual bool                isLess(const Object& inRightObj) const;
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void				swap(unsigned int inI, unsigned inJ);
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-
+	virtual void               copy(const Member& inOriginal, System& ioSystem);
+	virtual unsigned int       getSize() const;
+	virtual const std::string& getType() const;
+	virtual bool               isEqual(const Object& inRightObj) const;
+	virtual bool               isLess(const Object& inRightObj) const;
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               swap(unsigned int inI, unsigned inJ);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 };
 
 }

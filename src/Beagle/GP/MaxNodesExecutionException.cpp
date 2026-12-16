@@ -29,8 +29,6 @@
  *  \brief  Implementation of class GP::MaxNodesExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/GP.hpp"
@@ -44,12 +42,12 @@ using namespace Beagle;
  *  \param inNodesExecuted Number of GP nodes executed before throwing the exception.
  *  \param inMaxNodesAllowed Maximum number of GP nodes execution allowed.
  */
-GP::MaxNodesExecutionException::MaxNodesExecutionException(std::string inMessage,
-        unsigned int inNodesExecuted,
-        unsigned int inMaxNodesAllowed) :
-		GP::ResourcesExceededExecutionException(inMessage),
-		mNodesExecuted(inNodesExecuted),
-		mMaxNodesAllowed(inMaxNodesAllowed)
+GP::MaxNodesExecutionException::MaxNodesExecutionException(std::string  inMessage,
+                                                           unsigned int inNodesExecuted,
+                                                           unsigned int inMaxNodesAllowed) :
+	GP::ResourcesExceededExecutionException(inMessage),
+	mNodesExecuted(inNodesExecuted),
+	mMaxNodesAllowed(inMaxNodesAllowed)
 { }
 
 
@@ -61,4 +59,3 @@ const char* GP::MaxNodesExecutionException::getExceptionName() const throw()
 {
 	return "Beagle::GP::MaxNodesExecutionException";
 }
-

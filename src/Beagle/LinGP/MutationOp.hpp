@@ -29,8 +29,6 @@
  *  \brief  Definition of the class LinGP::MutationOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_MutationOp_hpp
@@ -60,28 +58,27 @@ class MutationOp : public EC::MutationOp
 public:
 
 	//! LinGP::MutationOp allocator type.
-	typedef AllocatorT<MutationOp,EC::MutationOp::Alloc> Alloc;
+	typedef AllocatorT<MutationOp, EC::MutationOp::Alloc> Alloc;
 	//! LinGP::MutationOp handle type.
-	typedef PointerT<MutationOp,EC::MutationOp::Handle> Handle;
+	typedef PointerT<MutationOp, EC::MutationOp::Handle> Handle;
 	//! LinGP::MutationOp bag type.
-	typedef ContainerT<MutationOp,EC::MutationOp::Bag> Bag;
+	typedef ContainerT<MutationOp, EC::MutationOp::Bag> Bag;
 
-	explicit MutationOp(std::string inMutationPbName="lingp.mut.indpb",
-	                    std::string inInstructMutatePbName="lingp.mut.instructpb",
-	                    std::string inName="LinGP-MutationOp");
+	explicit MutationOp(std::string inMutationPbName = "lingp.mut.indpb",
+	                    std::string inInstructMutatePbName = "lingp.mut.instructpb",
+	                    std::string inName = "LinGP-MutationOp");
 	virtual ~MutationOp()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	Float::Handle  mInstructMutateProba;   //!< Single instruction mutation probability.
-	std::string    mInstructMutatePbName;  //!< Single instruction mutation probability parameter name.
-
+	Float::Handle mInstructMutateProba;   //!< Single instruction mutation probability.
+	std::string   mInstructMutatePbName;  //!< Single instruction mutation probability parameter name.
 };
 
 }

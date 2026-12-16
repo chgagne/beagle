@@ -29,8 +29,6 @@
  *  \brief  Source code of class GP::InitHalfOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,9 +44,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 GP::InitHalfOp::InitHalfOp(std::string inReproProbaName, std::string inName) :
-		Beagle::GP::InitializationOp(inReproProbaName, inName),
-		mInitFullOp(inReproProbaName),
-		mInitGrowOp(inReproProbaName)
+	Beagle::GP::InitializationOp(inReproProbaName, inName),
+	mInitFullOp(inReproProbaName),
+	mInitGrowOp(inReproProbaName)
 { }
 
 
@@ -74,10 +72,10 @@ void GP::InitHalfOp::registerParams(Beagle::System& ioSystem)
  *  \param ioContext Evolution context.
  *  \return Size of newly initialized tree.
  */
-unsigned int GP::InitHalfOp::initTree(GP::Tree &outTree,
+unsigned int GP::InitHalfOp::initTree(GP::Tree&    outTree,
                                       unsigned int inMinDepth,
                                       unsigned int inMaxDepth,
-                                      GP::Context &ioContext) const
+                                      GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	if(ioContext.getSystem().getRandomizer().rollUniform(0.0, 1.0) < 0.5)

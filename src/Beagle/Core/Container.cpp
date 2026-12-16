@@ -31,8 +31,6 @@
  *  \brief  Source code of class Container.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \param inModel Model of initial elements.
  */
 Container::Container(unsigned int inN, Object::Handle inModel) :
-	std::vector<Object::Handle>(inN,inModel)
+	std::vector<Object::Handle>(inN, inModel)
 { }
 
 
@@ -67,7 +65,7 @@ bool Container::isEqual(const Object& inRightObj) const
 	const Container& lRightContainer = castObjectT<const Container&>(inRightObj);
 	if(size() != lRightContainer.size()) return false;
 	Container::const_iterator lFirstIter1 = begin();
-	Container::const_iterator lLastIter1  = begin() + size();
+	Container::const_iterator lLastIter1 = begin() + size();
 	Container::const_iterator lFirstIter2 = lRightContainer.begin();
 	return std::equal(lFirstIter1, lLastIter1, lFirstIter2, IsEqualPointerPredicate());
 	Beagle_StackTraceEndM();
@@ -87,12 +85,12 @@ bool Container::isEqual(const Object& inRightObj) const
 bool Container::isLess(const Object& inRightObj) const
 {
 	Beagle_StackTraceBeginM();
-	const Container& lRightContainer = castObjectT<const Container&>(inRightObj);
-	unsigned int lSizeCompared = minOf<unsigned int>(size(), lRightContainer.size());
+	const Container&          lRightContainer = castObjectT<const Container&>(inRightObj);
+	unsigned int              lSizeCompared = minOf<unsigned int>(size(), lRightContainer.size());
 	Container::const_iterator lFirstIter1 = begin();
-	Container::const_iterator lLastIter1  = begin() + lSizeCompared;
+	Container::const_iterator lLastIter1 = begin() + lSizeCompared;
 	Container::const_iterator lFirstIter2 = lRightContainer.begin();
-	Container::const_iterator lLastIter2  = lRightContainer.begin() + lSizeCompared;
+	Container::const_iterator lLastIter2 = lRightContainer.begin() + lSizeCompared;
 	return std::lexicographical_compare(lFirstIter1,
 	                                    lLastIter1,
 	                                    lFirstIter2,
@@ -112,18 +110,18 @@ void Container::read(Beagle::XML::ConstIterator inIter)
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "Bag"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <Bag> expected!");
-	Beagle::XML::ConstIterator lChild=inIter->getFirstChild();
-	unsigned int lSize;
-	for(lSize=0; lChild; ++lSize) ++lChild;
-	if(lSize!=size()) {
+	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
+	unsigned int               lSize;
+	for(lSize = 0; lChild; ++lSize) ++lChild;
+	if(lSize != size()) {
 		std::ostringstream lOSS;
 		lOSS << "number of elements found in XML (" << lSize;
 		lOSS << ") mismatch real size of container (" << size() << ")!";
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 	lChild = inIter->getFirstChild();
-	for(unsigned int j=0; lChild; ++j) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="NullHandle")) {
+	for(unsigned int j = 0; lChild; ++j) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "NullHandle")) {
 			(*this)[j] = NULL;
 		} else {
 			Beagle_NonNullPointerAssertM((*this)[j]);
@@ -144,7 +142,7 @@ void Container::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Bag", inIndent);
-	for(unsigned int i=0; i<size(); ++i) {
+	for(unsigned int i = 0; i < size(); ++i) {
 		if((*this)[i] == NULL) {
 			ioStreamer.openTag("NullHandle");
 			ioStreamer.closeTag();

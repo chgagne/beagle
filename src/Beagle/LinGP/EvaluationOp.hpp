@@ -29,8 +29,6 @@
  *  \brief  Definition of the class LinGP::EvaluationOp.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.4 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 #ifndef Beagle_LinGP_EvaluationOp_hpp
@@ -65,13 +63,13 @@ class EvaluationOp : public Beagle::EvaluationOp
 public:
 
 	//! LinGP::EvaluationOp allocator type.
-	typedef AbstractAllocT<EvaluationOp,Beagle::EvaluationOp::Alloc> Alloc;
+	typedef AbstractAllocT<EvaluationOp, Beagle::EvaluationOp::Alloc> Alloc;
 	//! LinGP::EvaluationOp handle type.
-	typedef PointerT<EvaluationOp,Beagle::EvaluationOp::Handle> Handle;
+	typedef PointerT<EvaluationOp, Beagle::EvaluationOp::Handle> Handle;
 	//! LinGP::EvaluationOp bag type.
-	typedef ContainerT<EvaluationOp,Beagle::EvaluationOp::Bag> Bag;
+	typedef ContainerT<EvaluationOp, Beagle::EvaluationOp::Bag> Bag;
 
-	explicit EvaluationOp(std::string inName="LinGP-EvaluationOp");
+	explicit EvaluationOp(std::string inName = "LinGP-EvaluationOp");
 	virtual ~EvaluationOp()
 	{ }
 
@@ -92,8 +90,7 @@ public:
 	 *  \param ioContext Evolutionary context.
 	 *  \return Handle to the fitness value of the linear GP individual.
 	 */
-	virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, LinGP::Context& ioContext) =0;
-
+	virtual Fitness::Handle evaluate(Beagle::Individual& inIndividual, LinGP::Context& ioContext) = 0;
 };
 
 }

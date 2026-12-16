@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::Cos.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_Cos_hpp
@@ -74,16 +72,16 @@ class Cos : public Primitive
 public:
 
 	//! GP::Cos allocator type.
-	typedef AllocatorT<Cos,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<Cos, Primitive::Alloc>
+		Alloc;
 	//! GP::Cos handle type.
-	typedef PointerT<Cos,Primitive::Handle>
-	Handle;
+	typedef PointerT<Cos, Primitive::Handle>
+		Handle;
 	//! GP::Cos bag type.
-	typedef ContainerT<Cos,Primitive::Bag>
-	Bag;
+	typedef ContainerT<Cos, Primitive::Bag>
+		Bag;
 
-	explicit Cos(std::string inName="COS");
+	explicit Cos(std::string inName = "COS");
 	virtual ~Cos()
 	{ }
 
@@ -93,7 +91,6 @@ public:
 #endif // BEAGLE_HAVE_RTTI
 
 	virtual void execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 }

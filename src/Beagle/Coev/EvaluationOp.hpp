@@ -29,8 +29,6 @@
  *  \brief  Declaration of file Beagle::Coev::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.22 $
- *  $Date: 2007/08/08 19:26:32 $
  */
 
 #ifndef Beagle_Coev_EvaluationOp_hpp
@@ -94,14 +92,14 @@ class EvaluationOp : public Beagle::EvaluationOp
 public:
 
 	//! Coev::EvaluationOp allocator type.
-	typedef AbstractAllocT<EvaluationOp,Beagle::EvaluationOp::Alloc>
-	Alloc;
+	typedef AbstractAllocT<EvaluationOp, Beagle::EvaluationOp::Alloc>
+		Alloc;
 	//! Coev::EvaluationOp handle type.
-	typedef PointerT<EvaluationOp,Beagle::EvaluationOp::Handle>
-	Handle;
+	typedef PointerT<EvaluationOp, Beagle::EvaluationOp::Handle>
+		Handle;
 	//! Coev::EvaluationOp bag type.
-	typedef ContainerT<EvaluationOp,Beagle::EvaluationOp::Bag>
-	Bag;
+	typedef ContainerT<EvaluationOp, Beagle::EvaluationOp::Bag>
+		Bag;
 
 	/*!
 	 *  \struct EvalSet beagle/Coev/EvaluationOp.hpp "beagle/Coev/EvaluationOp.hpp"
@@ -115,14 +113,14 @@ public:
 
 		EvalSet();
 		EvalSet(Beagle::Individual::Bag& inIndividuals,
-		        Beagle::Context::Handle inContext,
-		        unsigned int inID=0);
+		        Beagle::Context::Handle  inContext,
+		        unsigned int             inID = 0);
 	};
 
 	//! Vector of evaluation set.
-	typedef std::vector<EvalSet>  EvalSetVector;
+	typedef std::vector<EvalSet> EvalSetVector;
 
-	explicit EvaluationOp(std::string inName="Coev-EvaluationOp");
+	explicit EvaluationOp(std::string inName = "Coev-EvaluationOp");
 	virtual ~EvaluationOp()
 	{ }
 
@@ -137,7 +135,7 @@ public:
 	 *  Assign fitness value to individuals using method assignFitness, otherwise
 	 *  statistics value will be erroneous.
 	 */
-	virtual void evaluateSets(EvalSetVector& ioSets) =0;
+	virtual void evaluateSets(EvalSetVector& ioSets) = 0;
 
 	/*!
 	 *  \brief Make evaluation sets from given deme.
@@ -151,27 +149,26 @@ public:
 	 *  into a shared structure with a call to method addSet.
 	 */
 	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
-	                      Beagle::Context::Handle ioContext) =0;
+	                      Beagle::Context::Handle  ioContext) = 0;
 
-	virtual void addSet(EvalSet& inEvalSet, bool inBlocking=true);
-	virtual void assignFitness(Beagle::Fitness::Handle inFitness,
-	                           Beagle::Individual& ioIndividual,
-	                           Beagle::Context& ioContext) const;
-	virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
+	virtual void               addSet(EvalSet& inEvalSet, bool inBlocking = true);
+	virtual void               assignFitness(Beagle::Fitness::Handle inFitness,
+	                                         Beagle::Individual&     ioIndividual,
+	                                         Beagle::Context&        ioContext) const;
+	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
 	                                 BreederNode::Handle inChild,
-	                                 Context& ioContext);
-	virtual void init(System& ioSystem);
-	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
+	                                 Context&            ioContext);
+	virtual void               init(System& ioSystem);
+	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 
 protected:
 
 	//! Coev::Exchange of the System, set by init.
-	PointerT<Exchange,Beagle::Component::Handle> mExchange;
+	PointerT<Exchange, Beagle::Component::Handle> mExchange;
 
 private:
 
 	virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext);
-
 };
 
 }
@@ -179,4 +176,3 @@ private:
 
 
 #endif // Beagle_Coev_EvaluationOp_hpp
-

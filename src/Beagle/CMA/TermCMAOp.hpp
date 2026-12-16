@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GA::TermCMAOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_CMA_TermCMAOp_hpp
@@ -59,16 +57,16 @@ class TermCMAOp : public EC::TerminationOp
 public:
 
 	//! TermCMAOp allocator type
-	typedef AllocatorT<CMA::TermCMAOp,EC::TerminationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<CMA::TermCMAOp, EC::TerminationOp::Alloc>
+		Alloc;
 	//! TermCMAOp handle type.
-	typedef PointerT<CMA::TermCMAOp,EC::TerminationOp::Handle>
-	Handle;
+	typedef PointerT<CMA::TermCMAOp, EC::TerminationOp::Handle>
+		Handle;
 	//! TermCMAOp bag type.
-	typedef ContainerT<CMA::TermCMAOp,EC::TerminationOp::Bag>
-	Bag;
+	typedef ContainerT<CMA::TermCMAOp, EC::TerminationOp::Bag>
+		Bag;
 
-	explicit TermCMAOp(std::string inName="CMA-TermCMAOp");
+	explicit TermCMAOp(std::string inName = "CMA-TermCMAOp");
 	virtual ~TermCMAOp()
 	{ }
 
@@ -80,7 +78,6 @@ protected:
 	Double::Handle mSigma;       //!< Initial CMA-ES sigma value.
 	Double::Handle mTolX;        //!< Tolerance on variations of values.
 	Double::Handle mTolCond;     //!< Tolerance on condition number of matrix C.
-
 };
 
 }

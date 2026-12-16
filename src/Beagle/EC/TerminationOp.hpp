@@ -31,8 +31,6 @@
  *  \brief  Definition of the class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_TerminationOp_hpp
@@ -63,13 +61,13 @@ class TerminationOp : public Beagle::Operator
 public:
 
 	//! TerminationOp allocator type
-	typedef Beagle::AbstractAllocT<TerminationOp,Beagle::Operator::Alloc> Alloc;
+	typedef Beagle::AbstractAllocT<TerminationOp, Beagle::Operator::Alloc> Alloc;
 	//! TerminationOp handle type.
-	typedef Beagle::PointerT<TerminationOp,Beagle::Operator::Handle> Handle;
+	typedef Beagle::PointerT<TerminationOp, Beagle::Operator::Handle> Handle;
 	//! TerminationOp bag type.
-	typedef Beagle::ContainerT<TerminationOp,Beagle::Operator::Bag> Bag;
+	typedef Beagle::ContainerT<TerminationOp, Beagle::Operator::Bag> Bag;
 
-	explicit TerminationOp(std::string inName="TerminationOp");
+	explicit TerminationOp(std::string inName = "TerminationOp");
 	virtual ~TerminationOp()
 	{ }
 
@@ -82,7 +80,6 @@ public:
 	virtual bool terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext) = 0;
 
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-
 };
 
 }

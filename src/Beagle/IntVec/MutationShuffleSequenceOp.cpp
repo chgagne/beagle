@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/MutationShuffleSequenceOp.cpp
  *  \brief  Source code of class IntVec::MutationShuffleSequenceOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -46,8 +44,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 IntVec::MutationShuffleSequenceOp::MutationShuffleSequenceOp(std::string inMutationPbName,
-														     std::string inName) :
-    EC::MutationOp(inMutationPbName, inName)
+                                                             std::string inName) :
+	EC::MutationOp(inMutationPbName, inName)
 { }
 
 
@@ -60,13 +58,12 @@ void IntVec::MutationShuffleSequenceOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Individual reverse sequence mutation prob.",
+			"Individual reverse sequence mutation prob.",
 			"Double",
 			"0.1",
-			"Reverse sequence mutation probability for each IntVec individual."
-		);
+			"Reverse sequence mutation probability for each IntVec individual.");
 		mMutationProba = castHandleT<Double>(
-		    ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM();
@@ -82,41 +79,36 @@ void IntVec::MutationShuffleSequenceOp::registerParams(System& ioSystem)
 bool IntVec::MutationShuffleSequenceOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	
+
 	bool lMutated = false;
-	
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
-			"Reversing a sequence of the " << uint2ordinal(i+1) << " individual's genotype"
-		);
+			"Reversing a sequence of the " << uint2ordinal(i + 1) << " individual's genotype");
 		Beagle_LogDebugM(
 			ioContext.getSystem().getLogger(),
-			"The individual's genotype before IntVec reverse sequence mutation: " << *ioIndividual[i]
-		);
-		
-		unsigned int a = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize()-1);
-		unsigned int b = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize()-1);
+			"The individual's genotype before IntVec reverse sequence mutation: " << *ioIndividual[i]);
+
+		unsigned int a = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
+		unsigned int b = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
 		if(a > b) std::swap(a, b);
-		for(unsigned int j = a; j <= b; ++j){
+		for(unsigned int j = a; j <= b; ++j) {
 			unsigned int lRndIndex = ioContext.getSystem().getRandomizer().rollInteger(a, b);
 			ioIndividual[i]->swap(j, lRndIndex);
 		}
-		
+
 		if(lMutated) {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
-				"The individual's genotype has been shuffle mutated"
-			);
+				"The individual's genotype has been shuffle mutated");
 			Beagle_LogDebugM(
 				ioContext.getSystem().getLogger(),
-				"The individual's genotype after shuffle mutation: " << *ioIndividual[i]
-			);
+				"The individual's genotype after shuffle mutation: " << *ioIndividual[i]);
 		} else {
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
-				"The individual's genotype has not been mutated"
-			);
+				"The individual's genotype has not been mutated");
 		}
 	}
 	return lMutated;

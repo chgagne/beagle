@@ -29,8 +29,6 @@
  *  \brief  Source code of class SAES::InitializationQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/SAES.hpp"
@@ -49,9 +47,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 SAES::InitializationQROp::InitializationQROp(unsigned int inVectorSize,
-                                             std::string inReproProbaName,
-                                             std::string inName) :
-		SAES::InitializationOp(inVectorSize, inReproProbaName, inName)
+                                             std::string  inReproProbaName,
+                                             std::string  inName) :
+	SAES::InitializationOp(inVectorSize, inReproProbaName, inName)
 { }
 
 
@@ -78,9 +76,9 @@ void SAES::InitializationQROp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	SAES::InitializationOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
-		lQRComponent->reset(mVectorSize->getWrappedValue()+1, ioSystem.getRandomizer());
+		lQRComponent->reset(mVectorSize->getWrappedValue() + 1, ioSystem.getRandomizer());
 	}
 	Beagle_StackTraceEndM();
 }
@@ -108,24 +106,24 @@ void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual,
 	}
 #endif // BEAGLE_NDEBUG
 
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                  lFactory = ioContext.getSystem().getFactory();
 	SAES::PairVector::Alloc::Handle lVectorAlloc =
 		castHandleT<SAES::PairVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	SAES::PairVector::Handle lVector = castHandleT<SAES::PairVector>(lVectorAlloc->allocate());
 	lVector->resize(mVectorSize->getWrappedValue());
 	outIndividual.clear();
 	outIndividual.push_back(lVector);
-	Eigen::VectorXd lQRValues(mVectorSize->getWrappedValue()+1);
+	Eigen::VectorXd     lQRValues(mVectorSize->getWrappedValue() + 1);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
-	#pragma omp critical (Beagle_QuasiRandom)
+		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+#pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getUniformVector(lQRValues);
-	Beagle_AssertM((mVectorSize->getWrappedValue()+1) == (unsigned int)lQRValues.size());
-	for(unsigned int j=0; j<lVector->size(); ++j) {
-		const double lMaxVal   = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-		const double lMinVal   = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
-		const double lMeanVal  = j<mMeanInitValue->size() ? (*mMeanInitValue)[j] : mMeanInitValue->back();
-		const double lStrategy = j<mInitStrategyValue->size() ? (*mInitStrategyValue)[j] : mInitStrategyValue->back();
+	Beagle_AssertM((mVectorSize->getWrappedValue() + 1) == (unsigned int)lQRValues.size());
+	for(unsigned int j = 0; j < lVector->size(); ++j) {
+		const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+		const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+		const double lMeanVal = j < mMeanInitValue->size() ? (*mMeanInitValue)[j] : mMeanInitValue->back();
+		const double lStrategy = j < mInitStrategyValue->size() ? (*mInitStrategyValue)[j] : mInitStrategyValue->back();
 		(*lVector)[j].mValue = (lQRValues[j] * lStrategy) + lMeanVal;
 		if((*lVector)[j].mValue > lMaxVal) (*lVector)[j].mValue = lMaxVal;
 		if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;
@@ -134,4 +132,3 @@ void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual,
 	Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 	Beagle_StackTraceEndM();
 }
-

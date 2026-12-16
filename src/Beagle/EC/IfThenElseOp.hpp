@@ -31,8 +31,6 @@
  *  \brief  Definition of the class IfThenElseOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_EC_IfThenElseOp_hpp
@@ -59,18 +57,18 @@ class IfThenElseOp : public Beagle::Operator
 public:
 
 	//! IfThenElseOp allocator type
-	typedef Beagle::AllocatorT<IfThenElseOp,Beagle::Operator::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<IfThenElseOp, Beagle::Operator::Alloc>
+		Alloc;
 	//! IfThenElseOp handle type.
-	typedef Beagle::PointerT<IfThenElseOp,Beagle::Operator::Handle>
-	Handle;
+	typedef Beagle::PointerT<IfThenElseOp, Beagle::Operator::Handle>
+		Handle;
 	//! IfThenElseOp bag type.
-	typedef Beagle::ContainerT<IfThenElseOp,Beagle::Operator::Bag>
-	Bag;
+	typedef Beagle::ContainerT<IfThenElseOp, Beagle::Operator::Bag>
+		Bag;
 
-	explicit IfThenElseOp(std::string inConditionTag="",
-	                      std::string inConditionValue="",
-	                      std::string inName="IfThenElseOp");
+	explicit IfThenElseOp(std::string inConditionTag = "",
+	                      std::string inConditionValue = "",
+	                      std::string inName = "IfThenElseOp");
 	virtual ~IfThenElseOp()
 	{ }
 
@@ -78,12 +76,13 @@ public:
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 	virtual void init(Beagle::System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \return Parameter tag of condition to test in if-then-else operator.
 	 */
-	inline std::string getConditionTag() const {
+	inline std::string getConditionTag() const
+	{
 		Beagle_StackTraceBeginM();
 		return mConditionTag;
 		Beagle_StackTraceEndM();
@@ -92,7 +91,8 @@ public:
 	/*!
 	 *  \return Condition value tested for positive condition in if-then-else operator.
 	 */
-	inline std::string getConditionValue() const {
+	inline std::string getConditionValue() const
+	{
 		Beagle_StackTraceBeginM();
 		return mConditionValue;
 		Beagle_StackTraceEndM();
@@ -102,7 +102,8 @@ public:
 	 *  \brief Return a constant reference to the positive operator set.
 	 *  \return Positive operator set constant reference.
 	 */
-	inline const Beagle::Operator::Bag& getPositiveSet() const {
+	inline const Beagle::Operator::Bag& getPositiveSet() const
+	{
 		Beagle_StackTraceBeginM();
 		return mPositiveOpSet;
 		Beagle_StackTraceEndM();
@@ -112,7 +113,8 @@ public:
 	 *  \brief Return a reference to the positive operator set.
 	 *  \return Positive operator set reference.
 	 */
-	inline Beagle::Operator::Bag& getPositiveSet() {
+	inline Beagle::Operator::Bag& getPositiveSet()
+	{
 		Beagle_StackTraceBeginM();
 		return mPositiveOpSet;
 		Beagle_StackTraceEndM();
@@ -122,7 +124,8 @@ public:
 	 *  \brief Return a constant reference to the negative operator set.
 	 *  \return Negative operator set constant reference.
 	 */
-	inline const Beagle::Operator::Bag& getNegativeSet() const {
+	inline const Beagle::Operator::Bag& getNegativeSet() const
+	{
 		Beagle_StackTraceBeginM();
 		return mNegativeOpSet;
 		Beagle_StackTraceEndM();
@@ -132,7 +135,8 @@ public:
 	 *  \brief Return a reference to the negative operator set.
 	 *  \return Negative operator set reference.
 	 */
-	inline Beagle::Operator::Bag& getNegativeSet() {
+	inline Beagle::Operator::Bag& getNegativeSet()
+	{
 		Beagle_StackTraceBeginM();
 		return mNegativeOpSet;
 		Beagle_StackTraceEndM();
@@ -143,7 +147,8 @@ public:
 	 *  \param inOperator Operator to insert.
 	 *  \warning Insert your operators before the initialization!
 	 */
-	inline void insertPositiveOp(Beagle::Operator::Handle inOperator) {
+	inline void insertPositiveOp(Beagle::Operator::Handle inOperator)
+	{
 		Beagle_StackTraceBeginM();
 		mPositiveOpSet.push_back(inOperator);
 		Beagle_StackTraceEndM();
@@ -154,7 +159,8 @@ public:
 	 *  \param inOperator Operator to insert.
 	 *  \warning Insert your operators before the initialization!
 	 */
-	void insertNegativeOp(Beagle::Operator::Handle inOperator) {
+	void insertNegativeOp(Beagle::Operator::Handle inOperator)
+	{
 		Beagle_StackTraceBeginM();
 		mNegativeOpSet.push_back(inOperator);
 		Beagle_StackTraceEndM();
@@ -163,7 +169,8 @@ public:
 	/*!
 	 *  \brief Set parameter tag of condition to use.
 	 */
-	inline void setConditionTag(std::string inTag) {
+	inline void setConditionTag(std::string inTag)
+	{
 		Beagle_StackTraceBeginM();
 		mConditionTag = inTag;
 		Beagle_StackTraceEndM();
@@ -172,7 +179,8 @@ public:
 	/*!
 	 *  \brief Set parameter value of condition to use.
 	 */
-	inline void setConditionValue(std::string inValue) {
+	inline void setConditionValue(std::string inValue)
+	{
 		Beagle_StackTraceBeginM();
 		mConditionValue = inValue;
 		Beagle_StackTraceEndM();
@@ -180,11 +188,10 @@ public:
 
 private:
 
-	Beagle::Operator::Bag  mPositiveOpSet;   //!< Operator set to execute when the condition is true.
-	Beagle::Operator::Bag  mNegativeOpSet;   //!< Operator set to execute when the condition is false.
-	std::string            mConditionTag;    //!< Parameter tag to test.
-	std::string            mConditionValue;  //!< Parameter value for a positive condition.
-
+	Beagle::Operator::Bag mPositiveOpSet;   //!< Operator set to execute when the condition is true.
+	Beagle::Operator::Bag mNegativeOpSet;   //!< Operator set to execute when the condition is false.
+	std::string           mConditionTag;    //!< Parameter tag to test.
+	std::string           mConditionValue;  //!< Parameter value for a positive condition.
 };
 
 }

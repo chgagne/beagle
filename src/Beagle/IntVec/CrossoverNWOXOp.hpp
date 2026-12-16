@@ -28,8 +28,6 @@
  *  \file   Beagle/IntVec/CrossoverNWOXOp.hpp
  *  \brief  Definition of the class IntVec::CrossoverNWOXOp.
  *  \author Francois-Michel De Rainville
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_IntVec_CrossoverNWOXOp_hpp
@@ -43,7 +41,7 @@
 
 namespace Beagle
 {
-	
+
 namespace IntVec
 {
 
@@ -61,24 +59,24 @@ namespace IntVec
  *	Preserving Crossover Operator that Respects Absolute Position", 2006.
  *
  */
-class CrossoverNWOXOp : public EC::CrossoverOp {
+class CrossoverNWOXOp : public EC::CrossoverOp
+{
 public:
 	//! IntVec::CrossoverNWOXOp allocator type.
-	typedef AllocatorT<CrossoverNWOXOp,EC::CrossoverOp::Alloc> Alloc;
+	typedef AllocatorT<CrossoverNWOXOp, EC::CrossoverOp::Alloc> Alloc;
 	//! IntVec::CrossoverNWOXOp handle type.
-	typedef PointerT<CrossoverNWOXOp,EC::CrossoverOp::Handle> Handle;
+	typedef PointerT<CrossoverNWOXOp, EC::CrossoverOp::Handle> Handle;
 	//! IntVec::CrossoverNWOXOp bag type.
-	typedef ContainerT<CrossoverNWOXOp,EC::CrossoverOp::Bag> Bag;
-	
-	explicit CrossoverNWOXOp(std::string inMatingPbName="intvec.cxnwo.prob",
-							 std::string inName="IntVec-CrossoverNWOXOp");
+	typedef ContainerT<CrossoverNWOXOp, EC::CrossoverOp::Bag> Bag;
+
+	explicit CrossoverNWOXOp(std::string inMatingPbName = "intvec.cxnwo.prob",
+	                         std::string inName = "IntVec-CrossoverNWOXOp");
 	virtual ~CrossoverNWOXOp()
 	{ }
-	
+
 	virtual bool mate(Individual& ioIndiv1, Context& ioContext1,
-					  Individual& ioIndiv2, Context& ioContext2);
+	                  Individual& ioIndiv2, Context& ioContext2);
 	virtual void registerParams(System& ioSystem);
-	
 };
 
 }

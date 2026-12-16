@@ -28,8 +28,6 @@
  *  \file   Beagle/ES/AdaptOneFifthRuleOp.hpp
  *  \brief  Definition of the class ES::AdaptOneFifthRuleOp.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_ES_AdaptOneFifthRuleOp_hpp
@@ -44,7 +42,7 @@
 
 namespace Beagle
 {
-	
+
 namespace ES
 {
 
@@ -60,28 +58,28 @@ class AdaptOneFifthRuleOp : public BreederOp
 public:
 
 	//! ES::AdaptOneFifthRuleOp allocator type.
-	typedef AllocatorT<AdaptOneFifthRuleOp,BreederOp::Alloc>
-	Alloc;
+	typedef AllocatorT<AdaptOneFifthRuleOp, BreederOp::Alloc>
+		Alloc;
 	//! ES::AdaptOneFifthRuleOp handle type.
-	typedef PointerT<AdaptOneFifthRuleOp,BreederOp::Handle>
-	Handle;
+	typedef PointerT<AdaptOneFifthRuleOp, BreederOp::Handle>
+		Handle;
 	//! ES::AdaptOneFifthRuleOp bag type.
-	typedef ContainerT<AdaptOneFifthRuleOp,BreederOp::Bag>
-	Bag;
+	typedef ContainerT<AdaptOneFifthRuleOp, BreederOp::Bag>
+		Bag;
 
-	explicit AdaptOneFifthRuleOp(std::string inSigmaName="fltvec.mutgauss.sigma",
-	                             std::string inName="ES-AdaptOneFifthRuleOp");
+	explicit AdaptOneFifthRuleOp(std::string inSigmaName = "fltvec.mutgauss.sigma",
+	                             std::string inName = "ES-AdaptOneFifthRuleOp");
 	virtual ~AdaptOneFifthRuleOp()
 	{ }
 
-    virtual Individual::Handle breed(Individual::Bag& inBreedingPool,
-                                     BreederNode::Handle inChild,
-                                     Context& ioContext);
-	virtual double getBreedingProba(BreederNode::Handle inChild);
-	virtual void   operate(Deme& ioDeme, Context& ioContext);
-	virtual void   readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void   registerParams(System& ioSystem);
-	virtual void   writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
+	                                 BreederNode::Handle inChild,
+	                                 Context&            ioContext);
+	virtual double             getBreedingProba(BreederNode::Handle inChild);
+	virtual void               operate(Deme& ioDeme, Context& ioContext);
+	virtual void               readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void               registerParams(System& ioSystem);
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
@@ -91,7 +89,6 @@ protected:
 	Double::Handle      mSigmaAdaptFactor;      //!< Adaptation factor to use to modify sigma.
 	DoubleArray::Handle mMutateGaussSigma;      //!< Sigma values.
 	std::string         mMutateGaussSigmaName;  //!< Sigma parameter name.
-
 };
 
 }

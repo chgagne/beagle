@@ -31,8 +31,6 @@
  *  \brief  Source code of class TermMaxFitnessOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/EC.hpp"
@@ -63,13 +61,12 @@ void TermMaxFitnessOp::registerParams(System& ioSystem)
 	Beagle::EC::TerminationOp::registerParams(ioSystem);
 
 	Register::Description lDescription(
-	    "Max fitness term criterion",
-	    "Float",
-	    dbl2str(mMaxFitnessDefault),
-	    "Fitness value to reach before stopping evolution."
-	);
+		"Max fitness term criterion",
+		"Float",
+		dbl2str(mMaxFitnessDefault),
+		"Fitness value to reach before stopping evolution.");
 	mMaxFitness = castHandleT<Float>(
-	                  ioSystem.getRegister().insertEntry("ec.term.maxfitness", new Float(mMaxFitnessDefault), lDescription));
+		ioSystem.getRegister().insertEntry("ec.term.maxfitness", new Float(mMaxFitnessDefault), lDescription));
 
 	Beagle_StackTraceEndM();
 }
@@ -84,7 +81,7 @@ void TermMaxFitnessOp::registerParams(System& ioSystem)
 void TermMaxFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -107,29 +104,27 @@ void TermMaxFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System&
 bool TermMaxFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	for(unsigned int i=0; i<inDeme.size(); ++i) {
+	for(unsigned int i = 0; i < inDeme.size(); ++i) {
 		FitnessSimple::Handle lFitness =
-		    castHandleT<FitnessSimple>(inDeme[i]->getFitness());
+			castHandleT<FitnessSimple>(inDeme[i]->getFitness());
 		if(lFitness->isValid() && lFitness->getValue() >= mMaxFitness->getWrappedValue()) {
 			Beagle_LogInfoM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Maximum fitness value (") +
-			    dbl2str(mMaxFitness->getWrappedValue()) +
-			    std::string(") termination criterion reached by the ") +
-			    uint2ordinal(i+1) + std::string(" individual (") +
-			    dbl2str(lFitness->getValue()) + std::string(")")
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Maximum fitness value (") +
+					dbl2str(mMaxFitness->getWrappedValue()) +
+					std::string(") termination criterion reached by the ") +
+					uint2ordinal(i + 1) + std::string(" individual (") +
+					dbl2str(lFitness->getValue()) + std::string(")"));
 			ioContext.setTerminationSuccessful();
 			return true;
 		}
 	}
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Maximum fitness value (") +
-	    dbl2str(mMaxFitness->getWrappedValue()) +
-	    std::string(") termination criterion not reached ")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Maximum fitness value (") +
+			dbl2str(mMaxFitness->getWrappedValue()) +
+			std::string(") termination criterion not reached "));
 	return false;
 	Beagle_StackTraceEndM();
 }
@@ -146,7 +141,8 @@ void TermMaxFitnessOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) c
 	ioStreamer.openTag(getName(), inIndent);
 	if(mMaxFitness != NULL)
 		ioStreamer.insertAttribute("fitness", dbl2str(mMaxFitness->getWrappedValue()));
-	else ioStreamer.insertAttribute("fitness", dbl2str(mMaxFitnessDefault));
+	else
+		ioStreamer.insertAttribute("fitness", dbl2str(mMaxFitnessDefault));
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }

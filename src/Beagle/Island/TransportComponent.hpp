@@ -68,25 +68,25 @@ class TransportComponent : public Component
 public:
 
 	//! TransportComponent allocator type.
-	typedef AllocatorT<TransportComponent,Component::Alloc>
-	Alloc;
+	typedef AllocatorT<TransportComponent, Component::Alloc>
+		Alloc;
 	//! TransportComponent handle type.
-	typedef PointerT<TransportComponent,Component::Handle>
-	Handle;
+	typedef PointerT<TransportComponent, Component::Handle>
+		Handle;
 	//! TransportComponent bag type.
-	typedef ContainerT<TransportComponent,Component::Bag>
-	Bag;
+	typedef ContainerT<TransportComponent, Component::Bag>
+		Bag;
 
-	explicit TransportComponent(const std::string& inName="Island-TransportComponent");
+	explicit TransportComponent(const std::string& inName = "Island-TransportComponent");
 
-	void getIndices(const unsigned int inNumberToGet,
-	                std::vector< unsigned int >& outIndices,
-	                const unsigned int inDemeIndex);
-	void insertIndices(const std::vector< unsigned int >& inIndices,
-	                   const unsigned int inDemeIndex);
+	void         getIndices(const unsigned int         inNumberToGet,
+	                        std::vector<unsigned int>& outIndices,
+	                        const unsigned int         inDemeIndex);
+	void         insertIndices(const std::vector<unsigned int>& inIndices,
+	                           const unsigned int               inDemeIndex);
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return the number of indices kept for deme \c inDemeIndex.
 	inline unsigned int getNumberIndices(const unsigned int inDemeIndex) const
@@ -96,8 +96,7 @@ public:
 
 protected:
 
-	std::vector< std::deque< unsigned int > > mIndices; //!< Per deme, indices of the sent individuals, oldest first.
-
+	std::vector<std::deque<unsigned int>> mIndices; //!< Per deme, indices of the sent individuals, oldest first.
 };
 
 } // End of namespace Beagle::Island

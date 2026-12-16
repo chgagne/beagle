@@ -29,8 +29,6 @@
  *  \brief  Definition of class GP::ExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_ExecutionException_hpp
@@ -64,25 +62,23 @@ class ExecutionException : public Beagle::Exception
 public:
 
 	//! ExecutionException allocator type.
-	typedef AllocatorT<GP::ExecutionException,Beagle::Exception::Alloc>
-	Alloc;
+	typedef AllocatorT<GP::ExecutionException, Beagle::Exception::Alloc>
+		Alloc;
 	//! ExecutionException handle type.
-	typedef PointerT<GP::ExecutionException,Beagle::Exception::Handle>
-	Handle;
+	typedef PointerT<GP::ExecutionException, Beagle::Exception::Handle>
+		Handle;
 	//! ExecutionException bag type.
-	typedef ContainerT<GP::ExecutionException,Beagle::Exception::Bag>
-	Bag;
+	typedef ContainerT<GP::ExecutionException, Beagle::Exception::Bag>
+		Bag;
 
-	explicit ExecutionException(std::string inMessage="");
+	explicit ExecutionException(std::string inMessage = "");
 	virtual ~ExecutionException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }
 }
 
 #endif // Beagle_GP_ExecutionException_hpp
-

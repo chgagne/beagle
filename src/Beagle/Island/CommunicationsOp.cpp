@@ -41,10 +41,10 @@ using namespace Beagle;
  *  \param inName Name of operator.
  */
 Island::CommunicationsOp::CommunicationsOp(const std::string& inCommsName,
-        const std::string& inName) :
-		Operator(inName),
-		mCommsName(inCommsName)
-{}
+                                           const std::string& inName) :
+	Operator(inName),
+	mCommsName(inCommsName)
+{ }
 
 
 /*!
@@ -69,7 +69,7 @@ void Island::CommunicationsOp::readWithSystem(Beagle::XML::ConstIterator inIter,
 {
 	Beagle_StackTraceBeginM();
 	Operator::readWithSystem(inIter, ioSystem);
-	if (inIter->isDefined("comms")) mCommsName = inIter->getAttribute("comms");
+	if(inIter->isDefined("comms")) mCommsName = inIter->getAttribute("comms");
 	Beagle_StackTraceEndM();
 }
 

@@ -29,8 +29,6 @@
  *  \brief  Definition of the class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_GP_StatsCalcFitnessKozaOp_hpp
@@ -70,23 +68,22 @@ class StatsCalcFitnessKozaOp : public EC::StatsCalculateOp
 public:
 
 	//! StatsCalcFitnessKozaOp allocator type
-	typedef AllocatorT<StatsCalcFitnessKozaOp,EC::StatsCalculateOp::Alloc>
-	Alloc;
+	typedef AllocatorT<StatsCalcFitnessKozaOp, EC::StatsCalculateOp::Alloc>
+		Alloc;
 	//! StatsCalcFitnessKozaOp handle type.
-	typedef PointerT<StatsCalcFitnessKozaOp,EC::StatsCalculateOp::Handle>
-	Handle;
+	typedef PointerT<StatsCalcFitnessKozaOp, EC::StatsCalculateOp::Handle>
+		Handle;
 	//! StatsCalcFitnessKozaOp bag type.
-	typedef ContainerT<StatsCalcFitnessKozaOp,EC::StatsCalculateOp::Bag>
-	Bag;
+	typedef ContainerT<StatsCalcFitnessKozaOp, EC::StatsCalculateOp::Bag>
+		Bag;
 
-	explicit StatsCalcFitnessKozaOp(std::string inName="GP-StatsCalcFitnessKozaOp");
+	explicit StatsCalcFitnessKozaOp(std::string inName = "GP-StatsCalcFitnessKozaOp");
 	virtual ~StatsCalcFitnessKozaOp()
 	{ }
 
-	virtual void calculateStatsDeme(Beagle::Stats& outStats,
-	                                Beagle::Deme& ioDeme,
+	virtual void calculateStatsDeme(Beagle::Stats&   outStats,
+	                                Beagle::Deme&    ioDeme,
 	                                Beagle::Context& ioContext) const;
-
 };
 
 }

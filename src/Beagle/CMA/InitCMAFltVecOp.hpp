@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GA::InitCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.4 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_CMA_InitCMAFltVecOp_hpp
@@ -71,24 +69,22 @@ class InitCMAFltVecOp : public FltVec::InitGaussianOp
 public:
 
 	//! GA::InitCMAFltVecOp allocator type.
-	typedef AllocatorT<InitCMAFltVecOp,FltVec::InitGaussianOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitCMAFltVecOp, FltVec::InitGaussianOp::Alloc>
+		Alloc;
 	//! GA::InitCMAFltVecOp handle type.
-	typedef PointerT<InitCMAFltVecOp,FltVec::InitGaussianOp::Handle>
-	Handle;
+	typedef PointerT<InitCMAFltVecOp, FltVec::InitGaussianOp::Handle>
+		Handle;
 	//! GA::InitCMAFltVecOp bag type.
-	typedef ContainerT<InitCMAFltVecOp,FltVec::InitGaussianOp::Bag>
-	Bag;
+	typedef ContainerT<InitCMAFltVecOp, FltVec::InitGaussianOp::Bag>
+		Bag;
 
-	explicit InitCMAFltVecOp(unsigned int inFloatVectorSize=0,
-	                         std::string inReproProbaName="ec.repro.prob",
-	                         std::string inName="CMA-InitCMAFltVecOp");
+	explicit InitCMAFltVecOp(unsigned int inFloatVectorSize = 0,
+	                         std::string  inReproProbaName = "ec.repro.prob",
+	                         std::string  inName = "CMA-InitCMAFltVecOp");
 	virtual ~InitCMAFltVecOp()
 	{ }
 
 	virtual void operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-
-
 };
 
 }

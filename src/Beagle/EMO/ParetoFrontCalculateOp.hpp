@@ -29,8 +29,6 @@
  *  \brief  Definition of the class ParetoFrontCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_EMO_ParetoFrontCalculateOp_hpp
@@ -73,16 +71,16 @@ class ParetoFrontCalculateOp : public Operator
 public:
 
 	//! ParetoFrontCalculateOp allocator type
-	typedef AllocatorT<ParetoFrontCalculateOp,Operator::Alloc>
-	Alloc;
+	typedef AllocatorT<ParetoFrontCalculateOp, Operator::Alloc>
+		Alloc;
 	//! ParetoFrontCalculateOp handle type.
-	typedef PointerT<ParetoFrontCalculateOp,Operator::Handle>
-	Handle;
+	typedef PointerT<ParetoFrontCalculateOp, Operator::Handle>
+		Handle;
 	//! ParetoFrontCalculateOp bag type.
-	typedef ContainerT<ParetoFrontCalculateOp,Operator::Bag>
-	Bag;
+	typedef ContainerT<ParetoFrontCalculateOp, Operator::Bag>
+		Bag;
 
-	explicit ParetoFrontCalculateOp(std::string inName="ParetoFrontCalculateOp");
+	explicit ParetoFrontCalculateOp(std::string inName = "ParetoFrontCalculateOp");
 	virtual ~ParetoFrontCalculateOp()
 	{ }
 
@@ -94,7 +92,6 @@ private:
 	UInt::Handle      mWritingInterval;     //!< Milestone's writing interval (in generation).
 	Bool::Handle      mPerDemeMilestone;    //!< True: write a milestone for every deme.
 	UIntArray::Handle mPopSize;             //!< Population size for the evolution.
-
 };
 
 }

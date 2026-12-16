@@ -28,8 +28,6 @@
  *  \file   beagle/GA/AlgoCMAES.hpp
  *  \brief  Definition of the class GA::AlgoCMAES.
  *  \author Christian Gagne
- *  $Revision: 1.1 $
- *  $Date: 2007/08/08 14:51:33 $
  */
 
 #ifndef Beagle_CMA_AlgoCMAES_hpp
@@ -61,16 +59,15 @@ class AlgoCMAES : public Algorithm
 public:
 
 	//! AlgoCMAES allocator type.
-	typedef AllocatorT< AlgoCMAES, Algorithm::Alloc > Alloc;
+	typedef AllocatorT<AlgoCMAES, Algorithm::Alloc> Alloc;
 	//! AlgoCMAES handle type.
-	typedef PointerT< AlgoCMAES, Algorithm::Handle > Handle;
+	typedef PointerT<AlgoCMAES, Algorithm::Handle> Handle;
 	//! AlgoCMAES bag type.
-	typedef ContainerT< AlgoCMAES, Algorithm::Bag > Bag;
+	typedef ContainerT<AlgoCMAES, Algorithm::Bag> Bag;
 
 	AlgoCMAES(void);
 
 	virtual void configure(Evolver& ioEvolver, System& ioSystem);
-
 };
 
 }

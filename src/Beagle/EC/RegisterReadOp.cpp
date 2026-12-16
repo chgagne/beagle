@@ -31,8 +31,6 @@
  *  \brief  Source code of class RegisterReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/EC.hpp"
@@ -74,13 +72,12 @@ void RegisterReadOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "'rg.read.filename'. When zero, the register is read only once, ";
 		lOSS << "during initialization.";
 		Register::Description lDescription(
-		    "Register reading interval",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Register reading interval",
+			"UInt",
+			"0",
+			lOSS.str());
 		mReadingInterval = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("ec.conf.readinterval", new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry("ec.conf.readinterval", new UInt(0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -88,13 +85,12 @@ void RegisterReadOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "evolver and parameter values. A typical configuration file can ";
 		lOSS << "be created with parameter 'ec.conf.dump'.";
 		Register::Description lDescription(
-		    "Configuration filename",
-		    "String",
-		    "''",
-		    lOSS.str()
-		);
+			"Configuration filename",
+			"String",
+			"''",
+			lOSS.str());
 		mFileName = castHandleT<String>(
-		                ioSystem.getRegister().insertEntry("ec.conf.file", new String(""), lDescription));
+			ioSystem.getRegister().insertEntry("ec.conf.file", new String(""), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -110,10 +106,10 @@ void RegisterReadOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	int lInterval = mReadingInterval->getWrappedValue();
-	int lGeneration = ioContext.getGeneration();
+	int         lInterval = mReadingInterval->getWrappedValue();
+	int         lGeneration = ioContext.getGeneration();
 	std::string lFileName = mFileName->getWrappedValue();
-	if(lInterval == 0 || lGeneration == 0 || lGeneration%lInterval != 0) return;
+	if(lInterval == 0 || lGeneration == 0 || lGeneration % lInterval != 0) return;
 	if(ioContext.getDemeIndex() != 0 || lFileName == "") return;
 
 #ifdef BEAGLE_HAVE_LIBZ
@@ -122,15 +118,14 @@ void RegisterReadOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 	std::ifstream lStream(lFileName.c_str());
 #endif // BEAGLE_HAVE_LIBZ
 	if(lStream.good() == false) {
-		throw Beagle_RunTimeExceptionM(std::string("Could not open file '")+lFileName+"'");
+		throw Beagle_RunTimeExceptionM(std::string("Could not open file '") + lFileName + "'");
 	}
 	Beagle_LogInfoM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Reading system in file '")+lFileName+"'"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Reading system in file '") + lFileName + "'");
 	Beagle::XML::Document lDocument(lStream, lFileName);
 	lStream.close();
-	Beagle::XML::ConstFinder lFinder(lDocument.getFirstDataTag());
+	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPos = lFinder.find("Beagle//Register");
 	while(lPos) ioContext.getSystem().getRegister().readWithSystem(lPos, ioContext.getSystem());
 

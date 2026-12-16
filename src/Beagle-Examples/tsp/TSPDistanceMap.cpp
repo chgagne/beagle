@@ -30,8 +30,6 @@
  *  \file   TSPDistanceMap.cpp
  *  \brief  Implementation of the class TSPDistanceMap.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.1 $
- *  $Date: 2007/08/09 21:43:11 $
  */
 
 #include "Beagle/EC.hpp"
@@ -47,8 +45,8 @@ using namespace Beagle;
  *  \param inNumberOfTowns Number of towns used in the TSP problem.
  */
 TSPDistanceMap::TSPDistanceMap(unsigned int inNumberOfTowns) :
-		Component("TSPDistanceMap"),
-		mNumberOfTowns(new UInt(inNumberOfTowns))
+	Component("TSPDistanceMap"),
+	mNumberOfTowns(new UInt(inNumberOfTowns))
 { }
 
 
@@ -61,35 +59,35 @@ void TSPDistanceMap::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 
 	// The distance map is already initialized, don't touch it.
-	if((mDistancesMatrix.eigen().rows()!=0) && (mDistancesMatrix.eigen().cols()!=0)) return;
+	if((mDistancesMatrix.eigen().rows() != 0) && (mDistancesMatrix.eigen().cols() != 0)) return;
 
 	// Resize the distance map to the size given by parameter 'tsp.map.size'.
 	mDistancesMatrix.eigen().setZero(mNumberOfTowns->getWrappedValue(),
-	        mNumberOfTowns->getWrappedValue());
+	                                 mNumberOfTowns->getWrappedValue());
 
 	// Generating randomly the TSP graph to solve.
-	std::vector< std::pair<double,double> > lNodePosition(mNumberOfTowns->getWrappedValue());
-	for(unsigned int i=0; i<mNumberOfTowns->getWrappedValue(); ++i) {
-		lNodePosition[i].first  = ioSystem.getRandomizer().rollUniform(0.0, 10.0);
+	std::vector<std::pair<double, double>> lNodePosition(mNumberOfTowns->getWrappedValue());
+	for(unsigned int i = 0; i < mNumberOfTowns->getWrappedValue(); ++i) {
+		lNodePosition[i].first = ioSystem.getRandomizer().rollUniform(0.0, 10.0);
 		lNodePosition[i].second = ioSystem.getRandomizer().rollUniform(0.0, 10.0);
 	}
-	
+
 	// Computing distance (simply Euclidean distances) between the nodes.
-	for(unsigned int i=0; i<mNumberOfTowns->getWrappedValue(); ++i) {
-		for(unsigned int j=(i+1); j<mNumberOfTowns->getWrappedValue(); ++j) {
-			double lDistance = ((lNodePosition[j].first-lNodePosition[i].first) *
-				                (lNodePosition[j].first-lNodePosition[i].first)) +
-				               ((lNodePosition[j].second-lNodePosition[i].second) *
-				                (lNodePosition[j].second-lNodePosition[i].second));
+	for(unsigned int i = 0; i < mNumberOfTowns->getWrappedValue(); ++i) {
+		for(unsigned int j = (i + 1); j < mNumberOfTowns->getWrappedValue(); ++j) {
+			double lDistance = ((lNodePosition[j].first - lNodePosition[i].first) *
+			                    (lNodePosition[j].first - lNodePosition[i].first)) +
+				((lNodePosition[j].second - lNodePosition[i].second) *
+				 (lNodePosition[j].second - lNodePosition[i].second));
 			lDistance = std::sqrt(lDistance);
 			lDistance += ioSystem.getRandomizer().rollGaussian(0.0, 0.5);       // Add some noise
-			mDistancesMatrix.eigen()(i,j) = mDistancesMatrix.eigen()(j,i) = lDistance;
+			mDistancesMatrix.eigen()(i, j) = mDistancesMatrix.eigen()(j, i) = lDistance;
 		}
 	}
 
 	// Set distance to self to 0.
-	for(unsigned int i=0; i<mNumberOfTowns->getWrappedValue(); ++i) {
-		mDistancesMatrix.eigen()(i,i) = 0.;
+	for(unsigned int i = 0; i < mNumberOfTowns->getWrappedValue(); ++i) {
+		mDistancesMatrix.eigen()(i, i) = 0.;
 	}
 
 	Beagle_StackTraceEndM();
@@ -121,16 +119,15 @@ void TSPDistanceMap::registerParams(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Component::registerParams(ioSystem);
-	const unsigned int lNumberOfTowns = mNumberOfTowns->getWrappedValue();
+	const unsigned int    lNumberOfTowns = mNumberOfTowns->getWrappedValue();
 	Register::Description lDescription(
-	    "Number of towns of TSP problem",
-	    "UInt",
-	    uint2str(lNumberOfTowns),
-	    std::string("Integer giving the number of town of the TSP problem, that is the number of ")+
-	    std::string("nodes in the graph in which the optimization is done.")
-	);
+		"Number of towns of TSP problem",
+		"UInt",
+		uint2str(lNumberOfTowns),
+		std::string("Integer giving the number of town of the TSP problem, that is the number of ") +
+			std::string("nodes in the graph in which the optimization is done."));
 	mNumberOfTowns = castHandleT<UInt>(
-	        ioSystem.getRegister().insertEntry("tsp.map.size", new UInt(lNumberOfTowns), lDescription));
+		ioSystem.getRegister().insertEntry("tsp.map.size", new UInt(lNumberOfTowns), lDescription));
 	Beagle_StackTraceEndM();
 }
 

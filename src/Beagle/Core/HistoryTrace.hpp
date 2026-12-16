@@ -30,8 +30,6 @@
 *  \file   Beagle/Core/HistoryTrace.hpp
 *  \brief  Definition of the class HistoryTrace.
 *  \author Alexandre Devert
-*  $Revision: 1.12 $
-*  $Date: 2007/08/17 20:58:00 $
 */
 
 #ifndef Beagle_Core_HistoryTrace_hpp
@@ -69,23 +67,24 @@ class HistoryTrace : public HistoryEntry::Bag
 public:
 
 	//! HistoryTrace allocator type.
-	typedef AllocatorT<HistoryTrace,HistoryEntry::Bag::Alloc> Alloc;
+	typedef AllocatorT<HistoryTrace, HistoryEntry::Bag::Alloc> Alloc;
 	//! HistoryTrace handle type.
-	typedef PointerT<HistoryTrace,HistoryEntry::Bag::Handle> Handle;
+	typedef PointerT<HistoryTrace, HistoryEntry::Bag::Handle> Handle;
 	//! HistoryTrace bag type.
-	typedef ContainerT<HistoryTrace,HistoryEntry::Bag::Bag> Bag;
+	typedef ContainerT<HistoryTrace, HistoryEntry::Bag::Bag> Bag;
 
-	explicit HistoryTrace(unsigned int inN=0, HistoryEntry::Handle inModel=NULL);
+	explicit HistoryTrace(unsigned int inN = 0, HistoryEntry::Handle inModel = NULL);
 	virtual ~HistoryTrace()
 	{ }
 
 	virtual void read(Beagle::XML::ConstIterator inIter);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Return the deme id of this trace.
 	 */
-	inline unsigned int getDemeID() const {
+	inline unsigned int getDemeID() const
+	{
 		Beagle_StackTraceBeginM();
 		return mDemeID;
 		Beagle_StackTraceEndM();
@@ -95,7 +94,8 @@ public:
 	 *  \brief Set the deme id of this trace.
 	 *  \param inDemeID The new id.
 	 */
-	inline void setDemeID(unsigned int inDemeID) {
+	inline void setDemeID(unsigned int inDemeID)
+	{
 		Beagle_StackTraceBeginM();
 		mDemeID = inDemeID;
 		Beagle_StackTraceEndM();
@@ -104,7 +104,8 @@ public:
 	/*!
 	 *  \brief Return the individual id of this trace.
 	 */
-	inline unsigned int getIndividualID() const {
+	inline unsigned int getIndividualID() const
+	{
 		Beagle_StackTraceBeginM();
 		return mIndividualID;
 		Beagle_StackTraceEndM();
@@ -114,7 +115,8 @@ public:
 	 *  \brief Set the individual id of this trace.
 	 *  \param inIndividualID The new id.
 	 */
-	inline void setIndividualID(unsigned int inIndividualID) {
+	inline void setIndividualID(unsigned int inIndividualID)
+	{
 		Beagle_StackTraceBeginM();
 		mIndividualID = inIndividualID;
 		Beagle_StackTraceEndM();
@@ -124,7 +126,6 @@ protected:
 
 	unsigned int mDemeID;        //!< Deme index of the trace.
 	unsigned int mIndividualID;  //!< Individual index of the trace.
-
 };
 
 }

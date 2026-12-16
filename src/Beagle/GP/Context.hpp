@@ -29,8 +29,6 @@
  *  \brief  Definition of the type GP::Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/09 21:43:10 $
  */
 
 #ifndef Beagle_GP_Context_hpp
@@ -69,14 +67,14 @@ class Context : public Beagle::Context
 public:
 
 	//! GP::Context allocator type.
-	typedef AllocatorT<Context,Beagle::Context::Alloc>
-	Alloc;
+	typedef AllocatorT<Context, Beagle::Context::Alloc>
+		Alloc;
 	//! GP::Context handle type.
-	typedef PointerT<Context,Beagle::Context::Handle>
-	Handle;
+	typedef PointerT<Context, Beagle::Context::Handle>
+		Handle;
 	//! GP::Context bag type.
-	typedef ContainerT<Context,Beagle::Context::Bag>
-	Bag;
+	typedef ContainerT<Context, Beagle::Context::Bag>
+		Bag;
 
 	Context();
 	virtual ~Context()
@@ -91,7 +89,7 @@ public:
 	inline unsigned int operator[](unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,mCallStack.size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, mCallStack.size() - 1);
 		return mCallStack[inN];
 		Beagle_StackTraceEndM();
 	}
@@ -108,10 +106,9 @@ public:
 			const double lTimeElapsed = mExecutionTimer.getValue();
 			if(lTimeElapsed > mAllowedExecutionTime) {
 				throw GP::MaxTimeExecutionException(
-				    std::string("Elapsed for the individual execution is more than allowed time"),
-				    lTimeElapsed,
-				    mAllowedExecutionTime
-				);
+					std::string("Elapsed for the individual execution is more than allowed time"),
+					lTimeElapsed,
+					mAllowedExecutionTime);
 			}
 		}
 		Beagle_StackTraceEndM();
@@ -180,7 +177,7 @@ public:
 	inline unsigned int getCallStackElement(unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN,mCallStack.size()-1);
+		Beagle_UpperBoundCheckAssertM(inN, mCallStack.size() - 1);
 		return mCallStack[inN];
 		Beagle_StackTraceEndM();
 	}
@@ -238,7 +235,7 @@ public:
 		Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
 		if(mGenotypeHandle == NULL) throw Beagle_RunTimeExceptionM(
-			    "The context does not have a handle to a genotype.  Consider Beagle::Context::setGenotypeHandle().");
+			"The context does not have a handle to a genotype.  Consider Beagle::Context::setGenotypeHandle().");
 #endif // BEAGLE_NDEBUG
 		return castObjectT<const GP::Tree&>(*mGenotypeHandle);
 		Beagle_StackTraceEndM();
@@ -253,7 +250,7 @@ public:
 		Beagle_StackTraceBeginM();
 #ifndef BEAGLE_NDEBUG
 		if(mGenotypeHandle == NULL) throw Beagle_RunTimeExceptionM(
-			    "The context does not have a handle to a genotype.  Consider Beagle::Context::setGenotypeHandle().");
+			"The context does not have a handle to a genotype.  Consider Beagle::Context::setGenotypeHandle().");
 #endif // BEAGLE_NDEBUG
 		return castObjectT<GP::Tree&>(*mGenotypeHandle);
 		Beagle_StackTraceEndM();
@@ -323,10 +320,9 @@ public:
 		Beagle_StackTraceBeginM();
 		if((++mNodesExecutionCount) > mAllowedNodesExecution) {
 			throw Beagle::GP::MaxNodesExecutionException(
-			    std::string("Number of GP nodes executed exceeded maximum allowed"),
-			    mNodesExecutionCount,
-			    mAllowedNodesExecution
-			);
+				std::string("Number of GP nodes executed exceeded maximum allowed"),
+				mNodesExecutionCount,
+				mAllowedNodesExecution);
 		}
 		Beagle_StackTraceEndM();
 	}
@@ -417,7 +413,6 @@ protected:
 	double                    mAllowedExecutionTime;  //!< Allowed execution time for ind. execution.
 	unsigned int              mNodesExecutionCount;   //!< Count the number of GP nodes executed.
 	unsigned int              mAllowedNodesExecution; //!< Maximum allowed of GP nodes execution.
-
 };
 
 }

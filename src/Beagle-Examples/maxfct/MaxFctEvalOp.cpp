@@ -31,8 +31,6 @@
  *  \brief  Implementation of the class MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/10 20:32:23 $
  */
 
 #include "Beagle/EC.hpp"
@@ -45,9 +43,9 @@ using namespace Beagle;
  *  \brief Construct the individual evaluation operator for maximising the function.
  */
 MaxFctEvalOp::MaxFctEvalOp() :
-		EvaluationOp("MaxFctEvalOp")
+	EvaluationOp("MaxFctEvalOp")
 {
-	for(unsigned int i=0; i<5; i++) {
+	for(unsigned int i = 0; i < 5; i++) {
 		BitStr::BitString::DecodingKey lKey(-200.0, 200.0, 25);
 		mDecodingKeys.push_back(lKey);
 	}
@@ -64,15 +62,15 @@ Fitness::Handle MaxFctEvalOp::evaluate(Individual& inIndividual, Context& /*ioCo
 {
 	Beagle_AssertM(inIndividual.size() == 1);
 	BitStr::BitString::Handle lBitString = castHandleT<BitStr::BitString>(inIndividual[0]);
-	Beagle::DoubleArray lX;
+	Beagle::DoubleArray       lX;
 	lBitString->decodeGray(mDecodingKeys, lX);
-	double lU   = 10.0;
+	double lU = 10.0;
 	double lSum = 0.0;
-	for(unsigned int i=0; i<5; i++) {
-		lSum += ((lX[i])*(lX[i])) + (lU*lU);
+	for(unsigned int i = 0; i < 5; i++) {
+		lSum += ((lX[i]) * (lX[i])) + (lU * lU);
 		lU += lX[i];
 	}
-	lSum += (lU*lU);
+	lSum += (lU * lU);
 	double lF = 161.8 / lSum;
 	return new EC::FitnessSimple(lF);
 }

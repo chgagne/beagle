@@ -29,8 +29,6 @@
  *  \file   IfBoolean.cpp
  *  \brief  Implementation of the class IfBoolean.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/GP.hpp"
@@ -46,7 +44,7 @@ using namespace Beagle;
  *  \brief Construct a new IfBoolean primitive.
  */
 IfBoolean::IfBoolean() :
-		Beagle::GP::Primitive(3, "IF")
+	Beagle::GP::Primitive(3, "IF")
 { }
 
 
@@ -59,10 +57,8 @@ void IfBoolean::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {
 	Bool lCondition;
 	get1stArgument(lCondition, ioContext);
-	if(lCondition == true) get2ndArgument(outDatum, ioContext);
-	else get3rdArgument(outDatum, ioContext);
+	if(lCondition == true)
+		get2ndArgument(outDatum, ioContext);
+	else
+		get3rdArgument(outDatum, ioContext);
 }
-
-
-
-

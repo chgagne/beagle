@@ -28,8 +28,6 @@
  *  \file   beagle/GP/src/PackageConstrained.cpp
  *  \brief  Source code of class GP::PackageConstrained.
  *  \author Christian Gagne
- *  $Revision: 1.2 $
- *  $Date: 2007/09/17 17:25:49 $
  */
 
 #include "Beagle/STGP.hpp"
@@ -41,8 +39,8 @@ using namespace Beagle;
  *  \brief Construct package with constrained GP operators.
  */
 STGP::PackageConstrained::PackageConstrained() :
-		Beagle::PackageAbstract("GP-PackageConstrained"),
-		mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
+	Beagle::PackageAbstract("GP-PackageConstrained"),
+	mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
 { }
 
 
@@ -51,8 +49,8 @@ STGP::PackageConstrained::PackageConstrained() :
  *  \param inPrimitiveSuperSet Super set of primitives to use.
  */
 STGP::PackageConstrained::PackageConstrained(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet) :
-		Beagle::PackageAbstract("GP-PackageConstrained"),
-		mPrimitiveSuperSet(inPrimitiveSuperSet)
+	Beagle::PackageAbstract("GP-PackageConstrained"),
+	mPrimitiveSuperSet(inPrimitiveSuperSet)
 { }
 
 
@@ -61,8 +59,8 @@ STGP::PackageConstrained::PackageConstrained(GP::PrimitiveSuperSet::Handle inPri
  *  \param inPrimitiveSet Set of primitives to use.
  */
 STGP::PackageConstrained::PackageConstrained(GP::PrimitiveSet::Handle inPrimitiveSet) :
-		Beagle::PackageAbstract("GP-PackageConstrained"),
-		mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
+	Beagle::PackageAbstract("GP-PackageConstrained"),
+	mPrimitiveSuperSet(new GP::PrimitiveSuperSet)
 {
 	Beagle_StackTraceBeginM();
 	mPrimitiveSuperSet->insert(inPrimitiveSet);

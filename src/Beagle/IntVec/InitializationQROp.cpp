@@ -29,8 +29,6 @@
  *  \brief  Source code of class IntVec::InitializationQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -49,9 +47,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 IntVec::InitializationQROp::InitializationQROp(unsigned int inIntVectorSize,
-                                         std::string inReproProbaName,
-                                         std::string inName) :
-		IntVec::InitializationOp(inIntVectorSize, inReproProbaName, inName)
+                                               std::string  inReproProbaName,
+                                               std::string  inName) :
+	IntVec::InitializationOp(inIntVectorSize, inReproProbaName, inName)
 { }
 
 
@@ -78,9 +76,9 @@ void IntVec::InitializationQROp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	IntVec::InitializationOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
-		lQRComponent->reset(mIntVectorSize->getWrappedValue()+1, ioSystem.getRandomizer());
+		lQRComponent->reset(mIntVectorSize->getWrappedValue() + 1, ioSystem.getRandomizer());
 	}
 	Beagle_StackTraceEndM();
 }
@@ -102,7 +100,7 @@ void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividua
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                       lFactory = ioContext.getSystem().getFactory();
 	IntVec::IntegerVector::Alloc::Handle lIntegerVectorAlloc =
 		castHandleT<IntVec::IntegerVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	IntVec::IntegerVector::Handle lIntegerVector = castHandleT<IntVec::IntegerVector>(lIntegerVectorAlloc->allocate());
@@ -111,20 +109,18 @@ void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividua
 	outIndividual.push_back(lIntegerVector);
 	std::vector<long> lMaxValue(mIntVectorSize->getWrappedValue());
 	std::vector<long> lMinValue(mIntVectorSize->getWrappedValue());
-	for(unsigned int j=0; j<lIntegerVector->size(); ++j) {
-		lMaxValue[j] = j<mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
-		lMinValue[j] = j<mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
+	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) {
+		lMaxValue[j] = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
+		lMinValue[j] = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
 	}
-	std::vector<long> lQRValues(mIntVectorSize->getWrappedValue());
+	std::vector<long>   lQRValues(mIntVectorSize->getWrappedValue());
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
-	#pragma omp critical (Beagle_QuasiRandom)
+		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+#pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getIntegerSequence(lQRValues, lMinValue, lMaxValue);
-	for(unsigned int j=0; j<lIntegerVector->size(); ++j) (*lIntegerVector)[j] = lQRValues[j];
+	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) (*lIntegerVector)[j] = lQRValues[j];
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Integer vector initialized as: " << *lIntegerVector
-	);
+		ioContext.getSystem().getLogger(),
+		"Integer vector initialized as: " << *lIntegerVector);
 	Beagle_StackTraceEndM();
 }
-

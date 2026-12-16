@@ -31,8 +31,6 @@
  *  \brief  Definition of class InvalidateFitnessOp.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_InvalidateFitnessOp_hpp
@@ -59,22 +57,21 @@ class InvalidateFitnessOp : public Beagle::BreederOp
 public:
 
 	//! InvalidateFitnessOp allocator type.
-	typedef Beagle::AllocatorT<InvalidateFitnessOp,Beagle::BreederOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<InvalidateFitnessOp, Beagle::BreederOp::Alloc> Alloc;
 	//! InvalidateFitnessOp handle type.
-	typedef Beagle::PointerT<InvalidateFitnessOp,Beagle::BreederOp::Handle> Handle;
+	typedef Beagle::PointerT<InvalidateFitnessOp, Beagle::BreederOp::Handle> Handle;
 	//! InvalidateFitnessOp bag type.
-	typedef Beagle::ContainerT<InvalidateFitnessOp,Beagle::BreederOp::Bag> Bag;
+	typedef Beagle::ContainerT<InvalidateFitnessOp, Beagle::BreederOp::Bag> Bag;
 
-	explicit InvalidateFitnessOp(std::string inName="InvalidateFitnessOp");
+	explicit InvalidateFitnessOp(std::string inName = "InvalidateFitnessOp");
 	virtual ~InvalidateFitnessOp()
 	{ }
 
-	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag& inBreedingPool,
-	        Beagle::BreederNode::Handle inChild,
-	        Beagle::Context& ioContext);
-	virtual double             getBreedingProba(Beagle::BreederNode::Handle inChild);
-	virtual void               operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
-
+	virtual Beagle::Individual::Handle breed(Beagle::Individual::Bag&    inBreedingPool,
+	                                         Beagle::BreederNode::Handle inChild,
+	                                         Beagle::Context&            ioContext);
+	virtual double                     getBreedingProba(Beagle::BreederNode::Handle inChild);
+	virtual void                       operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext);
 };
 
 }

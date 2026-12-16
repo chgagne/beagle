@@ -31,8 +31,6 @@
  *  \brief  Definition of class IsLessMapPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.8 $
- *  $Date: 2007/08/08 19:26:44 $
  */
 
 #ifndef Beagle_Core_IsLessMapPairPredicate_hpp
@@ -75,15 +73,15 @@ public:
 	 *  \param inLeftPair Left map pair to compare.
 	 *  \param inRightPair Right map pair to compare.
 	 */
-	inline bool operator()(const std::pair<std::string,Object::Handle>& inLeftPair,
-	                       const std::pair<std::string,Object::Handle>& inRightPair) const {
+	inline bool operator()(const std::pair<std::string, Object::Handle>& inLeftPair,
+	                       const std::pair<std::string, Object::Handle>& inRightPair) const
+	{
 		Beagle_StackTraceBeginM();
-		if( (inLeftPair.first < inRightPair.first) == false ) return false;
-		if( (!inLeftPair.second) || (!inRightPair.second) ) return false;
+		if((inLeftPair.first < inRightPair.first) == false) return false;
+		if((!inLeftPair.second) || (!inRightPair.second)) return false;
 		return inLeftPair.second->isLess(*inRightPair.second);
 		Beagle_StackTraceEndM();
 	}
-
 };
 
 }

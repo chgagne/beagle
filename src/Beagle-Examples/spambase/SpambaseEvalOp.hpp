@@ -30,8 +30,6 @@
  *  \brief  Definition of the type SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/10 20:32:28 $
  */
 
 /*!
@@ -105,17 +103,16 @@ class SpambaseEvalOp : public Beagle::GP::EvaluationOp
 public:
 
 	//! SpambaseEvalOp allocator type.
-	typedef Beagle::AllocatorT<SpambaseEvalOp,Beagle::GP::EvaluationOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SpambaseEvalOp, Beagle::GP::EvaluationOp::Alloc> Alloc;
 	//!< SpambaseEvalOp handle type.
-	typedef Beagle::PointerT<SpambaseEvalOp,Beagle::GP::EvaluationOp::Handle> Handle;
+	typedef Beagle::PointerT<SpambaseEvalOp, Beagle::GP::EvaluationOp::Handle> Handle;
 	//!< SpambaseEvalOp bag type.
-	typedef Beagle::ContainerT<SpambaseEvalOp,Beagle::GP::EvaluationOp::Bag> Bag;
+	typedef Beagle::ContainerT<SpambaseEvalOp, Beagle::GP::EvaluationOp::Bag> Bag;
 
 	SpambaseEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
-	        Beagle::GP::Context& ioContext);
-
+	                                         Beagle::GP::Context&    ioContext);
 };
 
 #endif // SpambaseEvalOp_hpp

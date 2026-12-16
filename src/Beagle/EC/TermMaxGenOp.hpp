@@ -31,8 +31,6 @@
  *  \brief  Definition of the class TermMaxGenOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_TermMaxGenOp_hpp
@@ -60,13 +58,13 @@ class TermMaxGenOp : public Beagle::EC::TerminationOp
 public:
 
 	//! TermMaxGenOp allocator type
-	typedef Beagle::AllocatorT<TermMaxGenOp,Beagle::EC::TerminationOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<TermMaxGenOp, Beagle::EC::TerminationOp::Alloc> Alloc;
 	//! TermMaxGenOp handle type.
-	typedef Beagle::PointerT<TermMaxGenOp,Beagle::EC::TerminationOp::Handle> Handle;
+	typedef Beagle::PointerT<TermMaxGenOp, Beagle::EC::TerminationOp::Handle> Handle;
 	//! TermMaxGenOp bag type.
-	typedef Beagle::ContainerT<TermMaxGenOp,Beagle::EC::TerminationOp::Bag> Bag;
+	typedef Beagle::ContainerT<TermMaxGenOp, Beagle::EC::TerminationOp::Bag> Bag;
 
-	explicit TermMaxGenOp(std::string inName="TermMaxGenOp");
+	explicit TermMaxGenOp(std::string inName = "TermMaxGenOp");
 	virtual ~TermMaxGenOp()
 	{ }
 
@@ -76,7 +74,6 @@ public:
 protected:
 
 	Beagle::UInt::Handle mMaxGeneration;     //!< Maximum number of generation of the evolution.
-
 };
 
 }

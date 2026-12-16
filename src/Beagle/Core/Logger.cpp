@@ -31,8 +31,6 @@
  *  \brief  Implementation of class Logger.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.17 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"
@@ -50,7 +48,7 @@ namespace
 std::string currentTimeString(const char* inFormat)
 {
 	const std::time_t lNow = std::time(nullptr);
-	std::tm lTime;
+	std::tm           lTime;
 	localtime_r(&lNow, &lTime);
 	std::string lBuffer(128, '\0');
 	while(true) {
@@ -60,7 +58,7 @@ std::string currentTimeString(const char* inFormat)
 			return lBuffer;
 		}
 		if(lBuffer.size() >= 4096) return std::string();
-		lBuffer.resize(lBuffer.size()*2);
+		lBuffer.resize(lBuffer.size() * 2);
 	}
 }
 
@@ -76,17 +74,17 @@ std::string currentTimeString(const char* inFormat)
  *  \param inFile Filename where message is created.
  *  \param inFunction Function name of message.
  */
-void Logger::addToBuffer(std::string inMessage,
+void Logger::addToBuffer(std::string  inMessage,
                          unsigned int inLevel,
-                         std::string inFile,
-                         std::string inFunction)
+                         std::string  inFile,
+                         std::string  inFunction)
 {
 	Beagle_StackTraceBeginM();
 	if(isInitialized()) {
 		logMessage(inMessage, inLevel, inFile, inFunction);
 		return;
 	}
-	mBuffer.push_back(Logger::Message(inMessage,inLevel,inFile,inFunction));
+	mBuffer.push_back(Logger::Message(inMessage, inLevel, inFile, inFunction));
 	Beagle_StackTraceEndM();
 }
 
@@ -95,7 +93,8 @@ void Logger::addToBuffer(std::string inMessage,
  *  \brief Copy messages buffer.
  *  \param inLogger Logger containing message buffer to copy.
  */
-void Logger::copyBuffer(const Logger& inLogger) {
+void Logger::copyBuffer(const Logger& inLogger)
+{
 	Beagle_StackTraceBeginM();
 	mBuffer = inLogger.mBuffer;
 	Beagle_StackTraceEndM();
@@ -114,18 +113,18 @@ void Logger::init(System& /*ioSystem*/)
 	setInitializedFlag(true);
 
 	// Log Beagle version and current log levels
-	logMessage(std::string("Open BEAGLE, version ")+BEAGLE_VERSION, eBasic, __FILE__, __PRETTY_FUNCTION__);
+	logMessage(std::string("Open BEAGLE, version ") + BEAGLE_VERSION, eBasic, __FILE__, __PRETTY_FUNCTION__);
 	if(mConsoleLevel->getWrappedValue() == Logger::eNothing) {
 		logMessage("Console logging is disabled", eBasic, __FILE__, __PRETTY_FUNCTION__);
 	} else {
-		logMessage(std::string("Setting console log level ")+mConsoleLevel->serialize(), eBasic, __FILE__, __PRETTY_FUNCTION__);
+		logMessage(std::string("Setting console log level ") + mConsoleLevel->serialize(), eBasic, __FILE__, __PRETTY_FUNCTION__);
 	}
 
 	if(mFileName->getWrappedValue().empty()) {
 		logMessage("File logging is disabled", eBasic, __FILE__, __PRETTY_FUNCTION__);
 	} else {
-		logMessage(std::string("Setting file log level ")+mFileLevel->serialize(), eBasic, __FILE__, __PRETTY_FUNCTION__);
-		logMessage(std::string("Logging to file '")+mFileName->serialize()+std::string("'"), eBasic, __FILE__, __PRETTY_FUNCTION__);
+		logMessage(std::string("Setting file log level ") + mFileLevel->serialize(), eBasic, __FILE__, __PRETTY_FUNCTION__);
+		logMessage(std::string("Logging to file '") + mFileName->serialize() + std::string("'"), eBasic, __FILE__, __PRETTY_FUNCTION__);
 	}
 
 	// output buffered messages
@@ -145,7 +144,7 @@ void Logger::init(System& /*ioSystem*/)
 void Logger::logCurrentTime(unsigned int inLevel)
 {
 	Beagle_StackTraceBeginM();
-	std::string lMessage = std::string("Current date and time: ")+currentTimeString("%X %d %b %Y");
+	std::string lMessage = std::string("Current date and time: ") + currentTimeString("%X %d %b %Y");
 	logMessage(lMessage, inLevel, __FILE__, __PRETTY_FUNCTION__);
 	Beagle_StackTraceEndM();
 }
@@ -172,50 +171,43 @@ void Logger::registerParams(System& ioSystem)
 	lDescription = Register::Description("Console log level",
 	                                     "UInt",
 	                                     "2",
-	                                     "Log level used for console output. Available levels are: (0) no log, (1) basic logs, (2) stats, (3) general informations, (4) details on operations, (5) trace of the algorithms, (6) verbose, (7) debug (enabled only in full debug mode)."
-	                                     );
+	                                     "Log level used for console output. Available levels are: (0) no log, (1) basic logs, (2) stats, (3) general informations, (4) details on operations, (5) trace of the algorithms, (6) verbose, (7) debug (enabled only in full debug mode).");
 	mConsoleLevel = castHandleT<UInt>(ioSystem.getRegister().insertEntry("lg.console.level", new UInt(eStats), lDescription));
 
 	lDescription = Register::Description("File log level",
 	                                     "UInt",
 	                                     "3",
-	                                     "Log level used for file output. Available levels are: (0) no log, (1) basic logs, (2) stats, (3) general informations, (4) details on operations, (5) trace of the algorithms, (6) verbose, (7) debug (enabled only in full debug mode)."
-	                                    );
+	                                     "Log level used for file output. Available levels are: (0) no log, (1) basic logs, (2) stats, (3) general informations, (4) details on operations, (5) trace of the algorithms, (6) verbose, (7) debug (enabled only in full debug mode).");
 	mFileLevel = castHandleT<UInt>(ioSystem.getRegister().insertEntry("lg.file.level", new UInt(eInfo), lDescription));
 
 	lDescription = Register::Description("Log filename",
 	                                     "String",
 	                                     "'beagle.log'",
-	                                     "Filename of the file log. An empty string means no output file."
-	                                    );
+	                                     "Filename of the file log. An empty string means no output file.");
 	mFileName = castHandleT<String>(ioSystem.getRegister().insertEntry("lg.file.name", new String("beagle.log"), lDescription));
 
 	lDescription = Register::Description("Show level information in logs",
 	                                     "Bool",
 	                                     "0",
-	                                     "Indicates whether log levels should be included in messages."
-	                                    );
+	                                     "Indicates whether log levels should be included in messages.");
 	mShowLevel = castHandleT<Bool>(ioSystem.getRegister().insertEntry("lg.show.level", new Bool(false), lDescription));
 
 	lDescription = Register::Description("Show source filename of messages in logs",
 	                                     "Bool",
 	                                     "0",
-	                                     "Indicates whether source filename of messages should be included in messages."
-	                                    );
+	                                     "Indicates whether source filename of messages should be included in messages.");
 	mShowFile = castHandleT<Bool>(ioSystem.getRegister().insertEntry("lg.show.file", new Bool(false), lDescription));
 
 	lDescription = Register::Description("Show function name information in logs",
 	                                     "Bool",
 	                                     "0",
-	                                     "Indicates whether source function name of messages should be included in messages."
-	                                    );
+	                                     "Indicates whether source function name of messages should be included in messages.");
 	mShowFunction = castHandleT<Bool>(ioSystem.getRegister().insertEntry("lg.show.function", new Bool(false), lDescription));
 
 	lDescription = Register::Description("Show message's time in logs",
 	                                     "Bool",
 	                                     "0",
-	                                     "Indicates whether message's time should be included in messages."
-	                                    );
+	                                     "Indicates whether message's time should be included in messages.");
 	mShowTime = castHandleT<Bool>(ioSystem.getRegister().insertEntry("lg.show.time", new Bool(false), lDescription));
 
 	Beagle_StackTraceEndM();

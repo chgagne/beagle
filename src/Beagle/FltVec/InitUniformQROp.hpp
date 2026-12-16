@@ -28,8 +28,6 @@
  *  \file   Beagle/FltVec/InitUniformQROp.hpp
  *  \brief  Definition of the class FltVec::InitUniformQROp.
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_InitUniformQROp_hpp
@@ -59,25 +57,24 @@ class InitUniformQROp : public FltVec::InitUniformOp
 public:
 
 	//! FltVec::InitUniformQROp allocator type.
-	typedef AllocatorT<InitUniformQROp,FltVec::InitUniformOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitUniformQROp, FltVec::InitUniformOp::Alloc>
+		Alloc;
 	//! FltVec::InitUniformQROp handle type.
-	typedef PointerT<InitUniformQROp,FltVec::InitUniformOp::Handle>
-	Handle;
+	typedef PointerT<InitUniformQROp, FltVec::InitUniformOp::Handle>
+		Handle;
 	//! FltVec::InitUniformQROp bag type.
-	typedef ContainerT<InitUniformQROp,FltVec::InitUniformOp::Bag>
-	Bag;
+	typedef ContainerT<InitUniformQROp, FltVec::InitUniformOp::Bag>
+		Bag;
 
-	explicit InitUniformQROp(unsigned int inFloatVectorSize=0,
-	                         std::string inReproProbaName="ec.repro.prob",
-	                         std::string inName="FltVec-InitUniformQROp");
+	explicit InitUniformQROp(unsigned int inFloatVectorSize = 0,
+	                         std::string  inReproProbaName = "ec.repro.prob",
+	                         std::string  inName = "FltVec-InitUniformQROp");
 	virtual ~InitUniformQROp()
 	{ }
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
-
 };
 
 }

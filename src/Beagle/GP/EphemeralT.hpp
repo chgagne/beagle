@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::EphemeralT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.24 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_EphemeralT_hpp
@@ -77,16 +75,16 @@ class EphemeralT : public Primitive
 public:
 
 	//! GP::EphemeralT allocator type.
-	typedef AbstractAllocT<EphemeralT<T>,Primitive::Alloc>
-	Alloc;
+	typedef AbstractAllocT<EphemeralT<T>, Primitive::Alloc>
+		Alloc;
 	//! GP::EphemeralT handle type.
-	typedef PointerT<EphemeralT<T>,Primitive::Handle>
-	Handle;
+	typedef PointerT<EphemeralT<T>, Primitive::Handle>
+		Handle;
 	//! GP::EphemeralT bag type.
-	typedef ContainerT<EphemeralT<T>,Primitive::Bag>
-	Bag;
+	typedef ContainerT<EphemeralT<T>, Primitive::Bag>
+		Bag;
 
-	explicit EphemeralT(typename T::Handle inValue=NULL, std::string inName="E");
+	explicit EphemeralT(typename T::Handle inValue = NULL, std::string inName = "E");
 	virtual ~EphemeralT()
 	{ }
 
@@ -96,7 +94,7 @@ public:
 	 *  \param  ioContext Context to use to generate the value.
 	 *  \return Handle to the ephemeral constant generated.
 	 */
-	virtual GP::Primitive::Handle generate(std::string inName, GP::Context& ioContext) =0;
+	virtual GP::Primitive::Handle generate(std::string inName, GP::Context& ioContext) = 0;
 
 #ifdef BEAGLE_HAVE_RTTI
 	virtual const std::type_info* getReturnType(GP::Context& ioContext) const;
@@ -108,11 +106,10 @@ public:
 	virtual void                  execute(GP::Datum& outDatum, GP::Context& ioContext);
 	virtual void                  readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext);
 	virtual void                  setValue(const Object& inValue);
-	virtual void                  writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void                  writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 	typename T::Handle mValue;     //!< Value of the ephemeral.
-
 };
 
 }
@@ -126,8 +123,8 @@ protected:
  */
 template <class T>
 Beagle::GP::EphemeralT<T>::EphemeralT(typename T::Handle inValue, std::string inName) :
-		Beagle::GP::Primitive(0, inName),
-		mValue(inValue)
+	Beagle::GP::Primitive(0, inName),
+	mValue(inValue)
 { }
 
 
@@ -233,14 +230,15 @@ void Beagle::GP::EphemeralT<T>::readWithContext(Beagle::XML::ConstIterator inIte
 	}
 
 	std::string lValue = inIter->getAttribute("value");
-	if(lValue.empty()) mValue = NULL;
+	if(lValue.empty())
+		mValue = NULL;
 	else {
 		if(mValue == NULL) {
 			std::ostringstream lOSS;
 			lOSS << "Could not read ephemeral value when the value member is NULL.";
 			throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 		}
-		std::istringstream lISS(lValue);
+		std::istringstream    lISS(lValue);
 		Beagle::XML::Document lParser;
 		lParser.parse(lISS);
 		mValue->read(lParser.getFirstRoot());
@@ -284,7 +282,7 @@ void Beagle::GP::EphemeralT<T>::writeContent(Beagle::XML::Streamer& ioStreamer, 
 {
 	Beagle_StackTraceBeginM();
 	if(mValue != NULL) {
-		std::ostringstream lOSS;
+		std::ostringstream    lOSS;
 		Beagle::XML::Streamer lStreamer2(lOSS);
 		mValue->write(lStreamer2, false);
 		ioStreamer.insertAttribute("value", lOSS.str());
@@ -294,4 +292,3 @@ void Beagle::GP::EphemeralT<T>::writeContent(Beagle::XML::Streamer& ioStreamer, 
 
 
 #endif // Beagle_GP_EphemeralT_hpp
-

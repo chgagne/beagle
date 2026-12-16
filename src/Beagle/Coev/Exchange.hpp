@@ -112,24 +112,25 @@ class Exchange : public Beagle::Component
 public:
 
 	//! Coev::Exchange allocator type.
-	typedef AbstractAllocT<Exchange,Beagle::Component::Alloc>
-	Alloc;
+	typedef AbstractAllocT<Exchange, Beagle::Component::Alloc>
+		Alloc;
 	//! Coev::Exchange handle type.
-	typedef PointerT<Exchange,Beagle::Component::Handle>
-	Handle;
+	typedef PointerT<Exchange, Beagle::Component::Handle>
+		Handle;
 	//! Coev::Exchange bag type.
-	typedef ContainerT<Exchange,Beagle::Component::Bag>
-	Bag;
+	typedef ContainerT<Exchange, Beagle::Component::Bag>
+		Bag;
 
-	explicit Exchange(unsigned int inTrigger, std::string inName="Coev-Exchange");
+	explicit Exchange(unsigned int inTrigger, std::string inName = "Coev-Exchange");
 	virtual ~Exchange()
 	{ }
 
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	//! Return the number of evaluation sets that start an evaluation.
-	unsigned int getTrigger() const {
+	unsigned int getTrigger() const
+	{
 		return mTrigger;
 	}
 
@@ -140,21 +141,20 @@ public:
 
 protected:
 
-	unsigned int                mTrigger;          //!< Number of sets that start an evaluation.
-	std::mutex                  mMutex;            //!< Protects every member below.
-	std::condition_variable     mEvalCondition;    //!< Signals the end of an evaluation, or an abort.
-	std::condition_variable     mTermCondition;    //!< Signals the end of a termination round, or an abort.
-	EvaluationOp::EvalSetVector mPendingSets;      //!< Sets waiting for the next evaluation.
-	unsigned long               mEvalGeneration;   //!< Number of evaluations done (or failed).
-	unsigned long               mFailedGeneration; //!< Value of mEvalGeneration after a failed evaluation, 0 if none.
-	std::set<const System*>     mSystems;          //!< Systems taking part in the termination rendezvous.
-	unsigned int                mTermCount;        //!< Calls received in the current termination round.
-	bool                        mTermReached;      //!< Termination asked in the current round.
-	bool                        mTermResult;       //!< Result of the last completed round.
-	unsigned long               mTermGeneration;   //!< Number of termination rounds completed.
-	bool                        mAborted;          //!< Whether the exchange was aborted.
+	unsigned int                 mTrigger;          //!< Number of sets that start an evaluation.
+	std::mutex                   mMutex;            //!< Protects every member below.
+	std::condition_variable      mEvalCondition;    //!< Signals the end of an evaluation, or an abort.
+	std::condition_variable      mTermCondition;    //!< Signals the end of a termination round, or an abort.
+	EvaluationOp::EvalSetVector  mPendingSets;      //!< Sets waiting for the next evaluation.
+	unsigned long                mEvalGeneration;   //!< Number of evaluations done (or failed).
+	unsigned long                mFailedGeneration; //!< Value of mEvalGeneration after a failed evaluation, 0 if none.
+	std::set<const System*>      mSystems;          //!< Systems taking part in the termination rendezvous.
+	unsigned int                 mTermCount;        //!< Calls received in the current termination round.
+	bool                         mTermReached;      //!< Termination asked in the current round.
+	bool                         mTermResult;       //!< Result of the last completed round.
+	unsigned long                mTermGeneration;   //!< Number of termination rounds completed.
+	bool                         mAborted;          //!< Whether the exchange was aborted.
 	std::atomic<std::thread::id> mEvaluatingThread; //!< Thread running evaluateSets, if any.
-
 };
 
 }

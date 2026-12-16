@@ -8,6 +8,18 @@ on:
   workflow_dispatch:
 
 jobs:
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Output differs between clang-format versions: keep this pin and the major
+      # required by scripts/format.sh in step.
+      - name: Install clang-format
+        run: pipx install clang-format==23.1.5
+      - name: Check formatting
+        run: scripts/format.sh --check
+
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}

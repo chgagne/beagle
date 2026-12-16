@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.2 $
- *  $Date: 2007/08/08 19:26:36 $
  */
 
 #include "Beagle/GP.hpp"
@@ -48,7 +46,7 @@ using namespace Beagle;
  *  \param inName Name of the addition primitive.
  */
 GP::BitwiseOr::BitwiseOr(std::string inName) :
-		Beagle::GP::Primitive(2, inName)
+	Beagle::GP::Primitive(2, inName)
 { }
 
 
@@ -64,7 +62,7 @@ GP::BitwiseOr::BitwiseOr(std::string inName) :
 const std::type_info* GP::BitwiseOr::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(Int);
 	Beagle_StackTraceEndM();
 }
@@ -94,7 +92,7 @@ void GP::BitwiseOr::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Int& lResult = castObjectT<Int&>(outResult);
-	Int lArg2;
+	Int  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
 	lResult = lResult.getWrappedValue() | lArg2.getWrappedValue();

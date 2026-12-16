@@ -29,8 +29,6 @@
  *  \brief  Definition of the type IPDEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14.2.1 $
- *  $Date: 2007/05/09 01:51:22 $
  */
 
 /*!
@@ -56,7 +54,7 @@
  *  - 5 points if the player cooperate and the companion cooperate.
  *
  */
- 
+
 #ifndef IPDEvalOp_hpp
 #define IPDEvalOp_hpp
 
@@ -64,46 +62,48 @@
 #include <vector>
 
 
-
 /*!
  *  \class IPDEvalOp IPDEvalOp.hpp "IPDEvalOp.hpp"
  *  \brief Co-evolution evaluation class operator for the iterated prisoner's dilemma.
  *  \ingroup IPD
  */
-class IPDEvalOp : public Beagle::Coev::EvaluationOp {
+class IPDEvalOp : public Beagle::Coev::EvaluationOp
+{
 
 public:
 
-  //! IPDEvalOp allocator type.
-  class Alloc : public Beagle::Coev::EvaluationOp::Alloc {
-  public:
-    explicit Alloc(unsigned int inSetID) : mSetID(inSetID) { }
-    virtual Beagle::Object* allocate() const;
-    virtual Beagle::Object* clone(const Beagle::Object& inOriginal) const;
-    virtual void copy(Beagle::Object& outCopy, const Beagle::Object& inOriginal) const;
-  protected:
-    unsigned int mSetID;   //!< ID of the evaluation sets of the population.
-  };
-  //!< IPDEvalOp handle type.
-  typedef Beagle::PointerT<IPDEvalOp,Beagle::Coev::EvaluationOp::Handle>
-          Handle;
-  //!< IPDEvalOp bag type.
-  typedef Beagle::ContainerT<IPDEvalOp,Beagle::Coev::EvaluationOp::Bag>
-          Bag;
+	//! IPDEvalOp allocator type.
+	class Alloc : public Beagle::Coev::EvaluationOp::Alloc
+	{
+	public:
+		explicit Alloc(unsigned int inSetID) :
+			mSetID(inSetID)
+		{ }
+		virtual Beagle::Object* allocate() const;
+		virtual Beagle::Object* clone(const Beagle::Object& inOriginal) const;
+		virtual void            copy(Beagle::Object& outCopy, const Beagle::Object& inOriginal) const;
+	protected:
+		unsigned int mSetID;   //!< ID of the evaluation sets of the population.
+	};
+	//!< IPDEvalOp handle type.
+	typedef Beagle::PointerT<IPDEvalOp, Beagle::Coev::EvaluationOp::Handle>
+		Handle;
+	//!< IPDEvalOp bag type.
+	typedef Beagle::ContainerT<IPDEvalOp, Beagle::Coev::EvaluationOp::Bag>
+		Bag;
 
-  explicit IPDEvalOp(unsigned int inSetID);
+	explicit IPDEvalOp(unsigned int inSetID);
 
-  virtual void evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets);
-  virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
-                        Beagle::Context::Handle ioContext);
+	virtual void evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets);
+	virtual void makeSets(Beagle::Individual::Bag& ioIndivBag,
+	                      Beagle::Context::Handle  ioContext);
 
 protected:
 
-  unsigned int mSetID;   //!< ID of the evaluation sets of the population (0 or 1).
+	unsigned int mSetID;   //!< ID of the evaluation sets of the population (0 or 1).
 
-  void playIPD(const Beagle::Individual& inInd1, const Beagle::Individual& inInd2,
-               unsigned int& outScoreInd1, unsigned int& outScoreInd2) const;
-
+	void playIPD(const Beagle::Individual& inInd1, const Beagle::Individual& inInd2,
+	             unsigned int& outScoreInd1, unsigned int& outScoreInd2) const;
 };
 
 #endif // IPDEvalOp_hpp

@@ -30,8 +30,6 @@
  *  \file   Beagle/EC/SelectBestOp.hpp
  *  \brief  Definition of the class SelectBestOp.
  *  \author Matthew Walker
- *  $Revision $
- *  $Date: 2007/08/29 17:38:32 $
  */
 
 #ifndef Beagle_EC_SelectBestOp_hpp
@@ -61,23 +59,22 @@ class SelectBestOp : public Beagle::EC::SelectionOp
 public:
 
 	//! SelectBestOp allocator type.
-	typedef Beagle::AllocatorT<SelectBestOp,Beagle::EC::SelectionOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SelectBestOp, Beagle::EC::SelectionOp::Alloc> Alloc;
 	//! SelectBestOp handle type.
-	typedef Beagle::PointerT<SelectBestOp,Beagle::EC::SelectionOp::Handle> Handle;
+	typedef Beagle::PointerT<SelectBestOp, Beagle::EC::SelectionOp::Handle> Handle;
 	//! SelectBestOp bag type.
-	typedef Beagle::ContainerT<SelectBestOp,Beagle::EC::SelectionOp::Bag> Bag;
+	typedef Beagle::ContainerT<SelectBestOp, Beagle::EC::SelectionOp::Bag> Bag;
 
-	explicit SelectBestOp(std::string inReproProbaName="ec.repro.prob",
-	                      std::string inName="SelectBestOp");
+	explicit SelectBestOp(std::string inReproProbaName = "ec.repro.prob",
+	                      std::string inName = "SelectBestOp");
 	virtual ~SelectBestOp()
 	{ }
 
 	virtual unsigned int selectOneIndividual(Beagle::Individual::Bag& ioPool, Beagle::Context& ioContext);
-	virtual void         selectManyIndividuals(unsigned int inN,
-	        Beagle::Individual::Bag& ioPool,
-	        Beagle::Context& ioContext,
-	        std::vector<unsigned int>& outSelections);
-
+	virtual void         selectManyIndividuals(unsigned int               inN,
+	                                           Beagle::Individual::Bag&   ioPool,
+	                                           Beagle::Context&           ioContext,
+	                                           std::vector<unsigned int>& outSelections);
 };
 
 }

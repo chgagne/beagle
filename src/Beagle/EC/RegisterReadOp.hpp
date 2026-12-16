@@ -31,8 +31,6 @@
  *  \brief  Definition of the class RegisterReadOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_RegisterReadOp_hpp
@@ -60,13 +58,13 @@ class RegisterReadOp : public Beagle::Operator
 public:
 
 	//! RegisterReadOp allocator type
-	typedef Beagle::AllocatorT<RegisterReadOp,Beagle::Operator::Alloc> Alloc;
+	typedef Beagle::AllocatorT<RegisterReadOp, Beagle::Operator::Alloc> Alloc;
 	//! RegisterReadOp handle type.
-	typedef Beagle::PointerT<RegisterReadOp,Beagle::Operator::Handle> Handle;
+	typedef Beagle::PointerT<RegisterReadOp, Beagle::Operator::Handle> Handle;
 	//! RegisterReadOp bag type.
-	typedef Beagle::ContainerT<RegisterReadOp,Beagle::Operator::Bag> Bag;
+	typedef Beagle::ContainerT<RegisterReadOp, Beagle::Operator::Bag> Bag;
 
-	explicit RegisterReadOp(std::string inName="RegisterReadOp");
+	explicit RegisterReadOp(std::string inName = "RegisterReadOp");
 	virtual ~RegisterReadOp()
 	{ }
 
@@ -77,7 +75,6 @@ private:
 
 	Beagle::UInt::Handle   mReadingInterval;  //!< Parameters reading interval (in generation).
 	Beagle::String::Handle mFileName;         //!< Configuration file name.
-
 };
 
 }

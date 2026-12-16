@@ -29,7 +29,8 @@
 
 using namespace Beagle;
 
-namespace {
+namespace
+{
 
 int gFailures = 0;
 
@@ -90,7 +91,7 @@ int main(int argc, char* argv[])
 			std::cerr << "cannot open " << argv[1] << std::endl;
 			return 1;
 		}
-		XML::Document lDocument(lStream, argv[1]);
+		XML::Document    lDocument(lStream, argv[1]);
 		XML::ConstFinder lFinder(lDocument.getFirstDataTag());
 
 		// The primitive set of the file names the tokens "0" and "1".
@@ -98,7 +99,7 @@ int main(int argc, char* argv[])
 		check(bool(lSuperSetTag), "the milestone has /Beagle/System/GP-PrimitiveSuperSet");
 		if(!lSuperSetTag) return 1;
 		GP::PrimitiveSuperSet::Handle lSuperSet =
-		    castHandleT<GP::PrimitiveSuperSet>(lSystem->getComponent("GP-PrimitiveSuperSet"));
+			castHandleT<GP::PrimitiveSuperSet>(lSystem->getComponent("GP-PrimitiveSuperSet"));
 		lSuperSet->readWithSystem(lSuperSetTag, *lSystem);
 		check(lSuperSet->size() == 1, "one primitive set read");
 		GP::PrimitiveSet& lRead = *(*lSuperSet)[0];
@@ -108,7 +109,7 @@ int main(int argc, char* argv[])
 
 		// Every individual's tree.
 		GP::Context::Handle lContext = castHandleT<GP::Context>(
-		    castHandleT<Context::Alloc>(lSystem->getFactory().getConceptAllocator("Context"))->allocate());
+			castHandleT<Context::Alloc>(lSystem->getFactory().getConceptAllocator("Context"))->allocate());
 		lContext->setSystemHandle(lSystem);
 		unsigned int lTrees = 0, lLegacyTokens = 0, lTokensRead = 0;
 		for(XML::ConstIterator lIndividual = lFinder.find("//Individual"); lIndividual; lIndividual = lFinder.findNext()) {

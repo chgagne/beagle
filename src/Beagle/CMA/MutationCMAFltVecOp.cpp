@@ -29,8 +29,6 @@
  *  \brief  Source code of class GA::MutationCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/CMA.hpp"
@@ -47,8 +45,8 @@ using namespace Beagle;
  *  \param inName Name of the CMA-ES operator.
  */
 CMA::MutationCMAFltVecOp::MutationCMAFltVecOp(std::string inMutationPbName,
-        std::string inName) :
-		EC::MutationOp(inMutationPbName, inName)
+                                              std::string inName) :
+	EC::MutationOp(inMutationPbName, inName)
 { }
 
 
@@ -69,13 +67,12 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the maximum value vector.";
 		Register::Description lDescription(
-		    "Maximum vector values",
-		    "DoubleArray",
-		    dbl2str(DBL_MAX),
-		    lOSS.str()
-		);
+			"Maximum vector values",
+			"DoubleArray",
+			dbl2str(DBL_MAX),
+			lOSS.str());
 		mMaxValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1,DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.maxvalue", new DoubleArray(1, DBL_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -86,13 +83,12 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
 		lOSS << "float vector size, the limit used for the last values of the float vector ";
 		lOSS << "is equal to the last value of the minimum value vector.";
 		Register::Description lDescription(
-		    "Minimum values",
-		    "DoubleArray",
-		    dbl2str(-DBL_MAX),
-		    lOSS.str()
-		);
+			"Minimum values",
+			"DoubleArray",
+			dbl2str(-DBL_MAX),
+			lOSS.str());
 		mMinValue = castHandleT<DoubleArray>(
-		                ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1,-DBL_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("fltvec.float.minvalue", new DoubleArray(1, -DBL_MAX), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -108,19 +104,18 @@ bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioConte
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Applying CMA-ES mutation")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Applying CMA-ES mutation"));
 
-	if(ioIndividual.size()!=1) throw Beagle_RunTimeExceptionM(
-		    "CMA-ES mutation can't be applied on individuals composed by more than one float vector");
+	if(ioIndividual.size() != 1) throw Beagle_RunTimeExceptionM(
+		"CMA-ES mutation can't be applied on individuals composed by more than one float vector");
 
 	// Get the appropriate CMA values from the CMA holder component.
 	Component::Handle lHolderComponent = ioContext.getSystem().getComponent("CMAHolder");
-	if(lHolderComponent==NULL)
+	if(lHolderComponent == NULL)
 		throw Beagle_RunTimeExceptionM("No CMA holder component found in the system!");
 	CMA::CMAHolder::Handle lCMAHolder = castHandleT<CMA::CMAHolder>(lHolderComponent);
-	if(lCMAHolder==NULL)
+	if(lCMAHolder == NULL)
 		throw Beagle_RunTimeExceptionM("Component named 'CMAHolder' found is not of the good type!");
 	CMA::CMAHolder::iterator lIterVal = lCMAHolder->find(ioContext.getDemeIndex());
 	if(lIterVal == lCMAHolder->end()) {
@@ -132,28 +127,29 @@ bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioConte
 	}
 	CMA::CMAValues& lValues = lIterVal->second;
 
-	FltVec::FloatVector::Handle lVector=castHandleT<FltVec::FloatVector>(ioIndividual[0]);
-	Beagle_AssertM(lVector->size()==(unsigned int)lValues.mD.eigen().size());
-	const double lSigma=lValues.mSigma.getWrappedValue();
+	FltVec::FloatVector::Handle lVector = castHandleT<FltVec::FloatVector>(ioIndividual[0]);
+	Beagle_AssertM(lVector->size() == (unsigned int)lValues.mD.eigen().size());
+	const double           lSigma = lValues.mSigma.getWrappedValue();
 	const Eigen::VectorXd& lD = lValues.mD.eigen();
-	Eigen::VectorXd lArz(lVector->size());
-	for(unsigned int i=0; i<lVector->size(); ++i) {
+	Eigen::VectorXd        lArz(lVector->size());
+	for(unsigned int i = 0; i < lVector->size(); ++i) {
 		double lStdErr = lSigma * lD[i];
-		if(isNaN(lStdErr) || (lStdErr<0.)) {
+		if(isNaN(lStdErr) || (lStdErr < 0.)) {
 			lArz[i] = 0.0;
 			std::ostringstream lOSS;
-			lOSS << "WARNING: standard deviation for CMA-ES mutation over the " << uint2ordinal(i+1);
+			lOSS << "WARNING: standard deviation for CMA-ES mutation over the " << uint2ordinal(i + 1);
 			lOSS << " principal component is NaN or negative (" << lStdErr << "). ";
 			lOSS << "Mutation of this component has been cancelled.";
 			Beagle_LogBasicM(ioContext.getSystem().getLogger(), lOSS.str());
-		} else lArz[i] = ioContext.getSystem().getRandomizer().rollGaussian(0.0, lStdErr);
+		} else
+			lArz[i] = ioContext.getSystem().getRandomizer().rollGaussian(0.0, lStdErr);
 	}
 	// B D z: column i of B goes with D[i], whatever the order of the eigenvalues.
 	const Eigen::VectorXd lMutFactor = lValues.mB.eigen() * lArz;
-	Beagle_AssertM((unsigned int)lMutFactor.size()==lVector->size());
-	for(unsigned int i=0; i<lVector->size(); ++i) {
-		const double lMaxVal = i<mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();
-		const double lMinVal = i<mMinValue->size() ? (*mMinValue)[i] : mMinValue->back();
+	Beagle_AssertM((unsigned int)lMutFactor.size() == lVector->size());
+	for(unsigned int i = 0; i < lVector->size(); ++i) {
+		const double lMaxVal = i < mMaxValue->size() ? (*mMaxValue)[i] : mMaxValue->back();
+		const double lMinVal = i < mMinValue->size() ? (*mMinValue)[i] : mMinValue->back();
 		(*lVector)[i] += lMutFactor[i];
 		if((*lVector)[i] > lMaxVal) (*lVector)[i] = lMaxVal;
 		if((*lVector)[i] < lMinVal) (*lVector)[i] = lMinVal;
@@ -164,6 +160,3 @@ bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioConte
 	return true;
 	Beagle_StackTraceEndM();
 }
-
-
-

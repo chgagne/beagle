@@ -29,8 +29,6 @@
  *  \brief  Implementation of the type LinGP::InstructionSet.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/10 20:32:28 $
  */
 
 #include "Beagle/LinGP.hpp"
@@ -57,7 +55,7 @@ LinGP::Instruction::Handle LinGP::InstructionSet::getInstructionByName(std::stri
  */
 void LinGP::InstructionSet::registerParams(System& ioSystem)
 {
-	for(unsigned int i=0; i<size(); i++) (*this)[i]->registerParams(ioSystem);
+	for(unsigned int i = 0; i < size(); i++) (*this)[i]->registerParams(ioSystem);
 }
 
 
@@ -90,7 +88,7 @@ LinGP::Instruction::Handle
 LinGP::InstructionSet::selectRandomInstruction(System& ioSystem) const
 {
 	if(empty()) return LinGP::Instruction::Handle(NULL);
-	return (*this)[ioSystem.getRandomizer().rollInteger(0,size()-1)];
+	return (*this)[ioSystem.getRandomizer().rollInteger(0, size() - 1)];
 }
 
 
@@ -103,7 +101,7 @@ void LinGP::InstructionSet::read(Beagle::XML::ConstIterator inIter)
 {
 	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "InstructionSet"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <InstructionSet> expected!");
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
 			Instruction::Handle lInstruction = getInstructionByName(lChild->getValue());
 			if(lInstruction == NULL) {
@@ -126,6 +124,6 @@ void LinGP::InstructionSet::read(Beagle::XML::ConstIterator inIter)
 void LinGP::InstructionSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	ioStreamer.openTag("InstructionSet", inIndent);
-	for(unsigned int i=0; i<size(); i++) (*this)[i]->write(ioStreamer, inIndent);
+	for(unsigned int i = 0; i < size(); i++) (*this)[i]->write(ioStreamer, inIndent);
 	ioStreamer.closeTag();
 }

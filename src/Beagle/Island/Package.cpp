@@ -41,7 +41,7 @@ using namespace Beagle;
  *  \brief Construct package with island-model distribution basic objects.
  */
 Island::Package::Package() :
-		PackageAbstract("Island-Package")
+	PackageAbstract("Island-Package")
 { }
 
 

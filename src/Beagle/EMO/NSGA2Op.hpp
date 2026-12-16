@@ -29,8 +29,6 @@
  *  \brief  Definition of the class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 
@@ -78,17 +76,17 @@ class NSGA2Op : public ReplacementStrategyOp
 public:
 
 	//! NSGA2Op allocator type.
-	typedef AllocatorT<NSGA2Op,ReplacementStrategyOp::Alloc>
-	Alloc;
+	typedef AllocatorT<NSGA2Op, ReplacementStrategyOp::Alloc>
+		Alloc;
 	//! NSGA2Op handle type.
-	typedef PointerT<NSGA2Op,ReplacementStrategyOp::Handle>
-	Handle;
+	typedef PointerT<NSGA2Op, ReplacementStrategyOp::Handle>
+		Handle;
 	//! NSGA2Op bag type.
-	typedef ContainerT<NSGA2Op,ReplacementStrategyOp::Bag>
-	Bag;
+	typedef ContainerT<NSGA2Op, ReplacementStrategyOp::Bag>
+		Bag;
 
-	NSGA2Op(std::string inLMRatioName="ec.mulambda.ratio",
-	        std::string inName="NSGA2Op");
+	NSGA2Op(std::string inLMRatioName = "ec.mulambda.ratio",
+	        std::string inName = "NSGA2Op");
 	virtual ~NSGA2Op()
 	{ }
 
@@ -96,14 +94,14 @@ public:
 	virtual void operate(Deme& ioDeme, Context& ioContext);
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	typedef std::vector< std::vector<unsigned int> >
-	Fronts;
-	typedef std::vector< std::pair<double,unsigned int> >
-	Distances;
+	typedef std::vector<std::vector<unsigned int>>
+		Fronts;
+	typedef std::vector<std::pair<double, unsigned int>>
+		Distances;
 
 	void applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext);
 	void applyAsStandardOperator(Deme& ioDeme, Context& ioContext);
@@ -114,12 +112,9 @@ protected:
 	UIntArray::Handle mPopSize;      //!< Population size for the evolution.
 	Float::Handle     mLMRatio;      //!< (Lambda / Mu) ratio to use for replacement operator.
 	std::string       mLMRatioName;  //!< (Lambda / Mu) ratio parameter name used in register.
-
 };
 
 }
 }
 
 #endif // Beagle_NSGA2Op_hpp
-
-

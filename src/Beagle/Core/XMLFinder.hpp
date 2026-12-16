@@ -68,7 +68,9 @@ class ConstFinder
 public:
 
 	//! Construct a finder for the sub-tree rooted at \c inRoot.
-	ConstFinder(const ConstIterator& inRoot) : mRoot(inRoot) {}
+	ConstFinder(const ConstIterator& inRoot) :
+		mRoot(inRoot)
+	{ }
 
 	//! Return the first node that matches path \c inPath, or an invalid iterator.
 	ConstIterator find(const std::string& inPath);
@@ -82,7 +84,6 @@ private:
 	std::queue<ConstIterator> mMatches; //!< Matches not returned yet.
 
 	void search(ConstIterator inPos, unsigned int inStep);
-
 };
 
 } // namespace XML

@@ -28,8 +28,6 @@
  *  \file   Beagle/FltVec/MutationGaussianQROp.hpp
  *  \brief  Definition of the class FltVec::MutationGaussianQROp.
  *  \author Christian Gagne
- *  $Revision: 1.5 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_MutationGaussianQROp_hpp
@@ -60,27 +58,26 @@ class MutationGaussianQROp : public FltVec::MutationGaussianOp
 public:
 
 	//! FltVec::MutationGaussianQROp allocator type.
-	typedef AllocatorT<MutationGaussianQROp,FltVec::MutationGaussianOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationGaussianQROp, FltVec::MutationGaussianOp::Alloc>
+		Alloc;
 	//! FltVec::MutationGaussianQROp handle type.
-	typedef PointerT<MutationGaussianQROp,FltVec::MutationGaussianOp::Handle>
-	Handle;
+	typedef PointerT<MutationGaussianQROp, FltVec::MutationGaussianOp::Handle>
+		Handle;
 	//! FltVec::MutationGaussianQROp bag type.
-	typedef ContainerT<MutationGaussianQROp,FltVec::MutationGaussianOp::Bag>
-	Bag;
+	typedef ContainerT<MutationGaussianQROp, FltVec::MutationGaussianOp::Bag>
+		Bag;
 
-	explicit MutationGaussianQROp(std::string inMutationPbName="fltvec.mutgauss.indpb",
-	                              std::string inMutateFloatPbName="fltvec.mutgauss.floatpb",
-	                              std::string inMutateGaussMuName="fltvec.mutgauss.mu",
-	                              std::string inMutateGaussSigmaName="fltvec.mutgauss.sigma",
-	                              std::string inName="FltVec-MutationGaussianQROp");
+	explicit MutationGaussianQROp(std::string inMutationPbName = "fltvec.mutgauss.indpb",
+	                              std::string inMutateFloatPbName = "fltvec.mutgauss.floatpb",
+	                              std::string inMutateGaussMuName = "fltvec.mutgauss.mu",
+	                              std::string inMutateGaussSigmaName = "fltvec.mutgauss.sigma",
+	                              std::string inName = "FltVec-MutationGaussianQROp");
 	virtual ~MutationGaussianQROp()
 	{ }
 
 	virtual void registerParams(System& ioSystem);
 	virtual void init(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
-
 };
 
 }

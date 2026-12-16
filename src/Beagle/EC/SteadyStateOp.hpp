@@ -31,8 +31,6 @@
  *  \brief  Definition of the class SteadyStateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_SteadyStateOp_hpp
@@ -59,13 +57,13 @@ class SteadyStateOp : public Beagle::ReplacementStrategyOp
 public:
 
 	//! SteadyStateOp allocator type
-	typedef Beagle::AllocatorT<SteadyStateOp,Beagle::ReplacementStrategyOp::Alloc> Alloc;
+	typedef Beagle::AllocatorT<SteadyStateOp, Beagle::ReplacementStrategyOp::Alloc> Alloc;
 	//! SteadyStateOp handle type.
-	typedef Beagle::PointerT<SteadyStateOp,Beagle::ReplacementStrategyOp::Handle> Handle;
+	typedef Beagle::PointerT<SteadyStateOp, Beagle::ReplacementStrategyOp::Handle> Handle;
 	//! SteadyStateOp bag type.
-	typedef Beagle::ContainerT<SteadyStateOp,Beagle::ReplacementStrategyOp::Bag> Bag;
+	typedef Beagle::ContainerT<SteadyStateOp, Beagle::ReplacementStrategyOp::Bag> Bag;
 
-	explicit SteadyStateOp(std::string inName="SteadyStateOp");
+	explicit SteadyStateOp(std::string inName = "SteadyStateOp");
 	virtual ~SteadyStateOp()
 	{ }
 
@@ -74,8 +72,7 @@ public:
 
 protected:
 
-	Beagle::UInt::Handle  mElitismKeepSize;      //!< Number of individuals keep with elitism
-
+	Beagle::UInt::Handle mElitismKeepSize;      //!< Number of individuals keep with elitism
 };
 
 }

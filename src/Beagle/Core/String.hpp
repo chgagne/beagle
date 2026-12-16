@@ -31,8 +31,6 @@
  *  \brief  Definition of the type String and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.9 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_String_hpp
@@ -52,8 +50,8 @@ namespace Beagle
  *  \brief Beagle wrapper of the STL string type.
  *  \ingroup Adapt
  */
-typedef WrapperT< std::string >
-String;
+typedef WrapperT<std::string>
+	String;
 
 }
 
@@ -85,7 +83,7 @@ inline bool operator<(const Beagle::String& inLeftString, const Beagle::String& 
 inline bool operator<=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftString.isLess(inRightString) || inLeftString.isEqual(inRightString) );
+	return (inLeftString.isLess(inRightString) || inLeftString.isEqual(inRightString));
 	Beagle_StackTraceEndM();
 }
 
@@ -117,7 +115,7 @@ inline bool operator>(const Beagle::String& inLeftString, const Beagle::String& 
 inline bool operator>=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
 	Beagle_StackTraceBeginM();
-	return ( inRightString.isLess(inLeftString) || inLeftString.isEqual(inRightString) );
+	return (inRightString.isLess(inLeftString) || inLeftString.isEqual(inRightString));
 	Beagle_StackTraceEndM();
 }
 
@@ -149,11 +147,8 @@ inline bool operator==(const Beagle::String& inLeftString, const Beagle::String&
 inline bool operator!=(const Beagle::String& inLeftString, const Beagle::String& inRightString)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftString.isEqual(inRightString) == false);
+	return (inLeftString.isEqual(inRightString) == false);
 	Beagle_StackTraceEndM();
 }
 
 #endif // Beagle_Core_String_hpp
-
-
-

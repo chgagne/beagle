@@ -91,7 +91,7 @@ class Streamer
 public:
 
 	//! Construct a streamer writing into \c inStream with indentation width \c inWidth.
-	Streamer(std::ostream& inStream, unsigned int inWidth=2);
+	Streamer(std::ostream& inStream, unsigned int inWidth = 2);
 	~Streamer();
 
 	Streamer(const Streamer&) = delete;
@@ -102,9 +102,9 @@ public:
 	//! Close the last open element.
 	void closeTag();
 	//! Return the precision of the output stream (used for floating-point attribute values).
-	unsigned int getPrecision() const {return (unsigned int)mStream.precision();}
+	unsigned int getPrecision() const { return (unsigned int)mStream.precision(); }
 	//! Set the precision of the output stream to \c inValue digits.
-	void setPrecision(unsigned int inValue) {mStream.precision(inValue);}
+	void setPrecision(unsigned int inValue) { mStream.precision(inValue); }
 
 	//! Insert attribute \c inName with value \c inValue into the open element.
 	void insertAttribute(const std::string& inName, const std::string& inValue);
@@ -143,7 +143,7 @@ public:
 	 *  any other value throws std::invalid_argument, since declaring, say,
 	 *  ISO-8859-1 over UTF-8 bytes would make readers decode them twice.
 	 */
-	void insertHeader(const std::string& inEncoding="");
+	void insertHeader(const std::string& inEncoding = "");
 	/*!
 	 *  \brief Insert \c inContent as content of the open element.
 	 *
@@ -152,9 +152,9 @@ public:
 	 *  its nodes are inserted, otherwise it is inserted as text. Outside any
 	 *  element, the content is written as it is (escaped if \c inConvert is true).
 	 */
-	void insertStringContent(const std::string& inContent, bool inConvert=true);
+	void insertStringContent(const std::string& inContent, bool inConvert = true);
 	//! Open element \c inName; \c inIndent false writes it on one line.
-	void openTag(const std::string& inName, bool inIndent=true);
+	void openTag(const std::string& inName, bool inIndent = true);
 
 private:
 
@@ -162,7 +162,6 @@ private:
 
 	std::ostream&         mStream;      //!< Output stream.
 	std::unique_ptr<Impl> mImpl;        //!< Open elements (pugixml nodes).
-
 };
 
 } // namespace XML

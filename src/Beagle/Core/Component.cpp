@@ -31,8 +31,6 @@
  *  \brief  Source code of class Component.
  *  \author Matthew Walker
  *  \author Christian Gagne
- *  $Revision: 1.20 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #include "Beagle/Core.hpp"
@@ -44,15 +42,18 @@ using namespace Beagle;
  *  \brief Component class constructor.
  *  \param inName Name of the component.
  */
-Component::Component(std::string inName) : NamedObject(inName), mRegistered(false), mInitialized(false)
-{}
+Component::Component(std::string inName) :
+	NamedObject(inName),
+	mRegistered(false),
+	mInitialized(false)
+{ }
 
 
 /*!
  *  \brief Initialize this component.
  */
 void Component::init(System&)
-{}
+{ }
 
 
 /*!
@@ -82,7 +83,7 @@ void Component::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSy
  *  \brief Register the parameters of this component.
  */
 void Component::registerParams(System&)
-{}
+{ }
 
 
 /*!
@@ -108,4 +109,4 @@ void Component::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
  *  \brief Write content of the system component.
  */
 void Component::writeContent(Beagle::XML::Streamer&, bool) const
-{}
+{ }

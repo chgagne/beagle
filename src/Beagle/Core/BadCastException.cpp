@@ -31,8 +31,6 @@
  *  \brief  Implementation of class BadCastException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #include "Beagle/Core.hpp"
@@ -46,10 +44,10 @@ using namespace Beagle;
  *  \param inFileName   File name where the exception is detected (throwed).
  *  \param inLineNumber Line number where the exception is detected (throwed).
  */
-BadCastException::BadCastException(std::string inMessage,
-                                   std::string inFileName,
-                                   unsigned int   inLineNumber) :
-	TargetedException(inMessage,inFileName,inLineNumber)
+BadCastException::BadCastException(std::string  inMessage,
+                                   std::string  inFileName,
+                                   unsigned int inLineNumber) :
+	TargetedException(inMessage, inFileName, inLineNumber)
 { }
 
 
@@ -61,4 +59,3 @@ const char* BadCastException::getExceptionName() const throw()
 {
 	return "Beagle::BadCastException";
 }
-

@@ -33,8 +33,6 @@
  *	\author Felix-Antoine Fortin
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: $
- *  $Date: $
  */
 
 #ifndef Beagle_Core_OpenMp_hpp
@@ -59,27 +57,28 @@ class OpenMP : public Component
 public:
 
 	//! OpenMP Component allocator type.
-	typedef AllocatorT<OpenMP,Component::Alloc> Alloc;
+	typedef AllocatorT<OpenMP, Component::Alloc> Alloc;
 
 	//! OpenMP Component handle type.
-	typedef PointerT<OpenMP,Component::Handle> Handle;
+	typedef PointerT<OpenMP, Component::Handle> Handle;
 
 	//! OpenMP Component bag type.
-	typedef ContainerT<OpenMP,Component::Bag> Bag;
+	typedef ContainerT<OpenMP, Component::Bag> Bag;
 
-	explicit OpenMP ();
-	virtual ~OpenMP ()
+	explicit OpenMP();
+	virtual ~OpenMP()
 	{ }
 
 	virtual void init(System& ioSystem);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!	\brief
 	 *	\return
 	 */
-	inline unsigned int getNumThreads() const {
+	inline unsigned int getNumThreads() const
+	{
 		Beagle_StackTraceBeginM();
 		return omp_get_num_threads();
 		Beagle_StackTraceEndM();
@@ -88,7 +87,8 @@ public:
 	/*!	\brief
 	 *	\return
 	 */
-	inline unsigned int getMaxNumThreads() const {
+	inline unsigned int getMaxNumThreads() const
+	{
 		Beagle_StackTraceBeginM();
 #if defined(BEAGLE_USE_OMP_NR)
 		return omp_get_max_threads();
@@ -103,7 +103,8 @@ public:
 	/*!	\brief
 	 *	\return
 	 */
-	inline unsigned int getThreadNum() const {
+	inline unsigned int getThreadNum() const
+	{
 		Beagle_StackTraceBeginM();
 		return omp_get_thread_num();
 		Beagle_StackTraceEndM();
@@ -112,7 +113,8 @@ public:
 	/*!	\brief Ask OpenMP how many processors are available.
 	 *	\return The number of processors on this machine.
 	 */
-	inline unsigned int getNumProcs() const {
+	inline unsigned int getNumProcs() const
+	{
 		Beagle_StackTraceBeginM();
 		return omp_get_num_procs();
 		Beagle_StackTraceEndM();
@@ -121,9 +123,10 @@ public:
 	/*!	\brief
 	 *	\return
 	 */
-	inline bool	inParallelSection() const {
+	inline bool inParallelSection() const
+	{
 		Beagle_StackTraceBeginM();
-		return (omp_in_parallel()>0)?true:false;
+		return (omp_in_parallel() > 0) ? true : false;
 		Beagle_StackTraceEndM();
 	}
 
@@ -131,7 +134,8 @@ protected:
 	/*!	\brief Set the number of threads that OpenMP will use in the parallel sections.
 	 *	\param iNumThreads is the number of threads to use.
 	 */
-	inline virtual void	setNumThreads(unsigned int inNumThreads) {
+	inline virtual void setNumThreads(unsigned int inNumThreads)
+	{
 		Beagle_StackTraceBeginM();
 		omp_set_num_threads(inNumThreads);
 		Beagle_StackTraceEndM();

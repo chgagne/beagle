@@ -29,8 +29,6 @@
  *  \brief  Definition of the class BitStr::MutationFlipBitOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_BitStr_MutationFlipBitOp_hpp
@@ -59,31 +57,30 @@ class MutationFlipBitOp : public EC::MutationOp
 public:
 
 	//! BitStr::MutationFlipBitOp allocator type.
-	typedef AllocatorT<MutationFlipBitOp,EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationFlipBitOp, EC::MutationOp::Alloc>
+		Alloc;
 	//! BitStr::MutationFlipBitOp handle type.
-	typedef PointerT<MutationFlipBitOp,EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationFlipBitOp, EC::MutationOp::Handle>
+		Handle;
 	//! BitStr::MutationFlipBitOp bag type.
-	typedef ContainerT<MutationFlipBitOp,EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationFlipBitOp, EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationFlipBitOp(std::string inMutationPbName="bitstr.mutflip.indpb",
-	                           std::string inBitMutatePbName="bitstr.mutflip.bitpb",
-	                           std::string inName="BitStr-MutationFlipBitOp");
+	explicit MutationFlipBitOp(std::string inMutationPbName = "bitstr.mutflip.indpb",
+	                           std::string inBitMutatePbName = "bitstr.mutflip.bitpb",
+	                           std::string inName = "BitStr-MutationFlipBitOp");
 	virtual ~MutationFlipBitOp()
 	{ }
 
 	virtual void registerParams(System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	Float::Handle mBitMutateProba;   //!< Single bit mutation probability.
 	std::string   mBitMutatePbName;  //!< Single bit mutation probability parameter name.
-
 };
 
 }

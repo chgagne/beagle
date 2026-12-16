@@ -32,8 +32,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.13 $
- *  $Date: 2007/08/08 19:26:46 $
  */
 
 #include "Beagle/EC.hpp"
@@ -62,7 +60,7 @@ MigrationRingOp::MigrationRingOp(std::string inName) :
  */
 MigrationRingOp::MigrationRingOp(SelectionOp::Handle inSelectionOp,
                                  SelectionOp::Handle inReplacementOp,
-                                 std::string inName) :
+                                 std::string         inName) :
 	Beagle::EC::MigrationMapOp(inSelectionOp, inReplacementOp, inName),
 	mNumberMigrants(NULL)
 { }
@@ -77,13 +75,12 @@ void MigrationRingOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	Beagle::EC::MigrationMapOp::registerParams(ioSystem);
 	Register::Description lDescription(
-	    "Size of each migration",
-	    "UInt",
-	    "5",
-	    "Number of individuals migrating between each deme, at a each migration."
-	);
+		"Size of each migration",
+		"UInt",
+		"5",
+		"Number of individuals migrating between each deme, at a each migration.");
 	mNumberMigrants = castHandleT<UInt>(
-	                      ioSystem.getRegister().insertEntry("ec.mig.size", new UInt(5), lDescription));
+		ioSystem.getRegister().insertEntry("ec.mig.size", new UInt(5), lDescription));
 	Beagle_StackTraceEndM();
 }
 
@@ -104,10 +101,10 @@ void MigrationRingOp::init(System& ioSystem)
 	const unsigned int lNbDeme = mPopSize->size();
 	const unsigned int lNbMigrants = mNumberMigrants->getWrappedValue();
 	mMigrationMap.resize(lNbDeme);
-	for(unsigned int i=0; i<lNbDeme; ++i) {
+	for(unsigned int i = 0; i < lNbDeme; ++i) {
 		mMigrationMap[i].clear();
 		mMigrationMap[i].resize(lNbDeme, 0);
-		const unsigned int lNextDemeIndex = (i==(lNbDeme-1)) ? 0 : i+1;
+		const unsigned int lNextDemeIndex = (i == (lNbDeme - 1)) ? 0 : i + 1;
 		mMigrationMap[i][lNextDemeIndex] = lNbMigrants;
 	}
 

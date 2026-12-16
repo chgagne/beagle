@@ -31,8 +31,6 @@
  *  \brief  Definition of the type UChar and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:45 $
  */
 
 #ifndef Beagle_Core_UChar_hpp
@@ -50,8 +48,8 @@ namespace Beagle
  *  \brief Beagle wrapper of the atomic unsigned char type.
  *  \ingroup Adapt
  */
-typedef WrapperT< unsigned char >
-UChar;
+typedef WrapperT<unsigned char>
+	UChar;
 
 }
 
@@ -83,7 +81,7 @@ inline bool operator<(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inR
 inline bool operator<=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftUChar.isLess(inRightUChar) || inLeftUChar.isEqual(inRightUChar) );
+	return (inLeftUChar.isLess(inRightUChar) || inLeftUChar.isEqual(inRightUChar));
 	Beagle_StackTraceEndM();
 }
 
@@ -115,7 +113,7 @@ inline bool operator>(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inR
 inline bool operator>=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
-	return ( inRightUChar.isLess(inLeftUChar) || inLeftUChar.isEqual(inRightUChar) );
+	return (inRightUChar.isLess(inLeftUChar) || inLeftUChar.isEqual(inRightUChar));
 	Beagle_StackTraceEndM();
 }
 
@@ -147,7 +145,7 @@ inline bool operator==(const Beagle::UChar& inLeftUChar, const Beagle::UChar& in
 inline bool operator!=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
-	return ( inLeftUChar.isEqual(inRightUChar) == false);
+	return (inLeftUChar.isEqual(inRightUChar) == false);
 	Beagle_StackTraceEndM();
 }
 
@@ -158,8 +156,7 @@ inline bool operator!=(const Beagle::UChar& inLeftUChar, const Beagle::UChar& in
  *  \param inRightUChar Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator==(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline bool operator==(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() == inRightUChar;
@@ -173,8 +170,7 @@ bool operator==(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
  *  \param inRightUChar Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator!=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline bool operator!=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() != inRightUChar;
@@ -188,8 +184,7 @@ bool operator!=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
  *  \param inRightUChar Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline bool operator<(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() < inRightUChar;
@@ -203,8 +198,7 @@ bool operator<(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
  *  \param inRightUChar Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator<=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline bool operator<=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() <= inRightUChar;
@@ -218,8 +212,7 @@ bool operator<=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
  *  \param inRightUChar Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline bool operator>(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() > inRightUChar;
@@ -233,8 +226,7 @@ bool operator>(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
  *  \param inRightUChar Right value to compare.
  *  \return Result of the comparison.
  */
-inline
-bool operator>=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline bool operator>=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() >= inRightUChar;
@@ -247,8 +239,7 @@ bool operator>=(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
  *  \param inUChar UChar to increment.
  *  \return UChar incremented.
  */
-inline
-Beagle::UChar& operator++(Beagle::UChar& inUChar)
+inline Beagle::UChar& operator++(Beagle::UChar& inUChar)
 {
 	Beagle_StackTraceBeginM();
 	inUChar.getWrappedValue()++;
@@ -262,8 +253,7 @@ Beagle::UChar& operator++(Beagle::UChar& inUChar)
  *  \param inUChar UChar to increment.
  *  \return UChar before being incremented.
  */
-inline
-Beagle::UChar operator++(Beagle::UChar& inUChar, int)
+inline Beagle::UChar operator++(Beagle::UChar& inUChar, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::UChar lUChar = inUChar;
@@ -279,8 +269,7 @@ Beagle::UChar operator++(Beagle::UChar& inUChar, int)
  *  \param inRightUChar Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() + inRightUChar.getWrappedValue();
@@ -294,8 +283,7 @@ Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, const Beagle::UChar& i
  *  \param inRightUChar Right value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() + inRightUChar;
@@ -309,8 +297,7 @@ Beagle::UChar operator+(const Beagle::UChar& inLeftUChar, unsigned char inRightU
  *  \param inRightUChar Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() += inRightUChar.getWrappedValue();
@@ -325,8 +312,7 @@ Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRig
  *  \param inRightUChar Value to add.
  *  \return Result of the addition.
  */
-inline
-Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() += inRightUChar;
@@ -340,8 +326,7 @@ Beagle::UChar& operator+=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar
  *  \param inUChar UChar to decrement.
  *  \return UChar decremented.
  */
-inline
-Beagle::UChar& operator--(Beagle::UChar& inUChar)
+inline Beagle::UChar& operator--(Beagle::UChar& inUChar)
 {
 	Beagle_StackTraceBeginM();
 	inUChar.getWrappedValue()--;
@@ -355,8 +340,7 @@ Beagle::UChar& operator--(Beagle::UChar& inUChar)
  *  \param inUChar UChar to decrement.
  *  \return UChar before being decremented.
  */
-inline
-Beagle::UChar operator--(Beagle::UChar& inUChar, int)
+inline Beagle::UChar operator--(Beagle::UChar& inUChar, int)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::UChar lUChar = inUChar;
@@ -366,15 +350,13 @@ Beagle::UChar operator--(Beagle::UChar& inUChar, int)
 }
 
 
-
 /*!
  *  \brief Subtract two UChar.
  *  \param inLeftUChar Left value to subtract.
  *  \param inRightUChar Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() - inRightUChar.getWrappedValue();
@@ -388,8 +370,7 @@ Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, const Beagle::UChar& i
  *  \param inRightUChar Right value to subtract.
  *  \return Result of the subtract.
  */
-inline
-Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() - inRightUChar;
@@ -403,8 +384,7 @@ Beagle::UChar operator-(const Beagle::UChar& inLeftUChar, unsigned char inRightU
  *  \param inRightUChar Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() -= inRightUChar.getWrappedValue();
@@ -419,8 +399,7 @@ Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRig
  *  \param inRightUChar Value to subtract.
  *  \return Result of the subtraction.
  */
-inline
-Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() -= inRightUChar;
@@ -435,8 +414,7 @@ Beagle::UChar& operator-=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar
  *  \param inRightUChar Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() * inRightUChar.getWrappedValue();
@@ -450,8 +428,7 @@ Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, const Beagle::UChar& i
  *  \param inRightUChar Right value to multiply.
  *  \return Result of the multiply.
  */
-inline
-Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() * inRightUChar;
@@ -465,8 +442,7 @@ Beagle::UChar operator*(const Beagle::UChar& inLeftUChar, unsigned char inRightU
  *  \param inRightUChar Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() *= inRightUChar.getWrappedValue();
@@ -481,8 +457,7 @@ Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRig
  *  \param inRightUChar Right value to multiply.
  *  \return Result of the multiplication.
  */
-inline
-Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() *= inRightUChar;
@@ -497,8 +472,7 @@ Beagle::UChar& operator*=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar
  *  \param inRightUChar Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() / inRightUChar.getWrappedValue();
@@ -512,8 +486,7 @@ Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, const Beagle::UChar& i
  *  \param inRightUChar Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	return inLeftUChar.getWrappedValue() / inRightUChar;
@@ -527,8 +500,7 @@ Beagle::UChar operator/(const Beagle::UChar& inLeftUChar, unsigned char inRightU
  *  \param inRightUChar Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UChar& operator/=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
+inline Beagle::UChar& operator/=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() /= inRightUChar.getWrappedValue();
@@ -543,8 +515,7 @@ Beagle::UChar& operator/=(Beagle::UChar& inLeftUChar, const Beagle::UChar& inRig
  *  \param inRightUChar Right value to divide.
  *  \return Result of the division.
  */
-inline
-Beagle::UChar operator/=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar operator/=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() /= inRightUChar;
@@ -554,6 +525,3 @@ Beagle::UChar operator/=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 
 
 #endif // Beagle_Core_UChar_hpp
-
-
-

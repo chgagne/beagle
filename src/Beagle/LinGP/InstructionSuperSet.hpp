@@ -29,8 +29,6 @@
  *  \brief  Definition of the type LinGP::InstructionSuperSet.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.5 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 
@@ -65,11 +63,11 @@ class InstructionSuperSet : public Component
 public:
 
 	//! LinGP::InstructionSuperSet allocator type.
-	typedef AllocatorT<InstructionSuperSet,Component::Alloc> Alloc;
+	typedef AllocatorT<InstructionSuperSet, Component::Alloc> Alloc;
 	//! LinGP::InstructionSuperSet handle type.
-	typedef PointerT<InstructionSuperSet,Component::Handle> Handle;
+	typedef PointerT<InstructionSuperSet, Component::Handle> Handle;
 	//! LinGP::InstructionSuperSet bag type.
-	typedef ContainerT<InstructionSuperSet,Component::Bag> Bag;
+	typedef ContainerT<InstructionSuperSet, Component::Bag> Bag;
 
 	InstructionSuperSet()
 	{ }
@@ -79,7 +77,7 @@ public:
 	virtual void registerParams(System& ioSystem);
 	virtual void insert(InstructionSet::Handle inInstructionSet);
 	virtual void read(Beagle::XML::ConstIterator inIter);
-	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \return Constant reference to the sets of instructions.
@@ -104,7 +102,6 @@ public:
 protected:
 
 	InstructionSet::Bag mInstructionSets;  //!< Sets of instructions.
-
 };
 
 }

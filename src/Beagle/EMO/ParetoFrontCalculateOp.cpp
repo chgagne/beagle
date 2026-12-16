@@ -29,8 +29,6 @@
  *  \brief  Source code of class ParetoFrontCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/EMO.hpp"
@@ -44,11 +42,11 @@ using namespace Beagle;
  *  \brief Construct a Pareto front extractor operator.
  */
 EMO::ParetoFrontCalculateOp::ParetoFrontCalculateOp(std::string inName) :
-		Operator(inName),
-		mMilestonePrefix(NULL),
-		mWritingInterval(NULL),
-		mPerDemeMilestone(NULL),
-		mPopSize(NULL)
+	Operator(inName),
+	mMilestonePrefix(NULL),
+	mWritingInterval(NULL),
+	mPerDemeMilestone(NULL),
+	mPopSize(NULL)
 { }
 
 
@@ -66,26 +64,24 @@ void EMO::ParetoFrontCalculateOp::registerParams(System& ioSystem)
 		lOSS << "Prefix used to name the evolution milestone files. ";
 		lOSS << "An empty string means no milestone.";
 		Register::Description lDescription(
-		    "Milestone filename prefix",
-		    "String",
-		    "\"beagle\"",
-		    lOSS.str()
-		);
+			"Milestone filename prefix",
+			"String",
+			"\"beagle\"",
+			lOSS.str());
 		mMilestonePrefix = castHandleT<String>(
-		                       ioSystem.getRegister().insertEntry("ms.write.prefix", new String("beagle"), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.prefix", new String("beagle"), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Milestone saving interval (in number of generations). ";
 		lOSS << "When zero, only the last generation milestone is saved.";
 		Register::Description lDescription(
-		    "Milestone saving interval",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Milestone saving interval",
+			"UInt",
+			"0",
+			lOSS.str());
 		mWritingInterval = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("ms.write.interval", new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.interval", new UInt(0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -93,13 +89,12 @@ void EMO::ParetoFrontCalculateOp::registerParams(System& ioSystem)
 		lOSS << "should be written after each demes processing. Otherwise milestones are ";
 		lOSS << "written after the processing of a complete populations.";
 		Register::Description lDescription(
-		    "Milestone per deme saving flag",
-		    "Bool",
-		    "0",
-		    lOSS.str()
-		);
+			"Milestone per deme saving flag",
+			"Bool",
+			"0",
+			lOSS.str());
 		mPerDemeMilestone = castHandleT<Bool>(
-		                        ioSystem.getRegister().insertEntry("ms.write.perdeme", new Bool(false), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.perdeme", new Bool(false), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -109,13 +104,12 @@ void EMO::ParetoFrontCalculateOp::registerParams(System& ioSystem)
 		lOSS << "vivarium, while each value of the vector is the size of the corresponding ";
 		lOSS << "deme.";
 		Register::Description lDescription(
-		    "Vivarium and demes sizes",
-		    "UIntArray",
-		    "100",
-		    lOSS.str()
-		);
+			"Vivarium and demes sizes",
+			"UIntArray",
+			"100",
+			lOSS.str());
 		mPopSize = castHandleT<UIntArray>(
-		               ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+			ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -135,17 +129,16 @@ void EMO::ParetoFrontCalculateOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 		if(mWritingInterval->getWrappedValue() == 0) return;
 		if((ioContext.getGeneration() % mWritingInterval->getWrappedValue()) != 0) return;
 		if((mPerDemeMilestone->getWrappedValue() == false) &&
-		        (ioContext.getDemeIndex() != (mPopSize->size()-1))) return;
+		   (ioContext.getDemeIndex() != (mPopSize->size() - 1))) return;
 	}
 
-	unsigned int lOldDemeIndex  = ioContext.getDemeIndex();
+	unsigned int lOldDemeIndex = ioContext.getDemeIndex();
 	Deme::Handle lOldDemeHandle = ioContext.getDemeHandle();
 
-	for(unsigned int i=0; i<ioContext.getVivarium().size(); ++i) {
+	for(unsigned int i = 0; i < ioContext.getVivarium().size(); ++i) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Computing Pareto front for the ")+uint2ordinal(i+1)+" deme"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Computing Pareto front for the ") + uint2ordinal(i + 1) + " deme");
 		ioContext.setDemeIndex(i);
 		ioContext.setDemeHandle(ioContext.getVivarium()[i]);
 		ParetoFrontHOF::Handle lParetoFront = new ParetoFrontHOF;
@@ -155,11 +148,10 @@ void EMO::ParetoFrontCalculateOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 	}
 
 	Beagle_LogInfoM(
-	    ioContext.getSystem().getLogger(),
-	    "Computing Pareto front for the whole vivarium"
-	);
+		ioContext.getSystem().getLogger(),
+		"Computing Pareto front for the whole vivarium");
 	ParetoFrontHOF::Handle lParetoFrontViva = new ParetoFrontHOF;
-	for(unsigned int j=0; j<ioContext.getVivarium().size(); ++j) {
+	for(unsigned int j = 0; j < ioContext.getVivarium().size(); ++j) {
 		ioContext.setDemeIndex(j);
 		ioContext.setDemeHandle(ioContext.getVivarium()[j]);
 		lParetoFrontViva->updateWithDeme(1, *ioContext.getVivarium()[j], ioContext);

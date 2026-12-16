@@ -29,8 +29,6 @@
  *  \brief  Definition of the class SAES::MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_SAES_MutationOp_hpp
@@ -44,7 +42,7 @@
 
 namespace Beagle
 {
-	
+
 namespace SAES
 {
 
@@ -70,33 +68,32 @@ class MutationOp : public EC::MutationOp
 public:
 
 	//! SAES::MutationOp allocator type.
-	typedef AllocatorT<MutationOp,EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<MutationOp, EC::MutationOp::Alloc>
+		Alloc;
 	//! SAES::MutationOp handle type.
-	typedef PointerT<MutationOp,EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<MutationOp, EC::MutationOp::Handle>
+		Handle;
 	//! SAES::MutationOp bag type.
-	typedef ContainerT<MutationOp,EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<MutationOp, EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationOp(std::string inMutationPbName="saes.mut.prob",
-	                    std::string inMinStrategyName="saes.mut.minstrategy",
-	                    std::string inName="SAES-MutationOp");
+	explicit MutationOp(std::string inMutationPbName = "saes.mut.prob",
+	                    std::string inMinStrategyName = "saes.mut.minstrategy",
+	                    std::string inName = "SAES-MutationOp");
 	virtual ~MutationOp()
 	{ }
 
 	virtual bool mutate(Beagle::Individual& ioIndividual, Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void registerParams(System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
-	DoubleArray::Handle  mMaxValue;           //!< Maximum of SA-ES vector values.
-	DoubleArray::Handle  mMinValue;           //!< Minimum of SA-ES vector values.
-	DoubleArray::Handle  mMinStrategy;        //!< Minimun strategy parameter value.
-	std::string          mMinStrategyName;    //!< Minimum strategy parameter parameter name.
-
+	DoubleArray::Handle mMaxValue;           //!< Maximum of SA-ES vector values.
+	DoubleArray::Handle mMinValue;           //!< Minimum of SA-ES vector values.
+	DoubleArray::Handle mMinStrategy;        //!< Minimun strategy parameter value.
+	std::string         mMinStrategyName;    //!< Minimum strategy parameter parameter name.
 };
 
 }

@@ -29,8 +29,6 @@
  *  \brief  Source code of class FltVec::InitGaussianQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/FltVec.hpp"
@@ -49,9 +47,9 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 FltVec::InitGaussianQROp::InitGaussianQROp(unsigned int inFloatVectorSize,
-                                           std::string inReproProbaName,
-                                           std::string inName) :
-		FltVec::InitGaussianOp(inFloatVectorSize, inReproProbaName, inName)
+                                           std::string  inReproProbaName,
+                                           std::string  inName) :
+	FltVec::InitGaussianOp(inFloatVectorSize, inReproProbaName, inName)
 { }
 
 
@@ -78,7 +76,7 @@ void FltVec::InitGaussianQROp::init(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	FltVec::InitGaussianOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
 	if(lQRComponent->getDimensionality() == 0) {
 		lQRComponent->reset(mFloatVectorSize->getWrappedValue(), ioSystem.getRandomizer());
 	}
@@ -102,7 +100,7 @@ void FltVec::InitGaussianQROp::initIndividual(Beagle::Individual& outIndividual,
 		throw Beagle_RunTimeExceptionM(lMessage);
 	}
 #endif // BEAGLE_NDEBUG
-	const Factory& lFactory = ioContext.getSystem().getFactory();
+	const Factory&                     lFactory = ioContext.getSystem().getFactory();
 	FltVec::FloatVector::Alloc::Handle lVectorAlloc =
 		castHandleT<FltVec::FloatVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	FltVec::FloatVector::Handle lVector =
@@ -111,30 +109,28 @@ void FltVec::InitGaussianQROp::initIndividual(Beagle::Individual& outIndividual,
 	outIndividual.clear();
 	outIndividual.push_back(lVector);
 	QuasiRandom::Handle lQRComponent =
-	    castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
+		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 	Eigen::VectorXd lQRValues(lVector->size());
-	#pragma omp critical (Beagle_QuasiRandom)
+#pragma omp critical(Beagle_QuasiRandom)
 	lQRComponent->getGaussianVector(lQRValues);
 	Beagle_AssertM(mFloatVectorSize->getWrappedValue() == (unsigned int)lQRValues.size());
-	for(unsigned int j=0; j<lVector->size(); ++j) {
-		const double lMaxVal = j<mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
-		const double lMinVal = j<mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
-		const double lIncVal = j<mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
-		const double lMean   = j<mMean->size() ? (*mMean)[j] : mMean->back();
-		const double lStdev  = j<mStdev->size() ? (*mStdev)[j] : mStdev->back();
+	for(unsigned int j = 0; j < lVector->size(); ++j) {
+		const double lMaxVal = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
+		const double lMinVal = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
+		const double lIncVal = j < mIncValue->size() ? (*mIncValue)[j] : mIncValue->back();
+		const double lMean = j < mMean->size() ? (*mMean)[j] : mMean->back();
+		const double lStdev = j < mStdev->size() ? (*mStdev)[j] : mStdev->back();
 		(*lVector)[j] = (lQRValues[j] * lStdev) + lMean;
 		if((*lVector)[j] > lMaxVal) (*lVector)[j] = lMaxVal;
 		if((*lVector)[j] < lMinVal) (*lVector)[j] = lMinVal;
-		if(std::fabs(lIncVal)>1e-12) {
+		if(std::fabs(lIncVal) > 1e-12) {
 			(*lVector)[j] = lIncVal * round((*lVector)[j] / lIncVal);
 			if((*lVector)[j] > lMaxVal) (*lVector)[j] -= lIncVal;
 			if((*lVector)[j] < lMinVal) (*lVector)[j] += lIncVal;
 		}
 	}
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    *lVector
-	);
+		ioContext.getSystem().getLogger(),
+		*lVector);
 	Beagle_StackTraceEndM();
 }
-

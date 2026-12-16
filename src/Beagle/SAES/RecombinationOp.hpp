@@ -28,8 +28,6 @@
  *  \file   Beagle/SAES/RecombinationOp.hpp
  *  \brief  Definition of the class SAES::RecombinationOp.
  *  \author Christian Gagne
- *  $Revision: 1.4 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_SAES_RecombinationOp_hpp
@@ -43,7 +41,7 @@
 
 namespace Beagle
 {
-	
+
 namespace SAES
 {
 
@@ -59,23 +57,22 @@ class RecombinationOp : public EC::RecombinationOp
 public:
 
 	//! SAES::RecombinationOp allocator type.
-	typedef AllocatorT<RecombinationOp,EC::RecombinationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<RecombinationOp, EC::RecombinationOp::Alloc>
+		Alloc;
 	//! SAES::RecombinationOp handle type.
-	typedef PointerT<RecombinationOp,EC::RecombinationOp::Handle>
-	Handle;
+	typedef PointerT<RecombinationOp, EC::RecombinationOp::Handle>
+		Handle;
 	//! SAES::RecombinationOp bag type.
-	typedef ContainerT<RecombinationOp,EC::RecombinationOp::Bag>
-	Bag;
+	typedef ContainerT<RecombinationOp, EC::RecombinationOp::Bag>
+		Bag;
 
-	explicit RecombinationOp(std::string inRecombPbName="saes.recomb.prob",
-	                         std::string inNumberRecombName="saes.recomb.nbind",
-	                         std::string inName="SAES-RecombinationOp");
+	explicit RecombinationOp(std::string inRecombPbName = "saes.recomb.prob",
+	                         std::string inNumberRecombName = "saes.recomb.nbind",
+	                         std::string inName = "SAES-RecombinationOp");
 	virtual ~RecombinationOp()
 	{ }
 
 	virtual Individual::Handle recombine(Individual::Bag& inIndivPool, Context& ioContext);
-
 };
 
 }

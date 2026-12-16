@@ -29,8 +29,6 @@
  *  \brief  Source code of class IntVec::MutationUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2008/03/20 14:01:14 $
  */
 
 #include "Beagle/IntVec.hpp"
@@ -46,8 +44,8 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 IntVec::MutationUniformOp::MutationUniformOp(std::string inMutationPbName,
-        std::string inIntMutatePbName,
-        std::string inName) :
+                                             std::string inIntMutatePbName,
+                                             std::string inName) :
 	EC::MutationOp(inMutationPbName, inName),
 	mIntMutatePbName(inIntMutatePbName)
 { }
@@ -62,52 +60,46 @@ IntVec::MutationUniformOp::MutationUniformOp(std::string inMutationPbName,
 bool IntVec::MutationUniformOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue()>=0.0, mIntMutatePbName, "<0");
+	Beagle_ValidateParameterM(mIntMutateProba->getWrappedValue() >= 0.0, mIntMutatePbName, "<0");
 
 	bool lMutated = false;
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    "Integer uniform mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		"Integer uniform mutation probability is: " << dbl2str(mIntMutateProba->getWrappedValue()));
 
-	for(unsigned int i=0; i<ioIndividual.size(); i++) {
+	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		IntVec::IntegerVector::Handle lIV = castHandleT<IntVec::IntegerVector>(ioIndividual[i]);
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    "Uniformly mutating the " << uint2ordinal(i+1) << " integer vector"
-		);
+			ioContext.getSystem().getLogger(),
+			"Uniformly mutating the " << uint2ordinal(i + 1) << " integer vector");
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    *lIV
-		);
-		for(unsigned int j=0; j<lIV->size(); j++) {
+			ioContext.getSystem().getLogger(),
+			*lIV);
+		for(unsigned int j = 0; j < lIV->size(); j++) {
 			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mIntMutateProba->getWrappedValue()) {
-				const int lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
-				const int lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
+				const int lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
+				const int lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 				Beagle_AssertM(lMaxVal >= lMinVal);
 				// The range and the sum are computed in 64 bits: with the default bounds,
 				// INT_MIN and INT_MAX, lMaxVal-lMinVal does not fit in an int.
 				const long long lRange = (long long)lMaxVal - (long long)lMinVal;
-				const long long lRandVal = (long long)ioContext.getSystem().getRandomizer().rollInteger(0,(unsigned long)lRange);
-				(*lIV)[j] = (int)(lRandVal+lMinVal);
+				const long long lRandVal = (long long)ioContext.getSystem().getRandomizer().rollInteger(0, (unsigned long)lRange);
+				(*lIV)[j] = (int)(lRandVal + lMinVal);
 				lMutated = true;
 			}
 		}
 		if(lMutated) {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The integer vector has been uniformly mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The integer vector has been uniformly mutated");
 			Beagle_LogDebugM(
-			    ioContext.getSystem().getLogger(),
-			    *lIV
-			);
+				ioContext.getSystem().getLogger(),
+				*lIV);
 		} else {
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    "The integer vector has not been mutated"
-			);
+				ioContext.getSystem().getLogger(),
+				"The integer vector has not been mutated");
 		}
 	}
 	return lMutated;
@@ -123,7 +115,7 @@ bool IntVec::MutationUniformOp::mutate(Beagle::Individual& ioIndividual, Context
 void IntVec::MutationUniformOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -145,24 +137,22 @@ void IntVec::MutationUniformOp::registerParams(System& ioSystem)
 	Beagle_StackTraceBeginM();
 	{
 		Register::Description lDescription(
-		    "Individual unif. mutation prob.",
-		    "Double",
-		    "0.1",
-		    "Integer vector uniform mutation probability for each IntVec individual."
-		);
+			"Individual unif. mutation prob.",
+			"Double",
+			"0.1",
+			"Integer vector uniform mutation probability for each IntVec individual.");
 		mMutationProba = castHandleT<Double>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Int unif. mutation probability",
-		    "Double",
-		    "0.1",
-		    "Probability for each integer to be modified by mutation, when an individual is mutated."
-		);
+			"Int unif. mutation probability",
+			"Double",
+			"0.1",
+			"Probability for each integer to be modified by mutation, when an individual is mutated.");
 		mIntMutateProba = castHandleT<Double>(
-		                      ioSystem.getRegister().insertEntry(mIntMutatePbName, new Double(0.1), lDescription));
+			ioSystem.getRegister().insertEntry(mIntMutatePbName, new Double(0.1), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -173,13 +163,12 @@ void IntVec::MutationUniformOp::registerParams(System& ioSystem)
 		lOSS << "integer vector size, the limit used for the last values of the integer vector ";
 		lOSS << "is equal to the last value of the maximum value vector.";
 		Register::Description lDescription(
-		    "Maximum integer values",
-		    "IntArray",
-		    int2str(INT_MAX),
-		    lOSS.str()
-		);
+			"Maximum integer values",
+			"IntArray",
+			int2str(INT_MAX),
+			lOSS.str());
 		mMaxValue = castHandleT<IntArray>(
-		                ioSystem.getRegister().insertEntry("intvec.int.maxvalue", new IntArray(1,INT_MAX), lDescription));
+			ioSystem.getRegister().insertEntry("intvec.int.maxvalue", new IntArray(1, INT_MAX), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -190,13 +179,12 @@ void IntVec::MutationUniformOp::registerParams(System& ioSystem)
 		lOSS << "integer vector size, the limit used for the last values of the integer vector ";
 		lOSS << "is equal to the last value of the minimum value vector.";
 		Register::Description lDescription(
-		    "Minimum integer values",
-		    "IntArray",
-		    int2str(INT_MIN),
-		    lOSS.str()
-		);
+			"Minimum integer values",
+			"IntArray",
+			int2str(INT_MIN),
+			lOSS.str());
 		mMinValue = castHandleT<IntArray>(
-		                ioSystem.getRegister().insertEntry("intvec.int.minvalue", new IntArray(1,INT_MIN), lDescription));
+			ioSystem.getRegister().insertEntry("intvec.int.minvalue", new IntArray(1, INT_MIN), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -214,4 +202,3 @@ void IntVec::MutationUniformOp::writeContent(Beagle::XML::Streamer& ioStreamer, 
 	ioStreamer.insertAttribute("mutintpb", mIntMutatePbName);
 	Beagle_StackTraceEndM();
 }
-

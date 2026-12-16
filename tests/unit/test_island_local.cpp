@@ -25,20 +25,21 @@
 #include <thread>
 #include <vector>
 
-namespace {
+namespace
+{
 
 using Beagle::Island::Communications;
 using Beagle::Island::CommunicationsLocal;
 using Beagle::Island::LocalNetwork;
 
 const std::chrono::seconds gTimeout(10);
-const char* const kTransportRecipient = "Island-TransportReceiveOp";
+const char* const          kTransportRecipient = "Island-TransportReceiveOp";
 
 // Individual with a 4-bit genotype (its identity) and a fitness.
 Beagle::Individual::Handle makeIndividual(const std::string& inBits, double inFitness)
 {
 	Beagle::BitStr::BitString::Handle lBits = new Beagle::BitStr::BitString((unsigned int)inBits.size());
-	for(std::size_t i=0; i<inBits.size(); ++i) (*lBits)[i] = (inBits[i] == '1');
+	for(std::size_t i = 0; i < inBits.size(); ++i) (*lBits)[i] = (inBits[i] == '1');
 	Beagle::Individual::Handle lIndividual = new Beagle::Individual;
 	lIndividual->push_back(lBits);
 	lIndividual->setFitness(new Beagle::EC::FitnessSimple(inFitness));
@@ -49,7 +50,7 @@ std::string bitsOf(const Beagle::Individual& inIndividual)
 {
 	REQUIRE(inIndividual.size() == 1);
 	const Beagle::BitStr::BitString* lBits =
-	    dynamic_cast<const Beagle::BitStr::BitString*>(inIndividual[0].getPointer());
+		dynamic_cast<const Beagle::BitStr::BitString*>(inIndividual[0].getPointer());
 	REQUIRE(lBits != nullptr);
 	std::string lResult;
 	for(bool lBit : *lBits) lResult += (lBit ? '1' : '0');
@@ -59,7 +60,7 @@ std::string bitsOf(const Beagle::Individual& inIndividual)
 std::vector<std::string> bitsOf(const Beagle::Individual::Bag& inBag)
 {
 	std::vector<std::string> lResult;
-	for(unsigned int i=0; i<inBag.size(); ++i) lResult.push_back(bitsOf(*inBag[i]));
+	for(unsigned int i = 0; i < inBag.size(); ++i) lResult.push_back(bitsOf(*inBag[i]));
 	return lResult;
 }
 
@@ -68,12 +69,15 @@ class SelectGivenOp : public Beagle::EC::SelectionOp
 {
 public:
 	explicit SelectGivenOp(std::vector<unsigned int> inIndices) :
-		Beagle::EC::SelectionOp("SelectGivenOp"), mIndices(inIndices) { }
+		Beagle::EC::SelectionOp("SelectGivenOp"),
+		mIndices(inIndices)
+	{ }
 	unsigned int selectOneIndividual(Beagle::Individual::Bag&, Beagle::Context&) override { return mIndices[0]; }
-	void selectManyIndividuals(unsigned int inN, Beagle::Individual::Bag& ioPool, Beagle::Context&,
-	                           std::vector<unsigned int>& outSelections) override {
+	void         selectManyIndividuals(unsigned int inN, Beagle::Individual::Bag& ioPool, Beagle::Context&,
+	                                   std::vector<unsigned int>& outSelections) override
+	{
 		outSelections.assign(ioPool.size(), 0);
-		for(unsigned int i=0; (i<inN) && (i<mIndices.size()); ++i) ++outSelections[mIndices[i]];
+		for(unsigned int i = 0; (i < inN) && (i < mIndices.size()); ++i) ++outSelections[mIndices[i]];
 	}
 private:
 	std::vector<unsigned int> mIndices;
@@ -83,22 +87,24 @@ private:
 // transport, a Context and a deme. Its operators are created by the test.
 struct TestIsland
 {
-	Beagle::System::Handle         mSystem;
-	CommunicationsLocal::Handle    mComms;
-	Beagle::Context::Handle        mContext;
-	Beagle::Deme::Handle           mDeme;
+	Beagle::System::Handle                     mSystem;
+	CommunicationsLocal::Handle                mComms;
+	Beagle::Context::Handle                    mContext;
+	Beagle::Deme::Handle                       mDeme;
 	Beagle::Island::TransportSendOp::Handle    mSend;
 	Beagle::Island::TransportReceiveOp::Handle mRecv;
 	Beagle::Island::TermSendOp::Handle         mTermSend;
 	Beagle::Island::TermReceiveOp::Handle      mTermRecv;
 
 	template <class T>
-	void set(const std::string& inKey, const T& inValue) {
+	void set(const std::string& inKey, const T& inValue)
+	{
 		Beagle::Object::Handle lEntry = mSystem->getRegister().getEntry(inKey);
-		Beagle::castHandleT< Beagle::WrapperT<T> >(lEntry)->setWrappedValue(inValue);
+		Beagle::castHandleT<Beagle::WrapperT<T>>(lEntry)->setWrappedValue(inValue);
 	}
 
-	std::vector<Beagle::Operator::Handle> ops() const {
+	std::vector<Beagle::Operator::Handle> ops() const
+	{
 		std::vector<Beagle::Operator::Handle> lOps;
 		if(mSend != NULL) lOps.push_back(mSend);
 		if(mRecv != NULL) lOps.push_back(mRecv);
@@ -108,13 +114,15 @@ struct TestIsland
 	}
 
 	// Register the operators' parameters (the caller then sets the register).
-	void registerOps() {
+	void registerOps()
+	{
 		for(Beagle::Operator::Handle lOp : ops()) lOp->registerParams(*mSystem);
 	}
 
 	// Initialize the components (CommunicationsLocal checks the migration
 	// mode) and the operators (they check their islands), as Evolver::initialize.
-	void init() {
+	void init()
+	{
 		mSystem->initComponents();
 		for(Beagle::Operator::Handle lOp : ops()) lOp->init(*mSystem);
 	}
@@ -123,7 +131,7 @@ struct TestIsland
 // An island attached to inNetwork, whose deme holds inDemeSize individuals
 // with genotype inBits and fitness 1. No operator yet.
 TestIsland makeIsland(LocalNetwork::Handle inNetwork, const std::string& inName,
-                      const std::string& inBits, unsigned int inDemeSize=1)
+                      const std::string& inBits, unsigned int inDemeSize = 1)
 {
 	TestIsland lIsland;
 	lIsland.mSystem = new Beagle::System;
@@ -135,7 +143,7 @@ TestIsland makeIsland(LocalNetwork::Handle inNetwork, const std::string& inName,
 	lIsland.set<std::string>("lg.file.name", "");
 	lIsland.set<unsigned int>("lg.console.level", 0);
 	lIsland.mDeme = new Beagle::Deme;
-	for(unsigned int i=0; i<inDemeSize; ++i) lIsland.mDeme->push_back(makeIndividual(inBits, 1.0));
+	for(unsigned int i = 0; i < inDemeSize; ++i) lIsland.mDeme->push_back(makeIndividual(inBits, 1.0));
 	lIsland.mContext = new Beagle::Context;
 	lIsland.mContext->setSystemHandle(lIsland.mSystem);
 	lIsland.mContext->setDemeHandle(lIsland.mDeme);
@@ -148,15 +156,19 @@ TestIsland makeIsland(LocalNetwork::Handle inNetwork, const std::string& inName,
 class Workers
 {
 public:
-	explicit Workers(LocalNetwork::Handle inNetwork) : mNetwork(inNetwork) { }
+	explicit Workers(LocalNetwork::Handle inNetwork) :
+		mNetwork(inNetwork)
+	{ }
 
-	~Workers() {
+	~Workers()
+	{
 		for(std::thread& lThread : mThreads) {
 			if(lThread.joinable()) lThread.join();
 		}
 	}
 
-	void start(std::function<void()> inFunction) {
+	void start(std::function<void()> inFunction)
+	{
 		std::packaged_task<void()> lTask(inFunction);
 		mFutures.push_back(lTask.get_future());
 		mThreads.emplace_back(std::move(lTask));
@@ -164,7 +176,8 @@ public:
 
 	// Wait for every worker. On a timeout, abort the network (which releases
 	// the workers) and return false; stop the program if that does not help.
-	bool waitAll() {
+	bool waitAll()
+	{
 		bool lInTime = true;
 		for(std::future<void>& lFuture : mFutures) {
 			if(lFuture.wait_for(gTimeout) != std::future_status::ready) {
@@ -178,7 +191,8 @@ public:
 	}
 
 	// Abort the network and wait for the workers, or stop the program.
-	void release() {
+	void release()
+	{
 		mNetwork->abort();
 		for(std::future<void>& lFuture : mFutures) {
 			if(lFuture.wait_for(gTimeout) != std::future_status::ready) {
@@ -190,7 +204,8 @@ public:
 	}
 
 	// Message of the exception thrown by worker inIndex, "" if none.
-	std::string error(std::size_t inIndex) {
+	std::string error(std::size_t inIndex)
+	{
 		try {
 			mFutures[inIndex].get();
 		} catch(Beagle::Exception& inException) {
@@ -271,14 +286,14 @@ TEST_CASE("Three islands in a ring exchange one round in synchronous mode, each 
 	// order; b even waits for a with c's message already in its mailbox. All
 	// immigrants have the same fitness, so the processing order is kept in the
 	// received bag (sorted best first with a stable sort).
-	LocalNetwork::Handle lNet = new LocalNetwork;
-	const std::vector<std::string> lNames = {"a", "b", "c"};
-	const std::map<std::string, std::string> lBits = {{"a", "1000"}, {"b", "0100"}, {"c", "0010"}};
+	LocalNetwork::Handle                                  lNet = new LocalNetwork;
+	const std::vector<std::string>                        lNames = {"a", "b", "c"};
+	const std::map<std::string, std::string>              lBits = {{"a", "1000"}, {"b", "0100"}, {"c", "0010"}};
 	const std::map<std::string, std::vector<std::string>> lReceiveFrom = {
 		{"a", {"b", "c"}}, {"b", {"a", "c"}}, {"c", {"a", "b"}}};
 	std::vector<TestIsland> lIslands;
 	for(const std::string& lName : lNames) lIslands.push_back(makeIsland(lNet, lName, lBits.at(lName)));
-	for(std::size_t i=0; i<lIslands.size(); ++i) {
+	for(std::size_t i = 0; i < lIslands.size(); ++i) {
 		TestIsland& lIsland = lIslands[i];
 		lIsland.mSend = new Beagle::Island::TransportSendOp(new SelectGivenOp({0}));
 		lIsland.mRecv = new Beagle::Island::TransportReceiveOp;
@@ -291,12 +306,12 @@ TEST_CASE("Three islands in a ring exchange one round in synchronous mode, each 
 	}
 	for(TestIsland& lIsland : lIslands) lIsland.init();
 
-	std::vector<std::promise<void>> lGates(3), lSent(3);
+	std::vector<std::promise<void>>       lGates(3), lSent(3);
 	std::vector<std::shared_future<void>> lGateFutures;
 	for(std::promise<void>& lGate : lGates) lGateFutures.push_back(lGate.get_future().share());
 	std::vector<Beagle::Individual::Bag> lReceived(3);
-	Workers lWorkers(lNet);
-	for(std::size_t i=0; i<3; ++i) {
+	Workers                              lWorkers(lNet);
+	for(std::size_t i = 0; i < 3; ++i) {
 		lWorkers.start([&, i]() {
 			TestIsland& lIsland = lIslands[i];
 			waitGate(lGateFutures[i]);
@@ -316,7 +331,7 @@ TEST_CASE("Three islands in a ring exchange one round in synchronous mode, each 
 	if(!lOrdered) lWorkers.release();
 	REQUIRE(lOrdered);
 	REQUIRE(lWorkers.waitAll());
-	for(std::size_t i=0; i<3; ++i) CHECK(lWorkers.error(i) == "");
+	for(std::size_t i = 0; i < 3; ++i) CHECK(lWorkers.error(i) == "");
 
 	CHECK(bitsOf(lReceived[0]) == std::vector<std::string>({"0100", "0010"}));   // a: b, c
 	CHECK(bitsOf(lReceived[1]) == std::vector<std::string>({"1000", "0010"}));   // b: a, c
@@ -331,8 +346,8 @@ TEST_CASE("Three islands in a ring exchange one round in synchronous mode, each 
 TEST_CASE("A message with no individual releases a synchronous receiver")
 {
 	LocalNetwork::Handle lNet = new LocalNetwork;
-	TestIsland lA = makeIsland(lNet, "a", "1000");
-	TestIsland lB = makeIsland(lNet, "b", "0100");
+	TestIsland           lA = makeIsland(lNet, "a", "1000");
+	TestIsland           lB = makeIsland(lNet, "b", "0100");
 	lA.mSend = new Beagle::Island::TransportSendOp;
 	lA.mSend->addAddress("b");
 	lA.registerOps();
@@ -366,18 +381,18 @@ TEST_CASE("An island that stops sends Terminate, and its neighbour stops at that
 	// a's generation-2 message, then Terminate in place of the generation-3
 	// one, and stops at 3; c, in turn, stops at 4. The timeout (30 s) is never
 	// reached.
-	LocalNetwork::Handle lNet = new LocalNetwork;
+	LocalNetwork::Handle           lNet = new LocalNetwork;
 	const std::vector<std::string> lNames = {"a", "b", "c"};
-	std::vector<TestIsland> lIslands;
+	std::vector<TestIsland>        lIslands;
 	for(const std::string& lName : lNames) lIslands.push_back(makeIsland(lNet, lName, "1010", 5));
-	for(std::size_t i=0; i<3; ++i) {
+	for(std::size_t i = 0; i < 3; ++i) {
 		TestIsland& lIsland = lIslands[i];
 		lIsland.mSend = new Beagle::Island::TransportSendOp;
-		lIsland.mSend->addAddress(lNames[(i+1)%3]);
+		lIsland.mSend->addAddress(lNames[(i + 1) % 3]);
 		lIsland.mRecv = new Beagle::Island::TransportReceiveOp;
-		lIsland.mRecv->addReceiveFrom(lNames[(i+2)%3]);
+		lIsland.mRecv->addReceiveFrom(lNames[(i + 2) % 3]);
 		lIsland.mTermSend = new Beagle::Island::TermSendOp;
-		lIsland.mTermSend->addAddress(lNames[(i+1)%3]);
+		lIsland.mTermSend->addAddress(lNames[(i + 1) % 3]);
 		lIsland.mTermRecv = new Beagle::Island::TermReceiveOp;
 		lIsland.registerOps();
 		lIsland.set<double>("ec.transport.timeout", 30.0);
@@ -385,14 +400,14 @@ TEST_CASE("An island that stops sends Terminate, and its neighbour stops at that
 	}
 	for(TestIsland& lIsland : lIslands) lIsland.init();
 
-	std::vector<unsigned int> lStopped(3, 0);
+	std::vector<unsigned int>                   lStopped(3, 0);
 	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
-	Workers lWorkers(lNet);
-	for(std::size_t i=0; i<3; ++i) {
+	Workers                                     lWorkers(lNet);
+	for(std::size_t i = 0; i < 3; ++i) {
 		lWorkers.start([&, i]() {
-			TestIsland& lIsland = lIslands[i];
+			TestIsland&      lIsland = lIslands[i];
 			Beagle::Context& lContext = *lIsland.mContext;
-			for(unsigned int lGen=1; lGen<=10; ++lGen) {
+			for(unsigned int lGen = 1; lGen <= 10; ++lGen) {
 				lContext.setGeneration(lGen);
 				lIsland.mSend->operate(*lIsland.mDeme, lContext);
 				lIsland.mRecv->operate(*lIsland.mDeme, lContext);
@@ -409,8 +424,8 @@ TEST_CASE("An island that stops sends Terminate, and its neighbour stops at that
 	}
 	REQUIRE(lWorkers.waitAll());
 	const double lElapsed =
-	    std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
-	for(std::size_t i=0; i<3; ++i) CHECK(lWorkers.error(i) == "");
+		std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
+	for(std::size_t i = 0; i < 3; ++i) CHECK(lWorkers.error(i) == "");
 	CHECK(lStopped == std::vector<unsigned int>({2, 3, 4}));
 	CHECK(lIslands[1].mComms->isStopped("a"));
 	CHECK(lIslands[2].mComms->isStopped("b"));
@@ -420,8 +435,8 @@ TEST_CASE("An island that stops sends Terminate, and its neighbour stops at that
 TEST_CASE("An island that leaves the network is no longer waited for, once its last messages are taken")
 {
 	LocalNetwork::Handle lNet = new LocalNetwork;
-	TestIsland lA = makeIsland(lNet, "a", "1000");
-	TestIsland lB = makeIsland(lNet, "b", "0100");
+	TestIsland           lA = makeIsland(lNet, "a", "1000");
+	TestIsland           lB = makeIsland(lNet, "b", "0100");
 	lA.mSend = new Beagle::Island::TransportSendOp(new SelectGivenOp({0}));
 	lA.mSend->addAddress("b");
 	lA.registerOps();
@@ -435,8 +450,8 @@ TEST_CASE("An island that leaves the network is no longer waited for, once its l
 
 	lA.mSend->operate(*lA.mDeme, *lA.mContext);   // a's generation-1 message
 	std::vector<Beagle::Individual::Bag> lReceived(2);
-	bool lTerminate = false;
-	Workers lWorkers(lNet);
+	bool                                 lTerminate = false;
+	Workers                              lWorkers(lNet);
 	lWorkers.start([&]() {
 		lB.mRecv->receive(lReceived[0], *lB.mContext);   // takes a's message
 		lB.mContext->setGeneration(2);
@@ -472,8 +487,9 @@ TEST_CASE("An island that leaves the network is no longer waited for, once its l
 TEST_CASE("A send to or a receive from an island that does not exist fails at init")
 {
 	LocalNetwork::Handle lNet = new LocalNetwork;
-	TestIsland lA = makeIsland(lNet, "a", "1000");   // kept alive: its destructor detaches it
-	SUBCASE("ReceiveFrom") {
+	TestIsland           lA = makeIsland(lNet, "a", "1000");   // kept alive: its destructor detaches it
+	SUBCASE("ReceiveFrom")
+	{
 		TestIsland lB = makeIsland(lNet, "b", "0100");
 		lB.mRecv = new Beagle::Island::TransportReceiveOp;
 		lB.mRecv->addReceiveFrom("a");
@@ -486,7 +502,8 @@ TEST_CASE("A send to or a receive from an island that does not exist fails at in
 			CHECK(contains(inException.getMessage(), "of island 'b' receives from island 'nowhere'"));
 		}
 	}
-	SUBCASE("SendTo") {
+	SUBCASE("SendTo")
+	{
 		TestIsland lB = makeIsland(lNet, "b", "0100");
 		lB.mSend = new Beagle::Island::TransportSendOp;
 		lB.mSend->addAddress("a");
@@ -505,7 +522,8 @@ TEST_CASE("Synchronous migration with unequal intervals fails at init")
 {
 	LocalNetwork::Handle lNet = new LocalNetwork;
 	// An island whose own intervals differ.
-	SUBCASE("send and receive intervals of one island") {
+	SUBCASE("send and receive intervals of one island")
+	{
 		TestIsland lA = makeIsland(lNet, "a", "1000");
 		lA.mSend = new Beagle::Island::TransportSendOp;
 		lA.mRecv = new Beagle::Island::TransportReceiveOp;
@@ -514,19 +532,26 @@ TEST_CASE("Synchronous migration with unequal intervals fails at init")
 		CHECK_THROWS_AS(lA.init(), Beagle::RunTimeException);
 	}
 	// Two islands with different intervals, or modes: the island initialized second fails.
-	struct Case { bool mSyncA; unsigned int mIntervalA; bool mSyncB; unsigned int mIntervalB; const char* mError; };
+	struct Case
+	{
+		bool         mSyncA;
+		unsigned int mIntervalA;
+		bool         mSyncB;
+		unsigned int mIntervalB;
+		const char*  mError;
+	};
 	const Case lCases[] = {
-		{true,  1, true,  2, "island 'b' migrates every 2 generations and island 'a' every 1"},
-		{true,  1, false, 1, "island 'b' uses asynchronous migration but island 'a' uses synchronous"},
-		{false, 1, true,  1, "island 'b' uses synchronous migration but island 'a' uses asynchronous"},
+		{true, 1, true, 2, "island 'b' migrates every 2 generations and island 'a' every 1"},
+		{true, 1, false, 1, "island 'b' uses asynchronous migration but island 'a' uses synchronous"},
+		{false, 1, true, 1, "island 'b' uses synchronous migration but island 'a' uses asynchronous"},
 		{false, 1, false, 2, ""},
-		{true,  3, true,  3, ""},
+		{true, 3, true, 3, ""},
 	};
 	for(const Case& lCase : lCases) {
 		CAPTURE(lCase.mError);
 		LocalNetwork::Handle lNet2 = new LocalNetwork;
-		TestIsland lA = makeIsland(lNet2, "a", "1000");
-		TestIsland lB = makeIsland(lNet2, "b", "0100");
+		TestIsland           lA = makeIsland(lNet2, "a", "1000");
+		TestIsland           lB = makeIsland(lNet2, "b", "0100");
 		lA.mSend = new Beagle::Island::TransportSendOp;
 		lA.mSend->addAddress("b");
 		lA.mRecv = new Beagle::Island::TransportReceiveOp;
@@ -562,17 +587,23 @@ TEST_CASE("Synchronous migration with different numbers of demes fails at init")
 	// Deme i of an island migrates to deme i of the next, so a synchronous
 	// island with two demes and one with one deme would pair the wrong
 	// messages. The number of demes is the size of ec.pop.size.
-	struct Case { bool mSync; unsigned int mDemesA; unsigned int mDemesB; const char* mError; };
+	struct Case
+	{
+		bool         mSync;
+		unsigned int mDemesA;
+		unsigned int mDemesB;
+		const char*  mError;
+	};
 	const Case lCases[] = {
-		{true,  2, 1, "island 'b' has 1 deme(s) and island 'a' has 2 (ec.pop.size)"},
-		{true,  2, 2, ""},
+		{true, 2, 1, "island 'b' has 1 deme(s) and island 'a' has 2 (ec.pop.size)"},
+		{true, 2, 2, ""},
 		{false, 2, 1, ""},
 	};
 	for(const Case& lCase : lCases) {
 		CAPTURE(lCase.mError);
 		LocalNetwork::Handle lNet = new LocalNetwork;
-		TestIsland lA = makeIsland(lNet, "a", "1000");
-		TestIsland lB = makeIsland(lNet, "b", "0100");
+		TestIsland           lA = makeIsland(lNet, "a", "1000");
+		TestIsland           lB = makeIsland(lNet, "b", "0100");
 		lA.mSend = new Beagle::Island::TransportSendOp;
 		lA.mSend->addAddress("b");
 		lA.mRecv = new Beagle::Island::TransportReceiveOp;
@@ -608,14 +639,14 @@ TEST_CASE("Synchronous migration with different numbers of demes fails at init")
 TEST_CASE("A synchronous receive that times out throws an exception naming the islands")
 {
 	LocalNetwork::Handle lNet = new LocalNetwork;
-	TestIsland lA = makeIsland(lNet, "a", "1000");   // kept alive: its destructor detaches it
-	TestIsland lB = makeIsland(lNet, "b", "0100");
+	TestIsland           lA = makeIsland(lNet, "a", "1000");   // kept alive: its destructor detaches it
+	TestIsland           lB = makeIsland(lNet, "b", "0100");
 	lB.mRecv = new Beagle::Island::TransportReceiveOp;
 	lB.mRecv->addReceiveFrom("a");
 	lB.registerOps();
 	lB.set<double>("ec.transport.timeout", 0.2);
 	lB.init();
-	Beagle::Individual::Bag lReceived;
+	Beagle::Individual::Bag                     lReceived;
 	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
 	try {
 		lB.mRecv->receive(lReceived, *lB.mContext);
@@ -625,15 +656,15 @@ TEST_CASE("A synchronous receive that times out throws an exception naming the i
 		               "island 'b' waited 0.2 s for a message from island 'a' to 'Island-TransportReceiveOp'"));
 	}
 	const double lElapsed =
-	    std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
+		std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
 	CHECK(lElapsed >= 0.2);
 	CHECK(lElapsed < 5.0);
 }
 
 TEST_CASE("LocalNetwork::abort releases the waiting islands, and later calls throw")
 {
-	LocalNetwork::Handle lNet = new LocalNetwork;
-	TestIsland lA = makeIsland(lNet, "a", "1000");
+	LocalNetwork::Handle    lNet = new LocalNetwork;
+	TestIsland              lA = makeIsland(lNet, "a", "1000");
 	std::vector<TestIsland> lWaiting;
 	for(const char* lName : {"b", "c"}) {
 		lWaiting.push_back(makeIsland(lNet, lName, "0100"));
@@ -644,8 +675,8 @@ TEST_CASE("LocalNetwork::abort releases the waiting islands, and later calls thr
 		lWaiting.back().init();
 	}
 	const std::chrono::steady_clock::time_point lStart = std::chrono::steady_clock::now();
-	Workers lWorkers(lNet);
-	for(std::size_t i=0; i<lWaiting.size(); ++i) {
+	Workers                                     lWorkers(lNet);
+	for(std::size_t i = 0; i < lWaiting.size(); ++i) {
 		lWorkers.start([&, i]() {
 			Beagle::Individual::Bag lBag;
 			lWaiting[i].mRecv->receive(lBag, *lWaiting[i].mContext);
@@ -656,14 +687,14 @@ TEST_CASE("LocalNetwork::abort releases the waiting islands, and later calls thr
 	lNet->abort();
 	REQUIRE(lWorkers.waitAll());
 	const double lElapsed =
-	    std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
+		std::chrono::duration<double>(std::chrono::steady_clock::now() - lStart).count();
 	CHECK(contains(lWorkers.error(0), "network was aborted while island 'b' was waiting for a message from island 'a'"));
 	CHECK(contains(lWorkers.error(1), "network was aborted while island 'c' was waiting for a message from island 'a'"));
 	CHECK(lElapsed < 10.0);
 	CHECK(lNet->isAborted());
 
 	Communications::MessageQueue lQueue;
-	std::string lBody;
+	std::string                  lBody;
 	CHECK_THROWS_AS(lNet->post("a", "b", kTransportRecipient, "late"), Beagle::RunTimeException);
 	CHECK_THROWS_AS(lNet->drain("b", lQueue), Beagle::RunTimeException);
 	CHECK_THROWS_AS(lNet->waitFor("b", "a", kTransportRecipient, std::chrono::milliseconds(0), lBody),
@@ -673,15 +704,15 @@ TEST_CASE("LocalNetwork::abort releases the waiting islands, and later calls thr
 TEST_CASE("CommunicationsLocal reads, writes and checks its addresses")
 {
 	LocalNetwork::Handle lNet = new LocalNetwork;
-	TestIsland lA = makeIsland(lNet, "a", "1000");
-	TestIsland lB = makeIsland(lNet, "b", "0100");
+	TestIsland           lA = makeIsland(lNet, "a", "1000");
+	TestIsland           lB = makeIsland(lNet, "b", "0100");
 	CHECK(lA.mComms->haveAddress("b"));
 	CHECK_FALSE(lA.mComms->haveAddress("nowhere"));
 	CHECK(lA.mComms->getNetwork() == lNet);
 
 	const std::string lXML =
-	    "<Island-Communications><Address name=\"b\"/><Address name=\"c\"/></Island-Communications>";
-	std::istringstream lStream(lXML);
+		"<Island-Communications><Address name=\"b\"/><Address name=\"c\"/></Island-Communications>";
+	std::istringstream    lStream(lXML);
 	Beagle::XML::Document lDocument(lStream);
 	lA.mComms->readWithSystem(lDocument.getFirstDataTag(), *lA.mSystem);
 	CHECK(lA.mComms->getAddresses() == std::vector<std::string>({"b", "c"}));
@@ -690,7 +721,7 @@ TEST_CASE("CommunicationsLocal reads, writes and checks its addresses")
 	lA.mComms->readWithSystem(lDocument.getFirstDataTag(), *lA.mSystem);
 	CHECK(lA.mComms->serialize() == lXML);
 
-	std::istringstream lBad("<Island-Communications><Address/></Island-Communications>");
+	std::istringstream    lBad("<Island-Communications><Address/></Island-Communications>");
 	Beagle::XML::Document lBadDocument(lBad);
 	CHECK_THROWS_AS(lA.mComms->readWithSystem(lBadDocument.getFirstDataTag(), *lA.mSystem),
 	                Beagle::IOException);

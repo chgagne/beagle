@@ -30,8 +30,6 @@
  *  \brief  Definition of the type ParityEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.16 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 /*!
@@ -80,7 +78,7 @@
 #include <string>
 #include <vector>
 
-#define ParitySizeM  16  //<! Number of rows in the truth-table
+#define ParitySizeM 16  //<! Number of rows in the truth-table
 #define ParityFanInM 4   //<! Size of parity problem
 
 
@@ -95,25 +93,24 @@ class ParityEvalOp : public Beagle::GP::EvaluationOp
 public:
 
 	//! ParityEvalOp allocator type.
-	typedef Beagle::AllocatorT<ParityEvalOp,Beagle::GP::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<ParityEvalOp, Beagle::GP::EvaluationOp::Alloc>
+		Alloc;
 	//!< ParityEvalOp handle type.
-	typedef Beagle::PointerT<ParityEvalOp,Beagle::GP::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<ParityEvalOp, Beagle::GP::EvaluationOp::Handle>
+		Handle;
 	//!< ParityEvalOp bag type.
-	typedef Beagle::ContainerT<ParityEvalOp,Beagle::GP::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<ParityEvalOp, Beagle::GP::EvaluationOp::Bag>
+		Bag;
 
 	explicit ParityEvalOp();
 
-	virtual void init(Beagle::System& ioSystem);
+	virtual void                    init(Beagle::System& ioSystem);
 	virtual Beagle::Fitness::Handle evaluate(Beagle::GP::Individual& inIndividual,
-	        Beagle::GP::Context& ioContext);
+	                                         Beagle::GP::Context&    ioContext);
 
 protected:
-	std::vector< std::vector<Beagle::Bool> > mInputs;
-	std::vector<Beagle::Bool>                mOutputs;
-
+	std::vector<std::vector<Beagle::Bool>> mInputs;
+	std::vector<Beagle::Bool>              mOutputs;
 };
 
 #endif // ParityEvalOp_hpp

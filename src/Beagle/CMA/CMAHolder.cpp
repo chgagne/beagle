@@ -29,8 +29,6 @@
  *  \brief  Source code of class GA::CMAHolder.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.5 $
- *  $Date: 2007/08/10 20:32:21 $
  */
 
 #include "Beagle/CMA.hpp"
@@ -84,7 +82,7 @@ bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 	if(lSolver.info() != Eigen::Success) return false;
 	mB.eigen() = lSolver.eigenvectors().rowwise().reverse();
 	mD.eigen() = lSolver.eigenvalues().reverse();
-	for(Eigen::Index i=0; i<mD.eigen().size(); ++i) mD.eigen()[i] = std::sqrt(mD.eigen()[i]);
+	for(Eigen::Index i = 0; i < mD.eigen().size(); ++i) mD.eigen()[i] = std::sqrt(mD.eigen()[i]);
 	return true;
 	Beagle_StackTraceEndM();
 }
@@ -94,7 +92,7 @@ bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
  *  \brief Construct CMA value holder system component, which contain global CMA values.
  */
 CMA::CMAHolder::CMAHolder() :
-		Beagle::Component("CMAHolder")
+	Beagle::Component("CMAHolder")
 { }
 
 
@@ -106,25 +104,31 @@ CMA::CMAHolder::CMAHolder() :
 void CMA::CMAHolder::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!="CMAHolder"))
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "CMAHolder"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <CMAHolder> expected!");
 	clear();
-	for(Beagle::XML::ConstIterator lChild=inIter->getFirstChild(); lChild; ++lChild) {
-		if((lChild->getType()==Beagle::XML::eData) && (lChild->getValue()=="CMAValues")) {
+	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "CMAValues")) {
 			std::string lIndexStr = lChild->getAttribute("index");
 			if(lIndexStr.empty()) throw Beagle_IOExceptionNodeM(*lChild, "attribute 'index' expected!");
-			unsigned int lIndex = str2uint(lIndexStr);
+			unsigned int    lIndex = str2uint(lIndexStr);
 			CMA::CMAValues& lValues = (*this)[lIndex];
-			for(Beagle::XML::ConstIterator lChild2=lChild->getFirstChild(); lChild2; ++lChild2) {
-				if(lChild2->getType()!=Beagle::XML::eData) continue;
+			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
+				if(lChild2->getType() != Beagle::XML::eData) continue;
 				if(lChild2->getFirstChild() == NULL)
 					throw Beagle_IOExceptionNodeM(*lChild2, "child expected!");
-				if(lChild2->getValue()=="B") lValues.mB.read(lChild2->getFirstChild());
-				else if(lChild2->getValue()=="D")  lValues.mD.read(lChild2->getFirstChild());
-				else if(lChild2->getValue()=="PC") lValues.mPC.read(lChild2->getFirstChild());
-				else if(lChild2->getValue()=="PS") lValues.mPS.read(lChild2->getFirstChild());
-				else if(lChild2->getValue()=="Xmean") lValues.mXmean.read(lChild2->getFirstChild());
-				else if(lChild2->getValue()=="Sigma") lValues.mSigma.read(lChild2->getFirstChild());
+				if(lChild2->getValue() == "B")
+					lValues.mB.read(lChild2->getFirstChild());
+				else if(lChild2->getValue() == "D")
+					lValues.mD.read(lChild2->getFirstChild());
+				else if(lChild2->getValue() == "PC")
+					lValues.mPC.read(lChild2->getFirstChild());
+				else if(lChild2->getValue() == "PS")
+					lValues.mPS.read(lChild2->getFirstChild());
+				else if(lChild2->getValue() == "Xmean")
+					lValues.mXmean.read(lChild2->getFirstChild());
+				else if(lChild2->getValue() == "Sigma")
+					lValues.mSigma.read(lChild2->getFirstChild());
 			}
 		}
 	}
@@ -140,7 +144,7 @@ void CMA::CMAHolder::readWithSystem(Beagle::XML::ConstIterator inIter, System& /
 void CMA::CMAHolder::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
-	for(CMA::CMAHolder::const_iterator lIterMap=begin(); lIterMap!=end(); ++lIterMap) {
+	for(CMA::CMAHolder::const_iterator lIterMap = begin(); lIterMap != end(); ++lIterMap) {
 		ioStreamer.openTag("CMAValues", inIndent);
 		ioStreamer.insertAttribute("index", uint2str(lIterMap->first));
 		ioStreamer.openTag("B", inIndent);

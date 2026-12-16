@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::MultiplyT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 #ifndef Beagle_GP_MultiplyT_hpp
@@ -75,16 +73,16 @@ class MultiplyT : public Primitive
 public:
 
 	//! GP::MultiplyT allocator type.
-	typedef AllocatorT<MultiplyT<T>,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<MultiplyT<T>, Primitive::Alloc>
+		Alloc;
 	//! GP::MultiplyT handle type.
-	typedef PointerT<MultiplyT<T>,Primitive::Handle>
-	Handle;
+	typedef PointerT<MultiplyT<T>, Primitive::Handle>
+		Handle;
 	//! GP::MultiplyT bag type.
-	typedef ContainerT<MultiplyT<T>,Primitive::Bag>
-	Bag;
+	typedef ContainerT<MultiplyT<T>, Primitive::Bag>
+		Bag;
 
-	explicit MultiplyT(std::string inName="MUL");
+	explicit MultiplyT(std::string inName = "MUL");
 	virtual ~MultiplyT()
 	{ }
 
@@ -95,7 +93,6 @@ public:
 
 	virtual std::string deparse(std::vector<std::string>& lSubTrees) const;
 	virtual void        execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
-
 };
 
 
@@ -103,7 +100,7 @@ public:
  *  \brief Multiply primitive for the double type.
  */
 typedef MultiplyT<Double>
-Multiply;
+	Multiply;
 
 }
 }
@@ -115,7 +112,7 @@ Multiply;
  */
 template <class T>
 Beagle::GP::MultiplyT<T>::MultiplyT(std::string inName) :
-		Beagle::GP::Primitive(2, inName)
+	Beagle::GP::Primitive(2, inName)
 { }
 
 
@@ -125,7 +122,7 @@ Beagle::GP::MultiplyT<T>::MultiplyT(std::string inName) :
 template <class T>
 std::string Beagle::GP::MultiplyT<T>::deparse(std::vector<std::string>& lSubTrees) const
 {
-	Beagle_AssertM(getNumberArguments()==2);
+	Beagle_AssertM(getNumberArguments() == 2);
 	Beagle_AssertM(lSubTrees.size() == 2);
 	std::ostringstream lOSS;
 	lOSS << "(" << lSubTrees[0] << "*" << lSubTrees[1] << ")";
@@ -144,10 +141,10 @@ std::string Beagle::GP::MultiplyT<T>::deparse(std::vector<std::string>& lSubTree
  */
 template <class T>
 const std::type_info* Beagle::GP::MultiplyT<T>::getArgType([[maybe_unused]] unsigned int inN,
-        Beagle::GP::Context& /*ioContext*/) const
+                                                           Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(T);
 	Beagle_StackTraceEndM();
 }
@@ -181,7 +178,7 @@ void Beagle::GP::MultiplyT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP:
 {
 	Beagle_StackTraceBeginM();
 	T& lResult = castObjectT<T&>(outResult);
-	T lArg2;
+	T  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
 	lResult *= lArg2;

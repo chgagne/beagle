@@ -29,8 +29,6 @@
  *  \brief  Definition of the class GP::InitHalfOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_InitHalfOp_hpp
@@ -67,31 +65,30 @@ class InitHalfOp : public GP::InitializationOp
 public:
 
 	//! GP::InitHalfOp allocator type.
-	typedef AllocatorT<InitHalfOp,InitializationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<InitHalfOp, InitializationOp::Alloc>
+		Alloc;
 	//! GP::InitHalfOp handle type.
-	typedef PointerT<InitHalfOp,InitializationOp::Handle>
-	Handle;
+	typedef PointerT<InitHalfOp, InitializationOp::Handle>
+		Handle;
 	//! GP::InitGrowOp bag type.
-	typedef ContainerT<InitHalfOp,InitializationOp::Bag>
-	Bag;
+	typedef ContainerT<InitHalfOp, InitializationOp::Bag>
+		Bag;
 
-	explicit InitHalfOp(std::string inReproProbaName="ec.repro.prob",
-	                    std::string inName="GP-InitHalfOp");
+	explicit InitHalfOp(std::string inReproProbaName = "ec.repro.prob",
+	                    std::string inName = "GP-InitHalfOp");
 	virtual ~InitHalfOp()
 	{ }
 
-	virtual void registerParams(Beagle::System& ioSystem);
-	virtual unsigned int initTree(GP::Tree &outTree,
+	virtual void         registerParams(Beagle::System& ioSystem);
+	virtual unsigned int initTree(GP::Tree&    outTree,
 	                              unsigned int inMinDepth,
 	                              unsigned int inMaxDepth,
-	                              GP::Context &ioContext) const;
+	                              GP::Context& ioContext) const;
 
 protected:
 
 	GP::InitFullOp mInitFullOp;  //!< Full initialization operator.
 	GP::InitGrowOp mInitGrowOp;  //!< Grow initialization operator.
-
 };
 
 }

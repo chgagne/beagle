@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Evolver.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2007/08/17 18:09:12 $
  */
 
 #ifndef Beagle_Core_Evolver_hpp
@@ -73,51 +71,55 @@ class Evolver : public Object
 public:
 
 	//! Evolver allocator type.
-	typedef AllocatorT<Evolver,Object::Alloc> Alloc;
+	typedef AllocatorT<Evolver, Object::Alloc> Alloc;
 	//! Evolver handle type.
-	typedef PointerT<Evolver,Object::Handle> Handle;
+	typedef PointerT<Evolver, Object::Handle> Handle;
 	//! Evolver bag type.
-	typedef ContainerT<Evolver,Object::Bag> Bag;
+	typedef ContainerT<Evolver, Object::Bag> Bag;
 
 	Evolver(void);
 	virtual ~Evolver()
 	{ }
 
-	virtual void  configureDefaultAlgorithm(System& ioSystem);
-	virtual void  evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem);
-	virtual void  initialize(System::Handle ioSystem, int inArgc, char** inArgv);
-	virtual void  initialize(System::Handle ioSystem, const std::string& inConfigFilename);
-	virtual void  initOperators(System& ioSystem);
-	virtual void  read(Beagle::XML::ConstIterator inIter);
-	virtual void  readFromFile(const std::string& inFileName, System& ioSystem);
-	virtual void  readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
-	virtual void  registerParams(System& ioSystem);
-	virtual void  registerOperatorParams(System& ioSystem);
-	virtual void  write(Beagle::XML::Streamer& outStreamer, bool inIndent=true) const;
+	virtual void configureDefaultAlgorithm(System& ioSystem);
+	virtual void evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem);
+	virtual void initialize(System::Handle ioSystem, int inArgc, char** inArgv);
+	virtual void initialize(System::Handle ioSystem, const std::string& inConfigFilename);
+	virtual void initOperators(System& ioSystem);
+	virtual void read(Beagle::XML::ConstIterator inIter);
+	virtual void readFromFile(const std::string& inFileName, System& ioSystem);
+	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
+	virtual void registerParams(System& ioSystem);
+	virtual void registerOperatorParams(System& ioSystem);
+	virtual void write(Beagle::XML::Streamer& outStreamer, bool inIndent = true) const;
 
 	//! Return a const reference to the bootstrap operator set.
-	inline const Operator::Bag& getBootStrapSet(void) const {
+	inline const Operator::Bag& getBootStrapSet(void) const
+	{
 		Beagle_StackTraceBeginM();
 		return mBootStrapSet;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a reference to the bootstrap operator set.
-	inline Operator::Bag& getBootStrapSet(void) {
+	inline Operator::Bag& getBootStrapSet(void)
+	{
 		Beagle_StackTraceBeginM();
 		return mBootStrapSet;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a const reference to the main-loop operator set.
-	inline const Operator::Bag& getMainLoopSet(void) const {
+	inline const Operator::Bag& getMainLoopSet(void) const
+	{
 		Beagle_StackTraceBeginM();
 		return mMainLoopSet;
 		Beagle_StackTraceEndM();
 	}
 
 	//! Return a reference to the main-loop operator set.
-	inline Operator::Bag& getMainLoopSet(void) {
+	inline Operator::Bag& getMainLoopSet(void)
+	{
 		Beagle_StackTraceBeginM();
 		return mMainLoopSet;
 		Beagle_StackTraceEndM();
@@ -129,23 +131,22 @@ protected:
 	void parseCommandLine(System& ioSystem, int inArgc, char** inArgv);
 	void readMilestone(const std::string& inFileName, System& ioSystem);
 	void readVivarium(const std::string& inFileName, Vivarium& outVivarium, Context& ioContext);
-	void showHelp(System& ioSystem,
+	void showHelp(System&            ioSystem,
 	              const std::string& inProgram,
-	              std::ostream& outStream=std::cerr) const;
-	void showUsage(System& ioSystem,
+	              std::ostream&      outStream = std::cerr) const;
+	void showUsage(System&            ioSystem,
 	               const std::string& inProgram,
-	               std::ostream& outStream=std::cerr) const;
+	               std::ostream&      outStream = std::cerr) const;
 	void testIndividual(Vivarium::Handle ioVivarium, Context& ioContext);
 
-	Operator::Bag      mBootStrapSet;      //!< Bootstrap operator set.
-	Operator::Bag      mMainLoopSet;       //!< Main-loop operator set.
-	UIntArray::Handle  mPopSize;           //!< Population size for the evolution.
-	String::Handle     mTestIndi;          //!< File name of indi to test.
-	std::string        mVivariumFileName;  //!< File from which vivarium can be read.
-	unsigned int       mGeneration;        //!< Generation number of evolution
-	unsigned int       mDemeIndex;         //!< Deme index of evolution
-	bool               mConfigChanged;     //!< Flag if evolver config changed.
-
+	Operator::Bag     mBootStrapSet;      //!< Bootstrap operator set.
+	Operator::Bag     mMainLoopSet;       //!< Main-loop operator set.
+	UIntArray::Handle mPopSize;           //!< Population size for the evolution.
+	String::Handle    mTestIndi;          //!< File name of indi to test.
+	std::string       mVivariumFileName;  //!< File from which vivarium can be read.
+	unsigned int      mGeneration;        //!< Generation number of evolution
+	unsigned int      mDemeIndex;         //!< Deme index of evolution
+	bool              mConfigChanged;     //!< Flag if evolver config changed.
 };
 
 }

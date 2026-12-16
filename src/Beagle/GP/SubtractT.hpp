@@ -29,8 +29,6 @@
  *  \brief  Definition of the templated class GP::SubtractT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 #ifndef Beagle_GP_SubtractT_hpp
@@ -75,16 +73,16 @@ class SubtractT : public Primitive
 public:
 
 	//! GP::SubtractT allocator type.
-	typedef AllocatorT<SubtractT<T>,Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<SubtractT<T>, Primitive::Alloc>
+		Alloc;
 	//! GP::SubtractT handle type.
-	typedef PointerT<SubtractT<T>,Primitive::Handle>
-	Handle;
+	typedef PointerT<SubtractT<T>, Primitive::Handle>
+		Handle;
 	//! GP::SubtractT bag type.
-	typedef ContainerT<SubtractT<T>,Primitive::Bag>
-	Bag;
+	typedef ContainerT<SubtractT<T>, Primitive::Bag>
+		Bag;
 
-	explicit SubtractT(std::string inName="SUB");
+	explicit SubtractT(std::string inName = "SUB");
 	virtual ~SubtractT()
 	{ }
 
@@ -95,7 +93,6 @@ public:
 
 	virtual std::string deparse(std::vector<std::string>& lSubTrees) const;
 	virtual void        execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext);
-
 };
 
 
@@ -103,7 +100,7 @@ public:
  *  \brief Subtract primitive for the double type.
  */
 typedef SubtractT<Double>
-Subtract;
+	Subtract;
 
 }
 }
@@ -115,7 +112,7 @@ Subtract;
  */
 template <class T>
 Beagle::GP::SubtractT<T>::SubtractT(std::string inName) :
-		Beagle::GP::Primitive(2, inName)
+	Beagle::GP::Primitive(2, inName)
 { }
 
 
@@ -125,7 +122,7 @@ Beagle::GP::SubtractT<T>::SubtractT(std::string inName) :
 template <class T>
 std::string Beagle::GP::SubtractT<T>::deparse(std::vector<std::string>& lSubTrees) const
 {
-	Beagle_AssertM(getNumberArguments()==2);
+	Beagle_AssertM(getNumberArguments() == 2);
 	Beagle_AssertM(lSubTrees.size() == 2);
 	std::ostringstream lOSS;
 	lOSS << "(" << lSubTrees[0] << "-" << lSubTrees[1] << ")";
@@ -144,10 +141,10 @@ std::string Beagle::GP::SubtractT<T>::deparse(std::vector<std::string>& lSubTree
  */
 template <class T>
 const std::type_info* Beagle::GP::SubtractT<T>::getArgType([[maybe_unused]] unsigned int inN,
-        Beagle::GP::Context& /*ioContext*/) const
+                                                           Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<2);
+	Beagle_AssertM(inN < 2);
 	return &typeid(T);
 	Beagle_StackTraceEndM();
 }
@@ -180,7 +177,7 @@ void Beagle::GP::SubtractT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP:
 {
 	Beagle_StackTraceBeginM();
 	T& lResult = castObjectT<T&>(outResult);
-	T lArg2;
+	T  lArg2;
 	get1stArgument(lResult, ioContext);
 	get2ndArgument(lArg2, ioContext);
 	lResult -= lArg2;

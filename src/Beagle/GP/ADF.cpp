@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #include "Beagle/GP.hpp"
@@ -50,7 +48,7 @@ GP::ADF::ADF(unsigned int inIndex,
              unsigned int inNumberArgs,
              std::string  inName,
              std::string  inArgsName) :
-		GP::Invoker(inIndex, inNumberArgs, inName, inArgsName)
+	GP::Invoker(inIndex, inNumberArgs, inName, inArgsName)
 { }
 
 
@@ -62,25 +60,23 @@ GP::ADF::ADF(unsigned int inIndex,
  *  \param ioContext Evolutionary context.
  */
 GP::Invoker::Handle GP::ADF::generateInvoker(unsigned int inIndex,
-        std::string inName,
-        std::string inArgsName,
-        GP::Context& ioContext) const
+                                             std::string  inName,
+                                             std::string  inArgsName,
+                                             GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	if(inIndex == UINT_MAX) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    "Generated ADF with UINT_MAX"
-		);
+			ioContext.getSystem().getLogger(),
+			"Generated ADF with UINT_MAX");
 
 		return new GP::ADF(UINT_MAX, UINT_MAX, inName, inArgsName);
 	} else {
 		GP::Tree::Handle lTree = ioContext.getIndividual()[inIndex];
 
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Generated ADF with index ")+uint2str(inIndex)+" ("+uint2str(lTree->getNumberArguments())+" args)"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Generated ADF with index ") + uint2str(inIndex) + " (" + uint2str(lTree->getNumberArguments()) + " args)");
 
 		return new GP::ADF(inIndex, lTree->getNumberArguments(), inName, inArgsName);
 	}
@@ -95,18 +91,20 @@ GP::Invoker::Handle GP::ADF::generateInvoker(unsigned int inIndex,
  *  \param ioContext Evolutionary context.
  */
 void GP::ADF::getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
-                                    unsigned int inNumberArguments,
-                                    GP::Context& ioContext) const
+                                    unsigned int               inNumberArguments,
+                                    GP::Context&               ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	outCandidates.clear();
-	for(unsigned int i=(ioContext.getGenotypeIndex()+1); i<ioContext.getIndividual().size(); ++i) {
-		GP::Tree::Handle lTree = castHandleT<GP::Tree>(ioContext.getIndividual()[i]);
+	for(unsigned int i = (ioContext.getGenotypeIndex() + 1); i < ioContext.getIndividual().size(); ++i) {
+		GP::Tree::Handle   lTree = castHandleT<GP::Tree>(ioContext.getIndividual()[i]);
 		const unsigned int lNbArgsTree = lTree->getNumberArguments();
-		if(inNumberArguments == GP::Primitive::eAny) outCandidates.push_back(i);
-		else if((inNumberArguments == GP::Primitive::eBranch) && (lNbArgsTree>0))
+		if(inNumberArguments == GP::Primitive::eAny)
 			outCandidates.push_back(i);
-		else if(inNumberArguments == lNbArgsTree) outCandidates.push_back(i);
+		else if((inNumberArguments == GP::Primitive::eBranch) && (lNbArgsTree > 0))
+			outCandidates.push_back(i);
+		else if(inNumberArguments == lNbArgsTree)
+			outCandidates.push_back(i);
 	}
 	Beagle_StackTraceEndM();
 }
@@ -136,7 +134,7 @@ void GP::ADF::invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context&
 {
 	Beagle_StackTraceBeginM();
 	GP::Tree::Handle lOldGenotypeHandle = ioContext.getGenotypeHandle();
-	unsigned int lOldGenotypeIndex = ioContext.getGenotypeIndex();
+	unsigned int     lOldGenotypeIndex = ioContext.getGenotypeIndex();
 	ioContext.setGenotypeHandle(ioTree);
 	ioContext.setGenotypeIndex(mIndex);
 	ioContext.incrementNodesExecuted();
@@ -161,32 +159,28 @@ bool GP::ADF::validate(GP::Context& ioContext) const
 	Beagle_StackTraceBeginM();
 	if(mIndex <= ioContext.getGenotypeIndex()) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Validation failed because the ADF's index (")+uint2str(mIndex)+
-		    ") is less than or equal to the genotype index ("+uint2str(ioContext.getGenotypeIndex())+")"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Validation failed because the ADF's index (") + uint2str(mIndex) +
+				") is less than or equal to the genotype index (" + uint2str(ioContext.getGenotypeIndex()) + ")");
 		return false;
 	}
 	if(mIndex >= ioContext.getIndividual().size()) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Validation failed because the ADF's index (")+uint2str(mIndex)+
-		    ") is greater than or equal to the individual's size ("+
-		    uint2str(ioContext.getIndividual().size())+")"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Validation failed because the ADF's index (") + uint2str(mIndex) +
+				") is greater than or equal to the individual's size (" +
+				uint2str(ioContext.getIndividual().size()) + ")");
 		return false;
 	}
 	if(ioContext.getIndividual()[mIndex]->getNumberArguments() != getNumberArguments()) {
 		Beagle_LogDebugM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Validation failed because the number of arguments for the tree (")+
-		    uint2str(ioContext.getIndividual()[mIndex]->getNumberArguments())+
-		    ") differed from the number of arguments for the primitive ("+
-		    uint2str(getNumberArguments())+")"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Validation failed because the number of arguments for the tree (") +
+				uint2str(ioContext.getIndividual()[mIndex]->getNumberArguments()) +
+				") differed from the number of arguments for the primitive (" +
+				uint2str(getNumberArguments()) + ")");
 		return false;
 	}
 	return GP::Primitive::validate(ioContext);
 	Beagle_StackTraceEndM();
 }
-

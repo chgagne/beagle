@@ -29,8 +29,6 @@
  *  \brief  Implementation of class GP::MaxTimeExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:40 $
  */
 
 #include "Beagle/GP.hpp"
@@ -45,11 +43,11 @@ using namespace Beagle;
  *  \param inMaxTimeAllowed Maximum time allowed for individual execution.
  */
 GP::MaxTimeExecutionException::MaxTimeExecutionException(std::string inMessage,
-        double inTimeElapsed,
-        double inMaxTimeAllowed) :
-		GP::ResourcesExceededExecutionException(inMessage),
-		mTimeElapsed(inTimeElapsed),
-		mMaxTimeAllowed(inMaxTimeAllowed)
+                                                         double      inTimeElapsed,
+                                                         double      inMaxTimeAllowed) :
+	GP::ResourcesExceededExecutionException(inMessage),
+	mTimeElapsed(inTimeElapsed),
+	mMaxTimeAllowed(inMaxTimeAllowed)
 { }
 
 
@@ -61,4 +59,3 @@ const char* GP::MaxTimeExecutionException::getExceptionName() const throw()
 {
 	return "Beagle::GP::MaxTimeExecutionException";
 }
-

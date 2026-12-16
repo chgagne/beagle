@@ -29,8 +29,6 @@
  *  \brief  Definition of the class FltVec::CrossoverTwoPointsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.10 $
- *  $Date: 2007/08/08 19:26:34 $
  */
 
 #ifndef Beagle_FltVec_CrossoverTwoPointsOp_hpp
@@ -45,7 +43,7 @@
 
 namespace Beagle
 {
-	
+
 namespace FltVec
 {
 
@@ -61,28 +59,27 @@ class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<FltVec::FloatVecto
 public:
 
 	//! FltVec::CrossoverTwoPointsOp allocator type.
-	typedef AllocatorT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<FltVec::FloatVector>::Alloc>
-	Alloc;
+	typedef AllocatorT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<FltVec::FloatVector>::Alloc>
+		Alloc;
 	//! GA::CrossoverTwoPointsOp handle type.
-	typedef PointerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<FltVec::FloatVector>::Handle>
-	Handle;
+	typedef PointerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<FltVec::FloatVector>::Handle>
+		Handle;
 	//! GA::CrossoverTwoPointsOp bag type.
-	typedef ContainerT<CrossoverTwoPointsOp,EC::CrossoverTwoPointsOpT<FltVec::FloatVector>::Bag>
-	Bag;
+	typedef ContainerT<CrossoverTwoPointsOp, EC::CrossoverTwoPointsOpT<FltVec::FloatVector>::Bag>
+		Bag;
 
 	/*!
 	 *  \brief Construct float vector GA two points crossover operator.
 	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
 	 *  \param inName Name of the float vector GA two points crossover operator.
 	 */
-	explicit CrossoverTwoPointsOp(std::string inMatingPbName="fltvec.cx2p.prob",
-	                              std::string inName="FltVec-CrossoverTwoPointsOp") :
-			EC::CrossoverTwoPointsOpT<FltVec::FloatVector>(inMatingPbName, inName)
+	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "fltvec.cx2p.prob",
+	                              std::string inName = "FltVec-CrossoverTwoPointsOp") :
+		EC::CrossoverTwoPointsOpT<FltVec::FloatVector>(inMatingPbName, inName)
 	{ }
 
 	virtual ~CrossoverTwoPointsOp()
 	{ }
-
 };
 
 }

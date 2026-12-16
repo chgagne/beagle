@@ -29,8 +29,6 @@
  *  \brief  Source code of class StatsCalcFitnessMultiObjOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.13 $
- *  $Date: 2007/08/17 18:09:14 $
  */
 
 #include "Beagle/EMO.hpp"
@@ -46,7 +44,7 @@ using namespace Beagle;
  *  \param inName Name of the operator.
  */
 EMO::StatsCalcFitnessMultiObjOp::StatsCalcFitnessMultiObjOp(std::string inName) :
-		EC::StatsCalculateOp(inName)
+	EC::StatsCalculateOp(inName)
 { }
 
 
@@ -56,9 +54,9 @@ EMO::StatsCalcFitnessMultiObjOp::StatsCalcFitnessMultiObjOp(std::string inName) 
  *  \param ioDeme Deme to evalute the statistics.
  *  \param ioContext Context of the evolution.
  */
-void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
-        Deme& ioDeme,
-        Context& ioContext) const
+void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats&   outStats,
+                                                         Deme&    ioDeme,
+                                                         Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
 	outStats.clear();
@@ -68,20 +66,20 @@ void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
 
 	if(ioDeme.size() == 0) {
 		outStats.clear();
-		outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+		outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 		                             ioContext.getGeneration(), 0, true);
 		return;
 	}
 
 	outStats.clear();
-	outStats.setGenerationValues(std::string("deme")+uint2str(ioContext.getDemeIndex()),
+	outStats.setGenerationValues(std::string("deme") + uint2str(ioContext.getDemeIndex()),
 	                             ioContext.getGeneration(), ioDeme.size(), true);
 
 	const unsigned int lNbObjectives = ioDeme[0]->getFitness()->getNumberOfObjectives();
-	for(unsigned int j=0; j<lNbObjectives; ++j) {
+	for(unsigned int j = 0; j < lNbObjectives; ++j) {
 		const double lFirstIndObjJ = ioDeme[0]->getFitness()->getObjective(j);
 		if(ioDeme.size() == 1) {
-			outStats.push_back(Measure(std::string("objective")+uint2str(j),
+			outStats.push_back(Measure(std::string("objective") + uint2str(j),
 			                           lFirstIndObjJ, 0.0, lFirstIndObjJ, lFirstIndObjJ));
 		} else {
 			double lSum = lFirstIndObjJ;
@@ -90,38 +88,38 @@ void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats& outStats,
 			double lMin = lFirstIndObjJ;
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
 			int lSize = ioDeme.size();
-			#pragma omp parallel 
+#pragma omp parallel
 			{
 				double lMaxThread = lMax;
 				double lMinThread = lMin;
-				#pragma omp for reduction(+:lSum, lPow2Sum)
-				for(int i=1; i < lSize; ++i) {
+#pragma omp for reduction(+ : lSum, lPow2Sum)
+				for(int i = 1; i < lSize; ++i) {
 					Beagle_AssertM(lNbObjectives == ioDeme[i]->getFitness()->getNumberOfObjectives());
 					const double lIndivObjJ = ioDeme[i]->getFitness()->getObjective(j);
-					lSum     += lIndivObjJ;
+					lSum += lIndivObjJ;
 					lPow2Sum += pow2Of<double>(lIndivObjJ);
-					lMaxThread =  maxOf<double>(lMaxThread,lIndivObjJ);
-					lMinThread =  minOf<double>(lMinThread,lIndivObjJ);
+					lMaxThread = maxOf<double>(lMaxThread, lIndivObjJ);
+					lMinThread = minOf<double>(lMinThread, lIndivObjJ);
 				}
-				#pragma omp critical (Beagle_StatsCalcFitnessMultiObjOp_Max)
+#pragma omp critical(Beagle_StatsCalcFitnessMultiObjOp_Max)
 				lMax = maxOf<double>(lMax, lMaxThread);
-				#pragma omp critical (Beagle_StatsCalcFitnessMultiObjOp_Min)
+#pragma omp critical(Beagle_StatsCalcFitnessMultiObjOp_Min)
 				lMin = minOf<double>(lMin, lMinThread);
 			}
 #else
-			for(unsigned int i=1; i<ioDeme.size(); i++) {
+			for(unsigned int i = 1; i < ioDeme.size(); i++) {
 				Beagle_AssertM(lNbObjectives == ioDeme[i]->getFitness()->getNumberOfObjectives());
 				const double lIndivObjJ = ioDeme[i]->getFitness()->getObjective(j);
-				lSum     += lIndivObjJ;
+				lSum += lIndivObjJ;
 				lPow2Sum += pow2Of<double>(lIndivObjJ);
-				lMax     =  maxOf<double>(lMax,lIndivObjJ);
-				lMin     =  minOf<double>(lMin,lIndivObjJ);
+				lMax = maxOf<double>(lMax, lIndivObjJ);
+				lMin = minOf<double>(lMin, lIndivObjJ);
 			}
 #endif
-			double lAverage  = lSum / ioDeme.size();
-			double lStdError = (lPow2Sum - (pow2Of<double>(lSum)/ioDeme.size())) / (ioDeme.size()-1);
-			lStdError        = sqrt(lStdError);
-			outStats.push_back(Measure(std::string("objective")+uint2str(j),
+			double lAverage = lSum / ioDeme.size();
+			double lStdError = (lPow2Sum - (pow2Of<double>(lSum) / ioDeme.size())) / (ioDeme.size() - 1);
+			lStdError = sqrt(lStdError);
+			outStats.push_back(Measure(std::string("objective") + uint2str(j),
 			                           lAverage, lStdError, lMax, lMin));
 		}
 	}

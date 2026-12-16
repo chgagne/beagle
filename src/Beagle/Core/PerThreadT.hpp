@@ -100,7 +100,7 @@ public:
 	 */
 	void setAll(const T& inValue)
 	{
-		for(typename std::vector<Slot>::iterator lIter=mSlots.begin(); lIter!=mSlots.end(); ++lIter)
+		for(typename std::vector<Slot>::iterator lIter = mSlots.begin(); lIter != mSlots.end(); ++lIter)
 			lIter->mValue = inValue;
 	}
 
@@ -177,13 +177,16 @@ private:
 	 */
 	struct alignas(64) Slot
 	{
-		Slot() : mValue() { }
-		explicit Slot(const T& inValue) : mValue(inValue) { }
+		Slot() :
+			mValue()
+		{ }
+		explicit Slot(const T& inValue) :
+			mValue(inValue)
+		{ }
 		T mValue;
 	};
 
 	std::vector<Slot> mSlots;  //!< One value per thread.
-
 };
 
 }

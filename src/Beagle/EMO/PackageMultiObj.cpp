@@ -28,8 +28,6 @@
  *  \file   beagle/src/PackageMultiObj.cpp
  *  \brief  Source code of class PackageMultiObj.
  *  \author Christian Gagne
- *  $Revision: 1.3 $
- *  $Date: 2007/08/09 21:39:53 $
  */
 
 #include "Beagle/EMO.hpp"
@@ -41,7 +39,7 @@ using namespace Beagle;
  *  \brief Construct package with multi-objective optimization objects.
  */
 EMO::PackageMultiObj::PackageMultiObj(void) :
-		PackageAbstract("PackageMultiObj")
+	PackageAbstract("PackageMultiObj")
 { }
 
 

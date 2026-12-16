@@ -28,8 +28,6 @@
  *  \file   beagle/GP/AbsT.hpp
  *  \brief  Definition of the templated class GP::AbsT.
  *  \author Matthew Walker
- *  $Revision: 1.7 $
- *  $Date: 2008/05/18 19:16:49 $
  */
 
 #ifndef Beagle_GP_AbsT_hpp
@@ -75,16 +73,16 @@ class AbsT : public GP::Primitive
 public:
 
 	//! GP::AbsT allocator type.
-	typedef AllocatorT<AbsT<T>,GP::Primitive::Alloc>
-	Alloc;
+	typedef AllocatorT<AbsT<T>, GP::Primitive::Alloc>
+		Alloc;
 	//! GP::AbsT handle type.
-	typedef PointerT<AbsT<T>,GP::Primitive::Handle>
-	Handle;
+	typedef PointerT<AbsT<T>, GP::Primitive::Handle>
+		Handle;
 	//! GP::AbsT bag type.
-	typedef ContainerT<AbsT<T>,GP::Primitive::Bag>
-	Bag;
+	typedef ContainerT<AbsT<T>, GP::Primitive::Bag>
+		Bag;
 
-	explicit AbsT(std::string inName="ABS");
+	explicit AbsT(std::string inName = "ABS");
 	virtual ~AbsT()
 	{ }
 
@@ -95,7 +93,6 @@ public:
 
 	virtual std::string deparse(std::vector<std::string>& lSubTrees) const;
 	virtual void        execute(GP::Datum& outResult, GP::Context& ioContext);
-
 };
 
 } // end of namespace GP
@@ -108,7 +105,7 @@ public:
  */
 template <class T>
 Beagle::GP::AbsT<T>::AbsT(std::string inName) :
-		Beagle::GP::Primitive(1, inName)
+	Beagle::GP::Primitive(1, inName)
 { }
 
 
@@ -118,7 +115,7 @@ Beagle::GP::AbsT<T>::AbsT(std::string inName) :
 template <class T>
 std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
 {
-  throw Beagle_UndefinedMethodInternalExceptionM("deparse","GP::AbsT<T>",getName());
+	throw Beagle_UndefinedMethodInternalExceptionM("deparse", "GP::AbsT<T>", getName());
 }
 
 
@@ -133,10 +130,10 @@ std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& /*lSubTrees*/
  */
 template <class T>
 const std::type_info* Beagle::GP::AbsT<T>::getArgType([[maybe_unused]] unsigned int inN,
-        Beagle::GP::Context& /*ioContext*/) const
+                                                      Beagle::GP::Context& /*ioContext*/) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_AssertM(inN<1);
+	Beagle_AssertM(inN < 1);
 	return &typeid(T);
 	Beagle_StackTraceEndM();
 }

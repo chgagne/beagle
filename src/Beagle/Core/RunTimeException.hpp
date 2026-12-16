@@ -31,8 +31,6 @@
  *  \brief  Definition of class RunTimeException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_Core_RunTimeException_hpp
@@ -53,16 +51,19 @@
  *  \ingroup Except
  */
 #define Beagle_RunTimeExceptionM(MESS) \
-  Beagle::RunTimeException((MESS),__FILE__,__LINE__)
+	Beagle::RunTimeException((MESS), __FILE__, __LINE__)
 
 
 namespace Beagle
 {
 
 // Forward declarations.
-template <class T, class BaseType> class AllocatorT;
-template <class T, class BaseType> class PointerT;
-template <class T, class BaseType> class ContainerT;
+template <class T, class BaseType>
+class AllocatorT;
+template <class T, class BaseType>
+class PointerT;
+template <class T, class BaseType>
+class ContainerT;
 
 
 /*!
@@ -77,24 +78,22 @@ class RunTimeException : public TargetedException
 public:
 
 	//! RunTimeException allocator type.
-	typedef AllocatorT<RunTimeException,TargetedException::Alloc> Alloc;
+	typedef AllocatorT<RunTimeException, TargetedException::Alloc> Alloc;
 	//! RunTimeException handle type.
-	typedef PointerT<RunTimeException,TargetedException::Handle> Handle;
+	typedef PointerT<RunTimeException, TargetedException::Handle> Handle;
 	//! RunTimeException bag type.
-	typedef ContainerT<RunTimeException,TargetedException::Bag> Bag;
+	typedef ContainerT<RunTimeException, TargetedException::Bag> Bag;
 
-	explicit RunTimeException(std::string inMessage="",
-	                          std::string inFileName="",
-	                          unsigned int inLineNumber=0);
+	explicit RunTimeException(std::string  inMessage = "",
+	                          std::string  inFileName = "",
+	                          unsigned int inLineNumber = 0);
 	virtual ~RunTimeException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
-
 };
 
 }
 
 
 #endif // Beagle_Core_RunTimeException_hpp
-

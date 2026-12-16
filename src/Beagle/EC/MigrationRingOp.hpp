@@ -32,8 +32,6 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
- *  $Revision: 1.9 $
- *  $Date: 2007/08/17 18:09:13 $
  */
 
 #ifndef Beagle_EC_MigrationRingOp_hpp
@@ -60,19 +58,19 @@ class MigrationRingOp : public Beagle::EC::MigrationMapOp
 public:
 
 	//! MigrationRingOp allocator type
-	typedef Beagle::AllocatorT<MigrationRingOp,Beagle::EC::MigrationMapOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MigrationRingOp, Beagle::EC::MigrationMapOp::Alloc>
+		Alloc;
 	//! MigrationRingOp handle type.
-	typedef Beagle::PointerT<MigrationRingOp,Beagle::EC::MigrationMapOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MigrationRingOp, Beagle::EC::MigrationMapOp::Handle>
+		Handle;
 	//! MigrationRingOp bag type.
-	typedef Beagle::ContainerT<MigrationRingOp,Beagle::EC::MigrationMapOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MigrationRingOp, Beagle::EC::MigrationMapOp::Bag>
+		Bag;
 
-	explicit MigrationRingOp(std::string inName="MigrationRingOp");
+	explicit MigrationRingOp(std::string inName = "MigrationRingOp");
 	explicit MigrationRingOp(Beagle::EC::SelectionOp::Handle inSelectionOp,
 	                         Beagle::EC::SelectionOp::Handle inReplacementOp,
-	                         std::string inName="MigrationRingOp");
+	                         std::string                     inName = "MigrationRingOp");
 	virtual ~MigrationRingOp()
 	{ }
 
@@ -82,7 +80,6 @@ public:
 protected:
 
 	Beagle::UInt::Handle mNumberMigrants;     //!< Number of migrants
-
 };
 
 }

@@ -31,8 +31,6 @@
  *  \brief  Source code of class MilestoneWriteOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2007/08/10 20:32:22 $
  */
 
 #include "Beagle/EC.hpp"
@@ -76,26 +74,24 @@ void MilestoneWriteOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "Prefix used to name the evolution milestone files. ";
 		lOSS << "An empty string means no milestone.";
 		Register::Description lDescription(
-		    "Milestone filename prefix",
-		    "String",
-		    "'beagle'",
-		    lOSS.str()
-		);
+			"Milestone filename prefix",
+			"String",
+			"'beagle'",
+			lOSS.str());
 		mMilestonePrefix = castHandleT<String>(
-		                       ioSystem.getRegister().insertEntry("ms.write.prefix", new String("beagle"), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.prefix", new String("beagle"), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "Milestone saving interval (in number of generations). ";
 		lOSS << "When zero, only the last generation milestone is saved.";
 		Register::Description lDescription(
-		    "Milestone saving interval",
-		    "UInt",
-		    "0",
-		    lOSS.str()
-		);
+			"Milestone saving interval",
+			"UInt",
+			"0",
+			lOSS.str());
 		mWritingInterval = castHandleT<UInt>(
-		                       ioSystem.getRegister().insertEntry("ms.write.interval", new UInt(0), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.interval", new UInt(0), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -103,26 +99,24 @@ void MilestoneWriteOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "should be written after each demes processing. Otherwise milestones are ";
 		lOSS << "written after the processing of a complete populations.";
 		Register::Description lDescription(
-		    "Milestone per deme saving flag",
-		    "Bool",
-		    "0",
-		    lOSS.str()
-		);
+			"Milestone per deme saving flag",
+			"Bool",
+			"0",
+			lOSS.str());
 		mPerDemeMilestone = castHandleT<Bool>(
-		                        ioSystem.getRegister().insertEntry("ms.write.perdeme", new Bool(false), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.perdeme", new Bool(false), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
 		lOSS << "If true, this flag indicates that old milestones should ";
 		lOSS << "be over-written. Otherwise, each milestone has a different suffix.";
 		Register::Description lDescription(
-		    "Milestone over-writing flag",
-		    "Bool",
-		    "1",
-		    lOSS.str()
-		);
+			"Milestone over-writing flag",
+			"Bool",
+			"1",
+			lOSS.str());
 		mOverwriteMilestone = castHandleT<Bool>(
-		                          ioSystem.getRegister().insertEntry("ms.write.over", new Bool(true), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.over", new Bool(true), lDescription));
 	}
 	{
 		std::ostringstream lOSS;
@@ -132,13 +126,12 @@ void MilestoneWriteOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "vivarium, while each value of the vector is the size of the corresponding ";
 		lOSS << "deme.";
 		Register::Description lDescription(
-		    "Vivarium and demes sizes",
-		    "UIntArray",
-		    "100",
-		    lOSS.str()
-		);
+			"Vivarium and demes sizes",
+			"UIntArray",
+			"100",
+			lOSS.str());
 		mPopSize = castHandleT<UIntArray>(
-		               ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1,100), lDescription));
+			ioSystem.getRegister().insertEntry("ec.pop.size", new UIntArray(1, 100), lDescription));
 	}
 #ifdef BEAGLE_HAVE_LIBZ
 	{
@@ -146,13 +139,12 @@ void MilestoneWriteOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "If true, this flag indicates that milestones will be ";
 		lOSS << "compressed with gzip. Otherwise, each milestone are kept plain text.";
 		Register::Description lDescription(
-		    "Milestone compression flag",
-		    "Bool",
-		    "1",
-		    lOSS.str()
-		);
+			"Milestone compression flag",
+			"Bool",
+			"1",
+			lOSS.str());
 		mCompressMilestone = castHandleT<Bool>(
-		                         ioSystem.getRegister().insertEntry("ms.write.compress", new Bool(true), lDescription));
+			ioSystem.getRegister().insertEntry("ms.write.compress", new Bool(true), lDescription));
 	}
 #endif // BEAGLE_HAVE_LIBZ
 	Beagle_StackTraceEndM();
@@ -172,12 +164,12 @@ void MilestoneWriteOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 		if(mWritingInterval->getWrappedValue() == 0) return;
 		if((ioContext.getGeneration() % mWritingInterval->getWrappedValue()) != 0) return;
 		if((mPerDemeMilestone->getWrappedValue() == false) &&
-		        (ioContext.getDemeIndex() != (mPopSize->size()-1))) return;
+		   (ioContext.getDemeIndex() != (mPopSize->size() - 1))) return;
 	}
 	std::string lFilename = mMilestonePrefix->getWrappedValue();
 	if(mPerDemeMilestone->getWrappedValue()) {
 		lFilename += "_d";
-		lFilename += uint2str(ioContext.getDemeIndex()+1);
+		lFilename += uint2str(ioContext.getDemeIndex() + 1);
 	}
 	if(mOverwriteMilestone->getWrappedValue() == false) {
 		lFilename += "_g";
@@ -188,9 +180,8 @@ void MilestoneWriteOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 	if(mCompressMilestone->getWrappedValue()) lFilename += ".gz";
 #endif // BEAGLE_HAVE_LIBZ
 	Beagle_LogBasicM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Writing milestone file '")+lFilename+"'"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Writing milestone file '") + lFilename + "'");
 	writeMilestone(lFilename, ioContext);
 	Beagle_StackTraceEndM();
 }
@@ -209,8 +200,10 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
 	std::rename(inFilename.c_str(), lFilenameBak.c_str());
 #ifdef BEAGLE_HAVE_LIBZ
 	std::ostream* lOS = NULL;
-	if(mCompressMilestone->getWrappedValue()) lOS = new ogzstream(inFilename.c_str());
-	else lOS = new std::ofstream(inFilename.c_str());
+	if(mCompressMilestone->getWrappedValue())
+		lOS = new ogzstream(inFilename.c_str());
+	else
+		lOS = new std::ofstream(inFilename.c_str());
 #else
 	std::ostream* lOS = new std::ofstream(inFilename.c_str());
 #endif
@@ -230,7 +223,7 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
 		ioContext.getVivarium().write(lStreamer);
 		lStreamer.closeTag();
 		*lOS << std::endl;
-	} catch (...) {
+	} catch(...) {
 		delete lOS;
 		throw;
 	}
@@ -238,6 +231,3 @@ void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext
 	lOS = NULL;
 	Beagle_StackTraceEndM();
 }
-
-
-

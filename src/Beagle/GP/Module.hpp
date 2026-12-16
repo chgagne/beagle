@@ -30,8 +30,6 @@
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
- *  $Revision: 1.7 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 /*!
@@ -83,35 +81,34 @@ class Module : public GP::Invoker
 public:
 
 	//! GP::Module allocator type.
-	typedef AllocatorT<Module,GP::Invoker::Alloc>
-	Alloc;
+	typedef AllocatorT<Module, GP::Invoker::Alloc>
+		Alloc;
 	//! GP::Module handle type.
-	typedef PointerT<Module,GP::Invoker::Handle>
-	Handle;
+	typedef PointerT<Module, GP::Invoker::Handle>
+		Handle;
 	//! GP::Module bag type.
-	typedef ContainerT<Module,GP::Invoker::Bag>
-	Bag;
+	typedef ContainerT<Module, GP::Invoker::Bag>
+		Bag;
 
-	explicit Module(unsigned int inIndex=GP::Invoker::eGenerator,
-	                unsigned int inNumberArgs=GP::Primitive::eAny,
-	                std::string  inName="MODULE",
-	                std::string  inArgsName="ARG");
+	explicit Module(unsigned int inIndex = GP::Invoker::eGenerator,
+	                unsigned int inNumberArgs = GP::Primitive::eAny,
+	                std::string  inName = "MODULE",
+	                std::string  inArgsName = "ARG");
 	virtual ~Module()
 	{ }
 
 	virtual GP::Invoker::Handle generateInvoker(unsigned int inIndex,
-	        std::string inName,
-	        std::string inArgsName,
-	        GP::Context& ioContext) const;
+	                                            std::string  inName,
+	                                            std::string  inArgsName,
+	                                            GP::Context& ioContext) const;
 	virtual void                getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
-	        unsigned int inNumberArguments,
-	        GP::Context& ioContext) const;
+	                                                  unsigned int               inNumberArguments,
+	                                                  GP::Context&               ioContext) const;
 	virtual GP::Tree::Handle    getInvokedTree(GP::Context& ioContext) const;
-	virtual void                invoke(GP::Datum& outResult,
+	virtual void                invoke(GP::Datum&       outResult,
 	                                   GP::Tree::Handle ioTree,
-	                                   GP::Context& ioContext);
+	                                   GP::Context&     ioContext);
 	virtual bool                validate(GP::Context& ioContext) const;
-
 };
 
 }

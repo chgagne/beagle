@@ -31,8 +31,6 @@
  *  \brief  Source code of class CrossoverOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.31 $
- *  $Date: 2007/08/31 13:34:01 $
  */
 
 #include "Beagle/EC.hpp"
@@ -66,34 +64,33 @@ CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
  *  \param ioContext Evolutionary context of the crossover operation.
  *  \return Mated individual.
  */
-Individual::Handle CrossoverOp::breed(Individual::Bag& inBreedingPool,
+Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
                                       BreederNode::Handle inChild,
-                                      Context& ioContext)
+                                      Context&            ioContext)
 {
 	Beagle_StackTraceBeginM();
 
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+		castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
 	Context::Handle lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
 
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	Individual::Handle lIndiv1 = inChild->getBreederOp()->breed(inBreedingPool,
-	                             inChild->getFirstChild(),
-	                             ioContext);
+	                                                            inChild->getFirstChild(),
+	                                                            ioContext);
 
 	Beagle_NonNullPointerAssertM(inChild->getNextSibling());
 	Beagle_NonNullPointerAssertM(inChild->getNextSibling()->getBreederOp());
 	Individual::Handle lIndiv2 =
-	    inChild->getNextSibling()->getBreederOp()->breed(inBreedingPool,
-	            inChild->getNextSibling()->getFirstChild(),
-	            *lContext2);
+		inChild->getNextSibling()->getBreederOp()->breed(inBreedingPool,
+		                                                 inChild->getNextSibling()->getFirstChild(),
+		                                                 *lContext2);
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mating the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+
-	    std::string(" individual with the ")+uint2ordinal(lContext2->getIndividualIndex()+1)+
-	    " individual"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mating the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) +
+			std::string(" individual with the ") + uint2ordinal(lContext2->getIndividualIndex() + 1) +
+			" individual");
 
 	if((lIndiv1 != NULL) && (lIndiv2 != NULL)) {
 		bool lMated = mate(*lIndiv1, ioContext, *lIndiv2, *lContext2);
@@ -103,7 +100,7 @@ Individual::Handle CrossoverOp::breed(Individual::Bag& inBreedingPool,
 			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParents;
-				HistoryID::Handle lHID1 = castHandleT<HistoryID>(lIndiv1->getMember("HistoryID"));
+				HistoryID::Handle      lHID1 = castHandleT<HistoryID>(lIndiv1->getMember("HistoryID"));
 				if(lHID1 != NULL) lParents.push_back(*lHID1);
 				HistoryID::Handle lHID2 = castHandleT<HistoryID>(lIndiv2->getMember("HistoryID"));
 				if(lHID2 != NULL) lParents.push_back(*lHID2);
@@ -142,13 +139,12 @@ void CrossoverOp::registerParams(System& ioSystem)
 
 	BreederOp::registerParams(ioSystem);
 	Register::Description lDescription(
-	    "Individual crossover probability",
-	    "Double",
-	    "0.5",
-	    "Single individual crossover probability for a generation."
-	);
+		"Individual crossover probability",
+		"Double",
+		"0.5",
+		"Single individual crossover probability for a generation.");
 	mMatingProba = castHandleT<Double>(
-	                   ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.5), lDescription));
+		ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.5), lDescription));
 
 	Beagle_StackTraceEndM();
 }
@@ -163,26 +159,24 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 
-	Beagle_ValidateParameterM(mMatingProba->getWrappedValue()>=0.0, mMatingProbaName, "<0");
+	Beagle_ValidateParameterM(mMatingProba->getWrappedValue() >= 0.0, mMatingProbaName, "<0");
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mating individuals of the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mating individuals of the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mating individuals with probability ")+
-	    dbl2str(mMatingProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mating individuals with probability ") +
+			dbl2str(mMatingProba->getWrappedValue()));
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
 	Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
-	unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
+	unsigned int       lOldIndividualIndex = ioContext.getIndividualIndex();
 
 	std::vector<unsigned int> lMateVector;
-	for(unsigned int i=0; i<ioDeme.size(); i++) {
+	for(unsigned int i = 0; i < ioDeme.size(); i++) {
 		if(ioContext.getSystem().getRandomizer().rollUniform() <= mMatingProba->getWrappedValue()) {
 			lMateVector.push_back(i);
 		}
@@ -196,12 +190,12 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 	int lSize = lMateVector.size();
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
-	const Factory& lFactory = ioContext.getSystem().getFactory();
-	const std::string& lContextName = lFactory.getConceptTypeName("Context");
+	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	const Factory&         lFactory = ioContext.getSystem().getFactory();
+	const std::string&     lContextName = lFactory.getConceptTypeName("Context");
 	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
-	Context::Bag lContexts(lOpenMP->getMaxNumThreads());
-	Context::Bag lContexts2(lOpenMP->getMaxNumThreads());
+	Context::Bag           lContexts(lOpenMP->getMaxNumThreads());
+	Context::Bag           lContexts2(lOpenMP->getMaxNumThreads());
 	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i) {
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 		lContexts2[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
@@ -214,12 +208,12 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 #endif
 #else
 	Context::Alloc::Handle lContextAlloc =
-	    castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
+		castHandleT<Context::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("Context"));
 	Context::Handle lContext2 = castHandleT<Context>(lContextAlloc->clone(ioContext));
 #endif
-	for(j=0; j<lSize; j+=2) {
-		unsigned int lFirstMate  = lMateVector[j];
-		unsigned int lSecondMate = lMateVector[j+1];
+	for(j = 0; j < lSize; j += 2) {
+		unsigned int lFirstMate = lMateVector[j];
+		unsigned int lSecondMate = lMateVector[j + 1];
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 		lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(lFirstMate);
@@ -234,14 +228,13 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 #endif
 
 		Beagle_LogVerboseM(
-		    ioContext.getSystem().getLogger(),
-		    std::string("Mating the ")+uint2ordinal(lFirstMate+1)+
-		    std::string(" individual with the ")+uint2ordinal(lSecondMate+1)+" individual"
-		);
+			ioContext.getSystem().getLogger(),
+			std::string("Mating the ") + uint2ordinal(lFirstMate + 1) +
+				std::string(" individual with the ") + uint2ordinal(lSecondMate + 1) + " individual");
 
 		std::vector<HistoryID> lParents;
 		if(lHistory != NULL) {
-#pragma omp critical (Beagle_History)
+#pragma omp critical(Beagle_History)
 			{
 				HistoryID::Handle lHID1 = castHandleT<HistoryID>(ioDeme[lFirstMate]->getMember("HistoryID"));
 				if(lHID1 != NULL) lParents.push_back(*lHID1);
@@ -263,7 +256,7 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 				ioDeme[lSecondMate]->getFitness()->setInvalid();
 			}
 			if(lHistory != NULL) {
-#pragma omp critical (Beagle_History)
+#pragma omp critical(Beagle_History)
 				{
 					lHistory->incrementHistoryVar(*ioDeme[lFirstMate]);
 #if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
@@ -298,13 +291,13 @@ void CrossoverOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*io
 {
 	Beagle_StackTraceBeginM();
 
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
 	std::string lMatingProbaReadName = inIter->getAttribute("matingpb");
-	if(lMatingProbaReadName.empty()==false) mMatingProbaName = lMatingProbaReadName;
+	if(lMatingProbaReadName.empty() == false) mMatingProbaName = lMatingProbaReadName;
 
 	Beagle_StackTraceEndM();
 }
@@ -323,4 +316,3 @@ void CrossoverOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inInden
 
 	Beagle_StackTraceEndM();
 }
-

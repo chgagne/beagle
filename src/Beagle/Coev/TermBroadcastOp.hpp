@@ -29,8 +29,6 @@
  *  \brief  Definition of the class TermBroadcastOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/10 20:32:20 $
  */
 
 #ifndef Beagle_TermBroadcastOp_hpp
@@ -65,16 +63,16 @@ class TermBroadcastOp : public EC::TerminationOp
 public:
 
 	//! TermBroadcastOp allocator type
-	typedef AllocatorT<TermBroadcastOp,EC::TerminationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<TermBroadcastOp, EC::TerminationOp::Alloc>
+		Alloc;
 	//! TermBroadcastOp handle type.
-	typedef PointerT<TermBroadcastOp,EC::TerminationOp::Handle>
-	Handle;
+	typedef PointerT<TermBroadcastOp, EC::TerminationOp::Handle>
+		Handle;
 	//! TermBroadcastOp bag type.
-	typedef ContainerT<TermBroadcastOp,EC::TerminationOp::Bag>
-	Bag;
+	typedef ContainerT<TermBroadcastOp, EC::TerminationOp::Bag>
+		Bag;
 
-	explicit TermBroadcastOp(std::string inName="Coev-TermBroadcastOp");
+	explicit TermBroadcastOp(std::string inName = "Coev-TermBroadcastOp");
 	virtual ~TermBroadcastOp()
 	{ }
 
@@ -84,8 +82,7 @@ public:
 protected:
 
 	//! Coev::Exchange of the System, set by init.
-	PointerT<Exchange,Beagle::Component::Handle> mExchange;
-
+	PointerT<Exchange, Beagle::Component::Handle> mExchange;
 };
 
 }

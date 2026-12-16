@@ -28,8 +28,6 @@
  *  \file   AntMain.cpp
  *  \brief  Implementation of the main routine for the artificial ant problem.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.5 $
- *  $Date: 2007/09/17 17:25:50 $
  */
 
 #include "Beagle/EC.hpp"
@@ -59,7 +57,7 @@ using namespace Beagle;
  *  \return Return value of the program.
  *  \ingroup Ant
  */
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	try {
 
@@ -78,7 +76,7 @@ int main(int argc, char *argv[])
 
 		// Add simulator system component
 		lSystem->addComponent(new AntSimulator);
-		
+
 		// Set fitness evaluation operator allocator
 		lSystem->setEvaluationOp("AntEvalOp", new AntEvalOp::Alloc);
 
@@ -91,7 +89,7 @@ int main(int argc, char *argv[])
 
 		// Launch evolution
 		lEvolver->evolve(lVivarium, lSystem);
-		
+
 		// Get best-of-run from the hall-of-fame and log their trails.
 		HallOfFame::Handle lVivaHoF = lVivarium->getHallOfFame();
 		if(lVivaHoF != NULL) {
@@ -99,24 +97,21 @@ int main(int argc, char *argv[])
 			AntEvalOp::Handle lEvalOp = new AntEvalOp;
 			lEvalOp->setSimulator(
 				castHandleT<AntSimulator>(lSystem->getComponent("AntSimulator")));
-			for(unsigned int i=0; i<lVivaHoF->size(); ++i) {
+			for(unsigned int i = 0; i < lVivaHoF->size(); ++i) {
 				lEvalOp->test((*lVivaHoF)[i].mIndividual, lSystem);
 				std::ostringstream lOSS;
-				lOSS << uint2ordinal(i+1) << " individual from the vivarium's hall-of-fame";
+				lOSS << uint2ordinal(i + 1) << " individual from the vivarium's hall-of-fame";
 				Beagle_LogInfoM(
 					lSystem->getLogger(),
-					lOSS.str()
-				);
+					lOSS.str());
 				Beagle_LogM(
 					lSystem->getLogger(),
 					Logger::eInfo,
-					(const Beagle::Object&)*(*lVivaHoF)[i].mIndividual
-				);
+					(const Beagle::Object&)*(*lVivaHoF)[i].mIndividual);
 				Beagle_LogM(
 					lSystem->getLogger(),
 					Logger::eInfo,
-					(const Beagle::Object&)lEvalOp->getSimulator()
-				);
+					(const Beagle::Object&)lEvalOp->getSimulator());
 			}
 		}
 
@@ -124,12 +119,13 @@ int main(int argc, char *argv[])
 		inException.terminate();
 	} catch(exception& inException) {
 		cerr << "Standard exception caught:" << endl;
-		cerr << inException.what() << endl << flush;
+		cerr << inException.what() << endl
+		     << flush;
 		return 1;
 	} catch(...) {
-		cerr << "Unknown exception caught!" << endl << flush;
+		cerr << "Unknown exception caught!" << endl
+		     << flush;
 		return 1;
 	}
 	return 0;
 }
-

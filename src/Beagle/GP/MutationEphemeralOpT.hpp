@@ -28,8 +28,6 @@
  *  \file   beagle/GP/MutationEphemeralOpT.hpp
  *  \brief  Definition and implementation of template GP::MutationEphemeralOpT.
  *  \author Christian Gagne
- *  $Revision: 1.14 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_GP_MutationEphemeralOpT_hpp
@@ -70,31 +68,30 @@ class MutationEphemeralOpT : public Beagle::EC::MutationOp
 public:
 
 	//! GP::MutationEphemeralOpT allocator type.
-	typedef AllocatorT<Beagle::GP::MutationEphemeralOpT<T>,Beagle::EC::MutationOp::Alloc>
-	Alloc;
+	typedef AllocatorT<Beagle::GP::MutationEphemeralOpT<T>, Beagle::EC::MutationOp::Alloc>
+		Alloc;
 	//! GP::MutationEphemeralOpT handle type.
-	typedef PointerT<Beagle::GP::MutationEphemeralOpT<T>,Beagle::EC::MutationOp::Handle>
-	Handle;
+	typedef PointerT<Beagle::GP::MutationEphemeralOpT<T>, Beagle::EC::MutationOp::Handle>
+		Handle;
 	//! GP::MutationEphemeralOpT bag type.
-	typedef ContainerT<Beagle::GP::MutationEphemeralOpT<T>,Beagle::EC::MutationOp::Bag>
-	Bag;
+	typedef ContainerT<Beagle::GP::MutationEphemeralOpT<T>, Beagle::EC::MutationOp::Bag>
+		Bag;
 
-	explicit MutationEphemeralOpT(std::string inMutationPbName="gp.muteph.indpb",
-	                              std::string inEphemeralNameParamName="gp.muteph.primit",
-	                              std::string inName="GP-MutationEphemeralOpT");
+	explicit MutationEphemeralOpT(std::string inMutationPbName = "gp.muteph.indpb",
+	                              std::string inEphemeralNameParamName = "gp.muteph.primit",
+	                              std::string inName = "GP-MutationEphemeralOpT");
 	virtual ~MutationEphemeralOpT()
 	{ }
 
 	virtual void registerParams(Beagle::System& ioSystem);
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext);
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
-	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
 
 	String::Handle mEphemeralName;           //!< Name of the ephemeral primitive mutated.
 	std::string    mEphemeralNameParamName;  //!< Name of the ephemeral primitive name parameter.
-
 };
 
 }
@@ -110,10 +107,10 @@ protected:
  */
 template <class T>
 Beagle::GP::MutationEphemeralOpT<T>::MutationEphemeralOpT(std::string inMutationPbName,
-        std::string inEphemeralNameParamName,
-        std::string inName) :
-		Beagle::EC::MutationOp(inMutationPbName, inName),
-		mEphemeralNameParamName(inEphemeralNameParamName)
+                                                          std::string inEphemeralNameParamName,
+                                                          std::string inName) :
+	Beagle::EC::MutationOp(inMutationPbName, inName),
+	mEphemeralNameParamName(inEphemeralNameParamName)
 { }
 
 
@@ -131,13 +128,12 @@ void Beagle::GP::MutationEphemeralOpT<T>::registerParams(Beagle::System& ioSyste
 		lOSS << "Ephemeral mutation probability for an individual. ";
 		lOSS << "A ephemeral mutation change the value of a specific primitive.";
 		Register::Description lDescription(
-		    "Ephemeral mutation probability",
-		    "Double",
-		    "0.05",
-		    lOSS.str()
-		);
+			"Ephemeral mutation probability",
+			"Double",
+			"0.05",
+			lOSS.str());
 		mMutationProba = castHandleT<Double>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lDescription));
 	}
 	Beagle::EC::MutationOp::registerParams(ioSystem);
 	{
@@ -145,13 +141,12 @@ void Beagle::GP::MutationEphemeralOpT<T>::registerParams(Beagle::System& ioSyste
 		lOSS << "Name of the ephemeral primitive for which the values are modified ";
 		lOSS << "by the ephemeral mutation operator.";
 		Register::Description lDescription(
-		    "Ephemeral primitive name",
-		    "String",
-		    "E",
-		    lOSS.str()
-		);
+			"Ephemeral primitive name",
+			"String",
+			"E",
+			lOSS.str());
 		mEphemeralName = castHandleT<String>(
-		                     ioSystem.getRegister().insertEntry(mEphemeralNameParamName, new String("E"), lDescription));
+			ioSystem.getRegister().insertEntry(mEphemeralNameParamName, new String("E"), lDescription));
 	}
 	Beagle_StackTraceEndM();
 }
@@ -165,25 +160,24 @@ void Beagle::GP::MutationEphemeralOpT<T>::registerParams(Beagle::System& ioSyste
  */
 template <class T>
 bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividual,
-        Beagle::Context& ioContext)
+                                                 Beagle::Context&    ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mutating ")+uint2ordinal(ioContext.getGenotypeIndex()+1)+
-	    std::string(" individual with GP::MutationEphemeralOpT")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mutating ") + uint2ordinal(ioContext.getGenotypeIndex() + 1) +
+			std::string(" individual with GP::MutationEphemeralOpT"));
 
 	GP::Individual& lIndividual = castObjectT<GP::Individual&>(ioIndividual);
-	GP::Context& lContext = castObjectT<GP::Context&>(ioContext);
+	GP::Context&    lContext = castObjectT<GP::Context&>(ioContext);
 
 	// Get index of potential primitives with parameters that can be selected for mutation.
-	std::vector< std::pair<unsigned int,unsigned int> > lPotentialParam;
-	for(unsigned int i=0; i<lIndividual.size(); ++i) {
+	std::vector<std::pair<unsigned int, unsigned int>> lPotentialParam;
+	for(unsigned int i = 0; i < lIndividual.size(); ++i) {
 		GP::Tree& lTree = *lIndividual[i];
-		for(unsigned int j=0; j<lTree.size(); ++j) {
+		for(unsigned int j = 0; j < lTree.size(); ++j) {
 			if(lTree[j].mPrimitive->getName() == *mEphemeralName) {
-				lPotentialParam.push_back(std::make_pair(i,j));
+				lPotentialParam.push_back(std::make_pair(i, j));
 			}
 		}
 	}
@@ -193,59 +187,53 @@ bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividua
 
 	// Mutating a primitive
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Individual before GP parameters mutation"
-	);
+		ioContext.getSystem().getLogger(),
+		"Individual before GP parameters mutation");
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    ioIndividual
-	);
+		ioContext.getSystem().getLogger(),
+		ioIndividual);
 
 	// Store original context values
-	unsigned int lOldGenotypeIndex = lContext.getGenotypeIndex();
+	unsigned int     lOldGenotypeIndex = lContext.getGenotypeIndex();
 	GP::Tree::Handle lOldGenotypeHandle = lContext.getGenotypeHandle();
 
 	// Get reference to primitive to mutate and other objects.
 	const unsigned int lSelectedParam =
-	    lContext.getSystem().getRandomizer().rollInteger(0,lPotentialParam.size()-1);
+		lContext.getSystem().getRandomizer().rollInteger(0, lPotentialParam.size() - 1);
 	GP::Tree::Handle lSelectedTree = lIndividual[lPotentialParam[lSelectedParam].first];
 	lContext.setGenotypeIndex(lPotentialParam[lSelectedParam].first);
 	lContext.setGenotypeHandle(lSelectedTree);
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mutating the parameter of the ")+
-	    uint2ordinal(lPotentialParam[lSelectedParam].second+1)+
-	    std::string(" node in the ")+uint2ordinal(lPotentialParam[lSelectedParam].first+1)+
-	    std::string(" tree")
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mutating the parameter of the ") +
+			uint2ordinal(lPotentialParam[lSelectedParam].second + 1) +
+			std::string(" node in the ") + uint2ordinal(lPotentialParam[lSelectedParam].first + 1) +
+			std::string(" tree"));
 
 	// Mutate parameter value.
 	GP::Primitive::Handle lSelectedPrimit =
-	    (*lSelectedTree)[lPotentialParam[lSelectedParam].second].mPrimitive;
+		(*lSelectedTree)[lPotentialParam[lSelectedParam].second].mPrimitive;
 	typename GP::EphemeralT<T>::Handle lSelectedEphemeral =
-	    castHandleT<typename GP::EphemeralT<T> >(lSelectedPrimit);
+		castHandleT<typename GP::EphemeralT<T>>(lSelectedPrimit);
 	GP::Primitive::Handle lGeneratedPrimit =
-	    lSelectedEphemeral->generate(mEphemeralName->getWrappedValue(), lContext);
+		lSelectedEphemeral->generate(mEphemeralName->getWrappedValue(), lContext);
 	(*lSelectedTree)[lPotentialParam[lSelectedParam].second].mPrimitive = lGeneratedPrimit;
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Changing the ephemeral from ")+lSelectedPrimit->serialize()+
-	    std::string(" to ")+lGeneratedPrimit->serialize()
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Changing the ephemeral from ") + lSelectedPrimit->serialize() +
+			std::string(" to ") + lGeneratedPrimit->serialize());
 
 	// Restore original context values
 	lContext.setGenotypeIndex(lOldGenotypeIndex);
 	lContext.setGenotypeHandle(lOldGenotypeHandle);
 
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    "Individual after GP parameters mutation"
-	);
+		ioContext.getSystem().getLogger(),
+		"Individual after GP parameters mutation");
 	Beagle_LogDebugM(
-	    ioContext.getSystem().getLogger(),
-	    ioIndividual
-	);
+		ioContext.getSystem().getLogger(),
+		ioIndividual);
 
 	return true;
 	Beagle_StackTraceEndM();
@@ -259,10 +247,10 @@ bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividua
  */
 template <class T>
 void Beagle::GP::MutationEphemeralOpT<T>::readWithSystem(Beagle::XML::ConstIterator inIter,
-        Beagle::System& /*ioSystem*/)
+                                                         Beagle::System& /*ioSystem*/)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -282,7 +270,7 @@ void Beagle::GP::MutationEphemeralOpT<T>::readWithSystem(Beagle::XML::ConstItera
  */
 template <class T>
 void Beagle::GP::MutationEphemeralOpT<T>::writeContent(Beagle::XML::Streamer& ioStreamer,
-        bool inIndent) const
+                                                       bool                   inIndent) const
 {
 	Beagle_StackTraceBeginM();
 	Beagle::EC::MutationOp::writeContent(ioStreamer, inIndent);

@@ -30,8 +30,6 @@
  *  \brief  Definition of EqualTo primitive used in the spambase problem.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.12 $
- *  $Date: 2007/08/08 19:26:49 $
  */
 
 #ifndef EqualTo_hpp
@@ -56,14 +54,14 @@ class EqualTo : public Beagle::GP::Primitive
 public:
 
 	//! EqualTo allocator type.
-	typedef Beagle::AllocatorT<EqualTo,Beagle::GP::Primitive::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<EqualTo, Beagle::GP::Primitive::Alloc>
+		Alloc;
 	//!< EqualTo handle type.
-	typedef Beagle::PointerT<EqualTo,Beagle::GP::Primitive::Handle>
-	Handle;
+	typedef Beagle::PointerT<EqualTo, Beagle::GP::Primitive::Handle>
+		Handle;
 	//!< EqualTo bag type.
-	typedef Beagle::ContainerT<EqualTo,Beagle::GP::Primitive::Bag>
-	Bag;
+	typedef Beagle::ContainerT<EqualTo, Beagle::GP::Primitive::Bag>
+		Bag;
 
 	explicit EqualTo();
 	virtual ~EqualTo()
@@ -74,8 +72,7 @@ public:
 	virtual const std::type_info* getReturnType(Beagle::GP::Context& ioContext) const;
 #endif // BEAGLE_HAVE_RTTI
 
-	virtual void                  execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
-
+	virtual void execute(Beagle::GP::Datum& outDatum, Beagle::GP::Context& ioContext);
 };
 
 

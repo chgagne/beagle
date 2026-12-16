@@ -31,8 +31,6 @@
  *  \brief  Implementation of class IOException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.15 $
- *  $Date: 2007/08/10 20:32:22 $
  */
 
 #include "Beagle/Core.hpp"
@@ -49,7 +47,7 @@ using namespace Beagle;
 IOException::IOException(std::string  inMessage,
                          std::string  inFileName,
                          unsigned int inLineNumber) :
-	TargetedException(inMessage,inFileName,inLineNumber)
+	TargetedException(inMessage, inFileName, inLineNumber)
 { }
 
 
@@ -61,10 +59,10 @@ IOException::IOException(std::string  inMessage,
  *  \param inLineNumber  Line number in the filename.
  */
 IOException::IOException(const Beagle::XML::Node& inIter,
-                         std::string inMessage,
-                         std::string inFileName,
-                         unsigned int inLineNumber) :
-	TargetedException("",inFileName,inLineNumber)
+                         std::string              inMessage,
+                         std::string              inFileName,
+                         unsigned int             inLineNumber) :
+	TargetedException("", inFileName, inLineNumber)
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;
@@ -83,4 +81,3 @@ const char* IOException::getExceptionName() const throw()
 {
 	return "Beagle::IOException";
 }
-

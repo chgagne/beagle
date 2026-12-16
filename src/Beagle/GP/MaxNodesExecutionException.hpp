@@ -29,8 +29,6 @@
  *  \brief  Definition of class GP::MaxNodesExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/08 19:26:35 $
  */
 
 #ifndef Beagle_GP_MaxNodesExecutionException_hpp
@@ -67,18 +65,18 @@ class MaxNodesExecutionException : public ResourcesExceededExecutionException
 public:
 
 	//! MaxNodesExecutionException allocator type.
-	typedef AllocatorT<MaxNodesExecutionException,ResourcesExceededExecutionException::Alloc>
-	Alloc;
+	typedef AllocatorT<MaxNodesExecutionException, ResourcesExceededExecutionException::Alloc>
+		Alloc;
 	//! MaxNodesExecutionException handle type.
-	typedef PointerT<MaxNodesExecutionException,ResourcesExceededExecutionException::Handle>
-	Handle;
+	typedef PointerT<MaxNodesExecutionException, ResourcesExceededExecutionException::Handle>
+		Handle;
 	//! MaxNodesExecutionException bag type.
-	typedef ContainerT<MaxNodesExecutionException,ResourcesExceededExecutionException::Bag>
-	Bag;
+	typedef ContainerT<MaxNodesExecutionException, ResourcesExceededExecutionException::Bag>
+		Bag;
 
-	explicit MaxNodesExecutionException(std::string inMessage="",
-	                                    unsigned int inNodesExecuted=0,
-	                                    unsigned int inMaxNodesAllowed=0);
+	explicit MaxNodesExecutionException(std::string  inMessage = "",
+	                                    unsigned int inNodesExecuted = 0,
+	                                    unsigned int inMaxNodesAllowed = 0);
 	virtual ~MaxNodesExecutionException() throw()
 	{ }
 
@@ -108,11 +106,9 @@ protected:
 
 	unsigned int mNodesExecuted;    //!< Number of nodes executed before the exception is thrown.
 	unsigned int mMaxNodesAllowed;  //!< Maximum number of nodes execution allowed.
-
 };
 
 }
 }
 
 #endif // Beagle_GP_MaxNodesExecutionException_hpp
-

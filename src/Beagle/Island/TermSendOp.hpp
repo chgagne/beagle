@@ -78,24 +78,24 @@ class TermSendOp : public SendOp
 public:
 
 	//! TermSendOp allocator type
-	typedef AllocatorT<TermSendOp,SendOp::Alloc>
-	Alloc;
+	typedef AllocatorT<TermSendOp, SendOp::Alloc>
+		Alloc;
 	//! TermSendOp handle type.
-	typedef PointerT<TermSendOp,SendOp::Handle>
-	Handle;
+	typedef PointerT<TermSendOp, SendOp::Handle>
+		Handle;
 	//! TermSendOp bag type.
-	typedef ContainerT<TermSendOp,SendOp::Bag>
-	Bag;
+	typedef ContainerT<TermSendOp, SendOp::Bag>
+		Bag;
 
-	explicit TermSendOp(const std::string& inCommsName="Island-Communications",
-	                    const std::string& inName="Island-TermSendOp");
+	explicit TermSendOp(const std::string& inCommsName = "Island-Communications",
+	                    const std::string& inName = "Island-TermSendOp");
 	virtual ~TermSendOp()
 	{ }
 
 	virtual std::string getDefaultRecipient() const;
-	virtual void init(System& ioSystem);
-	virtual void registerParams(System& ioSystem);
-	virtual void operate(Deme& ioDeme, Context& ioContext);
+	virtual void        init(System& ioSystem);
+	virtual void        registerParams(System& ioSystem);
+	virtual void        operate(Deme& ioDeme, Context& ioContext);
 
 protected:
 
@@ -105,7 +105,6 @@ protected:
 	Beagle::Bool::Handle mSendOnFailure;
 	//! Synchronous migration flag (ec.transport.sync)
 	Beagle::Bool::Handle mSync;
-
 };
 
 } // End of namespace Beagle::Island

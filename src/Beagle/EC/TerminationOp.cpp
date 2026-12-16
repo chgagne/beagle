@@ -31,8 +31,6 @@
  *  \brief  Source code of class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.11 $
- *  $Date: 2007/08/10 20:32:22 $
  */
 
 #include "Beagle/EC.hpp"
@@ -59,18 +57,15 @@ void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Checking if '")+getName()+
-	    std::string("' termination criterion reached for the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
-	if(terminate(ioDeme,ioContext)) {
+		ioContext.getSystem().getLogger(),
+		std::string("Checking if '") + getName() +
+			std::string("' termination criterion reached for the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
+	if(terminate(ioDeme, ioContext)) {
 		Beagle_LogInfoM(
-		    ioContext.getSystem().getLogger(),
-		    "Termination criterion reached"
-		);
+			ioContext.getSystem().getLogger(),
+			"Termination criterion reached");
 		ioContext.setContinueFlag(false);
 	}
 	Beagle_StackTraceEndM();
 }
-

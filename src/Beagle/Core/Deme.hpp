@@ -31,8 +31,6 @@
  *  \brief  Definition of the class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.18 $
- *  $Date: 2007/08/17 18:09:11 $
  */
 
 #ifndef Beagle_Core_Deme_hpp
@@ -71,34 +69,35 @@ class Deme : public Individual::Bag
 public:
 
 	//! Deme allocator type.
-	typedef AllocatorT<Deme,Individual::Bag::Alloc> Alloc;
+	typedef AllocatorT<Deme, Individual::Bag::Alloc> Alloc;
 	//! Deme handle type.
-	typedef PointerT<Deme,Individual::Bag::Handle> Handle;
+	typedef PointerT<Deme, Individual::Bag::Handle> Handle;
 	//! Deme mixed bag type.
-	typedef ContainerT<Deme,Individual::Bag::Bag> Bag;
+	typedef ContainerT<Deme, Individual::Bag::Bag> Bag;
 
-	explicit Deme(unsigned int inN=0, Individual::Handle inModel=NULL);
+	explicit Deme(unsigned int inN = 0, Individual::Handle inModel = NULL);
 	virtual ~Deme()
 	{ }
 
-	virtual void                addMember(Member::Handle inMember);
-	virtual void                copy(const Deme& inOriginal, System& ioSystem);
-	virtual const std::string&  getName() const;
-	virtual const std::string&  getType() const;
-	virtual void                readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual void                readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
-	virtual Member::Handle      removeMember(const std::string& inName);
-	virtual void                write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
-	virtual void                writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void               addMember(Member::Handle inMember);
+	virtual void               copy(const Deme& inOriginal, System& ioSystem);
+	virtual const std::string& getName() const;
+	virtual const std::string& getType() const;
+	virtual void               readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual void               readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext);
+	virtual Member::Handle     removeMember(const std::string& inName);
+	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
+	virtual void               writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Get an handle to the hall-of-fame.
 	 *  \return Handle to the hall-of-fame, a NULL handle if no hall-of-fame is present.
 	 */
-	inline const HallOfFame::Handle getHallOfFame() const {
+	inline const HallOfFame::Handle getHallOfFame() const
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::const_iterator lIterMap = mMemberMap.find("HallOfFame");
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<HallOfFame>(lIterMap->second);
@@ -109,7 +108,8 @@ public:
 	 *  \brief Get an handle to the hall-of-fame.
 	 *  \return Handle to the hall-of-fame, a NULL handle if no hall-of-fame is present.
 	 */
-	inline HallOfFame::Handle getHallOfFame() {
+	inline HallOfFame::Handle getHallOfFame()
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::const_iterator lIterMap = mMemberMap.find("HallOfFame");
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<HallOfFame>(lIterMap->second);
@@ -121,7 +121,8 @@ public:
 	 *  \param inName Name of the member to obtain.
 	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
 	 */
-	inline const Member::Handle getMember(const std::string& inName) const {
+	inline const Member::Handle getMember(const std::string& inName) const
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::const_iterator lIterMap = mMemberMap.find(inName);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Member>(lIterMap->second);
@@ -133,7 +134,8 @@ public:
 	 *  \param inName Name of the member to obtain.
 	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
 	 */
-	inline Member::Handle getMember(const std::string& inName) {
+	inline Member::Handle getMember(const std::string& inName)
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::iterator lIterMap = mMemberMap.find(inName);
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Member>(lIterMap->second);
@@ -144,7 +146,8 @@ public:
 	 *  \brief Get an handle to the statistics.
 	 *  \return Handle to the statistics, a NULL handle if no statistics is present.
 	 */
-	inline const Stats::Handle getStats() const {
+	inline const Stats::Handle getStats() const
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::const_iterator lIterMap = mMemberMap.find("Stats");
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Stats>(lIterMap->second);
@@ -155,7 +158,8 @@ public:
 	 *  \brief Get an handle to the statistics.
 	 *  \return Handle to the statistics, a NULL handle if no statistics is present.
 	 */
-	inline Stats::Handle getStats() {
+	inline Stats::Handle getStats()
+	{
 		Beagle_StackTraceBeginM();
 		MemberMap::iterator lIterMap = mMemberMap.find("Stats");
 		return (lIterMap == mMemberMap.end()) ? NULL : castHandleT<Stats>(lIterMap->second);
@@ -169,7 +173,6 @@ protected:
 public:
 
 	virtual void read(Beagle::XML::ConstIterator inIter);   // Undefined!
-
 };
 
 }

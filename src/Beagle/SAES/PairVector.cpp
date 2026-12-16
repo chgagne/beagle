@@ -29,8 +29,6 @@
  *  \brief  Source code of class SAES::PairVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.23 $
- *  $Date: 2007/08/17 18:09:10 $
  */
 
 #include "Beagle/SAES.hpp"
@@ -48,8 +46,8 @@ using namespace Beagle;
  *  \param inStrategy Strategy parameter of the ES pair.
  */
 SAES::Pair::Pair(double inValue, double inStrategy) :
-		mValue(inValue),
-		mStrategy(inStrategy)
+	mValue(inValue),
+	mStrategy(inStrategy)
 { }
 
 
@@ -72,7 +70,7 @@ bool SAES::Pair::operator==(const SAES::Pair& inRightPair) const
  *  \param inModel Default SA-ES pair value.
  */
 SAES::PairVector::PairVector(unsigned int inSize, SAES::Pair inModel) :
-		std::vector<SAES::Pair>(inSize, inModel)
+	std::vector<SAES::Pair>(inSize, inModel)
 { }
 
 
@@ -123,8 +121,8 @@ const std::string& SAES::PairVector::getType() const
 void SAES::PairVector::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() -1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() -1);
+	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
+	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
@@ -166,22 +164,22 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType()!=Beagle::XML::eString)) {
+	if((!lChild) || (lChild->getType() != Beagle::XML::eString)) {
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the ES vector!");
 	}
 
 	clear();
 	std::istringstream lISS(lChild->getValue());
 	do {
-		char lC1='\0', lC2='\0', lC3='\0';
-		double lValue=DBL_MAX, lStrategy=DBL_MAX;
+		char   lC1 = '\0', lC2 = '\0', lC3 = '\0';
+		double lValue = DBL_MAX, lStrategy = DBL_MAX;
 		lISS >> lC1 >> lValue >> lC2 >> lStrategy >> lC3;
-		if((lC1!='(') || (lC2!=',') || (lC3!=')'))
+		if((lC1 != '(') || (lC2 != ',') || (lC3 != ')'))
 			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector!");
-		if((lValue==DBL_MAX) || (lStrategy==DBL_MAX))
+		if((lValue == DBL_MAX) || (lStrategy == DBL_MAX))
 			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector!");
 		push_back(Pair(lValue, lStrategy));
-	} while(lISS.get()==int('/'));
+	} while(lISS.get() == int('/'));
 	Beagle_StackTraceEndM();
 }
 
@@ -196,11 +194,10 @@ void SAES::PairVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*in
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
-	for(unsigned int i=0; i<size(); i++) {
+	for(unsigned int i = 0; i < size(); i++) {
 		lOSS << '(' << (*this)[i].mValue << ',' << (*this)[i].mStrategy << ')';
-		if(i!=(size()-1)) lOSS << '/';
+		if(i != (size() - 1)) lOSS << '/';
 	}
 	ioStreamer.insertStringContent(lOSS.str());
 	Beagle_StackTraceEndM();
 }
-

@@ -31,8 +31,6 @@
  *  \brief  Source code of class OversizeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.20 $
- *  $Date: 2009/01/21 20:28:16 $
  */
 
 #include "Beagle/EC.hpp"
@@ -70,13 +68,11 @@ void OversizeOp::registerParams(System& ioSystem)
 		lOSS << "Oversizing ratio, which mean how much bigger is the child population from ";
 		lOSS << "the parent population.";
 		Register::Description lDescription(
-		    "Oversizing ratio",
-		    "Float",
-		    "7.0",
-		    lOSS.str()
-		);
-		mOversizeRatio = castHandleT<Float>
-		                 (ioSystem.getRegister().insertEntry(mOversizeRatioName, new Float(7.0f), lDescription));
+			"Oversizing ratio",
+			"Float",
+			"7.0",
+			lOSS.str());
+		mOversizeRatio = castHandleT<Float>(ioSystem.getRegister().insertEntry(mOversizeRatioName, new Float(7.0f), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -92,63 +88,57 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(getRootNode());
-	Beagle_ValidateParameterM
-	(mOversizeRatio->getWrappedValue() >= 1.0
-	 || mOversizeRatio->getWrappedValue() == -1.0,
-	 mOversizeRatioName,
-	 "The oversize ratio must be greater than or equal to 1.0, or equal to -1.0.");
+	Beagle_ValidateParameterM(mOversizeRatio->getWrappedValue() >= 1.0 || mOversizeRatio->getWrappedValue() == -1.0,
+	                          mOversizeRatioName,
+	                          "The oversize ratio must be greater than or equal to 1.0, or equal to -1.0.");
 
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    string("Using oversize replacement strategy to process the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		string("Using oversize replacement strategy to process the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogTraceM(ioContext.getSystem().getLogger(), (*this));
 
 	RouletteT<unsigned int> lRoulette;
 	buildRoulette(lRoulette, ioContext);
 
 	// Calculate the increase in size (lambda)
-	float lRatio = mOversizeRatio->getWrappedValue();
+	float        lRatio = mOversizeRatio->getWrappedValue();
 	unsigned int lLambda;
-	if (lRatio == -1.0) {
+	if(lRatio == -1.0) {
 		// Using special ratio of -1.0 ensures deme grows to size specified in 'ec.pop.size'
-		if (!ioContext.getSystem().getRegister().isRegistered("ec.pop.size")) {
-			throw Beagle_RunTimeExceptionM(getName()+" requires register variable 'ec.pop.size'");
+		if(!ioContext.getSystem().getRegister().isRegistered("ec.pop.size")) {
+			throw Beagle_RunTimeExceptionM(getName() + " requires register variable 'ec.pop.size'");
 		}
-		UIntArray::Handle lPopSize = castHandleT<UIntArray>
-		                             (ioContext.getSystem().getRegister().getEntry("ec.pop.size"));
-		unsigned int lSpecifiedDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
-		unsigned int lCurrentDemeSize = ioDeme.size();
-		if (lSpecifiedDemeSize < lCurrentDemeSize) {
-			throw Beagle_RunTimeExceptionM
-			(std::string("For the ")+uint2ordinal(ioContext.getDemeIndex()+1)+
-			 " deme, the size specified in 'ec.pop.size' ("+uint2str(lSpecifiedDemeSize)+
-			 ") is less than the current deme size ("+uint2str(lCurrentDemeSize)+
-			 ").  "+getName()+" can only increase the size of the deme.  Consider using DecimateOp "+
-			 "if you wish to decrease the size of the deme");
+		UIntArray::Handle lPopSize = castHandleT<UIntArray>(ioContext.getSystem().getRegister().getEntry("ec.pop.size"));
+		unsigned int      lSpecifiedDemeSize = (*lPopSize)[ioContext.getDemeIndex()];
+		unsigned int      lCurrentDemeSize = ioDeme.size();
+		if(lSpecifiedDemeSize < lCurrentDemeSize) {
+			throw Beagle_RunTimeExceptionM(std::string("For the ") + uint2ordinal(ioContext.getDemeIndex() + 1) +
+			                               " deme, the size specified in 'ec.pop.size' (" + uint2str(lSpecifiedDemeSize) +
+			                               ") is less than the current deme size (" + uint2str(lCurrentDemeSize) +
+			                               ").  " + getName() + " can only increase the size of the deme.  Consider using DecimateOp " +
+			                               "if you wish to decrease the size of the deme");
 		}
 		lLambda = lSpecifiedDemeSize - lCurrentDemeSize;
 	} else {
 		// Using ratio to scale the deme's population
-		lLambda = (unsigned int)ceil((lRatio-1.0)*float(ioDeme.size()));
+		lLambda = (unsigned int)ceil((lRatio - 1.0) * float(ioDeme.size()));
 	}
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    string("Population will be increased in size by ")+uint2str(lLambda)+" individuals"
-	);
+		ioContext.getSystem().getLogger(),
+		string("Population will be increased in size by ") + uint2str(lLambda) + " individuals");
 
 	// Create the new individuals.
 	Individual::Bag lOffsprings;
-	for(unsigned int i=0; i<lLambda; ++i) {
-		unsigned int lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
-		BreederNode::Handle lSelectedBreeder=getRootNode();
-		for(unsigned int j=0; j<lIndexBreeder; ++j)
-			lSelectedBreeder=lSelectedBreeder->getNextSibling();
+	for(unsigned int i = 0; i < lLambda; ++i) {
+		unsigned int        lIndexBreeder = lRoulette.select(ioContext.getSystem().getRandomizer());
+		BreederNode::Handle lSelectedBreeder = getRootNode();
+		for(unsigned int j = 0; j < lIndexBreeder; ++j)
+			lSelectedBreeder = lSelectedBreeder->getNextSibling();
 		Beagle_NonNullPointerAssertM(lSelectedBreeder);
 		Beagle_NonNullPointerAssertM(lSelectedBreeder->getBreederOp());
 		Individual::Handle lBredIndiv =
-		    lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
+			lSelectedBreeder->getBreederOp()->breed(ioDeme, lSelectedBreeder->getFirstChild(), ioContext);
 		Beagle_NonNullPointerAssertM(lBredIndiv);
 		lOffsprings.push_back(lBredIndiv);
 	}
@@ -156,10 +146,9 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
 	// Add the new individuals into the deme.
 	ioDeme.insert(ioDeme.end(), lOffsprings.begin(), lOffsprings.end());
 	Beagle_LogDetailedM(
-	    ioContext.getSystem().getLogger(),
-	    string("There are now ")+uint2str(ioDeme.size())+" individuals in the "+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		string("There are now ") + uint2str(ioDeme.size()) + " individuals in the " +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_StackTraceEndM();
 }
 
@@ -172,7 +161,7 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
 void OversizeOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
-	if((inIter->getType()!=Beagle::XML::eData) || (inIter->getValue()!=getName())) {
+	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != getName())) {
 		std::ostringstream lOSS;
 		lOSS << "tag <" << getName() << "> expected!" << std::flush;
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
@@ -195,7 +184,7 @@ void OversizeOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
 	ioStreamer.insertAttribute("ratio_name", mOversizeRatioName);
-	for(BreederNode::Handle lNode=getRootNode(); lNode!=NULL; lNode=lNode->getNextSibling()) {
+	for(BreederNode::Handle lNode = getRootNode(); lNode != NULL; lNode = lNode->getNextSibling()) {
 		lNode->write(ioStreamer, inIndent);
 	}
 	ioStreamer.closeTag();

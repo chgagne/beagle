@@ -28,8 +28,6 @@
  *  \file   Progn.cpp
  *  \brief  Implementation of class Progn.
  *  \author Christian Gagne <cgagne@gmail.com>
- *  $Revision: 1.3 $
- *  $Date: 2007/08/08 19:26:48 $
  */
 
 #include "Beagle/EC.hpp"
@@ -43,7 +41,7 @@ using namespace Beagle;
  *  \brief Construct a progn primitive.
  */
 Progn::Progn(unsigned int inNbArguments) :
-		GP::Primitive(inNbArguments, std::string("P")+uint2str(inNbArguments))
+	GP::Primitive(inNbArguments, std::string("P") + uint2str(inNbArguments))
 { }
 
 
@@ -56,7 +54,7 @@ void Progn::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {
 	AntSimulator& lSimulator = castObjectT<AntSimulator&>(outDatum);
 	if(lSimulator.getMovesDone() >= lSimulator.getMaxMoves()) return;
-	for(unsigned int i=0; i<getNumberArguments(); ++i) {
+	for(unsigned int i = 0; i < getNumberArguments(); ++i) {
 		getArgument(i, lSimulator, ioContext);
 		if(lSimulator.getMovesDone() >= lSimulator.getMaxMoves()) return;
 	}

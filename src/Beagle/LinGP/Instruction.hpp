@@ -29,8 +29,6 @@
  *  \brief  Definition of the type LinGP::Instruction.
  *  \author Christian Gagne <cgagne@gel.ulaval.ca>
  *  \author Alain-Daniel Bourdage <adb@btc.bm>
- *  $Revision: 1.6 $
- *  $Date: 2007/08/17 18:09:22 $
  */
 
 /*!
@@ -74,13 +72,13 @@ class Instruction : public Object
 public:
 
 	//! LinGP::Instruction allocator type.
-	typedef AbstractAllocT<Instruction,Object::Alloc> Alloc;
+	typedef AbstractAllocT<Instruction, Object::Alloc> Alloc;
 	//! LinGP::Instruction handle type.
-	typedef PointerT<Instruction,Object::Handle> Handle;
+	typedef PointerT<Instruction, Object::Handle> Handle;
 	//! LinGP::Instruction bag type.
-	typedef ContainerT<Instruction,Object::Bag> Bag;
+	typedef ContainerT<Instruction, Object::Bag> Bag;
 
-	explicit Instruction(const char* inName="");
+	explicit Instruction(const char* inName = "");
 	explicit Instruction(std::string inName);
 	virtual ~Instruction()
 	{ }
@@ -89,13 +87,13 @@ public:
 	virtual bool   isEqual(const Object& inRightObj) const;
 	virtual void   registerParams(System& ioSystem);
 	virtual void   read(Beagle::XML::ConstIterator inIter);
-	virtual void   write(Beagle::XML::Streamer& ioStreamer, bool inIndent=true) const;
+	virtual void   write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
 	 *  \brief Execute the caracteristic instruction operation.
 	 *  \param ioContext Evolutionary context.
 	 */
-	virtual void execute(LinGP::Context& ioContext) =0;
+	virtual void execute(LinGP::Context& ioContext) = 0;
 
 	/*!
 	 *  \brief Get the name of the instruction.
@@ -121,13 +119,10 @@ protected:
 	}
 
 private:
-	std::string  mName;             //!< Name of the Instruction.
-
+	std::string mName;             //!< Name of the Instruction.
 };
 
 }
 }
 
 #endif // Beagle_LinGP_Instruction_hpp
-
-

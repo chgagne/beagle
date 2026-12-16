@@ -31,8 +31,6 @@
  *  \brief  Source code of class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.27 $
- *  $Date: 2007/08/31 13:34:01 $
  */
 
 #include "Beagle/EC.hpp"
@@ -53,7 +51,7 @@ using namespace Beagle::EC;
 MutationOp::MutationOp(std::string inMutationPbName, std::string inName) :
 	BreederOp(inName),
 	mMutationPbName(inMutationPbName)
-{}
+{ }
 
 
 /*!
@@ -63,20 +61,19 @@ MutationOp::MutationOp(std::string inMutationPbName, std::string inName) :
  *  \param ioContext Evolutionary context of the mutation operation.
  *  \return Mutated individual.
  */
-Individual::Handle MutationOp::breed(Individual::Bag& inBreedingPool,
+Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
                                      BreederNode::Handle inChild,
-                                     Context& ioContext)
+                                     Context&            ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Beagle_NonNullPointerAssertM(inChild);
 	Beagle_NonNullPointerAssertM(inChild->getBreederOp());
 	Individual::Handle lIndiv =
-	    inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
+		inChild->getBreederOp()->breed(inBreedingPool, inChild->getFirstChild(), ioContext);
 
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mutating the ")+uint2ordinal(ioContext.getIndividualIndex()+1)+" individual"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mutating the ") + uint2ordinal(ioContext.getIndividualIndex() + 1) + " individual");
 
 	if(lIndiv != NULL) {
 		bool lMutated = mutate(*lIndiv, ioContext);
@@ -85,7 +82,7 @@ Individual::Handle MutationOp::breed(Individual::Bag& inBreedingPool,
 			History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 			if(lHistory != NULL) {
 				std::vector<HistoryID> lParent;
-				HistoryID::Handle lHID = castHandleT<HistoryID>(lIndiv->getMember("HistoryID"));
+				HistoryID::Handle      lHID = castHandleT<HistoryID>(lIndiv->getMember("HistoryID"));
 				if(lHID != NULL) lParent.push_back(*lHID);
 				lHistory->incrementHistoryVar(*lIndiv);
 				lHistory->trace(ioContext, lParent, lIndiv, getName(), "mutation");
@@ -122,13 +119,12 @@ void MutationOp::registerParams(System& ioSystem)
 	BreederOp::registerParams(ioSystem);
 	{
 		Register::Description lDescription(
-		    "Individual mutation probability",
-		    "Double",
-		    "0.1",
-		    "Mutation probability for a single individual."
-		);
+			"Individual mutation probability",
+			"Double",
+			"0.1",
+			"Mutation probability for a single individual.");
 		mMutationProba = castHandleT<Double>(
-		                     ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
 	}
 
 	Beagle_StackTraceEndM();
@@ -144,29 +140,27 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
 	Individual::Handle lOldIndividualHandle = ioContext.getIndividualHandle();
-	unsigned int lOldIndividualIndex = ioContext.getIndividualIndex();
+	unsigned int       lOldIndividualIndex = ioContext.getIndividualIndex();
 	Beagle_LogTraceM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mutating individuals of the ")+
-	    uint2ordinal(ioContext.getDemeIndex()+1)+" deme"
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mutating individuals of the ") +
+			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 	Beagle_LogVerboseM(
-	    ioContext.getSystem().getLogger(),
-	    std::string("Mutating individuals with probability ")+
-	    dbl2str(mMutationProba->getWrappedValue())
-	);
+		ioContext.getSystem().getLogger(),
+		std::string("Mutating individuals with probability ") +
+			dbl2str(mMutationProba->getWrappedValue()));
 
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 
 	const int lSize = ioDeme.size();
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	OpenMP::Handle lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
-	const Factory& lFactory = ioContext.getSystem().getFactory();
-	const std::string& lContextName = lFactory.getConceptTypeName("Context");
+	OpenMP::Handle         lOpenMP = castHandleT<OpenMP>(ioContext.getSystem().getComponent("OpenMP"));
+	const Factory&         lFactory = ioContext.getSystem().getFactory();
+	const std::string&     lContextName = lFactory.getConceptTypeName("Context");
 	Context::Alloc::Handle lContextAlloc = castHandleT<Context::Alloc>(lFactory.getAllocator(lContextName));
-	Context::Bag lContexts(lOpenMP->getMaxNumThreads());
-	for(unsigned int i = 0; i <  lOpenMP->getMaxNumThreads(); ++i)
+	Context::Bag           lContexts(lOpenMP->getMaxNumThreads());
+	for(unsigned int i = 0; i < lOpenMP->getMaxNumThreads(); ++i)
 		lContexts[i] = castHandleT<Context>(lContextAlloc->clone(ioContext));
 #ifdef BEAGLE_USE_OMP_NR
 #pragma omp parallel for schedule(dynamic)
@@ -175,7 +169,7 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 #pragma omp parallel for schedule(static, lChunkSize)
 #endif
 #endif
-	for(int i=0; i<lSize; ++i) {
+	for(int i = 0; i < lSize; ++i) {
 		if(ioContext.getSystem().getRandomizer().rollUniform() <= mMutationProba->getWrappedValue()) {
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 			lContexts[lOpenMP->getThreadNum()]->setIndividualIndex(i);
@@ -186,9 +180,8 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 #endif
 
 			Beagle_LogVerboseM(
-			    ioContext.getSystem().getLogger(),
-			    std::string("Mutating the ")+uint2ordinal(i+1)+" individual"
-			);
+				ioContext.getSystem().getLogger(),
+				std::string("Mutating the ") + uint2ordinal(i + 1) + " individual");
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
 			if(mutate(*ioDeme[i], *lContexts[lOpenMP->getThreadNum()])) {
@@ -199,10 +192,10 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 					ioDeme[i]->getFitness()->setInvalid();
 				}
 				if(lHistory != NULL) {
-#pragma omp critical (Beagle_History)
+#pragma omp critical(Beagle_History)
 					{
 						std::vector<HistoryID> lParent;
-						HistoryID::Handle lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
+						HistoryID::Handle      lHID = castHandleT<HistoryID>(ioDeme[i]->getMember("HistoryID"));
 						if(lHID != NULL) lParent.push_back(*lHID);
 						lHistory->incrementHistoryVar(*ioDeme[i]);
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
@@ -257,4 +250,3 @@ void MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 
 	Beagle_StackTraceEndM();
 }
-

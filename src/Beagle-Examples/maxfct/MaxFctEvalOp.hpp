@@ -31,8 +31,6 @@
  *  \brief  Definition of the type MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- *  $Revision: 1.14 $
- *  $Date: 2007/08/10 20:32:23 $
  */
 
 /*!
@@ -74,24 +72,23 @@ class MaxFctEvalOp : public Beagle::EvaluationOp
 public:
 
 	//! MaxFctEvalOp allocator type.
-	typedef Beagle::AllocatorT<MaxFctEvalOp,Beagle::EvaluationOp::Alloc>
-	Alloc;
+	typedef Beagle::AllocatorT<MaxFctEvalOp, Beagle::EvaluationOp::Alloc>
+		Alloc;
 	//!< MaxFctEvalOp handle type.
-	typedef Beagle::PointerT<MaxFctEvalOp,Beagle::EvaluationOp::Handle>
-	Handle;
+	typedef Beagle::PointerT<MaxFctEvalOp, Beagle::EvaluationOp::Handle>
+		Handle;
 	//!< MaxFctEvalOp bag type.
-	typedef Beagle::ContainerT<MaxFctEvalOp,Beagle::EvaluationOp::Bag>
-	Bag;
+	typedef Beagle::ContainerT<MaxFctEvalOp, Beagle::EvaluationOp::Bag>
+		Bag;
 
 	MaxFctEvalOp();
 
 	virtual Beagle::Fitness::Handle evaluate(Beagle::Individual& inIndividual,
-	        Beagle::Context& ioContext);
+	                                         Beagle::Context&    ioContext);
 
 protected:
 
 	Beagle::BitStr::BitString::DecodingKeyVector mDecodingKeys;   //!< Decoding keys.
-
 };
 
 #endif // MaxFctEvalOp_hpp
