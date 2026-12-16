@@ -20,6 +20,7 @@ add_executable(beagle_unit_tests
   test_bitstring.cpp
   test_gp_argument.cpp
   test_gp_usage_stats.cpp
+  test_gp_bugs.cpp
   test_roulette.cpp
   test_select_best_worst.cpp
   test_object.cpp

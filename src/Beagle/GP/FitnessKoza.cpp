@@ -148,6 +148,7 @@ void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
 				}
 			}
 		}
+		setValid();
 
 	} else if(lValid == "no") {
 		setInvalid();
