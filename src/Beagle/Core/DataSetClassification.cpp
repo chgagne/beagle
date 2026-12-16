@@ -114,6 +114,9 @@ void DataSetClassification::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 			}
 			(*this)[lCount].first = str2int(lIdAttr);
 			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
+			if(!lChild2) {
+				throw Beagle_IOExceptionNodeM(*lChild, "expected string content!");
+			}
 			if(lChild2->getType() != Beagle::XML::eString) {
 				throw Beagle_IOExceptionNodeM(*lChild2, "expected string content!");
 			}

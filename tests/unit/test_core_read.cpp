@@ -302,3 +302,41 @@ TEST_CASE("DataSetRegression and DataSetClassification read long CSV lines")
 		}
 	}
 }
+
+
+// coreB-17: an empty <Data/> stops the read with an IOException.
+TEST_CASE("DataSetRegression and DataSetClassification reject an empty Data element")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	{
+		std::istringstream        lStream("<DataSet><Data target=\"1\"/></DataSet>");
+		Beagle::XML::Document     lDocument(lStream);
+		Beagle::DataSetRegression lData("DataSet");
+		CHECK(ioErrorOf([&] { lData.readWithSystem(lDocument.getFirstDataTag(), *lSystem); }).find("expected string content!") != std::string::npos);
+	}
+	{
+		std::istringstream            lStream("<DataSet><Data id=\"1\"/></DataSet>");
+		Beagle::XML::Document         lDocument(lStream);
+		Beagle::DataSetClassification lData("DataSet");
+		CHECK(ioErrorOf([&] { lData.readWithSystem(lDocument.getFirstDataTag(), *lSystem); }).find("expected string content!") != std::string::npos);
+	}
+}
+
+
+// coreB-17: an empty <Avg/>, <Std/>, <Max/> or <Min/> reads as 0, like a
+// measure that does not have the element.
+TEST_CASE("Stats::readWithContext reads empty measure values as 0")
+{
+	Beagle::System::Handle  lSystem = makeBitStrSystem();
+	Beagle::Context::Handle lContext = makeContext(lSystem);
+	std::istringstream      lStream(
+		"<Stats generation=\"1\" popsize=\"2\"><Measure id=\"fitness\"><Avg/><Std/><Max>3</Max><Min/></Measure></Stats>");
+	Beagle::XML::Document lDocument(lStream);
+	Beagle::Stats         lStats;
+	lStats.readWithContext(lDocument.getFirstDataTag(), *lContext);
+	REQUIRE(lStats.size() == 1);
+	CHECK(lStats[0].mAvg == 0.0);
+	CHECK(lStats[0].mStd == 0.0);
+	CHECK(lStats[0].mMax == 3.0);
+	CHECK(lStats[0].mMin == 0.0);
+}
