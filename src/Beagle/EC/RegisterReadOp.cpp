@@ -126,8 +126,11 @@ void RegisterReadOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 	Beagle::XML::Document lDocument(lStream, lFileName);
 	lStream.close();
 	Beagle::XML::ConstFinder   lFinder(lDocument.getFirstDataTag());
-	Beagle::XML::ConstIterator lPos = lFinder.find("Beagle//Register");
-	while(lPos) ioContext.getSystem().getRegister().readWithSystem(lPos, ioContext.getSystem());
+	Beagle::XML::ConstIterator lPos = lFinder.find("/Beagle//Register");
+	while(lPos) {
+		ioContext.getSystem().getRegister().readWithSystem(lPos, ioContext.getSystem());
+		lPos = lFinder.findNext();
+	}
 
 	Beagle_StackTraceEndM();
 }
