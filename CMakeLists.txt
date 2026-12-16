@@ -48,7 +48,12 @@ include(CheckIncludeFileCXX)
 # config.hpp
 # ---------------------------------------------------------------------------
 set(BEAGLE_PACKAGE OpenBEAGLE)
-set(BEAGLE_VERSION_STRING "${PROJECT_VERSION}-dev")
+# The version string of logs, milestones, the reference manual and the package
+# version file: the project version plus this suffix. "-dev" on devel; the
+# commits tagged for a release set the default ("-rc1", then empty).
+set(BEAGLE_VERSION_SUFFIX "-dev" CACHE STRING
+  "Text appended to the version number (-dev on devel, empty for a release)")
+set(BEAGLE_VERSION_STRING "${PROJECT_VERSION}${BEAGLE_VERSION_SUFFIX}")
 
 check_include_file_cxx(inttypes.h BEAGLE_HAVE_INTTYPES_H)
 check_include_file_cxx(unistd.h BEAGLE_HAVE_UNISTD_H)
@@ -242,7 +247,7 @@ if(BEAGLE_INSTALL)
     INSTALL_DESTINATION "${BEAGLE_INSTALL_CMAKEDIR}")
   write_basic_package_version_file(
     "${PROJECT_BINARY_DIR}/OpenBEAGLEConfigVersion.cmake"
-    VERSION ${PROJECT_VERSION}
+    VERSION ${BEAGLE_VERSION_STRING}
     COMPATIBILITY SameMajorVersion)
   install(FILES
     "${PROJECT_BINARY_DIR}/OpenBEAGLEConfig.cmake"

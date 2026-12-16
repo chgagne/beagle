@@ -76,7 +76,21 @@ Pass options to the first command, for example
 | `BEAGLE_BUILD_DOCS` | OFF | Add the `beagle_doc` target, which generates the reference manual with Doxygen; see [Reference manual](#reference-manual) |
 | `BEAGLE_WERROR` | OFF | Add `-Werror` to Open BEAGLE's own targets, on top of `-Wall -Wextra` (the continuous integration uses it) |
 | `BEAGLE_FULL_DEBUG` | OFF | Enable Open BEAGLE full debug checks |
+| `BEAGLE_VERSION_SUFFIX` | `-dev` | Text appended to the version number; see [Version](#version) |
 | `BUILD_SHARED_LIBS` | OFF | Build shared libraries (standard CMake option) |
+
+### Version
+
+The version string is the project version (`4.0.0`) followed by
+`BEAGLE_VERSION_SUFFIX`. It is the `BEAGLE_VERSION` macro of
+`Beagle/config.hpp`, the version printed in logs and written in milestones,
+the `PROJECT_NUMBER` of the reference manual and the version of the installed
+CMake package (`OpenBEAGLE_VERSION`). The default is `-dev` on the development
+branch; the commit of each release tag sets it (`-rc1` for a release
+candidate, empty for a release). The value is cached: a build directory
+configured before a checkout of another version keeps its suffix until it is
+reconfigured with `-DBEAGLE_VERSION_SUFFIX=<suffix>` or recreated.
+`find_package(OpenBEAGLE 4)` accepts every suffix.
 
 ### Eigen
 

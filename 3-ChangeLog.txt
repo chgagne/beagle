@@ -625,6 +625,13 @@ Open BEAGLE Change Log
   file name. Logs of restarted runs differ in this line only. The
   legacy_<case> tests check it.
 
+- BEAGLE_VERSION_SUFFIX
+  New CMake cache variable, appended to the project version in the version
+  string (BEAGLE_VERSION in Beagle/config.hpp, logs, milestones, the
+  reference manual and the installed package version). Default "-dev" on
+  the development branch, as the version string was before; the commits
+  tagged for a release set it ("-rc1", then empty).
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
