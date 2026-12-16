@@ -1,5 +1,5 @@
 /*
- *  Even-6 parity (parity):
+ *  Even-4 parity (parity):
  *  A GP example using ADFs with Open BEAGLE
  *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
  *
@@ -35,15 +35,15 @@
  */
 
 /*!
- *  \defgroup Parity Even-6 Parity Example
- *  \brief Even-6 parity (parity): A GP example using ADFs with Open BEAGLE.
+ *  \defgroup Parity Even-4 Parity Example
+ *  \brief Even-4 parity (parity): A GP example using ADFs with Open BEAGLE.
  *
  *  \par Objective
  *  Find a program that produces the value of the Boolean parity problem given
- *  six independent Boolean inputs.
+ *  four independent Boolean inputs.
  *
  *  \par Terminal set
- *  - IN0, IN1, IN2, IN3, IN4, and IN5, the inputs of the function.
+ *  - IN0, IN1, IN2, and IN3, the inputs of the function.
  *
  *  \par Function set
  *  - AND
@@ -52,16 +52,19 @@
  *  - NOR
  *
  *  \par Automatically defined functions
- *  Two ADFs used, each with two arguments inputs.
+ *  None with the default configuration (beagle.conf: one tree per
+ *  individual). With parity-adfs.conf, an individual has 1 to 4 trees: the
+ *  main tree and up to three ADFs of 2 to 4 arguments.
  *
  *  \par Fitness cases
- *  All the \f$2^6 = 64\f$ combinations of the six input Booleans.
+ *  All the \f$2^4 = 16\f$ combinations of the four input Booleans.
  *
  *  \par Fitness
- *  Rate of correct outputs obtained over all the 64 fitness cases.
+ *  Rate of correct outputs obtained over all the 16 fitness cases.
  *
  *  \par Stopping criteria
- *  When the evolution reaches the maximum number of generations.
+ *  When the evolution reaches the maximum number of generations, or when an
+ *  individual gets all the fitness cases right (fitness 1).
  *
  *  \par Reference
  *  John R. Koza, "Genetic Programming II: Automatic Discovery of Reusable
@@ -83,7 +86,7 @@
 
 /*!
  *  \class ParityEvalOp ParityEvalOp.hpp "ParityEvalOp.hpp"
- *  \brief The individual evaluation class operator for the even-6 parity problem.
+ *  \brief The individual evaluation class operator for the even-4 parity problem.
  *  \ingroup Parity
  */
 class ParityEvalOp : public Beagle::GP::EvaluationOp

@@ -3,6 +3,12 @@
 # A legacy key shared by several vector types has one line per current key.
 # Checked against the packages by tests/unit/test_register.cpp; used by
 # tests/check_shipped_names.cmake.
+# LinGP-InitializationOp is also the factory name of LinGP::InitializationOp.
+# check_shipped_names.cmake searches keys as key="<key>" in .conf files, which
+# an operator tag does not match, but as a quoted string in example sources:
+# a future example that names the operator "LinGP-InitializationOp" in C++
+# would be reported as using the legacy key.
+LinGP-InitializationOp	ec.repro.prob
 ec.rec.nbrind	ec.recomb.nbrind
 ec.rec.prob	ec.recomb.prob
 es.cx1p.prob	-

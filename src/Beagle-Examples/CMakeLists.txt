@@ -243,6 +243,21 @@ beagle_add_example(multiplexer LIBS Beagle::GP DATA ${_data})
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/onemax/*.conf" "${_src}/onemax/ReadMe.txt")
 beagle_add_example(onemax LIBS Beagle::BitStr DATA ${_data})
 
+# onemax_api: onemax set up through API calls (Register values, operator sets
+# built in code), no configuration file; it reuses the evaluation operator of
+# onemax. It has no milestone operator, so ms.write.prefix is not a valid key
+# and its smoke test is registered here. The program sets its own seed (1);
+# the test passes none.
+beagle_add_example(onemax_api LIBS Beagle::BitStr
+  SOURCES "${_src}/onemax_api/OneMaxApiMain.cpp" "${_src}/onemax/OneMaxEvalOp.cpp"
+  DATA "${_src}/onemax_api/ReadMe.txt" NO_CONF_TESTS)
+if(BEAGLE_BUILD_TESTS)
+  add_test(NAME example_onemax_api
+    COMMAND onemax_api -OBec.term.maxgen=3 -OBlg.file.name=example_onemax_api.log
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
+  set_tests_properties(example_onemax_api PROPERTIES TIMEOUT 60 LABELS example)
+endif()
+
 # parity and parity-fast share their sources directory and data files.
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/parity/*.conf" "${_src}/parity/ReadMe.txt")
 beagle_add_example(parity LIBS Beagle::STGP
@@ -262,6 +277,20 @@ beagle_add_example(spambase LIBS Beagle::STGP DATA ${_data}
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/symbreg/*.conf" "${_src}/symbreg/ReadMe.txt")
 beagle_add_example(symbreg LIBS Beagle::STGP DATA ${_data}
   CONF_ARGS "symbreg-hillclimbing:-OBec.term.maxevals=500")
+if(BEAGLE_BUILD_TESTS)
+  # No tree deeper than gp.tree.maxdepth (17) in 50 generations of
+  # symbreg-generational.conf (crossover, standard, shrink and swap
+  # mutations); the statistics used to report depth 18, from
+  # GP-MutationStandardOp. About 0.2 s.
+  add_test(NAME gp_tree_maxdepth_symbreg
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:symbreg>"
+      "-DPROGRAM_ARGS=-OBconf=symbreg-generational.conf|-OBec.rand.seed=1|-OBec.term.maxgen=50|-OBms.write.prefix=gp_tree_maxdepth_symbreg|-OBlg.file.name=gp_tree_maxdepth_symbreg.log"
+      -DLIMIT=17
+      -P "${PROJECT_SOURCE_DIR}/tests/check_max_tree_depth.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/symbreg")
+  set_tests_properties(gp_tree_maxdepth_symbreg PROPERTIES TIMEOUT 120 LABELS example)
+endif()
 
 # tsp
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/tsp/*.conf" "${_src}/tsp/ReadMe.txt")
@@ -326,4 +355,42 @@ if(BEAGLE_BUILD_TESTS)
       -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
     WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/island_maxfct")
   set_tests_properties(result_island_maxfct PROPERTIES TIMEOUT 300 LABELS result)
+  # onemax_api: the algorithm of onemax-generational.conf built in code, with
+  # its own seed (1) and the same random sequence: it reaches 50 ones at
+  # generation 63 (clang) and 31 (GCC), as result_onemax. The ceiling is 63
+  # plus 50 percent, 95 (registered here: the program sets its own seed,
+  # beagle_add_result_test would pass one).
+  add_test(NAME result_onemax_api
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:onemax_api>"
+      "-DPROGRAM_ARGS=-OBec.term.maxgen=95|-OBlg.file.name=result-onemax_api.log"
+      -DMEASURE=Max -DLOWER=50 -DUPPER=50 -DOPTIMUM=50
+      -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
+  set_tests_properties(result_onemax_api PROPERTIES TIMEOUT 120 LABELS result)
+  # The plain run (the program's own parameters, 200 generations at most)
+  # reads the best individual from the vivarium hall of fame and prints it:
+  # 50 ones and its fitness. PASS_REGULAR_EXPRESSION ignores the exit code, so
+  # FAIL_REGULAR_EXPRESSION catches the messages of main's catch blocks
+  # (Exception::terminate prints "Beagle::<Name>Exception:" and aborts).
+  add_test(NAME result_onemax_api_print
+    COMMAND onemax_api -OBlg.file.name=result-onemax_api_print.log
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax_api")
+  set_tests_properties(result_onemax_api_print PROPERTIES TIMEOUT 120 LABELS result
+    PASS_REGULAR_EXPRESSION "\\): 11111111111111111111111111111111111111111111111111\nFitness: 50 ones out of 50\n"
+    FAIL_REGULAR_EXPRESSION "Beagle::[A-Za-z]*Exception:;Standard exception caught")
+  # maxfctes with the default SAES algorithm: run from an empty directory, so
+  # that no beagle.conf sets the operators. Same function and optimum as
+  # maxfct. Seed 1 first gets within 0.005 of the optimum at generation 13
+  # (clang and GCC); the ceiling is 13 plus 50 percent, 20.
+  set(_default_dir "${PROJECT_BINARY_DIR}/bin/maxfctes/default-algorithm")
+  file(MAKE_DIRECTORY "${_default_dir}")
+  add_test(NAME result_maxfctes_default
+    COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:maxfctes>"
+      "-DPROGRAM_ARGS=-OBec.rand.seed=1|-OBec.term.maxgen=20|-OBms.write.prefix=result-maxfctes_default|-OBlg.file.name=result-maxfctes_default.log"
+      -DMEASURE=Max -DLOWER=0.995 -DUPPER=1.0001 -DOPTIMUM=1.0000139
+      -P "${PROJECT_SOURCE_DIR}/tests/check_best_fitness.cmake"
+    WORKING_DIRECTORY "${_default_dir}")
+  set_tests_properties(result_maxfctes_default PROPERTIES TIMEOUT 120 LABELS result)
 endif()

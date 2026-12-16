@@ -83,8 +83,11 @@ void IntVec::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 		const int lMaxVal = j<mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
 		const int lMinVal = j<mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
 		Beagle_AssertM(lMaxVal >= lMinVal);
-		const int lRandVal = (int)ioContext.getSystem().getRandomizer().rollInteger(0,lMaxVal-lMinVal);
-		(*lIntegerVector)[j] = (lRandVal+lMinVal);
+		// The range and the sum are computed in 64 bits: with the default bounds,
+		// INT_MIN and INT_MAX, lMaxVal-lMinVal does not fit in an int.
+		const long long lRange = (long long)lMaxVal - (long long)lMinVal;
+		const long long lRandVal = (long long)ioContext.getSystem().getRandomizer().rollInteger(0,(unsigned long)lRange);
+		(*lIntegerVector)[j] = (int)(lRandVal+lMinVal);
 	}
 	Beagle_LogDebugM(
 	    ioContext.getSystem().getLogger(),

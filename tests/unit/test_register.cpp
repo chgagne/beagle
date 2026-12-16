@@ -16,6 +16,7 @@
 #include "Beagle/GP.hpp"
 #include "Beagle/STGP.hpp"
 #include "Beagle/LinGP.hpp"
+#include "Beagle/Island.hpp"
 
 #include <algorithm>
 #include <fstream>
@@ -36,6 +37,15 @@ public:
 		std::vector<std::string> lNames;
 		for(const auto& lEntry : mAllocatorMap) lNames.push_back(lEntry.first);
 		return lNames;
+	}
+};
+
+// A register that lists its keys with their objects and descriptions.
+class ListingRegister : public Beagle::Register
+{
+public:
+	const Beagle::Map& getParameters() const {
+		return mParameters;
 	}
 };
 
@@ -111,7 +121,9 @@ void registerObjectParams(Beagle::Object& ioObject, Beagle::System& ioSystem)
 // A System whose register holds every key a 4.0 object registers: the system
 // components', those of every object the factory can allocate, and those of
 // the abstract operators and GP ephemeral mutations, which are not in it.
-Beagle::System::Handle makeSystemWithAllKeys()
+// With inIsland, also the keys of the Island package and its operators, and
+// ec.transport.timeout, which only a Communications component registers.
+Beagle::System::Handle makeSystemWithAllKeys(bool inIsland = false)
 {
 	ListingFactory* lFactory = new ListingFactory;
 	Beagle::Factory::Handle lFactoryHandle = lFactory;
@@ -124,8 +136,9 @@ Beagle::System::Handle makeSystemWithAllKeys()
 #else
 	    new Beagle::Randomizer,
 #endif
-	    new Beagle::Register);
+	    new ListingRegister);
 	addAllPackages(*lSystem);
+	if(inIsland) lSystem->addPackage(new Beagle::Island::Package);
 	lSystem->registerComponentParams();
 	Beagle::Object::Bag lObjects;
 	for(const std::string& lName : lFactory->listNames()) {
@@ -144,6 +157,7 @@ Beagle::System::Handle makeSystemWithAllKeys()
 	for(unsigned int i = 0; i < lObjects.size(); ++i) {
 		registerObjectParams(*lObjects[i], *lSystem);
 	}
+	if(inIsland) Beagle::Island::Communications::registerTimeoutParam(*lSystem);
 	return lSystem;
 }
 
@@ -245,6 +259,65 @@ TEST_CASE("Every 4.0.0-alpha2 register key is current, aliased or marked removed
 	CHECK(lBadTarget.empty());
 }
 
+namespace {
+
+// Type name of a register entry, as -OBhelp names it; "" if not a wrapper or
+// array of a fundamental type.
+std::string entryTypeName(const Beagle::Object& inEntry)
+{
+	if(dynamic_cast<const Beagle::Bool*>(&inEntry)) return "Bool";
+	if(dynamic_cast<const Beagle::BoolArray*>(&inEntry)) return "BoolArray";
+	if(dynamic_cast<const Beagle::Char*>(&inEntry)) return "Char";
+	if(dynamic_cast<const Beagle::Double*>(&inEntry)) return "Double";
+	if(dynamic_cast<const Beagle::DoubleArray*>(&inEntry)) return "DoubleArray";
+	if(dynamic_cast<const Beagle::Float*>(&inEntry)) return "Float";
+	if(dynamic_cast<const Beagle::FloatArray*>(&inEntry)) return "FloatArray";
+	if(dynamic_cast<const Beagle::Int*>(&inEntry)) return "Int";
+	if(dynamic_cast<const Beagle::IntArray*>(&inEntry)) return "IntArray";
+	if(dynamic_cast<const Beagle::Long*>(&inEntry)) return "Long";
+	if(dynamic_cast<const Beagle::LongArray*>(&inEntry)) return "LongArray";
+	if(dynamic_cast<const Beagle::Short*>(&inEntry)) return "Short";
+	if(dynamic_cast<const Beagle::ShortArray*>(&inEntry)) return "ShortArray";
+	if(dynamic_cast<const Beagle::String*>(&inEntry)) return "String";
+	if(dynamic_cast<const Beagle::UChar*>(&inEntry)) return "UChar";
+	if(dynamic_cast<const Beagle::UInt*>(&inEntry)) return "UInt";
+	if(dynamic_cast<const Beagle::UIntArray*>(&inEntry)) return "UIntArray";
+	if(dynamic_cast<const Beagle::ULong*>(&inEntry)) return "ULong";
+	if(dynamic_cast<const Beagle::ULongArray*>(&inEntry)) return "ULongArray";
+	if(dynamic_cast<const Beagle::UShort*>(&inEntry)) return "UShort";
+	if(dynamic_cast<const Beagle::UShortArray*>(&inEntry)) return "UShortArray";
+	return "";
+}
+
+}
+
+TEST_CASE("The type in each parameter description is the type of the registered object")
+{
+	// -OBhelp and -OBusage print the type of the description; a value of
+	// another type in a configuration is not converted. The Island keys are
+	// included here only: the legacy-key tests use the packages of
+	// addAllPackages.
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys(true);
+	const ListingRegister& lRegister = dynamic_cast<const ListingRegister&>(lSystem->getRegister());
+	std::ostringstream lMismatches;
+	unsigned int lChecked = 0;
+	for(const auto& lEntry : lRegister.getParameters()) {
+		REQUIRE(lEntry.second.getPointer() != nullptr);
+		const std::string lType = entryTypeName(*lEntry.second);
+		if(lType.empty()) continue;
+		++lChecked;
+		const std::string& lDescribed = lRegister.getDescription(lEntry.first).mType;
+		if(lDescribed != lType) {
+			lMismatches << lEntry.first << ": described " << lDescribed << ", registered " << lType << "\n";
+		}
+	}
+	INFO("Mismatches:\n" << lMismatches.str());
+	CHECK(lMismatches.str().empty());
+	CHECK(lChecked > 100);
+	CHECK(lRegister.isRegistered("ec.transport.maxreplace"));
+	CHECK(lRegister.isRegistered("ec.transport.timeout"));
+}
+
 TEST_CASE("tests/data/legacy-keys.txt matches the register")
 {
 	Beagle::System::Handle lSystem = makeSystemWithAllPackages();
@@ -283,6 +356,21 @@ TEST_CASE("A legacy key in a configuration sets the current key")
 	INFO(lOut);
 	CHECK(lSystem->getRegister()["bitstr.cx1p.prob"]->serialize() == "0.125");
 	CHECK(lSystem->getRegister()["bitstr.mutflip.indpb"]->serialize() == "0.75");
+	CHECK(countOccurrences(lOut, "unknown parameter") == 0);
+}
+
+TEST_CASE("LinGP-InitializationOp registers ec.repro.prob, its old key is a legacy alias")
+{
+	// LinGP::InitializationOp passed its operator name where EC::InitializationOp
+	// takes the key of the reproduction probability.
+	Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+	CHECK(lSystem->getRegister().isRegistered("ec.repro.prob"));
+	CHECK_FALSE(lSystem->getRegister().isRegistered("LinGP-InitializationOp"));
+	initSystemConsoleOnly(*lSystem);
+	const std::string lOut = readRegisterText(*lSystem,
+	    "<Entry key=\"LinGP-InitializationOp\">0.375</Entry>");
+	INFO(lOut);
+	CHECK(lSystem->getRegister()["ec.repro.prob"]->serialize() == "0.375");
 	CHECK(countOccurrences(lOut, "unknown parameter") == 0);
 }
 

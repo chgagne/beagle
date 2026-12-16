@@ -1,0 +1,49 @@
+# Doxygen configuration for the Open BEAGLE reference manual.
+# CMake fills in the @VARIABLES@ (target beagle_doc, option BEAGLE_BUILD_DOCS)
+# and writes the result to <build>/Doxyfile. Used with Doxygen 1.9.8 (the docs
+# workflow, Ubuntu 24.04) and 1.18; every setting not listed keeps its default.
+
+DOXYFILE_ENCODING      = UTF-8
+PROJECT_NAME           = "Open BEAGLE"
+PROJECT_NUMBER         = "@BEAGLE_VERSION_STRING@"
+OUTPUT_DIRECTORY       = "@BEAGLE_DOXYGEN_OUTPUT_DIR@"
+# Flat output, file names in lower case on every platform (the default
+# follows the file system: mixed case on Linux, lower case on macOS), so that
+# the pages in docs/ can link to refman/namespace_beagle_1_1_<module>.html.
+CREATE_SUBDIRS         = NO
+CASE_SENSE_NAMES       = NO
+TAB_SIZE               = 2
+INLINE_INHERITED_MEMB  = YES
+
+# Document everything that is declared, with or without a comment.
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+
+# Built modules only. Not built (deferred past 4.0): HPC, Master, the Island
+# TCP/IP transport and src/DAGS (outside the input directory anyway).
+INPUT                  = "@PROJECT_SOURCE_DIR@/src/Beagle"
+FILE_PATTERNS          = *.hpp \
+                         *.cpp
+RECURSIVE              = YES
+EXCLUDE                = "@PROJECT_SOURCE_DIR@/src/Beagle/HPC" \
+                         "@PROJECT_SOURCE_DIR@/src/Beagle/HPC.hpp" \
+                         "@PROJECT_SOURCE_DIR@/src/Beagle/Master" \
+                         "@PROJECT_SOURCE_DIR@/src/Beagle/Master.hpp"
+EXCLUDE_PATTERNS       = */Island/*TCPIP*
+STRIP_FROM_PATH        = "@PROJECT_SOURCE_DIR@/src"
+
+SOURCE_BROWSER         = YES
+
+# Warnings go to a file in the build directory and never fail the build.
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = NO
+WARN_LOGFILE           = "@BEAGLE_DOXYGEN_OUTPUT_DIR@/doxygen-warnings.log"
+
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO
+SEARCHENGINE           = YES

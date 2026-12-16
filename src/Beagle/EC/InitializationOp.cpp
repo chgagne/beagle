@@ -111,7 +111,7 @@ void InitializationOp::registerParams(System& ioSystem)
 		lOSS << "are composing a breeder tree.";
 		Register::Description lDescription(
 		    "Reproduction probability",
-		    "Float",
+		    "Double",
 		    "0.1",
 		    lOSS.str()
 		);

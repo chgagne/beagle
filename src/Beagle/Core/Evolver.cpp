@@ -603,7 +603,7 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 		throw Beagle_RunTimeExceptionM(std::string("Could not open file '")+inFileName+"'");
 	}
 	std::ostringstream lOSS;
-	lOSS << "Reading evolver and system configuration from milestone file'" << inFileName << "'";
+	lOSS << "Reading evolver and system configuration from milestone file '" << inFileName << "'";
 	Beagle_AddToLogBufferM(
 		ioSystem.getLogger(),
 		Beagle::Logger::eBasic,

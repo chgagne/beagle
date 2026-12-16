@@ -1,5 +1,5 @@
 /*
- *  Even-6 parity (parity):
+ *  Even-4 parity (parity):
  *  A GP example using ADFs with Open BEAGLE
  *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
  *
@@ -44,7 +44,7 @@ using namespace Beagle;
 using namespace std;
 
 /*!
- *  \brief Construct a new even-6 parity evaluation operator.
+ *  \brief Construct a new even-4 parity evaluation operator.
  */
 ParityEvalOp::ParityEvalOp() :
 		GP::EvaluationOp("ParityEvalOp"),
@@ -54,7 +54,7 @@ ParityEvalOp::ParityEvalOp() :
 
 
 /*!
- * \brief Initialize the even-6 parity evaluation operator by creating the test tables.
+ * \brief Initialize the even-4 parity evaluation operator by creating the test tables.
  * \param ioSystem System to use to initialize the operator.
  */
 void ParityEvalOp::init(System& ioSystem)
@@ -87,7 +87,7 @@ void ParityEvalOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Evaluate the individual fitness for the even-6 parity problem.
+ *  \brief Evaluate the individual fitness for the even-4 parity problem.
  *  \param inIndividual Individual to evaluate.
  *  \param ioContext Evolutionary context.
  *  \return Handle to the fitness measure,

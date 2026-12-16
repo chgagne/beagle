@@ -21,13 +21,12 @@ Objective
 
   Find a function of one independent variable and one dependent variable, in
   symbolic form, that fits a given sample of 20 $(x_i,y_i)$ data points,
-  where the target function is the quadratic polynomial $x^4 + x^3 + x^2 + x$.
+  where the target function is the quartic polynomial $x^4 + x^3 + x^2 + x$.
 
 Terminal set
 ============
 
   X (the independent variable)
-  PI
   Ephemeral constants randomly generated in $[-1,1]$
 
 Function set
@@ -57,7 +56,8 @@ Fitness
 Stopping criteria
 =================
 
-  When the evolution reaches the maximum number of generations.
+  When the evolution reaches the maximum number of generations, or when an
+  individual fits the sample exactly (fitness 1).
 
 Reference
 =========

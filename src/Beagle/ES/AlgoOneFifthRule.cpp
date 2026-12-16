@@ -114,6 +114,7 @@ void ES::AlgoOneFifthRule::configure(Evolver& ioEvolver, System& ioSystem)
 	// Set the mainloop operator set
 	EC::MuPlusLambdaOp::Handle lMPLOp = castHandleT<EC::MuPlusLambdaOp>(lMPLOpAlloc->allocate());
 	lMPLOp->setName(lMPLOpName);
+	ioEvolver.getMainLoopSet().push_back(lMPLOp);
 
 	// Set breeder tree
 	BreederNode::Handle lAdaptNode = new BreederNode;

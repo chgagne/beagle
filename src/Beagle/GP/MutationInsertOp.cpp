@@ -65,7 +65,7 @@ void GP::MutationInsertOp::registerParams(Beagle::System& ioSystem)
 		lOSS << "along with terminal primitives to complete the tree.";
 		Register::Description lProbaDescription(
 		    "Individual insert mutation prob.",
-		    "Float",
+		    "Double",
 		    "0.05",
 		    lOSS.str()
 		);

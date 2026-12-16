@@ -147,9 +147,12 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
 	lContext.setGenotypeHandle(lOriginalTree);
 	lContext.emptyCallStack();
 
+	// Depths count nodes, as GP::Tree::getTreeDepth does: the root is at depth 1,
+	// and a new subtree of depth d at the chosen node gives the branch a depth
+	// of lChosenNodeDepth-1+d.
 	lOriginalTree->setContextToNode(lChosenNode, lContext);
-	lContext.popCallStack();
 	unsigned int lChosenNodeDepth = lContext.getCallStackSize();
+	lContext.popCallStack();
 
 	// Check that chosen node is not deeper than the maximum depth of a tree
 	if(lChosenNodeDepth > lMaxTreeDepth) {

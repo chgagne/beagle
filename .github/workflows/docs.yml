@@ -1,0 +1,107 @@
+# Documentation site: the Markdown guides in docs/ (Jekyll) plus the Doxygen
+# reference manual (site path refman/), published at
+# https://christiangagne.net/beagle/.
+#
+# Pull requests that touch the docs or the headers only build the site and
+# check its links. A v4* tag also deploys it. A pushed tag runs the workflow
+# file of the tagged commit, so a failed tag deploy is fixed on devel with a
+# new tag. Manual runs (workflow_dispatch) are offered only once the default
+# branch, master, carries this file, that is from 4.0.0. Deploying needs the repository's
+# Pages source set to "GitHub Actions" (Settings > Pages); until then the
+# deploy job fails and the live site is unchanged.
+name: Docs
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'Doxyfile.in'
+      - 'src/Beagle/**'
+      - 'CMakeLists.txt'
+      - 'README.md'
+      - '.github/workflows/docs.yml'
+  push:
+    tags: ['v4*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the site with Jekyll
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      # BEAGLE_EIGEN stays on AUTO: configuring needs Eigen 5, which Ubuntu
+      # does not ship, so CMake downloads the pinned release (as in ci.yml).
+      - name: Configure the reference manual
+        run: >
+          cmake -S . -B "build dir" -DBEAGLE_BUILD_DOCS=ON
+          -DBEAGLE_BUILD_TESTS=OFF -DBEAGLE_BUILD_EXAMPLES=OFF
+
+      - name: Build the reference manual
+        run: cmake --build "build dir" --target beagle_doc
+
+      - name: Add the reference manual to the site
+        run: |
+          # jekyll-build-pages runs as root, so _site may not be ours.
+          if [ "$(id -u)" -ne 0 ]; then
+            sudo chown -R "$(id -u):$(id -g)" _site
+          fi
+          mkdir -p _site/refman
+          cp -R "build dir/doc/html/." _site/refman/
+          echo "Doxygen warnings: $(wc -l < "build dir/doc/doxygen-warnings.log")"
+
+      # The site is served under /beagle/, so the pages link to /beagle/...
+      # Stage it in a directory of that name to let lychee resolve those links
+      # offline. The Doxygen output is left out: it has its own obfuscated
+      # mailto links that are not files.
+      - name: Stage the site for the link check
+        run: |
+          mkdir -p "$RUNNER_TEMP/linkcheck"
+          cp -R _site "$RUNNER_TEMP/linkcheck/beagle"
+
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --no-progress
+            --root-dir ${{ runner.temp }}/linkcheck
+            --exclude-path ${{ runner.temp }}/linkcheck/beagle/refman
+            '${{ runner.temp }}/linkcheck/beagle/**/*.html'
+          fail: true
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

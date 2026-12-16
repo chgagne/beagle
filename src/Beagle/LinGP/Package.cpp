@@ -88,6 +88,10 @@ void LinGP::Package::configure(Beagle::System& ioSystem)
 	lFactory.setConcept("InitializationOp", "LinGP-InitializationOp");
 	lFactory.setConcept("MutationOp", "LinGP-MutationOp");
 
+	// Legacy register key: before 4.0, LinGP-InitializationOp registered the
+	// reproduction probability under its own name.
+	ioSystem.getRegister().aliasLegacyKey("ec.repro.prob", "LinGP-InitializationOp");
+
 	// Add LinGP components
 	if(ioSystem.haveComponent("LinGP-InstructionSuperSet") == NULL) {
 		ioSystem.addComponent(new LinGP::InstructionSuperSet);

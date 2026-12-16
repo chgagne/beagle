@@ -142,7 +142,7 @@ void Beagle::EC::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem
 		lOSS << "individuals.";
 		Register::Description lDescription(
 		    "Uniform crossover distribution prob.",
-		    "Float",
+		    "Double",
 		    "0.5",
 		    lOSS.str()
 		);

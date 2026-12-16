@@ -1,0 +1,210 @@
+/*
+ *  Open BEAGLE
+ *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *
+ *  This library is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU Lesser General Public
+ *  License as published by the Free Software Foundation; either
+ *  version 2.1 of the License, or (at your option) any later version.
+ *
+ *  This library is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *  Lesser General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public
+ *  License along with this library; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ *
+ *  Contact:
+ *  Laboratoire de Vision et Systemes Numeriques
+ *  Departement de genie electrique et de genie informatique
+ *  Universite Laval, Quebec, Canada, G1K 7P4
+ *  http://vision.gel.ulaval.ca
+ *
+ */
+
+/*!
+ *  \file   OneMaxApiMain.cpp
+ *  \brief  OneMax set up entirely through API calls, without configuration file.
+ *  \ingroup OneMaxApi
+ */
+
+/*!
+ *  \defgroup OneMaxApi OneMax API Example
+ *  \brief OneMax through the API (onemax_api): Open BEAGLE set up in code, without
+ *    configuration file.
+ *
+ *  The onemax example takes its algorithm and parameters from a configuration file
+ *  (onemax-generational.conf). This program builds the same genetic algorithm in code:
+ *  parameter values in the Register, the operators of the Evolver, then the run and its
+ *  result read from the Vivarium. Command-line arguments -OB<key>=<value> still override
+ *  the values set here (for example -OBec.term.maxgen=10 or -OBec.rand.seed=7).
+ */
+
+#include "Beagle/EC.hpp"
+#include "Beagle/BitStr.hpp"
+// The evaluation operator (count the ones of the bit string) is the one of the onemax example.
+#include "../onemax/OneMaxEvalOp.hpp"
+
+#include <cstdlib>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+using namespace Beagle;
+
+/*!
+ *  \brief Set the parameter values of the run in the Register.
+ *  \param ioSystem Evolutionary system holding the Register.
+ *
+ *  A parameter is registered by the operator or component that uses it, during
+ *  Evolver::initialize, with a default value. setEntryDefaultValue replaces that default
+ *  and must be called before the registration; the command line, parsed after it, can
+ *  still change the value. The object given must have the type the operator registers
+ *  (shown by -OBhelp): UIntArray for ec.pop.size, Double for an operator probability.
+ */
+static void setParameters(System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Register& lRegister = ioSystem.getRegister();
+	// One deme of 100 individuals.
+	lRegister.setEntryDefaultValue("ec.pop.size", new UIntArray(1, 100), "100");
+	// Stop after 200 generations if the optimum has not been found before.
+	lRegister.setEntryDefaultValue("ec.term.maxgen", new UInt(200), "200");
+	// Seed of the random number generator, so that every run gives the same result.
+	// A sequential build has one seed (ULong); an OpenMP build (BEAGLE_OMP_MODE STATIC or
+	// DYNAMIC) has a list of seeds (ULongArray), from which each thread derives its own.
+#if defined(BEAGLE_USE_OMP_R) || defined(BEAGLE_USE_OMP_NR)
+	lRegister.setEntryDefaultValue("ec.rand.seed", new ULongArray(1, 1), "1");
+#else
+	lRegister.setEntryDefaultValue("ec.rand.seed", new ULong(1), "1");
+#endif
+	// Breeding: each new individual comes from crossover, mutation or reproduction (a copy),
+	// chosen with these relative probabilities.
+	lRegister.setEntryDefaultValue("bitstr.cx1p.prob", new Double(0.3), "0.3");
+	lRegister.setEntryDefaultValue("bitstr.mutflip.indpb", new Double(0.1), "0.1");
+	lRegister.setEntryDefaultValue("ec.repro.prob", new Double(0.6), "0.6");
+	// Probability that the mutation flips each bit of the individual it mutates.
+	lRegister.setEntryDefaultValue("bitstr.mutflip.bitpb", new Float(0.1f), "0.1");
+	Beagle_StackTraceEndM();
+}
+
+/*!
+ *  \brief Build the operator sets of the evolver: a generational genetic algorithm.
+ *  \param ioEvolver Evolver whose bootstrap and main-loop sets are filled.
+ *
+ *  The bootstrap set runs once, on generation 0; the main-loop set runs on every later
+ *  generation. Without a milestone operator, the run writes no milestone file.
+ */
+static void buildOperators(Evolver& ioEvolver)
+{
+	Beagle_StackTraceBeginM();
+	const float lOptimum = 50.0f;  // fitness of the bit string of 50 ones
+
+	// Bootstrap: random initial population, evaluation, statistics, termination tests.
+	Operator::Bag& lBootStrap = ioEvolver.getBootStrapSet();
+	lBootStrap.push_back(new BitStr::InitUniformOp);
+	lBootStrap.push_back(new OneMaxEvalOp);
+	lBootStrap.push_back(new EC::StatsCalcFitnessSimpleOp);
+	lBootStrap.push_back(new EC::TermMaxGenOp);
+	lBootStrap.push_back(new EC::TermMaxFitnessOp(lOptimum));
+
+	// Main loop. GenerationalOp replaces the population by a new one, each new individual
+	// coming from one of the branches of a breeder tree:
+	//   evaluation <- one-point crossover <- two tournament selections
+	//   evaluation <- bit-flip mutation <- one tournament selection
+	//   tournament selection (reproduction)
+	// A branch is drawn according to the probabilities set in setParameters.
+	BreederNode::Handle lCrossoverSelect1 = new BreederNode(new EC::SelectTournamentOp);
+	BreederNode::Handle lCrossoverSelect2 = new BreederNode(new EC::SelectTournamentOp);
+	lCrossoverSelect1->setNextSibling(lCrossoverSelect2);
+	BreederNode::Handle lCrossover = new BreederNode(new BitStr::CrossoverOnePointOp);
+	lCrossover->setFirstChild(lCrossoverSelect1);
+	BreederNode::Handle lCrossoverBranch = new BreederNode(new OneMaxEvalOp);
+	lCrossoverBranch->setFirstChild(lCrossover);
+
+	BreederNode::Handle lMutation = new BreederNode(new BitStr::MutationFlipBitOp);
+	lMutation->setFirstChild(new BreederNode(new EC::SelectTournamentOp));
+	BreederNode::Handle lMutationBranch = new BreederNode(new OneMaxEvalOp);
+	lMutationBranch->setFirstChild(lMutation);
+
+	BreederNode::Handle lReproductionBranch = new BreederNode(new EC::SelectTournamentOp);
+
+	lCrossoverBranch->setNextSibling(lMutationBranch);
+	lMutationBranch->setNextSibling(lReproductionBranch);
+	EC::GenerationalOp::Handle lGenerational = new EC::GenerationalOp;
+	lGenerational->setRootNode(lCrossoverBranch);
+
+	Operator::Bag& lMainLoop = ioEvolver.getMainLoopSet();
+	lMainLoop.push_back(lGenerational);
+	lMainLoop.push_back(new EC::StatsCalcFitnessSimpleOp);
+	lMainLoop.push_back(new EC::TermMaxGenOp);
+	lMainLoop.push_back(new EC::TermMaxFitnessOp(lOptimum));
+	Beagle_StackTraceEndM();
+}
+
+/*!
+ *  \brief Main routine of the OneMax problem set up through API calls.
+ *  \param argc Number of arguments on the command-line.
+ *  \param argv Arguments on the command-line.
+ *  \return Return value of the program.
+ *  \ingroup OneMaxApi
+ */
+int main(int argc, char** argv)
+{
+	try {
+		std::string lBestBits;          // best individual, as a string of 0 and 1
+		double lBestFitness = 0.0;      // its fitness, the number of ones
+		unsigned int lBestGeneration = 0; // generation where it entered the hall of fame
+		{
+			// The System holds what the run shares: the Register of parameters, the Factory
+			// of types, the Logger and the random number generator.
+			System::Handle lSystem = new System;
+			// The bit string package: 50-bit individuals and the operators that act on them.
+			lSystem->addPackage(new BitStr::Package(50));
+			lSystem->setEvaluationOp("OneMaxEvalOp", new OneMaxEvalOp::Alloc);
+			setParameters(*lSystem);
+
+			// Without an "Algorithm" in the Factory, Evolver::initialize keeps the operator
+			// sets built here (otherwise it replaces them with those of the package's
+			// default algorithm).
+			lSystem->getFactory().removeConcept("Algorithm");
+			Evolver::Handle lEvolver = new Evolver;
+			buildOperators(*lEvolver);
+			// Register the parameters, read the command line, initialize the operators.
+			lEvolver->initialize(lSystem, argc, argv);
+
+			// Run the evolution.
+			Vivarium::Handle lVivarium = new Vivarium;
+			lEvolver->evolve(lVivarium, lSystem);
+
+			// The evaluation operator keeps the best individual of the run in the hall of
+			// fame of the vivarium (ec.hof.vivasize individuals, default 1).
+			HallOfFame::Handle lHallOfFame = lVivarium->getHallOfFame();
+			if((lHallOfFame == NULL) || (lHallOfFame->size() == 0)) {
+				std::cerr << "The hall of fame of the vivarium is empty (is ec.hof.vivasize 0?)."
+				          << std::endl;
+				return 1;
+			}
+			lHallOfFame->sort();  // best first
+			const HallOfFame::Entry& lBest = (*lHallOfFame)[0];
+			BitStr::BitString::Handle lBits =
+			    castHandleT<BitStr::BitString>((*lBest.mIndividual)[0]);
+			for(unsigned int i = 0; i < lBits->size(); ++i) lBestBits += ((*lBits)[i] ? '1' : '0');
+			lBestFitness = castHandleT<EC::FitnessSimple>(lBest.mIndividual->getFitness())->getValue();
+			lBestGeneration = lBest.mGeneration;
+		}
+		// The System and its Logger are gone: the console log is closed, print the result.
+		std::cout << "Best individual (found at generation " << lBestGeneration << "): "
+		          << lBestBits << std::endl;
+		std::cout << "Fitness: " << lBestFitness << " ones out of " << lBestBits.size() << std::endl;
+	} catch(Exception& inException) {
+		inException.terminate(std::cerr);
+	} catch(std::exception& inException) {
+		std::cerr << "Standard exception caught:" << std::endl << std::flush;
+		std::cerr << inException.what() << std::endl << std::flush;
+		return 1;
+	}
+	return 0;
+}

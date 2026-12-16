@@ -66,12 +66,13 @@ Open BEAGLE Change Log
 
 - First test suite
   Doctest unit tests, smoke tests for the examples and for each of their
-  configuration files, checks that four examples with a known optimum reach
+  configuration files, checks that eight examples with a known optimum reach
   it with a fixed seed, and tests that build a downstream project as a
   subproject and against the installed package. The tests carry the ctest
   labels unit, example (each example, 3 generations), conf (each shipped
-  configuration file, 3 generations), result (onemax, zeromin, maxfct and
-  even-4 parity reach their optimum), consumer and slow.
+  configuration file, 3 generations), result (onemax, onemax_api, zeromin,
+  maxfct, maxfctfloat, even-4 parity, island_maxfct and maxfctes with its
+  default algorithm reach their optimum), consumer and slow.
 
 - Beagle/macros.hpp no longer defines explicit or bool
   Every earlier release defined explicit as an empty macro in every file
@@ -549,7 +550,127 @@ Open BEAGLE Change Log
   std::atomic<unsigned long>. Builds that have /dev/urandom (Linux and
   macOS) never reached that code.
 
+- ES and SAES default algorithms breed
+  ES::AlgoOneFifthRule (ES-AlgoOneFifthRule) and SAES::Algorithm
+  (SAES-Algorithm), the "Algorithm" concepts of the ES and SAES packages,
+  built their replacement strategy (MuPlusLambdaOp, MuCommaLambdaOp) with
+  its breeder tree but did not add it to the main-loop set, so a run that
+  relied on the default algorithm only migrated, computed statistics and
+  wrote milestones, without breeding. The strategy is now the first
+  main-loop operator, as in CMA::AlgoCMAES. Runs that give their evolver in
+  a configuration file (every shipped one) are unchanged. New tests: the
+  unit cases on both main loops, and result_maxfctes_default (maxfctes run
+  from a directory without beagle.conf reaches the optimum).
+
+- LinGP-InitializationOp reads ec.repro.prob
+  LinGP::InitializationOp passed its operator name to the
+  EC::InitializationOp constructor, whose first argument is the register
+  key of the reproduction probability, so the probability was registered
+  under the key "LinGP-InitializationOp" and ec.repro.prob did not reach
+  it. It now uses ec.repro.prob, as the other initialization operators do.
+  The old key is a legacy alias of ec.repro.prob (LinGP::Package), so a
+  configuration file or -OB argument that sets it still works and logs the
+  deprecation message. Since ec.repro.prob is shared, an old configuration
+  that sets LinGP-InitializationOp now sets the reproduction probability
+  read by every selection and initialization operator.
+
+- -OBhelp names the type of the registered object
+  The register descriptions of ten keys said Float while the operators
+  register a Double, so -OBhelp and -OBusage printed <Float> for them:
+  ec.repro.prob (EC::SelectionOp, EC::InitializationOp), the recombination
+  probability of EC::RecombinationOp (ec.recomb.prob, es.recomb.prob,
+  saes.recomb.prob), the uniform crossover distribution probability of
+  EC::CrossoverUniformOpT (bitstr, intvec, fltvec and lingp
+  .cxunif.distribprob), gp.mutinsert.indpb and lingp.mut.indpb. The
+  descriptions now say Double. A unit test checks the description type of
+  every key registered by the built packages against its object.
+
+- IntVec uniform draws without int overflow
+  IntVec::InitializationOp and IntVec::MutationUniformOp computed
+  max - min and the drawn value plus min in int. With the default bounds
+  (INT_MIN, INT_MAX) both overflow, which is undefined behaviour
+  (reported by -fsanitize=undefined). They are now computed in 64 bits.
+  With the default bounds the values drawn are unchanged (the wrap-around
+  gave the same results); with bounds whose difference exceeds INT_MAX
+  (for example -2e9 and 2e9), GCC builds drew about 7 percent of the
+  values outside [min, max], and now stay in range. Bounds whose
+  difference fits in an int draw the same values as before. No shipped
+  example uses these operators. New unit tests in test_intvec_uniform.cpp.
+
+- GP standard mutation respects gp.tree.maxdepth
+  GP::MutationStandardOp took the depth of the parent of the chosen node
+  for the depth of the node, so a new subtree could make the tree one level
+  deeper than gp.tree.maxdepth: with symbreg-generational.conf and seed 1,
+  the tree depth statistics reached 18 with the limit 17. It now uses the
+  depth of the node, in the convention of GP::Tree::getTreeDepth, the
+  crossover and the other mutations (a single node has depth 1). Seeded
+  runs change from the first time this mutation picks a node deeper than
+  gp.tree.maxdepth - gp.mutstd.maxdepth + 1 (13 with the defaults). New test
+  gp_tree_maxdepth_symbreg (label example): 50 generations of symbreg,
+  no tree deeper than 17.
+
+- parity and symbreg ReadMe files match the programs
+  The parity ReadMe described even-6 parity with constants 0 and 1 and two
+  ADFs; the program solves even-4 parity (ParityFanInM is 4), without
+  constants, with ADFs only in parity-adfs.conf, and stops at fitness 1.
+  The symbreg ReadMe listed a PI terminal that SymbRegMain.cpp leaves
+  commented out, called x^4 + x^3 + x^2 + x quadratic, and did not say
+  that every symbreg configuration also stops at fitness 1. The Doxygen
+  comments of the parity and symbreg sources had the same errors and are
+  corrected the same way.
+
+- Space restored in the restart log message
+  A restart logged "Reading evolver and system configuration from
+  milestone file'<file>'"; the message now has a space before the quoted
+  file name. Logs of restarted runs differ in this line only. The
+  legacy_<case> tests check it.
+
+- onemax_api example: Open BEAGLE set up in code (issue #18)
+  New example src/Beagle-Examples/onemax_api runs the OneMax problem of
+  onemax with the algorithm of onemax-generational.conf, built through API
+  calls only: parameter values set in the Register, the bootstrap and
+  main-loop operator sets filled in code, and the best individual read from
+  the hall of fame after the run. It needs no configuration file and still
+  accepts -OB arguments. Tests: example_onemax_api and result_onemax_api
+  (two tests: the optimum is reached, and the printed result). The
+  documentation page api-example walks through it.
+
+- Documentation site and reference manual
+  The guides are Markdown pages in docs/ (building and installing, quick
+  start, the API example, user guide, architecture, file formats,
+  tutorials, one page per built module, migration from 3.x, naming
+  convention), ported from the Google Code wiki (branch wiki) and the 3.0.0
+  manual and checked against the 4.0 sources. Doxyfile is replaced by
+  Doxyfile.in, configured by CMake: new option BEAGLE_BUILD_DOCS (default
+  OFF) adds the target beagle_doc, which generates the reference manual
+  of the built modules with Doxygen into <build>/doc/html (warnings logged
+  to <build>/doc/doxygen-warnings.log, not an error). The workflow
+  .github/workflows/docs.yml builds the site with Jekyll and the reference
+  manual, checks the internal links with lychee on pull requests that
+  touch the docs or the library headers, and deploys to GitHub Pages
+  (https://christiangagne.net/beagle/) on v4* tags; manual runs become
+  available once master, the default branch, carries the workflow (4.0.0).
+  The README points to the site; its dead links (Google Code wiki, former
+  reference manual host) are removed.
+
+- BEAGLE_VERSION_SUFFIX
+  New CMake cache variable, appended to the project version in the version
+  string (BEAGLE_VERSION in Beagle/config.hpp, logs, milestones and the
+  reference manual). Default "-dev" on the development branch, as the
+  version string was before; the commits tagged for a release set it
+  ("-rc1", then empty). The installed package version stays numeric
+  (4.0.0), so find_package does not see the suffix.
+
 - Issue #6 fixed
+  The 2009-2017 CMakeLists.txt reset CMAKE_REQUIRED_FLAGS after the PACC
+  checks, dropping the flags set earlier. The build was rewritten (see
+  "Build system rewritten as modern CMake"); it sets no
+  CMAKE_REQUIRED_FLAGS and runs no check that needs one.
+
+- Issue #3 (RouletteT.hpp does not build with stricter compilers) fixed
+  RouletteT::insert called push_back, a member of its dependent base
+  class, without this->, which GCC and clang reject. The fix (this->push_back)
+  was committed to master in 2015 and is first released in 4.0.0.
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
   native Windows builds are no longer supported. On supported platforms,
@@ -721,6 +842,7 @@ Open BEAGLE Change Log
     (bitstr.* for bit strings, intvec.* for integer vectors, fltvec.* for
     float vectors).
 
+      LinGP-InitializationOp  ec.repro.prob
       ec.rec.nbrind           ec.recomb.nbrind
       ec.rec.prob             ec.recomb.prob
       es.init.strategy        saes.init.strategy

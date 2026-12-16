@@ -1,5 +1,5 @@
 /*
- *  Even-6 parity (parity):
+ *  Even-4 parity (parity):
  *  A GP example using ADFs with Open BEAGLE
  *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
  *
@@ -52,7 +52,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Main routine for the even-6 parity problem.
+ *  \brief Main routine for the even-4 parity problem.
  *  \param argc Number of arguments on the command-line.
  *  \param argv Arguments on the command-line.
  *  \return Return value of the program.
