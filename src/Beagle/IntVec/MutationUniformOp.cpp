@@ -86,8 +86,11 @@ bool IntVec::MutationUniformOp::mutate(Beagle::Individual& ioIndividual, Context
 				const int lMaxVal = j<mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 				const int lMinVal = j<mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 				Beagle_AssertM(lMaxVal >= lMinVal);
-				const int lRandVal = (int)ioContext.getSystem().getRandomizer().rollInteger(0,lMaxVal-lMinVal);
-				(*lIV)[j] = (lRandVal+lMinVal);
+				// The range and the sum are computed in 64 bits: with the default bounds,
+				// INT_MIN and INT_MAX, lMaxVal-lMinVal does not fit in an int.
+				const long long lRange = (long long)lMaxVal - (long long)lMinVal;
+				const long long lRandVal = (long long)ioContext.getSystem().getRandomizer().rollInteger(0,(unsigned long)lRange);
+				(*lIV)[j] = (int)(lRandVal+lMinVal);
 				lMutated = true;
 			}
 		}

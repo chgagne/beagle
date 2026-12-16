@@ -583,6 +583,18 @@ Open BEAGLE Change Log
   descriptions now say Double. A unit test checks the description type of
   every key registered by the built packages against its object.
 
+- IntVec uniform draws without int overflow
+  IntVec::InitializationOp and IntVec::MutationUniformOp computed
+  max - min and the drawn value plus min in int. With the default bounds
+  (INT_MIN, INT_MAX) both overflow, which is undefined behaviour
+  (reported by -fsanitize=undefined). They are now computed in 64 bits.
+  With the default bounds the values drawn are unchanged (the wrap-around
+  gave the same results); with bounds whose difference exceeds INT_MAX
+  (for example -2e9 and 2e9), GCC builds drew about 7 percent of the
+  values outside [min, max], and now stay in range. Bounds whose
+  difference fits in an int draw the same values as before. No shipped
+  example uses these operators. New unit tests in test_intvec_uniform.cpp.
+
 - Issue #6 fixed
 
 - Issue #21 (building PACC with Visual Studio) resolved as unsupported:
