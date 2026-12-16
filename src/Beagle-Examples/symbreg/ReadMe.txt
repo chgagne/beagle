@@ -56,7 +56,8 @@ Fitness
 Stopping criteria
 =================
 
-  When the evolution reaches the maximum number of generations.
+  When the evolution reaches the maximum number of generations, or when an
+  individual fits the sample exactly (fitness 1).
 
 Reference
 =========

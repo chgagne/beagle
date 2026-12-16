@@ -42,11 +42,10 @@
  *  \par Objective
  *  Find a function of one independent variable and one dependent variable, in
  *  symbolic form, that fits a given sample of 20 \f$(x_i,y_i)\f$ data points,
- *  where the target function is the quadratic polynomial \f$x^4 + x^3 + x^2 + x\f$.
+ *  where the target function is the quartic polynomial \f$x^4 + x^3 + x^2 + x\f$.
  *
  *  \par Terminal set
  *  - X (the independent variable)
- *  - PI
  *  - Ephemeral constants randomly generated in [-1,1]
  *
  *  \par Function set
@@ -68,7 +67,8 @@
  *  fitness cases.
  *
  *  \par Stopping criteria
- *  When the evolution reaches the maximum number of generations.
+ *  When the evolution reaches the maximum number of generations, or when an
+ *  individual fits the sample exactly (fitness 1).
  *
  *  \par Reference
  *  John R. Koza, "Genetic Programming: On the Programming of Computers by Means

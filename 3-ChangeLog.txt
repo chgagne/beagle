@@ -614,7 +614,10 @@ Open BEAGLE Change Log
   ADFs; the program solves even-4 parity (ParityFanInM is 4), without
   constants, with ADFs only in parity-adfs.conf, and stops at fitness 1.
   The symbreg ReadMe listed a PI terminal that SymbRegMain.cpp leaves
-  commented out, and called x^4 + x^3 + x^2 + x quadratic.
+  commented out, called x^4 + x^3 + x^2 + x quadratic, and did not say
+  that every symbreg configuration also stops at fitness 1. The Doxygen
+  comments of the parity and symbreg sources had the same errors and are
+  corrected the same way.
 
 - Space restored in the restart log message
   A restart logged "Reading evolver and system configuration from
