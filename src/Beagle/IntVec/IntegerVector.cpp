@@ -162,7 +162,7 @@ void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, C
 		return;
 	}
 	if(lChild->getType() != Beagle::XML::eString)
-		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the float vector!");
+		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the integer vector!");
 
 	clear();
 	std::istringstream lISS(lChild->getValue());

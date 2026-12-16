@@ -207,3 +207,21 @@ TEST_CASE("Container, HallOfFame and vector swap bounds assertions reject indice
 	CHECK_THROWS_AS(lPairVector.swap(0, 0), Beagle::AssertException);
 }
 #endif // BEAGLE_NDEBUG
+
+TEST_CASE("IntegerVector::readWithContext names the integer vector when the content is not text")
+{
+	// The message said "float vector" (ledger R2-3).
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+
+	std::istringstream            lISS("<Genotype><X/></Genotype>");
+	Beagle::XML::Document         lDocument(lISS);
+	Beagle::IntVec::IntegerVector lInts;
+	try {
+		lInts.readWithContext(lDocument.getFirstDataTag(), lContext);
+		FAIL("no exception");
+	} catch(Beagle::IOException& inException) {
+		CHECK(inException.getMessage().find("integer vector") != std::string::npos);
+	}
+}
