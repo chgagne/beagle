@@ -167,7 +167,14 @@ void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
 	Beagle_LogVerboseM(
 		ioContext.getSystem().getLogger(),
 		"Applying fast non-dominated sorting on the whole population");
-	NSGA2Op::Fronts    lParetoFronts;
+	NSGA2Op::Fronts lParetoFronts;
+	if(ioContext.getDemeIndex() >= mPopSize->size()) {
+		std::ostringstream lOSS;
+		lOSS << "NSGA2 operator '" << getName() << "' used as a standard operator found no 'ec.pop.size' entry ";
+		lOSS << "for the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme ('ec.pop.size' has ";
+		lOSS << mPopSize->size() << " entries)!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	const unsigned int lDesiredPopSize = (*mPopSize)[ioContext.getDemeIndex()];
 	if((lDesiredPopSize == 0) || (ioDeme.size() < lDesiredPopSize)) {
 		std::ostringstream lOSS;

@@ -72,6 +72,25 @@ TEST_CASE("NSGA2Op as a standard operator needs a deme at least as large as the 
 	CHECK(lMessage.find("ec.pop.size") != std::string::npos);
 }
 
+TEST_CASE("NSGA2Op as a standard operator stops with a message when ec.pop.size has no entry for the deme")
+{
+	// The deme index was used in ec.pop.size without a bounds check (ledger R2-4).
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::EMO::NSGA2Op   lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeIndex(1);
+	Beagle::Object::Handle lEntry = lSystem->getRegister()["ec.pop.size"];
+	Beagle::UIntArray&     lPopSize = *Beagle::castHandleT<Beagle::UIntArray>(lEntry);
+	lPopSize = Beagle::UIntArray(1, 2);
+	Beagle::Deme::Handle lDeme = makeDeme({{1.0, 4.0}, {4.0, 1.0}, {0.0, 0.0}, {2.0, 2.0}});
+	lContext.setDemeHandle(lDeme);
+	const std::string lMessage = messageOf(lOp, *lDeme, lContext);
+	CHECK(lMessage.find("no 'ec.pop.size' entry") != std::string::npos);
+	CHECK(lDeme->size() == 4);
+}
+
 TEST_CASE("ParetoFrontHOF::updateWithDeme returns true when the front changed, false when not")
 {
 	Beagle::System::Handle lSystem = new Beagle::System;
