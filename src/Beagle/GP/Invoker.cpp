@@ -82,6 +82,16 @@ const std::type_info* GP::Invoker::getArgType([[maybe_unused]] unsigned int inN,
 	ioContext.setGenotypeHandle(lTree);
 	GP::Argument::Handle lArg =
 		castHandleT<GP::Argument>(lTree->getPrimitiveSet(ioContext).getPrimitiveByName(mArgsName));
+	if(lArg == NULL) {
+		ioContext.setGenotypeHandle(lOldTreeHandle);
+		std::string lMessage = "The argument named '";
+		lMessage += mArgsName;
+		lMessage += "' associated to the invoker named '";
+		lMessage += getName();
+		lMessage += "' does not refer to a valid primitive in the set";
+		lMessage += " of the tree associated to the invoker.";
+		throw Beagle_RunTimeExceptionM(lMessage);
+	}
 	const std::type_info* lArgType = lArg->getReturnType(ioContext);
 	ioContext.setGenotypeHandle(lOldTreeHandle);
 	return lArgType;

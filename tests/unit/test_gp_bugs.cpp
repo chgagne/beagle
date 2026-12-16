@@ -272,3 +272,24 @@ TEST_CASE("gp-17: GP::DivideT<Int> protects the division by zero")
 	(*lTree)[0].mPrimitive->execute(lResult, *lContext);
 	CHECK(lResult.getWrappedValue() == 1);
 }
+
+TEST_CASE("gp-18: GP::Invoker::getArgType stops with a message when the arguments are not in the invoked tree's set")
+{
+	Beagle::GP::PrimitiveSet::Handle    lSet0 = makeBoolSet();
+	const Beagle::GP::Primitive::Handle lInvoker = new Beagle::GP::ADF(1, 1, "ADF1", "ARGB");
+	lSet0->insert(lInvoker);
+	Beagle::GP::PrimitiveSuperSet::Handle lSuperSet = new Beagle::GP::PrimitiveSuperSet;
+	lSuperSet->insert(lSet0);
+	// No ARGB primitive in the set of the invoked tree.
+	lSuperSet->insert(makeBoolSet());
+	Beagle::System::Handle lSystem = makeGPSystem(lSuperSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lInvoker, 2), Beagle::GP::Node(lSet0->getPrimitiveByName("A"), 1)}));
+	lIndividual->push_back(makeTree(1, {Beagle::GP::Node(lSet0->getPrimitiveByName("B"), 1)}));
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle((*lIndividual)[0]);
+	lContext->setGenotypeIndex(0);
+	lContext->pushCallStack(0);
+	CHECK_THROWS_AS(lInvoker->getArgType(0, *lContext), Beagle::RunTimeException);
+}
