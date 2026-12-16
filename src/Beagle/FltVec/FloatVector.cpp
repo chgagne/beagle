@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \param inSize Size of the vector.
  *  \param inModel Default values of the floats.
  */
-FltVec::FloatVector::FloatVector(unsigned int inSize, float inModel) :
+FltVec::FloatVector::FloatVector(unsigned int inSize, double inModel) :
 	std::vector<double>(inSize, inModel)
 { }
 

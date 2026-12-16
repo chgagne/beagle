@@ -85,6 +85,14 @@ TEST_CASE("An empty bit string, integer, float or SA-ES vector reads back as emp
 	roundTrip(Beagle::FltVec::FloatVector(2, 0.25), lRead, lContext);
 	CHECK(lRead == std::vector<double>({0.25, 0.25}));
 }
+
+TEST_CASE("FloatVector keeps a double model value")
+{
+	Beagle::FltVec::FloatVector lVector(2, 0.1);
+	CHECK(lVector[0] == 0.1);
+	CHECK(lVector[1] == 0.1);
+}
+
 TEST_CASE("IntVec::MutationShuffleSequenceOp reports the mutations it makes, with the same draws as before")
 {
 	Beagle::System::Handle lSystem = new Beagle::System;
@@ -115,6 +123,7 @@ TEST_CASE("IntVec::MutationShuffleSequenceOp reports the mutations it makes, wit
 	// and swaps are unchanged.
 	CHECK(static_cast<const std::vector<int>&>(*lVector) == std::vector<int>({8, 7, 5, 4, 2, 3, 6, 0, 9, 1}));
 }
+
 TEST_CASE("IntVec::InitializationQROp sizes the quasi-random sequencer to the vector size")
 {
 	Beagle::System::Handle lSystem = new Beagle::System;
@@ -143,6 +152,7 @@ TEST_CASE("IntVec::InitializationQROp sizes the quasi-random sequencer to the ve
 		CHECK(lValue <= 100);
 	}
 }
+
 TEST_CASE("FltVec::MutationGaussianQROp refuses a vector longer than the quasi-random dimensionality")
 {
 	Beagle::System::Handle lSystem = new Beagle::System;

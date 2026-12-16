@@ -63,7 +63,7 @@ public:
 	//! FltVec::FloatVector bag type.
 	typedef ContainerT<FloatVector, Genotype::Bag> Bag;
 
-	explicit FloatVector(unsigned int inSize = 0, float inModel = 0.f);
+	explicit FloatVector(unsigned int inSize = 0, double inModel = 0.0);
 
 	virtual void               copy(const Member& inOriginal, System& ioSystem);
 	virtual unsigned int       getSize() const;
