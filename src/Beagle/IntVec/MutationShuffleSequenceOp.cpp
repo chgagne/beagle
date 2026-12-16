@@ -34,6 +34,7 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 using namespace Beagle;
 
@@ -93,10 +94,13 @@ bool IntVec::MutationShuffleSequenceOp::mutate(Beagle::Individual& ioIndividual,
 		unsigned int a = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
 		unsigned int b = ioContext.getSystem().getRandomizer().rollInteger(0, ioIndividual[i]->getSize() - 1);
 		if(a > b) std::swap(a, b);
+		IntVec::IntegerVector& lVector = castObjectT<IntVec::IntegerVector&>(*ioIndividual[i]);
+		const std::vector<int> lBefore(lVector.begin() + a, lVector.begin() + b + 1);
 		for(unsigned int j = a; j <= b; ++j) {
 			unsigned int lRndIndex = ioContext.getSystem().getRandomizer().rollInteger(a, b);
 			ioIndividual[i]->swap(j, lRndIndex);
 		}
+		if(!std::equal(lBefore.begin(), lBefore.end(), lVector.begin() + a)) lMutated = true;
 
 		if(lMutated) {
 			Beagle_LogVerboseM(
