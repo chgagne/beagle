@@ -233,3 +233,26 @@ TEST_CASE("gp-14: GP::PrimitiveSuperSet::readWithSystem keeps the root type of t
 	REQUIRE(((*lSuperSet)[0]->getRootType() != NULL));
 	CHECK(*(*lSuperSet)[0]->getRootType() == typeid(Beagle::Bool));
 }
+
+TEST_CASE("gp-15: GP::MutationEphemeralOpT stops with a message on a primitive that is not an ephemeral")
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::Add);
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(1.0)));
+	Beagle::System::Handle                           lSystem = makeGPSystem(lSet);
+	Beagle::GP::MutationEphemeralOpT<Beagle::Double> lMutationOp;
+	initSystem(*lSystem, {&lMutationOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::String>(ioRegister, "gp.muteph.primit").getWrappedValue() = "X";
+	});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("X"), 1)}));
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	std::string                 lMessage;
+	try {
+		lMutationOp.mutate(*lIndividual, *lContext);
+	} catch(Beagle::RunTimeException& inException) {
+		lMessage = inException.getMessage();
+	}
+	CHECK(lMessage.find("'X'") != std::string::npos);
+	CHECK(lMessage.find("gp.muteph.primit") != std::string::npos);
+}
