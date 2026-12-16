@@ -43,8 +43,48 @@ void quietSeeded(Beagle::System& ioSystem)
 		entry<Beagle::ULongArray>(lRegister, "ec.rand.seed") = Beagle::ULongArray(1, 1);
 }
 
+// Write inGenotype, then read it back into outGenotype.
+void roundTrip(const Beagle::Genotype& inGenotype, Beagle::Genotype& outGenotype, Beagle::Context& ioContext)
+{
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		inGenotype.write(lStreamer, false);
+	}
+	std::istringstream    lISS(lOSS.str());
+	Beagle::XML::Document lDocument(lISS);
+	outGenotype.readWithContext(lDocument.getFirstDataTag(), ioContext);
+}
+
 } // namespace
 
+TEST_CASE("An empty bit string, integer, float or SA-ES vector reads back as empty")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::BitStr::BitString lBits(3, true);
+	roundTrip(Beagle::BitStr::BitString(), lBits, lContext);
+	CHECK(lBits.empty());
+
+	Beagle::IntVec::IntegerVector lInts(3, 7);
+	roundTrip(Beagle::IntVec::IntegerVector(), lInts, lContext);
+	CHECK(lInts.empty());
+
+	Beagle::FltVec::FloatVector lFloats(3, 0.5);
+	roundTrip(Beagle::FltVec::FloatVector(), lFloats, lContext);
+	CHECK(lFloats.empty());
+
+	Beagle::SAES::PairVector lPairs(3);
+	roundTrip(Beagle::SAES::PairVector(), lPairs, lContext);
+	CHECK(lPairs.empty());
+
+	// A non-empty vector still reads back.
+	Beagle::FltVec::FloatVector lRead;
+	roundTrip(Beagle::FltVec::FloatVector(2, 0.25), lRead, lContext);
+	CHECK(lRead == std::vector<double>({0.25, 0.25}));
+}
 TEST_CASE("IntVec::MutationShuffleSequenceOp reports the mutations it makes, with the same draws as before")
 {
 	Beagle::System::Handle lSystem = new Beagle::System;

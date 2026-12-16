@@ -306,7 +306,11 @@ void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Conte
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType() != Beagle::XML::eString)) {
+	if(!lChild) {   // An empty genotype is written with no content.
+		clear();
+		return;
+	}
+	if(lChild->getType() != Beagle::XML::eString) {
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the bit string!");
 	}
 
