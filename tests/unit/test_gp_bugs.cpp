@@ -21,6 +21,28 @@ Beagle::XML::ConstIterator parseText(Beagle::XML::Document& ioDocument, const st
 
 } // namespace
 
+TEST_CASE("gp-04: StatsCalcFitnessKozaOp uses each individual's fitness")
+{
+	Beagle::Deme lDeme;
+	const float  lValues[3] = {0.25f, 0.75f, 0.5f};
+	for(unsigned int i = 0; i < 3; ++i) {
+		Beagle::GP::Individual::Handle lIndiv = new Beagle::GP::Individual;
+		lIndiv->setFitness(new Beagle::GP::FitnessKoza(lValues[i], lValues[i], lValues[i], lValues[i], i + 1));
+		lDeme.push_back(lIndiv);
+	}
+	Beagle::Context lContext;
+	Beagle::Stats   lStats;
+	Beagle::GP::StatsCalcFitnessKozaOp().calculateStatsDeme(lStats, lDeme, lContext);
+	REQUIRE(lStats.size() == 7);
+	CHECK(lStats[0].mID == "normalized");
+	CHECK(lStats[0].mMax == doctest::Approx(0.75));
+	CHECK(lStats[0].mMin == doctest::Approx(0.25));
+	CHECK(lStats[0].mAvg == doctest::Approx(0.5));
+	CHECK(lStats[4].mID == "hits");
+	CHECK(lStats[4].mMax == doctest::Approx(2.0));
+	CHECK(lStats[4].mMin == doctest::Approx(1.0));
+}
+
 TEST_CASE("gp-05: FitnessKoza::copy keeps the Koza measures")
 {
 	Beagle::System          lSystem;

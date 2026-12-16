@@ -202,7 +202,7 @@ void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats&   outStats,
 		const GP::Individual::Handle lIndiv =
 			castHandleT<GP::Individual>(ioDeme[i]);
 		const GP::FitnessKoza::Handle lIndivFitness =
-			castHandleT<GP::FitnessKoza>(lFirstIndiv->getFitness());
+			castHandleT<GP::FitnessKoza>(lIndiv->getFitness());
 		lSumNrm += (double)lIndivFitness->getNormalizedFitness();
 		lPow2SumNrm += pow2Of<double>((double)lIndivFitness->getNormalizedFitness());
 		lSumAdj += (double)lIndivFitness->getAdjustedFitness();
