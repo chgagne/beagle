@@ -741,6 +741,12 @@ Open BEAGLE Change Log
     (Debug builds). LinGP::EvaluationOp's constructor was not defined, so
     subclasses did not link; the LinGP init size check compared the
     maximum with itself; InstructionSuperSet::read is bounded.
+  * Also: Debug bounds assertions on empty containers, hall-of-fame, GP
+    individuals, contexts and trees, and vector swaps fire; IndividualBag
+    and History readers reject an unknown individual type with an
+    IOException; NSGA2Op stops with a message when ec.pop.size has no entry
+    for the deme; EvaluationMultipleOp pads a group without drawing an
+    individual twice; HistoryTrace::read skips comments.
   * Examples: ant could not restart from some milestones (the eaten piece
     under the ant was lost). spambase read out of range on a data set of
     fewer than 400 rows. The knapsack size message names the right keys.
