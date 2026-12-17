@@ -762,15 +762,25 @@ Open BEAGLE Change Log
   drew a value that the read then overwrote, which moved the restored
   generator). Milestones and logs print longer numbers, for example 0.1 as
   0.10000000000000001; uninterrupted runs evolve as before. New tests
-  restart float 1+1-ES, CMA-ES, SA-ES and symbreg runs and compare them
-  with uninterrupted runs.
+  restart float 1+1-ES, CMA-ES, SA-ES, symbreg, symbreg-ema and spambase
+  runs and compare them with uninterrupted runs. Other restart defects
+  fixed: an empty <Data/> element (data set entry without values, as
+  spambase's trailing blank lines produce) is read back; module trees are
+  read after the primitive super set that defines ARG and MODULE
+  (symbreg-ema could not restart); a restart from a milestone written
+  inside a generation computes that generation's vivarium statistics and
+  rebuilds the vivarium evaluation counts. PairVector reads DBL_MAX, History
+  stops with an IOException on an inconsistent trace index, and STGP
+  standard mutation no longer crashes on a node deeper than
+  gp.tree.maxdepth (seen in symbreg-ema).
 
 - Register values are read strictly
   A Bool, integer or floating-point register value must be one number of
   its type, in range, with only blanks around it; Bool takes 0, 1, false or
   true. "abc", "12abc", "1e3" for an Int, "-1" or "5000000000" for a UInt
   now stop the program with an error naming the value and the key (and the
-  legacy key when one was used); they were read as 0, 12, 1 and
+  legacy key when one was used), from a configuration file or the command
+  line; they were read as 0, 12, 1 and
   4294967295. Array elements are checked the same way. String values are
   unchanged.
 
@@ -1598,7 +1608,8 @@ Open BEAGLE Change Log
   (Beagle::Vector::read() kept the old size of a vector it reads into, fixed
   with the Eigen switch below, and DataSetClassification::readWithSystem()
   fails on the two empty data rows that readCSV makes of the two "\r" lines
-  at the end of spambase.data); this is left for a later step.
+  at the end of spambase.data). The second cause is fixed in the code
+  review (see "Restarts reproduce uninterrupted runs"): spambase restarts.
 
 - Beagle::Matrix and Beagle::Vector on Eigen
   Beagle::Matrix now holds an Eigen::MatrixXd and Beagle::Vector an
