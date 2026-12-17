@@ -50,8 +50,7 @@ namespace BitStr
 {
 
 /*!
- *  \class CrossoverTwoPointsOp Beagle/BitStr/CrossoverTwoPointsOp.hpp
- *    "Beagle/BitStr/CrossoverTwoPointsOp.hpp"
+ *  \class CrossoverTwoPointsOp Beagle/BitStr/CrossoverTwoPointsOp.hpp "Beagle/BitStr/CrossoverTwoPointsOp.hpp"
  *  \brief Two-point crossover of bit strings: the two parents exchange the bits between two cut points.
  *  \ingroup BitStrF
  *  \ingroup Op

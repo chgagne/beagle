@@ -49,8 +49,7 @@ namespace FltVec
 {
 
 /*!
- *  \class CrossoverUniformOp Beagle/FltVec/CrossoverUniformOp.hpp
- *    "Beagle/FltVec/CrossoverUniformOp.hpp"
+ *  \class CrossoverUniformOp Beagle/FltVec/CrossoverUniformOp.hpp "Beagle/FltVec/CrossoverUniformOp.hpp"
  *  \brief Uniform crossover of float vectors: the parents exchange each value independently.
  *  \ingroup FltVecF
  *  \ingroup Op

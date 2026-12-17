@@ -51,8 +51,7 @@ namespace FltVec
 
 
 /*!
- *  \class CrossoverBlendOp Beagle/FltVec/CrossoverBlendOp.hpp
- *    "Beagle/FltVec/CrossoverBlendOp.hpp"
+ *  \class CrossoverBlendOp Beagle/FltVec/CrossoverBlendOp.hpp "Beagle/FltVec/CrossoverBlendOp.hpp"
  *  \brief Blend crossover (BLX-\f$\alpha\f$): each child value is drawn on the segment between the parents' values, extended by \f$\alpha\f$ on each side.
  *  \ingroup FltVecF
  *  \ingroup Op

@@ -49,8 +49,7 @@ namespace FltVec
 {
 
 /*!
- *  \class CrossoverOnePointOp Beagle/FltVec/CrossoverOnePointOp.hpp
- *    "Beagle/FltVec/CrossoverOnePointOp.hpp"
+ *  \class CrossoverOnePointOp Beagle/FltVec/CrossoverOnePointOp.hpp "Beagle/FltVec/CrossoverOnePointOp.hpp"
  *  \brief One-point crossover of float vectors: the two parents exchange the values before a cut point.
  *  \ingroup FltVecF
  *  \ingroup Op

@@ -51,8 +51,7 @@ namespace BitStr
 
 
 /*!
- *  \class CrossoverUniformOp Beagle/BitStr/CrossoverUniformOp.hpp
- *    "Beagle/BitStr/CrossoverUniformOp.hpp"
+ *  \class CrossoverUniformOp Beagle/BitStr/CrossoverUniformOp.hpp "Beagle/BitStr/CrossoverUniformOp.hpp"
  *  \brief Uniform crossover of bit strings: the parents exchange each bit independently.
  *  \ingroup BitStrF
  *  \ingroup Op

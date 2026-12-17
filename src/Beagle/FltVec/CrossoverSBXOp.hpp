@@ -50,8 +50,7 @@ namespace FltVec
 {
 
 /*!
- *  \class CrossoverSBXOp Beagle/FltVec/CrossoverSBXOp.hpp
- *    "Beagle/FltVec/CrossoverSBXOp.hpp"
+ *  \class CrossoverSBXOp Beagle/FltVec/CrossoverSBXOp.hpp "Beagle/FltVec/CrossoverSBXOp.hpp"
  *  \brief Simulated binary crossover (SBX): children spread symmetrically around the parents' midpoint.
  *  \ingroup FltVecF
  *  \ingroup Op

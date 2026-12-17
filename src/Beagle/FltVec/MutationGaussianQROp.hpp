@@ -50,8 +50,7 @@ namespace FltVec
 {
 
 /*!
- *  \class MutationGaussianQROp Beagle/FltVec/MutationGaussianQROp.hpp
- *    "Beagle/FltVec/MutationGaussianQROp.hpp"
+ *  \class MutationGaussianQROp Beagle/FltVec/MutationGaussianQROp.hpp "Beagle/FltVec/MutationGaussianQROp.hpp"
  *  \brief Gaussian mutation whose noise comes from a quasi-random sequence instead of the randomizer.
  *  \ingroup FltVecF
  *  \ingroup Op

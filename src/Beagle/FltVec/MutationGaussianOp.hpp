@@ -49,8 +49,7 @@ namespace FltVec
 {
 
 /*!
- *  \class MutationGaussianOp Beagle/FltVec/MutationGaussianOp.hpp
- *    "Beagle/FltVec/MutationGaussianOp.hpp"
+ *  \class MutationGaussianOp Beagle/FltVec/MutationGaussianOp.hpp "Beagle/FltVec/MutationGaussianOp.hpp"
  *  \brief Gaussian mutation: adds normal noise to some values of a float vector.
  *  \ingroup FltVecF
  *  \ingroup Op

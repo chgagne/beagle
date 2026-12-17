@@ -49,8 +49,7 @@ namespace FltVec
 {
 
 /*!
- *  \class CrossoverTwoPointsOp Beagle/FltVec/CrossoverTwoPointsOp.hpp
- *    "Beagle/FltVec/CrossoverTwoPointsOp.hpp"
+ *  \class CrossoverTwoPointsOp Beagle/FltVec/CrossoverTwoPointsOp.hpp "Beagle/FltVec/CrossoverTwoPointsOp.hpp"
  *  \brief Two-point crossover of float vectors: the two parents exchange the values between two cut points.
  *  \ingroup FltVecF
  *  \ingroup Op
