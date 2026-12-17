@@ -192,12 +192,16 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
  *  \brief Write an SA-ES vector into a XML streamer.
  *  \param ioStreamer XML streamer into which the ES vector is written.
  *  \param inIndent Whether output should be indented.
+ *
+ *  Values and strategies are written with 17 significant digits, so that they
+ *  read back exactly.
  */
 void SAES::PairVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
+	lOSS.precision(std::numeric_limits<double>::max_digits10);
 	for(unsigned int i = 0; i < size(); i++) {
 		lOSS << '(' << (*this)[i].mValue << ',' << (*this)[i].mStrategy << ')';
 		if(i != (size() - 1)) lOSS << '/';

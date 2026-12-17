@@ -220,16 +220,16 @@ void GP::FitnessKoza::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inI
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag("Normalized", false);
-	ioStreamer.insertStringContent(dbl2str(mValue));
+	ioStreamer.insertStringContent(dbl2str(mValue, std::numeric_limits<double>::max_digits10));
 	ioStreamer.closeTag();
 	ioStreamer.openTag("Adjusted", false);
-	ioStreamer.insertStringContent(dbl2str(mAdjustedFitness));
+	ioStreamer.insertStringContent(dbl2str(mAdjustedFitness, std::numeric_limits<double>::max_digits10));
 	ioStreamer.closeTag();
 	ioStreamer.openTag("Standardized", false);
-	ioStreamer.insertStringContent(dbl2str(mStandardizedFitness));
+	ioStreamer.insertStringContent(dbl2str(mStandardizedFitness, std::numeric_limits<double>::max_digits10));
 	ioStreamer.closeTag();
 	ioStreamer.openTag("Raw", false);
-	ioStreamer.insertStringContent(dbl2str(mRawFitness));
+	ioStreamer.insertStringContent(dbl2str(mRawFitness, std::numeric_limits<double>::max_digits10));
 	ioStreamer.closeTag();
 	ioStreamer.openTag("Hits", false);
 	ioStreamer.insertStringContent(uint2str(mHits));

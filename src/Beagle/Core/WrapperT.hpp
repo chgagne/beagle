@@ -59,7 +59,9 @@
 #define Beagle_Core_WrapperT_hpp
 
 #include <functional>
+#include <limits>
 #include <string>
+#include <type_traits>
 
 #include "Beagle/Core/XML.hpp"
 
@@ -238,12 +240,17 @@ void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
  *  \brief Write a wrapper into a XML streamer.
  *  \param ioStreamer XML streamer into which the wrapper is written.
  *  \param inIndent Whether output should be indented.
+ *
+ *  A floating-point value is written with std::numeric_limits<T>::max_digits10
+ *  significant digits (17 for double, 9 for float), the fewest that read back
+ *  to the same value, so that a milestone restores it exactly.
  */
 template <class T>
 void Beagle::WrapperT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;
+	if constexpr(std::is_floating_point<T>::value) lOSS.precision(std::numeric_limits<T>::max_digits10);
 	lOSS << mWrappedValue << std::flush;
 	ioStreamer.insertStringContent(lOSS.str(), false);
 	Beagle_StackTraceEndM();

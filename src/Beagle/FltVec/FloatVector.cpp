@@ -185,12 +185,15 @@ void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Con
  *  \brief Write a float vector into a XML streamer.
  *  \param ioStreamer XML streamer into which the float vector is written.
  *  \param inIndent Whether output should be indented.
+ *
+ *  The values are written with 17 significant digits, so that they read back exactly.
  */
 void FltVec::FloatVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
+	lOSS.precision(std::numeric_limits<double>::max_digits10);
 	for(unsigned int i = 0; i < size(); ++i) {
 		lOSS << (*this)[i];
 		if(i != (size() - 1)) lOSS << ';';

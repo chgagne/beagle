@@ -36,6 +36,7 @@
 #include "Beagle/Core.hpp"
 
 #include <cstdlib>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -222,17 +223,18 @@ std::string Matrix::serialize(bool inIndent, unsigned int inIndentWidth) const
 
 /*!
  *  \brief Return the elements as text: rows separated by ';', elements by ','.
- *  \return Matrix elements, written with 15 significant digits.
+ *  \return Matrix elements, written with 17 significant digits.
  *
- *  Same text as PACC::Matrix::serialize() of PACC 1.4.1 (removed in 4.0), with its
- *  default precision of 15 digits, so that files written by earlier versions and
- *  this one hold the same values.
+ *  Same format as PACC::Matrix::serialize() of PACC 1.4.1 (removed in 4.0). The
+ *  elements are written with std::numeric_limits<double>::max_digits10 (17)
+ *  significant digits, so that they read back exactly; PACC and Open BEAGLE up
+ *  to 4.0.0-alpha2 wrote 15.
  */
 std::string Matrix::writeValues() const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lContent;
-	lContent.precision(15);
+	lContent.precision(std::numeric_limits<double>::max_digits10);
 	for(Eigen::Index i = 0; i < mMatrix.rows(); ++i) {
 		for(Eigen::Index j = 0; j < mMatrix.cols(); ++j) {
 			if(j != 0)

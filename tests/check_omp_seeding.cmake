@@ -1,7 +1,8 @@
 # Checks of the OpenMP seeding (STATIC builds), on a single-population example.
 #
 #   cmake -DMODE=repeat|restart|restart_threads|zero_threads|reference -DPROGRAM=<executable> -DPREFIX=<name>
-#         [-DPROGRAM_ARGS=<arg>|<arg>|...] [-DREFERENCE=<file>] -P check_omp_seeding.cmake
+#         [-DPROGRAM_ARGS=<arg>|<arg>|...] [-DREFERENCE=<file>]
+#         [-DHALF_GEN=<n>] [-DFULL_GEN=<n>] -P check_omp_seeding.cmake
 #
 # Run in the example's directory. The caller sets OMP_NUM_THREADS (the test
 # property ENVIRONMENT). Every run is silent (-OBlg.console.level=0) and writes
@@ -12,8 +13,9 @@
 #   Under OpenMP one seed must fix the stream of every thread (the 2017 code
 #   seeded only thread 0 from the command line).
 # MODE=restart: a run to generation 6 and a run to generation 3 that is restarted
-#   (-OBrestart=) to generation 6 must end with the same hall of fame, the same
-#   population and the same state of every randomizer. The statistics are left out:
+#   (-OBrestart=) to generation 6 (FULL_GEN and HALF_GEN change these counts)
+#   must end with the same hall of fame, the same population and the same state
+#   of every randomizer. The statistics are left out:
 #   they are written with 14 digits, and the last digit of a standard deviation
 #   changes when the previous generation's values are read back from the milestone.
 # MODE=restart_threads: a 4-thread run to generation 3 is restarted with
@@ -128,11 +130,17 @@ if(MODE STREQUAL "repeat")
   message(STATUS "OK: two runs wrote the same milestone and log")
 
 elseif(MODE STREQUAL "restart")
-  run_program("${PREFIX}_full" ${_args} -OBec.term.maxgen=6)
-  run_program("${PREFIX}_half" ${_args} -OBec.term.maxgen=3)
+  if(NOT DEFINED FULL_GEN)
+    set(FULL_GEN 6)
+  endif()
+  if(NOT DEFINED HALF_GEN)
+    set(HALF_GEN 3)
+  endif()
+  run_program("${PREFIX}_full" ${_args} -OBec.term.maxgen=${FULL_GEN})
+  run_program("${PREFIX}_half" ${_args} -OBec.term.maxgen=${HALF_GEN})
   # The restart options come first: the milestone also restores the register
   # (seed, prefix, log file, maximum generation), which the later arguments override.
-  run_program("${PREFIX}_rest" "-OBrestart=${PREFIX}_half.obm.gz" -OBec.term.maxgen=6)
+  run_program("${PREFIX}_rest" "-OBrestart=${PREFIX}_half.obm.gz" -OBec.term.maxgen=${FULL_GEN})
   foreach(_run full rest)
     read_milestone(_obm "${PREFIX}_${_run}")
     slice(_viv "${_obm}" "<Vivarium" "</Vivarium>")
@@ -146,7 +154,7 @@ elseif(MODE STREQUAL "restart")
   if(NOT "${_viv_full}" STREQUAL "${_viv_rest}")
     message(FATAL_ERROR "The vivarium (hall of fame, population) of the restarted run differs from that of the uninterrupted run.")
   endif()
-  message(STATUS "OK: generation 3 restarted to 6 equals the uninterrupted run to 6 (vivarium without statistics, randomizers)")
+  message(STATUS "OK: generation ${HALF_GEN} restarted to ${FULL_GEN} equals the uninterrupted run to ${FULL_GEN} (vivarium without statistics, randomizers)")
 
 elseif(MODE STREQUAL "restart_threads")
   run_program("${PREFIX}_half" ${_args} -OBec.term.maxgen=3)

@@ -37,6 +37,8 @@
 #ifndef Beagle_Core_ArrayT_hpp
 #define Beagle_Core_ArrayT_hpp
 
+#include <limits>
+#include <type_traits>
 #include <vector>
 
 #include "Beagle/Core/XML.hpp"
@@ -191,12 +193,16 @@ void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
  *  \brief Write a array into a XML streamer.
  *  \param ioStreamer XML streamer into which the array is written.
  *  \param inIndent Whether output should be indented.
+ *
+ *  Floating-point elements are written with std::numeric_limits<T>::max_digits10
+ *  significant digits (17 for double, 9 for float), so that they read back exactly.
  */
 template <class T>
 void Beagle::ArrayT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lOSS;
+	if constexpr(std::is_floating_point<T>::value) lOSS.precision(std::numeric_limits<T>::max_digits10);
 	for(unsigned int i = 0; i < std::vector<T>::size(); ++i) {
 		lOSS << (*this)[i];
 		if(i != (std::vector<T>::size() - 1)) lOSS << ',';

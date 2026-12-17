@@ -253,10 +253,12 @@ void FitnessSimple::setValue(double inValue)
  *  \brief Write a simple fitness into an XML streamer.
  *  \param ioStreamer XML streamer to use to write the fitness value.
  *  \param inIndent Whether output should be indented.
+ *
+ *  The value is written with 17 significant digits, so that it reads back exactly.
  */
 void FitnessSimple::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
-	ioStreamer.insertStringContent(dbl2str(mValue));
+	ioStreamer.insertStringContent(dbl2str(mValue, std::numeric_limits<double>::max_digits10));
 	Beagle_StackTraceEndM();
 }

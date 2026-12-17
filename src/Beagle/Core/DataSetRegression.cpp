@@ -133,6 +133,9 @@ void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System
  *  \brief Write data set for regression into XML streamer.
  *  \param ioStreamer XML streamer.
  *  \param inIndent Indent (or not) XML output.
+ *
+ *  Targets and inputs are written with 17 significant digits, so that a restarted
+ *  run evaluates the same data.
  */
 void DataSetRegression::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
@@ -140,7 +143,7 @@ void DataSetRegression::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*i
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	for(unsigned int i = 0; i < size(); ++i) {
 		ioStreamer.openTag("Data", false);
-		ioStreamer.insertAttribute("target", dbl2str((*this)[i].first));
+		ioStreamer.insertAttribute("target", dbl2str((*this)[i].first, std::numeric_limits<double>::max_digits10));
 		(*this)[i].second.write(ioStreamer, false);
 		ioStreamer.closeTag();
 	}
