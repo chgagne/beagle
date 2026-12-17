@@ -1,0 +1,92 @@
+// Example classes checked on their own sources: the ant simulator, the
+// knapsack evaluation and the TSP distance map (Phase 10 PR D, Examples-1 and
+// Examples-2 of the ledger).
+
+#include "doctest.h"
+
+#include "Beagle/BitStr.hpp"
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/EMO.hpp"
+#include "Beagle/GP.hpp"
+#include "Beagle/IntVec.hpp"
+
+#include "AntEvalOp.hpp"
+#include "AntSimulator.hpp"
+#include "KnapsackEvalOp.hpp"
+#include "TSPDistanceMap.hpp"
+#include "TSPEvalOp.hpp"
+
+#include <sstream>
+#include <string>
+
+namespace
+{
+
+// Reads inXML into ioSimulator.
+void readSimulator(AntSimulator& ioSimulator, const std::string& inXML)
+{
+	std::istringstream    lISS(inXML);
+	Beagle::XML::Document lDocument(lISS);
+	ioSimulator.read(lDocument.getFirstDataTag());
+}
+
+// A trail of 2 rows and 3 columns, the start in the middle of row 1.
+const char* const kTrail =
+	"<AntSimulator rows=\"2\" cols=\"3\" row-start=\"1\" col-start=\"1\" dir-start=\"north\" moves-max=\"10\">"
+	"#.#\n.S.</AntSimulator>";
+
+} // namespace
+
+TEST_CASE("AntSimulator gives the number of rows, of columns and of food pieces of a trail")
+{
+	// [Examples-1] getNumberColumns() returned the number of rows and
+	// getNumberRows() the number of columns; getPiecesAvailable() was always 0.
+	AntSimulator lSimulator;
+	readSimulator(lSimulator, kTrail);
+	CHECK(lSimulator.getNumberRows() == 2);
+	CHECK(lSimulator.getNumberColumns() == 3);
+	CHECK(lSimulator.getPiecesAvailable() == 2);
+}
+
+TEST_CASE("AntSimulator restores an ant that moved to row 0 from a start on another row")
+{
+	// [Examples-1] write() omits row-ant when it is 0, and read() then took the
+	// start row.
+	AntSimulator lSimulator;
+	readSimulator(lSimulator, kTrail);
+	lSimulator.reset();
+	REQUIRE(lSimulator.moveForward());
+	REQUIRE(lSimulator.getRowAnt() == 0);
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lSimulator.write(lStreamer, false);
+	}
+	AntSimulator lRead;
+	readSimulator(lRead, lOSS.str());
+	CHECK(lRead.getRowAnt() == 0);
+	CHECK(lRead.getColumnAnt() == 1);
+	CHECK(lRead.getMovesDone() == 1);
+}
+
+TEST_CASE("AntSimulator refuses a trail without moves-max")
+{
+	// [Examples-1] A trail without moves-max gave the ant a budget of 0 actions.
+	AntSimulator      lSimulator;
+	const std::string lNoBudget =
+		"<AntSimulator rows=\"2\" cols=\"3\" row-start=\"1\" col-start=\"1\" dir-start=\"north\">"
+		"#.#\n.S.</AntSimulator>";
+	CHECK_THROWS_AS(readSimulator(lSimulator, lNoBudget), Beagle::IOException);
+}
+
+TEST_CASE("AntEvalOp refuses an AntSimulator component of another type")
+{
+	// [Examples-1] The NULL check after castHandleT() was dead: the cast is
+	// unchecked in Release builds.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new Beagle::Component("AntSimulator"));
+	AntEvalOp lOp;
+	lOp.registerParams(*lSystem);
+	CHECK_THROWS_WITH_AS(lOp.init(*lSystem), doctest::Contains("AntSimulator"), Beagle::RunTimeException);
+}

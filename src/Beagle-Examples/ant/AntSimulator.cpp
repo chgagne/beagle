@@ -32,6 +32,8 @@
 
 #include "AntSimulator.hpp"
 
+#include <algorithm>
+
 using namespace Beagle;
 
 
@@ -136,8 +138,9 @@ bool AntSimulator::moveForward()
  *  \throw Beagle::IOException If the tag is not `<AntSimulator>`, `rows` or
  *    `cols` is missing, a direction is not `north`, `east`, `south` or `west`,
  *    the text has no content, fewer than rows times cols characters or an
- *    unknown character, the `S` is not at the start cell, or the pieces eaten
- *    in the text do not match a nonzero `eaten-ant`.
+ *    unknown character, the `S` is not at the start cell, the pieces eaten
+ *    in the text do not match a nonzero `eaten-ant`, or a non-empty trail has
+ *    no `moves-max`.
  *
  *  The attributes and the text are described in the class description. The
  *  text is read character by character, ignoring white space, row after row;
@@ -209,9 +212,11 @@ void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 		throw Beagle_IOExceptionNodeM(*inIter, "invalid value of attribute 'dir-start'");
 
 	std::string lMaxMovesStr = inIter->getAttribute("moves-max");
-	if(lMaxMovesStr.empty())
+	if(lMaxMovesStr.empty()) {
+		// write() always gives the budget of a non-empty trail (since 4.0).
+		if(!mOrigTrail.empty()) throw Beagle_IOExceptionNodeM(*inIter, "expected attribute 'moves-max'");
 		mMaxMoves = 0;
-	else
+	} else
 		mMaxMoves = str2uint(lMaxMovesStr);
 
 	std::string lMovesStr = inIter->getAttribute("moves-ant");
@@ -226,15 +231,19 @@ void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 	else
 		mNbPiecesEaten = str2uint(lEatenStr);
 
+	// write() omits row-ant and col-ant when they are 0. Once the ant has acted
+	// (moves-ant present), an absent one is therefore 0; before, the ant is at
+	// the start.
+	const bool  lActed = (mNbMovesAnt != 0);
 	std::string lRowAntStr = inIter->getAttribute("row-ant");
 	if(lRowAntStr.empty())
-		mRowAnt = mRowStart;
+		mRowAnt = lActed ? 0 : mRowStart;
 	else
 		mRowAnt = str2uint(lRowAntStr);
 
 	std::string lColAntStr = inIter->getAttribute("col-ant");
 	if(lColAntStr.empty())
-		mColAnt = mColStart;
+		mColAnt = lActed ? 0 : mColStart;
 	else
 		mColAnt = str2uint(lColAntStr);
 
@@ -338,6 +347,9 @@ void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 		lOSS << lNbEaten << ")!";
 		throw Beagle_IOExceptionNodeM(*inIter, lOSS.str());
 	}
+	mNbPiecesAvail = 0;
+	for(unsigned int i = 0; i < mOrigTrail.size(); ++i)
+		mNbPiecesAvail += std::count(mOrigTrail[i].begin(), mOrigTrail[i].end(), char(eFoodPiece));
 }
 
 
@@ -505,8 +517,8 @@ bool AntSimulator::turnRight()
  *  \throw Beagle::RunTimeException If the start or current direction is invalid.
  *
  *  Writes the attributes listed in the class description (omitting the zero
- *  ones from `moves-max` to `col-ant`) and the execution trail as one string per
- *  row. Once the ant has made an action, its cell is written as its direction
+ *  ones from `moves-ant` to `col-ant`, and `moves-max` only for an empty
+ *  simulator) and the execution trail as one string per row. Once the ant has made an action, its cell is written as its direction
  *  character, hiding what lies under it; read() recovers it.
  */
 void AntSimulator::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
@@ -540,7 +552,7 @@ void AntSimulator::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 			throw Beagle_RunTimeExceptionM("Invalid value of start direction in ant simulator.");
 		}
 	}
-	if(mMaxMoves != 0) ioStreamer.insertAttribute("moves-max", uint2str(mMaxMoves));
+	if((mMaxMoves != 0) || !mExecTrail.empty()) ioStreamer.insertAttribute("moves-max", uint2str(mMaxMoves));
 	if(mNbMovesAnt != 0) ioStreamer.insertAttribute("moves-ant", uint2str(mNbMovesAnt));
 	if(mNbPiecesEaten != 0) ioStreamer.insertAttribute("eaten-ant", uint2str(mNbPiecesEaten));
 	if(mRowAnt != 0) ioStreamer.insertAttribute("row-ant", uint2str(mRowAnt));

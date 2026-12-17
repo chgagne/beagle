@@ -102,21 +102,18 @@
  *  | `rows`, `cols` | yes | Grid size. |
  *  | `row-start`, `col-start` | no | Start cell (0, 0); the `S` of the text must be there. |
  *  | `dir-start` | no | Start direction: `north`, `east`, `south` or `west` (`east`). |
- *  | `moves-max` | no | Action budget (0: the ant cannot act at all). |
+ *  | `moves-max` | yes, unless rows or cols is 0 | Action budget (0: the ant cannot act at all). |
  *  | `moves-ant`, `eaten-ant` | no | Actions done and pieces eaten so far (0). |
- *  | `row-ant`, `col-ant`, `dir-ant` | no | Current position and direction (the start values). |
+ *  | `row-ant`, `col-ant`, `dir-ant` | no | Current position and direction (the start values when `moves-ant` is absent, 0 otherwise). |
  *  The attributes after `moves-max` describe a run in progress; write() emits
  *  them so that a milestone restores the simulator as it was. It omits
- *  `moves-max`, `moves-ant`, `eaten-ant`, `row-ant` and `col-ant` when they are
- *  0, and always writes `dir-ant`.
- *
- *  \par Known defects
- *  getNumberColumns() returns the number of rows and getNumberRows() the
- *  number of columns (the names are swapped; both agree on a square grid such
- *  as the Santa Fe trail). getPiecesAvailable() always returns 0: mNbPiecesAvail
- *  is never set from the trail. write() omits `row-ant` or `col-ant` when it is
- *  0, and read() then takes the start value, which differs when the start is
- *  not on row 0 or column 0.
+ *  `moves-ant`, `eaten-ant`, `row-ant` and `col-ant` when they are 0, and
+ *  always writes `moves-max` (except for an empty simulator) and `dir-ant`.
+ *  Since 4.0 read() requires `moves-max` (a trail without it gave the ant no
+ *  budget at all), and an absent `row-ant` or `col-ant` of an ant that has
+ *  acted is 0, as written (it was taken as the start value, which differs when
+ *  the start is not on row 0 or column 0). Before 4.0 getNumberColumns() and
+ *  getNumberRows() were swapped and getPiecesAvailable() always returned 0.
  *
  *  \sa AntEvalOp, IfFoodAhead, Move, TurnLeft, TurnRight
  */
@@ -158,25 +155,23 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Returns the number of rows of the trail, despite its name (see the class description).
+	 *  \brief Returns the number of columns of the trail.
+	 *  \return Length of the first row of the original trail; 0 before a trail is read.
+	 */
+	inline unsigned int getNumberColumns() const
+	{
+		return mOrigTrail.empty() ? 0 : mOrigTrail.front().size();
+	}
+
+	/*!
+	 *  \brief Returns the number of rows of the trail.
 	 *  \return Number of rows of the original trail; 0 before a trail is read.
 	 *
 	 *  AntEvalOp::init() uses a nonzero value to know that a trail is loaded.
 	 */
-	inline unsigned int getNumberColumns() const
-	{
-		return mOrigTrail.size();
-	}
-
-	/*!
-	 *  \brief Returns the number of columns of the trail, despite its name (see the class description).
-	 *  \return Length of the first row of the original trail.
-	 *  \pre A trail has been read (asserted in Debug builds).
-	 */
 	inline unsigned int getNumberRows() const
 	{
-		Beagle_AssertM(mOrigTrail.size() > 0);
-		return mOrigTrail.front().size();
+		return mOrigTrail.size();
 	}
 
 	/*!
@@ -262,8 +257,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Meant to return the number of food pieces of the trail.
-	 *  \return Always 0: mNbPiecesAvail is initialized to 0 and never updated.
+	 *  \brief Returns the number of food pieces of the trail.
+	 *  \return Number of food pieces of the original trail, counted by read(); 0
+	 *    before a trail is read.
 	 */
 	inline unsigned int getPiecesAvailable() const
 	{
@@ -314,7 +310,7 @@ protected:
 
 	std::vector<std::vector<char>> mOrigTrail; //!< Original trail, indexed [row][column]; `S`, `.` and `#` only.
 	unsigned int                   mMaxMoves;       //!< Action budget (moves and turns).
-	unsigned int                   mNbPiecesAvail;  //!< Meant to count the food pieces; never set, always 0.
+	unsigned int                   mNbPiecesAvail;  //!< Number of food pieces of the original trail (set by read()).
 	unsigned int                   mRowStart;       //!< Start row of the ant.
 	unsigned int                   mColStart;       //!< Start column of the ant.
 	unsigned int                   mDirectionStart; //!< Start direction of the ant, a State direction character.
