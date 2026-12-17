@@ -302,7 +302,9 @@ void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
  *
  *  Calls Beagle::ReplacementStrategyOp::registerParams() (the breeder tree), then
  *  registers `ec.pop.size` (UIntArray, default 100) and the ratio under
- *  mLMRatioName (Float, default 1.0), or takes the existing entries.
+ *  mLMRatioName (Float, default 1.0), or takes the existing entries (an entry
+ *  registered first by Beagle::EC::MuCommaLambdaOp or Beagle::EC::MuPlusLambdaOp
+ *  keeps their default of 7.0).
  */
 void EMO::NSGA2Op::registerParams(System& ioSystem)
 {

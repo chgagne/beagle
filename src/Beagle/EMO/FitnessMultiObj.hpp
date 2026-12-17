@@ -87,7 +87,8 @@ namespace EMO
  *  is neither less nor greater than any fitness; two invalid fitnesses are equal.
  *  The comparisons assume both fitnesses have the same number of objectives; this
  *  is checked by an assertion in Debug builds only. getDistance(),
- *  getNumberOfObjectives() and getObjective() throw on an invalid fitness.
+ *  getNumberOfObjectives() and getObjective() throw on an invalid fitness, and
+ *  getDistance() also when the numbers of objectives differ.
  *
  *  \par XML
  *  The fitness is written by Beagle::Fitness::write(), which adds the `type` and

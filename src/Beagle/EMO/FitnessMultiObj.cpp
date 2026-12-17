@@ -246,9 +246,10 @@ bool EMO::FitnessMultiObj::isLess(const Object& inRightObj) const
 /*!
  *  \brief Reads the fitness from a `<Fitness>` element.
  *  \param inIter The `<Fitness>` element.
- *  \throw Beagle::IOException If \p inIter is not a `Fitness` element, if its
- *    `type` attribute is present and differs from getType(), if `valid` is
- *    neither empty, `yes` nor `no`, or if an `Obj` element does not hold a value.
+ *  \throw Beagle::IOException If \p inIter is not a `Fitness` element, if
+ *    `valid` is neither empty, `yes` nor `no`, or, for a valid fitness, if its
+ *    `type` attribute is present and differs from getType() or if an `Obj`
+ *    element does not hold a value.
  *
  *  With `valid` absent or `yes`, the objectives are replaced by the values of
  *  the `Obj` children, in order (other children are ignored), and the fitness

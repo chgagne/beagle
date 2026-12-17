@@ -141,14 +141,15 @@ namespace EMO
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
- *  | `ec.mulambda.ratio` | Float | 1.0 | Ratio \f$r\f$ of offspring to parents; used as a replacement strategy only. The key is the constructor's argument or the XML attribute `ratio_name`, and is shared with the other operators that use it (Beagle::EC::MuCommaLambdaOp, Beagle::EC::MuPlusLambdaOp). |
+ *  | `ec.mulambda.ratio` | Float | 1.0 | Ratio \f$r\f$ of offspring to parents; used as a replacement strategy only. The key is the constructor's argument or the XML attribute `ratio_name`, and is shared with the other operators that use it (Beagle::EC::MuCommaLambdaOp, Beagle::EC::MuPlusLambdaOp), which register it with a default of 7.0: the default of whichever operator registers the key first applies. |
  *  | `ec.pop.size` | UIntArray | 100 | Size of each deme; used as a standard operator only, as the number of individuals kept. |
  *  The operators of the breeder tree register their own parameters.
  *
  *  \par XML
  *  The element has the operator's name, an attribute `ratio_name` (optional on
  *  reading, always written; default `ec.mulambda.ratio`) and, for the
- *  replacement-strategy mode, the branches of its breeder tree as children:
+ *  replacement-strategy mode, the branches of its breeder tree as children. The
+ *  first element below is a replacement strategy, the second a standard operator:
  *  \code{.xml}
  *  <NSGA2Op>
  *    <KnapsackEvalOp>
