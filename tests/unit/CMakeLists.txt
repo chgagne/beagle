@@ -35,7 +35,8 @@ add_executable(beagle_unit_tests
   test_vectors.cpp
   test_intvec_operators.cpp
   test_fltvec_blend.cpp
-  test_emo.cpp)
+  test_emo.cpp
+  test_es.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
