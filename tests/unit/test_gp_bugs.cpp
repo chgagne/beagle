@@ -643,3 +643,45 @@ TEST_CASE("gp-19: GP::Invoker pops the argument frames when the invoked tree thr
 	CHECK(lArg->caches() == 0);
 	CHECK(lArg->contexts() == 0);
 }
+
+namespace
+{
+
+// The message of GP::InitHalfOp::initIndividual after inSet changes the register.
+std::string gpInitMessage(std::function<void(Beagle::Register&)> inSet, Beagle::GP::PrimitiveSuperSet::Handle inSuperSet = NULL)
+{
+	if(inSuperSet == NULL) {
+		inSuperSet = new Beagle::GP::PrimitiveSuperSet;
+		inSuperSet->insert(makeBoolSet());
+	}
+	Beagle::System::Handle lSystem = makeGPSystem(inSuperSet);
+	Beagle::GP::InitHalfOp lInitOp;
+	initSystem(*lSystem, {&lInitOp}, inSet);
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	Beagle::GP::Context::Handle    lContext = makeContext(lSystem, lIndividual);
+	try {
+		lInitOp.initIndividual(*lIndividual, *lContext);
+	} catch(Beagle::Exception& inException) {
+		return inException.getMessage();
+	}
+	return "";
+}
+
+} // namespace
+
+TEST_CASE("GP-2: GP::InitializationOp validates its depth, tree and argument ranges in every build")
+{
+	CHECK(gpInitMessage(nullptr) == "");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UInt>(ioRegister, "gp.init.mindepth").getWrappedValue() = 4;
+			  entry<Beagle::UInt>(ioRegister, "gp.init.maxdepth").getWrappedValue() = 3;
+		  }) == "The parameter gp.init.maxdepth is invalid (below gp.init.mindepth).");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UInt>(ioRegister, "gp.init.mintree").getWrappedValue() = 2;
+		  }) == "The parameter gp.init.maxtree is invalid (below gp.init.mintree).");
+	CHECK(gpInitMessage([](Beagle::Register& ioRegister) {
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.minargs").assign(1, 2);
+			  entry<Beagle::UIntArray>(ioRegister, "gp.tree.maxargs").assign(1, 1);
+		  }) == "The parameter gp.tree.maxargs is invalid (below gp.tree.minargs for tree 1).");
+	CHECK(gpInitMessage(nullptr, new Beagle::GP::PrimitiveSuperSet).find("no primitive sets in the primitive super set") != std::string::npos);
+}
