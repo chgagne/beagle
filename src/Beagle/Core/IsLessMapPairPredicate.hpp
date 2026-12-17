@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,9 +28,12 @@
 
 /*!
  *  \file   Beagle/Core/IsLessMapPairPredicate.hpp
- *  \brief  Definition of class IsLessMapPredicate.
+ *  \brief  Definition of the class IsLessMapPairPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IsLessMapPairPredicate, the ordering of the entries of a
+ *  Beagle::Map.
  */
 
 #ifndef Beagle_Core_IsLessMapPairPredicate_hpp
@@ -49,29 +52,39 @@ namespace Beagle
 
 
 /*!
- *  \class IsLessMapPairPredicate Beagle/Core/IsLessMapPairPredicate.hpp
- *    "Beagle/Core/IsLessMapPairPredicate.hpp"
- *  \brief Binary predicate functor testing the ordering of two
- *    std::pair<string,Object::Handle>.
+ *  \class IsLessMapPairPredicate Beagle/Core/IsLessMapPairPredicate.hpp "Beagle/Core/IsLessMapPairPredicate.hpp"
+ *  \brief Binary predicate: lexicographic order of (key, object handle) pairs.
  *  \ingroup Core
  *  \ingroup Utils
- *  \par Note:
- *    The IsLessMapPairPredicate is compliant with the STL BinaryPredicate functor.
- *    See http://www.sgi.com/tech/stl/BinaryPredicate.html
+ *
+ *  Orders the entries of a Beagle::Map, which are
+ *  `std::pair<std::string, Object::Handle>`, first by key (std::string order),
+ *  then, for equal keys, by object: a null handle comes before any set handle, two
+ *  null handles are equivalent, and two set handles are ordered by
+ *  Beagle::Object::isLess(). It is a strict weak ordering as long as isLess() is
+ *  one on the objects. Beagle::Map::isLess() passes it to
+ *  std::lexicographical_compare().
+ *
+ *  \sa Beagle::IsEqualMapPairPredicate, Beagle::IsLessPointerPredicate
  */
 class IsLessMapPairPredicate
 {
 
 public:
+	//! Default constructor.
 	IsLessMapPairPredicate()
 	{ }
+	//! Destructor.
 	~IsLessMapPairPredicate()
 	{ }
 
 	/*!
-	 *  \brief Test the ordering of two std::pair<string,Object::Handle>.
-	 *  \param inLeftPair Left map pair to compare.
-	 *  \param inRightPair Right map pair to compare.
+	 *  \brief Tests whether a map entry comes before another.
+	 *  \param inLeftPair Left entry.
+	 *  \param inRightPair Right entry.
+	 *  \return True if the left key is less than the right key, or if the keys are
+	 *    equal and the left object comes first (null before set, then
+	 *    Beagle::Object::isLess()); false otherwise.
 	 */
 	inline bool operator()(const std::pair<std::string, Object::Handle>& inLeftPair,
 	                       const std::pair<std::string, Object::Handle>& inRightPair) const

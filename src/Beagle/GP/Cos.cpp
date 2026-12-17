@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Cos.cpp
- *  \brief  Source code of class GP::Cos.
+ *  \file   Beagle/GP/Cos.cpp
+ *  \brief  Implementation of the class GP::Cos.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -43,8 +43,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new cosinus primitive.
- *  \param inName Name of the cosinus primitive.
+ *  \brief Constructs a cosine primitive of one argument.
+ *  \param inName Name of the primitive.
  */
 GP::Cos::Cos(std::string inName) :
 	Beagle::GP::Primitive(1, inName)
@@ -54,10 +54,9 @@ GP::Cos::Cos(std::string inName) :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive Cos.
- *  \param  inN Index of the argument to get the type tag.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 0.
+ *  \brief Returns the type of the argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 (checked in Debug builds only).
+ *  \return The type_info of Beagle::Double.
  */
 const std::type_info* Beagle::GP::Cos::getArgType([[maybe_unused]] unsigned int inN, GP::Context&) const
 {
@@ -69,8 +68,8 @@ const std::type_info* Beagle::GP::Cos::getArgType([[maybe_unused]] unsigned int 
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive Cos.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \return The type_info of Beagle::Double.
  */
 const std::type_info* Beagle::GP::Cos::getReturnType(GP::Context&) const
 {
@@ -83,9 +82,9 @@ const std::type_info* Beagle::GP::Cos::getReturnType(GP::Context&) const
 
 
 /*!
- *  \brief Execute the characteristic operation of a cosinus of number.
- *  \param outResult Result of the cosinus.
- *  \param ioContext Evolutionary context.
+ *  \brief Computes the cosine of the child, in radians.
+ *  \param outResult Receives the cosine; it must be a Beagle::Double.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 void GP::Cos::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

@@ -1,7 +1,7 @@
 /*
  *  Even-4 parity (parity):
  *  A GP example using ADFs with Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,56 +26,58 @@
  */
 
 /*!
- *  \file   ParityFastEvalOp.hpp
- *  \brief  Definition of the type ParityFastEvalOp.
+ *  \file   Beagle-Examples/parity/ParityFastEvalOp.hpp
+ *  \brief  Definition of the class ParityFastEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares ParityFastEvalOp, the bit-parallel fitness function of the
+ *  parity-fast example, the macro that fixes the number of inputs, and the
+ *  description of the example (group ParityFast).
  */
 
 /*!
- *  \defgroup Parity Even-4 Parity (Fast) Example
+ *  \defgroup ParityFast Even-4 parity with bit-parallel evaluation (parity-fast)
+ *  \brief The parity problem of the parity example, evaluated 32 fitness cases
+ *    per program execution with bitwise primitives.
  *
- *  \brief Even-4 parity (parity_fast): A GP example that demonstrates
- *  a technique to obtain a speed-up for Boolean problems of up to
- *  32-fold.
+ *  A Boolean program run on one fitness case computes one bit. If the inputs are
+ *  32-bit integers whose bit \e k holds the input of fitness case \e k, and the
+ *  functions are bitwise (AND, OR, NAND and NOR applied to every bit at once),
+ *  one execution of the program computes the output of 32 cases: bit \e k of
+ *  the result is the program's output on case \e k. parity-fast applies this
+ *  technique to the even parity problem of the parity example (group Parity):
+ *  the 16 cases of even-4 parity take one execution instead of 16, and a
+ *  problem with \f$2^n\f$ cases takes \f$\lceil 2^n / 32 \rceil\f$ executions.
  *
- *  The technique is to execute up to 32 fitness in parallel using
- *  bitwise operators.  On 64-bit machines this speed-up can be up to
- *  64-fold.
+ *  \par Objective, terminals, functions, fitness
+ *  As in the parity example, with the data type Beagle::Int in place of
+ *  Beagle::Bool: IN0 to IN3 are Int tokens holding 32 cases each, and AND, OR,
+ *  NAND and NOR are Beagle::GP::BitwiseAnd, Beagle::GP::BitwiseOr,
+ *  Beagle::GP::BitwiseNand and Beagle::GP::BitwiseNor. The fitness is the
+ *  fraction of the 16 cases right, in a Beagle::EC::FitnessSimple, and the
+ *  stopping criteria are those of the configuration files.
  *
- *  \par Objective
- *  Find a program that produces the value of the Boolean parity problem given
- *  four independent Boolean inputs.
+ *  \par How the program is built
+ *  The program reads the configuration files of the parity example (it is built
+ *  from the same directory and gets the same data files), so it keeps the names
+ *  those files use:
+ *  - the bitwise primitives are added to the primitive super set under the names
+ *    AND, OR, NAND, NOR, NOT and XOR, replacing the Boolean primitives of the
+ *    same names that the super set predefines; NOT and XOR are not in the
+ *    default primitive set but a configuration file can list them;
+ *  - the argument primitive `ARGB`, which the shipped files' `ADFB` and
+ *    `MODULEB` read their arguments with, is replaced by an Int argument;
+ *  - ParityFastEvalOp is registered under the name `ParityEvalOp`.
  *
- *  \par Terminal set
- *  - IN0, IN1, IN2, and IN3, the inputs of the function.
- *
- *  \par Function set
- *  - AND
- *  - OR
- *  - NAND
- *  - NOR
- *
- *  \par Automatically defined functions
- *  None with the default configuration (beagle.conf: one tree per
- *  individual). With parity-adfs.conf, an individual has 1 to 4 trees: the
- *  main tree and up to three ADFs of 2 to 4 arguments.
- *
- *  \par Fitness cases
- *  All the \f$2^4 = 16\f$ combinations of the four input Booleans.
- *
- *  \par Fitness
- *  Rate of correct outputs obtained over all the 16 fitness cases.
- *
- *  \par Stopping criteria
- *  When the evolution reaches the maximum number of generations, or when an
- *  individual gets all the fitness cases right (fitness 1).
+ *  As in ParityMain.cpp, an ADF pair `ADFP`/`ARGP` (here with Int arguments) is
+ *  added to the super set for configuration files that list it, and the
+ *  packages are Beagle::GP::PackageBase and Beagle::STGP::PackageConstrained.
  *
  *  \par Reference
  *  John R. Koza, "Genetic Programming II: Automatic Discovery of Reusable
  *  Programs", MIT Press, 1994, pages 157-199.
- *
  */
 
 
@@ -86,13 +88,58 @@
 #include <string>
 #include <vector>
 
-#define ParitySizeM 4   //<! Size of parity problem
+#define ParitySizeM 4   //!< Number of inputs of the parity problem (ParityFanInM in ParityEvalOp.hpp).
 
 
 /*!
  *  \class ParityFastEvalOp ParityFastEvalOp.hpp "ParityFastEvalOp.hpp"
- *  \brief The individual evaluation class operator for the even-4 parity problem.
- *  \ingroup Parity
+ *  \brief Evaluation operator of the even-4 parity that evaluates 32 fitness cases
+ *    per execution of the program.
+ *  \ingroup ParityFast
+ *
+ *  The technique is described in the group description (ParityFast). The
+ *  operator's name is `ParityEvalOp`, the name the parity configuration files
+ *  use.
+ *
+ *  \par Data layout
+ *  The \f$R = 2^{\mathrm{ParitySizeM}}\f$ fitness cases (`mParityRows`) are
+ *  packed in `mNumInts` \f$= \lceil R / 32 \rceil\f$ words of 32 bits: case
+ *  \f$r = 32j + k\f$ is bit \e k of word \e j. `mInputs[i][j]` is word \e j of
+ *  input IN\e i, and `mOutputs[j]` holds the expected outputs of word \e j.
+ *  init() fills the inputs with fixed bit patterns:
+ *  | Input | Word value | Bit \e k of word \e j |
+ *  |---|---|---|
+ *  | IN0 | `0x55555555` | 1 when bit 0 of \e k is 0 |
+ *  | IN1 | `0x33333333` | 1 when bit 1 of \e k is 0 |
+ *  | IN2 | `0x0F0F0F0F` | 1 when bit 2 of \e k is 0 |
+ *  | IN3 | `0x00FF00FF` | 1 when bit 3 of \e k is 0 |
+ *  | IN4 | `0x0000FFFF` | 1 when bit 4 of \e k is 0 |
+ *  | IN\e i, \e i >= 5 | 0 or `0xFFFFFFFF` | 1 when bit \e i - 5 of \e j is 1 |
+ *  so every combination of the inputs appears in exactly one case. The expected
+ *  output word is the complement of the exclusive or of the input words: bit
+ *  \e k is 1 when case \e k has an even number of true inputs. For even-4 parity,
+ *  \f$R = 16\f$ and one word holds all the cases in its bits 0 to 15:
+ *  \verbatim
+    bit k            15 ...  3  2  1  0
+    IN0 (0x5555)      0 ...  0  1  0  1
+    IN1 (0x3333)      0 ...  0  0  1  1
+    IN2 (0x0F0F)      0 ...  1  1  1  1
+    IN3 (0x00FF)      0 ...  1  1  1  1
+    expected output   1 ...  1  0  0  1
+    \endverbatim
+ *  Bits 16 to 31 repeat the same cases and are not counted.
+ *
+ *  \par Algorithm
+ *  evaluate() runs the program once per word: it sets the tokens IN0 to IN3 to
+ *  the word's input values, runs the individual, and counts the bits \e k, among
+ *  the word's valid bits (32, or \f$R \bmod 32\f$ in a last partial word), where
+ *  the result and the expected output agree. The fitness is that count divided
+ *  by \f$R\f$, the same value as ParityEvalOp gives for the same program.
+ *
+ *  \par Threading and life cycle
+ *  init() runs once, when the evolver initializes its operators. The tables are
+ *  only read afterwards, and the token values are kept per thread
+ *  (Beagle::GP::TokenT), so evaluate() may run in several OpenMP threads at once.
  */
 class ParityFastEvalOp : public Beagle::GP::EvaluationOp
 {
@@ -102,10 +149,10 @@ public:
 	//! ParityFastEvalOp allocator type.
 	typedef Beagle::AllocatorT<ParityFastEvalOp, Beagle::GP::EvaluationOp::Alloc>
 		Alloc;
-	//!< ParityFastEvalOp handle type.
+	//! ParityFastEvalOp handle type.
 	typedef Beagle::PointerT<ParityFastEvalOp, Beagle::GP::EvaluationOp::Handle>
 		Handle;
-	//!< ParityFastEvalOp bag type.
+	//! ParityFastEvalOp bag type.
 	typedef Beagle::ContainerT<ParityFastEvalOp, Beagle::GP::EvaluationOp::Bag>
 		Bag;
 
@@ -116,10 +163,10 @@ public:
 	                                         Beagle::GP::Context&    ioContext);
 
 protected:
-	std::vector<std::vector<Beagle::Int>> mInputs;
-	std::vector<Beagle::Int>              mOutputs;
-	unsigned int                          mNumInts;
-	unsigned int                          mParityRows;
+	std::vector<std::vector<Beagle::Int>> mInputs;      //!< Input words: mInputs[i][j] is word j of input INi.
+	std::vector<Beagle::Int>              mOutputs;     //!< Expected output words, one bit per fitness case.
+	unsigned int                          mNumInts;     //!< Number of 32-bit words per input.
+	unsigned int                          mParityRows;  //!< Number of fitness cases, 2 to the power ParitySizeM.
 };
 
 #endif // ParityFastEvalOp_hpp

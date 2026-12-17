@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -32,83 +32,78 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::System, the container of the components shared by an
+ *  evolution (factory, logger, randomizer, register and any added component),
+ *  and the documentation group \ref Sys.
  */
 
 /*!
  *  \defgroup Sys Evolutionary System
  *  \ingroup Core
- *  \brief Evolutionary system, part of the Core library.
+ *  \brief The system, its components, the evolutionary context, the register and the logger.
  *
- *  The internal system is the structure that holds and gives access to the state
- *  of the genetic engine. These structures are fundamental, because they are used as entry points to
- *  the data of the evolution.
+ *  Everything that the operators of an evolution share, other than the
+ *  population itself, is reached through one object: the system,
+ *  Beagle::System. The system is a map of named components
+ *  (Beagle::Component), each a service with its own parameters and its own
+ *  part of the configuration file. Four components are always present:
+ *  - the **factory** (Beagle::Factory) maps type names to allocators, so that
+ *    any registered type can be created by its name, as configuration files and
+ *    milestones do. It also maps **concepts** (such as `Individual`, `Fitness`,
+ *    `Logger`, `EvaluationOp`) to the type that plays them, so that a
+ *    configuration can change, for example, the fitness type without recompiling;
+ *  - the **register** (Beagle::Register) is the table of parameters, each a
+ *    Beagle::Object under a dotted key (`ec.pop.size`, `lg.console.level`).
+ *    Operators and components insert their parameters with defaults; the
+ *    configuration file and the `-OB` command-line options then change the values
+ *    in place, and the holders of the handles see the new values;
+ *  - the **logger** (Beagle::Logger, Beagle::LoggerXML by default) receives every
+ *    message with a level and writes it to the console and to a file, each with
+ *    its own threshold (see below);
+ *  - the **randomizer** (Beagle::Randomizer), the pseudo-random number
+ *    generator. Its seed is the register entry `ec.rand.seed`; the default 0
+ *    asks for a seed drawn from `/dev/urandom` (or the time), which is written
+ *    back to the register and logged so that the run can be repeated. Its full
+ *    state is saved in milestones, so a restarted run draws the same numbers as
+ *    an uninterrupted one. In an OpenMP build each thread has its own randomizer
+ *    (Beagle::RandomizerMulti) and the system also holds the Beagle::OpenMP
+ *    component.
  *
- *  During the evolutionary processes, a context gives the current state of the evolution. A basic,
- *  general context is implemented in class Beagle::Context. It provides some essential contextual
- *  informations such as the current deme, individual, genotype and generation. For a specific EC
- *  algorithm, a specific context could be used. For example, a GP specific context is defined,
- *  Beagle::GP::Context, which contains the call stack with some other GP specific informations. An
- *  Open BEAGLE context is similar to the execution context of a computer that contains the different
- *  registers, counters and pointers to the actual state of the machine.
+ *  Packages (Beagle::PackageAbstract) add to the system the types, concepts and
+ *  components of a library (Beagle::EC::Package or Beagle::Coev::Package, for
+ *  example). Other
+ *  components hold services shared by the operators of a run, such as the
+ *  genealogy (Beagle::History) or the data sets of a learning problem
+ *  (Beagle::DataSetClassification, Beagle::DataSetRegression).
  *
- *  Given that the parameters of Open BEAGLE are distributed in the appropriate objects, an agent is
- *  implemented to take into account these parameter: the register. All the variables that are
- *  considered as parameters should be registered by giving the reference (object handle) of the
- *  parameter with the associated namespace and tag. The class Beagle::Register can be seen as a
- *  centralized database from which any entity could dynamically add, delete, access or modify
- *  parameters. The register is also responsible of the interpretation of the configuration file and
- *  set the parameters in consequence. The register also contains reference to every evolution
- *  operators available.
+ *  The state of the evolution at a given moment is the **context**
+ *  (Beagle::Context): the system, the vivarium, the current deme and
+ *  individual and their indices, the generation, the evaluation counters. It
+ *  plays the part of a processor's registers; operators receive it in every call
+ *  and reach the system through it. A library can extend it, as
+ *  Beagle::GP::Context does with the call stack of tree interpretation. Under
+ *  OpenMP each thread works with its own context.
  *
- *  All the output messages given to the user pass by the logger. It consists of an interface with
- *  the user, that receives all messages, associated with a type, the class name associated to the
- *  message and an output level, and output them in a given device if the used log level allow it.
- *  This is very interesting if a user want, for example, to use Open BEAGLE into a broader system
- *  using a graphical user interface. In such case, the user only need to define his own specialized
- *  logger that will intercept the messages and log them into the desired device, for example and
- *  specific graphical windows. There is  actually one specialized logger, Beagle::LoggerXML, that
- *  log messages in a XML format into a file and the console (STDOUT). The other very interesting
- *  aspect of the logger is the possibility to choose the log level desired. The messages outputed
- *  are classified into eight categories:
- *  - Nothing (0): Log nothing
- *  - Basic (1): Log essential informations
- *  - Stats (2): Log evolution statistics
- *  - Info (3): Log general informations (default)
- *  - Detailed (4): Log details on operations
- *  - Trace (5): Log trace of the algorithms
- *  - Verbose (6): Log details on everything (disabled in optimization mode)
- *  - Debug (7): Debug (enabled only in full debug mode)
- *
- *  The registered parameters \c lg.console.level and \c lg.level.level allows the user to select
- *  the desired log level for the console and the log file, respectively. For example, if the user
- *  choose the log level \e info (3), all messages classified in categories \e basic (1),
- *  \e stats (2), and \e info (3) will be outputed the given device. Log levels
- *  \e basic (1) to \e detailed (4) are appropriate for monitoring evolutions, log levels
- *  \e detailed (4) and \e trace (5) are good to get familiar with the internal functioning of
- *  Open BEAGLE, while log levels \e trace (5) to \e debug (7) may be useful to debug an user
- *  application, or the framework.
- *
- *  Class Beagle::Randomizer provides a common pseudo-random numbers generator. The internal state
- *  of the randomizer of logged into milestone files, allowing restarting an evolution from it
- *  without changing the sequence of random numbers generated. There is also a seed number,
- *  registered as parameter \c ec.rand.seed , that is used to generate the initial state of the
- *  randomizer. By default, the seed is initiated to the timer value. The seed can be set by the
- *  user to reproduce an evolution.
- *
- *  The factory, implemented in class Beagle::Factory, is used to obtain dynamically references to a
- *  given object allocator from its name (given into a string). This thus allow dynamic allocation,
- *  copy, and cloning of any arbitrary type present in the factory. The factory also holds a map of
- *  concept-type association, allowing setting dynamically, from the code or a configuration file,
- *  the concrete type to use for a given concept of the framework. This can be useful, for example,
- *  to state a new fitness object type by simply modifying the configuration, without recompiling
- *  anything.
- *
- *  The entry point to these resources is given by an extensible central repository: the system. This
- *  is simply an entry point that possessed a set of varied component, with as the four vital
- *  components the factory, the logger, the randomizer, and the register. This general system is
- *  implemented in the class Beagle::System, and other specific components can be added into it.
- *  The system is accessible by any context of a given evolution.
- *
+ *  \par Log levels
+ *  Each message has one of eight levels (Beagle::Logger::LogLevel). The console
+ *  writes the messages of level up to `lg.console.level` (default 2, Stats) and
+ *  the file `lg.file.name` (default `beagle.log`) those up to `lg.file.level`
+ *  (default 3, Info); 0 disables an output.
+ *  | Level | Name | Content |
+ *  |---|---|---|
+ *  | 0 | Nothing | Nothing is written. |
+ *  | 1 | Basic | Essential messages: version, seed, files read and written. |
+ *  | 2 | Stats | Plus the statistics of each generation. |
+ *  | 3 | Info | Plus general information on the run. |
+ *  | 4 | Detailed | Plus the operations as they are applied. |
+ *  | 5 | Trace | Plus the inner steps of the algorithms. |
+ *  | 6 | Verbose | Plus everything else; compiled out of non-Debug builds (`BEAGLE_NDEBUG`). |
+ *  | 7 | Debug | Compiled in only in Debug builds with `BEAGLE_FULL_DEBUG`. |
+ *  Levels 1 to 4 suit following a run, 4 and 5 learning how the framework
+ *  works, and 5 to 7 debugging an application. Messages logged before the
+ *  logger is initialized (while the configuration is read) are kept in a buffer
+ *  and written, filtered by level, when it is.
  */
 
 
@@ -156,15 +151,80 @@ namespace Beagle
 
 /*!
  *  \class System Beagle/Core/System.hpp "Beagle/Core/System.hpp"
- *  \brief Evolutionary system.
+ *  \brief Evolutionary system: the map of named components shared by an evolution.
  *  \ingroup Core
  *  \ingroup Sys
  *
- *  A system is a container for the following basic components:
- *   - Factory
- *   - Logger
- *   - Randomizer
- *   - Register
+ *  A System is a Beagle::ComponentMap: each entry is a Beagle::Component under
+ *  its name. The constructors install the four basic components, named
+ *  `Factory`, `Logger`, `Randomizer` and `Register` (in an OpenMP build, the
+ *  randomizer is a Beagle::RandomizerMulti named `RandomizerMulti`, and an
+ *  Beagle::OpenMP component named `OpenMP` is added). The system keeps direct
+ *  handles to the basic components, returned by getFactory(), getLogger(),
+ *  getRandomizer() and getRegister(); the other components are found by name
+ *  with getComponent() (which throws when the name is absent) or haveComponent()
+ *  (which returns a null handle). See the group \ref Sys for what each component
+ *  does.
+ *
+ *  A program creates one System, adds the packages of the libraries it uses
+ *  with addPackage(), and hands it to a Beagle::Evolver. In a co-evolution each
+ *  population has its own System.
+ *
+ *  \par Life cycle
+ *  Initialization runs in this order; each step may assume the previous ones.
+ *  Beagle::Evolver::initialize() calls the same steps, interleaved with the
+ *  evolver's own (it registers the operators' parameters before the system's
+ *  part of `beagle.conf` is read, and parses the command line itself):
+ *  1. construction, then addComponent() and addPackage() calls. A package is
+ *     configured once even if added several times, after the packages it
+ *     depends on. Log messages are buffered until step 5;
+ *  2. replaceComponentsByConcepts(): if the factory's `Logger` or `Randomizer`
+ *     concept names another type than the default one, that component is
+ *     replaced by a new instance of the type;
+ *  3. registerComponentParams(): each component not yet registered inserts its
+ *     parameters into the register (registerParams()), with their defaults;
+ *  4. reading of the configuration: the file `beagle.conf` of the current
+ *     directory if there is one, then the command line (initialize(int, char**)),
+ *     or one given file (initialize(const std::string&)). Each component reads
+ *     its own element of the `System` element (Register entries, Factory
+ *     concepts...);
+ *  5. initComponents(): the logger is initialized first (it then writes the
+ *     buffered messages), then the OpenMP component if any, then the randomizer,
+ *     which seeds itself from `ec.rand.seed`, then every other component, each
+ *     once.
+ *  \par
+ *  A component added after step 3 needs another registerComponentParams() call
+ *  (parseCommandLine() makes one after reading a file given with `-OBsystem`),
+ *  and one added after step 5 another initComponents(). Both skip the components
+ *  already done, except that initComponents() initializes the logger, the
+ *  OpenMP component and the randomizer again at each call.
+ *
+ *  \par XML
+ *  The system is the `System` element, a child of the root `Beagle` element of a
+ *  configuration file or milestone. Each child element is read by the component
+ *  of the same name; write() writes every component, in name order:
+ *  \code{.xml}
+ *  <Beagle>
+ *    <System>
+ *      <Factory>
+ *        <Concept name="Fitness" type="FitnessSimpleMin"/>
+ *      </Factory>
+ *      <Register>
+ *        <Entry key="ec.pop.size">100</Entry>
+ *      </Register>
+ *    </System>
+ *  </Beagle>
+ *  \endcode
+ *  Reading an element whose name is not a component of the system is an error.
+ *
+ *  \par Threading
+ *  A System is shared by every thread of an OpenMP build and has no lock; its
+ *  components are set up before the threads start. The only per-thread part is
+ *  the randomizer: getRandomizer() and getRandomizerHandle() return the
+ *  randomizer of the calling thread (Beagle::OpenMP::getThreadNum()), so that
+ *  each thread draws from its own stream.
+ *
+ *  \sa Beagle::Component, Beagle::Context, Beagle::Evolver, Beagle::Package
  */
 class System : public ComponentMap
 {
@@ -188,6 +248,13 @@ public:
 	                Randomizer::Handle inRandomizer,
 #endif
 	                Register::Handle inRegister);
+	/*!
+	 *  \brief Destroys the system and detaches it from its factory and register.
+	 *
+	 *  The factory and the register keep a pointer to the system, to log deprecated
+	 *  names and keys; since they may outlive it, the pointer is reset, unless
+	 *  another system sharing them has set its own.
+	 */
 	virtual ~System()
 	{
 		// The factory and the register may outlive the system: detach them,
@@ -212,7 +279,7 @@ public:
 	virtual void                    setEvaluationOp(const std::string& inName, Allocator::Handle inEvalOpAlloc);
 	virtual void                    write(Beagle::XML::Streamer& outStreamer, bool inIndent = true) const;
 
-	//! Return a const reference to the factory.
+	//! \return A reference to the factory component.
 	inline const Factory& getFactory(void) const
 	{
 		Beagle_StackTraceBeginM();
@@ -220,7 +287,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a reference to the factory.
+	//! \return A reference to the factory component.
 	inline Factory& getFactory(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -228,7 +295,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a handle to the factory.
+	//! \return A handle to the factory component.
 	inline Factory::Handle getFactoryHandle(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -236,7 +303,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a const reference to the logger.
+	//! \return A reference to the logger component.
 	inline const Logger& getLogger(void) const
 	{
 		Beagle_StackTraceBeginM();
@@ -244,7 +311,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a reference to the logger.
+	//! \return A reference to the logger component.
 	inline Logger& getLogger(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -252,7 +319,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a handle to the logger.
+	//! \return A handle to the logger component.
 	inline Logger::Handle getLoggerHandle(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -260,7 +327,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a const reference to the randomizer.
+	//! \return A reference to the randomizer of the calling thread (the only one without OpenMP).
 	inline const Randomizer& getRandomizer(void) const
 	{
 		Beagle_StackTraceBeginM();
@@ -272,7 +339,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a reference to the randomizer.
+	//! \return A reference to the randomizer of the calling thread (the only one without OpenMP).
 	inline Randomizer& getRandomizer(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -284,7 +351,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a handle to the randomizer.
+	//! \return A handle to the randomizer of the calling thread (the only one without OpenMP).
 	inline Randomizer::Handle getRandomizerHandle(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -296,7 +363,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a const reference to the register.
+	//! \return A reference to the register component.
 	inline const Register& getRegister(void) const
 	{
 		Beagle_StackTraceBeginM();
@@ -304,7 +371,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a reference to the register.
+	//! \return A reference to the register component.
 	inline Register& getRegister(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -312,7 +379,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	//! Return a handle to the register.
+	//! \return A handle to the register component.
 	inline Register::Handle getRegisterHandle(void)
 	{
 		Beagle_StackTraceBeginM();
@@ -329,6 +396,7 @@ protected:
 	void showUsage(const std::string& inProgram, std::ostream& outStream = std::cerr) const;
 
 
+	//! Set of package names.
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDSET)
 	typedef std::tr1::unordered_set<std::string, HashString> StringSet;
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDSET)
@@ -337,13 +405,13 @@ protected:
 	typedef std::set<std::string> StringSet;
 #endif
 
-	StringSet       mPackages;    //!< Packages that have been added in.
+	StringSet       mPackages;    //!< Names of the packages already added, so that each is configured once.
 	Factory::Handle mFactory;     //!< Object factory system component.
 	Logger::Handle  mLogger;      //!< Logger system component.
 
 #if defined(BEAGLE_USE_OMP_NR) || defined(BEAGLE_USE_OMP_R)
-	RandomizerMulti::Handle mRandomizer;  //!< Randomizer system component.
-	OpenMP::Handle          mOpenMP;
+	RandomizerMulti::Handle mRandomizer;  //!< Randomizer system component: one randomizer per thread.
+	OpenMP::Handle          mOpenMP;      //!< OpenMP system component: thread count and thread number.
 #else
 	Randomizer::Handle mRandomizer;  //!< Randomizer system component.
 #endif

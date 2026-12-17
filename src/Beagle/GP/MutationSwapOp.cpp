@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationSwapOp.cpp
- *  \brief  Source code of class GP::MutationSwapOp.
+ *  \file   Beagle/GP/MutationSwapOp.cpp
+ *  \brief  Implementation of the class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,10 +40,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP swap mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inDistribPbName Swap mutation distribution probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a swap mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also be
+ *    set by the XML attribute `mutationpb`.
+ *  \param inDistribPbName Register key of the probability that the mutation point is
+ *    a branch; it can also be set by the XML attribute `distrpb`.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GP::MutationSwapOp::MutationSwapOp(std::string inMutationPbName,
                                    std::string inDistribPbName,
@@ -54,8 +56,13 @@ GP::MutationSwapOp::MutationSwapOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mutation probability and the branch probability.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mutation probability (Double, default 0.05), calls
+ *  Beagle::EC::MutationOp::registerParams(), which finds that entry already there,
+ *  then registers the branch probability (Float, 0.5). Existing entries are taken
+ *  as they are.
  */
 void GP::MutationSwapOp::registerParams(Beagle::System& ioSystem)
 {
@@ -95,10 +102,16 @@ void GP::MutationSwapOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Swap mutate a GP individual.
- *  \param ioIndividual GP individual to swap mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces the primitive of a random node of a GP individual.
+ *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    genotype is set to the chosen tree during the call; it is restored when the
+ *    mutation succeeds, but not when no primitive can replace the node.
+ *  \return True if the node's primitive was replaced, false if the individual has
+ *    no node or the primitive set has no primitive with the node's number of
+ *    arguments.
+ *
+ *  See the class description.
  */
 bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
@@ -190,9 +203,13 @@ bool GP::MutationSwapOp::mutate(Beagle::Individual& ioIndividual, Beagle::Contex
 
 
 /*!
- *  \brief Read a mutation operator from XML subtree.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter XML element to read.
+ *  \param ioSystem Unused.
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  Takes the register keys from the optional attributes `mutationpb` and
+ *  `distrpb`; an absent attribute keeps the current key.
  */
 void GP::MutationSwapOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -211,9 +228,12 @@ void GP::MutationSwapOp::readWithSystem(Beagle::XML::ConstIterator inIter, Syste
 
 
 /*!
- *  \brief Write mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's attributes.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes `mutationpb` (through Beagle::EC::MutationOp::writeContent()) and
+ *  `distrpb`, the register keys of the two probabilities.
  */
 void GP::MutationSwapOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

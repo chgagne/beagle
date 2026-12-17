@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationEphemeralOpT.hpp
- *  \brief  Definition and implementation of template GP::MutationEphemeralOpT.
+ *  \file   Beagle/GP/MutationEphemeralOpT.hpp
+ *  \brief  Definition and implementation of the class template GP::MutationEphemeralOpT.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::GP::MutationEphemeralOpT, the mutation that draws a new value
+ *  for one ephemeral constant of an individual.
  */
 
 #ifndef Beagle_GP_MutationEphemeralOpT_hpp
@@ -55,12 +58,61 @@ namespace GP
 
 
 /*!
- *  \class MutationEphemeralOpT beagle/GP/MutationEphemeralOpT.hpp
- *    "beagle/GP/MutationEphemeralOpT.hpp"
- *  \brief GP ephemeral mutation operator class, change value of ephemeral constants.
- *  \param T Type of the constants.
+ *  \class MutationEphemeralOpT Beagle/GP/MutationEphemeralOpT.hpp "Beagle/GP/MutationEphemeralOpT.hpp"
+ *  \brief Ephemeral mutation: replaces one ephemeral constant of an individual by a
+ *    newly drawn one.
+ *  \tparam T Type of the constants' values; the mutated primitive must derive from
+ *    Beagle::GP::EphemeralT<T>.
  *  \ingroup GPF
  *  \ingroup GPOp
+ *
+ *  An ephemeral random constant (Koza, 1992) gets its value when it is put in a
+ *  tree, and keeps it. This operator lets the evolution change such values without
+ *  changing the shape of the program. It implements mutate(); choosing the
+ *  individuals, invalidating the fitness of the mutated ones and recording the
+ *  history are done by Beagle::EC::MutationOp, either as a standard operator (each
+ *  individual of the deme is mutated with the mutation probability) or as a
+ *  breeder. Use the Double form Beagle::GP::MutationEphemeralDoubleOp
+ *  (`GP-MutationEphemeralDoubleOp`), or derive a class for another type.
+ *
+ *  \par Algorithm
+ *  mutate() lists the nodes of all the trees of the individual whose primitive has
+ *  the name given by the register parameter (`gp.muteph.primit` by default), draws
+ *  one uniformly, and replaces its primitive by the one returned by the old
+ *  constant's Beagle::GP::EphemeralT::generate(), which draws a new value
+ *  independently of the old one (for Beagle::GP::EphemeralDouble, uniformly in
+ *  [-1, 1)). Each mutation changes exactly one constant. An individual without
+ *  such a node is not mutated (mutate() returns false). If the drawn node's
+ *  primitive is not a Beagle::GP::EphemeralT<T>, the run stops with an error;
+ *  the other nodes of that name are not checked.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.muteph.indpb` | Double | 0.05 | Probability that an individual is mutated. The key is the constructor's \c inMutationPbName. |
+ *  | `gp.muteph.primit` | String | E | Name of the ephemeral primitive whose values are mutated. The key is the constructor's \c inEphemeralNameParamName. |
+ *  The class registers the mutation probability before Beagle::EC::MutationOp
+ *  does, so its default of 0.05 replaces the base class's 0.1.
+ *
+ *  \par XML
+ *  The element has the operator's name and two optional attributes, the register
+ *  keys of the two parameters (`mutationpb`, default `gp.muteph.indpb`;
+ *  `primitname`, default `gp.muteph.primit`). With the Double form:
+ *  \code{.xml}
+ *  <GP-MutationEphemeralDoubleOp/>
+ *  <GP-MutationEphemeralDoubleOp mutationpb="gp.mutephdbl.indpb" primitname="gp.mutephdbl.primit"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once per System, when the evolver is initialized; the
+ *  XML attributes, read before it, choose the keys it registers. The parameters
+ *  are read from the register at each mutation. Under OpenMP,
+ *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
+ *  thread with its own context; the system gives each thread its own
+ *  randomizer.
+ *
+ *  \sa Beagle::GP::MutationEphemeralDoubleOp, Beagle::GP::EphemeralT,
+ *      Beagle::EC::MutationOp
  */
 template <class T>
 class MutationEphemeralOpT : public Beagle::EC::MutationOp
@@ -81,6 +133,7 @@ public:
 	explicit MutationEphemeralOpT(std::string inMutationPbName = "gp.muteph.indpb",
 	                              std::string inEphemeralNameParamName = "gp.muteph.primit",
 	                              std::string inName = "GP-MutationEphemeralOpT");
+	//! Destructor.
 	virtual ~MutationEphemeralOpT()
 	{ }
 
@@ -91,8 +144,8 @@ public:
 
 protected:
 
-	String::Handle mEphemeralName;           //!< Name of the ephemeral primitive mutated.
-	std::string    mEphemeralNameParamName;  //!< Name of the ephemeral primitive name parameter.
+	String::Handle mEphemeralName;           //!< Name of the ephemeral primitive mutated (register value).
+	std::string    mEphemeralNameParamName;  //!< Register key of that name (`gp.muteph.primit` by default).
 };
 
 }
@@ -100,11 +153,12 @@ protected:
 
 
 /*!
- *  \brief Construct a GP ephemeral mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inEphemeralNameParamName Parameter name used to state the name of the ephemeral primitive
- *    that are mutated.
- *  \param inName Name of the operator.
+ *  \brief Constructs an ephemeral mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also be
+ *    set by the XML attribute `mutationpb`.
+ *  \param inEphemeralNameParamName Register key of the name of the mutated
+ *    ephemeral primitive; it can also be set by the XML attribute `primitname`.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 template <class T>
 Beagle::GP::MutationEphemeralOpT<T>::MutationEphemeralOpT(std::string inMutationPbName,
@@ -116,8 +170,13 @@ Beagle::GP::MutationEphemeralOpT<T>::MutationEphemeralOpT(std::string inMutation
 
 
 /*!
- *  \brief Register the parameters of the GP ephemeral mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mutation probability and the ephemeral name.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mutation probability (Double, default 0.05), then calls
+ *  Beagle::EC::MutationOp::registerParams(), which finds the entry already there,
+ *  then registers the ephemeral name (String, default E). Existing entries are
+ *  taken as they are.
  */
 template <class T>
 void Beagle::GP::MutationEphemeralOpT<T>::registerParams(Beagle::System& ioSystem)
@@ -154,10 +213,17 @@ void Beagle::GP::MutationEphemeralOpT<T>::registerParams(Beagle::System& ioSyste
 
 
 /*!
- *  \brief Mutating ephemerals values of a GP individual.
- *  \param ioIndividual GP individual to mutate ephemerals value.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces one ephemeral constant of a GP individual by a new one.
+ *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    genotype is set to the chosen tree during the call and restored after.
+ *  \return True if a constant was replaced, false if the individual has no node
+ *    named after the ephemeral primitive.
+ *  \throw Beagle::RunTimeException If the chosen node's primitive is not a
+ *    Beagle::GP::EphemeralT<T>.
+ *
+ *  See the class description. The new value can equal the old one; the
+ *  individual still counts as mutated.
  */
 template <class T>
 bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividual,
@@ -249,9 +315,13 @@ bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividua
 
 
 /*!
- *  \brief Read a mutation operator from XML subtree.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter XML element to read.
+ *  \param ioSystem Unused.
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  Takes the register keys from the optional attributes `mutationpb` and
+ *  `primitname`; an absent attribute keeps the current key.
  */
 template <class T>
 void Beagle::GP::MutationEphemeralOpT<T>::readWithSystem(Beagle::XML::ConstIterator inIter,
@@ -272,9 +342,12 @@ void Beagle::GP::MutationEphemeralOpT<T>::readWithSystem(Beagle::XML::ConstItera
 
 
 /*!
- *  \brief Write mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's attributes.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes `mutationpb` (through Beagle::EC::MutationOp::writeContent()) and
+ *  `primitname`, the register keys of the two parameters.
  */
 template <class T>
 void Beagle::GP::MutationEphemeralOpT<T>::writeContent(Beagle::XML::Streamer& ioStreamer,

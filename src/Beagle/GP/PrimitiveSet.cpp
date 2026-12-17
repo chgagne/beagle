@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/PrimitiveSet.cpp
+ *  \file   Beagle/GP/PrimitiveSet.cpp
  *  \brief  Implementation of the type GP::PrimitiveSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,8 +41,9 @@ using namespace Beagle;
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Construct a new primitive set.
- *  \param inRootType Associated tree's root type. Used only with strongly-typed GP.
+ *  \brief Constructs an empty primitive set.
+ *  \param inRootType Type the root of the trees using the set must return; NULL (the
+ *    default) for any type. Used only with strongly typed GP.
  */
 GP::PrimitiveSet::PrimitiveSet(const std::type_info* inRootType) :
 	mRootType(inRootType)
@@ -50,8 +51,8 @@ GP::PrimitiveSet::PrimitiveSet(const std::type_info* inRootType) :
 
 
 /*!
- *  \brief Get the associated tree's root type. Used only with strongly-typed GP.
- *  \return Associated tree's root type.
+ *  \brief Returns the root type of the trees using the set (strongly typed GP).
+ *  \return The type given to the constructor or to setRootType(); NULL for any type.
  */
 const std::type_info* GP::PrimitiveSet::getRootType() const
 {
@@ -64,8 +65,11 @@ const std::type_info* GP::PrimitiveSet::getRootType() const
 
 
 /*!
- *  \brief Register the parameters of this set of primitive.
- *  \param ioSystem System used to initialize the primitive set.
+ *  \brief Registers the parameters of every primitive of the set.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::GP::Primitive::registerParams() on each primitive, in order.
+ *  Called by Beagle::GP::PrimitiveSuperSet::registerParams().
  */
 void GP::PrimitiveSet::registerParams(System& ioSystem)
 {
@@ -88,7 +92,7 @@ void GP::PrimitiveSet::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Set the number of threads that will execute the primitives of the set.
+ *  \brief Sets the number of threads that will execute the primitives of the set.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
  *  Forwards to every primitive of the set. Call only outside parallel regions.
@@ -104,11 +108,15 @@ void GP::PrimitiveSet::setNumberOfThreads(unsigned int inCount)
 
 
 /*!
- *  \brief Insert a new primitive in the set.
- *  \param inPrimitive Handle to the primitive to insert.
- *  \param inBias Selection bias associated to primitive.
- *  \throw AssertException If the given handle is NULL.
- *  \throw RunTimeException If a primitive of the same name is already in the set.
+ *  \brief Adds a primitive at the end of the set.
+ *  \param inPrimitive Primitive to add; the set keeps the handle, so trees share this
+ *    instance (see Beagle::GP::Primitive::giveReference()).
+ *  \param inBias Selection bias of the primitive, a factor of its weight in select()
+ *    (default 1); must not be negative (checked at the draw, in Debug builds).
+ *  \throw Beagle::AssertException If \p inPrimitive is NULL (Debug builds only).
+ *  \throw Beagle::RunTimeException If a primitive of the same name is already in the set.
+ *
+ *  Call before the first select(): the roulettes already built are not updated.
  */
 void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 {
@@ -131,10 +139,20 @@ void GP::PrimitiveSet::insert(GP::Primitive::Handle inPrimitive, double inBias)
 
 
 /*!
- *  \brief Select randomly a primitive.
- *  \param inNumberArguments Number of arguments for selected primitive.
- *  \param ioContext Reference to the evolutionary context.
- *  \return Handle to the selected primitive.
+ *  \brief Draws a primitive for a number of arguments.
+ *  \param inNumberArguments The arity asked for: an exact number,
+ *    Beagle::GP::Primitive::eBranch or Beagle::GP::Primitive::eAny.
+ *  \param ioContext Evolutionary context; its randomizer is used, and it is passed to
+ *    the primitives' getSelectionWeight().
+ *  \return The drawn primitive of the set (the shared instance; the caller usually
+ *    calls Beagle::GP::Primitive::giveReference() on it), or a NULL handle if no
+ *    primitive has a non-zero weight for the request.
+ *  \throw Beagle::AssertException If a weight is negative (Debug builds only).
+ *
+ *  Draws primitive \e i with a probability proportional to its selection weight times
+ *  its bias; see the class description for the roulettes, their caching and the
+ *  critical section. An exception raised inside the critical section is caught and
+ *  rethrown after it.
  */
 GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments,
                                                GP::Context& ioContext)
@@ -195,11 +213,17 @@ GP::Primitive::Handle GP::PrimitiveSet::select(unsigned int inNumberArguments,
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Select randomly a primitive.
- *  \param inNumberArguments Number of arguments for selected primitive.
- *  \param inDesiredType Desired type for selected primitive.
- *  \param ioContext Reference to the evolutionary context.
- *  \return Handle to the selected primitive.
+ *  \brief Draws a primitive for a number of arguments and a return type (strongly typed GP).
+ *  \param inNumberArguments The arity asked for: an exact number,
+ *    Beagle::GP::Primitive::eBranch or Beagle::GP::Primitive::eAny.
+ *  \param inDesiredType Type the primitive must return; NULL for any type.
+ *  \param ioContext Evolutionary context; its randomizer is used.
+ *  \return The drawn primitive of the set, or a NULL handle if none qualifies.
+ *  \throw Beagle::AssertException If a weight is negative (Debug builds only).
+ *
+ *  As select(), restricted to the primitives whose
+ *  Beagle::GP::Primitive::getReturnType() is \p inDesiredType or NULL (any primitive
+ *  if \p inDesiredType is NULL). The roulette is built at each call and not kept.
  */
 GP::Primitive::Handle GP::PrimitiveSet::selectWithType(unsigned int          inNumberArguments,
                                                        const std::type_info* inDesiredType,
@@ -228,10 +252,22 @@ GP::Primitive::Handle GP::PrimitiveSet::selectWithType(unsigned int          inN
 
 
 /*!
- *  \brief Read a primitive set from a XML subtree.
- *  \param inIter XML iterator to read the primitive set from.
- *  \param ioContext Evolutionary context.
- *  \throw IOException If size atribute not present or if the size mismatch.
+ *  \brief Replaces the primitives of the set by those named in a `GP-PrimitiveSet` element.
+ *  \param inIter The `GP-PrimitiveSet` element.
+ *  \param ioContext Context giving access to the System.
+ *  \throw Beagle::IOException If the element is not `GP-PrimitiveSet`, or if a
+ *    `GP-Primitive` names a primitive that is not known.
+ *
+ *  The names are looked up in the map of the System's primitive super set
+ *  (Beagle::GP::PrimitiveSuperSet::getPrimitiveMap()), so that a configuration file can
+ *  use any primitive predefined there or inserted in a set in code; the System
+ *  must hold that component (Beagle::System::getComponent() throws a
+ *  Beagle::RunTimeException otherwise). The current primitives of the set are
+ *  first added to that map. The set is then cleared
+ *  (primitives, biases, names, roulettes) and each `GP-Primitive` child is inserted
+ *  in order, with its `bias` attribute (default 1). A name not found is looked up
+ *  again through the aliases of the set (addAlias()). Elements other than
+ *  `GP-Primitive` are ignored. The root type and the aliases are kept.
  */
 void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
@@ -282,9 +318,12 @@ void GP::PrimitiveSet::readWithContext(Beagle::XML::ConstIterator inIter, GP::Co
 
 
 /*!
- *  \brief Write a primitive set into a XML streamer.
- *  \param ioStreamer XML streamer to use to read the primitive set into.
+ *  \brief Writes the set as a `GP-PrimitiveSet` element (see the class description).
+ *  \param ioStreamer XML streamer to write the set into.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  Each primitive is a `GP-Primitive` element with its `name` and its `bias`, written
+ *  with 17 significant digits so that it reads back exactly.
  */
 void GP::PrimitiveSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

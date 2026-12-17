@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/LoggerXML.cpp
- *  \brief  Implementation of class LoggerXML.
+ *  \brief  Source code of the class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -69,7 +69,7 @@ std::string currentTimeString(const char* inFormat)
 }
 
 /*!
- *  \brief Construct a new LoggerXML.
+ *  \brief Constructs an XML logger; nothing is written before init().
  */
 LoggerXML::LoggerXML() :
 	mStreamerConsole(std::cout),
@@ -78,7 +78,11 @@ LoggerXML::LoggerXML() :
 
 
 /*!
- *  \brief Copy constructor of a LoggerXML is disallowed.
+ *  \brief Throws: a LoggerXML cannot be copied.
+ *  \param inOrig Logger that would be copied; not used.
+ *  \throw Beagle::InternalException Always.
+ *
+ *  Declared protected and defined only so that the allocator type compiles.
  */
 LoggerXML::LoggerXML(const LoggerXML& inOrig) :
 	Logger(inOrig),
@@ -92,7 +96,7 @@ LoggerXML::LoggerXML(const LoggerXML& inOrig) :
 
 
 /*!
- *  \brief Destruct a LoggerXML.
+ *  \brief Destroys the logger after calling terminate(), which closes the documents and the file.
  */
 LoggerXML::~LoggerXML()
 {
@@ -103,7 +107,8 @@ LoggerXML::~LoggerXML()
 
 
 /*!
- *  \brief Copying a LoggerXML is disallowed.
+ *  \brief Throws: a LoggerXML cannot be assigned.
+ *  \throw Beagle::InternalException Always.
  */
 void LoggerXML::operator=(const LoggerXML&)
 {
@@ -114,8 +119,16 @@ void LoggerXML::operator=(const LoggerXML&)
 
 
 /*!
-*   \brief Initialize this logger.
- *  \param ioSystem Reference to the system to use for initialization.
+ *  \brief Opens the XML documents of the active devices, then calls Logger::init().
+ *  \param ioSystem System that owns the logger, passed to Logger::init().
+ *  \throw Beagle::RunTimeException If the log file cannot be opened.
+ *
+ *  If `lg.console.level` is not 0, writes the XML declaration and opens the
+ *  `Beagle` (with the `version` attribute) and `Logger` elements on std::cout.
+ *  If `lg.file.name` is not empty, renames an existing file of that name to the
+ *  name followed by `~`, after removing any earlier such backup, creates the file
+ *  and opens the same elements in it. Logger::init() then logs the settings and
+ *  the buffered messages.
  */
 void LoggerXML::init(System& ioSystem)
 {
@@ -149,13 +162,19 @@ void LoggerXML::init(System& ioSystem)
 }
 
 /*!
- *  \brief Log message to console and file devices.
- *  \param inMessage Message to log.
- *  \param inLevel Log level of message.
- *  \param inFile Source file of message.
- *  \param inFunction Source function of message.
+ *  \brief Writes a text message as a one-line `Log` element on each device whose level is at least \p inLevel.
+ *  \param inMessage Message text. It is written unconverted
+ *    (Beagle::XML::Streamer::insertStringContent() with `inConvert` false): a
+ *    message that contains `<` or `&` and parses as an XML fragment is inserted
+ *    as markup, which is how a serialized object buffered before init() comes
+ *    out as XML; any other text is escaped.
+ *  \param inLevel Level of the message.
+ *  \param inFile Source file, written as the `file` attribute if `lg.show.file` is set.
+ *  \param inFunction Function, written as the `function` attribute if `lg.show.function` is set.
  *
- *  This method outputs messages in XML format.
+ *  Before init(), the message is added to the buffer instead (see Beagle::Logger).
+ *  The file device is used only when `lg.file.name` is not empty. Each device is
+ *  written inside its own OpenMP critical section.
  */
 void LoggerXML::logMessage(const std::string& inMessage,
                            unsigned int       inLevel,
@@ -202,13 +221,15 @@ void LoggerXML::logMessage(const std::string& inMessage,
 }
 
 /*!
- *  \brief Log serialized object to console and file devices.
- *  \param inObject Object to log.
- *  \param inLevel Log level of message.
- *  \param inFile Source filename of message.
- *  \param inFunction Source function name of message.
+ *  \brief Writes an object's XML inside an indented `Log` element on each device whose level is at least \p inLevel.
+ *  \param inObject Object to log, written with its write() method.
+ *  \param inLevel Level of the message.
+ *  \param inFile Source file, written as the `file` attribute if `lg.show.file` is set.
+ *  \param inFunction Function, written as the `function` attribute if `lg.show.function` is set.
  *
- *  This method outputs the serialized objects in XML format.
+ *  Before init(), the object's serialize() text is added to the buffer instead,
+ *  and is logged later by logMessage(). Otherwise the same filtering and
+ *  attributes as logMessage().
  */
 void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const std::string& inFile, const std::string& inFunction)
 {
@@ -253,7 +274,12 @@ void LoggerXML::logObject(const Object& inObject, unsigned int inLevel, const st
 
 
 /*!
- *  \brief Terminate XML logger operations.
+ *  \brief Closes the open elements of each active device's document and the log file.
+ *
+ *  Does nothing if the logger was never initialized. The devices closed are
+ *  those active by the current values of `lg.console.level` and `lg.file.name`.
+ *  The logger stays marked initialized; a second call (the destructor after an
+ *  explicit call) finds no open element left to close.
  */
 void LoggerXML::terminate()
 {

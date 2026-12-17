@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/LinGP/Memory.hpp
+ *  \file   Beagle/LinGP/Memory.hpp
  *  \brief  Definition of the type LinGP::Memory.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Declares Beagle::LinGP::Memory, a container of objects with a position index,
+ *  meant as storage for linear GP instructions.
  */
 
 #ifndef Beagle_LinGP_Memory_hpp
@@ -50,10 +53,24 @@ namespace LinGP
 
 
 /*!
- *  \class Memory beagle/LinGP/Memory.hpp "beagle/LinGP/Memory.hpp"
- *  \brief The linear GP memory class.
+ *  \class Memory Beagle/LinGP/Memory.hpp "Beagle/LinGP/Memory.hpp"
+ *  \brief Storage for linear GP instructions: a vector of object handles and an index.
  *  \ingroup LinGPF
  *  \ingroup LinGPSys
+ *
+ *  A Memory is a Beagle::Container (a `std::vector` of Beagle::Object handles)
+ *  with one more value, an index, that instructions can use as a position in
+ *  it (a stack pointer or a current cell, for example). Beagle::LinGP::Context
+ *  holds a bag of memories (Beagle::LinGP::Context::getSharedMemories()) so that
+ *  the instructions of an interpretation can share registers, stacks or other
+ *  data.
+ *
+ *  The library defines the type and registers it in the factory as
+ *  `LinGP-Memory`, but no code of the library creates, fills or reads a memory,
+ *  and the bag of the context starts empty: what a memory holds and how its
+ *  index is used is up to the instructions that the user writes.
+ *
+ *  \sa Beagle::LinGP::Context, Beagle::LinGP::Instruction
  */
 class Memory : public Container
 {
@@ -68,20 +85,23 @@ public:
 	typedef ContainerT<Memory, Container::Bag> Bag;
 
 	/*!
-	 *  \brief Construct a shared memory for linear GP.
-	 *  \param inTypeAlloc Type allocator of data in the shared memory.
-	 *  \param inN Number of data in the shared memory.
+	 *  \brief Constructs a memory of \p inN cells, with index 0.
+	 *  \param inN Number of cells.
+	 *  \param inModel Handle stored in every cell: the cells share this one object
+	 *    (it is not cloned); NULL leaves the cells empty.
 	 */
 	explicit Memory(unsigned int inN = 0, Object::Handle inModel = NULL) :
 		Container(inN, inModel),
 		mIndex(0)
 	{ }
 
+	//! Destructor.
 	virtual ~Memory()
 	{ }
 
 	/*!
-	 *  \return Memory's index value.
+	 *  \brief Returns the memory's index.
+	 *  \return Index value; 0 after construction.
 	 */
 	inline unsigned int getIndex() const
 	{
@@ -89,7 +109,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Set memory's index value.
+	 *  \brief Sets the memory's index; it is not checked against the size.
 	 *  \param inIndex New index value.
 	 */
 	inline void setIndex(unsigned int inIndex)
@@ -99,7 +119,7 @@ public:
 
 protected:
 
-	unsigned int mIndex;   // Index in the memory.
+	unsigned int mIndex;   //!< Index in the memory, for the instructions' own use.
 };
 
 }

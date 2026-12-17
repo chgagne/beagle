@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -30,6 +30,9 @@
  *  \file   Beagle/EC/EvaluationMultipleOp.hpp
  *  \brief  Definition of the class EvaluationMultipleOp.
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::EC::EvaluationMultipleOp, the abstract base of evaluation
+ *  operators that evaluate individuals together, by competition or cooperation.
  */
 
 #ifndef Beagle_EC_EvaluationMultipleOp_hpp
@@ -49,10 +52,68 @@ namespace EC
 
 /*!
  *  \class EvaluationMultipleOp Beagle/EC/EvaluationMultipleOp.hpp "Beagle/EC/EvaluationMultipleOp.hpp"
- *  \brief Multiple individual evaluation operator class.
+ *  \brief Abstract evaluation operator whose fitnesses come from cases involving several individuals.
  *  \ingroup EC
  *  \ingroup Op
  *  \ingroup FitStats
+ *
+ *  Some problems have no fitness for an individual alone: players are rated by
+ *  games against each other, cooperating agents by what they achieve together.
+ *  EvaluationMultipleOp evaluates individuals in **groups** of
+ *  getIndisPerGroup() individuals. Inside a group, every subset of
+ *  getIndisPerCase() individuals forms a **case**, which the subclass evaluates
+ *  with evaluateCase(), returning one fitness per individual of the case. Each
+ *  individual's fitness is then the combination, by the subclass's
+ *  combineFitnesses(), of its fitnesses over all the cases it takes part in.
+ *  A subclass implements these two methods; it does not implement evaluate().
+ *
+ *  \par Cases
+ *  The cases are the combinations of \e k = getIndisPerCase() positions among
+ *  the \e g = getIndisPerGroup() positions of a group, in lexicographic order,
+ *  so there are \f$\binom{g}{k}\f$ of them and each position takes part in
+ *  \f$\binom{g-1}{k-1}\f$. For \e g = 4 and \e k = 2 (round-robin pairs):
+ *  \verbatim
+    (0,1) (0,2) (0,3)
+          (1,2) (1,3)
+                (2,3)
+    \endverbatim
+ *  They are built once, by setupCases() at the first evaluation, and kept: changing
+ *  the group or case size afterwards does not rebuild them.
+ *
+ *  \par Algorithm
+ *  operate() evaluates the individuals of the deme whose fitness is missing or
+ *  invalid:
+ *  -# Their indices are listed and shuffled with the system's randomizer.
+ *  -# Groups of \e g individuals are taken from the end of the list. The last
+ *     group may be short; it is **padded** with individuals of the deme that are
+ *     not in the group, drawn uniformly without replacement (they can have a
+ *     valid fitness). Beagle::RunTimeException is thrown if the deme has too few
+ *     individuals left.
+ *  -# Every case of the group that holds at least one non-padding individual is
+ *     evaluated. For each individual of the case, the first fitness it gets is
+ *     kept as its fitness object, and the next ones are combined into it.
+ *  -# The non-padding individuals receive their combined fitness, marked valid;
+ *     the padding individuals' fitness is left unchanged. The deme's evaluation
+ *     counters are increased by the group's size, padding included, and the
+ *     hall-of-fame is updated with the whole deme at the end.
+ *
+ *  \par
+ *  For example, with \e g = 4, \e k = 2 and 10 individuals to evaluate, the
+ *  operator makes two groups of 4 and one of 2 padded with 2 other individuals of
+ *  the deme. In the padded group, the case (2,3) holds only padding and is
+ *  skipped; the 5 others are evaluated.
+ *
+ *  \par Register parameters and XML
+ *  The class registers no parameter beyond those of Beagle::EvaluationOp; the
+ *  group and case sizes are set by the constructor or the setters, not from
+ *  the register. The XML element is that of Beagle::EvaluationOp.
+ *
+ *  \par Threading and life cycle
+ *  operate() runs sequentially, even under OpenMP. The operator cannot be a
+ *  breeder: breed() throws. evaluate(), for one individual, forms a group with it
+ *  and pads it from the context's deme.
+ *
+ *  \sa Beagle::EvaluationOp
  */
 class EvaluationMultipleOp : public Beagle::EvaluationOp
 {
@@ -74,32 +135,38 @@ public:
 	explicit EvaluationMultipleOp(unsigned int inIndisPerCase,
 	                              unsigned int inIndisPerGroup,
 	                              std::string  inName = "EvaluationMultipleOp");
+	//! Destructor.
 	virtual ~EvaluationMultipleOp()
 	{ }
 
 	/*!
-	 *  \brief Combine two fitnesses into one.
-	 *  \param ioFitness1 First fitness to combine and result from the combination.
-	 *  \param inFitness2 Second fitness to combine.
+	 *  \brief Combines the fitness of one more case into an individual's fitness.
+	 *  \param ioFitness1 Fitness accumulated so far, modified to hold the combination.
+	 *  \param inFitness2 Fitness from the next case.
+	 *
+	 *  Called once per case after the first one an individual takes part in, so
+	 *  that the combination over all its cases ends in \p ioFitness1 (for example,
+	 *  a sum of scores).
 	 */
 	virtual void combineFitnesses(Beagle::Fitness::Handle       ioFitness1,
 	                              const Beagle::Fitness::Handle inFitness2) const = 0;
 
 	/*!
-	 *  \brief Evaluate the fitness of a set of individuals.
-	 *  \param inIndividuals The individuals to evaluate.
-	 *  \param ioContexts Evolutionary contexts.
-	 *  \return Handle to the set of fitness values of the individuals.
-	 *
-	 *  The index of the individual will be the same as the index for
-	 *  the individual's fitness.
+	 *  \brief Evaluates one case: the getIndisPerCase() individuals evaluated together.
+	 *  \param inIndividuals Individuals of the case.
+	 *  \param ioContexts Their contexts, in the same order; each holds the
+	 *    individual's index in the deme.
+	 *  \return One new fitness per individual, in the same order. The fitness
+	 *    objects are kept, so a new object must be returned for each call.
 	 */
 	virtual Beagle::Fitness::Bag::Handle evaluateCase(Beagle::Individual::Bag& inIndividuals,
 	                                                  Beagle::Context::Bag&    ioContexts) = 0;
 
 	/*!
-	 *  \brief Set number of individual per evaluation cases.
-	 *  \param inIndisPerCase Number of individual per evaluation cases.
+	 *  \brief Sets the number of individuals per case.
+	 *  \param inIndisPerCase Number of individuals per case; must not exceed the group size.
+	 *
+	 *  Has no effect on the cases once they are built (see the class description).
 	 */
 	inline void setIndisPerCase(unsigned int inIndisPerCase)
 	{
@@ -109,8 +176,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Set number of individual per groups.
-	 *  \param inIndisPerGroup Number of individual per evaluation groups.
+	 *  \brief Sets the number of individuals per group.
+	 *  \param inIndisPerGroup Number of individuals per group; must be at least 1.
+	 *
+	 *  Has no effect on the cases once they are built (see the class description).
 	 */
 	inline void setIndisPerGroup(unsigned int inIndisPerGroup)
 	{
@@ -120,7 +189,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of individual per evaluation cases.
+	 *  \brief Returns the number of individuals per case.
+	 *  \return Number of individuals per case.
 	 */
 	inline unsigned int getIndisPerCase() const
 	{
@@ -130,7 +200,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of individual per groups.
+	 *  \brief Returns the number of individuals per group.
+	 *  \return Number of individuals per group.
 	 */
 	inline unsigned int getIndisPerGroup() const
 	{
@@ -150,6 +221,9 @@ public:
 
 protected:
 
+	/*!
+	 *  \brief One evaluation case: the positions, within a group, of the individuals evaluated together.
+	 */
 	struct Case : public Beagle::Object
 	{
 		//! Case allocator type.
@@ -165,13 +239,17 @@ protected:
 		// Keep the const Object::getName() visible next to the non-const overload.
 		using Beagle::Object::getName;
 
+		/*!
+		 *  \brief Returns the name of the object.
+		 *  \return `Case`.
+		 */
 		virtual const std::string& getName()
 		{
 			const static std::string lName("Case");
 			return lName;
 		}
 
-		std::vector<unsigned int> mIndices;
+		std::vector<unsigned int> mIndices;  //!< Positions in the group, in increasing order.
 	};
 
 	virtual unsigned int      enlargeGroup(Beagle::Individual::Bag& ioIndividuals, Beagle::Context::Bag& ioContexts);
@@ -181,9 +259,9 @@ protected:
 	                                             unsigned int inLastIndex,
 	                                             Case::Handle inCase);
 
-	Case::Bag::Handle mCases;           //!< Evaluation cases.
-	unsigned int      mIndisPerCase;    //!< Number of individual per cases.
-	unsigned int      mIndisPerGroup;   //!< Number of individual per groups.
+	Case::Bag::Handle mCases;           //!< Cases of a full group, built at the first evaluation.
+	unsigned int      mIndisPerCase;    //!< Number of individuals per case.
+	unsigned int      mIndisPerGroup;   //!< Number of individuals per group.
 };
 
 }

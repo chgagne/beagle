@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -47,7 +47,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a milestone writer operator.
+ *  \brief Constructs a milestone writing operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 MilestoneWriteOp::MilestoneWriteOp(std::string inName) :
 	Beagle::Operator(inName),
@@ -60,8 +61,13 @@ MilestoneWriteOp::MilestoneWriteOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the milestone parameters.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ms.write.prefix`, `ms.write.interval`, `ms.write.perdeme`,
+ *  `ms.write.over`, `ec.pop.size` and, when Beagle is built with zlib,
+ *  `ms.write.compress`, or takes the existing entries (types and defaults in
+ *  the class description).
  */
 void MilestoneWriteOp::registerParams(Beagle::System& ioSystem)
 {
@@ -152,9 +158,13 @@ void MilestoneWriteOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Apply the characteristic operation.
- *  \param ioDeme
- *  \param ioContext Context of the evolution.
+ *  \brief Writes a milestone if one is due.
+ *  \param ioDeme Current deme; not used (the milestone holds the whole vivarium).
+ *  \param ioContext Evolutionary context; its generation, deme index and continue
+ *    flag decide whether a milestone is written and give its name.
+ *
+ *  Applies the test and builds the file name as given in the class description,
+ *  logs the name at the basic level, then calls writeMilestone().
  */
 void MilestoneWriteOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {
@@ -188,9 +198,17 @@ void MilestoneWriteOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 
 
 /*!
- *  \brief Write an evolution milestone.
- *  \param inFilename Filename of the milestone.
- *  \param ioContext  Context of the evolution,
+ *  \brief Writes a milestone file.
+ *  \param inFilename Name of the file, with its extensions.
+ *  \param ioContext Evolutionary context; its System, Evolver and Vivarium are
+ *    written, with its generation and deme index as attributes.
+ *
+ *  Deletes \p inFilename followed by `~`, renames an existing \p inFilename to
+ *  that name, then writes the file, through a gzip stream when Beagle is built
+ *  with zlib and `ms.write.compress` is true. The format is given in the class
+ *  description. An exception thrown while writing closes the file and is
+ *  passed on; the backup then still holds the previous milestone. Errors of the
+ *  remove and rename calls are ignored.
  */
 void MilestoneWriteOp::writeMilestone(std::string inFilename, Context& ioContext)
 {

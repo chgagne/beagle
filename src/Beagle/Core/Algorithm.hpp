@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -30,6 +30,9 @@
  *  \file   Beagle/Core/Algorithm.hpp
  *  \brief  Definition of the class Algorithm.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::Algorithm, the interface of the objects that fill an evolver
+ *  with a default set of operators.
  */
 
 #ifndef Beagle_Core_Algorithm_hpp
@@ -49,8 +52,33 @@ namespace Beagle
 
 /*!
  *  \class Algorithm Beagle/Core/Algorithm.hpp "Beagle/Core/Algorithm.hpp"
- *  \brief Abstract algorithm class, used to setup operators in an evolver.
+ *  \brief Fills an evolver with the operators of an evolutionary algorithm, the
+ *    default when the configuration names none.
  *  \ingroup Core
+ *
+ *  An algorithm is a recipe: its configure() method builds the bootstrap and
+ *  main-loop operator sets of a Beagle::Evolver for one kind of evolution, using
+ *  the operators that the packages of the system registered in the
+ *  Beagle::Factory. For example Beagle::EC::AlgoSequential takes its operators
+ *  from factory concepts such as `InitializationOp`, `EvaluationOp`,
+ *  `SelectionOp`, `CrossoverOp` and `MutationOp`, so the same algorithm serves
+ *  every representation.
+ *
+ *  \par How it is used
+ *  Each package sets the factory concept `Algorithm` to its default algorithm
+ *  (Beagle::EC::Package sets `AlgoSequential`; the ES, SAES, CMA and EMO packages
+ *  set their own; a package's dependencies are configured before it, so the
+ *  package added last wins). When the evolver is initialized
+ *  (Evolver::initialize()), it allocates the algorithm of that concept and calls
+ *  configure(), after the system components have registered their parameters and
+ *  before any configuration file is read. If the concept has no allocator, the
+ *  evolver stays empty. A configuration file that has an `<Evolver>` element with
+ *  `<BootStrapSet>` or `<MainLoopSet>` then replaces the sets the algorithm built,
+ *  so the algorithm only matters when the configuration does not give the
+ *  operators.
+ *
+ *  An algorithm object is used once and discarded; it has no parameters of its
+ *  own. The operators it adds register their parameters later, with the evolver's.
  */
 class Algorithm : public NamedObject
 {
@@ -65,13 +93,14 @@ public:
 	typedef ContainerT<Algorithm, Object::Bag> Bag;
 
 	explicit Algorithm(std::string inName = "UnnamedAlgorithm");
+	//! Destroys the algorithm.
 	virtual ~Algorithm()
 	{ }
 
 	/*!
-	 *  \brief Configure evolver to use with that algorithm.
-	 *  \param ioEvolver Evolver modified by setting the algorithm.
-	 *  \param ioSystem Evolutionary system.
+	 *  \brief Sets the operator sets of an evolver for this algorithm.
+	 *  \param ioEvolver Evolver whose bootstrap and main-loop sets are filled.
+	 *  \param ioSystem System whose factory provides the operators.
 	 */
 	virtual void configure(Evolver& ioEvolver, System& ioSystem) = 0;
 };

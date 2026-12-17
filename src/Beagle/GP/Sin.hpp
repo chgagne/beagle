@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Sin.hpp
- *  \brief  Definition of the templated class GP::Sin.
+ *  \file   Beagle/GP/Sin.hpp
+ *  \brief  Definition of the class GP::Sin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Sin, the sine primitive.
  */
 
 #ifndef Beagle_GP_Sin_hpp
@@ -60,11 +62,19 @@ namespace GP
 {
 
 /*!
- *  \class Sin beagle/GP/Sin.hpp "beagle/GP/Sin.hpp"
- *  \brief GP sinus primitive class.
+ *  \class Sin Beagle/GP/Sin.hpp "Beagle/GP/Sin.hpp"
+ *  \brief Sine of one Double value, in radians: \f$\sin a\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of one argument, named `SIN` by default. It evaluates its child
+ *  into the result and replaces it by its sine (`std::sin`); for a finite argument
+ *  the value is in [-1, 1]. With RTTI, the argument and the value are
+ *  Beagle::Double. Used by the symbreg example. The default deparse() of
+ *  Beagle::GP::Primitive writes it as `SIN(a)`.
+ *
+ *  \sa Beagle::GP::Cos
  */
 class Sin : public Primitive
 {
@@ -82,6 +92,7 @@ public:
 		Bag;
 
 	explicit Sin(std::string inName = "SIN");
+	//! Destructor.
 	virtual ~Sin()
 	{ }
 

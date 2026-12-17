@@ -2,7 +2,7 @@
  *  Function maximization with Evolution Strategy (maxfctes):
  *  An ES example with Open BEAGLE
  *
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   MaxFctESEvalOp.cpp
+ *  \file   maxfctes/MaxFctESEvalOp.cpp
  *  \brief  Implementation of the class MaxFctESEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -42,7 +42,7 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for maximizing the function.
+ *  \brief Constructs the operator, named "MaxFctESEvalOp".
  */
 MaxFctESEvalOp::MaxFctESEvalOp() :
 	EvaluationOp("MaxFctESEvalOp")
@@ -50,10 +50,15 @@ MaxFctESEvalOp::MaxFctESEvalOp() :
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the individual.
+ *  \brief Computes f on the values of the individual's pair vector, clamped to [-200, 200].
+ *  \param inIndividual Individual to evaluate; it must hold exactly one
+ *    Beagle::SAES::PairVector of 5 pairs (both checked in Debug builds only).
+ *  \param ioContext Evolutionary context; not used.
+ *  \return New Beagle::EC::FitnessSimple holding \f$f(x_0, \ldots, x_4)\f$.
+ *
+ *  Each value is clamped to [-200, 200] in a local copy; the genotype is not
+ *  changed. The denominator is accumulated term by term, updating \f$u_k\f$ after
+ *  each one; see the MaxFctES group for the formula.
  */
 Fitness::Handle MaxFctESEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/ExecutionException.cpp
+ *  \file   Beagle/GP/ExecutionException.cpp
  *  \brief  Implementation of class GP::ExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
@@ -37,7 +37,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new ExecutionException object.
+ *  \brief Constructs an execution exception.
  *  \param inMessage Message describing the exception.
  */
 GP::ExecutionException::ExecutionException(std::string inMessage) :
@@ -46,8 +46,8 @@ GP::ExecutionException::ExecutionException(std::string inMessage) :
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief  Returns the name of the exception class.
+ *  \return "Beagle::GP::ExecutionException".
  */
 const char* GP::ExecutionException::getExceptionName() const throw()
 {

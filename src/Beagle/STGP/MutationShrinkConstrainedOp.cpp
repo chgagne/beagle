@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationShrinkConstrainedOp.cpp
- *  \brief  Source code of class GP::MutationShrinkConstrainedOp.
+ *  \file   Beagle/STGP/MutationShrinkConstrainedOp.cpp
+ *  \brief  Source code of class STGP::MutationShrinkConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,9 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a constrained GP tree shrink mutation operator.
- *  \param inMutationPbName Mutation shrink probability.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained shrink mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; the XML
+ *    attribute `mutationpb` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::MutationShrinkConstrainedOp::MutationShrinkConstrainedOp(std::string inMutationPbName,
                                                                std::string inName) :
@@ -51,8 +52,12 @@ STGP::MutationShrinkConstrainedOp::MutationShrinkConstrainedOp(std::string inMut
 
 
 /*!
- *  \brief Register the parameters of the constrained GP tree shrink mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers `gp.try` and the parameters of the base classes.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::GP::MutationShrinkOp::registerParams(), then registers `gp.try`
+ *  (UInt, default 2), or takes the existing entry if another operator registered
+ *  it first.
  */
 void STGP::MutationShrinkConstrainedOp::registerParams(Beagle::System& ioSystem)
 {
@@ -70,10 +75,20 @@ void STGP::MutationShrinkConstrainedOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Shrink mutate a GP individual.
- *  \param ioIndividual GP individual to shrink mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces a branch of a GP individual by one of its arguments, keeping
+ *    the tree valid.
+ *  \param ioIndividual Individual to mutate, a Beagle::GP::Individual; the
+ *    mutated tree is replaced by a new tree object.
+ *  \param ioContext Context, a Beagle::GP::Context whose individual is
+ *    \p ioIndividual; its randomizer makes the draws. Its genotype handle and
+ *    index are restored; its call stack is left on the path to the last branch
+ *    tried.
+ *  \return True if a shrink was valid and kept; false if the individual has no
+ *    node, if the chosen tree has fewer than two nodes, or if every attempt was
+ *    refused, in which cases the individual is unchanged.
+ *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *
+ *  Follows the algorithm of the class description.
  */
 bool STGP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {

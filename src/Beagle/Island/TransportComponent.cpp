@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct the component.
- *  \param inName Name of the component.
+ *  \brief Constructs the component, with no FIFO.
+ *  \param inName Name of the component; the operators look for "Island-TransportComponent".
  */
 Island::TransportComponent::TransportComponent(const std::string& inName) :
 	Component(inName)
@@ -48,10 +48,13 @@ Island::TransportComponent::TransportComponent(const std::string& inName) :
 
 
 /*!
- *  \brief Take up to \c inNumberToGet indices (oldest first) for a deme.
+ *  \brief Takes up to \p inNumberToGet indices of a deme, oldest first.
  *  \param inNumberToGet Number of indices wanted.
- *  \param outIndices Indices taken (all those kept, if fewer than wanted).
+ *  \param outIndices Indices taken, oldest first (all those kept, if fewer
+ *    than wanted); cleared first.
  *  \param inDemeIndex Index of the deme.
+ *
+ *  The indices taken are removed from the FIFO. A deme with no FIFO gives none.
  */
 void Island::TransportComponent::getIndices(const unsigned int         inNumberToGet,
                                             std::vector<unsigned int>& outIndices,
@@ -70,9 +73,9 @@ void Island::TransportComponent::getIndices(const unsigned int         inNumberT
 
 
 /*!
- *  \brief Append indices of sent individuals for a deme.
+ *  \brief Appends the indices of the individuals sent by a deme to its FIFO.
  *  \param inIndices Indices to append.
- *  \param inDemeIndex Index of the deme.
+ *  \param inDemeIndex Index of the deme; FIFOs are added up to it if needed.
  */
 void Island::TransportComponent::insertIndices(const std::vector<unsigned int>& inIndices,
                                                const unsigned int               inDemeIndex)
@@ -86,10 +89,12 @@ void Island::TransportComponent::insertIndices(const std::vector<unsigned int>& 
 
 
 /*!
- *  \brief Initialize the component: one (empty) FIFO per deme of ec.pop.size, if registered.
+ *  \brief Initializes the component: one FIFO per deme of `ec.pop.size`, if registered.
  *  \param ioSystem Evolutionary system.
  *
- *  The FIFOs also grow as needed when indices are inserted or read.
+ *  FIFOs already there (read from a milestone) are kept; missing ones are
+ *  added empty. There are never fewer FIFOs after init() than before. The
+ *  FIFOs also grow as needed when indices are inserted or read.
  */
 void Island::TransportComponent::init(System& ioSystem)
 {
@@ -105,10 +110,14 @@ void Island::TransportComponent::init(System& ioSystem)
 
 
 /*!
- *  \brief Read the component (as written by writeContent()); replaces every index kept.
+ *  \brief Reads the component, as written by writeContent(); replaces every FIFO.
  *  \param inIter XML node of the component.
  *  \param ioSystem Evolutionary system.
- *  \throw Beagle::IOException If the content is malformed.
+ *  \throw Beagle::IOException If a `Deme` child lacks `index` or `size`, an
+ *    `Index` has no value, or `size` differs from the number of `Index`
+ *    children.
+ *
+ *  Other children are ignored. A deme listed twice keeps the last list.
  */
 void Island::TransportComponent::readWithSystem(Beagle::XML::ConstIterator inIter,
                                                 System&                    ioSystem)
@@ -146,7 +155,7 @@ void Island::TransportComponent::readWithSystem(Beagle::XML::ConstIterator inIte
 
 
 /*!
- *  \brief Write the indices kept, per deme (only the demes with indices).
+ *  \brief Writes the indices kept, one `Deme` element per deme that has any.
  *  \param ioStreamer XML streamer.
  *  \param inIndent Whether XML output should be indented.
  */

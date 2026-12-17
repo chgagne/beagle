@@ -2,7 +2,7 @@
  *  ZeroMin (zeromin):
  *  Minimization GA example with Open BEAGLE
  *
- *  Copyright (C) 2003-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2003-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   ZeroMinEvalOp.cpp
+ *  \file   Beagle-Examples/zeromin/ZeroMinEvalOp.cpp
  *  \brief  Implementation of the class ZeroMinEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -42,7 +42,7 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for the ZeroMin problem.
+ *  \brief Constructs the operator, named `ZeroMinEvalOp`.
  */
 ZeroMinEvalOp::ZeroMinEvalOp() :
 	EvaluationOp("ZeroMinEvalOp")
@@ -50,10 +50,15 @@ ZeroMinEvalOp::ZeroMinEvalOp() :
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the GA individual.
+ *  \brief Counts the ones of an individual's bit string.
+ *  \param inIndividual Individual to evaluate: one Beagle::BitStr::BitString; it
+ *    is not modified.
+ *  \param ioContext Evolutionary context (not used).
+ *  \return A new Beagle::EC::FitnessSimpleMin holding the number of ones, from 0
+ *    (the optimum) to the string length.
+ *
+ *  The individual's size (one genotype) is checked by an assertion, which only
+ *  Debug builds compile.
  */
 Fitness::Handle ZeroMinEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {

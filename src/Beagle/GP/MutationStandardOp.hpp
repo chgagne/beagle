@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationStandardOp.hpp
+ *  \file   Beagle/GP/MutationStandardOp.hpp
  *  \brief  Definition of the class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::MutationStandardOp, the subtree mutation of GP.
  */
 
 #ifndef Beagle_GP_MutationStandardOp_hpp
@@ -54,10 +56,86 @@ namespace GP
 {
 
 /*!
- *  \class MutationStandardOp beagle/GP/MutationStandardOp.hpp "beagle/GP/MutationStandardOp.hpp"
- *  \brief GP standard mutation operator class, as described in Genetic Programming I.
+ *  \class MutationStandardOp Beagle/GP/MutationStandardOp.hpp "Beagle/GP/MutationStandardOp.hpp"
+ *  \brief Standard (subtree) mutation: replaces the subtree at a random node by a
+ *    newly grown one.
  *  \ingroup GPF
  *  \ingroup GPOp
+ *
+ *  The mutation of tree-based GP described by Koza (1992), and the default
+ *  `MutationOp` concept of the GP package. It implements mutate(); choosing the
+ *  individuals, invalidating the fitness of the mutated ones and recording the
+ *  history are done by Beagle::EC::MutationOp, as a standard operator (each
+ *  individual of the deme is mutated with probability `gp.mutstd.indpb`) or as a
+ *  breeder. The new subtree is grown by an initialization operator held by the
+ *  mutation, Beagle::GP::InitGrowOp unless another one is given to the
+ *  constructor.
+ *
+ *  \par Algorithm
+ *  mutate() makes a single attempt:
+ *  -# draws a tree with a probability proportional to its size, then a node \e i
+ *     uniformly in it (Beagle::GP::Individual::chooseRandomTree() and
+ *     chooseRandomNode()); the root can be drawn, and the whole tree is then
+ *     replaced;
+ *  -# computes the depth \e d of node \e i (Beagle::GP::Tree::setContextToNode(),
+ *     root at depth 1); if \e d exceeds `gp.tree.maxdepth`, which only happens to a
+ *     tree already deeper than the limit, the individual is not mutated;
+ *  -# bounds the depth of the new subtree: a subtree of depth \e h at depth \e d
+ *     reaches depth \f$d + h - 1\f$, so
+ *     \f$h \le \min(\mathtt{gp.tree.maxdepth} - d + 1,\ \mathtt{gp.mutstd.maxdepth})\f$;
+ *  -# copies the nodes before \e i into a new tree, which replaces the old one in
+ *     the individual, grows the subtree with the initialization operator's
+ *     Beagle::GP::InitializationOp::initTree() (minimum depth 1, the bound above as
+ *     maximum), appends it, then appends the nodes after the old subtree, and
+ *     recomputes the subtree sizes with Beagle::GP::Tree::fixSubTreeSize().
+ *
+ *  \par
+ *  While the subtree is grown, the context's genotype is the new tree, which holds
+ *  only the nodes before \e i, and its call stack holds the ancestors of \e i:
+ *  primitives that look at their position, such as Beagle::GP::Module, find their
+ *  ancestors there. With Beagle::GP::InitGrowOp and `gp.init.kozagrow` set, the
+ *  minimum depth of the subtree is 2 unless the bound is 1. Until 4.0, the depth
+ *  of the parent of \e i was taken for \e d, so a mutation could make the tree
+ *  one level deeper than the limit.
+ *
+ *  \par
+ *  The operator does not check types (strongly typed GP) nor the position of ADF,
+ *  module and argument primitives in the grown subtree beyond what the
+ *  initialization operator does; use `GP-MutationStandardConstrainedOp` (STGP
+ *  library) in those cases.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.mutstd.indpb` | Double | 0.05 | Probability that an individual is mutated. The key is the constructor's \c inMutationPbName. |
+ *  | `gp.mutstd.maxdepth` | UInt | 5 | Maximum depth of a grown subtree. The key is the constructor's \c inMaxRegenDepthName. |
+ *  | `gp.tree.maxdepth` | UInt | 17 | Maximum depth of a tree, root at depth 1. |
+ *  The 0.05 default replaces the 0.1 of Beagle::EC::MutationOp, because this class
+ *  registers the key first. `gp.tree.maxdepth` is shared with the other GP
+ *  operators. The initialization operator registers its own parameters (for
+ *  Beagle::GP::InitGrowOp, the `gp.init.*` keys, `gp.init.kozagrow` among them).
+ *
+ *  \par XML
+ *  The element has the operator's name and two optional attributes, the register
+ *  keys of the mutation probability (`mutationpb`, default `gp.mutstd.indpb`) and of
+ *  the maximum regeneration depth (`maxdepth`, default `gp.mutstd.maxdepth`). The
+ *  initialization operator is not part of the XML.
+ *  \code{.xml}
+ *  <GP-MutationStandardOp/>
+ *  <GP-MutationStandardOp mutationpb="gp.mutstd.indpb" maxdepth="gp.mutstd.maxdepth"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() registers the initialization operator's parameters and then
+ *  its own, once per System, when the evolver is initialized; init() initializes
+ *  the initialization operator. The parameters are read from the register at each
+ *  mutation. Under OpenMP, Beagle::EC::MutationOp::operate() mutates the
+ *  individuals in parallel, each thread with its own context, and so its own
+ *  call stack, and with its own randomizer, which the system gives each thread;
+ *  the initialization operator is shared, and its initTree() is const.
+ *
+ *  \sa Beagle::GP::InitGrowOp, Beagle::GP::MutationShrinkOp,
+ *      Beagle::GP::MutationInsertOp, Beagle::EC::MutationOp
  */
 class MutationStandardOp : public Beagle::EC::MutationOp
 {
@@ -78,6 +156,7 @@ public:
 	                            std::string                  inMutationPbName = "gp.mutstd.indpb",
 	                            std::string                  inMaxRegenDepthName = "gp.mutstd.maxdepth",
 	                            std::string                  inName = "GP-MutationStandardOp");
+	//! Destructor.
 	virtual ~MutationStandardOp()
 	{ }
 
@@ -89,10 +168,10 @@ public:
 
 protected:
 
-	GP::InitializationOp::Handle mInitOp;                //!< Initialization operator used to mutate
-	UInt::Handle                 mMaxRegenerationDepth;  //!< Maximum depth of regeneration.
-	UInt::Handle                 mMaxTreeDepth;          //!< Maximum allowed depth of trees.
-	std::string                  mMaxRegenDepthName;     //!< Maximum depth of regeneration parameter name.
+	GP::InitializationOp::Handle mInitOp;                //!< Initialization operator that grows the new subtrees.
+	UInt::Handle                 mMaxRegenerationDepth;  //!< Maximum depth of a grown subtree (`gp.mutstd.maxdepth`).
+	UInt::Handle                 mMaxTreeDepth;          //!< Maximum tree depth (`gp.tree.maxdepth`).
+	std::string                  mMaxRegenDepthName;     //!< Register key of the maximum regeneration depth.
 };
 
 }

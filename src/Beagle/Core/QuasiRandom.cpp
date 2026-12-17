@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -50,9 +50,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a low discrepancy number generator of dimensionality 0.
+ *  \brief Constructs a generator of dimensionality 0, named "QuasiRandom".
  *
- *  Call reset() to set the dimensionality and scramble the generator.
+ *  Call reset() to set the dimensionality and scramble the generator; this is
+ *  the form the factory and the operators use.
  */
 QuasiRandom::QuasiRandom() :
 	Component("QuasiRandom"),
@@ -62,9 +63,10 @@ QuasiRandom::QuasiRandom() :
 
 
 /*!
- *  \brief Construct a low discrepancy number generator.
- *  \param inDimensionality Dimensionality of the numbers generated.
- *  \param ioRand Random number generator used to scramble the generator.
+ *  \brief Constructs a generator of a given dimensionality, scrambled with a randomizer.
+ *  \param inDimensionality Dimensionality of the vectors generated (at most 1000).
+ *  \param ioRand Randomizer drawn from by reset() to scramble the bases and
+ *    permutations; not drawn from if \p inDimensionality is 0.
  */
 QuasiRandom::QuasiRandom(unsigned int inDimensionality, Randomizer& ioRand) :
 	Component("QuasiRandom"),
@@ -76,9 +78,15 @@ QuasiRandom::QuasiRandom(unsigned int inDimensionality, Randomizer& ioRand) :
 
 
 /*!
- *  \brief Read the state of the quasi-random generator from a XML subtree.
- *  \param inIter XML iterator to read the mersenne twister randomizer from.
- *  \param ioSystem System, whose randomizer is used to reset the generator to dimensionality 0.
+ *  \brief Reads the state of the generator from its XML element.
+ *  \param inIter XML element `<QuasiRandom>`.
+ *  \param ioSystem System, whose randomizer is passed to reset() when the element
+ *    is empty (a reset to dimensionality 0 draws nothing from it).
+ *  \throw Beagle::IOException If the element is not `<QuasiRandom>`, or its
+ *    content is not text.
+ *
+ *  An empty element sets the dimensionality to 0; otherwise setState() reads
+ *  the text. See the class description for the format.
  */
 void QuasiRandom::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -97,9 +105,9 @@ void QuasiRandom::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSy
 
 
 /*!
- *  \brief Write the state of the quasi-random generator into a XML streamer.
- *  \param ioStreamer XML streamer to write the randomizer into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the state of the generator (getState()), or nothing at dimensionality 0.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented (unused).
  */
 void QuasiRandom::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
@@ -110,16 +118,21 @@ void QuasiRandom::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inInden
 
 
 /*!
- *  \brief Compute square root of covariance matrix.
- *  \param outSqRootCovar Output square root matrix S, such that S S^T = C.
- *  \param inCovar Input covariance matrix C (symmetric; only its lower triangle is read).
+ *  \brief Computes a square root \f$S\f$ of a covariance matrix \f$C\f$, for getGaussianVector().
+ *  \param outSqRootCovar Square root \f$S\f$, such that \f$S S^T = C\f$.
+ *  \param inCovar Covariance matrix \f$C\f$ (symmetric; only its lower triangle is read).
  *
- *  S = Z D^(1/2), where the columns of Z are the unit eigenvectors of C and D holds
- *  its eigenvalues. The columns are in decreasing order of eigenvalue, the order
+ *  \f$S = Z D^{1/2}\f$, where the columns of \f$Z\f$ are the unit eigenvectors of
+ *  \f$C\f$ and \f$D\f$ holds its eigenvalues. A failed eigendecomposition is
+ *  detected in Debug builds only (assertion); \f$C\f$ must be positive
+ *  semidefinite, or the square roots of negative eigenvalues are NaN.
+ *
+ *  The columns are in decreasing order of eigenvalue, the order
  *  PACC::Matrix::computeEigens produced before 4.0, so that component i of the
  *  quasi-random vector still goes along the i-th largest axis. Eigen's
  *  SelfAdjointEigenSolver gives them in increasing order; they are reversed here.
- *  The signs of the eigenvectors may differ from PACC's, which leaves S S^T = C.
+ *  The signs of the eigenvectors may differ from PACC's, which leaves
+ *  \f$S S^T = C\f$ unchanged.
  */
 void QuasiRandom::computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eigen::MatrixXd& inCovar)
 {
@@ -134,9 +147,16 @@ void QuasiRandom::computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eige
 }
 
 /*!
- *  \brief Generate a low-discrepancy sequence.
- *  \param outValues Generated values of the sequence
- *  \param outMaxValues Max range for each value.
+ *  \brief Advances to the next point and returns its components as integer fractions.
+ *  \param outValues Numerator \f$v_d\f$ of each component, one per base (the
+ *    dimensionality rounded up to even).
+ *  \param outMaxValues Denominator \f$b_d^{\,k}\f$ of each component: component
+ *    \f$d\f$ is \f$v_d / b_d^{\,k} \in [0, 1)\f$.
+ *
+ *  For each base, increments the base-\f$b_d\f$ counter (with carry), then reads
+ *  its digits from the most significant to the least significant, applying the
+ *  permutation, so that the least significant digit gets the largest weight:
+ *  the scrambled radical inverse of the class description.
  */
 void QuasiRandom::generateSequence(std::vector<unsigned long>& outValues, std::vector<unsigned long>& outMaxValues)
 {
@@ -186,8 +206,13 @@ void QuasiRandom::generateSequence(std::vector<unsigned long>& outValues, std::v
 }
 
 /*!
- *  \brief Generate a point vector of Gaussian distribution N(0,I).
- *  \param outVector Generated vector point.
+ *  \brief Draws the next point as a standard normal vector, \f$N(0, I)\f$.
+ *  \param outVector Vector drawn, resized to the dimensionality.
+ *
+ *  Components \f$x_{2i}\f$ and \f$x_{2i+1}\f$ of the point give, by the
+ *  Box-Muller method, \f$r \cos\phi\f$ and \f$r \sin\phi\f$ with
+ *  \f$r = \sqrt{-2 \ln(1 - x_{2i})}\f$ and \f$\phi = 2 \pi x_{2i+1}\f$. With an odd
+ *  dimensionality, the last value is dropped.
  */
 void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector)
 {
@@ -208,15 +233,18 @@ void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector)
 }
 
 /*!
- *  \brief Generate a point vector of gaussian distribution \c N(inCenter,inStdDev*I).
- *  \param outVector Generated vector point.
- *  \param inCenter Center of the gaussian distribution.
- *  \param inStDev Vector of standard deviations for the Gaussian distribution.
- 
- The covariance of the generated distribution is a diagonal matrix with the values in \c inStDev.
- 
- \attention The size of arguments \c inCenter and \c inStdDev must be equal to the 
- dimensionality of this sequencer.
+ *  \brief Draws the next point as a normal vector around a center; see the warning on the scaling.
+ *  \param outVector Vector drawn, of the dimensionality.
+ *  \param inCenter Center of the distribution; its size must be the
+ *    dimensionality (checked in Debug builds).
+ *  \param inStDev Standard deviations; its size must be the dimensionality
+ *    (checked in Debug builds).
+ *
+ *  \warning Meant to give \f$N(c, \mathrm{diag}(\sigma)^2)\f$, it scales the
+ *  whole standard normal vector by the product of all the \p inStDev values
+ *  instead of component \f$i\f$ by \f$\sigma_i\f$, a defect kept from PACC so
+ *  that the draws stay identical. The result is \p inCenter +
+ *  \f$(\prod_i \sigma_i)\, z\f$. No operator of the library calls this overload.
  */
 void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inCenter, const Eigen::VectorXd& inStDev)
 {
@@ -236,21 +264,14 @@ void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector, const Eigen::Vec
 }
 
 /*!
- *  \brief Generate a point vector of gaussian distribution N(inCenter,inCovar).
- *  \param outVector Generated vector point.
- *  \param inCenter Center of the gaussian distribution.
- *  \param inSqRootCovar Square root of the covariance matrix.
- 
- This method must be invoqued with the square root of the distribution covariance matrix C:
- \code
- C^0.5 = ZD
- \endcode
- where Z is the matrix of the eigen vectors of C, and D is the diagonal matrix that 
- contains the square roots of its eigen values. To compute this matrix, the user 
- should call the QuasiRandom::computeSqRootCovar helper method.
- 
- \attention The size of arguments \c inCenter and \c inSqRootCovar must be compatible 
- with the dimensionality of this sequencer.
+ *  \brief Draws the next point as a normal vector with a given center and covariance, \f$N(c, C)\f$.
+ *  \param outVector Vector drawn: \p inCenter + \f$S z\f$, with \f$z\f$ the
+ *    standard normal vector of getGaussianVector(Eigen::VectorXd&).
+ *  \param inCenter Center \f$c\f$; its size must be the dimensionality (checked in
+ *    Debug builds).
+ *  \param inSqRootCovar Square root \f$S\f$ of the covariance (\f$S S^T = C\f$),
+ *    as computeSqRootCovar() gives it; square, of the dimensionality (checked in
+ *    Debug builds).
  */
 void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inCenter, const Eigen::MatrixXd& inSqRootCovar)
 {
@@ -264,10 +285,11 @@ void QuasiRandom::getGaussianVector(Eigen::VectorXd& outVector, const Eigen::Vec
 }
 
 /*!
- *  \brief Get a new integer low-discrepancy sequence.
- *  \param outSequence Generated integer sequence.
- *  \param inMinValue Minimum value for all components of the sequence.
- *  \param inMaxValue Maximum value for all components of the sequence.
+ *  \brief Draws the next point as an integer vector, every component in [\p inMinValue, \p inMaxValue).
+ *  \param outSequence Vector drawn, resized to the dimensionality.
+ *  \param inMinValue Smallest value, included.
+ *  \param inMaxValue Upper bound, excluded; must exceed \p inMinValue (checked in
+ *    Debug builds). Callers that want an inclusive bound pass the maximum plus 1.
  */
 void QuasiRandom::getIntegerSequence(std::vector<long>& outSequence, long inMinValue, long inMaxValue)
 {
@@ -279,12 +301,17 @@ void QuasiRandom::getIntegerSequence(std::vector<long>& outSequence, long inMinV
 }
 
 /*!
- *  \brief Get a new integer low-discrepancy sequence.
- *  \param outSequence Generated integer sequence.
- *  \param inMinValues Minimum value for each component value of the sequence.
- *  \param inMaxValues Maximum value for each component value of the sequence.
- 
- \attention The size of arguments \c inMinValues and \c inMaxValues must be equal to the dimensionality of this sequencer.
+ *  \brief Draws the next point as an integer vector, component \f$i\f$ in [\p inMinValues[i], \p inMaxValues[i]).
+ *  \param outSequence Vector drawn, resized to the dimensionality.
+ *  \param inMinValues Smallest value of each component, included; its size must
+ *    be the dimensionality (checked in Debug builds).
+ *  \param inMaxValues Upper bound of each component, excluded; must exceed the
+ *    corresponding minimum (checked in Debug builds).
+ *
+ *  Component \f$i\f$ is \f$\mathit{min}_i + \lfloor (v_i / b_i^{\,k})\,
+ *  (\mathit{max}_i - \mathit{min}_i) \rfloor\f$, computed in integers when the range is below
+ *  \c LONG_MAX / 20000 and in double precision otherwise (see the limits in the
+ *  class description).
  */
 void QuasiRandom::getIntegerSequence(std::vector<long>& outSequence, const std::vector<long>& inMinValues, const std::vector<long>& inMaxValues)
 {
@@ -307,7 +334,10 @@ void QuasiRandom::getIntegerSequence(std::vector<long>& outSequence, const std::
 }
 
 /*!
-*  \brief Return the internal state of the quasi-random numbers generator.
+ *  \brief Returns the state of the generator as text.
+ *  \return The dimensionality, each base followed by its permutation (without
+ *    the leading 0), and the number of points drawn, separated by commas; an
+ *    empty string at dimensionality 0. See the class description.
  */
 std::string QuasiRandom::getState(void) const
 {
@@ -323,10 +353,11 @@ std::string QuasiRandom::getState(void) const
 }
 
 /*!
- *  \brief Generate a point vector of uniform distribution.
- *  \param outVector Generated point vector.
- *  \param inMinValue Minimum value for all components of the vector.
- *  \param inMaxValue Maximum value for all components of the vector.
+ *  \brief Draws the next point as a real vector, every component in [\p inMinValue, \p inMaxValue).
+ *  \param outVector Vector drawn, resized to the dimensionality.
+ *  \param inMinValue Lower end, included.
+ *  \param inMaxValue Upper end, excluded; must exceed \p inMinValue (checked in
+ *    Debug builds).
  */
 void QuasiRandom::getUniformVector(Eigen::VectorXd& outVector, double inMinValue, double inMaxValue)
 {
@@ -338,12 +369,12 @@ void QuasiRandom::getUniformVector(Eigen::VectorXd& outVector, double inMinValue
 }
 
 /*!
- *  \brief Generate a point vector of uniform distribution.
- *  \param outVector Generated point vector.
- *  \param inMinValues Minimum value for each components of the point.
- *  \param inMaxValues Maximum value for each components of the point.
-
- \attention The size of arguments \c inMinValues and \c inMaxValues must be equal to the dimensionality of this sequencer.
+ *  \brief Draws the next point as a real vector, component \f$i\f$ in [\p inMinValues[i], \p inMaxValues[i]).
+ *  \param outVector Vector drawn, resized to the dimensionality.
+ *  \param inMinValues Lower end of each component, included; its size must be
+ *    the dimensionality (checked in Debug builds).
+ *  \param inMaxValues Upper end of each component, excluded; must exceed the
+ *    corresponding lower end (checked in Debug builds).
  */
 void QuasiRandom::getUniformVector(Eigen::VectorXd& outVector, const Eigen::VectorXd& inMinValues, const Eigen::VectorXd& inMaxValues)
 {
@@ -362,9 +393,15 @@ void QuasiRandom::getUniformVector(Eigen::VectorXd& outVector, const Eigen::Vect
 }
 
 /*!
- *  \brief Reset the low-discrepancy sequence generator (scrambled Halton).
- *  \param inDimensionality Dimensionality of the quasirandom number generator.
+ *  \brief Restarts the sequence with a given dimensionality and new random bases and permutations.
+ *  \param inDimensionality Dimensionality of the vectors generated, at most 1000
+ *    (checked in Debug builds).
  *  \param ioRand Randomizer used to scramble the bases and the permutations.
+ *
+ *  Takes the first \f$m\f$ primes, \f$m\f$ the dimensionality rounded up to even,
+ *  shuffles their order with Beagle::randomShuffle(), then for each base draws
+ *  a permutation of its digits 1 to \f$b - 1\f$ (0 stays in place), component
+ *  by component. The counters and the point count restart at 0.
  */
 void QuasiRandom::reset(unsigned int inDimensionality, Randomizer& ioRand)
 {
@@ -444,7 +481,15 @@ void QuasiRandom::reset(unsigned int inDimensionality, Randomizer& ioRand)
 }
 
 /*!
- *  \brief Set the state of the quasi-random numbers generator to \c inState.
+ *  \brief Sets the state of the generator from the text getState() writes.
+ *  \param inState State text. An empty string empties the bases, counters and
+ *    permutations but leaves the dimensionality as it was; readWithSystem()
+ *    never passes one (it calls reset(0, ...) for an empty element).
+ *
+ *  Reads the dimensionality, the bases, the permutations and the point count,
+ *  then rebuilds each base's counter from the count (its base-\f$b\f$ digits), so
+ *  that the next point drawn is the one that followed when the state was
+ *  saved. The text is not validated: a malformed state gives undefined results.
  */
 void QuasiRandom::setState(const std::string& inState)
 {

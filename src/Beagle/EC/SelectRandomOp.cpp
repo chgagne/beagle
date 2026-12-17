@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,9 +40,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a random selection operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the random selection operator.
+ *  \brief Constructs a random selection operator.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::SelectionOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SelectRandomOp::SelectRandomOp(std::string inReproProbaName, std::string inName) :
 	Beagle::EC::SelectionOp(inReproProbaName, inName)
@@ -50,9 +51,11 @@ SelectRandomOp::SelectRandomOp(std::string inReproProbaName, std::string inName)
 
 
 /*!
- *  \brief Select an individual in a population randomly (using an uniform distribution).
- *  \param ioPool Pool of individuals to use for selection.
- *  \param ioContext Evolutionary context.
+ *  \brief Selects one individual uniformly at random.
+ *  \param ioPool Pool of individuals; it is not modified.
+ *  \param ioContext Evolutionary context; its system's randomizer is used.
+ *  \return An index drawn uniformly in [0, size - 1]; 0, without a draw, when the
+ *    pool holds fewer than 2 individuals.
  */
 unsigned int SelectRandomOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
 {

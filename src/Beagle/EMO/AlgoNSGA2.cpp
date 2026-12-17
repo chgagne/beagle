@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/AlgoNSGA2.cpp
+ *  \file   Beagle/EMO/AlgoNSGA2.cpp
  *  \brief  Source code of class AlgoNSGA2.
  *  \author Christian Gagne
  */
@@ -37,7 +37,7 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct generational evolutionary algorithm.
+ *  \brief Constructs the NSGA-II algorithm, named `AlgoNSGA2`.
  */
 EMO::AlgoNSGA2::AlgoNSGA2(void) :
 	Algorithm("AlgoNSGA2")
@@ -45,10 +45,15 @@ EMO::AlgoNSGA2::AlgoNSGA2(void) :
 
 
 /*!
- *  \brief Configure generational evolutionary algorithm in evolver.
- *  \param ioEvolver Evolver modified by setting the algorithm.
- *  \param ioSystem Evolutionary system.
+ *  \brief Fills the evolver's bootstrap and main-loop sets with an NSGA-II
+ *    evolutionary algorithm.
+ *  \param ioEvolver Evolver whose two operator sets are cleared and refilled.
+ *  \param ioSystem Evolutionary system; its factory gives the operators.
  *
+ *  Allocates the operators listed in the class description, each named after the
+ *  concept's type name (or `SelectRandomOp`, `NSGA2Op`, `MilestoneWriteOp`), and
+ *  builds the breeder tree of the NSGA2Op. The factory must know every concept
+ *  used and these three names.
  */
 void EMO::AlgoNSGA2::configure(Evolver& ioEvolver, System& ioSystem)
 {

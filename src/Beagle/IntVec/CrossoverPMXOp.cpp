@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -37,9 +37,9 @@
 #include <vector>
 
 /*!
- *  \brief Construct a IntVec partialy matched crossover operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a partially matched crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 Beagle::IntVec::CrossoverPMXOp::CrossoverPMXOp(std::string inMatingPbName,
                                                std::string inName) :
@@ -48,12 +48,16 @@ Beagle::IntVec::CrossoverPMXOp::CrossoverPMXOp(std::string inMatingPbName,
 
 
 /*!
- *  \brief Mate two indice integer vector integer vector individuals for partially matched crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Replaces two permutations by the offspring of the partially matched crossover.
+ *  \param ioIndiv1 First parent, replaced by the first offspring.
+ *  \param ioContext1 Context of the first individual; its randomizer and logger
+ *    are used.
+ *  \param ioIndiv2 Second parent, replaced by the second offspring.
+ *  \param ioContext2 Context of the second individual; not used.
+ *  \return False if one individual has no genotype; true otherwise.
+ *
+ *  Crosses each pair of genotypes present in both individuals, as described in
+ *  the class description.
  */
 bool Beagle::IntVec::CrossoverPMXOp::mate(Beagle::Individual& ioIndiv1,
                                           Beagle::Context&    ioContext1,
@@ -132,8 +136,11 @@ bool Beagle::IntVec::CrossoverPMXOp::mate(Beagle::Individual& ioIndiv1,
 
 
 /*!
- *  \brief Register the parameters of the IntVec partialy matched crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating probability with the default 0.3.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Registers the key given to the constructor (Double, default 0.3), or takes
+ *  the existing entry, then calls Beagle::EC::CrossoverOp::registerParams().
  */
 void Beagle::IntVec::CrossoverPMXOp::registerParams(Beagle::System& ioSystem)
 {

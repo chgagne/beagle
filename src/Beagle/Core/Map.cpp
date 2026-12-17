@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -41,13 +41,17 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Compare equality of two maps.
- *  \param inRightObj Map to compare to this.
- *  \return True if maps are equals, false if not.
- *  \throw Beagle::BadCastException If compared maps Objects are not of the same type.
- *  \par Note:
- *    Returns true if the size of maps is equal and if the maps
- *    are identical when compared element-by-element, and otherwise returns false.
+ *  \brief Tests whether two maps hold the same keys with equal objects.
+ *  \param inRightObj Map to compare with; must be a Beagle::Map.
+ *  \return True if both maps have the same size and their entries, taken in
+ *    iteration order, are pairwise equal by Beagle::IsEqualMapPairPredicate (same
+ *    key, objects both null or equal by Beagle::Object::isEqual()); false
+ *    otherwise.
+ *  \throw Beagle::BadCastException In builds without BEAGLE_NDEBUG, if
+ *    \p inRightObj is not a Beagle::Map.
+ *
+ *  The entries are compared in iteration order, which is the key order with the
+ *  `std::map` base that is compiled (see the class description).
  */
 bool Map::isEqual(const Object& inRightObj) const
 {
@@ -60,14 +64,16 @@ bool Map::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Evaluate lexicographical order of two maps.
- *  \param inRightObj Map to compare to this.
- *  \return True if left map is less that the right one, false if not.
- *  \throw Beagle::BadCastException If compared map Objects are not of the same type.
- *  \par Note:
- *    Returns true if the actual object is lexicographically less than the right object
- *    in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
- *    and otherwise returns false.
+ *  \brief Tests whether this map comes before another in lexicographic order.
+ *  \param inRightObj Map to compare with; must be a Beagle::Map.
+ *  \return True if this map is less than \p inRightObj, false otherwise.
+ *  \throw Beagle::BadCastException In builds without BEAGLE_NDEBUG, if
+ *    \p inRightObj is not a Beagle::Map.
+ *
+ *  Both maps are taken in increasing key order and compared entry by entry with
+ *  std::lexicographical_compare() and Beagle::IsLessMapPairPredicate (by key, then
+ *  by object). The first differing entry decides; if one map is a prefix of the
+ *  other, the shorter one is less.
  */
 bool Map::isLess(const Object& inRightObj) const
 {
@@ -99,9 +105,16 @@ bool Map::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a map from a XML node.
- *  \param inIter XML iterator to read the Map from.
- *  \throw Beagle::IOException If reading from the stream problems occured.
+ *  \brief Reads the values of the map's existing entries from a `Map` element.
+ *  \param inIter XML iterator on the `Map` element.
+ *  \throw Beagle::IOException If the node is not a `Map` element, if an `Entry`
+ *    has no `key` attribute, or if its key is not already in the map.
+ *
+ *  For each `Entry` child, calls the read() method of the object already held
+ *  under its key with the first child of the `Entry`; the object's type therefore
+ *  comes from the map, not from the XML. Children with another tag are skipped,
+ *  and keys of the map that have no `Entry` keep their value. The map must be
+ *  filled (with non-null handles) before it is read.
  */
 void Map::read(Beagle::XML::ConstIterator inIter)
 {
@@ -128,9 +141,12 @@ void Map::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write a map into a XML streamer.
- *  \param ioStreamer XML streamer to read the Map to.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the map as a `Map` element, one `Entry` per key in increasing key order.
+ *  \param ioStreamer XML streamer to write the map into.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Each value is written by its own write() inside its `Entry`; every handle of
+ *  the map must be non-null.
  */
 void Map::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

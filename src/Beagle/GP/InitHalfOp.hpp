@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/InitHalfOp.hpp
+ *  \file   Beagle/GP/InitHalfOp.hpp
  *  \brief  Definition of the class GP::InitHalfOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::InitHalfOp, the ramped half-and-half initialization of
+ *  GP trees.
  */
 
 #ifndef Beagle_GP_InitHalfOp_hpp
@@ -53,11 +56,35 @@ namespace GP
 {
 
 /*!
- *  \class InitHalfOp beagle/GP/InitHalfOp.hpp "beagle/GP/InitHalfOp.hpp"
- *  \brief GP trees "half-and-half" initialization operator class.
+ *  \class InitHalfOp Beagle/GP/InitHalfOp.hpp "Beagle/GP/InitHalfOp.hpp"
+ *  \brief Ramped half-and-half initialization: each tree is built by the full or
+ *    the grow method, with equal probability.
  *  \ingroup GPF
  *  \ingroup GPOp
  *  \ingroup GPPop
+ *
+ *  Koza's (1992) ramped half-and-half, the default GP initialization
+ *  (`InitializationOp` concept of the factory) and the one most shipped GP
+ *  configurations use. Beagle::GP::InitializationOp draws the depth of each tree uniformly
+ *  in [`gp.init.mindepth`, `gp.init.maxdepth`] (the ramp); for each tree,
+ *  initTree() then draws a uniform number in [0, 1) and calls the full method
+ *  (Beagle::GP::InitFullOp) if it is below 0.5, the grow method
+ *  (Beagle::GP::InitGrowOp) otherwise. The choice is made per tree, not per
+ *  individual. The population thus holds, at each depth, about as many full
+ *  (bushy) trees as grown (irregular) ones, which gives a diverse start.
+ *
+ *  \par Register parameters
+ *  None of its own. It registers, through its two inner operators, the
+ *  parameters of Beagle::GP::InitializationOp and `gp.init.kozagrow` of
+ *  Beagle::GP::InitGrowOp, which applies to the trees built by the grow method.
+ *  All share the same register entries.
+ *
+ *  \par XML
+ *  `<GP-InitHalfOp/>`, with the optional `repropb` attribute of
+ *  Beagle::GP::InitializationOp.
+ *
+ *  \sa Beagle::GP::InitializationOp, Beagle::GP::InitFullOp,
+ *      Beagle::GP::InitGrowOp, Beagle::STGP::InitHalfConstrainedOp
  */
 class InitHalfOp : public GP::InitializationOp
 {
@@ -65,17 +92,18 @@ class InitHalfOp : public GP::InitializationOp
 public:
 
 	//! GP::InitHalfOp allocator type.
-	typedef AllocatorT<InitHalfOp, InitializationOp::Alloc>
+	typedef AllocatorT<InitHalfOp, Beagle::GP::InitializationOp::Alloc>
 		Alloc;
 	//! GP::InitHalfOp handle type.
-	typedef PointerT<InitHalfOp, InitializationOp::Handle>
+	typedef PointerT<InitHalfOp, Beagle::GP::InitializationOp::Handle>
 		Handle;
 	//! GP::InitGrowOp bag type.
-	typedef ContainerT<InitHalfOp, InitializationOp::Bag>
+	typedef ContainerT<InitHalfOp, Beagle::GP::InitializationOp::Bag>
 		Bag;
 
 	explicit InitHalfOp(std::string inReproProbaName = "ec.repro.prob",
 	                    std::string inName = "GP-InitHalfOp");
+	//! Destructor.
 	virtual ~InitHalfOp()
 	{ }
 
@@ -87,8 +115,8 @@ public:
 
 protected:
 
-	GP::InitFullOp mInitFullOp;  //!< Full initialization operator.
-	GP::InitGrowOp mInitGrowOp;  //!< Grow initialization operator.
+	GP::InitFullOp mInitFullOp;  //!< Inner operator for the full method; only its initTree() is used.
+	GP::InitGrowOp mInitGrowOp;  //!< Inner operator for the grow method; only its initTree() is used.
 };
 
 }

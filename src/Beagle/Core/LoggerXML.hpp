@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class LoggerXML.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::LoggerXML, the logger that writes its messages as XML on the
+ *  console and in the log file.
  */
 
 #ifndef Beagle_Core_LoggerXML_hpp
@@ -46,10 +49,63 @@ namespace Beagle
 
 /*!
  *  \class LoggerXML Beagle/Core/LoggerXML.hpp "Beagle/Core/LoggerXML.hpp"
- *  \brief XML message logger.
+ *  \brief Logger that writes each device as an XML document, one `Log` element per message.
  *  \ingroup Core
+ *  \ingroup Sys
  *
- *  This class formats log messages in XML.
+ *  LoggerXML is the logger of every Beagle::System unless the factory's `Logger`
+ *  concept names another one. It implements the output of Beagle::Logger: the
+ *  levels, the buffering before initialization and the register parameters are
+ *  described there.
+ *
+ *  \par Output
+ *  Each active device (the console when `lg.console.level` is not 0, the file
+ *  when `lg.file.name` is not empty) receives one XML document, opened by init()
+ *  and closed by terminate(). A text message is a `Log` element on one line; an
+ *  object logged alone (see Beagle::Logger::Entry) is a `Log` element holding
+ *  the object's own XML, indented. The attributes `level`, `file`, `function`
+ *  and `time` (local time, "%X" format) are present only when `lg.show.level`,
+ *  `lg.show.file`, `lg.show.function` and `lg.show.time` are set. With
+ *  `lg.show.level` set, a log file starts and ends as:
+ *  \code{.xml}
+ *  <?xml version="1.0"?>
+ *  <Beagle version="4.0.0">
+ *    <Logger>
+ *      <Log level="1">Open BEAGLE, version 4.0.0</Log>
+ *      <Log level="1">Setting console log level 2</Log>
+ *      ...
+ *      <Log level="2">
+ *        <Stats type="Stats" id="deme0" generation="0" popsize="100">
+ *          ...
+ *        </Stats>
+ *      </Log>
+ *      ...
+ *      <Log level="1">End of (unsuccessful) evolution</Log>
+ *    </Logger>
+ *  </Beagle>
+ *  \endcode
+ *
+ *  \par The log file
+ *  init() renames an existing file of the same name to the name followed by `~`
+ *  (removing an earlier backup first), then creates the file; a file that cannot
+ *  be opened stops the initialization with an exception. The devices are set up
+ *  by init() from the values of `lg.console.level` and `lg.file.name` at that
+ *  time: turning a device on later in the run (a console level raised from 0, a
+ *  file name given) writes `Log` elements outside any document, or nothing.
+ *
+ *  \par Threading and life cycle
+ *  Beagle::System::initComponents() calls init() first among the components.
+ *  Writes to each device are serialized by an OpenMP critical section of its own
+ *  (`Beagle_Logger_Log_Console`, `Beagle_Logger_Log_File`), so OpenMP threads can
+ *  log concurrently. The sections are named, so they are shared by every
+ *  LoggerXML of the program, not held per instance. In a build without OpenMP
+ *  the pragmas are ignored and nothing serializes the writes: loggers of
+ *  systems run in separate std::thread (Beagle::Coev) then write to std::cout
+ *  without a lock. The library never calls terminate() during a run: the destructor
+ *  does, which closes the documents and the file when the system is destroyed.
+ *  The logger cannot be copied.
+ *
+ *  \sa Beagle::Logger, Beagle::Logger::Entry, Beagle::XML::Streamer
  */
 class LoggerXML : public Logger
 {
@@ -79,9 +135,9 @@ public:
 
 protected:
 
-	std::ofstream         mStream;           //!< Output stream for file log.
-	Beagle::XML::Streamer mStreamerConsole;  //!< Streamer used to output messages at standard output.
-	Beagle::XML::Streamer mStreamerFile;     //!< Streamer used to output messages in file.
+	std::ofstream         mStream;           //!< Log file, opened by init().
+	Beagle::XML::Streamer mStreamerConsole;  //!< XML streamer on std::cout.
+	Beagle::XML::Streamer mStreamerFile;     //!< XML streamer on the log file, \c mStream.
 
 	friend class AllocatorT<LoggerXML, Logger::Alloc>;  // Necessary to instanciate allocators
 	LoggerXML(const LoggerXML&);                       // Disable copy constructor

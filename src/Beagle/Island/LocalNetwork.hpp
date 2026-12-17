@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -30,6 +30,10 @@
 /*!
  *  \file   Beagle/Island/LocalNetwork.hpp
  *  \brief  Definition of the class Island::LocalNetwork.
+ *  \author Christian Gagne
+ *
+ *  Declares Beagle::Island::LocalNetwork, the mailboxes shared by the islands
+ *  of the in-process transport.
  */
 
 #ifndef Beagle_Island_LocalNetwork_hpp
@@ -59,34 +63,48 @@ namespace Island
  *
  *  In the in-process transport, the islands are threads of one program and
  *  their messages stay in memory. The program creates one LocalNetwork and
- *  gives it to the CommunicationsLocal component of each island. Each island
- *  has a mailbox, created by attach() (the CommunicationsLocal constructor
- *  calls it), that keeps the messages sent to it, oldest first.
+ *  gives it to the Beagle::Island::CommunicationsLocal component of each
+ *  island; the network is the only object the island threads share.
  *
- *  - post() appends a message to a mailbox and never blocks.
- *  - drain() takes every message of a mailbox, in arrival order.
+ *  \par Mailboxes
+ *  Each island name has a mailbox: a queue of messages sent to that island,
+ *  oldest first, an attached flag, and a condition variable that wakes the
+ *  island's waiting thread. The mailbox is created by attach() (the
+ *  CommunicationsLocal constructor calls it) and kept after detach(), so that
+ *  the name stays known (isKnown()) and the island can be attached again.
+ *  - post() appends a message to a mailbox and never blocks. A message to a
+ *    detached island is dropped; a message to a name never attached throws.
+ *  - drain() takes every message of a mailbox, in arrival order (the
+ *    asynchronous receive).
  *  - waitFor() takes the oldest message of a mailbox from a given island to a
- *    given recipient, waiting for it if needed. The other messages stay in
- *    the mailbox. It throws a Beagle::RunTimeException after the timeout,
- *    and returns false if the sending island has left the network (detach())
- *    and no message from it is left.
+ *    given recipient, waiting for it if needed; the other messages stay in
+ *    the mailbox in their order (the synchronous receive). It throws a
+ *    Beagle::RunTimeException after the timeout, and returns false if the
+ *    sending island has detached and no message from it is left.
  *  - detach() removes an island (the CommunicationsLocal destructor calls
- *    it): messages posted to it afterwards are dropped, and islands waiting
- *    for it are released once its last messages are taken. An island can be
- *    attached again under the same name.
+ *    it): its mailbox is emptied, later messages to it are dropped, and
+ *    islands waiting for it are released once its last messages are taken.
  *  - abort() ends the run: every thread waiting in waitFor(), and every later
  *    call to post(), drain() or waitFor(), throws a Beagle::RunTimeException.
  *    A program whose island thread fails calls it so that the other islands
- *    stop instead of waiting for that island until the timeout.
- *  - checkMigration() records the migration mode (ec.transport.sync),
+ *    stop instead of waiting for that island until the timeout. There is no
+ *    way back from an abort.
+ *  - checkMigration() records the migration mode (`ec.transport.sync`),
  *    interval and number of demes of an island and throws if they differ
- *    from those of an island already recorded (CommunicationsLocal::init
- *    calls it).
+ *    from those of an island already recorded (CommunicationsLocal::init()
+ *    calls it). A detach forgets the island's record.
  *
- *  All the islands must be attached before any of them is initialized
- *  (the operators check their SendTo and ReceiveFrom islands at init), so a
- *  program constructs every CommunicationsLocal before starting the island
- *  threads. Every method can be called from any thread.
+ *  \par Threading and life cycle
+ *  Every method can be called from any thread: one mutex protects every
+ *  member, and waitFor() releases it while it waits. All the islands must be
+ *  attached before any of them is initialized (the operators check their
+ *  `SendTo` and `ReceiveFrom` islands at init, and post() and waitFor() throw
+ *  for a name never attached), so a program constructs every
+ *  CommunicationsLocal before starting the island threads. The network must
+ *  outlive the islands' Systems; each CommunicationsLocal holds a handle to
+ *  it, which keeps it alive. The network is not copyable.
+ *
+ *  \sa CommunicationsLocal
  */
 class LocalNetwork : public Beagle::Object
 {
@@ -99,6 +117,7 @@ public:
 	LocalNetwork();
 	LocalNetwork(const LocalNetwork&) = delete;
 	LocalNetwork& operator=(const LocalNetwork&) = delete;
+	//! Destructor.
 	virtual ~LocalNetwork()
 	{ }
 
@@ -129,10 +148,12 @@ protected:
 		Communications::MessageQueue mQueue;     //!< Messages received, oldest first.
 		std::condition_variable      mCondition; //!< Signals a new message, a detach or an abort.
 		bool                         mAttached;  //!< Whether the island is attached.
+		//! Default constructor.
 		Mailbox() :
 			mAttached(true)
 		{ }
 	};
+	//! Mailbox of each island name; the mailboxes are held by pointer so that a reference to one stays valid while the map grows.
 	typedef std::map<std::string, std::unique_ptr<Mailbox>> MailboxMap;
 	//! Migration mode of an island.
 	struct Migration

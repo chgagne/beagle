@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Individual.cpp
+ *  \file   Beagle/GP/Individual.cpp
  *  \brief  Source code of class GP::Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -38,9 +38,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Contruct a GP individual.
- *  \param inN Initial number of trees in vivarium.
- *  \param inModel Initial value of trees handles.
+ *  \brief Constructs a GP individual with a given number of tree handles.
+ *  \param inN Number of trees.
+ *  \param inModel Handle copied into each of the \p inN slots (so the slots share
+ *    one tree, or are NULL by default).
  */
 GP::Individual::Individual(unsigned int inN, GP::Tree::Handle inModel) :
 	Beagle::Individual(inN, inModel)
@@ -48,11 +49,14 @@ GP::Individual::Individual(unsigned int inN, GP::Tree::Handle inModel) :
 
 
 /*!
- *  \brief Randomly select a tree from the individual.
- *  \return Randomly selected tree
+ *  \brief Draws a tree of the individual, with a probability proportional to its size.
+ *  \param ioContext Evolutionary context; its randomizer is used.
+ *  \return Index of the drawn tree.
  *
- *  The selection is biased towards trees with a greater number of nodes
- *  (i.e. each node has an equal probability of being selected).
+ *  Draws one node uniformly among all the nodes of the individual and returns
+ *  the tree that holds it, so tree \e i is chosen with probability
+ *  \f$|T_i| / \sum_j |T_j|\f$, where \f$|T_i|\f$ is its number of nodes. The
+ *  individual must have at least one node.
  */
 unsigned int GP::Individual::chooseRandomTree(GP::Context& ioContext) const
 {
@@ -71,10 +75,10 @@ unsigned int GP::Individual::chooseRandomTree(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Randomly select a node from a specific tree in the individual.
- *  \return Randomly selected tree
- *
- *  Each node has an equal probability of being selected.
+ *  \brief Draws a node of a tree uniformly.
+ *  \param inTree Index of the tree; it must not be empty (checked in Debug builds only).
+ *  \param ioContext Evolutionary context; its randomizer is used.
+ *  \return Index of the drawn node in the tree.
  */
 unsigned int GP::Individual::chooseRandomNode(unsigned int inTree, GP::Context& ioContext) const
 {
@@ -86,9 +90,14 @@ unsigned int GP::Individual::chooseRandomNode(unsigned int inTree, GP::Context& 
 
 
 /*!
- *  \brief Randomly select a node that takes arguments from a specific
- *    tree in the individual.
- *  \return Randomly selected tree
+ *  \brief Draws uniformly a node that has children (a branch) in a tree.
+ *  \param inTree Index of the tree.
+ *  \param ioContext Evolutionary context; its randomizer is used.
+ *  \return Index of the drawn node in the tree.
+ *  \throw Beagle::RunTimeException If the tree has fewer than two nodes, and so no
+ *    branch.
+ *
+ *  The candidates are the nodes whose subtree has more than one node.
  */
 unsigned int GP::Individual::chooseRandomNodeWithArgs(unsigned int inTree,
                                                       GP::Context& ioContext) const
@@ -120,9 +129,13 @@ unsigned int GP::Individual::chooseRandomNodeWithArgs(unsigned int inTree,
 
 
 /*!
- *  \brief Randomly select a node that takes no argument from a specific
- *    tree in the individual.
- *  \return Randomly selected tree
+ *  \brief Draws uniformly a node without children (a leaf) in a tree.
+ *  \param inTree Index of the tree; it must not be empty (checked in Debug builds
+ *    only).
+ *  \param ioContext Evolutionary context; its randomizer is used.
+ *  \return Index of the drawn node in the tree.
+ *
+ *  The candidates are the nodes whose subtree has one node.
  */
 unsigned int GP::Individual::chooseRandomNodeWithoutArgs(unsigned int inTree,
                                                          GP::Context& ioContext) const
@@ -144,7 +157,25 @@ unsigned int GP::Individual::chooseRandomNodeWithoutArgs(unsigned int inTree,
 
 
 /*!
- *  \brief Turn a GP individual into a C function
+ *  \brief Writes the individual as C-like functions, one per tree.
+ *  \param ioContext Evolutionary context; not used.
+ *  \param inFunctionNamePrefix Prefix of the function names.
+ *  \return The text of the functions: `<prefix>_adf_<i>(void)` for each tree
+ *    \e i > 0, from the last to the first, then `<prefix>_main(void)` for tree 0,
+ *    each returning the expression given by Beagle::GP::Tree::deparse().
+ *
+ *  For `ADD(X, X)` in a one-tree individual, the result is:
+ *  \verbatim
+    individual_main(void) {
+      return (X+X);
+    }
+    \endverbatim
+ *  The functions have no return type and no parameters, so the text is a
+ *  readable form of the program rather than compilable code. The individual
+ *  must have at least one tree (checked in Debug builds only). A primitive whose
+ *  deparse() is not implemented makes this method throw: argument primitives
+ *  (Beagle::GP::ArgumentT) are among them, so an individual whose ADF trees use
+ *  their arguments cannot be deparsed.
  */
 std::string GP::Individual::deparse(GP::Context& /*ioContext*/,
                                     const std::string& inFunctionNamePrefix) const
@@ -183,8 +214,8 @@ std::string GP::Individual::deparse(GP::Context& /*ioContext*/,
 
 
 /*!
- *  \brief Get exact type of the individual.
- *  \return Exact type of the individual.
+ *  \brief Returns the type name of the individual, written in its XML `type` attribute.
+ *  \return "GP-Individual".
  */
 const std::string& GP::Individual::getType() const
 {
@@ -196,13 +227,24 @@ const std::string& GP::Individual::getType() const
 
 
 /*!
- *  \brief Interpret the GP individual.
- *  \param outResult Datum containing the result of the interpretation.
- *  \param ioContext GP evolutionary context.
- *  \throw Beagle::ObjectException When individual or tree are empty.
- *  \throw Beagle::AssertException When context is not correctly set.
- *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
- *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
+ *  \brief Executes the individual: runs its main tree (tree 0) and returns its value.
+ *  \param outResult Receives the value of the program; its type must be the one
+ *    the root primitive of tree 0 writes (for example Beagle::Double).
+ *  \param ioContext GP context; its individual must be this individual.
+ *  \throw Beagle::RunTimeException If the context's individual is not this one.
+ *  \throw Beagle::ObjectException If the individual has no tree or tree 0 is empty.
+ *  \throw Beagle::GP::MaxNodesExecutionException If more nodes are executed than
+ *    the context allows.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the execution takes longer than
+ *    the context allows.
+ *
+ *  Sets the context's genotype to tree 0, resets the executed-node count and
+ *  counts the root, resets the execution timer, pushes the root (node 0) on the
+ *  call stack, executes the root primitive (which executes its children through
+ *  Beagle::GP::Primitive::getArgument()), pops the root, checks the elapsed time,
+ *  and restores the context's previous genotype. The other trees are executed
+ *  only when tree 0 calls them. If an exception is thrown, the call stack and the
+ *  genotype are left as they were at that point.
  */
 void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 {
@@ -253,9 +295,17 @@ void GP::Individual::run(GP::Datum& outResult, GP::Context& ioContext)
 
 
 /*!
- *  \brief Validate the GP individual.
- *  \param ioContext Evolutionary context.
- *  \return True if the GP individual is valid, false if not.
+ *  \brief Checks that each node of each tree satisfies its primitive's constraints.
+ *  \param ioContext Evolutionary context; its genotype and call stack are used and
+ *    the genotype is restored afterwards.
+ *  \return True if every tree is valid, false at the first invalid tree.
+ *
+ *  For each tree (NULL trees are skipped), sets the context's genotype to it and
+ *  its call stack to the root, then calls Beagle::GP::Tree::validateSubTree() on
+ *  the root, which calls Beagle::GP::Primitive::validate() on each node with the
+ *  call stack set to that node. The checks are those of the primitives: argument
+ *  and return types in strongly typed GP, the trees an ADF or a module may call.
+ *  Used by Beagle::STGP::ValidateOp.
  */
 bool GP::Individual::validate(GP::Context& ioContext)
 {

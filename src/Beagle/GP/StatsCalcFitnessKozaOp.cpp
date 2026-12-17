@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/StatsCalcFitnessKozaOp.cpp
+ *  \file   Beagle/GP/StatsCalcFitnessKozaOp.cpp
  *  \brief  Source code of class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,7 +41,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a calculate stats operator.
+ *  \brief Constructs the Koza statistics operator.
  *  \param inName Name of the operator.
  */
 GP::StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
@@ -50,10 +50,14 @@ GP::StatsCalcFitnessKozaOp::StatsCalcFitnessKozaOp(std::string inName) :
 
 
 /*!
- *  \brief Calculate statistics of a given deme.
- *  \param outStats Evaluated statistics.
- *  \param ioDeme Deme to evalute the statistics.
- *  \param ioContext Context of the evolution.
+ *  \brief Computes the seven Koza measures of a GP deme.
+ *  \param outStats Statistics to fill; their measures and items are cleared first.
+ *  \param ioDeme Deme of Beagle::GP::Individual with Koza fitnesses; it is not modified.
+ *  \param ioContext Context of the evolution; gives the deme index, the generation and
+ *    the evaluation counts.
+ *
+ *  See the class description for the measures, the formulas and how the `max` and
+ *  `min` of the fitness measures are chosen.
  */
 void GP::StatsCalcFitnessKozaOp::calculateStatsDeme(Beagle::Stats&   outStats,
                                                     Beagle::Deme&    ioDeme,

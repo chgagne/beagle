@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/ResourcesExceededExecutionException.cpp
+ *  \file   Beagle/GP/ResourcesExceededExecutionException.cpp
  *  \brief  Implementation of class GP::ResourcesExceededExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
@@ -37,8 +37,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new ResourcesExceededExecutionException object.
- *  \param inMessage Message describing the exception.
+ *  \brief Constructs the exception.
+ *  \param inMessage Message describing the exceeded limit.
  */
 GP::ResourcesExceededExecutionException::ResourcesExceededExecutionException(
 	std::string inMessage) :
@@ -47,8 +47,8 @@ GP::ResourcesExceededExecutionException::ResourcesExceededExecutionException(
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief Returns the name of the exception class.
+ *  \return `Beagle::GP::ResourcesExceededExecutionException`.
  */
 const char* GP::ResourcesExceededExecutionException::getExceptionName() const throw()
 {

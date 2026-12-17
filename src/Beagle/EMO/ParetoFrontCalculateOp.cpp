@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/ParetoFrontCalculateOp.cpp
+ *  \file   Beagle/EMO/ParetoFrontCalculateOp.cpp
  *  \brief  Source code of class ParetoFrontCalculateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,7 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a Pareto front extractor operator.
+ *  \brief Constructs the operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 EMO::ParetoFrontCalculateOp::ParetoFrontCalculateOp(std::string inName) :
 	Operator(inName),
@@ -51,8 +52,12 @@ EMO::ParetoFrontCalculateOp::ParetoFrontCalculateOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the milestone parameters and the deme sizes.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ms.write.prefix`, `ms.write.interval`, `ms.write.perdeme` and
+ *  `ec.pop.size` with the defaults of the class description, or takes the
+ *  existing entries.
  */
 void EMO::ParetoFrontCalculateOp::registerParams(System& ioSystem)
 {
@@ -117,9 +122,15 @@ void EMO::ParetoFrontCalculateOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the characteristic operation.
- *  \param ioDeme
- *  \param ioContext Context of the evolution.
+ *  \brief Replaces the halls-of-fame of the demes and of the vivarium by their
+ *    Pareto fronts, if a milestone is due.
+ *  \param ioDeme Current deme; not used: all the demes of the context's vivarium
+ *    are processed.
+ *  \param ioContext Evolutionary context; gives the vivarium, the generation and
+ *    the continue flag. Its deme index and deme handle change during the call and
+ *    are restored at the end.
+ *
+ *  See the class description for when the operator runs and what it computes.
  */
 void EMO::ParetoFrontCalculateOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Context.cpp
- *  \brief  Source code of class GP::Context.
+ *  \file   Beagle/GP/Context.cpp
+ *  \brief  Implementation of the class GP::Context.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -38,7 +38,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor of GP evolutionary context.
+ *  \brief Constructs a GP context with an empty call stack and no execution limit
+ *    (allowed time 0, allowed nodes UINT_MAX).
  */
 GP::Context::Context() :
 	mAllowedExecutionTime(0.0),

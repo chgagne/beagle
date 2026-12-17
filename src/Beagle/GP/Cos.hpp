@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Cos.hpp
- *  \brief  Definition of the templated class GP::Cos.
+ *  \file   Beagle/GP/Cos.hpp
+ *  \brief  Definition of the class GP::Cos.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Cos, the cosine primitive.
  */
 
 #ifndef Beagle_GP_Cos_hpp
@@ -60,11 +62,19 @@ namespace GP
 {
 
 /*!
- *  \class Cos beagle/GP/Cos.hpp "beagle/GP/Cos.hpp"
- *  \brief GP cosinus primitive class.
+ *  \class Cos Beagle/GP/Cos.hpp "Beagle/GP/Cos.hpp"
+ *  \brief Cosine of one Double value, in radians: \f$\cos a\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of one argument, named `COS` by default. It evaluates its child
+ *  into the result and replaces it by its cosine (`cos` of the C library); for a
+ *  finite argument the value is in [-1, 1]. With RTTI, the argument and the
+ *  value are Beagle::Double. Used by the symbreg example. The default
+ *  deparse() of Beagle::GP::Primitive writes it as `COS(a)`.
+ *
+ *  \sa Beagle::GP::Sin
  */
 class Cos : public Primitive
 {
@@ -82,6 +92,7 @@ public:
 		Bag;
 
 	explicit Cos(std::string inName = "COS");
+	//! Destructor.
 	virtual ~Cos()
 	{ }
 

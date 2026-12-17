@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/XMLFinder.cpp
- *  \brief  Implementation of the class Beagle::XML::ConstFinder (search as in Beagle::XML::ConstFinder).
+ *  \brief  Implementation of the class Beagle::XML::ConstFinder.
  */
 
 #include "Beagle/Core/XMLFinder.hpp"
@@ -39,8 +39,13 @@ using namespace Beagle::XML;
 
 
 /*!
- *  \brief Return the first node of the sub-tree that matches path \c inPath.
- *  \throw std::runtime_error If the path is invalid.
+ *  \brief Finds all the nodes that match a path and returns the first one.
+ *  \param inPath Path searched (see the class description for the syntax).
+ *  \return Iterator on the first match, or an iterator that points to no node if
+ *    nothing matches. The other matches are returned by findNext().
+ *
+ *  The matches of a previous path not yet returned are discarded. The path is
+ *  split into steps, then search() collects every match at once.
  */
 ConstIterator ConstFinder::find(const std::string& inPath)
 {
@@ -76,7 +81,9 @@ ConstIterator ConstFinder::find(const std::string& inPath)
 
 
 /*!
- *  \brief Return the next node that matches the path of the last find().
+ *  \brief Returns the next match of the path given to the last find().
+ *  \return Iterator on the next match, or an iterator that points to no node when
+ *    all the matches have been returned.
  */
 ConstIterator ConstFinder::findNext()
 {
@@ -89,6 +96,14 @@ ConstIterator ConstFinder::findNext()
 }
 
 
+/*!
+ *  \brief Queues the matches of the steps from \p inStep on, starting at a node.
+ *  \param inPos Node that step \p inStep is tried on; nothing happens if it
+ *    points to no node.
+ *  \param inStep Index of the step in mSteps.
+ *
+ *  See the Algorithm section of the class description.
+ */
 void ConstFinder::search(ConstIterator inPos, unsigned int inStep)
 {
 	if(!inPos || (inStep >= mSteps.size())) return;

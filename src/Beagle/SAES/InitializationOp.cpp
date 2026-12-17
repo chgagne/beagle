@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -41,10 +41,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an SA-ES initialization operator.
- *  \param inVectorSize Size of the vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs an SA-ES initialization operator.
+ *  \param inVectorSize Default number of pairs, used as the default of
+ *    `saes.init.vectorsize` unless a package set another.
+ *  \param inReproProbaName Register key of the reproduction probability, passed
+ *    to Beagle::EC::InitializationOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SAES::InitializationOp::InitializationOp(unsigned int inVectorSize,
                                          std::string  inReproProbaName,
@@ -55,8 +57,14 @@ SAES::InitializationOp::InitializationOp(unsigned int inVectorSize,
 
 
 /*!
- *  \brief Register the parameters of the SA-ES initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the initialization parameters and those of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `saes.init.vectorsize`, `saes.value.max`, `saes.value.min`, `saes.init.mean`
+ *  and `saes.init.strategy`, or takes the existing entries (see the class
+ *  description for types and defaults). From then on the operator's vector size
+ *  is the register entry.
  */
 void SAES::InitializationOp::registerParams(System& ioSystem)
 {
@@ -122,14 +130,14 @@ void SAES::InitializationOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize SA-ES individual.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one new random PairVector.
+ *  \param outIndividual Individual whose genotypes are cleared and replaced.
+ *  \param ioContext Evolutionary context; its factory and randomizer are used.
+ *  \throw Beagle::RunTimeException In Debug builds, if `saes.init.vectorsize`
+ *    is 0.
  *
- *  Size of SA-ES individual is given by integer vector "saes.init.vectorsize". Initial strategy
- *  parameter value of ES pair is given by parameter "saes.init.strategy". Initial value of ES pair
- *  is given using random numbers following a Gaussian distribution of mean given by parameter
- *  "saes.init.mean" and standard deviation equal to initial strategy parameter value.
+ *  Draws each value from \f$N(\mu_i, s_i^2)\f$, clamps it to the bounds and
+ *  sets its strategy to \f$s_i\f$, as described in the class description.
  */
 void SAES::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

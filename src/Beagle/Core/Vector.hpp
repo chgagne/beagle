@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of class Vector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Vector, a column vector of doubles held in an
+ *  Eigen::VectorXd, with the Beagle::Object interface (equality, XML).
  */
 
 
@@ -60,8 +63,29 @@ namespace Beagle
  *
  *  The vector is held as an Eigen::VectorXd, reached with eigen(); use Eigen for
  *  element access and arithmetic, for example v.eigen()[i], v.eigen().size() or
- *  v.eigen().conservativeResize(n). This class adds the XML reading and writing,
- *  in the format of the earlier PACC-based Beagle::Vector (up to 4.0.0-alpha2).
+ *  v.eigen().conservativeResize(n). This class adds equality and the XML reading
+ *  and writing, in the format of the earlier PACC-based Beagle::Vector (up to
+ *  4.0.0-alpha2). Its main users are CMA-ES (the Beagle::CMA::CMAValues of each
+ *  deme, kept by Beagle::CMA::CMAHolder, hold the vectors \f$D\f$, \f$p_c\f$,
+ *  \f$p_\sigma\f$ and the mean \f$\bar{x}\f$ as Vector objects, saved in
+ *  milestones) and the selection weights of Beagle::CMA::MuWCommaLambdaCMAFltVecOp.
+ *
+ *  \par Text format
+ *  write() writes the elements separated by `;`, each with 17 significant digits
+ *  (std::numeric_limits<double>::max_digits10), so that they read back exactly:
+ *  the vector \f$(1, 0.5, -2)^T\f$ is written `1;0.5;-2`, and an empty vector as
+ *  an empty string. read() accepts any single character between two numbers, so
+ *  `1,0.5,-2` reads the same; white space before a number is skipped.
+ *
+ *  \par XML
+ *  write() writes only the text, inside an element opened by the caller; the
+ *  CMA-ES milestone writes \f$D\f$ as
+ *  \code{.xml}
+ *  <D>1;1;1</D>
+ *  \endcode
+ *  and read() is given the text node, not the element.
+ *
+ *  \sa Beagle::Matrix, Beagle::CMA::CMAHolder
  */
 class Vector : public Object
 {
@@ -78,8 +102,9 @@ public:
 	explicit Vector(unsigned int inSize = 0, double inValue = 0.0);
 
 	/*!
-	 *  \brief Construct a vector from an Eigen vector or expression.
-	 *  \param inVector Eigen column vector or expression to copy.
+	 *  \brief Constructs a vector from an Eigen vector or expression.
+	 *  \tparam Derived Eigen expression type; it must evaluate to a column vector.
+	 *  \param inVector Eigen column vector or expression, evaluated and copied.
 	 */
 	template <typename Derived>
 	Vector(const Eigen::MatrixBase<Derived>& inVector) :
@@ -87,12 +112,15 @@ public:
 		mVector(inVector)
 	{ }
 
+	//! Destructor.
 	virtual ~Vector()
 	{ }
 
 	/*!
-	 *  \brief Assign an Eigen vector or expression to this vector.
-	 *  \param inVector Eigen column vector or expression to copy.
+	 *  \brief Assigns an Eigen vector or expression to this vector.
+	 *  \tparam Derived Eigen expression type; it must evaluate to a column vector.
+	 *  \param inVector Eigen column vector or expression, evaluated and copied; the
+	 *    size of this vector becomes the size of \p inVector.
 	 *  \return Reference to this vector.
 	 */
 	template <typename Derived>
@@ -102,13 +130,19 @@ public:
 		return *this;
 	}
 
-	//! Return a reference to the Eigen vector.
+	/*!
+	 *  \brief Returns the Eigen vector that holds the values.
+	 *  \return Reference to the Eigen vector, for reading and changing the values.
+	 */
 	inline Eigen::VectorXd& eigen()
 	{
 		return mVector;
 	}
 
-	//! Return a const reference to the Eigen vector.
+	/*!
+	 *  \brief Returns the Eigen vector that holds the values, read-only.
+	 *  \return Const reference to the Eigen vector.
+	 */
 	inline const Eigen::VectorXd& eigen() const
 	{
 		return mVector;

@@ -2,7 +2,7 @@
  *  Symbolic regression (symbreg):
  *  A simple GP example with Open BEAGLE
  *
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   SymbRegEvalOp.cpp
+ *  \file   Beagle-Examples/symbreg/SymbRegEvalOp.cpp
  *  \brief  Implementation of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,7 +41,7 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct a new symbolic regression evaluation operator.
+ *  \brief Constructs the operator, named `SymbRegEvalOp`.
  */
 SymbRegEvalOp::SymbRegEvalOp() :
 	GP::EvaluationOp("SymbRegEvalOp")
@@ -49,10 +49,16 @@ SymbRegEvalOp::SymbRegEvalOp() :
 
 
 /*!
- *  \brief Evaluate the individual fitness for the symbolic regression problem.
- *  \param inIndividual Individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness measure,
+ *  \brief Runs the individual on every sample and returns \f$1/(1+\mathrm{RMSE})\f$.
+ *  \param inIndividual GP individual to evaluate; it is not modified.
+ *  \param ioContext Evolutionary context of the evaluation; the value of X for
+ *    this thread is set through it.
+ *  \return A new Beagle::EC::FitnessSimple holding \f$1/(1+\mathrm{RMSE})\f$.
+ *  \throw Beagle::RunTimeException If the token X is not in the primitive sets
+ *    (from setValue()).
+ *
+ *  The formula is given in the class description. Each sample must have one input
+ *  value, which an assertion checks in Debug builds.
  */
 Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
@@ -75,8 +81,18 @@ Fitness::Handle SymbRegEvalOp::evaluate(GP::Individual& inIndividual, GP::Contex
 
 
 /*!
- * \brief Initialize the operator by sampling the function to regress.
- * \param ioSystem System to use to sample.
+ *  \brief Initializes the base operator, finds the data set and, if it is empty,
+ *    fills it with 20 samples of the quartic polynomial.
+ *  \param ioSystem Evolutionary system: it holds the `DataSetRegression`
+ *    component, and its randomizer draws the samples.
+ *  \throw Beagle::RunTimeException If the system has no component named
+ *    `DataSetRegression` (thrown by Beagle::System::getComponent()), or if that
+ *    component is not a Beagle::DataSetRegression.
+ *
+ *  Each sample draws \f$x\f$ uniformly in \f$[-1,1)\f$ and stores the target
+ *  \f$y = x^4 + x^3 + x^2 + x\f$, computed in Horner form, with the input vector
+ *  \f$(x)\f$. A data set that already holds samples (read from a configuration
+ *  file or a milestone) is kept as it is.
  */
 void SymbRegEvalOp::init(System& ioSystem)
 {

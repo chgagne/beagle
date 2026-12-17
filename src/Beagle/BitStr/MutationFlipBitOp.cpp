@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -41,10 +41,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a bit string flip bit mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inBitMutatePbName Mutation bit probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a bit flip mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability,
+ *    passed to Beagle::EC::MutationOp.
+ *  \param inBitMutatePbName Register key of the probability of inverting each bit.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 BitStr::MutationFlipBitOp::MutationFlipBitOp(std::string inMutationPbName,
                                              std::string inBitMutatePbName,
@@ -55,8 +56,14 @@ BitStr::MutationFlipBitOp::MutationFlipBitOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the bit string BitStr flip bit mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the individual and bit mutation probabilities.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the individual mutation probability (Double, default 1.0) under the
+ *  key given to the constructor, before calling
+ *  Beagle::EC::MutationOp::registerParams(), so that this default prevails;
+ *  then registers the bit probability (Float, default 0.01). An entry that
+ *  already exists is taken as is.
  */
 void BitStr::MutationFlipBitOp::registerParams(System& ioSystem)
 {
@@ -85,10 +92,16 @@ void BitStr::MutationFlipBitOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Bit flip mutate a bit string individual.
- *  \param ioIndividual Individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Inverts each bit of each bit string of an individual with the bit probability.
+ *  \param ioIndividual Individual to mutate; all its genotypes must be bit strings.
+ *  \param ioContext Evolutionary context; the system's randomizer and logger are used.
+ *  \return True if at least one bit was inverted.
+ *  \throw Beagle::ValidationException If the bit probability is negative.
+ *
+ *  A bit is inverted when a uniform draw in [0, 1) is at most the bit
+ *  probability. The per-string log message "has been flip mutated" is based on
+ *  the flag for the whole individual, so after a first mutated string, the
+ *  following strings are also reported as mutated.
  */
 bool BitStr::MutationFlipBitOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
@@ -129,9 +142,13 @@ bool BitStr::MutationFlipBitOp::mutate(Beagle::Individual& ioIndividual, Context
 
 
 /*!
- *  \brief Read a bit flip mutation operator from XML subtree.
- *  \param inIter XML iterator to use to read mutation operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's register keys from its XML element.
+ *  \param inIter XML node of the operator's element.
+ *  \param ioSystem Evolutionary system (unused).
+ *  \throw Beagle::IOException If the node is not an element named after the operator.
+ *
+ *  The attributes `mutationpb` and `mutbitpb`, when present and not empty,
+ *  replace the keys of the individual and bit probabilities.
  */
 void BitStr::MutationFlipBitOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -150,8 +167,8 @@ void BitStr::MutationFlipBitOp::readWithSystem(Beagle::XML::ConstIterator inIter
 
 
 /*!
- *  \brief Write flip bit mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
+ *  \brief Writes the attributes `mutationpb` and `mutbitpb`.
+ *  \param ioStreamer XML streamer, positioned in the operator's open element.
  *  \param inIndent Whether XML output should be indented.
  */
 void BitStr::MutationFlipBitOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const

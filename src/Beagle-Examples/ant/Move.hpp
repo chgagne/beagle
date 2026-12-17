@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,9 +25,11 @@
  */
 
 /*!
- *  \file   Move.cpp
- *  \brief  Declaration of class Move.
+ *  \file   ant/Move.hpp
+ *  \brief  Definition of the class Move.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares Move, the `M` primitive of the artificial ant example.
  */
 
 #ifndef Move_hpp
@@ -39,8 +41,11 @@
 
 /*!
  *  \class Move Move.hpp "Move.hpp"
- *  \brief Move the ant to the case ahead.
+ *  \brief Terminal `M`: moves the ant one cell forward, eating the food there.
  *  \ingroup Ant
+ *
+ *  A terminal (no argument) that acts on the AntSimulator passed as the datum
+ *  instead of returning a value. It uses one action of the budget.
  */
 class Move : public Beagle::GP::Primitive
 {
@@ -50,14 +55,15 @@ public:
 	//! Move allocator type.
 	typedef Beagle::AllocatorT<Move, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< Move handle type.
+	//! Move handle type.
 	typedef Beagle::PointerT<Move, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< Move bag type.
+	//! Move bag type.
 	typedef Beagle::ContainerT<Move, Beagle::GP::Primitive::Bag>
 		Bag;
 
 	explicit Move();
+	//! Destructor.
 	virtual ~Move()
 	{ }
 

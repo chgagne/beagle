@@ -1,7 +1,7 @@
 /*
  *  SPAM e-mail database (spambase):
  *  Machine learning using strongly-typed GP with Open BEAGLE
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,8 +26,8 @@
  */
 
 /*!
- *  \file   SpambaseMain.cpp
- *  \brief  Implementation of the main routine for the spambase problem.
+ *  \file   Beagle-Examples/spambase/SpambaseMain.cpp
+ *  \brief  Main routine of the spambase example.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -52,17 +52,30 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Main routine for the function spambase problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up and runs the spambase evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=spambase-generational.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard or unknown exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup Spambase
+ *
+ *  Builds the typed primitive set (root type Bool), adds
+ *  Beagle::STGP::PackageConstrained with it to a new Beagle::System, reads
+ *  `spambase.data` from the current directory into the `DataSet` component,
+ *  registers the evaluation operator, initializes the evolver from `beagle.conf`
+ *  and the command line, and evolves a new vivarium. The data file is read
+ *  before the evolver is initialized; on a restart, the data set written in the
+ *  milestone replaces it. If `spambase.data` cannot be opened, the
+ *  Beagle::RunTimeException thrown is caught here like every Open BEAGLE
+ *  exception and ends the program through Beagle::Exception::terminate().
  */
 int main(int argc, char* argv[])
 {
 	try {
 
-		// Build primitives
+		// Build the primitive set; its trees must return a Bool (true for spam)
 		GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet(&typeid(Bool));
 		lSet->insert(new GP::And);
 		lSet->insert(new GP::Or);
@@ -142,10 +155,11 @@ int main(int argc, char* argv[])
 		// Build a system.
 		System::Handle lSystem = new System();
 
-		// Add constrained GP package
+		// Add the constrained GP package, which brings the GP package
 		lSystem->addPackage(new STGP::PackageConstrained(lSet));
 
-		// Read and add classification data set of spambase data
+		// Read the data set (one e-mail per line: 57 features, then the class) and
+		// add it as the component "DataSet", where SpambaseEvalOp finds it
 		DataSetClassification::Handle lDataSet = new DataSetClassification("DataSet");
 		std::ifstream                 lIFS("spambase.data");
 		if(!lIFS) {
@@ -156,14 +170,14 @@ int main(int argc, char* argv[])
 		lIFS.close();
 		lSystem->addComponent(lDataSet);
 
-		// Set fitness evaluation operator
+		// Register the evaluation operator under the name the .conf files use
 		lSystem->setEvaluationOp("SpambaseEvalOp", new SpambaseEvalOp::Alloc);
 
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
 
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 
 		// Launch evolution

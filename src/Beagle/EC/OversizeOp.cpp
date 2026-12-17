@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -44,9 +44,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Build oversize replacement strategy operator.
- *  \param inOversizeRatioName Oversize ratio parameter name used in the register.
- *  \param inName Name of the oversize operator.
+ *  \brief Constructs an oversize operator.
+ *  \param inOversizeRatioName Register key of the oversize ratio; it can also be
+ *    set by the XML attribute `ratio_name`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 OversizeOp::OversizeOp(std::string inOversizeRatioName, std::string inName) :
 	Beagle::ReplacementStrategyOp(inName),
@@ -55,8 +56,11 @@ OversizeOp::OversizeOp(std::string inOversizeRatioName, std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the oversize ratio and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the key named by the constructor or by `ratio_name` (Float, default
+ *  7.0), or takes the existing entry.
  */
 void OversizeOp::registerParams(System& ioSystem)
 {
@@ -80,9 +84,15 @@ void OversizeOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the oversize replacement strategy operation on a deme.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Breeds \f$\lambda\f$ individuals from the deme and appends them to it.
+ *  \param ioDeme Deme to enlarge.
+ *  \param ioContext Evolutionary context of the operation; its deme index selects
+ *    the entry of `ec.pop.size` when the ratio is -1.
+ *  \throw Beagle::ValidationException If the ratio is neither at least 1 nor -1.
+ *  \throw Beagle::RunTimeException If the ratio is -1 and `ec.pop.size` is not
+ *    registered, or gives a size smaller than the current deme.
+ *
+ *  See the class description for \f$\lambda\f$.
  */
 void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -154,9 +164,13 @@ void OversizeOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read a OversizeOp operator for XML tree.
- *  \param inIter XML iterator to use to read OversizeOp operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the attribute `ratio_name` and the breeder trees.
+ *  \param inIter Iterator on the operator's XML element.
+ *  \param ioSystem Evolutionary system, used to allocate the breeders.
+ *  \throw Beagle::IOException If the element is not a tag named after the operator,
+ *    or a breeder cannot be read (see Beagle::ReplacementStrategyOp::readWithSystem()).
+ *
+ *  A non-empty `ratio_name` replaces the register key of the ratio.
  */
 void OversizeOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -175,9 +189,10 @@ void OversizeOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSys
 
 
 /*!
- *  \brief Write OversizeOp operator into XML streamer.
- *  \param ioStreamer XML streamer to write OversizeOp operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's element: the attribute `ratio_name` and the breeder
+ *    trees.
+ *  \param ioStreamer XML streamer the element is written into.
+ *  \param inIndent Whether the output is indented.
  */
 void OversizeOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

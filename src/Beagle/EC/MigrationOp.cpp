@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -41,8 +41,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a migration operator.
- *  \param inName Name of the migration operator.
+ *  \brief Constructs a migration operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 MigrationOp::MigrationOp(std::string inName) :
 	Beagle::Operator(inName),
@@ -52,8 +52,11 @@ MigrationOp::MigrationOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the migration interval and the deme sizes.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ec.mig.interval` (UInt, default 1) and `ec.pop.size` (UIntArray,
+ *  default 100), or takes the existing entries.
  */
 void MigrationOp::registerParams(System& ioSystem)
 {
@@ -94,9 +97,12 @@ void MigrationOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the migration operator on a deme.
- *  \param ioDeme Deme to migrate.
- *  \param ioContext Evolutionary context.
+ *  \brief Calls migrate() on the deme if a migration is due.
+ *  \param ioDeme Deme the emigrants would come from.
+ *  \param ioContext Evolutionary context; its generation is tested.
+ *
+ *  Returns without migrating if `ec.mig.interval` is 0, the generation is 0 or
+ *  not a multiple of the interval, or there are fewer than two demes.
  */
 void MigrationOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -116,8 +122,11 @@ void MigrationOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initialize this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Warns if there are fewer than two demes.
+ *  \param ioSystem Evolutionary system; its logger receives the warning.
+ *
+ *  Logs a warning, at the basic level, when `ec.pop.size` has fewer than two
+ *  entries, since no migration can then occur.
  */
 void MigrationOp::init(System& ioSystem)
 {

@@ -2,7 +2,7 @@
  *  Function maximization (maxfct):
  *  A simple GA example
  *
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   MaxFctEvalOp.cpp
+ *  \file   maxfct/MaxFctEvalOp.cpp
  *  \brief  Implementation of the class MaxFctEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -40,7 +40,7 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for maximising the function.
+ *  \brief Constructs the operator, named "MaxFctEvalOp", and its five decoding keys.
  */
 MaxFctEvalOp::MaxFctEvalOp() :
 	EvaluationOp("MaxFctEvalOp")
@@ -53,10 +53,15 @@ MaxFctEvalOp::MaxFctEvalOp() :
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the individual.
+ *  \brief Decodes the individual's bit string and returns the value of f.
+ *  \param inIndividual Individual to evaluate; it must hold exactly one
+ *    Beagle::BitStr::BitString of 125 bits (both checked in Debug builds only).
+ *  \param ioContext Evolutionary context; not used.
+ *  \return New Beagle::EC::FitnessSimple holding \f$f(x_0, \ldots, x_4)\f$.
+ *
+ *  Decodes the Gray-coded string into \f$x_0, \ldots, x_4\f$ with
+ *  Beagle::BitStr::BitString::decodeGray(), then accumulates the denominator,
+ *  updating \f$u_k\f$ after each term; see the MaxFct group for the formula.
  */
 Fitness::Handle MaxFctEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {

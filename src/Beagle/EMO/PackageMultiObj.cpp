@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/PackageMultiObj.cpp
+ *  \file   Beagle/EMO/PackageMultiObj.cpp
  *  \brief  Source code of class PackageMultiObj.
  *  \author Christian Gagne
  */
@@ -36,7 +36,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with multi-objective optimization objects.
+ *  \brief Constructs the package, named `PackageMultiObj`.
  */
 EMO::PackageMultiObj::PackageMultiObj(void) :
 	PackageAbstract("PackageMultiObj")
@@ -44,8 +44,11 @@ EMO::PackageMultiObj::PackageMultiObj(void) :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Registers the EMO classes and sets the default concepts in the
+ *    system's factory.
+ *  \param ioSystem System whose factory is configured.
+ *
+ *  See the class description for the classes and concepts.
  */
 void EMO::PackageMultiObj::configure(System& ioSystem)
 {
@@ -86,10 +89,8 @@ void EMO::PackageMultiObj::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  PackageMultiObj depends on PackageBase.
+ *  \brief Lists the packages this package depends on.
+ *  \return A bag holding a new Beagle::EC::Package.
  */
 PackageAbstract::Bag EMO::PackageMultiObj::listDependencies(void)
 {

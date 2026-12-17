@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -41,7 +41,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Default constructor.
+ *  \brief Constructs an object with a reference count of 0.
  */
 Object::Object() :
 	mRefCounter(0)
@@ -49,7 +49,8 @@ Object::Object() :
 
 
 /*!
- *  \brief Copy constructor.
+ *  \brief Constructs a copy; the reference count of the copy starts at 0.
+ *  \param inOriginal Object copied; Object itself has nothing to copy from it.
  */
 Object::Object(const Object&) :
 	mRefCounter(0)
@@ -57,8 +58,13 @@ Object::Object(const Object&) :
 
 
 /*!
- *  \brief Destructor.
- *  \throw Beagle::InternalException If reference counter is not equal to zero.
+ *  \brief Destroys the object; in Debug builds, checks that no pointer refers to it.
+ *
+ *  An object deleted while pointers still refer to it (deleted by hand, or
+ *  living on the stack after being put into a handle) is a programming error.
+ *  Debug builds detect it here and throw Beagle::InternalException; since a
+ *  destructor is implicitly \c noexcept, the throw ends the program with
+ *  std::terminate. Release builds do not check.
  */
 // In Debug builds the destructor throws if the reference counter is not zero. It
 // is implicitly noexcept, so this ends in std::terminate: kept as is, and the
@@ -86,8 +92,9 @@ Object::~Object()
 
 
 /*!
- *  \brief Copy operator of Object.
- *  \return Actual object.
+ *  \brief Assigns an object; the reference count of this object is kept.
+ *  \param inOriginal Object assigned; Object itself has nothing to copy from it.
+ *  \return This object.
  */
 Object& Object::operator=(const Object&)
 {
@@ -98,7 +105,9 @@ Object& Object::operator=(const Object&)
 
 
 /*!
- *  \brief Returns the name of the object, in this case "Non-named Object".
+ *  \brief Returns the name of the object.
+ *  \return "Non-named Object"; subclasses such as Beagle::NamedObject return
+ *    their own name.
  */
 const std::string& Object::getName() const
 {
@@ -110,9 +119,10 @@ const std::string& Object::getName() const
 
 
 /*!
- *  \brief  Test if an object is equal to another.
- *  \return True if actual object is equal to right object, false if not.
- *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief Tests whether this object is equal to another; subclasses that can be compared override it.
+ *  \param inRightObj Object compared with this one.
+ *  \return Never returns in this class.
+ *  \throw Beagle::InternalException Always: Object has no notion of equality.
  */
 bool Object::isEqual(const Object&) const
 {
@@ -123,9 +133,10 @@ bool Object::isEqual(const Object&) const
 
 
 /*!
- *  \brief  Test if an object is less than another.
- *  \return True if actual object is less than right object, false if not.
- *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief Tests whether this object orders before another; subclasses that can be sorted override it.
+ *  \param inRightObj Object compared with this one.
+ *  \return Never returns in this class.
+ *  \throw Beagle::InternalException Always: Object has no order.
  */
 bool Object::isLess(const Object&) const
 {
@@ -136,8 +147,13 @@ bool Object::isLess(const Object&) const
 
 
 /*!
- *  \brief Extract Object from a XML tree.
- *  \throw Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief Reads the object from an XML element; subclasses that can be read override it.
+ *  \param inIter XML element to read.
+ *  \throw Beagle::InternalException Always: Object has no content to read.
+ *
+ *  Classes whose reading needs more than the element provide another method
+ *  instead (\c readWithSystem() for components and operators,
+ *  \c readWithContext() for individuals), and their read() throws too.
  */
 void Object::read(Beagle::XML::ConstIterator)
 {
@@ -148,11 +164,12 @@ void Object::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Transform an Object into a linear string (using write method).
- *  \param inIndent Whether serialized output should be indented.
- *  \param inIndentWidth Number of spaces for each indent. Supplying a value of zero
- *         will produce the data without indentation and without any newlines.
- *  \return String representing the Object.
+ *  \brief Returns the XML that write() produces, as a string.
+ *  \param inIndent Indentation flag passed to write().
+ *  \param inIndentWidth Indentation width of the Beagle::XML::Streamer used; 0 (the
+ *    default) writes everything on one line.
+ *  \return The XML text. It is used in log messages and exception messages
+ *    (Beagle::ObjectException).
  */
 std::string Object::serialize(bool inIndent, unsigned int inIndentWidth) const
 {
@@ -167,8 +184,10 @@ std::string Object::serialize(bool inIndent, unsigned int inIndentWidth) const
 
 
 /*!
- *  \brief Insert an Object into a XML streamer.
- *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief Writes the object into an XML streamer; subclasses that can be written override it.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented.
+ *  \throw Beagle::InternalException Always: Object has no content to write.
  */
 void Object::write(Beagle::XML::Streamer&, bool) const
 {

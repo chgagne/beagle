@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,8 +28,11 @@
 
 /*!
  *  \file   Beagle/Core/HashString.hpp
- *  \brief  Definition of HashString Map.
+ *  \brief  Definition of the class HashString.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::HashString, the string hash function of the library's hash
+ *  maps and sets, and the helper macro get16bits.
  */
 
 #ifndef Beagle_Core_HashString_hpp
@@ -43,11 +46,26 @@
 #ifdef BEAGLE_HAVE_STDINT_H
 #include "stdint.h"
 #else // BEAGLE_HAVE_STDINT_H
+//! Fallback for a compiler without \c stdint.h (never used: config.hpp always defines BEAGLE_HAVE_STDINT_H).
 #define uint8_t unsigned char
+//! Fallback for a compiler without \c stdint.h (never used).
 #define uint16_t unsigned short
+//! Fallback for a compiler without \c stdint.h (never used).
 #define uint32_t unsigned int
 #endif // BEAGLE_HAVE_STDINT_H
 
+/*!
+ *  \def get16bits
+ *  \brief Reads two bytes at address \p d as a little-endian 16-bit unsigned value.
+ *  \param d Pointer to the two bytes.
+ *
+ *  With BEAGLE_WORDS_BIGENDIAN the bytes are assembled one by one; otherwise they
+ *  are read with one (possibly unaligned) 16-bit load, which gives the same value
+ *  on a little-endian machine. The build never defines BEAGLE_WORDS_BIGENDIAN,
+ *  so on a big-endian machine the hash values would differ from those of a
+ *  little-endian one. The macro is defined in every file that includes this
+ *  header.
+ */
 #ifdef BEAGLE_WORDS_BIGENDIAN
 #define get16bits(d) ((((uint32_t)(((const uint8_t*)(d))[1])) << 8) + (uint32_t)(((const uint8_t*)(d))[0]))
 #else // BEAGLE_WORDS_BIGENDIAN
@@ -68,9 +86,32 @@ namespace Beagle
 
 /*!
  *  \class HashString Beagle/Core/HashString.hpp "Beagle/Core/HashString.hpp"
- *  \brief Functor used to generate hash value from std::string.
+ *  \brief Hash function of std::string for the library's unordered maps and sets.
  *  \ingroup Core
  *  \ingroup DataStruct
+ *
+ *  HashString is the hash functor of the string-keyed hash containers of the
+ *  core library: the allocator and concept maps of Beagle::Factory,
+ *  Beagle::Map and the component, operator and member maps derived from it,
+ *  the item map of Beagle::Stats and a string set of Beagle::System. It implements SuperFastHash by Paul
+ *  Hsieh (http://www.azillionmonkeys.com/qed/hash.html).
+ *
+ *  \par Algorithm
+ *  The hash starts at the string length \e n. The string is consumed four bytes
+ *  at a time as two 16-bit words \e a and \e b (get16bits): the hash \e h
+ *  becomes \f$h + a\f$, then is combined with \e b by
+ *  \f$h \leftarrow (h \ll 16) \oplus ((b \ll 11) \oplus h)\f$ and
+ *  \f$h \leftarrow h + (h \gg 11)\f$, all on 32 bits. The last 1 to 3 bytes are
+ *  mixed in by shorter variants of the same steps, and a final sequence of six
+ *  shift-xor and shift-add steps spreads every input bit over the result. An
+ *  empty string hashes to 0.
+ *
+ *  \par
+ *  The trailing single bytes are read as \c char, signed on most platforms, so
+ *  a byte of 128 or more is sign-extended before it is mixed in, as in the
+ *  reference code. The value depends only on the bytes of the string: the order
+ *  in which an unordered container lists its elements still depends on the
+ *  standard library.
  */
 
 class HashString
@@ -78,17 +119,17 @@ class HashString
 
 public:
 
+	//! Constructs the functor; it has no state.
 	HashString()
 	{ }
 
 	/*!
-	 *  \brief Compute the hash number of a STL string.
-	 *  \param inString String to hash
-	 *  \return Hash number.
+	 *  \brief Computes the hash value of a string (see the class description).
+	 *  \param inString String hashed.
+	 *  \return 32-bit hash value; 0 for an empty string.
 	 *
-	 *  This hash function is a light adaptation of the SuperFastHash
-	 *  function by Paul Hsieh, available online at
-	 *  http://www.azillionmonkeys.com/qed/hash.html.
+	 *  This function is a light adaptation of the SuperFastHash function by
+	 *  Paul Hsieh, available online at http://www.azillionmonkeys.com/qed/hash.html.
 	 *  Complete copyright of that function is retained by the author.
 	 */
 	inline unsigned int operator()(const std::string& inString) const

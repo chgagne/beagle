@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GA/PackageCMAES.hpp
- *  \brief  Definition of the class GA::PackageCMAES.
+ *  \file   Beagle/CMA/PackageCMAES.hpp
+ *  \brief  Definition of the class CMA::PackageCMAES.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::CMA::PackageCMAES, the package that adds the CMA-ES library
+ *  to a system.
  */
 
 #ifndef Beagle_CMA_PackageCMAES_hpp
@@ -50,23 +53,72 @@ namespace CMA
 {
 
 /*!
- *  \class GA::PackageCMAES beagle/GA/PackageCMAES.hpp "beagle/GA/PackageCMAES.hpp"
- *  \brief Package for adding objects related to CMA-ES.
- *  \ingroup GAF
- *  \ingroup GAFV
+ *  \class PackageCMAES Beagle/CMA/PackageCMAES.hpp "Beagle/CMA/PackageCMAES.hpp"
+ *  \brief Package that adds the CMA-ES library to a system.
+ *  \ingroup CMA
+ *  \ingroup Sys
+ *
+ *  A program adds it with Beagle::System::addPackage(), giving the size \e n of
+ *  the float vectors, for example `addPackage(new CMA::PackageCMAES(5))`. The
+ *  system first adds the packages listed by listDependencies(),
+ *  Beagle::EC::Package and Beagle::FltVec::Package (with the same size), then
+ *  calls configure(), which:
+ *  - registers the eight classes of the library in the factory under their full
+ *    names (`Beagle::CMA::AlgoCMAES`, ...), their short names (`CMA-AlgoCMAES`,
+ *    ...) and, as legacy aliases, the `GA-*` names of Open BEAGLE 4.0.0-alpha2
+ *    and earlier;
+ *  - sets the concepts `Algorithm` (`CMA-AlgoCMAES`), `InitializationOp`
+ *    (`CMA-InitCMAFltVecOp`), `MutationOp` (`CMA-MutationCMAFltVecOp`) and
+ *    `TerminationOp` (`CMA-TermCMAOp`);
+ *  - adds a Beagle::CMA::CMAHolder component named `CMAHolder`, unless the
+ *    system already has a component of that name;
+ *  - sets default values of register keys (below);
+ *  - makes the `ga.cmaes.*` keys legacy aliases of the `cma.*` keys
+ *    (`ga.cmaes.mulambdaratio`, `ga.cmaes.mutpb`, `ga.cmaes.sigma`,
+ *    `ga.cmaes.tolcond`, `ga.cmaes.tolval`).
+ *
+ *  Packages added later can set the same concepts again; the last one wins.
+ *
+ *  \par Population size
+ *  The package follows the default population size of Hansen's CMA-ES tutorial,
+ *  \f$\lambda_H = 4 + \lfloor 3 \ln n \rfloor\f$ children and
+ *  \f$\mu = \lceil (\lambda_H - 1) / 2 \rceil\f$ parents (the same as
+ *  \f$\lfloor \lambda_H / 2 \rfloor\f$). It sets the default of `ec.pop.size`, the
+ *  number of parents per deme, to \f$\mu\f$ (one deme), and the default of
+ *  `cma.mulambdaratio` to 2.0. The replacement strategy then breeds
+ *  \f$\lambda = \lceil 2 \mu \rceil = 2\mu\f$ children, which is \f$\lambda_H\f$
+ *  when \f$\lambda_H\f$ is even and \f$\lambda_H - 1\f$ when it is odd:
+ *  | \e n | \f$\lambda_H\f$ | \f$\mu\f$ (`ec.pop.size`) | \f$\lambda\f$ |
+ *  |---|---|---|---|
+ *  | 2 | 6 | 3 | 6 |
+ *  | 3 | 7 | 3 | 6 |
+ *  | 5 | 8 | 4 | 8 |
+ *  | 10 | 10 | 5 | 10 |
+ *  | 100 | 17 | 8 | 16 |
+ *
+ *  \par Register defaults
+ *  | Key | Type | Default set | Note |
+ *  |---|---|---|---|
+ *  | `fltvec.init.vectorsize` | UInt | \e n | Also set by Beagle::FltVec::Package. |
+ *  | `ec.pop.size` | UIntArray | \f$\mu\f$ | See above; registered by the evolver and the initialization operator. |
+ *  | `cma.mulambdaratio` | Float | 2.0 | Registered by Beagle::CMA::MuWCommaLambdaCMAFltVecOp (7.0 without the package). |
+ *  The package registers no key itself: these defaults apply when an operator
+ *  registers the key, which must happen after the package is added.
+ *
+ *  \sa Beagle::CMA::AlgoCMAES, Beagle::CMA::CMAHolder, Beagle::PackageAbstract
  */
 class PackageCMAES : public PackageAbstract
 {
 
 public:
 
-	//! GA::PackageCMAES allocator type.
+	//! CMA::PackageCMAES allocator type.
 	typedef AllocatorT<PackageCMAES, Package::Alloc>
 		Alloc;
-	//! GA::PackageCMAES handle type.
+	//! CMA::PackageCMAES handle type.
 	typedef PointerT<PackageCMAES, Package::Handle>
 		Handle;
-	//! GA::PackageCMAES bag type.
+	//! CMA::PackageCMAES bag type.
 	typedef ContainerT<PackageCMAES, Package::Bag>
 		Bag;
 
@@ -77,10 +129,10 @@ public:
 
 protected:
 
-	unsigned int mInitSize;  //!< Size of vector to use at initialization.
+	unsigned int mInitSize;  //!< Size \e n of the float vectors, given to the constructor.
 };
 
 }
 }
 
-#endif // Beagle_GA_PackageCMAES_hpp
+#endif // Beagle_CMA_PackageCMAES_hpp

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,11 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/BitwiseNor.hpp
- *  \brief  Definition of the templated class GP::BitwiseNor.
+ *  \file   Beagle/GP/BitwiseNor.hpp
+ *  \brief  Definition of the class GP::BitwiseNor.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::GP::BitwiseNor, the bitwise NOR primitive on Int values.
  */
 
 #ifndef Beagle_GP_BitwiseNor_hpp
@@ -61,11 +63,19 @@ namespace GP
 {
 
 /*!
- *  \class BitwiseNor beagle/GP/BitwiseNor.hpp "beagle/GP/BitwiseNor.hpp"
- *  \brief GP bitwise NOR primitive class.
+ *  \class BitwiseNor Beagle/GP/BitwiseNor.hpp "Beagle/GP/BitwiseNor.hpp"
+ *  \brief Bitwise NOR of two Int values: `~(a | b)`.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BitwisePrimit
+ *
+ *  A primitive of two arguments, named `BITWISE-NOR` by default. It evaluates
+ *  both children, the first into the result, and computes `~(a | b)` on their
+ *  `int` values. With RTTI, both arguments and the value are Beagle::Int. See the
+ *  group BitwisePrimit for the use of bitwise primitives to evaluate several
+ *  fitness cases at once.
+ *
+ *  \sa Beagle::GP::Nor
  */
 class BitwiseNor : public Primitive
 {
@@ -83,6 +93,7 @@ public:
 		Bag;
 
 	explicit BitwiseNor(std::string inName = "BITWISE-NOR");
+	//! Destructor.
 	virtual ~BitwiseNor()
 	{ }
 

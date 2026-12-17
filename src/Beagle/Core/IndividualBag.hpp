@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,8 @@
  *  \brief  Definition of the class IndividualBag.
  *  \author Matthew Walker
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::IndividualBag, the container of individuals (Beagle::Individual::Bag).
  */
 
 
@@ -51,9 +53,28 @@ namespace Beagle
 
 /*!
  *  \class IndividualBag Beagle/Core/IndividualBag.hpp "Beagle/Core/IndividualBag.hpp"
- *  \brief Container of individuals.
+ *  \brief Container of individual handles, with XML reading and writing.
  *  \ingroup Core
  *  \ingroup Pop
+ *
+ *  IndividualBag is the type Beagle::Individual::Bag: a vector of
+ *  Beagle::Individual handles. It is the base class of Beagle::Deme and the type
+ *  of the breeding pools and selection buffers of the operators. Handles may be
+ *  NULL; they are kept as such when written and read.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <IndividualBag>
+ *    <Individual type="Individual">...</Individual>
+ *    <NullHandle/>
+ *    <Individual type="Individual">...</Individual>
+ *  </IndividualBag>
+ *  \endcode
+ *  read() is not available: a bag is read with a context (readWithContext(), or
+ *  readFromFile() for a file), since its individuals are allocated through the
+ *  system's factory.
+ *
+ *  \sa Beagle::Individual, Beagle::Deme
  */
 class IndividualBag : public ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>
 {
@@ -68,6 +89,7 @@ public:
 	typedef ContainerT<IndividualBag, ContainerT<Individual, ContainerT<Genotype, Member::Bag>::Bag>::Bag> Bag;
 
 	explicit IndividualBag(unsigned int inN = 0, Individual::Handle inModel = NULL);
+	//! Destructor.
 	virtual ~IndividualBag()
 	{ }
 

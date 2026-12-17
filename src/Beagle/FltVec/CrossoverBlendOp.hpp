@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,8 @@
  *  \brief  Definition of the class FltVec::CrossoverBlendOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::FltVec::CrossoverBlendOp, the BLX-alpha crossover of float vectors.
  */
 
 #ifndef Beagle_FltVec_CrossoverBlendOp_hpp
@@ -49,21 +51,66 @@ namespace FltVec
 
 
 /*!
- *  \class CrossoverBlendOp Beagle/FltVec/CrossoverBlendOp.hpp
- *    "Beagle/FltVec/CrossoverBlendOp.hpp"
- *  \brief Blend crossover (BLX-alpha) for float vector representation operator class.
+ *  \class CrossoverBlendOp Beagle/FltVec/CrossoverBlendOp.hpp "Beagle/FltVec/CrossoverBlendOp.hpp"
+ *  \brief Blend crossover (BLX-\f$\alpha\f$): each child value is drawn on the segment between the parents' values, extended by \f$\alpha\f$ on each side.
  *  \ingroup FltVecF
+ *  \ingroup Op
  *
- *  Float vector blend crossover (BLX-alpha) proceed by blending two float vectors,
- *  \f$(x^{(1,t)},x^{(2,t)})\f$, using a parameter \f$\alpha\in[0,1]\f$.
- *  The resulting children \f$(x^{(1,t+1)},x^{(2,t+1)})\f$ are equal to
- *  \f$x^{(1,t+1)}_i=(1-\gamma_i) x^{(1,t)}_i+\gamma_i x^{(2,t)}_i\f$ and
- *  \f$x^{(2,t+1)}_i=\gamma_i x^{(1,t)}_i+(1-\gamma_i) x^{(2,t)}_i\f$, where
- *  \f$u_i\in[0,1]\f$ is a random value and \f$\gamma_i=(1 + 2\alpha)u_i-\alpha\f$.
+ *  A real-valued crossover in the sense of Eshelman and Schaffer (1993): instead of
+ *  exchanging values, it creates new ones between and around those of the
+ *  parents, so that the spread of the children follows the spread of the
+ *  population. It is used in the maxfctfloat configurations. Pairing, the mating
+ *  probability, fitness invalidation and History come from
+ *  Beagle::EC::CrossoverOp; it works as a deme operator or as a breeder with two
+ *  parents; this class implements mate().
  *
- *  This crossover operation consists in generating two children that depends on the
- *  difference between the parents individuals.
+ *  \par Algorithm
+ *  For each pair of vectors of the two individuals (as many pairs as the shorter
+ *  genotype count) and each position \e i of the shorter vector, with parent
+ *  values \f$x_1\f$ and \f$x_2\f$:
+ *  -# draw \f$u_i\f$ uniformly in [0, 1) and set
+ *     \f$\gamma_i = (1 + 2\alpha)\,u_i - \alpha\f$, uniform in
+ *     \f$[-\alpha, 1 + \alpha)\f$;
+ *  -# set the children's values to
+ *     \f[ y_1 = (1 - \gamma_i)\,x_1 + \gamma_i\,x_2, \qquad
+ *         y_2 = \gamma_i\,x_1 + (1 - \gamma_i)\,x_2; \f]
+ *  -# clamp each to [`fltvec.float.minvalue`, `fltvec.float.maxvalue`] and round
+ *     it to the `fltvec.float.inc` grid (see \ref FltVecF).
  *
+ *  \par
+ *  Before the bounds are applied, \f$y_1\f$ is uniform on
+ *  \f$[\min(x_1,x_2) - \alpha I, \max(x_1,x_2) + \alpha I]\f$, with
+ *  \f$I = |x_1 - x_2|\f$, and \f$y_2 = x_1 + x_2 - y_1\f$ is its mirror image
+ *  about the parents' midpoint. For example, with \f$x_1 = 1\f$,
+ *  \f$x_2 = 3\f$ and \f$\alpha = 0.5\f$, the children fall in [0, 4], and a
+ *  draw \f$\gamma = 0.25\f$ gives \f$y_1 = 1.5\f$ and \f$y_2 = 2.5\f$. With
+ *  \f$\alpha = 0\f$ the children stay between the parents; equal parent values
+ *  give equal children. The departure from the original BLX-\f$\alpha\f$, which
+ *  draws each child independently, is that the second child mirrors the first.
+ *  One draw is made per position, and mate() returns true whenever both
+ *  individuals have at least one genotype.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `fltvec.cxblend.prob` | Double | 0.3 | Mating probability: per individual as a deme operator, branch weight in a breeder tree (see Beagle::EC::CrossoverOp). |
+ *  | `fltvec.cxblend.alpha` | Double | 0.5 | Extension \f$\alpha\f$ of the parents' interval, on each side, as a fraction of its length. |
+ *  | `fltvec.float.maxvalue` | DoubleArray | `DBL_MAX` | Upper bound of each position (see \ref FltVecF for per-position arrays). |
+ *  | `fltvec.float.minvalue` | DoubleArray | `-DBL_MAX` | Lower bound of each position. |
+ *  | `fltvec.float.inc` | DoubleArray | 0.0 | Grid step of each position; 0 for none. |
+ *  The mating probability key is the constructor's first argument; the XML
+ *  attribute `matingpb` replaces it. The bound and increment keys are shared
+ *  with Beagle::FltVec::MutationGaussianOp and Beagle::FltVec::CrossoverSBXOp.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <FltVec-CrossoverBlendOp>
+ *    <SelectTournamentOp/>
+ *    <SelectTournamentOp/>
+ *  </FltVec-CrossoverBlendOp>
+ *  \endcode
+ *
+ *  \sa Beagle::FltVec::CrossoverSBXOp, Beagle::EC::CrossoverOp
  */
 class CrossoverBlendOp : public EC::CrossoverOp
 {
@@ -82,6 +129,7 @@ public:
 
 	explicit CrossoverBlendOp(std::string inMatingPbName = "fltvec.cxblend.prob",
 	                          std::string inName = "FltVec-CrossoverBlendOp");
+	//! Destructor.
 	virtual ~CrossoverBlendOp()
 	{ }
 
@@ -91,10 +139,10 @@ public:
 
 protected:
 
-	DoubleArray::Handle mMaxValue;  //!< Max value of initialized float vectors.
-	DoubleArray::Handle mMinValue;  //!< Min value of initialized float vectors.
-	DoubleArray::Handle mIncValue;  //!< Increment of valid value of initialized float vectors.
-	Double::Handle      mAlpha;     //!< Blend crossover alpha parameter.
+	DoubleArray::Handle mMaxValue;  //!< Upper bounds, `fltvec.float.maxvalue`.
+	DoubleArray::Handle mMinValue;  //!< Lower bounds, `fltvec.float.minvalue`.
+	DoubleArray::Handle mIncValue;  //!< Grid steps, `fltvec.float.inc`.
+	Double::Handle      mAlpha;     //!< Extension \f$\alpha\f$, `fltvec.cxblend.alpha`.
 };
 
 }

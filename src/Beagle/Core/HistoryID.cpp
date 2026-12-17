@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,9 +40,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct history ID class, to be used to tag individuals.
- *  \param inID Initial ID value.
- *  \param inVar Initial variation number value.
+ *  \brief Constructs a history pair.
+ *  \param inID History ID; the default, eDummyID, means no ID.
+ *  \param inVar Variation number.
  */
 HistoryID::HistoryID(unsigned int inID, unsigned int inVar) :
 	mID(inID),
@@ -51,9 +51,9 @@ HistoryID::HistoryID(unsigned int inID, unsigned int inVar) :
 
 
 /*!
- *  \brief Make a copy of given HistoryID.
- *  \param inOriginal HistoryID to copy.
- *  \param ioSystem Evolutionary system.
+ *  \brief Copies the ID and the variation number of another HistoryID.
+ *  \param inOriginal HistoryID copied; it must be a Beagle::HistoryID.
+ *  \param ioSystem Evolutionary system; not used.
  */
 void HistoryID::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -65,7 +65,8 @@ void HistoryID::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \return Name of the member, "HistoryID".
+ *  \brief Returns the member name: "HistoryID".
+ *  \return The string "HistoryID", the key under which individuals hold it.
  */
 const std::string& HistoryID::getName() const
 {
@@ -77,7 +78,8 @@ const std::string& HistoryID::getName() const
 
 
 /*!
- *  \return Exact type of the HistoryID, "HistoryID".
+ *  \brief Returns the type name: "HistoryID".
+ *  \return The string "HistoryID", also a factory name of the class.
  */
 const std::string& HistoryID::getType() const
 {
@@ -89,10 +91,11 @@ const std::string& HistoryID::getType() const
 
 
 /*!
- *  \brief Read HistoryID from XML.
- *  \param inIter Iterator to XML structure to read HistoryID from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If XML format is not valid.
+ *  \brief Reads the pair from a `HistoryID` element.
+ *  \param inIter XML iterator on the element.
+ *  \param ioContext Evolutionary context; not used.
+ *  \throw Beagle::IOException If the element is not `HistoryID`, if its `type`
+ *    attribute is present and is not "HistoryID", or if `id` or `var` is missing.
  */
 void HistoryID::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -129,9 +132,9 @@ void HistoryID::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*io
 
 
 /*!
- *  \brief Write history ID into XML.
- *  \param ioStreamer XML streamer to write history ID into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attributes `id` and `var`.
+ *  \param ioStreamer XML streamer written into, inside the element opened by the caller.
+ *  \param inIndent Whether the output is indented; not used.
  */
 void HistoryID::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

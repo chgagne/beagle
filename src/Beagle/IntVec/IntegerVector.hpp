@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,12 +29,8 @@
  *  \brief  Definition of the type IntVec::IntegerVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- */
-
-/*!
- *  \defgroup IntVecIV Integer-valued IntVec
- *  \ingroup IntVecF
- *  \brief Integer-valued representation, operators and evolvers, part of the IntVec framework.
+ *
+ *  Declares Beagle::IntVec::IntegerVector, the genotype of the IntVec library.
  */
 
 #ifndef Beagle_IntVec_IntegerVector_hpp
@@ -52,8 +48,36 @@ namespace IntVec
 
 /*!
  *  \class IntegerVector Beagle/IntVec/IntegerVector.hpp "Beagle/IntVec/IntegerVector.hpp"
- *  \brief Integer-valued genotype class.
+ *  \brief Integer vector genotype: a `std::vector<int>` that is also a Beagle::Genotype.
  *  \ingroup IntVecF
+ *
+ *  The class adds to `std::vector<int>` what a genotype needs: copy, comparison,
+ *  XML input and output, and swap() of two positions, which the sequence
+ *  mutations use. It puts no constraint on the values: the operators that fill it
+ *  decide whether it holds integers in ranges or a permutation of indices (see
+ *  the \ref IntVecF "library description"). Operators access the values with the
+ *  vector interface.
+ *
+ *  An individual may hold several integer vectors; the IntVec initialization
+ *  operators create one.
+ *
+ *  \par Comparison
+ *  isEqual() is true when both vectors have the same size and the same values.
+ *  isLess() compares vectors of the same size lexicographically and is false for
+ *  vectors of different sizes, in both directions.
+ *
+ *  \par XML
+ *  The values are written in order, separated by semicolons, with the size as an
+ *  attribute:
+ *  \code{.xml}
+ *  <Genotype type="IntVec-IntegerVector" size="5">3;0;4;1;2</Genotype>
+ *  \endcode
+ *  On reading, `type` is optional (if present, it must be `IntVec-IntegerVector`)
+ *  and `size` is ignored: the vector takes as many values as the content holds.
+ *  Values can be separated by any single character. An empty vector is written
+ *  with no content and reads back as empty.
+ *
+ *  \sa Beagle::IntVec::InitializationOp, Beagle::IntVec::InitIndicesOp
  */
 class IntegerVector : public Genotype, public std::vector<int>
 {

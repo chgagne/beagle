@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/PrimitiveSuperSet.hpp
+ *  \file   Beagle/GP/PrimitiveSuperSet.hpp
  *  \brief  Definition of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::PrimitiveSuperSet, the System component holding the primitive
+ *  sets of the trees and the primitives known by name.
  */
 
 
@@ -50,11 +53,76 @@ namespace GP
 {
 
 /*!
- *  \class PrimitiveSuperSet beagle/GP/PrimitiveSuperSet.hpp "beagle/GP/PrimitiveSuperSet.hpp"
- *  \brief The GP primitive super set class.
+ *  \class PrimitiveSuperSet Beagle/GP/PrimitiveSuperSet.hpp "Beagle/GP/PrimitiveSuperSet.hpp"
+ *  \brief System component holding the primitive sets of the trees and a map of all
+ *    the primitives known by name.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup GPSys
+ *
+ *  The super set is the System component `GP-PrimitiveSuperSet`, added by
+ *  Beagle::GP::PackageBase. It holds two things:
+ *  - **The primitive sets**, in order: set \e k is the set of the trees whose
+ *    primitive set index is \e k (Beagle::GP::Tree::getPrimitiveSetIndex()). With
+ *    ADFs, set 0 is usually the main tree's and the next ones the ADFs'.
+ *  - **A map of primitives by name**, the primitives a configuration file may
+ *    name. The constructor fills it with the library's predefined primitives
+ *    (see below); insert() adds the primitives of each set inserted in code;
+ *    addPrimitive() adds others. A primitive in the map is not used by any tree
+ *    until a set holds it.
+ *
+ *  \par
+ *  Programs build the super set in two ways. With one tree per individual, they
+ *  give a single set to Beagle::GP::PackageBase, which creates the super set. With
+ *  several trees, they create the super set, insert one set per tree, and give it
+ *  to the package. In both cases the configuration file can then replace the sets
+ *  (readWithSystem()) by sets naming primitives of the map: the ADF configurations
+ *  of the symbreg and parity examples define their sets this way.
+ *
+ *  \par Predefined primitives
+ *  | Names | Primitives |
+ *  |---|---|
+ *  | `ADD`, `SUB`, `MUL`, `DIV`, `ABS`, `SIN`, `COS`, `EXP`, `LOG`, `IFTE` | Double arithmetic and functions, if-then-else on Double |
+ *  | `ADDI`, `SUBI`, `MULI`, `ABSI`, `IFTEI` | The same on Int (no Int division) |
+ *  | `AND`, `OR`, `NOT`, `NAND`, `NOR`, `XOR`, `IFTEB` | Logical operations and if-then-else on Bool |
+ *  | `BITWISE-AND`, `BITWISE-OR`, `BITWISE-NAND`, `BITWISE-NOR`, `BITWISE-NOT`, `BITWISE-XOR` | Bitwise operations on Int |
+ *  | `E` | Ephemeral Double constant (Beagle::GP::EphemeralDouble) |
+ *  | `ADF`, `ADFI`, `ADFB` with `ARG`, `ARGI`, `ARGB` | ADF invokers and their generic arguments, Double, Int and Bool |
+ *  | `MODULE`, `MODULEI`, `MODULEB` | Module invokers of evolutionary module acquisition |
+ *  A program can replace a predefined primitive by addPrimitive() with \p inReplace
+ *  true: the parityfast example maps `AND`, `OR`, ... to the bitwise primitives so
+ *  that the parity configuration files work on Int values.
+ *
+ *  \par XML
+ *  The super set is read from and written in the `System` element of a
+ *  configuration file or milestone, as the list of its sets:
+ *  \code{.xml}
+ *  <System>
+ *    <GP-PrimitiveSuperSet>
+ *      <GP-PrimitiveSet>
+ *        <GP-Primitive name="ADD" bias="1"/>
+ *        <GP-Primitive name="ADF" bias="1"/>
+ *        <GP-Primitive name="X" bias="1"/>
+ *      </GP-PrimitiveSet>
+ *      <GP-PrimitiveSet>
+ *        <GP-Primitive name="ADD" bias="1"/>
+ *        <GP-Primitive name="ARG" bias="1"/>
+ *      </GP-PrimitiveSet>
+ *    </GP-PrimitiveSuperSet>
+ *  </System>
+ *  \endcode
+ *  The map of primitives is not written.
+ *
+ *  \par Threading and life cycle
+ *  The System calls registerParams() once, when it registers its components'
+ *  parameters (Beagle::Evolver::initialize(), before the configuration file is
+ *  read); the sets read from a file later are not registered again. Before each
+ *  evaluation of a deme, Beagle::GP::EvaluationOp calls setNumberOfThreads(), outside
+ *  parallel regions. The sets and the map are read concurrently by the threads
+ *  (interpretation, Beagle::GP::EvaluationOp::setValue()) and must not be changed
+ *  during a parallel region.
+ *
+ *  \sa Beagle::GP::PrimitiveSet, Beagle::GP::PackageBase, Beagle::GP::Tree
  */
 class PrimitiveSuperSet : public Component
 {
@@ -71,9 +139,9 @@ public:
 	explicit PrimitiveSuperSet();
 
 	/*!
-	 *  \brief Return primitive set at index inIndex.
-	 *  \param inIndex Index of primitive set to get access to.
-	 *  \return Reference to primitive set accessed.
+	 *  \brief Returns a primitive set (const version).
+	 *  \param inIndex Index of the set; not checked.
+	 *  \return Handle to the set of index \p inIndex.
 	 */
 	inline const PrimitiveSet::Handle& operator[](unsigned int inIndex) const
 	{
@@ -83,9 +151,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Return primitive set at index inIndex.
-	 *  \param inIndex Index of primitive set to get access to.
-	 *  \return Reference to primitive set accessed.
+	 *  \brief Returns a primitive set.
+	 *  \param inIndex Index of the set; not checked.
+	 *  \return Handle to the set of index \p inIndex, which may be replaced.
 	 */
 	inline PrimitiveSet::Handle& operator[](unsigned int inIndex)
 	{
@@ -101,14 +169,14 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Add new primitive to the super set.
-	 *  \param inPrimitive Primitive to add to the super set.
-	 *  \param inReplace Set to true if you wish this primitive to replace a primitive with the same name.
+	 *  \brief Adds a primitive to the map of primitives known by name.
+	 *  \param inPrimitive Primitive to add; must not be NULL.
+	 *  \param inReplace If true, the primitive replaces one of the same name already in
+	 *    the map; if false (the default), a primitive of the same name is kept and
+	 *    \p inPrimitive is not added.
 	 *
-	 *  This primitive is **NOT** necessary used in the primitive sets, it is only available here to
-	 *  dynamically configure primitive set, for example when reading a the primitive sets from a
-	 *  configuration file. If a primitive of the same name is already in the super set, the added
-	 *  primitive will not be inserted in the super set primitives map unless inReplace is set.
+	 *  The primitive is not added to any primitive set: it becomes available to the
+	 *  sets read from a configuration file (Beagle::GP::PrimitiveSet::readWithContext()).
 	 */
 	inline void addPrimitive(GP::Primitive::Handle inPrimitive, bool inReplace = false)
 	{
@@ -124,9 +192,10 @@ public:
 
 
 	/*!
-	 *  \brief Get the primitive of the name given.
-	 *  \param inName Name of the primitive to get.
-	 *  \return Handle to the named primitive, a NULL handle if there is none with the given name.
+	 *  \brief Returns the primitive of a name in the map of the super set.
+	 *  \param inName Name of the primitive. The aliases of the primitive sets are not
+	 *    consulted.
+	 *  \return Handle to the primitive, or a NULL handle if the map has none of this name.
 	 */
 	inline GP::Primitive::Handle getPrimitiveByName(std::string inName) const
 	{
@@ -139,7 +208,8 @@ public:
 	}
 
 	/*!
-	 *  \return Reference to super set's primitive map.
+	 *  \brief Returns the map of primitives known by name (const version).
+	 *  \return The map.
 	 */
 	inline const GP::PrimitiveMap& getPrimitiveMap() const
 	{
@@ -149,7 +219,8 @@ public:
 	}
 
 	/*!
-	 *  \return Reference to super set's primitive map.
+	 *  \brief Returns the map of primitives known by name.
+	 *  \return The map, which may be changed.
 	 */
 	inline GP::PrimitiveMap& getPrimitiveMap()
 	{
@@ -159,7 +230,8 @@ public:
 	}
 
 	/*!
-	 *  \return Return reference to primitive set bag of the super set.
+	 *  \brief Returns the primitive sets (const version).
+	 *  \return The bag of sets, in index order.
 	 */
 	inline const PrimitiveSet::Bag& getPrimitSetBag() const
 	{
@@ -169,7 +241,9 @@ public:
 	}
 
 	/*!
-	 *  \return Return reference to primitive set bag of the super set.
+	 *  \brief Returns the primitive sets.
+	 *  \return The bag of sets, in index order, which may be changed (the map of
+	 *    primitives is then not updated).
 	 */
 	inline PrimitiveSet::Bag& getPrimitSetBag()
 	{
@@ -179,7 +253,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return number of primitive sets of the super set.
+	 *  \brief Returns the number of primitive sets.
+	 *  \return Number of primitive sets of the super set.
 	 */
 	inline unsigned int size() const
 	{
@@ -189,7 +264,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Return true if the are no primitive sets in the super set.
+	 *  \brief Tells whether the super set holds no primitive set.
+	 *  \return True if there is no primitive set.
 	 */
 	inline bool empty() const
 	{
@@ -202,8 +278,8 @@ protected:
 
 	void addBasicPrimitives();
 
-	GP::PrimitiveSet::Bag mPrimitSets;  //!< Bag of primitive sets.
-	GP::PrimitiveMap      mPrimitMap;   //!< Map of available primitives.
+	GP::PrimitiveSet::Bag mPrimitSets;  //!< Primitive sets, by primitive set index.
+	GP::PrimitiveMap      mPrimitMap;   //!< Primitives known by name (predefined, from inserted sets, added).
 };
 
 }

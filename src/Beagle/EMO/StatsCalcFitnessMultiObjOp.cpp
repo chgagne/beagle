@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/StatsCalcFitnessMultiObjOp.cpp
+ *  \file   Beagle/EMO/StatsCalcFitnessMultiObjOp.cpp
  *  \brief  Source code of class StatsCalcFitnessMultiObjOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,8 +41,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a calculate stats operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs the statistics operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 EMO::StatsCalcFitnessMultiObjOp::StatsCalcFitnessMultiObjOp(std::string inName) :
 	EC::StatsCalculateOp(inName)
@@ -50,10 +50,16 @@ EMO::StatsCalcFitnessMultiObjOp::StatsCalcFitnessMultiObjOp(std::string inName) 
 
 
 /*!
- *  \brief Calculate statistics of a given deme.
- *  \param outStats Evaluated statistics.
- *  \param ioDeme Deme to evalute the statistics.
- *  \param ioContext Context of the evolution.
+ *  \brief Computes the statistics of each objective over a deme.
+ *  \param outStats Statistics, cleared and refilled: the deme's identifier
+ *    (`deme<index>`), generation and size, the items `processed` and
+ *    `total-processed`, and one measure per objective.
+ *  \param ioDeme Deme whose fitnesses are read; not modified.
+ *  \param ioContext Evolutionary context; gives the deme index, the generation and
+ *    the processed counts.
+ *
+ *  See the class description for the measures and the requirements on the
+ *  fitnesses.
  */
 void EMO::StatsCalcFitnessMultiObjOp::calculateStatsDeme(Stats&   outStats,
                                                          Deme&    ioDeme,

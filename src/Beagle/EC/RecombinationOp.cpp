@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -42,10 +42,12 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a plain new recombination operator.
- *  \param inRecombProbaName Recombination probability name.
- *  \param inNumberRecombName Number of individuals recombined parameter name used in register.
- *  \param inName Name of the recombination operator.
+ *  \brief Constructs a recombination operator.
+ *  \param inRecombProbaName Register key of the recombination probability; it can
+ *    also be set by the XML attribute `recombpb`.
+ *  \param inNumberRecombName Register key of the number of parents; it can also be
+ *    set by the XML attribute `nbrindrecomb`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 RecombinationOp::RecombinationOp(std::string inRecombProbaName, std::string inNumberRecombName, std::string inName) :
 	Beagle::BreederOp(inName),
@@ -55,11 +57,15 @@ RecombinationOp::RecombinationOp(std::string inRecombProbaName, std::string inNu
 
 
 /*!
- *  \brief Apply the recombination operation on a breeding pool, returning a recombined individual.
- *  \param inBreedingPool Breeding pool to use for the recombination operation.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the recombination operation.
- *  \return Recombined individual.
+ *  \brief Gathers parents and returns the child recombined from them.
+ *  \param inBreedingPool Breeding pool the parents come from.
+ *  \param inChild Child node in the breeder tree, or NULL; when not NULL it must
+ *    hold a breeder operator, called once per parent.
+ *  \param ioContext Evolutionary context.
+ *  \return The child built by recombine(), with an invalid fitness.
+ *
+ *  See the class description for how the parents are gathered with and without a
+ *  child breeder. The child is traced in the history when there is one.
  */
 Individual::Handle RecombinationOp::breed(Individual::Bag&    inBreedingPool,
                                           BreederNode::Handle inChild,
@@ -124,8 +130,9 @@ Individual::Handle RecombinationOp::breed(Individual::Bag&    inBreedingPool,
 
 
 /*!
- *  \return Return selection probability of breeder operator.
- *  \param inChild Child node in the breeder tree.
+ *  \brief Returns the recombination probability, the weight of this breeder.
+ *  \param inChild Child node in the breeder tree; ignored.
+ *  \return Current value of the recombination probability.
  */
 double RecombinationOp::getBreedingProba(BreederNode::Handle)
 {
@@ -136,8 +143,12 @@ double RecombinationOp::getBreedingProba(BreederNode::Handle)
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the system to use for the initialization.
+ *  \brief Registers the number of parents and the recombination probability.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::BreederOp::registerParams(), then registers the two keys named by
+ *  the constructor or the XML attributes (UInt, default 0, and Double, default
+ *  0.5), or takes the existing entries if another operator registered them first.
  */
 void RecombinationOp::registerParams(System& ioSystem)
 {
@@ -171,9 +182,17 @@ void RecombinationOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the recombination operation on the deme.
- *  \param ioDeme Current deme of individuals to recombine.
+ *  \brief Replaces individuals of the deme by children recombined from the deme.
+ *  \param ioDeme Deme to recombine; each slot is replaced, with the recombination
+ *    probability, by a new child.
  *  \param ioContext Context of the evolution.
+ *  \throw Beagle::ValidationException If the recombination probability is negative.
+ *
+ *  For each slot, draws a uniform number in [0, 1); if it is not greater than the
+ *  probability, draws distinct parents from the deme (all of them when the number
+ *  of parents is the deme size) and calls recombine(). The
+ *  replacements are made after all the children are built; see the class
+ *  description.
  */
 void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -236,9 +255,13 @@ void RecombinationOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read a recombination operator from XML tree.
- *  \param inIter XML iterator to use to read recombination operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter Iterator on the operator's XML element.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the element is not a tag named after the operator.
+ *
+ *  A non-empty attribute `recombpb` or `nbrindrecomb` replaces the register key of
+ *  the recombination probability or of the number of parents.
  */
 void RecombinationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -257,9 +280,10 @@ void RecombinationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& 
 
 
 /*!
- *  \brief Write recombination operator content into XML streamer.
- *  \param ioStreamer XML streamer to write recombination operator into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the attributes `recombpb` and `nbrindrecomb`, the register keys of
+ *    the two parameters.
+ *  \param ioStreamer XML streamer, positioned inside the operator's tag.
+ *  \param inIndent Whether the output is indented; not used.
  */
 void RecombinationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

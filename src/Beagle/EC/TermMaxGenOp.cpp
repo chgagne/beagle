@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,8 +40,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a termination check operator based on a maximum generation value.
- *  \param inName Name of the operator.
+ *  \brief Constructs the maximum generation criterion.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 TermMaxGenOp::TermMaxGenOp(std::string inName) :
 	Beagle::EC::TerminationOp(inName)
@@ -49,8 +49,10 @@ TermMaxGenOp::TermMaxGenOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers `ec.term.maxgen` (UInt, default 50).
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Takes the existing entry if the key is already registered.
  */
 void TermMaxGenOp::registerParams(System& ioSystem)
 {
@@ -73,10 +75,14 @@ void TermMaxGenOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Check if the maximum number of generation is reached.
- *  \param ioDeme
- *  \param ioContext Actual evolution context.
- *  \return True if the ending criterion is reached, false if not.
+ *  \brief Tests whether the last generation has been processed.
+ *  \param inDeme Deme being processed; not used.
+ *  \param ioContext Evolution context; its generation, deme index and vivarium
+ *    size are read.
+ *  \return True at generation `ec.term.maxgen` on the last deme, or past that
+ *    generation on any deme; always false when `ec.term.maxgen` is 0.
+ *
+ *  See the class description.
  */
 bool TermMaxGenOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 {

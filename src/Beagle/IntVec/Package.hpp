@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,6 +28,9 @@
  *  \file   Beagle/IntVec/Package.hpp
  *  \brief  Definition of the class IntVec::Package.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::IntVec::Package, the package that sets up a System for the
+ *  IntVec library.
  */
 
 #ifndef Beagle_IntVec_Package_hpp
@@ -43,9 +46,40 @@ namespace IntVec
 {
 
 /*!
- *  \class IntVec::Package Beagle/IntVec/Package.hpp "Beagle/IntVec/Package.hpp"
- *  \brief Package for adding objects related to integer vector.
+ *  \class Package Beagle/IntVec/Package.hpp "Beagle/IntVec/Package.hpp"
+ *  \brief Package that sets up a System for integer vector individuals.
  *  \ingroup IntVecF
+ *
+ *  A program adds the package to its Beagle::System with the size of the vectors
+ *  (`System::addPackage(new IntVec::Package(n))`); the system calls
+ *  listDependencies(), adds the Core package (Beagle::Package) and the EC package
+ *  (Beagle::EC::Package) if they are not there yet, then calls configure(). The
+ *  package then:
+ *  - registers every class of the library in the factory, under its full name
+ *    (`Beagle::IntVec::CrossoverPMXOp`) and its short name
+ *    (`IntVec-CrossoverPMXOp`), and makes the names used before 4.0
+ *    (`GA-CrossoverPMXOp`, `GA-InitIntVecOp`, `GA-IntegerVector`, ...) legacy
+ *    aliases of the short names;
+ *  - sets the concepts `Genotype` to `IntVec-IntegerVector`,
+ *    `InitializationOp` to `IntVec-InitializationOp`, `CrossoverOp` to
+ *    `IntVec-CrossoverUniformOp` and `MutationOp` to `IntVec-MutationUniformOp`;
+ *    a permutation problem sets other concepts after adding the package (the
+ *    `tsp` example uses `IntVec-InitIndicesOp`, `IntVec-CrossoverIndicesOp` and
+ *    `IntVec-MutationShuffleOp`);
+ *  - adds a Beagle::QuasiRandom component to the system if there is none, for
+ *    the quasi-random operators;
+ *  - gives `intvec.init.vectorsize` the default value \e n, the constructor
+ *    argument, which every initialization operator of the library then
+ *    registers;
+ *  - makes the pre-4.0 keys `ga.*` (`ga.init.vectorsize`, `ga.cxpm.prob`,
+ *    `ga.mutshuf.indpb`, ...) legacy aliases of the `intvec.*` keys.
+ *
+ *  \par Threading and life cycle
+ *  configure() must run before the evolver is initialized: the default of
+ *  `intvec.init.vectorsize` can only be set before the key is registered
+ *  (Beagle::Register::setEntryDefaultValue()).
+ *
+ *  \sa Beagle::PackageAbstract, Beagle::IntVec::IntegerVector
  */
 class Package : public PackageAbstract
 {
@@ -66,7 +100,7 @@ public:
 
 protected:
 
-	unsigned int mInitSize;  //!< Size of vector to use at initialization.
+	unsigned int mInitSize;  //!< Default of `intvec.init.vectorsize`, set by configure().
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -29,6 +29,10 @@
 /*!
  *  \file   Beagle/Core/XML.hpp
  *  \brief  Beagle::XML, the XML layer: Document, Node, ConstIterator, ConstFinder, Streamer.
+ *
+ *  Includes the headers of the namespace Beagle::XML, which reads and writes
+ *  the XML of configuration files, milestones and logs; see the namespace
+ *  description for an overview.
  */
 
 #ifndef Beagle_Core_XML_hpp

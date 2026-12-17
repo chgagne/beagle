@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -38,9 +38,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a history trace.
- *  \param inN Number of entry in the history trace.
- *  \param inModel Initial value of the traces.
+ *  \brief Constructs a trace of \p inN entries, with deme 0 and no ID (eDummyID).
+ *  \param inN Number of entries.
+ *  \param inModel Handle copied into each entry slot (the entries share it).
  */
 HistoryTrace::HistoryTrace(unsigned int inN, HistoryEntry::Handle inModel) :
 	HistoryEntry::Bag(inN, inModel),
@@ -50,7 +50,14 @@ HistoryTrace::HistoryTrace(unsigned int inN, HistoryEntry::Handle inModel) :
 
 
 /*!
- *  \brief Reading a history trace.
+ *  \brief Reads the trace from a `Trace` element.
+ *  \param inIter XML iterator on the element.
+ *  \throw Beagle::IOException If the element is not `Trace`, if `deme` is missing,
+ *    or if an element child is not a valid `Entry`.
+ *
+ *  Empties the trace, reads `deme` and `id` (an absent `id` gives
+ *  Beagle::HistoryID::eDummyID), then reads each element child as a
+ *  Beagle::HistoryEntry, in order; comments and text are skipped.
  */
 void HistoryTrace::read(Beagle::XML::ConstIterator inIter)
 {
@@ -85,9 +92,9 @@ void HistoryTrace::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write a history trace into a XML streamer.
- *  \param ioStreamer XML streamer to use.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the trace as a `Trace` element (see the class description).
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented.
  */
 void HistoryTrace::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

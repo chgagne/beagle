@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,9 +25,11 @@
  */
 
 /*!
- *  \file   TurnLeft.cpp
- *  \brief  Declaration of class TurnLeft.
+ *  \file   ant/TurnLeft.hpp
+ *  \brief  Definition of the class TurnLeft.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares TurnLeft, the `L` primitive of the artificial ant example.
  */
 
 #ifndef TurnLeft_hpp
@@ -39,8 +41,11 @@
 
 /*!
  *  \class TurnLeft TurnLeft.hpp "TurnLeft.hpp"
- *  \brief Turn the ant 90 degrees counter-clockwize.
+ *  \brief Terminal `L`: turns the ant 90 degrees counter-clockwise.
  *  \ingroup Ant
+ *
+ *  A terminal (no argument) that acts on the AntSimulator passed as the datum.
+ *  It uses one action of the budget and does not move the ant.
  */
 class TurnLeft : public Beagle::GP::Primitive
 {
@@ -50,14 +55,15 @@ public:
 	//! TurnLeft allocator type.
 	typedef Beagle::AllocatorT<TurnLeft, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< TurnLeft handle type.
+	//! TurnLeft handle type.
 	typedef Beagle::PointerT<TurnLeft, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< TurnLeft bag type.
+	//! TurnLeft bag type.
 	typedef Beagle::ContainerT<TurnLeft, Beagle::GP::Primitive::Bag>
 		Bag;
 
 	explicit TurnLeft();
+	//! Destructor.
 	virtual ~TurnLeft()
 	{ }
 

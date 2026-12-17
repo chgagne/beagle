@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,10 +39,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct the RunTimeException using given values.
- *  \param inMessage     Message explaining the exception.
- *  \param inFileName    Name of the file where the error state had been detected.
- *  \param inLineNumber  Line number in the filename.
+ *  \brief Constructs a run-time exception.
+ *  \param inMessage Message explaining the error.
+ *  \param inFileName Source file where the error was detected (`__FILE__` with
+ *    Beagle_RunTimeExceptionM).
+ *  \param inLineNumber Line of the source file (`__LINE__` with
+ *    Beagle_RunTimeExceptionM).
  */
 RunTimeException::RunTimeException(std::string  inMessage,
                                    std::string  inFileName,
@@ -52,8 +54,8 @@ RunTimeException::RunTimeException(std::string  inMessage,
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief Returns the name of the exception class.
+ *  \return "Beagle::RunTimeException".
  */
 const char* RunTimeException::getExceptionName() const throw()
 {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class MutationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::MutationOp, the abstract base class of the mutation
+ *  operators.
  */
 
 #ifndef Beagle_EC_MutationOp_hpp
@@ -49,9 +52,61 @@ namespace EC
 
 /*!
  *  \class MutationOp Beagle/EC/MutationOp.hpp "Beagle/EC/MutationOp.hpp"
- *  \brief Abstract mutation operator class.
+ *  \brief Abstract base class of the mutation operators.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  A mutation operator changes one individual. A subclass implements mutate(),
+ *  which modifies the individual in place and says whether it changed it (the
+ *  representation libraries provide them: Beagle::BitStr::MutationFlipBitOp,
+ *  Beagle::FltVec::MutationGaussianOp, Beagle::GP::MutationStandardOp and others).
+ *  MutationOp provides the rest, so that every mutation operator can be used in two
+ *  ways:
+ *  - as a **breeder**, inside a breeder tree: breed() asks its child breeder (a
+ *    selection operator, for example) for one individual and mutates it. The
+ *    mutation probability is then the weight with which the replacement strategy
+ *    chooses this breeder among its children (getBreedingProba()); once chosen,
+ *    the breeder always calls mutate().
+ *  - as a **standard operator** in the main-loop set: operate() goes through the
+ *    deme and mutates each individual with the mutation probability.
+ *
+ *  In both cases, when mutate() returns true, the fitness of the individual is
+ *  invalidated, so that the next evaluation operator evaluates it again, and, with
+ *  a History component, the change is traced with the action "mutation".
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.mut.prob` | Double | 0.1 | Probability that an individual is mutated (standard operator), or weight of this breeder (breeder). |
+ *  The key is the name given to the constructor, or by the XML attribute
+ *  `mutationpb`; `ec.mut.prob` is only the default of this base class, and each
+ *  subclass passes its own key (`bitstr.mutflip.indpb` for
+ *  Beagle::BitStr::MutationFlipBitOp, for example). Subclasses register the
+ *  parameters of their own mutation.
+ *
+ *  \par XML
+ *  The element has the operator's name and an optional attribute `mutationpb`, the
+ *  register key of the mutation probability; write() always writes it. As a
+ *  breeder, it holds one child breeder:
+ *  \code{.xml}
+ *  <BitStr-MutationFlipBitOp mutationpb="bitstr.mutflip.indpb">
+ *    <SelectTournamentOp/>
+ *  </BitStr-MutationFlipBitOp>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  readWithSystem() runs before registerParams(), so that the key named by
+ *  `mutationpb` is the one registered. Under OpenMP, operate() distributes the
+ *  individuals of the deme between threads, each with its own copy of the context
+ *  and its own randomizer: with STATIC, in contiguous blocks of
+ *  \f$\max(\lfloor N/T \rfloor, 1)\f$ individuals (\e N individuals, \e T
+ *  threads), so that a run is reproducible for a given seed and thread count; with
+ *  DYNAMIC, dynamically, in an order that is not reproducible. mutate() is then
+ *  called concurrently on the same operator, on different individuals, and must not
+ *  modify shared state without synchronization. The history trace runs in the
+ *  critical section `Beagle_History`. breed() runs in the calling thread.
+ *
+ *  \sa Beagle::BreederOp, Beagle::EC::RecombinationOp, Beagle::EC::SelectionOp
  */
 class MutationOp : public Beagle::BreederOp
 {
@@ -70,14 +125,20 @@ public:
 
 	explicit MutationOp(std::string inMutationPbName = "ec.mut.prob",
 	                    std::string inName = "MutationOp");
+	//! Destructor.
 	virtual ~MutationOp()
 	{ }
 
 	/*!
-	 *  \brief Mutate an individual.
+	 *  \brief Mutates an individual in place.
 	 *  \param ioIndividual Individual to mutate.
-	 *  \param ioContext Context of the evolution.
-	 *  \return True if the individual is effectively mutated, false if not.
+	 *  \param ioContext Context of the evolution; its individual index and handle
+	 *    designate \p ioIndividual.
+	 *  \return True if the individual was changed, false if not. On true, the caller
+	 *    invalidates the fitness.
+	 *
+	 *  Implemented by each mutation operator. It may be called concurrently from
+	 *  several threads (see the class description).
 	 */
 	virtual bool mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext) = 0;
 

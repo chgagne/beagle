@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -37,10 +37,10 @@
 
 
 /*!
- *  \brief Construct a IntVec uniform partialy matched crossover operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inMatchPbName Distribution probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a uniform partially matched crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inDistribPbName Register key of the distribution probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 Beagle::IntVec::CrossoverUPMXOp::CrossoverUPMXOp(std::string inMatingPbName,
                                                  std::string inDistribPbName,
@@ -51,12 +51,16 @@ Beagle::IntVec::CrossoverUPMXOp::CrossoverUPMXOp(std::string inMatingPbName,
 
 
 /*!
- *  \brief Mate two indice integer vector IntVec individuals for uniform partialy matched crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Replaces two permutations by the offspring of the uniform partially matched crossover.
+ *  \param ioIndiv1 First parent, replaced by the first offspring.
+ *  \param ioContext1 Context of the first individual; its randomizer and logger
+ *    are used.
+ *  \param ioIndiv2 Second parent, replaced by the second offspring.
+ *  \param ioContext2 Context of the second individual; not used.
+ *  \return False if one individual has no genotype; true otherwise.
+ *
+ *  Crosses each pair of genotypes present in both individuals, as described in
+ *  the class description.
  */
 bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
                                            Beagle::Context&    ioContext1,
@@ -116,9 +120,14 @@ bool Beagle::IntVec::CrossoverUPMXOp::mate(Beagle::Individual& ioIndiv1,
 
 
 /*!
- *  \brief Read a uniform crossover operator from XML iterator.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element and its optional attributes.
+ *  \param inIter XML element of the operator.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  Reads `matingpb` and `distrpb`, the register keys of the two probabilities,
+ *  and the legacy `mutdistribpb`, which wins over `distrpb` (see the class
+ *  description). An absent attribute keeps the current key.
  */
 void Beagle::IntVec::CrossoverUPMXOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -140,8 +149,13 @@ void Beagle::IntVec::CrossoverUPMXOp::readWithSystem(Beagle::XML::ConstIterator 
 
 
 /*!
- *  \brief Register the parameters of the integer vector uniform partialy matched crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating and distribution probabilities.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mating probability key (Double, default 0.3), calls
+ *  Beagle::EC::CrossoverOp::registerParams(), then registers the distribution
+ *  probability key (Double, default 0.25). For each key, an existing entry is
+ *  taken as is.
  */
 void Beagle::IntVec::CrossoverUPMXOp::registerParams(Beagle::System& ioSystem)
 {
@@ -172,8 +186,8 @@ void Beagle::IntVec::CrossoverUPMXOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Write uniform partialy matched crossover operator into XML streamer.
- *  \param ioStreamer XML streamer to write crossover operator into.
+ *  \brief Writes the `matingpb` and `distrpb` attributes.
+ *  \param ioStreamer XML streamer to write into.
  *  \param inIndent Whether XML output should be indented.
  */
 void Beagle::IntVec::CrossoverUPMXOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const

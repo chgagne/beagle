@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,50 +25,13 @@
  */
 
 /*!
- *  \file   beagle/FitnessMultiObj.hpp
+ *  \file   Beagle/EMO/FitnessMultiObj.hpp
  *  \brief  Definition of the class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
- */
-
-/*!
- *  \defgroup MultiObj Multiobjective Evolutionary Algorithms
- *  \ingroup ECF
- *  \brief Multiobjective fitness and related operators, part of the generic EC framework.
  *
- *  The building blocks of the Open BEAGLE's multiobjective EA (MOEA) facilities is found
- *  in the general Fitness class, where several methods are defined to measure some properties
- *  useful for multiobjective optimization. The most important is probably method
- *  Fitness::isDominated, which measure whether an fitness value dominates (following the
- *  Pareto criterion) another fitness. Other pertinent methods includes Fitness::getDistance
- *  and Fitness::getObjective, which are used for some crowding evaluation by the different
- *  operators related to MOEA.
- *
- *  A general multiobjective fitness measure is defined as class FitnessMultiObj. This fitness
- *  measure is usable for most MOEA applications. It is made of a STL vector of
- *  floats, where each value of the vector is associated to one optimization objective.
- *  Class FitnessMultiObj appropriately redefines the method isDominated. By default, the
- *  domination is evaluated on the basis that all objectives must be maximized. The minimization
- *  equivalent is defined as class FitnessMultiObjMin. For problems with mixed
- *  maximization/minization objectives, a specific fitness classes inheriting from
- *  FitnessMultiObj must be defined by the user, with the method isDominated properly overdefined.
- *  For more exotic applications, it is also possible to define a custom fitness measure derived
- *  from the base Fitness class, compatible with Pareto-based selection, by properly redefining
- *  the getDistance, getObjective, getNumberOfObjectives, and isDominated methods. A MOEA statistics
- *  computation operator compatible with base class Fitness is defined as class
- *  StatsCalcFitnessMultiObjOp.
- *
- *  MOEA method NSGA2 is defined by operator NSGA2Op. This operator can only be used as a
- *  replacement strategy in a breeder tree. In addition to the domination evaluating
- *  method defined in isDominated, the operator uses methods getObjective and
- *  getNumberOfObjectives to to compute the crowding distances.
- *
- *  In the context of MOEA, the hall-of-fame is not meaningful, as there is not strict relation
- *  order between the solutions found out of the Pareto ranking. The hall-of-fame sizes
- *  must then be set to 0. For a specific problem where the use of hall-of-fames make some sense,
- *  the method Fitness::isLess must be overdefined accordingly. In class FitnessMultiObj, relation
- *  ordering is based on the lexicographic ranking starting with the first objective value.
- *
+ *  Declares Beagle::EMO::FitnessMultiObj, a fitness made of several objectives,
+ *  all maximized.
  */
 
 #ifndef Beagle_EMO_FitnessMultiObj_hpp
@@ -91,11 +54,58 @@ namespace EMO
 {
 
 /*!
- *  \class FitnessMultiObj beagle/FitnessMultiObj.hpp "beagle/FitnessMultiObj.hpp"
- *  \brief Multiobjective fitness measure class.
- *  \ingroup ECF
- *  \ingroup FitStats
+ *  \class FitnessMultiObj Beagle/EMO/FitnessMultiObj.hpp "Beagle/EMO/FitnessMultiObj.hpp"
+ *  \brief Multi-objective fitness: a vector of objective values, all maximized.
  *  \ingroup MultiObj
+ *  \ingroup FitStats
+ *
+ *  FitnessMultiObj is the default `Fitness` concept of the EMO library
+ *  (Beagle::EMO::PackageMultiObj). It is a `std::vector<double>`, one value per
+ *  objective, which the evaluation operator fills; the vector interface is
+ *  public. It implements the methods of Beagle::Fitness that the EMO operators
+ *  use: isDominated() for Pareto dominance, getNumberOfObjectives() and
+ *  getObjective() for crowding distances and statistics, getDistance() for
+ *  niche counts. For objectives that are all minimized, use
+ *  Beagle::EMO::FitnessMultiObjMin; for mixed directions, derive a class and
+ *  override isDominated() (and isLess() if a hall-of-fame order matters).
+ *
+ *  \par Comparisons
+ *  For fitnesses \f$a\f$ and \f$b\f$ with \f$m\f$ objectives:
+ *  - **Dominance.** `a.isDominated(b)` is true when \f$b\f$ dominates \f$a\f$:
+ *    \f$a_i \le b_i\f$ for every \f$i\f$ and \f$a_i < b_i\f$ for at least one.
+ *    Equal fitnesses do not dominate each other.
+ *  - **Order.** `a.isLess(b)` compares lexicographically, first objective first:
+ *    the first objective where they differ decides. This total order is used
+ *    where the library needs one (sorting a hall-of-fame for writing, for
+ *    example); it says nothing about dominance.
+ *  - **Distance.** getDistance() is the Euclidean distance
+ *    \f$\sqrt{\sum_i (a_i - b_i)^2}\f$ in objective space, on the raw values (no
+ *    scaling per objective).
+ *
+ *  \par
+ *  An invalid fitness (not yet evaluated) neither dominates nor is dominated, and
+ *  is neither less nor greater than any fitness; two invalid fitnesses are equal.
+ *  The comparisons assume both fitnesses have the same number of objectives; this
+ *  is checked by an assertion in Debug builds only. getDistance(),
+ *  getNumberOfObjectives() and getObjective() throw on an invalid fitness, and
+ *  getDistance() also when the numbers of objectives differ.
+ *
+ *  \par XML
+ *  The fitness is written by Beagle::Fitness::write(), which adds the `type` and
+ *  `valid` attributes, and writeContent(), which adds the number of objectives
+ *  and one `Obj` element per objective, with 17 significant digits:
+ *  \code{.xml}
+ *  <Fitness type="FitnessMultiObj" valid="yes" size="2">
+ *    <Obj>1032</Obj>
+ *    <Obj>412</Obj>
+ *  </Fitness>
+ *  <Fitness type="FitnessMultiObj" valid="no"/>
+ *  \endcode
+ *  On reading, `size` is ignored: the objectives are the `Obj` children, in
+ *  order.
+ *
+ *  \sa Beagle::EMO::FitnessMultiObjMin, Beagle::Fitness, Beagle::EMO::NSGA2Op,
+ *      Beagle::EMO::NPGA2Op
  */
 class FitnessMultiObj : public Fitness, public std::vector<double>
 {
@@ -111,6 +121,7 @@ public:
 
 	explicit FitnessMultiObj(unsigned int inSize = 0, double inValue = 0.f);
 	explicit FitnessMultiObj(const std::vector<double>& inFitness);
+	//! Destructor.
 	virtual ~FitnessMultiObj()
 	{ }
 
@@ -129,4 +140,4 @@ public:
 }
 }
 
-#endif // Beagle_FitnessMultiObj_hpp
+#endif // Beagle_EMO_FitnessMultiObj_hpp

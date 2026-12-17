@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationEphemeralDoubleOp.hpp
- *  \brief  Definition and implementation of class GP::MutationEphemeralDoubleOp.
+ *  \file   Beagle/GP/MutationEphemeralDoubleOp.hpp
+ *  \brief  Definition and implementation of the class GP::MutationEphemeralDoubleOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::MutationEphemeralDoubleOp, the ephemeral mutation for
+ *  Double constants.
  */
 
 #ifndef Beagle_GP_MutationEphemeralDoubleOp_hpp
@@ -55,12 +58,28 @@ namespace GP
 
 
 /*!
- *  \class MutationEphemeralDoubleOp beagle/GP/MutationEphemeralDoubleOp.hpp
- *    "beagle/GP/MutationEphemeralDoubleOp.hpp"
- *  \brief GP ephemeral mutation operator class, change value of Double-typed
- *    ephemeral constants.
+ *  \class MutationEphemeralDoubleOp Beagle/GP/MutationEphemeralDoubleOp.hpp "Beagle/GP/MutationEphemeralDoubleOp.hpp"
+ *  \brief Ephemeral mutation of Double constants: replaces one constant of an
+ *    individual by a newly drawn one.
  *  \ingroup GPF
  *  \ingroup GPOp
+ *
+ *  Beagle::GP::MutationEphemeralOpT for Beagle::Double, with its own register keys
+ *  so that it can be used next to another ephemeral mutation. Its factory name is
+ *  `GP-MutationEphemeralDoubleOp` (since 4.0). With the default primitive name `E`,
+ *  it mutates the constants of Beagle::GP::EphemeralDouble, each new value drawn
+ *  uniformly in [-1, 1). See Beagle::GP::MutationEphemeralOpT for the algorithm and
+ *  the XML attributes.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.mutephdbl.indpb` | Double | 0.05 | Probability that an individual is mutated. |
+ *  | `gp.mutephdbl.primit` | String | E | Name of the ephemeral primitive whose values are mutated. |
+ *  The keys are the constructor's arguments, or the XML attributes `mutationpb`
+ *  and `primitname`.
+ *
+ *  \sa Beagle::GP::MutationEphemeralOpT, Beagle::GP::EphemeralDouble
  */
 class MutationEphemeralDoubleOp : public Beagle::GP::MutationEphemeralOpT<Double>
 {
@@ -78,11 +97,11 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct a GP Double-typed ephemeral mutation operator.
-	 *  \param inMutationPbName Mutation probability parameter name used in register.
-	 *  \param inEphemeralNameParamName Parameter name used to state the name of the ephemeral
-	 *    primitive that are mutated.
-	 *  \param inName Name of the operator.
+	 *  \brief Constructs an ephemeral mutation operator for Double constants.
+	 *  \param inMutationPbName Register key of the mutation probability.
+	 *  \param inEphemeralNameParamName Register key of the name of the mutated
+	 *    ephemeral primitive.
+	 *  \param inName Name of the operator, used as its XML tag.
 	 */
 	explicit MutationEphemeralDoubleOp(std::string inMutationPbName = "gp.mutephdbl.indpb",
 	                                   std::string inEphemeralNameParamName = "gp.mutephdbl.primit",
@@ -90,6 +109,7 @@ public:
 		Beagle::GP::MutationEphemeralOpT<Double>(inMutationPbName, inEphemeralNameParamName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~MutationEphemeralDoubleOp()
 	{ }
 };

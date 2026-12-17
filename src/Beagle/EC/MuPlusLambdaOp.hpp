@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,8 @@
  *  \brief  Definition of the class MuPlusLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::MuPlusLambdaOp, the (Mu+Lambda) replacement strategy.
  */
 
 
@@ -48,13 +50,69 @@ namespace EC
 
 /*!
  *  \class MuPlusLambdaOp Beagle/EC/MuPlusLambdaOp.hpp "Beagle/EC/MuPlusLambdaOp.hpp"
- *  \brief Mu plus lambda (Mu+Lambda) replacement strategy operator class.
+ *  \brief (Mu+Lambda) replacement strategy: the next deme is the best of parents and offspring.
  *  \ingroup EC
  *  \ingroup Op
  *
- *  A (Mu+Lambda) operator generates Lambda children individuals from a population of Mu parents
- *  (usually where Lambda > Mu). From the Mu parents and the Lambda individual, it keeps the Mu best
- *  individuals to constitute the new generation.
+ *  A replacement strategy (Beagle::ReplacementStrategyOp) builds a new deme
+ *  with the breeder trees given as its children. MuPlusLambdaOp implements the
+ *  plus selection of evolution strategies (Schwefel, 1981; Beyer and
+ *  Schwefel, 2002): from a deme of \f$\mu\f$ parents it breeds \f$\lambda\f$
+ *  offspring and keeps the \f$\mu\f$ best of the \f$\mu + \lambda\f$ parents
+ *  and offspring. A parent survives as long as it stays among the \f$\mu\f$
+ *  best, so the best individual of the deme never gets worse.
+ *
+ *  \par Algorithm
+ *  With \f$\mu\f$ the current deme size and \e r the ratio
+ *  (`ec.mulambda.ratio` by default), operate():
+ *  -# puts the \f$\mu\f$ parents (the same individuals, not copies) in the
+ *     pool;
+ *  -# breeds \f$\lambda = \lceil r\,\mu \rceil\f$ offspring: for each one, it
+ *     draws one of its breeder trees with a roulette on their breeding
+ *     probabilities (Beagle::BreederOp::getBreedingProba()) and calls its
+ *     breed() with the deme as breeding pool, so all offspring come from the
+ *     unchanged parents;
+ *  -# if any of the \f$\mu + \lambda\f$ individuals of the pool has an invalid
+ *     fitness (no evaluation operator in the breeder tree), replaces the deme
+ *     by the whole pool and stops: the deme then holds \f$\mu + \lambda\f$
+ *     individuals, to be evaluated and cut back later (see the shrinking mode);
+ *  -# otherwise replaces the deme by the \f$\mu\f$ best individuals of the
+ *     pool, from the best to the worst.
+ *
+ *  \par Shrinking mode
+ *  Without breeder tree (an empty element), operate() only keeps the best
+ *  individuals of the deme, as many as its entry of `ec.pop.size`, which must
+ *  be registered (else a Beagle::ValidationException is thrown). A
+ *  configuration can thus enlarge the deme with Beagle::EC::OversizeOp,
+ *  evaluate the new individuals, then cut the deme back with an empty
+ *  MuPlusLambdaOp (see maxfctes-plus-non-breeder.conf in the maxfctes
+ *  example).
+ *
+ *  \par Edge cases
+ *  An empty deme is left as it is, with a warning in the log. The ratio must be
+ *  at least 1, otherwise a Beagle::ValidationException is thrown.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.mulambda.ratio` | Float | 7.0 | Ratio \f$\lambda/\mu\f$; at least 1. The key is the name given to the constructor or by the XML attribute `ratio_name`. |
+ *  The ratio key is shared with Beagle::EC::MuCommaLambdaOp.
+ *
+ *  \par XML
+ *  The optional attribute `ratio_name` gives the register key of the ratio;
+ *  the children are the breeder trees:
+ *  \code{.xml}
+ *  <MuPlusLambdaOp>
+ *    <MaxFctESEvalOp>
+ *      <SAES-MutationOp>
+ *        <SelectRandomOp/>
+ *      </SAES-MutationOp>
+ *    </MaxFctESEvalOp>
+ *  </MuPlusLambdaOp>
+ *  \endcode
+ *  write() always writes `ratio_name`.
+ *
+ *  \sa Beagle::EC::MuCommaLambdaOp, Beagle::ReplacementStrategyOp
  */
 class MuPlusLambdaOp : public Beagle::ReplacementStrategyOp
 {
@@ -73,6 +131,7 @@ public:
 
 	explicit MuPlusLambdaOp(std::string inLMRatioName = "ec.mulambda.ratio",
 	                        std::string inName = "MuPlusLambdaOp");
+	//! Destructor.
 	virtual ~MuPlusLambdaOp()
 	{ }
 
@@ -83,8 +142,8 @@ public:
 
 protected:
 
-	Beagle::Float::Handle mLMRatio;         //!< (Lambda / Mu) ratio to use for replacement operator.
-	std::string           mLMRatioName;     //!< (Lambda / Mu) ratio parameter name used in register.
+	Beagle::Float::Handle mLMRatio;         //!< Ratio Lambda/Mu, the value of the key #mLMRatioName.
+	std::string           mLMRatioName;     //!< Register key of the ratio (`ec.mulambda.ratio` by default).
 };
 
 }

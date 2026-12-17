@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -41,10 +41,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a permutation of indices initialization operator.
- *  \param inIntVectorSize Size of the integer vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a permutation initialization operator.
+ *  \param inIntVectorSize Size of the permutations, registered as the default of
+ *    `intvec.init.vectorsize` unless a default was already set.
+ *  \param inReproProbaName Register key of the reproduction probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 IntVec::InitIndicesOp::InitIndicesOp(unsigned int inIntVectorSize,
                                      std::string  inReproProbaName,
@@ -55,8 +56,12 @@ IntVec::InitIndicesOp::InitIndicesOp(unsigned int inIntVectorSize,
 
 
 /*!
- *  \brief Register the parameters of the permutation of indices initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the vector size and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `intvec.init.vectorsize` (UInt, the constructor's value), or takes the
+ *  existing entry or the default set by Beagle::Register::setEntryDefaultValue().
  */
 void IntVec::InitIndicesOp::registerParams(System& ioSystem)
 {
@@ -74,9 +79,12 @@ void IntVec::InitIndicesOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize permutation of indices individual.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one random permutation of 0 to \e n - 1.
+ *  \param outIndividual Individual to initialize; its genotypes are removed first.
+ *  \param ioContext Evolutionary context; its system's factory, randomizer and
+ *    logger are used.
+ *  \throw Beagle::RunTimeException If `intvec.init.vectorsize` is 0 (Debug
+ *    builds only).
  */
 void IntVec::InitIndicesOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

@@ -16,12 +16,13 @@ TAB_SIZE               = 2
 INLINE_INHERITED_MEMB  = YES
 
 # Document everything that is declared, with or without a comment.
-EXTRACT_ALL            = YES
+EXTRACT_ALL            = NO
 EXTRACT_STATIC         = YES
 
 # Built modules only. Not built (deferred past 4.0): HPC, Master, the Island
 # TCP/IP transport and src/DAGS (outside the input directory anyway).
-INPUT                  = "@PROJECT_SOURCE_DIR@/src/Beagle"
+INPUT                  = "@PROJECT_SOURCE_DIR@/src/Beagle" \
+                         "@PROJECT_SOURCE_DIR@/src/Beagle-Examples"
 FILE_PATTERNS          = *.hpp \
                          *.cpp
 RECURSIVE              = YES
@@ -29,7 +30,13 @@ EXCLUDE                = "@PROJECT_SOURCE_DIR@/src/Beagle/HPC" \
                          "@PROJECT_SOURCE_DIR@/src/Beagle/HPC.hpp" \
                          "@PROJECT_SOURCE_DIR@/src/Beagle/Master" \
                          "@PROJECT_SOURCE_DIR@/src/Beagle/Master.hpp"
-EXCLUDE_PATTERNS       = */Island/*TCPIP*
+EXCLUDE_PATTERNS       = */Island/*TCPIP* \
+                         */Beagle-Examples/*-hpc/*
+# Doxygen 1.9.8 (Ubuntu 24.04, the docs workflow) reports the documented protected
+# helper GP::PrimitiveUsageStatsOp::cleanSerialized as undocumented wherever its
+# comment sits; 1.18 does not. It is left out of the manual (the comment stays in
+# the source) so that the workflow can fail on every other warning.
+EXCLUDE_SYMBOLS        = cleanSerialized
 STRIP_FROM_PATH        = "@PROJECT_SOURCE_DIR@/src"
 
 SOURCE_BROWSER         = YES
@@ -37,12 +44,19 @@ SOURCE_BROWSER         = YES
 # Warnings go to a file in the build directory and never fail the build.
 QUIET                  = YES
 WARNINGS               = YES
-WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_UNDOCUMENTED   = YES
 WARN_IF_DOC_ERROR      = YES
-WARN_NO_PARAMDOC       = NO
+WARN_NO_PARAMDOC       = YES
 WARN_LOGFILE           = "@BEAGLE_DOXYGEN_OUTPUT_DIR@/doxygen-warnings.log"
 
 GENERATE_HTML          = YES
+# Formulas (\f$ ... \f$, \f[ ... \f]) are rendered as PNG images by LaTeX, dvips
+# and Ghostscript at build time (CMake checks for them), not by MathJax, so the
+# pages need no network access to display them.
+USE_MATHJAX            = NO
+FORMULA_FONTSIZE       = 10
+# LaTeX packages loaded for the formulas (amsmath: cases, align, \text).
+EXTRA_PACKAGES         = amsmath amssymb
 HTML_OUTPUT            = html
 GENERATE_LATEX         = NO
 HAVE_DOT               = NO

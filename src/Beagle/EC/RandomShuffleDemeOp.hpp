@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class RandomShuffleDemeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::RandomShuffleDemeOp, the operator that shuffles the order
+ *  of a deme.
  */
 
 #ifndef Beagle_EC_RandomShuffleDemeOp_hpp
@@ -47,11 +50,23 @@ namespace EC
 
 /*!
  *  \class RandomShuffleDemeOp Beagle/EC/RandomShuffleDemeOp.hpp "Beagle/EC/RandomShuffleDemeOp.hpp"
- *  \brief Random shuffle a deme operator class.
+ *  \brief Shuffles the order of the individuals of the deme.
  *  \ingroup EC
  *  \ingroup Op
  *
- *  Random shuffle order of individuals in the actual deme.
+ *  Puts the individuals of the deme in a random order (Beagle::randomShuffle()
+ *  with the system's randomizer, a uniform permutation); the individuals
+ *  themselves are not changed. It is useful before an operator that depends on
+ *  the positions, for example Beagle::EC::SelectFirstOp, after an operator that
+ *  leaves them in a systematic order (a selection fills the first free slots with
+ *  its copies, see Beagle::EC::SelectionOp).
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <RandomShuffleDemeOp/>
+ *  \endcode
+ *
+ *  \sa Beagle::randomShuffle(), Beagle::EC::SelectFirstOp
  */
 class RandomShuffleDemeOp : public Beagle::Operator
 {
@@ -66,6 +81,7 @@ public:
 	typedef Beagle::ContainerT<RandomShuffleDemeOp, Beagle::Operator::Bag> Bag;
 
 	explicit RandomShuffleDemeOp(std::string inName = "RandomShuffleDemeOp");
+	//! Destructor.
 	virtual ~RandomShuffleDemeOp()
 	{ }
 

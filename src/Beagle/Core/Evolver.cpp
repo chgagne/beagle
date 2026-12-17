@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -47,7 +47,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an evolver.
+ *  \brief Constructs an evolver with empty operator sets, for a new run.
  */
 Evolver::Evolver(void) :
 	mGeneration(0),
@@ -56,8 +56,13 @@ Evolver::Evolver(void) :
 { }
 
 /*!
- *  \brief Configure evolver with the default evolutionary algorithm used.
- *  \param ioSystem Evolutionary system.
+ *  \brief Fills the operator sets with the factory's default algorithm.
+ *  \param ioSystem Evolutionary system; its factory gives the algorithm.
+ *
+ *  Allocates the Beagle::Algorithm registered as the factory's `Algorithm`
+ *  concept and calls its configure(), which sets the bootstrap and main-loop
+ *  sets. Without such a concept the sets are left as they are (a message is
+ *  logged at the detailed level).
  */
 void Evolver::configureDefaultAlgorithm(System& ioSystem)
 {
@@ -81,9 +86,25 @@ void Evolver::configureDefaultAlgorithm(System& ioSystem)
 
 
 /*!
- *  \brief Evolve a given vivarium.
- *  \param ioVivarium Handle to the vivarium to evolve.
- *  \param ioSystem Evolutionary system.
+ *  \brief Runs the evolution of a vivarium until a termination operator stops it.
+ *  \param ioVivarium Vivarium to evolve; its demes are replaced (new run) or
+ *    read from the milestone (restart).
+ *  \param ioSystem Evolutionary system, initialized by initialize().
+ *
+ *  Allocates the evolution context (`Context` concept) with the system,
+ *  evolver and vivarium, then runs the main loop described in the class
+ *  description. When `ec.test.indi` is not empty, evaluates that individual
+ *  (testIndividual()) and returns without evolving.
+ *
+ *  On a restart, the milestone's position is that of the deme just processed
+ *  when it was written: the loop starts at the next deme, or at deme 0 of the
+ *  next generation after the last deme. For a milestone written within a
+ *  generation, the vivarium's evaluation counters of the context are rebuilt
+ *  from the deme statistics (the vivarium statistics in such a milestone are
+ *  invalid): the count of the generation is the sum of the `processed` items of
+ *  the demes already done in this generation, the total the sum of the deme
+ *  `total-processed` items. The vivarium statistics of that generation then
+ *  count every evaluation, as in an uninterrupted run.
  */
 void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 {
@@ -257,10 +278,17 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 
 
 /*!
- *  \brief Initialize the evolver, its operators and the system.
- *  \param ioSystem Handle to the system of the evolution.
- *  \param inArgc Number of elements on the command-line.
- *  \param inArgv Element on the command-line.
+ *  \brief Configures the evolver and the System from `beagle.conf` and the
+ *    command line, then initializes them.
+ *  \param ioSystem System of the evolution, with its packages already added.
+ *  \param inArgc Number of elements of \p inArgv.
+ *  \param inArgv Command line, program name first.
+ *
+ *  Follows the steps listed in the class description. Errors while reading
+ *  `beagle.conf` (including its absence) are written to the log buffer at the
+ *  basic level and do not stop the run; errors in the files named on the
+ *  command line propagate. Some command-line options end the program
+ *  (`help`, `usage`, `dump`, malformed options).
  */
 void Evolver::initialize(System::Handle ioSystem, int inArgc, char** inArgv)
 {
@@ -316,9 +344,16 @@ void Evolver::initialize(System::Handle ioSystem, int inArgc, char** inArgv)
 
 
 /*!
- *  \brief Initialize the evolver, its operators and the system.
- *  \param ioSystem Handle for the evolution system.
- *  \param inFilename Name of configuration file.
+ *  \brief Configures the evolver and the System from one file, then
+ *    initializes them.
+ *  \param ioSystem System of the evolution, with its packages already added.
+ *  \param inFilename Configuration file holding an `<Evolver>` and a `<System>`;
+ *    when empty, only the default algorithm is used.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *
+ *  Same steps as the command-line overload, with \p inFilename in place of
+ *  `beagle.conf` and no command line; `beagle.conf` is not read, and reading
+ *  errors are not caught.
  */
 void Evolver::initialize(System::Handle ioSystem, const std::string& inFilename)
 {
@@ -356,8 +391,11 @@ void Evolver::initialize(System::Handle ioSystem, const std::string& inFilename)
 
 
 /*!
- *  \brief Initialize the operators of this evolver.
- *  \param ioSystem System to use for initialization.
+ *  \brief Initializes the operators of both sets that are not initialized yet.
+ *  \param ioSystem System passed to each operator's init().
+ *
+ *  Calls init() on each bootstrap operator, then each main-loop operator, whose
+ *  initialized flag is not set, and sets the flag.
  */
 void Evolver::initOperators(System& ioSystem)
 {
@@ -396,8 +434,12 @@ void Evolver::initOperators(System& ioSystem)
 
 
 /*!
- *  \brief Log welcome messages for the start of an evolutionary run.
- *  \param ioSystem Evolutionary system.
+ *  \brief Logs the start of a run: message and time (basic level), then the
+ *    register and the evolver (detailed level).
+ *  \param ioSystem Evolutionary system, whose logger and register are used.
+ *
+ *  Also clears the configuration-changed flag, since the configuration is
+ *  logged here.
  */
 void Evolver::logWelcomeMessages(System& ioSystem)
 {
@@ -418,16 +460,20 @@ void Evolver::logWelcomeMessages(System& ioSystem)
 
 
 /*!
- *  \brief Parse the command-line options.
- *  \param ioSystem Evolutionary system.
- *  \param inArgc Number of arguments on the command-line.
- *  \param inArgv Arguments of the command-line.
- *  \throw Exception If something bad occured.
+ *  \brief Applies the `-OB` options of the command line, left to right.
+ *  \param ioSystem Evolutionary system, configured by the options.
+ *  \param inArgc Number of elements of \p inArgv.
+ *  \param inArgv Command line, program name first.
+ *  \throw Beagle::IOException If a register value cannot be read; the message
+ *    names the key (and the legacy key used, if any).
  *
- *  Options have either of the following two formats:
- *  - [-OBparameter=value]
- *  - [-OBparam1=value1,param2=value2, ... ,paramN=valueN]
- *  .
+ *  An argument `-OBname=value` or `-OBname1=value1,name2=value2,...` holds one
+ *  or more options; an option without `=` has an empty value. The options are
+ *  listed in the class description. The command line is written to the log
+ *  buffer at the detailed level. The method exits the program, after printing
+ *  the usage to the standard error, on a malformed option, an unknown key, a
+ *  key removed in 4.0 or the old `-EC` prefix (status -1), and after `help`,
+ *  `usage` or `dump` (status 0). Errors from the files read propagate.
  */
 void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 {
@@ -580,7 +626,9 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 
 
 /*!
- *  \brief Reading a evolver with method read is undefined. Use readWithSystem instead.
+ *  \brief Always throws: an evolver is read with readWithSystem().
+ *  \param inIter Not used.
+ *  \throw Beagle::InternalException Always (undefined method).
  */
 void Evolver::read(Beagle::XML::ConstIterator)
 {
@@ -591,10 +639,21 @@ void Evolver::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Read a milestone from a file.
- *  \param inFilename Name of file from which the milestone is read.
- *  \param ioSystem Evolutionary system.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the configuration and restart position of a milestone.
+ *  \param inFileName Milestone file, compressed with gzip when Open BEAGLE is
+ *    built with zlib.
+ *  \param ioSystem Evolutionary system, configured from the milestone.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *  \throw Beagle::IOException If the file has no `<Beagle>` root element, or
+ *    if its content cannot be read.
+ *
+ *  Takes the `generation` and `deme` attributes of the `<Beagle>` root as the
+ *  restart position and remembers the file name, so that evolve() reads the
+ *  vivarium from it. Then reads every `/Beagle/Evolver` element (the operator
+ *  sets) and registers the parameters of the new operators, reads every
+ *  `/Beagle/System` element (register values and components) and registers the
+ *  parameters of the new components. A missing or repeated `<Evolver>` or
+ *  `<System>` is reported as a warning in the log buffer.
  */
 void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 {
@@ -689,10 +748,17 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 
 
 /*!
- *  \brief Read an evolver configuration from a file.
- *  \param inFilename Name of file from which the evolver is read.
- *  \param ioSystem Evolutionary system.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the operator sets from the `<Evolver>` elements of a file.
+ *  \param inFileName Configuration file, compressed with gzip when Open BEAGLE
+ *    is built with zlib.
+ *  \param ioSystem Evolutionary system; its factory allocates the operators.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *  \throw Beagle::IOException If an `<Evolver>` element cannot be read.
+ *
+ *  Reads every `/Beagle/Evolver` element with readWithSystem(), in order; a
+ *  later one replaces the sets read before it. A file without `<Evolver>`, or
+ *  with several, is reported as a warning in the log buffer. The parameters of
+ *  the operators read are not registered here.
  */
 void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 {
@@ -732,11 +798,17 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 
 
 /*!
- *  \brief Read a vivarium from a file.
- *  \param inFilename Name of file from which the vivarium is read.
- *  \param outVivarium Vivarium read.
- *  \param ioContext Evolutionary context.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the vivarium of a milestone.
+ *  \param inFileName Milestone file, compressed with gzip when Open BEAGLE is
+ *    built with zlib.
+ *  \param outVivarium Vivarium whose content is replaced.
+ *  \param ioContext Evolutionary context used to read the vivarium.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *  \throw Beagle::IOException If the vivarium cannot be read.
+ *
+ *  Reads every `/Beagle/Vivarium` element, in order. A file without a vivarium
+ *  leaves \p outVivarium unchanged; both that case and a file with several are
+ *  logged as warnings at the basic level.
  */
 void Evolver::readVivarium(const std::string& inFileName, Vivarium& outVivarium, Context& ioContext)
 {
@@ -762,7 +834,7 @@ void Evolver::readVivarium(const std::string& inFileName, Vivarium& outVivarium,
 			ioContext.getSystem().getLogger(),
 			"WARNING: file does not contain any valid vivarium");
 	} else {
-		// read all evolver instances
+		// read all vivarium instances
 		outVivarium.readWithContext(lPos, ioContext);
 		if((lPos = lFinder.findNext())) {
 			Beagle_LogBasicM(
@@ -779,10 +851,20 @@ void Evolver::readVivarium(const std::string& inFileName, Vivarium& outVivarium,
 
 
 /*!
- *  \brief Read an evolver from a XML subtree.
- *  \param inIter XML iterator from which the evolver is read.
- *  \param ioSystem Evolutionary system.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the operator sets from an `<Evolver>` element.
+ *  \param inIter The `<Evolver>` element (format in the class description).
+ *  \param ioSystem Evolutionary system; its factory allocates the operators.
+ *  \throw Beagle::IOException If \p inIter is not an `<Evolver>` element, if an
+ *    operator name is unknown to the factory or names an object that is not an
+ *    operator, or if an operator cannot read its element.
+ *
+ *  Each `<BootStrapSet>` or `<MainLoopSet>` child replaces the corresponding
+ *  set; other children are ignored. For each operator element, the operator is
+ *  allocated from the factory by the element's tag, named with that tag while
+ *  it reads its element (so that it recognizes the tag), then renamed with the
+ *  factory's resolved name, so that an alias or a legacy name in a
+ *  configuration file gives the operator its current name. Sets the
+ *  configuration-changed flag.
  */
 void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -857,8 +939,13 @@ void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 
 
 /*!
- *  \brief Register the bootstrap and main-loop operator set parameters.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the parameters of the operators that are not registered yet.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls registerParams() on each bootstrap operator, then each main-loop
+ *  operator, whose registered flag is not set, and sets the flag. Called again
+ *  after each configuration read, so that operators added by a file get their
+ *  parameters before the file's register values are read.
  */
 void Evolver::registerOperatorParams(System& ioSystem)
 {
@@ -905,16 +992,13 @@ void Evolver::registerOperatorParams(System& ioSystem)
 
 
 /*!
- *  \brief Register the parameters of this evolver, and those of its operators.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the evolver's parameters, then those of its operators.
+ *  \param ioSystem System whose register receives the parameters.
  *
- *  This method registers the following command-line options:
- *  - ec.pop.size
- *  - evolver
- *  - restart
- *  .
- *  This method also calls Operator::registerParams for all bootstrap and main-loop
- *  operators.
+ *  Registers `ec.pop.size` (UIntArray, default one deme of 100) and
+ *  `ec.test.indi` (String, default empty), then calls registerOperatorParams().
+ *  The command-line options such as `conf` or `restart` are not register
+ *  entries: parseCommandLine() handles them.
  */
 void Evolver::registerParams(System& ioSystem)
 {
@@ -951,10 +1035,11 @@ void Evolver::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Write the long program usage.
- *  \param ioSystem Evolutionary system.
- *  \param inProgram Program name.
- *  \param outStream Output stream.
+ *  \brief Writes the long usage: the common options, then the help of every
+ *    register entry.
+ *  \param ioSystem Evolutionary system whose register is described.
+ *  \param inProgram Program name, shown in the usage lines.
+ *  \param outStream Output stream (the standard error by default).
  */
 void Evolver::showHelp(System& ioSystem, const std::string& inProgram, std::ostream& outStream) const
 {
@@ -989,10 +1074,13 @@ void Evolver::showHelp(System& ioSystem, const std::string& inProgram, std::ostr
 
 
 /*!
- *  \brief Write the short program usage.
- *  \param ioSystem Evolutionary system.
- *  \param inProgram Program name.
- *  \param outStream Output stream.
+ *  \brief Writes the short usage: the common options, then one line per
+ *    register key with its type and brief description.
+ *  \param ioSystem Evolutionary system whose register is listed.
+ *  \param inProgram Program name, shown in the usage lines.
+ *  \param outStream Output stream (the standard error by default).
+ *
+ *  The list of common options omits `-OBconf`, which showHelp() includes.
  */
 void Evolver::showUsage(System& ioSystem, const std::string& inProgram, std::ostream& outStream) const
 {
@@ -1022,7 +1110,20 @@ void Evolver::showUsage(System& ioSystem, const std::string& inProgram, std::ost
 }
 
 /*!
- *  \brief Test the individual provided by 'ec.test.indi'
+ *  \brief Reads the individual of the file named by `ec.test.indi` and
+ *    evaluates it.
+ *  \param ioVivarium Not used.
+ *  \param ioContext Evolution context; the individual handle is set to the
+ *    individual read.
+ *  \throw Beagle::RunTimeException If the file cannot be opened, or if the
+ *    factory has no `EvaluationOp` concept.
+ *  \throw Beagle::IOException If the file holds no element.
+ *
+ *  The individual is allocated with the `Individual` concept and read from the
+ *  first element of the file (an `<Individual>` element as in a milestone; the
+ *  file is not decompressed). A new evaluation operator is allocated from the
+ *  `EvaluationOp` concept, registered, initialized, and its
+ *  Beagle::EvaluationOp::test() logs the individual and its fitness.
  */
 void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext)
 {
@@ -1071,7 +1172,7 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 
 
 /*!
-*  \brief Write an evolver into a XML streamer.
+ *  \brief Writes the evolver as an `<Evolver>` element with its two operator sets.
  *  \param ioStreamer XML streamer in which the evolver is written.
  *  \param inIndent Whether XML output should be indented.
  */

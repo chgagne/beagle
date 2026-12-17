@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,10 +40,12 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a if-then-else operator.
- *  \param inConditionTag Tag in the register of the parameter to test.
- *  \param inConditionValue Value the test of the value.
- *  \param inName Name of the operator.
+ *  \brief Constructs an if-then-else operator with empty operator sets.
+ *  \param inConditionTag Register key of the parameter to test; it can also be set
+ *    by the XML attribute `parameter`.
+ *  \param inConditionValue Value for which the positive set is applied; it can
+ *    also be set by the XML attribute `value`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 IfThenElseOp::IfThenElseOp(std::string inConditionTag,
                            std::string inConditionValue,
@@ -55,15 +57,16 @@ IfThenElseOp::IfThenElseOp(std::string inConditionTag,
 
 
 /*!
- *  \brief Apply the if-then-else operation.
- *  \param ioDeme Actual deme of the evolution.
- *  \param ioContext Context of the evolution.
- *  \throw RunTimeException If condition tag does not to valid parameter.
- *  \par Note:
- *    The operator first look for the tagged parameter in the register. If the parameter
- *    is not in the register, RunTimeException is throw. If the value is registered,
- *    a test is made with the value contained in the operator. If the values are equal,
- *    then the positive operator set is executed, else the negative operator set is executed.
+ *  \brief Applies the positive or the negative operator set to the deme.
+ *  \param ioDeme Current deme, passed to each operator of the chosen set.
+ *  \param ioContext Evolutionary context, passed to each operator of the chosen set.
+ *  \throw Beagle::RunTimeException If the condition key is not registered.
+ *
+ *  Serializes the register entry of the condition key and compares the text with
+ *  the condition value (see the class description). If they are equal, calls
+ *  operate() on each operator of the positive set in order; otherwise on each
+ *  operator of the negative set. The trace-level log message shows the key and
+ *  the condition value, not the tested value.
  */
 void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -107,8 +110,11 @@ void IfThenElseOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initialize this operator.
- *  \param ioSystem System to use to post-init the operator.
+ *  \brief Initializes the operators of both sets.
+ *  \param ioSystem System passed to the operators' init().
+ *
+ *  Calls init() on each operator of the positive set, then of the negative set,
+ *  that is not yet initialized, and sets its initialized flag.
  */
 void IfThenElseOp::init(System& ioSystem)
 {
@@ -141,10 +147,18 @@ void IfThenElseOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Read if-then-else operator from XML subtree.
- *  \param inIter XML iterator from which the operator is read.
- *  \param ioSystem System to use to read operator.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the condition and the operator sets from an XML element.
+ *  \param inIter XML element of the operator; its tag must be the operator's name.
+ *  \param ioSystem System whose factory creates the operators of the sets.
+ *  \throw Beagle::IOException If the tag is not the operator's name or the
+ *    attribute `parameter` is missing or empty.
+ *  \throw Beagle::RunTimeException If an operator name of a set is unknown to the
+ *    factory.
+ *
+ *  Reads the attributes `parameter` and `value`, then the children
+ *  `PositiveOpSet` and `NegativeOpSet` (see the class description for the
+ *  format). A set present in the element replaces the current one; a set absent
+ *  from it is kept. Other child elements are ignored.
  */
 void IfThenElseOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -214,8 +228,12 @@ void IfThenElseOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
 
 
 /*!
- *  \brief Register the paramaters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the parameters of the operators of both sets.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls registerParams() on each operator of the positive set, then of the
+ *  negative set, whose parameters are not yet registered, and sets its
+ *  registered flag. The operator itself registers nothing.
  */
 void IfThenElseOp::registerParams(System& ioSystem)
 {
@@ -258,9 +276,12 @@ void IfThenElseOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Write if-then-else operator into an XML stream.
- *  \param ioStreamer XML stream in which the operator is written.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator, its condition and both sets into an XML streamer.
+ *  \param ioStreamer XML streamer the element is written into.
+ *  \param inIndent Whether the XML output is indented.
+ *
+ *  Writes the element in the format read by readWithSystem(), with both
+ *  `PositiveOpSet` and `NegativeOpSet` always present, possibly empty.
  */
 void IfThenElseOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

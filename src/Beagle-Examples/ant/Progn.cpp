@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   Progn.cpp
+ *  \file   ant/Progn.cpp
  *  \brief  Implementation of class Progn.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -38,7 +38,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a progn primitive.
+ *  \brief Constructs a sequence primitive, named `P` followed by the number of arguments.
+ *  \param inNbArguments Number of arguments (2 by default).
  */
 Progn::Progn(unsigned int inNbArguments) :
 	GP::Primitive(inNbArguments, std::string("P") + uint2str(inNbArguments))
@@ -46,9 +47,12 @@ Progn::Progn(unsigned int inNbArguments) :
 
 
 /*!
- *  \brief Execute progn primitive.
- *  \param outDatum GP datum, in the actual case a reference to the ant simulator.
- *  \param ioContext Evolutionary context.
+ *  \brief Runs the arguments in order, stopping once the action budget is spent.
+ *  \param outDatum Datum of the tree, which is the AntSimulator; it is passed to
+ *    each argument.
+ *  \param ioContext Evolutionary context, used to run the arguments.
+ *
+ *  The budget is checked before the first argument and after each one.
  */
 void Progn::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {

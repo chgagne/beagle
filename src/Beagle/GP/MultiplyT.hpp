@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/MultiplyT.hpp
- *  \brief  Definition of the templated class GP::MultiplyT.
+ *  \file   Beagle/GP/MultiplyT.hpp
+ *  \brief  Definition and implementation of the class template GP::MultiplyT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::MultiplyT, the multiplication primitive, and its Double
+ *  form Beagle::GP::Multiply.
  */
 
 #ifndef Beagle_GP_MultiplyT_hpp
@@ -59,12 +62,21 @@ namespace GP
 {
 
 /*!
- *  \class MultiplyT beagle/GP/MultiplyT.hpp "beagle/GP/MultiplyT.hpp"
- *  \brief GP generic 2 arguments multiplication primitive class.
- *  \param T Type of the data added. operator* must be properly defined for this type.
+ *  \class MultiplyT Beagle/GP/MultiplyT.hpp "Beagle/GP/MultiplyT.hpp"
+ *  \brief Multiplication of two values: \f$a \times b\f$.
+ *  \tparam T Type of the values, a default-constructible Beagle::Object with
+ *    `operator*=` (for example Beagle::Double or Beagle::Int).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of two arguments, named `MUL` by default. It evaluates its first
+ *  child into the result, its second child into a temporary, and multiplies the
+ *  first by the second. With RTTI, both arguments and the value are of type
+ *  \p T. deparse() writes `(a*b)`. The primitive super set predefines `MUL` on
+ *  Double values and `MULI` on Int values.
+ *
+ *  \sa Beagle::GP::Multiply, Beagle::GP::DivideT
  */
 template <class T>
 class MultiplyT : public Primitive
@@ -83,6 +95,7 @@ public:
 		Bag;
 
 	explicit MultiplyT(std::string inName = "MUL");
+	//! Destructor.
 	virtual ~MultiplyT()
 	{ }
 
@@ -97,7 +110,7 @@ public:
 
 
 /*!
- *  \brief Multiply primitive for the double type.
+ *  \brief Multiplication of Double values, named `MUL`.
  */
 typedef MultiplyT<Double>
 	Multiply;
@@ -107,8 +120,8 @@ typedef MultiplyT<Double>
 
 
 /*!
- *  \brief Construct a new multiplication primitive.
- *  \param inName Name of the multiplication primitive.
+ *  \brief Constructs a multiplication primitive of two arguments.
+ *  \param inName Name of the primitive.
  */
 template <class T>
 Beagle::GP::MultiplyT<T>::MultiplyT(std::string inName) :
@@ -117,7 +130,9 @@ Beagle::GP::MultiplyT<T>::MultiplyT(std::string inName) :
 
 
 /*!
- *  \brief Write this primitive as a C function
+ *  \brief Writes the multiplication as an infix expression.
+ *  \param lSubTrees Expressions of the two children.
+ *  \return `(` first `*` second `)`, for example `(X*0.5)`.
  */
 template <class T>
 std::string Beagle::GP::MultiplyT<T>::deparse(std::vector<std::string>& lSubTrees) const
@@ -133,11 +148,10 @@ std::string Beagle::GP::MultiplyT<T>::deparse(std::vector<std::string>& lSubTree
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive MultiplyT.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 or 1 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::MultiplyT<T>::getArgType([[maybe_unused]] unsigned int inN,
@@ -151,10 +165,9 @@ const std::type_info* Beagle::GP::MultiplyT<T>::getArgType([[maybe_unused]] unsi
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive MultiplyT.
- *  \param  inDesiredType Desired return type.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::MultiplyT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
@@ -168,10 +181,9 @@ const std::type_info* Beagle::GP::MultiplyT<T>::getReturnType(Beagle::GP::Contex
 
 
 /*!
- *  \brief Execute the characteristic operation of the multiplication primitive.
- *  \param outResult Result of the multiplication.
- *  \param ioContext Evolutionary context.
- *  \warning operator*= must be properly defined for the type T, the type of data added.
+ *  \brief Computes the product of the two children.
+ *  \param outResult Receives the product; it must be a \p T.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 template <class T>
 void Beagle::GP::MultiplyT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

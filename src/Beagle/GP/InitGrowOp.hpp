@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/InitGrowOp.hpp
+ *  \file   Beagle/GP/InitGrowOp.hpp
  *  \brief  Definition of the class GP::InitGrowOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::InitGrowOp, the "grow" initialization of GP trees.
  */
 
 #ifndef Beagle_GP_InitGrowOp_hpp
@@ -54,11 +56,59 @@ namespace GP
 {
 
 /*!
- *  \class InitGrowOp beagle/GP/InitGrowOp.hpp "beagle/GP/InitGrowOp.hpp"
- *  \brief GP trees "grow" initialization operator class.
+ *  \class InitGrowOp Beagle/GP/InitGrowOp.hpp "Beagle/GP/InitGrowOp.hpp"
+ *  \brief "Grow" initialization: trees of irregular shape between a minimum and a
+ *    maximum depth.
  *  \ingroup GPF
  *  \ingroup GPOp
  *  \ingroup GPPop
+ *
+ *  The grow method of Koza (1992). Above the minimum depth every node is a
+ *  branch; from the minimum depth down, a node can be a leaf or a branch, so the
+ *  branches of a tree stop at different depths and the trees vary in shape and
+ *  size. The rest of the initialization (number of trees,
+ *  arguments, the depth drawn for each tree) is done by
+ *  Beagle::GP::InitializationOp; this class only implements initTree(), which
+ *  Beagle::GP::MutationStandardOp also uses to grow its new subtrees.
+ *
+ *  \par Algorithm
+ *  initSubTreeGrow(\e m, \e M) builds a subtree whose depth is at least \e m and
+ *  at most \e M. It draws from the tree's primitive set
+ *  (Beagle::GP::PrimitiveSet::select(), with the primitives' selection weights
+ *  and biases):
+ *  - a branch (Beagle::GP::Primitive::eBranch) if \e m > 1, so that every path
+ *    reaches depth \e m;
+ *  - otherwise a leaf (eTerminal) if \e M = 1;
+ *  - otherwise any primitive (eAny), leaf or branch.
+ *
+ *  \par
+ *  It appends the node returned by Beagle::GP::Primitive::giveReference(),
+ *  builds each child with initSubTreeGrow(max(\e m - 1, 1), \e M - 1) and sets
+ *  the node's subtree size. Where both are allowed, the chance of a leaf
+ *  is the share of the leaves in the total selection weight of the primitive
+ *  set: a set with many leaves gives small trees. The context's call stack is
+ *  not updated while the tree grows, so a primitive drawn deep in the new tree
+ *  sees the same call stack as the root.
+ *
+ *  \par
+ *  With `gp.init.kozagrow` set, initTree() replaces the minimum depth by 2 (the
+ *  root is always a branch, as in Koza's grow), also when the minimum given is
+ *  larger, except when the maximum depth is 1, where the tree can only be a
+ *  leaf. Otherwise the minimum depth is the one
+ *  given, `gp.init.mindepth` at initialization and 1 in a mutation.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.init.kozagrow` | Bool | 0 | Forces a minimum depth of 2 (a branch at the root) whatever minimum depth is given. |
+ *  The other parameters are those of Beagle::GP::InitializationOp.
+ *
+ *  \par XML
+ *  `<GP-InitGrowOp/>`, with the optional `repropb` attribute of
+ *  Beagle::GP::InitializationOp.
+ *
+ *  \sa Beagle::GP::InitializationOp, Beagle::GP::InitFullOp,
+ *      Beagle::GP::InitHalfOp, Beagle::STGP::InitGrowConstrainedOp
  */
 class InitGrowOp : public GP::InitializationOp
 {
@@ -66,17 +116,18 @@ class InitGrowOp : public GP::InitializationOp
 public:
 
 	//! GP::InitGrowOp allocator type.
-	typedef AllocatorT<InitGrowOp, InitializationOp::Alloc>
+	typedef AllocatorT<InitGrowOp, Beagle::GP::InitializationOp::Alloc>
 		Alloc;
 	//! GP::InitGrowOp handle type.
-	typedef PointerT<InitGrowOp, InitializationOp::Handle>
+	typedef PointerT<InitGrowOp, Beagle::GP::InitializationOp::Handle>
 		Handle;
 	//! GP::InitGrowOp bag type.
-	typedef ContainerT<InitGrowOp, InitializationOp::Bag>
+	typedef ContainerT<InitGrowOp, Beagle::GP::InitializationOp::Bag>
 		Bag;
 
 	explicit InitGrowOp(std::string inReproProbaName = "ec.repro.prob",
 	                    std::string inName = "GP-InitGrowOp");
+	//! Destructor.
 	virtual ~InitGrowOp()
 	{ }
 
@@ -93,7 +144,7 @@ protected:
 	                             unsigned int inMaxDepth,
 	                             GP::Context& ioContext) const;
 
-	Bool::Handle mKozaGrow;         //!< Flag to force 'grow' as defined by Koza in GPI (and used in GPII).
+	Bool::Handle mKozaGrow;         //!< Whether the root is always a branch, as in Koza's grow (`gp.init.kozagrow`).
 };
 
 }

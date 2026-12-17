@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,11 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/BitwiseNand.hpp
- *  \brief  Definition of the templated class GP::BitwiseNand.
+ *  \file   Beagle/GP/BitwiseNand.hpp
+ *  \brief  Definition of the class GP::BitwiseNand.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::GP::BitwiseNand, the bitwise NAND primitive on Int values.
  */
 
 #ifndef Beagle_GP_BitwiseNand_hpp
@@ -61,11 +63,19 @@ namespace GP
 {
 
 /*!
- *  \class BitwiseNand beagle/GP/BitwiseNand.hpp "beagle/GP/BitwiseNand.hpp"
- *  \brief GP bitwise NAND primitive class.
+ *  \class BitwiseNand Beagle/GP/BitwiseNand.hpp "Beagle/GP/BitwiseNand.hpp"
+ *  \brief Bitwise NAND of two Int values: `~(a & b)`.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BitwisePrimit
+ *
+ *  A primitive of two arguments, named `BITWISE-NAND` by default. It evaluates
+ *  both children, the first into the result, and computes `~(a & b)` on their
+ *  `int` values. With RTTI, both arguments and the value are Beagle::Int. See the
+ *  group BitwisePrimit for the use of bitwise primitives to evaluate several
+ *  fitness cases at once.
+ *
+ *  \sa Beagle::GP::Nand
  */
 class BitwiseNand : public Primitive
 {
@@ -83,6 +93,7 @@ public:
 		Bag;
 
 	explicit BitwiseNand(std::string inName = "BITWISE-NAND");
+	//! Destructor.
 	virtual ~BitwiseNand()
 	{ }
 

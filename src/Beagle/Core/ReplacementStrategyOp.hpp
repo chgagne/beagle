@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class ReplacementStrategyOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::ReplacementStrategyOp, the abstract base of the operators that
+ *  build the next deme with a breeder tree.
  */
 
 #ifndef Beagle_Core_ReplacementStrategyOp_hpp
@@ -56,13 +59,79 @@ namespace Beagle
 
 /*!
  *  \class ReplacementStrategyOp Beagle/Core/ReplacementStrategyOp.hpp "Beagle/Core/ReplacementStrategyOp.hpp"
- *  \brief Replacement strategy operator abstract class.
+ *  \brief Abstract replacement strategy: an operator that breeds a deme's offspring with a breeder tree.
  *  \ingroup Core
  *  \ingroup Op
  *
- *  The ReplacementStrategyOp class is the entry point the a breeding tree, and have a
- *  breeder root node. Each breeder are hierachically organized into a tree. A breeder receive a
- *  breeding pool to process, and must return from it one bred individual.
+ *  A replacement strategy is the main-loop operator that produces the next
+ *  content of a deme: generational replacement (Beagle::EC::GenerationalOp),
+ *  steady state, \f$(\mu+\lambda)\f$, \f$(\mu,\lambda)\f$, NSGA-II and others.
+ *  Each offspring comes from a **breeder tree** of Beagle::BreederOp operators
+ *  (selection, crossover, mutation, evaluation operators used as breeders): the
+ *  operator at a node asks its children for individuals, transforms them and
+ *  returns one. This class holds the breeder trees, reads and writes them, and
+ *  passes the registerParams() and init() calls to their operators; subclasses
+ *  implement operate(), which decides how many offspring to breed and how they
+ *  replace the deme.
+ *
+ *  \par Breeder trees
+ *  The trees are linked Beagle::BreederNode objects, each with a breeder
+ *  operator, a first child and a next sibling. The root node and its siblings
+ *  are the **alternatives**: for each offspring, operate() picks one of them at
+ *  random, and calls its operator's breed() with the alternative's first child.
+ *  The configuration of the onemax example (the XML below) has three
+ *  alternatives:
+ *  \verbatim
+    GenerationalOp
+    +- OneMaxEvalOp                    alternative 0, weight bitstr.cx1p.prob (0.3)
+    |  +- BitStr-CrossoverOnePointOp
+    |     +- SelectTournamentOp
+    |     +- SelectTournamentOp
+    +- OneMaxEvalOp                    alternative 1, weight bitstr.mutflip.indpb (0.1)
+    |  +- BitStr-MutationFlipBitOp
+    |     +- SelectTournamentOp
+    +- SelectTournamentOp              alternative 2, weight ec.repro.prob (0.6)
+    \endverbatim
+ *  The children of a node are its first child and that child's chain of next
+ *  siblings; the alternatives are the root node mBreederRoot and its siblings.
+ *  The weight of an alternative is its operator's
+ *  Beagle::BreederOp::getBreedingProba(), given the alternative's first child: a
+ *  selection operator returns the reproduction probability, a crossover or
+ *  mutation its own probability, and an evaluation operator passes the question
+ *  to its child. buildRoulette() turns these weights into a roulette wheel for
+ *  operate().
+ *
+ *  \par XML
+ *  The element has the operator's name, and each child element is the root of
+ *  one alternative, written as nested elements:
+ *  \code{.xml}
+ *  <GenerationalOp>
+ *    <OneMaxEvalOp>
+ *      <BitStr-CrossoverOnePointOp>
+ *        <SelectTournamentOp/>
+ *        <SelectTournamentOp/>
+ *      </BitStr-CrossoverOnePointOp>
+ *    </OneMaxEvalOp>
+ *    <OneMaxEvalOp>
+ *      <BitStr-MutationFlipBitOp>
+ *        <SelectTournamentOp/>
+ *      </BitStr-MutationFlipBitOp>
+ *    </OneMaxEvalOp>
+ *    <SelectTournamentOp/>
+ *  </GenerationalOp>
+ *  \endcode
+ *  Each element name must be the name of a breeder operator known to the
+ *  factory; reading replaces the trees held.
+ *
+ *  \par Life cycle
+ *  The trees are read with the evolver's configuration, before registerParams()
+ *  and init(), which reach every operator of every tree. A replacement strategy
+ *  with no tree is accepted by registerParams() and init(), but operate() needs
+ *  one. A subclass that defines registerParams() or init() calls this class's
+ *  version.
+ *
+ *  \sa Beagle::BreederNode, Beagle::BreederOp, Beagle::EC::GenerationalOp,
+ *      Beagle::EC::SteadyStateOp, Beagle::EC::MuCommaLambdaOp
  */
 class ReplacementStrategyOp : public Operator
 {
@@ -77,12 +146,13 @@ public:
 	typedef ContainerT<ReplacementStrategyOp, Operator::Bag> Bag;
 
 	ReplacementStrategyOp(std::string inName = "Unnamed");
+	//! Destructor.
 	virtual ~ReplacementStrategyOp()
 	{ }
 
 	/*!
-	 *  \brief Apply the operation on a deme in the given context.
-	 *  \param ioDeme Reference to the deme on which the operation takes place.
+	 *  \brief Breeds offspring with the breeder trees and replaces individuals of the deme.
+	 *  \param ioDeme Deme processed; its content is replaced as the strategy defines.
 	 *  \param ioContext Evolutionary context of the operation.
 	 */
 	virtual void operate(Deme& ioDeme, Context& ioContext) = 0;
@@ -93,7 +163,8 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \return Breeder root node.
+	 *  \return Root node of the first breeder tree (its siblings are the other
+	 *    alternatives), or a null handle if no tree is set.
 	 */
 	inline BreederNode::Handle getRootNode() const
 	{
@@ -103,8 +174,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Set breeder root node.
-	 *  \param inRootNode Breeder root node.
+	 *  \brief Sets the root node of the breeder trees.
+	 *  \param inRootNode Root node of the first tree, whose sibling chain holds the
+	 *    other alternatives; may be null. Parameters are not registered for it.
 	 */
 	inline void setRootNode(BreederNode::Handle inRootNode)
 	{
@@ -119,7 +191,7 @@ protected:
 
 private:
 
-	BreederNode::Handle mBreederRoot;    //!< Breeder root node.
+	BreederNode::Handle mBreederRoot;    //!< Root of the first breeder tree; its siblings are the other alternatives.
 };
 
 }

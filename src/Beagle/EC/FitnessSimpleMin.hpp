@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,8 @@
  *  \brief  Definition of the class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::FitnessSimpleMin, a fitness made of one value to minimize.
  */
 
 #ifndef Beagle_EC_FitnessSimpleMin_hpp
@@ -48,9 +50,33 @@ namespace EC
 
 /*!
  *  \class FitnessSimpleMin Beagle/EC/FitnessSimpleMin.hpp "Beagle/EC/FitnessSimpleMin.hpp"
- *  \brief Simple fitness class for minimization problems.
+ *  \brief Fitness made of a single value, to be minimized.
  *  \ingroup EC
  *  \ingroup FitStats
+ *
+ *  FitnessSimpleMin is Beagle::EC::FitnessSimple with the order reversed: smaller
+ *  values are better. isLess() ("this fitness is worse") and isDominated() return
+ *  true when this value is **larger** than the other one, so every operator that
+ *  ranks individuals through these methods (selection, elitism, hall-of-fame,
+ *  decimation) minimizes without knowing it. The value itself, its statistics
+ *  and its XML form are those of FitnessSimple, with the type name
+ *  `FitnessSimpleMin`. An operator that uses the value directly rather than
+ *  the order does not see the reversal: Beagle::EC::SelectRouletteOp, which
+ *  draws in proportion to the value, favours the worst individuals.
+ *
+ *  \par
+ *  A value that is not finite, given to the constructor or to setValue(), is
+ *  replaced by \c DBL_MAX, the worst value for minimization. The default
+ *  constructor makes an invalid fitness of value \c -DBL_MAX (inherited from
+ *  FitnessSimple). The comparison rules for invalid fitnesses are those of
+ *  FitnessSimple.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <Fitness type="FitnessSimpleMin" valid="yes">0.0012500000000000001</Fitness>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::FitnessSimple
  */
 class FitnessSimpleMin : public Beagle::EC::FitnessSimple
 {
@@ -64,8 +90,10 @@ public:
 	//! FitnessSimpleMin bag type.
 	typedef Beagle::ContainerT<FitnessSimpleMin, Beagle::EC::FitnessSimple::Bag> Bag;
 
+	//! Constructs an invalid fitness of value \c -DBL_MAX.
 	FitnessSimpleMin() { }
 	explicit FitnessSimpleMin(double inFitness);
+	//! Destructor.
 	virtual ~FitnessSimpleMin()
 	{ }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationInsertOp.cpp
- *  \brief  Source code of class GP::MutationInsertOp.
+ *  \file   Beagle/GP/MutationInsertOp.cpp
+ *  \brief  Implementation of the class GP::MutationInsertOp.
  *  \author Christian Gagne
  */
 
@@ -39,9 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP insert mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs an insert mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also be
+ *    set by the XML attribute `mutationpb`.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GP::MutationInsertOp::MutationInsertOp(std::string inMutationPbName,
                                        std::string inName) :
@@ -50,8 +51,14 @@ GP::MutationInsertOp::MutationInsertOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the GP standard mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mutation probability, the depth limit and the number of
+ *    attempts.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mutation probability (Double, default 0.05), calls
+ *  Beagle::EC::MutationOp::registerParams(), which finds that entry already there,
+ *  then registers `gp.tree.maxdepth` (UInt, 17) and `gp.try` (UInt, 2). Existing
+ *  entries are taken as they are.
  */
 void GP::MutationInsertOp::registerParams(Beagle::System& ioSystem)
 {
@@ -97,10 +104,17 @@ void GP::MutationInsertOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Insert mutate a GP individual.
- *  \param ioIndividual GP individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Inserts a new branch above a random node of a GP individual.
+ *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    genotype is set to the chosen tree during the call and restored after, and
+ *    its call stack is left empty.
+ *  \return True if a branch was inserted, false if all `gp.try` attempts failed.
+ *
+ *  See the class description for the steps. The branch and the terminals are
+ *  drawn while the context's call stack holds the path to the chosen node, and
+ *  placed with Beagle::GP::Primitive::giveReference(). The successful insertion is
+ *  logged at the trace level.
  */
 bool GP::MutationInsertOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {

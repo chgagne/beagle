@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/InitFullOp.cpp
+ *  \file   Beagle/GP/InitFullOp.cpp
  *  \brief  Source code of class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,9 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP "full" intialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register. 
- *  \param inName Name of the operator.
+ *  \brief Constructs a "full" initialization operator.
+ *  \param inReproProbaName Register key of the reproduction probability (see
+ *    Beagle::GP::InitializationOp).
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 GP::InitFullOp::InitFullOp(std::string inReproProbaName, std::string inName) :
 	Beagle::GP::InitializationOp(inReproProbaName, inName)
@@ -49,11 +50,18 @@ GP::InitFullOp::InitFullOp(std::string inReproProbaName, std::string inName) :
 
 
 /*!
- *  \brief Initialize a GP sub-tree of a specified depth using the "full" approach.
- *  \param ioTree Tree containing the sub-tree to initialize.
- *  \param inSubTreeDepth Depth of the sub-tree to initialize.
- *  \param ioContext Evolutionary context.
- *  \return Generated sub-tree size.
+ *  \brief Appends a full subtree of a given depth at the end of a tree.
+ *  \param ioTree Tree that receives the nodes, in prefix order; its primitive set
+ *    is used.
+ *  \param inSubTreeDepth Depth of the subtree, at least 1 (checked in Debug builds
+ *    only); 1 gives a single leaf.
+ *  \param ioContext GP context, passed to the primitive set and the primitives;
+ *    its randomizer is used.
+ *  \return Number of nodes appended.
+ *  \throw Beagle::RunTimeException If the primitive set has no leaf (when one is
+ *    needed) or no branch (when one is needed).
+ *
+ *  Recursive; see the class description.
  */
 unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&    ioTree,
                                              unsigned int inSubTreeDepth,
@@ -95,11 +103,15 @@ unsigned int GP::InitFullOp::initSubTreeFull(GP::Tree&    ioTree,
 
 
 /*!
- *  \brief Initialize a tree.
- *  \param outTree Tree to initialize.
- *  \param inMinDepth Minimum depth to make tree.
- *  \param inMaxDepth Maximum depth to make tree.
- *  \param ioContext Evolution context.
+ *  \brief Builds a full tree of depth \p inMaxDepth.
+ *  \param outTree Tree that receives the nodes (see
+ *    Beagle::GP::InitializationOp::initTree()).
+ *  \param inMinDepth Minimum depth; ignored.
+ *  \param inMaxDepth Depth of the tree, at least 1 (checked in Debug builds only).
+ *  \param ioContext GP context.
+ *  \return Number of nodes added.
+ *  \throw Beagle::RunTimeException If the primitive set lacks a leaf or a branch
+ *    needed by the depth.
  */
 unsigned int GP::InitFullOp::initTree(GP::Tree& outTree,
                                       unsigned int /*inMinDepth*/,

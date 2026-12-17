@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationStandardConstrainedOp.cpp
- *  \brief  Source code of class GP::MutationStandardConstrainedOp.
+ *  \file   Beagle/STGP/MutationStandardConstrainedOp.cpp
+ *  \brief  Source code of class STGP::MutationStandardConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,11 +40,15 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a constrained GP tree standard mutation operator.
- *  \param inInitOp Initialization operator used to mutate the GP subtree.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inMaxRegenDepthName Maximum regeneration depth in mutation parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained standard mutation operator.
+ *  \param inInitOp Initialization operator that grows the new subtrees; it should
+ *    be a constrained one (Beagle::STGP::InitGrowConstrainedOp by default), since
+ *    the result is not validated afterwards.
+ *  \param inMutationPbName Register key of the mutation probability; the XML
+ *    attribute `mutationpb` can change it.
+ *  \param inMaxRegenDepthName Register key of the maximum depth of a new subtree;
+ *    the XML attribute `maxdepth` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::MutationStandardConstrainedOp::MutationStandardConstrainedOp(GP::InitializationOp::Handle inInitOp,
                                                                    std::string                  inMutationPbName,
@@ -55,8 +59,13 @@ STGP::MutationStandardConstrainedOp::MutationStandardConstrainedOp(GP::Initializ
 
 
 /*!
- *  \brief Register the parameters of the constrained GP tree standard mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers `gp.try` and the parameters of the base classes.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::GP::MutationStandardOp::registerParams(), which also registers
+ *  the initialization operator's parameters, then registers `gp.try` (UInt,
+ *  default 2), or takes the existing entry if another operator registered it
+ *  first.
  */
 void STGP::MutationStandardConstrainedOp::registerParams(Beagle::System& ioSystem)
 {
@@ -74,10 +83,17 @@ void STGP::MutationStandardConstrainedOp::registerParams(Beagle::System& ioSyste
 
 
 /*!
- *  \brief Standard mutate a constrained GP individual.
- *  \param ioIndividual GP individual to standard mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces a subtree of a GP individual by a new valid subtree.
+ *  \param ioIndividual Individual to mutate, a Beagle::GP::Individual; the
+ *    mutated tree is replaced by a new tree object.
+ *  \param ioContext Context, a Beagle::GP::Context whose individual is
+ *    \p ioIndividual; its randomizer makes the draws. Its genotype handle and
+ *    index are restored.
+ *  \return True if the subtree was replaced; false if the individual has no
+ *    node, if the chosen node is deeper than `gp.tree.maxdepth`, or if no
+ *    subtree was built, in which cases the individual is unchanged.
+ *
+ *  Follows the algorithm of the class description.
  */
 bool STGP::MutationStandardConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {

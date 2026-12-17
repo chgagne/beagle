@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -36,7 +36,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with ES objects.
+ *  \brief Constructs the package, named `ES-Package`.
  */
 ES::Package::Package() :
 	PackageAbstract("ES-Package")
@@ -44,8 +44,10 @@ ES::Package::Package() :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Adds the ES classes, legacy names, concepts and legacy keys to a system.
+ *  \param ioSystem System whose factory, components and register are configured.
+ *
+ *  See the class description for the full list.
  */
 void ES::Package::configure(System& ioSystem)
 {
@@ -98,10 +100,9 @@ void ES::Package::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  ES::Package depends on EC::Package and FltVec::Package.
+ *  \brief Lists the packages this one depends on.
+ *  \return New instances of Beagle::EC::Package and Beagle::FltVec::Package, in
+ *    that order; the system configures them before this package.
  */
 PackageAbstract::Bag ES::Package::listDependencies(void)
 {

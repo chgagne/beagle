@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationSwapSubtreeOp.cpp
- *  \brief  Source code of class GP::MutationSwapSubtreeOp.
+ *  \file   Beagle/GP/MutationSwapSubtreeOp.cpp
+ *  \brief  Implementation of the class GP::MutationSwapSubtreeOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
@@ -41,10 +41,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP swap subtree mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inDistribPbName Swap mutation distribution probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a swap subtree mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also be
+ *    set by the XML attribute `mutationpb`.
+ *  \param inDistribPbName Register key of the probability of an internal swap; it
+ *    can also be set by the XML attribute `distrpb`.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GP::MutationSwapSubtreeOp::MutationSwapSubtreeOp(std::string inMutationPbName,
                                                  std::string inDistribPbName,
@@ -55,8 +57,13 @@ GP::MutationSwapSubtreeOp::MutationSwapSubtreeOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the probabilities, the depth limit and the number of attempts.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mutation probability (Double, default 0.0), calls
+ *  Beagle::EC::MutationOp::registerParams(), which finds that entry already there,
+ *  then registers the internal swap probability (Float, 0.5), `gp.tree.maxdepth`
+ *  (UInt, 17) and `gp.try` (UInt, 2). Existing entries are taken as they are.
  */
 void GP::MutationSwapSubtreeOp::registerParams(Beagle::System& ioSystem)
 {
@@ -120,9 +127,21 @@ void GP::MutationSwapSubtreeOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Swap subtree mutate a GP individual.
- *  \param ioIndividual GP individual to swap subtree mutate.
- *  \param ioContext Context of the evolution.
+ *  \brief Rearranges subtrees of one tree of a GP individual.
+ *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual with
+ *    at least one tree.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    genotype is restored at the end; its call stack is left as the last exchange
+ *    set it.
+ *  \return True if a swap was applied, false if every attempt failed or the
+ *    individual has no node.
+ *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *
+ *  See the class description for the two kinds of swap and the choice of the
+ *  points. In the loop that computes the first usable node of an external swap,
+ *  the test for a tree that is a chain of single children has no effect (its
+ *  `continue` only goes on with the loop); such trees never reach that code,
+ *  since a root with a single child forces the internal swap.
  */
 bool GP::MutationSwapSubtreeOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
@@ -371,13 +390,22 @@ bool GP::MutationSwapSubtreeOp::mutate(Beagle::Individual& ioIndividual, Beagle:
 
 
 /*!
- *  \brief  Exchange two GP trees on given points.
- *  \param  ioTree1 First tree to mate.
- *  \param  inNode1 Node index of the swap subtree first point.
- *  \param  ioContext1 Evolutionary context relatively to the first tree.
- *  \param  ioTree2 Second tree to mate.
- *  \param  inNode2 Node index of the swap subtree second point.
- *  \param  ioContext2 Evolutionary context relatively to the second tree.
+ *  \brief Exchanges a subtree of one tree with a subtree of another tree.
+ *  \param ioTree1 First tree; must not be \p ioTree2.
+ *  \param inNode1 Root of the exchanged subtree in \p ioTree1.
+ *  \param ioContext1 Context whose call stack holds the path from the root of
+ *    \p ioTree1 to \p inNode1 (Beagle::GP::Tree::setContextToNode()).
+ *  \param ioTree2 Second tree.
+ *  \param inNode2 Root of the exchanged subtree in \p ioTree2.
+ *  \param ioContext2 Context whose call stack holds the path from the root of
+ *    \p ioTree2 to \p inNode2.
+ *
+ *  With \f$s_1\f$ and \f$s_2\f$ the sizes of the two subtrees, swaps the first
+ *  \f$\min(s_1, s_2)\f$ nodes of the two ranges, moves the nodes that the longer
+ *  range has in excess into the other tree, and adds \f$s_2 - s_1\f$ to the subtree
+ *  size of each ancestor of \p inNode1 and \f$s_1 - s_2\f$ to those of \p inNode2
+ *  (the call stacks without their top). The nodes inside the subtrees keep their
+ *  sizes. Neither depth nor types are checked.
  */
 void GP::MutationSwapSubtreeOp::exchangeSubTrees(GP::Tree&    ioTree1,
                                                  unsigned int inNode1,
@@ -413,9 +441,13 @@ void GP::MutationSwapSubtreeOp::exchangeSubTrees(GP::Tree&    ioTree1,
 
 
 /*!
- *  \brief Read a mutation operator from XML subtree.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter XML element to read.
+ *  \param ioSystem Unused.
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  Takes the register keys from the optional attributes `mutationpb` and
+ *  `distrpb`; an absent attribute keeps the current key.
  */
 void GP::MutationSwapSubtreeOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -434,9 +466,12 @@ void GP::MutationSwapSubtreeOp::readWithSystem(Beagle::XML::ConstIterator inIter
 
 
 /*!
- *  \brief Write mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's attributes.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes `mutationpb` (through Beagle::EC::MutationOp::writeContent()) and
+ *  `distrpb`, the register keys of the two probabilities.
  */
 void GP::MutationSwapSubtreeOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

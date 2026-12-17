@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -41,10 +41,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GA float vectors derandomized initialization operator.
- *  \param inFloatVectorSize Size of the float vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs the operator.
+ *  \param inFloatVectorSize Size of the vectors, passed to
+ *    Beagle::FltVec::InitUniformOp (default of `fltvec.init.vectorsize`).
+ *  \param inReproProbaName Register key of the reproduction probability.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 FltVec::InitUniformQROp::InitUniformQROp(unsigned int inFloatVectorSize,
                                          std::string  inReproProbaName,
@@ -54,8 +55,11 @@ FltVec::InitUniformQROp::InitUniformQROp(unsigned int inFloatVectorSize,
 
 
 /*!
- *  \brief Register the parameters of the derandomized float vector initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of Beagle::FltVec::InitUniformOp and adds the quasi-random component.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Adds a Beagle::QuasiRandom component, without dimension, to the System if it
+ *  has none named `QuasiRandom`.
  */
 void FltVec::InitUniformQROp::registerParams(System& ioSystem)
 {
@@ -68,8 +72,13 @@ void FltVec::InitUniformQROp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the derandomized float vector initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Sets up the quasi-random component if it has no dimension yet.
+ *  \param ioSystem System holding the `QuasiRandom` component.
+ *
+ *  Calls Beagle::FltVec::InitUniformOp::init(); then, if the component's dimension is
+ *  0, resets it to the dimension `fltvec.init.vectorsize`, with bases scrambled
+ *  by the system's randomizer (which consumes random numbers). A component
+ *  already set up, by another operator or from a milestone, is left as is.
  */
 void FltVec::InitUniformQROp::init(System& ioSystem)
 {
@@ -85,9 +94,18 @@ void FltVec::InitUniformQROp::init(System& ioSystem)
 
 
 /*!
- *  \brief Initialize real-valued individual with derandomized numbers.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one vector from the quasi-random sequence.
+ *  \param outIndividual Individual to initialize; its genotypes are removed and
+ *    replaced by one vector of `fltvec.init.vectorsize` values.
+ *  \param ioContext Evolutionary context; the system's factory, `QuasiRandom`
+ *    component and logger are used.
+ *  \throw Beagle::RunTimeException In Debug builds, if `fltvec.init.vectorsize` is 0.
+ *
+ *  The next point of the quasi-random sequence is scaled to the initialization
+ *  bounds and rounded to the increment grid; see the class description.
+ *  The quasi-random point is taken in the OpenMP critical section
+ *  `Beagle_QuasiRandom`. In Debug builds, an assertion checks that its dimension
+ *  equals the vector size.
  */
 void FltVec::InitUniformQROp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

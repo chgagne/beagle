@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   CoevSymbregMain.cpp
- *  \brief  Implementation of the main routine of co-evolutionary symbolic regression.
+ *  \file   coev_symbreg/CoevSymbregMain.cpp
+ *  \brief  Main routine of the co-evolutionary symbolic regression example.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -48,16 +48,21 @@
 using namespace Beagle;
 
 /*!
- *  \brief Evolve one population of the co-evolution: build its System, give it the shared
- *    exchange, initialize the evolver and evolve.
+ *  \brief Evolves one population of the co-evolution, in the calling thread.
  *  \param inBuild Builds the System of the population, with its packages and evaluation operator.
- *  \param inExchange Exchange shared by the populations.
- *  \param inArgs Command-line arguments, the first one being the program name.
+ *  \param inExchange Exchange shared by the populations; added to the System as a component.
+ *  \param inArgs Command line of this population, program name first; copied, since
+ *    Beagle::Evolver::initialize() takes non-const `char*` arguments.
  *  \param inName Name of the population, for the error messages.
  *  \param outFailed Set to true if the population ends on an exception.
  *
- *  An exception ends the population only: it is reported, and the exchange is aborted so that
- *  the other populations stop with an exception instead of waiting for this one forever.
+ *  Builds the System, adds the exchange, initializes a new Beagle::Evolver
+ *  with \p inArgs and evolves a new Beagle::Vivarium. When the evolution
+ *  ends, normally or on an exception, the exchange is aborted
+ *  (Beagle::Coev::Exchange::abort()): a population still waiting for the other
+ *  then stops with an exception instead of waiting forever. The exception is
+ *  written to the standard error, prefixed by \p inName; it ends this
+ *  population only, not the program.
  */
 static void evolvePopulation(System::Handle (*inBuild)(),
                              Coev::Exchange::Handle   inExchange,
@@ -98,8 +103,15 @@ static void evolvePopulation(System::Handle (*inBuild)(),
 
 
 /*!
- *  \brief Build the System of the GP population of symbolic expressions.
- *  \return System with the GP package and the evaluation operator SymGPEvalOp.
+ *  \brief Builds the System of the population of expressions.
+ *  \return System with Beagle::GP::PackageBase, Beagle::Coev::Package and
+ *    SymGPEvalOp as the evaluation operator.
+ *
+ *  The primitive set holds Beagle::GP::Add, Subtract, Multiply, Divide
+ *  (protected), the variable `X` (a Beagle::GP::TokenT of Double, set by
+ *  CoSymEvalOp before each run) and Beagle::GP::EphemeralDouble. The
+ *  `Fitness` concept is set to `FitnessSimpleMin`, since expressions minimize
+ *  their error.
  */
 static System::Handle buildSymGPSystem()
 {
@@ -121,9 +133,9 @@ static System::Handle buildSymGPSystem()
 
 
 /*!
- *  \brief Build the System of the population of training sets.
- *  \return System with the float vector package (vectors of 20 values) and the evaluation
- *    operator TrainSetEvalOp.
+ *  \brief Builds the System of the population of training sets.
+ *  \return System with Beagle::FltVec::Package (vectors of 20 values),
+ *    Beagle::Coev::Package and TrainSetEvalOp as the evaluation operator.
  */
 static System::Handle buildTrainSetSystem()
 {
@@ -137,19 +149,31 @@ static System::Handle buildTrainSetSystem()
 
 
 /*!
- *  \brief Main routine for the co-evolutionary symbolic regression example.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Main routine of coev_symbreg: evolves the two populations in two threads.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line (see below).
+ *  \return 0 if both populations ended normally, 1 if either ended on an
+ *    exception or if a standard exception reached the main thread.
  *  \ingroup CoSym
  *
- *  Each population is evolved by its own std::thread, with its own System and configuration
- *  file. The arguments of the command line follow the population configuration file
- *  (-OBconf=...) and go to both populations. Three options are for this program only:
- *  -prefix=<name> gives each population the milestone prefix and log file
- *  <name>-symgp and <name>-trainset (an -OBms.write.prefix would give the same one to both);
- *  -restart-symgp=<milestone> and -restart-trainset=<milestone> are given to their population
- *  as -OBrestart=<milestone>.
+ *  Builds a command line for each population: the program name,
+ *  `-OBconf=<dir>symgp-thread.conf` or `-OBconf=<dir>trainset-thread.conf`,
+ *  where `<dir>` is the directory part of `argv[0]` (empty when the program is
+ *  run without a path), then the arguments of the program's command line, in
+ *  order. Three arguments are translated for one population or both:
+ *  | Argument | Expressions | Training sets |
+ *  |---|---|---|
+ *  | `-prefix=<name>` | `-OBms.write.prefix=<name>-symgp`, `-OBlg.file.name=<name>-symgp.log` | `-OBms.write.prefix=<name>-trainset`, `-OBlg.file.name=<name>-trainset.log` |
+ *  | `-restart-symgp=<file>` | `-OBrestart=<file>` | (none) |
+ *  | `-restart-trainset=<file>` | (none) | `-OBrestart=<file>` |
+ *  Every other argument goes to both populations, so a register option such as
+ *  `-OBec.term.maxgen=3` applies to both; an `-OBec.rand.seed`,
+ *  `-OBms.write.prefix` or `-OBlg.file.name` would give both the same seed or
+ *  file, which is why the configuration files set them and `-prefix` exists.
+ *
+ *  It then creates one Beagle::Coev::Exchange with a trigger of 4 (two sets
+ *  per population per round, see the CoSym group), starts one std::thread per
+ *  population with evolvePopulation(), and waits for both.
  */
 int main(int argc, char** argv)
 {

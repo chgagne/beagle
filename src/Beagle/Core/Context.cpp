@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,7 +39,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a context.
+ *  \brief Constructs an empty context: no system, evolver, vivarium, deme,
+ *    individual or genotype, all indices and counts 0, generation 0, continue flag
+ *    set, termination not successful.
  */
 Context::Context() :
 	mSystemHandle(NULL),

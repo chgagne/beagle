@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,9 +28,13 @@
 
 /*!
  *  \file   Beagle/Core/ArrayT.hpp
- *  \brief  Definition and implementation of template WrapperT.
+ *  \brief  Definition and implementation of class template ArrayT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::ArrayT, a std::vector of values that is a Beagle::Object, used
+ *  for array-valued register entries such as Beagle::UIntArray and
+ *  Beagle::DoubleArray.
  */
 
 
@@ -60,17 +64,34 @@ namespace Beagle
 
 /*!
  *  \class ArrayT Beagle/Core/ArrayT.hpp "Beagle/Core/ArrayT.hpp"
- *  \brief Template of an ArrayT that adapt an array type (std::vector of the parametrized type)
-*     to the Beagle Object interface.
- *  \param T The array-ed type.
+ *  \brief A std::vector of values of type \p T that is also a Beagle::Object, with a
+ *    comparison and an XML text form.
+ *  \tparam T Element type.
  *  \ingroup Core
  *  \ingroup Adapt
  *
- *  The array-ed type that is wrapped must have the following operator predefined:
- *  \li bool operator<(const T&, const T&); to compare strict weak ordering two arrays.
- *  \li bool operator==(const T&, const T&); to compare equality of two arrays.
- *  \li std::ostream& operator<<(std::ostream&, const T&); to output the array.
- *  \li std::istream& operator>>(std::istream&, T&); to input value the array.
+ *  ArrayT is to a std::vector what Beagle::WrapperT is to a single value: it
+ *  makes an array usable where Open BEAGLE expects an object, mainly as a register
+ *  value (`ec.pop.size` is a Beagle::UIntArray, one size per deme) and in
+ *  milestones. It derives from both Beagle::Object and std::vector<T>, so the
+ *  vector interface is used directly. The Core library declares the arrays of
+ *  bool, short, int, long, their unsigned counterparts (but not unsigned char),
+ *  float and double (Beagle::BoolArray ... Beagle::DoubleArray).
+ *
+ *  \p T must provide `operator==` and `operator<` (for isEqual() and isLess()),
+ *  `operator<<` (for write()) and, unless it is a number or bool, `operator>>` (for
+ *  read()).
+ *
+ *  \par XML
+ *  An array is written as text, its elements separated by commas, with no blank:
+ *  \code{.xml}
+ *  <Entry key="ec.pop.size">100,100,50</Entry>
+ *  \endcode
+ *  Floating-point elements are written with enough digits to read back exactly.
+ *  On reading, see read(): bool and numeric elements are checked strictly, and the
+ *  separator may be any character that cannot be part of a number. On the
+ *  command line `/` is used, since commas separate options
+ *  (`-OBec.pop.size=20/20/20`).
  */
 template <class T>
 class ArrayT : public Object,
@@ -91,6 +112,7 @@ public:
 
 	explicit ArrayT(unsigned int inSize = 0);
 	explicit ArrayT(unsigned int inSize, const T& inModel);
+	//! Destroys the array.
 	virtual ~ArrayT()
 	{ }
 
@@ -104,8 +126,8 @@ public:
 
 
 /*!
- *  \brief Constructor an array of the given size.
- *  \param inSize Size of the array.
+ *  \brief Constructs an array of \p inSize value-initialized elements (0 for numbers).
+ *  \param inSize Number of elements.
  */
 template <class T>
 Beagle::ArrayT<T>::ArrayT(unsigned int inSize) :
@@ -114,9 +136,9 @@ Beagle::ArrayT<T>::ArrayT(unsigned int inSize) :
 
 
 /*!
- *  \brief Constructor an array of the given size and model.
- *  \param inSize Size of the array.
- *  \param inModel Model to use to build the array.
+ *  \brief Constructs an array of \p inSize copies of a value.
+ *  \param inSize Number of elements.
+ *  \param inModel Value of every element.
  */
 template <class T>
 Beagle::ArrayT<T>::ArrayT(unsigned int inSize, const T& inModel) :
@@ -125,9 +147,11 @@ Beagle::ArrayT<T>::ArrayT(unsigned int inSize, const T& inModel) :
 
 
 /*!
- *  \brief Compare the equality of two array of a given type.
- *  \param inRightObj Object reference to the right object to compare.
- *  \return True if arrays are equal, false if not.
+ *  \brief Tests whether two arrays have the same size and equal elements.
+ *  \param inRightObj Array compared with this one; must be an ArrayT<T>.
+ *  \return True if the two std::vector<T> compare equal.
+ *  \throw Beagle::BadCastException In a Debug build, if \p inRightObj is not an
+ *    ArrayT<T>.
  */
 template <class T>
 bool Beagle::ArrayT<T>::isEqual(const Beagle::Object& inRightObj) const
@@ -143,9 +167,12 @@ bool Beagle::ArrayT<T>::isEqual(const Beagle::Object& inRightObj) const
 
 
 /*!
- *  \brief Get the strict weak order of two wrapper of a given type.
- *  \param inRightObj Object reference to the right object from which we get the order.
- *  \return True if left (this) array is less than the right one, false if not.
+ *  \brief Tests whether this array comes before another in lexicographic order.
+ *  \param inRightObj Array compared with this one; must be an ArrayT<T>.
+ *  \return True if this array is lexicographically less than \p inRightObj
+ *    (std::vector comparison: a proper prefix is less than the longer array).
+ *  \throw Beagle::BadCastException In a Debug build, if \p inRightObj is not an
+ *    ArrayT<T>.
  */
 template <class T>
 bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
@@ -161,15 +188,28 @@ bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
 
 
 /*!
- *  \brief Read a array from a XML iterator.
- *  \param inIter XML iterator from which the array is read.
- *  \throw Beagle::IOException If a problem occured during the operation (usually bad format).
+ *  \brief Reads the array from the text of an XML node, replacing its content.
+ *  \param inIter Text node holding the array; a null iterator (an element with no
+ *    content) reads as an empty array.
+ *  \throw Beagle::IOException If \p inIter is not a text node, or if an element of a
+ *    bool or numeric array is malformed, out of range or missing (the message names
+ *    the element and the array).
  *
- *  Elements are separated by one delimiter, any character other than a
- *  letter, a digit, '.', '+' or '-' (',' as written, '/' on the command
- *  line), or by blanks; a trailing delimiter is ignored. Elements of bool,
- *  integer and floating-point arrays are read as by WrapperT::read: a
- *  malformed or out-of-range element throws an IOException naming it.
+ *  For bool and numeric element types (all arithmetic types but char, signed char
+ *  and unsigned char), the text is split strictly:
+ *  - an element is a run of letters, digits, '.', '+' and '-' (so `1e-5`, `-3`
+ *    and `true` are single elements) and is read as by
+ *    Beagle::WrapperT::read: a bool reads 0, 1, false or true, a number must be
+ *    entirely valid and in range, and a '-' is refused for an unsigned type;
+ *  - between two elements, blanks alone or one other character (with blanks around
+ *    it) separate them: `1,2`, `1/2`, `1 2` and `1 , 2` all give two elements;
+ *  - blanks at both ends and one trailing separator are ignored; two separators in
+ *    a row (`1,,2`) or a leading one (`,1`) leave an empty element, which throws.
+ *
+ *  For other element types (char, signed char, unsigned char and non-numeric types), elements
+ *  are read with `operator>>`, each followed by any one character taken as the
+ *  separator; leading blanks are skipped and an empty or blank text gives an empty
+ *  array. A malformed element is not reported; reading stops at it.
  */
 template <class T>
 void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
@@ -230,12 +270,14 @@ void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write a array into a XML streamer.
- *  \param ioStreamer XML streamer into which the array is written.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the array as the text content of the current XML element.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Unused: the array is a single text node.
  *
- *  Floating-point elements are written with std::numeric_limits<T>::max_digits10
- *  significant digits (17 for double, 9 for float), so that they read back exactly.
+ *  The elements are written with `operator<<`, separated by commas, with no
+ *  blanks; an empty array writes an empty text. Floating-point elements are written
+ *  with std::numeric_limits<T>::max_digits10 significant digits (17 for double, 9
+ *  for float), so that they read back exactly. bool elements are written 0 and 1.
  */
 template <class T>
 void Beagle::ArrayT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const

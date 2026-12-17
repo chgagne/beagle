@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/ExecutionException.hpp
+ *  \file   Beagle/GP/ExecutionException.hpp
  *  \brief  Definition of class GP::ExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::GP::ExecutionException, the base of the exceptions thrown
+ *  while a GP program runs.
  */
 
 #ifndef Beagle_GP_ExecutionException_hpp
@@ -51,10 +54,21 @@ namespace GP
 {
 
 /*!
- *  \class ExecutionException beagle/GP/ExecutionException.hpp "beagle/GP/ExecutionException.hpp"
- *  \brief Basic class of GP exception related to individuals execution.
+ *  \class ExecutionException Beagle/GP/ExecutionException.hpp "Beagle/GP/ExecutionException.hpp"
+ *  \brief Base of the exceptions that stop the execution of a GP program.
  *  \ingroup GPF
  *  \ingroup Except
+ *
+ *  These exceptions report a problem with the program being run, not with the
+ *  framework, so an evaluation operator can catch them and give the individual
+ *  a poor fitness. The library throws only the resource-limit subclasses,
+ *  derived through Beagle::GP::ResourcesExceededExecutionException:
+ *  Beagle::GP::MaxNodesExecutionException and
+ *  Beagle::GP::MaxTimeExecutionException, both from Beagle::GP::Context.
+ *  Nothing in the library catches them: an exception not caught by the
+ *  application's evaluation operator stops the evolution.
+ *
+ *  \sa Beagle::GP::ResourcesExceededExecutionException
  */
 class ExecutionException : public Beagle::Exception
 {
@@ -72,6 +86,7 @@ public:
 		Bag;
 
 	explicit ExecutionException(std::string inMessage = "");
+	//! Destructor.
 	virtual ~ExecutionException() throw()
 	{ }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -41,9 +41,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an individual.
- *  \param inN Initial number of genotypes.
- *  \param inModel Model of genotypes.
+ *  \brief Constructs an individual of \p inN genotype slots, without fitness or members.
+ *  \param inN Initial number of genotype slots.
+ *  \param inModel Handle copied into each slot (the slots share it); NULL by default.
  */
 Individual::Individual(unsigned int inN, Genotype::Handle inModel) :
 	Genotype::Bag(inN, inModel)
@@ -51,8 +51,9 @@ Individual::Individual(unsigned int inN, Genotype::Handle inModel) :
 
 
 /*!
- *  \brief Add a member to the individual.
- *  \param inMember Member to add.
+ *  \brief Adds a member to the individual, under the member's name.
+ *  \param inMember Member added; its getName() is the key.
+ *  \throw Beagle::RunTimeException If the individual already has a member of that name.
  */
 void Individual::addMember(Member::Handle inMember)
 {
@@ -71,9 +72,13 @@ void Individual::addMember(Member::Handle inMember)
 
 
 /*!
- *  \brief Copy individual using the system.
- *  \param inOriginal Individual to copy into current.
- *  \param ioSystem Evolutionary system.
+ *  \brief Makes this individual a deep copy of another (see the class description).
+ *  \param inOriginal Individual copied.
+ *  \param ioSystem System whose factory allocates the new members, fitness and genotypes.
+ *
+ *  Replaces the members, the fitness and the genotypes. A NULL fitness stays
+ *  NULL. Each part is allocated by the type name of the original part, which
+ *  must be known to the factory.
  */
 void Individual::copy(const Individual& inOriginal, System& ioSystem)
 {
@@ -119,7 +124,11 @@ void Individual::copy(const Individual& inOriginal, System& ioSystem)
 
 
 /*!
- *  \brief Computing two individuals distances in genotype space is actually not implemented.
+ *  \brief Distance between two individuals in genotype space; not defined in this class.
+ *  \param inRightIndividual Individual compared with this one.
+ *  \return Nothing: the method always throws.
+ *  \throw Beagle::InternalException Always; a derived class that needs a distance
+ *    defines it.
  */
 double Individual::getDistanceGenotype(const Individual&) const
 {
@@ -131,7 +140,11 @@ double Individual::getDistanceGenotype(const Individual&) const
 
 
 /*!
- *  \brief Computing two individuals distances in phenotype space is actually not implemented.
+ *  \brief Distance between two individuals in phenotype space; not defined in this class.
+ *  \param inRightIndividual Individual compared with this one.
+ *  \return Nothing: the method always throws.
+ *  \throw Beagle::InternalException Always; a derived class that needs a distance
+ *    defines it.
  */
 double Individual::getDistancePhenotype(const Individual&) const
 {
@@ -143,8 +156,8 @@ double Individual::getDistancePhenotype(const Individual&) const
 
 
 /*!
- *  \brief Get name of object.
- *  \return Object name, "Individual".
+ *  \brief Returns the name of the individual concept: "Individual".
+ *  \return The string "Individual".
  */
 const std::string& Individual::getName() const
 {
@@ -156,8 +169,8 @@ const std::string& Individual::getName() const
 
 
 /*!
- *  \brief Get size (length) of the individual, summing size of genotypes.
- *  \return Total size of individual.
+ *  \brief Returns the size of the individual: the sum of its genotypes' sizes.
+ *  \return Sum of Beagle::Genotype::getSize() over the genotypes.
  */
 unsigned int Individual::getSize() const
 {
@@ -170,8 +183,8 @@ unsigned int Individual::getSize() const
 
 
 /*!
- *  \brief Get exact type of the individual.
- *  \return Exact type of the individual.
+ *  \brief Returns the type name of the individual: "Individual".
+ *  \return The string "Individual", also its factory name; derived classes return their own.
  */
 const std::string& Individual::getType() const
 {
@@ -183,11 +196,10 @@ const std::string& Individual::getType() const
 
 
 /*!
- *  \brief  Compare the fitness of two individual.
- *  \param  inRightObj Individual to compare to this.
- *  \return True if individuals have the same fitness, false if not.
- *  \throw  AssertException When a fitness handle of the individuals is NULL.
- *  \throw  BadCastException If the types of the parameters are not as specified.
+ *  \brief Tests whether two individuals have equal fitness.
+ *  \param inRightObj Individual compared with this one; it must be a Beagle::Individual.
+ *  \return True if both fitnesses are NULL, or if both are set and equal; false if
+ *    only one is NULL. The genotypes are not compared (see isIdentical()).
  */
 bool Individual::isEqual(const Object& inRightObj) const
 {
@@ -201,9 +213,11 @@ bool Individual::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief  Compare the equality of the genotypes of two individuals.
- *  \param  inRightIndividual Individual to compare to this.
- *  \return True if individuals are identicals, false if not.
+ *  \brief Tests whether two individuals have equal fitness and equal genotypes.
+ *  \param inRightIndividual Individual compared with this one.
+ *  \return True if isEqual() holds, both have the same number of genotypes, and
+ *    each pair of genotypes is equal (Beagle::Object::isEqual() of the genotype
+ *    class). Members are not compared.
  */
 bool Individual::isIdentical(const Individual& inRightIndividual) const
 {
@@ -219,20 +233,13 @@ bool Individual::isIdentical(const Individual& inRightIndividual) const
 
 
 /*!
- *  \brief  Compare the fitness order of two individuals.
+ *  \brief Tests whether this individual is less fit than another.
+ *  \param inRightObj Individual compared with this one; it must be a Beagle::Individual.
+ *  \return True if both fitnesses are set and this one is less than the other
+ *    (Beagle::Fitness::isLess()); false if either fitness is NULL.
  *
- *  isLess() is called when two individuals are compared with each
- *  other.  For example, if we have two Indiviudals, 'A' and 'B', then
- *  A < B calls operator<(Object, Object), which in
- *  turn calls Beagle::Individual::isLess().
- *
- *  For more information on operator<(Object, Object) and similar
- *  functions, see the "List of all members" for Beagle::Object.
- *
- *  \param  inRightObj Individual to compare to this.
- *  \return True if left individual fitness is less that the right one, false if not.
- *  \throw  AssertException When a fitness handle of the individuals is NULL.
- *  \throw  BadCastException If the types of the parameters are not as specified.
+ *  The selection, replacement and hall-of-fame code rank individuals with it,
+ *  directly or through the `<` operator of Beagle::Object.
  */
 bool Individual::isLess(const Object& inRightObj) const
 {
@@ -245,7 +252,9 @@ bool Individual::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Reading an individual with method read is undefined. Use readWithContext instead.
+ *  \brief Not available: individuals are read with readWithContext().
+ *  \param inIter XML iterator; not used.
+ *  \throw Beagle::InternalException Always.
  */
 void Individual::read(Beagle::XML::ConstIterator)
 {
@@ -256,11 +265,18 @@ void Individual::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Read individual from a XML file. If several individuals are in file, read
- *    first tagged occurence of individual.
- *  \param inFileName Filename to read individual from.
- *  \param ioSystem Evolutionary system to read individual.
- *  \return True if an individual was found and read from file, false if nothing was found.
+ *  \brief Reads the individual from the first `Individual` element of an XML file.
+ *  \param inFileName Name of the file read.
+ *  \param ioSystem System used to read: its factory allocates a context of the
+ *    `Context` concept (individual index 0) and the parts of the individual.
+ *  \return True if an `Individual` element was found and read; false if the file
+ *    has none, including when the file is missing or empty.
+ *  \throw std::runtime_error If the file holds malformed XML.
+ *  \throw Beagle::IOException If the element cannot be read (see readWithContext()).
+ *
+ *  The element is searched anywhere under the document's first element
+ *  (path `//Individual`), so an individual can be taken from a milestone, a log
+ *  or a file of its own.
  */
 bool Individual::readFromFile(std::string inFileName, System& ioSystem)
 {
@@ -287,10 +303,16 @@ bool Individual::readFromFile(std::string inFileName, System& ioSystem)
 
 
 /*!
- *  \brief Read fitness of an individual from an XML node.
- *  \param inIter XML iterator to read the individual's fitness from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the fitness from the first `Fitness` element among the siblings from \p inIter on.
+ *  \param inIter XML iterator on the first child of the `Individual` element.
+ *  \param ioContext Evolutionary context; its system's factory allocates the fitness.
+ *  \throw Beagle::IOException If the fitness type is unknown to the factory, or if
+ *    no type is given and no `Fitness` concept is set.
+ *
+ *  A `Fitness` element without `type` and with `valid="no"` sets the fitness to
+ *  NULL. Otherwise the fitness is allocated from `type`, or from the `Fitness`
+ *  concept when `type` is absent, and reads the element. Without a `Fitness`
+ *  element, the current fitness is kept.
  */
 void Individual::readFitness(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -332,10 +354,16 @@ void Individual::readFitness(Beagle::XML::ConstIterator inIter, Context& ioConte
 
 
 /*!
- *  \brief Read genotypes of an individual from an XML node.
- *  \param inIter XML iterator to read the individual's genotypes from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the genotypes from the `Genotype` elements among the siblings from \p inIter on.
+ *  \param inIter XML iterator on the first child of the `Individual` element.
+ *  \param ioContext Evolutionary context; its system's factory allocates the
+ *    genotypes. Its genotype handle and index are set to each genotype while it is
+ *    read, and restored at the end.
+ *  \throw Beagle::IOException If a genotype type is unknown to the factory, or if
+ *    no type is given and no `Genotype` concept is set.
+ *
+ *  Empties the individual first, then appends one genotype per element, in order,
+ *  allocated from the `type` attribute or the `Genotype` concept.
  */
 void Individual::readGenotypes(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -379,10 +407,15 @@ void Individual::readGenotypes(Beagle::XML::ConstIterator inIter, Context& ioCon
 
 
 /*!
- *  \brief Read members of an individual from an XML node.
- *  \param inIter XML iterator to read the individual's members from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the members from the elements other than `Fitness` and `Genotype`.
+ *  \param inIter XML iterator on the first child of the `Individual` element.
+ *  \param ioContext Evolutionary context; its system's factory allocates the members.
+ *  \throw Beagle::IOException If a member type is unknown to the factory, or if no
+ *    type is given and no concept of the member's name is set.
+ *
+ *  Empties the member map first. Each element is a member whose name is its tag;
+ *  it is allocated from its `type` attribute, or from the factory concept of that
+ *  name, reads the element, and is stored under the tag name.
  */
 void Individual::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -422,10 +455,14 @@ void Individual::readMembers(Beagle::XML::ConstIterator inIter, Context& ioConte
 
 
 /*!
- *  \brief Read an individual from an XML node.
- *  \param inIter XML iterator to read the individual from.
- *  \param ioContext Evolutionary context to use to read the individual.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the individual from an `Individual` element.
+ *  \param inIter XML iterator on the element.
+ *  \param ioContext Evolutionary context used to read the parts.
+ *  \throw Beagle::IOException If the element is not `Individual`, if its `type`
+ *    attribute is present and differs from getType(), or if a part cannot be read.
+ *
+ *  Calls readMembers(), readFitness() and readGenotypes() on the element's
+ *  children, in that order.
  */
 void Individual::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -452,10 +489,10 @@ void Individual::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioC
 
 
 /*!
- *  \brief Remove given member from the individual's member map.
- *  \param inName Name of the member to remove.
- *  \return Handle to the member removed from the individual,
- *     NULL pointer if there was no member with given name.
+ *  \brief Removes a member from the individual.
+ *  \param inName Name of the member removed.
+ *  \return Handle to the removed member, or NULL if the individual had no member of
+ *    that name.
  */
 Member::Handle Individual::removeMember(const std::string& inName)
 {
@@ -470,9 +507,9 @@ Member::Handle Individual::removeMember(const std::string& inName)
 
 
 /*!
- *  \brief Write an individual into a XML streamer.
- *  \param ioStreamer XML streamer to write the individual into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the individual as an `Individual` element (see the class description).
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the element is indented.
  */
 void Individual::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -486,9 +523,9 @@ void Individual::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write content of an individual into a XML streamer.
- *  \param ioStreamer XML streamer to write the individual into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the members, the fitness and the genotypes, in that order.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Not used: the parts are always written without indentation.
  */
 void Individual::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
@@ -504,9 +541,9 @@ void Individual::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 
 
 /*!
- *  \brief Write fitness of an individual into a XML streamer.
- *  \param ioStreamer XML streamer to write the fitness into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the fitness, or `<Fitness valid="no"/>` if it is NULL.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the fitness element is indented.
  */
 void Individual::writeFitness(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -523,9 +560,11 @@ void Individual::writeFitness(Beagle::XML::Streamer& ioStreamer, bool inIndent) 
 
 
 /*!
- *  \brief Write genotypes of an individual into a XML streamer.
- *  \param ioStreamer XML streamer to write the genotypes into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes each genotype, in order.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the genotype elements are indented.
+ *
+ *  Every genotype handle must be non-NULL (checked in Debug builds).
  */
 void Individual::writeGenotypes(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -539,9 +578,13 @@ void Individual::writeGenotypes(Beagle::XML::Streamer& ioStreamer, bool inIndent
 
 
 /*!
- *  \brief Write members of an individual into a XML streamer.
- *  \param ioStreamer XML streamer to write the members into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes each member as an element named after its key in the member map.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the member elements are indented.
+ *
+ *  Each element has the attribute `type` (the member's getType()) and the content
+ *  written by the member's writeContent(). The members come in the map's
+ *  iteration order, which is not sorted.
  */
 void Individual::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

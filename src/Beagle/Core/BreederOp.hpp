@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class BreederOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::BreederOp, the interface of the operators that can be nodes of
+ *  a breeder tree.
  */
 
 #ifndef Beagle_Core_BreederOp_hpp
@@ -57,13 +60,40 @@ namespace Beagle
 
 /*!
  *  \class BreederOp Beagle/Core/BreederOp.hpp "Beagle/Core/BreederOp.hpp"
- *  \brief Breeder operator abstract class.
+ *  \brief Operator that can work one individual at a time, as a node of a breeder tree.
  *  \ingroup Core
  *  \ingroup Op
  *
- *  A breeder is an operator that can process individuals in an evolution at the individual level.
- *  Breeders are hierachically organized into trees. A breeder receive a breeding pool to process,
- *  and must return from it one bred individual.
+ *  A breeder operator can be used in two ways:
+ *  - as an ordinary Beagle::Operator in an operator set of the evolver, where
+ *    operate() applies it to a whole deme in place (a crossover operator
+ *    mates individuals of the deme with the crossover probability, for instance);
+ *  - as a node of the breeder tree of a replacement strategy
+ *    (Beagle::ReplacementStrategyOp), where breed() produces one individual at a
+ *    time from a breeding pool, by calling the operators of its child nodes.
+ *  The tree, its structure and the way it is walked are described in
+ *  Beagle::BreederNode.
+ *
+ *  A subclass implements:
+ *  - breed(): obtain individuals from the child nodes (or, for a selection
+ *    operator, from the pool), apply the operation, return one individual. The
+ *    returned individual is a new one or a copy: breed() does not modify the
+ *    individuals of the pool, which the replacement strategy may still be using
+ *    (Beagle::EC::GenerationalOp replaces the deme once all the new individuals
+ *    are produced, Beagle::EC::SteadyStateOp one individual at a time);
+ *  - getBreedingProba(): the weight of the operator when it is a top-level node,
+ *    used by the replacement strategy to choose which top-level node produces each
+ *    new individual. Operators usually return the value of a register parameter
+ *    (`ec.repro.prob` for selection operators, the crossover or mutation
+ *    probability for variation operators); pass-through operators, such as the
+ *    evaluation operators, return the probability of their child;
+ *  - operate(), for the use as an ordinary operator.
+ *
+ *  \par XML
+ *  A breeder operator is written as an element named after its type, whose
+ *  attributes (such as the names of the register keys it uses) are written by
+ *  writeContent(). Inside a breeder tree, Beagle::BreederNode::write() writes the
+ *  element and puts the elements of the child nodes inside it.
  */
 class BreederOp : public Operator
 {
@@ -81,6 +111,7 @@ public:
 		Bag;
 
 	BreederOp(std::string inName = "Unnamed");
+	//! Destroys the operator.
 	virtual ~BreederOp()
 	{ }
 
@@ -88,25 +119,34 @@ public:
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.
-	 *  \param inBreedingPool Breeding pool to use for the breeding operation.
-	 *  \param inChild Node handle associated to child node in the breeder tree.
-	 *  \param ioContext Evolutionary context of the breeding operation.
-	 *  \return Bred individual.
+	 *  \brief Produces one individual, using the operators of the child nodes.
+	 *  \param inBreedingPool Individuals to breed from, usually the current deme;
+	 *    its individuals are not modified.
+	 *  \param inChild First child of this operator's node in the breeder tree (the
+	 *    other children are its siblings); NULL for a leaf.
+	 *  \param ioContext Evolutionary context; implementations may set its individual
+	 *    handle and index.
+	 *  \return The bred individual, which the replacement strategy puts in the new
+	 *    deme.
 	 */
 	virtual Individual::Handle breed(Individual::Bag&    inBreedingPool,
 	                                 BreederNode::Handle inChild,
 	                                 Context&            ioContext) = 0;
 
 	/*!
-	 *  \return Return selection probability of breeder operator.
-	 *  \param inChild Child node in the breeder tree.
+	 *  \brief Returns the weight of this operator when its node is chosen among the
+	 *    top-level nodes of a breeder tree.
+	 *  \param inChild First child of this operator's node, for operators that return
+	 *    the probability of their child; NULL for a leaf.
+	 *  \return Breeding probability, in [0,1] for the built-in operators; the
+	 *    replacement strategy logs a message when the top-level weights do not sum
+	 *    to 1.
 	 */
 	virtual double getBreedingProba(BreederNode::Handle inChild) = 0;
 
 	/*!
-	 *  \brief Apply the operation on a deme in the given context.
-	 *  \param ioDeme Reference to the deme on which the operation takes place.
+	 *  \brief Applies the operator to a whole deme, as an ordinary operator.
+	 *  \param ioDeme Deme modified.
 	 *  \param ioContext Evolutionary context of the operation.
 	 */
 	virtual void operate(Deme& ioDeme, Context& ioContext) = 0;

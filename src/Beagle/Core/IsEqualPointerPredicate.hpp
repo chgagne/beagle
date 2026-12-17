@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,9 +28,12 @@
 
 /*!
  *  \file   Beagle/Core/IsEqualPointerPredicate.hpp
- *  \brief  Definition of class IsEqualPointerPredicate.
+ *  \brief  Definition of the class IsEqualPointerPredicate.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IsEqualPointerPredicate, the equality test on the objects
+ *  that two smart pointers point to.
  */
 
 #ifndef Beagle_Core_IsEqualPointerPredicate_hpp
@@ -46,28 +49,36 @@ namespace Beagle
 
 
 /*!
- *  \class IsEqualPointerPredicate Beagle/Core/IsEqualPointerPredicate.hpp
- *    "Beagle/Core/IsEqualPointerPredicate.hpp"
- *  \brief Binary predicate functor that test if two pointed Objects are equals.
+ *  \class IsEqualPointerPredicate Beagle/Core/IsEqualPointerPredicate.hpp "Beagle/Core/IsEqualPointerPredicate.hpp"
+ *  \brief Binary predicate: two smart pointers are equal when the objects they point to are.
  *  \ingroup Core
  *  \ingroup Utils
- *  \par Note:
- *    The IsEqualPointerPredicate is compliant with the STL BinaryPredicate functor.
- *    See http://www.sgi.com/tech/stl/BinaryPredicate.html
+ *
+ *  Compares the pointed objects, not the addresses: two Beagle::Pointer are
+ *  equal when both are null, or when both are set and the objects are equal by
+ *  Beagle::Object::isEqual(). A null pointer never equals a set one.
+ *  Beagle::Container::isEqual() passes it to std::equal() to compare two
+ *  containers element by element.
+ *
+ *  \sa Beagle::IsLessPointerPredicate, Beagle::IsEqualMapPairPredicate
  */
 class IsEqualPointerPredicate
 {
 
 public:
+	//! Default constructor.
 	IsEqualPointerPredicate()
 	{ }
+	//! Destructor.
 	~IsEqualPointerPredicate()
 	{ }
 
 	/*!
-	 *  \brief Test if the Objects pointed are equal.
-	 *  \param inLeftPtr Pointer to the left object to compare.
-	 *  \param inRightPtr Pointer to the right object to compare.
+	 *  \brief Tests whether the objects pointed to are equal.
+	 *  \param inLeftPtr Pointer to the left object; may be null.
+	 *  \param inRightPtr Pointer to the right object; may be null.
+	 *  \return True if both pointers are null, or both are set and the left object
+	 *    is equal to the right one by Beagle::Object::isEqual(); false otherwise.
 	 */
 	inline bool operator()(const Pointer& inLeftPtr, const Pointer& inRightPtr) const
 	{

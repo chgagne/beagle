@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -40,10 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an indices permutation shuffle mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inIntMutatePbName Mutation integer probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a shuffle mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability.
+ *  \param inIntMutatePbName Register key of the probability per position.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 IntVec::MutationShuffleOp::MutationShuffleOp(std::string inMutationPbName,
                                              std::string inIntMutatePbName,
@@ -54,10 +54,15 @@ IntVec::MutationShuffleOp::MutationShuffleOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Shuffle mutate an integer vector IntVec individual.
- *  \param ioIndividual IntVec individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Swaps randomly chosen positions of the individual's integer vectors.
+ *  \param ioIndividual Individual to mutate; every genotype must be a
+ *    Beagle::IntVec::IntegerVector.
+ *  \param ioContext Evolutionary context; its system's randomizer and logger
+ *    are used.
+ *  \return True if at least one swap was made.
+ *  \throw Beagle::ValidationException If the probability per position is negative.
+ *
+ *  See the class description for the algorithm.
  */
 bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
@@ -109,9 +114,13 @@ bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context
 
 
 /*!
- *  \brief Read a shuffle mutation operator from XML subtree.
- *  \param inIter XML iterator to use to read mutation operator.
- *  \param inOpMap
+ *  \brief Reads the operator's element and its optional attributes.
+ *  \param inIter XML element of the operator.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  Reads `mutationpb` and `mutintpb`, the register keys of the two
+ *  probabilities; an absent attribute keeps the current key.
  */
 void IntVec::MutationShuffleOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -130,8 +139,13 @@ void IntVec::MutationShuffleOp::readWithSystem(Beagle::XML::ConstIterator inIter
 
 
 /*!
- *  \brief Register the parameters of the integer vector IntVec shuffle mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the two mutation probabilities.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the individual mutation probability key (Double, default 0.1),
+ *  calls Beagle::EC::MutationOp::registerParams(), then registers the key of
+ *  the probability per position (Double, 0.1). For each key, an existing entry
+ *  is taken as is.
  */
 void IntVec::MutationShuffleOp::registerParams(System& ioSystem)
 {
@@ -160,8 +174,8 @@ void IntVec::MutationShuffleOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Write shuffle mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
+ *  \brief Writes the `mutationpb` and `mutintpb` attributes.
+ *  \param ioStreamer XML streamer to write into.
  *  \param inIndent Whether XML output should be indented.
  */
 void IntVec::MutationShuffleOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const

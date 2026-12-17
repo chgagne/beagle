@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class IndividualSizeFrequencyStatsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::IndividualSizeFrequencyStatsOp, which logs how many
+ *  individuals of a deme have each number of genotypes.
  */
 
 #ifndef Beagle_EC_IndividualSizeFrequencyStatsOp_hpp
@@ -46,13 +49,33 @@ namespace EC
 {
 
 /*!
- *  \class IndividualSizeFrequencyStatsOp Beagle/EC/IndividualSizeFrequencyStatsOp.hpp
- *    "Beagle/EC/IndividualSizeFrequencyStatsOp.hpp"
- *  \brief The individual size frequence usage statistics operator class. Report size frequency of
- *    the individuals.
+ *  \class IndividualSizeFrequencyStatsOp Beagle/EC/IndividualSizeFrequencyStatsOp.hpp "Beagle/EC/IndividualSizeFrequencyStatsOp.hpp"
+ *  \brief Logs the histogram of individual sizes (number of genotypes) in a deme.
  *  \ingroup EC
  *  \ingroup Op
  *  \ingroup FitStats
+ *
+ *  The size of an individual is Beagle::Individual::size(), its number of
+ *  genotypes: for example the number of trees of a GP individual, not the number
+ *  of nodes or of genes. For each size present in the deme, operate() counts
+ *  the individuals of that size and writes the counts in the log, at the
+ *  statistics level (`lg.console.level` or `lg.file.level` 2 or more). The
+ *  operator changes nothing in the deme, registers no parameter, and keeps no
+ *  state between calls; the counts are neither stored in the deme's statistics
+ *  nor written in milestones.
+ *
+ *  \par Log output
+ *  One element per call, the sizes in increasing order:
+ *  \code{.xml}
+ *  <IndividualSizeFrequencyUsageStats deme="0" generation="5">
+ *    <IndividualSize size="1" count="92"/>
+ *    <IndividualSize size="2" count="8"/>
+ *  </IndividualSizeFrequencyUsageStats>
+ *  \endcode
+ *  `deme` is the index of the deme, counted from 0.
+ *
+ *  \par XML
+ *  The element has no attribute: <tt>\<IndividualSizeFrequencyStatsOp/\></tt>.
  */
 class IndividualSizeFrequencyStatsOp : public Beagle::Operator
 {
@@ -70,6 +93,7 @@ public:
 		Bag;
 
 	explicit IndividualSizeFrequencyStatsOp(std::string inName = "IndividualSizeFrequencyStatsOp");
+	//! Destructor.
 	virtual ~IndividualSizeFrequencyStatsOp()
 	{ }
 

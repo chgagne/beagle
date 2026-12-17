@@ -1,7 +1,7 @@
 /*
  *  Boolean 11-multiplexer (multiplexer)
  *
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,7 +26,7 @@
  */
 
 /*!
- *  \file   IfBoolean.cpp
+ *  \file   Beagle-Examples/multiplexer/IfBoolean.cpp
  *  \brief  Implementation of the class IfBoolean.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -41,7 +41,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new IfBoolean primitive.
+ *  \brief Constructs the primitive, with 3 arguments and the name `IF`.
  */
 IfBoolean::IfBoolean() :
 	Beagle::GP::Primitive(3, "IF")
@@ -49,9 +49,10 @@ IfBoolean::IfBoolean() :
 
 
 /*!
- *  \brief Depending the first argument value, return the 2nd (true) or the 3rd (false).
- *  \param outDatum Result of the comparison.
- *  \param ioContext Evolutionary context.
+ *  \brief Executes the condition, then the 2nd argument if it is true, the 3rd
+ *    otherwise.
+ *  \param outDatum Result, a Beagle::Bool: the value of the branch executed.
+ *  \param ioContext Evolutionary context, used to execute the child subtrees.
  */
 void IfBoolean::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {

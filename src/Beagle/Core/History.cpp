@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -38,7 +38,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a history.
+ *  \brief Constructs an empty history component named "History".
+ *
+ *  The record is empty and the ID counter is 0; `hs.record.activated` is not
+ *  known until registerParams() has run.
  */
 History::History() :
 	Component("History"),
@@ -49,7 +52,12 @@ History::History() :
 
 
 /*!
- *  \brief Flush the history, it will be empty after this call.
+ *  \brief Drops every trace held; the next ID allocated becomes the first ID.
+ *
+ *  The ID counter is kept, so IDs stay unique across flushes. Called by
+ *  Beagle::EC::HistoryFlushOp once the traces have been written to a milestone;
+ *  individuals whose ID is now below getFirstID() can no longer be traced until
+ *  they receive a new ID (allocateNewID()).
  */
 void History::flush()
 {
@@ -63,8 +71,8 @@ void History::flush()
 
 
 /*!
- *  \brief Initializing the history.
- *  \param ioSystem Evolutionary system.
+ *  \brief Initializes the component; only logs a message.
+ *  \param ioSystem System whose logger is used.
  */
 void History::init(System& ioSystem)
 {
@@ -77,9 +85,21 @@ void History::init(System& ioSystem)
 
 
 /*!
- *  \brief Read the state of the history from a XML subtree.
- *  \param inIter XML iterator to read the history from.
- *  \param ioSystem
+ *  \brief Reads the record from a `History` element of a milestone.
+ *  \param inIter XML iterator on the `History` element.
+ *  \param ioSystem System whose factory allocates the context and the individuals.
+ *  \throw Beagle::IOException If the element is not `History`, if `idfirst` or
+ *    `idcounter` is missing, if an individual's type cannot be allocated, if an
+ *    individual has no `HistoryID` member, or if its ID and variation name no
+ *    entry of the traces read.
+ *
+ *  Reads every `Trace` child first, in document order: the trace read first gets
+ *  index 0, that is ID `idfirst`, whatever its own `id` attribute says. Then each
+ *  `Individual` child is allocated (from its `type` attribute or the
+ *  `Individual` concept), read with a context of the system's `Context`
+ *  concept, and attached to the entry named by its `HistoryID` member
+ *  (trace ID - `idfirst`, entry variation). Other children are ignored. The
+ *  register value `hs.record.activated` is not changed.
  */
 void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -175,8 +195,11 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 
 
 /*!
- *  \brief Register the history parameters.
- *  \param ioSystem Reference to the system.
+ *  \brief Registers `hs.record.activated` and empties the record.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Registers `hs.record.activated` (Bool, default 1), then resets the first ID and
+ *  the ID counter to 0 and drops every trace.
  */
 void History::registerParams(System& ioSystem)
 {
@@ -202,9 +225,12 @@ void History::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Write the state of the history into a XML streamer.
- *  \param ioStreamer XML streamer to write the history into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the record inside the `History` element.
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the traces are indented; the individuals are never indented.
+ *
+ *  Writes the attributes `idfirst` and `idcounter`, every trace in ID order, then
+ *  each stored copy of an individual, in the order of the traces and entries.
  */
 void History::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -232,7 +258,35 @@ void History::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
 
 
 /*!
- *  \brief Add an entry for inIndividual into the history.
+ *  \brief Records an operation applied to an individual.
+ *  \param ioContext Context of the operation: its deme index and generation are
+ *    recorded, and its system gives the logger and the factory.
+ *  \param inParents History pairs of the parents (empty for an initialization or
+ *    an evaluation).
+ *  \param inIndividual Individual after the operation; it must have a HistoryID
+ *    member whose ID is not below getFirstID().
+ *  \param inOpName Name of the operator, usually its getName().
+ *  \param inAction Short name of the operation, such as "crossover" or "evaluation".
+ *  \throw Beagle::RunTimeException If \p inIndividual is NULL, has no HistoryID
+ *    member, or has an ID below getFirstID().
+ *
+ *  Builds a one-entry Beagle::HistoryTrace for the individual's pair, with the
+ *  deme index, the generation, the parents, the operator name and the action, and
+ *  logs it at the trace level. If `hs.record.activated` is set, it is then stored
+ *  as the \ref History group explains:
+ *  - a new trace if the ID is the next one (first ID + number of traces);
+ *  - otherwise a new entry if the variation is the next one of the ID's trace;
+ *  - otherwise the operator name and the action are appended to the existing
+ *    entry of that variation (the parents given are not recorded).
+ *
+ *  If the individual's fitness is NULL or invalid, a copy of the individual is
+ *  attached to the new entry; in the third case that entry is not stored, so the
+ *  copy is dropped. If the fitness is valid and the stored entry of the pair holds
+ *  a copy without a valid fitness, a copy of the fitness is given to it.
+ *
+ *  \pre The ID is at most first ID + number of traces, and the variation at most
+ *    the size of its trace: IDs and variations are traced in the order they are
+ *    allocated. This is not checked; a gap indexes past the end of the traces.
  */
 void History::trace(Context&                      ioContext,
                     const std::vector<HistoryID>& inParents,

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MaxNodesExecutionException.cpp
+ *  \file   Beagle/GP/MaxNodesExecutionException.cpp
  *  \brief  Implementation of class GP::MaxNodesExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
@@ -37,10 +37,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new MaxNodesExecutionException object.
+ *  \brief Constructs the exception with the count and the limit.
  *  \param inMessage Message describing the exception.
- *  \param inNodesExecuted Number of GP nodes executed before throwing the exception.
- *  \param inMaxNodesAllowed Maximum number of GP nodes execution allowed.
+ *  \param inNodesExecuted Number of nodes executed when the limit was exceeded.
+ *  \param inMaxNodesAllowed Maximum number of executed nodes allowed.
  */
 GP::MaxNodesExecutionException::MaxNodesExecutionException(std::string  inMessage,
                                                            unsigned int inNodesExecuted,
@@ -52,8 +52,8 @@ GP::MaxNodesExecutionException::MaxNodesExecutionException(std::string  inMessag
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief  Returns the name of the exception class.
+ *  \return "Beagle::GP::MaxNodesExecutionException".
  */
 const char* GP::MaxNodesExecutionException::getExceptionName() const throw()
 {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,8 @@
  *  \brief  Definition of the class Beagle::EC::FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::FitnessSimple, a fitness made of one value to maximize.
  */
 
 #ifndef Beagle_EC_FitnessSimple_hpp
@@ -47,9 +49,43 @@ namespace EC
 
 /*!
  *  \class FitnessSimple Beagle/EC/FitnessSimple.hpp "Beagle/EC/FitnessSimple.hpp"
- *  \brief Simple fitness class, made of a unique measure.
+ *  \brief Fitness made of a single value, to be maximized.
  *  \ingroup EC
  *  \ingroup FitStats
+ *
+ *  FitnessSimple is the default fitness of the framework (the `Fitness` concept
+ *  set by Beagle::EC::Package): an evaluation operator returns
+ *  `new FitnessSimple(value)` and larger values are better. For a problem to
+ *  minimize, use Beagle::EC::FitnessSimpleMin. Beagle::EC::StatsCalcFitnessSimpleOp
+ *  computes the statistics of a deme from these values.
+ *
+ *  \par Order and validity
+ *  A fitness is valid once it holds an evaluated value. isLess() and
+ *  isDominated() return true when this value is smaller than the other one;
+ *  isEqual() compares the values. When one of the two fitnesses is invalid,
+ *  isLess() and isDominated() return false, and isEqual() returns true only if
+ *  both are invalid. An invalid fitness is therefore neither better nor worse
+ *  than a valid one: operators that compare fitnesses (selection, elitism,
+ *  hall-of-fame) expect the individuals to be evaluated first.
+ *
+ *  \par
+ *  A value that is not finite (NaN or an infinity), given to the constructor or
+ *  to setValue(), is replaced by \c -DBL_MAX, the worst value, so that a failed
+ *  evaluation cannot win a comparison. read() does not apply this replacement.
+ *  The default constructor makes an invalid fitness of value \c -DBL_MAX.
+ *
+ *  \par XML
+ *  A valid fitness is written with its type and its value, with 17 significant
+ *  digits so that a milestone reads it back exactly (since 4.0; 12 digits
+ *  before); an invalid fitness has no value:
+ *  \code{.xml}
+ *  <Fitness type="FitnessSimple" valid="yes">0.84999999999999998</Fitness>
+ *  <Fitness type="FitnessSimple" valid="no"/>
+ *  \endcode
+ *  On reading, a missing `valid` attribute means `yes`, and a `type` attribute,
+ *  when present, must be the fitness's own type.
+ *
+ *  \sa Beagle::EC::FitnessSimpleMin, Beagle::Fitness, Beagle::EC::StatsCalcFitnessSimpleOp
  */
 class FitnessSimple : public Beagle::Fitness
 {
@@ -65,6 +101,7 @@ public:
 
 	FitnessSimple();
 	explicit FitnessSimple(double inValue);
+	//! Destructor.
 	virtual ~FitnessSimple()
 	{ }
 
@@ -81,7 +118,7 @@ public:
 	virtual void               writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Return fitness value.
+	 *  \brief Returns the fitness value, whether or not the fitness is valid.
 	 *  \return Fitness value.
 	 */
 	inline double getValue() const
@@ -93,7 +130,7 @@ public:
 
 protected:
 
-	double mValue;  //!< Unique measure of the fitness.
+	double mValue;  //!< Fitness value; \c -DBL_MAX until a value is set.
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -29,6 +29,9 @@
 /*!
  *  \file   Beagle/Core/PerThreadT.hpp
  *  \brief  Definition of the class template PerThreadT.
+ *
+ *  Declares Beagle::PerThreadT, a container that keeps one value per OpenMP
+ *  thread.
  */
 
 #ifndef Beagle_Core_PerThreadT_hpp
@@ -52,18 +55,44 @@ namespace Beagle
 
 /*!
  *  \class PerThreadT Beagle/Core/PerThreadT.hpp "Beagle/Core/PerThreadT.hpp"
- *  \brief One value per OpenMP thread.
- *  \param T Type of the values held.
+ *  \brief One value per OpenMP thread, for state that threads write during a parallel region.
+ *  \tparam T Type of the values held; default-constructible and copyable.
  *  \ingroup Core
  *
- *  A PerThreadT holds one slot by default. local() returns the slot of the calling
- *  thread (omp_get_thread_num() with OpenMP, slot 0 without). Call resize() only
- *  outside parallel regions, with the number of threads of the coming parallel
- *  regions; it keeps slot 0 and fills new slots with copies of slot 0, and it does
- *  nothing when the count is unchanged. If T is a handle (a Pointer), the copies
- *  share one object: an owner of such state overrides its setNumberOfThreads() to
- *  assign a clone to each new slot (see AntEvalOp::setNumberOfThreads in the ant
- *  example). setAll() assigns every slot, outside parallel regions.
+ *  Objects shared by the threads of a parallel evaluation, such as the GP
+ *  primitives (the value of a terminal, the argument stacks of an ADF) or an
+ *  evaluation operator with a simulator, cannot keep their mutable state in one
+ *  member: the threads would overwrite each other's. They keep it in a
+ *  PerThreadT instead, and each thread reads and writes its own slot with
+ *  local().
+ *
+ *  \par Layout
+ *  The slots are a std::vector of cache-line-sized (64-byte aligned) cells, so
+ *  that two threads writing their own slots never write the same cache line:
+ *  \verbatim
+    mSlots:  | slot 0 (thread 0) | slot 1 (thread 1) | ... | slot n-1 |
+               64-byte aligned, padded to a multiple of 64 bytes
+    \endverbatim
+ *  local() returns the slot of omp_get_thread_num(); without OpenMP it always
+ *  returns slot 0.
+ *
+ *  \par Protocol
+ *  A PerThreadT starts with one slot. Before a parallel region that uses it,
+ *  outside any parallel region, its owner calls resize() with the number of
+ *  threads of the region; GP::EvaluationOp::operate() does it before each
+ *  evaluation, through the \c setNumberOfThreads() methods of the primitives
+ *  and of the evaluation operator. resize() keeps the existing slots and fills
+ *  new ones with copies of slot 0; it does nothing when the count is unchanged.
+ *  If \c T is a handle (a Beagle::Pointer), those copies point to one shared
+ *  object: an owner whose per-thread state is an object overrides
+ *  \c setNumberOfThreads() to put a clone in each new slot (see
+ *  \c AntEvalOp::setNumberOfThreads() in the ant example). setAll() writes one
+ *  value into every slot, also outside parallel regions.
+ *
+ *  A thread whose number has no slot makes local() abort the program with a
+ *  message, in every build: an exception cannot leave a parallel region.
+ *
+ *  \sa Beagle::OpenMP, GP::TokenT, GP::Argument
  */
 template <class T>
 class PerThreadT
@@ -71,19 +100,28 @@ class PerThreadT
 
 public:
 
-	//! Construct with one default-constructed slot.
+	//! Constructs one slot holding a default-constructed value.
 	PerThreadT() :
 		mSlots(1)
 	{ }
 
-	//! Construct with one slot holding \c inValue.
+	/*!
+	 *  \brief Constructs one slot holding a copy of a value.
+	 *  \param inValue Value of slot 0; resize() copies it into the new slots.
+	 */
 	explicit PerThreadT(const T& inValue) :
 		mSlots(1, Slot(inValue))
 	{ }
 
 	/*!
-	 *  \brief Set the number of slots. Call only outside parallel regions.
-	 *  \param inCount Number of slots (at least 1). Slot 0 is kept, new slots copy it.
+	 *  \brief Sets the number of slots; call only outside parallel regions.
+	 *  \param inCount Number of slots, normally the thread count of the coming
+	 *    parallel regions. 0 fails an assertion in Debug builds and is taken as 1
+	 *    in Release builds.
+	 *
+	 *  Existing slots are kept (extra ones are dropped when the count shrinks);
+	 *  new slots receive a copy of slot 0. Nothing changes if the count is the
+	 *  same.
 	 */
 	void resize(unsigned int inCount)
 	{
@@ -95,8 +133,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Assign \c inValue to every slot. Call only outside parallel regions.
-	 *  \param inValue Value written to all slots.
+	 *  \brief Assigns a value to every slot; call only outside parallel regions.
+	 *  \param inValue Value copied into all the slots.
 	 */
 	void setAll(const T& inValue)
 	{
@@ -104,17 +142,21 @@ public:
 			lIter->mValue = inValue;
 	}
 
-	//! \return Number of slots.
+	/*!
+	 *  \brief Returns the number of slots.
+	 *  \return Number of slots, at least 1.
+	 */
 	unsigned int size() const
 	{
 		return mSlots.size();
 	}
 
 	/*!
-	 *  \return Slot of the calling thread.
+	 *  \brief Returns the value of the calling thread.
+	 *  \return Slot omp_get_thread_num() (slot 0 without OpenMP).
 	 *
-	 *  The range check is done in every build: a thread without a slot aborts with a
-	 *  message (an exception could not leave a parallel region).
+	 *  The range check is done in every build: a thread without a slot aborts the
+	 *  program with a message (an exception could not leave a parallel region).
 	 */
 	T& local()
 	{
@@ -123,7 +165,10 @@ public:
 		return mSlots[lIndex].mValue;
 	}
 
-	//! \return Slot of the calling thread (const version), range checked as local().
+	/*!
+	 *  \brief Returns the value of the calling thread (const version), range checked as the other local().
+	 *  \return Slot omp_get_thread_num() (slot 0 without OpenMP).
+	 */
 	const T& local() const
 	{
 		const unsigned int lIndex = getThreadIndex();
@@ -131,14 +176,22 @@ public:
 		return mSlots[lIndex].mValue;
 	}
 
-	//! \return Slot \c inIndex.
+	/*!
+	 *  \brief Returns the value of a given slot.
+	 *  \param inIndex Slot index; checked in Debug builds only.
+	 *  \return Slot \p inIndex.
+	 */
 	T& operator[](unsigned int inIndex)
 	{
 		Beagle_AssertM(inIndex < mSlots.size());
 		return mSlots[inIndex].mValue;
 	}
 
-	//! \return Slot \c inIndex (const version).
+	/*!
+	 *  \brief Returns the value of a given slot (const version).
+	 *  \param inIndex Slot index; checked in Debug builds only.
+	 *  \return Slot \p inIndex.
+	 */
 	const T& operator[](unsigned int inIndex) const
 	{
 		Beagle_AssertM(inIndex < mSlots.size());

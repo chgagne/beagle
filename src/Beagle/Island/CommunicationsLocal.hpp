@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -30,6 +30,10 @@
 /*!
  *  \file   Beagle/Island/CommunicationsLocal.hpp
  *  \brief  Definition of the class Island::CommunicationsLocal.
+ *  \author Christian Gagne
+ *
+ *  Declares Beagle::Island::CommunicationsLocal, the in-process transport of
+ *  the island model.
  */
 
 #ifndef Beagle_Island_CommunicationsLocal_hpp
@@ -53,28 +57,52 @@ namespace Island
  *  \brief In-process transport: the islands are threads of one program.
  *  \ingroup Island
  *
- *  The program creates one LocalNetwork, then one CommunicationsLocal per
- *  island, each with the network and the island's name, and adds it to the
- *  island's System (System::addComponent) before Evolver::initialize. Every
- *  island must be constructed before any island thread starts: the
- *  constructor attaches the island to the network, and the operators check
- *  at init that their SendTo and ReceiveFrom islands are attached. The
- *  destructor detaches the island, so that islands waiting for it are
- *  released (see LocalNetwork::detach()).
+ *  Each island has one CommunicationsLocal, constructed with the
+ *  Beagle::Island::LocalNetwork shared by all the islands and the island's
+ *  name, which is its address. The transport maps the operations of
+ *  Beagle::Island::Communications onto the island's mailbox in the network:
+ *  sendMessage() posts to the receiving island's mailbox
+ *  (LocalNetwork::post()), getMessageQueue() drains this island's mailbox
+ *  (LocalNetwork::drain()), and waitForMessage() waits on it
+ *  (LocalNetwork::waitFor(), with `ec.transport.timeout`). An island is
+ *  known (haveAddress()) if it has been attached to the network, so no
+ *  address needs to be configured.
  *
- *  Addresses are island names. The \c <Address name="..."/> children of the
- *  component in a configuration file are optional: an island is known if it
- *  is attached to the network. They are kept and written back.
+ *  \par Register parameters
+ *  None of its own; uses `ec.transport.sync` and `ec.transport.timeout`,
+ *  see Beagle::Island::Communications. At init(), it reads the island's
+ *  migration interval (`ec.transport.recvinterval`, else
+ *  `ec.transport.sendinterval`, whichever is registered first in that order)
+ *  and number of demes (the size of `ec.pop.size`) and passes them, with the
+ *  mode, to LocalNetwork::checkMigration(): synchronous islands with
+ *  different intervals or numbers of demes, or islands with different modes,
+ *  fail at the init of the second one. Nothing is checked if neither
+ *  interval is registered (an island without migration operators).
  *
- *  At init, the island's migration mode (ec.transport.sync), interval
- *  (ec.transport.recvinterval, else ec.transport.sendinterval, if one is
- *  registered) and number of demes (size of ec.pop.size) are checked against
- *  those of the islands initialized before (LocalNetwork::checkMigration()):
- *  synchronous islands with different intervals or numbers of demes fail at
- *  init.
+ *  \par XML
+ *  The `Address` children of the component are optional; they are read,
+ *  kept (getAddresses()) and written back, but not used to find islands:
+ *  \code{.xml}
+ *  <Island-Communications>
+ *    <Address name="island2"/>
+ *    <Address name="island3"/>
+ *  </Island-Communications>
+ *  \endcode
  *
- *  The component is not in the Factory (it needs the network): the program
- *  constructs it.
+ *  \par Threading and life cycle
+ *  The program creates the LocalNetwork, then one CommunicationsLocal per
+ *  island, and adds each to its island's System (System::addComponent())
+ *  before any island thread starts: the constructor attaches the island to
+ *  the network, and the operators of each island check at init that their
+ *  `SendTo` and `ReceiveFrom` islands are attached. Each island thread then
+ *  initializes its evolver and runs it; the component is used from that
+ *  thread only. The destructor detaches the island, which releases the
+ *  islands waiting for it (see LocalNetwork::detach()), so the program keeps
+ *  every System alive until every island thread has ended. The component is
+ *  not in the Factory, since it needs the network: the program constructs
+ *  it.
+ *
+ *  \sa LocalNetwork, Communications
  */
 class CommunicationsLocal : public Communications
 {
@@ -109,13 +137,19 @@ public:
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem);
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	//! Return the network of the island.
+	/*!
+	 *  \brief Returns the network the island is attached to.
+	 *  \return Handle to the network; never NULL.
+	 */
 	inline LocalNetwork::Handle getNetwork() const
 	{
 		return mNetwork;
 	}
 
-	//! Return the addresses read from \c <Address> elements.
+	/*!
+	 *  \brief Returns the names read from the `Address` children.
+	 *  \return The names, in the order read; they are not used to find islands.
+	 */
 	inline const std::vector<std::string>& getAddresses() const
 	{
 		return mAddresses;
@@ -124,7 +158,7 @@ public:
 protected:
 
 	LocalNetwork::Handle     mNetwork;    //!< Network of the island.
-	std::vector<std::string> mAddresses;  //!< Addresses read from \c <Address> elements.
+	std::vector<std::string> mAddresses;  //!< Names read from the `Address` children, in order.
 };
 
 } // End of namespace Beagle::Island

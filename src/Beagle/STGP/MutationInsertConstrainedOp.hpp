@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,13 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationInsertConstrainedOp.hpp
- *  \brief  Definition of the class GP::MutationInsertConstrainedOp.
+ *  \file   Beagle/STGP/MutationInsertConstrainedOp.hpp
+ *  \brief  Definition of the class STGP::MutationInsertConstrainedOp.
  *  \author Christian Gagne
  *
- *  This operator mutate a GP tree by inserting a new branch at a random position in a tree,
- *  using the original subtree at this position as one argument, and if necessary randomly
- *  selecting terminal primitives to complete the arguments of the inserted node.
+ *  Declares Beagle::STGP::MutationInsertConstrainedOp, the insert mutation that
+ *  keeps the trees valid.
  */
 
 #ifndef Beagle_STGP_MutationInsertConstrainedOp_hpp
@@ -57,28 +56,105 @@ namespace STGP
 {
 
 /*!
- *  \class MutationInsertConstrainedOp beagle/GP/MutationInsertConstrainedOp.hpp "beagle/GP/MutationInsertConstrainedOp.hpp"
- *  \brief Constrained GP insert mutation operator class, insert a branch in the tree.
- *  \ingroup GPF
+ *  \class MutationInsertConstrainedOp Beagle/STGP/MutationInsertConstrainedOp.hpp "Beagle/STGP/MutationInsertConstrainedOp.hpp"
+ *  \brief Insert mutation that keeps the trees valid: a new branch is put above a
+ *    node, which becomes one of its arguments.
+ *  \ingroup STGPF
  *  \ingroup GPOp
+ *
+ *  The constrained version of Beagle::GP::MutationInsertOp. The mutation makes a
+ *  tree one level deeper along one path: a randomly chosen subtree is moved one
+ *  level down, under a new branch primitive, and the other arguments of the new
+ *  branch are filled with terminals:
+ *  \verbatim
+     before          after (new branch g, subtree kept as its 2nd argument)
+       f                f
+      / \              / \
+     a   s            a   g
+        / \              /|\
+       x   y            t s u
+                         / \
+                        x   y
+    \endverbatim
+ *  Each new primitive is validated; an attempt in which one is refused is
+ *  abandoned. Probability, depth limit and number of attempts come from
+ *  Beagle::GP::MutationInsertOp; this class replaces mutate().
+ *
+ *  \par Algorithm
+ *  mutate() makes up to `gp.try` attempts; the first that succeeds is kept, and
+ *  if none does the individual is unchanged. Each attempt:
+ *  -# chooses a tree with a probability proportional to its size
+ *     (Beagle::GP::Individual::chooseRandomTree()) and a node \e s uniformly in it;
+ *  -# fails if \f$u + d > D\f$, where \e u is the depth of \e s (root at depth
+ *     1), \e d the depth of the subtree it roots and \e D `gp.tree.maxdepth`: the
+ *     subtree moves one level down;
+ *  -# starts a new tree, from the genotype concept's allocator, with the
+ *     primitive set index and number of arguments of the old one, and copies the
+ *     nodes that precede \e s;
+ *  -# draws a branch primitive \e g from the tree's primitive set, with the set's
+ *     weights and without regard to types (Beagle::GP::PrimitiveSet::select());
+ *     appends it at the position of \e s and validates it there (return type
+ *     against the parent's argument type or the tree's root type, ADF and module
+ *     rules); a refusal fails the attempt;
+ *  -# draws the argument rank \e k of \e g that receives the subtree, uniformly;
+ *     then fills the arguments in order: rank \e k with the original subtree,
+ *     validated as a whole with Beagle::GP::Tree::validateSubTree() (its root must
+ *     match the type of argument \e k), every other rank with a terminal drawn
+ *     like \e g and validated; a refusal fails the attempt;
+ *  -# copies the nodes that follow the subtree, adds the number of arguments of
+ *     \e g (one branch plus the new terminals) to the subtree size of every
+ *     ancestor of \e s, and puts the new tree in the individual in place of the
+ *     old one.
+ *
+ *  \par
+ *  The primitives are drawn without regard to types and refused afterwards, so
+ *  with many types most attempts can fail; raise `gp.try` in that case. The new
+ *  tree object does not keep a root type set on the old one with
+ *  Beagle::GP::Tree::setRootType(); it falls back to the primitive set's root
+ *  type.
+ *
+ *  \par Register parameters
+ *  No parameter of its own. It uses those of Beagle::GP::MutationInsertOp:
+ *  `gp.mutinsert.indpb` (Double, 0.05; the constructor's \c inMutationPbName),
+ *  the probability that an individual is mutated; `gp.tree.maxdepth` (UInt, 17);
+ *  and `gp.try` (UInt, 2), the number of attempts (0 means no mutation).
+ *
+ *  \par XML
+ *  The element has the operator's name and an optional attribute `mutationpb`,
+ *  the register key of the mutation probability (see Beagle::EC::MutationOp). In
+ *  the main-loop set, or as a breeder with one child:
+ *  \code{.xml}
+ *  <GP-MutationInsertConstrainedOp/>
+ *  <GP-MutationInsertConstrainedOp mutationpb="gp.mutinsert.indpb">
+ *    <SelectTournamentOp/>
+ *  </GP-MutationInsertConstrainedOp>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The parameters are read at each mutate(). Under OpenMP,
+ *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
+ *  thread with its own context and randomizer.
+ *
+ *  \sa Beagle::GP::MutationInsertOp, Beagle::STGP::MutationShrinkConstrainedOp
  */
 class MutationInsertConstrainedOp : public Beagle::GP::MutationInsertOp
 {
 
 public:
 
-	//! GP::MutationInsertConstrainedOp allocator type.
+	//! STGP::MutationInsertConstrainedOp allocator type.
 	typedef AllocatorT<MutationInsertConstrainedOp, Beagle::GP::MutationInsertOp::Alloc>
 		Alloc;
-	//! GP::MutationInsertConstrainedOp handle type.
+	//! STGP::MutationInsertConstrainedOp handle type.
 	typedef PointerT<MutationInsertConstrainedOp, Beagle::GP::MutationInsertOp::Handle>
 		Handle;
-	//! GP::MutationInsertConstrainedOp bag type.
+	//! STGP::MutationInsertConstrainedOp bag type.
 	typedef ContainerT<MutationInsertConstrainedOp, Beagle::GP::MutationInsertOp::Bag>
 		Bag;
 
 	explicit MutationInsertConstrainedOp(std::string inMutationPbName = "gp.mutinsert.indpb",
 	                                     std::string inName = "GP-MutationInsertConstrainedOp");
+	//! Destructor.
 	virtual ~MutationInsertConstrainedOp()
 	{ }
 
@@ -88,4 +164,4 @@ public:
 }
 }
 
-#endif // Beagle_GP_MutationInsertConstrainedOp_hpp
+#endif // Beagle_STGP_MutationInsertConstrainedOp_hpp

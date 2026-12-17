@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Argument.cpp
- *  \brief  Implementation of class GP::Argument.
+ *  \file   Beagle/GP/Argument.cpp
+ *  \brief  Implementation of the class GP::Argument.
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
@@ -42,12 +42,14 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an argument primitive.
- *  \param inValueAlloc Allocator of arguments values.
- *  \param inEvalMode Evaluation mode of the arguments 
- *    (see \ref Beagle::GP::ArgumentT::ArgumentsEvaluationMode).
- *  \param inIndex Argument index.
- *  \param inName Name of the argument primitive.
+ *  \brief Constructs an argument primitive with new shared data.
+ *  \param inValueAlloc Allocator of the argument values (for example
+ *    `Double::Alloc`).
+ *  \param inEvalMode Evaluation mode (Beagle::GP::Argument::ArgumentsEvaluationMode),
+ *    eCaching by default.
+ *  \param inIndex Index of the argument; eGenerator (the default) for a generator.
+ *  \param inName Name of the primitive; invokers find it in the called tree's
+ *    primitive set by this name.
  */
 GP::Argument::Argument(Object::Alloc::Handle inValueAlloc,
                        unsigned int          inEvalMode,
@@ -60,10 +62,10 @@ GP::Argument::Argument(Object::Alloc::Handle inValueAlloc,
 
 
 /*!
- *  \brief Protected constructor of an argument, used internally.
- *  \param inSharedData Handle to share data between arguments.
+ *  \brief Constructs an instance that shares the data of its generator.
+ *  \param inSharedData Shared data of the generator.
  *  \param inIndex Index of the argument.
- *  \param inName Name of the argument primitive.
+ *  \param inName Name of the primitive (the generator's).
  */
 GP::Argument::Argument(GP::Argument::SharedData::Handle inSharedData,
                        unsigned int                     inIndex,
@@ -75,9 +77,10 @@ GP::Argument::Argument(GP::Argument::SharedData::Handle inSharedData,
 
 
 /*!
- *  \brief Generate a new argument of the same type than the actual one.
- *  \param inIndex Index the generated argument is refering to.
- *  \return Handle to the generated argument primitive.
+ *  \brief Creates an instance of this argument with the given index.
+ *  \param inIndex Index of the argument the instance stands for.
+ *  \return A new Beagle::GP::Argument with the same name and shared data.
+ *    Beagle::GP::ArgumentT overrides it to create an instance of its own type.
  */
 GP::Argument::Handle GP::Argument::generateArgument(unsigned int inIndex) const
 {
@@ -90,8 +93,9 @@ GP::Argument::Handle GP::Argument::generateArgument(unsigned int inIndex) const
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Return typing of the arguments.
- *  \return RTTI type_info of the arguments.
+ *  \brief Returns the type of the argument values (strongly typed GP).
+ *  \return The type_info of an object allocated by the value allocator. An object
+ *    is allocated at each call.
  */
 const std::type_info* GP::Argument::getReturnType(GP::Context&) const
 {
@@ -106,10 +110,12 @@ const std::type_info* GP::Argument::getReturnType(GP::Context&) const
 
 
 /*!
- *  \brief Return selection weight of the argument primitive.
- *  \param inNumberArguments Number of arguments to get weight for.
- *  \param ioContext Evolutionary context.
- *  \return Selection weight for the given number of arguments.
+ *  \brief Returns the weight of the argument when a primitive is drawn for a node.
+ *  \param inNumberArguments Arity requested for the node.
+ *  \param ioContext Context giving the current tree.
+ *  \return 0 in tree 0, or when the request is for a branch (an arity other than
+ *    0 and Beagle::GP::Primitive::eAny), or when the current tree has no
+ *    argument; otherwise the current tree's number of arguments.
  */
 double GP::Argument::getSelectionWeight(unsigned int inNumberArguments,
                                         GP::Context& ioContext) const
@@ -126,10 +132,16 @@ double GP::Argument::getSelectionWeight(unsigned int inNumberArguments,
 
 
 /*!
- *  \brief Return a reference to the actual argument.
- *  \param inNumberArguments
- *  \param ioContext Evolutionary context.
- *  \return Handle to argument.
+ *  \brief Returns the primitive to put in a node: this instance, or a new one
+ *    drawn by a generator.
+ *  \param inNumberArguments Unused: an argument is always a terminal.
+ *  \param ioContext Context giving the current tree and the randomizer.
+ *  \return This primitive if it is an instance; for a generator, a new instance
+ *    whose index is drawn uniformly among the current tree's arguments.
+ *
+ *  The current tree must have at least one argument (checked in Debug builds
+ *  only); getSelectionWeight() ensures it when the primitive set draws the
+ *  generator.
  */
 GP::Primitive::Handle GP::Argument::giveReference(unsigned int /*inNumberArguments*/, GP::Context& ioContext)
 {
@@ -145,9 +157,17 @@ GP::Primitive::Handle GP::Argument::giveReference(unsigned int /*inNumberArgumen
 
 
 /*!
- *  \brief Execute argument primitive.
- *  \param outResult Result containing value of argument.
- *  \param ioContext Evolutionary context.
+ *  \brief Returns the value of the argument for the current call.
+ *  \param outResult Receives the value; it must be of the argument's value type.
+ *  \param ioContext Context of the interpretation, inside the called tree.
+ *  \throw Beagle::InternalException If the shared evaluation mode is not one of
+ *    ArgumentsEvaluationMode.
+ *
+ *  In ePreCompute mode, copies the value from the top value frame. In
+ *  eJustInTime mode, evaluates the argument (forceEvaluation()). In eCaching mode,
+ *  copies the cached value if the slot is set; otherwise takes the value frame
+ *  off the stack, evaluates the argument, puts the frame back and stores a clone
+ *  of the value in it. See the class description for the frames.
  */
 void GP::Argument::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
@@ -193,6 +213,19 @@ void GP::Argument::execute(GP::Datum& outResult, GP::Context& ioContext)
 	Beagle_StackTraceEndM();
 }
 
+/*!
+ *  \brief Evaluates the argument's expression, the child of the invoker node, in
+ *    the caller's saved context.
+ *  \param outResult Receives the value.
+ *  \param ioContext Context of the interpretation, inside the called tree.
+ *
+ *  Takes the top context frame off the thread's stack, copies the node counter,
+ *  the limits and the timer of \p ioContext into it, executes child mIndex of the
+ *  invoker node (Beagle::GP::Primitive::getArgument()), copies the counter, the
+ *  limits and the timer back, and puts the frame back on the stack. Used in
+ *  eCaching and eJustInTime modes only; it has no frame to use in ePreCompute
+ *  mode.
+ */
 void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 {
 	Beagle_LogDebugM(
@@ -215,9 +248,11 @@ void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 
 
 /*!
- *  \brief Return whether selection weight is stable for given number of arguments.
- *  \param inNumberArguments Number of arguments to test weight stability.
- *  \return True if selection weight is table for given number of arguments, false if not.
+ *  \brief Tells whether the selection weight is the same in every context.
+ *  \param inNumberArguments Arity requested for the node.
+ *  \return False for 0 and Beagle::GP::Primitive::eAny, where the weight depends
+ *    on the current tree (getSelectionWeight()); true otherwise, where it is
+ *    always 0.
  */
 bool GP::Argument::isSelectionWeightStable(unsigned int inNumberArguments) const
 {
@@ -229,9 +264,17 @@ bool GP::Argument::isSelectionWeightStable(unsigned int inNumberArguments) const
 
 
 /*!
- *  \brief Push execution context to prepare the execution of the argument.
- *  \param inNumberArguments Number of arguments of called tree.
- *  \param ioContext Evolutionary context.
+ *  \brief Pushes the frames of a new call on the calling thread's stacks.
+ *  \param inNumberArguments Number of arguments of the called tree.
+ *  \param ioContext Context of the caller, set to the invoker node.
+ *  \throw Beagle::InternalException If the shared evaluation mode is not one of
+ *    ArgumentsEvaluationMode.
+ *
+ *  Called by Beagle::GP::Invoker::execute() on the generator found in the called
+ *  tree's primitive set, before the call. eCaching pushes an empty value bag and
+ *  a clone of \p ioContext (made by the allocator of the `Context` concept);
+ *  eJustInTime pushes the clone only; ePreCompute evaluates the children of the
+ *  invoker node in order, in \p ioContext, and pushes the bag of their values.
  */
 void GP::Argument::pushExecutionContext(unsigned int inNumberArguments, GP::Context& ioContext)
 {
@@ -276,7 +319,10 @@ void GP::Argument::pushExecutionContext(unsigned int inNumberArguments, GP::Cont
 
 
 /*!
- *  \brief Pop execution context as the execution of the argument is done.
+ *  \brief Removes the frames of the call that just ended (see
+ *    pushExecutionContext()).
+ *  \throw Beagle::InternalException If the shared evaluation mode is not one of
+ *    ArgumentsEvaluationMode.
  */
 void GP::Argument::popExecutionContext()
 {
@@ -305,11 +351,12 @@ void GP::Argument::popExecutionContext()
 
 
 /*!
- *  \brief Set the number of threads that will execute the arguments.
+ *  \brief Sets the number of threads that will execute the arguments.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
- *  Resizes the evaluation context and cache stacks of the data shared by all arguments
- *  generated from the same generator. Call only outside parallel regions.
+ *  Resizes the per-thread frame stacks of the data shared by the generator and
+ *  its instances; existing slots keep their content. Call only outside parallel
+ *  regions.
  */
 void GP::Argument::setNumberOfThreads(unsigned int inCount)
 {
@@ -320,9 +367,14 @@ void GP::Argument::setNumberOfThreads(unsigned int inCount)
 
 
 /*!
- *  \brief Read an argument primitive from XML subtree.
- *  \param inIter XML iterator to read primitive from.
- *  \param ioContext Evolutionary context.
+ *  \brief Reads an argument node of a tree.
+ *  \param inIter XML element of the node, named after the primitive.
+ *  \param ioContext Context whose genotype is the tree being read.
+ *  \throw Beagle::IOException If the element is not a tag of the primitive's name.
+ *
+ *  Sets the index from the attribute `id` when present; the index is checked
+ *  against the tree's number of arguments in Debug builds only. Without `id`, the
+ *  index drawn when the node was created is kept.
  */
 void GP::Argument::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
@@ -338,10 +390,11 @@ void GP::Argument::readWithContext(Beagle::XML::ConstIterator inIter, GP::Contex
 
 
 /*!
- *  \brief Validate the arguments position in the tree.
- *  \param ioContext Evolutionary context.
- *  \return True if the argument is correctly positioned, false if not.
- *  \throw Beagle::AssertException If the context is in a bad state.
+ *  \brief Checks that the argument may stand at the context's node.
+ *  \param ioContext Context set to the node (Beagle::GP::Tree::setContextToNode()).
+ *  \return False if Beagle::GP::Primitive::validate() rejects the node's types, if
+ *    the tree is tree 0, or if the index is not below the tree's number of
+ *    arguments; true otherwise.
  */
 bool GP::Argument::validate(GP::Context& ioContext) const
 {
@@ -355,9 +408,10 @@ bool GP::Argument::validate(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Write argument primitive into XML streamer.
- *  \param ioStreamer XML streamer to write primitive into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the attribute `id`, the argument's index, unless the primitive is
+ *    a generator.
+ *  \param ioStreamer XML streamer, inside the node's element.
+ *  \param inIndent Unused.
  */
 void GP::Argument::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   TurnLeft.cpp
+ *  \file   ant/TurnLeft.cpp
  *  \brief  Implementation of class TurnLeft.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -38,7 +38,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a turn left primitive.
+ *  \brief Constructs the terminal, named `L`, with no argument.
  */
 TurnLeft::TurnLeft() :
 	GP::Primitive(0, "L")
@@ -46,9 +46,11 @@ TurnLeft::TurnLeft() :
 
 
 /*!
- *  \brief Execute turn left primitive.
- *  \param outDatum GP datum, in the actual case a reference to the ant simulator.
- *  \param ioContext Evolutionary context.
+ *  \brief Turns the ant counter-clockwise with AntSimulator::turnLeft().
+ *  \param outDatum Datum of the tree, which is the AntSimulator.
+ *  \param ioContext Evolutionary context; not used.
+ *
+ *  Does nothing once the action budget is spent.
  */
 void TurnLeft::execute(GP::Datum& outDatum, GP::Context& /*ioContext*/)
 {

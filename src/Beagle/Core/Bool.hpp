@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of type Bool and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares the typedefs Beagle::Bool and Beagle::BoolArray, and the comparison
+ *  and logical operators between Bool and bool.
  */
 
 #ifndef Beagle_Core_Bool_hpp
@@ -46,15 +49,20 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic bool type.
+ *  \brief A bool as a Beagle::Object (Beagle::WrapperT<bool>).
  *  \ingroup Adapt
+ *
+ *  Written as 1 or 0; read from 1, 0, true or false, an empty value reading as
+ *  false (anything else throws Beagle::IOException).
  */
 typedef WrapperT<bool>
 	Bool;
 
 /*!
- *  \brief Beagle array of the atomic bool type.
+ *  \brief An array of bool as a Beagle::Object (Beagle::ArrayT<bool>).
  *  \ingroup Adapt
+ *
+ *  Written as comma-separated 1 and 0, such as `1,0,1`.
  */
 typedef ArrayT<bool>
 	BoolArray;
@@ -63,12 +71,10 @@ typedef ArrayT<bool>
 
 
 /*!
- *  \brief     Test whether an bool is equal to another.
- *  \param     inLeftBool  Left bool compared.
- *  \param     inRightBool Right bool compared.
- *  \return    True if left bool is equal to the right one, false if not.
- *  \par Note:
- *     The operator is defined relatively to the function isEqual of Beagle::Bool.
+ *  \brief     Tests whether two Bool are equal, with Beagle::WrapperT::isEqual.
+ *  \param     inLeftBool  Left operand.
+ *  \param     inRightBool Right operand.
+ *  \return    True if both hold the same value.
  */
 inline bool operator==(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRightBool)
 {
@@ -79,12 +85,10 @@ inline bool operator==(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRig
 
 
 /*!
- *  \brief     Test whether an bool is not equal to another.
- *  \param     inLeftBool  Left bool compared.
- *  \param     inRightBool Right bool compared.
- *  \return    True if left bool is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Bool.
+ *  \brief     Tests whether two Bool differ, with Beagle::WrapperT::isEqual.
+ *  \param     inLeftBool  Left operand.
+ *  \param     inRightBool Right operand.
+ *  \return    True if they hold different values.
  */
 inline bool operator!=(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRightBool)
 {
@@ -95,9 +99,9 @@ inline bool operator!=(const Beagle::Bool& inLeftBool, const Beagle::Bool& inRig
 
 
 /*!
- *  \brief   Negate a Bool.
- *  \param   inBool Bool to negate.
- *  \return  Result of the negation.
+ *  \brief   Returns the logical negation of a Bool.
+ *  \param   inBool Operand.
+ *  \return  A new Bool holding the negated value.
  */
 inline Beagle::Bool operator!(const Beagle::Bool& inBool)
 {
@@ -108,10 +112,10 @@ inline Beagle::Bool operator!(const Beagle::Bool& inBool)
 
 
 /*!
- *  \brief   Compare equality of a Bool with a bool.
- *  \param   inLeftBool Left value to compare.
- *  \param   inRightBool Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether a Bool holds a given bool value.
+ *  \param   inLeftBool Left operand.
+ *  \param   inRightBool Right operand.
+ *  \return  True if the wrapped value equals \p inRightBool.
  */
 inline bool operator==(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
@@ -122,10 +126,10 @@ inline bool operator==(const Beagle::Bool& inLeftBool, bool inRightBool)
 
 
 /*!
- *  \brief   Compare inequality of a Bool with a bool.
- *  \param   inLeftBool Left value to compare.
- *  \param   inRightBool Right value to compare.
- *  \return  Result of the comparison.
+ *  \brief   Tests whether a Bool differs from a given bool value.
+ *  \param   inLeftBool Left operand.
+ *  \param   inRightBool Right operand.
+ *  \return  True if the wrapped value differs from \p inRightBool.
  */
 inline bool operator!=(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
@@ -136,10 +140,13 @@ inline bool operator!=(const Beagle::Bool& inLeftBool, bool inRightBool)
 
 
 /*!
- *  \brief   Logical AND of a Bool with a Bool.
- *  \param   inLeftBool Left value.
- *  \param   inRightBool Right value.
- *  \return  Result of the logical AND.
+ *  \brief   Returns the logical AND of two Bool.
+ *  \param   inLeftBool Left operand.
+ *  \param   inRightBool Right operand.
+ *  \return  A new Bool holding the result.
+ *
+ *  As for every overloaded `&&`, both operands are evaluated: there is no
+ *  short-circuit.
  */
 inline Beagle::Bool operator&&(const Beagle::Bool& inLeftBool,
                                const Beagle::Bool& inRightBool)
@@ -151,10 +158,10 @@ inline Beagle::Bool operator&&(const Beagle::Bool& inLeftBool,
 
 
 /*!
- *  \brief   Logical AND of a Bool with a bool.
- *  \param   inLeftBool Left value.
- *  \param   inRightBool Right value.
- *  \return  Result of the logical AND.
+ *  \brief   Returns the logical AND of a Bool and a bool; both operands are evaluated.
+ *  \param   inLeftBool Left operand.
+ *  \param   inRightBool Right operand.
+ *  \return  A new Bool holding the result.
  */
 inline Beagle::Bool operator&&(const Beagle::Bool& inLeftBool, bool inRightBool)
 {
@@ -165,10 +172,13 @@ inline Beagle::Bool operator&&(const Beagle::Bool& inLeftBool, bool inRightBool)
 
 
 /*!
- *  \brief   Logical OR of a Bool with a Bool.
- *  \param   inLeftBool Left value.
- *  \param   inRightBool Right value.
- *  \return  Result of the logical OR.
+ *  \brief   Returns the logical OR of two Bool.
+ *  \param   inLeftBool Left operand.
+ *  \param   inRightBool Right operand.
+ *  \return  A new Bool holding the result.
+ *
+ *  As for every overloaded `||`, both operands are evaluated: there is no
+ *  short-circuit.
  */
 inline Beagle::Bool operator||(const Beagle::Bool& inLeftBool,
                                const Beagle::Bool& inRightBool)
@@ -180,10 +190,10 @@ inline Beagle::Bool operator||(const Beagle::Bool& inLeftBool,
 
 
 /*!
- *  \brief   Logical OR of a Bool with a bool.
- *  \param   inLeftBool Left value.
- *  \param   inRightBool Right value.
- *  \return  Result of the logical OR.
+ *  \brief   Returns the logical OR of a Bool and a bool; both operands are evaluated.
+ *  \param   inLeftBool Left operand.
+ *  \param   inRightBool Right operand.
+ *  \return  A new Bool holding the result.
  */
 inline Beagle::Bool operator||(const Beagle::Bool& inLeftBool, bool inRightBool)
 {

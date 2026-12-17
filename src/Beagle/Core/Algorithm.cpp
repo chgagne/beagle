@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -38,7 +38,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct abstract algorithm.
+ *  \brief Constructs an algorithm.
+ *  \param inName Name of the algorithm.
  */
 Algorithm::Algorithm(std::string inName) :
 	NamedObject(inName)

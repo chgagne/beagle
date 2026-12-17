@@ -18,7 +18,7 @@ nav_order: 2
   as shipped by Ubuntu 24.04, is not accepted.
 - Optional: [pugixml](https://pugixml.org) 1.11 or later (a copy, version 1.16,
   is bundled in `third_party/pugixml`), zlib (compressed milestones), OpenMP,
-  an MPI implementation, Doxygen (reference manual).
+  an MPI implementation, Doxygen and LaTeX (reference manual).
 
 ## Configure, build, test
 
@@ -255,8 +255,13 @@ cmake --build build --target beagle_doc
 ```
 
 The HTML is written to `build/doc/html/index.html`, and Doxygen's warnings to
-`build/doc/doxygen-warnings.log`. With `BEAGLE_BUILD_DOCS=ON` and no Doxygen,
-the configure stops with a message. The manual covers the modules built in 4.0.
+`build/doc/doxygen-warnings.log`. Formulas in the manual are rendered as images
+by LaTeX, dvips and Ghostscript, which Doxygen calls (on Debian and Ubuntu:
+`texlive-latex-base texlive-latex-recommended texlive-latex-extra
+texlive-font-utils ghostscript`; on macOS: MacTeX, or BasicTeX with the
+`newunicodechar` package, and Homebrew `ghostscript`). With
+`BEAGLE_BUILD_DOCS=ON` and Doxygen or one of these tools missing, the configure
+stops with a message. The manual covers the modules built in 4.0.
 
 The pages of this site are the Markdown files in `docs/`. The workflow
 `.github/workflows/docs.yml` builds them with GitHub's Jekyll action, adds the

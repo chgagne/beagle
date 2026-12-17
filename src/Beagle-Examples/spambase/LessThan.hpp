@@ -1,7 +1,7 @@
 /*
  *  SPAM e-mail database (spambase):
  *  Machine learning using strongly-typed GP with Open BEAGLE
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,10 +26,12 @@
  */
 
 /*!
- *  \file   LessThan.hpp
- *  \brief  Definition of LessThan primitive used in the spambase problem.
+ *  \file   Beagle-Examples/spambase/LessThan.hpp
+ *  \brief  Definition of the class LessThan.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares LessThan, the strongly-typed comparison primitive of the spambase example.
  */
 
 #ifndef LessThan_hpp
@@ -45,8 +47,19 @@
 
 /*!
  *  \class LessThan LessThan.hpp "LessThan.hpp"
- *  \brief LessThan primitive that compare the order of two Double and return a Bool.
+ *  \brief Primitive `LT`: true if its first Double argument is less than its
+ *    second.
  *  \ingroup Spambase
+ *
+ *  A strongly-typed primitive whose argument type (Double) differs from its
+ *  result type (Bool). It overrides getArgType() and getReturnType(), which the
+ *  constrained operators of the STGP library call (through
+ *  Beagle::GP::Primitive::validate()) to place only Double subtrees under it and
+ *  to put it only where a Bool is expected. execute() evaluates both arguments
+ *  (getArguments()) and compares them.
+ *
+ *  \par Threading and life cycle
+ *  The primitive has no state, so it may run in several OpenMP threads at once.
  */
 class LessThan : public Beagle::GP::Primitive
 {
@@ -56,14 +69,15 @@ public:
 	//! LessThan allocator type.
 	typedef Beagle::AllocatorT<LessThan, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< LessThan handle type.
+	//! LessThan handle type.
 	typedef Beagle::PointerT<LessThan, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< LessThan bag type.
+	//! LessThan bag type.
 	typedef Beagle::ContainerT<LessThan, Beagle::GP::Primitive::Bag>
 		Bag;
 
 	explicit LessThan();
+	//! Destructs the primitive.
 	virtual ~LessThan()
 	{ }
 

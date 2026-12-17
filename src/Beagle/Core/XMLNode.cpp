@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -29,6 +29,8 @@
 /*!
  *  \file   Beagle/Core/XMLNode.cpp
  *  \brief  Implementation of the class Beagle::XML::Node and of the element name escaping.
+ *
+ *  Also defines the internal name helpers declared in `Beagle/Core/XMLNames.hpp`.
  */
 
 #include "Beagle/Core/XMLNode.hpp"
@@ -39,6 +41,9 @@
 using namespace Beagle::XML;
 
 
+/*!
+ *  \brief Constructs an empty root node (type eRoot, no value, no parent).
+ */
 Node::Node() :
 	mType(eRoot),
 	mParent(0),
@@ -49,6 +54,11 @@ Node::Node() :
 { }
 
 
+/*!
+ *  \brief Constructs a node with no parent and no child.
+ *  \param inValue Value of the node (element name, text...; see the class description).
+ *  \param inType Type of the node.
+ */
 Node::Node(const std::string& inValue, NodeType inType) :
 	mType(inType),
 	mValue(inValue),
@@ -60,6 +70,11 @@ Node::Node(const std::string& inValue, NodeType inType) :
 { }
 
 
+/*!
+ *  \brief Constructs a deep copy of a node and of its subtree.
+ *  \param inNode Node copied: its type, value, attributes and, recursively, its
+ *    children. The copy has no parent and no sibling.
+ */
 Node::Node(const Node& inNode) :
 	mType(inNode.mType),
 	mValue(inNode.mValue),
@@ -74,6 +89,14 @@ Node::Node(const Node& inNode) :
 }
 
 
+/*!
+ *  \brief Replaces this node's type, value, attributes and children by a deep copy of another node's.
+ *  \param inNode Node copied.
+ *  \return Reference to this node.
+ *
+ *  The previous children are deleted. The node keeps its own parent and
+ *  siblings. Assigning a node to itself does nothing.
+ */
 Node& Node::operator=(const Node& inNode)
 {
 	if(&inNode == this) return *this;
@@ -86,12 +109,22 @@ Node& Node::operator=(const Node& inNode)
 }
 
 
+/*!
+ *  \brief Destroys the node and, recursively, its children.
+ *
+ *  The node is not unlinked from its parent: delete a node only through its
+ *  parent (eraseChildren()) or when it has no parent.
+ */
 Node::~Node()
 {
 	eraseChildren();
 }
 
 
+/*!
+ *  \brief Appends to this node a deep copy of each child of another node.
+ *  \param inNode Node whose children are copied, in order.
+ */
 void Node::copyChildren(const Node& inNode)
 {
 	for(const Node* lChild = inNode.mFirstChild; lChild != 0; lChild = lChild->mNextSibling) {
@@ -102,6 +135,9 @@ void Node::copyChildren(const Node& inNode)
 }
 
 
+/*!
+ *  \brief Deletes all the children of this node, and their subtrees.
+ */
 void Node::eraseChildren()
 {
 	Node* lChild = mFirstChild;
@@ -114,6 +150,12 @@ void Node::eraseChildren()
 }
 
 
+/*!
+ *  \brief Appends a new child to this node.
+ *  \param inValue Value of the child.
+ *  \param inType Type of the child.
+ *  \return Pointer to the new child, owned by this node.
+ */
 Node* Node::addChild(const std::string& inValue, NodeType inType)
 {
 	Node* lChild = new Node(inValue, inType);
@@ -129,6 +171,13 @@ Node* Node::addChild(const std::string& inValue, NodeType inType)
 }
 
 
+/*!
+ *  \brief Returns the value of an attribute.
+ *  \param inName Name of the attribute. The empty name returns the node value,
+ *    as in PACC, which stored the value under the attribute name "".
+ *  \return The attribute value, or an empty string if the node has no attribute
+ *    of that name. Use isDefined() to tell an absent attribute from an empty one.
+ */
 const std::string& Node::getAttribute(const std::string& inName) const
 {
 	static const std::string lEmpty;
@@ -141,6 +190,11 @@ const std::string& Node::getAttribute(const std::string& inName) const
 }
 
 
+/*!
+ *  \brief Tests whether the node has an attribute.
+ *  \param inName Name of the attribute.
+ *  \return True if the attribute is present, even with an empty value.
+ */
 bool Node::isDefined(const std::string& inName) const
 {
 	for(AttributeList::const_iterator lIter = mAttributes.begin(); lIter != mAttributes.end(); ++lIter) {
@@ -150,6 +204,10 @@ bool Node::isDefined(const std::string& inName) const
 }
 
 
+/*!
+ *  \brief Returns the number of children, counted along the list.
+ *  \return The number of children, of every type.
+ */
 unsigned int Node::getChildCount() const
 {
 	unsigned int lCount = 0;
@@ -158,6 +216,11 @@ unsigned int Node::getChildCount() const
 }
 
 
+/*!
+ *  \brief Sets an attribute, replacing its value if it is present, appending it otherwise.
+ *  \param inName Name of the attribute.
+ *  \param inValue New value.
+ */
 void Node::setAttribute(const std::string& inName, const std::string& inValue)
 {
 	for(AttributeList::iterator lIter = mAttributes.begin(); lIter != mAttributes.end(); ++lIter) {
@@ -173,18 +236,27 @@ void Node::setAttribute(const std::string& inName, const std::string& inValue)
 namespace
 {
 
+/*!
+ *  \brief Tests whether a byte may start an XML name: an ASCII letter, '_', ':' or a byte of 0x80 and above.
+ */
 bool isNameStartChar(unsigned char inChar)
 {
 	return ((inChar >= 'A') && (inChar <= 'Z')) || ((inChar >= 'a') && (inChar <= 'z')) ||
 		(inChar == '_') || (inChar == ':') || (inChar >= 0x80);
 }
 
+/*!
+ *  \brief Tests whether a byte may follow in an XML name: a start byte, a digit, '-' or '.'.
+ */
 bool isNameChar(unsigned char inChar)
 {
 	return isNameStartChar(inChar) || ((inChar >= '0') && (inChar <= '9')) ||
 		(inChar == '-') || (inChar == '.');
 }
 
+/*!
+ *  \brief Returns the value of a hexadecimal digit, or -1 if the character is not one.
+ */
 int hexValue(char inChar)
 {
 	if((inChar >= '0') && (inChar <= '9')) return inChar - '0';
@@ -193,7 +265,9 @@ int hexValue(char inChar)
 	return -1;
 }
 
-// Return the code of the escape sequence _xHHHH_ at position inPos of inName, or -1.
+/*!
+ *  \brief Returns the code of the escape sequence `_xHHHH_` at position \p inPos of \p inName, or -1 if there is none.
+ */
 long escapeAt(const std::string& inName, std::string::size_type inPos)
 {
 	if((inPos + 7 > inName.size()) || (inName[inPos] != '_') || (inName[inPos + 1] != 'x') ||
@@ -207,7 +281,9 @@ long escapeAt(const std::string& inName, std::string::size_type inPos)
 	return lCode;
 }
 
-// True if inName holds '_', 'x' and four hexadecimal digits at position inPos.
+/*!
+ *  \brief Tests whether \p inName holds '_', 'x' and four hexadecimal digits at position \p inPos.
+ */
 bool startsHexSequence(const std::string& inName, std::string::size_type inPos)
 {
 	if((inPos + 6 > inName.size()) || (inName[inPos] != '_') || (inName[inPos + 1] != 'x')) return false;
@@ -217,6 +293,9 @@ bool startsHexSequence(const std::string& inName, std::string::size_type inPos)
 	return true;
 }
 
+/*!
+ *  \brief Appends the UTF-8 encoding of a code point up to 0xFFFF (one to three bytes).
+ */
 void appendUTF8(std::string& ioString, long inCode)
 {
 	if(inCode < 0x80)
@@ -231,6 +310,9 @@ void appendUTF8(std::string& ioString, long inCode)
 	}
 }
 
+/*!
+ *  \brief Tests whether \p inText holds \p inPrefix at position \p inPos.
+ */
 bool startsWith(const std::string& inText, std::string::size_type inPos, const char* inPrefix)
 {
 	return inText.compare(inPos, std::char_traits<char>::length(inPrefix), inPrefix) == 0;
@@ -239,6 +321,13 @@ bool startsWith(const std::string& inText, std::string::size_type inPos, const c
 } // namespace
 
 
+/*!
+ *  \brief Tests whether a string is a valid XML element name.
+ *  \param inName Name tested.
+ *  \return True if \p inName is not empty, starts with an ASCII letter, '_' or
+ *    ':', and continues with those, digits, '-' or '.'. Bytes of 0x80 and above
+ *    (UTF-8 sequences) are accepted anywhere, as pugixml does.
+ */
 bool Beagle::XML::detail::isValidName(const std::string& inName)
 {
 	if(inName.empty() || !isNameStartChar(inName[0])) return false;
@@ -249,6 +338,18 @@ bool Beagle::XML::detail::isValidName(const std::string& inName)
 }
 
 
+/*!
+ *  \brief Escapes an element name so that it is a valid XML name.
+ *  \param inName Name to escape.
+ *  \return \p inName itself when it is valid and holds no "_x"; otherwise the
+ *    name with each byte that is invalid at its position replaced by `_xHHHH_`,
+ *    its code in four upper-case hexadecimal digits.
+ *
+ *  The scheme is that of .NET's XmlConvert.EncodeName: "0" becomes `_x0030_` and
+ *  "-2.5" becomes `_x002D_2.5`. A literal '_' followed by 'x' and four
+ *  hexadecimal digits is escaped too (`_x005F_`), so that decodeName() returns
+ *  exactly \p inName. Beagle::XML::Streamer::openTag() applies it to every name.
+ */
 std::string Beagle::XML::detail::encodeName(const std::string& inName)
 {
 	if(isValidName(inName) && (inName.find("_x") == std::string::npos)) return inName;
@@ -271,6 +372,19 @@ std::string Beagle::XML::detail::encodeName(const std::string& inName)
 }
 
 
+/*!
+ *  \brief Reverses the escaping of element names: replaces each `_xHHHH_` sequence by its character.
+ *  \param inName Name, possibly escaped.
+ *  \return The name with each `_xHHHH_` sequence replaced by the UTF-8 encoding of
+ *    the code HHHH; \p inName unchanged when it holds no "_x".
+ *
+ *  Beagle::XML::Streamer writes element names that are not valid XML names
+ *  escaped ("0" as `_x0030_`, see detail::encodeName()), and
+ *  Beagle::XML::Document::parse() decodes the names of the element nodes it
+ *  builds. Code that reads element names from XML text by other means, such as
+ *  Beagle::GP::PrimitiveUsageStatsOp, calls decodeName() to get the original
+ *  name back.
+ */
 std::string Beagle::XML::decodeName(const std::string& inName)
 {
 	if(inName.find("_x") == std::string::npos) return inName;
@@ -288,6 +402,27 @@ std::string Beagle::XML::decodeName(const std::string& inName)
 }
 
 
+/*!
+ *  \brief Escapes, in XML text, the element names that are not valid XML names.
+ *  \param inText XML text, in UTF-8.
+ *  \return The text with each invalid name of a start or end tag replaced by
+ *    encodeName() of it; everything else unchanged.
+ *
+ *  Open BEAGLE before 4.0 wrote GP primitive names as element names, for example
+ *  `<0/>`, which XML parsers reject. The text is scanned for '<':
+ *  - comments, CDATA sections and processing instructions are copied up to
+ *    their end ("-->", "]]>", "?>");
+ *  - a document type declaration ("<!") is copied up to the '>' that is not
+ *    inside its bracketed internal subset;
+ *  - otherwise the '<' opens a start or end tag. Its name runs up to white
+ *    space, '/' or '>', as PACC read it, and is replaced by encodeName() if it
+ *    is not valid. The rest of the tag is copied up to its '>', skipping quoted
+ *    attribute values, so that a '>' or '<' inside quotes does not end the tag.
+ *
+ *  So `<0/>` becomes `<_x0030_/>` and `<a>1</a>` is unchanged. Valid names
+ *  that contain "_x" are not changed here; Beagle::XML::Document::parse() calls
+ *  this function before parsing, and decodes all names afterwards.
+ */
 std::string Beagle::XML::detail::encodeInvalidTagNames(const std::string& inText)
 {
 	std::string            lResult;

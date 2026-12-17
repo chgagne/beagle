@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/Matrix.cpp
- *  \brief  Source code of class Matrix.
+ *  \brief  Source code of the class Matrix.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -46,10 +46,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a Beagle Matrix.
- *  \param inRows Number of rows in the matrix.
- *  \param inCols Number of colums in the matrix.
- *  \param inValue Value of matrix elements.
+ *  \brief Constructs a matrix with every element set to one value.
+ *  \param inRows Number of rows.
+ *  \param inCols Number of columns.
+ *  \param inValue Value of every element.
+ *
+ *  The default arguments give an empty (0 x 0) matrix. The matrix has no name.
  */
 Matrix::Matrix(unsigned int inRows,
                unsigned int inCols,
@@ -60,8 +62,9 @@ Matrix::Matrix(unsigned int inRows,
 
 
 /*!
- *  \brief Return the matrix name, or Object::getName() if it has none.
- *  \return Name of the matrix.
+ *  \brief Returns the matrix name, or Beagle::Object::getName() if it has none.
+ *  \return The name set with setName() or read from a `name` attribute, or
+ *    "Non-named Object" when it is empty.
  */
 const std::string& Matrix::getName() const
 {
@@ -73,7 +76,7 @@ const std::string& Matrix::getName() const
 
 
 /*!
- *  \brief Set the matrix name, written as the 'name' attribute by writeElement().
+ *  \brief Sets the matrix name, written as the `name` attribute by writeElement().
  *  \param inName Name of the matrix (empty for none).
  */
 void Matrix::setName(const std::string& inName)
@@ -85,9 +88,13 @@ void Matrix::setName(const std::string& inName)
 
 
 /*!
- *  \brief Test whether two matrices have the same dimensions and the same values.
- *  \param inRightObj Matrix to compare with.
- *  \return True if they are equal, false if not.
+ *  \brief Tests whether two matrices have the same dimensions and the same values.
+ *  \param inRightObj Matrix to compare with; must be a Beagle::Matrix.
+ *  \return True if the dimensions are equal and every element compares equal with
+ *    `==` (so a NaN element makes the matrices unequal), false otherwise. The
+ *    names are not compared.
+ *  \throw Beagle::BadCastException In builds without BEAGLE_NDEBUG, if
+ *    \p inRightObj is not a Beagle::Matrix.
  */
 bool Matrix::isEqual(const Object& inRightObj) const
 {
@@ -101,14 +108,23 @@ bool Matrix::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Parse matrix elements from a string.
- *  \param inString String to parse.
+ *  \brief Replaces the matrix by the elements parsed from a string.
+ *  \param inString Elements in the text format of the class description.
+ *  \throw std::runtime_error If a row has a different number of elements than the
+ *    first non-empty row.
  *
- *  Elements are in row order, separated by commas or white space; rows are
- *  separated by semicolons. Same parsing as PACC::Matrix::parse() of PACC 1.4.1
- *  (removed in 4.0): tokens are delimited by " \n\r\t," and ';' is a token of its
- *  own; each other token is converted with strtod (no error checking); a row with
- *  a different number of columns than the first throws std::runtime_error.
+ *  Same parsing as PACC::Matrix::parse() of PACC 1.4.1 (removed in 4.0). The
+ *  string is cut into tokens: white space and commas (" \n\r\t,") separate
+ *  tokens, `;` is a token of its own, and the end of the string acts as a final
+ *  `;`. Each other token is one element, converted with strtod without error
+ *  checking: a token that is not a number gives 0, and a token that starts with
+ *  a number gives that number ("2abc" gives 2). Each `;` ends a row:
+ *  - the first row that holds elements fixes the number of columns;
+ *  - each later row must hold exactly that many;
+ *  - empty rows before the first one are ignored (";1,2" is a 1 x 2 matrix), but
+ *    an empty row after it throws, so a trailing `;` ("1,2;3,4;") is an error.
+ *
+ *  An empty string gives a 0 x 0 matrix. The name is not changed.
  */
 void Matrix::parse(const std::string& inString)
 {
@@ -164,8 +180,23 @@ void Matrix::parse(const std::string& inString)
 
 
 /*!
- *  \brief Read matrix from a XML subtree.
- *  \param inIter XML iterator to read the matrix from.
+ *  \brief Reads the matrix from an XML element or a text node.
+ *  \param inIter XML iterator on an element holding the matrix text, or on the
+ *    text node itself.
+ *  \throw Beagle::RunTimeException If \p inIter is null.
+ *  \throw Beagle::IOException If the element holds more than one text child, if
+ *    a `rows` or `cols` attribute is not an integer or does not match the
+ *    dimensions read, or if the node is neither an element nor a text node.
+ *  \throw std::runtime_error If the text is malformed (see parse()).
+ *
+ *  Same markup and checks as PACC::Matrix::read() of PACC 1.4.1, removed in 4.0:
+ *  - on an element (any tag), the text child is parsed with parse(); the
+ *    optional `rows` and `cols` attributes are then checked against the
+ *    dimensions obtained, and the optional `name` attribute becomes the name;
+ *  - on a text node, the text is parsed.
+ *
+ *  An element with no text child is not an empty matrix: the matrix keeps its
+ *  previous values, and `rows` and `cols` are checked against them.
  */
 void Matrix::read(Beagle::XML::ConstIterator inIter)
 {
@@ -207,11 +238,14 @@ void Matrix::read(Beagle::XML::ConstIterator inIter)
 }
 
 /*!
-*  \brief Transform a Matrix into a linear string.
- *  \param inIndent Whether serialized output should be indented.
- *  \param inIndentWidth Number of spaces for each indent. Supplying a value of zero
- *         will produce the data without indentation and without any newlines.
- *  \return String representing the Object.
+ *  \brief Returns the matrix as text, as written by write().
+ *  \param inIndent Whether the output is indented.
+ *  \param inIndentWidth Number of spaces for each indent; 0 writes no
+ *    indentation and no newline.
+ *  \return The elements in the text format of the class description, for example
+ *    "1,2;3,4".
+ *
+ *  Calls Beagle::Object::serialize(), which runs write() on a string stream.
  */
 std::string Matrix::serialize(bool inIndent, unsigned int inIndentWidth) const
 {
@@ -222,8 +256,9 @@ std::string Matrix::serialize(bool inIndent, unsigned int inIndentWidth) const
 
 
 /*!
- *  \brief Return the elements as text: rows separated by ';', elements by ','.
- *  \return Matrix elements, written with 17 significant digits.
+ *  \brief Returns the elements as text: rows separated by `;`, elements by `,`.
+ *  \return Matrix elements, written with 17 significant digits; an empty string
+ *    for a matrix with no element.
  *
  *  Same format as PACC::Matrix::serialize() of PACC 1.4.1 (removed in 4.0). The
  *  elements are written with std::numeric_limits<double>::max_digits10 (17)
@@ -250,9 +285,12 @@ std::string Matrix::writeValues() const
 
 
 /*!
- *  \brief Write a matrix into a XML streamer.
- *  \param ioStreamer XML streamer to use.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the elements as text content in the element that the caller has opened.
+ *  \param ioStreamer XML streamer to write into.
+ *  \param inIndent Not used: the text is written on one line.
+ *
+ *  Writes no element of its own and no name; use writeElement() for a complete
+ *  element with the `name`, `rows` and `cols` attributes.
  */
 void Matrix::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
@@ -263,12 +301,13 @@ void Matrix::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 
 
 /*!
- *  \brief Write the matrix as one element, with its name, rows and cols attributes.
- *  \param ioStreamer XML streamer to use.
- *  \param inTag Element name.
+ *  \brief Writes the matrix as one element, with its name, rows and cols attributes.
+ *  \param ioStreamer XML streamer to write into.
+ *  \param inTag Element name; `Matrix` by default.
  *
  *  Same markup as PACC::Matrix::write() of PACC 1.4.1 (removed in 4.0), for example
- *  <Matrix name="M" rows="2" cols="2">1,2;3,4</Matrix>. read() accepts it.
+ *  `<Matrix name="M" rows="2" cols="2">1,2;3,4</Matrix>`; the `name` attribute is
+ *  left out when the name is empty. read() accepts it.
  */
 void Matrix::writeElement(Beagle::XML::Streamer& ioStreamer, const std::string& inTag) const
 {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/CrossoverConstrainedOp.cpp
- *  \brief  Source code of class GP::CrossoverConstrainedOp.
+ *  \file   Beagle/STGP/CrossoverConstrainedOp.cpp
+ *  \brief  Source code of class STGP::CrossoverConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,10 +40,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP constrained tree crossover operator.
- *  \param inMatingPbName Individual mating probability parameter name used in register.
- *  \param inDistribPbName Distribution probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained GP crossover operator.
+ *  \param inMatingPbName Register key of the mating probability; the XML
+ *    attribute `matingpb` can change it.
+ *  \param inDistribPbName Register key of the probability that a crossover point
+ *    is a branch; the XML attribute `distrpb` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::CrossoverConstrainedOp::CrossoverConstrainedOp(std::string inMatingPbName,
                                                      std::string inDistribPbName,
@@ -53,11 +55,13 @@ STGP::CrossoverConstrainedOp::CrossoverConstrainedOp(std::string inMatingPbName,
 
 
 /*!
- *  \brief Initialize the constrained GP crossover operator.
+ *  \brief Initializes the operator, accepting invokers and arguments in the
+ *    primitive sets.
  *  \param ioSystem System of the evolution.
  *
- *  Unlike GP::CrossoverOp::init, accepts invokers and arguments in the primitive sets:
- *  this operator validates each exchange.
+ *  Calls Beagle::EC::CrossoverOp::init() directly, skipping
+ *  Beagle::GP::CrossoverOp::init() and its check that no primitive set holds an
+ *  ADF, a module or an argument: this operator validates each exchange.
  */
 void STGP::CrossoverConstrainedOp::init(Beagle::System& ioSystem)
 {
@@ -68,16 +72,26 @@ void STGP::CrossoverConstrainedOp::init(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Build a roulette of nodes that can be selected following the constraints penalties.
- *  \param ioRoulette Roulette of nodes that can be selected following the constraints given.
- *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
- *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
- *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
- *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
- *  \param inActualIndex Index in actual tree of the node processed.
- *  \param inTree Tree processed.
- *  \param ioContext Evolutionary context.
- *  \return Max depth of subtree processed.
+ *  \brief Adds to a roulette the nodes of a subtree that meet the kind, size and
+ *    depth constraints, without a type constraint.
+ *  \param ioRoulette Roulette that receives, with weight 1, the pair (genotype
+ *    index of the context, node index) of each node that qualifies.
+ *  \param inSelectABranch True if a node must be a branch, false if it must be a
+ *    leaf; ignored in a tree of one node.
+ *  \param inMaxDepthDown Maximum depth of the subtree rooted at a node.
+ *  \param inMaxDepthUp Maximum depth of a node in its tree (root at depth 1).
+ *  \param inMaxSubTreeSize Maximum size of the subtree rooted at a node.
+ *  \param inActualIndex Index of the subtree's root in \p inTree.
+ *  \param inTree Tree searched.
+ *  \param ioContext Context whose call stack holds the path from the root to the
+ *    parent of \p inActualIndex (empty for the root); each node is pushed while its
+ *    children are visited, so the stack size gives its depth. The stack is left
+ *    as it was.
+ *  \return Depth of the subtree rooted at \p inActualIndex.
+ *
+ *  Visits the subtree recursively, children before their parent, so that the
+ *  depth of each subtree is known when its root is tested. Used by
+ *  selectNodeToMate().
  */
 unsigned int STGP::CrossoverConstrainedOp::buildRoulette(
 	RouletteT<std::pair<unsigned int, unsigned int>>& ioRoulette,
@@ -124,17 +138,29 @@ unsigned int STGP::CrossoverConstrainedOp::buildRoulette(
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Build a roulette of nodes that can be selected following the constraints penalties.
- *  \param ioRoulette Roulette of nodes that can be selected following the constraints given.
- *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
- *  \param inNodeReturnType Desired return type for the nodes to be selected.
- *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
- *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
- *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
- *  \param inActualIndex Index in actual tree of the node processed.
- *  \param inTree Tree processed.
- *  \param ioContext Evolutionary context.
- *  \return Max depth of subtree processed.
+ *  \brief Adds to a roulette the nodes of a subtree that meet the kind, type,
+ *    size and depth constraints.
+ *  \param ioRoulette Roulette that receives, with weight 1, the pair (genotype
+ *    index of the context, node index) of each node that qualifies.
+ *  \param inSelectABranch True if a node must be a branch, false if it must be a
+ *    leaf; ignored in a tree of one node.
+ *  \param inNodeReturnType Return type a node must have; NULL accepts any node.
+ *  \param inMaxDepthDown Maximum depth of the subtree rooted at a node.
+ *  \param inMaxDepthUp Maximum depth of a node in its tree (root at depth 1).
+ *  \param inMaxSubTreeSize Maximum size of the subtree rooted at a node.
+ *  \param inActualIndex Index of the subtree's root in \p inTree.
+ *  \param inTree Tree searched.
+ *  \param ioContext Context whose genotype is \p inTree and whose call stack holds
+ *    the path from the root to the parent of \p inActualIndex (empty for the
+ *    root); each node is pushed while it is tested and its children are visited.
+ *    The stack is left as it was.
+ *  \return Depth of the subtree rooted at \p inActualIndex.
+ *
+ *  As buildRoulette(), with one more test: a node qualifies only if its return
+ *  type (Beagle::GP::Primitive::getReturnType(), asked with the node on top of the
+ *  call stack) is \p inNodeReturnType, or if either type is NULL. The types are
+ *  compared by address, not with `std::type_info::operator==` as
+ *  Beagle::GP::Primitive::validate() does.
  */
 unsigned int STGP::CrossoverConstrainedOp::buildRouletteWithType(
 	RouletteT<std::pair<unsigned int, unsigned int>>& ioRoulette,
@@ -186,12 +212,23 @@ unsigned int STGP::CrossoverConstrainedOp::buildRouletteWithType(
 
 
 /*!
- *  \brief Mate two GP individuals for a constrained tree crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Exchanges a subtree of one GP individual with a subtree of matching
+ *    type of another, keeping both valid.
+ *  \param ioIndiv1 First parent, a Beagle::GP::Individual with at least one tree
+ *    (checked in Debug builds); modified in place.
+ *  \param ioContext1 Context of the first parent, a Beagle::GP::Context whose
+ *    individual is \p ioIndiv1; its randomizer draws the first point.
+ *  \param ioIndiv2 Second parent, a Beagle::GP::Individual; modified in place.
+ *  \param ioContext2 Context of the second parent, whose individual is
+ *    \p ioIndiv2; its randomizer draws the second point.
+ *  \return True if an attempt produced two valid trees, which are kept; false if
+ *    every attempt failed and the individuals are unchanged.
+ *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *
+ *  Follows the algorithm of the class description. The genotype handles and
+ *  indices of the contexts are restored; their call stacks are not (they hold
+ *  the path to the last points examined, or are empty when the second point
+ *  could not be drawn).
  */
 bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
                                         Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2)
@@ -374,17 +411,27 @@ bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Co
 
 
 /*!
- *  \brief Select a node for mating in the given individual, following the constraints penalties.
- *  \param outSelectTreeIndex Tree index of the selected node.
- *  \param outSelectNodeIndex Index of the selected node.
- *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
- *  \param inPrimitSetIndex Primitive set index to which the tree must be associated.
- *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
- *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
- *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
- *  \param inIndividual Individual to select the node from.
- *  \param ioContext Evolutionary context.
- *  \return True if there was node to select, false if no node respected all constraints.
+ *  \brief Draws a node uniformly among the nodes of an individual that meet the
+ *    kind, size and depth constraints, without a type constraint.
+ *  \param outSelectTreeIndex Set to the index of the drawn node's tree, if any.
+ *  \param outSelectNodeIndex Set to the drawn node's index in its tree, if any.
+ *  \param inSelectABranch True if the node must be a branch, false if it must be
+ *    a leaf; ignored in a tree of one node.
+ *  \param inPrimitSetIndex Only the trees that use this primitive set are
+ *    searched.
+ *  \param inMaxDepthDown Maximum depth of the subtree rooted at the node.
+ *  \param inMaxDepthUp Maximum depth of the node in its tree (root at depth 1).
+ *  \param inMaxSubTreeSize Maximum size of the subtree rooted at the node.
+ *  \param inIndividual Individual searched.
+ *  \param ioContext Context used for the search and the draw; its genotype
+ *    handle and index are restored, its call stack is left empty.
+ *  \return True if a node was drawn, false if no node meets the constraints
+ *    (the output arguments are then unchanged).
+ *
+ *  Collects the nodes with buildRoulette() over each eligible tree, then draws
+ *  one with the system's randomizer. mate() calls it only when
+ *  `BEAGLE_HAVE_RTTI` is not defined, which never happens in a C++17 build
+ *  (`Beagle/config.hpp` always defines it).
  */
 bool STGP::CrossoverConstrainedOp::selectNodeToMate(unsigned int&   outSelectTreeIndex,
                                                     unsigned int&   outSelectNodeIndex,
@@ -429,18 +476,28 @@ bool STGP::CrossoverConstrainedOp::selectNodeToMate(unsigned int&   outSelectTre
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Select a node for mating in the given individual, following the constraints penalties.
- *  \param outSelectTreeIndex Tree index of the selected node.
- *  \param outSelectNodeIndex Index of the selected node.
- *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
- *  \param inNodeReturnType Desired return type for the nodes to be selected.
- *  \param inPrimitSetIndex Primitive set index to which the tree must be associated.
- *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
- *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
- *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
- *  \param inIndividual Individual to select the node from.
- *  \param ioContext Evolutionary context.
- *  \return True if there was node to select, false if no node respected all constraints.
+ *  \brief Draws a node uniformly among the nodes of an individual that meet the
+ *    kind, type, size and depth constraints.
+ *  \param outSelectTreeIndex Set to the index of the drawn node's tree, if any.
+ *  \param outSelectNodeIndex Set to the drawn node's index in its tree, if any.
+ *  \param inSelectABranch True if the node must be a branch, false if it must be
+ *    a leaf; ignored in a tree of one node.
+ *  \param inNodeReturnType Return type the node must have; NULL accepts any node.
+ *  \param inPrimitSetIndex Only the trees that use this primitive set are
+ *    searched.
+ *  \param inMaxDepthDown Maximum depth of the subtree rooted at the node.
+ *  \param inMaxDepthUp Maximum depth of the node in its tree (root at depth 1).
+ *  \param inMaxSubTreeSize Maximum size of the subtree rooted at the node; mate()
+ *    passes `UINT_MAX`, no limit.
+ *  \param inIndividual Individual searched.
+ *  \param ioContext Context used for the search and the draw; its genotype
+ *    handle and index are restored, its call stack is left empty.
+ *  \return True if a node was drawn, false if no node meets the constraints
+ *    (the output arguments are then unchanged).
+ *
+ *  Collects the candidates of step 4 of the class description with
+ *  buildRouletteWithType() over each eligible tree, then draws one uniformly
+ *  with the system's randomizer.
  */
 bool STGP::CrossoverConstrainedOp::selectNodeToMateWithType(unsigned int&         outSelectTreeIndex,
                                                             unsigned int&         outSelectNodeIndex,

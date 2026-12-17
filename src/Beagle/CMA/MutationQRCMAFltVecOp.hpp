@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GA/MutationQRCMAFltVecOp.hpp
- *  \brief  Definition of the class GA::MutationQRCMAFltVecOp.
+ *  \file   Beagle/CMA/MutationQRCMAFltVecOp.hpp
+ *  \brief  Definition of the class CMA::MutationQRCMAFltVecOp.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::CMA::MutationQRCMAFltVecOp, the CMA-ES mutation with
+ *  quasi-random draws.
  */
 
 #ifndef Beagle_CMA_MutationQRCMAFltVecOp_hpp
@@ -48,41 +51,65 @@ namespace CMA
 {
 
 /*!
- *  \class MutationQRCMAFltVecOp beagle/GA/MutationQRCMAFltVecOp.hpp
- *    "beagle/GA/MutationQRCMAFltVecOp.hpp"
- *  \brief Derandomized version of CMA-ES float vector mutation operator class.
- *  \ingroup GAF
- *  \ingroup GAFV
+ *  \class MutationQRCMAFltVecOp Beagle/CMA/MutationQRCMAFltVecOp.hpp "Beagle/CMA/MutationQRCMAFltVecOp.hpp"
+ *  \brief CMA-ES mutation whose Gaussian vector \f$z\f$ comes from a quasi-random (low-discrepancy) sequence.
+ *  \ingroup CMA
+ *  \ingroup Op
  *
- *  Derandomized version of the CMA-ES float vector mutation operator class. Random
- *  numbers are replaced by low-discrepancy sequence of numbers, using the Open BEAGLE
- *  QuasiRandom components.
+ *  Same operator as Beagle::CMA::MutationCMAFltVecOp (same state, bounds,
+ *  parameters and use in the breeder tree of
+ *  Beagle::CMA::MuWCommaLambdaCMAFltVecOp), except for the draw of \f$z\f$:
+ *  instead of \e n independent pseudo-random normal numbers, each mutation takes
+ *  the next point of the system's Beagle::QuasiRandom component, a scrambled
+ *  Halton sequence turned into a standard normal vector by the Box-Muller
+ *  method. Successive children then cover the space of \f$z\f$ more evenly than
+ *  independent draws; the `maxfctfloat-cmaes-qr.conf` example uses it. The step is
+ *  \f$x \leftarrow x + B (\sigma D \circ z)\f$, with an element of \f$z\f$ set
+ *  to 0 where \f$\sigma D_i\f$ is NaN or negative, followed by the same
+ *  clamping.
  *
- *  This mutation operator is intended to be used in a breeder tree in conjunction of the
- *  GA::MuWCommaLambdaCMAFltVecOp replacement strategy. The parameters of the mutation
- *  are adaptively modified by this replacement strategy following the CMA-ES algorithm.
+ *  \par Life cycle
+ *  registerParams() adds a Beagle::QuasiRandom component named `QuasiRandom`
+ *  to the system if there is none. init() sets its dimensionality to
+ *  `fltvec.init.vectorsize`, scrambled with the system's randomizer, unless
+ *  another operator already set a dimensionality; the component is shared by
+ *  every quasi-random operator of the system, so they must agree on it. The
+ *  component's state is saved in milestones, so a restart continues the
+ *  sequence. Under OpenMP, the draws from the component are serialized by the
+ *  critical section `Beagle_QuasiRandom`.
  *
- *  Reference: Hansen, N. and Ostermeier, A. (2001). Completely Derandomized Self-Adaptation
- *  in Evolution Strategies. Evolutionary Computation, 9(2), pp. 159-195.
- *  See also: http://www.bionik.tu-berlin.de/user/niko/cmaes_inmatlab.html
+ *  \par Register parameters
+ *  Those of Beagle::CMA::MutationCMAFltVecOp; also reads
+ *  `fltvec.init.vectorsize` in init().
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <CMA-MutationQRCMAFltVecOp>
+ *    <SelectRandomOp/>
+ *  </CMA-MutationQRCMAFltVecOp>
+ *  \endcode
+ *  The legacy name `GA-MutationQRCMAFltVecOp` is also accepted.
+ *
+ *  \sa Beagle::CMA::MutationCMAFltVecOp, Beagle::QuasiRandom
  */
 class MutationQRCMAFltVecOp : public MutationCMAFltVecOp
 {
 
 public:
 
-	//! GA::MutationQRCMAFltVecOp allocator type.
+	//! CMA::MutationQRCMAFltVecOp allocator type.
 	typedef AllocatorT<MutationQRCMAFltVecOp, MutationCMAFltVecOp::Alloc>
 		Alloc;
-	//! GA::MutationQRCMAFltVecOp handle type.
+	//! CMA::MutationQRCMAFltVecOp handle type.
 	typedef PointerT<MutationQRCMAFltVecOp, MutationCMAFltVecOp::Handle>
 		Handle;
-	//! GA::MutationQRCMAFltVecOp bag type.
+	//! CMA::MutationQRCMAFltVecOp bag type.
 	typedef ContainerT<MutationQRCMAFltVecOp, MutationCMAFltVecOp::Bag>
 		Bag;
 
 	explicit MutationQRCMAFltVecOp(std::string inMutationPbName = "cma.mutpb",
 	                               std::string inName = "CMA-MutationQRCMAFltVecOp");
+	//! Destructor.
 	virtual ~MutationQRCMAFltVecOp()
 	{ }
 
@@ -94,4 +121,4 @@ public:
 }
 }
 
-#endif // Beagle_GA_MutationQRCMAFltVecOp_hpp
+#endif // Beagle_CMA_MutationQRCMAFltVecOp_hpp

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,32 +28,92 @@
 
 /*!
  *  \file   Beagle/Core.hpp
- *  \brief  File to include to import core Beagle classes.
+ *  \brief  Umbrella header of the Core library.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Includes every public header of the Core library (Beagle::Core), the
+ *  configuration header and the utility macros, and, in an OpenMP build, the
+ *  OpenMP component and the per-thread randomizer. It also holds the main page of
+ *  the manual and the \c Core group.
  */
 
 /*!
  *  \namespace Beagle
- *  \brief     Namespace of Core classes and global functions.
+ *  \brief     Namespace of Open BEAGLE: the Core classes and global functions, and one
+ *    nested namespace per library (Beagle::EC, Beagle::GP...).
  *  \ingroup   Core
  */
 
 /*!
  *  \mainpage Open BEAGLE Reference Manual
  *
- *  You can use the actual manual in different ways. If you are looking for documentation to get
- *  information on specific element of the Open BEAGLE framework, you can check in the
- *  <A HREF="annotated.html">compound list</A> for a specific class, or the
- *  <A HREF="functions.html">compound member index</A> for a specific method. If you intent to use the
- *  manual in order to get familiar with the framework, start by browsing the
- *  <A HREF="modules.html">modules</A>, especially the examples modules. The different components are
- *  there logically regrouped to facilitate assimilation of the internal framework organization.
+ *  Open BEAGLE is a C++17 framework for evolutionary computation. This manual is
+ *  generated from the comments of the sources. The class list and the member index
+ *  give the reference of each class; the topics (groups) collect the classes by role
+ *  and are the best entry points for a first reading.
+ *
+ *  \par Libraries
+ *  Each library is a CMake target `Beagle::<Module>` and a nested namespace:
+ *  Core (namespace Beagle: objects, smart pointers, containers, the system and the
+ *  evolver), EC (Beagle::EC: representation-independent operators and algorithms),
+ *  BitStr, IntVec and FltVec (bit-string, integer-vector and real-vector
+ *  representations), ES, SAES and CMA (evolution strategies), EMO (multi-objective
+ *  algorithms), GP, STGP and LinGP (tree-based, strongly typed and linear genetic
+ *  programming), Coev (co-evolution), Island (island models) and IslandMPI (the
+ *  MPI transport of the island model, built with `BEAGLE_MPI`). Each library has
+ *  an umbrella header, such as `Beagle/GP.hpp`, that includes its headers and those
+ *  of the libraries it depends on.
+ *
+ *  \par Main objects of a run
+ *  A program builds a Beagle::System, the set of components shared by a run (the
+ *  Beagle::Register of parameters, the Beagle::Factory of allocators, the
+ *  Beagle::Logger, the Beagle::Randomizer, and any component a program adds), adds
+ *  the packages of the libraries it uses (Beagle::Package and its library
+ *  counterparts, which fill the factory), then initializes a Beagle::Evolver with
+ *  the system and the command line. The evolver holds two sets of operators: the
+ *  bootstrap set, applied to each deme at generation 0, and the main-loop set,
+ *  applied to each deme at every later generation. It evolves a Beagle::Vivarium,
+ *  a container of Beagle::Deme, each a container of Beagle::Individual, each a
+ *  container of Beagle::Genotype. The operators receive a Beagle::Context that
+ *  locates the current deme, individual and generation.
+ *
+ *  \par Configuration
+ *  Parameters are register entries (`ec.pop.size`, `ec.term.maxgen`...). They are
+ *  set in a configuration file read with `-OBconf=<file>` (and `beagle.conf` in
+ *  the current directory, if any), or on the command line as
+ *  `-OB<key>=<value>[,<key>=<value>...]`; `-OBusage` lists the keys and `-OBhelp`
+ *  describes them. The same configuration file can replace the operators of the
+ *  evolver. A run writes milestones, XML files from which `-OBrestart=<file>`
+ *  continues the run.
  */
 
 /*!
- *  \defgroup Core Core classes and global functions
- *  \brief This is the basic classes and functions of the Open BEAGLE architecture.
+ *  \defgroup Core Core library
+ *  \brief The Core library: base objects, memory management, containers, the system,
+ *    the evolver and the population structures.
+ *
+ *  The Core library (CMake target `Beagle::Core`, namespace Beagle) holds what every
+ *  other library builds on:
+ *  - the object model: Beagle::Object, the reference-counted smart pointers
+ *    Beagle::Pointer and Beagle::PointerT, the allocators (\ref Allocs) and the
+ *    containers (\ref DataStruct);
+ *  - the wrappers that make C++ values Beagle objects (Beagle::WrapperT,
+ *    Beagle::ArrayT, and the typedefs Beagle::Int, Beagle::Double, Beagle::UIntArray...);
+ *  - the exceptions (\ref Except);
+ *  - the evolutionary system and its components (Beagle::System, Beagle::Register,
+ *    Beagle::Factory, Beagle::Logger, Beagle::Randomizer);
+ *  - the evolver and the operator interfaces (Beagle::Evolver, Beagle::Operator,
+ *    Beagle::BreederOp, Beagle::BreederNode, Beagle::EvaluationOp,
+ *    Beagle::ReplacementStrategyOp, Beagle::Algorithm);
+ *  - the population (Beagle::Vivarium, Beagle::Deme, Beagle::Individual,
+ *    Beagle::Genotype, Beagle::Fitness, Beagle::Stats, Beagle::HallOfFame) and the
+ *    evolutionary context (Beagle::Context);
+ *  - utilities (\ref Utils): conversions between numbers and strings, NaN-aware
+ *    minimum and maximum, text wrapping.
+ *
+ *  The Core library defines no evolutionary algorithm itself: the representation-
+ *  independent operators and algorithms are in the EC library (Beagle::EC).
  */
 
 #ifndef Beagle_Core_hpp

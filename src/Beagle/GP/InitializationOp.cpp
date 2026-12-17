@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -24,15 +24,24 @@
  *
  */
 
+/*!
+ *  \file   Beagle/GP/InitializationOp.cpp
+ *  \brief  Source code of class GP::InitializationOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ */
+
 #include "Beagle/GP.hpp"
 
 using namespace Beagle;
 
 
 /*!
- *  \brief Construct a plain new initialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the initialization operator.
+ *  \brief Constructs a GP initialization operator.
+ *  \param inReproProbaName Register key of the reproduction probability, passed
+ *    to Beagle::EC::InitializationOp; it can also be set by the XML attribute
+ *    `repropb`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 GP::InitializationOp::InitializationOp(std::string inReproProbaName, std::string inName) :
 	Beagle::EC::InitializationOp(inReproProbaName, inName)
@@ -40,8 +49,13 @@ GP::InitializationOp::InitializationOp(std::string inReproProbaName, std::string
 
 
 /*!
- *  \brief Register the parameters of the generic GP intialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the depth, tree and argument parameters, and those of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `gp.init.maxdepth`, `gp.init.mindepth`, `gp.init.maxtree`, `gp.init.mintree`,
+ *  `gp.tree.maxargs` and `gp.tree.minargs` (see the class description), or takes
+ *  the existing entries if another operator registered them first.
  */
 void GP::InitializationOp::registerParams(Beagle::System& ioSystem)
 {
@@ -130,10 +144,19 @@ void GP::InitializationOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize the trees of an individual.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
- *  \throw Beagle::RunTimeException If the min/max depths are incorrectly set.
+ *  \brief Replaces the trees of an individual by new random trees.
+ *  \param outIndividual Individual to initialize; it must be a
+ *    Beagle::GP::Individual. Its trees are cleared and new ones allocated.
+ *  \param ioContext Evolutionary context; it must be a Beagle::GP::Context. Its
+ *    genotype handle and index are restored at the end; its call stack is left
+ *    empty.
+ *  \throw Beagle::ValidationException If `gp.init.mindepth` is 0, or (Debug
+ *    builds only) greater than `gp.init.maxdepth`.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, or
+ *    (Debug builds only) registerParams() has not run or the super set is empty.
+ *
+ *  See the class description for the steps. The fitness is not touched here;
+ *  Beagle::EC::InitializationOp invalidates it.
  */
 void GP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
                                           Beagle::Context&    ioContext)

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -45,8 +45,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a calculate stats operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs the statistics operator for simple fitnesses.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
 	Beagle::EC::StatsCalculateOp(inName)
@@ -54,10 +54,16 @@ StatsCalcFitnessSimpleOp::StatsCalcFitnessSimpleOp(std::string inName) :
 
 
 /*!
- *  \brief Calculate statistics of a given deme.
- *  \param outStats Evaluated statistics.
- *  \param ioDeme Deme to evalute the statistics.
- *  \param ioContext Context of the evolution.
+ *  \brief Computes the `fitness` measure and the evaluation counts of a deme.
+ *  \param outStats Statistics written: named `deme<i>` after the deme index, with
+ *    the generation, the deme size, the items `processed` and `total-processed`,
+ *    and the measure `fitness`.
+ *  \param ioDeme Deme whose fitness values are measured; every fitness must be a
+ *    non-NULL Beagle::EC::FitnessSimple.
+ *  \param ioContext Context of the evolution; its deme index, generation and deme
+ *    evaluation counts are read.
+ *
+ *  See the class description for the formulas and the edge cases.
  */
 void StatsCalcFitnessSimpleOp::calculateStatsDeme(Stats&   outStats,
                                                   Deme&    ioDeme,

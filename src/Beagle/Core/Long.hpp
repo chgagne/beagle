@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,12 @@
  *  \brief  Definition of the type Long and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Long and Beagle::LongArray, the Beagle::Object wrappers of `long`
+ *  and of a vector of `long`, with the comparison and arithmetic operators that let
+ *  a Beagle::Long be used like the value it wraps. The operators work on the
+ *  wrapped values with the usual `long` arithmetic: division truncates toward zero,
+ *  and overflow and division by zero are undefined behaviour, as for `long`.
  */
 
 #ifndef Beagle_Core_Long_hpp
@@ -46,24 +52,34 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic long type.
+ *  \brief Wrapper of a `long`: a Beagle::Object holding one value.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::Long` (alias `Long`). Written in XML as the
+ *  decimal value; see Beagle::WrapperT for reading, comparison and conversion.
  */
 typedef WrapperT<long>
 	Long;
 
 /*!
- *  \brief Beagle array of the atomic long type.
+ *  \brief Array of `long`: a Beagle::Object that is also a `std::vector<long>`.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::LongArray` (alias `LongArray`). Written in
+ *  XML as the values separated by commas, for example `1,-2,3`; see
+ *  Beagle::ArrayT.
  */
 typedef ArrayT<long>
 	LongArray;
 
 /*!
- *  \brief Evaluate absolute value of a Beagle::Long.
- *  \param inValue Long to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a Beagle::Long.
+ *  \param inValue Wrapper whose value is taken.
+ *  \return A new Beagle::Long holding std::abs() of the wrapped value. As for
+ *    std::abs(), the result is undefined for the most negative `long`.
  *  \ingroup Adapt
+ *
+ *  Specialization of the template Beagle::absolute() of `Beagle/macros.hpp`.
  */
 template <>
 inline Long absolute(const Long& inValue)
@@ -77,12 +93,12 @@ inline Long absolute(const Long& inValue)
 
 
 /*!
- *  \brief  Test whether an long is less than another.
- *  \param  inLeftLong  Left long compared.
- *  \param  inRightLong Right long compared.
- *  \return True if left long is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Long.
+ *  \brief Tests whether a Beagle::Long is less than another.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the left wrapped value is less than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess().
  */
 inline bool operator<(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -93,12 +109,12 @@ inline bool operator<(const Beagle::Long& inLeftLong, const Beagle::Long& inRigh
 
 
 /*!
- *  \brief  Test whether an long is less than, or equal to another.
- *  \param  inLeftLong  Left long compared.
- *  \param  inRightLong Right long compared.
- *  \return True if left long is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Long.
+ *  \brief Tests whether a Beagle::Long is less than or equal to another.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the left wrapped value is less than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() or isEqual().
  */
 inline bool operator<=(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -109,12 +125,12 @@ inline bool operator<=(const Beagle::Long& inLeftLong, const Beagle::Long& inRig
 
 
 /*!
- *  \brief  Test whether an long is more than another.
- *  \param  inLeftLong  Left long compared.
- *  \param  inRightLong Right long compared.
- *  \return True if left long is more than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Long.
+ *  \brief Tests whether a Beagle::Long is greater than another.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the left wrapped value is greater than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped.
  */
 inline bool operator>(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -125,12 +141,12 @@ inline bool operator>(const Beagle::Long& inLeftLong, const Beagle::Long& inRigh
 
 
 /*!
- *  \brief  Test whether an long is more than, or equal to another.
- *  \param  inLeftLong  Left long compared.
- *  \param  inRightLong Right long compared.
- *  \return True if left long is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Long.
+ *  \brief Tests whether a Beagle::Long is greater than or equal to another.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the left wrapped value is greater than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped, or isEqual().
  */
 inline bool operator>=(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -141,12 +157,12 @@ inline bool operator>=(const Beagle::Long& inLeftLong, const Beagle::Long& inRig
 
 
 /*!
- *  \brief  Test whether an long is equal to another.
- *  \param  inLeftLong  Left long compared.
- *  \param  inRightLong Right long compared.
- *  \return True if left long is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Long.
+ *  \brief Tests whether a Beagle::Long is equal to another.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the left wrapped value is equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual().
  */
 inline bool operator==(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -157,12 +173,12 @@ inline bool operator==(const Beagle::Long& inLeftLong, const Beagle::Long& inRig
 
 
 /*!
- *  \brief  Test whether an long is not equal to another.
- *  \param  inLeftLong  Left long compared.
- *  \param  inRightLong Right long compared.
- *  \return True if left long is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Long.
+ *  \brief Tests whether a Beagle::Long is not equal to another.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the left wrapped value is not equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual(), negated.
  */
 inline bool operator!=(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -173,10 +189,10 @@ inline bool operator!=(const Beagle::Long& inLeftLong, const Beagle::Long& inRig
 
 
 /*!
- *  \brief Compare equality of a Long with a long.
- *  \param inLeftLong Left value to compare.
- *  \param inRightLong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Long is equal to a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the wrapped value is equal to \p inRightLong.
  */
 inline bool operator==(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -187,10 +203,10 @@ inline bool operator==(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Compare inequality of a Long with a long.
- *  \param inLeftLong Left value to compare.
- *  \param inRightLong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Long is not equal to a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the wrapped value is not equal to \p inRightLong.
  */
 inline bool operator!=(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -201,10 +217,10 @@ inline bool operator!=(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Test if a Long is < than a long.
- *  \param inLeftLong Left value to compare.
- *  \param inRightLong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Long is less than a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the wrapped value is less than \p inRightLong.
  */
 inline bool operator<(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -215,10 +231,10 @@ inline bool operator<(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Test if a Long is <= than a long.
- *  \param inLeftLong Left value to compare.
- *  \param inRightLong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Long is less than or equal to a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the wrapped value is less than or equal to \p inRightLong.
  */
 inline bool operator<=(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -229,10 +245,10 @@ inline bool operator<=(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Test if a Long is > than a long.
- *  \param inLeftLong Left value to compare.
- *  \param inRightLong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Long is greater than a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the wrapped value is greater than \p inRightLong.
  */
 inline bool operator>(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -243,10 +259,10 @@ inline bool operator>(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Test if a Long is >= than a long.
- *  \param inLeftLong Left value to compare.
- *  \param inRightLong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Long is greater than or equal to a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return True if the wrapped value is greater than or equal to \p inRightLong.
  */
 inline bool operator>=(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -257,9 +273,9 @@ inline bool operator>=(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Increment a Long (prefix version).
- *  \param inLong Long to increment.
- *  \return Long incremented.
+ *  \brief Increments a Beagle::Long by one (prefix form).
+ *  \param inLong Wrapper modified.
+ *  \return Reference to \p inLong, after the change.
  */
 inline Beagle::Long& operator++(Beagle::Long& inLong)
 {
@@ -271,9 +287,9 @@ inline Beagle::Long& operator++(Beagle::Long& inLong)
 
 
 /*!
- *  \brief Increment a Long (postfix version).
- *  \param inLong Long to increment.
- *  \return Long before being incremented.
+ *  \brief Increments a Beagle::Long by one (postfix form).
+ *  \param inLong Wrapper modified.
+ *  \return A copy of \p inLong taken before the change.
  */
 inline Beagle::Long operator++(Beagle::Long& inLong, int)
 {
@@ -286,10 +302,10 @@ inline Beagle::Long operator++(Beagle::Long& inLong, int)
 
 
 /*!
- *  \brief Add two Long.
- *  \param inLeftLong Left value to add.
- *  \param inRightLong Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::Long and a Beagle::Long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the sum of the wrapped values.
  */
 inline Beagle::Long operator+(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -300,10 +316,10 @@ inline Beagle::Long operator+(const Beagle::Long& inLeftLong, const Beagle::Long
 
 
 /*!
- *  \brief Add a Long with a long.
- *  \param inLeftLong Left value to add.
- *  \param inRightLong Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::Long and a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the sum of the wrapped values.
  */
 inline Beagle::Long operator+(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -314,10 +330,10 @@ inline Beagle::Long operator+(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Add a Long to a Long.
- *  \param inLeftLong Left value to which the right one is added.
- *  \param inRightLong Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a Beagle::Long to a Beagle::Long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return Reference to \p inLeftLong, after the change.
  */
 inline Beagle::Long& operator+=(Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -329,10 +345,10 @@ inline Beagle::Long& operator+=(Beagle::Long& inLeftLong, const Beagle::Long& in
 
 
 /*!
- *  \brief Add a long to a Long.
- *  \param inLeftLong Left value to which the right one is added.
- *  \param inRightLong Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a long to a Beagle::Long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return Reference to \p inLeftLong, after the change.
  */
 inline Beagle::Long& operator+=(Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -344,9 +360,9 @@ inline Beagle::Long& operator+=(Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Decrement a Long (prefix version).
- *  \param inLong Long to decrement.
- *  \return Long decremented.
+ *  \brief Decrements a Beagle::Long by one (prefix form).
+ *  \param inLong Wrapper modified.
+ *  \return Reference to \p inLong, after the change.
  */
 inline Beagle::Long& operator--(Beagle::Long& inLong)
 {
@@ -358,9 +374,9 @@ inline Beagle::Long& operator--(Beagle::Long& inLong)
 
 
 /*!
- *  \brief Decrement a Long (postfix version).
- *  \param inLong Long to decrement.
- *  \return Long before being decremented.
+ *  \brief Decrements a Beagle::Long by one (postfix form).
+ *  \param inLong Wrapper modified.
+ *  \return A copy of \p inLong taken before the change.
  */
 inline Beagle::Long operator--(Beagle::Long& inLong, int)
 {
@@ -373,10 +389,10 @@ inline Beagle::Long operator--(Beagle::Long& inLong, int)
 
 
 /*!
- *  \brief Subtract two Long.
- *  \param inLeftLong Left value to subtract.
- *  \param inRightLong Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a Beagle::Long from a Beagle::Long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the difference of the wrapped values.
  */
 inline Beagle::Long operator-(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -387,10 +403,10 @@ inline Beagle::Long operator-(const Beagle::Long& inLeftLong, const Beagle::Long
 
 
 /*!
- *  \brief Subtract a long from a Long.
- *  \param inLeftLong Left value to subtract.
- *  \param inRightLong Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a long from a Beagle::Long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the difference of the wrapped values.
  */
 inline Beagle::Long operator-(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -401,10 +417,10 @@ inline Beagle::Long operator-(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Subtract a Long from a Long.
- *  \param inLeftLong Left value from which the right long is subtracted.
- *  \param inRightLong Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a Beagle::Long from a Beagle::Long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return Reference to \p inLeftLong, after the change.
  */
 inline Beagle::Long& operator-=(Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -416,10 +432,10 @@ inline Beagle::Long& operator-=(Beagle::Long& inLeftLong, const Beagle::Long& in
 
 
 /*!
- *  \brief Subtract a long from a Long.
- *  \param inLeftLong Left value from which the right long is subtracted.
- *  \param inRightLong Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a long from a Beagle::Long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return Reference to \p inLeftLong, after the change.
  */
 inline Beagle::Long& operator-=(Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -431,10 +447,10 @@ inline Beagle::Long& operator-=(Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Multiply two Long.
- *  \param inLeftLong Left value to multiply.
- *  \param inRightLong Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::Long by a Beagle::Long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the product of the wrapped values.
  */
 inline Beagle::Long operator*(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -445,10 +461,10 @@ inline Beagle::Long operator*(const Beagle::Long& inLeftLong, const Beagle::Long
 
 
 /*!
- *  \brief Multiply a Long with a long.
- *  \param inLeftLong Left value to multiply.
- *  \param inRightLong Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::Long by a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the product of the wrapped values.
  */
 inline Beagle::Long operator*(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -459,10 +475,10 @@ inline Beagle::Long operator*(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Multiply a Long with a Long.
- *  \param inLeftLong Left value to which the right long is multiplied.
- *  \param inRightLong Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::Long by a Beagle::Long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return Reference to \p inLeftLong, after the change.
  */
 inline Beagle::Long& operator*=(Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -474,10 +490,10 @@ inline Beagle::Long& operator*=(Beagle::Long& inLeftLong, const Beagle::Long& in
 
 
 /*!
- *  \brief Multiply a Long with a long.
- *  \param inLeftLong Left value from which the right long is multiplied.
- *  \param inRightLong Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::Long by a long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return Reference to \p inLeftLong, after the change.
  */
 inline Beagle::Long& operator*=(Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -489,10 +505,10 @@ inline Beagle::Long& operator*=(Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Divide two Long.
- *  \param inLeftLong Left value to divide.
- *  \param inRightLong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Long by a Beagle::Long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the quotient of the wrapped values. Integer division, truncated toward zero.
  */
 inline Beagle::Long operator/(const Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -503,10 +519,10 @@ inline Beagle::Long operator/(const Beagle::Long& inLeftLong, const Beagle::Long
 
 
 /*!
- *  \brief Divide a Long with a long.
- *  \param inLeftLong Left value to divide.
- *  \param inRightLong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Long by a long.
+ *  \param inLeftLong Left operand.
+ *  \param inRightLong Right operand.
+ *  \return A new Beagle::Long holding the quotient of the wrapped values. Integer division, truncated toward zero.
  */
 inline Beagle::Long operator/(const Beagle::Long& inLeftLong, long inRightLong)
 {
@@ -517,10 +533,12 @@ inline Beagle::Long operator/(const Beagle::Long& inLeftLong, long inRightLong)
 
 
 /*!
- *  \brief Divide a Long with a Long.
- *  \param inLeftLong Left value to which the right long is divided.
- *  \param inRightLong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Long by a Beagle::Long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return Reference to \p inLeftLong, after the change.
+ *
+ *  Integer division, truncated toward zero.
  */
 inline Beagle::Long& operator/=(Beagle::Long& inLeftLong, const Beagle::Long& inRightLong)
 {
@@ -532,10 +550,13 @@ inline Beagle::Long& operator/=(Beagle::Long& inLeftLong, const Beagle::Long& in
 
 
 /*!
- *  \brief Divide a Long with a long.
- *  \param inLeftLong Left value from which the right long is divided.
- *  \param inRightLong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Long by a long, in place.
+ *  \param inLeftLong Wrapper modified.
+ *  \param inRightLong Right operand.
+ *  \return A copy of \p inLeftLong after the change. Unlike the other compound
+ *    assignments, this one returns a copy, not a reference.
+ *
+ *  Integer division, truncated toward zero.
  */
 inline Beagle::Long operator/=(Beagle::Long& inLeftLong, long inRightLong)
 {

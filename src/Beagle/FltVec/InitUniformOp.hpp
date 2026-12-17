@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,8 @@
  *  \brief  Definition of the class FltVec::InitUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::FltVec::InitUniformOp, the uniform initialization of float vectors.
  */
 
 #ifndef Beagle_FltVec_InitUniformOp_hpp
@@ -48,8 +50,60 @@ namespace FltVec
 
 /*!
  *  \class InitUniformOp Beagle/FltVec/InitUniformOp.hpp "Beagle/FltVec/InitUniformOp.hpp"
- *  \brief Real-valued genotype uniformly distributed initialization operator class.
+ *  \brief Initializes each individual with one float vector of uniform random values.
  *  \ingroup FltVecF
+ *  \ingroup Op
+ *  \ingroup Pop
+ *
+ *  The default `InitializationOp` concept of Beagle::FltVec::Package, used in
+ *  the bootstrap set. Beagle::EC::InitializationOp::operate() resizes each deme
+ *  to its `ec.pop.size`, reads the seeds file if one is given, and calls
+ *  initIndividual() for every other individual; this class implements
+ *  initIndividual().
+ *
+ *  \par Algorithm
+ *  The individual's genotypes are replaced by one float vector, allocated
+ *  through the factory's `Genotype` concept, of `fltvec.init.vectorsize`
+ *  values. Value \e j is drawn uniformly in \f$[a_j, b_j)\f$, the bounds
+ *  `fltvec.initunif.minvalue` and `fltvec.initunif.maxvalue` for that position,
+ *  then rounded to the `fltvec.float.inc` grid and stepped back inside the
+ *  bounds if the rounding left them (see \ref FltVecF; there is no clamping
+ *  step, since the draw is already inside). The initialization bounds are
+ *  separate from the bounds the variation operators keep
+ *  (`fltvec.float.minvalue` and `fltvec.float.maxvalue`): the initial population
+ *  can be confined to a part of the search space.
+ *
+ *  \par
+ *  The vector size is `fltvec.init.vectorsize`. Its default is the
+ *  constructor argument, unless Beagle::FltVec::Package set another one
+ *  (`new FltVec::Package(5)`), which wins because the package runs before the
+ *  operators register their parameters. All the float vector initialization
+ *  operators of a System share this key.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `fltvec.init.vectorsize` | UInt | constructor argument (0) | Size of the vectors; must not be 0 (checked in Debug builds only; Release builds create empty vectors). |
+ *  | `fltvec.initunif.maxvalue` | DoubleArray | 1.0 | Upper bound of the draw, per position (see \ref FltVecF). |
+ *  | `fltvec.initunif.minvalue` | DoubleArray | -1.0 | Lower bound of the draw, per position. |
+ *  | `fltvec.float.inc` | DoubleArray | 0.0 | Grid step, per position; 0 for none. |
+ *  Also uses `ec.repro.prob` (or the key given to the constructor), `ec.pop.size`
+ *  and `ec.init.seedsfile`, see Beagle::EC::InitializationOp.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <FltVec-InitUniformOp/>
+ *  \endcode
+ *  The optional attribute `repropb` gives the key of the reproduction
+ *  probability (see Beagle::EC::InitializationOp).
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs in Beagle::Evolver::initialize(), after the packages are
+ *  configured. Initialization runs on one thread, deme after deme, and draws
+ *  from the system's randomizer.
+ *
+ *  \sa Beagle::FltVec::InitUniformQROp, Beagle::FltVec::InitGaussianOp,
+ *      Beagle::FltVec::FloatVector
  */
 class InitUniformOp : public EC::InitializationOp
 {
@@ -69,6 +123,7 @@ public:
 	explicit InitUniformOp(unsigned int inFloatVectorSize = 0,
 	                       std::string  inReproProbaName = "ec.repro.prob",
 	                       std::string  inName = "FltVec-InitUniformOp");
+	//! Destructor.
 	virtual ~InitUniformOp()
 	{ }
 
@@ -76,7 +131,9 @@ public:
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
 
 	/*!
-	 *  \return Float vector size to use for initialization.
+	 *  \brief Returns the size of the vectors this operator creates.
+	 *  \return The value of `fltvec.init.vectorsize` once registerParams() has run,
+	 *    the constructor argument before.
 	 */
 	unsigned int getFloatVectorSize() const
 	{
@@ -86,8 +143,14 @@ public:
 	}
 
 	/*!
-	 *  \brief Set Float vector size to use for initialization.
-	 *  \param inFloatVectorSize New float vector size.
+	 *  \brief Sets the size of the vectors this operator creates.
+	 *  \param inFloatVectorSize Number of values.
+	 *
+	 *  After registerParams(), this changes the register entry
+	 *  `fltvec.init.vectorsize`, shared with the other operators that read it.
+	 *  Before, it changes the value the operator will register as the key's
+	 *  default (unless the key is already registered or the package set its
+	 *  default).
 	 */
 	void setFloatVectorSize(unsigned int inFloatVectorSize)
 	{
@@ -98,10 +161,10 @@ public:
 
 protected:
 
-	DoubleArray::Handle mMaxInitValue;      //!< Maximum value used to initialize floats.
-	DoubleArray::Handle mMinInitValue;      //!< Minimum value used to initialize floats.
-	DoubleArray::Handle mIncValue;          //!< Increment of valid value of GA float vectors.
-	UInt::Handle        mFloatVectorSize;   //!< Individual float vectors size.
+	DoubleArray::Handle mMaxInitValue;      //!< Upper bounds of the draw, `fltvec.initunif.maxvalue`.
+	DoubleArray::Handle mMinInitValue;      //!< Lower bounds of the draw, `fltvec.initunif.minvalue`.
+	DoubleArray::Handle mIncValue;          //!< Grid steps, `fltvec.float.inc`.
+	UInt::Handle        mFloatVectorSize;   //!< Vector size (`fltvec.init.vectorsize` after registerParams()).
 };
 
 }

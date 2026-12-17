@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/FitnessMultiObj.cpp
+ *  \file   Beagle/EMO/FitnessMultiObj.cpp
  *  \brief  Source code of class FitnessMultiObj.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -37,9 +37,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a multiobjective fitness object.
- *  \param inSize Size of the multiobjective fitness value.
- *  \param inValue Default initial value of the multiobjective fitness measures.
+ *  \brief Constructs a fitness of \p inSize objectives, all set to \p inValue.
+ *  \param inSize Number of objectives.
+ *  \param inValue Initial value of every objective.
+ *
+ *  The fitness is valid if \p inSize is not 0, invalid otherwise (the default:
+ *  an empty, invalid fitness, as allocated by the factory before reading).
  */
 EMO::FitnessMultiObj::FitnessMultiObj(unsigned int inSize, double inValue) :
 	Fitness(inSize != 0),
@@ -48,8 +51,8 @@ EMO::FitnessMultiObj::FitnessMultiObj(unsigned int inSize, double inValue) :
 
 
 /*!
- *  \brief Construct a valid multiobjective fitness object.
- *  \param inFitness Value of the fitness.
+ *  \brief Constructs a valid fitness from a vector of objective values.
+ *  \param inFitness Objective values, copied.
  */
 EMO::FitnessMultiObj::FitnessMultiObj(const std::vector<double>& inFitness) :
 	Fitness(true),
@@ -58,9 +61,11 @@ EMO::FitnessMultiObj::FitnessMultiObj(const std::vector<double>& inFitness) :
 
 
 /*!
- *  \brief Copy fitness into current.
- *  \param inOriginal Fitness to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies another FitnessMultiObj into this one.
+ *  \param inOriginal Fitness to copy; must be a FitnessMultiObj (or a subclass).
+ *  \param ioSystem Evolutionary system; not used.
+ *
+ *  Copies the objectives and the validity flag.
  */
 void EMO::FitnessMultiObj::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -72,9 +77,14 @@ void EMO::FitnessMultiObj::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Compute distance between two multi-objective fitnesses.
- *  \param inRightFitness Fitness used to compute distance.
- *  \return Euclidean distance between the fitnesses using all the objectives.
+ *  \brief Returns the Euclidean distance between two fitnesses in objective space.
+ *  \param inRightFitness Other fitness; must be a FitnessMultiObj (or a subclass).
+ *  \return \f$\sqrt{\sum_i (a_i - b_i)^2}\f$ over all the objectives, on the raw
+ *    values.
+ *  \throw Beagle::RunTimeException If either fitness is invalid, or if they do
+ *    not have the same number of objectives.
+ *
+ *  Used by Beagle::EMO::NPGA2Op for its niche counts.
  */
 double EMO::FitnessMultiObj::getDistance(const Fitness& inRightFitness) const
 {
@@ -101,8 +111,9 @@ double EMO::FitnessMultiObj::getDistance(const Fitness& inRightFitness) const
 
 
 /*!
- *  \brief  Get number of objectives of the fitness measure.
+ *  \brief  Returns the number of objectives, that is the size of the vector.
  *  \return Number of objectives.
+ *  \throw  Beagle::RunTimeException If the fitness is invalid.
  */
 unsigned int EMO::FitnessMultiObj::getNumberOfObjectives() const
 {
@@ -116,9 +127,11 @@ unsigned int EMO::FitnessMultiObj::getNumberOfObjectives() const
 
 
 /*!
- *  \brief  Get the objective value of the fitness measure.
- *  \param  inObjIndex Objective index to get value.
- *  \return Fitness objective value.
+ *  \brief  Returns the value of one objective.
+ *  \param  inObjIndex Index of the objective, from 0.
+ *  \return Value of the objective.
+ *  \throw  Beagle::RunTimeException If the fitness is invalid, or if
+ *    \p inObjIndex is not less than the number of objectives.
  */
 double EMO::FitnessMultiObj::getObjective(unsigned int inObjIndex) const
 {
@@ -139,8 +152,8 @@ double EMO::FitnessMultiObj::getObjective(unsigned int inObjIndex) const
 
 
 /*!
- *  \brief Get exact type of the fitness.
- *  \return Exact type of the fitness.
+ *  \brief Returns the type name of the fitness.
+ *  \return `FitnessMultiObj`, the value of the XML attribute `type`.
  */
 const std::string& EMO::FitnessMultiObj::getType() const
 {
@@ -152,9 +165,16 @@ const std::string& EMO::FitnessMultiObj::getType() const
 
 
 /*!
- *  \brief Test whether the actual multiobjective fitness is Pareto-dominated.
- *  \param inRightFitness Second multiobjective fitness to test domination on.
- *  \return True if the actual multiobjective measure is dominated, false if not.
+ *  \brief Tests whether this fitness is Pareto-dominated by another, all
+ *    objectives being maximized.
+ *  \param inRightFitness Fitness that may dominate this one; must be a
+ *    FitnessMultiObj (or a subclass).
+ *  \return True if every objective of \p inRightFitness is greater than or equal
+ *    to the same objective of this fitness, and at least one is strictly greater.
+ *    False if either fitness is invalid.
+ *
+ *  Stops at the first objective where this fitness is greater. The number of
+ *  objectives is checked by an assertion in Debug builds only.
  */
 bool EMO::FitnessMultiObj::isDominated(const Fitness& inRightFitness) const
 {
@@ -176,9 +196,10 @@ bool EMO::FitnessMultiObj::isDominated(const Fitness& inRightFitness) const
 
 
 /*!
- *  \brief Test equality of two multiobjective fitness measures.
- *  \param inRightObj Right measure to compare.
- *  \return True if the fitness are equal, false if not.
+ *  \brief Tests whether two fitnesses have the same objective values.
+ *  \param inRightObj Other fitness; must be a FitnessMultiObj (or a subclass).
+ *  \return True if both are valid with equal objectives (compared with `==`), or
+ *    both are invalid; false otherwise.
  */
 bool EMO::FitnessMultiObj::isEqual(const Object& inRightObj) const
 {
@@ -196,9 +217,13 @@ bool EMO::FitnessMultiObj::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Test order of two multiobjective fitness measures, from first to last objective.
- *  \param inRightObj Right measure to compare.
- *  \return True if the actual fitness is less from the right one, false if not.
+ *  \brief Compares two fitnesses lexicographically, first objective first.
+ *  \param inRightObj Other fitness; must be a FitnessMultiObj (or a subclass).
+ *  \return True if, at the first objective where they differ, this fitness has
+ *    the smaller value. False if they are equal, or if either is invalid.
+ *
+ *  A total order for sorting, unrelated to dominance (see the class
+ *  description).
  */
 bool EMO::FitnessMultiObj::isLess(const Object& inRightObj) const
 {
@@ -219,8 +244,17 @@ bool EMO::FitnessMultiObj::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a multiobjective fitness from a XML subtree.
- *  \param inIter XML iterator to use to read the fitness value.
+ *  \brief Reads the fitness from a `<Fitness>` element.
+ *  \param inIter The `<Fitness>` element.
+ *  \throw Beagle::IOException If \p inIter is not a `Fitness` element, if
+ *    `valid` is neither empty, `yes` nor `no`, or, for a valid fitness, if its
+ *    `type` attribute is present and differs from getType() or if an `Obj`
+ *    element does not hold a value.
+ *
+ *  With `valid` absent or `yes`, the objectives are replaced by the values of
+ *  the `Obj` children, in order (other children are ignored), and the fitness
+ *  becomes valid, even with no `Obj` child. With `valid="no"`, the objectives are
+ *  cleared and the fitness becomes invalid. The `size` attribute is not read.
  */
 void EMO::FitnessMultiObj::read(Beagle::XML::ConstIterator inIter)
 {
@@ -263,11 +297,13 @@ void EMO::FitnessMultiObj::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write a multiobjective fitness into an XML streamer.
- *  \param ioStreamer XML streamer to use to write the fitness value.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the objectives inside the `<Fitness>` element.
+ *  \param ioStreamer XML streamer to write into.
+ *  \param inIndent Whether the output is indented; not used.
  *
- *  Each objective is written with 17 significant digits, so that it reads back exactly.
+ *  Adds the attribute `size` (number of objectives) and one `Obj` element per
+ *  objective, written with 17 significant digits so that it reads back exactly.
+ *  Called by Beagle::Fitness::write() for a valid fitness only.
  */
 void EMO::FitnessMultiObj::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

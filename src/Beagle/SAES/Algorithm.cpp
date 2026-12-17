@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -36,7 +36,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct anisotropic (\mu,\lambda) self-adaptive evolution strategy algorithm.
+ *  \brief Constructs the algorithm, named `SAES-Algorithm`.
  */
 SAES::Algorithm::Algorithm(void) :
 	Beagle::Algorithm("SAES-Algorithm")
@@ -44,9 +44,17 @@ SAES::Algorithm::Algorithm(void) :
 
 
 /*!
- *  \brief Configure evolver with anisotropic (\mu,\lambda) self-adaptive evolution strategy algorithm.
- *  \param ioEvolver Evolver modified by setting the algorithm.
- *  \param ioSystem Evolutionary system.
+ *  \brief Replaces the evolver's operator sets by those of the
+ *    \f$(\mu,\lambda)\f$ SA-ES.
+ *  \param ioEvolver Evolver whose bootstrap and main-loop sets are cleared and
+ *    filled.
+ *  \param ioSystem System whose factory provides the operators.
+ *
+ *  Builds the sets and the breeder tree shown in the class description. Each
+ *  operator is a new instance named after its class (the concept's type name),
+ *  as it would be in a configuration file. The allocators of the fixed names
+ *  (MuCommaLambdaOp, SAES-MutationOp, SelectRandomOp, MilestoneWriteOp) and of
+ *  the concepts used must exist in the factory; the code does not check them.
  */
 void SAES::Algorithm::configure(Evolver& ioEvolver, System& ioSystem)
 {

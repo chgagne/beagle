@@ -1,7 +1,7 @@
 /*
  *  SPAM e-mail database (spambase):
  *  Machine learning using strongly-typed GP with Open BEAGLE
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,10 +26,13 @@
  */
 
 /*!
- *  \file   EphemeralPercent.hpp
- *  \brief  Definition of the EphemeralPercent primitive used in the spambase problem.
+ *  \file   Beagle-Examples/spambase/EphemeralPercent.hpp
+ *  \brief  Definition of the class EphemeralPercent.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares EphemeralPercent, the ephemeral constant primitive of the spambase
+ *  example.
  */
 
 #ifndef EphemeralPercent_hpp
@@ -41,8 +44,27 @@
 
 /*!
  *  \class EphemeralPercent EphemeralPercent.hpp "EphemeralPercent.hpp"
- *  \brief Ephemeral constant of Double randomly generated in [0,100].
+ *  \brief Ephemeral constant `EPR`: a Double drawn uniformly in \f$[0,100)\f$ when
+ *    the primitive is placed in a tree.
  *  \ingroup Spambase
+ *
+ *  An ephemeral constant is a terminal whose value is drawn once, when a tree
+ *  receives it, and then stays fixed in that node. A user-defined ephemeral
+ *  derives from Beagle::GP::EphemeralT for its value type and implements
+ *  generate(). The instance inserted in the primitive set has no value: it is
+ *  the generator. When an initialization or mutation operator selects it,
+ *  Beagle::GP::EphemeralT::giveReference() calls generate(), which returns a new
+ *  EphemeralPercent holding a fresh value; that instance is the node put in the
+ *  tree. Its type for the STGP checks is Double (from Beagle::GP::EphemeralT).
+ *
+ *  The range from 0 to 100 is the range of most spambase features, which are
+ *  percentages of words or characters in the e-mail.
+ *
+ *  \par XML
+ *  A node is written with its value, which is read back on a restart, for example
+ *  \code{.xml}
+ *  <EPR value="42.135999999999999"/>
+ *  \endcode
  */
 class EphemeralPercent : public Beagle::GP::EphemeralT<Beagle::Double>
 {
@@ -52,14 +74,15 @@ public:
 	//! EphemeralPercent allocator type.
 	typedef Beagle::AllocatorT<EphemeralPercent, Beagle::GP::EphemeralT<Beagle::Double>::Alloc>
 		Alloc;
-	//!< EphemeralPercent handle type.
+	//! EphemeralPercent handle type.
 	typedef Beagle::PointerT<EphemeralPercent, Beagle::GP::EphemeralT<Beagle::Double>::Handle>
 		Handle;
-	//!< EphemeralPercent bag type.
+	//! EphemeralPercent bag type.
 	typedef Beagle::ContainerT<EphemeralPercent, Beagle::GP::EphemeralT<Beagle::Double>::Bag>
 		Bag;
 
 	explicit EphemeralPercent(Beagle::Double::Handle inValue = NULL);
+	//! Destructs the primitive.
 	virtual ~EphemeralPercent()
 	{ }
 

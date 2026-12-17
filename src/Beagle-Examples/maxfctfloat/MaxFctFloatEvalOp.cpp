@@ -2,7 +2,7 @@
  *  Function maximization with real-valued GA (MaxFctFloat):
  *  A simple real-valued GA example with Open BEAGLE
  *
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   MaxFctFloatEvalOp.cpp
+ *  \file   Beagle-Examples/maxfctfloat/MaxFctFloatEvalOp.cpp
  *  \brief  Implementation of the class MaxFctFloatEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -42,7 +42,7 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for maximizing the function.
+ *  \brief Constructs the operator, named `MaxFctFloatEvalOp`.
  */
 MaxFctFloatEvalOp::MaxFctFloatEvalOp() :
 	EvaluationOp("MaxFctFloatEvalOp")
@@ -50,10 +50,16 @@ MaxFctFloatEvalOp::MaxFctFloatEvalOp() :
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the individual.
+ *  \brief Computes the function value of an individual.
+ *  \param inIndividual Individual to evaluate: one Beagle::FltVec::FloatVector of
+ *    five values; it is not modified.
+ *  \param ioContext Evolutionary context (not used).
+ *  \return A new Beagle::EC::FitnessSimple holding \f$f(x)\f$, between 0 and
+ *    about 1.0000139.
+ *
+ *  Values outside \f$[-200,200]\f$ are clamped for the computation only (see the
+ *  class description). The individual's size (one genotype) and the vector's size
+ *  (five) are checked by assertions, which only Debug builds compile.
  */
 Fitness::Handle MaxFctFloatEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {

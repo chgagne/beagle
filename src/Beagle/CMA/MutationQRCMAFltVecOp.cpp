@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/MutationQRCMAFltVecOp.cpp
- *  \brief  Source code of class GA::MutationQRCMAFltVecOp.
+ *  \file   Beagle/CMA/MutationQRCMAFltVecOp.cpp
+ *  \brief  Source code of class CMA::MutationQRCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,9 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct derandomized CMA-ES mutation operator.
- *  \param inMutationPbName CMA-ES mutation probability parameter name used in register.
- *  \param inName Name of the derandomized CMA-ES mutation operator.
+ *  \brief Constructs the quasi-random CMA-ES mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability, passed to
+ *    Beagle::EC::MutationOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 CMA::MutationQRCMAFltVecOp::MutationQRCMAFltVecOp(std::string inMutationPbName,
                                                   std::string inName) :
@@ -51,8 +52,10 @@ CMA::MutationQRCMAFltVecOp::MutationQRCMAFltVecOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the derandomized CMA-ES mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the base class and adds the QuasiRandom component if missing.
+ *  \param ioSystem System whose register receives the parameters and which
+ *    receives a new Beagle::QuasiRandom component (of dimensionality 0) if it has
+ *    no component named `QuasiRandom`.
  */
 void CMA::MutationQRCMAFltVecOp::registerParams(System& ioSystem)
 {
@@ -65,8 +68,15 @@ void CMA::MutationQRCMAFltVecOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the derandomized CMA-ES mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Sets the dimensionality of the QuasiRandom component if no operator set it yet.
+ *  \param ioSystem System of the evolution; its QuasiRandom component, register
+ *    and randomizer are used.
+ *  \throw Beagle::RunTimeException If the component's dimensionality is 0 and
+ *    `fltvec.init.vectorsize` is not registered.
+ *
+ *  Calls Beagle::CMA::MutationCMAFltVecOp::init(); then, if the component's
+ *  dimensionality is 0, resets it to `fltvec.init.vectorsize`, with scrambling
+ *  drawn from the system's randomizer.
  */
 void CMA::MutationQRCMAFltVecOp::init(System& ioSystem)
 {
@@ -93,10 +103,21 @@ void CMA::MutationQRCMAFltVecOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Apply derandomized CMA-ES mutation on a real-valued GA individual.
- *  \param ioIndividual Real-valued GA individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Adds a CMA-ES step \f$\sigma B D z\f$ to the float vector, with a quasi-random \f$z\f$.
+ *  \param ioIndividual Individual to mutate; must hold one
+ *    Beagle::FltVec::FloatVector, which is changed in place.
+ *  \param ioContext Evolutionary context; gives the deme index, the system's
+ *    components and logger.
+ *  \return Always true.
+ *  \throw Beagle::RunTimeException If the individual does not hold exactly one
+ *    genotype, if the system has no `CMAHolder` component or it is not a
+ *    Beagle::CMA::CMAHolder, or if the holder has no entry for the deme.
+ *
+ *  Takes the next Gaussian vector of the QuasiRandom component (inside the
+ *  OpenMP critical section `Beagle_QuasiRandom`), scales element \e i by
+ *  \f$\sigma D_i\f$, then proceeds as Beagle::CMA::MutationCMAFltVecOp::mutate().
+ *  The vector's size must equal the component's dimensionality (checked in
+ *  Debug builds only).
  */
 bool CMA::MutationQRCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioContext)
 {

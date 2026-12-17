@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,10 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct breeder node.
- *  \param inBreederOp Breeder operator associated to node.
- *  \param inFirstChild First breeder node child to actual node.
- *  \param inNextSibling Next sibling breeder node to actual node.
+ *  \brief Constructs a breeder node.
+ *  \param inBreederOp Operator of the node, or NULL.
+ *  \param inFirstChild First child, or NULL for a leaf.
+ *  \param inNextSibling Next sibling, or NULL.
  */
 BreederNode::BreederNode(PointerT<BreederOp, Operator::Handle> inBreederOp,
                          PointerT<BreederNode, Object::Handle> inFirstChild,
@@ -54,8 +54,14 @@ BreederNode::BreederNode(PointerT<BreederOp, Operator::Handle> inBreederOp,
 
 
 /*!
- *  \brief Register the parameters if this breeder node.
- *  \param ioSystem Evolutionary system to use to initialize the system.
+ *  \brief Registers the parameters of the operators of this node, its children and
+ *    its next siblings.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls BreederOp::registerParams() on this node's operator (logging its name at
+ *  trace level), then registerParams() on the first child and on the next sibling,
+ *  so that the subtrees of all the following siblings are covered. The
+ *  operators' registered flags are not checked or set here.
  */
 void BreederNode::registerParams(System& ioSystem)
 {
@@ -74,8 +80,11 @@ void BreederNode::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize this breeder node.
- *  \param ioSystem Evolutionary system to use to post-init the system.
+ *  \brief Initializes the operators of this node, its children and its next siblings.
+ *  \param ioSystem System of the evolution.
+ *
+ *  Same traversal as registerParams(), calling BreederOp::init(). Called after the
+ *  configuration has been read, so the operators see the final parameter values.
  */
 void BreederNode::init(System& ioSystem)
 {
@@ -94,7 +103,9 @@ void BreederNode::init(System& ioSystem)
 
 
 /*!
- *  \brief Reading a breeder node with method read is undefined. Use readWithSystem instead.
+ *  \brief Always throws: a breeder node needs the system's factory to be read.
+ *  \param inIter Ignored.
+ *  \throw Beagle::InternalException Always; use readWithSystem() instead.
  */
 void BreederNode::read(Beagle::XML::ConstIterator)
 {
@@ -105,9 +116,20 @@ void BreederNode::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Read a breeder tree for XML tree.
- *  \param inIter XML iterator to use to read breeder node.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads this node and its subtree from the element of its operator.
+ *  \param inIter Element of the node's operator, such as `<SelectTournamentOp/>`.
+ *  \param ioSystem System whose factory creates the operators.
+ *  \throw Beagle::IOException If an element names a type unknown to the factory, or
+ *    a type that is not a Beagle::BreederOp (checked in every build).
+ *
+ *  The node is cleared (no operator, no child, no sibling). If \p inIter is an
+ *  element, a new operator is allocated from the factory under the element name,
+ *  reads the element with its own readWithSystem() (under the name as written, so
+ *  that the operator's check of its tag accepts a legacy type name), and is then renamed with the current type
+ *  name (Factory::resolveTypeName()). Each child element then becomes a child node,
+ *  appended at the end of the chain of children, and is read recursively. Text and
+ *  comment children are skipped. The next sibling of this node is set by the
+ *  caller.
  */
 void BreederNode::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -174,9 +196,14 @@ void BreederNode::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSy
 
 
 /*!
- *  \brief Write breeder operator into XML streamer.
- *  \param ioStreamer XML streamer to write breeder operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes this node and its children (not its siblings) as XML.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Opens the element of the operator (its name), writes the operator's attributes
+ *  and content with BreederOp::writeContent(), writes each child node in order,
+ *  and closes the element. A node without operator writes only its children.
+ *  The parent writes the siblings, so that they appear at the same level.
  */
 void BreederNode::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

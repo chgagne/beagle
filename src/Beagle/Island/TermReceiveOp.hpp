@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,6 +28,9 @@
  *  \file   Beagle/Island/TermReceiveOp.hpp
  *  \brief  Definition of the class Island::TermReceiveOp.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::Island::TermReceiveOp, the termination operator that
+ *  stops an island when another island has stopped.
  */
 
 #ifndef Beagle_Island_TermReceiveOp_hpp
@@ -46,28 +49,57 @@ namespace Island
 
 /*!
  *  \class TermReceiveOp Beagle/Island/TermReceiveOp.hpp "Beagle/Island/TermReceiveOp.hpp"
- *  \brief Termination operator: stop when another island has stopped.
+ *  \brief Termination operator: stops the evolution when another island has stopped.
  *  \ingroup Island
+ *  \ingroup Op
  *
- *  Returns true when the Communications component knows of a stopped island
- *  (Communications::setStopped(), called by TransportReceiveOp when it gets
- *  "Terminate"). In asynchronous mode it also takes its own queued messages
- *  (recipient: its name) and returns true on "Terminate". In synchronous
- *  mode (\c ec.transport.sync) it decides only from the stopped islands
- *  recorded by TransportReceiveOp, so that the stopping generation does not
- *  depend on message timing; its own queued messages are then dropped (with
- *  a warning for a "Terminate": in synchronous mode TermSendOp must send to
- *  the TransportReceiveOp, its default there).
- *  Its name is put on the do-not-purge list of the Communications component.
- *  Attribute \c comms names the Communications component (default
- *  "Island-Communications").
+ *  A Beagle::EC::TerminationOp whose criterion is "an island is known to
+ *  have stopped": terminate() returns true as soon as the Communications
+ *  component has a stopped island (Communications::setStopped()). Place it
+ *  among the termination operators of the main loop, after
+ *  TransportReceiveOp and before TermSendOp, so that the stop is passed on
+ *  in the same generation. The termination is not marked successful.
+ *
+ *  \par Algorithm
+ *  - In synchronous migration (`ec.transport.sync`), the stopped islands are
+ *    recorded by TransportReceiveOp, when the "Terminate" of a neighbour
+ *    takes the place of its migration message (or the transport reports
+ *    that the neighbour can send no more). The operator decides from those
+ *    records only, so that the generation where an island stops does not
+ *    depend on when messages arrive. Messages addressed to the operator
+ *    itself, if the local queue is valid, are taken and dropped; a
+ *    "Terminate" among them is dropped with a warning, since it means that
+ *    the sender's TermSendOp names this operator as recipient, so the
+ *    sender's migration message that it replaces never comes and this
+ *    island will time out.
+ *  - In asynchronous migration, the operator also takes its own messages
+ *    from the local queue (filled by CommunicationsOp) and records the
+ *    sender of each "Terminate" as stopped; other bodies are dropped.
+ *
+ *  \par Register parameters
+ *  Uses `ec.transport.sync`, registered with
+ *  Communications::registerSyncParam() (see Beagle::Island::Communications).
+ *
+ *  \par XML
+ *  The attribute `comms`, optional, names the Communications component
+ *  (default "Island-Communications"); it is always written:
+ *  \code{.xml}
+ *  <Island-TermReceiveOp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  init() puts the operator's name on the do-not-purge list of the
+ *  Communications component, so that its messages stay in the local queue
+ *  until it takes them.
+ *
+ *  \sa TermSendOp, TransportReceiveOp, Communications
  */
 class TermReceiveOp : public EC::TerminationOp
 {
 
 public:
 
-	//! TermReceiveOp allocator type
+	//! TermReceiveOp allocator type.
 	typedef AllocatorT<TermReceiveOp, EC::TerminationOp::Alloc>
 		Alloc;
 	//! TermReceiveOp handle type.
@@ -79,6 +111,7 @@ public:
 
 	explicit TermReceiveOp(const std::string& inCommsName = "Island-Communications",
 	                       const std::string& inName = "Island-TermReceiveOp");
+	//! Destructor.
 	virtual ~TermReceiveOp()
 	{ }
 
@@ -88,7 +121,10 @@ public:
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	//! Return the name of the Communications component.
+	/*!
+	 *  \brief Returns the name of the Communications component.
+	 *  \return The name given to the constructor or read from `comms`.
+	 */
 	inline const std::string& getCommsName() const
 	{
 		return mCommsName;
@@ -96,8 +132,8 @@ public:
 
 protected:
 
-	std::string  mCommsName; //!< Name of Communications component
-	Bool::Handle mSync;      //!< Synchronous migration flag (ec.transport.sync)
+	std::string  mCommsName; //!< Name of the Communications component (attribute `comms`).
+	Bool::Handle mSync;      //!< Synchronous migration flag (`ec.transport.sync`).
 };
 
 } // End of namespace Beagle::Island

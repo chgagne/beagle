@@ -43,8 +43,13 @@ jobs:
           source: ./docs
           destination: ./_site
 
-      - name: Install Doxygen
-        run: sudo apt-get update && sudo apt-get install -y doxygen
+      # LaTeX, dvips and Ghostscript render the formulas of the reference
+      # manual; Doxygen's formula template needs newunicodechar (latex-extra).
+      - name: Install Doxygen and LaTeX
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          doxygen texlive-latex-base texlive-latex-recommended texlive-latex-extra
+          texlive-font-utils ghostscript
 
       # BEAGLE_EIGEN stays on AUTO: configuring needs Eigen 5, which Ubuntu
       # does not ship, so CMake downloads the pinned release (as in ci.yml).
@@ -55,6 +60,19 @@ jobs:
 
       - name: Build the reference manual
         run: cmake --build "build dir" --target beagle_doc
+
+      # Every class, member and parameter must be documented (Doxyfile.in sets
+      # WARN_IF_UNDOCUMENTED and WARN_NO_PARAMDOC). The only warnings allowed are
+      # Doxygen's "potential recursive class relation" notes on the nested Bag and
+      # Handle typedefs of ContainerT and PointerT, which no comment can remove.
+      - name: Check the Doxygen warnings
+        run: |
+          log="build dir/doc/doxygen-warnings.log"
+          if grep -v -e "Detected potential recursive class relation" -e '^[[:space:]]' "$log" | grep -q .; then
+            echo "Doxygen warnings (docs/doxygen-style.md):"
+            grep -v "Detected potential recursive class relation" "$log"
+            exit 1
+          fi
 
       - name: Add the reference manual to the site
         run: |

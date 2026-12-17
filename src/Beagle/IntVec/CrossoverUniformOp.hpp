@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,9 @@
  *  \brief  Definition of the class IntVec::CrossoverUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IntVec::CrossoverUniformOp, the uniform crossover of
+ *  integer vectors.
  */
 
 #ifndef Beagle_IntVec_CrossoverUniformOp_hpp
@@ -46,10 +49,25 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverUniformOp Beagle/IntVec/CrossoverUniformOp.hpp
- *    "Beagle/IntVec/CrossoverUniformOp.hpp"
- *  \brief Integer-valued IntVec uniform crossover operator class.
+ *  \class CrossoverUniformOp Beagle/IntVec/CrossoverUniformOp.hpp "Beagle/IntVec/CrossoverUniformOp.hpp"
+ *  \brief Uniform crossover of integer vectors, the default `CrossoverOp` of the IntVec package.
  *  \ingroup IntVecF
+ *  \ingroup Op
+ *
+ *  Beagle::EC::CrossoverUniformOpT applied to Beagle::IntVec::IntegerVector; the
+ *  algorithm, XML and threading are described there. It is meant for integer
+ *  values: on permutations of indices the offspring are in general not
+ *  permutations (use Beagle::IntVec::CrossoverUPMXOp, its counterpart for
+ *  permutations).
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `intvec.cxunif.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
+ *  | `intvec.cxunif.distribprob` | Double | 0.5 | Probability of exchanging each position. |
+ *  Both keys are constructor arguments.
+ *
+ *  \sa Beagle::IntVec::CrossoverOnePointOp, Beagle::IntVec::CrossoverTwoPointsOp
  */
 class CrossoverUniformOp : public EC::CrossoverUniformOpT<IntegerVector>
 {
@@ -67,10 +85,10 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct integer vector IntVec uniform crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inDistribPbName Name of the distribution probability parameter used in the register.
-	 *  \param inName Name of the integer vector IntVec uniform crossover operator.
+	 *  \brief Constructs an integer vector uniform crossover operator.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inDistribPbName Register key of the distribution probability.
+	 *  \param inName Name of the operator, used as its XML tag.
 	 */
 	explicit CrossoverUniformOp(std::string inMatingPbName = "intvec.cxunif.prob",
 	                            std::string inDistribPbName = "intvec.cxunif.distribprob",
@@ -78,6 +96,7 @@ public:
 		EC::CrossoverUniformOpT<IntegerVector>(inMatingPbName, inDistribPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverUniformOp()
 	{ }
 };

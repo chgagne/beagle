@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -54,7 +54,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new system with the default basic components.
+ *  \brief Constructs a system with new default basic components.
+ *
+ *  Creates a Beagle::Factory, a Beagle::LoggerXML, a Beagle::Randomizer (a
+ *  Beagle::RandomizerMulti and a Beagle::OpenMP component in an OpenMP build) and a
+ *  Beagle::Register, points the factory and the register to this system, and adds
+ *  them as components. The factory is empty until a package is added.
  */
 System::System(void) :
 	mFactory(new Factory),
@@ -87,11 +92,18 @@ System::System(void) :
 
 
 /*!
- *  \brief Construct a new system with a given factory, logger, randomizer, and register.
- *  \param inFactory Handle to the object factory component used.
- *  \param inLogger Handle to the logger component used.
- *  \param inRandomizer Handle to the randomizer component used.
- *  \param inRegister Handle to the register component used.
+ *  \brief Constructs a system with the given basic components.
+ *  \param inFactory Factory component; it is pointed to this system.
+ *  \param inLogger Logger component.
+ *  \param inRandomizer Randomizer component (a Beagle::RandomizerMulti in an
+ *    OpenMP build).
+ *  \param inRegister Register component; it is pointed to this system.
+ *  \throw Beagle::ObjectException If two of the components have the same name.
+ *
+ *  In an OpenMP build the constructor also takes, after \p inRandomizer, the
+ *  handle `inOpenMP` of the Beagle::OpenMP component. The components are added
+ *  under their own names, as by the default constructor. None of the handles may
+ *  be null.
  */
 System::System(Factory::Handle inFactory,
                Logger::Handle  inLogger,
@@ -144,6 +156,22 @@ std::string noConceptAllocator(const std::string& inConcept, const std::string& 
 
 }
 
+/*!
+ *  \brief Replaces the logger and the randomizer by the types their concepts name.
+ *  \throw Beagle::RunTimeException If the type named by the `Logger` or
+ *    `Randomizer` concept has no allocator in the factory, or if the concept has no
+ *    type (no package added).
+ *
+ *  Step 2 of the life cycle (see the class description). If the factory's
+ *  `Logger` concept names another type than `LoggerXML`, a logger of that type is
+ *  allocated, receives the messages buffered so far, and replaces the logger
+ *  component. Likewise, if the `Randomizer` concept names another type than
+ *  `Randomizer`, a new randomizer of that type replaces the randomizer component;
+ *  in an OpenMP build the randomizer is never replaced. The factory and register
+ *  components are not replaced, whatever their concepts say. Call it before
+ *  registerComponentParams(): a replaced component has not registered its
+ *  parameters.
+ */
 void System::replaceComponentsByConcepts(void)
 {
 	Beagle_StackTraceBeginM();
@@ -170,10 +198,15 @@ void System::replaceComponentsByConcepts(void)
 }
 
 /*!
- *  \brief Add a new component to the system.
- *  \param inComponent The component to add.
+ *  \brief Adds a component to the system, under its name.
+ *  \param inComponent Component to add; must not be null.
+ *  \throw Beagle::ObjectException If a component of the same name is already in
+ *    the system.
  *
- *  To be initialized, components need to be added to the system.
+ *  The component takes part in the next registerComponentParams() and
+ *  initComponents(), which skip the components already registered or
+ *  initialized. A component added after them must be registered and initialized
+ *  by the caller, or by another call to these methods.
  */
 void System::addComponent(Component::Handle inComponent)
 {
@@ -197,8 +230,15 @@ void System::addComponent(Component::Handle inComponent)
 
 
 /*!
- *  \brief Add a new package in the system.
+ *  \brief Adds a package and, first, the packages it depends on.
  *  \param inPackage Package to add.
+ *
+ *  A package whose name was already added is skipped, so that shared
+ *  dependencies are configured once. Otherwise the package is recorded, each of
+ *  its dependencies (Beagle::PackageAbstract::listDependencies()) is added
+ *  recursively, in order, and then the package's configure() runs: it typically
+ *  inserts allocators, sets concepts and adds components. Packages are added
+ *  before initialization (step 1 of the class description).
  */
 void System::addPackage(PackageAbstract::Handle inPackage)
 {
@@ -240,9 +280,10 @@ void System::addPackage(PackageAbstract::Handle inPackage)
 
 
 /*!
- *  \brief Get a component by name.
- *  \param inName Component name.
- *  \return Component handle.
+ *  \brief Returns a component by name.
+ *  \param inName Name of the component.
+ *  \return Handle to the component.
+ *  \throw Beagle::RunTimeException If the system has no component of that name.
  */
 const Beagle::Component::Handle System::getComponent(const std::string& inName) const
 {
@@ -260,9 +301,10 @@ const Beagle::Component::Handle System::getComponent(const std::string& inName) 
 
 
 /*!
- *  \brief Get a component by name.
- *  \param inName Component name.
- *  \return Component handle.
+ *  \brief Returns a component by name.
+ *  \param inName Name of the component.
+ *  \return Handle to the component.
+ *  \throw Beagle::RunTimeException If the system has no component of that name.
  */
 Beagle::Component::Handle System::getComponent(const std::string& inName)
 {
@@ -280,9 +322,10 @@ Beagle::Component::Handle System::getComponent(const std::string& inName)
 
 
 /*!
- *  \brief Check for the existence of a component by name.
- *  \param inName Component name.
- *  \return A valid component handle if it exists, a null handle otherwise.
+ *  \brief Returns a component by name, or a null handle if it is absent.
+ *  \param inName Name of the component.
+ *  \return Handle to the component, or a null handle if the system has no
+ *    component of that name.
  */
 const Beagle::Component::Handle System::haveComponent(const std::string& inName) const
 {
@@ -297,9 +340,10 @@ const Beagle::Component::Handle System::haveComponent(const std::string& inName)
 
 
 /*!
- *  \brief Check for the existence of a component by name.
- *  \param inName Component name.
- *  \return A valid component handle if it exists, a null handle otherwise.
+ *  \brief Returns a component by name, or a null handle if it is absent.
+ *  \param inName Name of the component.
+ *  \return Handle to the component, or a null handle if the system has no
+ *    component of that name.
  */
 Beagle::Component::Handle System::haveComponent(const std::string& inName)
 {
@@ -314,7 +358,15 @@ Beagle::Component::Handle System::haveComponent(const std::string& inName)
 
 
 /*!
-*  \brief Initialize the components of this system.
+ *  \brief Initializes the components not yet initialized.
+ *
+ *  Step 5 of the life cycle (see the class description). The logger is
+ *  initialized first, so that it writes the messages buffered until then and logs
+ *  what follows; then, in an OpenMP build, the OpenMP component, whose thread count
+ *  the randomizers need; then the randomizer, which seeds itself from
+ *  `ec.rand.seed`. The logger, OpenMP and randomizer components are initialized at
+ *  each call; every other component is initialized only if it is not yet, in the
+ *  map's order (unspecified), and then flagged as initialized.
  */
 void System::initComponents(void)
 {
@@ -356,9 +408,16 @@ void System::initComponents(void)
 
 
 /*!
- *  \brief Initialize this system from the command-line.
+ *  \brief Initializes the system from `beagle.conf` and the command line.
  *  \param inArgc Number of command-line arguments.
- *  \param inArgv Array of command-line string arguments.
+ *  \param inArgv Command-line arguments; `inArgv[0]` is the program name.
+ *
+ *  Runs the life cycle of the class description: replaceComponentsByConcepts(),
+ *  registerComponentParams(), reading of the file `beagle.conf` of the current
+ *  directory, parseCommandLine(), initComponents(). A missing or unreadable
+ *  `beagle.conf` is not an error: the exception is logged at the Basic level and
+ *  ignored. Programs that use an evolver call Beagle::Evolver::initialize()
+ *  instead, which runs these steps itself.
  */
 void System::initialize(int inArgc, char** inArgv)
 {
@@ -393,8 +452,12 @@ void System::initialize(int inArgc, char** inArgv)
 
 
 /*!
- *  \brief Initialize this system from a configuration file.
- *  \param inFileName Configuration file name.
+ *  \brief Initializes the system from a configuration file.
+ *  \param inFileName Name of the configuration file; it must exist.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *
+ *  Same as initialize(int, char**), with the given file instead of `beagle.conf`
+ *  and the command line.
  */
 void System::initialize(const std::string& inFileName)
 {
@@ -417,15 +480,29 @@ void System::initialize(const std::string& inFileName)
 
 
 /*!
- *  \brief Parse the command-line options.
- *  \param inArgc Number of arguments on the command-line.
- *  \param inArgv Arguments of the command-line.
- *  \throw Exception If something bad occured.
+ *  \brief Applies the `-OB` options of the command line.
+ *  \param inArgc Number of command-line arguments.
+ *  \param inArgv Command-line arguments; `inArgv[0]` is the program name.
+ *  \throw Beagle::IOException If a value cannot be read by its register entry
+ *    (the message names the key, and the legacy key that set it if any).
  *
- *  Options have either of the following two formats:
- *  - [-OBparameter=value]
- *  - [-OBparam1=value1,param2=value2, ... ,paramN=valueN]
- *  .
+ *  Only the arguments starting with `-OB` are read; the others are left to the
+ *  program. Each one holds options separated by commas,
+ *  `-OBname=value` or `-OBname1=value1,name2=value2`; an option given without
+ *  `=value` has an empty value. The options are applied from left to right:
+ *  | Option | Action |
+ *  |---|---|
+ *  | `dump=file` | Writes the system (not the evolver) to \e file as a configuration, after renaming an existing \e file to \e file~, and exits with status 0. |
+ *  | `help` | Writes the detailed help (showHelp()) to the standard error and exits with status 0. |
+ *  | `usage` | Writes the short usage (showUsage()) to the standard error and exits with status 0. |
+ *  | `register=file` | Reads the register entries of \e file. |
+ *  | `system=file` | Reads \e file with readFromFile(), then calls registerComponentParams(). `ec.conf.file` is a deprecated synonym, logged as such. |
+ *  | `key=value` | Sets the register entry \e key, or each current key of a legacy key (Beagle::Register::resolveKey()). |
+ *  \par
+ *  A malformed argument, a key that is not registered, and a key removed in
+ *  Open BEAGLE 4.0 are reported on the standard error with the usage, and the
+ *  program exits with status -1, as does the old `-EC` prefix. Beagle::Evolver
+ *  has its own parser, with the same format and more options (`conf`).
  */
 void System::parseCommandLine(int inArgc, char** inArgv)
 {
@@ -546,8 +623,14 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 
 
 /*!
- *  \brief Read this system from a parse tree node.
- *  \param inIter System node.
+ *  \brief Reads the components' elements of a `System` element.
+ *  \param inIter XML node of the `System` element.
+ *  \throw Beagle::IOException If the node is not a `System` element.
+ *  \throw Beagle::ObjectException If a child element names no component of the
+ *    system (the message starts with "WARNING", but reading stops).
+ *
+ *  Each child element is passed to the readWithSystem() of the component of the
+ *  same name, in the order of the file. Components not named keep their state.
  */
 void System::read(Beagle::XML::ConstIterator inIter)
 {
@@ -576,8 +659,15 @@ void System::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Read system from an XML file.
- *  \param inFileName Name of the file to read the system from.
+ *  \brief Reads the `System` elements of an XML file.
+ *  \param inFileName Name of the file; with `BEAGLE_HAVE_LIBZ` it may be
+ *    compressed with gzip.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *
+ *  Parses the file and reads, with read(), every element at the path
+ *  `/Beagle/System`, in order. A file without one is logged as a warning at the
+ *  Basic level and changes nothing; a file with several is read in full, with a
+ *  warning. Parse errors and the exceptions of read() pass through.
  */
 void System::readFromFile(const std::string& inFileName)
 {
@@ -622,7 +712,12 @@ void System::readFromFile(const std::string& inFileName)
 
 
 /*!
- *  \brief Register the component parameters of this system.
+ *  \brief Registers the parameters of the components not yet registered.
+ *
+ *  Step 3 of the life cycle (see the class description). Calls registerParams()
+ *  on every component whose parameters are not registered yet, in the map's
+ *  order (unspecified), and flags it. Safe to call again after adding
+ *  components.
  */
 void System::registerComponentParams(void)
 {
@@ -650,9 +745,14 @@ void System::registerComponentParams(void)
 
 
 /*!
- *  \brief Set the evaluation operator to use.
- *  \param inName Name of the evaluation operator.
- *  \param inEvalOpAlloc Allocator of the evaluation operator to use.
+ *  \brief Inserts an evaluation operator in the factory and makes it the `EvaluationOp` concept.
+ *  \param inName Name under which the operator's allocator is inserted.
+ *  \param inEvalOpAlloc Allocator of the evaluation operator.
+ *
+ *  The default algorithms (Beagle::Algorithm subclasses such as
+ *  Beagle::EC::AlgoGenerational, set up by Beagle::Evolver::initialize()) and the
+ *  evolver's evaluation of a test individual create their evaluation operator from
+ *  this concept, so a program calls this method before initializing the evolver.
  */
 void System::setEvaluationOp(const std::string& inName, Allocator::Handle inEvalOpAlloc)
 {
@@ -664,9 +764,9 @@ void System::setEvaluationOp(const std::string& inName, Allocator::Handle inEval
 
 
 /*!
- *  \brief Write the long program usage.
- *  \param inProgram Program name.
- *  \param outStream Output stream.
+ *  \brief Writes the detailed help: the common options and every register entry with its description.
+ *  \param inProgram Program name, shown in the usage lines.
+ *  \param outStream Stream written to.
  */
 void System::showHelp(const std::string& inProgram, std::ostream& outStream) const
 {
@@ -698,9 +798,9 @@ void System::showHelp(const std::string& inProgram, std::ostream& outStream) con
 
 
 /*!
- *  \brief Write the short program usage.
- *  \param inProgram Program name.
- *  \param outStream Output stream.
+ *  \brief Writes the short usage: the common options and the register keys.
+ *  \param inProgram Program name, shown in the usage lines.
+ *  \param outStream Stream written to.
  */
 void System::showUsage(const std::string& inProgram, std::ostream& outStream) const
 {
@@ -729,9 +829,12 @@ void System::showUsage(const std::string& inProgram, std::ostream& outStream) co
 
 
 /*!
- *  \brief Write system to stream.
- *  \param outStreamer Output streamer.
- *  \param inIndent Whether markup should be indented.
+ *  \brief Writes the `System` element, with every component in name order.
+ *  \param outStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  The components are sorted by name so that the output does not depend on the
+ *  map's order; each writes its own element (see the class description).
  */
 void System::write(Beagle::XML::Streamer& outStreamer, bool inIndent) const
 {

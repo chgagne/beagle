@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,8 +40,11 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a grid migration operator,
- *  \param inName Name of the operator
+ *  \brief Constructs a grid migration operator with random selection of emigrants.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
+ *
+ *  Uses the default selection of Beagle::EC::MigrationMapOp: a new
+ *  Beagle::EC::SelectRandomOp, no replacement operator.
  */
 MigrationGridOp::MigrationGridOp(std::string inName) :
 	MigrationMapOp(inName),
@@ -50,11 +53,11 @@ MigrationGridOp::MigrationGridOp(std::string inName) :
 { }
 
 /*!
- *  \brief Construct a grid migration operator,
- *  \param inSelectionOp Operator to select emigrants.
- *  \param inReplacementOp Selection operator to choose individuals to
- *    be replaced by immigrants (if NULL, individuals selected for migration will be replaced).
- *  \param inName Name of the grid migration operator,
+ *  \brief Constructs a grid migration operator with the given selection operators.
+ *  \param inSelectionOp Selection operator that chooses the emigrants.
+ *  \param inReplacementOp Selection operator that chooses the individuals
+ *    replaced by immigrants; NULL to replace the emigrants themselves.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 MigrationGridOp::MigrationGridOp(SelectionOp::Handle inSelectionOp,
                                  SelectionOp::Handle inReplacementOp,
@@ -66,12 +69,12 @@ MigrationGridOp::MigrationGridOp(SelectionOp::Handle inSelectionOp,
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the grid parameters and those of the base class.
+ *  \param ioSystem System whose register receives the parameters.
  *
- *  This operator registers two parameters: the width of the grid
- *  (ec.mig.gridwidth) and whether the grid will be toroidal
- *  (ec.mig.toroidal).
+ *  Calls Beagle::EC::MigrationMapOp::registerParams(), then registers
+ *  `ec.mig.size` (UInt, default 5), `ec.mig.gridwidth` (UInt, default 0) and
+ *  `ec.mig.toroidal` (Bool, default 1), or takes the existing entries.
  */
 void MigrationGridOp::registerParams(System& ioSystem)
 {
@@ -118,16 +121,14 @@ void MigrationGridOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize operator by setting up the migration map.
- *  ioSystem Evolutionary system
+ *  \brief Builds the grid migration map, then validates it.
+ *  \param ioSystem Evolutionary system; its logger receives the grid layout and
+ *    the warning about small tori.
+ *  \throw Beagle::ValidationException If the map fails
+ *    Beagle::EC::MigrationMapOp::validateMap().
  *
- *  This operator sets up migration so that every deme is part of a
- *  grid.  The width of the grid is provided by 'ec.mig.gridwidth',
- *  but if that is set to zero the operator will attempt to form a
- *  fairly square grid.  Deme $i$ will send individuals to the demes
- *  that are above below, left and right.  If the flag
- *  'ec.mig.toroidal' is set to true then the grid will wrap at the
- *  edges (such that the grid forms a torus)
+ *  Lays out the demes and sets each deme's row of the map as described in the
+ *  class description, then calls Beagle::EC::MigrationMapOp::init().
  */
 void MigrationGridOp::init(System& ioSystem)
 {

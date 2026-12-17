@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of class IOException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IOException, the exception for invalid input, and the macros
+ *  that throw it with the source location.
  */
 
 #ifndef Beagle_Core_IOException_hpp
@@ -48,9 +51,13 @@
 
 /*!
  *  \def   Beagle_IOExceptionMessageM
- *  \brief Construct a Beagle::IOException using the message given.
+ *  \brief Constructs a Beagle::IOException with a message and the current source location.
  *  \param MESS Exception message.
  *  \ingroup Except
+ *
+ *  Use it as `throw Beagle_IOExceptionMessageM("...");` when no XML node is at
+ *  hand. The location (`__FILE__`, `__LINE__`) is that of the C++ code that
+ *  throws.
  */
 #define Beagle_IOExceptionMessageM(MESS) \
 	Beagle::IOException((MESS), __FILE__, __LINE__)
@@ -58,10 +65,13 @@
 
 /*!
  *  \def   Beagle_IOExceptionNodeM
- *  \brief Construct a Beagle::IOException using the message given.
- *  \param XMLNODE XML node for which the exception occured.
+ *  \brief Constructs a Beagle::IOException about an XML node, with the current source location.
+ *  \param XMLNODE XML node being read (a Beagle::XML::Node, usually `*inIter`).
  *  \param MESS Exception message.
  *  \ingroup Except
+ *
+ *  The message becomes "Error with XML node '<tag>': " followed by \p MESS, where
+ *  `<tag>` is the node's value (its tag name for an element).
  */
 #define Beagle_IOExceptionNodeM(XMLNODE, MESS) \
 	Beagle::IOException((XMLNODE), (MESS), __FILE__, __LINE__)
@@ -81,10 +91,22 @@ class ContainerT;
 
 /*!
  *  \class IOException Beagle/Core/IOException.hpp "Beagle/Core/IOException.hpp"
- *  \brief Beagle exception indicating that a parameter, or such, is invalid.
+ *  \brief Exception for input that cannot be read: a malformed or inconsistent
+ *    XML element, configuration or milestone, or a value that does not parse.
  *  \ingroup Core
  *  \ingroup Except
- *  \ingroup IO
+ *
+ *  The readers of the library (`read()`, `readWithContext()`,
+ *  `readWithSystem()`) throw it when an element has the wrong tag, lacks a
+ *  required attribute, names a type the factory does not know, or holds a value
+ *  that does not parse as its type, including a register value given in a file
+ *  or with an `-OB` option. It is a Beagle::TargetedException: it records the C++
+ *  source file and line that threw it, which explain() prints before the
+ *  message. The location is that of the code, not a line of the XML file. Throw
+ *  it with Beagle_IOExceptionMessageM or Beagle_IOExceptionNodeM, which fill in
+ *  the location.
+ *
+ *  \sa Beagle::TargetedException, Beagle::ValidationException
  */
 class IOException : public TargetedException
 {
@@ -105,6 +127,7 @@ public:
 	                     std::string              inMessage = "",
 	                     std::string              inFileName = "",
 	                     unsigned int             inLineNumber = 0);
+	//! Destructor.
 	virtual ~IOException() throw()
 	{ }
 

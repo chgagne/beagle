@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,8 +39,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct an operator for adaptation of probability between variation operators.
- *  \param inName Name of the operator.
+ *  \brief Constructs an operator that adapts the probabilities of its child branches.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 AdaptBreedingProbaOp::AdaptBreedingProbaOp(std::string inName) :
 	BreederOp(inName)
@@ -48,8 +48,13 @@ AdaptBreedingProbaOp::AdaptBreedingProbaOp(std::string inName) :
 
 
 /*!
- *  \return Return selection probability of breeder operator.
- *  \param inChild Child node in the breeder tree.
+ *  \brief Returns the breeding probability of this operator in its parent's choice.
+ *  \param inChild First child node of this operator in the breeder tree.
+ *  \return Sum of the breeding probabilities of the children, each asked with
+ *    its own first child.
+ *
+ *  The value comes from the children, not from the adapted probabilities, which
+ *  only split the choice among the children.
  */
 double AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle inChild)
 {
@@ -65,8 +70,12 @@ double AdaptBreedingProbaOp::getBreedingProba(BreederNode::Handle inChild)
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the adaptation period and factor and the three state arrays.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::BreederOp::registerParams(), then registers the five
+ *  `ec.adaptbreed.*` entries listed in the class description, or takes the
+ *  existing entries if they are already registered.
  */
 void AdaptBreedingProbaOp::registerParams(System& ioSystem)
 {
@@ -133,11 +142,20 @@ void AdaptBreedingProbaOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the adaptation operation on a breeding pool.
- *  \param inBreedingPool Breeding pool to give to the underlying breeding tree.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the mutation operation.
- *  \return Mutated individual.
+ *  \brief Breeds one individual through a child branch chosen with the adapted probabilities.
+ *  \param inBreedingPool Breeding pool passed to the chosen branch; the parent is
+ *    looked up in it after breeding.
+ *  \param inChild First child node of this operator; its siblings are the other
+ *    branches.
+ *  \param ioContext Evolutionary context; its randomizer draws the branch, and its
+ *    individual index, set by the branch's selection, names the parent.
+ *  \return The individual bred by the chosen branch.
+ *
+ *  Runs the four steps of the class description: initializes the probabilities
+ *  on the first call, chooses a branch, counts the variation and its success,
+ *  and adapts two probabilities when both branches have reached the period. The
+ *  choice is logged at the verbose level, the new probabilities at the detailed
+ *  level.
  */
 Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&    inBreedingPool,
                                                BreederNode::Handle inChild,
@@ -264,9 +282,10 @@ Individual::Handle AdaptBreedingProbaOp::breed(Individual::Bag&    inBreedingPoo
 
 
 /*!
- *  \brief Apply the adaptation operation on the deme.
- *  \param ioDeme Current deme of individuals to mutate.
- *  \param ioContext Context of the evolution.
+ *  \brief Throws: the operator works only as a breeder.
+ *  \param ioDeme Unused.
+ *  \param ioContext Unused.
+ *  \throw Beagle::InternalException Always (undefined method).
  */
 void AdaptBreedingProbaOp::operate(Deme& /*ioDeme*/, Context& /*ioContext*/)
 {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/SAES/src/MutationQROp.cpp
+ *  \file   Beagle/SAES/MutationQROp.cpp
  *  \brief  Source code of class SAES::MutationQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -42,10 +42,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a ES derandomized mutation operator.
- *  \param inMutationPbName ES mutation probability parameter name used in register.
- *  \param inMinStrategyName Minimum strategy parameter parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a quasi-random self-adaptive mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also
+ *    be set by the XML attribute `mutationpb`.
+ *  \param inMinStrategyName Register key of the minimum step sizes; it can also
+ *    be set by the XML attribute `minstrategy`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SAES::MutationQROp::MutationQROp(std::string inMutationPbName,
                                  std::string inMinStrategyName,
@@ -55,8 +57,9 @@ SAES::MutationQROp::MutationQROp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the quasi-random ES mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the base class and adds the QuasiRandom
+ *    component if the system has none.
+ *  \param ioSystem System whose register and components are used.
  */
 void SAES::MutationQROp::registerParams(System& ioSystem)
 {
@@ -69,8 +72,16 @@ void SAES::MutationQROp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the quasi-random ES mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Makes the QuasiRandom component large enough for one mutation.
+ *  \param ioSystem System whose QuasiRandom component is resized.
+ *  \throw Beagle::RunTimeException If `saes.init.vectorsize` is not registered
+ *    and the component has no dimension.
+ *
+ *  Calls the base class's init(). If `saes.init.vectorsize` (\e n) is
+ *  registered and the component has fewer than \f$2n+1\f$ dimensions, resets it
+ *  to \f$2n+1\f$, which restarts its sequence with a new scrambling drawn from
+ *  the system's randomizer. Without that key, an already sized component is
+ *  kept as it is.
  */
 void SAES::MutationQROp::init(System& ioSystem)
 {
@@ -101,10 +112,16 @@ void SAES::MutationQROp::init(System& ioSystem)
 
 
 /*!
- *  \brief Mutate an SA-ES individual.
- *  \param ioIndividual SA-ES individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True as individual are always mutated.
+ *  \brief Mutates the step sizes, then the values, of every genotype of an
+ *    individual, from quasi-random draws.
+ *  \param ioIndividual Individual mutated in place; its genotypes must be
+ *    Beagle::SAES::PairVector with at most `saes.init.vectorsize` pairs.
+ *  \param ioContext Evolutionary context; its QuasiRandom component is used.
+ *  \return Always true.
+ *
+ *  Takes one point of the component per genotype and applies the rule of
+ *  Beagle::SAES::MutationOp with the components listed in the class
+ *  description.
  */
 bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {

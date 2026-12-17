@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/InitGrowConstrainedOp.cpp
- *  \brief  Source code of class GP::InitGrowConstrainedOp.
+ *  \file   Beagle/STGP/InitGrowConstrainedOp.cpp
+ *  \brief  Source code of class STGP::InitGrowConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -43,9 +43,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a constrained GP tree "grow" intialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained "grow" initialization operator.
+ *  \param inReproProbaName Register key of the reproduction probability; the XML
+ *    attribute `repropb` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
                                                    std::string inName) :
@@ -55,12 +56,21 @@ STGP::InitGrowConstrainedOp::InitGrowConstrainedOp(std::string inReproProbaName,
 
 
 /*!
- *  \brief Initialize a GP constrained sub-tree of a specified depth using the "grow" approach.
- *  \param ioTree Tree containing the sub-tree to initialize.
- *  \param inMinDepth Minimal depth of the sub-tree to initialize.
- *  \param inMaxDepth Maximal depth of the sub-tree to initialize.
- *  \param ioContext Evolutionary context.
- *  \return Generated sub-tree size.
+ *  \brief Appends to a tree a valid "grow" subtree whose leaves lie between two
+ *    depths, with backtracking.
+ *  \param ioTree Tree the subtree is appended to, at index `ioTree.size()`; the
+ *    nodes before it must be in place.
+ *  \param inMinDepth Minimum depth of the subtree's leaves, counted from its root
+ *    (at depth 1); must be > 0.
+ *  \param inMaxDepth Maximum depth of the subtree; must be >= \p inMinDepth.
+ *  \param ioContext Context whose genotype is \p ioTree and whose call stack holds
+ *    the path from the root to the parent of the new subtree (empty for a root).
+ *    It is left as it was.
+ *  \return Size of the subtree appended, or 0 if no valid subtree was found, in
+ *    which case \p ioTree is as it was.
+ *
+ *  Follows the algorithm of the class description: at most `gp.try` primitives
+ *  are tried for the subtree's root, each with a full search below it.
  */
 unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&    ioTree,
                                                                      unsigned int inMinDepth,
@@ -163,8 +173,12 @@ unsigned int STGP::InitGrowConstrainedOp::initConstrainedSubTreeGrow(GP::Tree&  
 
 
 /*!
- *  \brief Register the parameters of the constrained GP tree "grow" intialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers `gp.try` and the parameters of the base classes.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::GP::InitGrowOp::registerParams(), then registers `gp.try` (UInt,
+ *  default 2), or takes the existing entry if another operator registered it
+ *  first.
  */
 void STGP::InitGrowConstrainedOp::registerParams(Beagle::System& ioSystem)
 {
@@ -187,12 +201,23 @@ void STGP::InitGrowConstrainedOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize a constrained GP tree of a specified depth using the "grow" approach.
- *  \param outTree Tree to initialize.
- *  \param inMinDepth Minimal depth of the tree to initialize.
- *  \param inMaxDepth Maximal depth of the tree to initialize.
- *  \param ioContext Evolutionary context.
- *  \return Size of newly initialized tree.
+ *  \brief Builds a valid "grow" tree, or subtree, whose leaves lie between two
+ *    depths.
+ *  \param outTree Tree to fill. It is empty when a tree is initialized; it holds
+ *    the nodes before the insertion point when a mutation grows a subtree.
+ *  \param inMinDepth Minimum depth of the leaves; replaced by 2 when
+ *    `gp.init.kozagrow` is true and \p inMaxDepth is at least 2.
+ *  \param inMaxDepth Maximum depth of the tree or subtree; must be >= the
+ *    minimum (checked in Debug builds).
+ *  \param ioContext Context whose genotype is \p outTree and whose call stack
+ *    holds the path to the parent of the insertion point (empty for a whole
+ *    tree).
+ *  \return Size of the tree or subtree built, never 0.
+ *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *
+ *  Calls initConstrainedSubTreeGrow() until it succeeds, without limit (see the
+ *  class description: it does not return when no valid tree exists within the
+ *  depths).
  */
 unsigned int STGP::InitGrowConstrainedOp::initTree(GP::Tree&    outTree,
                                                    unsigned int inMinDepth,

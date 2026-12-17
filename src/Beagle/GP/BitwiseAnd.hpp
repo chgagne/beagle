@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,17 +25,35 @@
  */
 
 /*!
- *  \file   beagle/GP/BitwiseAnd.hpp
- *  \brief  Definition of the templated class GP::BitwiseAnd.
+ *  \file   Beagle/GP/BitwiseAnd.hpp
+ *  \brief  Definition of the class GP::BitwiseAnd.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::GP::BitwiseAnd, the bitwise AND primitive on Int values.
+ *  Also defines the documentation group BitwisePrimit.
  */
 
 /*!
  *  \defgroup BitwisePrimit Bitwise GP Primitives
  *  \ingroup Primit
- *  \brief Bitwise GP primitives library, part of the GP primitives module.
+ *  \brief Boolean operations applied to every bit of Int values, to evaluate up
+ *    to 32 fitness cases of a Boolean problem in one execution.
+ *
+ *  The primitives of this group take and return Beagle::Int values and apply the
+ *  Boolean operation to each bit independently (C++ operators `&`, `|`, `^`, `~`
+ *  on `int`). When bit \e k of every input holds the value of that input in
+ *  fitness case \e k, bit \e k of the tree's value is the program's output for
+ *  case \e k: one execution of the tree evaluates as many cases as `int` has bits
+ *  (32 on the supported platforms). The `parity_fast` example uses this technique
+ *  for the even-4 parity problem: it registers the six bitwise primitives under
+ *  the names of the Boolean ones and builds its primitive set from `AND`, `OR`,
+ *  `NAND` and `NOR`.
+ *
+ *  The primitive super set predefines `BITWISE-AND`, `BITWISE-OR`,
+ *  `BITWISE-NAND`, `BITWISE-NOR`, `BITWISE-NOT` and `BITWISE-XOR`. Their Boolean
+ *  counterparts on Beagle::Bool values are in the group BoolPrimit.
  */
 
 #ifndef Beagle_GP_BitwiseAnd_hpp
@@ -67,11 +85,19 @@ namespace GP
 {
 
 /*!
- *  \class BitwiseAnd beagle/GP/BitwiseAnd.hpp "beagle/GP/BitwiseAnd.hpp"
- *  \brief GP bitwise AND primitive class.
+ *  \class BitwiseAnd Beagle/GP/BitwiseAnd.hpp "Beagle/GP/BitwiseAnd.hpp"
+ *  \brief Bitwise AND of two Int values: `a & b`.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BitwisePrimit
+ *
+ *  A primitive of two arguments, named `BITWISE-AND` by default. It evaluates
+ *  both children, the first into the result, and computes `a & b` on their `int`
+ *  values. With RTTI, both arguments and the value are Beagle::Int. See the group
+ *  BitwisePrimit for the use of bitwise primitives to evaluate several fitness
+ *  cases at once.
+ *
+ *  \sa Beagle::GP::And
  */
 class BitwiseAnd : public Primitive
 {
@@ -89,6 +115,7 @@ public:
 		Bag;
 
 	explicit BitwiseAnd(std::string inName = "BITWISE-AND");
+	//! Destructor.
 	virtual ~BitwiseAnd()
 	{ }
 

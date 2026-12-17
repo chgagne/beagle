@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,8 @@
  *  \brief  Definition of the class FltVec::InitGaussianOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::FltVec::InitGaussianOp, the Gaussian initialization of float vectors.
  */
 
 #ifndef Beagle_FltVec_InitGaussianOp_hpp
@@ -48,8 +50,62 @@ namespace FltVec
 
 /*!
  *  \class InitGaussianOp Beagle/FltVec/InitGaussianOp.hpp "Beagle/FltVec/InitGaussianOp.hpp"
- *  \brief Real-valued genotype Gaussian distributed initialization operator class.
+ *  \brief Initializes each individual with one float vector of Gaussian random values.
  *  \ingroup FltVecF
+ *  \ingroup Op
+ *  \ingroup Pop
+ *
+ *  An alternative to Beagle::FltVec::InitUniformOp, used in the bootstrap set in
+ *  its place, when the initial population should be concentrated around a known
+ *  point. Beagle::ES::Package makes it the default `InitializationOp` concept,
+ *  and the CMA-ES initialization (Beagle::CMA::InitCMAFltVecOp) derives from it.
+ *  Beagle::EC::InitializationOp::operate() calls initIndividual() for each
+ *  individual that is not read from a seeds file.
+ *
+ *  \par Algorithm
+ *  The individual's genotypes are replaced by one float vector, allocated
+ *  through the factory's `Genotype` concept, of `fltvec.init.vectorsize`
+ *  values. Value \e j is drawn from the normal distribution
+ *  \f$\mathcal{N}(\mu_j, \sigma_j^2)\f$, with \f$\mu_j\f$ and \f$\sigma_j\f$
+ *  the elements of `fltvec.initgauss.mean` and `fltvec.initgauss.stdev` for that
+ *  position, then clamped to [`fltvec.initgauss.minvalue`,
+ *  `fltvec.initgauss.maxvalue`] and rounded to the `fltvec.float.inc` grid (see
+ *  \ref FltVecF). Clamping piles up the values that fall outside the bounds on
+ *  the bounds themselves. The default bounds, \f$\pm\f$`DBL_MAX`, do not
+ *  constrain the draw.
+ *
+ *  \par
+ *  The vector size is `fltvec.init.vectorsize`. Its default is the
+ *  constructor argument, unless Beagle::FltVec::Package set another one
+ *  (`new FltVec::Package(5)`), which wins because the package runs before the
+ *  operators register their parameters. All the float vector initialization
+ *  operators of a System share this key.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `fltvec.init.vectorsize` | UInt | constructor argument (0) | Size of the vectors; must not be 0 (checked in Debug builds only; Release builds create empty vectors). |
+ *  | `fltvec.initgauss.mean` | DoubleArray | 0.0 | Mean \f$\mu\f$ of the draw, per position (see \ref FltVecF). |
+ *  | `fltvec.initgauss.stdev` | DoubleArray | 1.0 | Standard deviation \f$\sigma\f$ of the draw, per position. |
+ *  | `fltvec.initgauss.maxvalue` | DoubleArray | `DBL_MAX` | Upper bound of the initial values, per position. |
+ *  | `fltvec.initgauss.minvalue` | DoubleArray | `-DBL_MAX` | Lower bound of the initial values, per position. |
+ *  | `fltvec.float.inc` | DoubleArray | 0.0 | Grid step, per position; 0 for none. |
+ *  Also uses `ec.repro.prob` (or the key given to the constructor), `ec.pop.size`
+ *  and `ec.init.seedsfile`, see Beagle::EC::InitializationOp.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <FltVec-InitGaussianOp/>
+ *  \endcode
+ *  The optional attribute `repropb` gives the key of the reproduction
+ *  probability (see Beagle::EC::InitializationOp).
+ *
+ *  \par Threading and life cycle
+ *  Initialization runs on one thread, deme after deme, and draws from the
+ *  system's randomizer.
+ *
+ *  \sa Beagle::FltVec::InitGaussianQROp, Beagle::FltVec::InitUniformOp,
+ *      Beagle::FltVec::FloatVector
  */
 class InitGaussianOp : public EC::InitializationOp
 {
@@ -69,6 +125,7 @@ public:
 	explicit InitGaussianOp(unsigned int inFloatVectorSize = 0,
 	                        std::string  inReproProbaName = "ec.repro.prob",
 	                        std::string  inName = "FltVec-InitGaussianOp");
+	//! Destructor.
 	virtual ~InitGaussianOp()
 	{ }
 
@@ -76,7 +133,9 @@ public:
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
 
 	/*!
-	 *  \return Float vector size to use for initialization.
+	 *  \brief Returns the size of the vectors this operator creates.
+	 *  \return The value of `fltvec.init.vectorsize` once registerParams() has run,
+	 *    the constructor argument before.
 	 */
 	unsigned int getFloatVectorSize() const
 	{
@@ -86,8 +145,14 @@ public:
 	}
 
 	/*!
-	 *  \brief Set Float vector size to use for initialization.
-	 *  \param inFloatVectorSize New float vector size.
+	 *  \brief Sets the size of the vectors this operator creates.
+	 *  \param inFloatVectorSize Number of values.
+	 *
+	 *  After registerParams(), this changes the register entry
+	 *  `fltvec.init.vectorsize`, shared with the other operators that read it.
+	 *  Before, it changes the value the operator will register as the key's
+	 *  default (unless the key is already registered or the package set its
+	 *  default).
 	 */
 	void setFloatVectorSize(unsigned int inFloatVectorSize)
 	{
@@ -98,12 +163,12 @@ public:
 
 protected:
 
-	DoubleArray::Handle mMaxInitValue;     //!< Maximum value used to initialize floats.
-	DoubleArray::Handle mMinInitValue;     //!< Minimum value used to initialize floats.
-	DoubleArray::Handle mIncValue;         //!< Increment of valid value of GA float vectors.
-	DoubleArray::Handle mMean;             //!< Mean of Gaussian distribution for initialization.
-	DoubleArray::Handle mStdev;            //!< Standard deviation of Gaussian distribution for initialization.
-	UInt::Handle        mFloatVectorSize;  //!< Individual float vectors size.
+	DoubleArray::Handle mMaxInitValue;     //!< Upper bounds of the initial values, `fltvec.initgauss.maxvalue`.
+	DoubleArray::Handle mMinInitValue;     //!< Lower bounds of the initial values, `fltvec.initgauss.minvalue`.
+	DoubleArray::Handle mIncValue;         //!< Grid steps, `fltvec.float.inc`.
+	DoubleArray::Handle mMean;             //!< Means of the draw, `fltvec.initgauss.mean`.
+	DoubleArray::Handle mStdev;            //!< Standard deviations of the draw, `fltvec.initgauss.stdev`.
+	UInt::Handle        mFloatVectorSize;  //!< Vector size (`fltvec.init.vectorsize` after registerParams()).
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -46,9 +46,12 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a new selection operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a selection operator.
+ *  \param inReproProbaName Register key of the reproduction probability; it can
+ *    also be set by the XML attribute `repropb`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
+ *
+ *  The reproduction probability handle stays NULL until registerParams() has run.
  */
 SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
 	Beagle::BreederOp(inName),
@@ -57,11 +60,18 @@ SelectionOp::SelectionOp(std::string inReproProbaName, std::string inName) :
 
 
 /*!
- *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.
- *  \param inBreedingPool Breeding pool to use for the breeding operation.
- *  \param inChild
- *  \param ioContext Evolutionary context of the breeding operation.
- *  \return Bred individual.
+ *  \brief Selects one individual of the breeding pool and returns a copy of it.
+ *  \param inBreedingPool Pool the individual is selected from; it is not modified.
+ *  \param inChild Child node in the breeder tree; ignored, a selection operator is
+ *    a leaf.
+ *  \param ioContext Evolutionary context; its individual index and handle are set
+ *    to the selected individual's index in the pool and to the copy.
+ *  \return A new individual, allocated by the factory with the type of the
+ *    selected one and deep-copied from it.
+ *
+ *  Calls selectOneIndividual(). With a History component, the copy gets a new
+ *  history identifier, whose parent is the selected individual, traced with the
+ *  action "selection". The copy keeps the fitness of the original, valid or not.
  */
 Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
                                       BreederNode::Handle /*inChild*/,
@@ -96,9 +106,15 @@ Individual::Handle SelectionOp::breed(Individual::Bag& inBreedingPool,
 
 
 /*!
- *  \brief Converts from a selection table (as produced by selectNIndividuals()) to a selection list.
- *  \param inN Number of selected individuals.
- *  \param ioSelections The selection table to be converted to a selection list.
+ *  \brief Converts a selection table into a list of selected indices.
+ *  \param inN Number of selections the table holds (the sum of its counts).
+ *  \param ioSelections On input, a selection table as written by
+ *    selectManyIndividuals(): entry \e j is the number of times individual \e j
+ *    was selected. On output, the list of the selected indices, in increasing
+ *    order, each index repeated as many times as it was selected.
+ *  \throw Beagle::RunTimeException If the counts do not sum to \p inN.
+ *
+ *  For example, the table [0, 3, 1] with \p inN = 4 becomes the list [1, 1, 1, 2].
  */
 void SelectionOp::convertToList(unsigned int inN, std::vector<unsigned int>& ioSelections)
 {
@@ -122,7 +138,13 @@ void SelectionOp::convertToList(unsigned int inN, std::vector<unsigned int>& ioS
 
 
 /*!
- *  \return Return selection probability of breeder operator.
+ *  \brief Returns the reproduction probability, the weight of this breeder.
+ *  \param inChild Child node in the breeder tree; ignored.
+ *  \return Current value of the reproduction probability (`ec.repro.prob` by
+ *    default).
+ *
+ *  Called by the replacement strategy that holds this operator as a breeder; see
+ *  the class description.
  */
 double SelectionOp::getBreedingProba(BreederNode::Handle)
 {
@@ -133,8 +155,13 @@ double SelectionOp::getBreedingProba(BreederNode::Handle)
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the reproduction probability.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Calls Beagle::BreederOp::registerParams(), then registers the key named by the
+ *  constructor or by `repropb` (Double, default 0.1), or takes the existing entry
+ *  if another operator registered it first: all the selection operators of a
+ *  System that use the same key share its value.
  */
 void SelectionOp::registerParams(System& ioSystem)
 {
@@ -158,9 +185,15 @@ void SelectionOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the selection operation on all the deme.
- *  \param ioDeme Deme to which the selection operation is applied.
+ *  \brief Replaces the deme by as many individuals selected from it.
+ *  \param ioDeme Deme to select from and rebuild in place.
  *  \param ioContext Evolutionary context.
+ *
+ *  Makes \e N selections, \e N being the deme size, with selectManyIndividuals(),
+ *  split between threads under OpenMP, then rebuilds the deme by active and passive
+ *  copies; see the class description for the algorithm and an example. The
+ *  selection counts are logged at the verbose level, the copies at the debug
+ *  level.
  */
 void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -276,9 +309,14 @@ void SelectionOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read a selection operator from a XML subtree.
- *  \param inIter XML iterator to use to read selection operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter Iterator on the operator's XML element.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the element is not a tag named after the operator.
+ *
+ *  If the element has a non-empty attribute `repropb`, its value becomes the
+ *  register key of the reproduction probability. Read before registerParams(),
+ *  so that this key is the one registered.
  */
 void SelectionOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -295,16 +333,18 @@ void SelectionOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*io
 
 
 /*!
- *  \brief Select many individuals
- *  \param inN Number of individuals to select.
- *  \param ioPool Pool from which the individuals are choosen.
- *  \param ioContext Evolutionary context.
- *  \param outSelections Vector of unsigned ints that say how often an individual was selected.
+ *  \brief Selects several individuals of a pool and counts the selections.
+ *  \param inN Number of selections to make.
+ *  \param ioPool Pool the individuals are selected from; it is not modified.
+ *  \param ioContext Evolutionary context, passed to selectOneIndividual().
+ *  \param outSelections Selection table written: resized to the pool size, entry
+ *    \e j is the number of times individual \e j was selected; the entries sum
+ *    to \p inN.
  *
- *  The output of this method is via outSelection.  It produces a
- *  vector the same size as ioPool, where each index says how many
- *  times an individual was selected.  If this is not the desired
- *  output, consider using the method convertToList().
+ *  Calls selectOneIndividual() \p inN times, independently, so an individual can
+ *  be selected several times. A subclass may override it to select the
+ *  individuals together. Use convertToList() to turn the table into a list of
+ *  indices.
  */
 void SelectionOp::selectManyIndividuals(unsigned int               inN,
                                         Individual::Bag&           ioPool,
@@ -333,9 +373,10 @@ void SelectionOp::selectManyIndividuals(unsigned int               inN,
 
 
 /*!
- *  \brief Write selection operator into XML streamer.
- *  \param ioStreamer XML streamer to write selection operator into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the attribute `repropb`, the register key of the reproduction
+ *    probability.
+ *  \param ioStreamer XML streamer, positioned inside the operator's tag.
+ *  \param inIndent Whether the output is indented; not used.
  */
 void SelectionOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

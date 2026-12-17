@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -30,6 +30,9 @@
  *  \file   Beagle/Core/Factory.hpp
  *  \brief  Definition of the class Factory.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::Factory, the System component that allocates objects by
+ *  type name and maps concepts to the types that implement them.
  */
 
 #ifndef Beagle_Core_Factory_hpp
@@ -60,27 +63,73 @@ namespace Beagle
 {
 
 /*!
- *  \class Factory Beagle/Factory.hpp "Beagle/Factory.hpp"
- *  \brief Object factory allowing dynamic types allocation.
+ *  \class Factory Beagle/Core/Factory.hpp "Beagle/Core/Factory.hpp"
+ *  \brief Allocates objects by type name, and maps concepts to the types that
+ *    implement them.
  *  \ingroup Core
  *  \ingroup Sys
  *
- *  A factory is used to generate and copy data types dynamically. It contains a database of
- *  object allocators associated to a name. String-based lookup are thus possible to obtain
- *  the allocators, to allocate, clone or copy given dynamically-binded data type. For example,
- *  asking for the type given in a string "Beagle::FitnessSimple" would provide a instanciation
- *  of the allocator for that type exact type, Beagle::FitnessSimple.
+ *  Open BEAGLE builds most of its objects from names found in configuration
+ *  files and milestones: the operators of an evolver, the type of a fitness,
+ *  a genotype or a deme. The factory makes this possible. It holds three tables:
+ *  - the **allocators**, by type name: each name maps to a Beagle::Allocator
+ *    that can allocate, clone and copy objects of one class. A class is
+ *    usually inserted under its full name and aliased to a short one, both
+ *    names sharing the same allocator object:
+ *    \code
+ *    lFactory.insertAllocator("Beagle::EC::SelectTournamentOp", new EC::SelectTournamentOp::Alloc);
+ *    lFactory.aliasAllocator("Beagle::EC::SelectTournamentOp", "SelectTournamentOp");
+ *    \endcode
+ *  - the **concepts**: a concept is a role (`Fitness`, `Individual`, `Deme`,
+ *    `Context`, `EvaluationOp`, `Algorithm`...) mapped to the name of the type
+ *    that fills it in this run. Code that needs, say, a new fitness asks for
+ *    getConceptAllocator("Fitness") instead of naming a class, so the same code
+ *    works with Beagle::FitnessSimple or a multiobjective fitness depending on
+ *    the packages added and the configuration;
+ *  - the **legacy and removed names**: names used before Open BEAGLE 4.0. A
+ *    legacy name (aliasLegacyAllocator()) resolves to its current name, with a
+ *    deprecation message logged once per process; a removed name (markRemoved())
+ *    makes any lookup throw an exception that gives the reason.
  *
- *  The factory also contains a database of types to use associated to a given concept. This
- *  concept-typename structure can be modified in the code or from the configuration file.
- *  It is designed to select concrete type allocators for instanciation of genotypes, individuals,
- *  fitnesses, demes, vivariums and other similar BEAGLE objects. Combined with the package concept
- *  (see class Beagle::Package), it can simplifies greatly the configuration of a BEAGLE
- *  application, and allows a complete dynamic configuration from a XML configuration file (or such).
- *  For example, says that it is specified in the code or the configuration file that the type
- *  Beagle::FitnessMultiObj is associated to the concept "Fitness", then all the fitness objects
- *  obtained through the factory will be of the type Beagle::FitnessMultiObj.
+ *  The tables are filled by the packages (their
+ *  Beagle::PackageAbstract::configure(), called when a package is added to the
+ *  System with Beagle::System::addPackage()) and by the program (for example
+ *  Beagle::System::setEvaluationOp() inserts the evaluation operator and sets
+ *  the `EvaluationOp` concept). The configuration file can change the concepts,
+ *  but not the allocators.
  *
+ *  \par Name lookup
+ *  getAllocator() looks a name up in the allocator table first; a name not
+ *  found there goes through resolveTypeName(), which translates a legacy name
+ *  into its current name, throws Beagle::RunTimeException for a removed name and
+ *  returns any other name unchanged; the allocator of the translated name, or
+ *  NULL, is returned. setConcept() stores the translated name, so a concept
+ *  never refers to a legacy name.
+ *
+ *  \par XML
+ *  The factory is the `Factory` component of the System, so it is the
+ *  `<Factory>` element inside `<System>` in configuration files and milestones.
+ *  Only the concepts are read and written, one `<Concept>` element each, with
+ *  the required attributes `name` and `type`; they are written in alphabetical
+ *  order of the concept names:
+ *  \code{.xml}
+ *  <System>
+ *    <Factory>
+ *      <Concept name="Algorithm" type="AlgoSequential"/>
+ *      <Concept name="Fitness" type="FitnessSimple"/>
+ *      ...
+ *    </Factory>
+ *  </System>
+ *  \endcode
+ *  Reading sets each concept found and leaves the others as they are.
+ *
+ *  \par Threading and life cycle
+ *  The tables are filled while the System is built and configured, before the
+ *  evolution starts; during the run they are only read, which several threads
+ *  may do at once. The only shared state written during lookups is the set of
+ *  legacy names already reported, which is protected by a mutex.
+ *
+ *  \sa Beagle::Allocator, Beagle::System, Beagle::PackageAbstract
  */
 class Factory : public Component
 {
@@ -100,6 +149,7 @@ public:
 	Factory();
 	Factory(const Factory& inOriginal);
 	Factory& operator=(const Factory& inRightHand);
+	//! Destructor.
 	virtual ~Factory()
 	{ }
 
@@ -116,8 +166,8 @@ public:
 	virtual void      write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Get the system whose logger receives the factory's messages.
-	 *  \return System set with setSystem, NULL if none.
+	 *  \brief Returns the system whose logger receives the factory's messages.
+	 *  \return System set with setSystem(), NULL if none.
 	 */
 	inline System* getSystem() const
 	{
@@ -125,7 +175,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the system whose logger receives the factory's messages.
+	 *  \brief Sets the system whose logger receives the factory's messages.
 	 *  \param inSystem System owning this factory, NULL to detach it.
 	 *
 	 *  Called by the System constructors; the factory does not own the system.
@@ -136,13 +186,14 @@ public:
 	}
 
 	/*!
-	 *  \brief Obtain allocator associated to the given type.
-	 *  \param inTypeName Name of the type to obtain the allocator.
-	 *  \return Allocator handle to the type allocator, NULL pointer if the type is unknown.
-	 *  \throw Beagle::RunTimeException If the name was removed in Open BEAGLE 4.0.
+	 *  \brief Returns the allocator of a type name.
+	 *  \param inTypeName Type name, alias or legacy name.
+	 *  \return The allocator, a NULL handle if the name is unknown.
+	 *  \throw Beagle::RunTimeException If the name was marked removed in Open
+	 *    BEAGLE 4.0 (markRemoved()).
 	 *
-	 *  A legacy (pre-2015) name resolves to the allocator of its current name,
-	 *  see aliasLegacyAllocator.
+	 *  A legacy name resolves to the allocator of its current name (see
+	 *  aliasLegacyAllocator() and the class description).
 	 */
 	inline Allocator::Handle getAllocator(const std::string& inTypeName) const
 	{
@@ -154,10 +205,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Obtain allocator of the type associated to the given concept.
-	 *  \param inConcept Concept to obtain the associated type allocator from.
-	 *  \return Allocator of associated type, NULL pointer if the concept is unknown.
-	 *  \throw Beagle::RunTimeException If the associated type is not found in the allocator map.
+	 *  \brief Returns the allocator of the type that fills a concept.
+	 *  \param inConcept Concept name, for example `Fitness`.
+	 *  \return The allocator, a NULL handle if the concept is not set.
+	 *  \throw Beagle::RunTimeException If the concept's type is no longer in the
+	 *    allocator table (removed with removeAllocator() after setConcept()).
 	 */
 	inline Allocator::Handle getConceptAllocator(const std::string& inConcept) const
 	{
@@ -178,9 +230,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Obtain type name associated to the given concept.
-	 *  \param inConcept Concept to obtain the type name from.
-	 *  \return Associated type name, empty string if the concept is unknown.
+	 *  \brief Returns the name of the type that fills a concept.
+	 *  \param inConcept Concept name.
+	 *  \return The type name, an empty string if the concept is not set.
 	 */
 	inline std::string getConceptTypeName(const std::string& inConcept) const
 	{
@@ -197,17 +249,17 @@ protected:
 	Allocator::Handle getLegacyAllocator(const std::string& inLegacyName) const;
 
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
-	typedef std::tr1::unordered_map<std::string, Allocator::Handle, HashString> AllocatorMap;
-	typedef std::tr1::unordered_map<std::string, std::string, HashString>       ConceptMap;
+	typedef std::tr1::unordered_map<std::string, Allocator::Handle, HashString> AllocatorMap;  //!< Allocators by type name.
+	typedef std::tr1::unordered_map<std::string, std::string, HashString>       ConceptMap;  //!< Concept name to type name.
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
-	typedef std::unordered_map<std::string, Allocator::Handle, HashString> AllocatorMap;
-	typedef std::unordered_map<std::string, std::string, HashString>       ConceptMap;
+	typedef std::unordered_map<std::string, Allocator::Handle, HashString> AllocatorMap;  //!< Allocators by type name.
+	typedef std::unordered_map<std::string, std::string, HashString>       ConceptMap;  //!< Concept name to type name.
 #else // No hash_map found
-	typedef std::map<std::string, Allocator::Handle> AllocatorMap;
-	typedef std::map<std::string, std::string>       ConceptMap;
+	typedef std::map<std::string, Allocator::Handle> AllocatorMap;  //!< Allocators by type name.
+	typedef std::map<std::string, std::string>       ConceptMap;  //!< Concept name to type name.
 #endif
-	AllocatorMap                       mAllocatorMap;  //!< Map of stored allocators.
-	ConceptMap                         mConceptMap;    //!< Type-concept associations.
+	AllocatorMap                       mAllocatorMap;  //!< Allocators by type name (aliases included).
+	ConceptMap                         mConceptMap;    //!< Concept name to type name.
 	std::map<std::string, std::string> mLegacyNames;  //!< Legacy name to current name.
 	std::map<std::string, std::string> mRemovedNames; //!< Removed name to reason of removal.
 	System*                            mSystem;        //!< System whose logger is used. Non-owning (a handle would make a System/Factory ownership cycle), may be NULL; NULL in copies, and assignment keeps the target's.

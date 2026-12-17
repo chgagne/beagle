@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -42,10 +42,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct TransportReceiveOp (random replacement selection).
- *  \param inCommsName Name of the Communications component.
+ *  \brief Constructs the operator, with a Beagle::EC::SelectRandomOp as replacement operator.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
  *  \param inTransCompName Name of the TransportComponent.
- *  \param inName Name of this operator.
+ *  \param inName Name of the operator, used as its XML tag and as the
+ *    recipient name of its messages.
  */
 Island::TransportReceiveOp::TransportReceiveOp(const std::string& inCommsName,
                                                const std::string& inTransCompName,
@@ -58,11 +59,12 @@ Island::TransportReceiveOp::TransportReceiveOp(const std::string& inCommsName,
 
 
 /*!
- *  \brief Construct TransportReceiveOp with a replacement selection operator.
- *  \param inReplacementOp Replacement selection operator.
- *  \param inCommsName Name of the Communications component.
+ *  \brief Constructs the operator with a given replacement operator.
+ *  \param inReplacementOp Replacement operator; used only if `ec.transport.replaceop` is true.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
  *  \param inTransCompName Name of the TransportComponent.
- *  \param inName Name of this operator.
+ *  \param inName Name of the operator, used as its XML tag and as the
+ *    recipient name of its messages.
  */
 Island::TransportReceiveOp::TransportReceiveOp(EC::SelectionOp::Handle inReplacementOp,
                                                const std::string&      inCommsName,
@@ -76,15 +78,15 @@ Island::TransportReceiveOp::TransportReceiveOp(EC::SelectionOp::Handle inReplace
 
 
 /*!
- *  \brief TransportReceiveOp destructor.
+ *  \brief Destructs the operator.
  */
 Island::TransportReceiveOp::~TransportReceiveOp()
 { }
 
 
 /*!
- *  \brief Add an island to receive from in synchronous mode (after the others).
- *  \param inAddress Address of the island.
+ *  \brief Adds an island to receive from in synchronous mode, after the others.
+ *  \param inAddress Address of the island; checked by init().
  */
 void Island::TransportReceiveOp::addReceiveFrom(const std::string& inAddress)
 {
@@ -93,7 +95,7 @@ void Island::TransportReceiveOp::addReceiveFrom(const std::string& inAddress)
 
 
 /*!
- *  \brief Register TransportReceiveOp's parameters (and those of its replacement operator).
+ *  \brief Registers the parameters listed in the class description and those of the replacement operator.
  *  \param ioSystem Evolutionary system.
  */
 void Island::TransportReceiveOp::registerParams(System& ioSystem)
@@ -160,15 +162,17 @@ void Island::TransportReceiveOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the operator.
+ *  \brief Initializes the operator and its replacement operator.
  *  \param ioSystem Evolutionary system.
  *  \throw Beagle::RunTimeException If the Communications component is missing,
- *    if it does not know a ReceiveFrom island, or in synchronous mode if
- *    ec.transport.sendinterval differs from ec.transport.recvinterval.
+ *    if it does not know a `ReceiveFrom` island, or in synchronous mode if
+ *    `ec.transport.sendinterval` (when registered) differs from
+ *    `ec.transport.recvinterval`.
  *
  *  Puts the operator's name on the do-not-purge list of the Communications
  *  component, and initializes the replacement operator (registering its
- *  parameters again, in case it was read after registerParams()).
+ *  parameters again, in case it was read after registerParams()). In
+ *  synchronous mode, logs a warning if there is no `ReceiveFrom` island.
  */
 void Island::TransportReceiveOp::init(System& ioSystem)
 {
@@ -215,9 +219,15 @@ void Island::TransportReceiveOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Receive immigrants and put them into the deme.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Receives immigrants and puts them into the deme, at the migration generations.
+ *  \param ioDeme Deme that receives the immigrants.
+ *  \param ioContext Evolutionary context; its generation, deme index and randomizer are used.
+ *  \throw Beagle::RunTimeException If the System has no such Communications
+ *    component, if a synchronous receive times out, or if a stamp does not
+ *    match (see the class description).
+ *
+ *  See "Algorithm" in the class description. The context's selection index
+ *  is restored after the replacement operator's selection.
  */
 void Island::TransportReceiveOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -348,9 +358,14 @@ void Island::TransportReceiveOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read the operator: attributes \c comms and \c replace, and the \c <ReceiveFrom> children.
- *  \param inIter XML iterator from which the operator is read.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator: the attributes `comms` and `replace`, and the `ReceiveFrom` children.
+ *  \param inIter XML node of the operator.
+ *  \param ioSystem Evolutionary system; its Factory allocates the replacement operator.
+ *  \throw Beagle::RunTimeException If the operator named by `replace` is not in the Factory.
+ *  \throw Beagle::IOException If a `ReceiveFrom` child has no `address` attribute.
+ *
+ *  The `ReceiveFrom` children read replace the list held before. The
+ *  replacement operator is named with the Factory's resolved name.
  */
 void Island::TransportReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -387,11 +402,13 @@ void Island::TransportReceiveOp::readWithSystem(Beagle::XML::ConstIterator inIte
 
 
 /*!
- *  \brief Parse a received bag of individuals and append it to \c ioIndividuals.
- *  \param inMessage Body of the message (a serialized Individual::Bag).
- *  \param inSender Address of the sender (for error messages).
+ *  \brief Parses a received bag of individuals and appends its individuals to a bag.
+ *  \param inMessage Body of the message (a serialized Individual::Bag), without stamp.
+ *  \param inSender Address of the sender (names the XML source in parse errors).
  *  \param ioIndividuals Bag to append to.
- *  \param ioContext Evolutionary context.
+ *  \param ioContext Evolutionary context; used to read the individuals.
+ *
+ *  A body with no XML element (an empty message) adds nothing.
  */
 void Island::TransportReceiveOp::readBag(const std::string& inMessage,
                                          const std::string& inSender,
@@ -411,7 +428,7 @@ void Island::TransportReceiveOp::readBag(const std::string& inMessage,
 
 
 /*!
- *  \brief Check the stamp of a synchronous message and return its body.
+ *  \brief Checks the stamp of a synchronous message and returns its body.
  *  \param inMessage Message received (stamped by the sender).
  *  \param inSender Island that sent it.
  *  \param inComms Communications component (for this island's name).
@@ -421,14 +438,11 @@ void Island::TransportReceiveOp::readBag(const std::string& inMessage,
  *    message is not from this generation and deme, or if a "Terminate" does
  *    not take the place of the message expected now.
  *
- *  The sender stops after its deme d of generation g (the stamp of its
- *  "Terminate"); the message it would have sent next is that of deme d+1 of
- *  generation g if g is a migration generation and d+1 is a deme, else that
- *  of deme 0 of the next migration generation. A "Terminate" stamped with
- *  this island's own generation and deme is accepted too: it comes from a
- *  sender whose TermSendOp runs before its TransportSendOp, and takes the
- *  place of the migration message of the same step (which follows it and is
- *  no longer read).
+ *  The rule is in "Stamp check" in the class description. A "Terminate"
+ *  stamped with this island's own generation and deme takes the place of
+ *  the migration message of the same step, which follows it and is no
+ *  longer read. The number of demes is the size of the context's vivarium
+ *  (1 if the context has none).
  */
 void Island::TransportReceiveOp::checkStamp(const std::string&    inMessage,
                                             const std::string&    inSender,
@@ -485,15 +499,19 @@ void Island::TransportReceiveOp::checkStamp(const std::string&    inMessage,
 
 
 /*!
- *  \brief Receive the transported individuals via the Communications component.
+ *  \brief Receives the immigrants of this step through the Communications component.
  *  \param outIndividuals Received individuals, best first (the bag is cleared first).
- *  \param ioContext Evolutionary context of the operation.
+ *  \param ioContext Evolutionary context.
+ *  \throw Beagle::RunTimeException If the System has no such Communications
+ *    component, if a synchronous receive times out, or if a stamp does not match.
  *
- *  Synchronous mode: one message from each ReceiveFrom island that is not
- *  known to have stopped, in the ReceiveFrom order. Asynchronous mode: every
+ *  Synchronous mode: one message from each `ReceiveFrom` island that is not
+ *  known to have stopped, in the `ReceiveFrom` order. Asynchronous mode: every
  *  queued message for this operator. A "Terminate" body (or, in synchronous
  *  mode, a transport that reports that the island can send no more) marks
- *  the sender as stopped. Each message is read into its own bag.
+ *  the sender as stopped. Each message is read into its own bag, then
+ *  appended; the whole is sorted best first with a stable sort
+ *  (Beagle::IsMorePointerPredicate).
  */
 void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Context& ioContext)
 {
@@ -541,11 +559,12 @@ void Island::TransportReceiveOp::receive(Individual::Bag& outIndividuals, Contex
 
 
 /*!
- *  \brief Write the operator into an XML stream.
+ *  \brief Writes the operator into an XML stream.
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  *
- *  Writes attributes \c comms and \c replace, and the \c <ReceiveFrom> children.
+ *  Writes the attribute `comms`, the attribute `replace` (if there is a
+ *  replacement operator) and the `ReceiveFrom` children.
  */
 void Island::TransportReceiveOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

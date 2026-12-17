@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the template class CrossoverUniformOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares and defines Beagle::EC::CrossoverUniformOpT, the uniform crossover
+ *  for vector-like genotypes.
  */
 
 #ifndef Beagle_EC_CrossoverUniformOpT_hpp
@@ -49,13 +52,56 @@ namespace EC
 {
 
 /*!
- *  \class CrossoverUniformOpT Beagle/EC/CrossoverUniformOpT.hpp
- *    "Beagle/EC/CrossoverUniformOpT.hpp"
- *  \brief Uniform crossover operator class.
- *  \param T Representation type used in crossover.
+ *  \class CrossoverUniformOpT Beagle/EC/CrossoverUniformOpT.hpp "Beagle/EC/CrossoverUniformOpT.hpp"
+ *  \brief Uniform crossover of vector-like genotypes: each position is exchanged independently.
+ *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
+ *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.
  *  \ingroup EC
+ *  \ingroup Op
  *
- *  The genotype type T must fullfil the std::vector template interface.
+ *  The representation libraries derive their uniform crossovers from this
+ *  template (BitStr, IntVec, FltVec, LinGP), giving their own keys and name. Pairing,
+ *  fitness invalidation and History come from Beagle::EC::CrossoverOp; this
+ *  class implements mate() and adds a second probability.
+ *
+ *  \par Algorithm
+ *  For each genotype present in both individuals, and each position \e j that
+ *  exists in both (up to the shorter length), a number is drawn uniformly in
+ *  [0, 1); if it is at most the distribution probability \e q
+ *  (`ec.cxunif.distribprob`), the two elements at \e j are exchanged. Each
+ *  offspring thus takes on average a fraction \e q of the usable positions from
+ *  the other parent, and \e q = 0.5 mixes the parents evenly. In a breeder tree,
+ *  which keeps the first offspring only, that offspring takes on average a
+ *  fraction \e q of its usable positions from the second parent. Elements past the
+ *  shorter length stay in place. mate() returns true whenever both individuals
+ *  have at least one genotype, even if no position was exchanged.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.cxunif.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
+ *  | `ec.cxunif.distribprob` | Double | 0.5 | Distribution probability \e q: probability of exchanging each position. |
+ *  Both keys are constructor arguments; the representation subclasses use their
+ *  own (for example `bitstr.cxunif.prob` and `bitstr.cxunif.distribprob`).
+ *
+ *  \par XML
+ *  The operator's name with two optional attributes: `matingpb`, the key of the
+ *  mating probability, and `distrpb`, the key of the distribution probability
+ *  (defaults: the constructor arguments). The attribute `mutdistribpb`, from old
+ *  versions, is still read as `distrpb` and wins if both are present. Only
+ *  `matingpb` and `distrpb` are written.
+ *  \code{.xml}
+ *  <BitStr-CrossoverUniformOp matingpb="bitstr.cxunif.prob" distrpb="bitstr.cxunif.distribprob">
+ *    <SelectTournamentOp/>
+ *    <SelectTournamentOp/>
+ *  </BitStr-CrossoverUniformOp>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  As for Beagle::EC::CrossoverOp. mate() draws from the first context's
+ *  randomizer only.
+ *
+ *  \sa Beagle::EC::CrossoverOnePointOpT, Beagle::EC::CrossoverTwoPointsOpT
  */
 template <class T>
 class CrossoverUniformOpT : public Beagle::EC::CrossoverOp
@@ -76,6 +122,7 @@ public:
 	explicit CrossoverUniformOpT(std::string inMatingPbName = "ec.cxunif.prob",
 	                             std::string inDistribPbName = "ec.cxunif.distribprob",
 	                             std::string inName = "CrossoverUniformOpT");
+	//! Destructor.
 	virtual ~CrossoverUniformOpT()
 	{ }
 
@@ -87,8 +134,8 @@ public:
 
 protected:
 
-	Beagle::Double::Handle mDistribProba;      //!< Distribution probability of the uniform crossover.
-	std::string            mDistribProbaName;  //!< Name used in the register for the distribution probability.
+	Beagle::Double::Handle mDistribProba;      //!< Probability of exchanging each position, from the register.
+	std::string            mDistribProbaName;  //!< Register key of the distribution probability.
 };
 
 }
@@ -97,10 +144,10 @@ protected:
 
 
 /*!
- *  \brief Construct a uniform crossover operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inDistribPbName Distribution probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a uniform crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inDistribPbName Register key of the distribution probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 template <class T>
 Beagle::EC::CrossoverUniformOpT<T>::CrossoverUniformOpT(std::string inMatingPbName,
@@ -112,8 +159,13 @@ Beagle::EC::CrossoverUniformOpT<T>::CrossoverUniformOpT(std::string inMatingPbNa
 
 
 /*!
- *  \brief Register the parameters of the uniform crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating probability (default 0.3) and the distribution probability.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mating probability key (Double, default 0.3) before calling
+ *  Beagle::EC::CrossoverOp::registerParams(), so that this default, and not the
+ *  base class's 0.5, is the one kept; then registers the distribution
+ *  probability key (Double, default 0.5).
  */
 template <class T>
 void Beagle::EC::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem)
@@ -149,12 +201,15 @@ void Beagle::EC::CrossoverUniformOpT<T>::registerParams(Beagle::System& ioSystem
 
 
 /*!
- *  \brief Mate two individuals for uniform crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Exchanges each usable position of two individuals with the distribution probability.
+ *  \param ioIndiv1   First individual, modified; its genotypes must be of type T.
+ *  \param ioContext1 Context of the first individual; its randomizer makes the draws.
+ *  \param ioIndiv2   Second individual, modified; its genotypes must be of type T.
+ *  \param ioContext2 Context of the second individual (unused).
+ *  \return False if one individual has no genotype, true otherwise.
+ *
+ *  See the class description. One draw is made per usable position, so the
+ *  number of draws does not depend on the outcome.
  */
 template <class T>
 bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
@@ -192,9 +247,14 @@ bool Beagle::EC::CrossoverUniformOpT<T>::mate(Beagle::Individual& ioIndiv1,
 
 
 /*!
- *  \brief Read a uniform crossover operator from XML iterator.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element and its optional key attributes.
+ *  \param inIter XML iterator on the operator's element.
+ *  \param ioSystem Evolutionary system (unused).
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  A non-empty `matingpb` replaces the mating probability key, a non-empty
+ *  `distrpb` the distribution probability key, and a non-empty legacy
+ *  `mutdistribpb` replaces it again.
  */
 template <class T>
 void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& /*ioSystem*/)
@@ -217,9 +277,9 @@ void Beagle::EC::CrossoverUniformOpT<T>::readWithSystem(Beagle::XML::ConstIterat
 
 
 /*!
- *  \brief Write uniform crossover operator into XML streamer.
- *  \param ioStreamer XML streamer to write crossover operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the `matingpb` and `distrpb` attributes.
+ *  \param ioStreamer XML streamer, positioned inside the operator's element.
+ *  \param inIndent Whether output is indented.
  */
 template <class T>
 void Beagle::EC::CrossoverUniformOpT<T>::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const

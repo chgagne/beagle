@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,10 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct the IOException using given values.
- *  \param inMessage     Message explaining the exception.
- *  \param inFileName    Name of the file where the error state had been detected.
- *  \param inLineNumber  Line number in the filename.
+ *  \brief Constructs an IOException with a message.
+ *  \param inMessage Message explaining the exception.
+ *  \param inFileName Name of the C++ source file that throws (`__FILE__`).
+ *  \param inLineNumber Line of that file (`__LINE__`).
  */
 IOException::IOException(std::string  inMessage,
                          std::string  inFileName,
@@ -52,11 +52,14 @@ IOException::IOException(std::string  inMessage,
 
 
 /*!
- *  \brief Construct the IOException using given values.
- *  \param inIter        XML node in which the exception occured.
- *  \param inMessage     Message explaining the exception.
- *  \param inFileName    Name of the file where the error state had been detected.
- *  \param inLineNumber  Line number in the filename.
+ *  \brief Constructs an IOException about an XML node.
+ *  \param inIter XML node being read; its value (the tag name of an element)
+ *    is named in the message.
+ *  \param inMessage Message explaining the exception.
+ *  \param inFileName Name of the C++ source file that throws (`__FILE__`).
+ *  \param inLineNumber Line of that file (`__LINE__`).
+ *
+ *  The message is "Error with XML node '<value>': " followed by \p inMessage.
  */
 IOException::IOException(const Beagle::XML::Node& inIter,
                          std::string              inMessage,
@@ -74,8 +77,8 @@ IOException::IOException(const Beagle::XML::Node& inIter,
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief Returns the name of the exception.
+ *  \return The string "Beagle::IOException".
  */
 const char* IOException::getExceptionName() const throw()
 {

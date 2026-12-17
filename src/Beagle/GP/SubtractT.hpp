@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagn�and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/SubtractT.hpp
- *  \brief  Definition of the templated class GP::SubtractT.
+ *  \file   Beagle/GP/SubtractT.hpp
+ *  \brief  Definition and implementation of the class template GP::SubtractT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::SubtractT, the subtraction primitive, and its Double form
+ *  Beagle::GP::Subtract.
  */
 
 #ifndef Beagle_GP_SubtractT_hpp
@@ -59,12 +62,21 @@ namespace GP
 {
 
 /*!
- *  \class SubtractT beagle/GP/SubtractT.hpp "beagle/GP/SubtractT.hpp"
- *  \brief GP generic 2 arguments subtraction primitive class.
- *  \param T Type of the data subtratced. operator- must be properly defined for this type.
+ *  \class SubtractT Beagle/GP/SubtractT.hpp "Beagle/GP/SubtractT.hpp"
+ *  \brief Difference of two values: \f$a - b\f$.
+ *  \tparam T Type of the values, a default-constructible Beagle::Object with
+ *    `operator-=` (for example Beagle::Double or Beagle::Int).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of two arguments, named `SUB` by default. It evaluates its first
+ *  child into the result, its second child into a temporary, and subtracts the
+ *  second from the first. With RTTI, both arguments and the value are of type
+ *  \p T. deparse() writes `(a-b)`. The primitive super set predefines `SUB` on
+ *  Double and `SUBI` on Int.
+ *
+ *  \sa Beagle::GP::Subtract, Beagle::GP::AddT
  */
 template <class T>
 class SubtractT : public Primitive
@@ -83,6 +95,7 @@ public:
 		Bag;
 
 	explicit SubtractT(std::string inName = "SUB");
+	//! Destructor.
 	virtual ~SubtractT()
 	{ }
 
@@ -97,7 +110,7 @@ public:
 
 
 /*!
- *  \brief Subtract primitive for the double type.
+ *  \brief Subtraction of Double values, named `SUB`.
  */
 typedef SubtractT<Double>
 	Subtract;
@@ -107,8 +120,8 @@ typedef SubtractT<Double>
 
 
 /*!
- *  \brief Construct a new subtraction primitive.
- *  \param inName Name of the subtraction primitive.
+ *  \brief Constructs a subtraction primitive of two arguments.
+ *  \param inName Name of the primitive.
  */
 template <class T>
 Beagle::GP::SubtractT<T>::SubtractT(std::string inName) :
@@ -117,7 +130,9 @@ Beagle::GP::SubtractT<T>::SubtractT(std::string inName) :
 
 
 /*!
- *  \brief Write this primitive as a C function
+ *  \brief Writes the subtraction as an infix expression.
+ *  \param lSubTrees Expressions of the two children.
+ *  \return `(` first `-` second `)`, for example `(X-0.5)`.
  */
 template <class T>
 std::string Beagle::GP::SubtractT<T>::deparse(std::vector<std::string>& lSubTrees) const
@@ -133,11 +148,10 @@ std::string Beagle::GP::SubtractT<T>::deparse(std::vector<std::string>& lSubTree
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive SubtractT.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 or 1 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::SubtractT<T>::getArgType([[maybe_unused]] unsigned int inN,
@@ -151,9 +165,9 @@ const std::type_info* Beagle::GP::SubtractT<T>::getArgType([[maybe_unused]] unsi
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive SubtractT.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::SubtractT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
@@ -167,10 +181,9 @@ const std::type_info* Beagle::GP::SubtractT<T>::getReturnType(Beagle::GP::Contex
 
 
 /*!
- *  \brief Execute the characteristic operation of the subtraction primitive.
- *  \param outResult Result of the subtraction.
- *  \param ioContext Evolutionary context.
- *  \warning operator-= must be properly defined for the type T, the type of data added.
+ *  \brief Computes the first child minus the second.
+ *  \param outResult Receives the difference; it must be a \p T.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 template <class T>
 void Beagle::GP::SubtractT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   Move.cpp
+ *  \file   ant/Move.cpp
  *  \brief  Implementation of class Move.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -38,7 +38,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a move primitive.
+ *  \brief Constructs the terminal, named `M`, with no argument.
  */
 Move::Move() :
 	GP::Primitive(0, "M")
@@ -46,9 +46,11 @@ Move::Move() :
 
 
 /*!
- *  \brief Execute move primitive.
- *  \param outDatum GP datum, in the actual case a reference to the ant simulator.
- *  \param ioContext Evolutionary context.
+ *  \brief Moves the ant one cell forward with AntSimulator::moveForward().
+ *  \param outDatum Datum of the tree, which is the AntSimulator.
+ *  \param ioContext Evolutionary context; not used.
+ *
+ *  Does nothing once the action budget is spent.
  */
 void Move::execute(GP::Datum& outDatum, GP::Context& /*ioContext*/)
 {

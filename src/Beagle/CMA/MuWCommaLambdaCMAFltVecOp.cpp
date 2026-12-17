@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/MuWCommaLambdaCMAFltVecOp.cpp
- *  \brief  Source code of class MuWCommaLambdaCMAFltVecOp.
+ *  \file   Beagle/CMA/MuWCommaLambdaCMAFltVecOp.cpp
+ *  \brief  Source code of class CMA::MuWCommaLambdaCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -42,9 +42,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Build CMA-ES (Mu_W,Lambda) replacement strategy operator.
- *  \param inLMRatioName Lamda over Mu parameter name used in the register.
- *  \param inName Name of the CMA-ES (Mu_W,Lambda) operator.
+ *  \brief Constructs the CMA-ES replacement strategy.
+ *  \param inLMRatioName Register key of the ratio \f$\lambda / \mu\f$, passed to
+ *    Beagle::EC::MuCommaLambdaOp; the XML attribute `ratio_name` can change it.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 CMA::MuWCommaLambdaCMAFltVecOp::MuWCommaLambdaCMAFltVecOp(std::string inLMRatioName,
                                                           std::string inName) :
@@ -53,13 +54,26 @@ CMA::MuWCommaLambdaCMAFltVecOp::MuWCommaLambdaCMAFltVecOp(std::string inLMRatioN
 
 
 /*!
- *  \brief Generate children from the breeder tree.
- *  \param ioDeme Deme to generate children from.
- *  \param ioContext Evolutionary context.
- *  \param lNbChildren Number of children to generate.
- *  \param inN Dimensionality of the problem.
- *  \param ioCMAValues CMA values to use to generate new individual.
- *  \param inSelectionWeights Selection weights used to generate children.
+ *  \brief Computes the mean of the parents and breeds the children from it (step 3 of the class description).
+ *  \param ioDeme Deme of the parents; on return it holds the `ec.elite.keepsize`
+ *    best parents followed by the \p inNbChildren children.
+ *  \param ioContext Evolutionary context; the system's factory, randomizer,
+ *    History component and logger are used.
+ *  \param inNbChildren Number \f$\lambda\f$ of children to breed.
+ *  \param inN Dimension \e n of the float vectors.
+ *  \param ioCMAValues State of the deme; its `mXmean` is set to the mean.
+ *  \param inSelectionWeights Recombination weights \f$w_i\f$, by rank; they must
+ *    cover the deme when it holds more than one individual.
+ *  \throw Beagle::ValidationException If the ratio \f$\lambda / \mu\f$ is below
+ *    1 or `ec.elite.keepsize` exceeds the deme size.
+ *
+ *  Sorts the deme, best first, and builds the mean individual from the
+ *  `Individual` and `Genotype` concepts: the deme's only individual if it holds
+ *  one, otherwise \f$\sum_i w_i x_i\f$. Keeps the elite (each kept individual
+ *  gets a new history ID, traced as "elitism", when the system has a History
+ *  component), then calls breed() on a breeder branch drawn from the roulette of
+ *  breeding probabilities for each child, with a pool holding only the mean
+ *  individual.
  */
 void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme&         ioDeme,
                                                       Context&      ioContext,
@@ -164,10 +178,12 @@ void CMA::MuWCommaLambdaCMAFltVecOp::generateChildren(Deme&         ioDeme,
 
 
 /*!
- *  \brief Generate selection weights for creating weighted mean individual.
- *  \param inPopSize Population size.
- *  \param outSelectionWeight Generated selection weights.
- *  \return Effective mu value.
+ *  \brief Computes the recombination weights and the variance effective selection mass.
+ *  \param inPopSize Number \f$\mu\f$ of parents.
+ *  \param outSelectionWeights Resized to \f$\mu\f$ and filled with the weights
+ *    \f$w_i \propto \ln(\mu + 1) - \ln i\f$, normalized to sum 1, largest first.
+ *  \return \f$\mu_{\mathrm{eff}} = (\sum_i w_i)^2 / \sum_i w_i^2\f$, between 1 and
+ *    \f$\mu\f$; 1 when \f$\mu = 1\f$.
  */
 double CMA::MuWCommaLambdaCMAFltVecOp::generateSelectionWeights(unsigned int inPopSize,
                                                                 Vector&      outSelectionWeights) const
@@ -190,11 +206,17 @@ double CMA::MuWCommaLambdaCMAFltVecOp::generateSelectionWeights(unsigned int inP
 
 
 /*!
- *  \brief Get CMA values at the given index.
- *  \param inIndex Index of the CMA values to initialize.
- *  \param inN Dimensionality of the problem to solve.
- *  \param ioContext Reference to the evolutionary context.
- *  \throw Beagle::ValidationException If a parameter is invalid.
+ *  \brief Returns the strategy state of the context's deme, reset if needed (step 1 of the class description).
+ *  \param inIndex Index of the entry to create and reset; operate() passes the
+ *    deme index, which is also the index looked up.
+ *  \param inN Dimension \e n, the size given to a reset state.
+ *  \param ioContext Evolutionary context; gives the deme index and the generation.
+ *  \return Reference to the entry in the Beagle::CMA::CMAHolder component.
+ *  \throw Beagle::RunTimeException If the system has no `CMAHolder` component,
+ *    or if the component of that name is not a Beagle::CMA::CMAHolder.
+ *
+ *  At generation 0 or 1, or when the holder has no entry for the deme, the entry
+ *  \p inIndex is reset with Beagle::CMA::CMAValues::initialize() and `cma.sigma`.
  */
 CMA::CMAValues& CMA::MuWCommaLambdaCMAFltVecOp::getCMAValues(unsigned int inIndex,
                                                              unsigned int inN,
@@ -219,8 +241,13 @@ CMA::CMAValues& CMA::MuWCommaLambdaCMAFltVecOp::getCMAValues(unsigned int inInde
 }
 
 /*!
- *  \brief Register the parameters of the operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers `cma.sigma`, the float bounds and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::MuCommaLambdaOp::registerParams() (breeder tree,
+ *  `ec.elite.keepsize`, ratio), then registers `cma.sigma` (Double, 0.5),
+ *  `fltvec.float.maxvalue` (DoubleArray, DBL_MAX) and `fltvec.float.minvalue`
+ *  (DoubleArray, -DBL_MAX), or takes the existing entries.
  */
 void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
 {
@@ -272,11 +299,17 @@ void CMA::MuWCommaLambdaCMAFltVecOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the CMA-ES (Mu_W+Lambda) replacement strategy operation on a deme.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
- *  \throw Beagle::ValidationException If a parameter is missing or have a bad value.
- *  \throw Beagle::AssertException If an invalid condition appears.
+ *  \brief Runs one CMA-ES generation on a deme: breeding, selection of the \f$\mu\f$ best and update.
+ *  \param ioDeme Deme processed; on return it holds the \f$\mu\f$ selected
+ *    individuals, best first (or, when the children are not evaluated yet, the
+ *    elite and the children).
+ *  \param ioContext Evolutionary context.
+ *  \throw Beagle::ValidationException If `ec.pop.size` or
+ *    `fltvec.init.vectorsize` is not registered.
+ *  \throw Beagle::AssertException In Debug builds, if the deme does not hold
+ *    more than \f$\mu\f$ individuals before the selection.
+ *
+ *  Follows the steps of the class description.
  */
 void CMA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -344,18 +377,22 @@ void CMA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Update covariance matrix, cumulation path and other CMA values.
- *  \param ioDeme Deme to use to update CMA values.
- *  \param ioContext Evolutionary context.
- *  \param inN Dimensionality of the problem.
- *  \param inMuEff Effective mu.
- *  \param inSelectionWeights Selection weights.
- *  \param ioCMAValues Reference to CMA values.
+ *  \brief Updates the evolution paths, the covariance matrix and the step size (step 5 of the class description).
+ *  \param ioDeme The \f$\mu\f$ selected individuals, best first; not modified.
+ *  \param ioContext Evolutionary context; gives the generation \e g and the logger.
+ *  \param inN Dimension \e n.
+ *  \param inMuEff Variance effective selection mass \f$\mu_{\mathrm{eff}}\f$.
+ *  \param inSelectionWeights Recombination weights \f$w_i\f$, one per individual
+ *    of \p ioDeme.
+ *  \param ioCMAValues State of the deme: `mXmean` is the old mean \f$m\f$ and is
+ *    left unchanged; \f$p_\sigma\f$, \f$p_c\f$, \f$\sigma\f$, \f$B\f$ and
+ *    \f$D\f$ are updated.
  *
- *  This routine is mostly inspired from matlab routine cmaes.m and the document
- *  "The CMA Evolution Strategy: A Tutorial" (October 15, 2004), both
- *  from Nikolaus Hansen.
- *  See http://www.bionik.tu-berlin.de/user/niko/cmaes_inmatlab.html
+ *  Computes the equations of the class description, following Hansen's
+ *  `cmaes.m` and his tutorial "The CMA Evolution Strategy: A Tutorial" (October
+ *  15, 2004). If the eigendecomposition of the new \f$C\f$ fails, \f$B\f$ and
+ *  \f$D\f$ keep their values and a warning is logged at the basic level; the
+ *  paths and \f$\sigma\f$ are updated anyway.
  */
 void CMA::MuWCommaLambdaCMAFltVecOp::updateValues(Deme&           ioDeme,
                                                   Context&        ioContext,

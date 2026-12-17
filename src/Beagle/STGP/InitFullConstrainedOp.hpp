@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/InitFullConstrainedOp.hpp
- *  \brief  Definition of the class GP::InitFullConstrainedOp.
+ *  \file   Beagle/STGP/InitFullConstrainedOp.hpp
+ *  \brief  Definition of the class STGP::InitFullConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::STGP::InitFullConstrainedOp, the "full" initialization that
+ *  builds valid, typed trees.
  */
 
 #ifndef Beagle_STGP_InitFullConstrainedOp_hpp
@@ -55,30 +58,91 @@ namespace STGP
 {
 
 /*!
- *  \class InitFullConstrainedOp
- *     beagle/GP/InitFullConstrainedOp.hpp "beagle/GP/InitFullConstrainedOp.hpp"
- *  \brief Constrained GP trees "full" initialization operator class.
- *  \ingroup GPF
+ *  \class InitFullConstrainedOp Beagle/STGP/InitFullConstrainedOp.hpp "Beagle/STGP/InitFullConstrainedOp.hpp"
+ *  \brief "Full" initialization of valid, typed trees: every leaf at the same
+ *    depth.
+ *  \ingroup STGPF
  *  \ingroup GPOp
  *  \ingroup GPPop
+ *
+ *  The constrained version of Beagle::GP::InitFullOp. The individuals and their
+ *  trees (number of trees, primitive set and number of arguments of each tree,
+ *  depth drawn for each tree) are set up by
+ *  Beagle::GP::InitializationOp::initIndividual(); this class replaces initTree(),
+ *  which fills one tree. It is used directly, as half of
+ *  Beagle::STGP::InitHalfConstrainedOp, or as the subtree generator of
+ *  Beagle::STGP::MutationStandardConstrainedOp.
+ *
+ *  \par Algorithm
+ *  initTree() builds a tree of depth \e d (its \c inMaxDepth argument; the
+ *  minimum depth is ignored) node by node, in prefix order, with a recursive
+ *  backtracking search (initConstrainedSubTreeFull()). For the node to add, at
+ *  remaining depth \e r (\e d at the root):
+ *  -# the **desired type** is the tree's root type
+ *     (Beagle::GP::Tree::getRootType()) if the tree is empty, and otherwise the
+ *     type that the parent, on top of the call stack, expects for this argument
+ *     (Beagle::GP::Primitive::getArgType(); the argument's rank is found by
+ *     skipping the subtrees of the siblings already built);
+ *  -# a primitive is drawn among those of the tree's primitive set that return
+ *     the desired type (Beagle::GP::PrimitiveSet::selectWithType(); NULL types
+ *     match anything): a terminal if \f$r = 1\f$, a branch otherwise. If there is
+ *     none, the node fails at once;
+ *  -# the node is appended and validated (Beagle::GP::Primitive::validate(), which
+ *     also applies the ADF, argument and module rules);
+ *  -# if it is valid, its arguments are built in turn at remaining depth
+ *     \f$r - 1\f$; if one of them fails, the arguments already built are removed;
+ *  -# a node that is refused or whose arguments fail is removed, and another
+ *     primitive is drawn, up to `gp.try` times; after that the node fails, and its
+ *     parent removes it and tries another primitive in turn.
+ *
+ *  \par
+ *  If the root fails, initTree() starts again with an empty tree, without limit:
+ *  it does not return before it has built a tree, and it never ends when no tree
+ *  of that depth can be built (for example when no terminal returns a type that
+ *  some branch needs). The search works on any tree whose nodes before the
+ *  insertion point are in place and whose call stack holds the path to the
+ *  parent of the insertion point; Beagle::STGP::MutationStandardConstrainedOp
+ *  uses it this way to grow a subtree inside an existing tree.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.try` | UInt | 2 | Number of primitives tried at each node before backtracking; must be > 0. Shared with the other GP operators. |
+ *  The operator also uses the parameters of Beagle::GP::InitializationOp
+ *  (`gp.init.mindepth`, `gp.init.maxdepth`, `gp.init.mintree`, `gp.init.maxtree`,
+ *  `gp.tree.minargs`, `gp.tree.maxargs`) and of Beagle::EC::InitializationOp
+ *  (`ec.repro.prob` by default, the constructor's \c inReproProbaName,
+ *  `ec.pop.size`, `ec.init.seedsfile`).
+ *
+ *  \par XML
+ *  The element has the operator's name and an optional attribute `repropb`, the
+ *  register key of the reproduction probability (see
+ *  Beagle::EC::InitializationOp):
+ *  \code{.xml}
+ *  <GP-InitFullConstrainedOp/>
+ *  \endcode
+ *
+ *  \sa Beagle::GP::InitFullOp, Beagle::STGP::InitGrowConstrainedOp,
+ *      Beagle::STGP::InitHalfConstrainedOp
  */
 class InitFullConstrainedOp : public GP::InitFullOp
 {
 
 public:
 
-	//! GP::InitFullConstrainedOp allocator type.
+	//! STGP::InitFullConstrainedOp allocator type.
 	typedef AllocatorT<InitFullConstrainedOp, GP::InitFullOp::Alloc>
 		Alloc;
-	//! GP::InitFullConstrainedOp handle type.
+	//! STGP::InitFullConstrainedOp handle type.
 	typedef PointerT<InitFullConstrainedOp, GP::InitFullOp::Handle>
 		Handle;
-	//! GP::InitFullConstrainedOp bag type.
+	//! STGP::InitFullConstrainedOp bag type.
 	typedef ContainerT<InitFullConstrainedOp, GP::InitFullOp::Bag>
 		Bag;
 
 	explicit InitFullConstrainedOp(std::string inReproProbaName = "ec.repro.prob",
 	                               std::string inName = "GP-InitFullConstrainedOp");
+	//! Destructor.
 	virtual ~InitFullConstrainedOp()
 	{ }
 
@@ -94,10 +158,10 @@ protected:
 	                                        unsigned int inSubTreeDepth,
 	                                        GP::Context& ioContext) const;
 
-	UInt::Handle mNumberAttempts;   //!< Number of attempts in each initialization.
+	UInt::Handle mNumberAttempts;   //!< Number of primitives tried at each node (`gp.try`).
 };
 
 }
 }
 
-#endif // Beagle_GP_InitFullConstrainedOp_hpp
+#endif // Beagle_STGP_InitFullConstrainedOp_hpp

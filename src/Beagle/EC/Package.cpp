@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,7 +39,7 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct package with basic Open BEAGLE objects.
+ *  \brief Constructs the EC package, named `EC-Package`.
  */
 Beagle::EC::Package::Package(void) :
 	PackageAbstract("EC-Package")
@@ -47,8 +47,10 @@ Beagle::EC::Package::Package(void) :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Registers the EC classes, concepts and legacy keys in a System.
+ *  \param ioSystem System whose factory and register are configured.
+ *
+ *  See the class description for what is registered.
  */
 void Beagle::EC::Package::configure(System& ioSystem)
 {
@@ -159,11 +161,11 @@ void Beagle::EC::Package::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
+ *  \brief Lists the packages the EC package depends on.
+ *  \return A bag holding a new core package, Beagle::Package.
  *
- *  Package doesn't depend on any other packages, it is the basic package of all the
-    others.
+ *  Beagle::System::addPackage() installs the dependencies before the package
+ *  itself.
  */
 PackageAbstract::Bag Beagle::EC::Package::listDependencies(void)
 {

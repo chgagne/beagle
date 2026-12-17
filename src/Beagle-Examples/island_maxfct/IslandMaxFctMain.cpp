@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,9 +25,77 @@
  */
 
 /*!
- *  \file   IslandMaxFctMain.cpp
- *  \brief  Main routine of the island model applied to the function maximisation problem.
- *  \ingroup IslandMaxFct
+ *  \file   island_maxfct/IslandMaxFctMain.cpp
+ *  \brief  Main routine of the island model example on the function maximization problem.
+ *
+ *  Defines the IslandMaxFct group, the per-island state IslandRun, and the
+ *  functions that evolve the islands in threads or MPI processes.
+ */
+
+/*!
+ *  \defgroup IslandMaxFct Island Model Example
+ *  \brief Island model (island_maxfct): the maxfct problem on three islands that exchange individuals.
+ *
+ *  The problem, the representation and the evaluation operator are those of
+ *  the maxfct example (MaxFctEvalOp, compiled from the maxfct sources): a
+ *  function of five variables decoded from 125-bit strings. Three populations,
+ *  the islands `island1`, `island2` and `island3`, evolve it at the same
+ *  time and send each other some of their individuals (migration) in a ring:
+ *  \verbatim
+ *    island1 ---> island2 ---> island3
+ *       ^                         |
+ *       +-------------------------+
+ *  \endverbatim
+ *  The example shows how to build an island model with the Island library:
+ *  one Beagle::System per island, a communications component that attaches
+ *  the System to a network under the island's name, and migration and
+ *  termination operators placed in each island's configuration file.
+ *
+ *  \par How the program is built
+ *  By default the islands are threads of one process. The main routine
+ *  creates one Beagle::Island::LocalNetwork, then, for each island, a System
+ *  with Beagle::BitStr::Package (125 bits), Beagle::Island::Package and
+ *  MaxFctEvalOp, to which it adds a Beagle::Island::CommunicationsLocal named
+ *  after the island and attached to the network. Every System is built before
+ *  the first thread starts, since the operators check at initialization that
+ *  the islands they send to are on the network. Each thread then runs a
+ *  Beagle::Evolver on its island with `-OBconf=island_maxfct-island<n>.conf`
+ *  followed by the command-line arguments. With `-mpi` (built with the CMake
+ *  option `BEAGLE_MPI` only), each island is one MPI process instead, island
+ *  \e n on rank \e n - 1, with a Beagle::Island::CommunicationsMPI that maps
+ *  the island names to ranks; the configuration files are the same.
+ *
+ *  \par Configuration
+ *  The three files hold the maxfct generational algorithm (one-point
+ *  crossover 0.3, bit-flip mutation 0.1, reproduction 0.6, tournament
+ *  selection), followed, at each generation, by the migration and
+ *  termination operators of the Island library:
+ *  -# Island-TransportSendOp sends emigrants to the next island of the ring;
+ *  -# Island-CommunicationsOp collects the messages that have arrived;
+ *  -# Island-TransportReceiveOp takes the immigrants of the previous island
+ *     and puts them in the deme in place of some individuals;
+ *  -# MaxFctEvalOp evaluates the immigrants, which have no valid fitness;
+ *  -# after `TermMaxGenOp`, Island-TermReceiveOp stops the island when
+ *     another island has stopped, and Island-TermSendOp tells the next
+ *     island that this one stops.
+ *  Migration is synchronous by default (`ec.transport.sync`): each island
+ *  sends, then waits for its predecessor's message of the same generation, so
+ *  that a seeded run is reproducible; the send must therefore come before the
+ *  receive. The files differ by their neighbours, their seed
+ *  (`ec.rand.seed` 1, 2 and 3), their log file and milestone prefix, and the
+ *  console log level: only island1 writes to the console.
+ *
+ *  \par Failures
+ *  An island that ends on an exception must not look like an island that
+ *  stopped normally. In a threaded run, evolveIsland() aborts the network
+ *  (Beagle::Island::LocalNetwork::abort()), so that the other islands stop
+ *  with an exception instead of waiting; the System stays alive in its
+ *  IslandRun until then, so that the island does not detach from the network
+ *  first. In an MPI run, the transport sends a normal goodbye to the other
+ *  islands when its System is destroyed, including after a failure, and the
+ *  neighbours would stop as if the run had ended; evolveIslandMPI() therefore
+ *  calls MPI_Abort() before the System is destroyed, which stops every
+ *  process.
  */
 
 #include "Beagle/EC.hpp"
@@ -53,6 +121,7 @@ using namespace Beagle;
 
 /*!
  *  \brief An island of the program: its name, command line and System.
+ *  \ingroup IslandMaxFct
  *
  *  The System is built, with its Communications component (which attaches the island to the
  *  network), before any island starts: the operators check at initialization that the islands
@@ -67,6 +136,7 @@ struct IslandRun
 	System::Handle           mSystem;             //!< System of the island.
 	std::atomic<bool>        mFailed;          //!< Set if the island ends on an exception.
 	bool                     mThrow;                        //!< Make the island fail (test of the failure path).
+	//! Constructs an island that has not failed and is not asked to fail.
 	IslandRun() :
 		mFailed(false),
 		mThrow(false)
@@ -75,12 +145,18 @@ struct IslandRun
 
 
 /*!
- *  \brief Evolve one island.
- *  \param inNetwork Network shared by the islands.
- *  \param ioIsland Island to evolve.
+ *  \brief Evolves one island, in the calling thread (threaded mode).
+ *  \param inNetwork Network shared by the islands; aborted if the island fails.
+ *  \param ioIsland Island to evolve; its System must be built and attached to
+ *    \p inNetwork. Its failure flag is set if it ends on an exception.
+ *  \ingroup IslandMaxFct
  *
- *  An exception ends the island only: it is reported and the network is aborted, so that the
- *  other islands stop with an exception instead of waiting for this one.
+ *  Initializes a new Beagle::Evolver with the island's command line, throws a
+ *  std::runtime_error if the island was asked to fail (`-fail`), and evolves
+ *  a new Beagle::Vivarium. An exception ends the island only: it is written to
+ *  the standard error, prefixed by the island's name, and the network is
+ *  aborted, so that the other islands stop with an exception instead of
+ *  waiting for this one.
  */
 static void evolveIsland(Island::LocalNetwork::Handle inNetwork, IslandRun& ioIsland)
 {
@@ -114,15 +190,22 @@ static void evolveIsland(Island::LocalNetwork::Handle inNetwork, IslandRun& ioIs
 
 #ifdef ISLAND_MAXFCT_MPI
 /*!
- *  \brief Evolve the island of this MPI process (-mpi mode).
- *  \param ioIslands The islands of the program; island i+1 runs on rank i.
+ *  \brief Evolves the island of this MPI process (`-mpi` mode).
+ *  \param ioIslands The islands of the program, with their command lines; island i+1 runs
+ *    on rank i, and its System is built here.
  *  \param inNumberOfBits Length of the bit strings.
- *  \return 0 if the island ended normally, 1 if the number of processes is wrong.
+ *  \return 0 if the island ended normally, 1 if the number of processes is not the number
+ *    of islands (rank 0 then prints the expected `mpiexec -n` count).
+ *  \ingroup IslandMaxFct
  *
  *  MPI is initialized by the caller. The island runs in the calling thread, the only one
- *  that calls MPI, so MPI_Init is enough. If the island fails, the error is printed and
- *  MPI_Abort stops every process, so that the other islands do not wait for this one
- *  until their timeout.
+ *  that calls MPI, so MPI_Init is enough. The System gets the same packages and evaluation
+ *  operator as in threaded mode and a Beagle::Island::CommunicationsMPI that maps each
+ *  island name to its rank. If the island fails, the error is printed and MPI_Abort stops
+ *  every process, before the System is destroyed: destroying it would send the other
+ *  islands a normal goodbye, and they would stop as if the run had ended. After a normal
+ *  end, the System is released here, which closes the transport before the caller's
+ *  MPI_Finalize.
  */
 static int evolveIslandMPI(std::vector<IslandRun>& ioIslands, unsigned int inNumberOfBits)
 {
@@ -179,29 +262,34 @@ static int evolveIslandMPI(std::vector<IslandRun>& ioIslands, unsigned int inNum
 
 
 /*!
- *  \brief Main routine for the island model on the function maximisation problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return 0 if every island ended normally, 1 otherwise.
+ *  \brief Main routine of island_maxfct: evolves three islands in threads or MPI processes.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line (see below).
+ *  \return 0 if every island ended normally; 1 if an island ended on an exception, an
+ *    option is invalid, or `-mpi` is given to a build without MPI. In `-mpi` mode, each
+ *    process returns the result of evolveIslandMPI().
  *  \ingroup IslandMaxFct
  *
- *  Three islands, each evolved by its own std::thread with its own System and configuration
- *  file (island_maxfct-island1.conf to -island3.conf), exchange individuals in a ring
- *  (island1 to island2 to island3 to island1) through an in-process Island::LocalNetwork.
- *  The arguments of the command line follow the configuration file (-OBconf=...) and go to
- *  every island. Options for this program only:
- *  -prefix=<name> gives each island the milestone prefix and log file <name>-island1, ... (an
- *  -OBms.write.prefix would give the same one to all);
- *  -restart-island1=<milestone> (and 2, 3) gives its island -OBrestart=<milestone>;
- *  -async makes the migration asynchronous (-OBec.transport.sync=0);
- *  -only-island1=<argument> (and 2, 3) gives <argument> to that island only (e.g.
- *  -only-island1=-OBec.term.maxgen=2 makes island1 stop first);
- *  -fail=<island> makes that island throw once initialized (to test that the others stop);
- *  -mpi (only if built with BEAGLE_MPI) runs one island per MPI process instead of threads:
- *  mpiexec -n 3 island_maxfct -mpi; island1 runs on rank 0, island2 on rank 1, island3 on
- *  rank 2, each with the same configuration file and arguments as in a threaded run, and the
- *  islands exchange individuals through Island::CommunicationsMPI. A failing island stops
- *  every process (MPI_Abort).
+ *  Each island's command line is the program name, then
+ *  `-OBconf=<dir>island_maxfct-island<n>.conf`, where `<dir>` is the directory part of
+ *  `argv[0]` (empty when the program is run without a path), then the arguments of the
+ *  program's command line, in order. The options of this program are translated:
+ *  | Option | Effect |
+ *  |---|---|
+ *  | `-prefix=<name>` | Each island gets `-OBms.write.prefix=<name>-island<n>` and `-OBlg.file.name=<name>-island<n>.log` (an `-OBms.write.prefix` would give all three the same files). |
+ *  | `-restart-island<n>=<file>` | Island \e n gets `-OBrestart=<file>`. |
+ *  | `-only-island<n>=<argument>` | Island \e n alone gets `<argument>`, for example `-only-island1=-OBec.term.maxgen=2` to make island1 stop first. |
+ *  | `-async` | Every island gets `-OBec.transport.sync=0`: asynchronous migration, where an island takes whatever has arrived. |
+ *  | `-fail=island<n>` | Island \e n throws once initialized, to test that the others stop. |
+ *  | `-mpi` | One island per MPI process (built with `BEAGLE_MPI` only): `mpiexec -n 3 island_maxfct -mpi`. |
+ *  Every other argument goes to the three islands. An unknown island name in an option
+ *  throws a std::runtime_error, reported before any island starts. `-OBec.rand.seed` would
+ *  give the three islands the same seed; the configuration files set one each.
+ *
+ *  In threaded mode, the routine builds the three Systems (see the IslandMaxFct group),
+ *  attaches them to one Beagle::Island::LocalNetwork, starts one std::thread per island
+ *  with evolveIsland(), and waits for all of them. In `-mpi` mode, it initializes MPI,
+ *  calls evolveIslandMPI() and finalizes MPI.
  */
 int main(int argc, char** argv)
 {

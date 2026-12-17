@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -33,6 +33,11 @@
  *	\author Felix-Antoine Fortin
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::OpenMP, the system component that sets and reports the
+ *  OpenMP thread count. The header includes `<omp.h>`: it is included (by
+ *  Beagle/Core.hpp) and installed only when the library is built with
+ *  BEAGLE_OMP_MODE STATIC or DYNAMIC.
  */
 
 #ifndef Beagle_Core_OpenMp_hpp
@@ -47,9 +52,56 @@ namespace Beagle
 
 /*!
  *  \class OpenMP Beagle/Core/OpenMP.hpp "Beagle/Core/OpenMP.hpp"
- *  \brief OpenMP function wrapper class.
+ *  \brief System component that sets and reports the number of OpenMP threads.
  *  \ingroup Core
  *  \ingroup Sys
+ *
+ *  In a build with OpenMP, each Beagle::System adds one OpenMP component, named
+ *  "OpenMP", next to its Beagle::RandomizerMulti. The parallel operators
+ *  (evaluation, selection, crossover, mutation) ask it for the thread count,
+ *  to make one context per thread, and for the calling thread's
+ *  number; Beagle::System::getRandomizer() uses that number to return the
+ *  calling thread's randomizer. Without OpenMP (BEAGLE_OMP_MODE=NONE), the
+ *  class is not compiled in and the system has no such component.
+ *
+ *  \par The two OpenMP modes
+ *  | Mode | Macro | Thread count | Loop schedule of the parallel operators |
+ *  |---|---|---|---|
+ *  | STATIC | \c BEAGLE_USE_OMP_R | `ec.omp.threads`, set with omp_set_num_threads() by init() | static, in fixed chunks |
+ *  | DYNAMIC | \c BEAGLE_USE_OMP_NR | omp_get_max_threads() (\c OMP_NUM_THREADS) | dynamic |
+ *  In STATIC mode, the individuals each thread handles depend only on the
+ *  thread count, and dynamic adjustment of the team size is turned off
+ *  (omp_set_dynamic(0)), so that a run with a given seed and thread count is
+ *  reproducible. DYNAMIC mode balances the load at the price of
+ *  reproducibility: which thread, and so which randomizer, handles an
+ *  individual changes from run to run.
+ *
+ *  \par Register parameters
+ *  Registered in STATIC mode only:
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.omp.threads` | UInt | omp_get_max_threads() when the parameters are registered | Number of threads of the parallel regions; must be at least 1. |
+ *  The default is therefore \c OMP_NUM_THREADS when it is set, and otherwise
+ *  the OpenMP runtime's default (usually the number of processors). Any count
+ *  can be given, even above the number of processors; a run is reproduced only
+ *  with the same count.
+ *
+ *  \par XML
+ *  In STATIC mode the component writes the thread count, and reading it back
+ *  (from a milestone given to `-OBrestart`) sets `ec.omp.threads`:
+ *  \code{.xml}
+ *  <OpenMP threads="4"/>
+ *  \endcode
+ *  In DYNAMIC mode it writes an empty `<OpenMP/>` element and reads nothing.
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs with the other components', and
+ *  Beagle::System::initComponents() calls init() before it initializes the
+ *  randomizer, so that Beagle::RandomizerMulti::init() sees the final thread
+ *  count. All the methods are called from the main thread, except the
+ *  thread-number queries, which are made inside parallel regions.
+ *
+ *  \sa Beagle::RandomizerMulti, Beagle::PerThreadT, Beagle::System
  */
 class OpenMP : public Component
 {
@@ -66,6 +118,7 @@ public:
 	typedef ContainerT<OpenMP, Component::Bag> Bag;
 
 	explicit OpenMP();
+	//! Destructor.
 	virtual ~OpenMP()
 	{ }
 
@@ -74,8 +127,9 @@ public:
 	virtual void registerParams(System& ioSystem);
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	/*!	\brief
-	 *	\return
+	/*!
+	 *  \brief Returns the number of threads of the current team (omp_get_num_threads()).
+	 *  \return The team size inside a parallel region; 1 outside one.
 	 */
 	inline unsigned int getNumThreads() const
 	{
@@ -84,8 +138,13 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	/*!	\brief
-	 *	\return
+	/*!
+	 *  \brief Returns the number of threads that the parallel regions of the run use.
+	 *  \return In STATIC mode, the value of `ec.omp.threads`, or omp_get_max_threads()
+	 *    before the parameter is registered; in DYNAMIC mode, omp_get_max_threads().
+	 *
+	 *  The parallel operators size their per-thread contexts with this value,
+	 *  and Beagle::RandomizerMulti makes one randomizer per thread from it.
 	 */
 	inline unsigned int getMaxNumThreads() const
 	{
@@ -100,8 +159,9 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	/*!	\brief
-	 *	\return
+	/*!
+	 *  \brief Returns the number of the calling thread in its team (omp_get_thread_num()).
+	 *  \return From 0 to the team size minus 1; 0 outside a parallel region.
 	 */
 	inline unsigned int getThreadNum() const
 	{
@@ -110,8 +170,9 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	/*!	\brief Ask OpenMP how many processors are available.
-	 *	\return The number of processors on this machine.
+	/*!
+	 *  \brief Returns the number of processors available to the program (omp_get_num_procs()).
+	 *  \return Number of processors.
 	 */
 	inline unsigned int getNumProcs() const
 	{
@@ -120,8 +181,9 @@ public:
 		Beagle_StackTraceEndM();
 	}
 
-	/*!	\brief
-	 *	\return
+	/*!
+	 *  \brief Tests whether the caller is inside an active parallel region (omp_in_parallel()).
+	 *  \return True inside a parallel region run by more than one thread.
 	 */
 	inline bool inParallelSection() const
 	{
@@ -131,8 +193,11 @@ public:
 	}
 
 protected:
-	/*!	\brief Set the number of threads that OpenMP will use in the parallel sections.
-	 *	\param iNumThreads is the number of threads to use.
+	/*!
+	 *  \brief Sets the number of threads of the following parallel regions (omp_set_num_threads()).
+	 *  \param inNumThreads Number of threads.
+	 *
+	 *  Called by init() in STATIC mode. It does not change `ec.omp.threads`.
 	 */
 	inline virtual void setNumThreads(unsigned int inNumThreads)
 	{
@@ -141,7 +206,7 @@ protected:
 		Beagle_StackTraceEndM();
 	}
 
-	UInt::Handle mNumThreads;
+	UInt::Handle mNumThreads;  //!< Value of `ec.omp.threads` (STATIC mode); NULL before registerParams() and in DYNAMIC mode.
 };
 
 }

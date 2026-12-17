@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   TrainSetEvalOp.hpp
- *  \brief  Declaration of the class TrainSetEvalOp.
+ *  \file   coev_symbreg/TrainSetEvalOp.hpp
+ *  \brief  Definition of the class TrainSetEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares TrainSetEvalOp, the evaluation operator of the training set population of coev_symbreg.
  */
 
 #ifndef TrainSetEvalOp_hpp
@@ -39,6 +41,22 @@
 #include <vector>
 
 
+/*!
+ *  \class TrainSetEvalOp TrainSetEvalOp.hpp "TrainSetEvalOp.hpp"
+ *  \brief Evaluation operator of the training set population: offers its deme and its last best training set.
+ *  \ingroup CoSym
+ *
+ *  Registered by the main routine as the evaluation operator of the training
+ *  set population. Its makeSets() adds the sets with IDs 2 and 3 to the
+ *  exchange (see the CoSym group) and keeps a copy of the best training set,
+ *  the one with the highest RMS error, for the next round. The fitness is
+ *  computed by CoSymEvalOp::evaluateSets().
+ *
+ *  \par Threading and life cycle
+ *  As for SymGPEvalOp, the copy of the best training set is not written in
+ *  milestones: after a restart, the first round uses a random training set of
+ *  the deme.
+ */
 class TrainSetEvalOp : public CoSymEvalOp
 {
 
@@ -47,10 +65,10 @@ public:
 	//! TrainSetEvalOp allocator type.
 	typedef Beagle::AllocatorT<TrainSetEvalOp, CoSymEvalOp::Alloc>
 		Alloc;
-	//!< TrainSetEvalOp handle type.
+	//! TrainSetEvalOp handle type.
 	typedef Beagle::PointerT<TrainSetEvalOp, CoSymEvalOp::Handle>
 		Handle;
-	//!< TrainSetEvalOp bag type.
+	//! TrainSetEvalOp bag type.
 	typedef Beagle::ContainerT<TrainSetEvalOp, CoSymEvalOp::Bag>
 		Bag;
 
@@ -61,7 +79,7 @@ public:
 
 protected:
 
-	Beagle::Individual::Handle mLastGenBestIndividual;   //!< Copy of last gen. best individual.
+	Beagle::Individual::Handle mLastGenBestIndividual;   //!< Copy of the best training set of the previous round (highest RMS error); NULL before the first round.
 };
 
 #endif // TrainSetEvalOp_hpp

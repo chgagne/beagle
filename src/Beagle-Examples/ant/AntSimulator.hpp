@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,10 +25,12 @@
  */
 
 /*!
-*  \file   AntSimulator.hpp
-*  \brief  Definition of the type AntSimulator.
-*  \author Christian Gagne <cgagne@gmail.com>
-*/
+ *  \file   ant/AntSimulator.hpp
+ *  \brief  Definition of the class AntSimulator.
+ *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares AntSimulator, the grid world on which the artificial ant programs act.
+ */
 
 #ifndef AntSimulator_hpp
 #define AntSimulator_hpp
@@ -40,8 +42,83 @@
 
 /*!
  *  \class AntSimulator AntSimulator.hpp "AntSimulator.hpp"
- *  \brief Simulator used for fitness evaluation in the artificial ant problem.
+ *  \brief Toroidal grid with food pieces and an ant, acted on by the GP primitives.
  *  \ingroup Ant
+ *
+ *  AntSimulator plays two roles. It is a Beagle::Component, added to the System
+ *  by the main routine under the name "AntSimulator": the System reads it from
+ *  a `<System>` element and writes it into milestones. It is also the
+ *  Beagle::GP::Datum handed to the tree by AntEvalOp::evaluate(): the
+ *  primitives cast the datum back to AntSimulator and call moveForward(),
+ *  turnLeft(), turnRight() and senseFood() on it. A datum is normally the value a
+ *  primitive returns; here no value is returned, and the tree communicates only
+ *  through the simulator's state.
+ *
+ *  \par Data layout
+ *  The grid is a vector of rows, each a vector of characters, indexed
+ *  `[row][column]`; row 0 is the top line of the trail text and north is
+ *  towards row 0. Each cell holds one State character. Two grids are kept:
+ *  - the **original trail** (mOrigTrail): start cell `S`, empty cells `.` and
+ *    food pieces `#`, as read; reset() copies it into the execution trail;
+ *  - the **execution trail** (mExecTrail): the same grid as the ant changes it,
+ *    with `x` for an empty cell it walked on and `@` for a piece it ate.
+ *
+ *  The ant itself is not stored in the grid: its position (mRowAnt, mColAnt)
+ *  and direction (mDirectionAnt, one of the four direction characters) are
+ *  members, as are its start values. The grid wraps around: moving east from
+ *  the last column leads to column 0, moving north from row 0 to the last row.
+ *  For example, the Santa Fe trail starts with
+ *  \verbatim
+ *    S###....       row 0: start at column 0, facing east
+ *    ...#....       row 1
+ *  \endverbatim
+ *  and after the actions `M M M R M` the execution trail starts with
+ *  \verbatim
+ *    S@@@....       row 0: the three pieces east of the start are eaten
+ *    ...@....       row 1: after turning south, the piece below is eaten
+ *  \endverbatim
+ *  with the ant at row 1, column 3, facing south, 4 pieces eaten and 5 actions
+ *  used. write() would show that cell as `v`, the ant's direction character.
+ *
+ *  \par Action budget
+ *  moveForward(), turnLeft() and turnRight() each count one action and do
+ *  nothing once the number of actions done reaches getMaxMoves(); senseFood()
+ *  is free. The primitives also check the budget before acting, so that a tree
+ *  stops quickly once it is spent.
+ *
+ *  \par XML
+ *  read() and write() use one element whose text holds one line of characters
+ *  per row, the execution trail, with the ant shown by its direction character
+ *  (`^`, `}`, `v`, `{`) once it has made at least one action:
+ *  \code{.xml}
+ *  <AntSimulator rows="32" cols="32" row-start="0" col-start="0" dir-start="east" moves-max="600">
+ *    S###............................
+ *    ...#............................
+ *    ...
+ *  </AntSimulator>
+ *  \endcode
+ *  | Attribute | Required | Meaning (value when absent) |
+ *  |---|---|---|
+ *  | `rows`, `cols` | yes | Grid size. |
+ *  | `row-start`, `col-start` | no | Start cell (0, 0); the `S` of the text must be there. |
+ *  | `dir-start` | no | Start direction: `north`, `east`, `south` or `west` (`east`). |
+ *  | `moves-max` | no | Action budget (0: the ant cannot act at all). |
+ *  | `moves-ant`, `eaten-ant` | no | Actions done and pieces eaten so far (0). |
+ *  | `row-ant`, `col-ant`, `dir-ant` | no | Current position and direction (the start values). |
+ *  The attributes after `moves-max` describe a run in progress; write() emits
+ *  them so that a milestone restores the simulator as it was. It omits
+ *  `moves-max`, `moves-ant`, `eaten-ant`, `row-ant` and `col-ant` when they are
+ *  0, and always writes `dir-ant`.
+ *
+ *  \par Known defects
+ *  getNumberColumns() returns the number of rows and getNumberRows() the
+ *  number of columns (the names are swapped; both agree on a square grid such
+ *  as the Santa Fe trail). getPiecesAvailable() always returns 0: mNbPiecesAvail
+ *  is never set from the trail. write() omits `row-ant` or `col-ant` when it is
+ *  0, and read() then takes the start value, which differs when the start is
+ *  not on row 0 or column 0.
+ *
+ *  \sa AntEvalOp, IfFoodAhead, Move, TurnLeft, TurnRight
  */
 class AntSimulator : public Beagle::Component
 {
@@ -50,23 +127,23 @@ public:
 
 	//! AntSimulator allocator type.
 	typedef Beagle::AllocatorT<AntSimulator, Beagle::Component::Alloc> Alloc;
-	//!< AntSimulator handle type.
+	//! AntSimulator handle type.
 	typedef Beagle::PointerT<AntSimulator, Beagle::Component::Handle> Handle;
-	//!< AntSimulator bag type.
+	//! AntSimulator bag type.
 	typedef Beagle::ContainerT<AntSimulator, Beagle::Component::Bag> Bag;
 
-	//!< Different trail case states possible.
+	//! Characters of the trail cells and of the ant's direction; the value is the character used in the XML text.
 	enum State
 	{
-		eStart = 'S',
-		eEmpty = '.',
-		ePassed = 'x',
-		eFoodPiece = '#',
-		eEatenPiece = '@',
-		eAntNorth = '^',
-		eAntEast = '}',
-		eAntSouth = 'v',
-		eAntWest = '{'
+		eStart = 'S',      //!< Start cell of the ant.
+		eEmpty = '.',      //!< Empty cell not visited.
+		ePassed = 'x',     //!< Empty cell the ant has walked on (execution trail only).
+		eFoodPiece = '#',  //!< Food piece not eaten.
+		eEatenPiece = '@', //!< Food piece the ant has eaten (execution trail only).
+		eAntNorth = '^',   //!< Ant facing north (towards row 0).
+		eAntEast = '}',    //!< Ant facing east (towards higher columns).
+		eAntSouth = 'v',   //!< Ant facing south (towards higher rows).
+		eAntWest = '{'     //!< Ant facing west (towards column 0).
 	};
 
 	explicit AntSimulator(unsigned int inMaxMoves = 400);
@@ -81,7 +158,10 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \return Number of columns of the trail.
+	 *  \brief Returns the number of rows of the trail, despite its name (see the class description).
+	 *  \return Number of rows of the original trail; 0 before a trail is read.
+	 *
+	 *  AntEvalOp::init() uses a nonzero value to know that a trail is loaded.
 	 */
 	inline unsigned int getNumberColumns() const
 	{
@@ -89,7 +169,9 @@ public:
 	}
 
 	/*!
-	 *  \return Number of rows of the trail.
+	 *  \brief Returns the number of columns of the trail, despite its name (see the class description).
+	 *  \return Length of the first row of the original trail.
+	 *  \pre A trail has been read (asserted in Debug builds).
 	 */
 	inline unsigned int getNumberRows() const
 	{
@@ -98,7 +180,8 @@ public:
 	}
 
 	/*!
-	 *  \return Column index of the ant in the trail.
+	 *  \brief Returns the current column of the ant.
+	 *  \return Column of the ant, in [0, number of columns - 1].
 	 */
 	inline unsigned int getColumnAnt() const
 	{
@@ -106,7 +189,8 @@ public:
 	}
 
 	/*!
-	 *  \return Row index of the ant in the trail.
+	 *  \brief Returns the current row of the ant.
+	 *  \return Row of the ant, in [0, number of rows - 1].
 	 */
 	inline unsigned int getRowAnt() const
 	{
@@ -114,7 +198,8 @@ public:
 	}
 
 	/*!
-	 *  \return Direction in which the ant is looking, see enum type AntSimulator::State.
+	 *  \brief Returns the current direction of the ant, one of eAntNorth, eAntEast, eAntSouth, eAntWest.
+	 *  \return Direction character: eAntNorth, eAntEast, eAntSouth or eAntWest.
 	 */
 	inline char getDirectionAnt() const
 	{
@@ -122,7 +207,8 @@ public:
 	}
 
 	/*!
-	 *  \return Column index where the ant starts moving.
+	 *  \brief Returns the start column of the ant.
+	 *  \return Start column, set by read() (`col-start`, 0 by default).
 	 */
 	inline unsigned int getColumnStart() const
 	{
@@ -130,7 +216,8 @@ public:
 	}
 
 	/*!
-	 *  \return Row index where the ant starts moving.
+	 *  \brief Returns the start row of the ant.
+	 *  \return Start row, set by read() (`row-start`, 0 by default).
 	 */
 	inline unsigned int getRowStart() const
 	{
@@ -138,7 +225,8 @@ public:
 	}
 
 	/*!
-	 *  \return Direction in which the ant is starting, see enum type AntSimulator::State.
+	 *  \brief Returns the start direction of the ant, one of eAntNorth, eAntEast, eAntSouth, eAntWest.
+	 *  \return Direction character: eAntNorth, eAntEast, eAntSouth or eAntWest.
 	 */
 	inline char getDirectionStart() const
 	{
@@ -146,7 +234,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of moves done by the ant in the trail.
+	 *  \brief Returns the number of actions (moves and turns) done since the last reset().
+	 *  \return Number of moves and turns counted; sensing is not counted.
 	 */
 	inline unsigned int getMovesDone() const
 	{
@@ -154,9 +243,9 @@ public:
 	}
 
 	/*!
-	 *  \return Maximum number of moves allowed to the ant.
-	 *
-	 *  A value of 0 means that an unlimited number of moves is allowed.
+	 *  \brief Returns the action budget.
+	 *  \return Maximum number of actions (moves and turns); with 0, no action is
+	 *    allowed.
 	 */
 	inline unsigned int getMaxMoves() const
 	{
@@ -164,7 +253,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of food pieces eaten by the ant.
+	 *  \brief Returns the number of food pieces eaten since the last reset().
+	 *  \return Number of food pieces eaten.
 	 */
 	inline unsigned int getPiecesEaten() const
 	{
@@ -172,7 +262,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of food pieces available to be eaten.
+	 *  \brief Meant to return the number of food pieces of the trail.
+	 *  \return Always 0: mNbPiecesAvail is initialized to 0 and never updated.
 	 */
 	inline unsigned int getPiecesAvailable() const
 	{
@@ -180,10 +271,12 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the state of a case in the execution trail.
-	 *  \param inRow Row index of the case to get state of.
-	 *  \param inCol Column index of the case to get state of.
-	 *  \return State of the case, see enum type AntSimulator::State.
+	 *  \brief Returns a cell of the execution trail.
+	 *  \param inRow Row of the cell.
+	 *  \param inCol Column of the cell.
+	 *  \return State character of the cell (`S`, `.`, `x`, `#` or `@`); the ant
+	 *    is not part of the grid.
+	 *  \pre The cell is inside the grid (asserted in Debug builds).
 	 */
 	inline char getStateExecutionTrail(unsigned int inRow, unsigned int inCol) const
 	{
@@ -193,10 +286,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the state of a case in the original trail (before ant moves).
-	 *  \param inRow Row index of the case to get state of.
-	 *  \param inCol Column index of the case to get state of.
-	 *  \return State of the case, see enum type AntSimulator::State.
+	 *  \brief Returns a cell of the original trail, as it was before the ant acted.
+	 *  \param inRow Row of the cell.
+	 *  \param inCol Column of the cell.
+	 *  \return State character of the cell (`S`, `.` or `#`).
+	 *  \pre The cell is inside the grid (asserted in Debug builds).
 	 */
 	inline char getStateOriginalTrail(unsigned int inRow, unsigned int inCol) const
 	{
@@ -206,10 +300,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Change the maximum number of moves allowed.
-	 *  \param inMaxMoves New maximum number of moves allowed.
+	 *  \brief Changes the action budget.
+	 *  \param inMaxMoves New maximum number of actions; with 0, no action is allowed.
 	 *
-	 *  A value of 0 means that an unlimited number of moves is allowed.
+	 *  Reading a trail replaces it with the `moves-max` attribute.
 	 */
 	inline void setMaxMoves(unsigned int inMaxMoves)
 	{
@@ -218,19 +312,19 @@ public:
 
 protected:
 
-	std::vector<std::vector<char>> mOrigTrail; //!< Initial trail set-up.
-	unsigned int                   mMaxMoves;       //!< Maximum number of moves allowed.
-	unsigned int                   mNbPiecesAvail;  //!< Number of food pieces available.
-	unsigned int                   mRowStart;       //!< Row at which the ant starts collecting food.
-	unsigned int                   mColStart;       //!< Column at which the ant starts collecting food.
-	unsigned int                   mDirectionStart; //!< Direction at which the ant is looking when starting.
+	std::vector<std::vector<char>> mOrigTrail; //!< Original trail, indexed [row][column]; `S`, `.` and `#` only.
+	unsigned int                   mMaxMoves;       //!< Action budget (moves and turns).
+	unsigned int                   mNbPiecesAvail;  //!< Meant to count the food pieces; never set, always 0.
+	unsigned int                   mRowStart;       //!< Start row of the ant.
+	unsigned int                   mColStart;       //!< Start column of the ant.
+	unsigned int                   mDirectionStart; //!< Start direction of the ant, a State direction character.
 
-	std::vector<std::vector<char>> mExecTrail; //!< Execution trail set-up.
-	unsigned int                   mNbMovesAnt;     //!< Number of moves done by the ant.
-	unsigned int                   mNbPiecesEaten;  //!< Number of food pieces eaten.
-	unsigned int                   mRowAnt;         //!< Row of the actual ant position.
-	unsigned int                   mColAnt;         //!< Column of the actual ant position.
-	char                           mDirectionAnt;   //!< Direction in which the ant is looking.
+	std::vector<std::vector<char>> mExecTrail; //!< Execution trail, the original one as changed by the ant (`x`, `@`).
+	unsigned int                   mNbMovesAnt;     //!< Actions done since the last reset().
+	unsigned int                   mNbPiecesEaten;  //!< Food pieces eaten since the last reset().
+	unsigned int                   mRowAnt;         //!< Current row of the ant.
+	unsigned int                   mColAnt;         //!< Current column of the ant.
+	char                           mDirectionAnt;   //!< Current direction of the ant, a State direction character.
 };
 
 

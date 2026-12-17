@@ -2,7 +2,7 @@
  *  ZeroMin (zeromin):
  *  Minimization GA example with Open BEAGLE
  *
- *  Copyright (C) 2003-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2003-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,8 +27,8 @@
  */
 
 /*!
- *  \file   ZeroMinMain.cpp
- *  \brief  Implementation of the main routine for the ZeroMin minimization problem.
+ *  \file   Beagle-Examples/zeromin/ZeroMinMain.cpp
+ *  \brief  Main routine of the zeromin example.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -47,28 +47,39 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  \brief Main routine for the ZeroMin minimization problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up and runs the zeromin evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=zeromin-generational.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup ZeroMin
+ *
+ *  Same steps as the onemax main routine (Beagle::BitStr::Package for 50-bit
+ *  strings, the evaluation operator, Beagle::Evolver::initialize() from
+ *  `beagle.conf` and the command line, then evolve()), plus one line that makes
+ *  Beagle::EC::FitnessSimpleMin the factory's `Fitness` concept, the fitness
+ *  type used when an individual whose fitness element has no type is read from
+ *  XML.
  */
 int main(int argc, char** argv)
 {
 	try {
 		// Build the system.
 		System::Handle lSystem = new System;
-		// Install the GA bit string package
+		// Install the bit string package: 50-bit strings
 		const unsigned int lNumberOfBits = 50;
 		lSystem->addPackage(new BitStr::Package(lNumberOfBits));
-		// Add evaluation operator allocator
+		// Register the evaluation operator under the name the .conf files use;
+		// it also becomes the factory's EvaluationOp concept.
 		lSystem->setEvaluationOp("ZeroMinEvalOp", new ZeroMinEvalOp::Alloc);
-		// Set the use of FitnessSimpleMin
+		// Read fitnesses without a type attribute as FitnessSimpleMin
 		lSystem->getFactory().setConcept("Fitness", "FitnessSimpleMin");
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 		// Launch evolution
 		lEvolver->evolve(lVivarium, lSystem);

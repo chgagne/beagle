@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -43,9 +43,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct simulated binary crossover (SBX) operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a simulated binary crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 Beagle::FltVec::CrossoverSBXOp::CrossoverSBXOp(std::string inMatingPbName,
                                                std::string inName) :
@@ -54,8 +54,14 @@ Beagle::FltVec::CrossoverSBXOp::CrossoverSBXOp(std::string inMatingPbName,
 
 
 /*!
- *  \brief Register the parameters of the simulated binary crossover (SBX) operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating probability, the bounds and \f$\nu\f$.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mating probability (default 0.3) before calling
+ *  Beagle::EC::CrossoverOp::registerParams(), so that this default prevails over
+ *  the base class's 0.5, then `fltvec.float.maxvalue`, `fltvec.float.minvalue`
+ *  and `fltvec.cxsbx.nu` (see the class description). An entry that already
+ *  exists is taken as is.
  */
 void Beagle::FltVec::CrossoverSBXOp::registerParams(Beagle::System& ioSystem)
 {
@@ -116,12 +122,16 @@ void Beagle::FltVec::CrossoverSBXOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Mate two individuals for real-valued SBX crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Replaces the values of two individuals by their SBX children.
+ *  \param ioIndiv1 First individual; its genotypes must be float vectors.
+ *  \param ioContext1 Evolutionary context of the first individual; its system's
+ *    randomizer and logger are used.
+ *  \param ioIndiv2 Second individual; its genotypes must be float vectors.
+ *  \param ioContext2 Evolutionary context of the second individual (unused).
+ *  \return False if either individual has no genotype, true otherwise.
+ *
+ *  See the class description for the algorithm. Positions past the shorter
+ *  vector of a pair, and genotypes past the shorter count, are left unchanged.
  */
 bool Beagle::FltVec::CrossoverSBXOp::mate(Beagle::Individual& ioIndiv1,
                                           Beagle::Context&    ioContext1,

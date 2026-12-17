@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -42,10 +42,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a evolution strategy mutation operator.
- *  \param inMutationPbName SA-ES mutation probability parameter name used in register.
- *  \param inMinStrategyName Minimum strategy parameter parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a self-adaptive mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also
+ *    be set by the XML attribute `mutationpb`.
+ *  \param inMinStrategyName Register key of the minimum step sizes; it can also
+ *    be set by the XML attribute `minstrategy`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SAES::MutationOp::MutationOp(std::string inMutationPbName,
                              std::string inMinStrategyName,
@@ -56,8 +58,13 @@ SAES::MutationOp::MutationOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the SA-ES mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mutation parameters and those of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mutation probability (default 1.0) first, then calls
+ *  Beagle::EC::MutationOp::registerParams(), which finds the entry already
+ *  there, then registers the minimum step sizes, `saes.value.max` and
+ *  `saes.value.min`, or takes the existing entries (see the class description).
  */
 void SAES::MutationOp::registerParams(System& ioSystem)
 {
@@ -115,10 +122,15 @@ void SAES::MutationOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Mutate an ES individual.
- *  \param ioIndividual ES individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True as individual are always mutated.
+ *  \brief Mutates the step sizes, then the values, of every genotype of an
+ *    individual.
+ *  \param ioIndividual Individual mutated in place; its genotypes must be
+ *    Beagle::SAES::PairVector.
+ *  \param ioContext Evolutionary context; its randomizer is used.
+ *  \return Always true.
+ *
+ *  Applies the rule of the class description to each genotype, with \e n the
+ *  number of pairs of that genotype.
  */
 bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
@@ -165,9 +177,14 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
 
 
 /*!
- *  \brief Read SA-ES mutation operator from XML subtree.
- *  \param inIter XML iterator to use to read mutation operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter XML node of the element, whose tag must be the operator's name.
+ *  \param ioSystem Evolutionary system; unused.
+ *  \throw Beagle::IOException If the node is not an element named after the
+ *    operator.
+ *
+ *  Reads the optional attributes `mutationpb` and `minstrategy`, the register
+ *  keys of the mutation probability and of the minimum step sizes.
  */
 void SAES::MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -186,9 +203,12 @@ void SAES::MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System&
 
 
 /*!
- *  \brief Write SA-ES mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attributes of the operator's element.
+ *  \param ioStreamer XML streamer, positioned inside the opened element.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes `mutationpb` (Beagle::EC::MutationOp::writeContent()), then
+ *  `minstrategy`.
  */
 void SAES::MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

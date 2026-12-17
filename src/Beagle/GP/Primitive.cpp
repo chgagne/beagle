@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Primitive.cpp
+ *  \file   Beagle/GP/Primitive.cpp
  *  \brief  Implementation of the type GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -38,9 +38,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a primitive.
- *  \param inNumberArguments Number of arguments of the primitive.
- *  \param inName Name of the primitive.
+ *  \brief Constructs a primitive.
+ *  \param inNumberArguments Arity of the primitive, the number of children of its
+ *    nodes. The default, eAny, is a placeholder for primitives whose arity is set
+ *    later with setNumberArguments().
+ *  \param inName Name of the primitive: XML tag of its nodes and key in the
+ *    primitive sets.
  */
 GP::Primitive::Primitive(unsigned int inNumberArguments, std::string inName) :
 	NamedObject(inName),
@@ -49,7 +52,14 @@ GP::Primitive::Primitive(unsigned int inNumberArguments, std::string inName) :
 
 
 /*!
- *  \brief Write primitive as C function
+ *  \brief Writes the node as a function call, `NAME(a,b,...)`.
+ *  \param lSubTrees Expressions of the children, already deparsed, in order; their
+ *    number must be the arity (checked in Debug builds only).
+ *  \return The name followed by the children's expressions, separated by commas,
+ *    in parentheses; `NAME()` for a terminal.
+ *
+ *  Used by Beagle::GP::Tree::deparse(). Primitives with an infix or a literal form
+ *  (the arithmetic operators, the tokens) override it.
  */
 std::string GP::Primitive::deparse(std::vector<std::string>& lSubTrees) const
 {
@@ -70,11 +80,13 @@ std::string GP::Primitive::deparse(std::vector<std::string>& lSubTrees) const
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the nth argument requested return type (for STGP).
- *  \param  inN Index of the argument to get the type.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) with the argument's node type.
- *  \throw  Beagle::InternalException If the method is not overdefined is a subclass.
+ *  \brief Returns the type required of an argument (strongly typed GP).
+ *  \param inN Index of the argument, from 0.
+ *  \param ioContext Context set to this node.
+ *  \return The type_info of the value the child at \p inN must return, or NULL for
+ *    any type.
+ *  \throw Beagle::InternalException Always: a primitive used with typing must
+ *    override this method.
  */
 const std::type_info* GP::Primitive::getArgType(unsigned int /*inN*/, GP::Context& /*ioContext*/) const
 {
@@ -85,12 +97,11 @@ const std::type_info* GP::Primitive::getArgType(unsigned int /*inN*/, GP::Contex
 
 
 /*!
- *  \brief  Return the primitive return type (for STGP).
- *  \param  inDesiredType Desired return type.
- *  \param  inNumberArguments Number of arguments to get the return type from.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) with the primitive return type.
- *  \throw  Beagle::InternalException If the method is not overdefined is a subclass.
+ *  \brief Returns the type of the primitive's value (strongly typed GP).
+ *  \param ioContext Context set to this node.
+ *  \return The type_info of the value execute() writes, or NULL for any type.
+ *  \throw Beagle::InternalException Always: a primitive used with typing must
+ *    override this method.
  */
 const std::type_info* GP::Primitive::getReturnType(GP::Context& /*ioContext*/) const
 {
@@ -103,11 +114,17 @@ const std::type_info* GP::Primitive::getReturnType(GP::Context& /*ioContext*/) c
 
 
 /*!
- *  \brief  Return the children's node index.
- *  \param  inN Index of the children as arguments (index 0 is first arguments).
- *  \param  ioContext Actual evolutionary context.
- *  \return Index of the given nth children.
- *  \throw  Beagle::AssertException If the children index is out-of-bound.
+ *  \brief Returns the index in the tree of a child of the current node.
+ *  \param inN Index of the child, from 0 (first argument).
+ *  \param ioContext Context set to the parent node: the top of its call stack is the
+ *    parent's index in the context's current tree.
+ *  \return Index of the root of the \p inN-th child's subtree.
+ *  \throw Beagle::AssertException If \p inN is not below the arity (Debug builds
+ *    only).
+ *
+ *  Skips subtrees in the packed vector: the first child is the node after the
+ *  parent, each next one is found by adding the subtree size of the previous one
+ *  (see Beagle::GP::Tree). Same computation as getArgumentIndex(), public.
  */
 unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const
 {
@@ -122,10 +139,16 @@ unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& 
 
 
 /*!
- *  \brief Get the selection weight multiplier for the primitive.
- *  \param inNumberArguments Number of arguments for the selection weight.
- *  \param  ioContext Evolutionary context.
- *  \return Selection weight multiplier.
+ *  \brief Returns the weight of the primitive in a draw for a given number of arguments.
+ *  \param inNumberArguments The arity asked for: an exact number, eBranch or eAny.
+ *  \param ioContext Evolutionary context.
+ *  \return 1 when the primitive matches the request, 0 when it does not.
+ *
+ *  The primitive matches eAny always, eBranch when its arity is greater than 0,
+ *  and an exact number when its arity is that number. Beagle::GP::PrimitiveSet
+ *  multiplies the weight by the primitive's bias; a weight of 0 excludes the
+ *  primitive from the draw. Generators whose arity varies (arguments, invokers)
+ *  override it.
  */
 double GP::Primitive::getSelectionWeight(unsigned int inNumberArguments, GP::Context& /*ioContext*/) const
 {
@@ -145,9 +168,10 @@ double GP::Primitive::getSelectionWeight(unsigned int inNumberArguments, GP::Con
 
 
 /*!
- *  \brief Get the primitive value.
- *  \param outValue Object in which the actual primitive value is written.
- *  \throw Beagle::ObjectException If the method is not overdefined is a subclass.
+ *  \brief Copies the value held by the primitive (see haveValue()).
+ *  \param outValue Receives the value.
+ *  \throw Beagle::InternalException Always: only primitives that hold a value override
+ *    this method.
  */
 void GP::Primitive::getValue(Object& /*outValue*/)
 {
@@ -158,10 +182,13 @@ void GP::Primitive::getValue(Object& /*outValue*/)
 
 
 /*!
- *  \brief Give a reference to the current primitive.
- *  \param inNumberArguments Number of arguments asked for.
- *  \param ioContext Reference to the evolution context.
- *  \return Handle to the refered primitive.
+ *  \brief Returns the primitive to store in a new node.
+ *  \param inNumberArguments The arity asked for (an exact number, eBranch or eAny).
+ *  \param ioContext Evolutionary context.
+ *  \return A handle to this primitive.
+ *
+ *  The default shares this instance between all the nodes; generators override it
+ *  to return a new instance (see the class description).
  */
 GP::Primitive::Handle GP::Primitive::giveReference(unsigned int /*inNumberArguments*/,
                                                    GP::Context& /*ioContext*/)
@@ -173,8 +200,8 @@ GP::Primitive::Handle GP::Primitive::giveReference(unsigned int /*inNumberArgume
 
 
 /*!
- *  \brief Return whether primitive's getValue and setValue are effective.
- *  \return True if getValue/setValue method are effective, false if not.
+ *  \brief Tells whether the primitive holds a value (getValue() and setValue() work).
+ *  \return False; primitives that hold a value override it.
  */
 bool GP::Primitive::haveValue() const
 {
@@ -185,17 +212,22 @@ bool GP::Primitive::haveValue() const
 
 
 /*!
- *  \brief Register the parameters of this primitive.
- *  \param ioSystem Evolutionary system used.
+ *  \brief Registers the parameters of the primitive; the default registers none.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Called by Beagle::GP::PrimitiveSet::registerParams() for each primitive of the
+ *  set.
  */
 void GP::Primitive::registerParams(System& /*ioSystem*/)
 { }
 
 
 /*!
- *  \brief Compare equality of two primitives. Name, number of args. and attribute must be the same.
- *  \param inRightObj Primitive to compare to the actual one.
- *  \return True if primitive are identical, false if not.
+ *  \brief Compares two primitives by name and arity.
+ *  \param inRightObj Primitive to compare with; it must be a Beagle::GP::Primitive.
+ *  \return True if both primitives have the same name and the same number of
+ *    arguments. Values and other attributes are not compared, unless a subclass
+ *    overrides this method.
  */
 bool GP::Primitive::isEqual(const Object& inRightObj) const
 {
@@ -209,9 +241,11 @@ bool GP::Primitive::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Stability of selection weight. A weight is said stable if it doesn't change over time.
- *  \param inNumberArguments Number of arguments to check stability of selection weight.
- *  \return True if selection weight is stable, false if not.
+ *  \brief Tells whether getSelectionWeight() always returns the same value for a request.
+ *  \param inNumberArguments The arity asked for.
+ *  \return True. Beagle::GP::PrimitiveSet builds the roulette of a request once when
+ *    all its primitives are stable, and at every draw otherwise; primitives whose
+ *    weight depends on the context (arguments, invokers) return false.
  */
 bool GP::Primitive::isSelectionWeightStable(unsigned int /*inNumberArguments*/) const
 {
@@ -222,10 +256,15 @@ bool GP::Primitive::isSelectionWeightStable(unsigned int /*inNumberArguments*/) 
 
 
 /*!
- *  \brief Read the primitive from XML subtree.
- *  \param inIter XML iterator used to read the primitive from.
- *  \param ioContext Evolutionary context.
- *  \throw IOException If primitive format is not respected.
+ *  \brief Reads the node's element; the default only checks its tag.
+ *  \param inIter Element of the node, named after the primitive.
+ *  \param ioContext Context of the tree being read.
+ *  \throw Beagle::IOException If \p inIter is not an element or its tag is not the
+ *    primitive's name.
+ *
+ *  Called by Beagle::GP::Tree on the handle returned by giveReference(). Primitives
+ *  that write attributes in writeContent() override it to read them; the children
+ *  elements are read by the tree.
  */
 void GP::Primitive::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& /*ioContext*/)
 {
@@ -244,7 +283,7 @@ void GP::Primitive::readWithContext(Beagle::XML::ConstIterator inIter, GP::Conte
 
 
 /*!
- *  \brief Set the number of threads that will execute this primitive.
+ *  \brief Sets the number of threads that will execute this primitive.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
  *  Primitives with state written during execution (terminal values, stacks) keep it in
@@ -257,9 +296,10 @@ void GP::Primitive::setNumberOfThreads(unsigned int /*inCount*/)
 
 
 /*!
- *  \brief Set the value of a primitive.
- *  \param inValue Value of the primitive.
- *  \throw Beagle::ObjectException If the method is not overdefined is a subclass.
+ *  \brief Sets the value held by the primitive (see haveValue()).
+ *  \param inValue New value.
+ *  \throw Beagle::InternalException Always: only primitives that hold a value override
+ *    this method.
  */
 void GP::Primitive::setValue(const Object& /*inValue*/)
 {
@@ -270,10 +310,23 @@ void GP::Primitive::setValue(const Object& /*inValue*/)
 
 
 /*!
- *  \brief Validate the primitive connections in the tree when using contrained or strongly-typed GP.
- *  \param ioContext Evolutionary context.
- *  \return True if the tree topology is correct, false if not.
- *  \throw Beagle::AssertException If the context is in a bad state.
+ *  \brief Checks that the node's type fits its place in the tree (strongly typed GP).
+ *  \param ioContext Context set to the node: its call stack holds the path from the
+ *    root, the node on top.
+ *  \return True if the node is valid. Without RTTI, always true.
+ *  \throw Beagle::AssertException If the call stack is empty, or does not describe a
+ *    path to a child of the parent (Debug builds only).
+ *
+ *  Called by Beagle::GP::Tree::validateSubTree() for each node. For the root, the
+ *  node is valid if the tree has no root type (Beagle::GP::Tree::getRootType()
+ *  returns NULL) or if getReturnType() is that type; when the tree has a root type,
+ *  a NULL return type is rejected, unlike below the root. For another node, the method finds which argument of its parent the
+ *  node is (by walking the parent's children), asks the parent for that
+ *  argument's type with getArgType() (with the call stack temporarily popped to
+ *  the parent), and accepts the node if either type is NULL or both are equal.
+ *  A rejection is logged at the verbose level.
+ *  The invokers (Beagle::GP::Invoker, Beagle::GP::ADF, Beagle::GP::Module) override
+ *  it with their own checks and then call it.
  */
 bool GP::Primitive::validate(GP::Context& ioContext) const
 {
@@ -337,9 +390,13 @@ bool GP::Primitive::validate(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Write the primitive.
+ *  \brief Writes the primitive as an element named after it, with the attributes of
+ *    writeContent() and no children.
  *  \param ioStreamer XML streamer to write the primitive into.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  Used by serialize(), for logs and statistics; trees write their nodes
+ *  themselves (see the class description).
  */
 void GP::Primitive::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -352,9 +409,12 @@ void GP::Primitive::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) cons
 
 
 /*!
- *  \brief Write the primitive content.
- *  \param ioStreamer XML streamer to write the primitive into.
+ *  \brief Writes the attributes of the node's element; the default writes none.
+ *  \param ioStreamer XML streamer, positioned inside the open element of the node.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  Primitives holding per-node data (the value of an ephemeral, the index of an
+ *  argument) override it, and readWithContext() to read it back.
  */
 void GP::Primitive::writeContent(Beagle::XML::Streamer& /*ioStreamer*/, bool /*inIndent*/) const
 { }

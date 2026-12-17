@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -21,6 +21,8 @@
 /*!
  *  \file   Beagle/Core/Timer.hpp
  *  \brief  Definition of the class Timer.
+ *
+ *  Declares Beagle::Timer, a stopwatch on a monotonic clock.
  */
 
 #ifndef Beagle_Core_Timer_hpp
@@ -36,18 +38,26 @@ namespace Beagle
  *  \brief Stopwatch that is always running, built on std::chrono::steady_clock.
  *  \ingroup Core
  *
- *  Replaces PACC::Timer with the same method names, except that getCount() and the
- *  Timer(bool inHardware) constructor are removed. The clock is monotonic (PACC::Timer
- *  read gettimeofday, which jumps when the system clock is adjusted), and
- *  getCountPeriod() returns the clock period, typically 1e-9 s instead of 1e-6 s.
- *  The value is in seconds since construction or the last reset().
+ *  The timer starts at construction and never stops: getValue() returns the
+ *  seconds elapsed since construction or the last reset(). In the built
+ *  libraries it times the interpretation of GP programs, to bound it
+ *  (Beagle::GP::Context). The clock is monotonic, so the value never decreases,
+ *  even when the system clock is adjusted.
+ *
+ *  It replaces PACC::Timer with the same method names, except that getCount() and
+ *  the Timer(bool inHardware) constructor are removed. PACC::Timer read
+ *  gettimeofday(), which jumps when the system clock is adjusted, and
+ *  getCountPeriod() now returns the period of std::chrono::steady_clock,
+ *  typically \f$10^{-9}\f$ s instead of \f$10^{-6}\f$ s.
+ *
+ *  A Timer is not a Beagle::Object and has no lock: each thread uses its own.
  */
 class Timer
 {
 
 public:
 
-	//! Construct a timer; it starts running at once.
+	//! Constructs a timer; it starts running at once.
 	Timer() :
 		mStart(Clock::now())
 	{ }
@@ -58,7 +68,7 @@ public:
 		return std::chrono::duration<double>(Clock::now() - mStart).count();
 	}
 
-	//! Set the timer value back to 0 seconds.
+	//! Restarts the timer: getValue() counts from now.
 	void reset()
 	{
 		mStart = Clock::now();
@@ -74,7 +84,7 @@ private:
 
 	typedef std::chrono::steady_clock Clock;
 
-	Clock::time_point mStart;   //!< Time of construction or last reset.
+	Clock::time_point mStart;   //!< Time of construction or of the last reset().
 };
 
 }

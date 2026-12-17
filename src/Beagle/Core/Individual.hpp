@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,8 @@
  *  \brief  Definition of the class Individual.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Individual, a bag of genotypes with a fitness and named members.
  */
 
 #ifndef Beagle_Core_Individual_hpp
@@ -60,23 +62,68 @@ class System;
 
 /*!
  *  \class Individual Beagle/Core/Individual.hpp "Beagle/Core/Individual.hpp"
- *  \brief An individual inherits from a container of genotypes and has a fitness member.
+ *  \brief An individual: a bag of genotypes, a fitness and a map of named members.
  *  \ingroup Core
  *  \ingroup Pop
+ *
+ *  An individual is a candidate solution. It is a container of
+ *  Beagle::Genotype handles (most representations use one genotype; GP uses one
+ *  tree per program and ADF), together with:
+ *  - a fitness (Beagle::Fitness), NULL until the individual is first evaluated,
+ *    and marked invalid by the variation operators that change it;
+ *  - a map of named members (Beagle::Member) that other components attach to it,
+ *    for example the Beagle::HistoryID of the history mechanism.
+ *
+ *  Demes (Beagle::Deme) are bags of individuals; the GP library derives
+ *  Beagle::GP::Individual from this class.
+ *
+ *  \par Comparison
+ *  isLess() and isEqual(), and through them the operators `<` and `==` of
+ *  Beagle::Object, compare the fitnesses only. An individual without fitness is
+ *  never less than another, and equal only to another without fitness.
+ *  isIdentical() also requires equal genotypes; the hall-of-fame uses it to keep
+ *  distinct individuals.
+ *
+ *  \par Copy
+ *  copy() makes a deep copy: each member, the fitness and each genotype is
+ *  allocated anew through the factory, by the type name of the original, and
+ *  copied. The members are copied as they are, so a copy keeps the
+ *  Beagle::HistoryID of its original.
+ *
+ *  \par XML
+ *  An `Individual` element whose `type` attribute is getType(), holding the
+ *  members, then the fitness, then the genotypes:
+ *  \code{.xml}
+ *  <Individual type="Individual">
+ *    <HistoryID type="HistoryID" id="12" var="1"/>
+ *    <Fitness type="FitnessSimple" valid="yes">39</Fitness>
+ *    <Genotype type="BitStr-BitString" size="4">0110</Genotype>
+ *  </Individual>
+ *  \endcode
+ *  A NULL fitness is written `<Fitness valid="no"/>`. When reading, the children
+ *  are dispatched by tag name: `Fitness` and `Genotype` elements as described in
+ *  readFitness() and readGenotypes(), and every other element as a member named
+ *  after its tag (readMembers()); a missing `type` attribute is resolved through
+ *  the factory concept of the same name (`Fitness`, `Genotype`, or the member's
+ *  name). read() is not available: individuals are read with a context.
+ *
+ *  \sa Beagle::Genotype, Beagle::Fitness, Beagle::Member, Beagle::IndividualBag,
+ *      Beagle::Deme
  */
-class Individual : public Genotype::Bag
+class Individual : public Beagle::Genotype::Bag
 {
 
 public:
 
 	//! Individual allocator type.
-	typedef AllocatorT<Individual, Genotype::Bag::Alloc> Alloc;
+	typedef AllocatorT<Individual, Beagle::Genotype::Bag::Alloc> Alloc;
 	//! Individual handle type.
-	typedef PointerT<Individual, Genotype::Bag::Handle> Handle;
+	typedef PointerT<Individual, Beagle::Genotype::Bag::Handle> Handle;
 	//! Individual bag type.
 	typedef IndividualBag Bag;
 
 	explicit Individual(unsigned int inN = 0, Genotype::Handle inModel = NULL);
+	//! Destructor.
 	virtual ~Individual()
 	{ }
 
@@ -103,8 +150,8 @@ public:
 	virtual void               writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Get the fitness value of the individual.
-	 *  \return Fitness value.
+	 *  \brief Returns the fitness of the individual.
+	 *  \return Fitness handle, NULL if the individual was never evaluated.
 	 */
 	inline const Fitness::Handle getFitness() const
 	{
@@ -114,8 +161,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the fitness value of the individual.
-	 *  \return Fitness value.
+	 *  \brief Returns the fitness of the individual.
+	 *  \return Fitness handle, NULL if the individual was never evaluated.
 	 */
 	inline Fitness::Handle getFitness()
 	{
@@ -125,9 +172,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Get a member by its name.
-	 *  \param inName Name of the member to obtain.
-	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
+	 *  \brief Returns a member of the individual by name.
+	 *  \param inName Name of the member, such as "HistoryID".
+	 *  \return Handle to the member, or NULL if the individual has no member of that name.
 	 */
 	inline const Member::Handle getMember(const std::string& inName) const
 	{
@@ -138,9 +185,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Get a member by its name.
-	 *  \param inName Name of the member to obtain.
-	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
+	 *  \brief Returns a member of the individual by name.
+	 *  \param inName Name of the member, such as "HistoryID".
+	 *  \return Handle to the member, or NULL if the individual has no member of that name.
 	 */
 	inline Member::Handle getMember(const std::string& inName)
 	{
@@ -151,8 +198,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the fitness value of the individual.
-	 *  \param inFitness Set the fitness value.
+	 *  \brief Sets the fitness of the individual.
+	 *  \param inFitness Fitness handle, kept as is (not copied); NULL is allowed.
 	 */
 	inline void setFitness(Fitness::Handle inFitness)
 	{
@@ -163,8 +210,8 @@ public:
 
 protected:
 
-	MemberMap       mMemberMap;     //!< Members of the individual.
-	Fitness::Handle mFitness;       //!< Fitness value.
+	MemberMap       mMemberMap;     //!< Named members of the individual, by name.
+	Fitness::Handle mFitness;       //!< Fitness, or NULL before the first evaluation.
 
 public:
 

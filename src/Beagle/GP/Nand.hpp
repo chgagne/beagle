@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Nand.hpp
- *  \brief  Definition of the templated class GP::Nand.
+ *  \file   Beagle/GP/Nand.hpp
+ *  \brief  Definition of the class GP::Nand.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Nand, the Boolean NAND primitive.
  */
 
 #ifndef Beagle_GP_Nand_hpp
@@ -60,11 +62,17 @@ namespace GP
 {
 
 /*!
- *  \class Nand beagle/GP/Nand.hpp "beagle/GP/Nand.hpp"
- *  \brief GP boolean NAND primitive class.
+ *  \class Nand Beagle/GP/Nand.hpp "Beagle/GP/Nand.hpp"
+ *  \brief Logical NAND of two Bool values: \f$\lnot(a \land b)\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BoolPrimit
+ *
+ *  A primitive of two arguments, named `NAND` by default. It evaluates both
+ *  children, the first into the result, even when the first is false. With RTTI,
+ *  both arguments and the value are Beagle::Bool. Used by the parity example.
+ *
+ *  \sa Beagle::GP::And, Beagle::GP::BitwiseNand
  */
 class Nand : public Primitive
 {
@@ -82,6 +90,7 @@ public:
 		Bag;
 
 	explicit Nand(std::string inName = "NAND");
+	//! Destructor.
 	virtual ~Nand()
 	{ }
 

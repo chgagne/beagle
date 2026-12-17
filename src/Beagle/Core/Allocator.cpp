@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,8 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief  Allocate a new object on the heap.
- *  \return Pointer to the allocated object.
+ *  \brief  Allocates a new Beagle::Object with \c new.
+ *  \return Pointer to the new object; the caller owns it, usually through a handle.
+ *
+ *  Overridden by Beagle::AllocatorT to allocate the type it is made for.
  */
 Beagle::Object* Beagle::Allocator::allocate() const
 {
@@ -57,9 +59,9 @@ Beagle::Object* Beagle::Allocator::allocate() const
 
 
 /*!
- *  \brief  Allocate a new object on the heap that is a clone of an existing object.
- *  \param  inOriginal Constant reference to the original object to clone.
- *  \return Pointer to the allocated object.
+ *  \brief  Allocates a new Beagle::Object, copy-constructed from an existing object.
+ *  \param  inOriginal Object copied; only its Beagle::Object part is copied.
+ *  \return Pointer to the new object; the caller owns it.
  */
 Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOriginal) const
 {
@@ -76,9 +78,9 @@ Beagle::Object* Beagle::Allocator::clone(const Beagle::Object& inOriginal) const
 
 
 /*!
- *  \brief Copy an object to another.
- *  \param outCopy Constant reference to the original object to copy.
- *  \param inOriginal  Reference to the object that is a copy of the original.
+ *  \brief Assigns an object to another, as Beagle::Object (Object::operator=).
+ *  \param outCopy Object assigned to.
+ *  \param inOriginal Object assigned from.
  */
 void Beagle::Allocator::copy(Beagle::Object&       outCopy,
                              const Beagle::Object& inOriginal) const

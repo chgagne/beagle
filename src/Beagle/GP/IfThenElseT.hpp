@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/IfThenElseT.hpp
- *  \brief  Definition of the templated class GP::IfThenElseT.
- *  \author Matthew Walker 
+ *  \file   Beagle/GP/IfThenElseT.hpp
+ *  \brief  Definition and implementation of the class template GP::IfThenElseT.
+ *  \author Matthew Walker
  *  \author Christian Gagne
+ *
+ *  Declares and implements Beagle::GP::IfThenElseT, the comparing if-then-else
+ *  primitive of four arguments.
  */
 
 
@@ -48,23 +51,39 @@ namespace GP
 {
 
 /*!
- *  \class IfThenElseT beagle/GP/IfThenElseT.hpp "beagle/GP/IfThenElseT.hpp"
- *  \brief GP templated if-then-else class.
- *  \param ProcessedType Type of data processed by the GP primitive.
- *  \param ConditionType Type used to evaluate conditional statement.
+ *  \class IfThenElseT Beagle/GP/IfThenElseT.hpp "Beagle/GP/IfThenElseT.hpp"
+ *  \brief Comparing conditional of four arguments: `IFTE(a, b, c, d)` is \e c if
+ *    `cond(a, b)` holds, \e d otherwise.
+ *  \tparam ProcessedType Type of the four arguments and of the value, a
+ *    default-constructible, assignable Beagle::Object (for example
+ *    Beagle::Double).
+ *  \tparam ConditionType Binary predicate on two \p ProcessedType values, a
+ *    default-constructible type with `bool operator()(const ProcessedType&,
+ *    const ProcessedType&)`; `std::less<ProcessedType>` by default, so that the
+ *    condition is \f$a < b\f$.
  *  \ingroup GPF
  *  \ingroup Primit
- * 
- *  The if-then-else template is defined as a four arguments GP primitive. A condition is 
- *  evaluated from the two first arguments, the third argument being returned if the previous 
- *  condition is true, otherwize the fourth argument being returned. The condition is evaluated
- *  by the ConditionType type, which is a functor that follow the STL's adaptable binary 
- *  predicate interface (see http://www.sgi.com/tech/stl/AdaptableBinaryPredicate.html). 
- *  This mean that the method bool operator()(ProcessedType,ProcessedType) must be correctly defined
- *  in order to evaluate the condition on two ProcessedType objects. When unspecified, the functor
- *  used is the STL std::less adaptable binary predicate, which test whether the first argument of
- *  the primitive is less than the second (using operator<).
  *
+ *  A primitive of four arguments, named `IFTE` by default. Execution evaluates
+ *  the first two children \e a and \e b, then evaluates **only one** of the last
+ *  two: the third child if the condition on (\e a, \e b) holds, the fourth
+ *  otherwise. The branch not taken is not executed: its side effects, if its
+ *  primitives have any, do not happen, and its nodes are not counted in the
+ *  executed nodes (Beagle::GP::MaxNodesExecutionException). With the default
+ *  predicate:
+ *  \f[
+ *    \mathrm{IFTE}(a, b, c, d) = \left\{ \begin{array}{ll}
+ *      c & \mbox{if } a < b, \\
+ *      d & \mbox{otherwise.}
+ *    \end{array} \right.
+ *  \f]
+ *  With RTTI, the four arguments and the value are of type \p ProcessedType. The
+ *  primitive super set predefines `IFTE` (Beagle::Double), `IFTEI`
+ *  (Beagle::Int) and `IFTEB` (Beagle::Bool, compared with `operator<` of the
+ *  wrapper). The default deparse() of Beagle::GP::Primitive writes it as
+ *  `IFTE(a,b,c,d)`.
+ *
+ *  \sa Beagle::GP::Primitive
  */
 template <class ProcessedType, class ConditionType = std::less<ProcessedType>>
 class IfThenElseT : public GP::Primitive
@@ -72,14 +91,18 @@ class IfThenElseT : public GP::Primitive
 
 public:
 
+	//! GP::IfThenElseT allocator type.
 	typedef AllocatorT<IfThenElseT<ProcessedType, ConditionType>, GP::Primitive::Alloc>
 		Alloc;
+	//! GP::IfThenElseT handle type.
 	typedef PointerT<IfThenElseT<ProcessedType, ConditionType>, GP::Primitive::Handle>
 		Handle;
+	//! GP::IfThenElseT bag type.
 	typedef ContainerT<IfThenElseT<ProcessedType, ConditionType>, GP::Primitive::Bag>
 		Bag;
 
 	explicit IfThenElseT(std::string inName = "IFTE");
+	//! Destructor.
 	virtual ~IfThenElseT()
 	{ }
 
@@ -96,8 +119,8 @@ public:
 
 
 /*!
- *  \brief Construct if-then-else primitive.
- *  \param inName If-then-else primitive name.
+ *  \brief Constructs an if-then-else primitive of four arguments.
+ *  \param inName Name of the primitive.
  */
 template <class ProcessedType, class ConditionType>
 Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::IfThenElseT(std::string inName) :
@@ -108,11 +131,10 @@ Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::IfThenElseT(std::string i
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive IfThenElseT.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 3.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 to 3 (checked in Debug builds only).
+ *  \param ioContext Evolutionary context; not used.
+ *  \return The type_info of \p ProcessedType, for every argument.
  */
 template <class ProcessedType, class ConditionType>
 const std::type_info*
@@ -127,10 +149,9 @@ Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::getArgType([[maybe_unused
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive IfThenElseT.
- *  \param  inDesiredType Desired return type.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Evolutionary context; not used.
+ *  \return The type_info of \p ProcessedType.
  */
 template <class ProcessedType, class ConditionType>
 const std::type_info*
@@ -145,12 +166,13 @@ Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::getReturnType(Beagle::GP:
 
 
 /*!
- *  \brief Execute if-then-else primitive.
- *  \param outResult Result of primitive execution.
- *  \param ioContext Evolutionary context.
+ *  \brief Evaluates the condition on the first two children, then only the chosen branch.
+ *  \param outResult Receives the value of the third or fourth child; it must be a
+ *    \p ProcessedType. It also holds the first child's value while the
+ *    condition is tested.
+ *  \param ioContext Context of the interpretation, set to this node.
  *
- *  Return third argument if the condition evaluated by a ConditionType instance on the two first
- *  arguments of the primitive is true, otherwize return value of the fourth primitive argument.
+ *  See the class description.
  */
 template <class ProcessedType, class ConditionType>
 void Beagle::GP::IfThenElseT<ProcessedType, ConditionType>::execute(Beagle::GP::Datum&   outResult,

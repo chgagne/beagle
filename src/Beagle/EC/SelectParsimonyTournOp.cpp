@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,9 +40,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a lexicographical parsimony pressure tournament selection operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the tournament selection operator.
+ *  \brief Constructs a parsimony tournament selection operator.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::SelectionOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SelectParsimonyTournOp::SelectParsimonyTournOp(std::string inReproProbaName,
                                                std::string inName) :
@@ -52,8 +53,11 @@ SelectParsimonyTournOp::SelectParsimonyTournOp(std::string inReproProbaName,
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the tournament size and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::SelectionOp::registerParams(), then registers
+ *  `ec.sel.tournsize` (UInt, default 2), or takes the existing entry.
  */
 void SelectParsimonyTournOp::registerParams(System& ioSystem)
 {
@@ -73,10 +77,16 @@ void SelectParsimonyTournOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Select an individual using the parsimony tournament selection method.
- *  \param ioPool Individual pool to use for selection.
- *  \param ioContext Context of the evolution.
- *  \return Index of the choosen individual in the pool.
+ *  \brief Selects one individual by a tournament with parsimony tie-break.
+ *  \param ioPool Pool the individual is drawn from; it is not modified and must
+ *    not be empty.
+ *  \param ioContext Evolutionary context; the system's randomizer and logger are
+ *    used.
+ *  \return Index of the selected individual in \p ioPool.
+ *  \throw Beagle::ValidationException If `ec.sel.tournsize` is 0.
+ *
+ *  See the class description for the comparison. The draws and the outcome are
+ *  logged at the debug level.
  */
 unsigned int SelectParsimonyTournOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
 {

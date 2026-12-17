@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/InternalException.cpp
- *  \brief  Implementation of class InternalException.
+ *  \brief  Source code of the class InternalException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -39,10 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new InternalException using data given.
- *  \param inMessage    Message related to the exception.
- *  \param inFileName   File name where the exception is detected (throwed).
- *  \param inLineNumber Line number where the exception is detected (throwed).
+ *  \brief Constructs an internal exception.
+ *  \param inMessage    Message that describes the error.
+ *  \param inFileName   Source file where the exception is built (__FILE__ in the macros).
+ *  \param inLineNumber Line where the exception is built (__LINE__ in the macros).
  */
 InternalException::InternalException(std::string  inMessage,
                                      std::string  inFileName,
@@ -52,8 +52,8 @@ InternalException::InternalException(std::string  inMessage,
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief  Returns the name of the exception class.
+ *  \return The string "Beagle::InternalException".
  */
 const char* InternalException::getExceptionName() const throw()
 {

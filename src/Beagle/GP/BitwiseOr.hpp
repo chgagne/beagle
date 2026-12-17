@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,11 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/BitwiseOr.hpp
- *  \brief  Definition of the templated class GP::BitwiseOr.
+ *  \file   Beagle/GP/BitwiseOr.hpp
+ *  \brief  Definition of the class GP::BitwiseOr.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::GP::BitwiseOr, the bitwise OR primitive on Int values.
  */
 
 #ifndef Beagle_GP_BitwiseOr_hpp
@@ -61,11 +63,19 @@ namespace GP
 {
 
 /*!
- *  \class BitwiseOr beagle/GP/BitwiseOr.hpp "beagle/GP/BitwiseOr.hpp"
- *  \brief GP bitwise OR primitive class.
+ *  \class BitwiseOr Beagle/GP/BitwiseOr.hpp "Beagle/GP/BitwiseOr.hpp"
+ *  \brief Bitwise OR of two Int values: `a | b`.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BitwisePrimit
+ *
+ *  A primitive of two arguments, named `BITWISE-OR` by default. It evaluates both
+ *  children, the first into the result, and computes `a | b` on their `int`
+ *  values. With RTTI, both arguments and the value are Beagle::Int. See the group
+ *  BitwisePrimit for the use of bitwise primitives to evaluate several fitness
+ *  cases at once.
+ *
+ *  \sa Beagle::GP::Or
  */
 class BitwiseOr : public Primitive
 {
@@ -83,6 +93,7 @@ public:
 		Bag;
 
 	explicit BitwiseOr(std::string inName = "BITWISE-OR");
+	//! Destructor.
 	virtual ~BitwiseOr()
 	{ }
 

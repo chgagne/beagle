@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/StatsCalcFitnessKozaOp.hpp
+ *  \file   Beagle/GP/StatsCalcFitnessKozaOp.hpp
  *  \brief  Definition of the class StatsCalcFitnessKozaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::StatsCalcFitnessKozaOp, the statistics of a GP deme whose
+ *  individuals have a Koza fitness.
  */
 
 #ifndef Beagle_GP_StatsCalcFitnessKozaOp_hpp
@@ -57,10 +60,53 @@ namespace GP
 {
 
 /*!
- *  \class StatsCalcFitnessKozaOp beagle/GP/StatsCalcFitnessKozaOp.hpp
- *     "beagle/GP/StatsCalcFitnessKozaOp.hpp"
- *  \brief Calculate statistics of a GP deme, for a generation, operator class.
+ *  \class StatsCalcFitnessKozaOp Beagle/GP/StatsCalcFitnessKozaOp.hpp "Beagle/GP/StatsCalcFitnessKozaOp.hpp"
+ *  \brief Statistics of a GP deme whose individuals have a Koza fitness: the four
+ *    fitness measures, the hits, the tree depth and the tree size.
  *  \ingroup GPF
+ *  \ingroup GPOp
+ *  \ingroup GPFit
+ *
+ *  The statistics operator to use with Beagle::GP::FitnessKoza, in place of the
+ *  default Beagle::GP::StatsCalcFitnessSimpleOp: set the concept `StatsCalculateOp`
+ *  to `GP-StatsCalcFitnessKozaOp`, or name the operator in the bootstrap and
+ *  main-loop sets. No shipped example uses it. It implements calculateStatsDeme();
+ *  the rest is done by Beagle::EC::StatsCalculateOp.
+ *
+ *  \par Algorithm
+ *  One pass over the deme computes seven measures, each with its mean, sample
+ *  standard deviation, maximum and minimum:
+ *  | Measure | Value per individual |
+ *  |---|---|
+ *  | `normalized` | Normalized fitness, the value used by selection |
+ *  | `adjusted` | Adjusted fitness |
+ *  | `standardized` | Standardized fitness |
+ *  | `raw` | Raw fitness |
+ *  | `hits` | Number of hits |
+ *  | `treedepth` | Depth of the deepest tree (Beagle::GP::Individual::getMaxTreeDepth()) |
+ *  | `treesize` | Number of nodes of all the trees (Beagle::GP::Individual::getTotalNodes()) |
+ *  The mean and the deviation are computed as in Beagle::GP::StatsCalcFitnessSimpleOp,
+ *  from sums in double precision, then rounded to float. The maximum and minimum
+ *  differ for the fitness measures: the `max` of the five measures `normalized` to
+ *  `hits` are the values of one individual, the first one with the highest
+ *  normalized fitness, and their `min` those of the first one with the lowest. Since
+ *  a higher normalized fitness means a lower standardized fitness, the `max` of
+ *  `standardized` is usually its smallest value. The `max` and `min` of `treedepth`
+ *  and `treesize` are the extremes over the deme. A deme of one individual has
+ *  deviations of 0; an empty deme gives measures of zeros. Every individual must
+ *  be a Beagle::GP::Individual with a non-NULL Beagle::GP::FitnessKoza; this is not
+ *  checked.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <GP-StatsCalcFitnessKozaOp/>
+ *  \endcode
+ *
+ *  \par Threading
+ *  The pass over the deme runs in one thread.
+ *
+ *  \sa Beagle::GP::FitnessKoza, Beagle::GP::StatsCalcFitnessSimpleOp,
+ *      Beagle::GP::TermMaxHitsOp
  */
 class StatsCalcFitnessKozaOp : public EC::StatsCalculateOp
 {
@@ -78,6 +124,7 @@ public:
 		Bag;
 
 	explicit StatsCalcFitnessKozaOp(std::string inName = "GP-StatsCalcFitnessKozaOp");
+	//! Destructor.
 	virtual ~StatsCalcFitnessKozaOp()
 	{ }
 

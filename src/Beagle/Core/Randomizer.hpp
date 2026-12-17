@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,10 @@
  *  \brief  Definition of the class Randomizer.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Randomizer, the random number generator of a system, and
+ *  two helpers: Beagle::deriveThreadSeed(), which gives each OpenMP thread its
+ *  seed, and Beagle::randomShuffle(), which shuffles a range with a Randomizer.
  */
 
 #ifndef Beagle_Core_Randomizer_hpp
@@ -65,12 +69,42 @@ namespace Beagle
 class System;
 
 /*!
- *  \class Randomizer Beagle/Randomizer.hpp "Beagle/Randomizer.hpp"
- *  \brief Random number generator class.
- *  \note The operator() allow compliance with the STL random number generator interface.
+ *  \class Randomizer Beagle/Core/Randomizer.hpp "Beagle/Core/Randomizer.hpp"
+ *  \brief Random number generator of a system: a 32-bit Mersenne Twister with the draws of MTRand.
  *  \ingroup Core
  *  \ingroup Sys
  *
+ *  Every random decision of an evolution (initialization, selection, crossover
+ *  and mutation points, shuffles) draws from the system's randomizer, obtained
+ *  with Beagle::System::getRandomizer() or Context::getSystem().getRandomizer().
+ *  Without OpenMP the system has one Randomizer, the component named
+ *  "Randomizer". With OpenMP (BEAGLE_OMP_MODE STATIC or DYNAMIC) it has a
+ *  Beagle::RandomizerMulti that holds one Randomizer per thread, and
+ *  getRandomizer() returns the calling thread's.
+ *
+ *  \par Draws
+ *  All the methods are built on one draw of a 32-bit word, \f$w \in [0, 2^{32}-1]\f$:
+ *  | Method | Result | Words drawn |
+ *  |---|---|---|
+ *  | getInteger() | \f$w\f$, in \f$[0, 2^{32}-1]\f$ | 1 |
+ *  | getInteger(n), operator()(n+1) | integer in \f$[0, n]\f$, uniform | 1 or more (rejection) |
+ *  | getInteger(lo, hi), rollInteger(lo, hi) | integer in \f$[lo, hi]\f$, uniform if \f$hi - lo < 2^{32}\f$ | 1 or more |
+ *  | getBoolean() | 0 or 1 | 1 |
+ *  | getFloat() | \f$w / (2^{32}-1)\f$, in \f$[0, 1]\f$ | 1 |
+ *  | getFloat(x), getFloat(lo, hi) | in \f$[0, x]\f$, \f$[lo, hi]\f$ | 1 |
+ *  | rollUniform(lo, hi) | \f$lo + (hi - lo)\, w / 2^{32}\f$, in \f$[lo, hi)\f$ | 1 |
+ *  | getFloat53(lo, hi) | in \f$[lo, hi)\f$ with 53 random bits | 2 |
+ *  | getGaussian(m, s), rollGaussian(m, s) | normal with mean \f$m\f$ and standard deviation \f$s\f$ | 2 |
+ *  Bounded integers use rejection: with the mask \f$2^k - 1\f$, the smallest such
+ *  number not below \f$n\f$, a word is masked and redrawn while it exceeds
+ *  \f$n\f$, so that every value of \f$[0, n]\f$ is equally likely (fewer than two
+ *  draws on average). This works for \f$n < 2^{32}\f$ only, since a word has 32
+ *  bits; see rollInteger() for larger ranges. Normal numbers use the Box-Muller
+ *  method, keeping one of the two values it produces:
+ *  \f$m + s \sqrt{-2 \ln(1 - u_1)} \cos(2 \pi u_2)\f$, with \f$u_1 \in (0, 1)\f$ and
+ *  \f$u_2 \in [0, 1)\f$ drawn from two words.
+ *
+ *  \par Generator and compatibility with earlier versions
  *  The generator is the 32-bit Mersenne Twister, std::mt19937. Up to Open BEAGLE
  *  4.0.0-alpha2 it was PACC::Randomizer, built on the MTRand class of Richard J. Wagner
  *  (PACC 1.4.1, PACC/Util/MTRand.hpp, removed in 4.0, in git history);
@@ -91,7 +125,43 @@ class System;
  *  always stands at the end of that block. getState() untempers mBlock; setState()
  *  tempers the words into mBlock and loads them into the engine as its last 624
  *  words (through a seed sequence, see Randomizer.cpp), from which it generates the
- *  following block exactly as MTRand's reload() would.
+ *  following block exactly as MTRand's reload() would:
+ *  \verbatim
+    mBlock:  | w[0] w[1] ... w[624-mLeft-1] | w[624-mLeft] ... w[623] |
+               already drawn                  next draws, in order
+    mEngine: positioned after w[623]; its next 624 outputs are the next block
+    \endverbatim
+ *
+ *  \par Register parameters
+ *  Without OpenMP:
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.rand.seed` | ULong | 0 | Seed; 0 draws one (see init()) and writes it back. Only its low 32 bits seed the generator. |
+ *  With OpenMP, `ec.rand.seed` is a ULongArray owned by Beagle::RandomizerMulti,
+ *  which seeds each thread's Randomizer with initWithSeed(); a Randomizer that
+ *  registers first inserts it with that type.
+ *
+ *  \par XML
+ *  The element holds the seed and, unless the seed is 0, the state: the 624
+ *  untempered words of the current block and the count of words not yet drawn,
+ *  separated by commas (625 numbers, shown symbolically here):
+ *  \code{.xml}
+ *  <Randomizer seed="5">w0,w1,...,w623,left</Randomizer>
+ *  \endcode
+ *  Reading it (from a milestone given to `-OBrestart`) restores the seed and
+ *  the state; init() then keeps the state, so that the run continues the
+ *  sequence it had reached.
+ *
+ *  \par Threading and life cycle
+ *  A Randomizer is not thread-safe: each thread must draw from its own (which
+ *  System::getRandomizer() provides). In a system without OpenMP: the
+ *  constructor seeds the generator, registerParams() registers
+ *  `ec.rand.seed`, a milestone read may restore the seed and the state, and
+ *  init(), called by Beagle::System::initComponents() before the other
+ *  components are initialized, seeds the generator from the register value
+ *  unless the state was restored with that same seed.
+ *
+ *  \sa Beagle::RandomizerMulti, Beagle::QuasiRandom, Beagle::deriveThreadSeed, Beagle::randomShuffle
  */
 class Randomizer : public Component
 {
@@ -109,6 +179,7 @@ public:
 		Bag;
 
 	Randomizer(unsigned long inSeed = 0);
+	//! Destructor.
 	virtual ~Randomizer()
 	{ }
 
@@ -118,52 +189,97 @@ public:
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
-	//! Return a uniformly distributed random integer in range [0,\c inValue[.
+	/*!
+	 *  \brief Draws an integer uniformly in [0, \p inValue - 1]; the interface std::random_shuffle expected.
+	 *  \param inValue Number of possible values; must be at least 1 (0 gives a
+	 *    32-bit word, as getInteger()).
+	 *  \return The integer drawn.
+	 */
 	unsigned long operator()(unsigned long inValue)
 	{
 		return randInt(inValue - 1);
 	}
-	//! Return a uniformly distributed random boolean.
+	/*!
+	 *  \brief Draws a boolean, true or false with probability 1/2.
+	 *  \return The value drawn (the lowest bit of one word).
+	 */
 	bool getBoolean()
 	{
 		return randInt(1);
 	}
-	//! Return a uniformly distributed random integer in range [0,2^32[.
+	/*!
+	 *  \brief Draws a 32-bit word.
+	 *  \return An integer uniform in [0, 2^32 - 1].
+	 */
 	unsigned long getInteger()
 	{
 		return randInt();
 	}
-	//! Return a uniformly distributed random integer in range [0,\c inValue].
+	/*!
+	 *  \brief Draws an integer uniformly in [0, \p inValue].
+	 *  \param inValue Largest value; the result is uniform only if it is below 2^32
+	 *    (see rollInteger()).
+	 *  \return The integer drawn.
+	 */
 	unsigned long getInteger(unsigned long inValue)
 	{
 		return randInt(inValue);
 	}
-	//! Return a uniformly distributed random integer in range [\c inLow,\c inHigh].
+	/*!
+	 *  \brief Draws an integer uniformly in [\p inLow, \p inHigh].
+	 *  \param inLow Smallest value.
+	 *  \param inHigh Largest value; must not be below \p inLow (not checked), and
+	 *    \p inHigh - \p inLow must be below 2^32 for a uniform result.
+	 *  \return The integer drawn.
+	 */
 	long getInteger(long inLow, long inHigh)
 	{
 		return randInt(inHigh - inLow) + inLow;
 	}
-	//! Return a uniformly distributed random floating point number in range [0,1].
+	/*!
+	 *  \brief Draws a real number in [0, 1], both ends included.
+	 *  \return One word divided by 2^32 - 1.
+	 */
 	double getFloat()
 	{
 		return rand();
 	}
-	//! Return a uniformly distributed random floating point number in range [0,\c inValue].
+	/*!
+	 *  \brief Draws a real number in [0, \p inValue], both ends included.
+	 *  \param inValue Upper end.
+	 *  \return getFloat() times \p inValue.
+	 */
 	double getFloat(const double& inValue)
 	{
 		return rand(inValue);
 	}
-	//! Return a uniformly distributed random floating point number in range [\c inLow,\c inHigh].
+	/*!
+	 *  \brief Draws a real number in [\p inLow, \p inHigh], both ends included.
+	 *  \param inLow Lower end.
+	 *  \param inHigh Upper end.
+	 *  \return \p inLow + getFloat() (\p inHigh - \p inLow).
+	 */
 	double getFloat(const double& inLow, const double& inHigh)
 	{
 		return inLow + rand() * (inHigh - inLow);
 	}
-	//! Return a 53 bits uniformly distributed random floating point number in range [\c inLow,\c inHigh[. Default is [0,1[.
+	/*!
+	 *  \brief Draws a real number in [\p inLow, \p inHigh) with full double precision.
+	 *  \param inLow Lower end, included.
+	 *  \param inHigh Upper end, excluded.
+	 *  \return \p inLow + \f$u\f$ (\p inHigh - \p inLow), where \f$u \in [0, 1)\f$ is
+	 *    made of 53 random bits from two words (27 and 26 bits).
+	 */
 	double getFloat53(const double& inLow = 0, const double& inHigh = 1)
 	{
 		return inLow + rand53() * (inHigh - inLow);
 	}
-	//! Return a gaussian distributed random float with mean \c inMean and standard deviation \c inStdDev. Default is N(0,1).
+	/*!
+	 *  \brief Draws a normal number (Box-Muller, two words; see the class description).
+	 *  \param inMean Mean.
+	 *  \param inStdDev Standard deviation (not the variance).
+	 *  \return The number drawn.
+	 */
 	double getGaussian(const double& inMean = 0, const double& inStdDev = 1)
 	{
 		return randNorm(inMean, inStdDev);
@@ -175,9 +291,11 @@ public:
 	static unsigned long drawSeed();
 
 	/*!
-	 *  \brief Generate a floating-point number following a Gaussian distribution.
-	 *  \param inMean Mean of the Gaussain distribution.
-	 *  \param inStdDev Standard-error of the Gaussian distribution.
+	 *  \brief Draws a normal number (Box-Muller, two words; see the class description).
+	 *  \param inMean Mean.
+	 *  \param inStdDev Standard deviation (not the variance); must not be negative,
+	 *    checked in Debug builds.
+	 *  \return The number drawn; the same draws as getGaussian().
 	 */
 	inline double rollGaussian(double inMean = 0.0, double inStdDev = 1.0)
 	{
@@ -188,10 +306,18 @@ public:
 	}
 
 	/*!
-	 *  \brief Generate an positive integer following an uniform discrete distribution.
-	 *  \param inLower Lower bound of the distribution.
-	 *  \param inUpper Upper bound of the distribution.
-	 *  \return Random positive integer generated in [inLower, inUpper].
+	 *  \brief Draws an integer in [\p inLower, \p inUpper], uniformly when the range is narrower than 2^32.
+	 *  \param inLower Smallest value.
+	 *  \param inUpper Largest value; must not be below \p inLower, checked in
+	 *    Debug builds.
+	 *  \return The integer drawn.
+	 *
+	 *  The draw is uniform only when \p inUpper - \p inLower is below 2^32. For
+	 *  a wider span \f$d\f$, every word is accepted and the result is \p inLower
+	 *  plus one 32-bit word masked by the mask of \f$d\f$ (see the protected
+	 *  randInt(const unsigned long&)): it stays below \p inLower + 2^32 and is in
+	 *  general not uniform. With the default bounds the mask is all ones and the
+	 *  result is a plain word, uniform in [0, 2^32 - 1], not in [0, ULONG_MAX].
 	 */
 	inline unsigned long rollInteger(unsigned long inLower = 0, unsigned long inUpper = ULONG_MAX)
 	{
@@ -202,10 +328,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Generate a number following a uniform distribution in the interval [inLower,inUpper).
-	 *  \param inLower Lower bound of the uniform distribution.
-	 *  \param inUpper Upper bound of the uniform distribution.
-	 *  \return Random number generated in [inLower,inUpper).
+	 *  \brief Draws a real number in [\p inLower, \p inUpper).
+	 *  \param inLower Lower end, included.
+	 *  \param inUpper Upper end, excluded; must not be below \p inLower, checked in
+	 *    Debug builds.
+	 *  \return \p inLower + (\p inUpper - \p inLower) \f$w / 2^{32}\f$ for one word \f$w\f$.
 	 */
 	inline double rollUniform(double inLower = 0.0, double inUpper = 1.0)
 	{
@@ -226,27 +353,44 @@ protected:
 	// Conversions ported verbatim from MTRand (PACC/Util/MTRand.hpp, removed in 4.0,
 	// line numbers given for each). MTRand's uint32 is unsigned long.
 
-	//! Real number in [0,1] (MTRand.hpp lines 164-165).
+	/*!
+	 *  \brief Real number in [0,1] (MTRand.hpp lines 164-165).
+	 *  \return One word divided by 2^32 - 1.
+	 */
 	double rand()
 	{
 		return double(randInt()) * (1.0 / 4294967295.0);
 	}
-	//! Real number in [0,n] (MTRand.hpp lines 167-168).
+	/*!
+	 *  \brief Real number in [0,n] (MTRand.hpp lines 167-168).
+	 *  \param n Upper end.
+	 *  \return rand() times \p n.
+	 */
 	double rand(const double& n)
 	{
 		return rand() * n;
 	}
-	//! Real number in [0,1) (MTRand.hpp lines 170-171).
+	/*!
+	 *  \brief Real number in [0,1) (MTRand.hpp lines 170-171).
+	 *  \return One word divided by 2^32.
+	 */
 	double randExc()
 	{
 		return double(randInt()) * (1.0 / 4294967296.0);
 	}
-	//! Real number in (0,1) (MTRand.hpp lines 176-177).
+	/*!
+	 *  \brief Real number in (0,1) (MTRand.hpp lines 176-177).
+	 *  \return One word plus 1/2, divided by 2^32.
+	 */
 	double randDblExc()
 	{
 		return (double(randInt()) + 0.5) * (1.0 / 4294967296.0);
 	}
-	//! 53-bit real number in [0,1) (MTRand.hpp lines 182-186).
+	/*!
+	 *  \brief 53-bit real number in [0,1) (MTRand.hpp lines 182-186).
+	 *  \return \f$(a\, 2^{26} + b) / 2^{53}\f$, with \f$a\f$ the top 27 bits of one word
+	 *    and \f$b\f$ the top 26 bits of the next.
+	 */
 	double rand53()
 	{
 		unsigned long a = randInt() >> 5, b = randInt() >> 6;
@@ -254,8 +398,11 @@ protected:
 	}
 	/*!
 	 *  \brief Normal number by the Box-Muller method (MTRand.hpp lines 188-197).
-	 *
-	 *  As M. Parizeau noted in MTRand, the second argument is a standard deviation.
+	 *  \param mean Mean.
+	 *  \param variance Standard deviation, despite its name: as M. Parizeau noted in
+	 *    MTRand, the value multiplies the normal deviate.
+	 *  \return \p mean + \p variance \f$\sqrt{-2 \ln(1 - u_1)} \cos(2 \pi u_2)\f$, with
+	 *    \f$u_1\f$ from randDblExc() and \f$u_2\f$ from randExc().
 	 */
 	double randNorm(const double& mean, const double& variance)
 	{
@@ -265,6 +412,8 @@ protected:
 	}
 	/*!
 	 *  \brief Integer in [0,2^32-1] (MTRand.hpp lines 199-213).
+	 *  \return The next word of the block; a new block is drawn first when all
+	 *    624 have been used.
 	 *
 	 *  MTRand returns the tempered word at index N-left of its block, then decrements
 	 *  left; mBlock holds the words already tempered by std::mt19937.
@@ -276,9 +425,12 @@ protected:
 	}
 	/*!
 	 *  \brief Integer in [0,n] (MTRand.hpp lines 215-232).
+	 *  \param n Largest value.
+	 *  \return The integer drawn.
 	 *
 	 *  Draws until a word masked to the bits used by \c n is at most \c n. The mask
-	 *  covers at most 32 bits below the highest bit of \c n, as in MTRand: for
+	 *  is \c n with the 31 bits below each of its set bits also set (shifts by 1,
+	 *  2, 4, 8 and 16, as in MTRand), which is \f$2^k - 1\f$ for \c n < 2^32. For
 	 *  \c n >= 2^32 every draw is accepted, and the result is the 32-bit word masked
 	 *  (so values above 2^32-1 never occur).
 	 */
@@ -304,14 +456,14 @@ protected:
 	std::uint32_t mBlock[N];     //!< Tempered words of MTRand's current block.
 	unsigned long mLeft;         //!< Words of the block not yet drawn (MTRand's left).
 
-	ULong::Handle mRegisteredSeed;  //!< Registered seed of the random number generator (OMP NONE).
-	unsigned long mSeed;            //!< Seed used to initialize the random number generator.
+	ULong::Handle mRegisteredSeed;  //!< Value of `ec.rand.seed`; NULL under OpenMP, where the key is a ULongArray.
+	unsigned long mSeed;            //!< Seed the generator was last seeded with or read with; written in milestones.
 };
 
 
 /*!
- *  \brief Return the seed of OpenMP thread \c inThread derived from the master seed \c inMaster.
- *  \param inMaster Master seed, the value of ec.rand.seed.
+ *  \brief Returns the seed of OpenMP thread \p inThread, derived from the master seed \p inMaster.
+ *  \param inMaster Master seed, the single value of `ec.rand.seed`.
  *  \param inThread Thread number.
  *  \return \c inMaster for thread 0, so that a one-thread run uses the seed as given;
  *    otherwise a nonzero 32-bit seed.
@@ -341,13 +493,17 @@ inline unsigned long deriveThreadSeed(unsigned long inMaster, unsigned int inThr
 
 
 /*!
- *  \brief Shuffle the range [inFirst,inLast) with the randomizer \c ioRand.
+ *  \brief Shuffles the range [\p inFirst, \p inLast) with a randomizer.
+ *  \tparam RandomIt Random-access iterator type.
  *  \param inFirst Beginning of the range.
  *  \param inLast End of the range.
- *  \param ioRand Randomizer, called as ioRand(k) for a draw in [0,k).
+ *  \param ioRand Randomizer, called as ioRand(k) for a draw in [0, k).
  *
  *  Replacement for std::random_shuffle (removed in C++17), with the libstdc++
- *  algorithm and so the same draws and permutation as PACC::randomShuffle.
+ *  algorithm and so the same draws and permutation as PACC::randomShuffle: for
+ *  \f$i = 1, \ldots, n-1\f$, element \f$i\f$ is swapped with element \f$j\f$, \f$j\f$
+ *  drawn in \f$[0, i]\f$ (a Fisher-Yates shuffle, \f$n - 1\f$ draws). An empty
+ *  range draws nothing.
  */
 template <class RandomIt>
 void randomShuffle(RandomIt inFirst, RandomIt inLast, Randomizer& ioRand)

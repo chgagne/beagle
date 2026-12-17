@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -36,7 +36,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct (1+1)-ES with one fifth rule algorithm evolutionary algorithm.
+ *  \brief Constructs the algorithm, named `ES-AlgoOneFifthRule`.
  */
 ES::AlgoOneFifthRule::AlgoOneFifthRule(void) :
 	Algorithm("ES-AlgoOneFifthRule")
@@ -44,10 +44,17 @@ ES::AlgoOneFifthRule::AlgoOneFifthRule(void) :
 
 
 /*!
- *  \brief Configure evolver for (1+1)-ES with one fifth rule algorithm.
- *  \param ioEvolver Evolver modified by setting the algorithm.
- *  \param ioSystem Evolutionary system.
+ *  \brief Replaces the evolver's operator sets by those of the 1/5th rule ES.
+ *  \param ioEvolver Evolver whose bootstrap and main-loop sets are cleared and
+ *    filled.
+ *  \param ioSystem System whose factory provides the operators.
  *
+ *  Builds the sets and the breeder tree shown in the class description. Each
+ *  operator is a new instance named after its class (the concept's type name),
+ *  as it would be in a configuration file. The allocators of the fixed names
+ *  (MuPlusLambdaOp, ES-AdaptOneFifthRuleOp, FltVec-MutationGaussianOp,
+ *  SelectRandomOp, MilestoneWriteOp) and of the concepts used must exist in the
+ *  factory; the code does not check them.
  */
 void ES::AlgoOneFifthRule::configure(Evolver& ioEvolver, System& ioSystem)
 {

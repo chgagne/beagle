@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/ValidationException.cpp
- *  \brief  Implementation of class ValidationException.
+ *  \brief  Source code of the class ValidationException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new ValidationException object.
- *  \param inMessage Message describing the exception.
+ *  \brief Constructs a validation exception.
+ *  \param inMessage Message that names the invalid parameter and says what is wrong.
  */
 ValidationException::ValidationException(std::string inMessage) :
 	Exception(inMessage)
@@ -48,8 +48,8 @@ ValidationException::ValidationException(std::string inMessage) :
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief  Returns the name of the exception class.
+ *  \return The string "Beagle::ValidationException".
  */
 const char* ValidationException::getExceptionName() const throw()
 {

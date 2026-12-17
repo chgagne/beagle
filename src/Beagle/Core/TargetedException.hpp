@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of class TargetedException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::TargetedException, the abstract base of the exceptions that
+ *  record the source file and line where they were thrown.
  */
 
 #ifndef Beagle_Core_TargetedException_hpp
@@ -57,9 +60,19 @@ class ContainerT;
 
 /*!
  *  \class TargetedException Beagle/Core/TargetedException.hpp "Beagle/Core/TargetedException.hpp"
- *  \brief Targeted Beagle exception that indicate a precise line number in a source file.
+ *  \brief Abstract exception that records the source file and line where it was thrown.
  *  \ingroup Core
  *  \ingroup Except
+ *
+ *  Adds a file name and a line number to Beagle::Exception. The subclasses
+ *  (Beagle::AssertException, Beagle::BadCastException, Beagle::IOException,
+ *  Beagle::InternalException, Beagle::ObjectException and
+ *  Beagle::RunTimeException) are thrown through macros that pass `__FILE__` and
+ *  `__LINE__`, such as Beagle_RunTimeExceptionM. explain() writes the location
+ *  on a first line, `From file 'FILE', line LINE :` (FILE and LINE stand for the values), then the message in
+ *  quotes and, in Debug builds, the stack trace (see Beagle::Exception). The
+ *  file and line can be changed after construction with setFileName() and
+ *  setLineNumber().
  */
 class TargetedException : public Exception
 {
@@ -76,20 +89,21 @@ public:
 	explicit TargetedException(std::string  inMessage = "",
 	                           std::string  inFileName = "",
 	                           unsigned int inLineNumber = 0);
+	//! Destructor.
 	virtual ~TargetedException() throw()
 	{ }
 
 	/*!
-	 *  \brief  Getting the actual name of a Beagle exception.
-	 *  \return Exception name.
+	 *  \brief Returns the name of the concrete exception class.
+	 *  \return Class name with its namespace, such as "Beagle::RunTimeException".
 	 */
 	virtual const char* getExceptionName() const throw() = 0;
 
 	virtual void explain(std::ostream& ioES = std::cerr) throw();
 
 	/*!
-	 *  \brief  Getting the file name where the exception is detected (throwed).
-	 *  \return File name where the exception is detected (throwed).
+	 *  \return Name of the source file where the exception was thrown, or an empty
+	 *    string if none was given.
 	 */
 	inline const std::string& getFileName() const throw()
 	{
@@ -97,8 +111,8 @@ public:
 	}
 
 	/*!
-	 *  \brief  Getting the line number in the file where the exception is detected (throwed).
-	 *  \return Line number in the file where the exception is detected (throwed).
+	 *  \return Line in the source file where the exception was thrown, or 0 if none
+	 *    was given.
 	 */
 	inline unsigned int getLineNumber() const throw()
 	{
@@ -106,8 +120,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the file name where the exception is detected (throwed).
-	 *  \param inFileName File name where the exception is detected.
+	 *  \brief Sets the source file reported by explain().
+	 *  \param inFileName Name of the source file.
 	 */
 	inline void setFileName(const std::string& inFileName)
 	{
@@ -117,8 +131,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Set the line number in the file where the exception is detected (throwed).
-	 *  \param inLineNumber Line number in the file where the exception is detected.
+	 *  \brief Sets the source line reported by explain().
+	 *  \param inLineNumber Line in the source file.
 	 */
 	inline void setLineNumber(unsigned int inLineNumber)
 	{
@@ -129,11 +143,11 @@ public:
 
 private:
 
-	std::string  mFileName;    //!< Name of the file where the error is targeted.
-	unsigned int mLineNumber;  //!< Line number in the file where the error is targeted.
+	std::string  mFileName;    //!< Source file where the exception was thrown.
+	unsigned int mLineNumber;  //!< Line in the source file where the exception was thrown.
 };
 
 }
 
 
-#endif // Beagle_Core_ObjectException_hpp
+#endif // Beagle_Core_TargetedException_hpp

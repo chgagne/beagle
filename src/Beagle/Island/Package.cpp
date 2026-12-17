@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -38,7 +38,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with island-model distribution basic objects.
+ *  \brief Constructs the package, named "Island-Package".
  */
 Island::Package::Package() :
 	PackageAbstract("Island-Package")
@@ -46,8 +46,10 @@ Island::Package::Package() :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
+ *  \brief Puts the island-model classes in the Factory and adds the TransportComponent.
  *  \param ioSystem System to configure.
+ *
+ *  See the class description for the names registered.
  */
 void Island::Package::configure(System& ioSystem)
 {
@@ -92,10 +94,8 @@ void Island::Package::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  Island::Package depends on EC::Package.
+ *  \brief Lists the packages this package depends on.
+ *  \return A bag holding a new Beagle::EC::Package.
  */
 PackageAbstract::Bag Island::Package::listDependencies(void)
 {

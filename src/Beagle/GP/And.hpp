@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,16 +25,29 @@
  */
 
 /*!
- *  \file   beagle/GP/And.hpp
- *  \brief  Definition of the templated class GP::And.
+ *  \file   Beagle/GP/And.hpp
+ *  \brief  Definition of the class GP::And.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::And, the Boolean AND primitive. Also defines the
+ *  documentation group BoolPrimit.
  */
 
 /*!
  *  \defgroup BoolPrimit Boolean GP Primitives
  *  \ingroup Primit
- *  \brief Boolean GP primitives library, part of the GP primitives module.
+ *  \brief Logical operations on Bool values, for Boolean problems (parity,
+ *    multiplexer) and for conditions.
+ *
+ *  The group holds Beagle::GP::And, Beagle::GP::Or, Beagle::GP::Xor,
+ *  Beagle::GP::Nand, Beagle::GP::Nor (two arguments) and Beagle::GP::Not (one
+ *  argument). They take and return Beagle::Bool values; the primitives of two
+ *  arguments always evaluate both children, the first one first, with no short
+ *  circuit, so side effects of the children (in a simulation, for example) always
+ *  take place. The primitive super set predefines them under the names `AND`,
+ *  `OR`, `XOR`, `NAND`, `NOR` and `NOT`. Their bitwise counterparts on Int values,
+ *  which evaluate many fitness cases at once, are in the group BitwisePrimit.
  */
 
 #ifndef Beagle_GP_And_hpp
@@ -66,11 +79,18 @@ namespace GP
 {
 
 /*!
- *  \class And beagle/GP/And.hpp "beagle/GP/And.hpp"
- *  \brief GP boolean AND primitive class.
+ *  \class And Beagle/GP/And.hpp "Beagle/GP/And.hpp"
+ *  \brief Logical AND of two Bool values: \f$a \land b\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BoolPrimit
+ *
+ *  A primitive of two arguments, named `AND` by default. It evaluates both
+ *  children, the first into the result, even when the first is false. With RTTI,
+ *  both arguments and the value are Beagle::Bool. Used by the parity, multiplexer
+ *  and spambase examples.
+ *
+ *  \sa Beagle::GP::Nand, Beagle::GP::BitwiseAnd
  */
 class And : public Primitive
 {
@@ -88,6 +108,7 @@ public:
 		Bag;
 
 	explicit And(std::string inName = "AND");
+	//! Destructor.
 	virtual ~And()
 	{ }
 

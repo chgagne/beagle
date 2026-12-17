@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -30,6 +30,10 @@
  *  \file   Beagle/EC/AdaptBreedingProbaOp.hpp
  *  \brief  Definition of class AdaptBreedingProbaOp.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares Beagle::EC::AdaptBreedingProbaOp, a breeder operator that chooses
+ *  between its child variation operators with probabilities it adapts during the
+ *  run.
  */
 
 
@@ -49,26 +53,95 @@ namespace EC
 
 /*!
  *  \class AdaptBreedingProbaOp Beagle/EC/AdaptBreedingProbaOp.hpp "Beagle/EC/AdaptBreedingProbaOp.hpp"
- *  \brief Adaptation of breeding probabilities operator class.
+ *  \brief Breeder that chooses among its child variation operators with adapted probabilities.
  *  \ingroup EC
  *  \ingroup Op
  *
- *  The AdaptBreedingProbaOp operator is used to adapt the breeding probabilities of underlying
- *  variation operators (generally mutation operators) during the course of evolution, by
- *  increasing the breeding probability of operators that produces offsprings with
- *  fitness better than their parents, and decreasing the breeding probability of operators that
- *  produce offsprings with a fitness worse or equal to the fitness of their parents.
+ *  AdaptBreedingProbaOp sits in a breeder tree above two or more variation
+ *  branches (typically several mutation operators). Each call to breed() picks
+ *  one child branch at random and returns the individual it breeds; the
+ *  probabilities of the choice start from the children's own breeding
+ *  probabilities and then move towards the branches whose offspring improve on
+ *  their parent more often. It is a breeder only: operate() throws.
  *
- *  The adaptation of breeding probabilities is done each time two variation operators have generated
- *  a number of candidates higher or equal to the adaptation period (given by parameter
- *  'ec.adaptbreed.period'). The variation operator which generate the most offsprings of improved
- *  fitness has its breeding probability increased by a multiplication with the the inverse of the
- *  adaptation factor (given by parameter 'ec.adaptbreed.factor'), that is p'_i = p_i / c, where p_i,
- *  p'_i and c are respectively the old and new breeding probabilities, and the adaptation factor.
- *  For the variation operator that generated less offsprings of improved fitness compared the the
- *  other, the breeding probabilites is decreased by multiply it with the same adaptation factor,
- *  that is p'_j = p_j * c. After an adaptation of probabilities, all the breeding probabilities
- *  are normalized to be equal to 1.0 when summed.
+ *  \par Algorithm
+ *  Let the children be numbered \e i = 0, 1, ... in sibling order, with
+ *  probability \f$p_i\f$, variation count \f$n_i\f$ and success count \f$s_i\f$.
+ *  -# **Initialization.** On the first call (when `ec.adaptbreed.proba` is
+ *     empty), \f$p_i\f$ is set to the child's getBreedingProba(), divided by
+ *     the sum over all children so that the \f$p_i\f$ sum to 1, and every
+ *     \f$n_i\f$ and \f$s_i\f$ is set to 0.
+ *  -# **Choice.** A number \e u is drawn uniformly in [0, 1); the chosen child is
+ *     the first \e i with \f$u \le p_0 + \dots + p_i\f$. It breeds the
+ *     individual that is returned.
+ *  -# **Success.** \f$n_i\f$ is incremented; \f$s_i\f$ is incremented too if the
+ *     parent's fitness is less than the offspring's (Beagle::Fitness::isLess(),
+ *     so "better" follows the fitness type). The parent is the individual of the
+ *     breeding pool at the context's individual index, which the last selection
+ *     operator under the chosen branch has set (for a crossover, the first
+ *     parent). A simple fitness that is invalid compares as neither less nor
+ *     greater, so the offspring must be evaluated inside the branch, for
+ *     example with an evaluation operator between this operator and the
+ *     variation operator; otherwise no variation ever counts as a success.
+ *  -# **Adaptation.** When \f$n_i \ge\f$ `ec.adaptbreed.period`, the first other
+ *     child \e j (lowest index) with \f$n_j \ge\f$ `ec.adaptbreed.period` is
+ *     looked for. If there is one, the success rates \f$r_i = s_i / n_i\f$ and
+ *     \f$r_j = s_j / n_j\f$ are compared, the four counters of \e i and \e j are
+ *     reset to 0, and, with \e c the factor `ec.adaptbreed.factor`:
+ *     - if \f$r_i > r_j\f$: \f$p_i \leftarrow p_i / c\f$ and \f$p_j \leftarrow p_j \times c\f$;
+ *     - if \f$r_i < r_j\f$: \f$p_i \leftarrow p_i \times c\f$ and \f$p_j \leftarrow p_j / c\f$;
+ *     - if the rates are equal, the larger of \f$p_i\f$ and \f$p_j\f$ is
+ *       multiplied by \e c (nothing changes if they are equal too), which moves
+ *       the two probabilities towards each other.
+ *     .
+ *     All the probabilities are then divided by their sum. With \e c < 1 (0.9 by
+ *     default) the branch with the higher success rate gains probability; the
+ *     factor is not checked.
+ *
+ *  \par
+ *  For example, with two mutation branches of initial probabilities 0.5 and 0.5,
+ *  a period of 20 and \e c = 0.9: once both have been used 20 times, if the
+ *  first improved its parent 6 times and the second 2 times, the probabilities
+ *  become 0.5/0.9 = 0.556 and 0.5 x 0.9 = 0.45 before normalization, that is
+ *  0.552 and 0.448.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.adaptbreed.period` | UInt | 20 | Number of variations by each of two children before their probabilities are adapted. |
+ *  | `ec.adaptbreed.factor` | Double | 0.9 | Adaptation factor \e c. |
+ *  | `ec.adaptbreed.proba` | DoubleArray | empty | Current probabilities \f$p_i\f$, one per child. |
+ *  | `ec.adaptbreed.successcount` | UIntArray | empty | Success counts \f$s_i\f$ since the last adaptation of child \e i. |
+ *  | `ec.adaptbreed.varcount` | UIntArray | empty | Variation counts \f$n_i\f$ since the last adaptation of child \e i. |
+ *  The last three entries hold the operator's state. Because they live in the
+ *  register, they are written in milestones and read back on a restart, so the
+ *  adaptation continues where it stopped. They are also shared: every
+ *  AdaptBreedingProbaOp of a System, in every deme, reads and updates the same
+ *  arrays. The three arrays must have one element per child: giving
+ *  `ec.adaptbreed.proba` in a configuration file without the two counters
+ *  leaves the counters empty, which a Debug build stops on with an assertion
+ *  and a Release build indexes out of range.
+ *
+ *  \par XML
+ *  The element has the operator's name and contains the child branches:
+ *  \code{.xml}
+ *  <AdaptBreedingProbaOp>
+ *    <MyEvalOp>
+ *      <BitStr-MutationFlipBitOp><SelectTournamentOp/></BitStr-MutationFlipBitOp>
+ *    </MyEvalOp>
+ *    <MyEvalOp>
+ *      <MyOtherMutationOp><SelectTournamentOp/></MyOtherMutationOp>
+ *    </MyEvalOp>
+ *  </AdaptBreedingProbaOp>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once per instance, when the evolver is initialized;
+ *  the instances share the register entries. The probabilities are initialized at
+ *  the first breed(), not at init(). Replacement strategies breed sequentially,
+ *  so the shared arrays are updated by one thread at a time.
+ *
+ *  \sa Beagle::BreederOp, Beagle::ReplacementStrategyOp, Beagle::EC::MutationOp
  */
 class AdaptBreedingProbaOp : public Beagle::BreederOp
 {
@@ -86,6 +159,7 @@ public:
 		Bag;
 
 	explicit AdaptBreedingProbaOp(std::string inName = "AdaptBreedingProbaOp");
+	//! Destructor.
 	virtual ~AdaptBreedingProbaOp()
 	{ }
 
@@ -98,11 +172,11 @@ public:
 
 protected:
 
-	Beagle::DoubleArray::Handle mAdaptedProbas;     //!< Selection proba different operators.
-	Beagle::UIntArray::Handle   mSuccessCount;      //!< Number of successful variations observed.
-	Beagle::UIntArray::Handle   mVariationCount;    //!< Number of variations observed.
-	Beagle::UInt::Handle        mAdaptationPeriod;  //!< Number of variations between adaptation.
-	Beagle::Double::Handle      mAdaptationFactor;  //!< Adaptation factor used to modify breeding proba.
+	Beagle::DoubleArray::Handle mAdaptedProbas;     //!< Probability of choosing each child (`ec.adaptbreed.proba`).
+	Beagle::UIntArray::Handle   mSuccessCount;      //!< Successes of each child since its last adaptation (`ec.adaptbreed.successcount`).
+	Beagle::UIntArray::Handle   mVariationCount;    //!< Uses of each child since its last adaptation (`ec.adaptbreed.varcount`).
+	Beagle::UInt::Handle        mAdaptationPeriod;  //!< Uses needed before an adaptation (`ec.adaptbreed.period`).
+	Beagle::Double::Handle      mAdaptationFactor;  //!< Adaptation factor \e c (`ec.adaptbreed.factor`).
 };
 
 }

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,12 @@
  *  \brief  Definition of the type Int and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Int and Beagle::IntArray, the Beagle::Object wrappers of `int`
+ *  and of a vector of `int`, with the comparison and arithmetic operators that let
+ *  a Beagle::Int be used like the value it wraps. The operators work on the
+ *  wrapped values with the usual `int` arithmetic: division truncates toward zero,
+ *  and overflow and division by zero are undefined behaviour, as for `int`.
  */
 
 #ifndef Beagle_Core_Int_hpp
@@ -46,24 +52,34 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic int type.
+ *  \brief Wrapper of an `int`: a Beagle::Object holding one value.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::Int` (alias `Int`). Written in XML as the
+ *  decimal value; see Beagle::WrapperT for reading, comparison and conversion.
  */
 typedef WrapperT<int>
 	Int;
 
 /*!
- *  \brief Beagle array of the atomic int type.
+ *  \brief Array of `int`: a Beagle::Object that is also a `std::vector<int>`.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::IntArray` (alias `IntArray`). Written in
+ *  XML as the values separated by commas, for example `1,-2,3`; see
+ *  Beagle::ArrayT.
  */
 typedef ArrayT<int>
 	IntArray;
 
 /*!
- *  \brief Evaluate absolute value of a Beagle::Int.
- *  \param inValue Int to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a Beagle::Int.
+ *  \param inValue Wrapper whose value is taken.
+ *  \return A new Beagle::Int holding std::abs() of the wrapped value. As for
+ *    std::abs(), the result is undefined for the most negative `int`.
  *  \ingroup Adapt
+ *
+ *  Specialization of the template Beagle::absolute() of `Beagle/macros.hpp`.
  */
 template <>
 inline Int absolute(const Int& inValue)
@@ -77,12 +93,12 @@ inline Int absolute(const Int& inValue)
 
 
 /*!
- *  \brief     Test whether an int is less than another.
- *  \param     inLeftInt  Left int compared.
- *  \param     inRightInt Right int compared.
- *  \return    True if left int is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Int.
+ *  \brief Tests whether a Beagle::Int is less than another.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the left wrapped value is less than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess().
  */
 inline bool operator<(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -93,12 +109,12 @@ inline bool operator<(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
 
 
 /*!
- *  \brief     Test whether an int is less than, or equal to another.
- *  \param     inLeftInt  Left int compared.
- *  \param     inRightInt Right int compared.
- *  \return    True if left int is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Int.
+ *  \brief Tests whether a Beagle::Int is less than or equal to another.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the left wrapped value is less than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() or isEqual().
  */
 inline bool operator<=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -109,12 +125,12 @@ inline bool operator<=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 
 
 /*!
- *  \brief     Test whether an int is more than another.
- *  \param     inLeftInt  Left int compared.
- *  \param     inRightInt Right int compared.
- *  \return    True if left int is more than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Int.
+ *  \brief Tests whether a Beagle::Int is greater than another.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the left wrapped value is greater than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped.
  */
 inline bool operator>(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -125,12 +141,12 @@ inline bool operator>(const Beagle::Int& inLeftInt, const Beagle::Int& inRightIn
 
 
 /*!
- *  \brief     Test whether an int is more than, or equal to another.
- *  \param     inLeftInt  Left int compared.
- *  \param     inRightInt Right int compared.
- *  \return    True if left int is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Int.
+ *  \brief Tests whether a Beagle::Int is greater than or equal to another.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the left wrapped value is greater than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped, or isEqual().
  */
 inline bool operator>=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -141,12 +157,12 @@ inline bool operator>=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 
 
 /*!
- *  \brief     Test whether an int is equal to another.
- *  \param     inLeftInt  Left int compared.
- *  \param     inRightInt Right int compared.
- *  \return    True if left int is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Int.
+ *  \brief Tests whether a Beagle::Int is equal to another.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the left wrapped value is equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual().
  */
 inline bool operator==(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -157,12 +173,12 @@ inline bool operator==(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 
 
 /*!
- *  \brief     Test whether an int is not equal to another.
- *  \param     inLeftInt  Left int compared.
- *  \param     inRightInt Right int compared.
- *  \return    True if left int is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Int.
+ *  \brief Tests whether a Beagle::Int is not equal to another.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the left wrapped value is not equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual(), negated.
  */
 inline bool operator!=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -173,10 +189,10 @@ inline bool operator!=(const Beagle::Int& inLeftInt, const Beagle::Int& inRightI
 
 
 /*!
- *  \brief Compare equality of a Int with a int.
- *  \param inLeftInt Left value to compare.
- *  \param inRightInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Int is equal to an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the wrapped value is equal to \p inRightInt.
  */
 inline bool operator==(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -187,10 +203,10 @@ inline bool operator==(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Compare inequality of a Int with a int.
- *  \param inLeftInt Left value to compare.
- *  \param inRightInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Int is not equal to an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the wrapped value is not equal to \p inRightInt.
  */
 inline bool operator!=(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -201,10 +217,10 @@ inline bool operator!=(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Test if a Int is < than a int.
- *  \param inLeftInt Left value to compare.
- *  \param inRightInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Int is less than an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the wrapped value is less than \p inRightInt.
  */
 inline bool operator<(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -215,10 +231,10 @@ inline bool operator<(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Test if a Int is <= than a int.
- *  \param inLeftInt Left value to compare.
- *  \param inRightInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Int is less than or equal to an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the wrapped value is less than or equal to \p inRightInt.
  */
 inline bool operator<=(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -229,10 +245,10 @@ inline bool operator<=(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Test if a Int is > than a int.
- *  \param inLeftInt Left value to compare.
- *  \param inRightInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Int is greater than an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the wrapped value is greater than \p inRightInt.
  */
 inline bool operator>(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -243,10 +259,10 @@ inline bool operator>(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Test if a Int is >= than a int.
- *  \param inLeftInt Left value to compare.
- *  \param inRightInt Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::Int is greater than or equal to an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return True if the wrapped value is greater than or equal to \p inRightInt.
  */
 inline bool operator>=(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -257,9 +273,9 @@ inline bool operator>=(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Increment a Int (prefix version).
- *  \param inInt Int to increment.
- *  \return Int incremented.
+ *  \brief Increments a Beagle::Int by one (prefix form).
+ *  \param inInt Wrapper modified.
+ *  \return Reference to \p inInt, after the change.
  */
 inline Beagle::Int& operator++(Beagle::Int& inInt)
 {
@@ -271,9 +287,9 @@ inline Beagle::Int& operator++(Beagle::Int& inInt)
 
 
 /*!
- *  \brief Increment a Int (postfix version).
- *  \param inInt Int to increment.
- *  \return Int before being incremented.
+ *  \brief Increments a Beagle::Int by one (postfix form).
+ *  \param inInt Wrapper modified.
+ *  \return A copy of \p inInt taken before the change.
  */
 inline Beagle::Int operator++(Beagle::Int& inInt, int)
 {
@@ -286,10 +302,10 @@ inline Beagle::Int operator++(Beagle::Int& inInt, int)
 
 
 /*!
- *  \brief Add two Int.
- *  \param inLeftInt Left value to add.
- *  \param inRightInt Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::Int and a Beagle::Int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the sum of the wrapped values.
  */
 inline Beagle::Int operator+(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -300,10 +316,10 @@ inline Beagle::Int operator+(const Beagle::Int& inLeftInt, const Beagle::Int& in
 
 
 /*!
- *  \brief Add a Int with a int.
- *  \param inLeftInt Left value to add.
- *  \param inRightInt Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::Int and an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the sum of the wrapped values.
  */
 inline Beagle::Int operator+(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -314,10 +330,10 @@ inline Beagle::Int operator+(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Add a Int to a Int.
- *  \param inLeftInt Left value to which the right one is added.
- *  \param inRightInt Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a Beagle::Int to a Beagle::Int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return Reference to \p inLeftInt, after the change.
  */
 inline Beagle::Int& operator+=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -329,10 +345,10 @@ inline Beagle::Int& operator+=(Beagle::Int& inLeftInt, const Beagle::Int& inRigh
 
 
 /*!
- *  \brief Add a int to a Int.
- *  \param inLeftInt Left value to which the right one is added.
- *  \param inRightInt Value to add.
- *  \return Result of the addition.
+ *  \brief Adds an int to a Beagle::Int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return Reference to \p inLeftInt, after the change.
  */
 inline Beagle::Int& operator+=(Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -344,9 +360,9 @@ inline Beagle::Int& operator+=(Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Decrement a Int (prefix version).
- *  \param inInt Int to decrement.
- *  \return Int decremented.
+ *  \brief Decrements a Beagle::Int by one (prefix form).
+ *  \param inInt Wrapper modified.
+ *  \return Reference to \p inInt, after the change.
  */
 inline Beagle::Int& operator--(Beagle::Int& inInt)
 {
@@ -358,9 +374,9 @@ inline Beagle::Int& operator--(Beagle::Int& inInt)
 
 
 /*!
- *  \brief Decrement a Int (postfix version).
- *  \param inInt Int to decrement.
- *  \return Int before being decremented.
+ *  \brief Decrements a Beagle::Int by one (postfix form).
+ *  \param inInt Wrapper modified.
+ *  \return A copy of \p inInt taken before the change.
  */
 inline Beagle::Int operator--(Beagle::Int& inInt, int)
 {
@@ -373,10 +389,10 @@ inline Beagle::Int operator--(Beagle::Int& inInt, int)
 
 
 /*!
- *  \brief Subtract two Int.
- *  \param inLeftInt Left value to subtract.
- *  \param inRightInt Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a Beagle::Int from a Beagle::Int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the difference of the wrapped values.
  */
 inline Beagle::Int operator-(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -387,10 +403,10 @@ inline Beagle::Int operator-(const Beagle::Int& inLeftInt, const Beagle::Int& in
 
 
 /*!
- *  \brief Subtract a int from a Int.
- *  \param inLeftInt Left value to subtract.
- *  \param inRightInt Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts an int from a Beagle::Int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the difference of the wrapped values.
  */
 inline Beagle::Int operator-(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -401,10 +417,10 @@ inline Beagle::Int operator-(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Subtract a Int from a Int.
- *  \param inLeftInt Left value from which the right int is subtracted.
- *  \param inRightInt Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a Beagle::Int from a Beagle::Int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return Reference to \p inLeftInt, after the change.
  */
 inline Beagle::Int& operator-=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -416,10 +432,10 @@ inline Beagle::Int& operator-=(Beagle::Int& inLeftInt, const Beagle::Int& inRigh
 
 
 /*!
- *  \brief Subtract a int from a Int.
- *  \param inLeftInt Left value from which the right int is subtracted.
- *  \param inRightInt Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts an int from a Beagle::Int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return Reference to \p inLeftInt, after the change.
  */
 inline Beagle::Int& operator-=(Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -431,10 +447,10 @@ inline Beagle::Int& operator-=(Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Multiply two Int.
- *  \param inLeftInt Left value to multiply.
- *  \param inRightInt Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::Int by a Beagle::Int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the product of the wrapped values.
  */
 inline Beagle::Int operator*(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -445,10 +461,10 @@ inline Beagle::Int operator*(const Beagle::Int& inLeftInt, const Beagle::Int& in
 
 
 /*!
- *  \brief Multiply a Int with a int.
- *  \param inLeftInt Left value to multiply.
- *  \param inRightInt Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::Int by an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the product of the wrapped values.
  */
 inline Beagle::Int operator*(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -459,10 +475,10 @@ inline Beagle::Int operator*(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Multiply a Int with a Int.
- *  \param inLeftInt Left value to which the right int is multiplied.
- *  \param inRightInt Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::Int by a Beagle::Int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return Reference to \p inLeftInt, after the change.
  */
 inline Beagle::Int& operator*=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -474,10 +490,10 @@ inline Beagle::Int& operator*=(Beagle::Int& inLeftInt, const Beagle::Int& inRigh
 
 
 /*!
- *  \brief Multiply a Int with a int.
- *  \param inLeftInt Left value from which the right int is multiplied.
- *  \param inRightInt Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::Int by an int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return Reference to \p inLeftInt, after the change.
  */
 inline Beagle::Int& operator*=(Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -489,10 +505,10 @@ inline Beagle::Int& operator*=(Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Divide two Int.
- *  \param inLeftInt Left value to divide.
- *  \param inRightInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Int by a Beagle::Int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the quotient of the wrapped values. Integer division, truncated toward zero.
  */
 inline Beagle::Int operator/(const Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -503,10 +519,10 @@ inline Beagle::Int operator/(const Beagle::Int& inLeftInt, const Beagle::Int& in
 
 
 /*!
- *  \brief Divide a Int with a int.
- *  \param inLeftInt Left value to divide.
- *  \param inRightInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Int by an int.
+ *  \param inLeftInt Left operand.
+ *  \param inRightInt Right operand.
+ *  \return A new Beagle::Int holding the quotient of the wrapped values. Integer division, truncated toward zero.
  */
 inline Beagle::Int operator/(const Beagle::Int& inLeftInt, int inRightInt)
 {
@@ -517,10 +533,12 @@ inline Beagle::Int operator/(const Beagle::Int& inLeftInt, int inRightInt)
 
 
 /*!
- *  \brief Divide a Int with a Int.
- *  \param inLeftInt Left value to which the right int is divided.
- *  \param inRightInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Int by a Beagle::Int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return Reference to \p inLeftInt, after the change.
+ *
+ *  Integer division, truncated toward zero.
  */
 inline Beagle::Int& operator/=(Beagle::Int& inLeftInt, const Beagle::Int& inRightInt)
 {
@@ -532,10 +550,13 @@ inline Beagle::Int& operator/=(Beagle::Int& inLeftInt, const Beagle::Int& inRigh
 
 
 /*!
- *  \brief Divide a Int with a int.
- *  \param inLeftInt Left value from which the right int is divided.
- *  \param inRightInt Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::Int by an int, in place.
+ *  \param inLeftInt Wrapper modified.
+ *  \param inRightInt Right operand.
+ *  \return A copy of \p inLeftInt after the change. Unlike the other compound
+ *    assignments, this one returns a copy, not a reference.
+ *
+ *  Integer division, truncated toward zero.
  */
 inline Beagle::Int operator/=(Beagle::Int& inLeftInt, int inRightInt)
 {

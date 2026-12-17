@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/BitwiseNot.cpp
- *  \brief  Source code of class GP::BitwiseNot.
+ *  \file   Beagle/GP/BitwiseNot.cpp
+ *  \brief  Implementation of the class GP::BitwiseNot.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
@@ -42,8 +42,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new boolean NOT primitive.
- *  \param inName Name of the addition primitive.
+ *  \brief Constructs a bitwise complement primitive of one argument.
+ *  \param inName Name of the primitive.
  */
 GP::BitwiseNot::BitwiseNot(std::string inName) :
 	Beagle::GP::Primitive(1, inName)
@@ -53,11 +53,10 @@ GP::BitwiseNot::BitwiseNot(std::string inName) :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive BitwiseNot.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 (checked in Debug builds only, against 2 rather than the arity 1).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::Int.
  */
 const std::type_info* GP::BitwiseNot::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
@@ -69,9 +68,9 @@ const std::type_info* GP::BitwiseNot::getArgType([[maybe_unused]] unsigned int i
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive BitwiseNot.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of Beagle::Int.
  */
 const std::type_info* GP::BitwiseNot::getReturnType(GP::Context& /*ioContext*/) const
 {
@@ -84,9 +83,9 @@ const std::type_info* GP::BitwiseNot::getReturnType(GP::Context& /*ioContext*/) 
 
 
 /*!
- *  \brief Execute the characteristic operation of logical NOT between of a bool.
- *  \param outResult Result of the logical NOT.
- *  \param ioContext Evolutionary context.
+ *  \brief Computes `~a` on the value of the child.
+ *  \param outResult Receives the result; it must be a Beagle::Int.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 void GP::BitwiseNot::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

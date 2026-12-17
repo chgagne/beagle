@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   Beagle/PackageMultiObj.hpp
+ *  \file   Beagle/EMO/PackageMultiObj.hpp
  *  \brief  Definition of the class PackageMultiObj.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::EMO::PackageMultiObj, the package that sets up the EMO
+ *  library in a System.
  */
 
 #ifndef Beagle_EMO_PackageMultiObj_hpp
@@ -49,10 +52,34 @@ namespace EMO
 {
 
 /*!
- *  \class PackageMultiObj Beagle/PackageMultiObj.hpp "Beagle/PackageMultiObj.hpp"
- *  \brief Package for adding objects related to multiobjective optimization.
- *  \ingroup ECF
+ *  \class PackageMultiObj Beagle/EMO/PackageMultiObj.hpp "Beagle/EMO/PackageMultiObj.hpp"
+ *  \brief Package of the EMO library: registers its classes and makes them the
+ *    default concepts.
  *  \ingroup MultiObj
+ *
+ *  A program adds the package to its System with Beagle::System::addPackage(),
+ *  which first adds its dependency, Beagle::EC::Package, then calls configure().
+ *  configure() registers the nine EMO classes in the factory, under their full
+ *  names (`Beagle::EMO::NSGA2Op`) and their short names (`NSGA2Op`), and sets
+ *  these concepts:
+ *  | Concept | Type |
+ *  |---|---|
+ *  | `Algorithm` | `AlgoNSGA2` |
+ *  | `Fitness` | `FitnessMultiObj` |
+ *  | `HallOfFame` | `ParetoFrontHOF` |
+ *  | `StatsCalculateOp` | `StatsCalcFitnessMultiObjOp` |
+ *  | `SelectionOp` | `SelectTournamentOp` |
+ *  `SelectionOp` is the EC library's default; before 4.0 the package set it to
+ *  `NPGA2Op`, which is not a selection operator. A package added after this one
+ *  can override these concepts (the GP, ES and SAES packages set some of them), so
+ *  the EMO package is added after the representation's package, as in the
+ *  knapsack example:
+ *  \code
+ *  lSystem->addPackage(new BitStr::Package(lNumberOfBits));
+ *  lSystem->addPackage(new EMO::PackageMultiObj);
+ *  \endcode
+ *
+ *  \sa Beagle::PackageAbstract, Beagle::EC::Package
  */
 class PackageMultiObj : public PackageAbstract
 {
@@ -67,6 +94,7 @@ public:
 	typedef ContainerT<PackageMultiObj, PackageAbstract::Bag> Bag;
 
 	PackageMultiObj(void);
+	//! Destructor.
 	virtual ~PackageMultiObj()
 	{ }
 
@@ -77,4 +105,4 @@ public:
 }
 }
 
-#endif // Beagle_PackageMultiObj_hpp
+#endif // Beagle_EMO_PackageMultiObj_hpp

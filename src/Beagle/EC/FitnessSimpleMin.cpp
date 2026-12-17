@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   Beagle/FitnessSimpleMin.cpp
+ *  \file   Beagle/EC/FitnessSimpleMin.cpp
  *  \brief  Source code of class FitnessSimpleMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -44,8 +44,9 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a valid simple fitness (minimization) object.
- *  \param inFitness Value of the fitness.
+ *  \brief Constructs a valid fitness.
+ *  \param inFitness Value of the fitness; a value that is not finite is replaced
+ *    by \c DBL_MAX.
  */
 FitnessSimpleMin::FitnessSimpleMin(double inFitness)
 {
@@ -56,9 +57,9 @@ FitnessSimpleMin::FitnessSimpleMin(double inFitness)
 
 
 /*!
- *  \brief Copy fitness into current.
- *  \param inOriginal Fitness to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies the value and validity of another fitness.
+ *  \param inOriginal Fitness to copy; must be a FitnessSimpleMin.
+ *  \param ioSystem Evolutionary system (unused).
  */
 void FitnessSimpleMin::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -70,8 +71,8 @@ void FitnessSimpleMin::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Get exact type of the fitness.
- *  \return Exact type of the fitness.
+ *  \brief Returns the type name of the fitness, written in the `type` XML attribute.
+ *  \return `FitnessSimpleMin`.
  */
 const std::string& FitnessSimpleMin::getType() const
 {
@@ -83,9 +84,9 @@ const std::string& FitnessSimpleMin::getType() const
 
 
 /*!
- *  \brief Test order of two simple fitness measure.
- *  \param inRightObj Right measure to compare.
- *  \return True if the actual fitness is less from the right one, false if not.
+ *  \brief Tests whether this fitness is dominated by another, that is worse with one objective.
+ *  \param inRightFitness Other fitness; must be a FitnessSimpleMin.
+ *  \return True if both are valid and this value is larger, false otherwise. Same as isLess().
  */
 bool FitnessSimpleMin::isDominated(const Fitness& inRightFitness) const
 {
@@ -99,13 +100,13 @@ bool FitnessSimpleMin::isDominated(const Fitness& inRightFitness) const
 
 
 /*!
- *  \brief Test order of two simple fitness (minimization) measure.
- *  \param inRightObj Right measure to compare.
- *  \return True if the actual fitness is of higher magnitude than the right one, false if not.
- *  \warning In a minimization problem, smallest values are better. So the actual isLess
- *    method returns true when the left FitnessSimpleMin value is higher than
- *    the right one, and false otherwize. This is the opposite of the isLess method of class
- *    FitnessSimple.
+ *  \brief Tests whether this fitness is worse than another, that is larger.
+ *  \param inRightObj Other fitness; must be a FitnessSimpleMin.
+ *  \return True if both are valid and this value is larger than the other, false
+ *    otherwise (in particular when one of them is invalid).
+ *
+ *  This is the reverse of Beagle::EC::FitnessSimple::isLess(): in a minimization
+ *  problem, smaller values are better.
  */
 bool FitnessSimpleMin::isLess(const Object& inRightObj) const
 {
@@ -119,8 +120,8 @@ bool FitnessSimpleMin::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Set the fitness value and validity.
- *  \param inValue New fitness value.
+ *  \brief Sets the value and marks the fitness valid.
+ *  \param inValue New value; a value that is not finite is replaced by \c DBL_MAX.
  */
 void FitnessSimpleMin::setValue(double inValue)
 {

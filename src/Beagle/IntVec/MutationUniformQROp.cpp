@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -40,10 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an integer vector quasi-random uniform mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inIntMutatePbName Mutation integer probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a quasi-random uniform mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability.
+ *  \param inIntMutatePbName Register key of the probability per value.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 IntVec::MutationUniformQROp::MutationUniformQROp(std::string inMutationPbName,
                                                  std::string inIntMutatePbName,
@@ -53,8 +53,15 @@ IntVec::MutationUniformQROp::MutationUniformQROp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Initialize the integer vector quasi-random uniform mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Sets up the QuasiRandom component with the vector size, if it is not set up.
+ *  \param ioSystem System of the evolution; its register, QuasiRandom component
+ *    and randomizer are used.
+ *  \throw Beagle::RunTimeException If the component has no dimensionality yet
+ *    and `intvec.init.vectorsize` is not registered.
+ *
+ *  Calls the base class init(); then, if the component's dimensionality is 0,
+ *  resets it to the value of `intvec.init.vectorsize`, scrambling its bases with
+ *  the system's randomizer.
  */
 void IntVec::MutationUniformQROp::init(System& ioSystem)
 {
@@ -81,10 +88,15 @@ void IntVec::MutationUniformQROp::init(System& ioSystem)
 
 
 /*!
- *  \brief Uniformly mutate an integer vector IntVec individual.
- *  \param ioIndividual IntVec individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces values of the individual's integer vectors by coordinates of quasi-random points.
+ *  \param ioIndividual Individual to mutate; every genotype must be a
+ *    Beagle::IntVec::IntegerVector.
+ *  \param ioContext Evolutionary context; its system's QuasiRandom component,
+ *    randomizer and logger are used.
+ *  \return True if at least one value was replaced.
+ *  \throw Beagle::ValidationException If the probability per value is negative.
+ *
+ *  See the class description for the algorithm and the precondition.
  */
 bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
@@ -149,8 +161,11 @@ bool IntVec::MutationUniformQROp::mutate(Beagle::Individual& ioIndividual, Conte
 
 
 /*!
- *  \brief Register the parameters of the integer vector uniform mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the base class and adds a QuasiRandom component if needed.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::IntVec::MutationUniformOp::registerParams(), then adds a
+ *  Beagle::QuasiRandom component to \p ioSystem if it has none.
  */
 void IntVec::MutationUniformQROp::registerParams(System& ioSystem)
 {

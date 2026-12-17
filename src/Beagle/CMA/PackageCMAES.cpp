@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/PackageCMAES.cpp
- *  \brief  Source code of class GA::PackageCMAES.
+ *  \file   Beagle/CMA/PackageCMAES.cpp
+ *  \brief  Source code of class CMA::PackageCMAES.
  *  \author Christian Gagne
  */
 
@@ -37,7 +37,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with CMA-ES objects.
+ *  \brief Constructs the CMA-ES package, named `CMA-PackageCMAES`.
+ *  \param inInitSize Size \e n of the float vectors; it sets the default of
+ *    `fltvec.init.vectorsize` and the default population size (see the class
+ *    description). It should be at least 1: configure() takes its logarithm.
  */
 CMA::PackageCMAES::PackageCMAES(unsigned int inInitSize) :
 	PackageAbstract("CMA-PackageCMAES"),
@@ -46,8 +49,14 @@ CMA::PackageCMAES::PackageCMAES(unsigned int inInitSize) :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Registers the CMA classes, concepts, component and register defaults in a system.
+ *  \param ioSystem System to configure; its factory, components and register are
+ *    changed.
+ *  \throw Beagle::RunTimeException If `fltvec.init.vectorsize`, `ec.pop.size` or
+ *    `cma.mulambdaratio` is already registered (the package is added after the
+ *    evolver was initialized).
+ *
+ *  See the class description for what is set.
  */
 void CMA::PackageCMAES::configure(System& ioSystem)
 {
@@ -123,10 +132,9 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  GA::PackageCMAES depends on PackageBase and GA::PackageFloatVector.
+ *  \brief Lists the packages the CMA package depends on.
+ *  \return A new Beagle::EC::Package and a new Beagle::FltVec::Package built with
+ *    the same vector size; Beagle::System::addPackage() adds them before this one.
  */
 PackageAbstract::Bag CMA::PackageCMAES::listDependencies(void)
 {

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/PrimitiveMap.hpp
+ *  \file   Beagle/GP/PrimitiveMap.hpp
  *  \brief  Definition of class GP::PrimitiveMap.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::PrimitiveMap, a map of primitives by name.
  */
 
 #ifndef Beagle_GP_PrimitiveMap_hpp
@@ -49,11 +51,17 @@ namespace GP
 {
 
 /*!
- *  \class PrimitiveMap beagle/GP/PrimitiveMap.hpp "beagle/GP/PrimitiveMap.hpp"
- *  \brief Associative container using a string as key accessors to the
- *    GP::Primitive::Handle instances.
+ *  \class PrimitiveMap Beagle/GP/PrimitiveMap.hpp "Beagle/GP/PrimitiveMap.hpp"
+ *  \brief Map from primitive names to primitive handles.
  *  \ingroup GPF
  *  \ingroup Primit
+ *
+ *  A Beagle::Map (a `std::map` from string to Beagle::Object handle) whose values are
+ *  primitives. Its operator[] returns the value as a primitive handle; the other
+ *  members are those of Beagle::Map and return Object handles, which callers cast
+ *  with castHandleT. Beagle::GP::PrimitiveSet uses one to find its primitives by
+ *  name, and Beagle::GP::PrimitiveSuperSet one for all the primitives known by name
+ *  to the System.
  */
 class PrimitiveMap : public Map
 {
@@ -70,15 +78,18 @@ public:
 	typedef ContainerT<GP::PrimitiveMap, Map::Bag>
 		Bag;
 
+	//! Default constructor.
 	PrimitiveMap()
 	{ }
+	//! Destructor.
 	virtual ~PrimitiveMap()
 	{ }
 
 	/*!
-	 *  \brief Get primitive from the map.
-	 *  \param inKey Key associated to the primitive.
-	 *  \return Smart pointer to the primitive.
+	 *  \brief Returns the entry of a name, as a primitive handle.
+	 *  \param inKey Name of the primitive.
+	 *  \return Reference to the handle stored under \p inKey. As with `std::map`, a
+	 *    missing key is inserted with a NULL handle, which can then be assigned.
 	 */
 	inline GP::Primitive::Handle& operator[](std::string inKey)
 	{

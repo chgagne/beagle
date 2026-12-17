@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   IfFoodAhead.cpp
+ *  \file   ant/IfFoodAhead.cpp
  *  \brief  Implementation of class IfFoodAhead.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -38,7 +38,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct if-food-ahead primitive.
+ *  \brief Constructs the primitive, named `IFA`, with 2 arguments.
  */
 IfFoodAhead::IfFoodAhead() :
 	GP::Primitive(2, "IFA")
@@ -46,9 +46,12 @@ IfFoodAhead::IfFoodAhead() :
 
 
 /*!
- *  \brief Execute if-food-ahead primitive.
- *  \param outDatum GP datum, in the actual case a reference to the ant simulator.
- *  \param ioContext Evolutionary context.
+ *  \brief Runs the first argument if the cell ahead holds food, the second otherwise.
+ *  \param outDatum Datum of the tree, which is the AntSimulator; it is passed on
+ *    to the argument run.
+ *  \param ioContext Evolutionary context, used to run the argument.
+ *
+ *  Returns without sensing or running anything once the action budget is spent.
  */
 void IfFoodAhead::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {

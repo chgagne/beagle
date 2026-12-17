@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -38,7 +38,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct abstract package.
+ *  \brief Constructs a package.
+ *  \param inName Name of the package; Beagle::System::addPackage() installs only one
+ *    package of each name.
  */
 PackageAbstract::PackageAbstract(std::string inName) :
 	NamedObject(inName)

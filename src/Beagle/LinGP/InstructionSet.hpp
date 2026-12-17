@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/LinGP/InstructionSet.hpp
+ *  \file   Beagle/LinGP/InstructionSet.hpp
  *  \brief  Definition of the type LinGP::InstructionSet.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
+ *
+ *  Declares Beagle::LinGP::InstructionSet, the instructions available to one
+ *  program of a linear GP individual.
  */
 
 #ifndef Beagle_InstructionSet_hpp
@@ -52,11 +55,29 @@ namespace LinGP
 {
 
 /*!
- *  \class InstructionSet beagle/LinGP/InstructionSet.hpp "beagle/LinGP/InstructionSet.hpp"
- *  \brief The linear GP instruction set class.
+ *  \class InstructionSet Beagle/LinGP/InstructionSet.hpp "Beagle/LinGP/InstructionSet.hpp"
+ *  \brief The instructions available to one program of a linear GP individual.
  *  \ingroup LinGPF
  *  \ingroup Instructions
  *  \ingroup LinGPSys
+ *
+ *  An instruction set is a bag of Beagle::LinGP::Instruction handles, in
+ *  insertion order, with a look-up table by name. The program builds one set
+ *  per program of its individuals and inserts them, in program order, in the
+ *  Beagle::LinGP::InstructionSuperSet: set \e i serves program \e i. The
+ *  initialization and mutation operators draw instructions from it with
+ *  selectRandomInstruction(), uniformly; reading a program finds them with
+ *  getInstructionByName(). Instruction names must be unique within a set.
+ *
+ *  \par XML
+ *  The set is written as an `InstructionSet` element holding the element of
+ *  each instruction, in insertion order, for example
+ *  `<InstructionSet><Load/><Add/><Const/></InstructionSet>`. Reading does not
+ *  add or remove instructions: each child element must name an instruction
+ *  already in the set, and that instruction's read() is called with it, so that
+ *  an instruction can restore its own state.
+ *
+ *  \sa Beagle::LinGP::InstructionSuperSet, Beagle::LinGP::Instruction
  */
 class InstructionSet : public Instruction::Bag
 {
@@ -70,8 +91,10 @@ public:
 	//! LinGP::InstructionSet mixed bag type.
 	typedef ContainerT<InstructionSet, Instruction::Bag::Bag> Bag;
 
+	//! Default constructor.
 	explicit InstructionSet()
 	{ }
+	//! Destructor.
 	virtual ~InstructionSet()
 	{ }
 
@@ -84,7 +107,7 @@ public:
 
 protected:
 
-	Map mNameLUT;      //!< Look-up table (by name) of the instructions.
+	Map mNameLUT;      //!< Instructions of the set by name; kept in step with the bag by insert().
 };
 
 }

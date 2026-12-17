@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -28,6 +28,9 @@
  *  \file   Beagle/Island/Communications.hpp
  *  \brief  Definition of the class Island::Communications.
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::Island::Communications, the base class of the island-model
+ *  transports, with its message type and local message queue.
  */
 
 #ifndef Beagle_Island_Communications_hpp
@@ -51,63 +54,106 @@ namespace Island
  *  \ingroup Island
  *
  *  A Communications component sends messages to other islands and receives
- *  theirs. A message has a sender (the address of the island that sent it),
- *  a recipient (the name of the operator that reads it on the receiving
- *  island, e.g. "Island-TransportReceiveOp") and a body.
+ *  theirs. A message (Communications::Message) has a sender (the address of
+ *  the island that sent it), a recipient (the name of the operator that
+ *  reads it on the receiving island, for example "Island-TransportReceiveOp")
+ *  and a body. The island operators find the component by its name
+ *  (find(); "Island-Communications" by default, attribute `comms` of each
+ *  operator), so a transport derived from this class keeps that name.
  *
- *  Addresses of the other islands are read from the configuration (one
- *  \c <Address> child per island, see readAddress()). The address of this
- *  island is getAddress(); a transport sets it (setAddress()) and stamps it
- *  as the sender of each message it sends.
+ *  An address is an island name. The address of this island is
+ *  getAddress(); a transport sets it (setAddress()) and stamps it as the
+ *  sender of each message it sends. The addresses of the other islands are
+ *  read from the configuration, one `Address` child per island (see
+ *  readAddress()), or known otherwise by the transport (haveAddress()).
  *
- *  A transport (in-process, MPI, ...) derives from this class, keeps the
- *  component name "Island-Communications", and implements:
- *  - readAddress(): read one \c <Address> element;
+ *  \par What a transport implements
+ *  - readAddress(): read one `Address` element;
  *  - haveAddress(): whether an island address is known;
- *  - sendMessage(): send one message (non-blocking for the caller);
+ *  - sendMessage(): send one message, without waiting for the receiver;
  *  - getMessageQueue(): append every message received since the last call,
  *    in arrival order, to the given queue, without removing anything from it;
  *  - waitForMessage(): block until a message from a given island to a given
  *    recipient arrives, and return the oldest such message; throw a
- *    Beagle::RunTimeException if none arrives within getTimeout() seconds.
- *    Return false only if the transport knows that the island can send no
- *    more messages (e.g. it left the network); the caller then treats that
- *    island as stopped.
- *  A transport that overrides registerParams() must call
- *  Communications::registerParams().
+ *    Beagle::RunTimeException if none arrives within getTimeout() seconds;
+ *    return false only if the transport knows that the island can send no
+ *    more messages (for example it left the network), and the caller then
+ *    treats that island as stopped.
+ *  A transport that overrides registerParams() or init() calls this class's
+ *  version.
  *
- *  Messages are received in two ways:
+ *  \par Receiving: the local queue
+ *  The component keeps a local queue of messages (mMessageQueue), oldest
+ *  first, separate from what the transport still holds. Messages are taken
+ *  in two ways:
  *  - asynchronously: CommunicationsOp calls getMessages() once per
- *    generation, which fills the local queue; operators then take their
- *    messages with getNextMessage(). Before refilling, getMessages() purges
- *    the messages left in the queue, except those of the recipients
- *    registered with doNotPurge() (TransportReceiveOp and TermReceiveOp
- *    register themselves), which stay until taken;
+ *    generation and deme, which purges the local queue and appends to it the
+ *    messages the transport received since the last call; operators then
+ *    take their messages with getNextMessage() (oldest first, matched on the
+ *    recipient only). The purge deletes the messages left in the queue,
+ *    except those of the recipients put on the do-not-purge list with
+ *    doNotPurge() (TransportReceiveOp and TermReceiveOp put themselves on it
+ *    at init), which stay until taken. Before the first getMessages(), the
+ *    queue is not valid: getNextMessage() logs a warning and finds nothing;
  *  - synchronously: receiveFrom() returns the oldest message from a given
- *    island to a given recipient, from the local queue if one is there,
- *    else from waitForMessage().
+ *    island to a given recipient, from the local queue if one is there (it
+ *    is older than anything the transport holds), else from
+ *    waitForMessage().
  *
+ *  \par Stopped islands
  *  An island that stops sends the body "Terminate". The operator that gets
- *  it records the sender with setStopped(); TermReceiveOp then ends the
- *  evolution, and a synchronous receive no longer waits for that island.
+ *  it records the sender with setStopped() (TransportReceiveOp in
+ *  synchronous mode, also when waitForMessage() returns false;
+ *  TransportReceiveOp or TermReceiveOp in asynchronous mode); TermReceiveOp
+ *  then ends this island's evolution, and receiveFrom() is no longer called
+ *  for that island.
  *
+ *  \par Stamps of synchronous messages
  *  In synchronous migration, TransportSendOp and TermSendOp put a stamp
  *  before each body: the sender's generation and deme index on one line,
- *  "<generation>/<deme>\n" (stampMessage()). TransportReceiveOp removes it
- *  (unstampMessage()) and throws if it does not match its own generation and
- *  deme, so islands that are out of step (different numbers of demes or
- *  migration intervals) stop with an error instead of exchanging the wrong
- *  messages. Asynchronous messages carry no stamp.
+ *  made by stampMessage(). For the migration message of deme 0 at
+ *  generation 12:
+ *  \verbatim
+    12/0
+    <IndividualBag><Individual>...</Individual>...</IndividualBag>
+    \endverbatim
+ *  TransportReceiveOp removes the stamp (unstampMessage()) and throws if it
+ *  is not the generation and deme it expects, so that islands out of step
+ *  (different numbers of demes or migration intervals) stop with an error
+ *  instead of exchanging the wrong messages. Asynchronous messages carry no
+ *  stamp.
  *
- *  Parameters (registered by this component and the operators that use
- *  them): \c ec.transport.sync (Bool, default 1, synchronous migration) and
- *  \c ec.transport.timeout (Double, seconds, default 60, the longest wait of
- *  waitForMessage(), counted from its start; in a synchronous cycle of N
- *  islands an island can lag its successor by up to N-1 migration intervals,
- *  so the timeout must exceed that time; init() throws in synchronous
- *  migration if it is not greater than 0).
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.transport.sync` | Bool | 1 | Synchronous migration (see the Island group page). |
+ *  | `ec.transport.timeout` | Double | 60 | Longest wait of waitForMessage(), in seconds, counted from its start; must be greater than 0 in synchronous migration (init() throws). |
+ *  Both are registered by registerSyncParam() and registerTimeoutParam().
+ *  The island operators also call registerSyncParam(), so that whichever
+ *  runs first registers `ec.transport.sync` and the others share the entry;
+ *  `ec.transport.timeout` is registered by the component only. In a synchronous cycle of N islands, an
+ *  island can lag its successor by up to N-1 migration intervals, so the
+ *  timeout must exceed that time.
  *
- *  \sa CommunicationsOp
+ *  \par XML
+ *  The component is written in the System section of milestones and can be
+ *  read from a configuration file; readWithSystem() calls readAddress() for
+ *  each `Address` child, whose content depends on the transport:
+ *  \code{.xml}
+ *  <Island-Communications>
+ *    <Address name="island2"/>
+ *  </Island-Communications>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The program constructs the transport and adds it to the island's System
+ *  (System::addComponent()) before the evolver is initialized; the
+ *  component's registerParams() and init() run with the System's, before
+ *  the operators' init(), which check their addresses with haveAddress().
+ *  An island uses its component from its own thread only; whether two
+ *  islands' components can run in parallel depends on the transport.
+ *
+ *  \sa CommunicationsOp, CommunicationsLocal, CommunicationsMPI
  */
 class Communications : public Beagle::Component
 {
@@ -132,29 +178,39 @@ public:
 	typedef std::vector<Message> MessageQueue;
 
 	explicit Communications(const std::string& inName = "Island-Communications");
+	//! Destructor.
 	virtual ~Communications()
 	{ }
 
 	/*!
-	 *  \brief Read the address of an island from an \c <Address> element.
-	 *  \param inIter The \c <Address> element.
+	 *  \brief Reads the address of one island from an `Address` element.
+	 *  \param inIter The `Address` element.
 	 *  \param ioSystem Evolutionary system.
+	 *
+	 *  Called by readWithSystem() for each `Address` child; its attributes and
+	 *  content depend on the transport.
 	 */
 	virtual void readAddress(Beagle::XML::ConstIterator inIter,
 	                         Beagle::System&            ioSystem) = 0;
 
 	/*!
-	 *  \brief Return true if the address \c inAddress is known.
+	 *  \brief Tells whether the transport can reach an island.
 	 *  \param inAddress Address (island name) to check.
+	 *  \return True if messages can be sent to and received from \p inAddress.
+	 *
+	 *  The island operators call it at init for their `SendTo` and
+	 *  `ReceiveFrom` islands, so that a misspelled name fails at once.
 	 */
 	virtual bool haveAddress(const std::string& inAddress) = 0;
 
 	/*!
-	 *  \brief Send a message to an island.
+	 *  \brief Sends a message to an island, without waiting for the receiver.
 	 *  \param inAddress Address of the receiving island.
-	 *  \param inRecipient Name of the recipient on the receiving island.
+	 *  \param inRecipient Name of the recipient (an operator) on the receiving island.
 	 *  \param inMessage Body of the message.
 	 *  \param ioContext Evolutionary context.
+	 *
+	 *  The transport gives the message this island's address as sender.
 	 */
 	virtual void sendMessage(const std::string& inAddress,
 	                         const std::string& inRecipient,
@@ -162,33 +218,45 @@ public:
 	                         Beagle::Context&   ioContext) = 0;
 
 	/*!
-	 *  \brief Append the messages received since the last call to \c ioQueue.
-	 *  \param ioQueue Queue to append to (in arrival order); nothing in it is removed.
+	 *  \brief Appends the messages received since the last call to a queue.
+	 *  \param ioQueue Queue the messages are appended to, in arrival order;
+	 *    nothing in it is removed.
+	 *
+	 *  The messages appended are no longer held by the transport.
 	 */
 	virtual void getMessageQueue(MessageQueue& ioQueue) = 0;
 
 	/*!
-	 *  \brief Wait for the oldest message from \c inFrom to \c inRecipient.
+	 *  \brief Waits for the oldest message from one island to one recipient.
 	 *  \param inFrom Address of the sending island.
 	 *  \param inRecipient Name of the recipient.
 	 *  \param outBody Body of the message received.
 	 *  \param ioContext Evolutionary context.
 	 *  \return True if a message was received; false if the transport knows
-	 *    that \c inFrom can send no more messages.
+	 *    that \p inFrom can send no more messages.
 	 *  \throw Beagle::RunTimeException If no message arrives within getTimeout() seconds.
+	 *
+	 *  The other messages that arrive meanwhile stay with the transport, in
+	 *  arrival order, for later calls and getMessageQueue().
 	 */
 	virtual bool waitForMessage(const std::string& inFrom,
 	                            const std::string& inRecipient,
 	                            std::string&       outBody,
 	                            Beagle::Context&   ioContext) = 0;
 
-	//! Return the address (island name) of this island.
+	/*!
+	 *  \brief Returns the address (island name) of this island.
+	 *  \return The address, empty until the transport has set it.
+	 */
 	inline const std::string& getAddress() const
 	{
 		return mAddress;
 	}
 
-	//! Return true once getMessages() has filled the local queue.
+	/*!
+	 *  \brief Tells whether getMessages() has filled the local queue at least once.
+	 *  \return True after the first getMessages() or purgeMessages(..., true).
+	 */
 	inline bool isMessageQueueValid() const
 	{
 		return mMessageQueueValid;
@@ -212,7 +280,10 @@ public:
 
 	void setStopped(const std::string& inAddress);
 	bool isStopped(const std::string& inAddress) const;
-	//! Return the addresses of the islands known to have stopped.
+	/*!
+	 *  \brief Returns the islands known to have stopped (see setStopped()).
+	 *  \return The addresses, in alphabetical order.
+	 */
 	inline const std::set<std::string>& getStoppedAddresses() const
 	{
 		return mStopped;
@@ -230,7 +301,10 @@ public:
 	                                  std::string&       outBody);
 
 	void addTransportSendTo(const std::string& inAddress);
-	//! Return the islands that a TransportSendOp of this island sends to (recorded at its init).
+	/*!
+	 *  \brief Returns the islands that the TransportSendOp operators of this island send to.
+	 *  \return The addresses recorded by addTransportSendTo() at their init.
+	 */
 	inline const std::set<std::string>& getTransportSendTo() const
 	{
 		return mTransportSendTo;
@@ -249,25 +323,28 @@ public:
 
 protected:
 
-	//! Typedef for list of recipients whose messages should not be purged
+	//! List of the recipients whose messages are not purged.
 	typedef std::vector<std::string> DoNotPurgeListType;
 
 	void checkTimeout(const std::string& inWhy) const;
 
-	//! Set the address (island name) of this island.
+	/*!
+	 *  \brief Sets the address (island name) of this island.
+	 *  \param inAddress Island name; the transport stamps it as the sender of its messages.
+	 */
 	inline void setAddress(const std::string& inAddress)
 	{
 		mAddress = inAddress;
 	}
 
-	MessageQueue           mMessageQueue;       //!< The local queue of messages.
+	MessageQueue           mMessageQueue;       //!< Local queue of messages, oldest first.
 	bool                   mMessageQueueValid;  //!< True once getMessages() was called.
 	DoNotPurgeListType     mDoNotPurgeList;     //!< Recipients whose messages are not purged.
 	std::string            mAddress;            //!< Address of this island.
 	std::set<std::string>  mStopped;            //!< Islands known to have stopped.
 	std::set<std::string>  mTransportSendTo;    //!< Islands a TransportSendOp sends to.
-	Beagle::Bool::Handle   mSync;               //!< ec.transport.sync
-	Beagle::Double::Handle mTimeout;            //!< ec.transport.timeout
+	Beagle::Bool::Handle   mSync;               //!< `ec.transport.sync` (NULL before registerParams()).
+	Beagle::Double::Handle mTimeout;            //!< `ec.transport.timeout` (NULL before registerParams()).
 };
 
 } // End of namespace Beagle::Island

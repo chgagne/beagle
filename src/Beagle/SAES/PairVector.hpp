@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,9 @@
  *  \brief  Definition of the type SAES::PairVector.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::SAES::Pair, a (value, strategy) pair, and
+ *  Beagle::SAES::PairVector, the SA-ES genotype made of such pairs.
  */
 
 
@@ -49,13 +52,16 @@ namespace SAES
 
 /*!
  *  \struct Pair Beagle/SAES/PairVector.hpp "Beagle/SAES/PairVector.hpp"
- *  \brief Evolution strategy (value, strategy parameter) pair composing SA-ES genotypes.
+ *  \brief One element of an SA-ES genotype: a value and the standard deviation
+ *    of its mutation.
  *  \ingroup SAESF
+ *
+ *  A plain struct with public members. A default pair is (0, 1).
  */
 struct Pair
 {
-	double mValue;      //!< Value of the element of the ES vector.
-	double mStrategy;   //!< Strategy parameter to use for ES mutation of the value.
+	double mValue;      //!< Value \f$x_i\f$ of the variable.
+	double mStrategy;   //!< Strategy parameter \f$\sigma_i\f$: standard deviation of the mutation of \c mValue.
 
 	Pair(double inValue = 0.0, double inStrategy = 1.0);
 	bool operator==(const Pair& inRightPair) const;
@@ -64,8 +70,35 @@ struct Pair
 
 /*!
  *  \class PairVector Beagle/SAES/PairVector.hpp "Beagle/SAES/PairVector.hpp"
- *  \brief Evolution strategy genotype class.
+ *  \brief SA-ES genotype: a vector of (value, strategy) pairs.
  *  \ingroup SAESF
+ *  \ingroup Pop
+ *
+ *  PairVector is both a Beagle::Genotype and a std::vector of Beagle::SAES::Pair,
+ *  so the operators index it directly: `(*lVector)[i].mValue` is the value
+ *  \f$x_i\f$ and `(*lVector)[i].mStrategy` its standard deviation
+ *  \f$\sigma_i\f$. The strategies evolve with the values (see
+ *  Beagle::SAES::MutationOp); the vector itself places no constraint on them.
+ *  Nothing in the class forces all the individuals of a population to have the
+ *  same length, and the recombination operators accept vectors of different
+ *  lengths, but Beagle::SAES::MutationQROp assumes at most
+ *  `saes.init.vectorsize` pairs.
+ *
+ *  \par XML
+ *  A PairVector is written as a `Genotype` element whose type is
+ *  `SAES-PairVector`, with a `size` attribute and, as content, the pairs as
+ *  `(value,strategy)` separated by `/`:
+ *  \code{.xml}
+ *  <Genotype type="SAES-PairVector" size="3">(0.5,1)/(-1.25,0.75)/(3,0.01)</Genotype>
+ *  \endcode
+ *  Numbers are written with 17 significant digits, so a milestone restores the
+ *  vector exactly. On reading, `size` is ignored (the content gives the
+ *  length), the `type` attribute may be absent but otherwise must be
+ *  `SAES-PairVector`, white space is allowed around the numbers and the
+ *  parentheses but not before a `/` (reading stops there, and the rest of the
+ *  content is ignored), and an element without content is an empty vector.
+ *
+ *  \sa Beagle::SAES::Pair, Beagle::FltVec::FloatVector
  */
 class PairVector : public Genotype, public std::vector<Pair>
 {

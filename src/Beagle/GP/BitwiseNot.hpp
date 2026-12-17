@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,11 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/BitwiseNot.hpp
- *  \brief  Definition of the templated class GP::BitwiseNot.
+ *  \file   Beagle/GP/BitwiseNot.hpp
+ *  \brief  Definition of the class GP::BitwiseNot.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::GP::BitwiseNot, the bitwise complement primitive on Int values.
  */
 
 #ifndef Beagle_GP_BitwiseNot_hpp
@@ -61,11 +63,18 @@ namespace GP
 {
 
 /*!
- *  \class BitwiseNot beagle/GP/BitwiseNot.hpp "beagle/GP/BitwiseNot.hpp"
- *  \brief GP bitwise NOT primitive class.
+ *  \class BitwiseNot Beagle/GP/BitwiseNot.hpp "Beagle/GP/BitwiseNot.hpp"
+ *  \brief Bitwise complement of one Int value: `~a`.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BitwisePrimit
+ *
+ *  A primitive of one argument, named `BITWISE-NOT` by default. It evaluates its
+ *  child into the result and complements every bit of its `int` value. With RTTI,
+ *  the argument and the value are Beagle::Int. See the group BitwisePrimit for
+ *  the use of bitwise primitives to evaluate several fitness cases at once.
+ *
+ *  \sa Beagle::GP::Not
  */
 class BitwiseNot : public Primitive
 {
@@ -83,6 +92,7 @@ public:
 		Bag;
 
 	explicit BitwiseNot(std::string inName = "BITWISE-NOT");
+	//! Destructor.
 	virtual ~BitwiseNot()
 	{ }
 

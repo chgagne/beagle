@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition and implementation of template WrapperT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::WrapperT, which adapts a value type to the Beagle::Object
+ *  interface, its strict value parser, and the documentation group Adapt.
  */
 
 /*!
@@ -38,20 +41,31 @@
  *  \ingroup Core
  *  \brief Object wrapper and predefined adapted types, part of the Core library.
  *
- *  Given all this functionalities, the predominance of the object abstraction in Open BEAGLE's
- *  design is evident. But, if a user has some elaborated classes, or if a user wants to use other
- *  libraries in conjunction of Open BEAGLE, it might be restrictive that everything must inherit from
- *  the superclass Beagle::Object. The user might not want to redefine everything or to use multiple
- *  inheritance to created hybrid classes. To enhance the user experience, a class template that would
- *  keep the use of Open BEAGLE simple is defined: the object wrapper. The wrapper is a simple adapter
- *  of any type to the Open BEAGLE Beagle::Object interface. The concept of object wrapper is based
- *  upon the \e Adapter design pattern.
+ *  Most of Open BEAGLE handles values through the Beagle::Object interface:
+ *  the register stores Beagle::Object handles, milestones write and read
+ *  objects, containers hold objects. A plain value such as an `unsigned int`
+ *  or a `std::string` is not an Object, so it is wrapped. Beagle::WrapperT
+ *  adapts any type with the usual comparison and stream operators to the Object
+ *  interface (the Adapter design pattern): equality and order use the wrapped
+ *  type's `==` and `<`, and XML reading and writing use its stream operators.
+ *  Beagle::ArrayT does the same for a `std::vector` of values.
  *
- *  The wrapper is defined in the C++ template Beagle::WrapperT. The template maps the Beagle::Object
- *  interface to the usual methods of the wrapped type. The template got some casting operators to
- *  indifferently use the wrapper as the wrapped type. Furthermore, some types that are wrappers of
- *  the C++ fundamental types are defined as standard types of Open BEAGLE.
+ *  The wrappers of the fundamental types are predefined, with arithmetic and
+ *  comparison operators so that they can be used like the values they hold:
+ *  | Wrapper | Array | Wrapped type |
+ *  |---|---|---|
+ *  | Beagle::Bool | Beagle::BoolArray | `bool` |
+ *  | Beagle::Char, Beagle::UChar | | `char`, `unsigned char` |
+ *  | Beagle::Short, Beagle::UShort | Beagle::ShortArray, Beagle::UShortArray | `short`, `unsigned short` |
+ *  | Beagle::Int, Beagle::UInt | Beagle::IntArray, Beagle::UIntArray | `int`, `unsigned int` |
+ *  | Beagle::Long, Beagle::ULong | Beagle::LongArray, Beagle::ULongArray | `long`, `unsigned long` |
+ *  | Beagle::Float, Beagle::Double | Beagle::FloatArray, Beagle::DoubleArray | `float`, `double` |
+ *  | Beagle::String | | `std::string` |
+ *  They are registered in the factory under their names, with an alias
+ *  (`Beagle::UInt`, alias `UInt`). The alias is also the type name that the
+ *  register descriptions give, as shown by `-OBhelp`.
  *
+ *  \sa Beagle::WrapperT, Beagle::ArrayT, Beagle::Register
  */
 
 
@@ -83,16 +97,46 @@ namespace Beagle
 
 /*!
  *  \class WrapperT Beagle/Core/WrapperT.hpp "Beagle/Core/WrapperT.hpp"
- *  \brief Template of an Wrapper that adapt a type to the Beagle Object interface.
- *  \param T The type wrapped.
+ *  \brief Adapter of a value of type \p T to the Beagle::Object interface.
+ *  \tparam T The type wrapped.
  *  \ingroup Core
  *  \ingroup Adapt
  *
- *  A type that is wrapped must have the following operator predefined:
- *  \li bool operator<(const T&, const T&); to compare strict weak ordering two wrapped values.
- *  \li bool operator==(const T&, const T&); to compare equality of two wrapped values.
- *  \li std::ostream& operator<<(std::ostream&, const T&); to output value wrapped.
- *  \li std::istream& operator>>(std::istream&, T&); to input value wrapped.
+ *  A WrapperT holds one value of type \p T and implements the Object methods
+ *  with the type's own operators. The wrapped type must have:
+ *  - `bool operator<(const T&, const T&)`, a strict weak ordering, for isLess();
+ *  - `bool operator==(const T&, const T&)`, for isEqual();
+ *  - `std::ostream& operator<<(std::ostream&, const T&)`, for write();
+ *  - `std::istream& operator>>(std::istream&, T&)`, for read() of types that
+ *    are not read strictly (see below), and a default constructor.
+ *  The value is reached with getWrappedValue() and setWrappedValue(), and the
+ *  wrapper converts implicitly to \p T.
+ *
+ *  Register entries are wrappers or arrays: an operator keeps the handle that
+ *  Beagle::Register::insertEntry() returns and reads the current value through
+ *  it, for example `mTournSize->getWrappedValue()`.
+ *
+ *  \par XML
+ *  The value is written as the text of the element opened by the caller, for
+ *  example the register entry
+ *  \code{.xml}
+ *  <Entry key="ec.pop.size">100</Entry>
+ *  \endcode
+ *  Floating-point values are written with
+ *  `std::numeric_limits<T>::max_digits10` significant digits (17 for `double`,
+ *  9 for `float`), so that a milestone restores them exactly; a `bool` is
+ *  written `1` or `0`.
+ *
+ *  read() takes the text node. An empty element gives the default value `T()`.
+ *  Since 4.0, `bool` and the integer and floating-point types are read strictly
+ *  (`detail::parseWrappedValue()`): the text must be one value of the type, in
+ *  its range, so that a malformed register value stops the run with a message
+ *  instead of being read as 0 or as a wrapped-around number. Other types,
+ *  `std::string` and the character types among them, are read with operator>>
+ *  as before 4.0, so that a Beagle::String reads only the first word of the
+ *  text.
+ *
+ *  \sa Beagle::ArrayT, Beagle::Register
  */
 template <class T>
 class WrapperT : public Object
@@ -110,9 +154,14 @@ public:
 	typedef ContainerT<WrapperT<T>, Object::Bag>
 		Bag;
 
+	/*!
+	 *  \brief Constructs a wrapper whose value is default-initialized (left
+	 *    indeterminate for the fundamental types).
+	 */
 	WrapperT()
 	{ }
 	WrapperT(const T& inWrappedValue);
+	//! Destructor.
 	virtual ~WrapperT()
 	{ }
 
@@ -122,8 +171,8 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const;
 
 	/*!
-	 *  \brief Cast the actual wrapper type into the wrapped type.
-	 *  \return A reference to the wrapped value.
+	 *  \brief Converts the wrapper to the wrapped type.
+	 *  \return A copy of the wrapped value.
 	 */
 	inline operator T() const
 	{
@@ -133,7 +182,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the wrapped type value.
+	 *  \brief Returns the wrapped value, for reading or changing it.
 	 *  \return A reference to the wrapped value.
 	 */
 	inline T& getWrappedValue()
@@ -144,7 +193,7 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the wrapped type value.
+	 *  \brief Returns the wrapped value, read-only.
 	 *  \return A constant reference to the wrapped value.
 	 */
 	inline const T& getWrappedValue() const
@@ -156,8 +205,8 @@ public:
 
 
 	/*!
-	 *  \brief Set the wrapped type value.
-	 *  \param inNewValue Set the wrapped value.
+	 *  \brief Replaces the wrapped value.
+	 *  \param inNewValue New value.
 	 */
 	inline void setWrappedValue(const T& inNewValue)
 	{
@@ -167,15 +216,18 @@ public:
 	}
 
 private:
-	T mWrappedValue;   //!< Wrapped type value.
+	T mWrappedValue;   //!< Wrapped value.
 };
 
 }
 
 
 /*!
- *  \brief Constructor a wrapper with the value given.
- *  \param inWrappedValue Value of the wrapped type instance.
+ *  \brief Constructs a wrapper holding a copy of a value.
+ *  \param inWrappedValue Value wrapped.
+ *
+ *  Not explicit: a value of type \p T converts implicitly to a wrapper, which
+ *  lets the arithmetic operators of the predefined wrappers return a plain value.
  */
 template <class T>
 Beagle::WrapperT<T>::WrapperT(const T& inWrappedValue) :
@@ -184,9 +236,10 @@ Beagle::WrapperT<T>::WrapperT(const T& inWrappedValue) :
 
 
 /*!
- *  \brief Compare the equality of two wrapper of a given type, using EqualCompType.
- *  \param inRightObj Object reference to the right object to compare.
- *  \return True if wrappers are equal, false if not.
+ *  \brief Tests whether two wrappers hold equal values, with the wrapped type's `==`.
+ *  \param inRightObj Wrapper compared; must be a WrapperT<T> (checked in Debug
+ *    builds, see castObjectT()).
+ *  \return True if the values are equal.
  */
 template <class T>
 bool Beagle::WrapperT<T>::isEqual(const Beagle::Object& inRightObj) const
@@ -199,9 +252,10 @@ bool Beagle::WrapperT<T>::isEqual(const Beagle::Object& inRightObj) const
 
 
 /*!
- *  \brief Get the strict weak order of two wrapper of a given type, using LessCompType.
- *  \param inRightObj Object reference to the right object from which we get the order.
- *  \return True if left (this) wrapper is less than the right one, false if not.
+ *  \brief Tests whether this wrapper's value is less than another's, with the wrapped type's `<`.
+ *  \param inRightObj Wrapper compared; must be a WrapperT<T> (checked in Debug
+ *    builds, see castObjectT()).
+ *  \return True if this value is less than the value of \p inRightObj.
  */
 template <class T>
 bool Beagle::WrapperT<T>::isLess(const Beagle::Object& inRightObj) const
@@ -219,8 +273,12 @@ namespace detail
 {
 
 /*!
- *  \brief Name of a wrapped fundamental type, as in the register help.
+ *  \brief Returns the name of a wrapped fundamental type, as in the register help.
+ *  \tparam T Wrapped type.
  *  \return "Bool", "Int", "UInt", ..., or "value" for any other type.
+ *
+ *  Used in the message of the exception thrown by WrapperT::read() and
+ *  ArrayT::read() on a malformed value.
  */
 template <class T>
 inline const char* wrappedTypeName()
@@ -240,27 +298,41 @@ inline const char* wrappedTypeName()
 }
 
 /*!
- *  \brief Whether a type is read strictly by parseWrappedValue: bool and the
- *    integer and floating-point types, except the character types.
+ *  \brief Tells whether a type is read strictly by parseWrappedValue(): the integer
+ *    and floating-point types, except the character types.
+ *  \tparam T Wrapped type.
+ *
+ *  `bool` satisfies the test too, but parseWrappedValue() handles it first, in
+ *  its own branch.
  */
 template <class T>
 struct IsStrictlyReadT
 {
+	//! True for the arithmetic types other than `char`, `signed char` and `unsigned char`.
 	static const bool value = std::is_arithmetic<T>::value && !std::is_same<T, char>::value &&
 		!std::is_same<T, signed char>::value && !std::is_same<T, unsigned char>::value;
 };
 
 /*!
- *  \brief Parse a non-empty value of a wrapper or of an array element.
- *  \param inText Text to parse.
- *  \param outValue Value parsed.
+ *  \brief Parses the text of a wrapper, or of one array element, into a value.
+ *  \tparam T Type of the value.
+ *  \param inText Text to parse, not empty.
+ *  \param outValue Value parsed; left unchanged when the text is refused.
  *  \return False if the text is malformed or out of range for the type.
  *
- *  A bool reads 0, 1, false or true. An integer or floating-point value must
- *  be a single number of the type, in its range, with nothing after it but
- *  blanks: "abc", "1e3" for an integer, "-1" for an unsigned type and "12x"
- *  are refused. Other types (strings, characters) are read with operator>>,
- *  as before Open BEAGLE 4.0: a string reads its first word.
+ *  Three cases, chosen at compile time:
+ *  - `bool` reads one word, `0`, `1`, `false` or `true`, with blanks around it.
+ *  - An integer or floating-point type (IsStrictlyReadT) must be a single
+ *    number of the type, in its range, with nothing around it but blanks:
+ *    "abc", "1e3" or "3.5" for an integer, "-1" for an unsigned type (which
+ *    operator>> would read as the maximum value), "12x", "inf" and "nan" are
+ *    refused; for a floating-point type, "1e3" is accepted.
+ *  - Other types (strings, characters) are read with operator>>, as before
+ *    Open BEAGLE 4.0, and are never refused: a string reads its first word, a
+ *    character its first non-blank character.
+ *
+ *  Called by WrapperT::read() and ArrayT::read(), which handle the empty text
+ *  and throw on a refused one.
  */
 template <class T>
 bool parseWrappedValue(const std::string& inText, T& outValue)
@@ -299,11 +371,15 @@ bool parseWrappedValue(const std::string& inText, T& outValue)
 
 
 /*!
- *  \brief Read a wrapper from a XML iterator.
- *  \param inIter XML iterator from which the wrapper is read.
- *  \throw Beagle::IOException If the node is not a string, or if the value is
- *    malformed or out of range for the type (see detail::parseWrappedValue); the
- *    message names the value and the type. An empty value reads as T().
+ *  \brief Reads the value from the text node of its element.
+ *  \param inIter Iterator on the text node; a null iterator (an empty element)
+ *    sets the value to `T()`.
+ *  \throw Beagle::IOException If the node is not a text node, or if the value is
+ *    malformed or out of range for the type (see detail::parseWrappedValue()); the
+ *    message names the value and the type, for example "invalid UInt value
+ *    '-1'". The previous value is then kept.
+ *
+ *  An empty text also gives `T()`.
  */
 template <class T>
 void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
@@ -327,13 +403,18 @@ void Beagle::WrapperT<T>::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write a wrapper into a XML streamer.
- *  \param ioStreamer XML streamer into which the wrapper is written.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the value as the content of the element opened by the caller.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Not used.
  *
- *  A floating-point value is written with std::numeric_limits<T>::max_digits10
- *  significant digits (17 for double, 9 for float), the fewest that read back
- *  to the same value, so that a milestone restores it exactly.
+ *  The value is formatted with operator<< on a string stream with default
+ *  flags, so a `bool` is written `1` or `0`. A floating-point value is written
+ *  with std::numeric_limits<T>::max_digits10 significant digits (17 for double,
+ *  9 for float), the fewest that read back to the same value, so that a
+ *  milestone restores it exactly. The text is given to
+ *  Beagle::XML::Streamer::insertStringContent() unconverted, as PACC did: a
+ *  value that holds '<' or '&' and parses as XML, which only a Beagle::String
+ *  can hold, is inserted as markup rather than as text.
  */
 template <class T>
 void Beagle::WrapperT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const

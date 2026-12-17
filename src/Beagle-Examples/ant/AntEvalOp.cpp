@@ -1,6 +1,6 @@
 /*
  *  Artifical ant (ant)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   AntEvalOp.cpp
+ *  \file   ant/AntEvalOp.cpp
  *  \brief  Implementation of class AntEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -41,7 +41,9 @@ using namespace std;
 
 
 /*!
- *  \brief Construct a new artificial ant evaluation operator.
+ *  \brief Constructs the evaluation operator, named "AntEvalOp".
+ *
+ *  The simulator and the trail file name are set by init() and registerParams().
  */
 AntEvalOp::AntEvalOp() :
 	GP::EvaluationOp("AntEvalOp")
@@ -49,8 +51,12 @@ AntEvalOp::AntEvalOp() :
 
 
 /*!
- * \brief Register the artificial ant parameters.
- * \param ioSystem System to use to initialize the operator.
+ *  \brief Registers `ant.trail.filename` and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::GP::EvaluationOp::registerParams(), then registers
+ *  `ant.trail.filename` (String, default `santafe.trail`), or takes the existing
+ *  entry.
  */
 void AntEvalOp::registerParams(System& ioSystem)
 {
@@ -69,10 +75,15 @@ void AntEvalOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Evaluate the individual fitness for the artificial ant problem.
- *  \param inIndividual Individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness measure.
+ *  \brief Evaluates an individual: food pieces eaten within the action budget.
+ *  \param inIndividual Individual to evaluate; its first tree is run.
+ *  \param ioContext Evolutionary context; its individual must be \p inIndividual
+ *    (checked by Beagle::GP::Individual::run()).
+ *  \return New Beagle::EC::FitnessSimple holding the number of pieces eaten.
+ *
+ *  Resets the calling thread's simulator and runs the tree until the budget is
+ *  spent (see the class description). The simulator keeps the final state of
+ *  the trail, which the main routine logs for the hall-of-fame individuals.
  */
 Fitness::Handle AntEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
@@ -86,10 +97,14 @@ Fitness::Handle AntEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& i
 
 
 /*!
- *  \brief Give each thread its own copy of the ant simulator.
+ *  \brief Gives each thread its own copy of the ant simulator.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
- *  Slot 0 holds the system's AntSimulator component; new slots get clones of it.
+ *  Resizes the per-thread slots to \p inCount. Slot 0 holds the System's
+ *  AntSimulator component; each slot added by this call gets a new copy of it
+ *  (trail included), so that no two threads share a simulator. Slots that
+ *  already existed are kept. Called by Beagle::GP::EvaluationOp::operate()
+ *  outside parallel regions, and by init() and setSimulator().
  */
 void AntEvalOp::setNumberOfThreads(unsigned int inCount)
 {
@@ -102,8 +117,19 @@ void AntEvalOp::setNumberOfThreads(unsigned int inCount)
 
 
 /*!
- * \brief Initialize the artificial ant evaluation operator.
- * \param ioSystem System to use to initialize the operator.
+ *  \brief Takes the System's simulator and loads the trail into it if needed.
+ *  \param ioSystem System holding the "AntSimulator" component.
+ *  \throw Beagle::RunTimeException If the System has no "AntSimulator" component.
+ *
+ *  Calls Beagle::GP::EvaluationOp::init(), makes the System component slot 0,
+ *  and, if that simulator holds no trail yet, reads the first element of the
+ *  file named by `ant.trail.filename` into it with AntSimulator::read(). A
+ *  malformed file throws (std::runtime_error from the XML parser,
+ *  Beagle::IOException from read()); a missing or empty file is not detected
+ *  here, and read() is then given an empty iterator, which ends the program with
+ *  a segmentation fault. A simulator that already holds a
+ *  trail, read from a configuration file or a milestone, is kept as is. The
+ *  number of per-thread slots is then restored, with fresh copies of slot 0.
  */
 void AntEvalOp::init(System& ioSystem)
 {

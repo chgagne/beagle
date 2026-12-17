@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationStandardOp.cpp
- *  \brief  Source code of class GP::MutationStandardOp.
+ *  \file   Beagle/GP/MutationStandardOp.cpp
+ *  \brief  Implementation of the class GP::MutationStandardOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,11 +40,14 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP standard mutation operator.
- *  \param inInitOp Initialization operator used to mutate the GP subtree.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inMaxRegenDepthName Maximum regeneration depth in mutation parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a standard mutation operator.
+ *  \param inInitOp Initialization operator that grows the new subtrees; the
+ *    mutation keeps the handle and registers and initializes it.
+ *  \param inMutationPbName Register key of the mutation probability; it can also be
+ *    set by the XML attribute `mutationpb`.
+ *  \param inMaxRegenDepthName Register key of the maximum depth of a grown subtree;
+ *    it can also be set by the XML attribute `maxdepth`.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GP::MutationStandardOp::MutationStandardOp(GP::InitializationOp::Handle inInitOp,
                                            std::string                  inMutationPbName,
@@ -57,8 +60,15 @@ GP::MutationStandardOp::MutationStandardOp(GP::InitializationOp::Handle inInitOp
 
 
 /*!
- *  \brief Register the parameters of the GP standard mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the initialization operator and of the
+ *    mutation.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls the initialization operator's registerParams(), registers the mutation
+ *  probability (Double, default 0.05), calls
+ *  Beagle::EC::MutationOp::registerParams(), which finds that entry already there,
+ *  then registers `gp.tree.maxdepth` (UInt, 17) and the maximum regeneration depth
+ *  (UInt, 5). Existing entries are taken as they are.
  */
 void GP::MutationStandardOp::registerParams(Beagle::System& ioSystem)
 {
@@ -104,10 +114,16 @@ void GP::MutationStandardOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Standard mutate a GP individual.
- *  \param ioIndividual GP individual to standard mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces the subtree at a random node of a GP individual by a new one.
+ *  \param ioIndividual Individual to mutate; must be a Beagle::GP::Individual.
+ *  \param ioContext Evolutionary context; must be a Beagle::GP::Context. Its
+ *    genotype is set to the new tree while the subtree is grown and restored after
+ *    a mutation; when the chosen node is too deep, it is left on the chosen tree.
+ *    Its call stack is set to the ancestors of the chosen node and not restored.
+ *  \return True if the individual was mutated, false if the chosen node is deeper
+ *    than `gp.tree.maxdepth`.
+ *
+ *  See the class description for the steps and the depth bound.
  */
 bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
@@ -259,7 +275,7 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
 
 
 /*!
- *  \brief Initialize this operator.
+ *  \brief Initializes the initialization operator used to grow the subtrees.
  *  \param ioSystem System of the evolution.
  */
 void GP::MutationStandardOp::init(Beagle::System& ioSystem)
@@ -271,9 +287,13 @@ void GP::MutationStandardOp::init(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Read a mutation operator from XML subtree.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter XML element to read.
+ *  \param ioSystem Unused.
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  Takes the register keys from the optional attributes `mutationpb` and
+ *  `maxdepth`; an absent attribute keeps the current key.
  */
 void GP::MutationStandardOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -292,9 +312,12 @@ void GP::MutationStandardOp::readWithSystem(Beagle::XML::ConstIterator inIter, S
 
 
 /*!
- *  \brief Write mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's attributes.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes `mutationpb` (through Beagle::EC::MutationOp::writeContent()) and
+ *  `maxdepth`, the register keys of the two parameters.
  */
 void GP::MutationStandardOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

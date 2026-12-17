@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Log.cpp
+ *  \file   Beagle/GP/Log.cpp
  *  \brief  Source code of class GP::Log.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -43,8 +43,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new neperian logarithm primitive.
- *  \param inName Name of the neperian logarithm primitive.
+ *  \brief Constructs a protected logarithm primitive of one argument.
+ *  \param inName Name of the primitive.
  */
 GP::Log::Log(std::string inName) :
 	Beagle::GP::Primitive(1, inName)
@@ -54,11 +54,10 @@ GP::Log::Log(std::string inName) :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive Log.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 0.
+ *  \brief Returns the type of the argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 (checked in Debug builds only).
+ *  \param ioContext Evolutionary context; not used.
+ *  \return The type_info of Beagle::Double.
  */
 const std::type_info* GP::Log::getArgType([[maybe_unused]] unsigned int inN, GP::Context& /*ioContext*/) const
 {
@@ -70,9 +69,9 @@ const std::type_info* GP::Log::getArgType([[maybe_unused]] unsigned int inN, GP:
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive Log.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Evolutionary context; not used.
+ *  \return The type_info of Beagle::Double.
  */
 const std::type_info* GP::Log::getReturnType(GP::Context& /*ioContext*/) const
 {
@@ -85,12 +84,11 @@ const std::type_info* GP::Log::getReturnType(GP::Context& /*ioContext*/) const
 
 
 /*!
- *  \brief Execute the characteristic operation of a protected neperian logarithm of Double.
- *  \param outResult Result of the neperian logarithm.
- *  \param ioContext Evolutionary context.
- *  \par Note:
- *    The Log primitive give as result 1. when the input is 0.0.
- *    The logarithm is calculated on the absolute value of the input.
+ *  \brief Computes the protected logarithm of the absolute value of the child.
+ *  \param outResult Receives the value; it must be a Beagle::Double.
+ *  \param ioContext Context of the interpretation, set to this node.
+ *
+ *  See the class description for the protection.
  */
 void GP::Log::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

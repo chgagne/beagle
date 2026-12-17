@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -26,28 +26,70 @@
 
 /*!
  *  \file   Beagle/IntVec.hpp
- *  \brief  File to include to import all classes specific to the integer vector representation.
+ *  \brief  Umbrella header of the IntVec library.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Includes the Core and EC headers and every header of the IntVec library (link
+ *  with `Beagle::IntVec`). It also defines the namespace Beagle::IntVec and the
+ *  documentation group of the library.
  */
 
 /*!
  *  \namespace Beagle::IntVec
- *  \brief     Namespace of all the classes of the integer vector representation library.
+ *  \brief     Integer vector representation: the genotype, its initialization,
+ *    crossover and mutation operators, and the package that sets them up.
  *  \ingroup IntVecF
  */
 
 /*!
  *  \defgroup IntVecF Integer Vector Representation Framework
- *  \brief Specialized framework for integer vector genotype individuals.
+ *  \brief Genetic algorithms on vectors of integers, the `Beagle::IntVec` library.
  *
- *  This framework encompass all classes related to the integer vector representation.
- *  This include the usual variety of initialization, crossover, and mutation operators relevant
- *  to linear representation. It also includes the possibility to use the integer vector
- *  genotypes as permutation of indices individuals, where each individual represents a permutation
- *  of values between 0 and n-1, where n is the size of the integer vectors. Several crossover and
- *  mutation operators have been defined to support such a indices permutation genotypes.
+ *  The genotype is Beagle::IntVec::IntegerVector, a `std::vector<int>`. The
+ *  library uses it in two ways, and each operator is meant for one of them:
+ *  - **Integer values.** Each position holds an integer in a range given per
+ *    position by the register (`intvec.init.minvalue` and `intvec.init.maxvalue`
+ *    at initialization, `intvec.int.minvalue` and `intvec.int.maxvalue` for
+ *    mutation). Beagle::IntVec::InitializationOp and
+ *    Beagle::IntVec::MutationUniformOp draw uniformly in these ranges, their
+ *    `QR` variants from a quasi-random (scrambled Halton) sequence. The
+ *    crossovers are the generic one-point, two-point and uniform crossovers of
+ *    the EC library (Beagle::IntVec::CrossoverOnePointOp,
+ *    Beagle::IntVec::CrossoverTwoPointsOp, Beagle::IntVec::CrossoverUniformOp).
+ *  - **Permutations of indices.** A vector of size \e n holds each of the
+ *    integers 0 to \e n - 1 exactly once, for ordering problems such as the
+ *    travelling salesman problem (the `tsp` example). Beagle::IntVec::InitIndicesOp
+ *    draws random permutations. The permutation crossovers (cycle, indices,
+ *    non-wrapping order, non-Abel, order, PMX, UPMX) and the mutations that move
+ *    values around (shuffle, move, reverse and shuffle a sequence) produce
+ *    permutations again when they are given permutations. The indices,
+ *    non-wrapping order, non-Abel, order and UPMX crossovers also rely on it:
+ *    they use the values as indices into arrays of size \e n, so a vector that
+ *    is not a permutation of 0 to \e n - 1 gives wrong results or reads out of
+ *    bounds (each class states its precondition). The cycle crossover and PMX
+ *    accept any distinct integers, and the mutations only exchange values.
  *
+ *  A program adds a Beagle::IntVec::Package to its Beagle::System, with the
+ *  size of the vectors. The package registers every class of the library in the
+ *  factory under its `IntVec-` name, makes `IntVec-IntegerVector`,
+ *  `IntVec-InitializationOp`, `IntVec-CrossoverUniformOp` and
+ *  `IntVec-MutationUniformOp` the defaults of their concepts, and gives the
+ *  vector size as the default of `intvec.init.vectorsize`. A permutation
+ *  problem changes the concepts or names its operators in the configuration
+ *  file:
+ *  \code{.xml}
+ *  <MainLoopSet>
+ *    <SelectTournamentOp/>
+ *    <IntVec-CrossoverIndicesOp/>
+ *    <IntVec-MutationShuffleOp/>
+ *    <TSPEvalOp/>
+ *    ...
+ *  </MainLoopSet>
+ *  \endcode
+ *  Before 4.0 these classes were in the GA library, with names such as
+ *  `GA-IntegerVector` and keys such as `ga.init.vectorsize`; the package keeps
+ *  those names and keys as legacy aliases.
  */
 
 #ifndef Beagle_IntVec_hpp

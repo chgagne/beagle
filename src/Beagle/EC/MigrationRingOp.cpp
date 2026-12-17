@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -42,8 +42,11 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a ring migration operator,
- *  \param inName Name of the operator
+ *  \brief Constructs a ring migration operator with random selection of emigrants.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
+ *
+ *  The selection operator is a new Beagle::EC::SelectRandomOp and there is no
+ *  replacement operator, so the immigrants replace the emigrants.
  */
 MigrationRingOp::MigrationRingOp(std::string inName) :
 	Beagle::EC::MigrationMapOp(new Beagle::EC::SelectRandomOp, NULL, inName),
@@ -52,11 +55,11 @@ MigrationRingOp::MigrationRingOp(std::string inName) :
 
 
 /*!
- *  \brief Construct a ring migration operator,
- *  \param inSelectionOp Operator to select emigrants.
- *  \param inReplacementOp Selection operator to choose individuals to
- *    be replaced by immigrants (if NULL, individuals selected for migration will be replaced).
- *  \param inName Name of the ring migration operator,
+ *  \brief Constructs a ring migration operator with the given selection operators.
+ *  \param inSelectionOp Selection operator that chooses the emigrants.
+ *  \param inReplacementOp Selection operator that chooses the individuals
+ *    replaced by immigrants; NULL to replace the emigrants themselves.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 MigrationRingOp::MigrationRingOp(SelectionOp::Handle inSelectionOp,
                                  SelectionOp::Handle inReplacementOp,
@@ -67,8 +70,11 @@ MigrationRingOp::MigrationRingOp(SelectionOp::Handle inSelectionOp,
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the migration size and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::MigrationMapOp::registerParams(), then registers
+ *  `ec.mig.size` (UInt, default 5), or takes the existing entry.
  */
 void MigrationRingOp::registerParams(System& ioSystem)
 {
@@ -86,12 +92,14 @@ void MigrationRingOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize this operator by setting up the migration map.
- *  \param ioSystem Evolutionary system
+ *  \brief Builds the ring migration map, then validates it.
+ *  \param ioSystem Evolutionary system.
  *
- *  This operator sets up migration so that every deme is part of a
- *  ring.  Deme $i$ will send individuals to deme $i+1$. The last
- *  deme will send to the first.
+ *  Sets entry \f$(i, (i + 1) \bmod N)\f$ of the map to `ec.mig.size` and all
+ *  other entries to 0, for the \e N entries of `ec.pop.size`, then calls
+ *  Beagle::EC::MigrationMapOp::init(). With a single deme the map has the deme send
+ *  to itself, but MigrationOp::operate() never migrates with fewer than two
+ *  demes.
  */
 void MigrationRingOp::init(System& ioSystem)
 {

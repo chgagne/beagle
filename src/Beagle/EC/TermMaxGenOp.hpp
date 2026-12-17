@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class TermMaxGenOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::TermMaxGenOp, the termination criterion on the number of
+ *  generations.
  */
 
 #ifndef Beagle_EC_TermMaxGenOp_hpp
@@ -48,9 +51,41 @@ namespace EC
 
 /*!
  *  \class TermMaxGenOp Beagle/EC/TermMaxGenOp.hpp "Beagle/EC/TermMaxGenOp.hpp"
- *  \brief Maximum generation termination criterion operator.
+ *  \brief Stops the run after a given number of generations.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  The default termination criterion (concept `TerminationOp` of the EC package),
+ *  present in almost every shipped configuration.
+ *
+ *  \par Algorithm
+ *  Generation 0 is the bootstrap set (initialization and first evaluation);
+ *  generations 1, 2, ... are the iterations of the main-loop set. With
+ *  `ec.term.maxgen` = \e G > 0, terminate() returns true:
+ *  - at generation \e G, on the last deme of the vivarium only, so that every deme
+ *    has gone through generation \e G; a run with the default \e G = 50 therefore
+ *    processes generations 0 to 50;
+ *  - at any generation greater than \e G, on any deme (a run restarted from a
+ *    milestone beyond the limit stops at once).
+ *
+ *  With \e G = 0 the criterion is disabled and never stops the run; another
+ *  termination operator must then do it. The run is not marked successful.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.term.maxgen` | UInt | 50 | Last generation of the run; 0 disables the criterion. |
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <TermMaxGenOp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The limit is read from the register at each test, so a value changed during
+ *  the run (by Beagle::EC::RegisterReadOp, for example) applies at once.
+ *
+ *  \sa Beagle::EC::TerminationOp, Beagle::EC::TermMaxEvalsOp
  */
 class TermMaxGenOp : public Beagle::EC::TerminationOp
 {
@@ -65,6 +100,7 @@ public:
 	typedef Beagle::ContainerT<TermMaxGenOp, Beagle::EC::TerminationOp::Bag> Bag;
 
 	explicit TermMaxGenOp(std::string inName = "TermMaxGenOp");
+	//! Destructor.
 	virtual ~TermMaxGenOp()
 	{ }
 

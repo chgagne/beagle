@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -41,10 +41,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an SA-ES vectors derandomized initialization operator.
- *  \param inVectorSize Size of the SA-ES vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register. 
- *  \param inName Name of the operator.
+ *  \brief Constructs a quasi-random SA-ES initialization operator.
+ *  \param inVectorSize Default number of pairs, used as the default of
+ *    `saes.init.vectorsize` unless a package set another.
+ *  \param inReproProbaName Register key of the reproduction probability, passed
+ *    to Beagle::EC::InitializationOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SAES::InitializationQROp::InitializationQROp(unsigned int inVectorSize,
                                              std::string  inReproProbaName,
@@ -54,8 +56,9 @@ SAES::InitializationQROp::InitializationQROp(unsigned int inVectorSize,
 
 
 /*!
- *  \brief Register the parameters of the derandomized ES initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the base class and adds the QuasiRandom
+ *    component if the system has none.
+ *  \param ioSystem System whose register and components are used.
  */
 void SAES::InitializationQROp::registerParams(System& ioSystem)
 {
@@ -68,8 +71,12 @@ void SAES::InitializationQROp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the derandomized SA-ES initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Makes the QuasiRandom component at least as large as the vector size.
+ *  \param ioSystem System whose QuasiRandom component is resized.
+ *
+ *  Calls the base class's init(), then, if the component has fewer than
+ *  `saes.init.vectorsize` dimensions, resets it to that many, which restarts
+ *  its sequence with a new scrambling drawn from the system's randomizer.
  */
 void SAES::InitializationQROp::init(System& ioSystem)
 {
@@ -88,14 +95,17 @@ void SAES::InitializationQROp::init(System& ioSystem)
 
 
 /*!
- *  \brief Initialize SA-ES individual with initial strategy parameter.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one new PairVector drawn
+ *    from the quasi-random sequence.
+ *  \param outIndividual Individual whose genotypes are cleared and replaced.
+ *  \param ioContext Evolutionary context; its factory and QuasiRandom component
+ *    are used.
+ *  \throw Beagle::RunTimeException In Debug builds, if `saes.init.vectorsize`
+ *    is 0.
  *
- *  Size of SA-ES individual is given by integer vector "saes.init.vectorsize". Initial strategy
- *  parameter value of SA-ES pair is given by parameter "saes.init.strategy". Initial value of SA-ES pair
- *  is given using random numbers following a Gaussian distribution of mean given by parameter "saes.init.mean"
- *  and standard deviation equal to initial strategy parameter value.
+ *  Takes the next point of the QuasiRandom component as N(0,1) values
+ *  \f$z_i\f$, and sets each pair to \f$(\mu_i + s_i z_i, s_i)\f$, the value
+ *  clamped to the bounds (see the class description).
  */
 void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

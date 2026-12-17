@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/Coev/TermBroadcastOp.hpp
- *  \brief  Definition of the class TermBroadcastOp.
+ *  \file   Beagle/Coev/TermBroadcastOp.hpp
+ *  \brief  Definition of the class Coev::TermBroadcastOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Coev::TermBroadcastOp, the termination operator that
+ *  makes the populations of a co-evolution stop together.
  */
 
 #ifndef Beagle_TermBroadcastOp_hpp
@@ -46,23 +49,50 @@ namespace Coev
 class Exchange;
 
 /*!
- *  \class TermBroadcastOp beagle/Coev/TermBroadcastOp.hpp "beagle/Coev/TermBroadcastOp.hpp"
- *  \brief Broadcast termination criterion amoung coevolution threads operator class.
+ *  \class TermBroadcastOp Beagle/Coev/TermBroadcastOp.hpp "Beagle/Coev/TermBroadcastOp.hpp"
+ *  \brief Termination operator that stops every population of a co-evolution when one stops.
  *  \ingroup COEVF
+ *  \ingroup Op
  *
- *  Registers its System with the Coev::Exchange of the System (see
- *  Exchange::find()) in method init. At each call of terminate, it waits until
- *  every registered population has checked its termination, and returns true
- *  for all of them if any reached its termination criterion (that is, if the
- *  context's continue flag was already cleared by an earlier termination
- *  operator). Put it after the other termination operators of each population.
+ *  The populations of a co-evolution must stop at the same generation: a
+ *  population that stopped alone would leave the others waiting for its
+ *  evaluation sets. TermBroadcastOp is a termination rendezvous. Put it in
+ *  each population's bootstrap and main-loop sets, after the population's own
+ *  termination operators (for example TermMaxGenOp):
+ *  \code{.xml}
+ *  <TermMaxGenOp/>
+ *  <Coev-TermBroadcastOp/>
+ *  \endcode
+ *
+ *  \par Algorithm
+ *  init() registers the population's System with the
+ *  Beagle::Coev::Exchange of the System (see Coev::Exchange::find), after
+ *  checking that the population has one deme. Each call of terminate() passes
+ *  to Coev::Exchange::broadcastTermination whether this population has
+ *  already reached its own criterion, that is whether an earlier termination
+ *  operator of the generation cleared the context's continue flag. The call
+ *  waits until every registered population has made its call of the
+ *  generation, and returns true in all of them if any passed true; operate()
+ *  (Beagle::EC::TerminationOp) then clears the continue flag, and the evolver
+ *  stops after the remaining operators of the generation.
+ *
+ *  \par Threading and life cycle
+ *  terminate() blocks the population's thread until the other populations
+ *  reach the same point, and throws Beagle::RunTimeException if the exchange
+ *  is aborted. Every population must use it, once per generation. A
+ *  population without it is not registered: the rendezvous of the others
+ *  completes without it, and when it stops on its own criterion the others wait
+ *  for its evaluation sets until it calls Coev::Exchange::abort() (the examples
+ *  call it when a population ends).
+ *
+ *  \sa Beagle::Coev::Exchange, Beagle::EC::TerminationOp
  */
 class TermBroadcastOp : public EC::TerminationOp
 {
 
 public:
 
-	//! TermBroadcastOp allocator type
+	//! TermBroadcastOp allocator type.
 	typedef AllocatorT<TermBroadcastOp, EC::TerminationOp::Alloc>
 		Alloc;
 	//! TermBroadcastOp handle type.
@@ -73,6 +103,7 @@ public:
 		Bag;
 
 	explicit TermBroadcastOp(std::string inName = "Coev-TermBroadcastOp");
+	//! Destructor.
 	virtual ~TermBroadcastOp()
 	{ }
 

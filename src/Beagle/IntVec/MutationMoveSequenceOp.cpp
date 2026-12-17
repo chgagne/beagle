@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -39,9 +39,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a move sequence mutation operator for indices permutation genotypes.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a move sequence mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 IntVec::MutationMoveSequenceOp::MutationMoveSequenceOp(std::string inMutationPbName,
                                                        std::string inName) :
@@ -50,10 +50,16 @@ IntVec::MutationMoveSequenceOp::MutationMoveSequenceOp(std::string inMutationPbN
 
 
 /*!
- *  \brief Mutate by moving a sequence of the genotype of a indices permutation genotype.
- *  \param ioIndividual Individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Moves a random section of each genotype of the individual to a random place.
+ *  \param ioIndividual Individual to mutate; its genotypes must implement
+ *    getSize() and swap() and must not be empty.
+ *  \param ioContext Evolutionary context; its system's randomizer and logger
+ *    are used.
+ *  \return True if a section moved in at least one genotype.
+ *
+ *  See the class description for the algorithm. The log messages of this method
+ *  speak of reversing and shuffling, wording left from the classes it was
+ *  derived from.
  */
 bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
@@ -117,8 +123,11 @@ bool IntVec::MutationMoveSequenceOp::mutate(Beagle::Individual& ioIndividual, Co
 
 
 /*!
- *  \brief Register the parameters of the IntVec move sequence mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the individual mutation probability with the default 0.1.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Registers the key given to the constructor (Double, default 0.1), or takes
+ *  the existing entry, then calls Beagle::EC::MutationOp::registerParams().
  */
 void IntVec::MutationMoveSequenceOp::registerParams(System& ioSystem)
 {

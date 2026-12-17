@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,9 @@
  *  \brief  Definition of the class IntVec::CrossoverOnePointOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IntVec::CrossoverOnePointOp, the one-point crossover of
+ *  integer vectors.
  */
 
 #ifndef Beagle_IntVec_CrossoverOnePointOp_hpp
@@ -47,10 +50,18 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverOnePointOp Beagle/IntVec/CrossoverOnePointOp.hpp
- *    "Beagle/IntVec/CrossoverOnePointOp.hpp"
- *  \brief Integer-valued one point crossover operator class.
+ *  \class CrossoverOnePointOp Beagle/IntVec/CrossoverOnePointOp.hpp "Beagle/IntVec/CrossoverOnePointOp.hpp"
+ *  \brief One-point crossover of integer vectors.
  *  \ingroup IntVecF
+ *  \ingroup Op
+ *
+ *  Beagle::EC::CrossoverOnePointOpT applied to Beagle::IntVec::IntegerVector,
+ *  with the key `intvec.cx1p.prob` (Double, default 0.3) for the mating
+ *  probability; the algorithm, XML and threading are described there. It is
+ *  meant for integer values: on permutations of indices the offspring are in
+ *  general not permutations.
+ *
+ *  \sa Beagle::IntVec::CrossoverTwoPointsOp, Beagle::IntVec::CrossoverUniformOp
  */
 class CrossoverOnePointOp : public EC::CrossoverOnePointOpT<IntegerVector>
 {
@@ -68,15 +79,16 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct an integer vector one point crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inName Name of the integer vector IntVec one point crossover operator.
+	 *  \brief Constructs an integer vector one-point crossover operator.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inName Name of the operator, used as its XML tag.
 	 */
 	explicit CrossoverOnePointOp(std::string inMatingPbName = "intvec.cx1p.prob",
 	                             std::string inName = "IntVec-CrossoverOnePointOp") :
 		EC::CrossoverOnePointOpT<IntVec::IntegerVector>(inMatingPbName, inName)
 	{ }
 
+	//! Destructor.
 	virtual ~CrossoverOnePointOp()
 	{ }
 };

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/ModuleVectorComponent.hpp
- *  \brief  Definition of the class ModuleVectorComponent.
+ *  \file   Beagle/GP/ModuleVectorComponent.hpp
+ *  \brief  Definition of the class GP::ModuleVectorComponent.
  *  \author Matthew Walker
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::GP::ModuleVectorComponent, the system component that holds
+ *  the modules of evolutionary module acquisition.
  */
 
 #ifndef ModuleVectorComponent_hpp
@@ -51,9 +54,48 @@ namespace GP
 {
 
 /*!
- *  \brief Vector of modules for evolutionary module acquisition.
+ *  \class ModuleVectorComponent Beagle/GP/ModuleVectorComponent.hpp "Beagle/GP/ModuleVectorComponent.hpp"
+ *  \brief The modules of evolutionary module acquisition: a vector of GP trees,
+ *    shared by all the individuals of a System.
  *  \ingroup GPF
  *  \ingroup EMA
+ *
+ *  A system component named `GP-ModuleVector`, which Beagle::GP::PackageBase adds
+ *  to every GP system. Slot \e k holds the tree of module \e k, called from the
+ *  individuals' trees by Beagle::GP::Module nodes of index \e k, or NULL when the
+ *  slot is free. The slots are filled by Beagle::GP::ModuleCompressOp, which also
+ *  empties those of the modules no longer called; Beagle::GP::Module reads them to
+ *  run a module, to choose one to call (only non-NULL slots) and to validate a
+ *  call. During a run the vector only grows (readWithSystem() replaces it): a
+ *  freed slot keeps its index and is reused, so the indices held by module nodes
+ *  stay valid.
+ *
+ *  A module tree is an ordinary Beagle::GP::Tree, with the primitive set index of
+ *  the tree it was taken from and as many arguments as `ARG` nodes. It holds no
+ *  module call.
+ *
+ *  \par XML
+ *  The component is written in milestones as one `Genotype` element per slot, a
+ *  free slot as an empty element:
+ *  \code{.xml}
+ *  <GP-ModuleVector>
+ *    <Genotype type="GP-Tree" size="3" depth="2" primitSetId="0" nbArgs="1">
+ *      <MUL><ARG id="0"/><E value="0.57033052993938327"/></MUL>
+ *    </Genotype>
+ *    <Genotype/>
+ *  </GP-ModuleVector>
+ *  \endcode
+ *  The milestone writes the components in name order, so `GP-ModuleVector` comes
+ *  before `GP-PrimitiveSuperSet`, whose primitive sets the trees need;
+ *  readWithSystem() therefore reads that later sibling first. A tree element with
+ *  no node reads as a free slot.
+ *
+ *  \par Threading
+ *  The vector has no lock. Beagle::GP::ModuleCompressOp and
+ *  Beagle::GP::ModuleExpandOp change it outside parallel regions; the evaluation
+ *  and the mutations, which may run in parallel, only read it.
+ *
+ *  \sa Beagle::GP::ModuleCompressOp, Beagle::GP::ModuleExpandOp, Beagle::GP::Module
  */
 class ModuleVectorComponent : public Component
 {
@@ -73,9 +115,9 @@ public:
 	explicit ModuleVectorComponent();
 
 	/*!
-	 *  \brief Get the nth module.
-	 *  \param inN Index of the module to get.
-	 *  \return Reference to the tree handle, that is the nth module.
+	 *  \brief Returns the slot of a module.
+	 *  \param inN Index of the slot; must be less than size() (not checked).
+	 *  \return Handle to the module tree, NULL if the slot is free.
 	 */
 	inline const GP::Tree::Handle& operator[](unsigned int inN) const
 	{
@@ -85,9 +127,9 @@ public:
 	}
 
 	/*!
-	 *  \brief Get the nth module.
-	 *  \param inN Index of the module to get.
-	 *  \return Reference to the tree handle, that is the nth module.
+	 *  \brief Returns the slot of a module, which can be assigned.
+	 *  \param inN Index of the slot; must be less than size() (not checked).
+	 *  \return Reference to the handle in the slot; assigning NULL frees the slot.
 	 */
 	inline GP::Tree::Handle& operator[](unsigned int inN)
 	{
@@ -100,8 +142,8 @@ public:
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Add a new GP tree to the vector component.
-	 *  \param inTree GP tree added.
+	 *  \brief Appends a slot to the vector.
+	 *  \param inTree Module tree of the new slot, or NULL for a free slot.
 	 */
 	inline void add(GP::Tree::Handle inTree)
 	{
@@ -111,7 +153,8 @@ public:
 	}
 
 	/*!
-	 *  \return True if there is no module acquired, false if not.
+	 *  \brief Tells whether the vector has no slot.
+	 *  \return True if the vector has no slot; a vector of free slots is not empty.
 	 */
 	inline bool empty() const
 	{
@@ -121,7 +164,8 @@ public:
 	}
 
 	/*!
-	 *  \return Number of module in the module vector.
+	 *  \brief Returns the number of slots, free ones included.
+	 *  \return Number of slots.
 	 */
 	inline unsigned int size() const
 	{
@@ -132,7 +176,7 @@ public:
 
 protected:
 
-	GP::Tree::Bag mModules;   //!< Vector of the modules acquired.
+	GP::Tree::Bag mModules;   //!< Module trees by index; NULL for a free slot.
 };
 
 }

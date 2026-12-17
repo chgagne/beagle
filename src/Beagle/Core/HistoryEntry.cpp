@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -39,7 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an empty history entry, at generation 0 and variation 0.
+ *  \brief Constructs an empty entry: generation 0, variation 0, no parents, no
+ *    operation and no individual; read() fills it.
  */
 HistoryEntry::HistoryEntry() :
 	mGeneration(0),
@@ -48,7 +49,13 @@ HistoryEntry::HistoryEntry() :
 
 
 /*!
- *  \brief Construct a history entry for the individual.
+ *  \brief Constructs an entry for a first operation.
+ *  \param inParents History pairs of the parents.
+ *  \param inOpName Name of the operator.
+ *  \param inAction Name of the action.
+ *
+ *  The generation and the variation are 0; Beagle::History::trace() sets them
+ *  next.
  */
 HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
                            const std::string&            inOpName,
@@ -62,7 +69,14 @@ HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
 
 
 /*!
- *  \brief Reading a history entry.
+ *  \brief Reads the entry from an `Entry` element.
+ *  \param inIter XML iterator on the element.
+ *  \throw Beagle::IOException If the element is not `Entry`, or if `var` or
+ *    `generation` is missing.
+ *
+ *  Replaces the parents and operations with the `Parent` and `Operations` children
+ *  (an absent `id`, `var`, `action` or `opname` attribute reads as 0 or as an empty
+ *  string); other children are ignored. The stored individual is not changed.
  */
 void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 {
@@ -105,9 +119,11 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Write a history entry into a XML streamer.
- *  \param ioStreamer XML streamer to use.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the entry as an `Entry` element (see the class description).
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  The stored individual is not written.
  */
 void HistoryEntry::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

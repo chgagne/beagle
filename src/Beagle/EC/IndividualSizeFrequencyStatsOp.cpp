@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -26,6 +26,13 @@
  *
  */
 
+/*!
+ *  \file   Beagle/EC/IndividualSizeFrequencyStatsOp.cpp
+ *  \brief  Source code of class IndividualSizeFrequencyStatsOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ */
+
 #include "Beagle/EC.hpp"
 
 #include <iostream>
@@ -36,7 +43,7 @@ using namespace Beagle;
 using namespace Beagle::EC;
 
 
-// This restrict the scope of the class to the actual file only.
+// The helper class below is visible in this file only.
 namespace
 {
 
@@ -44,7 +51,10 @@ typedef std::map<unsigned, unsigned int, std::less<unsigned int>>
 	CountMap;
 
 /*!
- *  \brief Internal class used to log individual size frequency usage.
+ *  \brief Histogram of individual sizes, written to the log as one XML element.
+ *
+ *  Maps each size to the number of individuals of that size, and remembers the
+ *  deme index and the generation for the element's attributes.
  */
 class UsageCount : public Beagle::Object, public CountMap
 {
@@ -53,13 +63,15 @@ public:
 	virtual ~UsageCount()
 	{ }
 	void         write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
-	unsigned int mDemeID;
-	unsigned int mGeneration;
+	unsigned int mDemeID;      //!< Index of the deme, counted from 0.
+	unsigned int mGeneration;  //!< Generation number.
 };
 
 
 /*!
- *  \brief Construct usage count class.
+ *  \brief Constructs an empty histogram.
+ *  \param inDemeID Index of the deme, counted from 0.
+ *  \param inGeneration Generation number.
  */
 UsageCount::UsageCount(unsigned int inDemeID,
                        unsigned int inGeneration) :
@@ -69,9 +81,12 @@ UsageCount::UsageCount(unsigned int inDemeID,
 
 
 /*!
- *  \brief Write usage count to the streamer.
- *  \param ioStreamer XML streamer to write usage count to.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the histogram as an `IndividualSizeFrequencyUsageStats` element.
+ *  \param ioStreamer XML streamer the element is written into.
+ *  \param inIndent Whether the XML output is indented.
+ *
+ *  Writes one `IndividualSize` child per size, in increasing order of size (see
+ *  the description of Beagle::EC::IndividualSizeFrequencyStatsOp).
  */
 void UsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -93,8 +108,8 @@ void UsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Construct individual size frequency display operator.
- *  \param inName Name of the primitive.
+ *  \brief Constructs an individual size histogram operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 IndividualSizeFrequencyStatsOp::IndividualSizeFrequencyStatsOp(std::string inName) :
 	Beagle::Operator(inName)
@@ -102,9 +117,10 @@ IndividualSizeFrequencyStatsOp::IndividualSizeFrequencyStatsOp(std::string inNam
 
 
 /*!
- *  \brief Compute primitive usage statistics from deme.
- *  \param ioDeme Deme to compute individual frequency on.
- *  \param ioContext Evolutionary context.
+ *  \brief Counts the individuals of each size in the deme and logs the counts.
+ *  \param ioDeme Deme whose individuals are counted; it is not modified.
+ *  \param ioContext Evolutionary context; its deme index, generation and logger
+ *    are used.
  */
 void IndividualSizeFrequencyStatsOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {

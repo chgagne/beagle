@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GA/MutationCMAFltVecOp.hpp
- *  \brief  Definition of the class GA::MutationCMAFltVecOp.
+ *  \file   Beagle/CMA/MutationCMAFltVecOp.hpp
+ *  \brief  Definition of the class CMA::MutationCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::CMA::MutationCMAFltVecOp, the CMA-ES mutation, which samples
+ *  a child from the deme's search distribution.
  */
 
 #ifndef Beagle_CMA_MutationCMAFltVecOp_hpp
@@ -48,37 +51,79 @@ namespace CMA
 {
 
 /*!
- *  \class MutationCMAFltVecOp beagle/GA/MutationCMAFltVecOp.hpp
- *    "beagle/GA/MutationCMAFltVecOp.hpp"
- *  \brief CMA-ES float vector mutation operator class.
- *  \ingroup GAF
- *  \ingroup GAFV
+ *  \class MutationCMAFltVecOp Beagle/CMA/MutationCMAFltVecOp.hpp "Beagle/CMA/MutationCMAFltVecOp.hpp"
+ *  \brief CMA-ES mutation: adds \f$\sigma B D z\f$, \f$z \sim N(0, I)\f$, to a float vector.
+ *  \ingroup CMA
+ *  \ingroup Op
  *
- *  This mutation operator is intended to be used in a breeder tree in conjunction of the
- *  GA::MuWCommaLambdaCMAFltVecOp replacement strategy. The parameters of the mutation
- *  are adaptively modified by this replacement strategy following the CMA-ES algorithm.
+ *  This operator samples a child from the search distribution of the deme. It
+ *  sits in the breeder tree of Beagle::CMA::MuWCommaLambdaCMAFltVecOp, which
+ *  hands it a copy of the mean \f$m\f$, so that the child is
+ *  \f[ x = m + \sigma B D z, \qquad z \sim N(0, I), \f]
+ *  a draw from \f$N(m, \sigma^2 C)\f$ with \f$C = B D^2 B^T\f$. The operator
+ *  reads \f$\sigma\f$, \f$B\f$ and \f$D\f$ from the deme's entry of the
+ *  Beagle::CMA::CMAHolder component and changes none of them: the replacement
+ *  strategy does all the adaptation.
  *
- *  Reference: Hansen, N. and Ostermeier, A. (2001). Completely Derandomized Self-Adaptation
- *  in Evolution Strategies. Evolutionary Computation, 9(2), pp. 159-195.
- *  See also: http://www.bionik.tu-berlin.de/user/niko/cmaes_inmatlab.html
+ *  \par Algorithm
+ *  For each element \e i, draws \f$\sigma D_i z_i\f$ with the system's
+ *  randomizer (Beagle::Randomizer::rollGaussian() with standard deviation
+ *  \f$\sigma D_i\f$); if \f$\sigma D_i\f$ is NaN or negative, that element of
+ *  the draw is 0 and a warning is logged at the basic level. Then adds
+ *  \f$B (\sigma D z)\f$ to the vector and clamps each element \e i to
+ *  [`fltvec.float.minvalue`, `fltvec.float.maxvalue`] (the element \e i of
+ *  these arrays, or their last element when they are shorter than the vector).
+ *  The draws come in the order of \f$D\f$, largest axis first (see
+ *  Beagle::CMA::CMAValues::decompose()).
+ *
+ *  \par
+ *  Individuals must hold exactly one Beagle::FltVec::FloatVector of the size of
+ *  the state. Used outside a breeder tree, as a deme operator,
+ *  Beagle::EC::MutationOp::operate() mutates each individual of the deme with
+ *  probability `cma.mutpb`, which then moves each individual, not the mean.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `fltvec.float.maxvalue` | DoubleArray | DBL_MAX | Upper bound of each element, or of all elements if a single value. |
+ *  | `fltvec.float.minvalue` | DoubleArray | -DBL_MAX | Lower bound, likewise. |
+ *  Beagle::EC::MutationOp registers the mutation probability under the name given
+ *  to the constructor, `cma.mutpb` by default (Double, 0.1). In a breeder tree it
+ *  is the breeding probability of the branch, that is its weight in the
+ *  replacement strategy's roulette; with a single branch, as in the shipped
+ *  configurations, every child is mutated whatever its value.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <CMA-MutationCMAFltVecOp>
+ *    <SelectRandomOp/>
+ *  </CMA-MutationCMAFltVecOp>
+ *  \endcode
+ *  The optional attribute `mutationpb` gives the register key of the
+ *  probability (default `cma.mutpb`). The legacy name `GA-MutationCMAFltVecOp`
+ *  is also accepted.
+ *
+ *  \sa Beagle::CMA::MutationQRCMAFltVecOp, Beagle::CMA::MuWCommaLambdaCMAFltVecOp,
+ *      Beagle::CMA::CMAHolder
  */
 class MutationCMAFltVecOp : public EC::MutationOp
 {
 
 public:
 
-	//! GA::MutationCMAFltVecOp allocator type.
+	//! CMA::MutationCMAFltVecOp allocator type.
 	typedef AllocatorT<MutationCMAFltVecOp, EC::MutationOp::Alloc>
 		Alloc;
-	//! GA::MutationCMAFltVecOp handle type.
+	//! CMA::MutationCMAFltVecOp handle type.
 	typedef PointerT<MutationCMAFltVecOp, EC::MutationOp::Handle>
 		Handle;
-	//! GA::MutationCMAFltVecOp bag type.
+	//! CMA::MutationCMAFltVecOp bag type.
 	typedef ContainerT<MutationCMAFltVecOp, EC::MutationOp::Bag>
 		Bag;
 
 	explicit MutationCMAFltVecOp(std::string inMutationPbName = "cma.mutpb",
 	                             std::string inName = "CMA-MutationCMAFltVecOp");
+	//! Destructor.
 	virtual ~MutationCMAFltVecOp()
 	{ }
 
@@ -87,11 +132,11 @@ public:
 
 protected:
 
-	DoubleArray::Handle mMaxValue;    //!< Max value of GA float vectors.
-	DoubleArray::Handle mMinValue;    //!< Min value of GA float vectors.
+	DoubleArray::Handle mMaxValue;    //!< Upper bounds of the elements (`fltvec.float.maxvalue`).
+	DoubleArray::Handle mMinValue;    //!< Lower bounds of the elements (`fltvec.float.minvalue`).
 };
 
 }
 }
 
-#endif // Beagle_GA_MutationCMAFltVecOp_hpp
+#endif // Beagle_CMA_MutationCMAFltVecOp_hpp

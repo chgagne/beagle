@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,21 +25,90 @@
  */
 
 /*!
- *  \file   beagle/GP.hpp
- *  \brief  File to include to import all the GP specific Beagle classes.
+ *  \file   Beagle/GP.hpp
+ *  \brief  Umbrella header of the GP library.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Includes the Core and EC headers and every header of the GP library (link with
+ *  `Beagle::GP`). It also defines the namespace Beagle::GP and the documentation
+ *  groups of the library.
  */
 
 /*!
  *  \namespace Beagle::GP
- *  \brief     Namespace of all the classes of the Open Beagle GP framework.
+ *  \brief     Tree-based genetic programming: trees, primitives, GP operators and
+ *    the GP context.
  *  \ingroup GPF
  */
 
 /*!
  *  \defgroup GPF GP Framework
- *  \brief Specialized framework for genetic programming.
+ *  \brief Tree-based genetic programming (Koza style), the `Beagle::GP` library.
+ *
+ *  In genetic programming the individuals are programs. The GP library
+ *  represents a program as one or more trees (Beagle::GP::Tree) of primitives
+ *  (Beagle::GP::Primitive): functions with arguments at the branches, terminals
+ *  (variables, constants) at the leaves. An individual is evaluated by
+ *  interpreting its first tree, from the root, with a Beagle::GP::Context that
+ *  holds the call stack of the interpretation; each primitive computes its value
+ *  from the values of its children, which it asks for with
+ *  Beagle::GP::Primitive::getArgument() and related methods.
+ *
+ *  A GP program sets up the library in three steps: it builds the primitive sets
+ *  (Beagle::GP::PrimitiveSet, one per kind of tree, gathered in a
+ *  Beagle::GP::PrimitiveSuperSet), adds a Beagle::GP::PackageBase built with them to
+ *  the Beagle::System (the package registers the GP classes in the factory, makes
+ *  `GP-Context`, `GP-Tree`, `GP-Individual`, `GP-InitHalfOp`, `GP-CrossoverOp`,
+ *  `GP-MutationStandardOp` and `GP-StatsCalcFitnessSimpleOp` the defaults of their
+ *  concepts, and adds the primitive
+ *  super set and the module vector to the system), and provides an evaluation
+ *  operator derived from Beagle::GP::EvaluationOp. The configuration file then
+ *  chooses the operators of the evolver.
+ *
+ *  The library has the plain GP operators (initialization, crossover, mutations),
+ *  automatically defined functions (Beagle::GP::ADF with Beagle::GP::Argument),
+ *  evolutionary module acquisition (Beagle::GP::Module), and a library of ready
+ *  primitives (arithmetic, Boolean, bitwise). Strongly typed GP, and the
+ *  operators that keep ADF and module calls valid, are in the STGP library.
+ */
+
+/*!
+ *  \defgroup GPPop GP Population
+ *  \ingroup GPF
+ *  \brief The GP genotype and individual: trees of primitives.
+ *
+ *  A GP individual (Beagle::GP::Individual) is a bag of trees (Beagle::GP::Tree);
+ *  the first is the main program, the others are automatically defined functions.
+ *  Each tree is a vector of nodes in prefix order (see Beagle::GP::Tree for the
+ *  layout and its invariants). The initialization operators of this group build
+ *  the first trees within the depth and argument limits of the register.
+ */
+
+/*!
+ *  \defgroup GPOp GP Operators
+ *  \ingroup GPF
+ *  \brief Initialization, crossover, mutation and statistics operators for GP trees.
+ *
+ *  The variation operators of the GP library work on the packed tree layout of
+ *  Beagle::GP::Tree: they pick nodes, check the depth limit `gp.tree.maxdepth`, and
+ *  splice ranges of nodes, retrying up to `gp.try` times when a choice breaks a
+ *  limit. The plain operators do not check that the primitives they move remain
+ *  valid in their new place; with ADFs, modules or typed primitives, use their
+ *  constrained versions of the STGP library.
+ */
+
+/*!
+ *  \defgroup GPSys GP System
+ *  \ingroup GPF
+ *  \brief The GP evolutionary context and the system components of GP: primitive
+ *    sets and module storage.
+ *
+ *  Beagle::GP::Context extends the evolutionary context with what interpretation
+ *  needs: the call stack of node indices, and the limits on the number of nodes
+ *  executed and on the execution time. The primitive super set is the system
+ *  component `GP-PrimitiveSuperSet`; the modules of evolutionary module
+ *  acquisition are kept in the component `GP-ModuleVector`.
  */
 
 #ifndef Beagle_GP_hpp

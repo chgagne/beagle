@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,9 @@
  *  \brief  Definition of the type BitStr::BitString.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::BitStr::BitString, the bit string genotype, and its
+ *  Beagle::BitStr::BitString::DecodingKey, which maps groups of bits to real numbers.
  */
 
 
@@ -49,8 +52,68 @@ namespace BitStr
 
 /*!
  *  \class BitString Beagle/BitStr/BitString.hpp "Beagle/BitStr/BitString.hpp"
- *  \brief Bit string genotype class.
+ *  \brief Bit string genotype: a `std::vector<bool>`, optionally decoded into real numbers.
  *  \ingroup BitStrF
+ *  \ingroup Pop
+ *
+ *  BitString is the genotype of the classic genetic algorithm. It is a
+ *  Beagle::Genotype and a `std::vector<bool>` at once: operators and evaluation
+ *  code read and write the bits with the vector interface (`size()`,
+ *  `operator[]`, `resize()`). An individual made by the library's
+ *  initialization operators holds exactly one bit string; the crossover and
+ *  mutation operators accept individuals with several. The length is fixed by
+ *  the initialization (`bitstr.init.numberbits`); no operator of the library
+ *  changes it.
+ *
+ *  \par Decoding into real numbers
+ *  A bit string can encode a vector of real numbers, each on a fixed number of
+ *  bits. A Beagle::BitStr::BitString::DecodingKey gives, for one number, its
+ *  interval \f$[a, b]\f$ and its number of bits \e m; a vector of keys
+ *  describes the whole string, key \e j taking the \e m_j bits that follow those
+ *  of key \e j - 1. decode() reads each group as an unsigned binary integer
+ *  \e g, most significant bit first, and maps it linearly onto the interval:
+ *  \f[ x = a + \frac{g}{2^m - 1}\,(b - a), \f]
+ *  so that the all-zeros group gives \e a, the all-ones group gives \e b, and
+ *  the resolution is \f$(b - a)/(2^m - 1)\f$. decodeGray() first converts each
+ *  group from reflected Gray code to binary (the first bit is kept, each next
+ *  binary bit is the exclusive or of the Gray bit and the previous binary bit),
+ *  then decodes it the same way. With Gray code, consecutive integers differ by
+ *  one bit, so a single bit flip can move the value by one step. For example,
+ *  with two keys of 3 bits on [0, 7] and [-1, 1]:
+ *  \verbatim
+    bits        1 0 1 | 0 1 1
+    decode()    g = 5 -> x = 5      g = 3 -> x = -1 + 3/7 * 2 = -0.142857...
+    decodeGray  binary 1 1 0 -> 6   binary 0 1 0 -> 2 -> x = -1 + 2/7 * 2 = -0.428571...
+    \endverbatim
+ *  The keys must cover the string exactly (the sum of the \e m_j is the
+ *  length), each \e m must be in [1, 63] (the group is read into an
+ *  `unsigned long long`) and each \e a must be smaller than its \e b. These
+ *  conditions are checked only in Debug builds; in other builds a string
+ *  shorter than the keys is read past its end. The maxfct example decodes five
+ *  numbers of 25 bits on [-200, 200] with decodeGray().
+ *
+ *  \par Comparisons
+ *  isEqual() is true for strings of the same length with the same bits.
+ *  isLess() compares the bits lexicographically (0 before 1) over the length
+ *  of the shorter string only, so a string and its extension are neither less
+ *  than nor greater than each other.
+ *
+ *  \par XML
+ *  The genotype is written as a `Genotype` element (see Beagle::Genotype) with
+ *  the bits as its text, first bit first, and a `size` attribute:
+ *  \code{.xml}
+ *  <Genotype type="BitStr-BitString" size="8">01101001</Genotype>
+ *  \endcode
+ *  On reading, `type` is optional (if present it must be `BitStr-BitString`)
+ *  and `size` is ignored: the length is the number of digits read. Whitespace
+ *  between the digits is skipped, any other character than 0 or 1 is an error,
+ *  and an empty element gives an empty string. The `type` attribute is compared
+ *  as written: the legacy name `GA-BitString` lets Beagle::Individual allocate a
+ *  bit string through the factory, but readWithContext() then rejects it as a
+ *  type mismatch.
+ *
+ *  \sa Beagle::BitStr::Package, Beagle::BitStr::InitUniformOp,
+ *      Beagle::BitStr::MutationFlipBitOp
  */
 class BitString : public Genotype, public std::vector<bool>
 {
@@ -58,20 +121,25 @@ class BitString : public Genotype, public std::vector<bool>
 public:
 
 	/*!
-	 *  \struct DecodingKey beagle/BitStr/BitString.hpp "beagle/BitStr/BitString.hpp"
-	 *  \brief Decoding key to tranform a bit string genotype into a vector of numbers.
+	 *  \struct DecodingKey Beagle/BitStr/BitString.hpp "Beagle/BitStr/BitString.hpp"
+	 *  \brief Encoding of one real number in a bit string: its interval and its number of bits.
+	 *
+	 *  A vector of keys (DecodingKeyVector) describes a whole string, one key per
+	 *  number, in the order of the bits; see the class description of
+	 *  Beagle::BitStr::BitString for the decoding.
 	 */
 	struct DecodingKey
 	{
-		double       mLowerBound;    //!< Lower bound of the encoded value.
-		double       mUpperBound;    //!< Upper bound of the encoded value.
-		unsigned int mEncoding;      //!< Encoding of the value, in bits.
+		double       mLowerBound;    //!< Value decoded from a group of zeros.
+		double       mUpperBound;    //!< Value decoded from a group of ones.
+		unsigned int mEncoding;      //!< Number of bits of the group.
 
 		/*!
-		 *  \brief Construct a decoding key.
-		 *  \param inLowerBound Lower bound of the encoded value.
-		 *  \param inUpperBound Upper bound of the encoded value.
-		 *  \param inEncoding Encoding of the value (in bits).
+		 *  \brief Constructs a decoding key.
+		 *  \param inLowerBound Value decoded from a group of zeros; must be smaller
+		 *    than \p inUpperBound.
+		 *  \param inUpperBound Value decoded from a group of ones.
+		 *  \param inEncoding Number of bits of the group, in [1, 63].
 		 */
 		DecodingKey(double       inLowerBound = 0.0,
 		            double       inUpperBound = 1.0,
@@ -82,7 +150,7 @@ public:
 		{ }
 	};
 
-	//!< Decoding key vector.
+	//! Decoding keys of a whole string, one per encoded number, in the order of the bits.
 	typedef std::vector<BitString::DecodingKey> DecodingKeyVector;
 
 	//! BitString allocator type.

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -41,10 +41,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a integer vectors quasi-random initialization operator.
- *  \param inIntVectorSize Size of the integer vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a quasi-random integer vector initialization operator.
+ *  \param inIntVectorSize Size of the vectors, registered as the default of
+ *    `intvec.init.vectorsize` unless a default was already set.
+ *  \param inReproProbaName Register key of the reproduction probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 IntVec::InitializationQROp::InitializationQROp(unsigned int inIntVectorSize,
                                                std::string  inReproProbaName,
@@ -54,8 +55,11 @@ IntVec::InitializationQROp::InitializationQROp(unsigned int inIntVectorSize,
 
 
 /*!
- *  \brief Register the parameters of the integer vectors quasi-random initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the base class and adds a QuasiRandom component if needed.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::IntVec::InitializationOp::registerParams(), then adds a
+ *  Beagle::QuasiRandom component to \p ioSystem if it has none.
  */
 void IntVec::InitializationQROp::registerParams(System& ioSystem)
 {
@@ -68,8 +72,13 @@ void IntVec::InitializationQROp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the quasi-random ES initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Sets up the QuasiRandom component with the vector size, if it is not set up.
+ *  \param ioSystem System of the evolution; its QuasiRandom component and
+ *    randomizer are used.
+ *
+ *  Calls the base class init(); then, if the component's dimensionality is 0,
+ *  resets it to `intvec.init.vectorsize`, scrambling its bases with the system's
+ *  randomizer.
  */
 void IntVec::InitializationQROp::init(System& ioSystem)
 {
@@ -85,9 +94,15 @@ void IntVec::InitializationQROp::init(System& ioSystem)
 
 
 /*!
- *  \brief Initialize integer-valued IntVec individual with numbers uniformly distributed in a given range.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one integer vector taken from the quasi-random sequence.
+ *  \param outIndividual Individual to initialize; its genotypes are removed first.
+ *  \param ioContext Evolutionary context; its system's factory, QuasiRandom
+ *    component and logger are used.
+ *  \throw Beagle::RunTimeException If `intvec.init.vectorsize` is 0 (Debug
+ *    builds only).
+ *
+ *  See the class description for the scaling and the precondition on the
+ *  component's dimensionality.
  */
 void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

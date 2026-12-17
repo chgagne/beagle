@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/PrimitiveSuperSet.cpp
+ *  \file   Beagle/GP/PrimitiveSuperSet.cpp
  *  \brief  Implementation of the type GP::PrimitiveSuperSet.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -37,7 +37,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct primitive super set.
+ *  \brief Constructs a super set with no primitive set and the predefined primitives
+ *    in its map (see the class description).
  */
 GP::PrimitiveSuperSet::PrimitiveSuperSet() :
 	Component("GP-PrimitiveSuperSet")
@@ -49,7 +50,10 @@ GP::PrimitiveSuperSet::PrimitiveSuperSet() :
 
 
 /*!
- *  \brief Add common primitives to the primitive super set.
+ *  \brief Adds the predefined primitives of the library to the map, under their
+ *    default names.
+ *
+ *  Called by the constructor. The table of names is in the class description.
  */
 void GP::PrimitiveSuperSet::addBasicPrimitives()
 {
@@ -97,8 +101,12 @@ void GP::PrimitiveSuperSet::addBasicPrimitives()
 
 
 /*!
- *  \brief Register the parameters of this primitive superset.
- *  \param ioSystem Evolutionary system used for initialization.
+ *  \brief Registers the parameters of the primitives of every set.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::Component::registerParams(), then
+ *  Beagle::GP::PrimitiveSet::registerParams() on each set. The primitives of the map
+ *  that no set holds are not registered.
  */
 void GP::PrimitiveSuperSet::registerParams(Beagle::System& ioSystem)
 {
@@ -120,7 +128,7 @@ void GP::PrimitiveSuperSet::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Set the number of threads that will execute the primitives.
+ *  \brief Sets the number of threads that will execute the primitives.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
  *  Forwards to every primitive set and to every primitive of the super set's map
@@ -140,8 +148,11 @@ void GP::PrimitiveSuperSet::setNumberOfThreads(unsigned int inCount)
 
 
 /*!
- *  \brief Insert a nes set of primitives in the super set.
- *  \param inPrimitiveSet Inserted primitive set.
+ *  \brief Appends a primitive set and adds its primitives to the map.
+ *  \param inPrimitiveSet Set to append; its index is the number of sets before the call.
+ *  \param inReplace Passed to addPrimitive() for each primitive of the set: if true,
+ *    the set's primitives replace those of the same name in the map; if false (the
+ *    default), names already in the map keep their primitive.
  */
 void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet, bool inReplace)
 {
@@ -153,10 +164,20 @@ void GP::PrimitiveSuperSet::insert(GP::PrimitiveSet::Handle inPrimitiveSet, bool
 
 
 /*!
- *  \brief Read a primitive super set from a XML subtree.
- *  \param inIter XML iterator used to read the super set from.
- *  \param ioSystem Evolutionary system.
- *  \throw Beagle::IOException If size atribute not present.
+ *  \brief Replaces the primitive sets by those of a `GP-PrimitiveSuperSet` element.
+ *  \param inIter The `GP-PrimitiveSuperSet` element.
+ *  \param ioSystem System; its factory provides the context (concept `Context`) and the
+ *    sets (concept `GP-PrimitiveSet`).
+ *  \throw Beagle::IOException If the element is not `GP-PrimitiveSuperSet`, or if a set
+ *    names an unknown primitive (see Beagle::GP::PrimitiveSet::readWithContext()).
+ *
+ *  Allocates a GP context for the System, then one new set for each
+ *  `GP-PrimitiveSet` child, in order. The set read at position \e k takes the root
+ *  type and the aliases of the set that was at position \e k before the call, if
+ *  any, since the file holds neither. The new sets replace the old ones; the map of
+ *  primitives is kept (the new sets' primitives come from it). Other children are
+ *  ignored. An element with no `GP-PrimitiveSet` child leaves the super set without
+ *  sets.
  */
 void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
@@ -196,9 +217,11 @@ void GP::PrimitiveSuperSet::readWithSystem(Beagle::XML::ConstIterator inIter, Be
 
 
 /*!
- *  \brief Write a primitive super set into a Beagle XML stream.
- *  \param ioStreamer XMl streamer to write the super set into.
+ *  \brief Writes the super set as a `GP-PrimitiveSuperSet` element holding its sets.
+ *  \param ioStreamer XML streamer to write the super set into.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  The map of primitives is not written (see the class description).
  */
 void GP::PrimitiveSuperSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

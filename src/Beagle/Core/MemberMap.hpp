@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,8 +28,11 @@
 
 /*!
  *  \file   Beagle/Core/MemberMap.hpp
- *  \brief  Definition of class MemberMap.
+ *  \brief  Definition of the class MemberMap.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::MemberMap, the map of named members held by individuals,
+ *  demes and vivaria.
  */
 
 #ifndef Beagle_Core_MemberMap_hpp
@@ -50,10 +53,20 @@ namespace Beagle
 
 /*!
  *  \class MemberMap Beagle/Core/MemberMap.hpp "Beagle/Core/MemberMap.hpp"
- *  \brief Associative container using a string as key accessors to the
- *    Member::Handle instances.
+ *  \brief Map from member names to Beagle::Member handles.
  *  \ingroup Core
  *  \ingroup Sys
+ *
+ *  A Beagle::Map whose values are members, keyed by Beagle::Member::getName().
+ *  Beagle::Individual, Beagle::Deme and Beagle::Vivarium each hold one for the
+ *  members that are not part of their main content (for example the `Stats`
+ *  and `HallOfFame` of a deme); they copy, read and write the members through
+ *  it, as described in Beagle::Member. The only addition to Map is an
+ *  operator[]() that returns a Member::Handle; the values are stored as
+ *  Object::Handle, so the iterators still give Object handles, which callers cast
+ *  with castHandleT<Member>().
+ *
+ *  \sa Beagle::Member, Beagle::Map
  */
 class MemberMap : public Map
 {
@@ -67,15 +80,23 @@ public:
 	//! MemberMap bag type.
 	typedef ContainerT<MemberMap, Map::Bag> Bag;
 
+	//! Constructs an empty member map.
 	MemberMap()
 	{ }
+	//! Destructor.
 	virtual ~MemberMap()
 	{ }
 
 	/*!
-	 *  \brief Get member from the map.
-	 *  \param inKey Key associated to the member.
-	 *  \return Smart pointer to the member, a NULL pointer if the member isn't in the map.
+	 *  \brief Returns a reference to the member handle stored under a name.
+	 *  \param inKey Name of the member.
+	 *  \return Reference to the stored handle, which can be assigned to. If
+	 *    \p inKey was not in the map, an entry with a null handle is inserted (as
+	 *    with std::map::operator[]) and a reference to it is returned.
+	 *  \throw Beagle::BadCastException In builds without BEAGLE_NDEBUG, if the
+	 *    stored object is not a Beagle::Member.
+	 *
+	 *  Use find() to look up a member without inserting an entry.
 	 */
 	inline Member::Handle& operator[](std::string inKey)
 	{

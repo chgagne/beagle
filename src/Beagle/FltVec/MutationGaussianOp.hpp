@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,8 @@
  *  \brief  Definition of the class FltVec::MutationGaussianOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::FltVec::MutationGaussianOp, the Gaussian mutation of float vectors.
  */
 
 #ifndef Beagle_FltVec_MutationGaussianOp_hpp
@@ -47,10 +49,68 @@ namespace FltVec
 {
 
 /*!
- *  \class MutationGaussianOp Beagle/FltVec/MutationGaussianOp.hpp
- *    "Beagle/FltVec/MutationGaussianOp.hpp"
- *  \brief Real-valued Gaussian mutation operator class.
+ *  \class MutationGaussianOp Beagle/FltVec/MutationGaussianOp.hpp "Beagle/FltVec/MutationGaussianOp.hpp"
+ *  \brief Gaussian mutation: adds normal noise to some values of a float vector.
  *  \ingroup FltVecF
+ *  \ingroup Op
+ *
+ *  The default `MutationOp` concept of Beagle::FltVec::Package. Like every
+ *  Beagle::EC::MutationOp, it works as a deme operator (each individual of the
+ *  deme is mutated with probability `fltvec.mutgauss.indpb`) or as a breeder
+ *  (the individual produced by its child is always mutated, and
+ *  `fltvec.mutgauss.indpb` is the weight of this branch of the breeder tree).
+ *  The base class invalidates the fitness of a mutated individual and traces it
+ *  in the History; this class implements mutate().
+ *
+ *  \par Algorithm
+ *  For every float vector of the individual and every position \e j:
+ *  -# draw \e u uniformly in [0, 1); if \f$u \le p\f$, with \e p =
+ *     `fltvec.mutgauss.floatpb`, the value is mutated, otherwise it is left as is
+ *     and the next position follows;
+ *  -# add a draw of \f$\mathcal{N}(\mu_j, \sigma_j^2)\f$, with \f$\mu_j\f$ and
+ *     \f$\sigma_j\f$ the elements of `fltvec.mutgauss.mu` and
+ *     `fltvec.mutgauss.sigma` for that position;
+ *  -# clamp the value to [`fltvec.float.minvalue`, `fltvec.float.maxvalue`] and
+ *     round it to the `fltvec.float.inc` grid (see \ref FltVecF).
+ *
+ *  \par
+ *  On average \e p times the vector size values are mutated. A nonzero mean
+ *  \f$\mu\f$ gives the mutation a drift. mutate() returns true if at least one
+ *  value was mutated, even if clamping or rounding brought it back to where it
+ *  was. The deviation is fixed: for self-adaptive or adapted step sizes, see the
+ *  ES, SAES and CMA libraries.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `fltvec.mutgauss.indpb` | Double | 1.0 | Mutation probability: per individual as a deme operator, branch weight in a breeder tree. |
+ *  | `fltvec.mutgauss.floatpb` | Float | 0.1 | Probability \e p of mutating each value. |
+ *  | `fltvec.mutgauss.mu` | DoubleArray | 0.0 | Mean \f$\mu\f$ of the noise, per position (see \ref FltVecF). |
+ *  | `fltvec.mutgauss.sigma` | DoubleArray | 0.1 | Standard deviation \f$\sigma\f$ of the noise, per position; must not be negative (checked in Debug builds). |
+ *  | `fltvec.float.maxvalue` | DoubleArray | `DBL_MAX` | Upper bound of each position. |
+ *  | `fltvec.float.minvalue` | DoubleArray | `-DBL_MAX` | Lower bound of each position. |
+ *  | `fltvec.float.inc` | DoubleArray | 0.0 | Grid step of each position; 0 for none. |
+ *  The first four keys are constructor arguments, and the XML attributes
+ *  `mutationpb`, `mutfloatpb`, `mutgaussmu` and `mutgausssigma` replace them.
+ *  The bound and increment keys are fixed and shared with the crossovers. The
+ *  default of 1.0 for the individual probability, registered before
+ *  Beagle::EC::MutationOp registers its own default of 0.1, is the one that
+ *  applies.
+ *
+ *  \par XML
+ *  All four attributes are optional and are written back:
+ *  \code{.xml}
+ *  <FltVec-MutationGaussianOp mutationpb="fltvec.mutgauss.indpb" mutfloatpb="fltvec.mutgauss.floatpb"
+ *                             mutgaussmu="fltvec.mutgauss.mu" mutgausssigma="fltvec.mutgauss.sigma"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  As a deme operator, Beagle::EC::MutationOp::operate() mutates the individuals
+ *  in parallel under OpenMP, each thread with its own context and randomizer;
+ *  the result is reproducible with `BEAGLE_OMP_MODE=STATIC` for a given seed and
+ *  thread count.
+ *
+ *  \sa Beagle::FltVec::MutationGaussianQROp, Beagle::EC::MutationOp
  */
 class MutationGaussianOp : public EC::MutationOp
 {
@@ -72,6 +132,7 @@ public:
 	                            std::string inMutateGaussMuName = "fltvec.mutgauss.mu",
 	                            std::string inMutateGaussSigmaName = "fltvec.mutgauss.sigma",
 	                            std::string inName = "FltVec-MutationGaussianOp");
+	//! Destructor.
 	virtual ~MutationGaussianOp()
 	{ }
 
@@ -82,15 +143,15 @@ public:
 
 protected:
 
-	DoubleArray::Handle mMaxValue;             //!< Max value of float vectors.
-	DoubleArray::Handle mMinValue;             //!< Min value of float vectors.
-	DoubleArray::Handle mIncValue;             //!< Increment of valid value of float vectors.
-	Float::Handle       mMutateFloatPb;        //!< Single value mutation probability.
-	DoubleArray::Handle mMutateGaussMu;        //!< Gaussian mutation mean.
-	DoubleArray::Handle mMutateGaussSigma;     //!< Gaussian mutation standard deviation.
-	std::string         mMutateFloatPbName;    //!< Single value mutation probability parameter name.
-	std::string         mMutateGaussMuName;    //!< Gaussian mutation mean parameter name.
-	std::string         mMutateGaussSigmaName; //!< Gaussian mutation std deviation parameter name.
+	DoubleArray::Handle mMaxValue;             //!< Upper bounds, `fltvec.float.maxvalue`.
+	DoubleArray::Handle mMinValue;             //!< Lower bounds, `fltvec.float.minvalue`.
+	DoubleArray::Handle mIncValue;             //!< Grid steps, `fltvec.float.inc`.
+	Float::Handle       mMutateFloatPb;        //!< Probability of mutating each value.
+	DoubleArray::Handle mMutateGaussMu;        //!< Means of the noise, per position.
+	DoubleArray::Handle mMutateGaussSigma;     //!< Standard deviations of the noise, per position.
+	std::string         mMutateFloatPbName;    //!< Register key of the value probability (XML attribute `mutfloatpb`).
+	std::string         mMutateGaussMuName;    //!< Register key of the means (XML attribute `mutgaussmu`).
+	std::string         mMutateGaussSigmaName; //!< Register key of the deviations (XML attribute `mutgausssigma`).
 };
 
 }

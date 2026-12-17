@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of class RunTimeException.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::RunTimeException and the macro Beagle_RunTimeExceptionM that
+ *  throws it with the file and line of the throw.
  */
 
 #ifndef Beagle_Core_RunTimeException_hpp
@@ -46,8 +49,10 @@
 
 /*!
  *  \def   Beagle_RunTimeExceptionM
- *  \brief Construct a Beagle::RunTimeException using the message given.
- *  \param MESS Exception message.
+ *  \brief Constructs a Beagle::RunTimeException with a message and the current file and line.
+ *  \param MESS Exception message (a `std::string` or a C string).
+ *
+ *  Use it as `throw Beagle_RunTimeExceptionM("...")`.
  *  \ingroup Except
  */
 #define Beagle_RunTimeExceptionM(MESS) \
@@ -68,9 +73,22 @@ class ContainerT;
 
 /*!
  *  \class RunTimeException Beagle/Core/RunTimeException.hpp "Beagle/Core/RunTimeException.hpp"
- *  \brief Run time checking exception.
+ *  \brief Exception for an error found while the program runs, in every build type.
  *  \ingroup Core
  *  \ingroup Except
+ *
+ *  The general-purpose exception of the framework, for a condition that the
+ *  program checks in Release builds too and that no more specific exception
+ *  covers: a file that cannot be opened, a component or register entry that is
+ *  missing, a configuration that the code cannot run (for example
+ *  `ec.rand.seed` with a wrong number of values), an evaluation that failed in
+ *  another population of a Beagle::Coev::Exchange. Compare Beagle::AssertException (Debug-only checks of the code's own
+ *  invariants), Beagle::ValidationException (a parameter value out of its range)
+ *  and Beagle::IOException (malformed XML or values).
+ *
+ *  Throw it with Beagle_RunTimeExceptionM, which records the file and line; the
+ *  message, file and line are written by explain() (see
+ *  Beagle::TargetedException).
  */
 class RunTimeException : public TargetedException
 {
@@ -87,6 +105,7 @@ public:
 	explicit RunTimeException(std::string  inMessage = "",
 	                          std::string  inFileName = "",
 	                          unsigned int inLineNumber = 0);
+	//! Destructor.
 	virtual ~RunTimeException() throw()
 	{ }
 

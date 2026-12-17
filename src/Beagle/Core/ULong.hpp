@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,14 @@
  *  \brief  Definition of the type ULong and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::ULong and Beagle::ULongArray, the Beagle::Object wrappers of
+ *  `unsigned long` and of a vector of `unsigned long`, with the comparison and
+ *  arithmetic operators that let a Beagle::ULong be used like the value it wraps.
+ *  The operators work on the wrapped values with the usual `unsigned long`
+ *  arithmetic: division truncates, results wrap modulo \f$2^n\f$ (\f$n\f$ the width
+ *  of `unsigned long`), so subtracting a larger value gives a large positive
+ *  number, and division by zero is undefined behaviour.
  */
 
 #ifndef Beagle_Core_ULong_hpp
@@ -46,15 +54,22 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic unsigned long type.
+ *  \brief Wrapper of an `unsigned long`: a Beagle::Object holding one value.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::ULong` (alias `ULong`). Written in XML as the
+ *  decimal value; see Beagle::WrapperT for reading, comparison and conversion.
  */
 typedef WrapperT<unsigned long>
 	ULong;
 
 /*!
- *  \brief Beagle array of the atomic unsigned long type.
+ *  \brief Array of `unsigned long`: a Beagle::Object that is also a `std::vector<unsigned long>`.
  *  \ingroup Adapt
+ *
+ *  Registered in the factory as `Beagle::ULongArray` (alias `ULongArray`). Written in
+ *  XML as the values separated by commas, for example `1,2,3`; see
+ *  Beagle::ArrayT.
  */
 typedef ArrayT<unsigned long>
 	ULongArray;
@@ -63,12 +78,12 @@ typedef ArrayT<unsigned long>
 
 
 /*!
- *  \brief  Test whether an unsigned long is less than another.
- *  \param  inLeftULong  Left unsigned long compared.
- *  \param  inRightULong Right unsigned long compared.
- *  \return True if left unsigned long is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::ULong.
+ *  \brief Tests whether a Beagle::ULong is less than another.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the left wrapped value is less than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess().
  */
 inline bool operator<(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -79,12 +94,12 @@ inline bool operator<(const Beagle::ULong& inLeftULong, const Beagle::ULong& inR
 
 
 /*!
- *  \brief  Test whether an unsigned long is less than, or equal to another.
- *  \param  inLeftULong  Left unsigned long compared.
- *  \param  inRightULong Right unsigned long compared.
- *  \return True if left unsigned long is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::ULong.
+ *  \brief Tests whether a Beagle::ULong is less than or equal to another.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the left wrapped value is less than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() or isEqual().
  */
 inline bool operator<=(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -95,12 +110,12 @@ inline bool operator<=(const Beagle::ULong& inLeftULong, const Beagle::ULong& in
 
 
 /*!
- *  \brief  Test whether an unsigned long is more than another.
- *  \param  inLeftULong  Left unsigned long compared.
- *  \param  inRightULong Right unsigned long compared.
- *  \return True if left unsigned long is more than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::ULong.
+ *  \brief Tests whether a Beagle::ULong is greater than another.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the left wrapped value is greater than the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped.
  */
 inline bool operator>(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -111,12 +126,12 @@ inline bool operator>(const Beagle::ULong& inLeftULong, const Beagle::ULong& inR
 
 
 /*!
- *  \brief  Test whether an unsigned long is more than, or equal to another.
- *  \param  inLeftULong  Left unsigned long compared.
- *  \param  inRightULong Right unsigned long compared.
- *  \return True if left unsigned long is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::ULong.
+ *  \brief Tests whether a Beagle::ULong is greater than or equal to another.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the left wrapped value is greater than or equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isLess() with the operands swapped, or isEqual().
  */
 inline bool operator>=(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -127,12 +142,12 @@ inline bool operator>=(const Beagle::ULong& inLeftULong, const Beagle::ULong& in
 
 
 /*!
- *  \brief  Test whether an unsigned long is equal to another.
- *  \param  inLeftULong  Left unsigned long compared.
- *  \param  inRightULong Right unsigned long compared.
- *  \return True if left unsigned long is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::ULong.
+ *  \brief Tests whether a Beagle::ULong is equal to another.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the left wrapped value is equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual().
  */
 inline bool operator==(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -143,12 +158,12 @@ inline bool operator==(const Beagle::ULong& inLeftULong, const Beagle::ULong& in
 
 
 /*!
- *  \brief  Test whether an unsigned long is not equal to another.
- *  \param  inLeftULong  Left unsigned long compared.
- *  \param  inRightULong Right unsigned long compared.
- *  \return True if left unsigned long is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::ULong.
+ *  \brief Tests whether a Beagle::ULong is not equal to another.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the left wrapped value is not equal to the right one.
+ *
+ *  Computed with Beagle::WrapperT::isEqual(), negated.
  */
 inline bool operator!=(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -159,10 +174,10 @@ inline bool operator!=(const Beagle::ULong& inLeftULong, const Beagle::ULong& in
 
 
 /*!
- *  \brief Compare equality of a ULong with a unsigned long.
- *  \param inLeftULong Left value to compare.
- *  \param inRightULong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::ULong is equal to an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the wrapped value is equal to \p inRightULong.
  */
 inline bool operator==(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -173,10 +188,10 @@ inline bool operator==(const Beagle::ULong& inLeftULong, unsigned long inRightUL
 
 
 /*!
- *  \brief Compare inequality of a ULong with a unsigned long.
- *  \param inLeftULong Left value to compare.
- *  \param inRightULong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::ULong is not equal to an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the wrapped value is not equal to \p inRightULong.
  */
 inline bool operator!=(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -187,10 +202,10 @@ inline bool operator!=(const Beagle::ULong& inLeftULong, unsigned long inRightUL
 
 
 /*!
- *  \brief Test if a ULong is < than a unsigned long.
- *  \param inLeftULong Left value to compare.
- *  \param inRightULong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::ULong is less than an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the wrapped value is less than \p inRightULong.
  */
 inline bool operator<(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -201,10 +216,10 @@ inline bool operator<(const Beagle::ULong& inLeftULong, unsigned long inRightULo
 
 
 /*!
- *  \brief Test if a ULong is <= than a unsigned long.
- *  \param inLeftULong Left value to compare.
- *  \param inRightULong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::ULong is less than or equal to an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the wrapped value is less than or equal to \p inRightULong.
  */
 inline bool operator<=(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -215,10 +230,10 @@ inline bool operator<=(const Beagle::ULong& inLeftULong, unsigned long inRightUL
 
 
 /*!
- *  \brief Test if a ULong is > than a unsigned long.
- *  \param inLeftULong Left value to compare.
- *  \param inRightULong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::ULong is greater than an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the wrapped value is greater than \p inRightULong.
  */
 inline bool operator>(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -229,10 +244,10 @@ inline bool operator>(const Beagle::ULong& inLeftULong, unsigned long inRightULo
 
 
 /*!
- *  \brief Test if a ULong is >= than a unsigned long.
- *  \param inLeftULong Left value to compare.
- *  \param inRightULong Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Beagle::ULong is greater than or equal to an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return True if the wrapped value is greater than or equal to \p inRightULong.
  */
 inline bool operator>=(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -243,9 +258,9 @@ inline bool operator>=(const Beagle::ULong& inLeftULong, unsigned long inRightUL
 
 
 /*!
- *  \brief Increment a ULong (prefix version).
- *  \param inULong ULong to increment.
- *  \return ULong incremented.
+ *  \brief Increments a Beagle::ULong by one (prefix form).
+ *  \param inULong Wrapper modified.
+ *  \return Reference to \p inULong, after the change.
  */
 inline Beagle::ULong& operator++(Beagle::ULong& inULong)
 {
@@ -257,9 +272,9 @@ inline Beagle::ULong& operator++(Beagle::ULong& inULong)
 
 
 /*!
- *  \brief Increment a ULong (postfix version).
- *  \param inULong ULong to increment.
- *  \return ULong before being incremented.
+ *  \brief Increments a Beagle::ULong by one (postfix form).
+ *  \param inULong Wrapper modified.
+ *  \return A copy of \p inULong taken before the change.
  */
 inline Beagle::ULong operator++(Beagle::ULong& inULong, int)
 {
@@ -272,10 +287,10 @@ inline Beagle::ULong operator++(Beagle::ULong& inULong, int)
 
 
 /*!
- *  \brief Add two ULong.
- *  \param inLeftULong Left value to add.
- *  \param inRightULong Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::ULong and a Beagle::ULong.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the sum of the wrapped values.
  */
 inline Beagle::ULong operator+(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -286,10 +301,10 @@ inline Beagle::ULong operator+(const Beagle::ULong& inLeftULong, const Beagle::U
 
 
 /*!
- *  \brief Add a ULong with a unsigned long.
- *  \param inLeftULong Left value to add.
- *  \param inRightULong Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds two values: a Beagle::ULong and an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the sum of the wrapped values.
  */
 inline Beagle::ULong operator+(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -300,10 +315,10 @@ inline Beagle::ULong operator+(const Beagle::ULong& inLeftULong, unsigned long i
 
 
 /*!
- *  \brief Add a ULong to a ULong.
- *  \param inLeftULong Left value to which the right one is added.
- *  \param inRightULong Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a Beagle::ULong to a Beagle::ULong, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return Reference to \p inLeftULong, after the change.
  */
 inline Beagle::ULong& operator+=(Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -315,10 +330,10 @@ inline Beagle::ULong& operator+=(Beagle::ULong& inLeftULong, const Beagle::ULong
 
 
 /*!
- *  \brief Add a unsigned long to a ULong.
- *  \param inLeftULong Left value to which the right one is added.
- *  \param inRightULong Value to add.
- *  \return Result of the addition.
+ *  \brief Adds an unsigned long to a Beagle::ULong, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return Reference to \p inLeftULong, after the change.
  */
 inline Beagle::ULong& operator+=(Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -330,9 +345,9 @@ inline Beagle::ULong& operator+=(Beagle::ULong& inLeftULong, unsigned long inRig
 
 
 /*!
- *  \brief Decrement a ULong (prefix version).
- *  \param inULong ULong to decrement.
- *  \return ULong decremented.
+ *  \brief Decrements a Beagle::ULong by one (prefix form).
+ *  \param inULong Wrapper modified.
+ *  \return Reference to \p inULong, after the change.
  */
 inline Beagle::ULong& operator--(Beagle::ULong& inULong)
 {
@@ -344,9 +359,9 @@ inline Beagle::ULong& operator--(Beagle::ULong& inULong)
 
 
 /*!
- *  \brief Decrement a ULong (postfix version).
- *  \param inULong ULong to decrement.
- *  \return ULong before being decremented.
+ *  \brief Decrements a Beagle::ULong by one (postfix form).
+ *  \param inULong Wrapper modified.
+ *  \return A copy of \p inULong taken before the change.
  */
 inline Beagle::ULong operator--(Beagle::ULong& inULong, int)
 {
@@ -359,10 +374,10 @@ inline Beagle::ULong operator--(Beagle::ULong& inULong, int)
 
 
 /*!
- *  \brief Subtract two ULong.
- *  \param inLeftULong Left value to subtract.
- *  \param inRightULong Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a Beagle::ULong from a Beagle::ULong.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the difference of the wrapped values.
  */
 inline Beagle::ULong operator-(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -373,10 +388,10 @@ inline Beagle::ULong operator-(const Beagle::ULong& inLeftULong, const Beagle::U
 
 
 /*!
- *  \brief Subtract a unsigned long from a ULong.
- *  \param inLeftULong Left value to subtract.
- *  \param inRightULong Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts an unsigned long from a Beagle::ULong.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the difference of the wrapped values.
  */
 inline Beagle::ULong operator-(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -387,10 +402,10 @@ inline Beagle::ULong operator-(const Beagle::ULong& inLeftULong, unsigned long i
 
 
 /*!
- *  \brief Subtract a ULong from a ULong.
- *  \param inLeftULong Left value from which the right unsigned long is subtracted.
- *  \param inRightULong Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a Beagle::ULong from a Beagle::ULong, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return Reference to \p inLeftULong, after the change.
  */
 inline Beagle::ULong& operator-=(Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -402,10 +417,10 @@ inline Beagle::ULong& operator-=(Beagle::ULong& inLeftULong, const Beagle::ULong
 
 
 /*!
- *  \brief Subtract a unsigned long from a ULong.
- *  \param inLeftULong Left value from which the right unsigned long is subtracted.
- *  \param inRightULong Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts an unsigned long from a Beagle::ULong, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return Reference to \p inLeftULong, after the change.
  */
 inline Beagle::ULong& operator-=(Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -417,10 +432,10 @@ inline Beagle::ULong& operator-=(Beagle::ULong& inLeftULong, unsigned long inRig
 
 
 /*!
- *  \brief Multiply two ULong.
- *  \param inLeftULong Left value to multiply.
- *  \param inRightULong Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::ULong by a Beagle::ULong.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the product of the wrapped values.
  */
 inline Beagle::ULong operator*(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -431,10 +446,10 @@ inline Beagle::ULong operator*(const Beagle::ULong& inLeftULong, const Beagle::U
 
 
 /*!
- *  \brief Multiply a ULong with a unsigned long.
- *  \param inLeftULong Left value to multiply.
- *  \param inRightULong Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Beagle::ULong by an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the product of the wrapped values.
  */
 inline Beagle::ULong operator*(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -445,10 +460,10 @@ inline Beagle::ULong operator*(const Beagle::ULong& inLeftULong, unsigned long i
 
 
 /*!
- *  \brief Multiply a ULong with a ULong.
- *  \param inLeftULong Left value to which the right unsigned long is multiplied.
- *  \param inRightULong Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::ULong by a Beagle::ULong, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return Reference to \p inLeftULong, after the change.
  */
 inline Beagle::ULong& operator*=(Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -460,10 +475,10 @@ inline Beagle::ULong& operator*=(Beagle::ULong& inLeftULong, const Beagle::ULong
 
 
 /*!
- *  \brief Multiply a ULong with a unsigned long.
- *  \param inLeftULong Left value from which the right unsigned long is multiplied.
- *  \param inRightULong Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Beagle::ULong by an unsigned long, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return Reference to \p inLeftULong, after the change.
  */
 inline Beagle::ULong& operator*=(Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -475,10 +490,10 @@ inline Beagle::ULong& operator*=(Beagle::ULong& inLeftULong, unsigned long inRig
 
 
 /*!
- *  \brief Divide two ULong.
- *  \param inLeftULong Left value to divide.
- *  \param inRightULong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::ULong by a Beagle::ULong.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the quotient of the wrapped values. Integer division, truncated.
  */
 inline Beagle::ULong operator/(const Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -489,10 +504,10 @@ inline Beagle::ULong operator/(const Beagle::ULong& inLeftULong, const Beagle::U
 
 
 /*!
- *  \brief Divide a ULong with a unsigned long.
- *  \param inLeftULong Left value to divide.
- *  \param inRightULong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::ULong by an unsigned long.
+ *  \param inLeftULong Left operand.
+ *  \param inRightULong Right operand.
+ *  \return A new Beagle::ULong holding the quotient of the wrapped values. Integer division, truncated.
  */
 inline Beagle::ULong operator/(const Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {
@@ -503,10 +518,12 @@ inline Beagle::ULong operator/(const Beagle::ULong& inLeftULong, unsigned long i
 
 
 /*!
- *  \brief Divide a ULong with a ULong.
- *  \param inLeftULong Left value to which the right unsigned long is divided.
- *  \param inRightULong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::ULong by a Beagle::ULong, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return Reference to \p inLeftULong, after the change.
+ *
+ *  Integer division, truncated.
  */
 inline Beagle::ULong& operator/=(Beagle::ULong& inLeftULong, const Beagle::ULong& inRightULong)
 {
@@ -518,10 +535,13 @@ inline Beagle::ULong& operator/=(Beagle::ULong& inLeftULong, const Beagle::ULong
 
 
 /*!
- *  \brief Divide a ULong with a unsigned long.
- *  \param inLeftULong Left value from which the right unsigned long is divided.
- *  \param inRightULong Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Beagle::ULong by an unsigned long, in place.
+ *  \param inLeftULong Wrapper modified.
+ *  \param inRightULong Right operand.
+ *  \return A copy of \p inLeftULong after the change. Unlike the other compound
+ *    assignments, this one returns a copy, not a reference.
+ *
+ *  Integer division, truncated.
  */
 inline Beagle::ULong operator/=(Beagle::ULong& inLeftULong, unsigned long inRightULong)
 {

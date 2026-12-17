@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/NPGA2Op.cpp
+ *  \file   Beagle/EMO/NPGA2Op.cpp
  *  \brief  Source code of class NPGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,8 +41,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Build NPGA2 selection operator.
- *  \param inName Name of the NPGA2 operator.
+ *  \brief Constructs an NPGA2 selection operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 EMO::NPGA2Op::NPGA2Op(std::string inName) :
 	Operator(inName)
@@ -50,10 +50,16 @@ EMO::NPGA2Op::NPGA2Op(std::string inName) :
 
 
 /*!
- *  \brief Evaluate niche count of an individual over a pool of individuals.
- *  \param inEvalIndividual Individual for which we need to evaluate crowding distance.
- *  \param inIndividualPool Pool of individuals to evaluate distance on.
- *  \return Niche count value.
+ *  \brief Computes the niche count of an individual over a pool of individuals.
+ *  \param inEvalIndividual Individual whose niche count is computed.
+ *  \param inIndividualPool Individuals that count as neighbours; in operate(),
+ *    those already selected.
+ *  \return \f$\sum (1 - d/\sigma)\f$ over the individuals of the pool at a
+ *    distance \f$d < \sigma\f$ (`ec.npga2.nicheradius`); 0 for an empty pool.
+ *
+ *  The distance is Beagle::Fitness::getDistance() between the fitnesses. The sum
+ *  is accumulated in double precision, but each distance and the result are
+ *  converted to float.
  */
 float EMO::NPGA2Op::evalNicheCount(const Individual&      inEvalIndividual,
                                    const Individual::Bag& inIndividualPool) const
@@ -73,8 +79,11 @@ float EMO::NPGA2Op::evalNicheCount(const Individual&      inEvalIndividual,
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the tournament size and the niche radius.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ec.npga2.tournsize` (UInt, default 2) and `ec.npga2.nicheradius`
+ *  (Float, default 1.0), or takes the existing entries.
  */
 void EMO::NPGA2Op::registerParams(System& ioSystem)
 {
@@ -105,9 +114,14 @@ void EMO::NPGA2Op::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply NPGA2 multiobjective selection operator.
- *  \param ioDeme Deme on which selection operator is applied.
- *  \param ioContext Evolutionary context.
+ *  \brief Replaces the deme by the winners of as many NPGA2 tournaments as it
+ *    has individuals.
+ *  \param ioDeme Deme to process; it keeps its size.
+ *  \param ioContext Evolutionary context; the system's randomizer draws the
+ *    participants and its factory allocates the copies.
+ *
+ *  See the class description for the tournament. An individual that wins more
+ *  than once is copied for its second and later wins.
  */
 void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -194,8 +208,11 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initialize this operator.
+ *  \brief Warns about a hall-of-fame.
  *  \param ioSystem Evolutionary system.
+ *
+ *  Logs a warning (at the info level) for each of `ec.hof.vivasize` and
+ *  `ec.hof.demesize` that is registered and greater than 0.
  */
 void EMO::NPGA2Op::init(System& ioSystem)
 {

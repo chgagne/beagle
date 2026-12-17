@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationSwapOp.hpp
+ *  \file   Beagle/GP/MutationSwapOp.hpp
  *  \brief  Definition of the class GP::MutationSwapOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::MutationSwapOp, the point mutation that changes the
+ *  primitive of one node.
  */
 
 #ifndef Beagle_GP_MutationSwapOp_hpp
@@ -52,23 +55,66 @@ namespace GP
 {
 
 /*!
- *  \class MutationSwapOp beagle/GP/MutationSwapOp.hpp "beagle/GP/MutationSwapOp.hpp"
- *  \brief GP swap mutation operator class.
- *  
- *  This operator mutates the individuals that are subjected to it.
- *  The operator randomly chooses a primitive in the individual and
- *  replaces it with a randomly selected primitive that takes the same
- *  number of arguments.
- *
- *  For example, let's start with the tree 
- *  \code <ADD><X/><Y/></ADD> \endcode
- *  If node 1 is selected ("ADD"), then a primitive that
- *  takes two arguments would be found.  Say "SUB" was chosen, then
- *  the tree would become 
- *  \code <SUB><X/><Y/></SUB> \endcode
- *
+ *  \class MutationSwapOp Beagle/GP/MutationSwapOp.hpp "Beagle/GP/MutationSwapOp.hpp"
+ *  \brief Swap (point) mutation: replaces the primitive of a random node by one
+ *    with the same number of arguments.
  *  \ingroup GPF
  *  \ingroup GPOp
+ *
+ *  The mutation changes one node and keeps the shape of the tree: the children of
+ *  the node become the arguments of the new primitive. With `ADD(X, Y)`, a swap of
+ *  the root can give `SUB(X, Y)`, and a swap of node 1 `ADD(Z, Y)`. It implements
+ *  mutate(); choosing the individuals, invalidating the fitness of the mutated
+ *  ones and recording the history are done by Beagle::EC::MutationOp, as a standard
+ *  operator or as a breeder.
+ *
+ *  \par Algorithm
+ *  mutate() makes a single attempt:
+ *  -# draws a node uniformly among all the nodes of the individual, which picks a
+ *     tree with a probability proportional to its size;
+ *  -# if that tree has more than one node, decides with probability
+ *     `gp.mutswap.distrpb` that the mutation point is a branch (a node with
+ *     children), and otherwise a leaf, and redraws the node uniformly in the tree
+ *     until its kind matches (a tree of two nodes or more has both kinds);
+ *  -# draws a primitive with the same number of arguments from the tree's primitive
+ *     set (Beagle::GP::PrimitiveSet::select()), and puts in the node the handle
+ *     returned by its Beagle::GP::Primitive::giveReference() (a new constant for an
+ *     ephemeral, for example). The individual is not mutated if no primitive has
+ *     that number of arguments.
+ *
+ *  \par
+ *  The drawn primitive can be the old one: the individual then counts as mutated
+ *  although only a regenerated value, if any, changed. The tree is changed in place.
+ *  The operator does not check types (strongly typed GP) nor the position of ADF,
+ *  module and argument primitives; use `GP-MutationSwapConstrainedOp` (STGP
+ *  library) in those cases.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.mutswap.indpb` | Double | 0.05 | Probability that an individual is mutated. The key is the constructor's \c inMutationPbName. |
+ *  | `gp.mutswap.distrpb` | Float | 0.5 | Probability that the mutation point is a branch rather than a leaf. The key is the constructor's \c inDistribPbName. |
+ *  The 0.05 default replaces the 0.1 of Beagle::EC::MutationOp, because this class
+ *  registers the key first.
+ *
+ *  \par XML
+ *  The element has the operator's name and two optional attributes, the register
+ *  keys of the two probabilities (`mutationpb`, default `gp.mutswap.indpb`;
+ *  `distrpb`, default `gp.mutswap.distrpb`):
+ *  \code{.xml}
+ *  <GP-MutationSwapOp/>
+ *  <GP-MutationSwapOp mutationpb="gp.mutswap.indpb" distrpb="gp.mutswap.distrpb"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once per System, when the evolver is initialized; the
+ *  parameters are read from the register at each mutation. Under OpenMP,
+ *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
+ *  thread with its own context; the system gives each thread its own
+ *  randomizer.
+ *
+ *  \sa Beagle::GP::MutationSwapSubtreeOp, Beagle::GP::MutationStandardOp,
+ *      Beagle::EC::MutationOp
  */
 class MutationSwapOp : public Beagle::EC::MutationOp
 {
@@ -88,6 +134,7 @@ public:
 	explicit MutationSwapOp(std::string inMutationPbName = "gp.mutswap.indpb",
 	                        std::string inDistribPbName = "gp.mutswap.distrpb",
 	                        std::string inName = "GP-MutationSwapOp");
+	//! Destructor.
 	virtual ~MutationSwapOp()
 	{ }
 
@@ -98,8 +145,8 @@ public:
 
 protected:
 
-	Float::Handle mDistributionProba;  //!< Swap mutation distribution probability.
-	std::string   mDistribPbName;      //!< Swap mutation distribution prob. parameter name.
+	Float::Handle mDistributionProba;  //!< Probability that the mutation point is a branch (`gp.mutswap.distrpb`).
+	std::string   mDistribPbName;      //!< Register key of that probability.
 };
 
 }

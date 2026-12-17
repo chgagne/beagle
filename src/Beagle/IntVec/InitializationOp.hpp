@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,9 @@
  *  \brief  Definition of the class IntVec::InitializationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IntVec::InitializationOp, which initializes integer vectors
+ *  with values drawn uniformly in per-position ranges.
  */
 
 #ifndef Beagle_IntVec_InitializationOp_hpp
@@ -47,8 +50,67 @@ namespace IntVec
 
 /*!
  *  \class InitializationOp Beagle/IntVec/InitializationOp.hpp "Beagle/IntVec/InitializationOp.hpp"
- *  \brief Integer-valued IntVec genotype uniformly distributed initialization operator class.
+ *  \brief Initializes each individual with one integer vector of values drawn uniformly in per-position ranges.
  *  \ingroup IntVecF
+ *  \ingroup Op
+ *  \ingroup Pop
+ *
+ *  The default `InitializationOp` of the IntVec package. Filling the deme,
+ *  seeding from a file, fitness invalidation and History come from
+ *  Beagle::EC::InitializationOp; this class implements initIndividual().
+ *
+ *  \par Algorithm
+ *  initIndividual() empties the individual and gives it one genotype, allocated
+ *  through the factory's `Genotype` concept (which must be
+ *  Beagle::IntVec::IntegerVector or a subclass), of size \e n =
+ *  `intvec.init.vectorsize`. Each value \f$x_j\f$ is drawn uniformly among the
+ *  integers of \f$[\mathit{min}_j, \mathit{max}_j]\f$, bounds included, where
+ *  \f$\mathit{min}_j\f$ is element \e j of `intvec.init.minvalue`, or its last
+ *  element when the array is shorter than \e j + 1; likewise for
+ *  \f$\mathit{max}_j\f$. A single value thus bounds every position, and an
+ *  array of \e n values bounds each position separately:
+ *  \verbatim
+    intvec.init.minvalue = 0          intvec.init.maxvalue = 9,9,1
+    position   0      1      2      3      4
+    range      [0,9]  [0,9]  [0,1]  [0,1]  [0,1]
+    \endverbatim
+ *  The range and the drawn value are computed in 64 bits, so the default bounds
+ *  (`INT_MIN`, `INT_MAX`) draw from the whole `int` range. Two checks run in
+ *  Debug builds only: a vector size of 0 throws a Beagle::RunTimeException (a
+ *  Release build creates empty vectors), and \f$\mathit{max}_j \ge
+ *  \mathit{min}_j\f$ is asserted (when it does not hold, a Release build draws
+ *  values outside the bounds).
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `intvec.init.vectorsize` | UInt | constructor argument (0); the size given to Beagle::IntVec::Package when the package is used | Size of the vectors created. |
+ *  | `intvec.init.minvalue` | IntArray | `INT_MIN` | Lower bound of each position, inclusive (see above). |
+ *  | `intvec.init.maxvalue` | IntArray | `INT_MAX` | Upper bound of each position, inclusive. |
+ *  Also uses `ec.repro.prob` (the key is the constructor argument), `ec.pop.size`
+ *  and `ec.init.seedsfile`, see Beagle::EC::InitializationOp. Before 4.0 the keys
+ *  were `ga.init.vectorsize`, `ga.init.minvalue` and `ga.init.maxvalue`; the
+ *  package keeps them as legacy aliases.
+ *
+ *  \par XML
+ *  As for Beagle::EC::InitializationOp: the operator's name with an optional
+ *  `repropb` attribute.
+ *  \code{.xml}
+ *  <IntVec-InitializationOp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once, when the evolver is initialized; the bounds and
+ *  the size are read from the register at each initialization. The draws use
+ *  the system's randomizer. The vector size given to the constructor or to
+ *  setIntVectorSize() before registerParams() is the default of
+ *  `intvec.init.vectorsize` only if nothing else set it first: a default set by
+ *  the package, or an entry registered by another operator, replaces it. After
+ *  registerParams(), setIntVectorSize() changes the register entry, shared with
+ *  every operator that uses the key.
+ *
+ *  \sa Beagle::IntVec::InitializationQROp, Beagle::IntVec::InitIndicesOp,
+ *      Beagle::IntVec::MutationUniformOp
  */
 class InitializationOp : public EC::InitializationOp
 {
@@ -68,13 +130,15 @@ public:
 	explicit InitializationOp(unsigned int inIntVectorSize = 0,
 	                          std::string  inReproProbaName = "ec.repro.prob",
 	                          std::string  inName = "IntVec-InitializationOp");
+	//! Destructor.
 	virtual ~InitializationOp()
 	{ }
 
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
 
 	/*!
-	 *  \return Integer vector size to use for initialization.
+	 *  \brief Returns the size of the vectors created, the value of `intvec.init.vectorsize`.
+	 *  \return Size of the vectors; before registerParams(), the constructor's value.
 	 */
 	unsigned int getIntVectorSize() const
 	{
@@ -84,8 +148,12 @@ public:
 	}
 
 	/*!
-	 *  \brief Set integer vector size to use for initialization.
-	 *  \param inIntVectorSize New integer vector size.
+	 *  \brief Sets the size of the vectors created.
+	 *  \param inIntVectorSize New size.
+	 *
+	 *  After registerParams(), changes the register entry `intvec.init.vectorsize`;
+	 *  before, changes the value the operator will register as default (see the
+	 *  class description).
 	 */
 	void setIntVectorSize(unsigned int inIntVectorSize)
 	{
@@ -95,10 +163,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Set integer vector size to use for initialization.
-	 *  \param inIntVectorSize New integer vector size.
+	 *  \brief Sets the size of the vectors created; same as setIntVectorSize().
+	 *  \param inIntVectorSize New size.
 	 *  \deprecated Misnamed setter, kept for source compatibility with Open BEAGLE 3;
-	 *    use setIntVectorSize instead.
+	 *    use setIntVectorSize() instead.
 	 */
 	void getIntVectorSize(unsigned int inIntVectorSize)
 	{
@@ -111,9 +179,9 @@ public:
 
 protected:
 
-	IntArray::Handle mMaxInitValue;   //!< Maximum value used to initialize integers.
-	IntArray::Handle mMinInitValue;   //!< Minimum value used to initialize integers.
-	UInt::Handle     mIntVectorSize;  //!< Individual integer vectors size.
+	IntArray::Handle mMaxInitValue;   //!< Upper bounds per position, `intvec.init.maxvalue`.
+	IntArray::Handle mMinInitValue;   //!< Lower bounds per position, `intvec.init.minvalue`.
+	UInt::Handle     mIntVectorSize;  //!< Vector size, `intvec.init.vectorsize` once registered.
 };
 
 }

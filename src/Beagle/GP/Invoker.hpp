@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/Invoker.hpp
- *  \brief  Definition of the templated class GP::Invoker.
+ *  \file   Beagle/GP/Invoker.hpp
+ *  \brief  Definition of the class GP::Invoker.
  *  \author Christian Gagne
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::GP::Invoker, the base class of the primitives that call
+ *  another tree (ADFs and modules).
  */
 
 #ifndef Beagle_GP_Invoker_hpp
@@ -59,21 +62,67 @@ namespace GP
 {
 
 /*!
- *  \class Invoker beagle/GP/Invoker.hpp "beagle/GP/Invoker.hpp"
- *  \brief Generic GP tree invoker primitive.
+ *  \class Invoker Beagle/GP/Invoker.hpp "Beagle/GP/Invoker.hpp"
+ *  \brief Base class of the primitives that call another tree: the node's
+ *    children are the arguments, the called tree computes the value.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup FunctPrimit
+ *
+ *  An invoker node works like a function call. Its arity is the number of
+ *  arguments of the called tree (Beagle::GP::Tree::getNumberArguments()); inside
+ *  the called tree, argument primitives (Beagle::GP::Argument) named by the
+ *  invoker's argument name (getArgsName()) stand for the values of the node's
+ *  children. Invoker implements what is common to the two kinds of calls; the
+ *  subclasses say which trees can be called and where they are:
+ *  - Beagle::GP::ADF calls another tree of the same individual (automatically
+ *    defined functions);
+ *  - Beagle::GP::Module calls a module tree stored in the system's
+ *    Beagle::GP::ModuleVectorComponent (evolutionary module acquisition).
+ *
+ *  \par Generator and bound invokers
+ *  Like an ephemeral constant, an invoker is in one of two states, given by its
+ *  index (getIndex()):
+ *  - a **generator** has the index Beagle::GP::Invoker::eGenerator and usually the
+ *    arity Beagle::GP::Primitive::eAny. This is the instance put in a primitive
+ *    set. Its selection weight is the number of trees it could call in the
+ *    current context (getCandidatesToInvoke()), so it is never drawn when there
+ *    is none. When an operator draws it, giveReference() picks one candidate
+ *    uniformly and generateInvoker() returns a new instance bound to it;
+ *  - a **bound** invoker has the index of the called tree and that tree's arity.
+ *    It is what tree nodes hold.
+ *
+ *  \par Execution
+ *  execute() gets the called tree (getInvokedTree()). If the call has
+ *  arguments, it looks up, in the called tree's primitive set, the argument
+ *  primitive named getArgsName() and pushes an argument frame on it
+ *  (Beagle::GP::Argument::pushExecutionContext(): depending on the argument's
+ *  evaluation mode, it evaluates the node's children right away, or keeps a
+ *  copy of the context set to this node so that the children are evaluated
+ *  when the called tree reads its arguments). It then calls invoke(), which the subclass
+ *  defines to switch the context to the called tree and execute its root, and
+ *  pops the argument frame. An exception thrown during the call leaves the frame
+ *  pushed.
+ *
+ *  \par XML
+ *  A bound invoker is written with the index of the called tree in the attribute
+ *  `id`, its children being the argument subtrees:
+ *  \code{.xml}
+ *  <ADF id="1"><X/><MUL><X/><X/></MUL></ADF>
+ *  \endcode
+ *  On reading, the arity is the number of child elements.
+ *
+ *  \sa Beagle::GP::ADF, Beagle::GP::Module, Beagle::GP::Argument
  */
 class Invoker : public Primitive
 {
 
 public:
 
-	//! Specify the constants for specific kind of Invoker.
+	//! Special values of the invoked tree index.
 	enum InvokerKind
 	{
-		eGenerator = UINT_MAX
+		eGenerator = UINT_MAX  //!< The invoker is a generator, bound to no tree (see the class description).
 	};
 
 	//! GP::Invoker allocator type.
@@ -90,15 +139,22 @@ public:
 	                 unsigned int inNumberArgs = Beagle::GP::Primitive::eAny,
 	                 std::string  inName = "INVK",
 	                 std::string  inArgsName = "ARG");
+	//! Destructor.
 	virtual ~Invoker()
 	{ }
 
 	/*!
-	 *  \brief Generate a new invoker primitive from the given specifications.
-	 *  \param inIndex Tree index for which the primitive is created.
-	 *  \param inName Name of the primitive generated.
+	 *  \brief Creates a new invoker of the subclass, bound to a tree.
+	 *  \param inIndex Index of the tree to call, as given by
+	 *    getCandidatesToInvoke(); giveReference() passes eGenerator when there is
+	 *    no candidate.
+	 *  \param inName Name of the new primitive (giveReference() passes the
+	 *    generator's).
+	 *  \param inArgsName Argument name of the new primitive (giveReference() passes
+	 *    the generator's).
 	 *  \param ioContext Evolutionary context.
-	 *  \param inArgsName Name of the arguments associated to the invoker created.
+	 *  \return Handle to the new invoker, whose arity is the called tree's number
+	 *    of arguments.
 	 */
 	virtual Handle generateInvoker(unsigned int inIndex,
 	                               std::string  inName,
@@ -106,27 +162,35 @@ public:
 	                               GP::Context& ioContext) const = 0;
 
 	/*!
-	 *  \brief Return indices of the trees that can be invoked by the invoker.
-	 *  \param outCandidates Indices of tree that can be selected as invokable in the actual context.
-	 *  \param inNumberArguments Number of arguments for which the selection is desired.
-	 *  \param ioContext Evolutionary context.
+	 *  \brief Lists the trees an invoker placed at the context's position may call.
+	 *  \param outCandidates Receives the indices of the callable trees; cleared first.
+	 *  \param inNumberArguments Arity asked: a number of arguments,
+	 *    Beagle::GP::Primitive::eAny (any tree) or eBranch (trees with at least one
+	 *    argument).
+	 *  \param ioContext GP context; its genotype, genotype index and call stack
+	 *    describe the position of the node in the tree being built or checked.
+	 *
+	 *  The subclass rules out calls that would recurse (see Beagle::GP::ADF and
+	 *  Beagle::GP::Module).
 	 */
 	virtual void getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
 	                                   unsigned int               inNumberArguments,
 	                                   GP::Context&               ioContext) const = 0;
 
 	/*!
-	 *  \brief Get reference the tree to invoke.
-	 *  \param ioContext Evolutionary context.
-	 *  \return Handle to the invoked tree.
+	 *  \brief Returns the tree this bound invoker calls.
+	 *  \param ioContext GP context, which gives the individual or the system.
+	 *  \return Handle to the called tree.
 	 */
 	virtual GP::Tree::Handle getInvokedTree(GP::Context& ioContext) const = 0;
 
 	/*!
-	 *  \brief Invoke GP tree to execute.
-	 *  \param outResult Result of GP tree invocation
-	 *  \param ioTree Tree to invoke.
-	 *  \param ioContext Evolutionary context.
+	 *  \brief Executes the called tree and returns its value; the arguments are
+	 *    already prepared by execute().
+	 *  \param outResult Receives the value of the called tree's root.
+	 *  \param ioTree Tree to execute.
+	 *  \param ioContext GP context; the subclass switches its genotype to
+	 *    \p ioTree, pushes the root on the call stack, and restores both afterwards.
 	 */
 	virtual void invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context& ioContext) = 0;
 
@@ -144,7 +208,8 @@ public:
 	virtual void                  writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \return Name of the argument primitives associated to the invoker.
+	 *  \brief Returns the name of the argument primitives the called tree uses.
+	 *  \return Argument name given to the constructor (for example `ARG`).
 	 */
 	inline std::string getArgsName() const
 	{
@@ -154,7 +219,9 @@ public:
 	}
 
 	/*!
-	 *  \return Index of the tree invoked.
+	 *  \brief Returns the index of the called tree.
+	 *  \return Index of the tree (in the individual for an ADF, in the module
+	 *    vector for a module), or eGenerator for a generator.
 	 */
 	inline unsigned int getIndex() const
 	{
@@ -165,8 +232,8 @@ public:
 
 protected:
 
-	std::string  mArgsName;  //!< Invoker arguments primitive name.
-	unsigned int mIndex;     //!< Index of the associated tree to invoker.
+	std::string  mArgsName;  //!< Name of the argument primitives of the called tree.
+	unsigned int mIndex;     //!< Index of the called tree, or eGenerator.
 };
 
 }

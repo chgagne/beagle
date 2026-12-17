@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,8 +40,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a termination check operator based on a maximum number of evalutions.
- *  \param inName Name of the operator.
+ *  \brief Constructs the maximum evaluations criterion.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 TermMaxEvalsOp::TermMaxEvalsOp(std::string inName) :
 	Beagle::EC::TerminationOp(inName)
@@ -49,8 +49,10 @@ TermMaxEvalsOp::TermMaxEvalsOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers `ec.term.maxevals` (UInt, default 5000).
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Takes the existing entry if the key is already registered.
  */
 void TermMaxEvalsOp::registerParams(System& ioSystem)
 {
@@ -72,10 +74,11 @@ void TermMaxEvalsOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Check if the maximum number of fitness evaluations is reached.
- *  \param ioDeme
- *  \param ioContext Actual evolution context.
- *  \return True if the ending criterion is reached, false if not.
+ *  \brief Tests whether the vivarium has made `ec.term.maxevals` evaluations.
+ *  \param inDeme Deme being processed; not used.
+ *  \param ioContext Evolution context; its total vivarium evaluation count is read.
+ *  \return True if the total number of evaluations is at least the limit; always
+ *    false when the limit is 0.
  */
 bool TermMaxEvalsOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 {

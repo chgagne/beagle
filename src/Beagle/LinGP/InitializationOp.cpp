@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2004 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,10 @@
  */
 
 /*!
- *  \file   beagle/LinGP/src/InitializationOp.cpp
+ *  \file   Beagle/LinGP/InitializationOp.cpp
  *  \brief  Source code of class LinGP::InitializationOp.
- *  \author Christian Gagne <cgagne@gel.ulaval.ca>
- *  \author Alain-Daniel Bourdage <adb@btc.bm>
+ *  \author Christian Gagne
+ *  \author Alain-Daniel Bourdage
  */
 
 #include <sstream>
@@ -39,9 +39,16 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a linear GP initialization operator.
- *  \param inBitStringSize Size of the programs initialized.
- *  \param inName Name of the operator.
+ *  \brief Constructs a linear GP initialization operator.
+ *  \param inMinInitSize Default of `lingp.init.minsize`: the minimum length of
+ *    each program; its number of values is the number of programs.
+ *  \param inMaxInitSize Default of `lingp.init.maxsize`: the maximum length of
+ *    each program.
+ *  \param inName Name of the operator, its XML tag and factory name.
+ *
+ *  The reproduction probability is registered under `ec.repro.prob` (see
+ *  Beagle::EC::InitializationOp); before 4.0 it was registered under the
+ *  operator's name.
  */
 LinGP::InitializationOp::InitializationOp(IntArray    inMinInitSize,
                                           IntArray    inMaxInitSize,
@@ -53,8 +60,13 @@ LinGP::InitializationOp::InitializationOp(IntArray    inMinInitSize,
 
 
 /*!
- *  \brief Register parameters of the linear GP initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the minimum and maximum program lengths and the base class's parameters.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `lingp.init.minsize` and `lingp.init.maxsize` (IntArray), with the
+ *  constructor's values as defaults, or takes the existing entries if another
+ *  operator registered them first.
  */
 void LinGP::InitializationOp::registerParams(Beagle::System& ioSystem)
 {
@@ -103,9 +115,16 @@ void LinGP::InitializationOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize an linear GP individual.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Builds the programs of an individual at random.
+ *  \param outIndividual Individual initialized; its genotypes are replaced.
+ *  \param ioContext Evolutionary context; it must be a Beagle::LinGP::Context. The
+ *    system's randomizer, factory, logger and instruction super set are used.
+ *  \throw Beagle::RunTimeException In a Debug build, if the size parameters are
+ *    empty, differ in number of values, hold a 0, or have a minimum above its
+ *    maximum; in every build, if the system has no component named
+ *    `LinGP-InstructionSuperSet`.
+ *
+ *  See the class description for the algorithm.
  */
 void LinGP::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
                                              Beagle::Context&    ioContext)

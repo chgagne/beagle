@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Nor.hpp
- *  \brief  Definition of the templated class GP::Nor.
+ *  \file   Beagle/GP/Nor.hpp
+ *  \brief  Definition of the class GP::Nor.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Nor, the Boolean NOR primitive.
  */
 
 #ifndef Beagle_GP_Nor_hpp
@@ -60,11 +62,17 @@ namespace GP
 {
 
 /*!
- *  \class Nor beagle/GP/Nor.hpp "beagle/GP/Nor.hpp"
- *  \brief GP boolean NOR primitive class.
+ *  \class Nor Beagle/GP/Nor.hpp "Beagle/GP/Nor.hpp"
+ *  \brief Logical NOR of two Bool values: \f$\lnot(a \lor b)\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BoolPrimit
+ *
+ *  A primitive of two arguments, named `NOR` by default. It evaluates both
+ *  children, the first into the result, even when the first is true. With RTTI,
+ *  both arguments and the value are Beagle::Bool. Used by the parity example.
+ *
+ *  \sa Beagle::GP::Or, Beagle::GP::BitwiseNor
  */
 class Nor : public Primitive
 {
@@ -82,6 +90,7 @@ public:
 		Bag;
 
 	explicit Nor(std::string inName = "NOR");
+	//! Destructor.
 	virtual ~Nor()
 	{ }
 

@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -36,9 +36,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a CommunicationsOp.
- *  \param inCommsName Name of Communications component.
- *  \param inName Name of operator.
+ *  \brief Constructs the operator.
+ *  \param inCommsName Name of the Communications component; can be set by the attribute `comms`.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 Island::CommunicationsOp::CommunicationsOp(const std::string& inCommsName,
                                            const std::string& inName) :
@@ -48,9 +48,10 @@ Island::CommunicationsOp::CommunicationsOp(const std::string& inCommsName,
 
 
 /*!
- *  \brief Get messages from Communications component.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Fills the local queue of the Communications component (Communications::getMessages()).
+ *  \param ioDeme Current deme (not used).
+ *  \param ioContext Evolutionary context; its System holds the component.
+ *  \throw Beagle::RunTimeException If the System has no such Communications component.
  */
 void Island::CommunicationsOp::operate(Deme&, Context& ioContext)
 {
@@ -61,7 +62,7 @@ void Island::CommunicationsOp::operate(Deme&, Context& ioContext)
 
 
 /*!
- *  \brief Read the operator: attribute \c comms.
+ *  \brief Reads the operator: the attribute `comms`, if present.
  *  \param inIter XML iterator from which the operator is read.
  *  \param ioSystem Evolutionary system.
  */
@@ -75,7 +76,7 @@ void Island::CommunicationsOp::readWithSystem(Beagle::XML::ConstIterator inIter,
 
 
 /*!
- *  \brief Write the operator (attribute \c comms) into an XML stream.
+ *  \brief Writes the operator, with its attribute `comms`, into an XML stream.
  *  \param ioStreamer XML stream in which the operator is written.
  *  \param inIndent Whether XML output should be indented.
  */

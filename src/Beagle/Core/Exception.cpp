@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/Exception.cpp
- *  \brief  Implementation of class Exception.
+ *  \brief  Source code of class Exception.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a Beagle::Exception with the message given.
- *  \param inMessage Message describing the exception.
+ *  \brief Constructs an exception with a message and an empty stack trace.
+ *  \param inMessage Message describing the error.
  */
 Exception::Exception(std::string inMessage) :
 	mMessage(inMessage)
@@ -48,8 +48,14 @@ Exception::Exception(std::string inMessage) :
 
 
 /*!
- *  \brief Explain the exception throwed in the stream given.
- *  \param ioES Output C++ stream where the explanation about the exception is inserted.
+ *  \brief Writes the message and, in Debug builds, the stack trace.
+ *  \param ioES Output stream (the standard error by default).
+ *
+ *  Writes the message between quotes, then, if the stack trace is not empty
+ *  and `BEAGLE_NDEBUG` is not defined, `In:` and one numbered line per entry
+ *  (function, file and line), innermost first. The text is wrapped at 80
+ *  columns. Beagle::TargetedException overrides it to write the file and line
+ *  of the \c throw first.
  */
 void Exception::explain(std::ostream& ioES) throw()
 {
@@ -73,8 +79,11 @@ void Exception::explain(std::ostream& ioES) throw()
 
 
 /*!
- *  \brief Terminate execution of actual program by displaying exception message et aborting.
- *  \param ioES C++ output stream to display the error.
+ *  \brief Writes the exception and aborts the program.
+ *  \param ioES Output stream (the standard error by default).
+ *
+ *  Writes getExceptionName(), then explain(), then calls \c abort(): the
+ *  program ends with SIGABRT, not with an exit status.
  */
 void Exception::terminate(std::ostream& ioES) throw()
 {
@@ -87,8 +96,9 @@ void Exception::terminate(std::ostream& ioES) throw()
 }
 
 /*!
- *  \brief  Return a copy of the error message.
- *  \return Error message.
+ *  \brief  Returns the message, as required by \c std::exception.
+ *  \return Pointer to the message held by the exception, valid until the
+ *    message is changed or the exception destroyed.
  */
 const char* Exception::what() const throw()
 {

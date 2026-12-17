@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/FitnessMultiObjMin.hpp
+ *  \file   Beagle/EMO/FitnessMultiObjMin.hpp
  *  \brief  Definition of the class FitnessMultiObjMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EMO::FitnessMultiObjMin, a fitness made of several
+ *  objectives, all minimized.
  */
 
 #ifndef Beagle_EMO_FitnessMultiObjMin_hpp
@@ -51,11 +54,28 @@ namespace EMO
 {
 
 /*!
- *  \class FitnessMultiObjMin beagle/FitnessMultiObjMin.hpp "beagle/FitnessMultiObjMin.hpp"
- *  \brief Minimization multiobjective fitness measure class.
- *  \ingroup ECF
- *  \ingroup FitStats
+ *  \class FitnessMultiObjMin Beagle/EMO/FitnessMultiObjMin.hpp "Beagle/EMO/FitnessMultiObjMin.hpp"
+ *  \brief Multi-objective fitness whose objectives are all minimized.
  *  \ingroup MultiObj
+ *  \ingroup FitStats
+ *
+ *  FitnessMultiObjMin is Beagle::EMO::FitnessMultiObj with the direction of the
+ *  objectives reversed: it overrides isDominated() and isLess(), and keeps the
+ *  storage, distance, objective access and XML format of its base class (with
+ *  `type="FitnessMultiObjMin"`). To use it, the evaluation operator returns
+ *  FitnessMultiObjMin objects; individuals read from a milestone get the type
+ *  named by the `type` attribute.
+ *
+ *  \par Comparisons
+ *  - **Dominance.** `a.isDominated(b)` is true when \f$a_i \ge b_i\f$ for every
+ *    objective \f$i\f$ and \f$a_i > b_i\f$ for at least one.
+ *  - **Order.** `a.isLess(b)` is true when, at the first objective where they
+ *    differ, \f$a_i > b_i\f$: a fitness with smaller values is "greater", so that
+ *    a hall-of-fame sorted from best to worst lists the smallest values first.
+ *
+ *  Invalid fitnesses behave as in the base class.
+ *
+ *  \sa Beagle::EMO::FitnessMultiObj
  */
 class FitnessMultiObjMin : public FitnessMultiObj
 {
@@ -66,11 +86,12 @@ public:
 	typedef AllocatorT<FitnessMultiObjMin, FitnessMultiObj::Alloc> Alloc;
 	//! FitnessMultiObjMin handle type.
 	typedef PointerT<FitnessMultiObjMin, FitnessMultiObj::Handle> Handle;
-	//! FitnessMultiObjMin bag type.
+	//! Bag type; it holds FitnessMultiObj handles, as the base class's Bag does.
 	typedef ContainerT<FitnessMultiObj, FitnessMultiObj::Bag> Bag;
 
 	explicit FitnessMultiObjMin(unsigned int inSize = 0, double inValue = 0.f);
 	explicit FitnessMultiObjMin(const std::vector<double>& inFitness);
+	//! Destructor.
 	virtual ~FitnessMultiObjMin()
 	{ }
 
@@ -83,4 +104,4 @@ public:
 }
 }
 
-#endif // Beagle_FitnessMultiObjMin_hpp
+#endif // Beagle_EMO_FitnessMultiObjMin_hpp

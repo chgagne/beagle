@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -41,9 +41,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a deme.
+ *  \brief Constructs a deme without members.
  *  \param inN Initial number of individuals.
- *  \param inModel Model of individualss.
+ *  \param inModel Handle stored in each of the \p inN slots; the slots share
+ *    this one object, which is not copied (NULL by default).
  */
 Deme::Deme(unsigned int inN, Individual::Handle inModel) :
 	Individual::Bag(inN, inModel)
@@ -51,8 +52,9 @@ Deme::Deme(unsigned int inN, Individual::Handle inModel) :
 
 
 /*!
- *  \brief Add a member to the deme.
- *  \param inMember Member to add.
+ *  \brief Adds a member to the deme, under the member's name.
+ *  \param inMember Member to add; its getName() is the key.
+ *  \throw Beagle::RunTimeException If the deme already has a member of that name.
  */
 void Deme::addMember(Member::Handle inMember)
 {
@@ -71,9 +73,14 @@ void Deme::addMember(Member::Handle inMember)
 
 
 /*!
- *  \brief Copy deme using the system.
- *  \param inOriginal Deme to copy into current one.
- *  \param ioSystem Evolutionary system.
+ *  \brief Makes this deme a deep copy of another one.
+ *  \param inOriginal Deme to copy.
+ *  \param ioSystem Evolutionary system; its factory allocates the copies.
+ *
+ *  Replaces the member map and the individuals. Each member and each individual
+ *  is allocated anew by the factory, from the allocator registered under its
+ *  getType(), and filled with its own copy() method, so that the copy shares no
+ *  object with \p inOriginal.
  */
 void Deme::copy(const Deme& inOriginal, System& ioSystem)
 {
@@ -109,8 +116,8 @@ void Deme::copy(const Deme& inOriginal, System& ioSystem)
 
 
 /*!
- *  \brief Get exact name of the deme.
- *  \return Exact name of the deme.
+ *  \brief Returns the name of the deme class.
+ *  \return `Deme`, also the XML tag of the deme.
  */
 const std::string& Deme::getName() const
 {
@@ -122,8 +129,8 @@ const std::string& Deme::getName() const
 
 
 /*!
- *  \brief Get exact type of the deme.
- *  \return Exact type of the deme.
+ *  \brief Returns the type of the deme, the name of its allocator in the factory.
+ *  \return `Deme`, written in the `type` attribute.
  */
 const std::string& Deme::getType() const
 {
@@ -135,7 +142,9 @@ const std::string& Deme::getType() const
 
 
 /*!
- *  \brief Reading a deme with method read is undefined. Use readWithContext instead.
+ *  \brief Always throws: a deme is read with readWithContext().
+ *  \param inIter Not used.
+ *  \throw Beagle::InternalException Always (undefined method).
  */
 void Deme::read(Beagle::XML::ConstIterator)
 {
@@ -146,10 +155,19 @@ void Deme::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Read members of a deme from an XML iterator.
- *  \param inIter XML iterator to read the members from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Replaces the deme's members by those read from a list of XML elements.
+ *  \param inIter First of the sibling nodes to read (the first child of the
+ *    `<Deme>` element); the method goes through it and all its next siblings.
+ *  \param ioContext Evolutionary context, passed to each member's
+ *    readWithContext().
+ *  \throw Beagle::IOException If no allocator matches a member's `type`
+ *    attribute, or, when the attribute is absent, no concept allocator is
+ *    registered under the member's name.
+ *
+ *  Clears the member map first. Every element other than `<Population>` is
+ *  read as a member: the element's tag is its name, its `type` attribute its
+ *  allocator; non-element nodes are skipped. A member present before the call
+ *  and absent from the XML is therefore dropped.
  */
 void Deme::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -189,10 +207,18 @@ void Deme::readMembers(Beagle::XML::ConstIterator inIter, Context& ioContext)
 
 
 /*!
- *  \brief Read a deme population from an XML iterator.
- *  \param inIter XML iterator to read the deme population from.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Replaces the deme's individuals by those of a `<Population>` element.
+ *  \param inIter The `<Population>` element.
+ *  \param ioContext Evolutionary context; its individual handle and index are
+ *    set to each individual while it is read, then restored.
+ *  \throw Beagle::IOException If \p inIter is not a `<Population>` element, or
+ *    if no allocator matches an individual's `type` attribute (or, when it is
+ *    absent, no concept allocator `Individual` is registered).
+ *
+ *  Clears the deme, then allocates, appends and reads one individual per
+ *  `<Individual>` child; other children are skipped and the `size` attribute is
+ *  not checked. The individual is appended before it is read, so that the
+ *  context's individual index is its index in the deme during the read.
  */
 void Deme::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -239,10 +265,17 @@ void Deme::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioContext)
 
 
 /*!
- *  \brief Read a deme from an XML iterator.
- *  \param inIter XML iterator to read the deme from.
- *  \param ioContext Evolutionary context to use to read the deme.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the deme from its `<Deme>` element.
+ *  \param inIter The `<Deme>` element (format in the class description).
+ *  \param ioContext Evolutionary context; the caller (Beagle::Vivarium) has set
+ *    its deme handle and index to this deme.
+ *  \throw Beagle::IOException If \p inIter is not a `<Deme>` element, if its
+ *    `type` attribute is present and differs from getType(), or if a member or an
+ *    individual cannot be read.
+ *
+ *  Reads the members with readMembers(), then each `<Population>` child with
+ *  readPopulation(). Without a `<Population>` child the individuals are left as
+ *  they were; with several, the last one wins.
  */
 void Deme::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -271,10 +304,10 @@ void Deme::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext
 
 
 /*!
- *  \brief Remove given member from the deme's member map.
+ *  \brief Removes the member of a given name from the deme.
  *  \param inName Name of the member to remove.
- *  \return Handle to the member removed from the deme,
- *     NULL pointer if there was no member with given name.
+ *  \return Handle to the removed member, a NULL handle if the deme had no member
+ *    of that name.
  */
 Member::Handle Deme::removeMember(const std::string& inName)
 {
@@ -289,9 +322,12 @@ Member::Handle Deme::removeMember(const std::string& inName)
 
 
 /*!
- *  \brief Write the deme in a XML streamer.
+ *  \brief Writes the deme as a `<Deme>` element.
  *  \param ioStreamer XML streamer to write the deme into.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  Opens `<Deme type="...">` with getType(), writes the content with
+ *  writeContent() and closes the element.
  */
 void Deme::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -305,8 +341,8 @@ void Deme::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write content of the deme in a XML streamer.
- *  \param ioStreamer XML streamer to write the deme into.
+ *  \brief Writes the members, then the population, inside the deme's element.
+ *  \param ioStreamer XML streamer to write into.
  *  \param inIndent Whether XML output should be indented.
  */
 void Deme::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
@@ -319,9 +355,13 @@ void Deme::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write members of the deme in a XML streamer.
+ *  \brief Writes each member as an element named after it.
  *  \param ioStreamer XML streamer to write the members into.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  The members are written in the order of the map, alphabetical by name; each
+ *  element carries a `type` attribute (the member's getType()) and the member's
+ *  writeContent().
  */
 void Deme::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -339,9 +379,11 @@ void Deme::writeMembers(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 
 /*!
- *  \brief Write the deme population in a XML streamer.
- *  \param ioStreamer XML streamer to write the deme population into.
+ *  \brief Writes the individuals inside a `<Population size="...">` element.
+ *  \param ioStreamer XML streamer to write the population into.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  Every slot of the deme must hold an individual (asserted in debug builds).
  */
 void Deme::writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

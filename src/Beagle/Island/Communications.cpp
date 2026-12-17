@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -39,8 +39,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct Communications component with name inName
- *  \param inName Name of the Communications component.
+ *  \brief Constructs the component, with an empty and not yet valid local queue.
+ *  \param inName Name of the component; the island operators look for
+ *    "Island-Communications" unless their `comms` attribute says otherwise.
  */
 Island::Communications::Communications(const std::string& inName) :
 	Component(inName),
@@ -49,11 +50,13 @@ Island::Communications::Communications(const std::string& inName) :
 
 
 /*!
- *  \brief Return the Communications component named \c inName of a System.
+ *  \brief Returns the Communications component of a System.
  *  \param ioSystem Evolutionary system.
  *  \param inName Name of the component.
  *  \param inUser Name of the operator that needs it (for the error message).
- *  \throw Beagle::RunTimeException If the System has no such Communications component.
+ *  \return Handle to the component; never NULL.
+ *  \throw Beagle::RunTimeException If the System has no component of that
+ *    name, or if it is not a Communications.
  */
 Island::Communications::Handle Island::Communications::find(System&            ioSystem,
                                                             const std::string& inName,
@@ -73,11 +76,14 @@ Island::Communications::Handle Island::Communications::find(System&            i
 
 
 /*!
- *  \brief Put the stamp of a synchronous message before its body.
+ *  \brief Puts the stamp of a synchronous message before its body.
  *  \param inGeneration Generation of the sender.
  *  \param inDeme Deme index of the sender.
  *  \param inBody Body of the message.
- *  \return "<generation>/<deme>\n" followed by the body.
+ *  \return The generation and deme in decimal, separated by a slash, then a
+ *    newline and the body; for example "12/0\n" followed by the body.
+ *
+ *  See "Stamps of synchronous messages" in the class description.
  */
 std::string Island::Communications::stampMessage(unsigned int       inGeneration,
                                                  unsigned int       inDeme,
@@ -88,12 +94,17 @@ std::string Island::Communications::stampMessage(unsigned int       inGeneration
 
 
 /*!
- *  \brief Read the stamp of a synchronous message and return its body.
+ *  \brief Reads the stamp of a synchronous message and returns its body.
  *  \param inMessage Message, as made by stampMessage().
  *  \param outGeneration Generation of the sender.
  *  \param outDeme Deme index of the sender.
  *  \param outBody Body of the message, without the stamp.
  *  \return False if the message does not start with a stamp (the outputs are then unchanged).
+ *
+ *  A stamp is a first line of at most 32 characters holding two unsigned
+ *  decimal numbers separated by a slash, each at least one digit and no
+ *  larger than \f$2^{32}-1\f$; anything else (an asynchronous message, a
+ *  signed or empty number) is not a stamp.
  */
 bool Island::Communications::unstampMessage(const std::string& inMessage,
                                             unsigned int&      outGeneration,
@@ -123,8 +134,10 @@ bool Island::Communications::unstampMessage(const std::string& inMessage,
 
 
 /*!
- *  \brief Record an island that a TransportSendOp of this island sends to.
+ *  \brief Records an island that a TransportSendOp of this island sends to.
  *  \param inAddress Island name.
+ *
+ *  Called by TransportSendOp::init() for each of its `SendTo` islands.
  *
  *  TermSendOp checks at init, in synchronous migration, that it sends to
  *  every island recorded (a neighbour would otherwise wait for a message
@@ -137,9 +150,12 @@ void Island::Communications::addTransportSendTo(const std::string& inAddress)
 
 
 /*!
- *  \brief Register parameter ec.transport.sync (if not already registered).
+ *  \brief Registers `ec.transport.sync` (Bool, default 1), or takes the existing entry.
  *  \param ioSystem Evolutionary system.
  *  \return Handle to the parameter.
+ *
+ *  Static, so that every island operator registers and shares the same entry
+ *  whatever the order of their registerParams().
  */
 Bool::Handle Island::Communications::registerSyncParam(System& ioSystem)
 {
@@ -163,7 +179,7 @@ Bool::Handle Island::Communications::registerSyncParam(System& ioSystem)
 
 
 /*!
- *  \brief Register parameter ec.transport.timeout (if not already registered).
+ *  \brief Registers `ec.transport.timeout` (Double, seconds, default 60), or takes the existing entry.
  *  \param ioSystem Evolutionary system.
  *  \return Handle to the parameter.
  */
@@ -188,7 +204,7 @@ Double::Handle Island::Communications::registerTimeoutParam(System& ioSystem)
 
 
 /*!
- *  \brief Register the parameters of the component.
+ *  \brief Registers `ec.transport.sync` and `ec.transport.timeout`.
  *  \param ioSystem Evolutionary system.
  */
 void Island::Communications::registerParams(System& ioSystem)
@@ -202,10 +218,10 @@ void Island::Communications::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the component.
+ *  \brief Initializes the component and checks the timeout.
  *  \param ioSystem Evolutionary system.
  *  \throw Beagle::RunTimeException In synchronous migration, if
- *    ec.transport.timeout is not greater than 0.
+ *    `ec.transport.timeout` is not greater than 0.
  */
 void Island::Communications::init(System& ioSystem)
 {
@@ -217,9 +233,9 @@ void Island::Communications::init(System& ioSystem)
 
 
 /*!
- *  \brief Throw if ec.transport.timeout is not greater than 0.
+ *  \brief Throws if `ec.transport.timeout` is not greater than 0.
  *  \param inWhy Why the transport needs a positive timeout (for the message).
- *  \throw Beagle::RunTimeException If it is not.
+ *  \throw Beagle::RunTimeException If it is not (a NaN is not either).
  */
 void Island::Communications::checkTimeout(const std::string& inWhy) const
 {
@@ -238,9 +254,8 @@ void Island::Communications::checkTimeout(const std::string& inWhy) const
 
 
 /*!
- *  \brief Return true if migration is synchronous (ec.transport.sync).
- *
- *  Returns the default (true) if the parameter is not registered yet.
+ *  \brief Tells whether migration is synchronous (`ec.transport.sync`).
+ *  \return The parameter's value, or the default (true) before registerParams().
  */
 bool Island::Communications::isSync() const
 {
@@ -249,9 +264,8 @@ bool Island::Communications::isSync() const
 
 
 /*!
- *  \brief Return the longest wait of waitForMessage(), in seconds (ec.transport.timeout).
- *
- *  Returns the default (60) if the parameter is not registered yet.
+ *  \brief Returns the longest wait of waitForMessage() (`ec.transport.timeout`).
+ *  \return The timeout in seconds, or the default (60) before registerParams().
  */
 double Island::Communications::getTimeout() const
 {
@@ -260,10 +274,12 @@ double Island::Communications::getTimeout() const
 
 
 /*!
- *  \brief Add inRecipient to list of do-not-purge recipients.
- *  Recipients on this list will not have their messages purged during
- *  a call to getMessages().
- *  \param inRecipient Name of recipient to add to list.
+ *  \brief Puts a recipient on the do-not-purge list (once).
+ *  \param inRecipient Name of the recipient.
+ *
+ *  The messages of the recipients on this list stay in the local queue when
+ *  getMessages() purges it, until they are taken; purgeMessages(..., true)
+ *  deletes them too.
  */
 void Island::Communications::doNotPurge(const std::string& inRecipient)
 {
@@ -276,11 +292,15 @@ void Island::Communications::doNotPurge(const std::string& inRecipient)
 
 
 /*!
- *  \brief Delete the queued messages whose recipient is not on the do-not-purge list.
+ *  \brief Deletes the queued messages whose recipient is not on the do-not-purge list.
  *  \param ioContext Evolutionary context.
- *  \param inPurgeEverything If true, first take every message the transport
- *    has received (getMessageQueue()), then delete every message, including
- *    those of the do-not-purge list.
+ *  \param inPurgeEverything If true, first takes every message the transport
+ *    has received (getMessageQueue()) and marks the queue as valid, then
+ *    deletes every message, including those of the do-not-purge list.
+ *
+ *  Each deleted message is logged at the detailed level. No operator of the
+ *  library calls it with \p inPurgeEverything true; a program can, to empty
+ *  the transport.
  */
 void Island::Communications::purgeMessages(Beagle::Context& ioContext,
                                            bool             inPurgeEverything)
@@ -330,10 +350,12 @@ void Island::Communications::purgeMessages(Beagle::Context& ioContext,
 
 
 /*!
- *  \brief Purge the queue (see purgeMessages()) and append the newly received messages.
+ *  \brief Purges the local queue and appends the newly received messages to it.
  *  \param ioContext Evolutionary context of the operation.
  *
- *  The messages of the do-not-purge recipients stay in the queue, before the new ones.
+ *  Calls purgeMessages() if the queue is not empty, then getMessageQueue(),
+ *  and marks the queue as valid. The messages of the do-not-purge recipients
+ *  stay in the queue, before the new ones. Called by CommunicationsOp.
  */
 void Island::Communications::getMessages(Beagle::Context& ioContext)
 {
@@ -358,11 +380,13 @@ void Island::Communications::getMessages(Beagle::Context& ioContext)
 
 
 /*!
- *  \brief Take the oldest queued message for a recipient.
+ *  \brief Takes the oldest queued message for a recipient, from any sender.
  *  \param inRecipient Recipient whose message is wanted.
  *  \param outMessage The message found, if this method returned true.
  *  \param ioContext Evolutionary context of the operation.
- *  \return True if a message was found, false otherwise.
+ *  \return True if a message was found and removed from the queue; false if
+ *    there is none, or if the queue is not valid yet (then with a warning
+ *    at the basic log level).
  *
  *  Only the local queue is searched; it is filled by getMessages().
  */
@@ -396,11 +420,13 @@ bool Island::Communications::getNextMessage(const std::string& inRecipient,
 
 
 /*!
- *  \brief Take the body of the oldest queued message for a recipient.
+ *  \brief Takes the body of the oldest queued message for a recipient.
  *  \param inRecipient Recipient whose message is wanted.
  *  \param outMessage Body of the message found, if this method returned true.
  *  \param ioContext Evolutionary context of the operation.
  *  \return True if a message was found, false otherwise.
+ *
+ *  Same as the other getNextMessage(), without the sender.
  */
 bool Island::Communications::getNextMessage(const std::string& inRecipient,
                                             std::string&       outMessage,
@@ -416,18 +442,20 @@ bool Island::Communications::getNextMessage(const std::string& inRecipient,
 
 
 /*!
- *  \brief Take the oldest message from island \c inFrom to \c inRecipient, waiting if needed.
+ *  \brief Takes the oldest message from one island to one recipient, waiting if needed.
  *  \param inFrom Address of the sending island.
  *  \param inRecipient Name of the recipient.
  *  \param outBody Body of the message.
  *  \param ioContext Evolutionary context.
  *  \return True if a message was received, false if the transport knows that
- *    \c inFrom can send no more messages.
+ *    \p inFrom can send no more messages.
  *  \throw Beagle::RunTimeException If the transport times out.
  *
  *  The local queue is searched first (a message may already have been
- *  moved there by getMessages()); messages there are older than the ones
- *  still held by the transport. Otherwise waitForMessage() is called.
+ *  moved there by getMessages(), when a CommunicationsOp runs in synchronous
+ *  mode too); messages there are older than the ones still held by the
+ *  transport. Otherwise waitForMessage() is called. Used by
+ *  TransportReceiveOp in synchronous mode.
  */
 bool Island::Communications::receiveFrom(const std::string& inFrom,
                                          const std::string& inRecipient,
@@ -453,8 +481,11 @@ bool Island::Communications::receiveFrom(const std::string& inFrom,
 
 
 /*!
- *  \brief Record that the island at \c inAddress has stopped.
+ *  \brief Records that an island has stopped.
  *  \param inAddress Address of the island.
+ *
+ *  TermReceiveOp ends the evolution once an island is recorded, and
+ *  TransportReceiveOp no longer waits for it. The record is never cleared.
  */
 void Island::Communications::setStopped(const std::string& inAddress)
 {
@@ -463,8 +494,9 @@ void Island::Communications::setStopped(const std::string& inAddress)
 
 
 /*!
- *  \brief Return true if the island at \c inAddress is known to have stopped.
+ *  \brief Tells whether an island is known to have stopped.
  *  \param inAddress Address of the island.
+ *  \return True if setStopped() was called for \p inAddress.
  */
 bool Island::Communications::isStopped(const std::string& inAddress) const
 {
@@ -473,8 +505,10 @@ bool Island::Communications::isStopped(const std::string& inAddress) const
 
 
 /*!
- *  \brief Log all messages in the queue (at the debug level).
+ *  \brief Logs every message of the local queue, at the debug level.
  *  \param ioContext Evolutionary context of the operation.
+ *
+ *  Logs a warning at the basic level instead if the queue is not valid yet.
  */
 void Island::Communications::logAllMessages(Beagle::Context& ioContext)
 {
@@ -505,10 +539,12 @@ void Island::Communications::logAllMessages(Beagle::Context& ioContext)
 
 
 /*!
- *  \brief Read the Communications component from an XML source.
- *  Calls readAddress() for each \c <Address> child.
- *  \param inIter Iterator to XML node to read component from.
+ *  \brief Reads the component: calls readAddress() for each `Address` child.
+ *  \param inIter XML node of the component.
  *  \param ioSystem Evolutionary system.
+ *
+ *  Other children are ignored. A transport that must forget the addresses
+ *  it had before clears them, then calls this method.
  */
 void Island::Communications::readWithSystem(Beagle::XML::ConstIterator inIter,
                                             Beagle::System&            ioSystem)

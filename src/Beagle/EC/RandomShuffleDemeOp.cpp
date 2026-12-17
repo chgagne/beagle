@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -43,7 +43,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a random shuffle deme operator.
+ *  \brief Constructs a deme shuffling operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 RandomShuffleDemeOp::RandomShuffleDemeOp(std::string inName) :
 	Operator(inName)
@@ -51,9 +52,9 @@ RandomShuffleDemeOp::RandomShuffleDemeOp(std::string inName) :
 
 
 /*!
- *  \brief Apply the characteristic operation.
- *  \param ioDeme Deme to use to write the milestone.
- *  \param ioContext Context of the evolution.
+ *  \brief Shuffles the individuals of the deme.
+ *  \param ioDeme Deme whose order is shuffled in place.
+ *  \param ioContext Context of the evolution; its system's randomizer is used.
  */
 void RandomShuffleDemeOp::operate(Deme& ioDeme, Context& ioContext)
 {

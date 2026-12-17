@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Datum.hpp
+ *  \file   Beagle/GP/Datum.hpp
  *  \brief  Definition of the type GP::Datum.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Datum, the type of the values computed by GP primitives.
  */
 
 #ifndef Beagle_GP_Datum_hpp
@@ -49,8 +51,16 @@ namespace GP
 {
 
 /*!
- *  \brief GP::Datum type. In fact, a Datum is nothing more, nothing less, that an Object!
+ *  \brief Type of the values that GP primitives compute: any Beagle::Object.
  *  \ingroup GPF
+ *
+ *  Beagle::GP::Primitive::execute() receives the object in which to write its
+ *  value as a Datum and casts it to the type it computes (Beagle::Double,
+ *  Beagle::Bool, Beagle::Int, or a user type). The caller allocates that object
+ *  with the right type: the evaluation operator for the root, and each primitive
+ *  for the values of its children. Nothing checks the types at run time beyond
+ *  the casts, which throw on a mismatch in Debug builds; strongly typed GP checks
+ *  them when trees are built.
  */
 typedef Beagle::Object Datum;
 

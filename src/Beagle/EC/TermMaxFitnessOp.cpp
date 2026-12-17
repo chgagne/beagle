@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -40,9 +40,9 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a termination check operator based on a maximum fitness value.
- *  \param inMaxFitness Default maximum fitness value.
- *  \param inName Name of the operator.
+ *  \brief Constructs the maximum fitness criterion.
+ *  \param inMaxFitness Default target, the default value of `ec.term.maxfitness`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 TermMaxFitnessOp::TermMaxFitnessOp(float inMaxFitness, std::string inName) :
 	Beagle::EC::TerminationOp(inName),
@@ -51,8 +51,11 @@ TermMaxFitnessOp::TermMaxFitnessOp(float inMaxFitness, std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers `ec.term.maxfitness` (Float, default the target given to the
+ *    constructor or by the attribute `fitness`).
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Takes the existing entry if the key is already registered.
  */
 void TermMaxFitnessOp::registerParams(System& ioSystem)
 {
@@ -73,10 +76,14 @@ void TermMaxFitnessOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Read a max fitness termination operator from a XML subtree.
- *  \param inIter XML iterator from which the operator is read.
- *  \param ioSystem Evolutionary system.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the operator's element and its optional attribute `fitness`.
+ *  \param inIter Iterator on the operator's XML element.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the element is not a tag named after the operator.
+ *
+ *  A non-empty `fitness` attribute becomes the default target and, if this
+ *  operator has already registered `ec.term.maxfitness`, its value; see the class
+ *  description.
  */
 void TermMaxFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -96,10 +103,12 @@ void TermMaxFitnessOp::readWithSystem(Beagle::XML::ConstIterator inIter, System&
 
 
 /*!
- *  \brief Check if the maximum fitness value is reached.
- *  \param inDeme Actual deme of the evolution.
- *  \param ioContext Actual evolution context.
- *  \return True if the ending criterion is reached, false if not.
+ *  \brief Tests whether an individual of the deme has reached the target.
+ *  \param inDeme Deme whose individuals are tested; their fitness must be a
+ *    non-NULL Beagle::EC::FitnessSimple.
+ *  \param ioContext Evolution context; marked successful when the target is
+ *    reached.
+ *  \return True if a valid fitness value of the deme is at least the target.
  */
 bool TermMaxFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
 {
@@ -131,9 +140,13 @@ bool TermMaxFitnessOp::terminate(const Deme& inDeme, Context& ioContext)
 
 
 /*!
- *  \brief Write a max fitness termination operator into a XML stream.
- *  \param ioStreamer XML stream in which the operator is written.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's element with its attribute `fitness`.
+ *  \param ioStreamer XML streamer the element is written into.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  The attribute holds the current value of `ec.term.maxfitness`, or the default
+ *  target before registerParams() has run, with the digits needed to read back
+ *  the same float.
  */
 void TermMaxFitnessOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

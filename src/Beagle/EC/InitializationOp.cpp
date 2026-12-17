@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -42,11 +42,11 @@
 using namespace Beagle;
 using namespace Beagle::EC;
 
-
 /*!
- *  \brief Construct a plain new initialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the initialization operator.
+ *  \brief Constructs an initialization operator.
+ *  \param inReproProbaName Register key of the breeding probability; it can also
+ *    be set by the XML attribute `repropb`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 InitializationOp::InitializationOp(std::string inReproProbaName, std::string inName) :
 	Beagle::BreederOp(inName),
@@ -55,11 +55,16 @@ InitializationOp::InitializationOp(std::string inReproProbaName, std::string inN
 
 
 /*!
- *  \brief Apply the breeding operation on a breeding pool, returning a bred individual.
- *  \param inBreedingPool
- *  \param inChild
- *  \param ioContext Evolutionary context of the breeding operation.
- *  \return Bred individual.
+ *  \brief Creates one new individual, as a breeder.
+ *  \param inBreedingPool Breeding pool; ignored.
+ *  \param inChild Child node in the breeder tree; ignored (the operator is a leaf).
+ *  \param ioContext Evolutionary context; its individual handle is set to the
+ *    new individual.
+ *  \return Handle to the new individual, with an invalid fitness.
+ *
+ *  Allocates an individual with the factory's `Individual` concept, calls
+ *  initIndividual(), invalidates its fitness and, with a Beagle::History
+ *  component, traces the action `initialization`. Seeds are not used.
  */
 Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
                                            BreederNode::Handle /*inChild*/,
@@ -84,7 +89,9 @@ Individual::Handle InitializationOp::breed(Individual::Bag& /*inBreedingPool*/,
 
 
 /*!
- *  \return Return selection probability of breeder operator.
+ *  \brief Returns the probability of choosing this operator among its siblings.
+ *  \param inChild Child node in the breeder tree; ignored.
+ *  \return Value of the breeding probability key (`ec.repro.prob` by default).
  */
 double InitializationOp::getBreedingProba(BreederNode::Handle)
 {
@@ -95,8 +102,12 @@ double InitializationOp::getBreedingProba(BreederNode::Handle)
 
 
 /*!
- *  \brief Register the paramaters of this operator.
- *  \param ioSystem Reference to the system to use for the initialization.
+ *  \brief Registers the breeding probability, the deme sizes and the seeds file.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the key given by #mReproProbaName (Double, default 0.1),
+ *  `ec.pop.size` (UIntArray, default 100) and `ec.init.seedsfile` (String,
+ *  default empty), or takes the existing entries.
  */
 void InitializationOp::registerParams(System& ioSystem)
 {
@@ -147,9 +158,12 @@ void InitializationOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the initialization operation on the deme.
- *  \param ioDeme Current deme of individuals to initialize.
- *  \param ioContext Context of the evolution.
+ *  \brief Replaces the content of the deme by new individuals.
+ *  \param ioDeme Deme to fill; its previous individuals are discarded.
+ *  \param ioContext Evolutionary context; its deme index selects the entry of
+ *    `ec.pop.size`.
+ *
+ *  Follows the steps given in the class description.
  */
 void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -227,30 +241,33 @@ void InitializationOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read individuals from a given file to seed the evolution.
- *  \param inFileName File name to read seeds individual from.
- *  \param ioDeme Deme to initialize with seeds.
- *  \param ioContext Evolutionary context.
- *  \return Number of seeds read.
+ *  \brief Reads seed individuals from a file into the first positions of a deme.
+ *  \param inFileName Name of the seeds file. When Beagle is built with zlib, the
+ *    file is read through a gzip stream, so it may be compressed.
+ *  \param ioDeme Deme whose individuals, already allocated, are overwritten from
+ *    index 0; its size is not changed.
+ *  \param ioContext Evolutionary context; its individual index and handle are set
+ *    to each individual read, then restored.
+ *  \return Number of individuals read, at most the size of \p ioDeme.
+ *  \throw Beagle::IOException If the file is not well-formed XML.
  *
- *  Seeds file format is quite simple: XML file with "Beagle" root tag, and then a
- *  "Seeds" tag with in it the individuals representation to read. Here is a
- *  seeds file example with one individual in it.
- *  \verbatim
-    <?xml version="1.0" encoding="ISO-8859-1"?>
-    <Beagle>
-      <Seeds>
-        <Individual>
-          <Genotype type="bitstring">11111</Genotype>
-        </Individual>
-      </Seeds>
-    </Beagle>
-    \endverbatim
- *  If there is less individuals in the seed file than the population size, the
- *  remaining individuals are initialized as usual. If there is more individuals
- *  than needed, the last individuals of the seeds file are ignored. If more than one
- *  deme is used in the evolution, each deme will be seeded with the same seeds file.
- *
+ *  The file is an XML document with a root `Beagle` element holding a `Seeds`
+ *  element, whose `Individual` children are read in order with
+ *  Beagle::Individual::readWithContext(), in the format of a milestone:
+ *  \code{.xml}
+ *  <?xml version="1.0" encoding="ISO-8859-1"?>
+ *  <Beagle>
+ *    <Seeds>
+ *      <Individual>
+ *        <Genotype type="BitStr-BitString">11111</Genotype>
+ *      </Individual>
+ *    </Seeds>
+ *  </Beagle>
+ *  \endcode
+ *  Other elements are ignored. With fewer seeds than individuals, operate()
+ *  initializes the rest as usual; with more, the extra seeds are ignored. Each
+ *  deme reads the same file, so with several demes each one starts with the same
+ *  seeds.
  */
 unsigned int InitializationOp::readSeeds(std::string inFileName,
                                          Deme&       ioDeme,
@@ -305,9 +322,14 @@ unsigned int InitializationOp::readSeeds(std::string inFileName,
 
 
 /*!
- *  \brief Read a initialization operator from a XML subtree.
- *  \param inIter XML iterator to use to read initialization operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's XML element.
+ *  \param inIter XML element of the operator; its tag must be the operator's name.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the tag is not the operator's name.
+ *
+ *  Reads the optional attribute `repropb`, the register key of the breeding
+ *  probability. It must be read before registerParams() runs to take effect, as
+ *  it does when the operator comes from a configuration file.
  */
 void InitializationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -324,9 +346,9 @@ void InitializationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System&
 
 
 /*!
- *  \brief Write initialization operator into XML streamer.
- *  \param ioStreamer XML streamer to write initialization operator into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the attribute `repropb` of the operator's XML element.
+ *  \param ioStreamer XML streamer the attribute is written into.
+ *  \param inIndent Not used.
  */
 void InitializationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

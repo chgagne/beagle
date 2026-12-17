@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,15 @@
  */
 
 /*!
- *  \file   beagle/GP/PrimitiveInline.hpp
+ *  \file   Beagle/GP/PrimitiveInline.hpp
  *  \brief  Implementation of some inlined methods of GP::Primitive.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Defines the inline methods of Beagle::GP::Primitive that need the complete
+ *  Beagle::GP::Tree and Beagle::GP::Context: the argument methods, which execute the
+ *  children of the current node, and the arity accessors. Primitive headers include
+ *  it after Primitive.hpp.
  */
 
 #ifndef Beagle_GP_PrimitiveInline_hpp
@@ -40,9 +45,14 @@
 
 
 /*!
- *  \brief Get index in the GP tree of the Nth argument to actual primitive.
- *  \param inN Number of the argument to get the index from in the GP tree.
- *  \param ioContext Evolutionary context. 
+ *  \brief Returns the index in the tree of a child of the current node.
+ *  \param inN Index of the child, from 0; not checked.
+ *  \param ioContext Context set to the current node (top of the call stack).
+ *  \return Index of the root of the \p inN-th child's subtree in the context's
+ *    current tree.
+ *
+ *  Starts at the node after the current one and adds the subtree size of each
+ *  preceding child (see Beagle::GP::Tree). The cost is linear in \p inN.
  */
 inline unsigned int Beagle::GP::Primitive::getArgumentIndex(unsigned int         inN,
                                                             Beagle::GP::Context& ioContext) const
@@ -57,13 +67,22 @@ inline unsigned int Beagle::GP::Primitive::getArgumentIndex(unsigned int        
 
 
 /*!
- *  \brief Get the value of the nth argument.
- *  \param inN Index of the argument to get.
- *  \param outResult Value of the nth argument.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException If the argument index is invalid.
- *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
- *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
+ *  \brief Executes one child of the current node and returns its value.
+ *  \param inN Index of the child, from 0.
+ *  \param outResult Receives the value of the child; an object of the type the child
+ *    returns.
+ *  \param ioContext Context set to the current node.
+ *  \throw Beagle::AssertException If \p inN is not below the arity (Debug builds
+ *    only).
+ *  \throw Beagle::GP::MaxNodesExecutionException If the count of executed nodes of the
+ *    context exceeds its limit.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the time limit of the context is set
+ *    and exceeded.
+ *
+ *  Finds the child with getArgumentIndex(), counts one more executed node and
+ *  checks the time limit, pushes the child's index on the call stack, calls its
+ *  execute() and pops it. A child can be executed several times; each execution
+ *  counts.
  */
 inline void Beagle::GP::Primitive::getArgument(unsigned int         inN,
                                                Beagle::GP::Datum&   outResult,
@@ -89,13 +108,27 @@ inline void Beagle::GP::Primitive::getArgument(unsigned int         inN,
 
 
 /*!
- *  \brief Get the value of the arguments.
- *  \param outResults Value of the arguments. Array of the good size must be allocated.
- *  \param inSizeTDatum Size (in byte) of each datum of the array.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException If the size of the bag doesn't match the nb. of arguments.
- *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
- *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
+ *  \brief Executes all the children of the current node, in order.
+ *  \param outResults First element of an array with one datum per argument, all of the
+ *    same class; element \e i receives the value of child \e i.
+ *  \param inSizeTDatum Size in bytes of one element of the array (`sizeof` of its
+ *    class), used to step from one element to the next.
+ *  \param ioContext Context set to the current node.
+ *  \throw Beagle::GP::MaxNodesExecutionException If the count of executed nodes of the
+ *    context exceeds its limit.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the time limit of the context is set
+ *    and exceeded.
+ *
+ *  Walks the children as getArgument() does, without recomputing each index from
+ *  the first child. The array is addressed by byte offsets because GP::Datum is a
+ *  base class: the elements must be of the class whose size is \p inSizeTDatum,
+ *  for example
+ *  \code
+ *  Double lArgs[2];
+ *  getArguments(lArgs, sizeof(Double), ioContext);
+ *  \endcode
+ *  The array size is not checked. The execution of the first child is not logged
+ *  at the debug level, unlike the others.
  */
 inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum    outResults[],
                                                 size_t               inSizeTDatum,
@@ -131,12 +164,18 @@ inline void Beagle::GP::Primitive::getArguments(Beagle::GP::Datum    outResults[
 
 
 /*!
- *  \brief Get the value of the first argument.
- *  \param outResult Value of the first argument.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException If there is no argument to the primitive.
- *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
- *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
+ *  \brief Executes the first child of the current node and returns its value.
+ *  \param outResult Receives the value of the first child.
+ *  \param ioContext Context set to the current node.
+ *  \throw Beagle::AssertException If the primitive has no argument (Debug builds
+ *    only).
+ *  \throw Beagle::GP::MaxNodesExecutionException If the count of executed nodes of the
+ *    context exceeds its limit.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the time limit of the context is set
+ *    and exceeded.
+ *
+ *  Same steps as getArgument() for child 0, the node after the current one; the
+ *  child's value is also logged at the debug level.
  */
 inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum&   outResult,
                                                   Beagle::GP::Context& ioContext)
@@ -166,12 +205,15 @@ inline void Beagle::GP::Primitive::get1stArgument(Beagle::GP::Datum&   outResult
 
 
 /*!
- *  \brief Get the value of the second argument.
- *  \param outResult Value of the second argument.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException If there is no third argument to the primitive.
- *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
- *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
+ *  \brief Executes the second child of the current node and returns its value.
+ *  \param outResult Receives the value of the second child.
+ *  \param ioContext Context set to the current node.
+ *  \throw Beagle::AssertException If the primitive has fewer than two arguments (Debug
+ *    builds only).
+ *  \throw Beagle::GP::MaxNodesExecutionException If the count of executed nodes of the
+ *    context exceeds its limit.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the time limit of the context is set
+ *    and exceeded.
  */
 inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum&   outResult,
                                                   Beagle::GP::Context& ioContext)
@@ -197,12 +239,15 @@ inline void Beagle::GP::Primitive::get2ndArgument(Beagle::GP::Datum&   outResult
 
 
 /*!
- *  \brief Get the value of the third argument.
- *  \param outResult Value of the third argument.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::AssertException If there is no second argument to the primitive.
- *  \throw Beagle::GP::MaxNodesExecutionException If number of nodes execution is more than allowed.
- *  \throw Beagle::GP::MaxTimeExecutionException If elapsed execution time is more than allowed.
+ *  \brief Executes the third child of the current node and returns its value.
+ *  \param outResult Receives the value of the third child.
+ *  \param ioContext Context set to the current node.
+ *  \throw Beagle::AssertException If the primitive has fewer than three arguments
+ *    (Debug builds only).
+ *  \throw Beagle::GP::MaxNodesExecutionException If the count of executed nodes of the
+ *    context exceeds its limit.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the time limit of the context is set
+ *    and exceeded.
  */
 inline void Beagle::GP::Primitive::get3rdArgument(Beagle::GP::Datum&   outResult,
                                                   Beagle::GP::Context& ioContext)
@@ -228,9 +273,10 @@ inline void Beagle::GP::Primitive::get3rdArgument(Beagle::GP::Datum&   outResult
 
 
 /*!
-  *  \brief Get the number of arguments of the primitive.
-  *  \return Number of arguments of the primitive.
-  */
+ *  \brief Returns the arity of the primitive.
+ *  \return Number of children of the nodes holding the primitive (may be eAny for a
+ *    primitive whose arity is not set yet).
+ */
 inline unsigned int Beagle::GP::Primitive::getNumberArguments() const
 {
 	Beagle_StackTraceBeginM();
@@ -240,9 +286,13 @@ inline unsigned int Beagle::GP::Primitive::getNumberArguments() const
 
 
 /*!
-  *  \brief Set the number of arguments of the primitive.
-  *  \param inNumberArguments Number of arguments of the primitive.
-  */
+ *  \brief Sets the arity of the primitive.
+ *  \param inNumberArguments Number of children of the nodes holding the primitive.
+ *
+ *  Changing the arity of a primitive already held by tree nodes breaks the
+ *  structure of these trees. Beagle::GP::Invoker calls it on its own instance when
+ *  it reads a node, with the number of children of the element.
+ */
 inline void Beagle::GP::Primitive::setNumberArguments(unsigned int inNumberArguments)
 {
 	Beagle_StackTraceBeginM();

@@ -1,7 +1,7 @@
 /*
  *  SPAM e-mail database (spambase):
  *  Machine learning using strongly-typed GP with Open BEAGLE
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,60 +26,95 @@
  */
 
 /*!
- *  \file   SpambaseEvalOp.hpp
- *  \brief  Definition of the type SpambaseEvalOp.
+ *  \file   Beagle-Examples/spambase/SpambaseEvalOp.hpp
+ *  \brief  Definition of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares SpambaseEvalOp, the fitness function of the spambase example, the
+ *  size of its evaluation sample, and the description of the example (group
+ *  Spambase).
  */
 
 /*!
- *  \defgroup Spambase Spambase Example
- *  \brief SPAM e-mail database (spambase): Machine learning using strongly-typed GP.
+ *  \defgroup Spambase Spam classification with strongly-typed GP (spambase)
+ *  \brief Strongly-typed GP on a classification data set: programs that mix
+ *    real-valued features and Boolean tests to recognize spam.
+ *
+ *  The example shows strongly-typed GP (STGP) in Open BEAGLE. The programs
+ *  handle two data types, Beagle::Double (the e-mail features and arithmetic) and
+ *  Beagle::Bool (comparisons and logic), and must return a Bool. Each primitive
+ *  declares the types of its arguments and of its result (getArgType() and
+ *  getReturnType()), the primitive set declares the type of the tree root, and
+ *  the constrained operators of the STGP library only build and modify trees
+ *  whose types match. The example also shows how to load a data set into a
+ *  system component (Beagle::DataSetClassification) and read it from the
+ *  evaluation operator.
+ *
+ *  It is a demonstration of the framework, not a sound machine learning setup:
+ *  there is no separate test set, and the fitness of each individual is measured
+ *  once, on a random sample.
  *
  *  \par Objective
- *  Find a program the will successfully predict whether a given e-mail is spam
- *  or not from some extracted features.
- *
- *  \par Comments
- *  The evolved programs works on floating-point values AND Booleans values.
- *  The programs must return a Boolean value which must be true if e-mail is
- *  spam, and false otherwise.
- *
- *  Don't expect too much from this program as it is quite basic and not oriented
- *  toward performance. It is given to illustrate the use of strongly-typed GP
- *  with Open BEAGLE. From a machine learning perspective, it is mainly wrong.
+ *  Find a program that predicts whether an e-mail is spam from 57 features
+ *  extracted from it (word and character frequencies, lengths of runs of
+ *  capital letters). The program returns true for spam.
  *
  *  \par Terminal set
- *  - IN0, IN1, ...  up to IN56, the e-mail features.      [Double]
- *  - 0 and 1, two Boolean constants.                      [Bool]
- *  - Ephemeral constants randomly generated in $[0,100]$  [Double]
+ *  - IN0, IN1, ..., IN56: the e-mail features (Double tokens).
+ *  - FALSE and TRUE: two Boolean constants (named 0 and 1 before 4.0; those names
+ *    are still accepted when reading).
+ *  - EPR: ephemeral constants drawn uniformly in \f$[0,100)\f$ (Double,
+ *    EphemeralPercent).
  *
  *  \par Function set
- *  - AND               [Inputs: Bool,   Output: Bool]
- *  - OR                [Input:  Bool,   Output: Bool]
- *  - NOT               [Inputs: Bool,   Output: Bool]
- *  - +                 [Inputs: Double, Output: Double]
- *  - -                 [Inputs: Double, Output: Double]
- *  - *                 [Inputs: Double, Output: Double]
- *  - /                 [Inputs: Double, Output: Double]
- *  - <                 [Inputs: Double, Output: Bool]
- *  - ==                [Inputs: Double, Output: Bool]
- *  - if-then-else      [1st Input: Bool, 2nd & 3rd Input: Double, Output: Double]
+ *  | Name | Arguments | Result | Class |
+ *  |---|---|---|---|
+ *  | AND, OR | Bool, Bool | Bool | Beagle::GP::And, Beagle::GP::Or |
+ *  | NOT | Bool | Bool | Beagle::GP::Not |
+ *  | ADD, SUB, MUL, DIV | Double, Double | Double | Beagle::GP::Add, Beagle::GP::Subtract, Beagle::GP::Multiply, Beagle::GP::Divide (protected) |
+ *  | LT | Double, Double | Bool | LessThan (\f$a < b\f$) |
+ *  | EQ | Double, Double | Bool | EqualTo (\f$a = b\f$) |
+ *  | IF | Bool, Double, Double | Double | IfThenElse |
  *
  *  \par Fitness cases
- *  A random sample of 400 e-mails from the database, re-chosen for
- *  each fitness evaluation.
+ *  A random sample of 400 e-mails (Spambase_TestSize) from the data set, drawn
+ *  again for each evaluation; all the data set when it has fewer rows.
  *
  *  \par Fitness
- *  Classification rate over the 400 e-mails sampled.
+ *  The fraction of the sampled e-mails classified right, in a
+ *  Beagle::EC::FitnessSimple (maximized).
  *
  *  \par Stopping criteria
- *  When an individual get a 100% classification rate (fitness of 1.) or when
- *  the evolution reaches the maximum number of generations.
+ *  When an individual classifies its whole sample right (fitness 1) or when the
+ *  evolution reaches the maximum number of generations; the hill-climbing
+ *  configuration stops after 25000 evaluations instead
+ *  (`TermMaxEvalsOp`, `ec.term.maxevals`).
+ *
+ *  \par How the program is built
+ *  SpambaseMain.cpp builds a Beagle::GP::PrimitiveSet whose root type is Bool
+ *  (the constructor's argument), with the primitives above, and gives it to
+ *  Beagle::STGP::PackageConstrained, which brings the GP package and makes the
+ *  constrained operators the default initialization, crossover and mutation. It
+ *  reads `spambase.data` from the current directory into a
+ *  Beagle::DataSetClassification named `DataSet` and adds it to the system
+ *  (Beagle::DataSetClassification::readCSV(): one e-mail per line, 57 features
+ *  then the class, 1 for spam), then registers SpambaseEvalOp under the name
+ *  `SpambaseEvalOp`. The program must therefore run from the example
+ *  directory.
+ *
+ *  \par Configuration files
+ *  | File | Algorithm |
+ *  |---|---|
+ *  | `beagle.conf` | Read automatically: constrained initialization, then each generation tournament selection, constrained crossover and four constrained mutations applied in turn to the whole deme. |
+ *  | `spambase-generational.conf` | Generational GP (`GenerationalOp`): constrained crossover, standard, shrink or swap mutation, or reproduction. |
+ *  | `spambase-steadystate.conf` | The same breeder tree under `SteadyStateOp`. |
+ *  | `spambase-hillclimbing.conf` | Hill climbing: one individual, the best of a random population enlarged by `OversizeOp` (`ec.oversize.ratio` 100) and cut back by `DecimateOp`; each generation, 10 mutants of it (insert, swap or shrink mutation), the best of which replaces it (`MuCommaLambdaOp`); 25000 evaluations. |
  *
  *  \par Reference
- *  Machine learning repository, http://www.ics.uci.edu/~mlearn/MLRepository.html
- *
+ *  The Spambase data set of the UCI Machine Learning Repository,
+ *  http://www.ics.uci.edu/~mlearn/MLRepository.html (see `spambase.names` and
+ *  `spambase.info` in the example directory).
  */
 
 #ifndef SpambaseEvalOp_hpp
@@ -89,13 +124,44 @@
 #include <string>
 #include <vector>
 
-#define Spambase_TestSize 400
+#define Spambase_TestSize 400  //!< Number of e-mails sampled for each evaluation.
 
 
 /*!
  *  \class SpambaseEvalOp SpambaseEvalOp.hpp "SpambaseEvalOp.hpp"
- *  \brief The individual evaluation class operator for the spambase problem.
+ *  \brief Evaluation operator of the spambase example: classification rate of the
+ *    program on a random sample of the e-mails.
  *  \ingroup Spambase
+ *
+ *  The operator finds the data set as the system component named `DataSet`, a
+ *  Beagle::DataSetClassification that the main routine filled. It keeps no
+ *  reference to it between evaluations.
+ *
+ *  \par Algorithm
+ *  For each evaluation:
+ *  1. shuffle the indices of all the samples with the system's randomizer
+ *     (Beagle::randomShuffle()) and keep the first Spambase_TestSize, or all of
+ *     them when the data set is smaller;
+ *  2. for each sample kept, set the token IN\e j to feature \e j, run the
+ *     program (Beagle::GP::Individual::run()) and compare its Bool result with
+ *     the class (true for class 1);
+ *  3. return the number of right answers divided by the sample size.
+ *
+ *  The sample differs from one evaluation to the next, so two individuals are
+ *  not measured on the same e-mails, and an individual keeps the fitness of its
+ *  one sample until a variation invalidates it. Each evaluation draws from the
+ *  randomizer: the order of the evaluations is part of a run's random sequence.
+ *
+ *  A sample with no feature (a line of the data file that holds only blanks or a
+ *  carriage return) sets no token: the program then runs on the token values of
+ *  the previous sample. An empty data set gives an empty sample and a fitness
+ *  of 0/0, a NaN.
+ *
+ *  \par Threading and life cycle
+ *  The data set is only read, the token values are kept per thread
+ *  (Beagle::GP::TokenT), and Beagle::System::getRandomizer() returns the
+ *  calling thread's randomizer, so evaluate() may run in several OpenMP threads
+ *  at once.
  */
 class SpambaseEvalOp : public Beagle::GP::EvaluationOp
 {
@@ -104,9 +170,9 @@ public:
 
 	//! SpambaseEvalOp allocator type.
 	typedef Beagle::AllocatorT<SpambaseEvalOp, Beagle::GP::EvaluationOp::Alloc> Alloc;
-	//!< SpambaseEvalOp handle type.
+	//! SpambaseEvalOp handle type.
 	typedef Beagle::PointerT<SpambaseEvalOp, Beagle::GP::EvaluationOp::Handle> Handle;
-	//!< SpambaseEvalOp bag type.
+	//! SpambaseEvalOp bag type.
 	typedef Beagle::ContainerT<SpambaseEvalOp, Beagle::GP::EvaluationOp::Bag> Bag;
 
 	SpambaseEvalOp();

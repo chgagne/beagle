@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -41,8 +41,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs an operator, not yet registered nor initialized.
+ *  \param inName Name of the operator, the name the factory knows it by.
  */
 Operator::Operator(std::string inName) :
 	NamedObject(inName),
@@ -52,18 +52,21 @@ Operator::Operator(std::string inName) :
 
 
 /*!
- *  \brief Initialize operator.
+ *  \brief Initializes the operator; does nothing in the base class.
+ *  \param ioSystem System of the evolution, with its components initialized.
  *
- *  This method is called after all operators have been given the chance to
- *  register their parameters, so that they can now proceed with their proper
- *  initialization.
+ *  Called once, after every operator has registered its parameters and after
+ *  the configuration and the command line have been read, so that register
+ *  values are final and the randomizer is seeded. Subclasses read and check
+ *  their parameters here; see \ref Op.
  */
 void Operator::init(System& /*ioSystem*/)
 { }
 
 
 /*!
- *  \brief Reading a operator with method read is undefined. Use readWithSystem instead.
+ *  \brief Not available for operators: use readWithSystem().
+ *  \throw Beagle::InternalException Always.
  */
 void Operator::read(Beagle::XML::ConstIterator)
 {
@@ -76,10 +79,10 @@ void Operator::read(Beagle::XML::ConstIterator)
 
 
 /*!
- *  \brief Read an operator from a XML subtree.
- *  \param inIter XML iterator from which the operator is read.
- *  \param ioSystem Evolutionary system.
- *  \throw IOException If a reading error occurs.
+ *  \brief Reads the operator from its XML element; the base class only checks the element name.
+ *  \param inIter XML element of the operator.
+ *  \param ioSystem Evolutionary system (unused here; subclasses use its factory and register).
+ *  \throw Beagle::IOException If \p inIter is not an element named getName().
  */
 void Operator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -96,19 +99,21 @@ void Operator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSys
 
 
 /*!
- *  \brief Register the parameters that are specific to this operator.
+ *  \brief Registers the operator's parameters; does nothing in the base class.
+ *  \param ioSystem System whose register receives the parameters.
  *
- *  This method is called prior to method Operator::init in order
- *  for the operator to register all of its parameters.
+ *  Called once, before the configuration is read and before init(). Subclasses
+ *  insert their keys with Beagle::Register::insertEntry() and keep the handles
+ *  returned; they must not use the values or the randomizer yet. See \ref Op.
  */
 void Operator::registerParams(System& /*ioSystem*/)
 { }
 
 
 /*!
- *  \brief Write an operator into an XML stream.
- *  \param ioStreamer XML stream in which the operator is written.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator as an empty element named getName().
+ *  \param ioStreamer XML streamer written into.
+ *  \param inIndent Whether the output is indented.
  */
 void Operator::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

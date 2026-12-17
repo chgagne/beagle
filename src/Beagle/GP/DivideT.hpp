@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/DivideT.hpp
- *  \brief  Definition of the templated class GP::DivideT.
+ *  \file   Beagle/GP/DivideT.hpp
+ *  \brief  Definition and implementation of the class template GP::DivideT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::DivideT, the protected division primitive, and its Double
+ *  form Beagle::GP::Divide.
  */
 
 #ifndef Beagle_GP_DivideT_hpp
@@ -60,12 +63,33 @@ namespace GP
 {
 
 /*!
- *  \class DivideT beagle/GP/DivideT.hpp "beagle/GP/DivideT.hpp"
- *  \brief GP generic 2 arguments protected division primitive class.
- *  \param T Type of the data added. operator/ must be properly defined for this type.
+ *  \class DivideT Beagle/GP/DivideT.hpp "Beagle/GP/DivideT.hpp"
+ *  \brief Protected division of two values: \f$a / b\f$, or 1 when \f$b\f$ is
+ *    near 0.
+ *  \tparam T Type of the values, a Beagle::Object constructible from a double,
+ *    with `operator/=`, `operator<` and `operator==` (for example Beagle::Double).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of two arguments, named `DIV` by default. Division by zero would
+ *  give an infinity or a NaN that spreads through the whole tree, so the division
+ *  is protected (Koza, 1992):
+ *  \f[
+ *    \mathrm{DIV}(a, b) = \left\{ \begin{array}{ll}
+ *      1 & \mbox{if } -0.001 < b < 0.001 \mbox{ or } b = 0, \\
+ *      a / b & \mbox{otherwise.}
+ *    \end{array} \right.
+ *  \f]
+ *  Both children are always evaluated. The bounds \f$\pm 0.001\f$ are computed
+ *  in \p T as \f$\pm 1\f$ divided by 1000. For an integer type they are 0, so only a
+ *  denominator of exactly 0 gives 1, and the division truncates. With RTTI, both
+ *  arguments and the value are of type \p T. deparse() writes `(a/b)`, without
+ *  the protection.
+ *
+ *  The primitive super set predefines `DIV` on Double values only.
+ *
+ *  \sa Beagle::GP::Divide, Beagle::GP::MultiplyT
  */
 template <class T>
 class DivideT : public Primitive
@@ -84,6 +108,7 @@ public:
 		Bag;
 
 	explicit DivideT(std::string inName = "DIV");
+	//! Destructor.
 	virtual ~DivideT()
 	{ }
 
@@ -98,7 +123,7 @@ public:
 
 
 /*!
- *  \brief Divide primitive for the double type. Min divide value is 0.001.
+ *  \brief Protected division of Double values, named `DIV`.
  */
 typedef DivideT<Double>
 	Divide;
@@ -108,8 +133,8 @@ typedef DivideT<Double>
 
 
 /*!
- *  \brief Construct a new division primitive.
- *  \param inName Name of the division primitive.
+ *  \brief Constructs a protected division primitive of two arguments.
+ *  \param inName Name of the primitive.
  */
 template <class T>
 Beagle::GP::DivideT<T>::DivideT(std::string inName) :
@@ -118,7 +143,10 @@ Beagle::GP::DivideT<T>::DivideT(std::string inName) :
 
 
 /*!
- *  \brief Write this primitive as a C function
+ *  \brief Writes the division as an infix expression.
+ *  \param lSubTrees Expressions of the two children.
+ *  \return `(` first `/` second `)`. The protection against small denominators is
+ *    not written.
  */
 template <class T>
 std::string Beagle::GP::DivideT<T>::deparse(std::vector<std::string>& lSubTrees) const
@@ -134,11 +162,10 @@ std::string Beagle::GP::DivideT<T>::deparse(std::vector<std::string>& lSubTrees)
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive DivideT.
- *  \param  inN Index of the argument to get the type tag.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 1.
+ *  \brief Returns the type of an argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 or 1 (checked in Debug builds only).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::DivideT<T>::getArgType([[maybe_unused]] unsigned int inN,
@@ -152,9 +179,9 @@ const std::type_info* Beagle::GP::DivideT<T>::getArgType([[maybe_unused]] unsign
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive DivideT.
- *  \param  ioContext Evolutionary context.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \param ioContext Unused.
+ *  \return The type_info of \p T.
  */
 template <class T>
 const std::type_info* Beagle::GP::DivideT<T>::getReturnType(Beagle::GP::Context& /*ioContext*/) const
@@ -168,12 +195,10 @@ const std::type_info* Beagle::GP::DivideT<T>::getReturnType(Beagle::GP::Context&
 
 
 /*!
- *  \brief Execute the characteristic operation of the division primitive.
- *  \param outResult Result of the division.
- *  \param ioContext Evolutionary context.
- *  \warning operator/=, operator< and operator== must be properly defined for the type T, the type of data added.
- *    Type of data must be compatible with real value comparisions.
- *    The DivideT primitive give as result 1 when the denominator is below 0.001.
+ *  \brief Computes the protected quotient of the two children (see the class
+ *    description).
+ *  \param outResult Receives the quotient, or 1; it must be a \p T.
+ *  \param ioContext Context of the interpretation, set to this node.
  */
 template <class T>
 void Beagle::GP::DivideT<T>::execute(Beagle::GP::Datum& outResult, Beagle::GP::Context& ioContext)

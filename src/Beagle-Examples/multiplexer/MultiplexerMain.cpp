@@ -1,6 +1,6 @@
 /*
  *  Boolean 11-multiplexer (multiplexer)
- *  Copyright (C) 2006 by Christian Gagne
+ *  Copyright (C) 2006-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   ParityMain.cpp
- *  \brief  Implementation of the main routine for the Boolean 6-multiplexer problem.
+ *  \file   Beagle-Examples/multiplexer/MultiplexerMain.cpp
+ *  \brief  Main routine of the multiplexer example.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
 
@@ -47,16 +47,27 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  \brief Main routine for the Boolean 6-multiplexer problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up and runs the multiplexer evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=beagle.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard or unknown exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup Multiplexer
+ *
+ *  Builds the primitive set (the functions AND, OR, NOT and IF, and one Bool
+ *  token per input), adds Beagle::GP::PackageBase with that set to a new
+ *  Beagle::System, registers the evaluation operator, initializes the evolver
+ *  from `beagle.conf` and the command line, and evolves a new vivarium. The
+ *  tokens are created without a value: the evaluation operator sets them before
+ *  each run of a program.
  */
 int main(int argc, char* argv[])
 {
 	try {
-		// Build primitives.
+		// Build the primitive set: functions, then the input terminals, whose
+		// values MultiplexerEvalOp sets for each fitness case.
 		GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
 		lSet->insert(new GP::And);
 		lSet->insert(new GP::Or);
@@ -77,17 +88,17 @@ int main(int argc, char* argv[])
 		// Build system
 		System::Handle lSystem = new System;
 
-		// Add GP package
+		// Add the GP package, which puts the primitive set in the system
 		lSystem->addPackage(new GP::PackageBase(lSet));
 
-		// Set fitness evaluation operator allocator
+		// Register the evaluation operator under the name beagle.conf uses
 		lSystem->setEvaluationOp("MultiplexerEvalOp", new MultiplexerEvalOp::Alloc);
 
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
 
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 
 		// Launch evolution

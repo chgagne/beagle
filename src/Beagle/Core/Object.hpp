@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -28,101 +28,80 @@
 
 /*!
  *  \file   Beagle/Core/Object.hpp
- *  \brief  Class Object and related functions/operators.
+ *  \brief  Definition of the class Object and of its comparison operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Object, the base class of nearly every Open BEAGLE class, and
+ *  the free comparison operators that call its isLess() and isEqual() methods.
  */
 
 /*!
  *  \defgroup ObjPt Object and Pointers
  *  \ingroup Core
- *  \brief Object, smart pointers, and casting functions, part of the Core library.
+ *  \brief The base class Beagle::Object, its reference-counted smart pointers and the casts between them.
  *
- *  In Open BEAGLE, most classes are derived from an abstract class called Beagle::Object. An
- *  Open BEAGLE object comprises some general methods that are characteristic of a complete C++
- *  object. The usual C++ objects comparison operators are defined, receiving arguments of the
- *  Beagle::Object type and calling the appropriate comparison method (Beagle::Object::isEqual or
- *  Beagle::Object::isLess). The methods Beagle::Object::read and Beagle::Object::write are used to
- *  extract/insert an object into devices, in XML.
+ *  Nearly every class of Open BEAGLE derives from Beagle::Object. An object has a
+ *  name (getName()), can be compared (isEqual(), isLess(), and the free operators
+ *  ==, !=, <, <=, >, >= built on them), and can be written to and read from XML
+ *  (write(), read(), serialize()). The base class implements none of these but
+ *  getName() and serialize(): the others throw Beagle::InternalException until a
+ *  subclass overrides them.
  *
- *  A Beagle::Object also implements a reference counter that remembers the number of references
- *  that point to it. The C++ language defines two ways of allocating an object instance. First, the
- *  instance can be allocated on the stack, it will then be destructed at the end of the scope.
- *  Second, the instance can be allocated on the heap with a call to the \c new operator, which
- *  means that it is necessary to apply a symmetrical \c delete at the end of the instance
- *  lifetime. With Open BEAGLE, there is a variation on the second way to allocate objects: an Open
- *  BEAGLE object can be allocated on the heap and affected to Open BEAGLE smart pointers that
- *  interact with the object reference counter. The destruction of the object is then the
- *  responsibility of the smart pointers.
- *
- *  An Open BEAGLE smart pointer acts like a standard C++ pointer that manage the memory used by the
- *  pointed objects. It is implemented it in class Beagle::Pointer, which is tightly linked to the
- *  reference counter of class Beagle::Object. The implementation of the Beagle::Pointer class
- *  guarantees that the pointed object exists since there is a smart pointer that refer to it. It also
- *  guarantees that the object will be destroyed when its last reference will vanish. This emulates
- *  the appreciated garbage collection mechanism of some programming languages. In fact, the Open
- *  BEAGLE smart pointers are coherent with the creation and the garbage collecting of objects of the
- *  \e Java language. The two things that the user should remember is to allocate objects on the heap
- *  (with a \c new) and never interfere with object destruction after assigning them to smart
- *  pointers. Once an object is referred by smart pointer, the memory management responsibility is
- *  held by the smart pointer.
- *
- *  Exceptionally, the Beagle::Pointer class and its subclasses do not inherit from superclass
- *  Beagle::Object. Like a C++ pointer, an Open BEAGLE pointer can be assigned to a null pointer. The
- *  class also provides the two usual dereferencing operators, \c operator* and \c operator->,
- *  which return a reference to the pointed object. There is also two comparison operators
- *  (\c operator== and \c operator!=) between two Beagle::Pointer, between a Beagle::Pointer and an
- *  Beagle::Object* and the null pointer testing operator (\c operator!).
- *
- *  Since any instance are concrete objects and smart pointers gives references to the abstract
- *  Beagle::Object type, each access to methods or attributes that are not declared in the object
- *  interface needs a cast of the reference given by the smart pointer to the desired derived type.
- *  This could lead to inelegant code, or even type inconsistencies if old C-style casts were used. To
- *  avoid these problems, there is a templated class, Beagle::PointerT, that defines the pointer
- *  unreferencing operators to the desired type.
+ *  \par Reference counting
+ *  Objects are shared through smart pointers, Beagle::Pointer and the typed
+ *  Beagle::PointerT, and destroyed when the last pointer to them goes away. The
+ *  count lives in the object itself (an intrusive count): Object::refer() adds
+ *  one and Object::unrefer() removes one, deleting the object when the count
+ *  falls to zero. A pointer calls refer() when it starts to point to an object
+ *  and unrefer() when it stops (assignment, destruction). For example:
  *  \code
- *  template <class T, class BaseType>
- *  class PointerT : public BaseType {
- *  public:
- *    inline T& operator*();
- *    inline T* operator->();
- *  };
+ *  Beagle::UInt::Handle lA = new Beagle::UInt(5);   // the UInt is created with count 0, lA makes it 1
+ *  Beagle::Object::Handle lB = lA;                  // count 2
+ *  lA = NULL;                                       // count 1
+ *  // lB goes out of scope: count 0, the UInt is deleted
  *  \endcode
- *  The Beagle::PointerT template also emulates the mechanism of automatic pointer type binding for
- *  inheritance-related classes. This allows a compile-time binding of T-type smart pointers
- *  that inherit from the \c BaseType, when a \c BaseType object is needed. For example, suppose a
- *  method taking an argument of the type \c Base::Handle, which is a smart pointer to an
- *  object instance of the class \c Base. With the automatic type binding of smart pointer, the
- *  method can get as argument a smart pointer to the type \c Derived::Handle, supposing that the
- *  class \c Derived inherits from the class \c Base. This can be done without any explicit cast
- *  of the smart pointers. Beagle::PointerT has two templated parameters: the type of object handled,
- *  the T-type, and the parent type of the smart pointer, the \c BaseType. The \c BaseType is useful
- *  for the automatic type binding emulation by inheritance.
+ *  Rules that follow from this design:
+ *  - An object given to a pointer must have been created with \c new: the last
+ *    pointer deletes it. An object on the stack or inside another object must
+ *    never be put into a handle.
+ *  - Once an object is held by a pointer, do not delete it yourself.
+ *  - A new object, and a copy of an object (copy constructor), starts with a
+ *    count of 0; assignment between objects leaves both counts unchanged.
+ *  - Cycles of handles are never freed. Where two objects must refer to each
+ *    other, one of the links is a plain C++ pointer (for example the System
+ *    pointer of Beagle::Register).
+ *  - The count is a std::atomic, so that pointers in different threads can
+ *    share an object; a single pointer variable must still not be assigned by
+ *    one thread while another reads it.
  *
- *  For each class of Open BEAGLE, the nested type \c Handle is declared. This is the type of
- *  handle to the class, that is, a smart pointer that gives exact reference type. Usually, this type
- *  is simply declared as a synonym of a parametrized Beagle::PointerT.
+ *  \par Typed handles
+ *  Beagle::Pointer gives access to a Beagle::Object only. The template
+ *  Beagle::PointerT<T, BaseType> derives from \c BaseType, the handle type of the
+ *  base class of \c T, and returns \c T from its dereferencing operators. Each
+ *  class declares its own handle that way, with its allocator and container types:
  *  \code
- *  class AnyClass : public SuperClass {
+ *  class MyOp : public Beagle::Operator {
  *  public:
- *    typedef PointerT<AnyClass,SuperClass::Handle> Handle;
+ *    typedef Beagle::AllocatorT<MyOp, Beagle::Operator::Alloc> Alloc;
+ *    typedef Beagle::PointerT<MyOp, Beagle::Operator::Handle> Handle;
+ *    typedef Beagle::ContainerT<MyOp, Beagle::Operator::Bag> Bag;
  *    ...
  *  };
  *  \endcode
- *  Doing so, a smart pointer can be used to return reference to the right type, the type \c
- *  AnyClass, simply by working with the right handle type, \c AnyClass::Handle. It is a good
- *  practice to define the nested \c Handle type for every class that inherits directly or
- *  indirectly from an Beagle::Object.
+ *  The handle types therefore form the same hierarchy as the classes: a
+ *  \c MyOp::Handle is an \c Operator::Handle, which is an \c Object::Handle, and
+ *  can be passed wherever one of them is expected without a cast. The opposite
+ *  direction, from a base handle to a derived one, uses Beagle::castHandleT;
+ *  plain references and pointers use Beagle::castObjectT. These casts check the
+ *  type with \c dynamic_cast in Debug builds only: on a wrong type, the handle
+ *  and reference casts throw Beagle::BadCastException and the plain-pointer
+ *  cast returns NULL. In Release builds they are unchecked \c static_cast, so
+ *  a wrong cast is undefined behaviour.
  *
- *  With the ANSI/ISO C++ standard, it is highly recommended to use the new style cast operators
- *  instead of the old C-style one. This new style cast operators, such the operators \c static_cast
- *  and \c const_cast, are more specialized cast operations. The use of different cast operators
- *  prevent some unwanted casting operations that could lead to nasty hidden bugs. In the Beagle
- *  namespace, three new cast operator is defined, Beagle::castObjectT(Beagle::Object*),
- *  Beagle::castObjectT(Beagle::Object&), and Beagle::castHandleT(Beagle::Object::Handle). These
- *  operators must be use to cast any Open BEAGLE object type into another object type. The usage of
- *  this casting operator is identical to the usage of new style cast operators.
- *
+ *  A pointer can be NULL. Dereferencing a NULL pointer throws
+ *  Beagle::AssertException in Debug builds and is undefined behaviour in Release
+ *  builds.
  */
 
 
@@ -149,9 +128,23 @@ class Container;
 
 /*!
  *  \class Object Beagle/Core/Object.hpp "Beagle/Core/Object.hpp"
- *  \brief Base class for common Beagle objects.
+ *  \brief Base class of Open BEAGLE objects: name, comparison, XML input and output, and a reference count.
  *  \ingroup Core
  *  \ingroup ObjPt
+ *
+ *  Object declares the interface that the containers, the factory and the
+ *  milestones rely on: getName(), isEqual() and isLess() (used by the free
+ *  comparison operators and by sorting), read() and write() (XML), and
+ *  serialize() (write() into a string). Only getName() and serialize() have a
+ *  usable implementation here; isEqual(), isLess(), read() and write() throw
+ *  Beagle::InternalException, so that a subclass used in a context that needs
+ *  them must override them.
+ *
+ *  The object also holds the reference count used by Beagle::Pointer; see
+ *  \ref ObjPt for the rules of memory management. The count is not copied:
+ *  copies start at 0, and assignment keeps the count of the target.
+ *
+ *  \sa Beagle::Pointer, Beagle::PointerT, Beagle::castHandleT, Beagle::NamedObject
  */
 class Object
 {
@@ -179,8 +172,9 @@ public:
 	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief  Gives the number of smart pointers that refer to the actual object.
-	 *  \return Value of the reference counter.
+	 *  \brief Returns the number of smart pointers that refer to this object.
+	 *  \return Current value of the reference count (read atomically; it may change
+	 *    at once if other threads hold pointers to the object).
 	 */
 	inline unsigned int getRefCounter() const
 	{
@@ -188,8 +182,11 @@ public:
 	}
 
 	/*!
-	 *  \brief  Increments the reference counter and returns a pointer to the actual object.
-	 *  \return Pointer to the actual object.
+	 *  \brief Increments the reference count; called by Beagle::Pointer when it starts to point here.
+	 *  \return This object.
+	 *
+	 *  The increment is atomic with relaxed ordering: a thread can only add a
+	 *  reference to an object it already reaches through another reference.
 	 */
 	inline Object* refer()
 	{
@@ -198,7 +195,12 @@ public:
 	}
 
 	/*!
-	 *  \brief  Decrement the reference counter and deletes the actual object if it reaches zero.
+	 *  \brief Decrements the reference count and deletes the object when it reaches zero.
+	 *
+	 *  Called by Beagle::Pointer when it stops pointing here. The decrement is
+	 *  atomic with acquire-release ordering, so that the thread that deletes the
+	 *  object sees every write made through the other references. The object
+	 *  must have been created with \c new.
 	 */
 	inline void unrefer()
 	{
@@ -207,20 +209,18 @@ public:
 
 private:
 
-	std::atomic<unsigned int> mRefCounter;  //!< Number of smart pointers that refer to the actual object.
+	std::atomic<unsigned int> mRefCounter;  //!< Number of smart pointers that refer to this object.
 };
 
 }
 
 
 /*!
- *  \brief     Test whether an object is less than another.
- *  \param     inLeftObj  Left object compared.
- *  \param     inRightObj Right object compared.
- *  \return    True if left object is less than the right one, false if not.
- *  \relates   Beagle::Object
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Object.
+ *  \brief   Tests whether an object is less than another.
+ *  \param   inLeftObj  Left operand.
+ *  \param   inRightObj Right operand.
+ *  \return  \c inLeftObj.isLess(inRightObj).
+ *  \relates Beagle::Object
  */
 inline bool operator<(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
@@ -229,13 +229,11 @@ inline bool operator<(const Beagle::Object& inLeftObj, const Beagle::Object& inR
 
 
 /*!
- *  \brief     Test whether an object is less than, or equal to another.
- *  \param     inLeftObj  Left object compared.
- *  \param     inRightObj Right object compared.
- *  \return    True if left object is less than, or equal to the right one, false if not.
- *  \relates   Beagle::Object
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Object.
+ *  \brief   Tests whether an object is less than or equal to another.
+ *  \param   inLeftObj  Left operand.
+ *  \param   inRightObj Right operand.
+ *  \return  \c inLeftObj.isLess(inRightObj) or \c inLeftObj.isEqual(inRightObj).
+ *  \relates Beagle::Object
  */
 inline bool operator<=(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
@@ -244,13 +242,11 @@ inline bool operator<=(const Beagle::Object& inLeftObj, const Beagle::Object& in
 
 
 /*!
- *  \brief     Test whether an object is more than another.
- *  \param     inLeftObj  Left object compared.
- *  \param     inRightObj Right object compared.
- *  \return    True if left object is more than the right one, false if not.
- *  \relates   Beagle::Object
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Object.
+ *  \brief   Tests whether an object is greater than another.
+ *  \param   inLeftObj  Left operand.
+ *  \param   inRightObj Right operand.
+ *  \return  \c inRightObj.isLess(inLeftObj).
+ *  \relates Beagle::Object
  */
 inline bool operator>(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
@@ -259,13 +255,11 @@ inline bool operator>(const Beagle::Object& inLeftObj, const Beagle::Object& inR
 
 
 /*!
- *  \brief   Test whether an object is more than, or equal to another.
- *  \param   inLeftObj  Left object compared.
- *  \param   inRightObj Right object compared.
- *  \return  True if left object is more than, or equal to the right one, false if not.
+ *  \brief   Tests whether an object is greater than or equal to another.
+ *  \param   inLeftObj  Left operand.
+ *  \param   inRightObj Right operand.
+ *  \return  \c inRightObj.isLess(inLeftObj) or \c inLeftObj.isEqual(inRightObj).
  *  \relates Beagle::Object
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Object.
  */
 inline bool operator>=(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
@@ -274,13 +268,11 @@ inline bool operator>=(const Beagle::Object& inLeftObj, const Beagle::Object& in
 
 
 /*!
- *  \brief     Test whether an object is equal to another.
- *  \param     inLeftObj  Left object compared.
- *  \param     inRightObj Right object compared.
- *  \return    True if left object is equal to the right one, false if not.
- *  \relates   Beagle::Object
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Object.
+ *  \brief   Tests whether two objects are equal.
+ *  \param   inLeftObj  Left operand.
+ *  \param   inRightObj Right operand.
+ *  \return  \c inLeftObj.isEqual(inRightObj).
+ *  \relates Beagle::Object
  */
 inline bool operator==(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {
@@ -289,13 +281,11 @@ inline bool operator==(const Beagle::Object& inLeftObj, const Beagle::Object& in
 
 
 /*!
- *  \brief     Test whether an object is not equal to another.
- *  \param     inLeftObj  Left object compared.
- *  \param     inRightObj Right object compared.
- *  \return    True if left object is not equal to the right one, false if it is.
- *  \relates   Beagle::Object
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Object.
+ *  \brief   Tests whether two objects differ.
+ *  \param   inLeftObj  Left operand.
+ *  \param   inRightObj Right operand.
+ *  \return  The negation of \c inLeftObj.isEqual(inRightObj).
+ *  \relates Beagle::Object
  */
 inline bool operator!=(const Beagle::Object& inLeftObj, const Beagle::Object& inRightObj)
 {

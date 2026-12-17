@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/MaxTimeExecutionException.hpp
+ *  \file   Beagle/GP/MaxTimeExecutionException.hpp
  *  \brief  Definition of class GP::MaxTimeExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::GP::MaxTimeExecutionException, thrown when a GP program
+ *  exceeds its execution time.
  */
 
 #ifndef Beagle_GP_MaxTimeExecutionException_hpp
@@ -53,11 +56,22 @@ namespace GP
 {
 
 /*!
- *  \class MaxTimeExecutionException beagle/GP/MaxTimeExecutionException.hpp 
- *     "beagle/GP/MaxTimeExecutionException.hpp"
- *  \brief Throwed when the maximum time allowed to an individual execution is overpassed.
+ *  \class MaxTimeExecutionException Beagle/GP/MaxTimeExecutionException.hpp "Beagle/GP/MaxTimeExecutionException.hpp"
+ *  \brief Thrown when a GP program runs longer than allowed.
  *  \ingroup GPF
  *  \ingroup Except
+ *
+ *  Beagle::GP::Context times the current run with its execution timer, reset by
+ *  Beagle::GP::Individual::run() and Beagle::GP::Tree::interpret().
+ *  Beagle::GP::Context::checkExecutionTime() throws this exception when the
+ *  elapsed time exceeds the limit set by
+ *  Beagle::GP::Context::setAllowedExecutionTime(), in seconds. The check is made
+ *  before each child is executed (Beagle::GP::Primitive::getArgument() and its
+ *  variants), after each module or ADF call and at the end of the run, so a
+ *  single long primitive is not interrupted. A limit of 0 (the default) disables the
+ *  check; no library code sets one.
+ *
+ *  \sa Beagle::GP::MaxNodesExecutionException, Beagle::GP::Context
  */
 class MaxTimeExecutionException : public ResourcesExceededExecutionException
 {
@@ -77,13 +91,15 @@ public:
 	explicit MaxTimeExecutionException(std::string inMessage = "",
 	                                   double      inTimeElapsed = 0.0,
 	                                   double      inMaxTimeAllowed = 0.0);
+	//! Destructor.
 	virtual ~MaxTimeExecutionException() throw()
 	{ }
 
 	virtual const char* getExceptionName() const throw();
 
 	/*!
-	 *  \return Time elapsed (in seconds) before the exception is thrown.
+	 *  \brief Returns the time measured when the limit was found exceeded.
+	 *  \return Elapsed execution time, in seconds.
 	 */
 	inline double getTimeElapsed() const
 	{
@@ -93,7 +109,8 @@ public:
 	}
 
 	/*!
-	 *  \return Maximum execution time allowed (in seconds).
+	 *  \brief Returns the limit that was exceeded.
+	 *  \return Maximum execution time allowed, in seconds.
 	 */
 	inline double getMaxTimeAllowed() const
 	{
@@ -104,8 +121,8 @@ public:
 
 protected:
 
-	double mTimeElapsed;     //!< Time elapsed in individual execution before throwing the exception.
-	double mMaxTimeAllowed;  //!< Maximum execution time allowed.
+	double mTimeElapsed;     //!< Elapsed execution time when the limit was found exceeded, in seconds.
+	double mMaxTimeAllowed;  //!< Maximum execution time allowed, in seconds.
 };
 
 }

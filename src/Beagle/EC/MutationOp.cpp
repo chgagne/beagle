@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -44,9 +44,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a plain new mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inName Name of the mutation operator.
+ *  \brief Constructs a mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; it can also
+ *    be set by the XML attribute `mutationpb`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 MutationOp::MutationOp(std::string inMutationPbName, std::string inName) :
 	BreederOp(inName),
@@ -55,11 +56,19 @@ MutationOp::MutationOp(std::string inMutationPbName, std::string inName) :
 
 
 /*!
- *  \brief Apply the mutation operation on a breeding pool, returning a mutated individual.
- *  \param inBreedingPool Breeding pool to use for the mutation operation.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the mutation operation.
- *  \return Mutated individual.
+ *  \brief Gets one individual from the child breeder and mutates it.
+ *  \param inBreedingPool Breeding pool, passed to the child breeder.
+ *  \param inChild Child node in the breeder tree; it must hold a breeder operator.
+ *  \param ioContext Evolutionary context, passed to the child breeder and to
+ *    mutate().
+ *  \return The individual returned by the child breeder, mutated; NULL if the
+ *    child breeder returned NULL.
+ *
+ *  The child breeder (usually a selection operator) returns a copy, so the pool
+ *  itself is not changed. mutate() is always called: the mutation probability only
+ *  weighs the choice of this breeder (see the class description). If the individual
+ *  was changed, its fitness is invalidated and, with a History component, the
+ *  mutation is traced.
  */
 Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
                                      BreederNode::Handle inChild,
@@ -96,7 +105,9 @@ Individual::Handle MutationOp::breed(Individual::Bag&    inBreedingPool,
 
 
 /*!
- *  \return Return selection probability of breeder operator.
+ *  \brief Returns the mutation probability, the weight of this breeder.
+ *  \param inChild Child node in the breeder tree; ignored.
+ *  \return Current value of the mutation probability.
  */
 double MutationOp::getBreedingProba(BreederNode::Handle)
 {
@@ -109,8 +120,12 @@ double MutationOp::getBreedingProba(BreederNode::Handle)
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the system to use for the initialization.
+ *  \brief Registers the mutation probability.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Calls Beagle::BreederOp::registerParams(), then registers the key named by the
+ *  constructor or by `mutationpb` (Double, default 0.1), or takes the existing
+ *  entry if another operator registered it first.
  */
 void MutationOp::registerParams(System& ioSystem)
 {
@@ -132,9 +147,15 @@ void MutationOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the mutation operation on the deme.
- *  \param ioDeme Current deme of individuals to mutate.
- *  \param ioContext Context of the evolution.
+ *  \brief Mutates each individual of the deme with the mutation probability.
+ *  \param ioDeme Deme whose individuals are mutated in place.
+ *  \param ioContext Context of the evolution; its individual index and handle are
+ *    restored on return.
+ *
+ *  For each individual, draws a uniform number in [0, 1) and calls mutate() if it
+ *  is not greater than the mutation probability. A mutated individual gets an
+ *  invalid fitness and, with a History component, a trace. Under OpenMP the loop
+ *  is split between threads; see the class description.
  */
 void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -217,9 +238,14 @@ void MutationOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read a mutation operator from XML tree.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter Iterator on the operator's XML element.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the element is not a tag named after the operator.
+ *
+ *  If the element has a non-empty attribute `mutationpb`, its value becomes the
+ *  register key of the mutation probability. The child breeder is read by the
+ *  breeder tree (Beagle::BreederNode), not here.
  */
 void MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -238,9 +264,10 @@ void MutationOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioS
 
 
 /*!
- *  \brief Write mutation operator content into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
- *  \param inIndent
+ *  \brief Writes the attribute `mutationpb`, the register key of the mutation
+ *    probability.
+ *  \param ioStreamer XML streamer, positioned inside the operator's tag.
+ *  \param inIndent Whether the output is indented; not used.
  */
 void MutationOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

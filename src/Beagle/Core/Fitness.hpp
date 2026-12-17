@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,51 +31,48 @@
  *  \brief  Definition of the class Fitness.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Fitness, the abstract base of the fitness values of
+ *  individuals, and defines the documentation group FitStats.
  */
 
 /*!
  *  \defgroup FitStats Fitness and Statistics
  *  \ingroup Core
- *  \brief Individual fitness value and statistics measures, part of the Core library.
+ *  \brief The fitness of individuals, how it is computed, and the statistics
+ *    computed from it.
  *
- *  The statistics of the fitness measurements of a population is held in the following structure.
- *  \code
- *  struct Measure {
- *    string mID;  //!< ID of the measure.
- *    float mAvg;  //!< Average of the statistic measure.
- *    float mStd;  //!< Standard deviation of the statistic measure.
- *    float mMax;  //!< Maximum of the statistic measure.
- *    float mMin;  //!< Minimum of the statistic measure.
- *  };
+ *  Every individual holds a handle to a fitness object, an instance of a
+ *  subclass of Beagle::Fitness. The fitness is computed by the evaluation
+ *  operator of the problem, a subclass of Beagle::EvaluationOp whose
+ *  evaluate() returns a new fitness object; the evaluation operator then marks
+ *  it valid. A fitness also has a validity flag: a variation operator that
+ *  changes an individual marks its fitness invalid, and the next evaluation
+ *  operator evaluates exactly the individuals whose fitness is invalid or
+ *  missing.
  *
- *  class Stats : public Object, public std::vector<Measure> {
- *  protected:
- *    string  mID;                  //!< ID of the stats.
- *    unsigned int mGeneration;     //!< Generation at which the measure had been taken.
- *    unsigned int mProcessed;      //!< Number of individual processed in the generation.
- *    unsigned int mTotalProcessed; //!< Total number of individual processed in the evolution.
- *    unsigned int mPopSize;        //!< Population size associated to the stats.
- *  };
+ *  Individuals are compared through their fitness: Beagle::Individual::isLess()
+ *  calls the fitness's isLess(), and "less" means **worse**. Selection,
+ *  replacement and the halls-of-fame keep the individuals that are not less
+ *  than the others, so a fitness class defines the direction of the
+ *  optimization in its isLess(). The shipped fitness classes are:
+ *  | Class | Value | Better is |
+ *  |---|---|---|
+ *  | Beagle::EC::FitnessSimple | one double | larger |
+ *  | Beagle::EC::FitnessSimpleMin | one double | smaller |
+ *  | Beagle::GP::FitnessKoza | normalized fitness, with adjusted, standardized and raw fitness and hits as indications | larger normalized fitness |
+ *  | Beagle::EMO::FitnessMultiObj | vector of objectives | larger; isLess() compares lexicographically, isDominated() tests Pareto dominance |
+ *  | Beagle::EMO::FitnessMultiObjMin | vector of objectives | smaller, same comparisons reversed |
+ *  The fitness type of a run is the factory's `Fitness` concept; it is used
+ *  when an individual is read without a fitness `type` attribute.
  *
- *  \endcode
- *  For the usual EC algorithm, a generation statistics for a population is calculated every
- *  generation. The statistics are calculated by the method Beagle::Fitness::calculateStats.
- *
- *  The fitness holder of an individual is represented in an object derived of the type
- *  Beagle::Fitness.
- *  \code
- *  class Fitness : public Object {
- *  public:
- *    virtual void calculateStats(Deme& ioDeme, Context& ioContext) const =0;
- *    virtual bool isLess(const Object&) const = 0;
- *  };
- *  \endcode
- *  When the user implements a concrete evaluation class, the method Beagle::EvaluationOp::evaluate
- *  must returns a fitness object appropriate to the application. There is some of the predefined
- *  standard fitness measures, such Beagle::FitnessSimple or Beagle::GP::FitnessKoza, which defined
- *  respectively a fitness made of a single float or a more elaborated fitness taken from.
- *  A specialized fitness type could also be defined for more sophisticated evolution.
- *
+ *  At the end of each generation a statistics operator (a subclass of
+ *  Beagle::EC::StatsCalculateOp) summarizes the fitnesses of each deme, then of
+ *  the vivarium, into a Beagle::Stats member: one Beagle::Measure (average,
+ *  standard deviation, maximum, minimum) per measured quantity, plus named
+ *  items such as the number of evaluations of the generation (`processed`)
+ *  and of the run (`total-processed`). Termination operators and the logs read
+ *  these statistics.
  */
 
 
@@ -100,9 +97,37 @@ class Context;
 
 /*!
  *  \class Fitness Beagle/Core/Fitness.hpp "Beagle/Core/Fitness.hpp"
- *  \brief Abstract individual's fitness class.
+ *  \brief Abstract base of the fitness values of individuals: a validity flag
+ *    and the interface used to compare fitnesses.
  *  \ingroup Core
  *  \ingroup FitStats
+ *
+ *  A Fitness is a Beagle::Member named `Fitness`; its individual holds it in a
+ *  handle of its own (Beagle::Individual::getFitness()), not in its member map.
+ *  The base class holds only the validity flag (see the \ref FitStats group for its
+ *  role); subclasses hold the values and define:
+ *  - isLess() and isEqual() (from Beagle::Object), the order used by every
+ *    selection and replacement, "less" meaning worse;
+ *  - writeContent() and read(), the value's XML;
+ *  - copy() and getType(), required of a Member;
+ *  - for multiobjective algorithms, getNumberOfObjectives(), getObjective(),
+ *    isDominated() and getDistance(), which in this base class throw
+ *    Beagle::InternalException.
+ *
+ *  \par XML
+ *  A fitness is written as a `<Fitness>` element with the attributes `type`
+ *  (its type name in the factory) and `valid` (`yes` or `no`); the value,
+ *  written by writeContent(), is present only when the fitness is valid:
+ *  \code{.xml}
+ *  <Fitness type="FitnessSimple" valid="yes">36</Fitness>
+ *  <Fitness type="FitnessSimple" valid="no"/>
+ *  \endcode
+ *  The base class's read() reads only the flag: `valid="yes"` makes the
+ *  fitness valid and any other value, or no attribute, invalid. Subclasses
+ *  override read() to read the value too, with their own rule for the
+ *  attribute (Beagle::EC::FitnessSimple takes a missing `valid` as valid).
+ *
+ *  \sa Beagle::EvaluationOp, Beagle::Individual, Beagle::Stats
  */
 class Fitness : public Member
 {
@@ -117,6 +142,7 @@ public:
 	typedef ContainerT<Fitness, Member::Bag> Bag;
 
 	explicit Fitness(bool inValid = false);
+	//! Destructor.
 	virtual ~Fitness()
 	{ }
 
@@ -130,8 +156,9 @@ public:
 	virtual void               write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Return validity of the fitness.
-	 *  \return True if fitness is valid, false if not.
+	 *  \brief Returns whether the fitness is valid, that is up to date with its
+	 *    individual.
+	 *  \return True if the fitness is valid.
 	 */
 	inline bool isValid() const
 	{
@@ -141,7 +168,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Invalidate the fitness.
+	 *  \brief Marks the fitness invalid, so that the next evaluation operator
+	 *    evaluates the individual again.
 	 */
 	inline void setInvalid()
 	{
@@ -151,7 +179,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Validate the fitness.
+	 *  \brief Marks the fitness valid; called by the evaluation operator after
+	 *    evaluate().
 	 */
 	inline void setValid()
 	{
@@ -162,7 +191,7 @@ public:
 
 private:
 
-	bool mValid;  //!< Flag set if the fitness is valid (unset if not).
+	bool mValid;  //!< True if the fitness is valid.
 };
 
 }

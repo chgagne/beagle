@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -31,6 +31,9 @@
  *  \brief  Definition of the class TermMaxEvalsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::TermMaxEvalsOp, the termination criterion on the number of
+ *  fitness evaluations.
  */
 
 #ifndef Beagle_EC_TermMaxEvalsOp_hpp
@@ -47,9 +50,34 @@ namespace EC
 
 /*!
  *  \class TermMaxEvalsOp Beagle/EC/TermMaxEvalsOp.hpp "Beagle/EC/TermMaxEvalsOp.hpp"
- *  \brief Maximum number of fitness evaluations termination criterion operator.
+ *  \brief Stops the run once a number of fitness evaluations has been made.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  \par Algorithm
+ *  terminate() compares the total number of evaluations made in the whole
+ *  vivarium since the start of the run (Beagle::Context::getTotalProcessedVivarium(),
+ *  counted by the evaluation operators, Beagle::EvaluationOp) with
+ *  `ec.term.maxevals`, and returns true as soon as the total reaches the limit, on
+ *  any deme. The test runs where the operator is placed, so the run usually makes
+ *  somewhat more evaluations than the limit: those of the deme, or the
+ *  generation, during which it was reached. A limit of 0 disables the criterion.
+ *  The run is not marked successful. In a run restarted from a milestone, the
+ *  total is rebuilt from the milestone's statistics (by Beagle::Evolver::evolve()
+ *  for a milestone written within a generation, by Beagle::EvaluationOp
+ *  otherwise).
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.term.maxevals` | UInt | 5000 | Number of fitness evaluations after which the run stops; 0 disables the criterion. |
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <TermMaxEvalsOp/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::TerminationOp, Beagle::EC::TermMaxGenOp
  */
 class TermMaxEvalsOp : public Beagle::EC::TerminationOp
 {
@@ -64,6 +92,7 @@ public:
 	typedef Beagle::ContainerT<TermMaxEvalsOp, Beagle::EC::TerminationOp::Bag> Bag;
 
 	explicit TermMaxEvalsOp(std::string inName = "TermMaxEvalsOp");
+	//! Destructor.
 	virtual ~TermMaxEvalsOp()
 	{ }
 

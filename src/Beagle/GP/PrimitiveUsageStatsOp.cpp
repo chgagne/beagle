@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -24,6 +24,13 @@
  *
  */
 
+/*!
+ *  \file   Beagle/GP/PrimitiveUsageStatsOp.cpp
+ *  \brief  Source code of class GP::PrimitiveUsageStatsOp.
+ *  \author Christian Gagne
+ *  \author Marc Parizeau
+ */
+
 #include "Beagle/GP.hpp"
 
 #include <iostream>
@@ -42,7 +49,8 @@ typedef std::map<std::string, unsigned int, std::less<std::string>>
 	CountMap;
 
 /*!
- *  \brief Internal class used to log primitive usage.
+ *  \brief Counts of primitives for one deme and generation, one map per tree index,
+ *    written as the `PrimitiveUsageStats` log entry.
  */
 class PrimitUsageCount : public Beagle::Object,
                          public std::vector<CountMap>
@@ -52,13 +60,15 @@ public:
 	virtual ~PrimitUsageCount()
 	{ }
 	void         write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
-	unsigned int mDemeID;
-	unsigned int mGeneration;
+	unsigned int mDemeID;      //!< Index of the deme counted.
+	unsigned int mGeneration;  //!< Generation of the count.
 };
 
 
 /*!
- *  \brief Construct usage count class.
+ *  \brief Constructs an empty count.
+ *  \param inDemeID Index of the deme counted.
+ *  \param inGeneration Generation of the count.
  */
 PrimitUsageCount::PrimitUsageCount(unsigned int inDemeID,
                                    unsigned int inGeneration) :
@@ -68,9 +78,12 @@ PrimitUsageCount::PrimitUsageCount(unsigned int inDemeID,
 
 
 /*!
- *  \brief Write usage count to the streamer.
- *  \param ioStreamer XML streamer to write usage count to.
+ *  \brief Writes the counts as a `PrimitiveUsageStats` element.
+ *  \param ioStreamer XML streamer to write the counts to.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  One `Tree` element per tree index, with one `Primitive` element per key in key
+ *  order and a `Total` element (see Beagle::GP::PrimitiveUsageStatsOp).
  */
 void PrimitUsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -104,8 +117,8 @@ void PrimitUsageCount::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) c
 
 
 /*!
- *  \brief Construct primitive usage display operator.
- *  \param inName Name of the primitive.
+ *  \brief Constructs the primitive usage statistics operator.
+ *  \param inName Name of the operator.
  */
 GP::PrimitiveUsageStatsOp::PrimitiveUsageStatsOp(std::string inName) :
 	Operator(inName),
@@ -113,6 +126,10 @@ GP::PrimitiveUsageStatsOp::PrimitiveUsageStatsOp(std::string inName) :
 { }
 
 
+/*!
+ *  \brief Registers `gp.usage.detail` (Bool, default false).
+ *  \param ioSystem System whose register receives the parameter.
+ */
 void GP::PrimitiveUsageStatsOp::registerParams(Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
@@ -128,6 +145,15 @@ void GP::PrimitiveUsageStatsOp::registerParams(Beagle::System& ioSystem)
 }
 
 
+/*!
+ *  \brief Turns a serialized empty element into a short key, `NAME attr='value'`.
+ *  \param inString A primitive serialized by Beagle::GP::Primitive::serialize(), such
+ *    as <tt>&lt;E value="0.5"/&gt;</tt>.
+ *  \return The element without <tt>&lt;</tt> and <tt>/&gt;</tt>, trailing spaces removed, its name
+ *    decoded by Beagle::XML::decodeName() (names that are not XML names are written
+ *    encoded) and double quotes replaced by single quotes: `E value='0.5'`. A string
+ *    that does not start with <tt>&lt;</tt> and end with <tt>/&gt;</tt> is returned unchanged.
+ */
 std::string GP::PrimitiveUsageStatsOp::cleanSerialized(const std::string& inString)
 {
 	std::string lString;
@@ -160,9 +186,14 @@ std::string GP::PrimitiveUsageStatsOp::cleanSerialized(const std::string& inStri
 
 
 /*!
- *  \brief Compute primitive usage statistics from deme.
- *  \param ioDeme Deme to compute primitive usage on.
- *  \param ioContext Evolutionary context.
+ *  \brief Counts the primitives of the deme's trees and logs the counts.
+ *  \param ioDeme Deme whose individuals are counted; they must be
+ *    Beagle::GP::Individual. It is not modified.
+ *  \param ioContext Evolutionary context; gives the deme index and the generation
+ *    written in the entry.
+ *
+ *  See the class description for the counting and the log entry, written at the
+ *  Beagle::Logger::eStats level.
  */
 void GP::PrimitiveUsageStatsOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {

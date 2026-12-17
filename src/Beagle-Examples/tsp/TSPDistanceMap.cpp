@@ -2,7 +2,7 @@
  *  Traveling Salesman Problem (tsp):
  *  Indices integer vector GA example
  *
- *  Copyright (C) 2005-2006 by Christian Gagne
+ *  Copyright (C) 2005-2026 by Christian Gagne
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   TSPDistanceMap.cpp
+ *  \file   Beagle-Examples/tsp/TSPDistanceMap.cpp
  *  \brief  Implementation of the class TSPDistanceMap.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -41,8 +41,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a distance map for the TSP problem.
- *  \param inNumberOfTowns Number of towns used in the TSP problem.
+ *  \brief Constructs an empty distance map, named `TSPDistanceMap`.
+ *  \param inNumberOfTowns Number of towns, the default value of `tsp.map.size`.
  */
 TSPDistanceMap::TSPDistanceMap(unsigned int inNumberOfTowns) :
 	Component("TSPDistanceMap"),
@@ -51,8 +51,11 @@ TSPDistanceMap::TSPDistanceMap(unsigned int inNumberOfTowns) :
 
 
 /*!
- *  \brief Initialize distance map.
- *  \param ioSystem Evolutionary system to initialize distance map.
+ *  \brief Draws a random map of `tsp.map.size` towns, unless the matrix already
+ *    holds one.
+ *  \param ioSystem Evolutionary system; its randomizer draws the map.
+ *
+ *  The draw is described in the class description.
  */
 void TSPDistanceMap::init(System& ioSystem)
 {
@@ -95,9 +98,14 @@ void TSPDistanceMap::init(System& ioSystem)
 
 
 /*!
- *  \brief Read distance map.
- *  \param inIter XML iterator to use to read the distance map.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the distance matrix from the component's XML element.
+ *  \param inIter Element named `TSPDistanceMap`.
+ *  \param ioSystem Evolutionary system (not used).
+ *  \throw Beagle::IOException If \p inIter is not a `TSPDistanceMap` element.
+ *
+ *  Reads the `TSPDistanceMatrix` child into the matrix (see the class
+ *  description); other children are ignored, and without that child the matrix is
+ *  left as it is.
  */
 void TSPDistanceMap::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -112,8 +120,11 @@ void TSPDistanceMap::readWithSystem(Beagle::XML::ConstIterator inIter, System& /
 
 
 /*!
- *  \brief Register parameters of the distance map component.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers `tsp.map.size`, with the constructor's number of towns as default.
+ *  \param ioSystem Evolutionary system whose register receives the key.
+ *
+ *  From then on the component uses the register value, so the number of towns
+ *  can be set in a configuration file or on the command line.
  */
 void TSPDistanceMap::registerParams(System& ioSystem)
 {
@@ -133,9 +144,9 @@ void TSPDistanceMap::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Write distance map into XML streamer.
- *  \param ioStreamer XML streamer.
- *  \param inIndent Indent (or not) XML output.
+ *  \brief Writes the distance matrix as a `TSPDistanceMatrix` element.
+ *  \param ioStreamer XML streamer, inside the component's element.
+ *  \param inIndent Not used: the matrix is written on one line.
  */
 void TSPDistanceMap::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

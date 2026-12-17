@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -38,7 +38,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with basic Open BEAGLE objects.
+ *  \brief Constructs the Core package, named "Package".
  */
 Package::Package(void) :
 	PackageAbstract("Package")
@@ -46,8 +46,10 @@ Package::Package(void) :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Installs the Core allocators, aliases, legacy and removed names, removed keys and default concepts.
+ *  \param ioSystem System configured: its factory and its register are changed.
+ *
+ *  See the class description for the list.
  */
 void Package::configure(System& ioSystem)
 {
@@ -210,11 +212,8 @@ void Package::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  Package doesn't depend on any other packages, it is the basic package of all the
-    others.
+ *  \brief Returns the packages the Core package depends on: none.
+ *  \return An empty bag.
  */
 PackageAbstract::Bag Package::listDependencies(void)
 {

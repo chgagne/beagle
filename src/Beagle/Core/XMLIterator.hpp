@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -29,6 +29,9 @@
 /*!
  *  \file   Beagle/Core/XMLIterator.hpp
  *  \brief  Definition of the class Beagle::XML::ConstIterator.
+ *
+ *  Declares Beagle::XML::ConstIterator, the iterator over sibling nodes of a
+ *  parsed XML tree with which Beagle objects read themselves.
  */
 
 #ifndef Beagle_Core_XMLIterator_hpp
@@ -39,6 +42,15 @@
 #include "Beagle/Core/XMLNode.hpp"
 
 
+/*!
+ *  \def   Beagle_XMLIteratorAssertM
+ *  \brief Throws std::logic_error with \p MESSAGE if \p COND is false; does nothing with BEAGLE_NDEBUG.
+ *  \param COND    Condition checked, that the iterator points to a node.
+ *  \param MESSAGE Message of the exception.
+ *
+ *  Used only by the inline members of Beagle::XML::ConstIterator, and undefined
+ *  at the end of the header.
+ */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_XMLIteratorAssertM(COND, MESSAGE) \
 	do { \
@@ -58,29 +70,52 @@ namespace XML
 
 /*!
  *  \class ConstIterator Beagle/Core/XMLIterator.hpp "Beagle/Core/XMLIterator.hpp"
- *  \brief Iterator over sibling nodes of an XML tree (as Beagle::XML::ConstIterator).
+ *  \brief Read-only iterator over the sibling nodes of a parsed XML tree.
  *  \ingroup Core
  *
+ *  A ConstIterator is a pointer to a Beagle::XML::Node. Incrementing it moves to
+ *  the next sibling, decrementing to the previous one; to go down a level, take
+ *  the node's first child with `lIter->getFirstChild()`, which converts to a new
+ *  iterator. The usual loop over the children of an element is
  *  \code
- *  for(ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) { ... }
+ *  for(ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
+ *    if(lChild->getType() != Beagle::XML::eData) continue;
+ *    ...
+ *  }
  *  \endcode
- *  An iterator that points to no node converts to false; it must not be
- *  dereferenced, incremented or decremented (checked in Debug builds).
+ *  An iterator that points to no node (default-constructed, or moved past the
+ *  last sibling) converts to false; it must not be dereferenced, incremented or
+ *  decremented. Debug builds check this and throw std::logic_error; with
+ *  BEAGLE_NDEBUG the check is removed. The iterator does not own the node: it
+ *  is valid as long as the Beagle::XML::Document that holds the tree.
+ *
+ *  The interface is that of PACC's XML::ConstIterator, the type that
+ *  Beagle::Object::read() and its overrides take.
+ *
+ *  \sa Beagle::XML::Node, Beagle::XML::ConstFinder
  */
 class ConstIterator
 {
 public:
 
-	//! Construct an iterator that points to no node.
+	/*!
+	 *  \brief Constructs an iterator that points to no node.
+	 */
 	ConstIterator() :
 		mNode(0)
 	{ }
-	//! Construct an iterator on node \c inNode.
+	/*!
+	 *  \brief Constructs an iterator on a node.
+	 *  \param inNode Node pointed to; NULL gives an iterator that points to no node.
+	 */
 	ConstIterator(const Node* inNode) :
 		mNode(inNode)
 	{ }
 
-	//! Move to the next sibling (prefix).
+	/*!
+	 *  \brief Moves to the next sibling (prefix form).
+	 *  \return Reference to this iterator, which points to no node if there was no next sibling.
+	 */
 	ConstIterator& operator++()
 	{
 		Beagle_XMLIteratorAssertM(mNode, "Cannot increment an invalid XML iterator!");
@@ -88,7 +123,10 @@ public:
 		return *this;
 	}
 
-	//! Move to the next sibling (postfix).
+	/*!
+	 *  \brief Moves to the next sibling (postfix form).
+	 *  \return A copy of the iterator taken before the move.
+	 */
 	ConstIterator operator++(int)
 	{
 		Beagle_XMLIteratorAssertM(mNode, "Cannot increment an invalid XML iterator!");
@@ -97,7 +135,10 @@ public:
 		return lTmp;
 	}
 
-	//! Move to the previous sibling (prefix).
+	/*!
+	 *  \brief Moves to the previous sibling (prefix form).
+	 *  \return Reference to this iterator, which points to no node if there was no previous sibling.
+	 */
 	ConstIterator& operator--()
 	{
 		Beagle_XMLIteratorAssertM(mNode, "Cannot decrement an invalid XML iterator!");
@@ -105,7 +146,10 @@ public:
 		return *this;
 	}
 
-	//! Move to the previous sibling (postfix).
+	/*!
+	 *  \brief Moves to the previous sibling (postfix form).
+	 *  \return A copy of the iterator taken before the move.
+	 */
 	ConstIterator operator--(int)
 	{
 		Beagle_XMLIteratorAssertM(mNode, "Cannot decrement an invalid XML iterator!");
@@ -114,30 +158,47 @@ public:
 		return lTmp;
 	}
 
-	//! Return the current node.
+	/*!
+	 *  \brief Returns the node pointed to.
+	 *  \return Reference to the node.
+	 */
 	const Node& operator*() const
 	{
 		Beagle_XMLIteratorAssertM(mNode, "Cannot dereference an invalid XML iterator!");
 		return *mNode;
 	}
 
-	//! Return a pointer to the current node.
+	/*!
+	 *  \brief Gives access to the members of the node pointed to.
+	 *  \return Pointer to the node.
+	 */
 	const Node* operator->() const
 	{
 		Beagle_XMLIteratorAssertM(mNode, "Invalid XML iterator!");
 		return mNode;
 	}
 
-	//! Return true if both iterators point to the same node.
+	/*!
+	 *  \brief Tests whether two iterators point to the same node.
+	 *  \param inIter Iterator compared.
+	 *  \return True if both point to the same node, or both to no node.
+	 */
 	bool operator==(const ConstIterator& inIter) const { return mNode == inIter.mNode; }
-	//! Return true if the iterators point to different nodes.
+	/*!
+	 *  \brief Tests whether two iterators point to different nodes.
+	 *  \param inIter Iterator compared.
+	 *  \return True if they point to different nodes.
+	 */
 	bool operator!=(const ConstIterator& inIter) const { return mNode != inIter.mNode; }
-	//! Return true if the iterator points to a node.
+	/*!
+	 *  \brief Tests whether the iterator points to a node.
+	 *  \return True if it points to a node, false if not.
+	 */
 	operator bool() const { return mNode != 0; }
 
 protected:
 
-	const Node* mNode; //!< Current node.
+	const Node* mNode; //!< Node pointed to, NULL for none.
 };
 
 } // namespace XML

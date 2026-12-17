@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE: A Generic Evolutionary Computation Framework in C++
- *  Copyright (C) 2001-2010 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU Lesser General Public License as
@@ -29,12 +29,16 @@
 
 /*!
  *  \file   Beagle/IslandMPI.hpp
- *  \brief  File to include to use the MPI island transport (library Beagle::IslandMPI).
+ *  \brief  Umbrella header of the MPI island transport (library Beagle::IslandMPI).
+ *  \author Christian Gagne
  *
- *  Built only with the CMake option BEAGLE_MPI. Includes Beagle/Island.hpp
- *  and the MPI transport (Island::CommunicationsMPI, Island::PackageMPI);
- *  it does not include mpi.h, which the program includes to call MPI_Init
- *  and MPI_Finalize.
+ *  Built only with the CMake option `BEAGLE_MPI`; link with `Beagle::IslandMPI`
+ *  (an installed package provides it with
+ *  `find_package(OpenBEAGLE COMPONENTS IslandMPI)`). Includes Beagle/Island.hpp
+ *  and the MPI transport (Beagle::Island::CommunicationsMPI,
+ *  Beagle::Island::PackageMPI). It does not include mpi.h, which the program
+ *  includes to call MPI_Init and MPI_Finalize; Beagle::Island itself never
+ *  depends on MPI.
  */
 
 #ifndef Beagle_IslandMPI_hpp

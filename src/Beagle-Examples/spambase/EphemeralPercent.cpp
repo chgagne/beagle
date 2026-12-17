@@ -1,7 +1,7 @@
 /*
  *  SPAM e-mail database (spambase):
  *  Machine learning using strongly-typed GP with Open BEAGLE
- *  Copyright (C) 2001-2006 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This program is free software; you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -26,7 +26,7 @@
  */
 
 /*!
- *  \file   EphemeralPercent.cpp
+ *  \file   Beagle-Examples/spambase/EphemeralPercent.cpp
  *  \brief  Implementation of the class EphemeralPercent.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -42,8 +42,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new EphemeralPercent primitive.
- *  \param inValue Value of the ephemeral.
+ *  \brief Constructs the primitive, named `EPR`.
+ *  \param inValue Value of the constant; a null handle (the default) makes the
+ *    generator that goes in the primitive set.
  */
 EphemeralPercent::EphemeralPercent(Beagle::Double::Handle inValue) :
 	GP::EphemeralT<Double>(inValue, "EPR")
@@ -51,10 +52,10 @@ EphemeralPercent::EphemeralPercent(Beagle::Double::Handle inValue) :
 
 
 /*!
- *  \brief  Generate a new random ephemeral Double constant in [0,100].
- *  \param  inName Name of the constant.
- *  \param  ioContext Context to use to generate the value.
- *  \return Handle to the ephemeral Double constant generated.
+ *  \brief Creates a new constant with a value drawn uniformly in \f$[0,100)\f$.
+ *  \param inName Name of the primitive (not used: the new instance is named `EPR`).
+ *  \param ioContext Evolutionary context; the system's randomizer draws the value.
+ *  \return A new EphemeralPercent holding the drawn value.
  */
 GP::Primitive::Handle EphemeralPercent::generate(std::string /*inName*/, GP::Context& ioContext)
 {

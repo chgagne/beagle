@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Or.hpp
- *  \brief  Definition of the templated class GP::Or.
+ *  \file   Beagle/GP/Or.hpp
+ *  \brief  Definition of the class GP::Or.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Or, the Boolean OR primitive.
  */
 
 #ifndef Beagle_GP_Or_hpp
@@ -60,11 +62,18 @@ namespace GP
 {
 
 /*!
- *  \class Or beagle/GP/Or.hpp "beagle/GP/Or.hpp"
- *  \brief GP boolean OR primitive class.
+ *  \class Or Beagle/GP/Or.hpp "Beagle/GP/Or.hpp"
+ *  \brief Logical OR of two Bool values: \f$a \lor b\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup BoolPrimit
+ *
+ *  A primitive of two arguments, named `OR` by default. It evaluates both
+ *  children, the first into the result, even when the first is true. With RTTI,
+ *  both arguments and the value are Beagle::Bool. Used by the parity,
+ *  multiplexer and spambase examples.
+ *
+ *  \sa Beagle::GP::Nor, Beagle::GP::BitwiseOr
  */
 class Or : public Primitive
 {
@@ -82,6 +91,7 @@ public:
 		Bag;
 
 	explicit Or(std::string inName = "OR");
+	//! Destructor.
 	virtual ~Or()
 	{ }
 

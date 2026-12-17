@@ -1,6 +1,6 @@
 /*
  *  Open BEAGLE
- *  Copyright (C) 2001-2007 by Christian Gagne and Marc Parizeau
+ *  Copyright (C) 2001-2026 by Christian Gagne and Marc Parizeau
  *
  *  This library is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU Lesser General Public
@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Log.hpp
- *  \brief  Definition of the templated class GP::Log.
+ *  \file   Beagle/GP/Log.hpp
+ *  \brief  Definition of the class GP::Log.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Log, the protected natural logarithm primitive.
  */
 
 #ifndef Beagle_GP_Log_hpp
@@ -60,11 +62,28 @@ namespace GP
 {
 
 /*!
- *  \class Log beagle/GP/Log.hpp "beagle/GP/Log.hpp"
- *  \brief GP neperian logarithm primitive class.
+ *  \class Log Beagle/GP/Log.hpp "Beagle/GP/Log.hpp"
+ *  \brief Protected natural logarithm of one Double value: \f$\ln |a|\f$, or 1 near 0.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of one argument, named `LOG` by default. It evaluates its child
+ *  into the result and replaces it by the logarithm of its absolute value,
+ *  protected near 0:
+ *  \f[
+ *    \mathrm{LOG}(a) = \left\{ \begin{array}{ll}
+ *      \ln |a| & \mbox{if } |a| > 10^{-6}, \\
+ *      1 & \mbox{otherwise.}
+ *    \end{array} \right.
+ *  \f]
+ *  The value is therefore always finite for a finite argument. A NaN argument
+ *  fails the test and gives 1. With RTTI, the argument and the value are
+ *  Beagle::Double. The primitive super set predefines it under the name `LOG`.
+ *  The default deparse() of Beagle::GP::Primitive writes it as `LOG(a)`, without
+ *  the protection.
+ *
+ *  \sa Beagle::GP::Exp
  */
 class Log : public Primitive
 {
@@ -82,6 +101,7 @@ public:
 		Bag;
 
 	explicit Log(std::string inName = "LOG");
+	//! Destructor.
 	virtual ~Log()
 	{ }
 
