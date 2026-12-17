@@ -61,6 +61,34 @@ void LinGP::InstructionSuperSet::insert(LinGP::InstructionSet::Handle inInstruct
 }
 
 /*!
+ *  \brief Checks that the super set can serve individuals of a number of programs.
+ *  \param inNumberPrograms Number of programs per individual.
+ *  \throw Beagle::RunTimeException If the super set has fewer than
+ *    \p inNumberPrograms instruction sets, or one of the first \p inNumberPrograms
+ *    sets is empty.
+ *
+ *  The initialization and mutation operators call it before drawing
+ *  instructions from the sets.
+ */
+void LinGP::InstructionSuperSet::checkInstructionSets(unsigned int inNumberPrograms) const
+{
+	if(mInstructionSets.size() < inNumberPrograms) {
+		std::ostringstream lOSS;
+		lOSS << inNumberPrograms << " programs per individual, but the instruction super set has ";
+		lOSS << mInstructionSets.size() << " instruction sets";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	for(unsigned int i = 0; i < inNumberPrograms; ++i) {
+		if(mInstructionSets[i]->empty()) {
+			std::ostringstream lOSS;
+			lOSS << "instruction set " << (i + 1) << " is empty: no instruction to draw for program " << (i + 1);
+			throw Beagle_RunTimeExceptionM(lOSS.str());
+		}
+	}
+}
+
+
+/*!
  *  \brief Reads the state of the instruction sets from a `LinGP-InstructionSuperSet` element.
  *  \param inIter XML element of the super set.
  *  \param ioSystem System that holds the super set (unused).

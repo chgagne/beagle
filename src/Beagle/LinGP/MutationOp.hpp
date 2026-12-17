@@ -78,8 +78,8 @@ namespace LinGP
  *  mutate() returns true if at least one position was redrawn.
  *
  *  \par
- *  The operator does not check its inputs beyond \e p: the super set must hold
- *  a non-empty instruction set for each program of the individual.
+ *  The super set must hold a non-empty instruction set for each program of the
+ *  individual; mutate() checks it (Beagle::LinGP::InstructionSuperSet::checkInstructionSets()).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

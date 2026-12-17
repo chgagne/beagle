@@ -65,9 +65,10 @@ namespace LinGP
  *  initialization operator, the mutation operator and
  *  Beagle::LinGP::Program::readWithContext() fetch it from the system with
  *  `getComponent("LinGP-InstructionSuperSet")` and index its sets by program
- *  number; none of them checks that the index is in range, so the super set
- *  must hold at least as many sets as there are programs (the number of values
- *  of `lingp.init.minsize`).
+ *  number, so the super set must hold at least as many sets as there are
+ *  programs (the number of values of `lingp.init.minsize`), none of them empty.
+ *  The operators check this with checkInstructionSets() and the read stops with
+ *  a message on a program that has no set.
  *
  *  \par Life cycle
  *  Beagle::LinGP::Package::configure() adds an empty super set to the system
@@ -115,6 +116,7 @@ public:
 
 	virtual void registerParams(System& ioSystem);
 	virtual void insert(InstructionSet::Handle inInstructionSet);
+	void         checkInstructionSets(unsigned int inNumberPrograms) const;
 	virtual void readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem);
 	virtual void write(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 

@@ -86,12 +86,11 @@ namespace LinGP
  *  and the second of exactly 5.
  *
  *  \par
- *  In a Debug build, initIndividual() first checks that both parameters have at
- *  least one value and the same number of values, that no value is 0, and that
- *  \f$\mathrm{min}_i \le \mathrm{max}_i\f$ for each pair; it throws a
- *  Beagle::RunTimeException otherwise. Negative values are not rejected. A Release build makes none of these
- *  checks. Neither build checks that the super set has \e m non-empty
- *  instruction sets.
+ *  initIndividual() first checks, in every build, that both parameters have
+ *  the same number of values, at least one, that every minimum is above 0, and
+ *  that \f$\mathrm{min}_i \le \mathrm{max}_i\f$ for each pair; it throws a
+ *  Beagle::ValidationException otherwise. It then checks that the super set has
+ *  \e m non-empty instruction sets (Beagle::LinGP::InstructionSuperSet::checkInstructionSets()).
  *
  *  \par Register parameters
  *  | Key | Type | Default | Meaning |

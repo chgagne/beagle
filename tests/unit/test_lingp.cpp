@@ -169,3 +169,91 @@ TEST_CASE("LinGP-1: a written program reads back")
 	lRead.readWithContext(lDocument.getFirstDataTag(), *lContext);
 	CHECK(lRead.isEqual(*lIndividual[0]));
 }
+
+namespace
+{
+
+std::string catchMessage(const std::function<void()>& inCall)
+{
+	try {
+		inCall();
+	} catch(Beagle::Exception& inException) {
+		return inException.getMessage();
+	}
+	return "";
+}
+
+// The message of LinGP::InitializationOp::initIndividual with the given size parameters.
+std::string initMessage(const std::vector<int>& inMin, const std::vector<int>& inMax, unsigned int inNumberSets = 2)
+{
+	Beagle::System::Handle          lSystem = makeLinGPSystem(inNumberSets);
+	Beagle::LinGP::InitializationOp lInitOp;
+	initSystem(*lSystem, {&lInitOp}, [&](Beagle::Register& ioRegister) {
+		entry<Beagle::IntArray>(ioRegister, "lingp.init.minsize").assign(inMin.begin(), inMin.end());
+		entry<Beagle::IntArray>(ioRegister, "lingp.init.maxsize").assign(inMax.begin(), inMax.end());
+	});
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	Beagle::Individual             lIndividual;
+	return catchMessage([&]() { lInitOp.initIndividual(lIndividual, *lContext); });
+}
+
+} // namespace
+
+TEST_CASE("LinGP-1: LinGP::InitializationOp validates its size parameters in every build")
+{
+	CHECK(initMessage({2, 3}, {4, 5}) == "");
+	CHECK(initMessage({5}, {2}) == "The parameter lingp.init.maxsize is invalid (value 1 below the minimum size).");
+	CHECK(initMessage({2, 3}, {4}) == "The parameter lingp.init.maxsize is invalid (not as many values as lingp.init.minsize).");
+	CHECK(initMessage({0}, {4}) == "The parameter lingp.init.minsize is invalid (value 1 not >0).");
+	CHECK(initMessage({-2}, {4}) == "The parameter lingp.init.minsize is invalid (value 1 not >0).");
+}
+
+TEST_CASE("LinGP-1: LinGP::InitializationOp stops with a message when an instruction set is missing or empty")
+{
+	CHECK(initMessage({2, 3, 4}, {4, 5, 6}, 2).find("3 programs per individual, but the instruction super set has 2 instruction sets") != std::string::npos);
+
+	Beagle::System::Handle                     lSystem = makeLinGPSystem(1);
+	Beagle::LinGP::InstructionSuperSet::Handle lSuperSet =
+		Beagle::castHandleT<Beagle::LinGP::InstructionSuperSet>(lSystem->getComponent("LinGP-InstructionSuperSet"));
+	lSuperSet->insert(new Beagle::LinGP::InstructionSet);
+	Beagle::LinGP::InitializationOp lInitOp;
+	initSystem(*lSystem, {&lInitOp}, [&](Beagle::Register& ioRegister) {
+		entry<Beagle::IntArray>(ioRegister, "lingp.init.minsize").assign(2, 2);
+		entry<Beagle::IntArray>(ioRegister, "lingp.init.maxsize").assign(2, 4);
+	});
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	Beagle::Individual             lIndividual;
+	CHECK(catchMessage([&]() { lInitOp.initIndividual(lIndividual, *lContext); }).find("instruction set 2 is empty") != std::string::npos);
+}
+
+TEST_CASE("LinGP-1: LinGP::MutationOp stops with a message when an instruction set is missing or empty")
+{
+	Beagle::System::Handle          lSystem = makeLinGPSystem(1);
+	Beagle::LinGP::InitializationOp lInitOp;
+	Beagle::LinGP::MutationOp       lMutOp;
+	initSystem(*lSystem, {&lInitOp, &lMutOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::Float>(ioRegister, "lingp.mut.instructpb").getWrappedValue() = 1.0f;
+	});
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	Beagle::Individual             lIndividual;
+	lInitOp.initIndividual(lIndividual, *lContext);
+	// A second program, with no instruction set for it.
+	lIndividual.push_back(lIndividual[0]);
+	CHECK(catchMessage([&]() { lMutOp.mutate(lIndividual, *lContext); }).find("2 programs per individual, but the instruction super set has 1 instruction sets") != std::string::npos);
+	// An empty set for the second program.
+	Beagle::LinGP::InstructionSuperSet::Handle lSuperSet =
+		Beagle::castHandleT<Beagle::LinGP::InstructionSuperSet>(lSystem->getComponent("LinGP-InstructionSuperSet"));
+	lSuperSet->insert(new Beagle::LinGP::InstructionSet);
+	CHECK(catchMessage([&]() { lMutOp.mutate(lIndividual, *lContext); }).find("instruction set 2 is empty") != std::string::npos);
+}
+
+TEST_CASE("LinGP-1: LinGP::Program::readWithContext stops with a message when the program has no instruction set")
+{
+	Beagle::System::Handle         lSystem = makeLinGPSystem(1);
+	Beagle::LinGP::Context::Handle lContext = makeContext(*lSystem);
+	lContext->setGenotypeIndex(1);
+	Beagle::LinGP::Program lProgram;
+	std::istringstream     lISS("<Genotype type=\"LinGP-Program\"><A/></Genotype>");
+	Beagle::XML::Document  lDocument(lISS, "test");
+	CHECK(catchMessage([&]() { lProgram.readWithContext(lDocument.getFirstDataTag(), *lContext); }).find("no instruction set for program 2") != std::string::npos);
+}
