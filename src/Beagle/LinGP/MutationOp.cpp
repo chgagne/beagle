@@ -103,8 +103,7 @@ void LinGP::MutationOp::registerParams(Beagle::System& ioSystem)
  *    than the individual has programs, or one of them is empty.
  *
  *  See the class description for the algorithm. The verbose log line after each
- *  program reports whether any program so far was mutated, not that program
- *  alone.
+ *  program reports whether that program was mutated.
  */
 bool LinGP::MutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
@@ -129,15 +128,17 @@ bool LinGP::MutationOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context
 		Beagle_LogDebugM(
 			ioContext.getSystem().getLogger(),
 			*lProgram);
+		bool lProgramMutated = false;
 		for(unsigned int j = 0; j < lProgram->size(); j++) {
 			double lRolledPb = ioContext.getSystem().getRandomizer().rollUniform();
 			if(lRolledPb <= mInstructMutateProba->getWrappedValue()) {
 				(*lProgram)[j] =
 					lInsSS->getInstructionSets()[i]->selectRandomInstruction(lLinGPContext.getSystem())->giveReference(lLinGPContext);
-				lMutated = true;
+				lProgramMutated = true;
 			}
 		}
-		if(lMutated) {
+		if(lProgramMutated) {
+			lMutated = true;
 			Beagle_LogVerboseM(
 				ioContext.getSystem().getLogger(),
 				std::string("The program has been mutated"));
