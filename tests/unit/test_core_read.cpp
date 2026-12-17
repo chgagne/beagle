@@ -72,7 +72,9 @@ Beagle::Individual::Handle makeIndividual(Beagle::System& ioSystem)
 		ioSystem.getFactory().getConceptAllocator("Individual")->allocate());
 	Beagle::BitStr::BitString::Handle lGenotype = Beagle::castHandleT<Beagle::BitStr::BitString>(
 		ioSystem.getFactory().getConceptAllocator("Genotype")->allocate());
-	lGenotype->resize(4, true);
+	// push_back rather than resize(4, true): GCC 13 (Release) reports a false
+	// -Warray-bounds in std::vector<bool>::resize.
+	for(int i = 0; i < 4; ++i) lGenotype->push_back(true);
 	lIndividual->push_back(lGenotype);
 	return lIndividual;
 }
