@@ -889,3 +889,13 @@ TEST_CASE("GP-1/GP-3: the one-argument NOT primitives assert on an argument inde
 	CHECK_THROWS_AS(lBitwiseNot.getArgType(1, lContext), Beagle::AssertException);
 }
 #endif // BEAGLE_NDEBUG
+
+TEST_CASE("GP-1/GP-4: GP::Tree::deparse writes tokens by name and handles ABS and arguments")
+{
+	Beagle::GP::TokenT<Beagle::Double>::Handle lX = new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(0.5));
+	Beagle::GP::ArgumentT<Beagle::Double>      lArgGenerator;
+	Beagle::GP::Tree::Handle                   lTree = makeTree(0, {Beagle::GP::Node(new Beagle::GP::AddT<Beagle::Double>, 4), Beagle::GP::Node(lX, 1), Beagle::GP::Node(new Beagle::GP::AbsT<Beagle::Double>, 2), Beagle::GP::Node(lArgGenerator.generateArgument(1), 1)});
+	std::string                                lExpression;
+	CHECK_NOTHROW(lExpression = lTree->deparse());
+	CHECK(lExpression == "(X+ABS(ARG1))");
+}

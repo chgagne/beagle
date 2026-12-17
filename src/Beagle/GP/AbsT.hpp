@@ -74,8 +74,7 @@ namespace GP
  *
  *  A primitive of one argument, named `ABS` by default. The primitive super set
  *  predefines `ABS` on Double values and `ABSI` on Int values. With RTTI, the
- *  argument and the value are of type \p T. deparse() is not implemented and
- *  throws, so Beagle::GP::Tree::deparse() fails on a tree that holds it.
+ *  argument and the value are of type \p T. deparse() writes `ABS(a)`.
  */
 template <class T>
 class AbsT : public GP::Primitive
@@ -122,15 +121,15 @@ Beagle::GP::AbsT<T>::AbsT(std::string inName) :
 
 
 /*!
- *  \brief Not implemented for this primitive.
- *  \param lSubTrees Unused.
- *  \return Never returns.
- *  \throw Beagle::InternalException Always.
+ *  \brief Writes the node as a function call, `ABS(a)`.
+ *  \param lSubTrees Expression of the argument.
+ *  \return The name followed by the argument in parentheses (see
+ *    Beagle::GP::Primitive::deparse()).
  */
 template <class T>
-std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& /*lSubTrees*/) const
+std::string Beagle::GP::AbsT<T>::deparse(std::vector<std::string>& lSubTrees) const
 {
-	throw Beagle_UndefinedMethodInternalExceptionM("deparse", "GP::AbsT<T>", getName());
+	return GP::Primitive::deparse(lSubTrees);
 }
 
 
