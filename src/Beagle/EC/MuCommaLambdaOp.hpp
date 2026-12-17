@@ -31,6 +31,8 @@
  *  \brief  Definition of the class MuCommaLambdaOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::MuCommaLambdaOp, the (Mu,Lambda) replacement strategy.
  */
 
 
@@ -48,13 +50,83 @@ namespace EC
 
 /*!
  *  \class MuCommaLambdaOp Beagle/EC/MuCommaLambdaOp.hpp "Beagle/EC/MuCommaLambdaOp.hpp"
- *  \brief Mu comma lambda (Mu,Lambda) replacement strategy operator class.
+ *  \brief (Mu,Lambda) replacement strategy: the next deme is the best of the offspring.
  *  \ingroup EC
  *  \ingroup Op
  *
- *  A (Mu,Lambda) operator generates Lambda children individuals from a population of Mu parents
- *  (where Lambda > Mu). From these Lambda individual, it keeps the Mu best to constitute the new
- *  generation.
+ *  A replacement strategy (Beagle::ReplacementStrategyOp) builds a new deme
+ *  with the breeder trees given as its children. MuCommaLambdaOp implements
+ *  the comma selection of evolution strategies (Schwefel, 1981; Beyer and
+ *  Schwefel, 2002): from a deme of \f$\mu\f$ parents it breeds
+ *  \f$\lambda > \mu\f$ offspring and keeps the \f$\mu\f$ best of them, so
+ *  that each parent lives one generation. Unlike the textbook strategy, it
+ *  can keep elite parents: see the departure below.
+ *
+ *  \par Algorithm
+ *  With \f$\mu\f$ the current deme size, \e r the ratio (`ec.mulambda.ratio`
+ *  by default) and \e k = `ec.elite.keepsize`, operate():
+ *  -# copies the \e k best parents into the offspring pool (with a
+ *     Beagle::History component, each copy gets a new identifier and an
+ *     `elitism` trace);
+ *  -# breeds \f$\lambda = \lceil r\,\mu \rceil\f$ offspring: for each one, it
+ *     draws one of its breeder trees with a roulette on their breeding
+ *     probabilities (Beagle::BreederOp::getBreedingProba()) and calls its
+ *     breed() with the deme as breeding pool, so all offspring come from the
+ *     unchanged parents;
+ *  -# if any of the \f$k + \lambda\f$ individuals of the pool has an invalid
+ *     fitness (no evaluation operator in the breeder tree), replaces the deme
+ *     by the whole pool and stops: the deme then holds \f$k + \lambda\f$
+ *     individuals, to be evaluated and cut back later (see the shrinking mode);
+ *  -# otherwise replaces the deme by the \f$\mu\f$ best individuals of the
+ *     pool, from the best to the worst.
+ *
+ *  \par Departure from the reference
+ *  With \e k > 0, the \e k best parents compete with the offspring for the
+ *  \f$\mu\f$ places, so the best individual of a deme never gets worse: the
+ *  strategy is elitist. The default \e k is 1, so the default behaviour is not
+ *  a pure comma strategy; set `ec.elite.keepsize` to 0 for one. With
+ *  \e k = \f$\mu\f$ it is the plus strategy of Beagle::EC::MuPlusLambdaOp.
+ *
+ *  \par Shrinking mode
+ *  Without breeder tree (an empty element), operate() only keeps the best
+ *  individuals of the deme, as many as its entry of `ec.pop.size`, which must
+ *  be registered (else a Beagle::ValidationException is thrown). A
+ *  configuration can thus breed with a first MuCommaLambdaOp, evaluate the
+ *  offspring with a standard operator, then cut the deme back with a second,
+ *  empty one (see maxfctes-comma-non-breeder.conf in the maxfctes example).
+ *  This mode does not distinguish parents from offspring: the elite copies
+ *  kept in the deme at step 3 compete like the others.
+ *
+ *  \par Edge cases
+ *  An empty deme is left as it is, with a warning in the log. The ratio must be
+ *  at least 1 and \e k at most the deme size, otherwise a
+ *  Beagle::ValidationException is thrown. In a debug build, the pool must
+ *  be larger than the deme, so \e r = 1 with \e k = 0 stops on an assertion.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.mulambda.ratio` | Float | 7.0 | Ratio \f$\lambda/\mu\f$; at least 1. The key is the name given to the constructor or by the XML attribute `ratio_name`. |
+ *  | `ec.elite.keepsize` | UInt | 1 | Number of best parents copied into the offspring pool; at most the deme size. |
+ *  `ec.elite.keepsize` is shared with Beagle::EC::GenerationalOp and
+ *  Beagle::EC::SteadyStateOp, and the ratio key with
+ *  Beagle::EC::MuPlusLambdaOp.
+ *
+ *  \par XML
+ *  The optional attribute `ratio_name` gives the register key of the ratio;
+ *  the children are the breeder trees:
+ *  \code{.xml}
+ *  <MuCommaLambdaOp>
+ *    <MaxFctESEvalOp>
+ *      <SAES-MutationOp>
+ *        <SelectRandomOp/>
+ *      </SAES-MutationOp>
+ *    </MaxFctESEvalOp>
+ *  </MuCommaLambdaOp>
+ *  \endcode
+ *  write() always writes `ratio_name`.
+ *
+ *  \sa Beagle::EC::MuPlusLambdaOp, Beagle::ReplacementStrategyOp
  */
 class MuCommaLambdaOp : public Beagle::ReplacementStrategyOp
 {
@@ -83,9 +155,9 @@ public:
 
 protected:
 
-	Beagle::UInt::Handle  mElitismKeepSize;  //!< Number of individuals keep with elitism
-	Beagle::Float::Handle mLMRatio;          //!< (Lambda / Mu) ratio to use for replacement operator.
-	std::string           mLMRatioName;      //!< (Lambda / Mu) ratio parameter name used in register.
+	Beagle::UInt::Handle  mElitismKeepSize;  //!< Number of best parents copied into the offspring pool (`ec.elite.keepsize`).
+	Beagle::Float::Handle mLMRatio;          //!< Ratio Lambda/Mu, the value of the key #mLMRatioName.
+	std::string           mLMRatioName;      //!< Register key of the ratio (`ec.mulambda.ratio` by default).
 };
 
 }

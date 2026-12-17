@@ -42,7 +42,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a history flush operator.
+ *  \brief Constructs a history flush operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 HistoryFlushOp::HistoryFlushOp(std::string inName) :
 	Beagle::Operator(inName),
@@ -54,8 +55,13 @@ HistoryFlushOp::HistoryFlushOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the milestone parameters the operator tests.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ms.write.prefix`, `ms.write.interval`, `ms.write.perdeme` and
+ *  `ec.pop.size` with the defaults of Beagle::EC::MilestoneWriteOp, or takes the
+ *  existing entries if another operator registered them first (see the class
+ *  description).
  */
 void HistoryFlushOp::registerParams(System& ioSystem)
 {
@@ -120,9 +126,14 @@ void HistoryFlushOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the characteristic operation.
- *  \param ioDeme
- *  \param ioContext Context of the evolution.
+ *  \brief Flushes the history if a milestone has just been written.
+ *  \param ioDeme Current deme; each of its individuals receives a new history
+ *    identifier and a `flush` trace.
+ *  \param ioContext Evolutionary context; its generation, deme index, continue
+ *    flag and System (History component, logger) are used.
+ *
+ *  Applies the test and the steps given in the class description. Does nothing
+ *  when no Beagle::History component is installed, apart from the log message.
  */
 void HistoryFlushOp::operate(Deme& ioDeme, Context& ioContext)
 {

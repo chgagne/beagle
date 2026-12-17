@@ -42,7 +42,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a history mark operator.
+ *  \brief Constructs a history mark operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 HistoryMarkOp::HistoryMarkOp(std::string inName) :
 	Operator(inName)
@@ -50,9 +51,11 @@ HistoryMarkOp::HistoryMarkOp(std::string inName) :
 
 
 /*!
- *  \brief Apply the characteristic operation.
- *  \param ioDeme
- *  \param ioContext Context of the evolution.
+ *  \brief Marks every individual of the deme in the history.
+ *  \param ioDeme Deme whose individuals are marked; it is not modified.
+ *  \param ioContext Evolutionary context; its System's History component is used.
+ *
+ *  Calls mark() on the whole deme.
  */
 void HistoryMarkOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -65,6 +68,16 @@ void HistoryMarkOp::operate(Deme& ioDeme, Context& ioContext)
 }
 
 
+/*!
+ *  \brief Records a `mark` trace for each individual of a bag.
+ *  \param ioIndividuals Individuals to mark; they are not modified.
+ *  \param ioContext Evolutionary context; its generation and deme index go into
+ *    the traces.
+ *
+ *  Does nothing if no Beagle::History component is installed. Otherwise calls
+ *  Beagle::History::trace() for each individual, with no parent, the operator's
+ *  name and the action `mark`.
+ */
 void HistoryMarkOp::mark(Individual::Bag& ioIndividuals, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();

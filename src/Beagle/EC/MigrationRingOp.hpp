@@ -32,6 +32,9 @@
  *  \author Christian Gagne
  *  \author Marc Parizeau
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::EC::MigrationRingOp, migration between demes arranged in
+ *  a ring.
  */
 
 #ifndef Beagle_EC_MigrationRingOp_hpp
@@ -48,16 +51,47 @@ namespace EC
 
 /*!
  *  \class MigrationRingOp Beagle/EC/MigrationRingOp.hpp "Beagle/EC/MigrationRingOp.hpp"
- *  \brief Migrate individuals choosen randomly, following a ring topology, operator class.
+ *  \brief Migration between demes arranged in a ring: deme \e i sends to deme \e i + 1.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  MigrationRingOp builds the migration map of a one-way ring (see
+ *  Beagle::EC::MigrationMapOp): with \e N demes, deme \e i sends
+ *  `ec.mig.size` individuals to deme \f$(i + 1) \bmod N\f$, and receives as
+ *  many from deme \f$(i - 1) \bmod N\f$. The migration itself, the selection
+ *  of emigrants and of replaced individuals and the XML attributes are those of
+ *  MigrationMapOp; by default the emigrants are chosen at random and the
+ *  immigrants replace them. It is the factory's default for the `MigrationOp`
+ *  concept. The map is built once, in init(), from the register values at that
+ *  time.
+ *
+ *  Within a generation the demes are processed in order, so the immigrants of
+ *  deme \e i + 1 wait in its buffer until that deme migrates, and those of deme
+ *  0 arrive when the last deme migrates (see Beagle::EC::MigrationBuffer for
+ *  the details).
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.mig.size` | UInt | 5 | Individuals sent to the next deme at each migration. |
+ *  It also uses `ec.mig.interval` and `ec.pop.size`, registered by
+ *  Beagle::EC::MigrationOp, and the parameters of its selection operators.
+ *
+ *  \par XML
+ *  As for MigrationMapOp, with optional `select` and `replace` attributes:
+ *  \code{.xml}
+ *  <MigrationRingOp/>
+ *  <MigrationRingOp select="SelectTournamentOp" replace="SelectRandomOp"/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::MigrationGridOp, Beagle::EC::MigrationMapOp
  */
 class MigrationRingOp : public Beagle::EC::MigrationMapOp
 {
 
 public:
 
-	//! MigrationRingOp allocator type
+	//! MigrationRingOp allocator type.
 	typedef Beagle::AllocatorT<MigrationRingOp, Beagle::EC::MigrationMapOp::Alloc>
 		Alloc;
 	//! MigrationRingOp handle type.
@@ -79,7 +113,7 @@ public:
 
 protected:
 
-	Beagle::UInt::Handle mNumberMigrants;     //!< Number of migrants
+	Beagle::UInt::Handle mNumberMigrants;     //!< Individuals sent to the next deme (`ec.mig.size`).
 };
 
 }

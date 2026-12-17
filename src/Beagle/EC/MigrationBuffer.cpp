@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/EC/MigrationBuffer.cpp
- *  \brief  Definition of the class MigrationBuffer.
+ *  \brief  Source code of class MigrationBuffer.
  *  \author Matthew Walker
  *  \author Christian Gagne
  */
@@ -40,7 +40,7 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Clear the migration buffer.
+ *  \brief Empties the three queues of the buffer.
  */
 void MigrationBuffer::clear()
 {
@@ -51,9 +51,12 @@ void MigrationBuffer::clear()
 
 
 /*!
- *  \brief Copy a migration buffer into current one.
- *  \param inOriginal Migration buffer to copy.
- *  \param ioSystem Evolutionary system.
+ *  \brief Copies another migration buffer into this one.
+ *  \param inOriginal Migration buffer to copy; must be a MigrationBuffer.
+ *  \param ioSystem Evolutionary system; its factory allocates the copies.
+ *
+ *  The emigrants and immigrants are deep copies, allocated by the factory from
+ *  each individual's type; the replaced indices are copied as they are.
  */
 void MigrationBuffer::copy(const Member& inOriginal, System& ioSystem)
 {
@@ -82,8 +85,9 @@ void MigrationBuffer::copy(const Member& inOriginal, System& ioSystem)
 
 
 /*!
- *  \brief Get name of object.
- *  \return Object name, "MigrationBuffer".
+ *  \brief Returns the member name of the buffer.
+ *  \return `MigrationBuffer`, the name under which the deme stores it and the
+ *    XML tag of the element.
  */
 const std::string& MigrationBuffer::getName() const
 {
@@ -95,8 +99,8 @@ const std::string& MigrationBuffer::getName() const
 
 
 /*!
- *  \brief Get exact type of the statistics.
- *  \return Exact type of the statistics.
+ *  \brief Returns the type name of the buffer.
+ *  \return `MigrationBuffer`, written as the `type` attribute of the element.
  */
 const std::string& MigrationBuffer::getType() const
 {
@@ -108,10 +112,17 @@ const std::string& MigrationBuffer::getType() const
 
 
 /*!
- *  \brief Select the given individual indices for future migration.
- *  \param inEmigrantIndices Indices of emigrant individuals.
- *  \param ioDeme Deme from which the individuals are migrated.
- *  \param ioContext Evolutionary context.
+ *  \brief Appends copies of the given individuals of the deme to the emigrant queue.
+ *  \param inEmigrantIndices Indices in \p ioDeme of the emigrants, in the order
+ *    they are queued; an index may appear more than once.
+ *  \param ioDeme Deme of this buffer; it is not modified.
+ *  \param ioContext Evolutionary context; its System's factory and History
+ *    component are used.
+ *
+ *  Each emigrant is a deep copy, so later changes to the deme do not affect it.
+ *  With a Beagle::History component, each copy receives a new history
+ *  identifier and a trace with action `migration` whose parent is the original
+ *  individual.
  */
 void MigrationBuffer::insertEmigrants(const std::vector<unsigned int>& inEmigrantIndices,
                                       Deme&                            ioDeme,
@@ -142,9 +153,13 @@ void MigrationBuffer::insertEmigrants(const std::vector<unsigned int>& inEmigran
 
 
 /*!
- *  \brief Select the individuals that will be replaced by immigrants.
- *  \param inReplacedIndices Indices of individual replaced by immigrants.
- *  \param ioDeme Deme from from which the replaced individuals are taken.
+ *  \brief Appends slots for immigrants, then fills as many as possible.
+ *  \param inReplacedIndices Indices in \p ioDeme of the individuals to replace,
+ *    in the order they are queued.
+ *  \param ioDeme Deme of this buffer; immigrants already waiting replace its
+ *    individuals at once.
+ *
+ *  Appends the indices to the slot queue, then calls mergeImmigrantsToDeme().
  */
 void MigrationBuffer::insertReplaced(const std::vector<unsigned int>& inReplacedIndices,
                                      Deme&                            ioDeme)
@@ -159,8 +174,12 @@ void MigrationBuffer::insertReplaced(const std::vector<unsigned int>& inReplaced
 
 
 /*!
- *  \brief Merge individuals in immigrant buffer into actual deme, if possible.
- *  \param ioDeme Deme associated to migration buffer.
+ *  \brief Places waiting immigrants into waiting slots of the deme.
+ *  \param ioDeme Deme of this buffer.
+ *
+ *  While both the immigrant queue and the slot queue are non-empty, replaces the
+ *  individual at the first slot by the first immigrant (the handle itself, not a
+ *  copy) and removes both from their queues. Does nothing if the deme is empty.
  */
 void MigrationBuffer::mergeImmigrantsToDeme(Deme& ioDeme)
 {
@@ -177,10 +196,17 @@ void MigrationBuffer::mergeImmigrantsToDeme(Deme& ioDeme)
 
 
 /*!
- *  \brief Move migrants between two demes.
- *  \param inNbMigrants Number of migrants to move.
- *  \param ioDestDeme Destination deme of the migrants.
- *  \param ioContext Evolutionary context.
+ *  \brief Moves emigrants of this buffer to the immigrant queue of another deme.
+ *  \param inNbMigrants Number of emigrants to move, taken from the front of the
+ *    emigrant queue.
+ *  \param ioDestDeme Destination deme; a MigrationBuffer is added to it, from the
+ *    factory's `MigrationBuffer` concept, if it has none.
+ *  \param ioContext Evolutionary context; its factory and logger are used.
+ *  \throw Beagle::RunTimeException If fewer than \p inNbMigrants emigrants are
+ *    waiting.
+ *
+ *  After the move, calls mergeImmigrantsToDeme() on the destination, so the
+ *  immigrants take the destination's waiting slots at once, if any.
  */
 void MigrationBuffer::moveMigrants(unsigned int inNbMigrants,
                                    Deme&        ioDestDeme,
@@ -219,10 +245,22 @@ void MigrationBuffer::moveMigrants(unsigned int inNbMigrants,
 
 
 /*!
- *  \brief Read a migration buffer from an XML iterator.
- *  \param inIter XML iterator to read the migration buffer from.
- *  \param ioContext Evolutionary context to use to read the migration buffer.
- *  \throw Beagle::IOException If the format is not respected.
+ *  \brief Reads the buffer from its XML element, replacing its content.
+ *  \param inIter XML element `MigrationBuffer` (format in the class description).
+ *  \param ioContext Evolutionary context; its factory allocates the individuals,
+ *    and its individual index and handle are set to each individual read, then
+ *    restored.
+ *  \throw Beagle::IOException If the tag is not `MigrationBuffer`, the `type`
+ *    attribute is present and is not `MigrationBuffer`, a child of `Emigrants`
+ *    or `Immigrants` is not an `Individual` element, an individual's type is
+ *    unknown to the factory (or absent with no `Individual` concept), or
+ *    `ReplacedIndices` holds anything but text.
+ *
+ *  Clears the buffer, then reads each `Individual` of `Emigrants` and
+ *  `Immigrants` with the allocator of its `type` attribute, or of the factory's
+ *  `Individual` concept when the attribute is absent. `ReplacedIndices` is read
+ *  as unsigned integers separated by one character (a comma when written by
+ *  writeContent()). Other child elements are ignored.
  */
 void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioContext)
 {
@@ -345,9 +383,14 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 
 
 /*!
- *  \brief Write the migration buffer in a XML streamer.
- *  \param ioStreamer XML streamer to write migration buffer into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the three queues into an XML streamer.
+ *  \param ioStreamer XML streamer the content is written into, inside the
+ *    `MigrationBuffer` element opened by Beagle::Member::write().
+ *  \param inIndent Whether the XML output is indented.
+ *
+ *  Writes `Emigrants` and `Immigrants` with one `Individual` element each, in
+ *  queue order, and `ReplacedIndices` with the indices separated by commas. The
+ *  three elements are always written, possibly empty.
  */
 void MigrationBuffer::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

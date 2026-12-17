@@ -42,8 +42,11 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a MigrationMapOp.
- *  \param inName Name of operator.
+ *  \brief Constructs a map migration operator with random selection of emigrants.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
+ *
+ *  The selection operator is a new Beagle::EC::SelectRandomOp and there is no
+ *  replacement operator, so the immigrants replace the emigrants.
  */
 MigrationMapOp::MigrationMapOp(std::string inName) :
 	Beagle::EC::MigrationOp(inName),
@@ -53,11 +56,11 @@ MigrationMapOp::MigrationMapOp(std::string inName) :
 
 
 /*!
- *  \brief Construct a MigrationMapOp.
- *  \param inSelectionOp Selection operator used to choose emigrants.
- *  \param inReplacementOp Selection operator to choose individuals to
- *    be replaced by immigrants (if NULL, individuals selected for migration will be replaced).
- *  \param inName Name of the operator,
+ *  \brief Constructs a map migration operator with the given selection operators.
+ *  \param inSelectionOp Selection operator that chooses the emigrants.
+ *  \param inReplacementOp Selection operator that chooses the individuals
+ *    replaced by immigrants; NULL to replace the emigrants themselves.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 MigrationMapOp::MigrationMapOp(SelectionOp::Handle inSelectionOp,
                                SelectionOp::Handle inReplacementOp,
@@ -69,9 +72,12 @@ MigrationMapOp::MigrationMapOp(SelectionOp::Handle inSelectionOp,
 
 
 /*!
- *  \brief Log the links of the migration map.
- *  \param inMigrationMap Migration map logged
- *  \param ioSystem Evolutionary system (used to obtain logger)
+ *  \brief Logs the selection operators and the rows of a migration map.
+ *  \param inMigrationMap Migration map to log.
+ *  \param ioSystem Evolutionary system; its logger is used.
+ *
+ *  The names of the operators go to the detailed level, the rows of the map
+ *  (deme indices counted from 0) to the trace level.
  */
 void MigrationMapOp::logMap(const std::vector<std::vector<unsigned int>>& inMigrationMap,
                             System&                                       ioSystem) const
@@ -111,9 +117,16 @@ void MigrationMapOp::logMap(const std::vector<std::vector<unsigned int>>& inMigr
 
 
 /*!
- *  \brief Migrate individuals of a deme.
- *  \param ioDeme Deme containing individuals to migrate.
- *  \param ioContext Evolution context.
+ *  \brief Sends the emigrants of a deme along its row of the migration map.
+ *  \param ioDeme Deme the emigrants come from; immigrants already waiting in its
+ *    buffer may replace some of its individuals.
+ *  \param ioContext Evolutionary context; its deme index selects the row of the
+ *    map, and its vivarium gives the destination demes.
+ *  \throw Beagle::RunTimeException If the row asks for more emigrants than the
+ *    deme holds.
+ *
+ *  Follows the steps given in the class description. In a debug build, the
+ *  number of demes of the vivarium is checked against the length of the row.
  */
 void MigrationMapOp::migrate(Deme& ioDeme, Context& ioContext)
 {
@@ -195,8 +208,13 @@ void MigrationMapOp::migrate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initialize this operator.
+ *  \brief Logs and validates the migration map.
  *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::ValidationException If the map does not fit the demes (see
+ *    validateMap()).
+ *
+ *  Calls Beagle::EC::MigrationOp::init(), logMap() and validateMap(). Subclasses
+ *  fill #mMigrationMap first, then call this method.
  */
 void MigrationMapOp::init(System& ioSystem)
 {
@@ -209,8 +227,11 @@ void MigrationMapOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the migration parameters and those of the selection operators.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::MigrationOp::registerParams(), then registerParams() of the
+ *  selection and of the replacement operators, when they are set.
  */
 void MigrationMapOp::registerParams(System& ioSystem)
 {
@@ -225,13 +246,18 @@ void MigrationMapOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Read migration map classes from configuration file.
- *  \param inIter XML iterator from which the operator is read.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's XML element and its selection operators.
+ *  \param inIter XML element of the operator; its tag must be the operator's name.
+ *  \param ioSystem Evolutionary system; its factory creates the operators.
+ *  \throw Beagle::IOException If the tag is not the operator's name.
+ *  \throw Beagle::RunTimeException If `select` or `replace` names an operator
+ *    unknown to the factory.
  *
- *  This method reads 'select' and 'replace' attributes so that
- *  mSelectionOp and mReplacementOp can be specified from a
- *  configuration file.
+ *  Each attribute present, `select` or `replace`, replaces the corresponding
+ *  operator by a new one created by the factory and named with the current
+ *  name of its type (Beagle::Factory::resolveTypeName()); an absent attribute
+ *  keeps the current operator. The operator named must be a
+ *  Beagle::EC::SelectionOp.
  */
 void MigrationMapOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -267,10 +293,12 @@ void MigrationMapOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& i
 
 
 /*!
- *  \brief Validate the migration map.
- *  \param inMigrationMap Migration map to validate.
- *  \param ioSystem Evolutionary system.
- *  \throw Beagle::ValidationException If the migration map is invalid.
+ *  \brief Checks that a migration map fits the demes and keeps their sizes.
+ *  \param inMigrationMap Migration map to check.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::ValidationException If the map does not have one row per
+ *    entry of `ec.pop.size`, if a row does not have one entry per deme, or if a
+ *    deme sends a number of individuals different from the number it receives.
  */
 void MigrationMapOp::validateMap(const std::vector<std::vector<unsigned int>>& inMigrationMap,
                                  System& /*ioSystem*/) const
@@ -322,9 +350,12 @@ void MigrationMapOp::validateMap(const std::vector<std::vector<unsigned int>>& i
 
 
 /*!
- *  \brief Write breeder operator into XML streamer.
- *  \param ioStreamer XML streamer to write breeder operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's XML element.
+ *  \param ioStreamer XML streamer the element is written into.
+ *  \param inIndent Whether the XML output is indented.
+ *
+ *  Opens the element with the operator's name, writes the attributes with
+ *  writeContent() and closes it.
  */
 void MigrationMapOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
@@ -337,13 +368,13 @@ void MigrationMapOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) con
 
 
 /*!
- *  \brief Write an operator into an XML stream.
- *  \param ioStreamer XML stream in which the operator is written.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attributes `select` and `replace` of the operator's element.
+ *  \param ioStreamer XML streamer the attributes are written into.
+ *  \param inIndent Not used.
  *
- *  Writes two attributes: "select" and "replace" that declare the
- *  selection and replacement operators that were installed at the
- *  time of calling write().
+ *  Each attribute is the name of the installed operator, and is left out when
+ *  that operator is NULL. The map itself is not written: subclasses rebuild it
+ *  from the register at init().
  */
 void MigrationMapOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

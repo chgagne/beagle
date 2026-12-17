@@ -40,8 +40,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct an InvalidateFitnessOp.
- *  \param inName Name of the operator.
+ *  \brief Constructs a fitness invalidation operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 InvalidateFitnessOp::InvalidateFitnessOp(std::string inName) :
 	BreederOp(inName)
@@ -49,11 +49,16 @@ InvalidateFitnessOp::InvalidateFitnessOp(std::string inName) :
 
 
 /*!
- *  \brief Apply the fitness invalidation operation on a breeding pool, returning a bred individual.
- *  \param inBreedingPool Breeding pool to use for the breeding operation.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the breeding operation.
- *  \return Invalidated bred individual.
+ *  \brief Breeds one individual with the child breeder and invalidates its fitness.
+ *  \param inBreedingPool Breeding pool, passed to the child breeder.
+ *  \param inChild Node of the child breeder in the breeder tree; must not be NULL.
+ *  \param ioContext Evolutionary context, passed to the child breeder.
+ *  \return Individual returned by the child breeder, with an invalid fitness (or
+ *    no fitness, if it had none).
+ *
+ *  Calls breed() of the child node's operator with the child's own first child,
+ *  then calls Beagle::Fitness::setInvalid() if the individual has a valid
+ *  fitness.
  */
 Individual::Handle InvalidateFitnessOp::breed(Individual::Bag&    inBreedingPool,
                                               BreederNode::Handle inChild,
@@ -77,8 +82,9 @@ Individual::Handle InvalidateFitnessOp::breed(Individual::Bag&    inBreedingPool
 
 
 /*!
- *  \return Return selection probability of breeder operator.
- *  \param inChild Child node in the breeder tree.
+ *  \brief Returns the breeding probability of the child breeder.
+ *  \param inChild Node of the child breeder in the breeder tree; must not be NULL.
+ *  \return Value returned by getBreedingProba() of the child's operator.
  */
 double InvalidateFitnessOp::getBreedingProba(BreederNode::Handle inChild)
 {
@@ -91,9 +97,10 @@ double InvalidateFitnessOp::getBreedingProba(BreederNode::Handle inChild)
 
 
 /*!
- *  \brief Invalidates the fitness of every individual in ioDeme.
- *  \param ioDeme The deme to operate on.
- *  \param ioContext Evolutionary context.
+ *  \brief Invalidates the fitness of every individual of the deme.
+ *  \param ioDeme Deme whose individuals' fitnesses are invalidated; individuals
+ *    without a fitness are skipped.
+ *  \param ioContext Evolutionary context; its deme index and logger are used.
  */
 void InvalidateFitnessOp::operate(Deme& ioDeme, Context& ioContext)
 {

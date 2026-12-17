@@ -43,9 +43,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Build (Mu+Lambda) replacement strategy operator.
- *  \param inLMRatioName Lamda over Mu parameter name used in the register.
- *  \param inName Name of the (Mu+Lambda) operator.
+ *  \brief Constructs a (Mu+Lambda) replacement strategy without breeder tree.
+ *  \param inLMRatioName Register key of the ratio Lambda/Mu; it can also be set
+ *    by the XML attribute `ratio_name`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 MuPlusLambdaOp::MuPlusLambdaOp(std::string inLMRatioName, std::string inName) :
 	ReplacementStrategyOp(inName),
@@ -54,8 +55,12 @@ MuPlusLambdaOp::MuPlusLambdaOp(std::string inLMRatioName, std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the ratio and the breeders' parameters.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::ReplacementStrategyOp::registerParams() (the operators of the
+ *  breeder trees), then registers the ratio key (Float, default 7.0), or takes
+ *  the existing entry.
  */
 void MuPlusLambdaOp::registerParams(System& ioSystem)
 {
@@ -79,9 +84,15 @@ void MuPlusLambdaOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the (Mu+Lambda) replacement strategy operation on a deme.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Replaces the deme by the best of its parents and offspring.
+ *  \param ioDeme Deme of parents, replaced by the new deme.
+ *  \param ioContext Evolutionary context; its randomizer draws the breeder
+ *    trees, and its deme index selects the entry of `ec.pop.size` in the
+ *    shrinking mode.
+ *  \throw Beagle::ValidationException If the ratio is below 1 or, in the
+ *    shrinking mode, if `ec.pop.size` is not registered.
+ *
+ *  Follows the algorithm, or the shrinking mode, given in the class description.
  */
 void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -168,9 +179,13 @@ void MuPlusLambdaOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read a MuPlusLamdaOp operator from a XML subtree.
- *  \param inIter XML iterator to use to read MuPlusLamdaOp operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's XML element and its breeder trees.
+ *  \param inIter XML element of the operator; its tag must be the operator's name.
+ *  \param ioSystem Evolutionary system; its factory creates the breeders.
+ *  \throw Beagle::IOException If the tag is not the operator's name.
+ *
+ *  Reads the optional attribute `ratio_name`, then the breeder trees with
+ *  Beagle::ReplacementStrategyOp::readWithSystem().
  */
 void MuPlusLambdaOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -189,9 +204,12 @@ void MuPlusLambdaOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& i
 
 
 /*!
- *  \brief Write MuPlusLamdaOp operator into XML streamer.
- *  \param ioStreamer XML streamer to write MuPlusLamdaOp operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator's XML element with its breeder trees.
+ *  \param ioStreamer XML streamer the element is written into.
+ *  \param inIndent Whether the XML output is indented.
+ *
+ *  Writes the attribute `ratio_name`, then each breeder tree, in the format read
+ *  by readWithSystem().
  */
 void MuPlusLambdaOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

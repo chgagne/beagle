@@ -30,6 +30,9 @@
  *  \file   Beagle/EC/HistoryMarkOp.hpp
  *  \brief  Definition of the class HistoryMarkOp.
  *  \author Alexandre Devert
+ *
+ *  Declares Beagle::EC::HistoryMarkOp, the operator that records a `mark` entry
+ *  in the history for every individual of a deme.
  */
 
 #ifndef Beagle_EC_HistoryMarkOp_hpp
@@ -46,17 +49,33 @@ namespace EC
 
 /*!
  *  \class HistoryMarkOp Beagle/EC/HistoryMarkOp.hpp "Beagle/EC/HistoryMarkOp.hpp"
- *  \brief Flush history when writing a milestone operator class.
+ *  \brief Records a `mark` history entry for each individual of the deme.
  *  \ingroup EC
  *  \ingroup Op
  *  \ingroup History
+ *
+ *  When a Beagle::History component is installed in the System, operate() calls
+ *  Beagle::History::trace() once for each individual of the deme, with no
+ *  parent, the operator's name and the action `mark`. Placed at a chosen point
+ *  of the main-loop set, it records which individuals were present in the deme
+ *  at that point. A trace for an individual whose history identifier and
+ *  variation number already have an entry adds the action and the operator name
+ *  to that entry; otherwise a new entry is made (see Beagle::History::trace()).
+ *  Each individual must already carry a history identifier, as the
+ *  initialization operators give it, otherwise History::trace() throws. Without
+ *  a History component the operator does nothing. It registers no parameter.
+ *
+ *  \par XML
+ *  The element has no attribute: <tt>\<HistoryMarkOp/\></tt>.
+ *
+ *  \sa Beagle::History, Beagle::EC::HistoryFlushOp
  */
 class HistoryMarkOp : public Beagle::Operator
 {
 
 public:
 
-	//! HistoryMarkOp allocator type
+	//! HistoryMarkOp allocator type.
 	typedef Beagle::AllocatorT<HistoryMarkOp, Beagle::Operator::Alloc> Alloc;
 	//! HistoryMarkOp handle type.
 	typedef Beagle::PointerT<HistoryMarkOp, Beagle::Operator::Handle> Handle;

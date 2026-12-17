@@ -28,9 +28,12 @@
 
 /*!
  *  \file   Beagle/EC/InvalidateFitnessOp.hpp
- *  \brief  Definition of class InvalidateFitnessOp.
+ *  \brief  Definition of the class InvalidateFitnessOp.
  *  \author Matthew Walker
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::EC::InvalidateFitnessOp, which marks fitnesses as invalid so
+ *  that the individuals are evaluated again.
  */
 
 #ifndef Beagle_EC_InvalidateFitnessOp_hpp
@@ -47,9 +50,36 @@ namespace EC
 
 /*!
  *  \class InvalidateFitnessOp Beagle/EC/InvalidateFitnessOp.hpp "Beagle/EC/InvalidateFitnessOp.hpp"
- *  \brief Invalidate individual's fitness operator class.
+ *  \brief Marks the fitness of individuals as invalid, so that they are evaluated again.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  Evaluation operators evaluate only the individuals whose fitness is invalid.
+ *  InvalidateFitnessOp forces a new evaluation, for example when the fitness
+ *  function changes during the run (a new training set, a moving target) or
+ *  after an operator that modifies individuals without invalidating them. It
+ *  works in two ways:
+ *  - as a **standard operator**, operate() invalidates the fitness of every
+ *    individual of the deme that has one;
+ *  - as a **breeder**, it passes through: breed() calls its single child in the
+ *    breeder tree, invalidates the fitness of the individual returned (if valid)
+ *    and returns it, and getBreedingProba() returns the child's probability.
+ *
+ *  It registers no parameter.
+ *
+ *  \par XML
+ *  The element has no attribute. As a standard operator:
+ *  <tt>\<InvalidateFitnessOp/\></tt>. As a breeder, it wraps one child, for
+ *  example in front of an evaluation operator:
+ *  \code{.xml}
+ *  <MyEvalOp>
+ *    <InvalidateFitnessOp>
+ *      <SelectTournamentOp/>
+ *    </InvalidateFitnessOp>
+ *  </MyEvalOp>
+ *  \endcode
+ *
+ *  \sa Beagle::Fitness::setInvalid(), Beagle::EvaluationOp
  */
 class InvalidateFitnessOp : public Beagle::BreederOp
 {
