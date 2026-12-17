@@ -40,6 +40,22 @@ std::string readError(Beagle::System& ioSystem, const std::string& inXML)
 	return "";
 }
 
+// Number of CountingSelectOp constructed so far.
+unsigned int gCountingSelectOps = 0;
+
+// Random selection that counts its instances, to see how many operators a
+// read allocates.
+class CountingSelectOp : public Beagle::EC::SelectRandomOp
+{
+public:
+	typedef Beagle::AllocatorT<CountingSelectOp, Beagle::EC::SelectRandomOp::Alloc> Alloc;
+	CountingSelectOp() :
+		Beagle::EC::SelectRandomOp("ec.repro.prob", "CountingSelectOp")
+	{
+		++gCountingSelectOps;
+	}
+};
+
 Beagle::System::Handle makeBitStrSystem()
 {
 	Beagle::System::Handle lSystem = new Beagle::System;
@@ -105,4 +121,17 @@ TEST_CASE("Operators read under a legacy name take the current name")
 	CHECK(lEvolver->getBootStrapSet()[0]->getName() == "BitStr-InitUniformOp");
 	REQUIRE(lEvolver->getMainLoopSet().size() == 1);
 	CHECK(lEvolver->getMainLoopSet()[0]->getName() == "BitStr-MutationFlipBitOp");
+}
+
+TEST_CASE("Reading a breeder tree allocates each operator once")
+{
+	Beagle::System::Handle lSystem = makeBitStrSystem();
+	lSystem->getFactory().insertAllocator("CountingSelectOp", new CountingSelectOp::Alloc);
+	gCountingSelectOps = 0;
+	readStrategy(*lSystem, "<MuPlusLambdaOp><CountingSelectOp/><CountingSelectOp/></MuPlusLambdaOp>");
+	CHECK(gCountingSelectOps == 2);
+	gCountingSelectOps = 0;
+	readStrategy(*lSystem,
+	             "<MuPlusLambdaOp><BitStr-CrossoverOnePointOp><CountingSelectOp/><CountingSelectOp/></BitStr-CrossoverOnePointOp></MuPlusLambdaOp>");
+	CHECK(gCountingSelectOps == 2);
 }
