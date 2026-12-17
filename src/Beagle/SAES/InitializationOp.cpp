@@ -133,8 +133,8 @@ void SAES::InitializationOp::registerParams(System& ioSystem)
  *  \brief Replaces the genotypes of an individual by one new random PairVector.
  *  \param outIndividual Individual whose genotypes are cleared and replaced.
  *  \param ioContext Evolutionary context; its factory and randomizer are used.
- *  \throw Beagle::RunTimeException In Debug builds, if `saes.init.vectorsize`
- *    is 0.
+ *  \throw Beagle::ValidationException If `saes.init.vectorsize` is 0 or a bound,
+ *    mean or strategy array is empty.
  *
  *  Draws each value from \f$N(\mu_i, s_i^2)\f$, clamps it to the bounds and
  *  sets its strategy to \f$s_i\f$, as described in the class description.
@@ -142,14 +142,11 @@ void SAES::InitializationOp::registerParams(System& ioSystem)
 void SAES::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mVectorSize->getWrappedValue() == 0) {
-		std::string lMessage = "SAES::InitializationOp::initIndividual: ";
-		lMessage += "SA-ES vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mVectorSize->getWrappedValue() > 0, "saes.init.vectorsize", "0");
+	Beagle_ValidateParameterM(!mMaxValue->empty(), "saes.value.max", "empty");
+	Beagle_ValidateParameterM(!mMinValue->empty(), "saes.value.min", "empty");
+	Beagle_ValidateParameterM(!mMeanInitValue->empty(), "saes.init.mean", "empty");
+	Beagle_ValidateParameterM(!mInitStrategyValue->empty(), "saes.init.strategy", "empty");
 
 	const Factory&                  lFactory = ioContext.getSystem().getFactory();
 	SAES::PairVector::Alloc::Handle lVectorAlloc =

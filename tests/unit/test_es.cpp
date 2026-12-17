@@ -470,3 +470,37 @@ TEST_CASE("SA-ES PairVector read refuses content after the pairs, and accepts wh
 	CHECK(lVector[1].mValue == 3.0);
 	CHECK(lVector[1].mStrategy == 4.0);
 }
+
+TEST_CASE("SA-ES operators check the vector size and the quasi-random dimensionality in every build")
+{
+	// [ES-SAES] saes.init.vectorsize = 0 threw in Debug builds only;
+	// MutationQROp and InitializationQROp checked the QuasiRandom dimensionality
+	// with a Debug assert, and Release read past the quasi-random point.
+	SUBCASE("vector size 0")
+	{
+		Beagle::System::Handle         lSystem = makeSAESSystem(0);
+		Beagle::SAES::InitializationOp lInit;
+		lSystem->registerComponentParams();
+		lInit.registerParams(*lSystem);
+		lSystem->initComponents();
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lInit.initIndividual(lIndividual, lContext), Beagle::ValidationException);
+	}
+	SUBCASE("genotype longer than the quasi-random dimensionality")
+	{
+		Beagle::System::Handle           lSystem = makeSAESSystem(2);
+		Beagle::SAES::InitializationQROp lInit;
+		Beagle::SAES::MutationQROp       lMutation;
+		lSystem->registerComponentParams();
+		lInit.registerParams(*lSystem);
+		lMutation.registerParams(*lSystem);
+		lSystem->initComponents();
+		lMutation.init(*lSystem);
+		Beagle::Context lContext;
+		lContext.setSystemHandle(lSystem);
+		Beagle::Individual::Handle lIndividual = makePairIndividual({{1, 1}, {1, 1}, {1, 1}, {1, 1}}, 1.0);
+		CHECK_THROWS_AS(lMutation.mutate(*lIndividual, lContext), Beagle::RunTimeException);
+	}
+}
