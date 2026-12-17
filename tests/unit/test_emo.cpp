@@ -206,3 +206,16 @@ TEST_CASE("NSGA-II crowding distance divides each objective's contribution by it
 		if((i == 1 || i == 2) && (lFlat[i] < DBL_MAX)) CHECK(lFlat[i] == doctest::Approx(3.0 / 4.0));
 	}
 }
+
+TEST_CASE("The EMO package's SelectionOp concept is a selection operator (SelectTournamentOp)")
+{
+	// es-emo-11: the concept named NPGA2Op, which is not a SelectionOp, so an
+	// algorithm that builds its selection from the concept (AlgoSequential,
+	// AlgoGenerational, AlgoSteadyState) got an operator of the wrong class.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	const Beagle::Factory& lFactory = lSystem->getFactory();
+	CHECK(lFactory.getConceptTypeName("SelectionOp") == "SelectTournamentOp");
+	Beagle::Object::Handle lSelection = lFactory.getConceptAllocator("SelectionOp")->allocate();
+	CHECK(dynamic_cast<Beagle::EC::SelectionOp*>(lSelection.getPointer()) != nullptr);
+}
