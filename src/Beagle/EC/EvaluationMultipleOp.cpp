@@ -85,8 +85,30 @@ Individual::Handle EvaluationMultipleOp::breed(Individual::Bag&,
                                                Context&)
 {
 	Beagle_StackTraceBeginM();
-	throw Beagle_UndefinedMethodInternalExceptionM("EvaluationMultipleOp", "breed", getName());
+	throw Beagle_UndefinedMethodInternalExceptionM("breed", "EvaluationMultipleOp", getName());
 	return Individual::Handle(NULL);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Checks the case and group sizes given to the constructor or the setters.
+ *  \throw Beagle::RunTimeException If the group size is 0, or if the case size
+ *    is 0 or larger than the group size.
+ *
+ *  Without this check, a group size of 0 (the default of the first constructor)
+ *  made operate() and evaluate() index an empty group.
+ */
+void EvaluationMultipleOp::checkGroupSizes() const
+{
+	Beagle_StackTraceBeginM();
+	if((mIndisPerGroup == 0) || (mIndisPerCase == 0) || (mIndisPerCase > mIndisPerGroup)) {
+		std::ostringstream lOSS;
+		lOSS << "Evaluation operator '" << getName() << "' has " << mIndisPerCase;
+		lOSS << " individuals per case and " << mIndisPerGroup << " individuals per group; ";
+		lOSS << "both must be at least 1, and a case cannot be larger than a group.";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	Beagle_StackTraceEndM();
 }
 
@@ -222,6 +244,8 @@ Fitness::Handle EvaluationMultipleOp::evaluate([[maybe_unused]] Individual& inIn
  *  \param ioContexts Contexts of the group, in the same order; padded likewise.
  *  \return One fitness per position of the padded group: the combined fitness of
  *    each original individual, then NULL for each padding individual.
+ *  \throw Beagle::RunTimeException If the case and group sizes are invalid
+ *    (checkGroupSizes()).
  *
  *  Builds the cases at the first call (setupCases()), skips the cases made only
  *  of padding (pruneIgnorableCases()), calls evaluateCase() for each remaining
@@ -232,6 +256,7 @@ Fitness::Bag::Handle EvaluationMultipleOp::evaluateIndividuals(Individual::Bag& 
                                                                Context::Bag&    ioContexts)
 {
 	Beagle_StackTraceBeginM();
+	checkGroupSizes();
 	Beagle_AssertM(ioIndividuals.size() == ioContexts.size());
 	Beagle_AssertM(ioIndividuals.size() != 0);
 
@@ -349,7 +374,10 @@ Fitness::Bag::Handle EvaluationMultipleOp::evaluateIndividuals(Individual::Bag& 
  *  \brief Evaluates, group by group, the individuals of the deme whose fitness is missing or invalid.
  *  \param ioDeme Deme to evaluate; it must not be empty.
  *  \param ioContext Evolutionary context; its randomizer shuffles the individuals
- *    and draws the padding, and its evaluation counters are increased.
+ *    and draws the padding, and its evaluation counters are increased by the
+ *    number of individuals evaluated (the padding is not counted).
+ *  \throw Beagle::RunTimeException If the case and group sizes are invalid
+ *    (checkGroupSizes()).
  *
  *  Follows the algorithm of the class description: shuffle, groups taken from
  *  the end of the list, evaluation by evaluateIndividuals(), and assignment of
@@ -365,6 +393,7 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 		"Evaluating the fitness of the individuals in the " << uint2ordinal(ioContext.getDemeIndex() + 1) << " deme");
 
 	Beagle_AssertM(ioDeme.size() != 0);
+	checkGroupSizes();
 
 	// Prepare stats
 	prepareStats(ioDeme, ioContext);
@@ -422,11 +451,11 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 		lOSS << "Evaluating the fitness of the ";
 		for(unsigned int i = 0; i < lIndiCounter; i++) {
 			// Add to message
-			if(i == lIndiCounter - 1) lOSS << " and ";
+			if((i != 0) && (i + 1 == lIndiCounter)) lOSS << " and ";
 			lOSS << uint2ordinal(lContexts[i]->getIndividualIndex() + 1);
-			if(i < lIndiCounter - 2) lOSS << ", ";
+			if(i + 2 < lIndiCounter) lOSS << ", ";
 		}
-		lOSS << " individuals";
+		lOSS << ((lIndiCounter == 1) ? " individual" : " individuals");
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			lOSS.str());
@@ -452,8 +481,8 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 				*lIndividuals[i]->getFitness());
 		}
 
-		// Update stats
-		updateStats(lIndividuals.size(), ioContext);
+		// Update stats: the padding individuals added by evaluateIndividuals() are not counted.
+		updateStats(lIndiCounter, ioContext);
 	}
 
 	updateHallOfFameWithDeme(ioDeme, ioContext);
