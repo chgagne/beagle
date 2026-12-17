@@ -64,9 +64,8 @@ namespace EC
  *  breed() always returns a copy of the best individual of the breeding pool.
  *  As a standard operator in the main-loop set, operate() selects as many
  *  individuals as the deme holds, so every individual is selected once and the
- *  deme is unchanged (a warning is logged); under OpenMP, though, each thread
- *  selects its share of the deme from the whole deme, so the best individuals are
- *  selected once per thread.
+ *  deme is unchanged (a warning is logged), also under OpenMP, where the
+ *  selections are not split between threads (isDeterministic()).
  *
  *  \par Algorithm
  *  - selectOneIndividual() scans the pool and returns the best individual; on a
@@ -121,6 +120,18 @@ public:
 	                                           Beagle::Individual::Bag&   ioPool,
 	                                           Beagle::Context&           ioContext,
 	                                           std::vector<unsigned int>& outSelections);
+
+protected:
+
+	/*!
+	 *  \brief Tells that the selections depend on the pool only.
+	 *  \return True, so that operate() does not split the selections between
+	 *    OpenMP threads (see Beagle::EC::SelectionOp).
+	 */
+	virtual bool isDeterministic() const
+	{
+		return true;
+	}
 };
 
 }

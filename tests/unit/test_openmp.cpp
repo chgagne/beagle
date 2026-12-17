@@ -102,3 +102,48 @@ TEST_CASE("Two Systems in sequence each use their own OpenMP component")
 	CHECK(lA.mContexts.size() >= 2);
 	CHECK(lB.mContexts.size() >= 3);
 }
+
+TEST_CASE("SelectBestOp applied to a deme under OpenMP selects every individual once")
+{
+	// Each thread selected its share of the deme with selectManyIndividuals(),
+	// so a deterministic operator gave the best N/T individuals T times (ledger
+	// EC-3), while without OpenMP it selects the best N of N: everyone once.
+	const int                lSavedThreads = omp_get_max_threads();
+	std::vector<std::string> lArgs = {"test_openmp", "-OBlg.console.level=0", "-OBlg.file.name="};
+#if defined(BEAGLE_USE_OMP_R)
+	lArgs.push_back("-OBec.omp.threads=4");
+#else
+	omp_set_num_threads(4);
+#endif
+	std::vector<char*> lArgv;
+	for(std::string& lArg : lArgs) lArgv.push_back(&lArg[0]);
+	lArgv.push_back(nullptr);
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EC::Package);
+	lSystem->initialize(int(lArgs.size()), &lArgv[0]);
+
+	Beagle::Deme::Handle lDeme = new Beagle::Deme;
+	for(unsigned int i = 0; i < 8; ++i) {
+		Beagle::Individual::Handle lIndividual = new Beagle::Individual;
+		lIndividual->setFitness(new Beagle::EC::FitnessSimple(double(i)));
+		lDeme->push_back(lIndividual);
+	}
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(lDeme);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setVivariumHandle(lVivarium);
+	lContext.setDemeHandle(lDeme);
+	lContext.setDemeIndex(0);
+	lContext.setGeneration(1);
+
+	Beagle::EC::SelectBestOp lOp;
+	lOp.registerParams(*lSystem);
+	lOp.operate(*lDeme, lContext);
+	omp_set_num_threads(lSavedThreads);
+
+	std::multiset<double> lValues;
+	for(unsigned int i = 0; i < lDeme->size(); ++i)
+		lValues.insert(Beagle::castHandleT<Beagle::EC::FitnessSimple>((*lDeme)[i]->getFitness())->getValue());
+	CHECK(lValues == std::multiset<double>{0., 1., 2., 3., 4., 5., 6., 7.});
+}
