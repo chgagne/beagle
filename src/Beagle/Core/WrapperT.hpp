@@ -61,9 +61,9 @@
  *  | Beagle::Long, Beagle::ULong | Beagle::LongArray, Beagle::ULongArray | `long`, `unsigned long` |
  *  | Beagle::Float, Beagle::Double | Beagle::FloatArray, Beagle::DoubleArray | `float`, `double` |
  *  | Beagle::String | | `std::string` |
- *  They are registered in the factory under their names (`Beagle::UInt`, alias
- *  `UInt`), which are also the type names shown by `-OBhelp` for register
- *  entries.
+ *  They are registered in the factory under their names, with an alias
+ *  (`Beagle::UInt`, alias `UInt`). The alias is also the type name that the
+ *  register descriptions give, as shown by `-OBhelp`.
  *
  *  \sa Beagle::WrapperT, Beagle::ArrayT, Beagle::Register
  */

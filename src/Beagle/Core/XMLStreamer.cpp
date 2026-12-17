@@ -327,7 +327,8 @@ void Streamer::closeAll()
  *  If the element's opening tag is printed, its closing tag is printed.
  *  Otherwise, if the enclosing element is one-line, nothing is printed yet: the
  *  element is printed with it. Otherwise the opening tags of the ancestors not
- *  printed yet are printed, then the whole element. The stream is then flushed.
+ *  printed yet are printed, then the whole element. The stream is flushed in the
+ *  first and last cases.
  */
 void Streamer::closeTag()
 {
@@ -358,7 +359,7 @@ void Streamer::closeTag()
  *  \param inName Name of the attribute.
  *  \param inValue Value, as text; escaped by pugixml.
  *  \throw std::logic_error If no element is open, or if its opening tag is already
- *    printed (a child element has closed).
+ *    printed (an element inside it has been printed).
  */
 void Streamer::insertAttribute(const std::string& inName, const std::string& inValue)
 {

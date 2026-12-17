@@ -96,10 +96,11 @@ namespace XML
     closeTag();                        // prints "</A>"
     \endverbatim
  *  So log entries reach the stream as they close, and an interrupted output holds
- *  complete elements. The stream is flushed after each closeTag() and
- *  insertHeader(). PACC wrote each opening tag as soon as it was opened; this
- *  Streamer does not. Attributes must therefore be inserted before the element's
- *  first child closes (insertAttribute() throws otherwise). Destroying a Streamer
+ *  complete elements. The stream is flushed after insertHeader() and after each
+ *  closeTag() that prints something. PACC wrote each opening tag as soon as it
+ *  was opened; this Streamer does not. Attributes must therefore be inserted
+ *  before the element's opening tag is printed, that is, before an element
+ *  inside it is printed (insertAttribute() throws otherwise). Destroying a Streamer
  *  that still has open elements discards the output not yet printed: call
  *  closeAll() before it goes out of scope.
  *
@@ -126,12 +127,14 @@ public:
 
 	void closeAll();
 	void closeTag();
+
 	/*!
 	 *  \brief Returns the precision of the output stream.
 	 *  \return The stream's precision, used by the template insertAttribute() for
 	 *    floating-point values.
 	 */
 	unsigned int getPrecision() const { return (unsigned int)mStream.precision(); }
+
 	/*!
 	 *  \brief Sets the precision of the output stream.
 	 *  \param inValue Number of significant digits for the floating-point values
@@ -140,6 +143,7 @@ public:
 	void setPrecision(unsigned int inValue) { mStream.precision(inValue); }
 
 	void insertAttribute(const std::string& inName, const std::string& inValue);
+
 	/*!
 	 *  \brief Adds an attribute with a C string value to the innermost open element.
 	 *  \param inName Name of the attribute.
@@ -150,6 +154,7 @@ public:
 	{
 		insertAttribute(inName, std::string(inValue));
 	}
+
 	/*!
 	 *  \brief Adds an attribute to the innermost open element, formatting the value as the output stream would.
 	 *  \tparam Type Type of the value; it must have an operator<<.

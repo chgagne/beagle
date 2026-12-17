@@ -67,7 +67,7 @@ namespace XML
  *  \par Path syntax
  *  - Path ::= AbsolutePath | RelativePath
  *  - AbsolutePath ::= '/' Steps
- *  - RelativePath ::= Name ( '/' Steps )?
+ *  - RelativePath ::= Name | Name '/' Steps | Name '//' Steps
  *  - Steps ::= Step | Steps '/' Step | Steps '//' Step
  *  - Step ::= '..' | '*' | Name
  *

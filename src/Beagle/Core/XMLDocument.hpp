@@ -103,12 +103,9 @@ public:
 
 	ConstIterator getFirstDataTag() const;
 	ConstIterator getFirstRoot() const;
-
-	void parse(const std::string& inFileName);
-
-	void parse(std::istream& inStream, const std::string& inName = "");
-
-	void eraseRoots();
+	void          parse(const std::string& inFileName);
+	void          parse(std::istream& inStream, const std::string& inName = "");
+	void          eraseRoots();
 
 private:
 

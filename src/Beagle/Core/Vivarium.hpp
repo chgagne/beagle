@@ -59,8 +59,8 @@
  *  A Beagle::Individual is a bag of genotypes plus a fitness. The genotype,
  *  derived from the abstract Beagle::Genotype, is the representation that the
  *  EC library in use defines: a bit string, an integer or float vector, a GP
- *  tree. Most individuals hold one genotype; GP individuals hold one tree per
- *  automatically defined function.
+ *  tree. Most individuals hold one genotype; GP individuals hold one tree for
+ *  the main program and one per automatically defined function.
  *
  *  The vivarium, the demes and the individuals also hold **members**,
  *  Beagle::Member objects stored by name for the data that belong to the layer as

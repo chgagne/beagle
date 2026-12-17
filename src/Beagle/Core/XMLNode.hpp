@@ -152,39 +152,47 @@ public:
 	 *  \return The first child, or NULL if the node has none.
 	 */
 	const Node* getFirstChild() const { return mFirstChild; }
+
 	/*!
 	 *  \brief Returns the last child of this node.
 	 *  \return The last child, or NULL if the node has none.
 	 */
 	const Node* getLastChild() const { return mLastChild; }
+
 	/*!
 	 *  \brief Returns the next sibling of this node.
 	 *  \return The next sibling, or NULL if the node is the last child.
 	 */
 	const Node* getNextSibling() const { return mNextSibling; }
+
 	/*!
 	 *  \brief Returns the previous sibling of this node.
 	 *  \return The previous sibling, or NULL if the node is the first child.
 	 */
 	const Node* getPreviousSibling() const { return mPrevSibling; }
+
 	/*!
 	 *  \brief Returns the parent of this node.
-	 *  \return The parent, or NULL for a node that is not in a tree (a root, or a node built on its own).
+	 *  \return The parent, or NULL for a node without one: the internal root of a
+	 *    Beagle::XML::Document, or a node built on its own. The parent of a
+	 *    document's root element is that internal root, of type eRoot.
 	 */
 	const Node* getParent() const { return mParent; }
+
 	/*!
 	 *  \brief Returns the node type.
 	 *  \return The type, such as eData for an element or eString for text.
 	 */
 	const NodeType& getType() const { return mType; }
+
 	/*!
 	 *  \brief Returns the node value: the element name, the text, or the content (see the class description).
 	 *  \return The value; for an element, its name, decoded.
 	 */
 	const std::string& getValue() const { return mValue; }
-	const std::string& getAttribute(const std::string& inName) const;
 
-	bool isDefined(const std::string& inName) const;
+	const std::string& getAttribute(const std::string& inName) const;
+	bool               isDefined(const std::string& inName) const;
 
 	/*!
 	 *  \brief Returns all the attributes.
@@ -193,19 +201,16 @@ public:
 	const AttributeList& getAttributes() const { return mAttributes; }
 
 	unsigned int getChildCount() const;
-
-	void setAttribute(const std::string& inName, const std::string& inValue);
-
-	Node* addChild(const std::string& inValue, NodeType inType = eData);
-
-	void eraseChildren();
+	void         setAttribute(const std::string& inName, const std::string& inValue);
+	Node*        addChild(const std::string& inValue, NodeType inType = eData);
+	void         eraseChildren();
 
 private:
 
 	NodeType      mType;        //!< Node type.
 	std::string   mValue;       //!< Node value (see the class description).
 	AttributeList mAttributes;  //!< Attributes, in document order.
-	Node*         mParent;      //!< Parent node, NULL for a root.
+	Node*         mParent;      //!< Parent node, NULL if none.
 	Node*         mFirstChild;  //!< First child, NULL if none; the node owns all its children.
 	Node*         mLastChild;   //!< Last child, NULL if none (for appending in constant time).
 	Node*         mPrevSibling; //!< Previous sibling, NULL for a first child.

@@ -65,10 +65,10 @@ namespace Beagle
  *  element access and arithmetic, for example v.eigen()[i], v.eigen().size() or
  *  v.eigen().conservativeResize(n). This class adds equality and the XML reading
  *  and writing, in the format of the earlier PACC-based Beagle::Vector (up to
- *  4.0.0-alpha2). Its main users are CMA-ES (Beagle::CMA::CMAHolder keeps the
- *  vectors \f$D\f$, \f$p_c\f$, \f$p_\sigma\f$ and the mean \f$\bar{x}\f$ of
- *  each deme as Vector objects and saves them in milestones) and the selection
- *  weights of Beagle::CMA::MuWCommaLambdaCMAFltVecOp.
+ *  4.0.0-alpha2). Its main users are CMA-ES (the Beagle::CMA::CMAValues of each
+ *  deme, kept by Beagle::CMA::CMAHolder, hold the vectors \f$D\f$, \f$p_c\f$,
+ *  \f$p_\sigma\f$ and the mean \f$\bar{x}\f$ as Vector objects, saved in
+ *  milestones) and the selection weights of Beagle::CMA::MuWCommaLambdaCMAFltVecOp.
  *
  *  \par Text format
  *  write() writes the elements separated by `;`, each with 17 significant digits
