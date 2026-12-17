@@ -11,6 +11,9 @@
 #include "Beagle/FltVec.hpp"
 
 #include <cmath>
+#include <sstream>
+#include <string>
+#include <vector>
 #include <limits>
 
 namespace
@@ -316,3 +319,17 @@ TEST_CASE("CMA-ES update uses the mu_eff of its weight vector when the deme star
 	CHECK(muEffFromSingleIndividualDeme(1, lWeightCount) == doctest::Approx(1.0));
 	CHECK(lWeightCount == 1);
 }
+
+TEST_CASE("PackageCMAES with no vector size sets the population size of n = 1, not of log(0)")
+{
+	// [CMA-1] With inInitSize = 0 the default lambda = 4 + floor(3 ln n) cast
+	// -inf to unsigned int (undefined behaviour; UBSan reports it, and arm64
+	// happens to saturate to 0). It now uses n = 1: lambda = 4, mu = 2.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(0));
+	Beagle::Object::Handle lPopSize = lSystem->getRegister().insertEntry(
+		"ec.pop.size", new Beagle::UIntArray(1, 100), Beagle::Register::Description("Population size", "UIntArray", "100", ""));
+	REQUIRE(Beagle::castHandleT<Beagle::UIntArray>(lPopSize)->size() == 1);
+	CHECK((*Beagle::castHandleT<Beagle::UIntArray>(lPopSize))[0] == 2);
+}
+

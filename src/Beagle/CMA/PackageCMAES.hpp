@@ -96,6 +96,10 @@ namespace CMA
  *  | 10 | 10 | 5 | 10 |
  *  | 100 | 17 | 8 | 16 |
  *
+ *  A package built without a vector size (\e n = 0, the constructor's default)
+ *  uses \e n = 1: \f$\lambda_H = 4\f$, \f$\mu = 2\f$ (since 4.0; \f$\ln 0\f$ was
+ *  converted to an unsigned integer, which is undefined behaviour).
+ *
  *  \par Register defaults
  *  | Key | Type | Default set | Note |
  *  |---|---|---|---|

@@ -109,8 +109,9 @@ void CMA::PackageCMAES::configure(System& ioSystem)
 	                                            new UInt(mInitSize),
 	                                            uint2str(mInitSize));
 
-	// Set default pop size, as advised in CMA tutorial of Hansen
-	const unsigned int lLambda = 4 + (unsigned int)std::floor(3. * std::log((double)mInitSize));
+	// Set default pop size, as advised in CMA tutorial of Hansen. Without a vector
+	// size (0), use n = 1 (log(0) is -inf, which no unsigned int can hold).
+	const unsigned int lLambda = 4 + (unsigned int)std::floor(3. * std::log((double)maxOf<unsigned int>(mInitSize, 1)));
 	const unsigned int lMu = (unsigned int)std::ceil((double(lLambda) - 1.) / 2.);
 	ioSystem.getRegister().setEntryDefaultValue("ec.pop.size",
 	                                            new UIntArray(1, lMu),
