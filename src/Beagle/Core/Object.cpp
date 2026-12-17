@@ -151,8 +151,9 @@ bool Object::isLess(const Object&) const
  *  \param inIter XML element to read.
  *  \throw Beagle::InternalException Always: Object has no content to read.
  *
- *  Classes whose reading needs the system (operators, components, individuals)
- *  provide a \c readWithSystem() method instead, and their read() throws too.
+ *  Classes whose reading needs more than the element provide another method
+ *  instead (\c readWithSystem() for components and operators,
+ *  \c readWithContext() for individuals), and their read() throws too.
  */
 void Object::read(Beagle::XML::ConstIterator)
 {

@@ -67,13 +67,16 @@ class Randomizer;
  *
  *  A quasi-random sequence fills a box more evenly than independent random
  *  draws: its first \f$n\f$ points leave no large empty region, for every
- *  \f$n\f$. The quasi-random operators of Open BEAGLE (IntVec::InitializationQROp,
- *  IntVec::MutationUniformQROp, the SA-ES quasi-random operators) use it to
+ *  \f$n\f$. The quasi-random operators of Open BEAGLE, the IntVec, FltVec, SAES
+ *  and CMA operators whose names end in \c QROp (IntVec::InitializationQROp,
+ *  FltVec::MutationGaussianQROp, CMA::MutationQRCMAFltVecOp...), use it to
  *  spread initial individuals or mutations. They share one QuasiRandom per
  *  system, the component named "QuasiRandom", which they add in their
  *  registerParams() if no one has, and whose dimensionality they set in their
- *  init() (reset()) if it is still 0. Each call draws the next point of the
- *  sequence, as a vector of the dimensionality: uniform in a box
+ *  init() with reset(): most do so only while it is still 0; the SAES
+ *  operators reset it whenever it is smaller than they need (the mutation needs
+ *  \f$2n + 1\f$ components) and use the first components of a larger one.
+ *  Each call draws the next point of the sequence, as a vector of the dimensionality: uniform in a box
  *  (getUniformVector(), getIntegerSequence()) or normal (getGaussianVector()).
  *
  *  Ported from PACC::QRandSequencer by Christian Gagne, Olivier Teytaud and

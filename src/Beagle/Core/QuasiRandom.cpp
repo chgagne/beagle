@@ -125,11 +125,14 @@ void QuasiRandom::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inInden
  *  \f$S = Z D^{1/2}\f$, where the columns of \f$Z\f$ are the unit eigenvectors of
  *  \f$C\f$ and \f$D\f$ holds its eigenvalues. A failed eigendecomposition is
  *  detected in Debug builds only (assertion); \f$C\f$ must be positive
- *  semidefinite, or the square roots of negative eigenvalues are NaN. The columns are in decreasing order of eigenvalue, the order
+ *  semidefinite, or the square roots of negative eigenvalues are NaN.
+ *
+ *  The columns are in decreasing order of eigenvalue, the order
  *  PACC::Matrix::computeEigens produced before 4.0, so that component i of the
  *  quasi-random vector still goes along the i-th largest axis. Eigen's
  *  SelfAdjointEigenSolver gives them in increasing order; they are reversed here.
- *  The signs of the eigenvectors may differ from PACC's, which leaves S S^T = C.
+ *  The signs of the eigenvectors may differ from PACC's, which leaves
+ *  \f$S S^T = C\f$ unchanged.
  */
 void QuasiRandom::computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eigen::MatrixXd& inCovar)
 {

@@ -94,9 +94,10 @@
  *  can be passed wherever one of them is expected without a cast. The opposite
  *  direction, from a base handle to a derived one, uses Beagle::castHandleT;
  *  plain references and pointers use Beagle::castObjectT. These casts check the
- *  type with \c dynamic_cast in Debug builds only (they throw
- *  Beagle::BadCastException on a wrong type); in Release builds they are
- *  unchecked \c static_cast, so a wrong cast is undefined behaviour.
+ *  type with \c dynamic_cast in Debug builds only: on a wrong type, the handle
+ *  and reference casts throw Beagle::BadCastException and the plain-pointer
+ *  cast returns NULL. In Release builds they are unchecked \c static_cast, so
+ *  a wrong cast is undefined behaviour.
  *
  *  A pointer can be NULL. Dereferencing a NULL pointer throws
  *  Beagle::AssertException in Debug builds and is undefined behaviour in Release
