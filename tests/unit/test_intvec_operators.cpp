@@ -450,3 +450,56 @@ TEST_CASE("IntVec sequence mutations log the outcome of each genotype (Debug)")
 }
 #endif // BEAGLE_NDEBUG
 
+TEST_CASE("IntVec initialization and uniform mutation check the size and the bounds in every build")
+{
+	// [IntVec] intvec.init.vectorsize = 0 and max < min were checked in Debug
+	// builds only; an empty bound array was read with back().
+	SUBCASE("vector size 0")
+	{
+		IntVecSystem                     lSystem(0);
+		Beagle::IntVec::InitializationOp lOp;
+		Beagle::IntVec::InitIndicesOp    lIndices;
+		lOp.registerParams(*lSystem.mSystem);
+		lIndices.registerParams(*lSystem.mSystem);
+		lSystem.init();
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lOp.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+		CHECK_THROWS_AS(lIndices.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+	}
+	SUBCASE("maximum below minimum")
+	{
+		IntVecSystem                      lSystem(2);
+		Beagle::IntVec::InitializationOp  lOp;
+		Beagle::IntVec::MutationUniformOp lMutation;
+		lOp.registerParams(*lSystem.mSystem);
+		lMutation.registerParams(*lSystem.mSystem);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.init.minvalue") = Beagle::IntArray(1, 5);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.init.maxvalue") = Beagle::IntArray(1, 3);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.int.minvalue") = Beagle::IntArray(1, 5);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.int.maxvalue") = Beagle::IntArray(1, 3);
+		entry<Beagle::Double>(lSystem.getRegister(), "intvec.mutunif.intpb").setWrappedValue(1.0);
+		lSystem.init();
+		lMutation.init(*lSystem.mSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lOp.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+		Beagle::Individual lMutated = makeIndividual({4, 4});
+		CHECK_THROWS_AS(lMutation.mutate(lMutated, lSystem.mContext), Beagle::ValidationException);
+	}
+	SUBCASE("empty bound arrays")
+	{
+		IntVecSystem                      lSystem(2);
+		Beagle::IntVec::InitializationOp  lOp;
+		Beagle::IntVec::MutationUniformOp lMutation;
+		lOp.registerParams(*lSystem.mSystem);
+		lMutation.registerParams(*lSystem.mSystem);
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.init.maxvalue") = Beagle::IntArray();
+		entry<Beagle::IntArray>(lSystem.getRegister(), "intvec.int.maxvalue") = Beagle::IntArray();
+		entry<Beagle::Double>(lSystem.getRegister(), "intvec.mutunif.intpb").setWrappedValue(1.0);
+		lSystem.init();
+		lMutation.init(*lSystem.mSystem);
+		Beagle::Individual lIndividual;
+		CHECK_THROWS_AS(lOp.initIndividual(lIndividual, lSystem.mContext), Beagle::ValidationException);
+		Beagle::Individual lMutated = makeIndividual({4, 4});
+		CHECK_THROWS_AS(lMutation.mutate(lMutated, lSystem.mContext), Beagle::ValidationException);
+	}
+}

@@ -61,33 +61,28 @@ IntVec::InitializationOp::InitializationOp(unsigned int inIntVectorSize,
  *  \param outIndividual Individual to initialize; its genotypes are removed first.
  *  \param ioContext Evolutionary context; its system's factory, randomizer and
  *    logger are used.
- *  \throw Beagle::RunTimeException If `intvec.init.vectorsize` is 0 (Debug
- *    builds only).
+ *  \throw Beagle::ValidationException If `intvec.init.vectorsize` is 0,
+ *    if a bound array is empty, or if a maximum is below its minimum.
  *
  *  See the class description for the ranges and the draw.
  */
 void IntVec::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
-#ifndef BEAGLE_NDEBUG
-	if(mIntVectorSize->getWrappedValue() == 0) {
-		string lMessage = "IntVec::InitializationOp::initIndividual: ";
-		lMessage += "integer vector size parameter is zero; ";
-		lMessage += "could not initialize the individuals!";
-		throw Beagle_RunTimeExceptionM(lMessage);
-	}
-#endif // BEAGLE_NDEBUG
+	Beagle_ValidateParameterM(mIntVectorSize->getWrappedValue() > 0, "intvec.init.vectorsize", "0");
 	const Factory&                       lFactory = ioContext.getSystem().getFactory();
 	IntVec::IntegerVector::Alloc::Handle lIntegerVectorAlloc =
 		castHandleT<IntVec::IntegerVector::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	IntVec::IntegerVector::Handle lIntegerVector = castHandleT<IntVec::IntegerVector>(lIntegerVectorAlloc->allocate());
 	lIntegerVector->resize(mIntVectorSize->getWrappedValue());
+	Beagle_ValidateParameterM(!mMaxInitValue->empty(), "intvec.init.maxvalue", "empty");
+	Beagle_ValidateParameterM(!mMinInitValue->empty(), "intvec.init.minvalue", "empty");
 	outIndividual.clear();
 	outIndividual.push_back(lIntegerVector);
 	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) {
 		const int lMaxVal = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
 		const int lMinVal = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
-		Beagle_AssertM(lMaxVal >= lMinVal);
+		Beagle_ValidateParameterM(lMaxVal >= lMinVal, "intvec.init.maxvalue", "below intvec.init.minvalue");
 		// The range and the sum are computed in 64 bits: with the default bounds,
 		// INT_MIN and INT_MAX, lMaxVal-lMinVal does not fit in an int.
 		const long long lRange = (long long)lMaxVal - (long long)lMinVal;
