@@ -110,7 +110,7 @@ bool Matrix::isEqual(const Object& inRightObj) const
 /*!
  *  \brief Replaces the matrix by the elements parsed from a string.
  *  \param inString Elements in the text format of the class description.
- *  \throw std::runtime_error If a row has a different number of elements than the
+ *  \throw Beagle::IOException If a row has a different number of elements than the
  *    first non-empty row.
  *
  *  Same parsing as PACC::Matrix::parse() of PACC 1.4.1 (removed in 4.0). The
@@ -163,7 +163,7 @@ void Matrix::parse(const std::string& inString)
 				++lRows;
 			} else if(lColumn != lCols) {
 				// rows don't have the same number of columns
-				throw std::runtime_error("Matrix::parse() invalid format, variable number of columns! for markup:\n" + inString);
+				throw Beagle_IOExceptionMessageM("Matrix::parse() invalid format, variable number of columns! for markup:\n" + inString);
 			}
 			lColumn = 0;
 		} else {
@@ -185,9 +185,9 @@ void Matrix::parse(const std::string& inString)
  *    text node itself.
  *  \throw Beagle::RunTimeException If \p inIter is null.
  *  \throw Beagle::IOException If the element holds more than one text child, if
- *    a `rows` or `cols` attribute is not an integer or does not match the
- *    dimensions read, or if the node is neither an element nor a text node.
- *  \throw std::runtime_error If the text is malformed (see parse()).
+ *    the text is malformed (see parse()), if a `rows` or `cols` attribute is not
+ *    an integer or does not match the dimensions read, or if the node is neither
+ *    an element nor a text node.
  *
  *  Same markup and checks as PACC::Matrix::read() of PACC 1.4.1, removed in 4.0:
  *  - on an element (any tag), the text child is parsed with parse(); the

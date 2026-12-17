@@ -245,3 +245,18 @@ TEST_CASE("The compound assignments of the numeric wrappers return a reference")
 	lDouble /= 2.;
 	CHECK(lDouble.getWrappedValue() == 4.);
 }
+
+
+// [Core-4] A trailing ';' threw std::runtime_error, not a Beagle exception.
+TEST_CASE("Matrix::parse refuses a malformed matrix with a Beagle::IOException")
+{
+	Beagle::Matrix    lMatrix;
+	Beagle::XML::Node lTrailing = stringNode("1,2;3,4;");
+	CHECK_THROWS_AS(lMatrix.read(Beagle::XML::ConstIterator(&lTrailing)), Beagle::IOException);
+	Beagle::XML::Node lRagged = stringNode("1,2;3");
+	CHECK_THROWS_AS(lMatrix.read(Beagle::XML::ConstIterator(&lRagged)), Beagle::IOException);
+	Beagle::XML::Node lGood = stringNode("1,2;3,4");
+	lMatrix.read(Beagle::XML::ConstIterator(&lGood));
+	CHECK(lMatrix.eigen().rows() == 2);
+	CHECK(lMatrix.eigen().cols() == 2);
+}
