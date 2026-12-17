@@ -282,6 +282,19 @@ if(BEAGLE_BUILD_DOCS)
   if(NOT DOXYGEN_FOUND)
     message(FATAL_ERROR "BEAGLE_BUILD_DOCS is ON but Doxygen was not found. Install Doxygen or configure with -DBEAGLE_BUILD_DOCS=OFF.")
   endif()
+  # Formulas (\f$ ... \f$ in the comments) are rendered as images by LaTeX,
+  # dvips and Ghostscript, which Doxygen runs itself. Without them the formulas
+  # are missing from the pages, so they are required like Doxygen.
+  foreach(_beagle_doc_tool latex dvips gs)
+    find_program(BEAGLE_DOC_${_beagle_doc_tool} ${_beagle_doc_tool})
+    if(NOT BEAGLE_DOC_${_beagle_doc_tool})
+      message(FATAL_ERROR "BEAGLE_BUILD_DOCS is ON but '${_beagle_doc_tool}' was not found: "
+        "the reference manual renders its formulas with LaTeX, dvips and Ghostscript "
+        "(Debian/Ubuntu: texlive-latex-base texlive-latex-recommended texlive-latex-extra "
+        "texlive-font-utils ghostscript; macOS: MacTeX or BasicTeX with the newunicodechar package, "
+        "and Homebrew ghostscript). Install them or configure with -DBEAGLE_BUILD_DOCS=OFF.")
+    endif()
+  endforeach()
   set(BEAGLE_DOXYGEN_OUTPUT_DIR "${PROJECT_BINARY_DIR}/doc")
   configure_file("${PROJECT_SOURCE_DIR}/Doxyfile.in" "${PROJECT_BINARY_DIR}/Doxyfile" @ONLY)
   add_custom_target(beagle_doc

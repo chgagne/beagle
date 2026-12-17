@@ -43,8 +43,13 @@ jobs:
           source: ./docs
           destination: ./_site
 
-      - name: Install Doxygen
-        run: sudo apt-get update && sudo apt-get install -y doxygen
+      # LaTeX, dvips and Ghostscript render the formulas of the reference
+      # manual; Doxygen's formula template needs newunicodechar (latex-extra).
+      - name: Install Doxygen and LaTeX
+        run: >
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          doxygen texlive-latex-base texlive-latex-recommended texlive-latex-extra
+          texlive-font-utils ghostscript
 
       # BEAGLE_EIGEN stays on AUTO: configuring needs Eigen 5, which Ubuntu
       # does not ship, so CMake downloads the pinned release (as in ci.yml).

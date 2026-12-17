@@ -43,6 +43,11 @@ WARN_NO_PARAMDOC       = NO
 WARN_LOGFILE           = "@BEAGLE_DOXYGEN_OUTPUT_DIR@/doxygen-warnings.log"
 
 GENERATE_HTML          = YES
+# Formulas (\f$ ... \f$, \f[ ... \f]) are rendered as PNG images by LaTeX, dvips
+# and Ghostscript at build time (CMake checks for them), not by MathJax, so the
+# pages need no network access to display them.
+USE_MATHJAX            = NO
+FORMULA_FONTSIZE       = 10
 HTML_OUTPUT            = html
 GENERATE_LATEX         = NO
 HAVE_DOT               = NO
