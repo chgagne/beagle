@@ -309,11 +309,12 @@ void CMA::MuWCommaLambdaCMAFltVecOp::operate(Deme& ioDeme, Context& ioContext)
 	// Get the appropriate CMA values from the CMA holder component.
 	CMA::CMAValues& lValues = getCMAValues(ioContext.getDemeIndex(), lN, ioContext);
 
-	// Compute weights and effective mu
+	// Compute weights and effective mu. Both are for the lDemeSize parents that the
+	// update uses, even when the deme holds a single individual before breeding
+	// (the default initialization); with lDemeSize = 1, mu_eff is 1.
 	Vector lWeight;
 	double lMuEff = 0.0;
 	lMuEff = generateSelectionWeights(lDemeSize, lWeight);
-	if(ioDeme.size() == 1) lMuEff = 1.;
 
 	// If the replacement strategy possess a breeder tree
 	if(getRootNode() != NULL) {
