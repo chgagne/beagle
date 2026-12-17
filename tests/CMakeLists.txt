@@ -31,6 +31,11 @@ if(Python3_Interpreter_FOUND)
   # Only without OpenMP: the milestones hold a single Randomizer, which an OpenMP
   # build (RandomizerMulti, one generator per thread, the others seeded at random)
   # does not read, and continuations under OpenMP are not reproducible.
+  # knapsack-nsga2: since the NSGA-II crowding distance is normalised (Phase 10,
+  # ruling 3c), the continuation no longer matches the PACC-era
+  # knapsack-nsga2-gen5.obm.gz, which stays for the XML reader test
+  # (test_beagle_xml.cpp); it is compared with the -libcxx (Apple clang) and
+  # -libstdcxx (g++) continuations recorded by this version from the same gen3.
   if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
     # <case>:<example>[:<relative tolerance for numbers>|LOAD_ONLY]
     # LOAD_ONLY: the continuation is not compared with a recorded one, only run

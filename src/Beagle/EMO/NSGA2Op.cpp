@@ -235,11 +235,16 @@ void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
 		std::sort(lCrowdingSet.begin(), lCrowdingSet.end(), IsLessCrowdingPairPredicate(j));
 		outDistances[lCrowdingSet.front().first].first = DBL_MAX;
 		outDistances[lCrowdingSet.back().first].first = DBL_MAX;
+		// Each objective's contribution is divided by its range on the front (Deb et
+		// al. 2002); an objective with a zero range contributes nothing.
+		const double lRange = lCrowdingSet.back().second->getObjective(j) -
+			lCrowdingSet.front().second->getObjective(j);
+		if(lRange <= 0.0) continue;
 		for(unsigned int k = 1; k < (lCrowdingSet.size() - 1); ++k) {
 			if(outDistances[lCrowdingSet[k].first].first < DBL_MAX) {
 				const double lObjDiff = lCrowdingSet[k + 1].second->getObjective(j) -
 					lCrowdingSet[k - 1].second->getObjective(j);
-				outDistances[lCrowdingSet[k].first].first += lObjDiff;
+				outDistances[lCrowdingSet[k].first].first += (lObjDiff / lRange);
 			}
 		}
 	}

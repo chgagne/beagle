@@ -8,6 +8,8 @@
 #include "Beagle/EC.hpp"
 #include "Beagle/EMO.hpp"
 
+#include <cfloat>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -34,6 +36,26 @@ std::string messageOf(Beagle::EMO::NSGA2Op& ioOp, Beagle::Deme& ioDeme, Beagle::
 		return inException.getMessage();
 	}
 	return "";
+}
+
+// Exposes NSGA2Op's crowding distance.
+class CrowdingNSGA2Op : public Beagle::EMO::NSGA2Op
+{
+public:
+	using Beagle::EMO::NSGA2Op::Distances;
+	using Beagle::EMO::NSGA2Op::evalCrowdingDistance;
+};
+
+// Crowding distance of each individual of the pool, by pool index.
+std::vector<double> crowdingDistances(const Beagle::Deme& inDeme)
+{
+	CrowdingNSGA2Op            lOp;
+	Beagle::Individual::Bag    lPool(inDeme);
+	CrowdingNSGA2Op::Distances lDistances;
+	lOp.evalCrowdingDistance(lDistances, lPool);
+	std::vector<double> lByIndex(lPool.size(), -1.0);
+	for(const auto& lDistance : lDistances) lByIndex[lDistance.second] = lDistance.first;
+	return lByIndex;
 }
 
 } // namespace
@@ -156,4 +178,31 @@ TEST_CASE("NPGA2Op never selects a dominated participant when a participant that
 		CHECK(lWinner[1] == 2.0);
 	}
 	CHECK(lTournamentsWithDominant > 0);
+}
+
+TEST_CASE("NSGA-II crowding distance divides each objective's contribution by its range on the front")
+{
+	// es-emo-06: the raw objective differences were summed, so the objective
+	// with the largest scale dominated the distance. Deb et al. (2002) divide
+	// each objective's difference by its range (f_max - f_min) on the front.
+	Beagle::Deme::Handle      lDeme = makeDeme({{0.0, 1000.0}, {1.0, 600.0}, {5.0, 590.0}, {9.0, 580.0}, {10.0, 0.0}});
+	const std::vector<double> lDistances = crowdingDistances(*lDeme);
+	REQUIRE(lDistances.size() == 5);
+	CHECK(lDistances[0] == DBL_MAX);
+	CHECK(lDistances[4] == DBL_MAX);
+	CHECK(lDistances[1] == doctest::Approx((5.0 / 10.0) + (410.0 / 1000.0)));
+	CHECK(lDistances[2] == doctest::Approx((8.0 / 10.0) + (20.0 / 1000.0)));
+	CHECK(lDistances[3] == doctest::Approx((5.0 / 10.0) + (590.0 / 1000.0)));
+
+	// An objective with the same value everywhere (zero range) contributes
+	// nothing, not 0/0. Its sort leaves ties in any order, so the two boundary
+	// individuals of that objective can be any two: check only the others.
+	lDeme = makeDeme({{0.0, 5.0}, {1.0, 5.0}, {3.0, 5.0}, {4.0, 5.0}});
+	const std::vector<double> lFlat = crowdingDistances(*lDeme);
+	REQUIRE(lFlat.size() == 4);
+	for(unsigned int i = 0; i < 4; ++i) {
+		CAPTURE(i);
+		CHECK_FALSE(std::isnan(lFlat[i]));
+		if((i == 1 || i == 2) && (lFlat[i] < DBL_MAX)) CHECK(lFlat[i] == doctest::Approx(3.0 / 4.0));
+	}
 }
