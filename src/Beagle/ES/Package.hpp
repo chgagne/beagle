@@ -28,6 +28,8 @@
  *  \file   Beagle/ES/Package.hpp
  *  \brief  Definition of the class ES::Package.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::ES::Package, which adds the ES library to a system.
  */
 
 #ifndef Beagle_ES_Package_hpp
@@ -48,9 +50,41 @@ namespace ES
 {
 
 /*!
- *  \class ES::Package Beagle/ES/Package.hpp "Beagle/ES/Package.hpp"
- *  \brief Package for adding objects related to evolutions strategies.
+ *  \class Beagle::ES::Package Beagle/ES/Package.hpp "Beagle/ES/Package.hpp"
+ *  \brief Adds the classes of the ES library to a system and sets its default
+ *    concepts.
  *  \ingroup ESF
+ *
+ *  A program adds the package to its system before initializing it
+ *  (`lSystem->addPackage(new ES::Package)`). Beagle::System::addPackage() first
+ *  adds the packages this one depends on, Beagle::EC::Package and
+ *  Beagle::FltVec::Package (unless they are already added), then calls
+ *  configure() at once.
+ *
+ *  \par What configure() does
+ *  - Adds to the factory the allocators of Beagle::ES::AdaptOneFifthRuleOp,
+ *    Beagle::ES::AlgoOneFifthRule, Beagle::ES::Package,
+ *    Beagle::ES::RecombinationOp and Beagle::ES::RecombinationWeightedOp, under
+ *    their full names (`Beagle::ES::RecombinationOp`) and short names
+ *    (`ES-RecombinationOp`).
+ *  - Adds the names of Open BEAGLE 4.0.0-alpha2 and earlier as legacy aliases:
+ *    | Legacy name | Current name |
+ *    |---|---|
+ *    | `GA-AdaptOneFifthRuleFltVecOp` | `ES-AdaptOneFifthRuleOp` |
+ *    | `GA-AlgoESOneFifthRule` | `ES-AlgoOneFifthRule` |
+ *    | `GA-RecombinationFltVecOp` | `ES-RecombinationOp` |
+ *    | `GA-RecombinationWeightedFltVecOp` | `ES-RecombinationWeightedOp` |
+ *  - Sets the concepts `Algorithm` = ES-AlgoOneFifthRule, `Genotype` =
+ *    FltVec-FloatVector, `InitializationOp` = FltVec-InitGaussianOp,
+ *    `MutationOp` = FltVec-MutationGaussianOp and `SelectionOp` =
+ *    SelectRandomOp. A package added after this one may set them again.
+ *  - Adds a Beagle::QuasiRandom component to the system if it has none.
+ *  - Declares the legacy register keys `ga.adapt.alpha`, `ga.adapt.count`,
+ *    `ga.adapt.period`, `ga.adapt.success`, `ga.rec.nbrind` and `ga.rec.prob`
+ *    as aliases of `es.adapt.alpha`, `es.adapt.count`, `es.adapt.period`,
+ *    `es.adapt.success`, `es.recomb.nbind` and `es.recomb.prob`.
+ *
+ *  \sa Beagle::PackageAbstract, Beagle::SAES::Package
  */
 class Package : public PackageAbstract
 {

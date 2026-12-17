@@ -39,9 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an operator for 1/5th-rule sigma adaptation.
- *  \param inSigmaName Adapted sigma parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a 1/5th success rule operator.
+ *  \param inSigmaName Register key of the adapted standard deviations; it can
+ *    also be set by the XML attribute `mutgausssigma`.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 ES::AdaptOneFifthRuleOp::AdaptOneFifthRuleOp(std::string inSigmaName, std::string inName) :
 	BreederOp(inName),
@@ -50,8 +51,15 @@ ES::AdaptOneFifthRuleOp::AdaptOneFifthRuleOp(std::string inSigmaName, std::strin
 
 
 /*!
- *  \return Return selection probability of breeder operator.
- *  \param inChild Child node in the breeder tree.
+ *  \brief Returns the breeding probability of the child subtree.
+ *  \param inChild Node of this operator's child in the breeder tree; must not be
+ *    NULL.
+ *  \return The breeding probability that the child's operator reports for its
+ *    own first child.
+ *
+ *  The operator has no probability of its own: a replacement strategy that
+ *  chooses between several breeder subtrees weighs this one by the probability
+ *  of the operator below it (for example the mutation probability).
  */
 double ES::AdaptOneFifthRuleOp::getBreedingProba(BreederNode::Handle inChild)
 {
@@ -64,8 +72,13 @@ double ES::AdaptOneFifthRuleOp::getBreedingProba(BreederNode::Handle inChild)
 
 
 /*!
- *  \brief Register parameters for the real-valued Gaussian mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of the 1/5th success rule.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::BreederOp::registerParams(), then registers `es.adapt.period`,
+ *  `es.adapt.success`, `es.adapt.count`, `es.adapt.alpha` and the standard
+ *  deviations (`fltvec.mutgauss.sigma` by default), or takes the existing
+ *  entries; the keys, types and defaults are in the class description.
  */
 void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
 {
@@ -140,11 +153,19 @@ void ES::AdaptOneFifthRuleOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the adaptation operation on a breeding pool.
- *  \param inBreedingPool Breeding pool to give to the underlying breeding tree.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the mutation operation.
- *  \return Mutated individual.
+ *  \brief Breeds one child through the subtree and updates the 1/5th rule.
+ *  \param inBreedingPool Breeding pool, passed to the subtree; the parent is read
+ *    from it.
+ *  \param inChild Node of this operator's child in the breeder tree; must not be
+ *    NULL.
+ *  \param ioContext Evolutionary context; its individual index designates the
+ *    parent after the subtree has run.
+ *  \return The individual the subtree produced, unchanged.
+ *
+ *  Counts the mutation and its success, and at the end of a period adapts the
+ *  standard deviations and resets the counters, as described in the class
+ *  description. Logs each success or failure at the verbose level and each
+ *  adaptation at the detailed level.
  */
 Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreedingPool,
                                                   BreederNode::Handle inChild,
@@ -219,9 +240,10 @@ Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreeding
 
 
 /*!
- *  \brief Apply the adaptation operation on the deme.
- *  \param ioDeme Current deme of individuals to mutate.
- *  \param ioContext Context of the evolution.
+ *  \brief Not implemented: the operator works only as a breeder.
+ *  \param ioDeme Unused.
+ *  \param ioContext Unused.
+ *  \throw Beagle::InternalException Always (undefined method).
  */
 void ES::AdaptOneFifthRuleOp::operate(Deme& /*ioDeme*/, Context& /*ioContext*/)
 {
@@ -232,9 +254,14 @@ void ES::AdaptOneFifthRuleOp::operate(Deme& /*ioDeme*/, Context& /*ioContext*/)
 
 
 /*!
- *  \brief Read a sigma adaptation operator from a XML subtree.
- *  \param inIter XML iterator to use to read adaptation operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element.
+ *  \param inIter XML node of the element, whose tag must be the operator's name.
+ *  \param ioSystem Evolutionary system; unused.
+ *  \throw Beagle::IOException If the node is not an element named after the
+ *    operator.
+ *
+ *  Reads the optional attribute `mutgausssigma`, the register key of the adapted
+ *  standard deviations; the child subtree is read by the breeder node, not here.
  */
 void ES::AdaptOneFifthRuleOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -251,9 +278,12 @@ void ES::AdaptOneFifthRuleOp::readWithSystem(Beagle::XML::ConstIterator inIter, 
 
 
 /*!
- *  \brief Write sigma adaptation operator into XML streamer.
- *  \param ioStreamer XML streamer to write adaptation operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the attributes of the operator's element.
+ *  \param ioStreamer XML streamer, positioned inside the opened element.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes what Beagle::BreederOp::writeContent() writes, then the attribute
+ *  `mutgausssigma`.
  */
 void ES::AdaptOneFifthRuleOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

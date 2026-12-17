@@ -28,6 +28,8 @@
  *  \file   Beagle/SAES/Package.hpp
  *  \brief  Definition of the class SAES::Package.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::SAES::Package, which adds the SA-ES library to a system.
  */
 
 #ifndef Beagle_SAES_Package_hpp
@@ -47,9 +49,53 @@ namespace SAES
 {
 
 /*!
- *  \class SAES::Package beagle/SAES/Package.hpp "beagle/SAES/Package.hpp"
- *  \brief Package for adding objects related to anisotropic self-adaptive evolutions strategies.
+ *  \class Beagle::SAES::Package Beagle/SAES/Package.hpp "Beagle/SAES/Package.hpp"
+ *  \brief Adds the classes of the SA-ES library to a system, sets its default
+ *    concepts and the default vector size.
  *  \ingroup SAESF
+ *
+ *  A program adds the package to its system before initializing it, giving the
+ *  number of pairs of its individuals (the maxfctes example does
+ *  `lSystem->addPackage(new SAES::Package(lVectorSize))`).
+ *  Beagle::System::addPackage() first adds Beagle::EC::Package (unless it is
+ *  already added), then calls configure() at once.
+ *
+ *  \par What configure() does
+ *  - Adds to the factory the allocators of Beagle::SAES::Algorithm,
+ *    Beagle::SAES::InitializationOp, Beagle::SAES::InitializationQROp,
+ *    Beagle::SAES::MutationOp, Beagle::SAES::MutationQROp,
+ *    Beagle::SAES::Package, Beagle::SAES::PairVector,
+ *    Beagle::SAES::RecombinationOp and Beagle::SAES::RecombinationWeightedOp,
+ *    under their full names (`Beagle::SAES::MutationOp`) and short names
+ *    (`SAES-MutationOp`).
+ *  - Adds the names of Open BEAGLE 4.0.0-alpha2 and earlier as legacy aliases:
+ *    | Legacy name | Current name |
+ *    |---|---|
+ *    | `GA-AlgoSAESComma` | `SAES-Algorithm` |
+ *    | `GA-ESVector` | `SAES-PairVector` |
+ *    | `GA-InitESVecOp` | `SAES-InitializationOp` |
+ *    | `GA-InitQRESVecOp` | `SAES-InitializationQROp` |
+ *    | `GA-MutationESVecOp` | `SAES-MutationOp` |
+ *    | `GA-MutationQRESVecOp` | `SAES-MutationQROp` |
+ *    | `GA-RecombinationESVecOp` | `SAES-RecombinationOp` |
+ *    | `GA-RecombinationWeightedESVecOp` | `SAES-RecombinationWeightedOp` |
+ *    | `GA-PackageES` | `SAES-Package` |
+ *  - Sets the concepts `Algorithm` = SAES-Algorithm, `Genotype` =
+ *    SAES-PairVector, `InitializationOp` = SAES-InitializationOp, `MutationOp`
+ *    = SAES-MutationOp and `SelectionOp` = SelectRandomOp. A package added
+ *    after this one may set them again.
+ *  - Adds a Beagle::QuasiRandom component to the system if it has none.
+ *  - Sets the default value of `saes.init.vectorsize` to the size given to the
+ *    constructor (Beagle::Register::setEntryDefaultValue()); the default given
+ *    by the initialization operators is then ignored. This throws
+ *    Beagle::RunTimeException if the key is already registered.
+ *  - Declares the legacy register keys `es.init.strategy`,
+ *    `es.init.vectorsize`, `es.mut.minstrategy`, `es.mut.prob`,
+ *    `es.rec.nbrind`, `es.rec.prob`, `es.value.max` and `es.value.min` as
+ *    aliases of the corresponding `saes.*` keys (`saes.init.strategy`, ...,
+ *    `saes.recomb.nbind`, `saes.recomb.prob`, ...).
+ *
+ *  \sa Beagle::PackageAbstract, Beagle::ES::Package
  */
 class Package : public PackageAbstract
 {
@@ -73,7 +119,7 @@ public:
 
 protected:
 
-	unsigned int mInitSize;  //!< Size of vector to use at initialization.
+	unsigned int mInitSize;  //!< Default of `saes.init.vectorsize`, set by configure().
 };
 
 }

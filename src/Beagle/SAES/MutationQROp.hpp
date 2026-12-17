@@ -29,6 +29,9 @@
  *  \brief  Definition of the class SAES::MutationQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::SAES::MutationQROp, the self-adaptive mutation driven by a
+ *  quasi-random sequence.
  */
 
 #ifndef Beagle_SAES_MutationQROp_hpp
@@ -49,8 +52,40 @@ namespace SAES
 
 /*!
  *  \class MutationQROp Beagle/SAES/MutationQROp.hpp "Beagle/SAES/MutationQROp.hpp"
- *  \brief SA-ES derandomized mutation operator class.
+ *  \brief Self-adaptive mutation like Beagle::SAES::MutationOp, with the N(0,1)
+ *    draws taken from a quasi-random sequence.
  *  \ingroup SAESF
+ *  \ingroup Op
+ *
+ *  The update rule, the bounds, the parameters and the XML are those of
+ *  Beagle::SAES::MutationOp. Only the source of the Gaussian numbers changes:
+ *  for each genotype of \e n pairs, the operator takes one point
+ *  \f$q = (q_0, \dots, q_{2n})\f$ of the system's Beagle::QuasiRandom component
+ *  (N(0,1) per component, see Beagle::SAES::InitializationQROp) and uses
+ *  \verbatim
+    q[0]     ... q[n-1]     N_1 ... N_n   individual strategy factors
+    q[n]                    N             common strategy factor
+    q[n+1]   ... q[2n]      Z_1 ... Z_n   steps of the values
+    \endverbatim
+ *  so one point needs \f$2n+1\f$ components; extra components of a larger point
+ *  are ignored. Since 4.0.0 the steps \f$Z_i\f$ use their own components
+ *  (\f$2n+1\f$ instead of \f$n+1\f$), independent of \f$N_i\f$.
+ *
+ *  \par
+ *  init() sizes the shared component from `saes.init.vectorsize`, so every
+ *  genotype must have at most that many pairs: a longer one fails an assertion
+ *  in Debug builds and reads past the generated values in other builds. Vectors
+ *  of the length set by Beagle::SAES::InitializationOp or
+ *  Beagle::SAES::InitializationQROp, and recombinations of them, meet this.
+ *
+ *  \par Threading and life cycle
+ *  registerParams() adds the QuasiRandom component if the system has none;
+ *  init() enlarges it to at least \f$2n+1\f$ dimensions. Draws are made inside
+ *  the OpenMP critical section `Beagle_QuasiRandom`; when several threads mutate
+ *  at once, which point goes to which individual depends on their timing.
+ *
+ *  \sa Beagle::SAES::MutationOp, Beagle::SAES::InitializationQROp,
+ *      Beagle::QuasiRandom
  */
 class MutationQROp : public SAES::MutationOp
 {

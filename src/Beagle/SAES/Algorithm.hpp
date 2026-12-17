@@ -28,6 +28,8 @@
  *  \file   Beagle/SAES/Algorithm.hpp
  *  \brief  Definition of the class SAES::Algorithm.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::SAES::Algorithm, the default algorithm of the SA-ES package.
  */
 
 #ifndef Beagle_SAES_Algorithm_hpp
@@ -48,9 +50,55 @@ namespace SAES
 
 
 /*!
- *  \class SAES::Algorithm Beagle/SAES/Algorithm.hpp "Beagle/SAES/Algorithm.hpp"
- *  \brief Algorithm of the anisotropic (\mu,\lambda) self-adaptive evolution strategy.
+ *  \class Beagle::SAES::Algorithm Beagle/SAES/Algorithm.hpp "Beagle/SAES/Algorithm.hpp"
+ *  \brief Default algorithm of the SA-ES package: a \f$(\mu,\lambda)\f$-ES with
+ *    self-adaptive mutation and no recombination.
  *  \ingroup SAESF
+ *  \ingroup Op
+ *
+ *  Beagle::SAES::Package sets the factory concept `Algorithm` to this class
+ *  (SAES-Algorithm), so an evolver of a system that loads the SA-ES package
+ *  last starts from it when no configuration file gives the operators (see
+ *  Beagle::Algorithm).
+ *
+ *  \par Algorithm
+ *  configure() empties the evolver's two operator sets and fills them as
+ *  follows; a name in parentheses is the class the factory associates with that
+ *  concept, the other names are fixed:
+ *  \verbatim
+    bootstrap set         main-loop set
+    -------------         -------------
+    (InitializationOp)    MuCommaLambdaOp
+    (EvaluationOp)          (EvaluationOp)
+    (StatsCalculateOp)        SAES-MutationOp
+    (TerminationOp)             SelectRandomOp
+    MilestoneWriteOp      (MigrationOp)
+                          (StatsCalculateOp)
+                          (TerminationOp)
+                          MilestoneWriteOp
+    \endverbatim
+ *  The indented names under MuCommaLambdaOp are its breeder tree. At each
+ *  generation, Beagle::EC::MuCommaLambdaOp breeds
+ *  \f$\lambda = \lceil \mu r \rceil\f$ children from the \f$\mu\f$ parents of
+ *  the deme (\f$\mu\f$ = `ec.pop.size`, \f$r\f$ = `ec.mulambda.ratio`): each
+ *  child is a uniformly chosen parent mutated by Beagle::SAES::MutationOp, then
+ *  evaluated. The \f$\mu\f$ best of the children and of the
+ *  `ec.elite.keepsize` best parents (1 by default, so the plain comma strategy
+ *  needs 0) replace the parents. The step sizes travel in the genotypes, so
+ *  this selection is what adapts them. The defaults (`ec.pop.size` 100,
+ *  `ec.mulambda.ratio` 7) give a (100,700)-ES. The program must set the
+ *  `EvaluationOp` concept.
+ *
+ *  \par Threading and life cycle
+ *  Beagle::Evolver::initialize() calls configure() through
+ *  Beagle::Evolver::configureDefaultAlgorithm(), before any configuration file is
+ *  read: a file with its own `<BootStrapSet>` or `<MainLoopSet>` replaces the
+ *  corresponding set (every shipped maxfctes configuration does). Before 4.0.0
+ *  the MuCommaLambdaOp was built but not added to the main loop, so the default
+ *  algorithm did not breed.
+ *
+ *  \sa Beagle::SAES::MutationOp, Beagle::EC::MuCommaLambdaOp,
+ *      Beagle::ES::AlgoOneFifthRule
  */
 class Algorithm : public Beagle::Algorithm
 {

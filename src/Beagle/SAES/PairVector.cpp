@@ -41,9 +41,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a SA-ES pair element.
- *  \param inValue Value of the SA-ES pair.
- *  \param inStrategy Strategy parameter of the ES pair.
+ *  \brief Constructs a pair.
+ *  \param inValue Value \f$x_i\f$.
+ *  \param inStrategy Strategy parameter \f$\sigma_i\f$ (standard deviation of
+ *    the mutation of the value).
  */
 SAES::Pair::Pair(double inValue, double inStrategy) :
 	mValue(inValue),
@@ -52,9 +53,10 @@ SAES::Pair::Pair(double inValue, double inStrategy) :
 
 
 /*!
- *  \brief Compare equality of two SA-ES pair.
- *  \param inRightPair Second ES pair to compare with the actual one.
- *  \return True if both value and strategy of pairs are equal, false if not.
+ *  \brief Tests whether two pairs are equal.
+ *  \param inRightPair Pair compared with this one.
+ *  \return True if both the values and the strategies are exactly equal (no
+ *    tolerance).
  */
 bool SAES::Pair::operator==(const SAES::Pair& inRightPair) const
 {
@@ -65,9 +67,9 @@ bool SAES::Pair::operator==(const SAES::Pair& inRightPair) const
 
 
 /*!
- *  \brief Construct an SA-ES vector.
- *  \param inSize Size of the vector.
- *  \param inModel Default SA-ES pair value.
+ *  \brief Constructs a vector of identical pairs.
+ *  \param inSize Number of pairs.
+ *  \param inModel Pair copied into every element; (0, 1) by default.
  */
 SAES::PairVector::PairVector(unsigned int inSize, SAES::Pair inModel) :
 	std::vector<SAES::Pair>(inSize, inModel)
@@ -75,9 +77,9 @@ SAES::PairVector::PairVector(unsigned int inSize, SAES::Pair inModel) :
 
 
 /*!
- *  \brief Copy SA-ES vector into current.
- *  \param inOriginal SA-ES vector to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Makes this vector a copy of another.
+ *  \param inOriginal Vector copied; must be a PairVector.
+ *  \param ioSystem Evolutionary system; unused.
  */
 void SAES::PairVector::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -89,8 +91,8 @@ void SAES::PairVector::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Return size (length) of genotype.
- *  \return Size (length) of genotype.
+ *  \brief Returns the number of pairs.
+ *  \return The number of pairs, size().
  */
 unsigned int SAES::PairVector::getSize() const
 {
@@ -101,8 +103,8 @@ unsigned int SAES::PairVector::getSize() const
 
 
 /*!
- *  \brief Get exact type of the genotype.
- *  \return Exact type of the genotype.
+ *  \brief Returns the genotype's type name, written in the `type` attribute.
+ *  \return `SAES-PairVector`.
  */
 const std::string& SAES::PairVector::getType() const
 {
@@ -114,9 +116,12 @@ const std::string& SAES::PairVector::getType() const
 
 
 /*!
- *  \brief Swap the gene at inI with the gene at inJ.
- *	\param inI is the index of the first gene to swap.
- *	\param inJ is the index of the second gene to swap.
+ *  \brief Swaps two pairs.
+ *  \param inI Index of the first pair; must be less than size().
+ *  \param inJ Index of the second pair; must be less than size().
+ *
+ *  The bounds are checked only in Debug builds (assertions are compiled out
+ *  when `BEAGLE_NDEBUG` is defined, as in every other configuration).
  */
 void SAES::PairVector::swap(unsigned int inI, unsigned int inJ)
 {
@@ -129,9 +134,10 @@ void SAES::PairVector::swap(unsigned int inI, unsigned int inJ)
 
 
 /*!
- *  \brief  Test if two ES vectors are equals.
- *  \param  inRightObj Second ES vector used for the comparison.
- *  \return True if ES vectors are equal and of same size, false if not.
+ *  \brief Tests whether two vectors hold the same pairs.
+ *  \param inRightObj Vector compared with this one; must be a PairVector.
+ *  \return True if both have the same size and equal pairs (Pair::operator==),
+ *    false otherwise.
  */
 bool SAES::PairVector::isEqual(const Object& inRightObj) const
 {
@@ -144,10 +150,14 @@ bool SAES::PairVector::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a SA-ES vector from a XML subtree.
- *  \param inIter XML iterator from which the SA-ES vector is read.
- *  \param ioContext Evolutionary context.
- *  \throw IOException If a reading error occured (generally bad file format)!
+ *  \brief Reads the vector from a `Genotype` element.
+ *  \param inIter XML node of the `Genotype` element.
+ *  \param ioContext Evolutionary context; unused.
+ *  \throw Beagle::IOException If the node is not a `Genotype` element, if its
+ *    `type` attribute is present and differs from getType(), or if its content
+ *    is not a sequence of `(value,strategy)` separated by `/`.
+ *
+ *  Replaces the content of the vector; the format is in the class description.
  */
 void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -189,12 +199,13 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
 
 
 /*!
- *  \brief Write an SA-ES vector into a XML streamer.
- *  \param ioStreamer XML streamer into which the ES vector is written.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the `size` attribute and the pairs of the vector.
+ *  \param ioStreamer XML streamer, positioned inside the opened `Genotype`
+ *    element (Beagle::Genotype::write() opens it and writes `type`).
+ *  \param inIndent Unused: the pairs are written on one line.
  *
- *  Values and strategies are written with 17 significant digits, so that they
- *  read back exactly.
+ *  Values and strategies are written with 17 significant digits
+ *  (`max_digits10`), so that they read back exactly.
  */
 void SAES::PairVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
