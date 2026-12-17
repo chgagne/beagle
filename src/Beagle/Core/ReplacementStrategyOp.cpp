@@ -54,7 +54,8 @@ ReplacementStrategyOp::ReplacementStrategyOp(std::string inName) :
  *  \param outRoulette Roulette filled; its values are the indices of the
  *    alternatives (0 for the root node, 1 for its next sibling, and so on).
  *  \param ioContext Evolutionary context; its logger is used.
- *  \pre A breeder tree is set (checked by an assertion in Debug builds).
+ *  \throw Beagle::RunTimeException If no breeder tree is set (an empty element
+ *    of the operator in the configuration), checked in every build.
  *
  *  Inserts each alternative (see the class description) with the weight
  *  Beagle::BreederOp::getBreedingProba() of its operator. If the weights do not sum
@@ -68,7 +69,10 @@ void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette,
                                           Context&                 ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_NonNullPointerAssertM(getRootNode());
+	if(getRootNode() == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("Replacement strategy '") + getName() +
+		                               "' has no breeder tree: give it at least one breeder operator in the configuration.");
+	}
 
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),

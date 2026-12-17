@@ -121,3 +121,34 @@ TEST_CASE("Evolver::readMilestone refuses a negative or malformed generation or 
 	std::remove(lNegative.c_str());
 	std::remove(lMalformed.c_str());
 }
+
+namespace
+{
+
+// Exposes the protected ReplacementStrategyOp::buildRoulette().
+class RouletteStrategy : public Beagle::ReplacementStrategyOp
+{
+public:
+	RouletteStrategy() :
+		Beagle::ReplacementStrategyOp("RouletteStrategy")
+	{ }
+	virtual void operate(Beagle::Deme&, Beagle::Context&)
+	{ }
+	void buildRouletteForTest(Beagle::RouletteT<unsigned int>& outRoulette, Beagle::Context& ioContext) const
+	{
+		buildRoulette(outRoulette, ioContext);
+	}
+};
+
+}
+
+TEST_CASE("ReplacementStrategyOp::buildRoulette without a breeder tree throws in every build")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(8));
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	RouletteStrategy                lStrategy;
+	Beagle::RouletteT<unsigned int> lRoulette;
+	CHECK_THROWS_AS(lStrategy.buildRouletteForTest(lRoulette, lContext), Beagle::RunTimeException);
+}
