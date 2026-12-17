@@ -106,8 +106,8 @@ class Exchange;
  *  assigned in another way leaves these counters short.
  *
  *  \par Register parameters
- *  None of its own. It uses `ec.hof.vivasize` and `ec.hof.demesize`,
- *  registered by Beagle::EvaluationOp.
+ *  Uses `ec.hof.vivasize` and `ec.hof.demesize`, registered by
+ *  Beagle::EvaluationOp; the class registers none of its own.
  *
  *  \par Threading and life cycle
  *  init() runs when the evolver is initialized: it fetches the Exchange of
@@ -186,7 +186,8 @@ public:
 	 *    sets (EvalSet::mContext).
 	 *
 	 *  Problem-specific. Called by operate() once per generation in each
-	 *  population. Builds one or more EvalSet with IDs distinct from those of the
+	 *  population, and by breed() once per bred individual whose fitness is
+	 *  not valid. Builds one or more EvalSet with IDs distinct from those of the
 	 *  other populations and gives each one to addSet(); the last call must be
 	 *  blocking, so that the fitnesses are assigned when this method returns.
 	 *  See the class description.

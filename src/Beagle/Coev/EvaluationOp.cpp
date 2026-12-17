@@ -100,11 +100,11 @@ void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
 /*!
  *  \brief Initializes the operator: fetches the Coev::Exchange of the System.
  *  \param ioSystem System of the population.
+ *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
+ *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  *
  *  Calls Beagle::EvaluationOp::init, then Coev::Exchange::find and
  *  Coev::Exchange::checkOneDeme.
- *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
- *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  */
 void Coev::EvaluationOp::init(System& ioSystem)
 {

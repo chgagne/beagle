@@ -199,7 +199,7 @@ public:
 protected:
 
 	unsigned int                 mTrigger;          //!< Number of sets that start an evaluation.
-	std::mutex                   mMutex;            //!< Protects every member below.
+	std::mutex                   mMutex;            //!< Protects every member below except mEvaluatingThread.
 	std::condition_variable      mEvalCondition;    //!< Signals the end of an evaluation, or an abort.
 	std::condition_variable      mTermCondition;    //!< Signals the end of a termination round, or an abort.
 	EvaluationOp::EvalSetVector  mPendingSets;      //!< Sets waiting for the next evaluation.

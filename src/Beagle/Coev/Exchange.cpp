@@ -124,6 +124,9 @@ Coev::Exchange::Handle Coev::Exchange::find(System& ioSystem, const std::string&
 
 /*!
  *  \brief Checks that the population of a coevolving System has one deme.
+ *  \param ioSystem System of the population; `ec.pop.size` is read from its register.
+ *  \param inOperatorName Name of the calling operator, used in the message.
+ *  \throw Beagle::RunTimeException If `ec.pop.size` has more than one entry.
  *
  *  The co-evolution rendezvous (evaluation trigger and termination round) is per
  *  generation, but the operators run once per deme: with several demes, a
@@ -131,9 +134,6 @@ Coev::Exchange::Handle Coev::Exchange::find(System& ioSystem, const std::string&
  *  with the others. Called by the init method of Coev::EvaluationOp and
  *  Coev::TermBroadcastOp. Nothing is checked if `ec.pop.size` is not
  *  registered or is not a UIntArray.
- *  \param ioSystem System of the population; `ec.pop.size` is read from its register.
- *  \param inOperatorName Name of the calling operator, used in the message.
- *  \throw Beagle::RunTimeException If `ec.pop.size` has more than one entry.
  */
 void Coev::Exchange::checkOneDeme(System& ioSystem, const std::string& inOperatorName)
 {

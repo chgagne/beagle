@@ -48,11 +48,11 @@ Coev::TermBroadcastOp::TermBroadcastOp(std::string inName) :
 /*!
  *  \brief Initializes the operator: registers its System with the Coev::Exchange of the System.
  *  \param ioSystem System of the population; registered in the termination rendezvous.
+ *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
+ *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  *
  *  Calls Beagle::EC::TerminationOp::init, Coev::Exchange::find,
  *  Coev::Exchange::checkOneDeme and Coev::Exchange::registerSystem, in that order.
- *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
- *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  */
 void Coev::TermBroadcastOp::init(System& ioSystem)
 {

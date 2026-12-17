@@ -76,9 +76,6 @@ class Exchange;
  *  (Beagle::EC::TerminationOp) then clears the continue flag, and the evolver
  *  stops after the remaining operators of the generation.
  *
- *  \par Register parameters
- *  None.
- *
  *  \par Threading and life cycle
  *  terminate() blocks the population's thread until the other populations
  *  reach the same point, and throws Beagle::RunTimeException if the exchange
