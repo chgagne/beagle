@@ -115,7 +115,11 @@ void DataSetClassification::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 			(*this)[lCount].first = str2int(lIdAttr);
 			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
 			if(!lChild2) {
-				throw Beagle_IOExceptionNodeM(*lChild, "expected string content!");
+				// writeContent writes an entry without values as an empty tag:
+				// read it back as an empty vector.
+				(*this)[lCount].second.eigen().resize(0);
+				++lCount;
+				continue;
 			}
 			if(lChild2->getType() != Beagle::XML::eString) {
 				throw Beagle_IOExceptionNodeM(*lChild2, "expected string content!");

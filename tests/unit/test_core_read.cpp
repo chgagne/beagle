@@ -304,21 +304,49 @@ TEST_CASE("DataSetRegression and DataSetClassification read long CSV lines")
 }
 
 
-// coreB-17: an empty <Data/> stops the read with an IOException.
-TEST_CASE("DataSetRegression and DataSetClassification reject an empty Data element")
+// coreB-17, R3-1: an empty <Data/> reads as an entry without values. writeContent
+// writes an entry without values that way (spambase.data ends with blank lines
+// that readCSV keeps as such entries), so a milestone must read back what it wrote;
+// before R3-1 the read stopped with "expected string content!", which made every
+// spambase restart fail.
+TEST_CASE("DataSetRegression and DataSetClassification read an empty Data element as an entry without values")
 {
 	Beagle::System::Handle lSystem = makeBitStrSystem();
 	{
-		std::istringstream        lStream("<DataSet><Data target=\"1\"/></DataSet>");
+		std::istringstream        lStream("<DataSet size=\"2\"><Data target=\"1\"/><Data target=\"2\">3/4</Data></DataSet>");
 		Beagle::XML::Document     lDocument(lStream);
 		Beagle::DataSetRegression lData("DataSet");
-		CHECK(ioErrorOf([&] { lData.readWithSystem(lDocument.getFirstDataTag(), *lSystem); }).find("expected string content!") != std::string::npos);
+		lData.readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+		REQUIRE(lData.size() == 2);
+		CHECK(lData[0].first == 1.0);
+		CHECK(lData[0].second.eigen().size() == 0);
+		CHECK(lData[1].first == 2.0);
+		REQUIRE(lData[1].second.eigen().size() == 2);
+		CHECK(lData[1].second.eigen()[1] == 4.0);
 	}
 	{
-		std::istringstream            lStream("<DataSet><Data id=\"1\"/></DataSet>");
+		// Round trip of an entry without values, as readCSV makes from a blank line.
+		Beagle::DataSetClassification lOut("DataSet");
+		lOut.resize(2);
+		lOut[0].first = 0;
+		lOut[0].second.eigen().resize(0);
+		lOut[1].first = 1;
+		lOut[1].second.eigen().setConstant(2, 0.5);
+		std::ostringstream    lOS;
+		Beagle::XML::Streamer lStreamer(lOS);
+		lOut.write(lStreamer, false);
+		CHECK(lOS.str().find("<Data id=\"0\"/>") != std::string::npos);
+
+		std::istringstream            lStream(lOS.str());
 		Beagle::XML::Document         lDocument(lStream);
 		Beagle::DataSetClassification lData("DataSet");
-		CHECK(ioErrorOf([&] { lData.readWithSystem(lDocument.getFirstDataTag(), *lSystem); }).find("expected string content!") != std::string::npos);
+		lData.readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+		REQUIRE(lData.size() == 2);
+		CHECK(lData[0].first == 0);
+		CHECK(lData[0].second.eigen().size() == 0);
+		CHECK(lData[1].first == 1);
+		REQUIRE(lData[1].second.eigen().size() == 2);
+		CHECK(lData[1].second.eigen()[0] == 0.5);
 	}
 }
 

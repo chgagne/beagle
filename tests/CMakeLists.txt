@@ -172,12 +172,15 @@ endif()
 #   example_maxfctfloat_cmaes_restart  CMA-ES state (B, D, paths, mean, sigma)
 #   example_maxfctes_restart           SA-ES (value, strategy) pairs
 #   example_symbreg_restart            GP with ephemeral constants and the regression data set
+#   example_spambase_restart           STGP with the classification data set, whose CSV file
+#                                      ends with blank lines kept as entries without values
 if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
   foreach(_restart
       "example_maxfctfloat_es_restart|maxfctfloat|maxfctfloat-1+1-es.conf|3|30|60"
       "example_maxfctfloat_cmaes_restart|maxfctfloat|maxfctfloat-cmaes.conf|1|10|20"
       "example_maxfctes_restart|maxfctes|maxfctes-plus.conf|1|10|20"
-      "example_symbreg_restart|symbreg|symbreg-generational.conf|1|10|20")
+      "example_symbreg_restart|symbreg|symbreg-generational.conf|1|10|20"
+      "example_spambase_restart|spambase|spambase-generational.conf|1|3|6")
     string(REPLACE "|" ";" _restart "${_restart}")
     list(GET _restart 0 _name)
     list(GET _restart 1 _example)
