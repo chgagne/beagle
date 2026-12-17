@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationInsertConstrainedOp.cpp
- *  \brief  Source code of class GP::MutationInsertConstrainedOp.
+ *  \file   Beagle/STGP/MutationInsertConstrainedOp.cpp
+ *  \brief  Source code of class STGP::MutationInsertConstrainedOp.
  *  \author Christian Gagne
  */
 
@@ -39,9 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP insert mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained insert mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; the XML
+ *    attribute `mutationpb` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::MutationInsertConstrainedOp::MutationInsertConstrainedOp(std::string inMutationPbName,
                                                                std::string inName) :
@@ -50,10 +51,18 @@ STGP::MutationInsertConstrainedOp::MutationInsertConstrainedOp(std::string inMut
 
 
 /*!
- *  \brief Insert mutate a GP individual.
- *  \param ioIndividual GP individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Inserts a new branch above a node of a GP individual, keeping its trees
+ *    valid.
+ *  \param ioIndividual Individual to mutate, a Beagle::GP::Individual with at
+ *    least one node; the mutated tree is replaced by a new tree object.
+ *  \param ioContext Context, a Beagle::GP::Context whose individual is
+ *    \p ioIndividual; its randomizer makes the draws. Its genotype handle and
+ *    index are restored and its call stack is left empty.
+ *  \return True if an attempt succeeded, false if every attempt failed (or
+ *    `gp.try` is 0) and the individual is unchanged.
+ *
+ *  Follows the algorithm of the class description. The reason of each failed
+ *  attempt is logged at the debug level.
  */
 bool STGP::MutationInsertConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {

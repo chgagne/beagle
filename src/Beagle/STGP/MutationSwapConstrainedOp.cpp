@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationSwapConstrainedOp.cpp
- *  \brief  Source code of class GP::MutationSwapConstrainedOp.
+ *  \file   Beagle/STGP/MutationSwapConstrainedOp.cpp
+ *  \brief  Source code of class STGP::MutationSwapConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,10 +40,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a constrained GP tree swap mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inDistribPbName Swap mutation distribution probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained swap (point) mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; the XML
+ *    attribute `mutationpb` can change it.
+ *  \param inDistribPbName Register key of the probability that the mutated node
+ *    is a branch; the XML attribute `distrpb` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::MutationSwapConstrainedOp::MutationSwapConstrainedOp(std::string inMutationPbName,
                                                            std::string inDistribPbName,
@@ -53,8 +55,12 @@ STGP::MutationSwapConstrainedOp::MutationSwapConstrainedOp(std::string inMutatio
 
 
 /*!
- *  \brief Register the parameters of the constrained GP tree swap mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers `gp.try` and the parameters of the base classes.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::GP::MutationSwapOp::registerParams(), then registers `gp.try`
+ *  (UInt, default 2), or takes the existing entry if another operator registered
+ *  it first.
  */
 void STGP::MutationSwapConstrainedOp::registerParams(Beagle::System& ioSystem)
 {
@@ -76,10 +82,18 @@ void STGP::MutationSwapConstrainedOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Swap mutate a constrained GP individual.
- *  \param ioIndividual GP individual to swap mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Replaces the primitive of one node of a GP individual by another valid
+ *    primitive of the same arity.
+ *  \param ioIndividual Individual to mutate, a Beagle::GP::Individual; modified
+ *    in place.
+ *  \param ioContext Context, a Beagle::GP::Context whose individual is
+ *    \p ioIndividual; its randomizer makes the draws. Its genotype handle and
+ *    index are restored; its call stack is left on the path to the mutated node.
+ *  \return True if a valid primitive was put at the node (possibly the original
+ *    one); false if the individual has no node, if the chosen tree is empty, or
+ *    if no primitive drawn was valid, in which cases the individual is unchanged.
+ *
+ *  Follows the algorithm of the class description.
  */
 bool STGP::MutationSwapConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {

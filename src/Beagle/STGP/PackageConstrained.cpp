@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/PackageConstrained.cpp
- *  \brief  Source code of class GP::PackageConstrained.
+ *  \file   Beagle/STGP/PackageConstrained.cpp
+ *  \brief  Source code of class STGP::PackageConstrained.
  *  \author Christian Gagne
  */
 
@@ -36,7 +36,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with constrained GP operators.
+ *  \brief Constructs the package with an empty primitive super set.
+ *
+ *  Use it when a Beagle::GP::PackageBase with the program's primitives is added to
+ *  the system before this package (see the class description).
  */
 STGP::PackageConstrained::PackageConstrained() :
 	Beagle::PackageAbstract("GP-PackageConstrained"),
@@ -45,8 +48,9 @@ STGP::PackageConstrained::PackageConstrained() :
 
 
 /*!
- *  \brief Construct package with constrained GP operators.
- *  \param inPrimitiveSuperSet Super set of primitives to use.
+ *  \brief Constructs the package with a primitive super set.
+ *  \param inPrimitiveSuperSet Primitive super set, passed to the
+ *    Beagle::GP::PackageBase that listDependencies() returns.
  */
 STGP::PackageConstrained::PackageConstrained(GP::PrimitiveSuperSet::Handle inPrimitiveSuperSet) :
 	Beagle::PackageAbstract("GP-PackageConstrained"),
@@ -55,8 +59,10 @@ STGP::PackageConstrained::PackageConstrained(GP::PrimitiveSuperSet::Handle inPri
 
 
 /*!
- *  \brief Construct package with constrained GP operators.
- *  \param inPrimitiveSet Set of primitives to use.
+ *  \brief Constructs the package with a single primitive set.
+ *  \param inPrimitiveSet Primitive set, inserted in a new primitive super set
+ *    that is passed to the Beagle::GP::PackageBase of listDependencies(). Use it
+ *    when all the trees of an individual use the same primitives.
  */
 STGP::PackageConstrained::PackageConstrained(GP::PrimitiveSet::Handle inPrimitiveSet) :
 	Beagle::PackageAbstract("GP-PackageConstrained"),
@@ -69,8 +75,16 @@ STGP::PackageConstrained::PackageConstrained(GP::PrimitiveSet::Handle inPrimitiv
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Registers the STGP classes in the system's factory and sets the
+ *    constrained operators as concept defaults.
+ *  \param ioSystem System whose factory is configured.
+ *
+ *  Inserts the allocator of each class of the library under its long name and
+ *  its `GP-` alias, then makes `GP-CrossoverConstrainedOp`,
+ *  `GP-InitHalfConstrainedOp` and `GP-MutationStandardConstrainedOp` the defaults
+ *  of the concepts `CrossoverOp`, `InitializationOp` and `MutationOp` (see the
+ *  class description). Adds no component: the primitive super set and the
+ *  module vector come from Beagle::GP::PackageBase.
  */
 void STGP::PackageConstrained::configure(Beagle::System& ioSystem)
 {
@@ -113,10 +127,10 @@ void STGP::PackageConstrained::configure(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief List packages on which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  GP::PackageConstrained depends on Beagle::PackageBase and GP::PackageBase.
+ *  \brief Lists the packages that must be installed before this one.
+ *  \return A new Beagle::EC::Package and a new Beagle::GP::PackageBase built with
+ *    this package's primitive super set. Beagle::System::addPackage() skips a
+ *    package whose name is already installed.
  */
 Beagle::PackageAbstract::Bag STGP::PackageConstrained::listDependencies(void)
 {

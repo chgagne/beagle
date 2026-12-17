@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/ValidateOp.cpp
- *  \brief  Implementation of the type GP::ValidateOp.
+ *  \file   Beagle/STGP/ValidateOp.cpp
+ *  \brief  Source code of class STGP::ValidateOp.
  *  \author Matthew Walker
  */
 
@@ -36,8 +36,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new validation operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs the validation operator.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::ValidateOp::ValidateOp(std::string inName) :
 	Operator(inName)
@@ -45,10 +45,15 @@ STGP::ValidateOp::ValidateOp(std::string inName) :
 
 
 /*!
- *  \brief For every individual in the deme, check that it passes
- *    validation testing.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Checks that every individual of the deme is valid.
+ *  \param ioDeme Deme of Beagle::GP::Individual objects; it is not modified.
+ *  \param ioContext Evolutionary context, a Beagle::GP::Context; its individual
+ *    handle and index are set to each individual in turn, and restored at the
+ *    end when every individual is valid.
+ *  \throw Beagle::RunTimeException At the first individual that
+ *    Beagle::GP::Individual::validate() refuses.
+ *
+ *  Logs a message at the detailed level when every individual passed.
  */
 void STGP::ValidateOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {

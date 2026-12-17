@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationSwapConstrainedOp.hpp
- *  \brief  Definition of the class GP::MutationSwapConstrainedOp.
+ *  \file   Beagle/STGP/MutationSwapConstrainedOp.hpp
+ *  \brief  Definition of the class STGP::MutationSwapConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::STGP::MutationSwapConstrainedOp, the swap (point) mutation
+ *  that keeps the trees valid.
  */
 
 #ifndef Beagle_STGP_MutationSwapConstrainedOp_hpp
@@ -53,24 +56,76 @@ namespace STGP
 {
 
 /*!
- *  \class MutationSwapConstrainedOp
- *    beagle/GP/MutationSwapConstrainedOp.hpp "beagle/GP/MutationSwapConstrainedOp.hpp"
- *  \brief Constrained GP tree swap mutation operator class.
- *  \ingroup GPF
+ *  \class MutationSwapConstrainedOp Beagle/STGP/MutationSwapConstrainedOp.hpp "Beagle/STGP/MutationSwapConstrainedOp.hpp"
+ *  \brief Point mutation that keeps the trees valid: the primitive of one node is
+ *    replaced by another of the same arity.
+ *  \ingroup STGPF
  *  \ingroup GPOp
+ *
+ *  The constrained version of Beagle::GP::MutationSwapOp. The shape of the tree
+ *  does not change: only the primitive of one node is replaced, for example
+ *  `ADD(X, Y)` becomes `SUB(X, Y)`. The new primitive must be valid at the node
+ *  and accept the types of the node's children; a refused primitive is put back
+ *  and another one is drawn. The probabilities come from
+ *  Beagle::GP::MutationSwapOp; this class adds the number of attempts and
+ *  replaces mutate().
+ *
+ *  \par Algorithm
+ *  -# A node is drawn uniformly among all the nodes of the individual, which
+ *     chooses the tree with a probability proportional to its size.
+ *  -# If the tree has more than one node, the node must be a branch with
+ *     probability `gp.mutswap.distrpb` and a leaf otherwise; it is redrawn
+ *     uniformly in the tree until its kind matches.
+ *  -# Up to `gp.try` times, a primitive with the node's number of arguments is
+ *     drawn from the tree's primitive set, with the set's weights and without
+ *     regard to types (Beagle::GP::PrimitiveSet::select(); the attempts stop if
+ *     there is none), and put at the node (Beagle::GP::Primitive::giveReference()).
+ *     The subtree rooted at the node is validated
+ *     (Beagle::GP::Tree::validateSubTree()): the new primitive's return type
+ *     against its parent, and its argument types against its children. The
+ *     first valid primitive is kept; a refused one is replaced by the original.
+ *
+ *  \par
+ *  The primitive drawn can be the original one; the mutation then succeeds
+ *  without a change.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.try` | UInt | 2 | Number of primitives tried; 0 means no mutation. Shared with the other GP operators. |
+ *  The operator also uses those registered by Beagle::GP::MutationSwapOp:
+ *  `gp.mutswap.indpb` (Double, 0.05; the constructor's \c inMutationPbName), the
+ *  probability that an individual is mutated, and `gp.mutswap.distrpb` (Float,
+ *  0.5; the constructor's \c inDistribPbName), the probability that the mutated
+ *  node is a branch.
+ *
+ *  \par XML
+ *  The element has the operator's name and two optional attributes, the
+ *  register keys of the two probabilities (`mutationpb`, `distrpb`):
+ *  \code{.xml}
+ *  <GP-MutationSwapConstrainedOp/>
+ *  <GP-MutationSwapConstrainedOp mutationpb="gp.mutswap.indpb" distrpb="gp.mutswap.distrpb"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The parameters are read at each mutate(). Under OpenMP,
+ *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
+ *  thread with its own context and randomizer.
+ *
+ *  \sa Beagle::GP::MutationSwapOp, Beagle::STGP::MutationSwapSubtreeConstrainedOp
  */
 class MutationSwapConstrainedOp : public GP::MutationSwapOp
 {
 
 public:
 
-	//! GP::MutationSwapConstrainedOp allocator type.
+	//! STGP::MutationSwapConstrainedOp allocator type.
 	typedef AllocatorT<MutationSwapConstrainedOp, GP::MutationSwapOp::Alloc>
 		Alloc;
-	//! GP::MutationSwapConstrainedOp handle type.
+	//! STGP::MutationSwapConstrainedOp handle type.
 	typedef PointerT<MutationSwapConstrainedOp, GP::MutationSwapOp::Handle>
 		Handle;
-	//! GP::MutationSwapConstrainedOp bag type.
+	//! STGP::MutationSwapConstrainedOp bag type.
 	typedef ContainerT<MutationSwapConstrainedOp, GP::MutationSwapOp::Bag>
 		Bag;
 
@@ -85,10 +140,10 @@ public:
 
 protected:
 
-	UInt::Handle mNumberAttempts;     //!< Number of attempts to swap mutate an individual.
+	UInt::Handle mNumberAttempts;     //!< Number of primitives tried (`gp.try`).
 };
 
 }
 }
 
-#endif // Beagle_GP_MutationSwapConstrainedOp_hpp
+#endif // Beagle_STGP_MutationSwapConstrainedOp_hpp

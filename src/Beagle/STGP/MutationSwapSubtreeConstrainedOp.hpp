@@ -25,11 +25,14 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationSwapSubtreeConstrainedOp.hpp
- *  \brief  Definition of the class GP::MutationSwapSubtreeConstrainedOp.
+ *  \file   Beagle/STGP/MutationSwapSubtreeConstrainedOp.hpp
+ *  \brief  Definition of the class STGP::MutationSwapSubtreeConstrainedOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
+ *
+ *  Declares Beagle::STGP::MutationSwapSubtreeConstrainedOp, the swap-subtree
+ *  mutation that keeps the trees valid.
  */
 
 #ifndef Beagle_STGP_MutationSwapSubtreeConstrainedOp_hpp
@@ -54,29 +57,107 @@ namespace STGP
 {
 
 /*!
- *  \brief Constrained GP tree swap subtree mutation operator class.
+ *  \class MutationSwapSubtreeConstrainedOp Beagle/STGP/MutationSwapSubtreeConstrainedOp.hpp "Beagle/STGP/MutationSwapSubtreeConstrainedOp.hpp"
+ *  \brief Swap-subtree mutation that keeps the trees valid: subtrees of one tree
+ *    change places.
+ *  \ingroup STGPF
+ *  \ingroup GPOp
  *
- *  There is two kind of swap subtree mutation operations: internal mutation and external mutation.
- *  Internal swap subtree mutation is done by using three mutation points, where the 2nd point is 
- *  within the 1st point's subtree, and the 3rd point is within the 2nd point's subtree. The 
- *  exchange is done by 1) exchanging the 2nd point with the 1st point, 2) exchanging the 1st 
- *  point with the 3rd point, and 3) exchanging the 3rd point with the 2nd point. The structure of the 
- *  tree, which is originally 1-2-3, is changed for 2-1-3. The external swap subtree mutation is 
- *  done by exchanging two subtrees of the same individual, where the two subtrees are not within 
- *  the other subtree.
+ *  The constrained version of Beagle::GP::MutationSwapSubtreeOp. The mutation
+ *  rearranges the material of one tree without adding or removing primitives,
+ *  in one of two ways:
+ *  - **external**: two disjoint subtrees (neither contains the other) exchange
+ *    their places;
+ *  - **internal**: three nested subtrees A, B in A, and C in B change their
+ *    nesting from A, B, C to B, A, C: B takes A's place, A (where B is replaced
+ *    by C) takes C's place inside B.
+ *
+ *  \verbatim
+    internal, A = f, B = g, C = h        external, g and z exchanged
+       f             g                      f              f
+      / \           / \                    / \            / \
+     g   a   ->    f   b                  g   h    ->    z   h
+    / \           / \                    / \   \              \
+   h   b         h   a                  x   y   z              g
+   |             |                                            / \
+   x             x                                           x   y
+    \endverbatim
+ *  The changed subtrees are validated (types against their new parents, ADF
+ *  and module rules); a refused or too deep result is dropped and another attempt
+ *  starts. The probabilities, depth limit and number of attempts come from
+ *  Beagle::GP::MutationSwapSubtreeOp; this class replaces mutate().
+ *
+ *  \par Algorithm
+ *  mutate() makes up to `gp.try` attempts on copies of the tree; the first valid
+ *  copy replaces the tree, and if no attempt gives one the individual is
+ *  unchanged. Each attempt:
+ *  -# draws a node uniformly among all the nodes of the individual, which
+ *     chooses the tree with a probability proportional to its size; a tree of
+ *     one node ends the attempt;
+ *  -# chooses an internal mutation with probability `gp.mutsst.distrpb`, an
+ *     external one otherwise, with two exceptions: when every argument of the
+ *     root is a leaf, no internal mutation is possible and it is external; when
+ *     the root has a single argument, it is internal (and a tree of two nodes ends
+ *     the attempt);
+ *  -# **internal**: redraws the first point uniformly in the tree until it is a
+ *     branch with at least one branch among its arguments (A); draws the second
+ *     point B uniformly among the branches strictly inside A, and the third point
+ *     C uniformly among the nodes strictly inside B; then performs the rotation
+ *     with three exchanges (Beagle::GP::MutationSwapSubtreeOp::exchangeSubTrees())
+ *     between two copies of the tree: A with B, then the C inside the moved B with
+ *     the original A, then the B inside that A with C;
+ *  -# **external**: computes \e m, the first node whose subtree does not end at
+ *     the end of the tree; the nodes before it (the root and its chain of single
+ *     arguments) are ancestors of every other node and cannot be exchanged. Since
+ *     an external mutation only happens when the root has two arguments or more,
+ *     \e m is 1 and only the root is skipped. The first point is redrawn uniformly
+ *     in [\e m, size - 1] if it is below \e m; the second point is drawn uniformly
+ *     among the nodes from \e m that are neither in the first point's subtree nor
+ *     its ancestors (there is always one, in another argument of the root). The
+ *     two subtrees are then exchanged with two exchanges between two copies of
+ *     the tree;
+ *  -# fails if the result is deeper than `gp.tree.maxdepth`;
+ *  -# validates with Beagle::GP::Tree::validateSubTree() the subtree at the first
+ *     point (internal: it holds the three moved subtrees), or the two moved
+ *     subtrees at their new positions (external), and keeps the copy if they are
+ *     valid.
+ *
+ *  \par Register parameters
+ *  No parameter of its own. It uses those of Beagle::GP::MutationSwapSubtreeOp:
+ *  `gp.mutsst.indpb` (Double, 0.0; the constructor's \c inMutationPbName), the
+ *  probability that an individual is mutated, so the operator does nothing
+ *  unless it is set; `gp.mutsst.distrpb` (Float, 0.5; the constructor's
+ *  \c inDistribPbName), the probability of an internal mutation;
+ *  `gp.tree.maxdepth` (UInt, 17); and `gp.try` (UInt, 2, must be > 0).
+ *
+ *  \par XML
+ *  The element has the operator's name and two optional attributes, the
+ *  register keys of the two probabilities (`mutationpb`, `distrpb`):
+ *  \code{.xml}
+ *  <GP-MutationSwapSubtreeConstrainedOp/>
+ *  <GP-MutationSwapSubtreeConstrainedOp mutationpb="gp.mutsst.indpb" distrpb="gp.mutsst.distrpb"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The parameters are read at each mutate(), which also clones the context (from
+ *  the `Context` concept) to hold the call stack of the second copy. Under
+ *  OpenMP, Beagle::EC::MutationOp::operate() mutates the individuals in parallel,
+ *  each thread with its own context and randomizer.
+ *
+ *  \sa Beagle::GP::MutationSwapSubtreeOp, Beagle::STGP::MutationSwapConstrainedOp
  */
 class MutationSwapSubtreeConstrainedOp : public GP::MutationSwapSubtreeOp
 {
 
 public:
 
-	//! GP::MutationSwapSubtreeConstrainedOp allocator type.
+	//! STGP::MutationSwapSubtreeConstrainedOp allocator type.
 	typedef AllocatorT<MutationSwapSubtreeConstrainedOp, GP::MutationSwapSubtreeOp::Alloc>
 		Alloc;
-	//! GP::MutationSwapSubtreeConstrainedOp handle type.
+	//! STGP::MutationSwapSubtreeConstrainedOp handle type.
 	typedef PointerT<MutationSwapSubtreeConstrainedOp, GP::MutationSwapSubtreeOp::Handle>
 		Handle;
-	//! GP::MutationSwapSubtreeConstrainedOp bag type.
+	//! STGP::MutationSwapSubtreeConstrainedOp bag type.
 	typedef ContainerT<MutationSwapSubtreeConstrainedOp, GP::MutationSwapSubtreeOp::Bag>
 		Bag;
 
@@ -92,4 +173,4 @@ public:
 }
 }
 
-#endif // Beagle_GP_MutationSwapSubtreeConstrainedOp_hpp
+#endif // Beagle_STGP_MutationSwapSubtreeConstrainedOp_hpp

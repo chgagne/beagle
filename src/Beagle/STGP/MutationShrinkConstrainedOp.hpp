@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/MutationShrinkConstrainedOp.hpp
- *  \brief  Definition of the class GP::MutationShrinkConstrainedOp.
+ *  \file   Beagle/STGP/MutationShrinkConstrainedOp.hpp
+ *  \brief  Definition of the class STGP::MutationShrinkConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::STGP::MutationShrinkConstrainedOp, the shrink mutation that
+ *  keeps the trees valid.
  */
 
 #ifndef Beagle_STGP_MutationShrinkConstrainedOp_hpp
@@ -53,24 +56,82 @@ namespace STGP
 {
 
 /*!
- *  \class MutationShrinkConstrainedOp
- *    beagle/GP/MutationShrinkConstrainedOp.hpp "beagle/GP/MutationShrinkConstrainedOp.hpp"
- *  \brief Constrained GP tree shrink mutation operator class.
- *  \ingroup GPF
+ *  \class MutationShrinkConstrainedOp Beagle/STGP/MutationShrinkConstrainedOp.hpp "Beagle/STGP/MutationShrinkConstrainedOp.hpp"
+ *  \brief Shrink mutation that keeps the trees valid: a branch is replaced by one
+ *    of its arguments.
+ *  \ingroup STGPF
  *  \ingroup GPOp
+ *
+ *  The constrained version of Beagle::GP::MutationShrinkOp. The mutation removes
+ *  a branch and the arguments it does not keep, and promotes one argument's
+ *  subtree to its place; the tree loses at least one node and never gets deeper:
+ *  \verbatim
+     before         after (g replaced by its 2nd argument)
+       f               f
+      / \             / \
+     a   g           a   y
+        / \
+       x   y
+    \endverbatim
+ *  The promoted subtree must be valid at its new position (its return type must
+ *  be the one expected there); a refused shrink is undone and retried elsewhere.
+ *  The mutation probability comes from Beagle::GP::MutationShrinkOp; this class
+ *  adds the number of attempts and replaces mutate().
+ *
+ *  \par Algorithm
+ *  -# A node is drawn uniformly among all the nodes of the individual, which
+ *     chooses the tree with a probability proportional to its size. If that tree
+ *     has fewer than two nodes, mutate() returns at once without mutating.
+ *  -# Each of up to `gp.try` attempts redraws the node uniformly in the tree until
+ *     it is a branch, draws one of its arguments uniformly, and builds the
+ *     shrunk tree in a new tree object (with the old tree's primitive set index
+ *     and number of arguments): the nodes before the branch, the argument's
+ *     subtree, then the nodes after the branch's subtree. The subtree size of
+ *     each ancestor of the branch drops by the number of nodes removed.
+ *  -# The promoted subtree is validated at the branch's former index
+ *     (Beagle::GP::Tree::validateSubTree()). If it is valid the new tree replaces
+ *     the old one in the individual. If not, the next attempt starts from a new
+ *     node drawn uniformly in the same tree; after the last attempt the old tree
+ *     is put back.
+ *
+ *  \par
+ *  The new tree object does not keep a root type set on the old one with
+ *  Beagle::GP::Tree::setRootType().
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `gp.try` | UInt | 2 | Number of attempts; must be > 0. Shared with the other GP operators. |
+ *  The operator also uses `gp.mutshrink.indpb` (Double, 0.05; the constructor's
+ *  \c inMutationPbName), the probability that an individual is mutated,
+ *  registered by Beagle::GP::MutationShrinkOp.
+ *
+ *  \par XML
+ *  The element has the operator's name and an optional attribute `mutationpb`,
+ *  the register key of the mutation probability (see Beagle::EC::MutationOp):
+ *  \code{.xml}
+ *  <GP-MutationShrinkConstrainedOp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The parameters are read at each mutate(). Under OpenMP,
+ *  Beagle::EC::MutationOp::operate() mutates the individuals in parallel, each
+ *  thread with its own context and randomizer.
+ *
+ *  \sa Beagle::GP::MutationShrinkOp, Beagle::STGP::MutationInsertConstrainedOp
  */
 class MutationShrinkConstrainedOp : public GP::MutationShrinkOp
 {
 
 public:
 
-	//! GP::MutationShrinkConstrainedOp allocator type.
+	//! STGP::MutationShrinkConstrainedOp allocator type.
 	typedef AllocatorT<MutationShrinkConstrainedOp, GP::MutationShrinkOp::Alloc>
 		Alloc;
-	//! GP::MutationShrinkConstrainedOp handle type.
+	//! STGP::MutationShrinkConstrainedOp handle type.
 	typedef PointerT<MutationShrinkConstrainedOp, GP::MutationShrinkOp::Handle>
 		Handle;
-	//! GP::MutationShrinkConstrainedOp bag type.
+	//! STGP::MutationShrinkConstrainedOp bag type.
 	typedef ContainerT<MutationShrinkConstrainedOp, GP::MutationShrinkOp::Bag>
 		Bag;
 
@@ -84,10 +145,10 @@ public:
 
 protected:
 
-	UInt::Handle mNumberAttempts;   //!< Number of attempts to shrink mutation an individual.
+	UInt::Handle mNumberAttempts;   //!< Number of attempts to shrink an individual (`gp.try`).
 };
 
 }
 }
 
-#endif // Beagle_GP_MutationShrinkConstrainedOp_hpp
+#endif // Beagle_STGP_MutationShrinkConstrainedOp_hpp

@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/InitHalfConstrainedOp.hpp
- *  \brief  Definition of the class GP::InitHalfConstrainedOp.
+ *  \file   Beagle/STGP/InitHalfConstrainedOp.hpp
+ *  \brief  Definition of the class STGP::InitHalfConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::STGP::InitHalfConstrainedOp, the ramped half-and-half
+ *  initialization that builds valid, typed trees.
  */
 
 #ifndef Beagle_STGP_InitHalfConstrainedOp_hpp
@@ -53,25 +56,59 @@ namespace STGP
 {
 
 /*!
- *  \class InitHalfConstrainedOp
- *    beagle/GP/InitHalfConstrainedOp.hpp "beagle/GP/InitHalfConstrainedOp.hpp"
- *  \brief GP trees "half-and-half" initialization operator class.
- *  \ingroup GPF
+ *  \class InitHalfConstrainedOp Beagle/STGP/InitHalfConstrainedOp.hpp "Beagle/STGP/InitHalfConstrainedOp.hpp"
+ *  \brief Ramped half-and-half initialization of valid, typed trees.
+ *  \ingroup STGPF
  *  \ingroup GPOp
  *  \ingroup GPPop
+ *
+ *  The constrained version of Beagle::GP::InitHalfOp, and the default
+ *  `InitializationOp` concept once Beagle::STGP::PackageConstrained is installed.
+ *  It holds a Beagle::STGP::InitFullConstrainedOp and a
+ *  Beagle::STGP::InitGrowConstrainedOp, and initTree() hands each tree to one of
+ *  them, with probability 1/2 each.
+ *
+ *  \par Algorithm
+ *  Beagle::GP::InitializationOp::initIndividual() draws the depth of each tree
+ *  uniformly between `gp.init.mindepth` and `gp.init.maxdepth`; initTree() then
+ *  builds a full tree of that depth or a grown tree with leaves between
+ *  `gp.init.mindepth` and that depth. Over a population this gives Koza's (1992)
+ *  ramped half-and-half: trees of every depth in the range, half of them full.
+ *  The typed search, its backtracking and its limits are described in
+ *  Beagle::STGP::InitFullConstrainedOp and Beagle::STGP::InitGrowConstrainedOp.
+ *
+ *  \par Register parameters
+ *  No parameter of its own. registerParams() registers those of the two
+ *  operators it holds: `gp.try` (UInt, 2), `gp.init.kozagrow` (Bool, false), and
+ *  the parameters of Beagle::GP::InitializationOp and
+ *  Beagle::EC::InitializationOp (`gp.init.mindepth`, `gp.init.maxdepth`,
+ *  `gp.init.mintree`, `gp.init.maxtree`, `gp.tree.minargs`, `gp.tree.maxargs`,
+ *  `ec.repro.prob` by default, `ec.pop.size`, `ec.init.seedsfile`). The
+ *  reproduction probability key given to the constructor is passed to both.
+ *
+ *  \par XML
+ *  The element has the operator's name and an optional attribute `repropb`, the
+ *  register key of the reproduction probability of this operator (the two
+ *  operators it holds keep the key given to the constructor):
+ *  \code{.xml}
+ *  <GP-InitHalfConstrainedOp/>
+ *  \endcode
+ *
+ *  \sa Beagle::GP::InitHalfOp, Beagle::STGP::InitFullConstrainedOp,
+ *      Beagle::STGP::InitGrowConstrainedOp
  */
 class InitHalfConstrainedOp : public GP::InitializationOp
 {
 
 public:
 
-	//! GP::InitHalfConstrainedOp allocator type.
+	//! STGP::InitHalfConstrainedOp allocator type.
 	typedef AllocatorT<InitHalfConstrainedOp, Beagle::GP::InitializationOp::Alloc>
 		Alloc;
-	//! GP::InitHalfConstrainedOp handle type.
+	//! STGP::InitHalfConstrainedOp handle type.
 	typedef PointerT<InitHalfConstrainedOp, Beagle::GP::InitializationOp::Handle>
 		Handle;
-	//! GP::InitGrowOp bag type.
+	//! STGP::InitHalfConstrainedOp bag type.
 	typedef ContainerT<InitHalfConstrainedOp, Beagle::GP::InitializationOp::Bag>
 		Bag;
 
@@ -88,11 +125,11 @@ public:
 
 protected:
 
-	InitFullConstrainedOp mInitFullOp;  //!< Full initialization operator.
-	InitGrowConstrainedOp mInitGrowOp;  //!< Grow initialization operator.
+	InitFullConstrainedOp mInitFullOp;  //!< Builds the full trees.
+	InitGrowConstrainedOp mInitGrowOp;  //!< Builds the grown trees.
 };
 
 }
 }
 
-#endif // Beagle_GP_InitHalfConstrainedOp_hpp
+#endif // Beagle_STGP_InitHalfConstrainedOp_hpp

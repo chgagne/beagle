@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/ValidateOp.hpp
- *  \brief  Definition of the type GP::ValidateOp.
+ *  \file   Beagle/STGP/ValidateOp.hpp
+ *  \brief  Definition of the class STGP::ValidateOp.
  *  \author Matthew Walker
+ *
+ *  Declares Beagle::STGP::ValidateOp, an operator that checks that every
+ *  individual of a deme is valid.
  */
 
 #ifndef Beagle_STGP_ValidateOp_hpp
@@ -42,22 +45,36 @@ namespace STGP
 
 
 /*!
- *  \class ValidateOp beagle/GP/ValidateOp.hpp "beagle/GP/ValidateOp.hpp"
- *  \brief Operator used primarily for debugging. It checks that every individual is valid.
- *  \ingroup GPF
+ *  \class ValidateOp Beagle/STGP/ValidateOp.hpp "Beagle/STGP/ValidateOp.hpp"
+ *  \brief Debugging operator: stops the evolution if an individual of the deme is
+ *    not valid.
+ *  \ingroup STGPF
+ *  \ingroup GPOp
+ *
+ *  Placed in the main-loop set of an evolver, after the operators under
+ *  suspicion, it calls Beagle::GP::Individual::validate() on each individual of
+ *  the deme: every node of every tree must accept its position (strong typing,
+ *  ADF, argument and module rules; see the \ref STGPF "STGP Framework" page). It
+ *  changes nothing. Its factory name is `GP-ValidateOp`, and its XML element has
+ *  no attribute:
+ *  \code{.xml}
+ *  <GP-ValidateOp/>
+ *  \endcode
+ *  The reasons for a failure are logged at the verbose level by the validation
+ *  methods.
  */
 class ValidateOp : public Operator
 {
 
 public:
 
-	//! Operator allocator type.
+	//! STGP::ValidateOp allocator type.
 	typedef AllocatorT<ValidateOp, Operator::Alloc>
 		Alloc;
-	//! Operator handle type.
+	//! STGP::ValidateOp handle type.
 	typedef PointerT<ValidateOp, Operator::Handle>
 		Handle;
-	//! Operator bag type.
+	//! STGP::ValidateOp bag type.
 	typedef ContainerT<ValidateOp, Operator::Bag>
 		Bag;
 
@@ -71,4 +88,4 @@ public:
 }
 }
 
-#endif // Beagle_ValidateOp_hpp
+#endif // Beagle_STGP_ValidateOp_hpp

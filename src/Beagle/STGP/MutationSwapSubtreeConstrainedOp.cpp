@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MutationSwapSubtreeConstrainedOp.cpp
- *  \brief  Source code of class GP::MutationSwapSubtreeConstrainedOp.
+ *  \file   Beagle/STGP/MutationSwapSubtreeConstrainedOp.cpp
+ *  \brief  Source code of class STGP::MutationSwapSubtreeConstrainedOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Jianjun Hu <hujianju@msu.edu>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
@@ -41,10 +41,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a constrained GP swap subtree mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inDistribPbName Swap mutation distribution probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained swap-subtree mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability; the XML
+ *    attribute `mutationpb` can change it.
+ *  \param inDistribPbName Register key of the probability of an internal
+ *    mutation; the XML attribute `distrpb` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::MutationSwapSubtreeConstrainedOp::MutationSwapSubtreeConstrainedOp(
 	std::string inMutationPbName,
@@ -55,9 +57,20 @@ STGP::MutationSwapSubtreeConstrainedOp::MutationSwapSubtreeConstrainedOp(
 
 
 /*!
- *  \brief Swap subtree mutate a constrained GP individual.
- *  \param ioIndividual GP individual to swap subtree mutate.
- *  \param ioContext Context of the evolution.
+ *  \brief Moves subtrees of one tree of a GP individual, keeping the tree valid.
+ *  \param ioIndividual Individual to mutate, a Beagle::GP::Individual with at
+ *    least one tree (checked in Debug builds); the mutated tree is replaced by a
+ *    new tree object, a copy of the old one.
+ *  \param ioContext Context, a Beagle::GP::Context whose individual is
+ *    \p ioIndividual; its randomizer makes the draws. Its genotype handle and
+ *    index are restored.
+ *  \return True if an attempt gave a valid tree within the depth limit, which
+ *    replaces the old one; false if the individual has no node or every attempt
+ *    failed, in which cases the individual is unchanged.
+ *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *
+ *  Follows the algorithm of the class description. The copies are made with the
+ *  `Genotype` concept's allocator, so they keep the root type of the old tree.
  */
 bool STGP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {

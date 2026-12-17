@@ -25,21 +25,72 @@
  */
 
 /*!
- *  \file   beagle/GP.hpp
- *  \brief  File to include to import all the GP specific Beagle classes.
+ *  \file   Beagle/STGP.hpp
+ *  \brief  Umbrella header of the STGP library.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Includes the Core and GP headers and every header of the STGP library (link
+ *  with `Beagle::STGP`). It also defines the namespace Beagle::STGP and the
+ *  documentation group of the library.
  */
 
 /*!
- *  \namespace Beagle::GP
- *  \brief     Namespace of all the classes of the Open Beagle GP framework.
+ *  \namespace Beagle::STGP
+ *  \brief     Constrained GP: GP operators that validate every tree they build or
+ *    change, for strongly typed GP, ADFs and modules.
+ *  \ingroup STGPF
+ */
+
+/*!
+ *  \defgroup STGPF STGP Framework
  *  \ingroup GPF
- */
-
-/*!
- *  \defgroup GPF GP Framework
- *  \brief Specialized framework for genetic programming.
+ *  \brief Constrained and strongly typed genetic programming, the `Beagle::STGP`
+ *    library.
+ *
+ *  The plain operators of the GP library build and exchange subtrees without
+ *  asking the primitives whether they accept their new position. That is enough
+ *  when every primitive takes and returns the same type and the trees do not call
+ *  each other, but not otherwise. The STGP library holds operators, derived from
+ *  the GP ones, that keep every tree **valid**, in the sense of
+ *  Beagle::GP::Primitive::validate():
+ *  - **Strongly typed GP** (Montana, 1995): each primitive declares the type it
+ *    returns (Beagle::GP::Primitive::getReturnType()) and the type of each argument
+ *    (Beagle::GP::Primitive::getArgType()), as `std::type_info` pointers; NULL
+ *    means "any type". A node is valid when its return type equals the type its
+ *    parent expects at that argument, or, at the root, the tree's root type
+ *    (Beagle::GP::Tree::getRootType()).
+ *  - **Automatically defined functions** (Beagle::GP::ADF): an ADF node of tree
+ *    \e i may only call a tree \e j > \e i of the individual that has as many
+ *    arguments as the call; an argument node (Beagle::GP::Argument) may only appear
+ *    in a tree other than the first, with an index below the tree's number of
+ *    arguments.
+ *  - **Modules** (Beagle::GP::Module): a module call may not be nested in a call
+ *    to the same module, and must have the module's number of arguments.
+ *
+ *  Validation reads the node's position from the call stack of the
+ *  Beagle::GP::Context (Beagle::GP::Tree::setContextToNode() puts the path from the
+ *  root on it), and the trees of the context's individual for the ADF checks.
+ *  Beagle::GP::Tree::validateSubTree() checks a whole subtree, node by node.
+ *
+ *  The operators use validation in two ways:
+ *  - **generate and test**: the crossover and the insert, shrink, swap and
+ *    swap-subtree mutations make a change, validate the changed subtrees, and
+ *    undo the change and try again (up to `gp.try` attempts) when it is refused;
+ *  - **typed construction**: the initialization operators (and the standard
+ *    mutation, which uses one of them) draw each node among the primitives of the
+ *    type that its parent expects (Beagle::GP::PrimitiveSet::selectWithType()),
+ *    validate it, and backtrack when no subtree can be completed below it.
+ *
+ *  A program installs the library with Beagle::STGP::PackageConstrained, after or
+ *  instead of Beagle::GP::PackageBase; the package makes the constrained
+ *  initialization, crossover and standard mutation the defaults of their concepts.
+ *  The configuration file then names the operators, for example
+ *  `GP-InitHalfConstrainedOp`, `GP-CrossoverConstrainedOp` and
+ *  `GP-MutationStandardConstrainedOp`. Beagle::STGP::ValidateOp checks a whole
+ *  deme, for debugging. The spambase example uses the library for its strongly
+ *  typed primitives, and the parity and symbreg examples for their ADF and module
+ *  configurations.
  */
 
 #ifndef Beagle_STGP_hpp
@@ -66,4 +117,4 @@
 #include "Beagle/STGP/ValidateOp.hpp"
 
 
-#endif // Beagle_GP_hpp
+#endif // Beagle_STGP_hpp

@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/InitHalfConstrainedOp.cpp
- *  \brief  Source code of class GP::InitHalfConstrainedOp.
+ *  \file   Beagle/STGP/InitHalfConstrainedOp.cpp
+ *  \brief  Source code of class STGP::InitHalfConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -39,9 +39,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a constrained GP tree "half-and-half" initialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register. 
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained half-and-half initialization operator.
+ *  \param inReproProbaName Register key of the reproduction probability, also
+ *    given to the full and grow operators held.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::InitHalfConstrainedOp::InitHalfConstrainedOp(std::string inReproProbaName,
                                                    std::string inName) :
@@ -52,8 +53,9 @@ STGP::InitHalfConstrainedOp::InitHalfConstrainedOp(std::string inReproProbaName,
 
 
 /*!
- *  \brief Register the parameters of the constrained GP tree "half-and-half" intialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of this operator and of the two operators it
+ *    holds.
+ *  \param ioSystem System whose register receives the parameters.
  */
 void STGP::InitHalfConstrainedOp::registerParams(Beagle::System& ioSystem)
 {
@@ -66,11 +68,13 @@ void STGP::InitHalfConstrainedOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize a tree.
- *  \param outTree Tree to initialize.
- *  \param inMinDepth Minimum depth to make tree.
- *  \param inMaxDepth Maximum depth to make tree.
- *  \param ioContext Evolution context.
+ *  \brief Builds a valid tree with the full or the grow method, with probability
+ *    1/2 each.
+ *  \param outTree Tree to fill (see Beagle::STGP::InitFullConstrainedOp::initTree()).
+ *  \param inMinDepth Minimum depth of the leaves; used by the grow method only.
+ *  \param inMaxDepth Depth of a full tree, maximum depth of a grown tree.
+ *  \param ioContext Context; its randomizer makes the choice.
+ *  \return Size of the tree or subtree built, as returned by the method chosen.
  */
 unsigned int STGP::InitHalfConstrainedOp::initTree(GP::Tree&    outTree,
                                                    unsigned int inMinDepth,

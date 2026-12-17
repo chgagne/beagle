@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/InitFullConstrainedOp.cpp
- *  \brief  Source code of class GP::InitFullConstrainedOp.
+ *  \file   Beagle/STGP/InitFullConstrainedOp.cpp
+ *  \brief  Source code of class STGP::InitFullConstrainedOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -43,9 +43,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a constrained GP tree "full" intialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a constrained "full" initialization operator.
+ *  \param inReproProbaName Register key of the reproduction probability; the XML
+ *    attribute `repropb` can change it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 STGP::InitFullConstrainedOp::InitFullConstrainedOp(std::string inReproProbaName,
                                                    std::string inName) :
@@ -55,11 +56,20 @@ STGP::InitFullConstrainedOp::InitFullConstrainedOp(std::string inReproProbaName,
 
 
 /*!
- *  \brief Initialize a GP constrained sub-tree of a specified depth using the "full" approach.
- *  \param ioTree Tree containing the sub-tree to initialize.
- *  \param inSubTreeDepth Depth of the sub-tree to initialize.
- *  \param ioContext Evolutionary context.
- *  \return Generated sub-tree size.
+ *  \brief Appends to a tree a valid "full" subtree of a given depth, with
+ *    backtracking.
+ *  \param ioTree Tree the subtree is appended to, at index `ioTree.size()`; the
+ *    nodes before it must be in place.
+ *  \param inSubTreeDepth Depth of the subtree; must be > 0.
+ *  \param ioContext Context whose genotype is \p ioTree and whose call stack holds
+ *    the path from the root to the parent of the new subtree (empty for a root).
+ *    It is left as it was.
+ *  \return Size of the subtree appended, or 0 if no valid subtree was found, in
+ *    which case \p ioTree is as it was.
+ *
+ *  Follows the algorithm of the class description: at most `gp.try` primitives
+ *  are tried for the subtree's root, each with a full search below it. The
+ *  failures are logged at the debug level.
  */
 unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&    ioTree,
                                                                      unsigned int inSubTreeDepth,
@@ -154,8 +164,12 @@ unsigned int STGP::InitFullConstrainedOp::initConstrainedSubTreeFull(GP::Tree&  
 
 
 /*!
- *  \brief Register the parameters of the GP "full" intialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers `gp.try` and the parameters of the base classes.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::GP::InitFullOp::registerParams(), then registers `gp.try` (UInt,
+ *  default 2), or takes the existing entry if another operator registered it
+ *  first.
  */
 void STGP::InitFullConstrainedOp::registerParams(Beagle::System& ioSystem)
 {
@@ -173,11 +187,20 @@ void STGP::InitFullConstrainedOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize a constrained GP tree of a specified depth using the "full" approach.
- *  \param outTree Tree to initialize.
- *  \param inMinDepth Minimum depth to make tree.
- *  \param inMaxDepth Maximum depth to make tree.
- *  \param ioContext Evolutionary context.
+ *  \brief Builds a valid "full" tree, or subtree, of a given depth.
+ *  \param outTree Tree to fill. It is empty when a tree is initialized; it holds
+ *    the nodes before the insertion point when a mutation grows a subtree.
+ *  \param inMinDepth Unused: a full tree has exactly the depth \p inMaxDepth.
+ *  \param inMaxDepth Depth of the tree or subtree built; must be > 0.
+ *  \param ioContext Context whose genotype is \p outTree and whose call stack
+ *    holds the path to the parent of the insertion point (empty for a whole
+ *    tree).
+ *  \return Size of the tree or subtree built, never 0.
+ *  \throw Beagle::ValidationException If `gp.try` is 0.
+ *
+ *  Calls initConstrainedSubTreeFull() until it succeeds, without limit (see the
+ *  class description: it does not return when no valid tree of that depth
+ *  exists).
  */
 unsigned int STGP::InitFullConstrainedOp::initTree(GP::Tree& outTree,
                                                    unsigned int /*inMinDepth*/,

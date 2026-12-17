@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/PackageConstrained.hpp
- *  \brief  Definition of the class GP::PackageConstrained.
+ *  \file   Beagle/STGP/PackageConstrained.hpp
+ *  \brief  Definition of the class STGP::PackageConstrained.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::STGP::PackageConstrained, the package that installs the STGP
+ *  library in a System.
  */
 
 #ifndef Beagle_STGP_PackageConstrained_hpp
@@ -51,20 +54,54 @@ namespace STGP
 {
 
 /*!
- *  \class GP::PackageConstrained beagle/GP/PackageConstrained.hpp "beagle/GP/PackageConstrained.hpp"
- *  \brief Package for adding objects related to constrained GP.
- *  \ingroup GPF
+ *  \class PackageConstrained Beagle/STGP/PackageConstrained.hpp "Beagle/STGP/PackageConstrained.hpp"
+ *  \brief Package that installs the constrained GP operators in a System.
+ *  \ingroup STGPF
+ *
+ *  A GP program that needs strongly typed primitives, ADFs or modules adds this
+ *  package to its Beagle::System, with Beagle::System::addPackage(). The system
+ *  first installs the dependencies returned by listDependencies(),
+ *  Beagle::EC::Package and a Beagle::GP::PackageBase built with this package's
+ *  primitive super set, unless a package of the same name is already installed,
+ *  then calls configure(). configure() therefore runs after the GP package, and
+ *  its concept defaults replace those of Beagle::GP::PackageBase:
+ *
+ *  | Concept | GP::PackageBase default | Default with this package |
+ *  |---|---|---|
+ *  | `InitializationOp` | `GP-InitHalfOp` | `GP-InitHalfConstrainedOp` |
+ *  | `CrossoverOp` | `GP-CrossoverOp` | `GP-CrossoverConstrainedOp` |
+ *  | `MutationOp` | `GP-MutationStandardOp` | `GP-MutationStandardConstrainedOp` |
+ *
+ *  The primitive super set matters only when this package installs the GP
+ *  package itself. A program that adds its own Beagle::GP::PackageBase first (as
+ *  the parity and symbreg examples do) can use the default constructor: the GP
+ *  package is then already installed, and the empty super set of this package is
+ *  not used.
+ *
+ *  \par Factory names
+ *  configure() registers each class of the library under a long name and an
+ *  alias. The aliases (`GP-CrossoverConstrainedOp`, `GP-InitFullConstrainedOp`,
+ *  `GP-InitGrowConstrainedOp`, `GP-InitHalfConstrainedOp`,
+ *  `GP-MutationInsertConstrainedOp`, `GP-MutationShrinkConstrainedOp`,
+ *  `GP-MutationStandardConstrainedOp`, `GP-MutationSwapConstrainedOp`,
+ *  `GP-MutationSwapSubtreeConstrainedOp`, `GP-PackageConstrained`, `GP-ValidateOp`)
+ *  are the operators' default names, used in configuration files. The long
+ *  names keep the namespace of earlier versions, `Beagle::GP::` (for example
+ *  `Beagle::GP::CrossoverConstrainedOp`), although the classes are in
+ *  Beagle::STGP.
+ *
+ *  \sa Beagle::GP::PackageBase, Beagle::PackageAbstract
  */
 class PackageConstrained : public Beagle::PackageAbstract
 {
 
 public:
 
-	//! GP::PackageConstrained allocator type.
+	//! STGP::PackageConstrained allocator type.
 	typedef AllocatorT<PackageConstrained, Beagle::PackageAbstract::Alloc> Alloc;
-	//! GP::PackageConstrained handle type.
+	//! STGP::PackageConstrained handle type.
 	typedef PointerT<PackageConstrained, Beagle::PackageAbstract::Handle> Handle;
-	//! GP::PackageConstrained bag type.
+	//! STGP::PackageConstrained bag type.
 	typedef ContainerT<PackageConstrained, Beagle::PackageAbstract::Bag> Bag;
 
 	PackageConstrained(void);
@@ -76,10 +113,10 @@ public:
 
 protected:
 
-	GP::PrimitiveSuperSet::Handle mPrimitiveSuperSet; //!< Super set of primitives used.
+	GP::PrimitiveSuperSet::Handle mPrimitiveSuperSet; //!< Primitive super set given to the Beagle::GP::PackageBase of listDependencies().
 };
 
 }
 }
 
-#endif // Beagle_GP_PackageConstrained_hpp
+#endif // Beagle_STGP_PackageConstrained_hpp
