@@ -79,10 +79,11 @@ TEST_CASE("Bool reads 0, 1, false and true")
 	CHECK_THROWS_AS(readValue<Beagle::Bool>("true1"), Beagle::IOException);
 }
 
-TEST_CASE("String and Char reading is unchanged")
+TEST_CASE("String reads the whole text and Char its first character")
 {
-	// A string reads its first word (see test_cmdline.cpp).
-	CHECK(readValue<Beagle::String>("two words").getWrappedValue() == "two");
+	// A string reads the whole text without the blanks at both ends (see
+	// test_cmdline.cpp); before PR D of Phase 10 it read its first word.
+	CHECK(readValue<Beagle::String>("two words").getWrappedValue() == "two words");
 	CHECK(readValue<Beagle::Char>("x").getWrappedValue() == 'x');
 }
 

@@ -260,3 +260,103 @@ TEST_CASE("Matrix::parse refuses a malformed matrix with a Beagle::IOException")
 	CHECK(lMatrix.eigen().rows() == 2);
 	CHECK(lMatrix.eigen().cols() == 2);
 }
+
+
+// [Core-2] A Double holding inf or nan was written as `inf` / `nan`, text that
+// the strict read refused: a milestone holding one could not be read back.
+TEST_CASE("Double, DoubleArray and Vector read back the non-finite values they write")
+{
+	const double lInf = std::numeric_limits<double>::infinity();
+	const double lNaN = std::numeric_limits<double>::quiet_NaN();
+	for(double lValue : {lInf, -lInf, lNaN, -lNaN}) {
+		Beagle::Double    lWritten(lValue);
+		const std::string lText = writeObject(lWritten);
+		INFO(lText);
+		Beagle::XML::Node lNode = stringNode(lText);
+		Beagle::Double    lRead(1.);
+		REQUIRE_NOTHROW(lRead.read(Beagle::XML::ConstIterator(&lNode)));
+		if(std::isnan(lValue))
+			CHECK(std::isnan(lRead.getWrappedValue()));
+		else
+			CHECK(lRead.getWrappedValue() == lValue);
+	}
+	// The written text is the same on every platform.
+	CHECK(writeObject(Beagle::Double(lInf)) == "inf");
+	CHECK(writeObject(Beagle::Double(-lInf)) == "-inf");
+	CHECK(writeObject(Beagle::Double(lNaN)) == "nan");
+	CHECK(writeObject(Beagle::Double(-lNaN)) == "nan");
+	CHECK(writeObject(Beagle::Float(float(-lInf))) == "-inf");
+
+	Beagle::DoubleArray lArray;
+	lArray.push_back(1.5);
+	lArray.push_back(lInf);
+	lArray.push_back(lNaN);
+	lArray.push_back(-lInf);
+	const std::string lArrayText = writeObject(lArray);
+	INFO(lArrayText);
+	CHECK(lArrayText == "1.5,inf,nan,-inf");
+	Beagle::XML::Node   lArrayNode = stringNode(lArrayText);
+	Beagle::DoubleArray lArrayRead;
+	REQUIRE_NOTHROW(lArrayRead.read(Beagle::XML::ConstIterator(&lArrayNode)));
+	REQUIRE(lArrayRead.size() == 4);
+	CHECK(lArrayRead[0] == 1.5);
+	CHECK(lArrayRead[1] == lInf);
+	CHECK(std::isnan(lArrayRead[2]));
+	CHECK(lArrayRead[3] == -lInf);
+
+	Beagle::Vector lVector(3, 2.);
+	lVector.eigen()[1] = lNaN;
+	lVector.eigen()[2] = -lInf;
+	const std::string lVectorText = writeObject(lVector);
+	INFO(lVectorText);
+	Beagle::XML::Node lVectorNode = stringNode(lVectorText);
+	Beagle::Vector    lVectorRead;
+	REQUIRE_NOTHROW(lVectorRead.read(Beagle::XML::ConstIterator(&lVectorNode)));
+	REQUIRE(lVectorRead.eigen().size() == 3);
+	CHECK(lVectorRead.eigen()[0] == 2.);
+	CHECK(std::isnan(lVectorRead.eigen()[1]));
+	CHECK(lVectorRead.eigen()[2] == -lInf);
+
+	// Other words are still refused.
+	Beagle::XML::Node lBad = stringNode("infinity");
+	Beagle::Double    lBadRead(1.);
+	CHECK_THROWS_AS(lBadRead.read(Beagle::XML::ConstIterator(&lBad)), Beagle::IOException);
+	CHECK(lBadRead.getWrappedValue() == 1.);
+}
+
+
+// [Core-6] A String read only the first word of its text: lg.file.name
+// "my log.xml" became "my".
+TEST_CASE("String::read keeps the whole text, without the blanks around it")
+{
+	Beagle::String    lString;
+	Beagle::XML::Node lNode = stringNode("  my log.xml \n");
+	lString.read(Beagle::XML::ConstIterator(&lNode));
+	CHECK(lString.getWrappedValue() == "my log.xml");
+
+	Beagle::String    lWritten("two words");
+	Beagle::XML::Node lRound = stringNode(writeObject(lWritten));
+	Beagle::String    lRead;
+	lRead.read(Beagle::XML::ConstIterator(&lRound));
+	CHECK(lRead.getWrappedValue() == "two words");
+}
+
+
+// [Core-7] Vector::read read a non-number as 0 and dropped the rest of the
+// text, without an error.
+TEST_CASE("Vector::read refuses an element that is not a number")
+{
+	for(const char* lText : {"1;abc;3", "1;2x;3", "1;;3", ";1"}) {
+		INFO(lText);
+		Beagle::Vector    lVector;
+		Beagle::XML::Node lNode = stringNode(lText);
+		CHECK_THROWS_AS(lVector.read(Beagle::XML::ConstIterator(&lNode)), Beagle::IOException);
+	}
+	Beagle::Vector    lVector;
+	Beagle::XML::Node lNode = stringNode(" 1; 2.5 ,-3e2;");
+	lVector.read(Beagle::XML::ConstIterator(&lNode));
+	REQUIRE(lVector.eigen().size() == 3);
+	CHECK(lVector.eigen()[0] == 1.);
+	CHECK(lVector.eigen()[1] == 2.5);
+	CHECK(lVector.eigen()[2] == -300.);
+}

@@ -38,7 +38,7 @@ public:
 // Runs initialize(argc, argv) on a fresh System (and Evolver) with console output
 // captured, and returns the System. The log file name is left empty, so nothing is
 // written, except in the test with spaces in the log name, which writes
-// cmdline_two in the working directory.
+// "cmdline_two words.log" in the working directory (removed by that test).
 struct Run
 {
 	Beagle::System::Handle mSystem;
@@ -124,14 +124,16 @@ TEST_CASE("Several -OB arguments accumulate, later ones win")
 	});
 }
 
-TEST_CASE("A value with spaces reaches the register cut at the first space")
+TEST_CASE("A value with spaces reaches the register whole")
 {
 	// Spaces are not delimiters for the command-line tokenizer, so the whole text
-	// is one token; the cut comes from String::read, which reads one word.
+	// is one token, and String::read keeps it whole (up to 4.0.0-alpha2 and
+	// before PR D of Phase 10, it read the first word only).
 	forBothParsers([](bool inEvolver) {
 		Run lRun = initializeWith(inEvolver, {"-OBlg.file.name=cmdline_two words.log"});
-		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "cmdline_two");
-		std::filesystem::remove("cmdline_two");
+		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "cmdline_two words.log");
+		std::filesystem::remove("cmdline_two words.log");
+		std::filesystem::remove("cmdline_two words.log~");
 	});
 }
 
