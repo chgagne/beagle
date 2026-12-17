@@ -342,3 +342,57 @@ TEST_CASE("MuCommaLambdaOp runs with no elitism and a ratio of 1")
 	CHECK_NOTHROW(lOp.operate(*lDeme, *lContext));
 	CHECK(lDeme->size() == 2);
 }
+
+// ==== ifthenelse
+
+namespace
+{
+
+// An operator that counts its calls.
+class CountOp : public Beagle::Operator
+{
+public:
+	explicit CountOp(unsigned int& ioCount) :
+		Beagle::Operator("CountOp"),
+		mCount(ioCount)
+	{ }
+	void operate(Beagle::Deme&, Beagle::Context&) override
+	{
+		++mCount;
+	}
+
+private:
+	unsigned int& mCount;
+};
+
+} // namespace
+
+TEST_CASE("IfThenElseOp compares the parameter's value, not its text")
+{
+	// The register entry was compared as written (17 digits for a Double), so
+	// value="0.1" never matched a parameter set to 0.1.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	lSystem->getRegister().insertEntry("test.ifthenelse", new Beagle::Double(0.1),
+	                                   Beagle::Register::Description("Test", "Double", "0.1", "Test value."));
+	unsigned int             lPositive = 0, lNegative = 0;
+	Beagle::EC::IfThenElseOp lOp("test.ifthenelse", "0.1");
+	lOp.insertPositiveOp(new CountOp(lPositive));
+	lOp.insertNegativeOp(new CountOp(lNegative));
+	Beagle::Deme::Handle    lDeme = makeDeme({1.0});
+	Beagle::Context::Handle lContext = makeContext(lSystem, lDeme);
+	lOp.operate(*lDeme, *lContext);
+	CHECK(lPositive == 1);
+	CHECK(lNegative == 0);
+
+	Beagle::EC::IfThenElseOp lOther("test.ifthenelse", "0.2");
+	lOther.insertPositiveOp(new CountOp(lPositive));
+	lOther.insertNegativeOp(new CountOp(lNegative));
+	lOther.operate(*lDeme, *lContext);
+	CHECK(lPositive == 1);
+	CHECK(lNegative == 1);
+
+	// A value that the parameter's type cannot read is an error, not a silent
+	// negative branch.
+	Beagle::EC::IfThenElseOp lInvalid("test.ifthenelse", "abc");
+	CHECK(messageOf([&]() { lInvalid.operate(*lDeme, *lContext); }).find("test.ifthenelse") != std::string::npos);
+}
