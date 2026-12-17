@@ -143,7 +143,7 @@ void IntVec::MutationShuffleOp::registerParams(System& ioSystem)
 			"0.1",
 			"Integer vector shuffle mutation probability for each individual.");
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{

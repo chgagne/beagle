@@ -67,7 +67,7 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 			"0.3",
 			"Real-valued FltVec blend crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
 	{

@@ -115,7 +115,7 @@ void Beagle::IntVec::CrossoverPMXOp::registerParams(Beagle::System& ioSystem)
 		                                   "Double",
 		                                   "0.3",
 		                                   "Integer vector partialy matched crossover probability of a single individual.");
-		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
+		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM();

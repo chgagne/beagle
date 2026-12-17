@@ -67,7 +67,7 @@ void GP::CrossoverOp::registerParams(Beagle::System& ioSystem)
 			"0.8",
 			"Individual crossover probability at each generation.");
 		mMatingProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.8f), lDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.8), lDescription));
 	}
 	Beagle::EC::CrossoverOp::registerParams(ioSystem);
 	{

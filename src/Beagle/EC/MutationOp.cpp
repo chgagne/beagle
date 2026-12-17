@@ -124,7 +124,7 @@ void MutationOp::registerParams(System& ioSystem)
 			"0.1",
 			"Mutation probability for a single individual.");
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
 	}
 
 	Beagle_StackTraceEndM();

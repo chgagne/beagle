@@ -114,7 +114,7 @@ void Beagle::EC::CrossoverOnePointOpT<T>::registerParams(Beagle::System& ioSyste
 			"0.3",
 			"GA one-point crossover probability of a single individual.");
 		mMatingProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lProbaDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lProbaDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM();

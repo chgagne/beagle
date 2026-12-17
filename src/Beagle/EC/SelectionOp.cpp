@@ -151,7 +151,7 @@ void SelectionOp::registerParams(System& ioSystem)
 		"0.1",
 		lOSS.str());
 	mReproductionProba = castHandleT<Double>(
-		ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1f), lDescription));
+		ioSystem.getRegister().insertEntry(mReproProbaName, new Double(0.1), lDescription));
 
 	Beagle_StackTraceEndM();
 }

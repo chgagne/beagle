@@ -69,7 +69,7 @@ void SAES::MutationOp::registerParams(System& ioSystem)
 			"1.0",
 			"SA-ES mutation probability for each individual.");
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{

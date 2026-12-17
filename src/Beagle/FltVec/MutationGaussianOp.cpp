@@ -77,7 +77,7 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 			"1.0",
 			"Gaussian mutation probability for each real-valued individual.");
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0), lDescription));
 	}
 	MutationOp::registerParams(ioSystem);
 	{
