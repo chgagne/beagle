@@ -112,10 +112,11 @@ void Beagle::OpenMP::registerParams(Beagle::System& ioSystem)
 		"Number of threads to use in parallel sections.",
 		"UInt",
 		uint2str(lNumThreads),
-		std::string("Selection, Crossover, Mutation and Evaluation are paralellized with OpenMP, this ") +
-			std::string("variable set the number of threads to use. In order to produce reproductible ") +
-			std::string("results, this variable may be set to any number even if the machine used have not ") +
-			std::string("this amount of processors. If not set, the default value is the number of processors."));
+		std::string("Selection, Crossover, Mutation and Evaluation are parallelized with OpenMP; this ") +
+			std::string("variable sets the number of threads to use. To reproduce a run, set it to the same ") +
+			std::string("value, which may exceed the number of processors of the machine. If not set, the ") +
+			std::string("default value is omp_get_max_threads() (OMP_NUM_THREADS if set, else usually the ") +
+			std::string("number of logical processors)."));
 	mNumThreads = Beagle::castHandleT<Beagle::UInt>(
 		ioSystem.getRegister().insertEntry("ec.omp.threads", new Beagle::UInt(lNumThreads), lDescription));
 #endif

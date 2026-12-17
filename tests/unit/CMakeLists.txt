@@ -39,7 +39,8 @@ add_executable(beagle_unit_tests
   test_es.cpp
   test_precision.cpp
   test_core_eval_hof.cpp
-  test_wrapper_read.cpp)
+  test_wrapper_read.cpp
+  test_core_run.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
@@ -121,6 +122,14 @@ if(TARGET onemax)
         -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
     set_tests_properties(cmdline_malformed_${cmdline_index} PROPERTIES LABELS unit TIMEOUT 60)
   endforeach()
+
+  # The usage printed after a malformed option lists -OBconf, the option that
+  # loads a configuration file.
+  add_test(NAME cmdline_usage_lists_conf
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:onemax>" "-DARGUMENT=-OBno.such.keyword=1"
+      "-DREGEX=-OBconf=String"
+      -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
+  set_tests_properties(cmdline_usage_lists_conf PROPERTIES LABELS unit TIMEOUT 60)
 
   # A configuration file that is not well-formed XML (truncated, or a root tag
   # closed by another name) stops the program with a message that names the file

@@ -54,7 +54,8 @@ ReplacementStrategyOp::ReplacementStrategyOp(std::string inName) :
  *  \param outRoulette Roulette filled; its values are the indices of the
  *    alternatives (0 for the root node, 1 for its next sibling, and so on).
  *  \param ioContext Evolutionary context; its logger is used.
- *  \pre A breeder tree is set (checked by an assertion in Debug builds).
+ *  \throw Beagle::RunTimeException If no breeder tree is set (an empty element
+ *    of the operator in the configuration), checked in every build.
  *
  *  Inserts each alternative (see the class description) with the weight
  *  Beagle::BreederOp::getBreedingProba() of its operator. If the weights do not sum
@@ -68,7 +69,10 @@ void ReplacementStrategyOp::buildRoulette(RouletteT<unsigned int>& outRoulette,
                                           Context&                 ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	Beagle_NonNullPointerAssertM(getRootNode());
+	if(getRootNode() == NULL) {
+		throw Beagle_RunTimeExceptionM(std::string("Replacement strategy '") + getName() +
+		                               "' has no breeder tree: give it at least one breeder operator in the configuration.");
+	}
 
 	Beagle_LogTraceM(
 		ioContext.getSystem().getLogger(),
@@ -156,33 +160,16 @@ void ReplacementStrategyOp::readWithSystem(Beagle::XML::ConstIterator inIter, Sy
 	setRootNode(NULL);
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
-			std::string       lOpName = lChild->getValue();
-			Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
-			if(lOpAlloc == NULL) {
-				std::ostringstream lOSS;
-				lOSS << "Operator named '" << lOpName << "' is unknown to the object factory!";
-				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
-			}
-
-			// Checked here: castHandleT does not check the type in a Release build.
-			Object::Handle lObject = lOpAlloc->allocate();
-			if(dynamic_cast<BreederOp*>(lObject.getPointer()) == NULL) {
-				std::ostringstream lOSS;
-				lOSS << "Operator '" << lChild->getValue() << "' is not a breeder operator!";
-				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
-			}
-			BreederOp::Handle lOp = castHandleT<BreederOp>(lObject);
-			lOp->setName(ioSystem.getFactory().resolveTypeName(lOpName));
-
+			// The node allocates and checks its operator as it reads the element.
+			BreederNode::Handle lNode = new BreederNode;
+			lNode->readWithSystem(lChild, ioSystem);
 			if(getRootNode() == NULL) {
-				setRootNode(new BreederNode(lOp));
-				getRootNode()->readWithSystem(lChild, ioSystem);
+				setRootNode(lNode);
 			} else {
 				BreederNode::Handle lBreederChild;
 				for(lBreederChild = getRootNode(); lBreederChild->getNextSibling() != NULL;
 				    lBreederChild = lBreederChild->getNextSibling());
-				lBreederChild->setNextSibling(new BreederNode(lOp));
-				lBreederChild->getNextSibling()->readWithSystem(lChild, ioSystem);
+				lBreederChild->setNextSibling(lNode);
 			}
 		}
 	}
