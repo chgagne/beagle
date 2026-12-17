@@ -176,3 +176,30 @@ TEST_CASE("Invalid statistics older than the previous generation start a new cou
 	CHECK(lContext.getProcessedVivarium() == 10);
 	CHECK(lContext.getTotalProcessedVivarium() == 40);
 }
+
+TEST_CASE("A hall-of-fame that is not full accepts a worse individual")
+{
+	// Only individuals better than the worst entry were accepted, so the
+	// hall-of-fame could stay below its size (ledger coreB-06).
+	Beagle::System::Handle lSystem = makeSystem();
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::HallOfFame lHoF;
+	for(double lFitness : {5.0, 3.0, 1.0}) {
+		Beagle::Individual lIndividual;
+		lIndividual.setFitness(new Beagle::EC::FitnessSimple(lFitness));
+		CHECK(lHoF.updateWithIndividual(3, lIndividual, lContext));
+	}
+	REQUIRE(lHoF.size() == 3);
+	// Full: a worse individual is refused, a better one replaces the worst.
+	Beagle::Individual lWorse;
+	lWorse.setFitness(new Beagle::EC::FitnessSimple(0.5));
+	CHECK_FALSE(lHoF.updateWithIndividual(3, lWorse, lContext));
+	Beagle::Individual lBetter;
+	lBetter.setFitness(new Beagle::EC::FitnessSimple(4.0));
+	CHECK(lHoF.updateWithIndividual(3, lBetter, lContext));
+	REQUIRE(lHoF.size() == 3);
+	lHoF.sort();
+	CHECK(Beagle::castHandleT<Beagle::EC::FitnessSimple>(lHoF[0].mIndividual->getFitness())->getValue() == 5.0);
+	CHECK(Beagle::castHandleT<Beagle::EC::FitnessSimple>(lHoF[2].mIndividual->getFitness())->getValue() == 3.0);
+}

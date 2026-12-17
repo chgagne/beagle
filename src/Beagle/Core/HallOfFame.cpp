@@ -432,7 +432,9 @@ bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
 	std::make_heap(mEntries.begin(), mEntries.end(), std::greater<HallOfFame::Entry>());
 
 	bool lHOFModified = false;
-	if(mEntries.empty() || mEntries[0].mIndividual->isLess(inIndividual)) {
+	// While not full, any new individual is accepted; once full, only one
+	// better than the worst entry, which it then replaces.
+	if((mEntries.size() < inSizeHOF) || mEntries[0].mIndividual->isLess(inIndividual)) {
 		bool lIsIdentical = false;
 		for(unsigned int i = 0; i < mEntries.size(); ++i) {
 			if(inIndividual.isIdentical(*mEntries[i].mIndividual)) {
