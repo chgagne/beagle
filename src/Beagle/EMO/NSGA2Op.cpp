@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/src/NSGA2Op.cpp
+ *  \file   Beagle/EMO/NSGA2Op.cpp
  *  \brief  Source code of class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -45,18 +45,34 @@ namespace Beagle
 namespace EMO
 {
 
-// CrowdingPair is used internally in the evalCrowdingDistance method.
+//! Index of an individual in the front and its fitness; used by NSGA2Op::evalCrowdingDistance().
 typedef std::pair<unsigned int, Fitness::Handle> CrowdingPair;
 
-// Used internally to sort solutions over their different objectives.
+/*!
+ *  \brief Orders CrowdingPair values by increasing value of one objective.
+ *
+ *  Internal to NSGA2Op::evalCrowdingDistance(), which sorts the front by each
+ *  objective in turn.
+ */
 class IsLessCrowdingPairPredicate
 {
 public:
+	/*!
+	 *  \brief Constructs a predicate on one objective.
+	 *  \param inSortingObj Index of the objective compared, from 0.
+	 */
 	IsLessCrowdingPairPredicate(unsigned int inSortingObj = 0) :
 		mSortingObj(inSortingObj)
 	{ }
 	~IsLessCrowdingPairPredicate()
 	{ }
+	/*!
+	 *  \brief Compares two pairs on the objective of the predicate.
+	 *  \param inLeftPair Left pair.
+	 *  \param inRightPair Right pair.
+	 *  \return True if the objective value of \p inLeftPair is strictly less than
+	 *    that of \p inRightPair.
+	 */
 	inline bool operator()(const CrowdingPair& inLeftPair, const CrowdingPair& inRightPair) const
 	{
 		Beagle_StackTraceBeginM();
@@ -65,7 +81,7 @@ public:
 		Beagle_StackTraceEndM();
 	}
 private:
-	unsigned int mSortingObj;
+	unsigned int mSortingObj;  //!< Index of the objective compared.
 };
 
 }
@@ -73,9 +89,10 @@ private:
 
 
 /*!
- *  \brief Build NSGA2 replacement strategy operator.
- *  \param inLMRatioName Lamda over Mu parameter name used in the register.
- *  \param inName Name of the NSGA2 operator.
+ *  \brief Constructs an NSGA-II replacement strategy.
+ *  \param inLMRatioName Register key of the ratio of offspring to parents; the
+ *    XML attribute `ratio_name` can change it.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 EMO::NSGA2Op::NSGA2Op(std::string inLMRatioName, std::string inName) :
 	ReplacementStrategyOp(inName),
@@ -84,9 +101,18 @@ EMO::NSGA2Op::NSGA2Op(std::string inLMRatioName, std::string inName) :
 
 
 /*!
- *  \brief Apply NSGA2 multiobjective selection operator as a replacement strategy.
- *  \param ioDeme Deme on which selection operator is applied.
- *  \param ioContext Evolutionary context.
+ *  \brief Breeds offspring and replaces the deme by the best of parents and
+ *    offspring.
+ *  \param ioDeme Deme to process; it keeps its size.
+ *  \param ioContext Evolutionary context; its randomizer chooses the breeder
+ *    branches.
+ *  \throw Beagle::RunTimeException If the deme is empty.
+ *
+ *  Steps 1 to 5 of the algorithm in the class description: breeds
+ *  \f$\lceil r \mu \rceil\f$ offspring from the deme with the breeder tree, sorts
+ *  parents and offspring with sortFastND() until \f$\mu\f$ are ranked, copies the
+ *  complete fronts, and completes the deme from the last front by decreasing
+ *  crowding distance (evalCrowdingDistance()).
  */
 void EMO::NSGA2Op::applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext)
 {
@@ -156,9 +182,16 @@ void EMO::NSGA2Op::applyAsReplacementStrategy(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Apply NSGA2 multiobjective selection operator as a standard operator.
- *  \param ioDeme Deme on which selection operator is applied.
- *  \param ioContext Evolutionary context.
+ *  \brief Cuts the deme down to its `ec.pop.size` entry by non-dominated sorting
+ *    and crowding distance.
+ *  \param ioDeme Deme to process; it is resized to its entry of `ec.pop.size`.
+ *  \param ioContext Evolutionary context; gives the deme index.
+ *  \throw Beagle::RunTimeException If `ec.pop.size` has no entry for the deme,
+ *    or if the entry is 0 or larger than the deme.
+ *
+ *  The deme is typically enlarged by a Beagle::EC::OversizeOp earlier in the
+ *  main loop. Steps 3 to 5 of the algorithm in the class description, with
+ *  \f$\mu\f$ the entry of `ec.pop.size`.
  */
 void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
 {
@@ -212,9 +245,18 @@ void EMO::NSGA2Op::applyAsStandardOperator(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Evaluate crowding distance of a pool of individuals.
- *  \param outDistances Evaluated crowding distance and associated indexes.
- *  \param inIndividualPool Pool of individuals to evaluate distance on.
+ *  \brief Computes the crowding distance of each individual of a front and
+ *    sorts them by decreasing distance.
+ *  \param outDistances Cleared, then filled with one pair (distance, index in
+ *    \p inIndividualPool) per individual, by decreasing distance; equal
+ *    distances by decreasing index. Infinite distances are `DBL_MAX`.
+ *  \param inIndividualPool Individuals of the front; their fitnesses must be
+ *    valid and have the same number of objectives.
+ *
+ *  Each objective's contribution is divided by its range on the front, as
+ *  described in the class description. With one or two individuals, all
+ *  distances are infinite; an empty pool gives an empty result. The number of
+ *  objectives is read from the last individual's fitness.
  */
 void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
                                         const Individual::Bag& inIndividualPool) const
@@ -254,8 +296,13 @@ void EMO::NSGA2Op::evalCrowdingDistance(NSGA2Op::Distances&    outDistances,
 }
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the system to use for the initialization.
+ *  \brief Registers the ratio and the deme sizes, and the parameters of the
+ *    breeder tree.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::ReplacementStrategyOp::registerParams() (the breeder tree), then
+ *  registers `ec.pop.size` (UIntArray, default 100) and the ratio under
+ *  mLMRatioName (Float, default 1.0), or takes the existing entries.
  */
 void EMO::NSGA2Op::registerParams(System& ioSystem)
 {
@@ -296,9 +343,12 @@ void EMO::NSGA2Op::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the NSGA2 multiobjective selection operation on a deme in the given context.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Applies NSGA-II replacement to a deme.
+ *  \param ioDeme Deme to process.
+ *  \param ioContext Evolutionary context.
+ *
+ *  Calls applyAsReplacementStrategy() if the operator has a breeder tree,
+ *  applyAsStandardOperator() otherwise.
  */
 void EMO::NSGA2Op::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -312,8 +362,12 @@ void EMO::NSGA2Op::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initialize this operator.
+ *  \brief Initializes the breeder tree and warns about a hall-of-fame.
  *  \param ioSystem Evolutionary system.
+ *
+ *  Calls Beagle::ReplacementStrategyOp::init(), then logs a warning (at the info
+ *  level) for each of `ec.hof.vivasize` and `ec.hof.demesize` that is registered
+ *  and greater than 0.
  */
 void EMO::NSGA2Op::init(System& ioSystem)
 {
@@ -345,9 +399,17 @@ void EMO::NSGA2Op::init(System& ioSystem)
 
 
 /*!
- *  \brief Read a NSGA2Op operator from a XML subtree.
- *  \param inIter XML iterator to use to read NSGA2Op operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator and its breeder tree from an XML element.
+ *  \param inIter Element named after the operator.
+ *  \param ioSystem Evolutionary system; its factory allocates the breeder
+ *    operators.
+ *  \throw Beagle::IOException If the element is not named after the operator, or
+ *    if a child is not a known breeder operator.
+ *
+ *  A non-empty `ratio_name` attribute replaces the register key of the ratio;
+ *  the children, if any, become the branches of the breeder tree
+ *  (Beagle::ReplacementStrategyOp::readWithSystem()). Without children the
+ *  operator has no breeder tree and works as a standard operator.
  */
 void EMO::NSGA2Op::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -366,11 +428,19 @@ void EMO::NSGA2Op::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioS
 
 
 /*!
- *  \brief Do fast non-dominated sort and evaluate Pareto fronts of data up to given size.
- *  \param outParetoFronts Pareto fronts from the fast ND sort.
- *  \param inSortStop Number of individuals on the Pareto fronts needed to stop the sort.
- *  \param inIndividualPool Pool of individuals to get next Pareto front of.
- *  \param ioContext Evolutionary context.
+ *  \brief Sorts a pool of individuals into Pareto fronts, until enough are ranked.
+ *  \param outParetoFronts Cleared, then filled with the fronts, from the first;
+ *    each front holds indices in \p inIndividualPool.
+ *  \param inSortStop The sort stops once the fronts hold at least this many
+ *    individuals (or the whole pool); 0 gives no front at all.
+ *  \param inIndividualPool Individuals to sort; their fitnesses must implement
+ *    Beagle::Fitness::isDominated().
+ *  \param ioContext Evolutionary context; its logger receives the size of each
+ *    front.
+ *
+ *  Fast non-dominated sorting of Deb et al. (2002), as described in the class
+ *  description. The last front returned is the one that reaches
+ *  \p inSortStop; it can hold more individuals than are needed.
  */
 void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
                               unsigned int              inSortStop,
@@ -435,9 +505,12 @@ void EMO::NSGA2Op::sortFastND(NSGA2Op::Fronts&          outParetoFronts,
 
 
 /*!
- *  \brief Write MuCommaLamdaOp operator into XML streamer.
- *  \param ioStreamer XML streamer to write NSGA2Op operator into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the operator and its breeder tree into an XML streamer.
+ *  \param ioStreamer XML streamer to write into.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Writes the element named after the operator, with the attribute `ratio_name`,
+ *  and the branches of the breeder tree as children.
  */
 void EMO::NSGA2Op::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/FitnessMultiObjMin.cpp
+ *  \file   Beagle/EMO/FitnessMultiObjMin.cpp
  *  \brief  Source code of class FitnessMultiObjMin.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -37,9 +37,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a minimization multiobjective fitness object.
- *  \param inSize Size of the multiobjective fitness value.
- *  \param inValue Default initial value of the multiobjective fitness measures.
+ *  \brief Constructs a fitness of \p inSize objectives, all set to \p inValue.
+ *  \param inSize Number of objectives; the fitness is valid if it is not 0.
+ *  \param inValue Initial value of every objective.
  */
 EMO::FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, double inValue) :
 	FitnessMultiObj(inSize, inValue)
@@ -47,8 +47,8 @@ EMO::FitnessMultiObjMin::FitnessMultiObjMin(unsigned int inSize, double inValue)
 
 
 /*!
- *  \brief Construct a valid minimization multiobjective fitness object.
- *  \param inFitness Value of the fitness.
+ *  \brief Constructs a valid fitness from a vector of objective values.
+ *  \param inFitness Objective values, copied.
  */
 EMO::FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<double>& inFitness) :
 	FitnessMultiObj(inFitness)
@@ -56,9 +56,11 @@ EMO::FitnessMultiObjMin::FitnessMultiObjMin(const std::vector<double>& inFitness
 
 
 /*!
- *  \brief Copy fitness into current.
- *  \param inOriginal Fitness to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies another FitnessMultiObjMin into this one.
+ *  \param inOriginal Fitness to copy; must be a FitnessMultiObjMin.
+ *  \param ioSystem Evolutionary system; not used.
+ *
+ *  Copies the objectives and the validity flag.
  */
 void EMO::FitnessMultiObjMin::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -70,8 +72,8 @@ void EMO::FitnessMultiObjMin::copy(const Member& inOriginal, System& /*ioSystem*
 
 
 /*!
- *  \brief Get exact type of the fitness.
- *  \return Exact type of the fitness.
+ *  \brief Returns the type name of the fitness.
+ *  \return `FitnessMultiObjMin`, the value of the XML attribute `type`.
  */
 const std::string& EMO::FitnessMultiObjMin::getType() const
 {
@@ -83,9 +85,13 @@ const std::string& EMO::FitnessMultiObjMin::getType() const
 
 
 /*!
- *  \brief Test whether the actual minimization multiobjective fitness is Pareto-dominated.
- *  \param inRightFitness Second multiobjective fitness to test domination on.
- *  \return True if the actual multiobjective measure is dominated, false if not.
+ *  \brief Tests whether this fitness is Pareto-dominated by another, all
+ *    objectives being minimized.
+ *  \param inRightFitness Fitness that may dominate this one; must be a
+ *    FitnessMultiObjMin.
+ *  \return True if every objective of \p inRightFitness is less than or equal to
+ *    the same objective of this fitness, and at least one is strictly less.
+ *    False if either fitness is invalid.
  */
 bool EMO::FitnessMultiObjMin::isDominated(const Fitness& inRightFitness) const
 {
@@ -107,9 +113,11 @@ bool EMO::FitnessMultiObjMin::isDominated(const Fitness& inRightFitness) const
 
 
 /*!
- *  \brief Test order of two minimization multiobjective fitness measures.
- *  \param inRightObj Right measure to compare.
- *  \return True if the actual fitness is less from the right one, false if not.
+ *  \brief Compares two fitnesses lexicographically, first objective first, a
+ *    smaller value being better.
+ *  \param inRightObj Other fitness; must be a FitnessMultiObjMin.
+ *  \return True if, at the first objective where they differ, this fitness has
+ *    the larger value. False if they are equal, or if either is invalid.
  */
 bool EMO::FitnessMultiObjMin::isLess(const Object& inRightObj) const
 {

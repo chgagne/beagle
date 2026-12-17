@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   Beagle/NSGA2Op.hpp
+ *  \file   Beagle/EMO/NSGA2Op.hpp
  *  \brief  Definition of the class NSGA2Op.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EMO::NSGA2Op, the NSGA-II replacement strategy.
  */
 
 
@@ -56,19 +58,121 @@ namespace EMO
 {
 
 /*!
- *  \class NSGA2Op Beagle/NSGA2Op.hpp "Beagle/NSGA2Op.hpp"
- *  \brief NSGA2 multiobjective replacement strategy operator class.
- *  \ingroup ECF
- *  \ingroup Op
+ *  \class NSGA2Op Beagle/EMO/NSGA2Op.hpp "Beagle/EMO/NSGA2Op.hpp"
+ *  \brief NSGA-II elitist replacement: non-dominated sorting of parents and
+ *    offspring, crowding distance on the last front.
  *  \ingroup MultiObj
+ *  \ingroup Op
  *
- *  The NSGA2 replacement strategy implement the elitist multiobjective evolutionary algorithm NSGA2
- *  (Non-dominating Sorting Genetic Algorithm) of Deb, Pratap, Agarwal, and Meyarivan.
- *  \par Reference
- *  Kalyanmoy Deb, Amrit Pratab, Sameer Agarwal, and T. Meyarivan, "A Fast and Elitist
- *  Multiobjective Genetic Algorithm: NSGA-II", IEEE transactions on Evolutionary Computations,
- *  vol. 6, no. 2, April 2002, pages 182-197.
+ *  NSGA2Op implements the survivor selection of NSGA-II (Deb, Pratap, Agarwal and
+ *  Meyarivan, 2002). It keeps the individuals of the best Pareto fronts and, among
+ *  the individuals of the last front that fits only in part, those in the least
+ *  crowded regions of objective space. It needs a fitness that implements
+ *  Beagle::Fitness::isDominated(), Beagle::Fitness::getNumberOfObjectives() and
+ *  Beagle::Fitness::getObjective(), such as Beagle::EMO::FitnessMultiObj.
  *
+ *  The operator works in one of two modes, chosen at each call of operate():
+ *  - **Replacement strategy** (it has a breeder tree, as in
+ *    Beagle::EMO::AlgoNSGA2 or `knapsack-nsga2.conf`): it breeds the offspring
+ *    itself and keeps as many individuals as the deme had.
+ *  - **Standard operator** (no breeder tree, as in
+ *    `knapsack-nsga2-non-breeder.conf`, where a Beagle::EC::OversizeOp before it
+ *    adds the offspring to the deme): it cuts the deme down to the size given by
+ *    `ec.pop.size`.
+ *
+ *  \par Algorithm (replacement strategy)
+ *  For a deme of \f$\mu\f$ individuals and the ratio \f$r\f$ (`ec.mulambda.ratio`):
+ *  -# Breed \f$\lambda = \lceil r \mu \rceil\f$ offspring. For each one, a branch
+ *     of the breeder tree is drawn with probability proportional to its breeding
+ *     probability, and its breed() is called on the current deme, which is the
+ *     pool its selection operators draw the parents from.
+ *  -# Form the pool \f$R\f$ of the \f$\mu\f$ parents (the deme's individuals
+ *     themselves, not copies) followed by the \f$\lambda\f$ offspring.
+ *  -# Sort \f$R\f$ into Pareto fronts \f$F_1, F_2, \ldots, F_k\f$ by fast
+ *     non-dominated sorting (see below), stopping as soon as the fronts found
+ *     hold at least \f$\mu\f$ individuals.
+ *  -# Put the individuals of \f$F_1, \ldots, F_{k-1}\f$ in the deme, front by
+ *     front, in their order in the front.
+ *  -# Fill the remaining \f$\mu - \sum_{i<k} |F_i|\f$ places with the individuals
+ *     of \f$F_k\f$ of largest crowding distance (see below).
+ *
+ *  The deme keeps its size \f$\mu\f$. The standard-operator mode skips steps 1
+ *  and 2: \f$R\f$ is the deme as it is, and \f$\mu\f$ is the entry of
+ *  `ec.pop.size` for the deme; the deme is then resized to \f$\mu\f$.
+ *
+ *  \par Fast non-dominated sorting
+ *  Each pair of individuals of \f$R\f$ is compared once. For each individual
+ *  \f$p\f$ the sort records \f$S_p\f$, the individuals \f$p\f$ dominates, and
+ *  \f$n_p\f$, the number of individuals that dominate \f$p\f$. The first front is
+ *  the individuals with \f$n_p = 0\f$. Each next front is built from the previous
+ *  one: for each \f$p\f$ of the previous front and each \f$q \in S_p\f$,
+ *  \f$n_q\f$ is decremented, and \f$q\f$ joins the new front when it reaches 0.
+ *  The cost is \f$O(m N^2)\f$ for \f$N = |R|\f$ individuals and \f$m\f$ objectives.
+ *  A front lists its individuals in increasing order of their index in \f$R\f$
+ *  for the first front, and in order of discovery for the others.
+ *
+ *  \par Crowding distance
+ *  The crowding distance of an individual of the last front \f$F_k\f$ estimates
+ *  the size of the empty region around it. For each objective \f$j\f$ the front
+ *  is sorted by increasing value \f$f_j\f$; the first and last individuals get an
+ *  infinite distance (`DBL_MAX`), and each other individual \f$i\f$, between its
+ *  neighbours \f$i-1\f$ and \f$i+1\f$ in that order, gains
+ *  \f[ \frac{f_j(i+1) - f_j(i-1)}{f_j^{\max} - f_j^{\min}}, \f]
+ *  where \f$f_j^{\max}\f$ and \f$f_j^{\min}\f$ are the extreme values of the front
+ *  (since 4.0; earlier versions did not divide). An objective with a zero range
+ *  adds nothing, but its two end individuals still get an infinite distance. An
+ *  individual whose distance is already infinite stays so. The front is then
+ *  ordered by decreasing distance; equal distances are ordered by decreasing
+ *  index in the front. The sort by objective is `std::sort`, which is not
+ *  stable: when several individuals share the extreme value of an objective,
+ *  which of them gets the infinite distance depends on the standard library, so
+ *  a seeded run can differ between libstdc++ and libc++.
+ *
+ *  \par Departures from NSGA-II
+ *  - Deb et al. choose the parents by binary tournament on (front rank, crowding
+ *    distance). NSGA2Op leaves parent selection to the selection operators of its
+ *    breeder tree, which have no access to rank or crowding distance;
+ *    Beagle::EMO::AlgoNSGA2 and the knapsack configurations use
+ *    Beagle::EC::SelectRandomOp, so the parents are drawn uniformly. This was
+ *    kept as is in 4.0.
+ *  - The number of offspring is \f$\lceil r \mu \rceil\f$ rather than \f$\mu\f$;
+ *    the default \f$r = 1\f$ gives the reference.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.mulambda.ratio` | Float | 1.0 | Ratio \f$r\f$ of offspring to parents; used as a replacement strategy only. The key is the constructor's argument or the XML attribute `ratio_name`, and is shared with the other operators that use it (Beagle::EC::MuCommaLambdaOp, Beagle::EC::MuPlusLambdaOp). |
+ *  | `ec.pop.size` | UIntArray | 100 | Size of each deme; used as a standard operator only, as the number of individuals kept. |
+ *  The operators of the breeder tree register their own parameters.
+ *
+ *  \par XML
+ *  The element has the operator's name, an attribute `ratio_name` (optional on
+ *  reading, always written; default `ec.mulambda.ratio`) and, for the
+ *  replacement-strategy mode, the branches of its breeder tree as children:
+ *  \code{.xml}
+ *  <NSGA2Op>
+ *    <KnapsackEvalOp>
+ *      <BitStr-CrossoverOnePointOp><SelectRandomOp/><SelectRandomOp/></BitStr-CrossoverOnePointOp>
+ *    </KnapsackEvalOp>
+ *    <KnapsackEvalOp>
+ *      <BitStr-MutationFlipBitOp><SelectRandomOp/></BitStr-MutationFlipBitOp>
+ *    </KnapsackEvalOp>
+ *  </NSGA2Op>
+ *  <NSGA2Op/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() and init() run once per System, before the evolution; init()
+ *  logs a warning if `ec.hof.vivasize` or `ec.hof.demesize` is greater than 0,
+ *  although with Beagle::EMO::ParetoFrontHOF as the `HallOfFame` concept (the EMO
+ *  package's default) such a hall-of-fame holds the Pareto front. operate() runs
+ *  once per deme and generation, on one thread: the breeding, sorting and
+ *  crowding loops of this class have no OpenMP parallel region. The operator
+ *  keeps no state between generations, so a restart from a milestone continues
+ *  the run.
+ *
+ *  \sa Beagle::EMO::AlgoNSGA2, Beagle::EMO::NPGA2Op, Beagle::ReplacementStrategyOp,
+ *      Beagle::EC::OversizeOp, Beagle::EMO::FitnessMultiObj
  */
 class NSGA2Op : public ReplacementStrategyOp
 {
@@ -98,8 +202,10 @@ public:
 
 protected:
 
+	//! Pareto fronts: for each front, from the first, the indices of its individuals in the sorted pool.
 	typedef std::vector<std::vector<unsigned int>>
 		Fronts;
+	//! Crowding distances: pairs (distance, index of the individual in the front).
 	typedef std::vector<std::pair<double, unsigned int>>
 		Distances;
 
@@ -109,12 +215,12 @@ protected:
 	void sortFastND(Fronts& outParetoFronts, unsigned int inSortStop,
 	                const Individual::Bag& inIndividualPool, Context& ioContext) const;
 
-	UIntArray::Handle mPopSize;      //!< Population size for the evolution.
-	Float::Handle     mLMRatio;      //!< (Lambda / Mu) ratio to use for replacement operator.
-	std::string       mLMRatioName;  //!< (Lambda / Mu) ratio parameter name used in register.
+	UIntArray::Handle mPopSize;      //!< Deme sizes (`ec.pop.size`), used as a standard operator.
+	Float::Handle     mLMRatio;      //!< Ratio of offspring to parents, used as a replacement strategy.
+	std::string       mLMRatioName;  //!< Register key of the ratio (`ec.mulambda.ratio` by default).
 };
 
 }
 }
 
-#endif // Beagle_NSGA2Op_hpp
+#endif // Beagle_EMO_NSGA2Op_hpp

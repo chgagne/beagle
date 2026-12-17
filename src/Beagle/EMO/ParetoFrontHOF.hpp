@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/ParetoFrontHOF.hpp
+ *  \file   Beagle/EMO/ParetoFrontHOF.hpp
  *  \brief  Definition of the class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EMO::ParetoFrontHOF, a hall-of-fame that keeps the Pareto
+ *  front of the individuals it has seen.
  */
 
 #ifndef Beagle_EMO_ParetoFrontHOF_hpp
@@ -55,14 +58,54 @@ namespace EMO
 
 
 /*!
- *  \class ParetoFrontHOF beagle/ParetoFrontHOF.hpp "beagle/ParetoFrontHOF.hpp"
- *  \brief A Pareto front hall-of-fame for multiobjective optimization.
- *  \warning It may be costfull to use this hall-of-fame during an evolution. 
- *    It may be preferable to evaluate the Pareto front at the end of an evolution,
- *    with operator ParetoFrontCalculateOp.
- *  \ingroup ECF
- *  \ingroup Pop
+ *  \class ParetoFrontHOF Beagle/EMO/ParetoFrontHOF.hpp "Beagle/EMO/ParetoFrontHOF.hpp"
+ *  \brief Hall-of-fame holding the non-dominated individuals seen so far.
  *  \ingroup MultiObj
+ *  \ingroup Pop
+ *
+ *  A plain Beagle::HallOfFame keeps the \e n best individuals by
+ *  Beagle::Individual::isLess(), which multi-objective fitnesses cannot rank
+ *  meaningfully. ParetoFrontHOF keeps instead copies of all the individuals
+ *  offered to it that no other offered individual dominates (by
+ *  Beagle::Fitness::isDominated()), whatever their number. It is the
+ *  `HallOfFame` concept of the EMO library (Beagle::EMO::PackageMultiObj), so
+ *  Beagle::EvaluationOp uses it for the deme and vivarium halls-of-fame when
+ *  `ec.hof.demesize` or `ec.hof.vivasize` is greater than 0; the knapsack
+ *  configurations set `ec.hof.vivasize` to 1 to keep the Pareto front of the
+ *  whole run. Beagle::EMO::ParetoFrontCalculateOp builds one from the current
+ *  demes instead.
+ *
+ *  \par Algorithm
+ *  For each individual \e x offered (updateWithDeme(), updateWithIndividual()):
+ *  -# Compare \e x with each entry. If an entry dominates \e x, stop: \e x is not
+ *     added. Each entry that \e x dominates is removed.
+ *  -# If no entry dominated \e x and no entry is identical to it (same fitness
+ *     and same genotypes, Beagle::Individual::isIdentical()), add a copy of \e x,
+ *     with the context's generation and deme index.
+ *
+ *  \par
+ *  The entries are therefore mutually non-dominated, and distinct. Individuals
+ *  with equal fitnesses but different genotypes are all kept. The size argument
+ *  of the update methods only switches the hall-of-fame on or off: 0 empties it,
+ *  any other value is ignored. Each update costs one dominance test per entry,
+ *  so a large front makes updates during the evolution slow; computing the
+ *  front once with Beagle::EMO::ParetoFrontCalculateOp can be cheaper. The
+ *  offered individuals must have valid fitnesses: an invalid fitness neither
+ *  dominates nor is dominated, and would be added.
+ *
+ *  \par XML
+ *  Read and written by Beagle::HallOfFame, with `type="ParetoFrontHOF"`. The
+ *  entries are kept in insertion order and written sorted from best to worst by
+ *  Beagle::Individual::isLess() (lexicographic order of the objectives for
+ *  Beagle::EMO::FitnessMultiObj):
+ *  \code{.xml}
+ *  <HallOfFame type="ParetoFrontHOF" size="2">
+ *    <Member generation="3" deme="0"><Individual ...>...</Individual></Member>
+ *    <Member generation="1" deme="0"><Individual ...>...</Individual></Member>
+ *  </HallOfFame>
+ *  \endcode
+ *
+ *  \sa Beagle::HallOfFame, Beagle::EMO::ParetoFrontCalculateOp
  */
 class ParetoFrontHOF : public HallOfFame
 {
@@ -88,4 +131,4 @@ public:
 }
 }
 
-#endif // Beagle_ParetoFrontHOF_hpp
+#endif // Beagle_EMO_ParetoFrontHOF_hpp

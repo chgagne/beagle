@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/ParetoFrontHOF.cpp
+ *  \file   Beagle/EMO/ParetoFrontHOF.cpp
  *  \brief  Source code of class ParetoFrontHOF.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -40,9 +40,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a pareto front hall-of-fame.
- *  \param inN Initial number of elements in hall-of-fame.
- *  \param inModel Model of elements in the hall-of-fame.
+ *  \brief Constructs a Pareto-front hall-of-fame.
+ *  \param inN Initial number of entries, copies of \p inModel (default 0).
+ *  \param inModel Entry used to fill the initial entries.
  */
 EMO::ParetoFrontHOF::ParetoFrontHOF(unsigned int inN, const HallOfFame::Entry& inModel) :
 	HallOfFame(inN, inModel)
@@ -50,8 +50,8 @@ EMO::ParetoFrontHOF::ParetoFrontHOF(unsigned int inN, const HallOfFame::Entry& i
 
 
 /*!
- *  \brief Get exact type of the hall-of-fame.
- *  \return Exact type of the hall-of-fame.
+ *  \brief Returns the type name of the hall-of-fame.
+ *  \return `ParetoFrontHOF`, the value of the XML attribute `type`.
  */
 const std::string& EMO::ParetoFrontHOF::getType() const
 {
@@ -63,11 +63,18 @@ const std::string& EMO::ParetoFrontHOF::getType() const
 
 
 /*!
- *  \brief Update the Pareto front hall-of-fame with the current deme's individuals.
- *  \param inSizeHOF Value of 0 mean no Pareto front hall-of-fame, otherwize ignored.
- *  \param inDeme Deme to add to the hall-of-fame.
- *  \param ioContext Evolution context.
- *  \return True if the Pareto front has been modified, false if not.
+ *  \brief Offers every individual of a deme to the Pareto front.
+ *  \param inSizeHOF 0 empties the hall-of-fame; any other value is ignored.
+ *  \param inDeme Deme whose individuals are offered, in order; not modified.
+ *  \param ioContext Evolutionary context; gives the generation and deme index of
+ *    the new entries, and the factory that allocates the copies.
+ *  \return True if an entry was added or removed, false if the front is
+ *    unchanged.
+ *  \throw Beagle::RunTimeException If the factory has no allocator for the type
+ *    of an individual to add.
+ *
+ *  Applies the update of the class description to each individual in turn, so
+ *  that an individual of the deme can remove one added earlier in the same call.
  */
 bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inDeme, Context& ioContext)
 {
@@ -148,12 +155,15 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
 
 
 /*!
- *  \brief Check if an individual should be added to the Pareto front hall-of-fame, and add it if
- *    necessary.
- *  \param inSizeHOF Value of 0 mean no Pareto front hall-of-fame, otherwize ignored.
- *  \param inIndividual Individual that is checked for addition to the Pareto front hall-of-fame.
- *  \param ioContext Evolution context.
- *  \return True if the Pareto front had been modified, false if not.
+ *  \brief Offers one individual to the Pareto front.
+ *  \param inSizeHOF 0 empties the hall-of-fame; any other value is ignored.
+ *  \param inIndividual Individual offered; not modified.
+ *  \param ioContext Evolutionary context; gives the generation and deme index of
+ *    the new entry, and the factory that allocates the copy.
+ *  \return True if an entry was added or removed, false if the front is
+ *    unchanged.
+ *  \throw Beagle::RunTimeException If the factory has no allocator for the type
+ *    of the individual.
  */
 bool EMO::ParetoFrontHOF::updateWithIndividual(unsigned int      inSizeHOF,
                                                const Individual& inIndividual,
