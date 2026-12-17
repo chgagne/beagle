@@ -28,6 +28,9 @@
  *  \file   Beagle/IntVec/CrossoverUPMXOp.hpp
  *  \brief  Definition of the class IntVec::CrossoverUPMXOp.
  *  \author Francois-Michel De Rainville
+ *
+ *  Declares Beagle::IntVec::CrossoverUPMXOp, the uniform partially matched
+ *  crossover (UPMX) of permutations of indices.
  */
 
 #ifndef Beagle_IntVec_CrossoverUPMXOp_hpp
@@ -47,16 +50,68 @@ namespace IntVec
 /*!
  *  \class CrossoverUPMXOp Beagle/IntVec/CrossoverUPMXOp.hpp
  *    "Beagle/IntVec/CrossoverUPMXOp.hpp"
- *  \brief Uniform partially matched crossover for indices (integer vector) genotypes.
+ *  \brief Uniform partially matched crossover (UPMX) of permutations of indices.
  *  \ingroup IntVecF
- *	\warning This crossover operation may give unexpected results when not applied
- *	  on an indices permutation genotype.
+ *  \ingroup Op
  *
- *  This crossover operation consists in generating two children by matching pairs
- *	of values at the same index uniformly of the two parents and swaping the values
- *	of those indexes. It has been introduced by Cicirello and Smith in "Modeling GA
- *	performance for control parameter optimization", 2000.
+ *  The permutation counterpart of uniform crossover: at randomly chosen
+ *  positions the two offspring exchange their values, and each offspring
+ *  repairs itself by swapping two of its own values, so that it stays a
+ *  permutation. Pairing, fitness invalidation and History come from
+ *  Beagle::EC::CrossoverOp; this class implements mate() and adds a second
+ *  probability.
  *
+ *  \par Algorithm
+ *  For each genotype present in both individuals, the offspring start as copies
+ *  of the parents, of size \e n. For each position \e j from 0 to \e n - 1, a
+ *  number is drawn uniformly in [0, 1); if it is at most the distribution
+ *  probability \e q (`intvec.cxupm.distribprob`), with \f$x = O_1[j]\f$ and
+ *  \f$y = O_2[j]\f$ the current values:
+ *  - in offspring 1, the values \e x and \e y swap places, so that
+ *    \f$O_1[j] = y\f$;
+ *  - in offspring 2, the values \e y and \e x swap places, so that
+ *    \f$O_2[j] = x\f$.
+ *
+ *  \par
+ *  The operator keeps, for each offspring, a table from value to position, so
+ *  each exchange takes constant time. On average \f$q\,n\f$ positions are
+ *  matched; each match changes up to two positions of each offspring. Example
+ *  with only \e j = 0 matched (\e x = 0, \e y = 3):
+ *  \verbatim
+    P1   0 1 2 3 4      O1   3 1 2 0 4      (values 0 and 3 swapped)
+    P2   3 4 0 1 2      O2   0 4 3 1 2      (values 3 and 0 swapped)
+    \endverbatim
+ *  mate() returns true whenever both individuals have a genotype, even if no
+ *  position was matched. This is the UPMX of Cicirello and Smith (2000),
+ *  "Modeling GA performance for control parameter optimization".
+ *
+ *  \pre The two genotypes have the same size \e n (checked by an assertion in
+ *    Debug builds only) and are permutations of 0 to \e n - 1. The values index
+ *    the position tables, so other vectors give out-of-bounds accesses.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `intvec.cxupm.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
+ *  | `intvec.cxupm.distribprob` | Double | 0.25 | Distribution probability \e q: probability of matching each position. |
+ *  Both keys are constructor arguments; the mating probability is registered
+ *  before Beagle::EC::CrossoverOp registers it, so the default 0.3 prevails.
+ *
+ *  \par XML
+ *  The operator's name with two optional attributes: `matingpb`, the key of the
+ *  mating probability, and `distrpb`, the key of the distribution probability
+ *  (defaults: the constructor arguments). The attribute `mutdistribpb`, from old
+ *  versions, is still read as `distrpb` and wins if both are present. Only
+ *  `matingpb` and `distrpb` are written.
+ *  \code{.xml}
+ *  <IntVec-CrossoverUPMXOp matingpb="intvec.cxupm.prob" distrpb="intvec.cxupm.distribprob"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  As for Beagle::EC::CrossoverOp. mate() draws from the first context's
+ *  randomizer only.
+ *
+ *  \sa Beagle::IntVec::CrossoverPMXOp, Beagle::IntVec::CrossoverUniformOp
  */
 class CrossoverUPMXOp : public EC::CrossoverOp
 {
@@ -82,8 +137,8 @@ public:
 	virtual void writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 protected:
-	Double::Handle mDistribProba;  //!< Distribution probability of the uniform partialy matched crossover.
-	std::string    mDistribProbaName; //!< Name used in the register for the distribution probability.
+	Double::Handle mDistribProba;  //!< Distribution probability: probability of matching each position.
+	std::string    mDistribProbaName; //!< Register key of the distribution probability.
 };
 
 }

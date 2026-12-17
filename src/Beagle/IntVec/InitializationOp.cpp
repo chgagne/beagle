@@ -41,10 +41,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a integer vectors uniformly distributed initialization operator.
- *  \param inIntVectorSize Size of the integer vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a uniform integer vector initialization operator.
+ *  \param inIntVectorSize Size of the vectors, registered as the default of
+ *    `intvec.init.vectorsize` unless a default was already set (see the class
+ *    description).
+ *  \param inReproProbaName Register key of the reproduction probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 IntVec::InitializationOp::InitializationOp(unsigned int inIntVectorSize,
                                            std::string  inReproProbaName,
@@ -55,9 +57,14 @@ IntVec::InitializationOp::InitializationOp(unsigned int inIntVectorSize,
 
 
 /*!
- *  \brief Initialize integer-valued individual with numbers uniformly distributed in a given range.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one integer vector of uniform random values.
+ *  \param outIndividual Individual to initialize; its genotypes are removed first.
+ *  \param ioContext Evolutionary context; its system's factory, randomizer and
+ *    logger are used.
+ *  \throw Beagle::RunTimeException If `intvec.init.vectorsize` is 0 (Debug
+ *    builds only).
+ *
+ *  See the class description for the ranges and the draw.
  */
 void IntVec::InitializationOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {
@@ -95,8 +102,14 @@ void IntVec::InitializationOp::initIndividual(Beagle::Individual& outIndividual,
 
 
 /*!
- *  \brief Regsiter the parameters of the integer vectors uniformly distributed initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the vector size and the bounds, and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `intvec.init.vectorsize` (UInt, the constructor's value),
+ *  `intvec.init.maxvalue` (IntArray, `INT_MAX`) and `intvec.init.minvalue`
+ *  (IntArray, `INT_MIN`). For each key, an existing entry, or a default set by
+ *  Beagle::Register::setEntryDefaultValue(), is taken instead.
  */
 void IntVec::InitializationOp::registerParams(System& ioSystem)
 {

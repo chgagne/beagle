@@ -29,6 +29,9 @@
  *  \brief  Definition of the class IntVec::CrossoverTwoPointsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IntVec::CrossoverTwoPointsOp, the two-point crossover of
+ *  integer vectors.
  */
 
 #ifndef Beagle_IntVec_CrossoverTwoPointsOp_hpp
@@ -50,8 +53,17 @@ namespace IntVec
 /*!
  *  \class CrossoverTwoPointsOp Beagle/IntVec/CrossoverTwoPointsOp.hpp
  *    "Beagle/IntVec/CrossoverTwoPointsOp.hpp"
- *  \brief Integer-valued two points crossover operator class.
+ *  \brief Two-point crossover of integer vectors.
  *  \ingroup IntVecF
+ *  \ingroup Op
+ *
+ *  Beagle::EC::CrossoverTwoPointsOpT applied to Beagle::IntVec::IntegerVector,
+ *  with the key `intvec.cx2p.prob` (Double, default 0.3) for the mating
+ *  probability; the algorithm, XML and threading are described there. It is
+ *  meant for integer values: on permutations of indices the offspring are in
+ *  general not permutations.
+ *
+ *  \sa Beagle::IntVec::CrossoverOnePointOp, Beagle::IntVec::CrossoverUniformOp
  */
 class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<IntegerVector>
 {
@@ -69,9 +81,9 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct integer vector IntVec two points crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inName Name of the integer vector IntVec two points crossover operator.
+	 *  \brief Constructs an integer vector two-point crossover operator.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inName Name of the operator, used as its XML tag.
 	 */
 	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "intvec.cx2p.prob",
 	                              std::string inName = "IntVec-CrossoverTwoPointsOp") :

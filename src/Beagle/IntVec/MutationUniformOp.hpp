@@ -29,6 +29,9 @@
  *  \brief  Definition of the class IntVec::MutationUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IntVec::MutationUniformOp, which redraws values of integer
+ *  vectors uniformly in per-position ranges.
  */
 
 #ifndef Beagle_IntVec_MutationUniformOp_hpp
@@ -44,8 +47,56 @@ namespace IntVec
 
 /*!
  *  \class MutationUniformOp Beagle/IntVec/MutationUniformOp.hpp "Beagle/IntVec/MutationUniformOp.hpp"
- *  \brief Integer vector uniform mutation operator class.
+ *  \brief Uniform mutation of integer vectors: each value is redrawn in its range with some probability.
  *  \ingroup IntVecF
+ *  \ingroup Op
+ *
+ *  The default `MutationOp` of the IntVec package, for integer values (on
+ *  permutations of indices it does not keep the permutation). Choosing the
+ *  individuals, fitness invalidation and History come from
+ *  Beagle::EC::MutationOp; this class implements mutate().
+ *
+ *  \par Algorithm
+ *  For each integer vector of the individual and each position \e j, a number
+ *  is drawn uniformly in [0, 1); if it is at most \e p (`intvec.mutunif.intpb`),
+ *  the value is replaced by an integer drawn uniformly in
+ *  \f$[\mathit{min}_j, \mathit{max}_j]\f$, bounds included, where
+ *  \f$\mathit{min}_j\f$ is element \e j of `intvec.int.minvalue`, or its last
+ *  element when the array is shorter (likewise for \f$\mathit{max}_j\f$ with
+ *  `intvec.int.maxvalue`), as in Beagle::IntVec::InitializationOp. On average
+ *  \f$p\,n\f$ values of a vector of size \e n are redrawn. The new value is
+ *  independent of the old one and may equal it. The range and the drawn value
+ *  are computed in 64 bits, so the default bounds draw from the whole `int`
+ *  range; \f$\mathit{max}_j \ge \mathit{min}_j\f$ is asserted in Debug builds
+ *  only. mutate() returns true if at least one value was redrawn.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `intvec.mutunif.indpb` | Double | 0.1 | Probability of mutating an individual (see Beagle::EC::MutationOp). |
+ *  | `intvec.mutunif.intpb` | Double | 0.1 | Probability \e p of redrawing each value of a mutated individual; must not be negative (checked in mutate()). |
+ *  | `intvec.int.minvalue` | IntArray | `INT_MIN` | Lower bound of each position, inclusive. |
+ *  | `intvec.int.maxvalue` | IntArray | `INT_MAX` | Upper bound of each position, inclusive. |
+ *  The two probability keys are constructor arguments; the individual
+ *  probability is registered before Beagle::EC::MutationOp registers it. The
+ *  bounds are separate from the initialization bounds (`intvec.init.minvalue`
+ *  and `intvec.init.maxvalue`); give both when the values must stay in a range.
+ *
+ *  \par XML
+ *  The operator's name with two optional attributes: `mutationpb`, the key of
+ *  the individual mutation probability, and `mutintpb`, the key of the
+ *  probability per value (defaults: the constructor arguments).
+ *  \code{.xml}
+ *  <IntVec-MutationUniformOp mutationpb="intvec.mutunif.indpb" mutintpb="intvec.mutunif.intpb"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once, when the evolver is initialized; the
+ *  probabilities and bounds are read from the register at each mutation. The
+ *  draws use the system's randomizer; under OpenMP each thread draws from its
+ *  own (see Beagle::EC::MutationOp).
+ *
+ *  \sa Beagle::IntVec::MutationUniformQROp, Beagle::IntVec::InitializationOp
  */
 class MutationUniformOp : public EC::MutationOp
 {
@@ -72,10 +123,10 @@ public:
 
 protected:
 
-	IntArray::Handle mMaxValue;         //!< Integers maximum value.
-	IntArray::Handle mMinValue;         //!< Integers minimum value.
-	Double::Handle   mIntMutateProba;   //!< Single integer mutation probability.
-	std::string      mIntMutatePbName;  //!< Single integer mutation probability parameter name.
+	IntArray::Handle mMaxValue;         //!< Upper bounds per position, `intvec.int.maxvalue`.
+	IntArray::Handle mMinValue;         //!< Lower bounds per position, `intvec.int.minvalue`.
+	Double::Handle   mIntMutateProba;   //!< Probability of redrawing each value.
+	std::string      mIntMutatePbName;  //!< Register key of the probability per value.
 };
 
 }

@@ -29,6 +29,9 @@
  *  \brief  Definition of the class IntVec::InitIndicesOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IntVec::InitIndicesOp, which initializes each individual
+ *  with a random permutation of indices.
  */
 
 #ifndef Beagle_IntVec_InitIndicesOp_hpp
@@ -45,8 +48,46 @@ namespace IntVec
 
 /*!
  *  \class InitIndicesOp Beagle/IntVec/InitIndicesOp.hpp "Beagle/IntVec/InitIndicesOp.hpp"
- *  \brief Integer-valued genotype uniformly distributed initialization operator class.
+ *  \brief Initializes each individual with one random permutation of 0 to \e n - 1.
  *  \ingroup IntVecF
+ *  \ingroup Op
+ *  \ingroup Pop
+ *
+ *  The initialization of the permutation problems (the `tsp` example). Filling
+ *  the deme, seeding from a file, fitness invalidation and History come from
+ *  Beagle::EC::InitializationOp; this class implements initIndividual().
+ *
+ *  \par Algorithm
+ *  initIndividual() empties the individual and gives it one genotype, allocated
+ *  through the factory's `Genotype` concept (which must be
+ *  Beagle::IntVec::IntegerVector or a subclass), of size \e n =
+ *  `intvec.init.vectorsize`. The vector is filled with 0, 1, ..., \e n - 1 and
+ *  shuffled with Beagle::randomShuffle(), which draws a uniform random
+ *  permutation (in the libstdc++ draw order, the same on every platform). A
+ *  vector size of 0 throws a Beagle::RunTimeException in Debug builds only; a
+ *  Release build creates empty vectors.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `intvec.init.vectorsize` | UInt | constructor argument (0); the size given to Beagle::IntVec::Package when the package is used | Size \e n of the permutations. |
+ *  Also uses `ec.repro.prob` (the key is the constructor argument), `ec.pop.size`
+ *  and `ec.init.seedsfile`, see Beagle::EC::InitializationOp.
+ *
+ *  \par XML
+ *  As for Beagle::EC::InitializationOp: the operator's name with an optional
+ *  `repropb` attribute.
+ *  \code{.xml}
+ *  <IntVec-InitIndicesOp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  As for Beagle::IntVec::InitializationOp: the size is read from the register
+ *  at each initialization, the shuffle uses the system's randomizer, and a size
+ *  given to the constructor or to setIntVectorSize() before registerParams() is
+ *  only a default, replaced by the package's.
+ *
+ *  \sa Beagle::IntVec::CrossoverIndicesOp, Beagle::IntVec::MutationShuffleOp
  */
 class InitIndicesOp : public EC::InitializationOp
 {
@@ -72,7 +113,8 @@ public:
 	virtual void initIndividual(Individual& outIndividual, Context& ioContext);
 
 	/*!
-	 *  \return Integer vector size to use for initialization.
+	 *  \brief Returns the size of the permutations created, the value of `intvec.init.vectorsize`.
+	 *  \return Size of the permutations; before registerParams(), the constructor's value.
 	 */
 	unsigned int getIntVectorSize() const
 	{
@@ -82,8 +124,11 @@ public:
 	}
 
 	/*!
-	 *  \brief Set integer vector size to use for initialization.
-	 *  \param inIntVectorSize New integer vector size.
+	 *  \brief Sets the size of the permutations created.
+	 *  \param inIntVectorSize New size.
+	 *
+	 *  After registerParams(), changes the register entry `intvec.init.vectorsize`;
+	 *  before, changes the value the operator will register as default.
 	 */
 	void setIntVectorSize(unsigned int inIntVectorSize)
 	{
@@ -96,7 +141,7 @@ public:
 
 protected:
 
-	UInt::Handle mIntVectorSize;  //!< Individual integer vectors size.
+	UInt::Handle mIntVectorSize;  //!< Permutation size, `intvec.init.vectorsize` once registered.
 };
 
 }

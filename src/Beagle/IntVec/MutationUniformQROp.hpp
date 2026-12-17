@@ -29,6 +29,9 @@
  *  \brief  Definition of the class IntVec::MutationUniformQROp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::IntVec::MutationUniformQROp, the uniform mutation of
+ *  integer vectors with quasi-random values.
  */
 
 #ifndef Beagle_IntVec_MutationUniformQROp_hpp
@@ -44,8 +47,53 @@ namespace IntVec
 
 /*!
  *  \class MutationUniformQROp Beagle/IntVec/MutationUniformQROp.hpp "Beagle/IntVec/MutationUniformQROp.hpp"
- *  \brief Integer vector uniform mutation quasi-random operator class.
+ *  \brief Uniform mutation of integer vectors whose new values come from a quasi-random sequence.
  *  \ingroup IntVecF
+ *  \ingroup Op
+ *
+ *  Like Beagle::IntVec::MutationUniformOp, with the new values taken from the
+ *  system's Beagle::QuasiRandom component (scrambled Halton sequence) instead of
+ *  independent uniform draws.
+ *
+ *  \par Algorithm
+ *  For each integer vector of the individual, the next point of the sequence is
+ *  taken and its coordinate \e j scaled to an integer of
+ *  \f$[\mathit{min}_j, \mathit{max}_j]\f$, bounds included (built from
+ *  `intvec.int.minvalue` and `intvec.int.maxvalue` as in the base class; the
+ *  upper bound is passed to Beagle::QuasiRandom::getIntegerSequence() as
+ *  \f$\mathit{max}_j + 1\f$, since 4.0). Then for each position \e j, a
+ *  number is drawn uniformly in [0, 1) with the system's randomizer; if it is at
+ *  most `intvec.mutunif.intpb`, the value takes coordinate \e j of the point. A
+ *  point is consumed for each vector, even when no value is replaced. mutate()
+ *  returns true if at least one value was replaced.
+ *
+ *  \pre The dimensionality of the QuasiRandom component equals the size of the
+ *    vectors. init() sets it to `intvec.init.vectorsize` when the component is
+ *    not yet set up. A mismatch fails an assertion in Debug builds and reads out
+ *    of bounds in Release builds.
+ *
+ *  \par Register parameters
+ *  Those of Beagle::IntVec::MutationUniformOp, with the same keys and defaults.
+ *  init() also reads `intvec.init.vectorsize`, registered by the IntVec
+ *  initialization operators.
+ *
+ *  \par XML
+ *  As for Beagle::IntVec::MutationUniformOp (attributes `mutationpb` and
+ *  `mutintpb`).
+ *  \code{.xml}
+ *  <IntVec-MutationUniformQROp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  registerParams() adds a Beagle::QuasiRandom component to the system if there
+ *  is none. init(), which runs after the configuration is read, sets up the
+ *  component with the dimensionality `intvec.init.vectorsize` unless it already
+ *  has one. The component is shared by every thread and every operator that
+ *  uses it: each point is taken inside the OpenMP critical section
+ *  `Beagle_QuasiRandom`, so with several threads the order in which individuals
+ *  receive points depends on the scheduling of the threads.
+ *
+ *  \sa Beagle::IntVec::InitializationQROp, Beagle::QuasiRandom
  */
 class MutationUniformQROp : public IntVec::MutationUniformOp
 {

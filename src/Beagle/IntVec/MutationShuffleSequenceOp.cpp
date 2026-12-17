@@ -40,9 +40,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an shuffle sequence mutation operator.
- *  \param inMutationPbName Mutation probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a shuffle sequence mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 IntVec::MutationShuffleSequenceOp::MutationShuffleSequenceOp(std::string inMutationPbName,
                                                              std::string inName) :
@@ -51,8 +51,11 @@ IntVec::MutationShuffleSequenceOp::MutationShuffleSequenceOp(std::string inMutat
 
 
 /*!
- *  \brief Register the parameters of the indices permutation shuffle sequence mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the individual mutation probability with the default 0.1.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Registers the key given to the constructor (Double, default 0.1), or takes
+ *  the existing entry, then calls Beagle::EC::MutationOp::registerParams().
  */
 void IntVec::MutationShuffleSequenceOp::registerParams(System& ioSystem)
 {
@@ -72,10 +75,15 @@ void IntVec::MutationShuffleSequenceOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Mutate by shuffling a sequence of the genotype of a IntVec individual.
- *  \param ioIndividual IntVec individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Shuffles a random section of each integer vector of the individual.
+ *  \param ioIndividual Individual to mutate; every genotype must be a non-empty
+ *    Beagle::IntVec::IntegerVector.
+ *  \param ioContext Evolutionary context; its system's randomizer and logger
+ *    are used.
+ *  \return True if the section of at least one genotype changed.
+ *
+ *  See the class description for the algorithm. The log messages of this method
+ *  speak of reversing, wording left from the class it was derived from.
  */
 bool IntVec::MutationShuffleSequenceOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {

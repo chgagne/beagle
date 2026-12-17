@@ -28,6 +28,9 @@
  *  \file   Beagle/IntVec/CrossoverNonAbelOp.hpp
  *  \brief  Definition of the class IntVec::CrossoverNonAbel.
  *  \author Francois-Michel De Rainville
+ *
+ *  Declares Beagle::IntVec::CrossoverNonAbelOp, the non-Abelian crossover of
+ *  permutations of indices.
  */
 
 #ifndef Beagle_IntVec_CrossoverNonAbelOp_hpp
@@ -47,16 +50,52 @@ namespace IntVec
 /*!
  *  \class CrossoverNonAbelOp Beagle/IntVec/CrossoverNonAbelOp.hpp
  *    "Beagle/IntVec/CrossoverNonAbelOp.hpp"
- *  \brief Non-Abel crossover over indices permutation genotypes.
+ *  \brief Non-Abelian crossover of permutations of indices: the offspring are the two compositions of the parents.
  *  \ingroup IntVecF
- *	\warning This crossover operation may give unexpected results when not applied
- *	  on an indices permutation genotype.
+ *  \ingroup Op
  *
- *  This crossover operation consists in generating two children that use the non-Abel
- *	group theory to perform $P_1 \otimes P_2$ and $P_2 \otimes P_1$ to generate
- *	$C_1$ and $C_2$. It has been introduced by Bac and Perov in "New evolutionary 
- *	genetic algorithms for NP-complete combinatorial optimization problems", 1993.
+ *  A permutation of 0 to \e n - 1 is a function from a position to a value.
+ *  The permutations form a non-Abelian group under composition: the two products
+ *  of two permutations are permutations and, in general, differ from each other.
+ *  This crossover replaces the parents by these two products. Pairing, fitness
+ *  invalidation and History come from Beagle::EC::CrossoverOp; this class
+ *  implements mate().
  *
+ *  \par Algorithm
+ *  For each genotype present in both individuals, with parents \f$P_1\f$ and
+ *  \f$P_2\f$ and \e n the smaller of their sizes, for each position
+ *  \f$j < n\f$:
+ *  \f[ C_1[j] = P_2\bigl[P_1[j]\bigr], \qquad C_2[j] = P_1\bigl[P_2[j]\bigr], \f]
+ *  that is \f$C_1 = P_2 \circ P_1\f$ and \f$C_2 = P_1 \circ P_2\f$. For example:
+ *  \verbatim
+    P1   1 2 0 3      C1 = P2[P1[j]]   2 1 0 3
+    P2   0 2 1 3      C2 = P1[P2[j]]   1 0 2 3
+    \endverbatim
+ *  The operator draws no random number: the offspring depend only on the
+ *  parents, and are equal when the two parents commute (for example when one is
+ *  the identity: both offspring are then copies of the other parent). It follows
+ *  Bac and Perov (1993), "New evolutionary genetic algorithms for NP-complete
+ *  combinatorial optimization problems".
+ *
+ *  \pre The values of each genotype are valid positions in the other one (for
+ *    permutations of 0 to \e n - 1 of the same size, always true). Otherwise
+ *    the operator reads out of bounds. Positions past \e n are left unchanged.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `intvec.cxna.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
+ *  The key is the constructor argument; it is registered before
+ *  Beagle::EC::CrossoverOp registers it, so the default 0.3 prevails.
+ *
+ *  \par XML
+ *  As for Beagle::EC::CrossoverOp: the operator's name with an optional
+ *  `matingpb` attribute, and two child breeders in a breeder tree.
+ *
+ *  \par Threading and life cycle
+ *  As for Beagle::EC::CrossoverOp.
+ *
+ *  \sa Beagle::IntVec::CrossoverCycleOp
  */
 class CrossoverNonAbelOp : public EC::CrossoverOp
 {

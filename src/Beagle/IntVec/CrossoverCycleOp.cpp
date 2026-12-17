@@ -35,6 +35,10 @@
 #include <algorithm>
 #include <string>
 
+/*!
+ *  \typedef CCXMap
+ *  \brief Hash map (or `std::map`) from a value to its position, used by the cycle crossover.
+ */
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP) // std::tr1::unordered_map
 #include <tr1/unordered_map>
 typedef std::tr1::unordered_map<int, int> CCXMap;
@@ -57,9 +61,9 @@ typedef std::map<int, int> CCXMap;
 
 
 /*!
- *  \brief Construct a IntVec cycle crossover operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a cycle crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 Beagle::IntVec::CrossoverCycleOp::CrossoverCycleOp(std::string inMatingPbName,
                                                    std::string inName) :
@@ -68,8 +72,11 @@ Beagle::IntVec::CrossoverCycleOp::CrossoverCycleOp(std::string inMatingPbName,
 
 
 /*!
- *  \brief Register the parameters of the IntVec cycle crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating probability with the default 0.3.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Registers the key given to the constructor (Double, default 0.3), or takes
+ *  the existing entry, then calls Beagle::EC::CrossoverOp::registerParams().
  */
 void Beagle::IntVec::CrossoverCycleOp::registerParams(Beagle::System& ioSystem)
 {
@@ -88,12 +95,17 @@ void Beagle::IntVec::CrossoverCycleOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Mate two indices integer vector IntVec individuals for cycle crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Replaces two permutations by the offspring of the cycle crossover.
+ *  \param ioIndiv1 First parent, replaced by the first offspring.
+ *  \param ioContext1 Context of the first individual; its logger is used.
+ *  \param ioIndiv2 Second parent, replaced by the second offspring.
+ *  \param ioContext2 Context of the second individual; not used.
+ *  \return False if one individual has no genotype; true otherwise, even when
+ *    the offspring equal their parents.
+ *
+ *  Crosses each pair of genotypes present in both individuals, as described in
+ *  the class description. The positions of the cycle and the values outside it
+ *  are kept in maps from value to position (CCXMap).
  */
 bool Beagle::IntVec::CrossoverCycleOp::mate(Beagle::Individual&               ioIndiv1,
                                             [[maybe_unused]] Beagle::Context& ioContext1,

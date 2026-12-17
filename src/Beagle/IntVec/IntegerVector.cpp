@@ -39,9 +39,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a IntVec integer vector.
- *  \param inSize Size of the vector.
- *  \param inModel Default values of the integers.
+ *  \brief Constructs an integer vector of \p inSize copies of \p inModel.
+ *  \param inSize Number of elements.
+ *  \param inModel Value of every element.
  */
 IntVec::IntegerVector::IntegerVector(unsigned int inSize, int inModel) :
 	std::vector<int>(inSize, inModel)
@@ -49,9 +49,9 @@ IntVec::IntegerVector::IntegerVector(unsigned int inSize, int inModel) :
 
 
 /*!
- *  \brief Copy IntVec integer vector into current.
- *  \param inOriginal Integer vector to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies the values of another integer vector into this one.
+ *  \param inOriginal Integer vector to copy; must be a Beagle::IntVec::IntegerVector.
+ *  \param ioSystem Evolutionary system; not used.
  */
 void IntVec::IntegerVector::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -63,8 +63,8 @@ void IntVec::IntegerVector::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Return size (length) of genotype.
- *  \return Size (length) of genotype.
+ *  \brief Returns the number of elements of the vector.
+ *  \return Number of elements.
  */
 unsigned int IntVec::IntegerVector::getSize() const
 {
@@ -75,8 +75,8 @@ unsigned int IntVec::IntegerVector::getSize() const
 
 
 /*!
- *  \brief Get exact type of the genotype.
- *  \return Exact type of the genotype.
+ *  \brief Returns the type name of the genotype, `IntVec-IntegerVector`.
+ *  \return The type name, written in the `type` attribute of the XML element.
  */
 const std::string& IntVec::IntegerVector::getType() const
 {
@@ -88,9 +88,11 @@ const std::string& IntVec::IntegerVector::getType() const
 
 
 /*!
- *  \brief Swap the gene at inI with the gene at inJ.
- *	\param inI is the index of the first gene to swap.
- *	\param inJ is the index of the second gene to swap.
+ *  \brief Exchanges the values at two positions.
+ *  \param inI Index of the first position.
+ *  \param inJ Index of the second position.
+ *
+ *  The indices are checked against the size by assertions, in Debug builds only.
  */
 void IntVec::IntegerVector::swap(unsigned int inI, unsigned int inJ)
 {
@@ -103,9 +105,9 @@ void IntVec::IntegerVector::swap(unsigned int inI, unsigned int inJ)
 
 
 /*!
- *  \brief  Test if two integer vectors are equals.
- *  \param  inRightObj Second integer vector used for the comparison.
- *  \return True if integer vectors are equal and of same size, false if not.
+ *  \brief Tests whether two integer vectors hold the same values.
+ *  \param inRightObj Integer vector compared with this one.
+ *  \return True if both vectors have the same size and the same values in order.
  */
 bool IntVec::IntegerVector::isEqual(const Object& inRightObj) const
 {
@@ -120,9 +122,11 @@ bool IntVec::IntegerVector::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief  Test the ordering of two float vectors.
- *  \param  inRightObj Second float vector used for the ordering test.
- *  \return True if the actual float vector is before the second, false if not.
+ *  \brief Tests whether this vector comes before another in lexicographic order.
+ *  \param inRightObj Integer vector compared with this one.
+ *  \return True if both vectors have the same size and this one is
+ *    lexicographically smaller; false otherwise, in particular when the sizes
+ *    differ.
  */
 bool IntVec::IntegerVector::isLess(const Object& inRightObj) const
 {
@@ -137,10 +141,21 @@ bool IntVec::IntegerVector::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a float vector from a XML subtree.
- *  \param inIter XML iterator from which the float vector is read.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If a reading error occured (generally bad file format)!
+ *  \brief Reads the vector from a `Genotype` XML element.
+ *  \param inIter XML element to read, `<Genotype>`.
+ *  \param ioContext Evolutionary context; not used.
+ *  \throw Beagle::IOException If the element is not `<Genotype>`, if its `type`
+ *    attribute is present and differs from getType(), or if its first child is
+ *    not text.
+ *
+ *  Replaces the values by those of the text content (see the class
+ *  description). Each value is read as an `int` (leading whitespace skipped),
+ *  then one delimiter character is skipped, until the end of the text. An
+ *  element with no content gives an empty vector. The parsing is lenient, and
+ *  malformed text is not reported: a value that cannot be parsed is stored as 0
+ *  and ends the reading (`1;x;3` gives 1, 0), and text that ends after a
+ *  delimiter or with whitespace gets an extra element `INT_MAX` (`1;2;` gives
+ *  1, 2, `INT_MAX`; content made only of whitespace gives `INT_MAX`).
  */
 void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -179,9 +194,13 @@ void IntVec::IntegerVector::readWithContext(Beagle::XML::ConstIterator inIter, C
 
 
 /*!
- *  \brief Write a float vector into a XML streamer.
- *  \param ioStreamer XML streamer into which the float vector is written.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the size attribute and the values of the vector.
+ *  \param ioStreamer XML streamer to write into, inside the `Genotype` element
+ *    opened by Beagle::Genotype::write().
+ *  \param inIndent Whether output should be indented; not used.
+ *
+ *  Writes the attribute `size` and the values separated by semicolons; an empty
+ *  vector gets no content.
  */
 void IntVec::IntegerVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
