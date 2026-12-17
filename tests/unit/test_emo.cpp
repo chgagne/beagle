@@ -110,3 +110,50 @@ TEST_CASE("ParetoFrontHOF::updateWithDeme returns true when the front changed, f
 	CHECK(lFront.updateWithDeme(1, *lBetter, lContext));
 	CHECK(lFront.size() == 1);
 }
+
+TEST_CASE("NPGA2Op never selects a dominated participant when a participant that dominates it is in the tournament")
+{
+	// es-emo-05: erasing from the non-dominated list while walking it forward
+	// skipped the next element, so in a tournament drawn as A, B, C with C
+	// dominating both A and B, B stayed in the list and could win on niche count.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	Beagle::EMO::NPGA2Op lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Object::Handle lTournSize = lSystem->getRegister()["ec.npga2.tournsize"];
+	Beagle::castHandleT<Beagle::UInt>(lTournSize)->getWrappedValue() = 3;
+	Beagle::Object::Handle lNicheRadius = lSystem->getRegister()["ec.npga2.nicheradius"];
+	Beagle::castHandleT<Beagle::Float>(lNicheRadius)->getWrappedValue() = 10.0f;
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeIndex(0);
+
+	// Types 0 and 1 do not dominate each other; type 2 dominates both.
+	const std::vector<std::vector<double>> lTypes = {{1.0, 0.0}, {0.0, 1.0}, {2.0, 2.0}};
+	std::vector<std::vector<double>>       lFitnesses;
+	for(unsigned int i = 0; i < 30; ++i) lFitnesses.push_back(lTypes[i % 3]);
+	Beagle::Deme::Handle lDeme = makeDeme(lFitnesses);
+	lContext.setDemeHandle(lDeme);
+
+	// Replay the participant draws with a copy of the randomizer.
+	lSystem->getRandomizer().seed(7);
+	Beagle::Randomizer lReplay;
+	lReplay.setState(lSystem->getRandomizer().getState());
+	lOp.operate(*lDeme, lContext);
+	REQUIRE(lDeme->size() == 30);
+	unsigned int lTournamentsWithDominant = 0;
+	for(unsigned int i = 0; i < 30; ++i) {
+		bool lDominantDrawn = false;
+		for(unsigned int j = 0; j < 3; ++j) {
+			if((lReplay.rollInteger(0, 29) % 3) == 2) lDominantDrawn = true;
+		}
+		if(!lDominantDrawn) continue;
+		++lTournamentsWithDominant;
+		CAPTURE(i);
+		const Beagle::EMO::FitnessMultiObj& lWinner =
+			Beagle::castObjectT<const Beagle::EMO::FitnessMultiObj&>(*(*lDeme)[i]->getFitness());
+		CHECK(lWinner[0] == 2.0);
+		CHECK(lWinner[1] == 2.0);
+	}
+	CHECK(lTournamentsWithDominant > 0);
+}
