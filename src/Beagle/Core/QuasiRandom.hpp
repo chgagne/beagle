@@ -116,9 +116,9 @@ class Randomizer;
  *
  *  \par Limits
  *  When a denominator \f$b_d^{\,k}\f$ comes near \c LONG_MAX, generateSequence()
- *  means to restart the counters but clears the whole counter table instead, a
- *  defect kept from PACC (see generateSequence()); no realistic run draws that
- *  many points. getIntegerSequence() computes \f$v \times\f$ range exactly in
+ *  restarts the counters and the point count: the sequence starts over (PACC
+ *  cleared the whole counter table instead, and the next draw was undefined); no
+ *  realistic run draws that many points. getIntegerSequence() computes \f$v \times\f$ range exactly in
  *  \c unsigned \c long when the range is below \c LONG_MAX / 20000; the product
  *  can overflow for wide ranges once the denominators are large.
  *

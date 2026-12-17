@@ -29,3 +29,40 @@ TEST_CASE("wrapString: an empty line of the text is kept")
 	Beagle::wrapString(lWrapped, 4);
 	CHECK(lWrapped == "aaaa\nbbbb");
 }
+
+TEST_CASE("QuasiRandom::setState with an empty state sets the dimensionality to 0")
+{
+	Beagle::Randomizer  lRand(1);
+	Beagle::QuasiRandom lQR(3, lRand);
+	REQUIRE(lQR.getDimensionality() == 3);
+	lQR.setState("");
+	CHECK(lQR.getDimensionality() == 0);
+	CHECK(lQR.getState() == "");
+}
+
+TEST_CASE("QuasiRandom: the counters restart after a base power nears LONG_MAX")
+{
+	// Dimensionality 1 uses two bases. A base of 2^21 reaches the reset after
+	// its second digit (2^42 >= LONG_MAX / 2^21): set the count to 2^21 - 1, so
+	// that the next draw resets the counters. The draw after it must then be
+	// the first point of the sequence, as from a count of 0.
+	const unsigned long lBase = (1UL << 21);
+	std::ostringstream  lPrefix;
+	lPrefix << "1," << lBase << ',';
+	for(unsigned long j = 1; j < lBase; ++j) lPrefix << j << ',';
+	lPrefix << "2,1,";
+	Beagle::QuasiRandom lAfterReset;
+	lAfterReset.setState(lPrefix.str() + std::to_string(lBase - 1));
+	Beagle::QuasiRandom lFresh;
+	lFresh.setState(lPrefix.str() + "0");
+
+	Eigen::VectorXd lV;
+	lAfterReset.getUniformVector(lV); // reaches the reset
+	CHECK(lAfterReset.getState().substr(lAfterReset.getState().rfind(',') + 1) == "0");
+	Eigen::VectorXd lA, lB;
+	lAfterReset.getUniformVector(lA);
+	lFresh.getUniformVector(lB);
+	REQUIRE(lA.size() == 1);
+	REQUIRE(lB.size() == 1);
+	CHECK(lA[0] == lB[0]);
+}

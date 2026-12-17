@@ -156,7 +156,9 @@ void QuasiRandom::computeSqRootCovar(Eigen::MatrixXd& outSqRootCovar, const Eige
  *  For each base, increments the base-\f$b_d\f$ counter (with carry), then reads
  *  its digits from the most significant to the least significant, applying the
  *  permutation, so that the least significant digit gets the largest weight:
- *  the scrambled radical inverse of the class description.
+ *  the scrambled radical inverse of the class description. When a denominator
+ *  comes near \c LONG_MAX, the counters and the point count restart at 0 after
+ *  the point is computed, so that the next point is the first of the sequence.
  */
 void QuasiRandom::generateSequence(std::vector<unsigned long>& outValues, std::vector<unsigned long>& outMaxValues)
 {
@@ -192,14 +194,11 @@ void QuasiRandom::generateSequence(std::vector<unsigned long>& outValues, std::v
 
 	// Reset counters when we are getting near LONG_MAX on one component.
 	if(lShouldReset) {
-		// Known PACC defect, kept as is so that behaviour stays identical to
-		// PACC::QRandSequencer: this clears the outer vector mCounters (once, on the
-		// first iteration) instead of each mCounters[i]. The next call to
-		// generateSequence() then indexes the empty mCounters, which is undefined
-		// behaviour. Reached only when a base power gets near LONG_MAX, that is after
-		// about 1e15 draws or more, so no run gets there. Do not "fix" without a
-		// ChangeLog entry (the intended code clears each mCounters[i]).
-		for(unsigned int i = 0; i < mCounters.size(); ++i) mCounters.clear();
+		// PACC::QRandSequencer cleared the outer vector mCounters here instead of
+		// each mCounters[i], and the next draw indexed the empty vector (undefined
+		// behaviour). Reached only when a base power gets near LONG_MAX, after
+		// about 1e15 draws or more with the bases reset() picks.
+		for(unsigned int i = 0; i < mCounters.size(); ++i) mCounters[i].clear();
 		mCount = 0;
 	} else
 		++mCount;
@@ -482,9 +481,9 @@ void QuasiRandom::reset(unsigned int inDimensionality, Randomizer& ioRand)
 
 /*!
  *  \brief Sets the state of the generator from the text getState() writes.
- *  \param inState State text. An empty string empties the bases, counters and
- *    permutations but leaves the dimensionality as it was; readWithSystem()
- *    never passes one (it calls reset(0, ...) for an empty element).
+ *  \param inState State text. An empty string (the state getState() writes at
+ *    dimensionality 0) empties the bases, counters and permutations and sets
+ *    the dimensionality and the point count to 0.
  *
  *  Reads the dimensionality, the bases, the permutations and the point count,
  *  then rebuilds each base's counter from the count (its base-\f$b\f$ digits), so
@@ -498,8 +497,12 @@ void QuasiRandom::setState(const std::string& inState)
 	mCounters.clear();
 	mPermutations.clear();
 
-	// If string empty, exit from function
-	if(inState.empty()) return;
+	// An empty state is dimensionality 0, as written by getState().
+	if(inState.empty()) {
+		mDimensionality = 0;
+		mCount = 0;
+		return;
+	}
 
 	// Read prime basis and permutations from state string.
 	std::istringstream lISS(inState);
