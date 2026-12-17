@@ -8,7 +8,9 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <iostream>
 #include <random>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -296,3 +298,96 @@ TEST_CASE("IntVec::InitializationOp::setIntVectorSize sets the vector size, as t
 	lOp.getIntVectorSize(3);
 	CHECK(lOp.getIntVectorSize() == 3);
 }
+
+namespace
+{
+
+// Mate two individuals of one integer vector each.
+bool mateVectors(Beagle::EC::CrossoverOp& ioOp, Beagle::Context& ioContext, Beagle::Individual& ioIndiv1, Beagle::Individual& ioIndiv2)
+{
+	Beagle::Context lContext2;
+	lContext2.setSystemHandle(ioContext.getSystemHandle());
+	return ioOp.mate(ioIndiv1, ioContext, ioIndiv2, lContext2);
+}
+
+} // namespace
+
+TEST_CASE("IntVec permutation crossovers leave empty vectors alone")
+{
+	// [IntVec] The cycle crossover read element 0 of an empty vector; OX and
+	// NWOX drew cut points in [0, size - 1], which wrapped for size 0.
+	IntVecSystem                       lSystem(4);
+	Beagle::IntVec::CrossoverCycleOp   lCycle;
+	Beagle::IntVec::CrossoverOrderedOp lOrdered;
+	Beagle::IntVec::CrossoverNWOXOp    lNWOX;
+	Beagle::IntVec::CrossoverUPMXOp    lUPMX;
+	lUPMX.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	lUPMX.init(*lSystem.mSystem);
+	Beagle::EC::CrossoverOp* lOps[] = {&lCycle, &lOrdered, &lNWOX, &lUPMX};
+	for(Beagle::EC::CrossoverOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		Beagle::Individual lIndiv1 = makeIndividual({});
+		Beagle::Individual lIndiv2 = makeIndividual({});
+		CHECK_NOTHROW(mateVectors(*lOp, lSystem.mContext, lIndiv1, lIndiv2));
+		CHECK(values(lIndiv1).empty());
+		CHECK(values(lIndiv2).empty());
+	}
+}
+
+TEST_CASE("IntVec permutation crossovers refuse vectors that are not permutations, in every build")
+{
+	// [IntVec] The cycle crossover dereferenced end() when a value of parent 2
+	// is missing from parent 1; OX, NWOX and UPMX use the values as indices
+	// (out of bounds for a value outside [0, n)); UPMX checked equal sizes only
+	// in Debug builds; the non-Abel crossover uses a value of one parent as an
+	// index into the other.
+	IntVecSystem                       lSystem(4);
+	Beagle::IntVec::CrossoverCycleOp   lCycle;
+	Beagle::IntVec::CrossoverOrderedOp lOrdered;
+	Beagle::IntVec::CrossoverNWOXOp    lNWOX;
+	Beagle::IntVec::CrossoverUPMXOp    lUPMX;
+	Beagle::IntVec::CrossoverNonAbelOp lNonAbel;
+	lUPMX.registerParams(*lSystem.mSystem);
+	lSystem.init();
+	lUPMX.init(*lSystem.mSystem);
+
+	auto lRefuses = [&](Beagle::EC::CrossoverOp& ioOp, const std::vector<int>& inP1, const std::vector<int>& inP2) {
+		CAPTURE(ioOp.getName());
+		CAPTURE(str(inP1));
+		CAPTURE(str(inP2));
+		Beagle::Individual lIndiv1 = makeIndividual(inP1);
+		Beagle::Individual lIndiv2 = makeIndividual(inP2);
+		CHECK_THROWS_AS(mateVectors(ioOp, lSystem.mContext, lIndiv1, lIndiv2), Beagle::RunTimeException);
+	};
+	lRefuses(lCycle, {0, 1, 2}, {3, 1, 2});
+	lRefuses(lOrdered, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lNWOX, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lUPMX, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lUPMX, {0, 1, 2}, {0, 1});
+	lRefuses(lNonAbel, {0, 1, 2}, {0, 1, 7});
+	lRefuses(lNonAbel, {0, 1, -1}, {0, 1, 2});
+
+	// Permutations are still mated.
+	Beagle::EC::CrossoverOp* lOps[] = {&lCycle, &lOrdered, &lNWOX, &lUPMX, &lNonAbel};
+	for(Beagle::EC::CrossoverOp* lOp : lOps) {
+		CAPTURE(lOp->getName());
+		Beagle::Individual lIndiv1 = makeIndividual({0, 1, 2, 3});
+		Beagle::Individual lIndiv2 = makeIndividual({3, 1, 0, 2});
+		CHECK(mateVectors(*lOp, lSystem.mContext, lIndiv1, lIndiv2));
+		CHECK(isPermutation(values(lIndiv1)));
+		CHECK(isPermutation(values(lIndiv2)));
+	}
+}
+
+TEST_CASE("IntVec::CrossoverIndicesOp refuses an index that fits in neither vector, in every build")
+{
+	// [IntVec] The index checks were Debug-only asserts; Release wrote out of bounds.
+	IntVecSystem lSystem(3);
+	lSystem.init();
+	Beagle::IntVec::CrossoverIndicesOp lOp;
+	Beagle::Individual                 lIndiv1 = makeIndividual({0, 1, 5});
+	Beagle::Individual                 lIndiv2 = makeIndividual({0, 1, 2});
+	CHECK_THROWS_AS(mateVectors(lOp, lSystem.mContext, lIndiv1, lIndiv2), Beagle::RunTimeException);
+}
+

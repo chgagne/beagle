@@ -33,6 +33,7 @@
 #include "Beagle/IntVec.hpp"
 
 #include <algorithm>
+#include <sstream>
 #include <string>
 
 
@@ -76,6 +77,8 @@ void Beagle::IntVec::CrossoverNonAbelOp::registerParams(Beagle::System& ioSystem
  *  \param ioIndiv2 Second parent, replaced by the second offspring.
  *  \param ioContext2 Context of the second individual; not used.
  *  \return False if one individual has no genotype; true otherwise.
+ *  \throw Beagle::RunTimeException If a value of a genotype is not a valid
+ *    index into the other genotype of the pair (checked before any change).
  *
  *  Crosses each pair of genotypes present in both individuals, as described in
  *  the class description.
@@ -100,6 +103,17 @@ bool Beagle::IntVec::CrossoverNonAbelOp::mate(Beagle::Individual&               
 		std::vector<int> lInd1Copy(*lIndividual1);
 		std::vector<int> lInd2Copy(*lIndividual2);
 		unsigned int     lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
+		for(unsigned int j = 0; j < lSize; ++j) {
+			const int lValue1 = (*lIndividual1)[j];
+			const int lValue2 = (*lIndividual2)[j];
+			if((lValue1 < 0) || ((unsigned int)lValue1 >= lInd2Copy.size()) || (lValue2 < 0) || ((unsigned int)lValue2 >= lInd1Copy.size())) {
+				std::ostringstream lOSS;
+				lOSS << "IntVec::CrossoverNonAbelOp: the values of each integer vector are used as ";
+				lOSS << "indices into the other one, but value " << ((lValue1 < 0) || ((unsigned int)lValue1 >= lInd2Copy.size()) ? lValue1 : lValue2);
+				lOSS << " is out of range";
+				throw Beagle_RunTimeExceptionM(lOSS.str());
+			}
+		}
 		for(unsigned int j = 0; j < lSize; ++j) {
 			(*lIndividual1)[j] = lInd2Copy[(*lIndividual1)[j]];
 			(*lIndividual2)[j] = lInd1Copy[(*lIndividual2)[j]];
