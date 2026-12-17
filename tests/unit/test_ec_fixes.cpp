@@ -537,3 +537,25 @@ TEST_CASE("StatsCalcFitnessSimpleOp takes the vivarium maximum and minimum from 
 	CHECK(lStats[0].mMax == -1.0);
 	CHECK(lStats[0].mMin == -3.0);
 }
+
+// ==== oversize
+
+TEST_CASE("OversizeOp with ratio -1 needs an ec.pop.size entry for the deme")
+{
+	// The deme index was used in ec.pop.size without a check.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::EC::OversizeOp lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::EC::SelectRandomOp::Handle lSelect = new Beagle::EC::SelectRandomOp;
+	lSelect->registerParams(*lSystem);
+	lOp.setRootNode(new Beagle::BreederNode(lSelect));
+	entry<Beagle::Float>(*lSystem, "ec.oversize.ratio")->getWrappedValue() = -1.0f;
+	// The deme sizes are registered by other operators; one size for two demes.
+	lSystem->getRegister().insertEntry("ec.pop.size", new Beagle::UIntArray(1, 4),
+	                                   Beagle::Register::Description("Sizes", "UIntArray", "100", "Deme sizes."));
+	Beagle::Vivarium::Handle lVivarium = new Beagle::Vivarium;
+	lVivarium->push_back(makeDeme({1.0, 2.0}));
+	lVivarium->push_back(makeDeme({1.0, 2.0}));
+	Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 1);
+	CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("The parameter ec.pop.size is invalid") == 0);
+}
