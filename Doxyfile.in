@@ -32,6 +32,11 @@ EXCLUDE                = "@PROJECT_SOURCE_DIR@/src/Beagle/HPC" \
                          "@PROJECT_SOURCE_DIR@/src/Beagle/Master.hpp"
 EXCLUDE_PATTERNS       = */Island/*TCPIP* \
                          */Beagle-Examples/*-hpc/*
+# Doxygen 1.9.8 (Ubuntu 24.04, the docs workflow) reports the documented protected
+# helper GP::PrimitiveUsageStatsOp::cleanSerialized as undocumented wherever its
+# comment sits; 1.18 does not. It is left out of the manual (the comment stays in
+# the source) so that the workflow can fail on every other warning.
+EXCLUDE_SYMBOLS        = cleanSerialized
 STRIP_FROM_PATH        = "@PROJECT_SOURCE_DIR@/src"
 
 SOURCE_BROWSER         = YES

@@ -69,7 +69,7 @@ class ContainerT;
  *  Beagle::InternalException, Beagle::ObjectException and
  *  Beagle::RunTimeException) are thrown through macros that pass `__FILE__` and
  *  `__LINE__`, such as Beagle_RunTimeExceptionM. explain() writes the location
- *  on a first line, `From file '<file>', line <line> :`, then the message in
+ *  on a first line, `From file 'FILE', line LINE :` (FILE and LINE stand for the values), then the message in
  *  quotes and, in Debug builds, the stack trace (see Beagle::Exception). The
  *  file and line can be changed after construction with setFileName() and
  *  setLineNumber().

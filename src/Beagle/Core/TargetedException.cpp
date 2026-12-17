@@ -57,7 +57,7 @@ TargetedException::TargetedException(std::string  inMessage,
  *  \brief Writes the source location, then the message and stack trace (Beagle::Exception::explain()).
  *  \param ioES Stream written to.
  *
- *  The first line is `From file '<file>', line <line> :` (see the class
+ *  The first line is `From file 'FILE', line LINE :` (FILE and LINE stand for the values) (see the class
  *  description).
  */
 void TargetedException::explain(std::ostream& ioES) throw()

@@ -148,11 +148,11 @@ void GP::PrimitiveUsageStatsOp::registerParams(Beagle::System& ioSystem)
 /*!
  *  \brief Turns a serialized empty element into a short key, `NAME attr='value'`.
  *  \param inString A primitive serialized by Beagle::GP::Primitive::serialize(), such
- *    as `<E value="0.5"/>`.
- *  \return The element without `<` and `/>`, trailing spaces removed, its name
+ *    as <tt>&lt;E value="0.5"/&gt;</tt>.
+ *  \return The element without <tt>&lt;</tt> and <tt>/&gt;</tt>, trailing spaces removed, its name
  *    decoded by Beagle::XML::decodeName() (names that are not XML names are written
  *    encoded) and double quotes replaced by single quotes: `E value='0.5'`. A string
- *    that does not start with `<` and end with `/>` is returned unchanged.
+ *    that does not start with <tt>&lt;</tt> and end with <tt>/&gt;</tt> is returned unchanged.
  */
 std::string GP::PrimitiveUsageStatsOp::cleanSerialized(const std::string& inString)
 {
