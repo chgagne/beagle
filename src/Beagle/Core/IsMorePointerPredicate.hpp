@@ -49,8 +49,7 @@ namespace Beagle
 
 
 /*!
- *  \class IsMorePointerPredicate Beagle/Core/IsMorePointerPredicate.hpp
- *    "Beagle/Core/IsMorePointerPredicate.hpp"
+ *  \class IsMorePointerPredicate Beagle/Core/IsMorePointerPredicate.hpp "Beagle/Core/IsMorePointerPredicate.hpp"
  *  \brief Binary predicate: orders smart pointers by the objects they point to, largest first.
  *  \ingroup Core
  *  \ingroup Utils

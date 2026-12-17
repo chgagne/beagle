@@ -52,8 +52,7 @@ namespace Beagle
 
 
 /*!
- *  \class IsLessMapPairPredicate Beagle/Core/IsLessMapPairPredicate.hpp
- *    "Beagle/Core/IsLessMapPairPredicate.hpp"
+ *  \class IsLessMapPairPredicate Beagle/Core/IsLessMapPairPredicate.hpp "Beagle/Core/IsLessMapPairPredicate.hpp"
  *  \brief Binary predicate: lexicographic order of (key, object handle) pairs.
  *  \ingroup Core
  *  \ingroup Utils

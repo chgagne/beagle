@@ -53,8 +53,7 @@ namespace LinGP
 {
 
 /*!
- *  \class InstructionSuperSet Beagle/LinGP/InstructionSuperSet.hpp
- *    "Beagle/LinGP/InstructionSuperSet.hpp"
+ *  \class InstructionSuperSet Beagle/LinGP/InstructionSuperSet.hpp "Beagle/LinGP/InstructionSuperSet.hpp"
  *  \brief System component holding the instruction sets, one per program of an
  *    individual.
  *  \ingroup LinGPF

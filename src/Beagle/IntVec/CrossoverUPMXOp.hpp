@@ -48,8 +48,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverUPMXOp Beagle/IntVec/CrossoverUPMXOp.hpp
- *    "Beagle/IntVec/CrossoverUPMXOp.hpp"
+ *  \class CrossoverUPMXOp Beagle/IntVec/CrossoverUPMXOp.hpp "Beagle/IntVec/CrossoverUPMXOp.hpp"
  *  \brief Uniform partially matched crossover (UPMX) of permutations of indices.
  *  \ingroup IntVecF
  *  \ingroup Op

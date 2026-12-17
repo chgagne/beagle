@@ -52,8 +52,7 @@ namespace Beagle
 
 
 /*!
- *  \class IsEqualMapPairPredicate Beagle/Core/IsEqualMapPairPredicate.hpp
- *    "Beagle/Core/IsEqualMapPairPredicate.hpp"
+ *  \class IsEqualMapPairPredicate Beagle/Core/IsEqualMapPairPredicate.hpp "Beagle/Core/IsEqualMapPairPredicate.hpp"
  *  \brief Binary predicate: two (key, object handle) pairs are equal when their keys and objects are.
  *  \ingroup Core
  *  \ingroup Utils

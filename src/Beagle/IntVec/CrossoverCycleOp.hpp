@@ -49,8 +49,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverCycleOp Beagle/IntVec/CrossoverCycleOp.hpp
- *    "Beagle/IntVec/CrossoverCycleOp.hpp"
+ *  \class CrossoverCycleOp Beagle/IntVec/CrossoverCycleOp.hpp "Beagle/IntVec/CrossoverCycleOp.hpp"
  *  \brief Cycle crossover (CX) of permutations: each value keeps the position it has in one parent.
  *  \ingroup IntVecF
  *  \ingroup Op

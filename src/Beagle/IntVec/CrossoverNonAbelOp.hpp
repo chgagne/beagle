@@ -48,8 +48,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverNonAbelOp Beagle/IntVec/CrossoverNonAbelOp.hpp
- *    "Beagle/IntVec/CrossoverNonAbelOp.hpp"
+ *  \class CrossoverNonAbelOp Beagle/IntVec/CrossoverNonAbelOp.hpp "Beagle/IntVec/CrossoverNonAbelOp.hpp"
  *  \brief Non-Abelian crossover of permutations of indices: the offspring are the two compositions of the parents.
  *  \ingroup IntVecF
  *  \ingroup Op

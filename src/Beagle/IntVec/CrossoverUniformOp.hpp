@@ -49,8 +49,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverUniformOp Beagle/IntVec/CrossoverUniformOp.hpp
- *    "Beagle/IntVec/CrossoverUniformOp.hpp"
+ *  \class CrossoverUniformOp Beagle/IntVec/CrossoverUniformOp.hpp "Beagle/IntVec/CrossoverUniformOp.hpp"
  *  \brief Uniform crossover of integer vectors, the default `CrossoverOp` of the IntVec package.
  *  \ingroup IntVecF
  *  \ingroup Op

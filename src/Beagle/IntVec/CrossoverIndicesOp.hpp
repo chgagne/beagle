@@ -50,8 +50,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverIndicesOp Beagle/IntVec/CrossoverIndicesOp.hpp
- *    "Beagle/IntVec/CrossoverIndicesOp.hpp"
+ *  \class CrossoverIndicesOp Beagle/IntVec/CrossoverIndicesOp.hpp "Beagle/IntVec/CrossoverIndicesOp.hpp"
  *  \brief Crossover of permutations of indices that deals the values of a random merge of both parents.
  *  \ingroup IntVecF
  *  \ingroup Op

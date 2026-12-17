@@ -49,8 +49,7 @@ namespace EC
 {
 
 /*!
- *  \class IndividualSizeFrequencyStatsOp Beagle/EC/IndividualSizeFrequencyStatsOp.hpp
- *    "Beagle/EC/IndividualSizeFrequencyStatsOp.hpp"
+ *  \class IndividualSizeFrequencyStatsOp Beagle/EC/IndividualSizeFrequencyStatsOp.hpp "Beagle/EC/IndividualSizeFrequencyStatsOp.hpp"
  *  \brief Logs the histogram of individual sizes (number of genotypes) in a deme.
  *  \ingroup EC
  *  \ingroup Op

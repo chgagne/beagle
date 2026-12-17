@@ -49,8 +49,7 @@ namespace Beagle
 
 
 /*!
- *  \class IsEqualPointerPredicate Beagle/Core/IsEqualPointerPredicate.hpp
- *    "Beagle/Core/IsEqualPointerPredicate.hpp"
+ *  \class IsEqualPointerPredicate Beagle/Core/IsEqualPointerPredicate.hpp "Beagle/Core/IsEqualPointerPredicate.hpp"
  *  \brief Binary predicate: two smart pointers are equal when the objects they point to are.
  *  \ingroup Core
  *  \ingroup Utils

@@ -49,8 +49,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverNWOXOp Beagle/IntVec/CrossoverNWOXOp.hpp
- *    "Beagle/IntVec/CrossoverNWOXOp.hpp"
+ *  \class CrossoverNWOXOp Beagle/IntVec/CrossoverNWOXOp.hpp "Beagle/IntVec/CrossoverNWOXOp.hpp"
  *  \brief Non-wrapping order crossover (NWOX) of permutations of indices.
  *  \ingroup IntVecF
  *  \ingroup Op

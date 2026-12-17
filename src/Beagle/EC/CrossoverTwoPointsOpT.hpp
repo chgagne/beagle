@@ -52,8 +52,7 @@ namespace EC
 {
 
 /*!
- *  \class CrossoverTwoPointsOpT Beagle/EC/CrossoverTwoPointsOpT.hpp
- *    "Beagle/EC/CrossoverTwoPointsOpT.hpp"
+ *  \class CrossoverTwoPointsOpT Beagle/EC/CrossoverTwoPointsOpT.hpp "Beagle/EC/CrossoverTwoPointsOpT.hpp"
  *  \brief Two-point crossover of vector-like genotypes: the two parents exchange a segment.
  *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
  *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.

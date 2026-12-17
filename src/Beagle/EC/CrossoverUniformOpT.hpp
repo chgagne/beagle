@@ -52,8 +52,7 @@ namespace EC
 {
 
 /*!
- *  \class CrossoverUniformOpT Beagle/EC/CrossoverUniformOpT.hpp
- *    "Beagle/EC/CrossoverUniformOpT.hpp"
+ *  \class CrossoverUniformOpT Beagle/EC/CrossoverUniformOpT.hpp "Beagle/EC/CrossoverUniformOpT.hpp"
  *  \brief Uniform crossover of vector-like genotypes: each position is exchanged independently.
  *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
  *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.

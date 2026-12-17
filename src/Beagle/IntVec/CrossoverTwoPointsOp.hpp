@@ -51,8 +51,7 @@ namespace IntVec
 
 
 /*!
- *  \class CrossoverTwoPointsOp Beagle/IntVec/CrossoverTwoPointsOp.hpp
- *    "Beagle/IntVec/CrossoverTwoPointsOp.hpp"
+ *  \class CrossoverTwoPointsOp Beagle/IntVec/CrossoverTwoPointsOp.hpp "Beagle/IntVec/CrossoverTwoPointsOp.hpp"
  *  \brief Two-point crossover of integer vectors.
  *  \ingroup IntVecF
  *  \ingroup Op

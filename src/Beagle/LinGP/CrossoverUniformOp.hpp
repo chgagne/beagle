@@ -52,8 +52,7 @@ namespace LinGP
 {
 
 /*!
- *  \class CrossoverUniformOp Beagle/LinGP/CrossoverUniformOp.hpp
- *    "Beagle/LinGP/CrossoverUniformOp.hpp"
+ *  \class CrossoverUniformOp Beagle/LinGP/CrossoverUniformOp.hpp "Beagle/LinGP/CrossoverUniformOp.hpp"
  *  \brief Uniform crossover of linear GP programs.
  *  \ingroup LinGPF
  *  \ingroup LinGPOp

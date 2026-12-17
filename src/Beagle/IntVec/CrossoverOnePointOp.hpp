@@ -50,8 +50,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverOnePointOp Beagle/IntVec/CrossoverOnePointOp.hpp
- *    "Beagle/IntVec/CrossoverOnePointOp.hpp"
+ *  \class CrossoverOnePointOp Beagle/IntVec/CrossoverOnePointOp.hpp "Beagle/IntVec/CrossoverOnePointOp.hpp"
  *  \brief One-point crossover of integer vectors.
  *  \ingroup IntVecF
  *  \ingroup Op

@@ -50,8 +50,7 @@ namespace IntVec
 
 
 /*!
- *  \class CrossoverOrderedOp Beagle/IntVec/CrossoverOrderedOp.hpp
- *    "Beagle/IntVec/CrossoverOrderedOp.hpp"
+ *  \class CrossoverOrderedOp Beagle/IntVec/CrossoverOrderedOp.hpp "Beagle/IntVec/CrossoverOrderedOp.hpp"
  *  \brief Order crossover (OX) of permutations of indices.
  *  \ingroup IntVecF
  *  \ingroup Op

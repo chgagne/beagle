@@ -52,8 +52,7 @@ namespace LinGP
 {
 
 /*!
- *  \class CrossoverTwoPointsOp Beagle/LinGP/CrossoverTwoPointsOp.hpp
- *    "Beagle/LinGP/CrossoverTwoPointsOp.hpp"
+ *  \class CrossoverTwoPointsOp Beagle/LinGP/CrossoverTwoPointsOp.hpp "Beagle/LinGP/CrossoverTwoPointsOp.hpp"
  *  \brief Two-point crossover of linear GP programs.
  *  \ingroup LinGPF
  *  \ingroup LinGPOp

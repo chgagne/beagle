@@ -49,8 +49,7 @@ namespace Beagle
 
 
 /*!
- *  \class IsLessPointerPredicate Beagle/Core/IsLessPointerPredicate.hpp
- *    "Beagle/Core/IsLessPointerPredicate.hpp"
+ *  \class IsLessPointerPredicate Beagle/Core/IsLessPointerPredicate.hpp "Beagle/Core/IsLessPointerPredicate.hpp"
  *  \brief Binary predicate: orders smart pointers by the objects they point to, smallest first.
  *  \ingroup Core
  *  \ingroup Utils

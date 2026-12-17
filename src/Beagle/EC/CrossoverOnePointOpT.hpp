@@ -51,8 +51,7 @@ namespace EC
 {
 
 /*!
- *  \class CrossoverOnePointOpT Beagle/EC/CrossoverOnePointOpT.hpp
- *    "Beagle/EC/CrossoverOnePointOpT.hpp"
+ *  \class CrossoverOnePointOpT Beagle/EC/CrossoverOnePointOpT.hpp "Beagle/EC/CrossoverOnePointOpT.hpp"
  *  \brief One-point crossover of vector-like genotypes: the two parents exchange their prefixes.
  *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
  *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.

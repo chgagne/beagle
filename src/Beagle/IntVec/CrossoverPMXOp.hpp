@@ -49,8 +49,7 @@ namespace IntVec
 {
 
 /*!
- *  \class CrossoverPMXOp Beagle/IntVec/CrossoverPMXOp.hpp
- *    "Beagle/IntVec/CrossoverPMXOp.hpp"
+ *  \class CrossoverPMXOp Beagle/IntVec/CrossoverPMXOp.hpp "Beagle/IntVec/CrossoverPMXOp.hpp"
  *  \brief Partially matched crossover (PMX) of permutations.
  *  \ingroup IntVecF
  *  \ingroup Op
