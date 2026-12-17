@@ -935,3 +935,29 @@ TEST_CASE("STGP-1: the constrained initializations stop with a message when no v
 	CHECK_THROWS_AS(lFullOp.initTree(*lTree, 1, 2, *lContext), Beagle::RunTimeException);
 	CHECK_THROWS_AS(lGrowOp.initTree(*lTree, 1, 2, *lContext), Beagle::RunTimeException);
 }
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("STGP-1: STGP::CrossoverConstrainedOp::mate asserts that the parents are distinct (Debug)")
+{
+	Beagle::GP::PrimitiveSet::Handle     lSet = makeBoolSet();
+	Beagle::System::Handle               lSystem = makeGPSystem(lSet);
+	Beagle::STGP::CrossoverConstrainedOp lCrossoverOp;
+	initSystem(*lSystem, {&lCrossoverOp});
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {Beagle::GP::Node(lSet->getPrimitiveByName("AND"), 3), Beagle::GP::Node(lSet->getPrimitiveByName("A"), 1), Beagle::GP::Node(lSet->getPrimitiveByName("B"), 1)}));
+	Beagle::GP::Context::Handle lContext1 = makeContext(lSystem, lIndividual);
+	Beagle::GP::Context::Handle lContext2 = makeContext(lSystem, lIndividual);
+	// The assertion must be the one at the start of mate(), not a later one.
+	std::string  lFile;
+	unsigned int lLine = 0;
+	try {
+		lCrossoverOp.mate(*lIndividual, *lContext1, *lIndividual, *lContext2);
+	} catch(Beagle::AssertException& inException) {
+		lFile = inException.getFileName();
+		lLine = inException.getLineNumber();
+	}
+	INFO(lFile << ":" << lLine);
+	CHECK(lFile.find("CrossoverConstrainedOp.cpp") != std::string::npos);
+	CHECK(lLine < 240);
+}
+#endif // BEAGLE_NDEBUG
