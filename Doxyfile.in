@@ -21,7 +21,8 @@ EXTRACT_STATIC         = YES
 
 # Built modules only. Not built (deferred past 4.0): HPC, Master, the Island
 # TCP/IP transport and src/DAGS (outside the input directory anyway).
-INPUT                  = "@PROJECT_SOURCE_DIR@/src/Beagle"
+INPUT                  = "@PROJECT_SOURCE_DIR@/src/Beagle" \
+                         "@PROJECT_SOURCE_DIR@/src/Beagle-Examples"
 FILE_PATTERNS          = *.hpp \
                          *.cpp
 RECURSIVE              = YES
@@ -29,7 +30,8 @@ EXCLUDE                = "@PROJECT_SOURCE_DIR@/src/Beagle/HPC" \
                          "@PROJECT_SOURCE_DIR@/src/Beagle/HPC.hpp" \
                          "@PROJECT_SOURCE_DIR@/src/Beagle/Master" \
                          "@PROJECT_SOURCE_DIR@/src/Beagle/Master.hpp"
-EXCLUDE_PATTERNS       = */Island/*TCPIP*
+EXCLUDE_PATTERNS       = */Island/*TCPIP* \
+                         */Beagle-Examples/*-hpc/*
 STRIP_FROM_PATH        = "@PROJECT_SOURCE_DIR@/src"
 
 SOURCE_BROWSER         = YES
