@@ -39,7 +39,8 @@ add_executable(beagle_unit_tests
   test_es.cpp
   test_precision.cpp
   test_core_eval_hof.cpp
-  test_wrapper_read.cpp)
+  test_wrapper_read.cpp
+  test_core_run.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()

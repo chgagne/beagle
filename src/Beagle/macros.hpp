@@ -495,17 +495,15 @@ inline std::string uint2ordinal(unsigned int inNumber)
  *  The text is scanned once, line by line:
  *  - at the start of each line (the first one, and each line that follows a
  *    newline, inserted or already in the text), the blanks (spaces and tabs) are
- *    removed, and then one newline if it comes next. An empty line of the text is
- *    therefore removed;
+ *    removed. After a line break inserted by the wrapping, one newline that comes
+ *    next is removed too, so that a break made just before the end of a line of
+ *    the text does not leave an empty line; an empty line of the text is kept;
  *  - when a line reaches \p inLineWidth characters, the last blank seen in it is
  *    replaced by a newline; if the line has no blank, a newline is inserted at the
  *    width, cutting the word;
  *  - if only blanks remain, they are erased together with the character before them
- *    (the newline that ended the previous line).
- *
- *  A non-empty text made only of blanks makes the last step erase from the
- *  position before the first character, which wraps around (the index is
- *  unsigned) and throws std::out_of_range.
+ *    (the newline that ended the previous line), or alone if they start the text:
+ *    a text made only of blanks becomes empty.
  */
 inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 {
@@ -514,6 +512,7 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 
 	bool         lBreakPointValid = false;
 	bool         lNewLine = true;
+	bool         lInsertedBreak = false;
 	unsigned int lBestBreakPoint = 0;
 	unsigned int lFixed = 0;
 
@@ -525,12 +524,13 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 			// Find the next non-whitespace character to start the line.
 			std::string::size_type lNextChar = ioString.find_first_not_of(" \t", i);
 			if(lNextChar == std::string::npos) {
-				// The rest of the string is just whitespace. Dump it.
-				ioString.erase(i - 1);
+				// The rest of the string is just whitespace. Dump it, with the
+				// newline before it, if any.
+				ioString.erase((i == 0) ? 0 : (i - 1));
 				return;
 			}
-			// Swallow one newline.
-			if(ioString[lNextChar] == '\n') {
+			// After a break inserted here, swallow one newline of the text.
+			if(lInsertedBreak && (ioString[lNextChar] == '\n')) {
 				++lNextChar;
 			}
 			// Remove the whitespace.
@@ -538,6 +538,7 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 				ioString.erase(i, lNextChar - i);
 			}
 			lNewLine = false;
+			lInsertedBreak = false;
 		}
 
 		// Check if i has gone over line width (this shouldn't happen).
@@ -552,6 +553,7 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 				i = lFixed - 1; // because at the continue i will be incremented
 				lBreakPointValid = false;
 				lNewLine = true;
+				lInsertedBreak = true;
 				continue;
 			} else {
 				// Breakpoint valid
@@ -561,6 +563,7 @@ inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 					i = lFixed - 1;
 					lBreakPointValid = false;
 					lNewLine = true;
+					lInsertedBreak = true;
 					continue;
 				}
 			}
