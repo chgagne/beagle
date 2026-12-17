@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GP/MaxNodesExecutionException.hpp
+ *  \file   Beagle/GP/MaxNodesExecutionException.hpp
  *  \brief  Definition of class GP::MaxNodesExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
+ *
+ *  Declares Beagle::GP::MaxNodesExecutionException, thrown when a GP program
+ *  exceeds its number of executed nodes.
  */
 
 #ifndef Beagle_GP_MaxNodesExecutionException_hpp
@@ -53,11 +56,22 @@ namespace GP
 {
 
 /*!
- *  \class MaxNodesExecutionException beagle/GP/MaxNodesExecutionException.hpp 
- *     "beagle/GP/MaxNodesExecutionException.hpp"
- *  \brief Throwed when the maximum number of GP nodes in an individual execution is overpassed.
+ *  \class MaxNodesExecutionException Beagle/GP/MaxNodesExecutionException.hpp "Beagle/GP/MaxNodesExecutionException.hpp"
+ *  \brief Thrown when a GP program executes more nodes than allowed.
  *  \ingroup GPF
  *  \ingroup Except
+ *
+ *  Beagle::GP::Context counts the nodes executed by the current run: run() and
+ *  interpret() reset the count and count the root, and each child executed
+ *  (Beagle::GP::Primitive::getArgument() and its variants) and each module or
+ *  ADF call adds one. Beagle::GP::Context::incrementNodesExecuted() throws this
+ *  exception as soon as the count exceeds the limit set by
+ *  Beagle::GP::Context::setAllowedNodesExecution(). The limit is UINT_MAX by
+ *  default and no library code lowers it, so the exception is thrown only when
+ *  the application sets a limit on the context, typically to stop overly long
+ *  programs and give them a poor fitness.
+ *
+ *  \sa Beagle::GP::MaxTimeExecutionException, Beagle::GP::Context
  */
 class MaxNodesExecutionException : public ResourcesExceededExecutionException
 {
@@ -83,7 +97,8 @@ public:
 	virtual const char* getExceptionName() const throw();
 
 	/*!
-	 *  \return Number of nodes executed before the exception is thrown.
+	 *  \brief Returns the number of nodes executed, the one that exceeded the limit included.
+	 *  \return Count of executed nodes when the exception was thrown.
 	 */
 	inline unsigned int getNodesExecuted() const
 	{
@@ -93,7 +108,8 @@ public:
 	}
 
 	/*!
-	 *  \return Maximum number of nodes execution allowed.
+	 *  \brief Returns the limit that was exceeded.
+	 *  \return Maximum number of executed nodes allowed.
 	 */
 	inline unsigned int getMaxNodesAllowed() const
 	{
@@ -104,7 +120,7 @@ public:
 
 protected:
 
-	unsigned int mNodesExecuted;    //!< Number of nodes executed before the exception is thrown.
+	unsigned int mNodesExecuted;    //!< Number of nodes executed, the one that exceeded the limit included.
 	unsigned int mMaxNodesAllowed;  //!< Maximum number of nodes execution allowed.
 };
 

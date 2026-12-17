@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/InitHalfOp.cpp
+ *  \file   Beagle/GP/InitHalfOp.cpp
  *  \brief  Source code of class GP::InitHalfOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,9 +39,11 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GP "half-and-half" initialization operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register. 
- *  \param inName Name of the operator.
+ *  \brief Constructs a ramped half-and-half initialization operator.
+ *  \param inReproProbaName Register key of the reproduction probability (see
+ *    Beagle::GP::InitializationOp), also given to the two inner operators.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
+ *    The inner operators keep their default names.
  */
 GP::InitHalfOp::InitHalfOp(std::string inReproProbaName, std::string inName) :
 	Beagle::GP::InitializationOp(inReproProbaName, inName),
@@ -51,8 +53,11 @@ GP::InitHalfOp::InitHalfOp(std::string inReproProbaName, std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of the GP "half-and-half" intialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of this operator and of its two inner operators.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  The three operators register the same keys, so they share one entry for
+ *  each; the inner grow operator adds `gp.init.kozagrow`.
  */
 void GP::InitHalfOp::registerParams(Beagle::System& ioSystem)
 {
@@ -65,12 +70,16 @@ void GP::InitHalfOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize a tree.
- *  \param outTree Tree to initialize.
- *  \param inMinDepth Minimum depth to make tree.
- *  \param inMaxDepth Maximum depth to make tree.
- *  \param ioContext Evolution context.
- *  \return Size of newly initialized tree.
+ *  \brief Builds a tree with the full method or the grow method, chosen at random.
+ *  \param outTree Tree that receives the nodes (see
+ *    Beagle::GP::InitializationOp::initTree()).
+ *  \param inMinDepth Minimum depth, passed on (ignored by the full method).
+ *  \param inMaxDepth Maximum depth, passed on.
+ *  \param ioContext GP context; its randomizer draws the choice.
+ *  \return Number of nodes added.
+ *
+ *  Calls Beagle::GP::InitFullOp::initTree() if a uniform draw in [0, 1) is below
+ *  0.5, Beagle::GP::InitGrowOp::initTree() otherwise.
  */
 unsigned int GP::InitHalfOp::initTree(GP::Tree&    outTree,
                                       unsigned int inMinDepth,

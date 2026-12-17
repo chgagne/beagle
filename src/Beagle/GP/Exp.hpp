@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/Exp.hpp
- *  \brief  Definition of the templated class GP::Exp.
+ *  \file   Beagle/GP/Exp.hpp
+ *  \brief  Definition of the class GP::Exp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Exp, the protected exponential primitive.
  */
 
 #ifndef Beagle_GP_Exp_hpp
@@ -60,11 +62,28 @@ namespace GP
 {
 
 /*!
- *  \class Exp beagle/GP/Exp.hpp "beagle/GP/Exp.hpp"
- *  \brief GP exponential primitive class.
+ *  \class Exp Beagle/GP/Exp.hpp "Beagle/GP/Exp.hpp"
+ *  \brief Protected exponential of one Double value: \f$e^a\f$, or 1 when \f$a \geq 80\f$.
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup MathPrimit
+ *
+ *  A primitive of one argument, named `EXP` by default. It evaluates its child
+ *  into the result and replaces it by
+ *  \f[
+ *    \mathrm{EXP}(a) = \left\{ \begin{array}{ll}
+ *      e^a & \mbox{if } a < 80, \\
+ *      1 & \mbox{otherwise.}
+ *    \end{array} \right.
+ *  \f]
+ *  The bound keeps the value below \f$e^{80} \approx 5.5 \times 10^{34}\f$, so
+ *  that it does not overflow to infinity and spread through the tree. A NaN
+ *  argument fails the test and also gives 1. With RTTI, the argument and the
+ *  value are Beagle::Double. The primitive super set predefines it under the
+ *  name `EXP`. The default deparse() of Beagle::GP::Primitive writes it as
+ *  `EXP(a)`, without the protection.
+ *
+ *  \sa Beagle::GP::Log
  */
 class Exp : public Primitive
 {

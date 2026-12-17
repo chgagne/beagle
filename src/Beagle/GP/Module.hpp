@@ -25,22 +25,66 @@
  */
 
 /*!
- *  \file   beagle/GP/Module.hpp
+ *  \file   Beagle/GP/Module.hpp
  *  \brief  Definition of class GP::Module.
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::Module, the primitive that calls a module of
+ *  evolutionary module acquisition, and defines the EMA group.
  */
 
 /*!
  *  \defgroup EMA Evolutionary module acquisition
  *  \ingroup GPF
- *  \brief Mechanism to dynamically encapsulate and expand program modules, part of the GP framework.
+ *  \brief Subtrees cut out of individuals during the evolution, stored as shared
+ *    modules and called through module primitives.
+ *
+ *  Evolutionary module acquisition (EMA, Angeline and Pollack, 1993) lets a GP
+ *  run discover its own subroutines. Unlike ADFs, whose number and arity are
+ *  fixed at initialization and which belong to one individual, modules are
+ *  created and removed during the run and are shared by the whole population.
+ *  Four classes take part:
+ *  - Beagle::GP::ModuleVectorComponent, the system component `GP-ModuleVector`,
+ *    holds the module trees. A slot can be empty (NULL) after a cleanup.
+ *  - Beagle::GP::ModuleCompressOp (compression, probability `gp.ema.compresspb`)
+ *    picks a node of an individual's tree, turns its subtree into a new module
+ *    tree, and replaces it in the individual by a module node. Up to
+ *    `gp.ema.maxargs` subtrees inside the chosen subtree become arguments: they
+ *    stay in the individual as children of the module node, and the module tree
+ *    gets argument primitives in their place. The operator also empties the
+ *    slots of modules no longer used by any individual or hall of fame.
+ *  - Beagle::GP::ModuleExpandOp (expansion, probability `gp.ema.expandpb`)
+ *    does the reverse: it replaces a module node by a copy of the module tree,
+ *    with the node's children in place of the arguments. Expansion does not
+ *    check `gp.tree.maxdepth`, so it can produce a tree deeper than the limit.
+ *  - Beagle::GP::Module, the primitive of the module nodes, calls a module tree
+ *    when the program runs. Its generator, put in a primitive set, also lets the
+ *    initialization and mutation operators insert calls to existing modules.
+ *
+ *  \par
+ *  For example, compressing the subtree `MUL(X, ADD(X, Y))` with `ADD(X, Y)` as
+ *  its argument stores the module tree `MUL(X, ARG)` as module 3, where `ARG`
+ *  is the argument primitive of index 0, and leaves `MODULE(ADD(X, Y))`, bound
+ *  to module 3, in the individual. In XML:
+ *  \code{.xml}
+ *  <MODULE id="3"><ADD><X/><Y/></ADD></MODULE>   in the individual
+ *  <MUL><X/><ARG id="0"/></MUL>                  module 3, in GP-ModuleVector
+ *  \endcode
+ *  Executing the module node evaluates the module tree, with the argument
+ *  standing for the node's child.
+ *
+ *  \par
+ *  Modules may not be nested: a module node is not allowed under another node of
+ *  the same module primitive (see Beagle::GP::Module). The primitive set must
+ *  hold the module primitive (`gp.ema.modulename`, `MODULE` by default) and its
+ *  argument primitive (`ARG`); `symbreg-ema.conf` and `parity-ema.conf` are
+ *  complete configurations.
  *
  *  \par Reference
  *  Peter J. Angeline and Jordan Pollack, "Evolutionary Module Acquisition",
  *  Second Annual Conference on Evolutionary Programming, La Jolla, CA, 1993.
- *
  */
 
 #ifndef Beagle_GP_Module_hpp
@@ -69,11 +113,52 @@ namespace GP
 {
 
 /*!
- *  \class Module beagle/GP/Module.hpp "beagle/GP/Module.hpp"
- *  \brief GP generic module primitive.
+ *  \class Module Beagle/GP/Module.hpp "Beagle/GP/Module.hpp"
+ *  \brief Primitive that calls a module tree of the system's module vector
+ *    (evolutionary module acquisition).
  *  \ingroup GPF
  *  \ingroup Primit
  *  \ingroup EMA
+ *
+ *  A Beagle::GP::Invoker whose called trees are the modules stored in the
+ *  system component `GP-ModuleVector` (Beagle::GP::ModuleVectorComponent),
+ *  shared by all individuals. The index of a bound module is a slot of that
+ *  vector, not a tree of the individual. Bound modules are created by
+ *  Beagle::GP::ModuleCompressOp when it makes a module, by the generator when an
+ *  initialization or mutation operator draws it, and when a tree is read. See
+ *  the EMA group for the whole mechanism.
+ *
+ *  \par Which modules can be called
+ *  getCandidatesToInvoke() returns no module when a node on the context's call
+ *  stack (the position where the new node goes and its ancestors, in the
+ *  context's genotype) is a module of the same name, so that a module is never
+ *  placed under another one; otherwise every non-empty slot whose module has the
+ *  arity asked (any for Beagle::GP::Primitive::eAny, at least one argument for
+ *  eBranch). validate() checks the same rule on the ancestors of an existing
+ *  node, and that the arity still matches the module's. Both rely on the call
+ *  stack holding the ancestors; Beagle::GP::InitFullOp and
+ *  Beagle::GP::InitGrowOp do not push the nodes they create, so the nesting
+ *  check sees only the ancestors of the position where the new subtree starts.
+ *
+ *  \par Execution
+ *  invoke() sets the context's genotype to the module tree and its genotype index
+ *  to the module's index (a slot of the module vector, not a tree of the
+ *  individual), counts one executed node, pushes the module's root on the call
+ *  stack, executes it, pops it, checks the execution time, and restores the
+ *  context's genotype. The arguments are handled by Beagle::GP::Invoker::execute().
+ *
+ *  \par XML
+ *  A module node is written with its slot index, its children being the argument
+ *  subtrees (see the example of the EMA group). The module trees themselves are
+ *  written by the `GP-ModuleVector` component.
+ *
+ *  \par Threading
+ *  The module vector is read, not changed, while programs run, so several
+ *  threads can execute module calls; the compress and expand operators run
+ *  outside the parallel evaluation.
+ *
+ *  \sa Beagle::GP::Invoker, Beagle::GP::ModuleVectorComponent,
+ *      Beagle::GP::ModuleCompressOp, Beagle::GP::ModuleExpandOp
  */
 class Module : public GP::Invoker
 {

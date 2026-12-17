@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Module.cpp
- *  \brief  Implementation of Module.
+ *  \file   Beagle/GP/Module.cpp
+ *  \brief  Implementation of GP::Module.
  *  \author Christian Gagne
  *  \author Matthew Walker
  *  \author Marc Parizeau
@@ -38,11 +38,16 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new Module primitive.
- *  \param inIndex Index of the associated tree.
- *  \param inNumberArgs Number of arguments of the module.
- *  \param inName Name of the module primitive.
- *  \param inArgsName Name of the associated argument primitive.
+ *  \brief Constructs a module primitive.
+ *  \param inIndex Slot of the called module in the module vector, or
+ *    Beagle::GP::Invoker::eGenerator for a generator.
+ *  \param inNumberArgs Arity (Beagle::GP::Primitive::eAny for a generator).
+ *  \param inName Name of the primitive; it must match `gp.ema.modulename` for the
+ *    EMA operators to find it.
+ *  \param inArgsName Name of the argument primitives of the module trees.
+ *
+ *  The primitive super set predefines three generators: `MODULE` with `ARG`,
+ *  `MODULEI` with `ARGI` and `MODULEB` with `ARGB`.
  */
 GP::Module::Module(unsigned int inIndex,
                    unsigned int inNumberArgs,
@@ -53,11 +58,16 @@ GP::Module::Module(unsigned int inIndex,
 
 
 /*!
- *  \brief Generate a new Module primitive from the given specifications.
- *  \param inIndex Tree index for which the primitive is created.
- *  \param inName Name of the primitive generated.
- *  \param inArgsName Name of the arguments associated to the invoker created.
- *  \param ioContext Evolutionary context.
+ *  \brief Creates a module primitive bound to a slot of the module vector.
+ *  \param inIndex Slot of the module; it must hold a module (checked in Debug
+ *    builds only).
+ *  \param inName Name of the new primitive.
+ *  \param inArgsName Argument name of the new primitive.
+ *  \param ioContext Evolutionary context; its system gives the module vector.
+ *  \return Handle to a new Beagle::GP::Module whose arity is the module tree's
+ *    number of arguments.
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component.
  */
 GP::Invoker::Handle GP::Module::generateInvoker(unsigned int inIndex,
                                                 std::string  inName,
@@ -80,10 +90,17 @@ GP::Invoker::Handle GP::Module::generateInvoker(unsigned int inIndex,
 
 
 /*!
- *  \brief Return indices of the trees that can be invoked by the module.
- *  \param outCandidates Indices of tree that can be selected as invokable in the actual context.
- *  \param inNumberArguments Number of arguments for which the selection is desired.
- *  \param ioContext Evolutionary context.
+ *  \brief Lists the modules a module node placed at the context's position may call.
+ *  \param outCandidates Receives the slots of the callable modules; cleared first.
+ *  \param inNumberArguments Arity asked: a number, Beagle::GP::Primitive::eAny or
+ *    eBranch.
+ *  \param ioContext GP context; its call stack, read in its genotype, gives the
+ *    position and its ancestors.
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component (and no node of the call stack is a module).
+ *
+ *  Empty when a node of the call stack has this primitive's name; otherwise the
+ *  non-empty slots with a matching arity. See the class description.
  */
 void GP::Module::getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
                                        unsigned int               inNumberArguments,
@@ -117,9 +134,12 @@ void GP::Module::getCandidatesToInvoke(std::vector<unsigned int>& outCandidates,
 
 
 /*!
- *  \brief Get reference the tree to invoke.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the invoked tree.
+ *  \brief Returns the module tree this bound module calls.
+ *  \param ioContext Evolutionary context; its system gives the module vector.
+ *  \return Handle to the module tree of the slot; the slot must exist and hold a
+ *    module (checked in Debug builds only).
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component.
  */
 GP::Tree::Handle GP::Module::getInvokedTree(GP::Context& ioContext) const
 {
@@ -139,10 +159,17 @@ GP::Tree::Handle GP::Module::getInvokedTree(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Invoke GP tree to execute as ADF.
- *  \param outResult Result of GP tree invocation
- *  \param ioTree Tree to invoke.
- *  \param ioContext Evolutionary context.
+ *  \brief Executes a module tree and returns its value.
+ *  \param outResult Receives the value of the module tree's root.
+ *  \param ioTree Module tree to execute.
+ *  \param ioContext GP context; its genotype is switched to \p ioTree for the call
+ *    and restored.
+ *  \throw Beagle::GP::MaxNodesExecutionException If the node count exceeds the
+ *    context's limit.
+ *  \throw Beagle::GP::MaxTimeExecutionException If the execution time exceeds the
+ *    context's limit.
+ *
+ *  See the class description for the steps.
  */
 void GP::Module::invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Context& ioContext)
 {
@@ -169,10 +196,17 @@ void GP::Module::invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Conte
 
 
 /*!
- *  \brief Validate the module position in the tree.
- *  \param ioContext Evolutionary context.
- *  \return True if the module is correctly positioned, false if not.
- *  \throw Beagle::AssertException If the context is in a bad state.
+ *  \brief Checks that a module node is not nested in another and still matches its
+ *    module.
+ *  \param ioContext GP context, with the call stack set to this node (on top).
+ *  \return False if an ancestor on the call stack has this primitive's name, or the
+ *    module tree's number of arguments differs from the node's arity; otherwise
+ *    the result of Beagle::GP::Primitive::validate().
+ *  \throw Beagle::RunTimeException If the system has no `GP-ModuleVector`
+ *    component.
+ *
+ *  The slot must hold a module (checked in Debug builds only). Before 4.0 the
+ *  check included the node itself and so rejected every module node.
  */
 bool GP::Module::validate(GP::Context& ioContext) const
 {

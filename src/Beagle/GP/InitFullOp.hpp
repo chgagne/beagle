@@ -25,10 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GP/InitFullOp.hpp
+ *  \file   Beagle/GP/InitFullOp.hpp
  *  \brief  Definition of the class GP::InitFullOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::GP::InitFullOp, the "full" initialization of GP trees.
  */
 
 #ifndef Beagle_GP_InitFullOp_hpp
@@ -55,11 +57,51 @@ namespace GP
 {
 
 /*!
- *  \class InitFullOp beagle/GP/InitFullOp.hpp "beagle/GP/InitFullOp.hpp"
- *  \brief GP trees "full" initialization operator class.
+ *  \class InitFullOp Beagle/GP/InitFullOp.hpp "Beagle/GP/InitFullOp.hpp"
+ *  \brief "Full" initialization: trees whose leaves are all at the same depth.
  *  \ingroup GPF
  *  \ingroup GPOp
  *  \ingroup GPPop
+ *
+ *  The full method of Koza (1992). Each tree is built with exactly the depth
+ *  \e d it is given: every node above depth \e d is a branch (a primitive with
+ *  arguments) and every node at depth \e d is a leaf. The number of nodes still
+ *  varies with the arities of the branches drawn; with binary primitives only,
+ *  a tree of depth \e d has \f$2^d - 1\f$ nodes:
+ *  \verbatim
+    d = 3, primitives ADD, MUL (2 arguments), X, Y (leaves):
+
+            ADD                depth 1   branch
+           /   \
+        MUL     ADD            depth 2   branch
+       /   \    /  \
+      X     Y  X    X          depth 3   leaf
+    \endverbatim
+ *  The rest of the initialization (number of trees, arguments, the depth drawn
+ *  for each tree) is done by Beagle::GP::InitializationOp; this class only
+ *  implements initTree(). Used alone, it gives a population of bushy trees;
+ *  Beagle::GP::InitHalfOp mixes it with Beagle::GP::InitGrowOp.
+ *
+ *  \par Algorithm
+ *  initSubTreeFull(\e d) draws from the tree's primitive set a branch if
+ *  \e d > 1, a leaf if \e d = 1 (Beagle::GP::PrimitiveSet::select() with
+ *  Beagle::GP::Primitive::eBranch or eTerminal, so with the primitives'
+ *  selection weights and biases), appends the node returned by
+ *  Beagle::GP::Primitive::giveReference(), then builds each child with
+ *  initSubTreeFull(\e d - 1) and sets the node's subtree size. The minimum depth
+ *  passed to initTree() is ignored: the tree always has the maximum depth.
+ *  The context's call stack is not updated while the tree grows, so a primitive
+ *  drawn deep in the new tree sees the same call stack as the root.
+ *
+ *  \par Register parameters
+ *  None of its own; see Beagle::GP::InitializationOp.
+ *
+ *  \par XML
+ *  `<GP-InitFullOp/>`, with the optional `repropb` attribute of
+ *  Beagle::GP::InitializationOp.
+ *
+ *  \sa Beagle::GP::InitializationOp, Beagle::GP::InitGrowOp,
+ *      Beagle::GP::InitHalfOp, Beagle::STGP::InitFullConstrainedOp
  */
 class InitFullOp : public GP::InitializationOp
 {

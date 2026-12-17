@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/MaxTimeExecutionException.cpp
+ *  \file   Beagle/GP/MaxTimeExecutionException.cpp
  *  \brief  Implementation of class GP::MaxTimeExecutionException.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Matthew Walker <m.g.walker@massey.ac.nz>
@@ -37,10 +37,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new MaxTimeExecutionException object.
+ *  \brief Constructs the exception with the elapsed time and the limit.
  *  \param inMessage Message describing the exception.
- *  \param inTimeElapsed Time elapsed in individual evaluation before the exception is thrown.
- *  \param inMaxTimeAllowed Maximum time allowed for individual execution.
+ *  \param inTimeElapsed Elapsed execution time, in seconds.
+ *  \param inMaxTimeAllowed Maximum execution time allowed, in seconds.
  */
 GP::MaxTimeExecutionException::MaxTimeExecutionException(std::string inMessage,
                                                          double      inTimeElapsed,
@@ -52,8 +52,8 @@ GP::MaxTimeExecutionException::MaxTimeExecutionException(std::string inMessage,
 
 
 /*!
- *  \brief  Get the name of the exception.
- *  \return Name of the exception.
+ *  \brief  Returns the name of the exception class.
+ *  \return "Beagle::GP::MaxTimeExecutionException".
  */
 const char* GP::MaxTimeExecutionException::getExceptionName() const throw()
 {

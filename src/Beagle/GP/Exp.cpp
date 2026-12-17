@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Exp.cpp
+ *  \file   Beagle/GP/Exp.cpp
  *  \brief  Source code of class GP::Exp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -43,8 +43,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new exponential primitive.
- *  \param inName Name of the exponential primitive.
+ *  \brief Constructs a protected exponential primitive of one argument.
+ *  \param inName Name of the primitive.
  */
 GP::Exp::Exp(std::string inName) :
 	Beagle::GP::Primitive(1, inName)
@@ -54,10 +54,9 @@ GP::Exp::Exp(std::string inName) :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief  Return the tag of the type of data needed as input for the primitive Exp.
- *  \param  inN Index of the argument to get the type tag.
- *  \return Type_info (RTTI) tagging the data type needed.
- *  \throw  AssertException If the index inN given is greater than 0.
+ *  \brief Returns the type of the argument (strongly typed GP).
+ *  \param inN Index of the argument, 0 (checked in Debug builds only).
+ *  \return The type_info of Beagle::Double.
  */
 const std::type_info* GP::Exp::getArgType([[maybe_unused]] unsigned int inN, GP::Context&) const
 {
@@ -69,8 +68,8 @@ const std::type_info* GP::Exp::getArgType([[maybe_unused]] unsigned int inN, GP:
 
 
 /*!
- *  \brief  Return the tag of the type of data return by primitive Exp.
- *  \return Type_info (RTTI) tagging the data type returned.
+ *  \brief Returns the type of the value (strongly typed GP).
+ *  \return The type_info of Beagle::Double.
  */
 const std::type_info* GP::Exp::getReturnType(GP::Context&) const
 {
@@ -83,9 +82,11 @@ const std::type_info* GP::Exp::getReturnType(GP::Context&) const
 
 
 /*!
- *  \brief Execute the characteristic operation of a exponential of number.
- *  \param outResult Result of the exponential.
- *  \param ioContext Evolutionary context.
+ *  \brief Computes the protected exponential of the child.
+ *  \param outResult Receives the value; it must be a Beagle::Double.
+ *  \param ioContext Context of the interpretation, set to this node.
+ *
+ *  See the class description for the protection.
  */
 void GP::Exp::execute(GP::Datum& outResult, GP::Context& ioContext)
 {

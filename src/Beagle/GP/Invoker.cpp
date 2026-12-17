@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/Invoker.cpp
+ *  \file   Beagle/GP/Invoker.cpp
  *  \brief  Implementation of GP::Invoker.
  *  \author Christian Gagne
  *  \author Matthew Walker
@@ -37,11 +37,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new Invoker primitive.
- *  \param inIndex Index of the associated tree.
- *  \param inNumberArgs Number of arguments of the Invoker.
- *  \param inName Name of the Invoker primitive.
- *  \param inArgsName Name of the associated argument primitive.
+ *  \brief Constructs an invoker primitive.
+ *  \param inIndex Index of the called tree, or eGenerator for a generator.
+ *  \param inNumberArgs Arity of the primitive (Beagle::GP::Primitive::eAny for a
+ *    generator).
+ *  \param inName Name of the primitive.
+ *  \param inArgsName Name of the argument primitives of the called trees.
  */
 GP::Invoker::Invoker(unsigned int inIndex,
                      unsigned int inNumberArgs,
@@ -56,12 +57,16 @@ GP::Invoker::Invoker(unsigned int inIndex,
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Return the tag of the type of data needed as input for the primitive.
- *  \param inN Index of the argument to get the type tag.
- *  \param ioContext Evolutionary context.
- *  \return String tagging the data type needed.
- *  \throw AssertException If the index inN given is > to 1.
- *  \throw InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief Returns the type of an argument (strongly typed GP): the type of the
+ *    called tree's argument primitive.
+ *  \param inN Index of the argument, less than the arity (checked in Debug builds
+ *    only). All arguments have the same type.
+ *  \param ioContext GP context; its genotype handle is set to the called tree
+ *    during the call and restored.
+ *  \return The return type of the argument primitive named getArgsName() in the
+ *    called tree's primitive set.
+ *  \throw Beagle::RunTimeException If the invoker is a generator, or the called
+ *    tree's primitive set has no argument primitive of that name.
  */
 const std::type_info* GP::Invoker::getArgType([[maybe_unused]] unsigned int inN, GP::Context& ioContext) const
 {
@@ -100,10 +105,12 @@ const std::type_info* GP::Invoker::getArgType([[maybe_unused]] unsigned int inN,
 
 
 /*!
- *  \brief  Return the string tagging the type of data returned by the primitive.
- *  \param  ioContext Evolutionary context.
- *  \return String tagging the type of data returned.
- *  \throw  InternalException If RTTI is disabled and the method is not properly overdefined.
+ *  \brief Returns the type of the value (strongly typed GP): the root type of the
+ *    called tree.
+ *  \param ioContext GP context; its genotype handle and index are set to the
+ *    called tree during the call and restored.
+ *  \return Beagle::GP::Tree::getRootType() of the called tree, or NULL for a
+ *    generator (any type).
  */
 const std::type_info* GP::Invoker::getReturnType(GP::Context& ioContext) const
 {
@@ -125,10 +132,14 @@ const std::type_info* GP::Invoker::getReturnType(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Return selection weight (in primitive set) of the ADF primitive.
- *  \param inNumberArguments Number of arguments called for the selection weight.
- *  \param ioContext Evolutionary context.
- *  \return Selection weight.
+ *  \brief Returns the weight of the primitive when a primitive set draws one.
+ *  \param inNumberArguments Arity asked by the draw (a number, eAny or eBranch).
+ *  \param ioContext GP context of the draw.
+ *  \return For a generator, the number of trees that can be called with that
+ *    arity in this context (getCandidatesToInvoke()); for a bound invoker,
+ *    Beagle::GP::Primitive::getSelectionWeight().
+ *
+ *  The primitive set multiplies it by the primitive's bias.
  */
 double GP::Invoker::getSelectionWeight(unsigned int inNumberArguments,
                                        GP::Context& ioContext) const
@@ -147,10 +158,15 @@ double GP::Invoker::getSelectionWeight(unsigned int inNumberArguments,
 
 
 /*!
- *  \brief Return a reference of the ADF primitive.
- *  \param inNumberArguments Number of arguments asked for the reference.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the reference generated.
+ *  \brief Returns the instance to put in a tree node: a new bound invoker for a
+ *    generator.
+ *  \param inNumberArguments Arity asked (a number, eAny or eBranch); when reading a
+ *    tree, the number of child elements.
+ *  \param ioContext GP context, positioned where the node goes; its randomizer
+ *    is used.
+ *  \return For a bound invoker, the instance itself. For a generator, the result
+ *    of generateInvoker() for a candidate tree drawn uniformly among
+ *    getCandidatesToInvoke(), or for eGenerator when there is no candidate.
  */
 GP::Primitive::Handle GP::Invoker::giveReference(unsigned int inNumberArguments,
                                                  GP::Context& ioContext)
@@ -176,9 +192,14 @@ GP::Primitive::Handle GP::Invoker::giveReference(unsigned int inNumberArguments,
 
 
 /*!
- *  \brief Execute the call to the associated tree with the given parameters.
- *  \param outResult Result of the invocation.
- *  \param ioContext Evolutionary context.
+ *  \brief Calls the bound tree, with this node's children as arguments.
+ *  \param outResult Receives the value of the called tree.
+ *  \param ioContext Context of the interpretation, set to this node.
+ *  \throw Beagle::RunTimeException If the call has arguments and the called
+ *    tree's primitive set has no argument primitive named getArgsName().
+ *
+ *  The arity must equal the called tree's number of arguments (checked in Debug
+ *  builds only). See the class description for the steps.
  */
 void GP::Invoker::execute(GP::Datum& outResult, GP::Context& ioContext)
 {
@@ -208,9 +229,13 @@ void GP::Invoker::execute(GP::Datum& outResult, GP::Context& ioContext)
 
 
 /*!
- *  \brief Return whether selection weight in primitive set is stable.
- *  \param inNumberArguments Number of arguments for given selection weight.
- *  \return True is selection weight stable, false if not.
+ *  \brief Tells whether the primitive set may cache this primitive's weight for an
+ *    arity.
+ *  \param inNumberArguments Arity asked by the draw.
+ *  \return False when \p inNumberArguments or the primitive's own arity is eAny
+ *    (so always false for a usual generator, whose weight depends on the
+ *    context); for eBranch, true only if the primitive has no argument; otherwise
+ *    true if the primitive's arity equals \p inNumberArguments.
  */
 bool GP::Invoker::isSelectionWeightStable(unsigned int inNumberArguments) const
 {
@@ -228,9 +253,15 @@ bool GP::Invoker::isSelectionWeightStable(unsigned int inNumberArguments) const
 
 
 /*!
- *  \brief Read invoker primitive from XML subtree.
- *  \param inIter XML iterator to read the primitive from.
+ *  \brief Reads the called tree's index and the arity from the node's element.
+ *  \param inIter Element of the node, named after the primitive.
  *  \param ioContext Evolutionary context.
+ *  \throw Beagle::IOException If the element's name is not the primitive's
+ *    (from Beagle::GP::Primitive::readWithContext()).
+ *
+ *  The attribute `id`, if present, sets the index; the arity is the number of
+ *  child elements. Beagle::GP::Tree calls it on the instance returned by
+ *  giveReference().
  */
 void GP::Invoker::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context& ioContext)
 {
@@ -248,10 +279,11 @@ void GP::Invoker::readWithContext(Beagle::XML::ConstIterator inIter, GP::Context
 
 
 /*!
- *  \brief Validate the invoker position in the tree.
- *  \param ioContext Evolutionary context.
- *  \return True if the invoker is correctly positioned, false if not.
- *  \throw Beagle::AssertException If the context is in a bad state.
+ *  \brief Checks that the bound tree may be called from the node's position.
+ *  \param ioContext GP context, with the call stack set to this node.
+ *  \return True if the index is among getCandidatesToInvoke() for the
+ *    invoker's arity and Beagle::GP::Primitive::validate() accepts the node;
+ *    false otherwise.
  */
 bool GP::Invoker::validate(GP::Context& ioContext) const
 {
@@ -267,9 +299,11 @@ bool GP::Invoker::validate(GP::Context& ioContext) const
 
 
 /*!
- *  \brief Write the content of a primitive into a XML stream.
- *  \param ioStreamer Streamer to write primitive into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the index of the called tree as the attribute `id`.
+ *  \param ioStreamer Streamer whose open element (the node) receives the attribute.
+ *  \param inIndent Whether the output is indented; not used.
+ *
+ *  Writes nothing for a generator.
  */
 void GP::Invoker::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

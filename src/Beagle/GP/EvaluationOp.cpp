@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/EvaluationOp.cpp
+ *  \file   Beagle/GP/EvaluationOp.cpp
  *  \brief  Source code of class GP::EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a evaluation operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs a GP evaluation operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 GP::EvaluationOp::EvaluationOp(std::string inName) :
 	Beagle::EvaluationOp(inName)
@@ -48,10 +48,13 @@ GP::EvaluationOp::EvaluationOp(std::string inName) :
 
 
 /*!
- *  \brief Evaluate the fitness of the given GP individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the GP individual.
+ *  \brief Casts the individual and the context to their GP types and calls the GP
+ *    evaluate().
+ *  \param inIndividual Individual to evaluate; it must be a Beagle::GP::Individual.
+ *  \param ioContext Evolutionary context; it must be a Beagle::GP::Context.
+ *  \return The fitness returned by evaluate(GP::Individual&, GP::Context&).
+ *
+ *  This is the method Beagle::EvaluationOp calls.
  */
 Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
                                            Beagle::Context&    ioContext)
@@ -63,14 +66,18 @@ Fitness::Handle GP::EvaluationOp::evaluate(Beagle::Individual& inIndividual,
 
 
 /*!
- *  \brief Evaluate the invalid individuals of the deme, after giving the primitives and
+ *  \brief Evaluates the invalid individuals of the deme, after giving the primitives and
  *    this operator one slot per thread.
  *  \param ioDeme Deme to process.
  *  \param ioContext Context of the evolution.
  *
- *  The number of threads is OpenMP::getMaxNumThreads() (parameter ec.omp.threads), or 1
- *  without OpenMP. This is the only place where per-thread state is resized, outside of
- *  any parallel region.
+ *  The number of threads is Beagle::OpenMP::getMaxNumThreads() (parameter
+ *  `ec.omp.threads`), `omp_get_max_threads()` if the system has no OpenMP
+ *  component, at least 1, or 1 without OpenMP. It is passed to
+ *  Beagle::GP::PrimitiveSuperSet::setNumberOfThreads() (when the system has a
+ *  primitive super set) and to setNumberOfThreads(); then
+ *  Beagle::EvaluationOp::operate() evaluates the deme. This is the only place
+ *  where per-thread state is resized, outside of any parallel region.
  */
 void GP::EvaluationOp::operate(Deme& ioDeme, Beagle::Context& ioContext)
 {
@@ -91,7 +98,7 @@ void GP::EvaluationOp::operate(Deme& ioDeme, Beagle::Context& ioContext)
 
 
 /*!
- *  \brief Set the number of threads that will evaluate individuals.
+ *  \brief Sets the number of threads that will evaluate individuals.
  *  \param inCount Number of threads of the coming parallel evaluations.
  *
  *  Called by operate() before each evaluation of a deme, outside parallel regions.
@@ -103,11 +110,22 @@ void GP::EvaluationOp::setNumberOfThreads(unsigned int /*inCount*/)
 
 
 /*!
- *  \brief Set the value of the named GP primitive of the primitive sets.
- *  \param inName Name of the variable to set.
- *  \param inValue Value of the primitive.
- *  \param ioContext Context of the evaluation.
- *  \throw Beagle::RunTimeException If the named primitive is not found in any sets.
+ *  \brief Sets the value of the primitives of a given name, in every primitive set.
+ *  \param inName Name of the primitives (for example `X`).
+ *  \param inValue New value, passed to Beagle::GP::Primitive::setValue(); its type
+ *    must be the one the primitive holds.
+ *  \param ioContext Context of the evaluation; its system gives the primitive
+ *    super set.
+ *  \throw Beagle::RunTimeException If the system has no primitive super set, or
+ *    no primitive set holds a primitive named \p inName.
+ *
+ *  Each primitive set that holds a primitive of that name has it set, so a
+ *  variable shared by the main tree and the ADF trees is set once. The value is
+ *  set on the instance of the primitive set, which the tree nodes share (see
+ *  Beagle::GP::Tree); with Beagle::GP::TokenT, the usual input terminal, it is
+ *  the calling thread's value that changes, so evaluate() can call this method
+ *  from several threads at once. A primitive whose setValue() is not
+ *  implemented throws Beagle::InternalException.
  */
 void GP::EvaluationOp::setValue(std::string   inName,
                                 const Object& inValue,

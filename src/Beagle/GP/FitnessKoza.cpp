@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   beagle/GP/src/FitnessKoza.cpp
+ *  \file   Beagle/GP/FitnessKoza.cpp
  *  \brief  Source code of class FitnessKoza.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,7 +41,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Default construct a Koza's fitness object.
+ *  \brief Constructs an invalid Koza fitness.
+ *
+ *  The normalized fitness is the default of Beagle::EC::FitnessSimple
+ *  (-DBL_MAX); the other measures and the hits are 0.
  */
 GP::FitnessKoza::FitnessKoza() :
 	EC::FitnessSimple(),
@@ -53,12 +56,15 @@ GP::FitnessKoza::FitnessKoza() :
 
 
 /*!
- *  \brief Construct a valid Koza's fitness object.
- *  \param inNormalizedFitness Normalized fitness value.
- *  \param inAdjustedFitness Adjusted fitness value.
- *  \param inStandardizedFitness Standardized fitness value.
- *  \param inRawFitness Raw fitness value.
+ *  \brief Constructs a valid Koza fitness from its measures.
+ *  \param inNormalizedFitness Normalized fitness, the value used by selection.
+ *  \param inAdjustedFitness Adjusted fitness.
+ *  \param inStandardizedFitness Standardized fitness.
+ *  \param inRawFitness Raw fitness.
  *  \param inHits Number of hits.
+ *
+ *  Same as the default constructor followed by setFitness(), which replaces
+ *  non-finite values.
  */
 GP::FitnessKoza::FitnessKoza(float        inNormalizedFitness,
                              float        inAdjustedFitness,
@@ -77,9 +83,12 @@ GP::FitnessKoza::FitnessKoza(float        inNormalizedFitness,
 
 
 /*!
- *  \brief Copy a Koza's fitness into current.
- *  \param inOriginal Fitness to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies another Koza fitness into this one.
+ *  \param inOriginal Fitness to copy; it must be a Beagle::GP::FitnessKoza.
+ *  \param ioSystem Evolutionary system; not used.
+ *
+ *  Copies the five measures and the validity (before 4.0 the copy went through
+ *  Beagle::EC::FitnessSimple and lost all but the normalized fitness).
  */
 void GP::FitnessKoza::copy(const Beagle::Member& inOriginal, Beagle::System& /*ioSystem*/)
 {
@@ -91,8 +100,8 @@ void GP::FitnessKoza::copy(const Beagle::Member& inOriginal, Beagle::System& /*i
 
 
 /*!
- *  \brief Get exact type of the fitness.
- *  \return Exact type of the fitness.
+ *  \brief Returns the type name of the fitness, written in its XML `type` attribute.
+ *  \return "GP-FitnessKoza".
  */
 const std::string& GP::FitnessKoza::getType() const
 {
@@ -104,8 +113,18 @@ const std::string& GP::FitnessKoza::getType() const
 
 
 /*!
- *  \brief Read a Koza's fitness from a XML subtree.
- *  \param inIter XML iterator to use to read the fitness values.
+ *  \brief Reads a Koza fitness from its `Fitness` element.
+ *  \param inIter The `Fitness` element.
+ *  \throw Beagle::IOException If the element is not named `Fitness`, its `valid`
+ *    attribute is not `yes`, `no` or absent, its `type` attribute is given and is
+ *    not `GP-FitnessKoza`, or a measure element has no text value.
+ *
+ *  With `valid="no"`, the fitness is made invalid and the measures are left as
+ *  they were. Otherwise (`yes` or no attribute) the child elements `Normalized`,
+ *  `Adjusted`, `Standardized`, `Raw` and `Hits` are read in any order; a missing
+ *  one leaves its measure unchanged and unknown elements are ignored. The
+ *  fitness is then valid (before 4.0 it stayed invalid). The normalized value is
+ *  read as a double, without the rounding to float that setFitness() applies.
  */
 void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
 {
@@ -175,12 +194,16 @@ void GP::FitnessKoza::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Set the fitness value and validity.
- *  \param inNormalizedFitness Normalized fitness value.
- *  \param inAdjustedFitness Adjusted fitness value.
- *  \param inStandardizedFitness Standardized fitness value.
- *  \param inRawFitness Raw fitness value.
+ *  \brief Sets the five measures and makes the fitness valid.
+ *  \param inNormalizedFitness Normalized fitness, the value used by selection;
+ *    -FLT_MAX if it is not finite.
+ *  \param inAdjustedFitness Adjusted fitness; 0 if it is not finite.
+ *  \param inStandardizedFitness Standardized fitness; 0 if it is not finite.
+ *  \param inRawFitness Raw fitness; 0 if it is not finite.
  *  \param inHits Number of hits.
+ *
+ *  A NaN or infinite normalized fitness thus ranks the individual at the bottom,
+ *  with the lowest finite float.
  */
 void GP::FitnessKoza::setFitness(float        inNormalizedFitness,
                                  float        inAdjustedFitness,
@@ -212,9 +235,15 @@ void GP::FitnessKoza::setFitness(float        inNormalizedFitness,
 
 
 /*!
- *  \brief Write a Koza's fitness into a Beagle XML streamer.
- *  \param ioStreamer XML streamer to use to write the fitness values.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the five measures as child elements of the open `Fitness` element.
+ *  \param ioStreamer Streamer whose open element receives the measures.
+ *  \param inIndent Whether the output is indented; not used (the measures are
+ *    written unindented).
+ *
+ *  Writes `Normalized`, `Adjusted`, `Standardized`, `Raw` (with
+ *  `std::numeric_limits<double>::max_digits10` digits, so that reading gives the
+ *  same values) and `Hits`. Called by Beagle::Fitness::write() for a valid
+ *  fitness only.
  */
 void GP::FitnessKoza::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
