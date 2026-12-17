@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   TSPEvalOp.cpp
+ *  \file   Beagle-Examples/tsp/TSPEvalOp.cpp
  *  \brief  Implementation of the class TSPEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -38,13 +38,13 @@
 
 #include <cmath>
 
-#define BEAGLE_TSP_PROBLEMSIZE 25
+#define BEAGLE_TSP_PROBLEMSIZE 25  //!< Number of towns; not used (TSPMain.cpp sets the number of towns).
 
 
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for the TSP problem.
+ *  \brief Constructs the operator, named `TSPEvalOp`.
  */
 TSPEvalOp::TSPEvalOp() :
 	EvaluationOp("TSPEvalOp")
@@ -52,10 +52,16 @@ TSPEvalOp::TSPEvalOp() :
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the individual.
+ *  \brief Computes the length of the closed tour of an individual.
+ *  \param inIndividual Individual to evaluate: one Beagle::IntVec::IntegerVector,
+ *    a permutation of the town indices but the last; it is not modified.
+ *  \param ioContext Evolutionary context (not used).
+ *  \return A new Beagle::EC::FitnessSimpleMin holding the tour length, rounded to
+ *    a float.
+ *
+ *  The formula is given in the class description. The individual's size (one
+ *  genotype) and the town indices (through TSPDistanceMap::getDistance()) are
+ *  checked by assertions, which only Debug builds compile.
  */
 Fitness::Handle TSPEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {
@@ -74,8 +80,10 @@ Fitness::Handle TSPEvalOp::evaluate(Individual& inIndividual, Context& /*ioConte
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the parameters of the base operator and `intvec.init.vectorsize`.
+ *  \param ioSystem Evolutionary system whose register receives the key.
+ *
+ *  See the class description for the key and its interaction with init().
  */
 void TSPEvalOp::registerParams(Beagle::System& ioSystem)
 {
@@ -93,8 +101,11 @@ void TSPEvalOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Initialize the TSP evaluation operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Initializes the base operator, finds the distance map and sets the vector
+ *    size to the number of towns minus one.
+ *  \param ioSystem Evolutionary system holding the `TSPDistanceMap` component.
+ *  \throw Beagle::RunTimeException If the system has no component named
+ *    `TSPDistanceMap` (from Beagle::System::getComponent()).
  */
 void TSPEvalOp::init(Beagle::System& ioSystem)
 {

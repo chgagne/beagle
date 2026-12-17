@@ -26,7 +26,7 @@
  */
 
 /*!
- *  \file   ParityFastEvalOp.cpp
+ *  \file   Beagle-Examples/parity/ParityFastEvalOp.cpp
  *  \brief  Implementation of the class ParityFastEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
@@ -43,7 +43,8 @@ using namespace Beagle;
 using namespace std;
 
 /*!
- *  \brief Construct a new even-4 parity evaluation operator.
+ *  \brief Constructs the operator, named `ParityEvalOp`; init() builds its
+ *    tables.
  */
 ParityFastEvalOp::ParityFastEvalOp() :
 	GP::EvaluationOp("ParityEvalOp") // Use this name to ensure .conf files can be read by either parity or parity_fast
@@ -51,8 +52,13 @@ ParityFastEvalOp::ParityFastEvalOp() :
 
 
 /*!
- * \brief Initialize the even-4 parity evaluation operator by creating the test tables.
- * \param ioSystem System to use to initialize the operator.
+ *  \brief Initializes the base operator, then builds the packed input and output
+ *    words.
+ *  \param ioSystem Evolutionary system; its logger receives the problem size
+ *    (info level) and the number of words (trace level).
+ *
+ *  Computes `mParityRows` and `mNumInts`, then fills `mInputs` and `mOutputs`
+ *  with the bit patterns given in the class description.
  */
 void ParityFastEvalOp::init(System& ioSystem)
 {
@@ -68,7 +74,7 @@ void ParityFastEvalOp::init(System& ioSystem)
 
 	GP::EvaluationOp::init(ioSystem);
 
-	// Calc number of ints per input (fixed at 32 bits per int)
+	// Number of 32-bit words per input: ceil(rows / 32)
 	mNumInts = mParityRows / 32 + ((mParityRows % 32) > 0);
 	Beagle_LogTraceM(
 		ioSystem.getLogger(),
@@ -148,10 +154,18 @@ void ParityFastEvalOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Evaluate the individual fitness for the even-4 parity problem.
- *  \param inIndividual Individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness measure,
+ *  \brief Runs the individual once per word of fitness cases and returns the
+ *    fraction of right outputs.
+ *  \param inIndividual GP individual to evaluate; its trees must return
+ *    Beagle::Int. It is not modified.
+ *  \param ioContext Evolutionary context of the evaluation; the input tokens'
+ *    values for this thread are set through it.
+ *  \return A new Beagle::EC::FitnessSimple holding the number of right outputs
+ *    divided by the number of cases, between 0 and 1.
+ *  \throw Beagle::RunTimeException If an input token IN0 to IN3 is not in the
+ *    primitive sets (from setValue()).
+ *
+ *  The algorithm is given in the class description.
  */
 Fitness::Handle ParityFastEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {
@@ -170,7 +184,7 @@ Fitness::Handle ParityFastEvalOp::evaluate(GP::Individual& inIndividual, GP::Con
 		inIndividual.run(lResult, ioContext);
 		//std::cerr << "\n\nRESULT " << dec << j << ": " << hex << lResult.getWrappedValue() << "\n";
 
-		// Count the number of correct inputs
+		// Count the right outputs among the valid bits of this word
 		unsigned int lTermK;
 		if((mParityRows - 32 * j) >= 32)
 			lTermK = 32;

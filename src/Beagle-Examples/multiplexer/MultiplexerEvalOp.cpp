@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   MultiplexerEvalOp.cpp
+ *  \file   Beagle-Examples/multiplexer/MultiplexerEvalOp.cpp
  *  \brief  Implementation of the class MultiplexerEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -39,7 +39,8 @@ using namespace Beagle;
 using namespace std;
 
 /*!
- *  \brief Construct a new Boolean 11-multiplexer evaluation operator.
+ *  \brief Constructs the operator, named `MultiplexerEvalOp`, with tables of 2048
+ *    empty cases; init() fills them.
  */
 MultiplexerEvalOp::MultiplexerEvalOp() :
 	GP::EvaluationOp("MultiplexerEvalOp"),
@@ -49,8 +50,13 @@ MultiplexerEvalOp::MultiplexerEvalOp() :
 
 
 /*!
- * \brief Initialize the Boolean 11-multiplexer evaluation operator by creating the test tables.
- * \param ioSystem System to use to initialize the operator.
+ *  \brief Initializes the base operator, then builds the truth table of the
+ *    11-multiplexer.
+ *  \param ioSystem Evolutionary system; its logger receives an info message.
+ *
+ *  Fills `mInputs` and `mOutputs` as described in the class description: the
+ *  inputs of case \e i are the bits of \e i, found by subtracting the powers of
+ *  two from 1024 down to 1.
  */
 void MultiplexerEvalOp::init(System& ioSystem)
 {
@@ -82,10 +88,15 @@ void MultiplexerEvalOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Evaluate the individual fitness for the boolean 11-multiplexer problem.
- *  \param inIndividual Individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness measure,
+ *  \brief Runs the individual on the 2048 fitness cases and returns the fraction
+ *    of right outputs.
+ *  \param inIndividual GP individual to evaluate; it is not modified.
+ *  \param ioContext Evolutionary context of the evaluation; the input tokens'
+ *    values for this thread are set through it.
+ *  \return A new Beagle::EC::FitnessSimple holding the number of right outputs
+ *    divided by 2048, between 0 and 1.
+ *  \throw Beagle::RunTimeException If an input token (A0 to A2, D0 to D7) is not
+ *    in the primitive sets (from setValue()).
  */
 Fitness::Handle MultiplexerEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {

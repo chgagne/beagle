@@ -27,8 +27,8 @@
  */
 
 /*!
- *  \file   SymbRegMain.cpp
- *  \brief  Implementation of the main routine for the symbolic regression problem.
+ *  \file   Beagle-Examples/symbreg/SymbRegMain.cpp
+ *  \brief  Main routine of the symbreg example.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -49,17 +49,27 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Main routine for the function symbolic regression problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up and runs the symbreg evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=symbreg-generational.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard or unknown exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup SymbReg
+ *
+ *  Builds the primitive set, adds Beagle::GP::PackageBase with it and
+ *  Beagle::STGP::PackageConstrained to a new Beagle::System, adds an empty
+ *  Beagle::DataSetRegression component (SymbRegEvalOp::init() fills it), registers
+ *  the evaluation operator, initializes the evolver from the command line, and
+ *  evolves a new vivarium.
  */
 int main(int argc, char* argv[])
 {
 	try {
 
-		// Build primitives
+		// Build the primitive set: functions, the variable X (set by SymbRegEvalOp
+		// for each sample) and the ephemeral constants
 		GP::PrimitiveSet::Handle lSet = new GP::PrimitiveSet;
 		lSet->insert(new GP::Add);
 		lSet->insert(new GP::Subtract);
@@ -73,22 +83,23 @@ int main(int argc, char* argv[])
 		lSet->insert(new GP::EphemeralDouble);
 		// lSet->insert(new GP::TokenT<Double>("Pi", Double(M_PI)));
 
-		// Build a system with GP package
+		// Build a system with the GP package and the constrained GP package, whose
+		// operators the ADF and module configurations need
 		System::Handle lSystem = new System;
 		lSystem->addPackage(new GP::PackageBase(lSet));
 		lSystem->addPackage(new STGP::PackageConstrained);
 
-		// Add data set for regression component
+		// Add an empty data set component; SymbRegEvalOp::init() fills it
 		lSystem->addComponent(new DataSetRegression);
 
-		// Add evaluation operator allocator
+		// Register the evaluation operator under the name the .conf files use
 		lSystem->setEvaluationOp("SymbRegEvalOp", new SymbRegEvalOp::Alloc);
 
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
 
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 
 		// Launch evolution

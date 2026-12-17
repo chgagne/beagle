@@ -26,9 +26,11 @@
  */
 
 /*!
- *  \file   IfBoolean.hpp
- *  \brief  Definition of IfBoolean primitive used in the multiplexer problem.
+ *  \file   Beagle-Examples/multiplexer/IfBoolean.hpp
+ *  \brief  Definition of the class IfBoolean.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares IfBoolean, the if-then-else primitive of the multiplexer example.
  */
 
 #ifndef IfBoolean_hpp
@@ -40,8 +42,25 @@
 
 /*!
  *  \class IfBoolean IfBoolean.hpp "IfBoolean.hpp"
- *  \brief IfBoolean primitive that test 1st argument, return 2nd if true, 3rd if not.
+ *  \brief Boolean if-then-else primitive `IF`: returns its 2nd argument if its 1st
+ *    is true, its 3rd otherwise.
  *  \ingroup Multiplexer
+ *
+ *  A user-defined GP function derives from Beagle::GP::Primitive, gives its arity
+ *  and name to the base constructor (here 3 and `IF`), and implements execute().
+ *  execute() computes its arguments on demand, by executing the corresponding
+ *  child subtree (get1stArgument(), get2ndArgument(), ...), so a primitive
+ *  evaluates only the arguments it needs: IF executes the condition and then
+ *  one of the two branches, never both. All three arguments and the result are
+ *  Beagle::Bool.
+ *
+ *  The class does not override getArgType() and getReturnType(), which the
+ *  constrained (STGP) operators need to check types: it is meant for the plain GP
+ *  operators of the multiplexer example. The library's Beagle::GP::IfThenElseT
+ *  (`IFTEB` for Bool in the primitive super set) is a typed alternative.
+ *
+ *  \par Threading and life cycle
+ *  The primitive has no state, so it may run in several OpenMP threads at once.
  */
 class IfBoolean : public Beagle::GP::Primitive
 {
@@ -51,14 +70,15 @@ public:
 	//! IfBoolean allocator type.
 	typedef Beagle::AllocatorT<IfBoolean, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< IfBoolean handle type.
+	//! IfBoolean handle type.
 	typedef Beagle::PointerT<IfBoolean, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< IfBoolean bag type.
+	//! IfBoolean bag type.
 	typedef Beagle::ContainerT<IfBoolean, Beagle::GP::Primitive::Bag>
 		Bag;
 
 	explicit IfBoolean();
+	//! Destructs the primitive.
 	virtual ~IfBoolean()
 	{ }
 

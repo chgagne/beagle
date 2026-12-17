@@ -26,7 +26,7 @@
  */
 
 /*!
- *  \file   ParityEvalOp.cpp
+ *  \file   Beagle-Examples/parity/ParityEvalOp.cpp
  *  \brief  Implementation of the class ParityEvalOp.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
@@ -42,7 +42,8 @@ using namespace Beagle;
 using namespace std;
 
 /*!
- *  \brief Construct a new even-4 parity evaluation operator.
+ *  \brief Constructs the operator, named `ParityEvalOp`, with tables of
+ *    ParitySizeM empty cases; init() fills them.
  */
 ParityEvalOp::ParityEvalOp() :
 	GP::EvaluationOp("ParityEvalOp"),
@@ -52,8 +53,14 @@ ParityEvalOp::ParityEvalOp() :
 
 
 /*!
- * \brief Initialize the even-4 parity evaluation operator by creating the test tables.
- * \param ioSystem System to use to initialize the operator.
+ *  \brief Initializes the base operator, then builds the truth table of the
+ *    even parity.
+ *  \param ioSystem Evolutionary system; its logger receives an info message
+ *    with the problem size.
+ *
+ *  Fills `mInputs` and `mOutputs` as described in the class description: the
+ *  inputs of case \e i are the bits of \e i, most significant first, and the
+ *  output starts true and is inverted for each true input.
  */
 void ParityEvalOp::init(System& ioSystem)
 {
@@ -85,10 +92,16 @@ void ParityEvalOp::init(System& ioSystem)
 
 
 /*!
- *  \brief Evaluate the individual fitness for the even-4 parity problem.
- *  \param inIndividual Individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness measure,
+ *  \brief Runs the individual on the ParitySizeM fitness cases and returns the
+ *    fraction of right outputs.
+ *  \param inIndividual GP individual to evaluate; it is not modified.
+ *  \param ioContext Evolutionary context of the evaluation; the input tokens'
+ *    values for this thread are set through it.
+ *  \return A new Beagle::EC::FitnessSimple holding the number of right outputs
+ *    divided by ParitySizeM, between 0 and 1.
+ *  \throw Beagle::RunTimeException If an input token IN0 to IN3 is not in the
+ *    primitive sets (from setValue()), for example when a configuration file
+ *    leaves it out of every set.
  */
 Fitness::Handle ParityEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {

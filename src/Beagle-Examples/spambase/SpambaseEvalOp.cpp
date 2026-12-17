@@ -26,7 +26,7 @@
  */
 
 /*!
- *  \file   SpambaseEvalOp.cpp
+ *  \file   Beagle-Examples/spambase/SpambaseEvalOp.cpp
  *  \brief  Implementation of the class SpambaseEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -43,7 +43,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new spambase evaluation operator.
+ *  \brief Constructs the operator, named `SpambaseEvalOp`.
  */
 SpambaseEvalOp::SpambaseEvalOp() :
 	GP::EvaluationOp("SpambaseEvalOp")
@@ -51,10 +51,19 @@ SpambaseEvalOp::SpambaseEvalOp() :
 
 
 /*!
- *  \brief Evaluate the individual fitness for the spambase problem.
- *  \param inIndividual Individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness measure,
+ *  \brief Runs the individual on a random sample of the e-mails and returns the
+ *    fraction classified right.
+ *  \param inIndividual GP individual to evaluate; it is not modified.
+ *  \param ioContext Evolutionary context of the evaluation: it gives the data set,
+ *    the randomizer that draws the sample, and the input tokens' values for this
+ *    thread.
+ *  \return A new Beagle::EC::FitnessSimple holding the classification rate on the
+ *    sample, between 0 and 1.
+ *  \throw Beagle::RunTimeException If the system has no component named
+ *    `DataSet`, or (from setValue()) if a sample has more features than there are
+ *    IN tokens.
+ *
+ *  The steps are given in the class description.
  */
 Fitness::Handle SpambaseEvalOp::evaluate(GP::Individual& inIndividual, GP::Context& ioContext)
 {

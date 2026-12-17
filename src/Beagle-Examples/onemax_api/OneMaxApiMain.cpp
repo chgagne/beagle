@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   OneMaxApiMain.cpp
+ *  \file   Beagle-Examples/onemax_api/OneMaxApiMain.cpp
  *  \brief  OneMax set up entirely through API calls, without configuration file.
  *  \ingroup OneMaxApi
+ *
+ *  Holds the whole onemax_api program: the parameter values, the operator sets
+ *  and the main routine, and the description of the example (group OneMaxApi).
  */
 
 /*!
@@ -38,8 +41,23 @@
  *  The onemax example takes its algorithm and parameters from a configuration file
  *  (onemax-generational.conf). This program builds the same genetic algorithm in code:
  *  parameter values in the Register, the operators of the Evolver, then the run and its
- *  result read from the Vivarium. Command-line arguments -OB<key>=<value> still override
- *  the values set here (for example -OBec.term.maxgen=10 or -OBec.rand.seed=7).
+ *  result read from the Vivarium. Command-line arguments `-OB<key>=<value>` still override
+ *  the values set here (for example `-OBec.term.maxgen=10` or `-OBec.rand.seed=7`).
+ *
+ *  The order of the calls in main() matters, because Beagle::Evolver::initialize()
+ *  registers the parameters, applies the defaults and reads the command line in
+ *  one go:
+ *  1. build the Beagle::System and add the package and the evaluation operator;
+ *  2. set the parameter defaults (setParameters()), before initialize();
+ *  3. remove the factory's `Algorithm` concept, so that initialize() does not
+ *     replace the operator sets with the package's default algorithm;
+ *  4. fill the bootstrap and main-loop sets (buildOperators());
+ *  5. call initialize(), then Beagle::Evolver::evolve();
+ *  6. read the result from the vivarium's hall-of-fame.
+ *
+ *  initialize() still reads a `beagle.conf` found in the current directory; the
+ *  example's build directory has none. Unlike onemax-generational.conf, the
+ *  operator sets hold no `MilestoneWriteOp`, so the run writes no milestone.
  */
 
 #include "Beagle/EC.hpp"
@@ -55,14 +73,15 @@
 using namespace Beagle;
 
 /*!
- *  \brief Set the parameter values of the run in the Register.
+ *  \brief Sets the parameter values of the run in the Register.
  *  \param ioSystem Evolutionary system holding the Register.
  *
  *  A parameter is registered by the operator or component that uses it, during
  *  Evolver::initialize, with a default value. setEntryDefaultValue replaces that default
- *  and must be called before the registration; the command line, parsed after it, can
- *  still change the value. The object given must have the type the operator registers
- *  (shown by -OBhelp): UIntArray for ec.pop.size, Double for an operator probability.
+ *  and must be called before the registration (it throws otherwise); the command line,
+ *  parsed after it, can still change the value. The object given must have the type the
+ *  operator registers (shown by `-OBhelp`): UIntArray for `ec.pop.size`, Double for an
+ *  operator probability.
  */
 static void setParameters(System& ioSystem)
 {
@@ -91,11 +110,16 @@ static void setParameters(System& ioSystem)
 }
 
 /*!
- *  \brief Build the operator sets of the evolver: a generational genetic algorithm.
+ *  \brief Builds the operator sets of the evolver: a generational genetic algorithm.
  *  \param ioEvolver Evolver whose bootstrap and main-loop sets are filled.
  *
  *  The bootstrap set runs once, on generation 0; the main-loop set runs on every later
  *  generation. Without a milestone operator, the run writes no milestone file.
+ *
+ *  A breeder tree is made of Beagle::BreederNode objects linked by setFirstChild() (the
+ *  operator's input) and setNextSibling() (the next input of the same parent, or the
+ *  next alternative under the root). This is the tree that the `<GenerationalOp>`
+ *  element of onemax-generational.conf describes in XML.
  */
 static void buildOperators(Evolver& ioEvolver)
 {
@@ -145,11 +169,19 @@ static void buildOperators(Evolver& ioEvolver)
 }
 
 /*!
- *  \brief Main routine of the OneMax problem set up through API calls.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up the OneMax run through API calls, runs it and prints the best
+ *    individual.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options.
+ *  \return 0 after printing the result; 1 if the vivarium's hall-of-fame is empty
+ *    (`ec.hof.vivasize` 0) or after a standard exception. An Open BEAGLE exception
+ *    is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup OneMaxApi
+ *
+ *  The steps and their order are given in the group description (OneMaxApi). The
+ *  result is copied out of the inner block, so that it is printed after the System,
+ *  and with it the console log, is destroyed.
  */
 int main(int argc, char** argv)
 {

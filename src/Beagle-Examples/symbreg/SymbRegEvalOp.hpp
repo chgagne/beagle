@@ -27,51 +27,78 @@
  */
 
 /*!
- *  \file   SymbRegEvalOp.hpp
- *  \brief  Definition of the type SymbRegEvalOp.
+ *  \file   Beagle-Examples/symbreg/SymbRegEvalOp.hpp
+ *  \brief  Definition of the class SymbRegEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares SymbRegEvalOp, the fitness function of the symbreg example, and holds
+ *  the description of the example (group SymbReg).
  */
 
 /*!
- *  \defgroup SymbReg Symbolic Regression Example
- *  \brief Symbolic regression (symbreg): A simple GP example with Open BEAGLE.
+ *  \defgroup SymbReg Symbolic regression (symbreg)
+ *  \brief Tree-based GP on real numbers: find an expression that fits 20 samples
+ *    of a quartic polynomial.
+ *
+ *  The classic first GP problem. Besides the primitive set and the evaluation
+ *  operator, the example shows how to keep the problem's data in a system
+ *  component (Beagle::DataSetRegression), so that the data are written into each
+ *  milestone and a restarted run evaluates the same samples. Its configuration
+ *  files cover most of the GP features of the library: generational,
+ *  steady-state and hill-climbing algorithms, ADFs, module acquisition and
+ *  hierarchical fair competition.
  *
  *  \par Objective
- *  Find a function of one independent variable and one dependent variable, in
- *  symbolic form, that fits a given sample of 20 \f$(x_i,y_i)\f$ data points,
- *  where the target function is the quartic polynomial \f$x^4 + x^3 + x^2 + x\f$.
+ *  Find an expression of one variable \f$x\f$ that fits 20 samples
+ *  \f$(x_i, y_i)\f$ of the quartic polynomial \f$y = x^4 + x^3 + x^2 + x\f$,
+ *  with the \f$x_i\f$ drawn uniformly in \f$[-1,1]\f$.
  *
  *  \par Terminal set
- *  - X (the independent variable)
- *  - Ephemeral constants randomly generated in [-1,1]
+ *  - X, the independent variable (Double token).
+ *  - Ephemeral constants drawn uniformly in \f$[-1,1]\f$ (Beagle::GP::EphemeralDouble,
+ *    named `E`).
  *
  *  \par Function set
- *  - +
- *  - -
- *  - *
- *  - /     (protected division)
- *  - SIN
- *  - COS
- *  - EXP
- *  - LOG   (protected logarithm)
+ *  - ADD, SUB, MUL (Beagle::GP::Add, Beagle::GP::Subtract, Beagle::GP::Multiply);
+ *  - DIV, the protected division (Beagle::GP::Divide);
+ *  - SIN, COS, EXP (Beagle::GP::Sin, Beagle::GP::Cos, Beagle::GP::Exp);
+ *  - LOG, the protected logarithm (Beagle::GP::Log).
  *
  *  \par Fitness cases
- *  The given sample of 20 data points \f$(x_i,y_i)\f$, randomly chosen within
- *  interval [-1,1].
+ *  The 20 samples, drawn once per run (see SymbRegEvalOp::init()).
  *
  *  \par Fitness
- *  \f$\frac{1.}{1.+RMSE}\f$ where RMSE is the Root Mean Square Error on the
- *  fitness cases.
+ *  \f$1 / (1 + \mathrm{RMSE})\f$, where RMSE is the root mean square error on the
+ *  samples, in a Beagle::EC::FitnessSimple (maximized; 1 only for an exact fit).
  *
  *  \par Stopping criteria
  *  When the evolution reaches the maximum number of generations, or when an
- *  individual fits the sample exactly (fitness 1).
+ *  individual fits the samples exactly (`TermMaxFitnessOp` with a fitness of 1);
+ *  the hill-climbing configuration stops after 25000 evaluations instead.
+ *
+ *  \par How the program is built
+ *  SymbRegMain.cpp builds a Beagle::GP::PrimitiveSet of the primitives above,
+ *  adds Beagle::GP::PackageBase with it and Beagle::STGP::PackageConstrained, adds
+ *  an empty Beagle::DataSetRegression component (named `DataSetRegression`) and
+ *  registers SymbRegEvalOp under the name `SymbRegEvalOp`. The example directory
+ *  has no `beagle.conf`: without `-OBconf`, the run uses the default algorithm,
+ *  Beagle::EC::AlgoSequential, with the constrained GP operators (the concepts set
+ *  by the STGP package, added last).
+ *
+ *  \par Configuration files
+ *  | File | Algorithm |
+ *  |---|---|
+ *  | `symbreg-generational.conf` | Generational GP (`GenerationalOp`): crossover, standard, shrink or swap mutation, or reproduction. |
+ *  | `symbreg-steadystate.conf` | The same breeder tree under `SteadyStateOp`. |
+ *  | `symbreg-hillclimbing.conf` | Hill climbing: one individual, the best of a random population enlarged by `OversizeOp` (`ec.oversize.ratio` 100) and cut back by `DecimateOp`; each generation, 10 mutants of it (insert, swap or shrink mutation), the best of which replaces it (`MuCommaLambdaOp`); 25000 evaluations. |
+ *  | `symbreg-hfc.conf` | Five demes of 100 under hierarchical fair competition (`HierarchicalFairCompetitionOp`): good individuals move up to the next deme, and demes left short are refilled with new random individuals. |
+ *  | `symbreg-adfs.conf` | 1 to 4 trees per individual with ADFs (`ADF`, `ARG`), constrained operators. |
+ *  | `symbreg-ema.conf` | One tree with module acquisition (`GP-ModuleExpandOp`, `GP-ModuleCompressOp`, the `MODULE` primitive), constrained operators. |
  *
  *  \par Reference
  *  John R. Koza, "Genetic Programming: On the Programming of Computers by Means
  *  of Natural Selection", MIT Press, 1992, pages 162-169.
- *
  */
 
 #ifndef SymbRegEvalOp_hpp
@@ -84,8 +111,33 @@
 
 /*!
  *  \class SymbRegEvalOp SymbRegEvalOp.hpp "SymbRegEvalOp.hpp"
- *  \brief The individual evaluation class operator for the problem of symbolic regression.
+ *  \brief Evaluation operator of the symbolic regression: root mean square error of
+ *    the expression on the samples, as \f$1/(1+\mathrm{RMSE})\f$.
  *  \ingroup SymbReg
+ *
+ *  The samples live in the system's Beagle::DataSetRegression component, not in
+ *  the operator: init() finds the component, and fills it only if it is empty.
+ *  This way the samples are part of the System, written into each milestone, and
+ *  a run restarted from a milestone (or given a data set in a configuration file)
+ *  keeps the samples it had.
+ *
+ *  \par Algorithm
+ *  For each sample \f$(x_i, y_i)\f$, \f$i = 1, \ldots, n\f$: set the token X to
+ *  \f$x_i\f$, run the individual (Beagle::GP::Individual::run()), and accumulate
+ *  the squared error \f$(y_i - \hat y_i)^2\f$. The fitness is
+ *  \f[ \frac{1}{1 + \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat y_i)^2}}, \f]
+ *  between 0 and 1. A result that is not finite (an EXP overflow, for example)
+ *  makes the error infinite, and the fitness 0, or NaN, which
+ *  Beagle::EC::FitnessSimple replaces by \c -DBL_MAX, the worst value.
+ *
+ *  \par Threading and life cycle
+ *  init() runs once, when the evolver initializes its operators, after the system
+ *  components (and so after the randomizer is seeded from `ec.rand.seed`, which
+ *  makes the samples depend on the seed). On a restart, the milestone's
+ *  `<System>`, with its data set, is read before init(), which then finds the
+ *  component full and keeps it. The samples are only read during evolution, and
+ *  the value of X is kept per thread (Beagle::GP::TokenT), so evaluate() may run
+ *  in several OpenMP threads at once.
  */
 class SymbRegEvalOp : public Beagle::GP::EvaluationOp
 {
@@ -94,9 +146,9 @@ public:
 
 	//! SymbRegEvalOp allocator type.
 	typedef Beagle::AllocatorT<SymbRegEvalOp, Beagle::GP::EvaluationOp::Alloc> Alloc;
-	//!< SymbRegEvalOp handle type.
+	//! SymbRegEvalOp handle type.
 	typedef Beagle::PointerT<SymbRegEvalOp, Beagle::GP::EvaluationOp::Handle> Handle;
-	//!< SymbRegEvalOp bag type.
+	//! SymbRegEvalOp bag type.
 	typedef Beagle::ContainerT<SymbRegEvalOp, Beagle::GP::EvaluationOp::Bag> Bag;
 
 	SymbRegEvalOp();
@@ -107,7 +159,7 @@ public:
 
 protected:
 
-	Beagle::DataSetRegression::Handle mDataSet;  //!< Set of sampled data.
+	Beagle::DataSetRegression::Handle mDataSet;  //!< The system's data set component, found by init().
 };
 
 #endif // SymbRegEvalOp_hpp

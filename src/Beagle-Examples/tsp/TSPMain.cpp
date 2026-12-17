@@ -27,8 +27,8 @@
  */
 
 /*!
- *  \file   TSPMain.cpp
- *  \brief  Implementation of the main routine for the TSP problem.
+ *  \file   Beagle-Examples/tsp/TSPMain.cpp
+ *  \brief  Main routine of the tsp example.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
 
@@ -46,34 +46,45 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  \brief Main routine for the TSP problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up and runs the tsp evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=beagle.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup TSP
+ *
+ *  Adds Beagle::IntVec::Package for vectors of 24 integers, a TSPDistanceMap of 25
+ *  towns and the evaluation operator to a new Beagle::System, sets the factory
+ *  concepts for the permutation operators and the minimized fitness, initializes
+ *  the evolver from `beagle.conf` and the command line, and evolves a new
+ *  vivarium. The group description (TSP) explains each step.
  */
 int main(int argc, char** argv)
 {
 	try {
 		// Build the system
 		System::Handle lSystem = new System;
-		// Install the GA integer vector package
+		// Install the integer vector package: a tour lists every town but the
+		// last, which is the fixed start and end
 		const unsigned int lNumberOfTowns = 25;
 		lSystem->addPackage(new IntVec::Package(lNumberOfTowns - 1));
-		// Add distance map component
+		// Add the distance map component, drawn when the system is initialized
 		lSystem->addComponent(new TSPDistanceMap(lNumberOfTowns));
-		// Add evaluation operator allocator
+		// Register the evaluation operator under the name beagle.conf uses
 		lSystem->setEvaluationOp("TSPEvalOp", new TSPEvalOp::Alloc);
-		// Set initialization, crossover and mutation operators to use
+		// Permutation operators, used by the default algorithm when no
+		// configuration file names the operators
 		lSystem->getFactory().setConcept("InitializationOp", "IntVec-InitIndicesOp");
 		lSystem->getFactory().setConcept("CrossoverOp", "IntVec-CrossoverIndicesOp");
 		lSystem->getFactory().setConcept("MutationOp", "IntVec-MutationShuffleOp");
-		// Set the use of a minimization fitness
+		// Read fitnesses without a type attribute as FitnessSimpleMin
 		lSystem->getFactory().setConcept("Fitness", "FitnessSimpleMin");
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 		// Launch evolution
 		lEvolver->evolve(lVivarium, lSystem);

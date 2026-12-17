@@ -26,7 +26,7 @@
  */
 
 /*!
- *  \file   LessThan.cpp
+ *  \file   Beagle-Examples/spambase/LessThan.cpp
  *  \brief  Implementation of the class LessThan.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -42,7 +42,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new LessThan primitive.
+ *  \brief Constructs the primitive, with 2 arguments and the name `LT`.
  */
 LessThan::LessThan() :
 	Beagle::GP::Primitive(2, "LT")
@@ -52,11 +52,11 @@ LessThan::LessThan() :
 #ifdef BEAGLE_HAVE_RTTI
 
 /*!
- *  \brief Return the Double tag needed as input for the primitive LessThan.
- *  \param inN Index of the argument to get the tag.
- *  \param ioContext Evolutionary context.
- *  \return RTTO type_info tagging the data type Double.
- *  \throw AssertException If the index inN given is > to 1.
+ *  \brief Returns the type of an argument: Double for both.
+ *  \param inN Index of the argument, 0 or 1.
+ *  \param ioContext Evolutionary context (not used).
+ *  \return The type_info of Beagle::Double.
+ *  \throw Beagle::AssertException If \p inN is greater than 1 (Debug builds only).
  */
 const std::type_info* LessThan::getArgType([[maybe_unused]] unsigned int inN, Beagle::GP::Context& /*ioContext*/) const
 {
@@ -66,9 +66,9 @@ const std::type_info* LessThan::getArgType([[maybe_unused]] unsigned int inN, Be
 
 
 /*!
- *  \brief Return the string tagging the Bool type returned but the primitive LessThan.
- *  \param ioContext Evolutionary context.
- *  \return RTTI type_info tagging the Bool type returned.
+ *  \brief Returns the type of the result: Bool.
+ *  \param ioContext Evolutionary context (not used).
+ *  \return The type_info of Beagle::Bool.
  */
 const std::type_info* LessThan::getReturnType(Beagle::GP::Context& /*ioContext*/) const
 {
@@ -80,9 +80,10 @@ const std::type_info* LessThan::getReturnType(Beagle::GP::Context& /*ioContext*/
 
 
 /*!
- *  \brief Execute the comparison operation between two Double, returning a Bool.
- *  \param outDatum Result of the comparison.
- *  \param ioContext Evolutionary context.
+ *  \brief Evaluates both arguments and tests whether the first is less than the
+ *    second.
+ *  \param outDatum Result, a Beagle::Bool.
+ *  \param ioContext Evolutionary context, used to execute the child subtrees.
  */
 void LessThan::execute(GP::Datum& outDatum, GP::Context& ioContext)
 {

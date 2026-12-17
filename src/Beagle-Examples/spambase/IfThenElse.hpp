@@ -26,10 +26,13 @@
  */
 
 /*!
- *  \file   IfThenElse.hpp
- *  \brief  Definition of IfThenElse primitive used in the spambase problem.
+ *  \file   Beagle-Examples/spambase/IfThenElse.hpp
+ *  \brief  Definition of the class IfThenElse.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares IfThenElse, the strongly-typed if-then-else primitive of the
+ *  spambase example.
  */
 
 #ifndef IfThenElse_hpp
@@ -45,8 +48,18 @@
 
 /*!
  *  \class IfThenElse IfThenElse.hpp "IfThenElse.hpp"
- *  \brief IfThenElse primitive that test 1st argument, return 2nd if true, 3rd if not.
+ *  \brief Primitive `IF`: returns its 2nd argument (Double) if its 1st (Bool) is
+ *    true, its 3rd (Double) otherwise.
  *  \ingroup Spambase
+ *
+ *  The typed counterpart of the multiplexer's IfBoolean: the condition is a Bool
+ *  and the two branches and the result are Double, as getArgType() and
+ *  getReturnType() declare for the constrained operators. execute() evaluates
+ *  the condition, then only the branch it selects. The library's
+ *  Beagle::GP::IfThenElseT provides the same primitive for any pair of types.
+ *
+ *  \par Threading and life cycle
+ *  The primitive has no state, so it may run in several OpenMP threads at once.
  */
 class IfThenElse : public Beagle::GP::Primitive
 {
@@ -56,14 +69,15 @@ public:
 	//! IfThenElse allocator type.
 	typedef Beagle::AllocatorT<IfThenElse, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< IfThenElse handle type.
+	//! IfThenElse handle type.
 	typedef Beagle::PointerT<IfThenElse, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< IfThenElse bag type.
+	//! IfThenElse bag type.
 	typedef Beagle::ContainerT<IfThenElse, Beagle::GP::Primitive::Bag>
 		Bag;
 
 	explicit IfThenElse();
+	//! Destructs the primitive.
 	virtual ~IfThenElse()
 	{ }
 

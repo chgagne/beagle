@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   OneMaxEvalOp.cpp
+ *  \file   Beagle-Examples/onemax/OneMaxEvalOp.cpp
  *  \brief  Implementation of the class OneMaxEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -42,7 +42,7 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for the OneMax problem.
+ *  \brief Constructs the operator, named `OneMaxEvalOp`.
  */
 OneMaxEvalOp::OneMaxEvalOp() :
 	EvaluationOp("OneMaxEvalOp")
@@ -50,10 +50,15 @@ OneMaxEvalOp::OneMaxEvalOp() :
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the individual.
+ *  \brief Counts the ones of an individual's bit string.
+ *  \param inIndividual Individual to evaluate: one Beagle::BitStr::BitString; it
+ *    is not modified.
+ *  \param ioContext Evolutionary context (not used).
+ *  \return A new Beagle::EC::FitnessSimple holding the number of ones, from 0 to
+ *    the string length.
+ *
+ *  The individual's size (one genotype) is checked by an assertion, which only
+ *  Debug builds compile.
  */
 Fitness::Handle OneMaxEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {

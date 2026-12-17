@@ -26,8 +26,8 @@
  */
 
 /*!
- *  \file   ParityMain.cpp
- *  \brief  Implementation of the main routine for the even-4 parity problem.
+ *  \file   Beagle-Examples/parity/ParityMain.cpp
+ *  \brief  Main routine of the parity example.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
  */
@@ -49,16 +49,28 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Main routine for the even-4 parity problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up and runs the parity evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=parity-adfs.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard or unknown exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup Parity
+ *
+ *  Builds the primitive super set (the ADF pair `ADFP`/`ARGP` and the primitive
+ *  set of the four functions and ParityFanInM input tokens), adds
+ *  Beagle::GP::PackageBase with it and then Beagle::STGP::PackageConstrained to a
+ *  new Beagle::System, registers the evaluation operator, initializes the evolver
+ *  from `beagle.conf` and the command line, and evolves a new vivarium. The group
+ *  description (Parity) explains each choice.
  */
 int main(int argc, char* argv[])
 {
 	try {
-		// Build primitives
+		// Build the primitive super set. The ADF pair ADFP/ARGP is only available
+		// to configuration files that list it; the primitive set holds the four
+		// functions and the input tokens.
 		GP::PrimitiveSuperSet::Handle lSuperSet = new GP::PrimitiveSuperSet;
 		lSuperSet->addPrimitive(new GP::ADF(GP::Invoker::eGenerator, GP::Primitive::eAny, "ADFP", "ARGP"));
 		lSuperSet->addPrimitive(new GP::ArgumentT<Bool>(GP::Argument::eCaching, GP::Argument::eGenerator, "ARGP"));
@@ -75,18 +87,19 @@ int main(int argc, char* argv[])
 		// Build a system
 		System::Handle lSystem = new System;
 
-		// Set GP package
+		// Add the GP package with the super set, then the constrained GP package
+		// (operators for ADFs and modules, default operator concepts)
 		lSystem->addPackage(new GP::PackageBase(lSuperSet));
 		lSystem->addPackage(new STGP::PackageConstrained);
 
-		// Set fitness evaluation operator allocator
+		// Register the evaluation operator under the name the .conf files use
 		lSystem->setEvaluationOp("ParityEvalOp", new ParityEvalOp::Alloc);
 
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
 
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 
 		// Launch evolution

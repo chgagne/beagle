@@ -27,8 +27,8 @@
  */
 
 /*!
- *  \file   MaxFctFloatMain.cpp
- *  \brief  Implementation of the main routine for the maximisation problem.
+ *  \file   Beagle-Examples/maxfctfloat/MaxFctFloatMain.cpp
+ *  \brief  Main routine of the maxfctfloat example.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -49,11 +49,21 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  \brief Main routine for the function maximisation problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Sets up and runs the maxfctfloat evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=maxfctfloat-cmaes.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
  *  \ingroup MaxFctFloat
+ *
+ *  The steps are those of every Open BEAGLE program: build a Beagle::System,
+ *  add the packages, register the evaluation operator, initialize a
+ *  Beagle::Evolver from the command line (which reads `beagle.conf` from the
+ *  current directory, then the options and the files they name), and evolve a new
+ *  Beagle::Vivarium. The packages and the default algorithm they give are
+ *  described in the group MaxFctFloat.
  */
 int main(int argc, char** argv)
 {
@@ -63,17 +73,18 @@ int main(int argc, char** argv)
 		// Install the float vector, ES and CMA-ES packages; the ES package
 		// (one-fifth rule) is used by the 1+1-es configurations. CMA-ES is
 		// added last, so that its concepts (algorithm, initialization,
-		// mutation) are the defaults.
+		// mutation, termination) are the defaults.
 		const unsigned int lVectorSize = 5;
 		lSystem->addPackage(new FltVec::Package(lVectorSize));
 		lSystem->addPackage(new ES::Package);
 		lSystem->addPackage(new CMA::PackageCMAES(lVectorSize));
-		// Add evaluation operator allocator
+		// Register the evaluation operator under the name the .conf files use;
+		// it also becomes the factory's EvaluationOp concept.
 		lSystem->setEvaluationOp("MaxFctFloatEvalOp", new MaxFctFloatEvalOp::Alloc);
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 		// Launch evolution
 		lEvolver->evolve(lVivarium, lSystem);

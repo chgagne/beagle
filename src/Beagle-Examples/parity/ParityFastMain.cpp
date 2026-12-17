@@ -26,8 +26,8 @@
  */
 
 /*!
- *  \file   ParityMain.cpp
- *  \brief  Implementation of the main routine for the (fast) parity problem.
+ *  \file   Beagle-Examples/parity/ParityFastMain.cpp
+ *  \brief  Main routine of the parity-fast example.
  *  \author Christian Gagne <cgagne@gmail.com>
  *  \author Marc Parizeau <parizeau@gel.ulaval.ca>
  *  \author Matthew Walker
@@ -50,17 +50,29 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Main routine for the even-4 parity problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
- *  \ingroup Parity
+ *  \brief Sets up and runs the parity-fast evolution.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line: `-OB<key>=<value>` options, for
+ *    example `-OBconf=parity-adfs.conf` (see Beagle::Evolver).
+ *  \return 0 when the evolution ends, 1 after a standard or unknown exception. An Open
+ *    BEAGLE exception is written to the standard error and aborts the program
+ *    (Beagle::Exception::terminate()).
+ *  \ingroup ParityFast
+ *
+ *  Builds a primitive super set whose AND, OR, NAND, NOR, NOT and XOR are the
+ *  bitwise Int primitives and whose `ARGB` is an Int argument, so that the
+ *  configuration files of the parity example can be read; inserts a primitive
+ *  set of the four bitwise functions and ParitySizeM Int input tokens; adds
+ *  Beagle::GP::PackageBase and Beagle::STGP::PackageConstrained; registers
+ *  ParityFastEvalOp under the name `ParityEvalOp`; then initializes the evolver
+ *  and evolves a new vivarium. The group description (ParityFast) explains why.
  */
 int main(int argc, char* argv[])
 {
 	try {
 
-		// Build primitives
+		// Build the primitive super set. The bitwise primitives replace the
+		// Boolean primitives of the same names that the super set predefines.
 		GP::PrimitiveSuperSet::Handle lSuperSet = new GP::PrimitiveSuperSet;
 		lSuperSet->addPrimitive(new GP::BitwiseAnd("AND"), true);
 		lSuperSet->addPrimitive(new GP::BitwiseOr("OR"), true);
@@ -86,18 +98,19 @@ int main(int argc, char* argv[])
 		// Build a system
 		System::Handle lSystem = new System;
 
-		// Set GP package
+		// Add the GP package with the super set, then the constrained GP package
 		lSystem->addPackage(new GP::PackageBase(lSuperSet));
 		lSystem->addPackage(new STGP::PackageConstrained);
 
-		// Set fitness evaluation operator allocator
+		// Register the evaluation operator under the name of the parity example,
+		// which the shared .conf files use
 		lSystem->setEvaluationOp("ParityEvalOp", new ParityFastEvalOp::Alloc);
 
-		// Initialize the evolver
+		// Initialize the evolver: beagle.conf, then the command line
 		Evolver::Handle lEvolver = new Evolver;
 		lEvolver->initialize(lSystem, argc, argv);
 
-		// Create population
+		// Create the vivarium; evolve() creates its demes (ec.pop.size)
 		Vivarium::Handle lVivarium = new Vivarium;
 
 		// Launch evolution

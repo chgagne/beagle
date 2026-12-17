@@ -26,10 +26,12 @@
  */
 
 /*!
- *  \file   EqualTo.hpp
- *  \brief  Definition of EqualTo primitive used in the spambase problem.
+ *  \file   Beagle-Examples/spambase/EqualTo.hpp
+ *  \brief  Definition of the class EqualTo.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares EqualTo, the strongly-typed equality test primitive of the spambase example.
  */
 
 #ifndef EqualTo_hpp
@@ -45,8 +47,20 @@
 
 /*!
  *  \class EqualTo EqualTo.hpp "EqualTo.hpp"
- *  \brief EqualTo primitive that compare equality of two Double and return a Bool.
+ *  \brief Primitive `EQ`: true if its two Double arguments are equal.
  *  \ingroup Spambase
+ *
+ *  A strongly-typed primitive whose argument type (Double) differs from its
+ *  result type (Bool). It overrides getArgType() and getReturnType(), which the
+ *  constrained operators of the STGP library call (through
+ *  Beagle::GP::Primitive::validate()) to place only Double subtrees under it and
+ *  to put it only where a Bool is expected. execute() evaluates both arguments
+ *  (getArguments()) and compares them with `==`, an exact comparison: two values
+ *  computed differently are rarely equal, so the primitive is mostly true when
+ *  both arguments come from the same terminals.
+ *
+ *  \par Threading and life cycle
+ *  The primitive has no state, so it may run in several OpenMP threads at once.
  */
 class EqualTo : public Beagle::GP::Primitive
 {
@@ -56,14 +70,15 @@ public:
 	//! EqualTo allocator type.
 	typedef Beagle::AllocatorT<EqualTo, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< EqualTo handle type.
+	//! EqualTo handle type.
 	typedef Beagle::PointerT<EqualTo, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< EqualTo bag type.
+	//! EqualTo bag type.
 	typedef Beagle::ContainerT<EqualTo, Beagle::GP::Primitive::Bag>
 		Bag;
 
 	explicit EqualTo();
+	//! Destructs the primitive.
 	virtual ~EqualTo()
 	{ }
 
