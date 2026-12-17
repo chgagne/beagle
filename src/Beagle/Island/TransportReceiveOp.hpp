@@ -124,7 +124,7 @@ namespace Island
  *  | Key | Type | Default | Meaning |
  *  |---|---|---|---|
  *  | `ec.transport.recvinterval` | UInt | 1 | Generations between two receives; 0 disables receiving. Must equal `ec.transport.sendinterval` in synchronous mode. |
- *  | `ec.transport.maxreplace` | Double | 0.20 | Largest proportion of the deme replaced at each receive (rounded, at least one individual unless 0). |
+ *  | `ec.transport.maxreplace` | Double | 0.20 | Largest proportion of the deme replaced at each receive (rounded, at least one individual unless 0); must not be negative. |
  *  | `ec.transport.replacesent` | Bool | 1 | Immigrants take the slots of the individuals sent first. |
  *  | `ec.transport.replaceop` | Bool | 0 | The replacement operator chooses the slots still missing. |
  *  Also uses `ec.transport.sync` and `ec.transport.timeout` (see

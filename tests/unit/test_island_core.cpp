@@ -1202,3 +1202,20 @@ TEST_CASE("TransportSendOp without a selection operator stops at init with a mes
 		CHECK(contains(inException.getMessage(), "selection operator"));
 	}
 }
+
+TEST_CASE("TransportReceiveOp refuses a negative ec.transport.maxreplace")
+{
+	// [Island] A negative proportion was cast to an unsigned number of
+	// individuals to replace.
+	TestNetwork lNet;
+	TestIsland  lB = makeIsland(lNet, "b");
+	makeIsland(lNet, "a");
+	Beagle::Island::TransportReceiveOp::Handle lRecv = new Beagle::Island::TransportReceiveOp;
+	lRecv->addReceiveFrom("a");
+	lB.registerOps({lRecv});
+	lB.set<double>("ec.transport.maxreplace", -0.2);
+	lB.initOps({lRecv});
+	lB.transport().insertIndices({5, 6, 7}, 0);
+	post(lNet, "a", "b", kTransportRecipient, syncBag({100.0, 103.0}));
+	CHECK_THROWS_AS(lRecv->operate(*lB.mDeme, *lB.mContext), Beagle::ValidationException);
+}
