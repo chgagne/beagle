@@ -262,3 +262,18 @@ TEST_CASE("AdaptBreedingProbaOp starts the counters when only ec.adaptbreed.prob
 	*entry<Beagle::DoubleArray>(*lSystem, "ec.adaptbreed.proba") = Beagle::DoubleArray(3, 1.0 / 3.0);
 	CHECK(messageOf([&]() { lOp.breed(*lDeme, lChildren, *lContext); }).find("ec.adaptbreed.proba") != std::string::npos);
 }
+
+// ==== decimate
+
+TEST_CASE("DecimateOp refuses a negative ratio other than -1")
+{
+	// ceil(-0.5 * 4) converted to unsigned int is undefined behaviour.
+	Beagle::System::Handle lSystem = makeQuietSystem();
+	Beagle::EC::DecimateOp lOp;
+	lOp.registerParams(*lSystem);
+	entry<Beagle::Float>(*lSystem, "ec.decimation.ratio")->getWrappedValue() = -0.5f;
+	Beagle::Deme::Handle    lDeme = makeDeme({1.0, 2.0, 3.0, 4.0});
+	Beagle::Context::Handle lContext = makeContext(lSystem, lDeme);
+	CHECK_THROWS_AS(lOp.operate(*lDeme, *lContext), Beagle::ValidationException);
+	CHECK(lDeme->size() == 4);
+}
