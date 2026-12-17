@@ -81,8 +81,8 @@ class ContainerT;
  *  program checks in Release builds too and that no more specific exception
  *  covers: a file that cannot be opened, a component or register entry that is
  *  missing, a configuration that the code cannot run (for example
- *  `ec.rand.seed` with a wrong number of values), a failed evaluation in another
- *  thread. Compare Beagle::AssertException (Debug-only checks of the code's own
+ *  `ec.rand.seed` with a wrong number of values), an evaluation that failed in
+ *  another population of a Beagle::Coev::Exchange. Compare Beagle::AssertException (Debug-only checks of the code's own
  *  invariants), Beagle::ValidationException (a parameter value out of its range)
  *  and Beagle::IOException (malformed XML or values).
  *

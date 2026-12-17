@@ -118,8 +118,9 @@ struct Measure
  *  the deme, and of the vivarium for the first deme, invalid when it starts
  *  evaluating a new generation, and continues the evaluation counters from the
  *  `total-processed` item of the previous ones; the statistics operator
- *  (Beagle::EC::StatsCalculateOp and its subclasses) recomputes invalid stats and
- *  sets them valid. Invalid stats are written as `valid="no"` with no content.
+ *  (Beagle::EC::StatsCalculateOp and its subclasses) recomputes the stats of a
+ *  deme when they are invalid, recomputes those of the vivarium after the last
+ *  deme, and sets them valid. Invalid stats are written as `valid="no"` with no content.
  *
  *  \par XML
  *  Written by Beagle::Member::write() as an element `Stats` with the type

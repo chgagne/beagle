@@ -71,8 +71,8 @@ class ContainerT;
  *  `__LINE__`, such as Beagle_RunTimeExceptionM. explain() writes the location
  *  on a first line, `From file '<file>', line <line> :`, then the message in
  *  quotes and, in Debug builds, the stack trace (see Beagle::Exception). The
- *  file and line can be changed after construction, for example by code that
- *  rethrows an exception on behalf of its caller.
+ *  file and line can be changed after construction with setFileName() and
+ *  setLineNumber().
  */
 class TargetedException : public Exception
 {

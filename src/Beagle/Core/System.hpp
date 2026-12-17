@@ -195,8 +195,9 @@ namespace Beagle
  *  \par
  *  A component added after step 3 needs another registerComponentParams() call
  *  (parseCommandLine() makes one after reading a file given with `-OBsystem`),
- *  and one added after step 5 another initComponents(); both skip the components
- *  already done.
+ *  and one added after step 5 another initComponents(). Both skip the components
+ *  already done, except that initComponents() initializes the logger, the
+ *  OpenMP component and the randomizer again at each call.
  *
  *  \par XML
  *  The system is the `System` element, a child of the root `Beagle` element of a
