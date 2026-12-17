@@ -195,8 +195,8 @@ bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
  *    bool or numeric array is malformed, out of range or missing (the message names
  *    the element and the array).
  *
- *  For bool and numeric element types (all arithmetic types but the character
- *  types), the text is split strictly:
+ *  For bool and numeric element types (all arithmetic types but char, signed char
+ *  and unsigned char), the text is split strictly:
  *  - an element is a run of letters, digits, '.', '+' and '-' (so `1e-5`, `-3`
  *    and `true` are single elements) and is read as by
  *    Beagle::WrapperT::read: a bool reads 0, 1, false or true, a number must be
@@ -206,10 +206,10 @@ bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
  *  - blanks at both ends and one trailing separator are ignored; two separators in
  *    a row (`1,,2`) or a leading one (`,1`) leave an empty element, which throws.
  *
- *  For other element types (char, unsigned char, and non-numeric types), elements
+ *  For other element types (char, signed char, unsigned char and non-numeric types), elements
  *  are read with `operator>>`, each followed by any one character taken as the
  *  separator; leading blanks are skipped and an empty or blank text gives an empty
- *  array. Malformed elements are not reported.
+ *  array. A malformed element is not reported; reading stops at it.
  */
 template <class T>
 void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)

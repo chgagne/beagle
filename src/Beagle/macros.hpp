@@ -503,8 +503,9 @@ inline std::string uint2ordinal(unsigned int inNumber)
  *  - if only blanks remain, they are erased together with the character before them
  *    (the newline that ended the previous line).
  *
- *  A text made only of blanks makes the last step erase from position -1, which
- *  throws std::out_of_range.
+ *  A non-empty text made only of blanks makes the last step erase from the
+ *  position before the first character, which wraps around (the index is
+ *  unsigned) and throws std::out_of_range.
  */
 inline void wrapString(std::string& ioString, unsigned int inLineWidth = 80)
 {

@@ -88,14 +88,24 @@ namespace Beagle
  *  The context counts evaluations for the current deme and for the whole vivarium,
  *  each in the current generation (getProcessedDeme(), getProcessedVivarium()) and
  *  since the start of the run (getTotalProcessedDeme(),
- *  getTotalProcessedVivarium()). EvaluationOp adds one per individual evaluated.
- *  Before the first evaluation of a deme in a generation (when the deme's
- *  statistics are missing or still valid from the previous generation), it resets
- *  the deme's count of the generation and takes the deme's total from the
- *  `total-processed` item of the deme statistics; it does the same for the
- *  vivarium counts at the first deme, from the vivarium statistics. Each deme's
- *  total thus follows it as the context moves from deme to deme, and a restart from
- *  a milestone continues the counts.
+ *  getTotalProcessedVivarium()). EvaluationOp adds one to each count per
+ *  individual evaluated. Before evaluating in a deme, it prepares the deme's
+ *  counts from the deme statistics (EvaluationOp::prepareStats()):
+ *  - statistics still valid, those of the previous generation: this is the first
+ *    evaluation of the deme in the generation. The count of the generation is
+ *    reset to 0 and the total is taken from the `total-processed` item of the
+ *    statistics (0 at generation 0); the statistics are then marked invalid;
+ *  - no statistics yet: both counts start at 0;
+ *  - statistics already invalid: an earlier evaluation operator of the same
+ *    generation prepared them and the counts go on, unless the statistics are
+ *    older than the previous generation (no statistics operator, or a restart
+ *    within a generation), in which case only the count of the generation is reset.
+ *
+ *  The vivarium counts are prepared the same way at the first deme (deme index 0),
+ *  from the vivarium statistics. Each deme's total thus follows it as the context
+ *  moves from deme to deme, and a restart from a milestone continues the counts
+ *  (Evolver::evolve() rebuilds the vivarium counts when the milestone was written
+ *  within a generation).
  *
  *  \par Concrete type and copies
  *  The evolver allocates its context from the factory concept `Context`, so a
@@ -107,9 +117,9 @@ namespace Beagle
  *
  *  \par Threading
  *  A context is not shared between threads. In an OpenMP build, operators that
- *  work in parallel (evaluation, selection) clone one context per thread from the
- *  current one, and only the thread's own context is modified inside the parallel
- *  loop.
+ *  work in parallel (evaluation, selection, crossover, mutation) clone one context
+ *  per thread from the current one, and only the thread's own context is modified
+ *  inside the parallel loop.
  *
  *  \par Checks
  *  In a Debug build, getSystem(), getEvolver(), getVivarium(), getDeme(),

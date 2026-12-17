@@ -100,6 +100,8 @@
  *  arguments' own types: with an unsigned index, an upper bound computed as
  *  `size() - 1` wraps around for an empty container, so callers cast to a signed
  *  type (as Beagle::Container::operator[] does with Beagle_UpperBoundCheckAssertM).
+ *  The macro expands to two \c if statements: used as the body of an \c if or a
+ *  loop, it must be put in braces, or only the lower-bound check is guarded.
  */
 #ifndef BEAGLE_NDEBUG
 #define Beagle_BoundCheckAssertM(INDEX, LOWBOUND, UPBOUND) \

@@ -76,7 +76,7 @@ class System;
  *  components of a system cannot share a name.
  *
  *  \par Life cycle
- *  The system drives three steps, each done once per component:
+ *  The system drives three steps:
  *  1. registerParams(): registers the component's parameters in the register.
  *     System::registerComponentParams() calls it for every component whose
  *     registered flag is not set, then sets the flag, so that it can be called again
@@ -87,9 +87,10 @@ class System;
  *     element, found by name; an element with no matching component is an error.
  *  3. init(): initializes the component once the configuration is read, so that it
  *     sees the final parameter values. System::initComponents() calls it for the
- *     logger first, then the OpenMP component (in an OpenMP build), the randomizer,
- *     and then every component whose initialized flag is not set, and sets the
- *     flag.
+ *     logger first, then the OpenMP component (in an OpenMP build) and the
+ *     randomizer, whatever their flags, and then every other component whose
+ *     initialized flag is not set; it sets the flag of each component it
+ *     initializes.
  *
  *  \par XML
  *  A component is written as an element named after it, whose attributes and
@@ -97,8 +98,9 @@ class System;
  *  sorted by name inside `<System>`, in milestones and configuration dumps:
  *  \code{.xml}
  *  <System>
- *    <Register>...</Register>
+ *    ...
  *    <Randomizer>...</Randomizer>
+ *    <Register>...</Register>
  *  </System>
  *  \endcode
  *  The base class reads and writes no content: a subclass with state overrides

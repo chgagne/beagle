@@ -62,7 +62,7 @@ DataSetClassification::DataSetClassification(const std::string& inName) :
  *  followed by a comma: a value that does not parse (text, a blank before the
  *  comma) ends the line there, and the last number read, or 0 if the parse
  *  failed, becomes the label. A line with a single number gives a sample with no
- *  feature.
+ *  feature, and so does a line of blanks only (label 0).
  */
 void DataSetClassification::readCSV(std::istream& ioIS)
 {

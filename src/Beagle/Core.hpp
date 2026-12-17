@@ -60,7 +60,8 @@
  *  BitStr, IntVec and FltVec (bit-string, integer-vector and real-vector
  *  representations), ES, SAES and CMA (evolution strategies), EMO (multi-objective
  *  algorithms), GP, STGP and LinGP (tree-based, strongly typed and linear genetic
- *  programming), Coev (co-evolution) and Island (island models). Each library has
+ *  programming), Coev (co-evolution), Island (island models) and IslandMPI (the
+ *  MPI transport of the island model, built with `BEAGLE_MPI`). Each library has
  *  an umbrella header, such as `Beagle/GP.hpp`, that includes its headers and those
  *  of the libraries it depends on.
  *
