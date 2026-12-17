@@ -46,9 +46,12 @@ namespace
 {
 
 /*!
- *  \brief Tell whether a legacy name is resolved for the first time in this process.
+ *  \brief Tells whether a legacy name is resolved for the first time in this process.
  *  \param inLegacyName Legacy name being resolved.
  *  \return True the first time a given name is passed, false afterwards.
+ *
+ *  The set of names seen is shared by all factories of the process and
+ *  protected by a mutex.
  */
 bool firstLegacyResolution(const std::string& inLegacyName)
 {
@@ -62,7 +65,8 @@ bool firstLegacyResolution(const std::string& inLegacyName)
 
 
 /*!
- *  \brief Construct object factory component.
+ *  \brief Constructs an empty factory, the component named `Factory`, attached
+ *    to no system.
  */
 Factory::Factory() :
 	Component("Factory"),
@@ -71,7 +75,7 @@ Factory::Factory() :
 
 
 /*!
- *  \brief Copy a factory. The copy is not attached to any system.
+ *  \brief Copies a factory's tables. The copy is not attached to any system.
  *  \param inOriginal Factory to copy.
  *
  *  The system back pointer is not copied: the copy would otherwise log through,
@@ -88,8 +92,10 @@ Factory::Factory(const Factory& inOriginal) :
 
 
 /*!
- *  \brief Assign a factory. The system back pointer of this factory is kept.
+ *  \brief Copies another factory's tables. The system back pointer of this
+ *    factory is kept.
  *  \param inRightHand Factory to copy from.
+ *  \return This factory.
  */
 Factory& Factory::operator=(const Factory& inRightHand)
 {
@@ -105,11 +111,14 @@ Factory& Factory::operator=(const Factory& inRightHand)
 
 
 /*!
- *  \brief Alias a type name to an already existing one in object factory.
- *  \param inTypeName Original name of type.
- *  \param inAlias Alias name of that type.
- *  \throw Beagle::RunTimeException If the original type name is not in the factory
- *     or if the alias is already in the factory.
+ *  \brief Inserts another name for a type already in the factory.
+ *  \param inTypeName Name already in the allocator table.
+ *  \param inAlias New name; it maps to the same allocator object.
+ *  \throw Beagle::RunTimeException If \p inTypeName is not in the allocator
+ *     table or if \p inAlias already is.
+ *
+ *  The alias is a full entry of the table: lookups find it directly, without
+ *  message, and resolveTypeName() returns it unchanged.
  */
 void Factory::aliasAllocator(const std::string& inTypeName, const std::string& inAlias)
 {
@@ -136,15 +145,16 @@ void Factory::aliasAllocator(const std::string& inTypeName, const std::string& i
 
 
 /*!
- *  \brief Make a legacy (pre-2015) name resolve to the allocator of a current name.
+ *  \brief Makes a legacy (pre-4.0) name resolve to the allocator of a current name.
  *  \param inName Current name of the type.
  *  \param inLegacyName Legacy name, as used before Open BEAGLE 4.0.
  *  \throw Beagle::RunTimeException If the current name is not in the factory
  *     or if the legacy name is already in the factory.
  *
- *  Unlike aliasAllocator, the legacy name is resolved when it is looked up. Its
+ *  Unlike aliasAllocator(), the legacy name is not inserted in the allocator
+ *  table: it is translated by resolveTypeName() when it is looked up. Its
  *  deprecation message (level basic), naming the current name, is logged once, at
- *  first use in the process.
+ *  first use in the process. A previous markRemoved() of the same name is undone.
  */
 void Factory::aliasLegacyAllocator(const std::string& inName, const std::string& inLegacyName)
 {
@@ -170,9 +180,10 @@ void Factory::aliasLegacyAllocator(const std::string& inName, const std::string&
 
 
 /*!
- *  \brief Obtain allocator of a name that is not in the allocator map.
+ *  \brief Returns the allocator of a name that is not in the allocator table.
  *  \param inLegacyName Name looked up.
- *  \return Allocator of the current name if inLegacyName is a legacy name, NULL otherwise.
+ *  \return Allocator of the current name if \p inLegacyName is a legacy name,
+ *    NULL otherwise.
  *  \throw Beagle::RunTimeException If the name was marked removed.
  */
 Allocator::Handle Factory::getLegacyAllocator(const std::string& inLegacyName) const
@@ -188,13 +199,13 @@ Allocator::Handle Factory::getLegacyAllocator(const std::string& inLegacyName) c
 
 
 /*!
- *  \brief Mark a legacy name as removed, with no current equivalent.
+ *  \brief Marks a legacy name as removed, with no current equivalent.
  *  \param inLegacyName Legacy name, as used before Open BEAGLE 4.0.
  *  \param inReason One-line reason of the removal, given in the error message.
  *
  *  Resolving the name then throws a Beagle::RunTimeException that says it was removed
  *  and why, instead of reporting an unknown name. A name present in the allocator map
- *  is not affected.
+ *  is not affected. A previous aliasLegacyAllocator() of the same name is undone.
  */
 void Factory::markRemoved(const std::string& inLegacyName, const std::string& inReason)
 {
@@ -206,14 +217,14 @@ void Factory::markRemoved(const std::string& inLegacyName, const std::string& in
 
 
 /*!
- *  \brief Translate a legacy name into its current name.
+ *  \brief Translates a legacy name into its current name.
  *  \param inTypeName Name to translate.
- *  \return Current name if inTypeName is a legacy name, inTypeName otherwise.
+ *  \return Current name if \p inTypeName is a legacy name, \p inTypeName otherwise.
  *  \throw Beagle::RunTimeException If the name was marked removed.
  *
  *  A name present in the allocator map is returned as is. The deprecation message of
  *  a legacy name is logged once, at first use in the process, through the logger of
- *  the system set with setSystem (none if no system is set). Code that names an
+ *  the system set with setSystem() (none if no system is set). Code that names an
  *  object after the type name it was allocated with (such as the operators read
  *  from a configuration file) uses this method, so that the object carries the
  *  current name.
@@ -247,10 +258,11 @@ std::string Factory::resolveTypeName(const std::string& inTypeName) const
 
 
 /*!
- *  \brief Insert new allocator in object factory.
- *  \param inTypeName Name of type inserted.
- *  \param inAllocator Allocator associated to type.
- *  \throw Beagle::RunTimeException If the type name is already in the factory.
+ *  \brief Inserts the allocator of a type under a name.
+ *  \param inTypeName Name of the type, usually its full C++ name
+ *    (`Beagle::EC::SelectTournamentOp`).
+ *  \param inAllocator Allocator of the type.
+ *  \throw Beagle::RunTimeException If the name is already in the allocator table.
  */
 void Factory::insertAllocator(const std::string& inTypeName, Allocator::Handle inAllocator)
 {
@@ -269,9 +281,14 @@ void Factory::insertAllocator(const std::string& inTypeName, Allocator::Handle i
 
 
 /*!
- *  \brief Read a factory, obtain the different concept-type associations.
- *  \param inIter Iterator to the XML node to read the Factory from.
- *  \throw Beagle::IOException If the format is invalid.
+ *  \brief Reads the concepts of a `<Factory>` element.
+ *  \param inIter The `<Factory>` element (format in the class description).
+ *  \throw Beagle::IOException If \p inIter is not a `<Factory>` element, or if a
+ *    `<Concept>` lacks its `name` or `type` attribute or names an unknown type.
+ *  \throw Beagle::RunTimeException If a type name was marked removed.
+ *
+ *  Sets each concept found with setConcept(); children other than `<Concept>`
+ *  elements are ignored. Same as readWithSystem(), without the log messages.
  */
 void Factory::read(Beagle::XML::ConstIterator inIter)
 {
@@ -304,10 +321,14 @@ void Factory::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Read a Factory, obtain selection of default types for the different families.
- *  \param inIter Iterator to the XML node to read the Factory from.
- *  \param ioSystem System to use to read the type selector.
- *  \throw Beagle::IOException If the format is invalid.
+ *  \brief Reads the concepts of a `<Factory>` element, logging each one.
+ *  \param inIter The `<Factory>` element (format in the class description).
+ *  \param ioSystem System whose logger receives one trace message per concept set.
+ *  \throw Beagle::IOException If \p inIter is not a `<Factory>` element, or if a
+ *    `<Concept>` lacks its `name` or `type` attribute or names an unknown type.
+ *  \throw Beagle::RunTimeException If a type name was marked removed.
+ *
+ *  This is the method the System calls when it reads its components.
  */
 void Factory::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem)
 {
@@ -344,9 +365,13 @@ void Factory::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 
 
 /*!
- *  \brief Remove allocator from the factory.
- *  \param inTypeName Type name of the allocator to remove.
- *  \return Allocator associated to the removed type name, NULL handle if unknown type.
+ *  \brief Removes a name from the allocator table.
+ *  \param inTypeName Name to remove; legacy names are not resolved.
+ *  \return The allocator the name mapped to, a NULL handle if the name was not
+ *    in the table.
+ *
+ *  Other names of the same allocator (aliases) and the concepts that refer to
+ *  the removed name are kept; getConceptAllocator() throws for such a concept.
  */
 Allocator::Handle Factory::removeAllocator(const std::string& inTypeName)
 {
@@ -361,9 +386,10 @@ Allocator::Handle Factory::removeAllocator(const std::string& inTypeName)
 
 
 /*!
- *  \brief Remove concept from the factory.
- *  \param inConcept Name of concept to remove.
- *  \return Name of type associated to removed concept, empty string if concept was absent.
+ *  \brief Removes a concept.
+ *  \param inConcept Name of the concept to remove.
+ *  \return The type name the concept mapped to, an empty string if the concept
+ *    was not set.
  */
 std::string Factory::removeConcept(const std::string& inConcept)
 {
@@ -378,12 +404,13 @@ std::string Factory::removeConcept(const std::string& inConcept)
 
 
 /*!
- *  \brief Associate a type name to a concept.
- *  \param inConcept Concept name that get a type associated.
- *  \param inTypeName Name of type associated to the concept.
- *  \throw Beagle::RunTimeException If given type name is not present in factory's allocator map.
+ *  \brief Sets the type that fills a concept, replacing the previous one.
+ *  \param inConcept Concept name.
+ *  \param inTypeName Type name, alias or legacy name.
+ *  \throw Beagle::RunTimeException If the type name, once resolved, is not in
+ *    the allocator table, or if it was marked removed.
  *
- *  A legacy name is stored as its current name.
+ *  A legacy name is stored as its current name; an alias is stored as is.
  */
 void Factory::setConcept(const std::string& inConcept, const std::string& inTypeName)
 {
@@ -402,9 +429,13 @@ void Factory::setConcept(const std::string& inConcept, const std::string& inType
 
 
 /*!
- *  \brief Write concept map of the factory into a XML streamer.
- *  \param ioStreamer XML streamer to write factory concept map into.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the concepts as a `<Factory>` element.
+ *  \param ioStreamer XML streamer to write into.
+ *  \param inIndent Whether XML output should be indented; the `<Concept>`
+ *    elements themselves are written without indentation.
+ *
+ *  One `<Concept name="..." type="..."/>` element per concept, in alphabetical
+ *  order of the concept names. The allocators are not written.
  */
 void Factory::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

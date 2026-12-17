@@ -45,8 +45,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a new evaluation operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs an evaluation operator.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 EvaluationOp::EvaluationOp(std::string inName) :
 	BreederOp(inName)
@@ -54,11 +54,20 @@ EvaluationOp::EvaluationOp(std::string inName) :
 
 
 /*!
- *  \brief Apply the evaluation operation on a breeding pool, returning a evaluated bred individual.
- *  \param inBreedingPool Breeding pool to use for the breeding operation.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the breeding operation.
- *  \return Evaluated bred individual.
+ *  \brief Breeds one individual with the child breeder and evaluates it if needed.
+ *  \param inBreedingPool Breeding pool, passed to the child breeder.
+ *  \param inChild Node of this operator in the breeder tree; its first child is
+ *    the breeder that produces the individual. Must not be NULL.
+ *  \param ioContext Evolutionary context; its deme handle must be set.
+ *  \return The bred individual, with a valid fitness.
+ *
+ *  On the first call of a generation (deme statistics missing or still valid),
+ *  calls prepareStats(). When the bred individual's fitness is NULL or invalid,
+ *  evaluates it with evaluate(), marks the fitness valid, gives the individual a
+ *  History ID and traces the evaluation if the System has a History, adds 1 to
+ *  the four evaluation counters of the context and updates the halls-of-fame
+ *  with the individual. An individual with a valid fitness (for example a plain
+ *  reproduction) is returned as is.
  */
 Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
                                        BreederNode::Handle inChild,
@@ -106,8 +115,10 @@ Individual::Handle EvaluationOp::breed(Individual::Bag&    inBreedingPool,
 
 
 /*!
- *  \return Return selection probability of breeder operator.
- *  \param inChild Child node in the breeder tree.
+ *  \brief Returns the breeding probability of the child breeder.
+ *  \param inChild Node of this operator in the breeder tree; must not be NULL.
+ *  \return The value of getBreedingProba() of the breeder in the first child of
+ *    \p inChild: an evaluation operator adds no probability of its own.
  */
 double EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
 {
@@ -120,9 +131,18 @@ double EvaluationOp::getBreedingProba(BreederNode::Handle inChild)
 
 
 /*!
- *  \brief Apply the evaluation process on the invalid individuals of the deme.
+ *  \brief Evaluates the individuals of the deme whose fitness is missing or invalid.
  *  \param ioDeme Deme to process.
- *  \param ioContext Context of the evolution.
+ *  \param ioContext Evolutionary context; the individual handle and index are
+ *    set to each evaluated individual, then restored.
+ *
+ *  Calls prepareStats(), evaluates each individual whose fitness is NULL or
+ *  invalid (in parallel under OpenMP, see the class description), marks the new
+ *  fitness valid and traces it in the History when the System has one; then
+ *  adds the number of evaluations to the context counters (updateStats()) and
+ *  updates the halls-of-fame with the deme (updateHallOfFameWithDeme()). When
+ *  no individual needed an evaluation, a warning is logged at the basic level,
+ *  suggesting Beagle::EC::InvalidateFitnessOp.
  */
 void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -213,9 +233,23 @@ void EvaluationOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Prepare statistics to be processed.
- *  \param ioDeme Deme for which statistics will be processed.
- *  \param ioContext Evolutionary context.
+ *  \brief Prepares the evaluation counters of the context for a generation.
+ *  \param ioDeme Deme about to be evaluated.
+ *  \param ioContext Evolutionary context whose counters are set.
+ *
+ *  The deme's statistics (the member `Stats`, allocated through the factory's
+ *  `Stats` concept and added to the deme if missing) tell where the counts
+ *  stand. Valid statistics are those computed at the end of the previous
+ *  generation; invalid ones were already prepared in this generation, or
+ *  were never computed. The cases, for the deme counters:
+ *  | Deme statistics | Generation count | Total count |
+ *  |---|---|---|
+ *  | valid | 0 | its `total-processed` item, or 0 at generation 0 or without the item; the statistics are then marked invalid |
+ *  | just allocated | 0 | 0 |
+ *  | invalid, of the previous generation | kept | kept (an earlier evaluation operator of this generation prepared them) |
+ *  | invalid, older (no statistics operator, or a restart from a milestone written within a generation) | 0 | kept |
+ *  The same is done for the vivarium counters with the vivarium's statistics,
+ *  only when the context's deme index is 0.
  */
 void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext)
 {
@@ -292,8 +326,12 @@ void EvaluationOp::prepareStats(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the hall-of-fame sizes and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::BreederOp::registerParams(), then registers `ec.hof.vivasize`
+ *  (UInt, default 1) and `ec.hof.demesize` (UInt, default 0), or takes the
+ *  existing entries, shared by all evaluation operators of the System.
  */
 void EvaluationOp::registerParams(System& ioSystem)
 {
@@ -332,11 +370,17 @@ void EvaluationOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Test the fitness of a given individual.
- *  \param inIndividual Handle to the individual to test.
- *  \param ioSystem Handle to the system to use to test the individual.
- *  \par Note:
- *    This method is provided as a mean to test some individuals after an evolution.
+ *  \brief Evaluates one individual outside of an evolution.
+ *  \param inIndividual Individual to evaluate; its fitness is not changed.
+ *  \param ioSystem System used to evaluate it.
+ *  \return The fitness returned by evaluate().
+ *
+ *  Used by the evolver's test option, to evaluate an individual read from a
+ *  file, for example on test data. A new context is allocated through the
+ *  `Context` concept, with only its system and individual handles set: it has
+ *  no deme, vivarium or generation, so an evaluate() that reads them cannot be
+ *  used this way. The individual and its new fitness are logged at the info
+ *  level. No counter, History or hall-of-fame is updated.
  */
 Fitness::Handle EvaluationOp::test(Individual::Handle inIndividual, System::Handle ioSystem)
 {
@@ -358,9 +402,14 @@ Fitness::Handle EvaluationOp::test(Individual::Handle inIndividual, System::Hand
 
 
 /*!
- *  \brief Update the hall of fame with current deme.
- *  \param ioDeme Deme to use to update the hall-of-fame.
- *  \param ioContext Evolutionary context.
+ *  \brief Updates the deme's and the vivarium's halls-of-fame with a deme.
+ *  \param ioDeme Deme whose individuals are offered to the halls-of-fame.
+ *  \param ioContext Evolutionary context; gives the vivarium.
+ *
+ *  When `ec.hof.demesize` is greater than 0, the deme's hall-of-fame (allocated
+ *  through the `HallOfFame` concept and added to the deme if missing) is
+ *  updated with Beagle::HallOfFame::updateWithDeme(); the same is done for the
+ *  vivarium's hall-of-fame when `ec.hof.vivasize` is greater than 0.
  */
 void EvaluationOp::updateHallOfFameWithDeme(Deme& ioDeme, Context& ioContext)
 {
@@ -398,9 +447,13 @@ void EvaluationOp::updateHallOfFameWithDeme(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Update the hall of fame with the current individual.
- *  \param ioIndividual Individual to update the hall-of-fame.
- *  \param ioContext Evolutionary context.
+ *  \brief Updates the halls-of-fame of the context's deme and of the vivarium
+ *    with one individual.
+ *  \param ioIndividual Individual offered to the halls-of-fame.
+ *  \param ioContext Evolutionary context; gives the deme and the vivarium.
+ *
+ *  Same as updateHallOfFameWithDeme() for a single individual, with
+ *  Beagle::HallOfFame::updateWithIndividual(); used by breed().
  */
 void EvaluationOp::updateHallOfFameWithIndividual(Individual& ioIndividual, Context& ioContext)
 {
@@ -438,9 +491,10 @@ void EvaluationOp::updateHallOfFameWithIndividual(Individual& ioIndividual, Cont
 
 
 /*!
- *  \brief Update the stats on processed individuals
- *  \param inNumProcessed Number of processed.
- *  \param ioContext Evolutionary context.
+ *  \brief Adds a number of evaluations to the four counters of the context.
+ *  \param inNumProcessed Number of individuals evaluated.
+ *  \param ioContext Evolutionary context whose deme and vivarium counters, of
+ *    the generation and in total, are incremented.
  */
 void EvaluationOp::updateStats(unsigned int inNumProcessed, Context& ioContext)
 {

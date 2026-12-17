@@ -31,6 +31,9 @@
  *  \brief  Definition of the class EvaluationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EvaluationOp, the abstract base of the operators that
+ *  compute the fitness of individuals.
  */
 
 #ifndef Beagle_Core_EvaluationOp_hpp
@@ -58,10 +61,77 @@ namespace Beagle
 
 /*!
  *  \class EvaluationOp Beagle/Core/EvaluationOp.hpp "Beagle/Core/EvaluationOp.hpp"
- *  \brief Abstract evaluation operator class.
+ *  \brief Abstract base of the fitness evaluation operators.
  *  \ingroup Core
  *  \ingroup Op
  *  \ingroup FitStats
+ *
+ *  A problem defines its fitness function by deriving from EvaluationOp (or
+ *  from a representation-specific subclass such as Beagle::GP::EvaluationOp)
+ *  and implementing evaluate(), which receives one individual and returns a new
+ *  fitness object. Everything else is done here: deciding which individuals need
+ *  an evaluation, marking their fitness valid, counting the evaluations,
+ *  updating the halls-of-fame and tracing the evaluation in the History, when
+ *  the System has one. The program usually registers the operator with
+ *  Beagle::System::setEvaluationOp(), which also makes it the factory's
+ *  `EvaluationOp` concept.
+ *
+ *  The operator is used in two ways:
+ *  - as a **standard operator** (in the bootstrap or main-loop set of a
+ *    generational evolver), operate() evaluates every individual of the deme
+ *    whose fitness is missing (NULL) or invalid; the others keep their fitness;
+ *  - as a **breeder** (in a breeder tree, for example under
+ *    Beagle::EC::SteadyStateOp), breed() asks its single child for one
+ *    individual and evaluates it if its fitness is missing or invalid, so that
+ *    each individual bred is evaluated before it enters the deme:
+ *  \code{.xml}
+ *  <SteadyStateOp>
+ *    <MaxFctEvalOp>
+ *      <BitStr-CrossoverOnePointOp>
+ *        <SelectTournamentOp/>
+ *        <SelectTournamentOp/>
+ *      </BitStr-CrossoverOnePointOp>
+ *    </MaxFctEvalOp>
+ *    ...
+ *  </SteadyStateOp>
+ *  \endcode
+ *  As a breeder it has no breeding probability of its own: getBreedingProba()
+ *  returns its child's.
+ *
+ *  \par Counting evaluations
+ *  The context holds four counters: evaluations of the current generation and
+ *  since the start of the run, for the current deme and for the vivarium. The
+ *  statistics operators copy them into the `processed` and `total-processed`
+ *  items of the deme and vivarium statistics, and termination on a number of
+ *  evaluations reads them. Before the first evaluation of a generation,
+ *  prepareStats() resets the generation counters and reloads the totals from the
+ *  statistics of the previous generation; several evaluation operators in the
+ *  same generation add to the same counts (details in prepareStats()).
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.hof.vivasize` | UInt | 1 | Size of the vivarium's hall-of-fame; 0 keeps none. |
+ *  | `ec.hof.demesize` | UInt | 0 | Size of each deme's hall-of-fame; 0 keeps none. |
+ *  A hall-of-fame holds copies of the best individuals seen so far and does not
+ *  take part in the evolution. Also uses the parameters of Beagle::BreederOp.
+ *
+ *  \par Threading and life cycle
+ *  registerParams() runs once per System, when the evolver is initialized.
+ *  operate() runs once per deme, with the context's deme set. Under OpenMP
+ *  (`BEAGLE_OMP_MODE` STATIC or DYNAMIC), operate() evaluates the individuals
+ *  of the deme in parallel, each thread with its own copy of the context (made
+ *  by cloning the caller's context), so evaluate() must be safe to call from
+ *  several threads at once on different individuals; Beagle::System::getRandomizer()
+ *  gives each thread its own randomizer. STATIC gives each thread a fixed block
+ *  of about size/threads consecutive individuals, which keeps a run
+ *  reproducible for a given seed and thread count; DYNAMIC hands individuals
+ *  to threads as they become free. History tracing is serialized; counters and
+ *  halls-of-fame are updated after the parallel loop. breed() always runs in the
+ *  calling thread.
+ *
+ *  \sa Beagle::Fitness, Beagle::HallOfFame, Beagle::Stats,
+ *      Beagle::EC::EvaluationMultipleOp, Beagle::GP::EvaluationOp
  */
 class EvaluationOp : public BreederOp
 {
@@ -83,10 +153,13 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Evaluate the fitness of the given individual.
-	 *  \param inIndividual Current individual to evaluate.
-	 *  \param ioContext Evolutionary context.
-	 *  \return Handle to the fitness value of the individual.
+	 *  \brief Computes the fitness of an individual; implemented by each problem.
+	 *  \param inIndividual Individual to evaluate.
+	 *  \param ioContext Evolutionary context; its individual handle and index
+	 *    are set to \p inIndividual when called from operate(). Under OpenMP it
+	 *    is the calling thread's copy of the context.
+	 *  \return Handle to a fitness object for the individual. The caller stores
+	 *    it in the individual and marks it valid; the method does not have to.
 	 */
 	virtual Fitness::Handle evaluate(Individual& inIndividual, Context& ioContext) = 0;
 
@@ -105,8 +178,8 @@ protected:
 	virtual void updateHallOfFameWithIndividual(Individual& ioIndividual, Context& ioContext);
 	virtual void updateStats(unsigned int inNumProcessed, Context& ioContext);
 
-	UInt::Handle mVivaHOFSize;
-	UInt::Handle mDemeHOFSize;
+	UInt::Handle mVivaHOFSize;  //!< Size of the vivarium's hall-of-fame (`ec.hof.vivasize`).
+	UInt::Handle mDemeHOFSize;  //!< Size of each deme's hall-of-fame (`ec.hof.demesize`).
 };
 
 }

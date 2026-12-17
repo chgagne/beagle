@@ -31,6 +31,9 @@
  *  \brief  Definition of the class Deme.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Deme, a sub-population: a bag of individuals with named
+ *  members such as its statistics and hall-of-fame.
  */
 
 #ifndef Beagle_Core_Deme_hpp
@@ -59,9 +62,56 @@ namespace Beagle
 
 /*!
  *  \class Deme Beagle/Core/Deme.hpp "Beagle/Core/Deme.hpp"
- *  \brief A deme is a bag of individuals and a map of members.
+ *  \brief Sub-population: a bag of individuals and a map of named members.
  *  \ingroup Core
  *  \ingroup Pop
+ *
+ *  The population of an evolution, Beagle::Vivarium, is a bag of demes. Each
+ *  deme evolves as a separate sub-population: the evolver applies its operators
+ *  to each deme in turn, with the context's deme handle and index set to that
+ *  deme, and individuals move between demes only through migration operators.
+ *  A run with one deme (the default `ec.pop.size`) has a vivarium of one deme.
+ *
+ *  A Deme is a Beagle::IndividualBag, so its individuals are accessed as the
+ *  elements of a vector of Beagle::Individual handles. In addition it holds a
+ *  map of **members**, Beagle::Member objects stored under their name, for the
+ *  data that belong to the deme as a whole. The members in the shipped code are:
+ *  | Name | Class | Added by |
+ *  |---|---|---|
+ *  | `Stats` | Beagle::Stats | the evaluation operators, when they compute the deme's statistics |
+ *  | `HallOfFame` | Beagle::HallOfFame | the evaluation operators, when `ec.hof.demesize` is not 0 |
+ *  | `MigrationBuffer` | Beagle::EC::MigrationBuffer | the migration operators, on the destination deme |
+ *  getStats(), getHallOfFame() and getMember() look a member up by name and
+ *  return a NULL handle when it is absent; addMember() and removeMember() change
+ *  the map. Member names are unique within a deme.
+ *
+ *  Demes are allocated by the Beagle::Factory under the concept `Deme` (the
+ *  evolver does this when it creates the vivarium), empty; the initialization
+ *  operator then fills them with individuals.
+ *
+ *  \par XML
+ *  A deme is written as a `<Deme>` element with a `type` attribute (the
+ *  allocator name, `Deme`), its members, each in an element named after the
+ *  member and carrying the member's `type`, in alphabetical order of the names,
+ *  then a `<Population>` element with a `size` attribute and one
+ *  `<Individual>` element per individual:
+ *  \code{.xml}
+ *  <Deme type="Deme">
+ *    <Stats type="Stats" id="deme0" generation="5" popsize="100">...</Stats>
+ *    <Population size="100">
+ *      <Individual type="Individual">...</Individual>
+ *      ...
+ *    </Population>
+ *  </Deme>
+ *  \endcode
+ *  Reading (readWithContext()) replaces the whole member map by the members
+ *  found in the element, then the individuals by those of `<Population>`. In
+ *  both cases a missing `type` attribute makes the reader use the factory's
+ *  concept allocator (the member's name, or `Individual`). The `size`
+ *  attribute of `<Population>` is not checked on reading.
+ *
+ *  \sa Beagle::Vivarium, Beagle::Individual, Beagle::Member, Beagle::Stats,
+ *      Beagle::HallOfFame
  */
 class Deme : public Beagle::Individual::Bag
 {
@@ -93,8 +143,8 @@ public:
 	virtual void               writePopulation(Beagle::XML::Streamer& ioStreamer, bool inIndent = true) const;
 
 	/*!
-	 *  \brief Get an handle to the hall-of-fame.
-	 *  \return Handle to the hall-of-fame, a NULL handle if no hall-of-fame is present.
+	 *  \brief Returns the deme's hall-of-fame, the member named `HallOfFame`.
+	 *  \return Handle to the hall-of-fame, a NULL handle if the deme has none.
 	 */
 	inline const HallOfFame::Handle getHallOfFame() const
 	{
@@ -105,8 +155,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get an handle to the hall-of-fame.
-	 *  \return Handle to the hall-of-fame, a NULL handle if no hall-of-fame is present.
+	 *  \brief Returns the deme's hall-of-fame, the member named `HallOfFame`.
+	 *  \return Handle to the hall-of-fame, a NULL handle if the deme has none.
 	 */
 	inline HallOfFame::Handle getHallOfFame()
 	{
@@ -117,9 +167,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Get a member by its name.
-	 *  \param inName Name of the member to obtain.
-	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
+	 *  \brief Returns the member of a given name.
+	 *  \param inName Name of the member.
+	 *  \return Handle to the member, a NULL handle if the deme has no member of
+	 *    that name.
 	 */
 	inline const Member::Handle getMember(const std::string& inName) const
 	{
@@ -130,9 +181,10 @@ public:
 	}
 
 	/*!
-	 *  \brief Get a member by its name.
-	 *  \param inName Name of the member to obtain.
-	 *  \return Reference to the member, a NULL pointer if there is no member with given name.
+	 *  \brief Returns the member of a given name.
+	 *  \param inName Name of the member.
+	 *  \return Handle to the member, a NULL handle if the deme has no member of
+	 *    that name.
 	 */
 	inline Member::Handle getMember(const std::string& inName)
 	{
@@ -143,8 +195,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get an handle to the statistics.
-	 *  \return Handle to the statistics, a NULL handle if no statistics is present.
+	 *  \brief Returns the deme's statistics, the member named `Stats`.
+	 *  \return Handle to the statistics, a NULL handle if the deme has none.
 	 */
 	inline const Stats::Handle getStats() const
 	{
@@ -155,8 +207,8 @@ public:
 	}
 
 	/*!
-	 *  \brief Get an handle to the statistics.
-	 *  \return Handle to the statistics, a NULL handle if no statistics is present.
+	 *  \brief Returns the deme's statistics, the member named `Stats`.
+	 *  \return Handle to the statistics, a NULL handle if the deme has none.
 	 */
 	inline Stats::Handle getStats()
 	{
@@ -168,7 +220,7 @@ public:
 
 protected:
 
-	MemberMap mMemberMap;     //!< Members of the deme.
+	MemberMap mMemberMap;     //!< Members of the deme, by name.
 
 public:
 

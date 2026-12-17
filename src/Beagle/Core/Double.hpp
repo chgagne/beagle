@@ -31,6 +31,10 @@
  *  \brief  Definition of the type Double and related operators.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::Double and Beagle::DoubleArray, the Object wrappers of
+ *  \c double and of a vector of doubles, with the comparison and arithmetic
+ *  operators between them and plain doubles.
  */
 
 #ifndef Beagle_Core_Double_hpp
@@ -46,23 +50,35 @@ namespace Beagle
 {
 
 /*!
- *  \brief Beagle wrapper of the atomic double type.
+ *  \brief Object wrapper of a \c double, used among others for register values.
  *  \ingroup Adapt
+ *
+ *  A Beagle::WrapperT<double>: it can be held by a handle, stored in the
+ *  register and read and written as XML text. Comparisons use the wrapped value
+ *  (isLess() is \c <, isEqual() is \c ==). It is written with 17 significant
+ *  digits, so that a milestone gives back the same value; reading is strict
+ *  (one number and blanks only), and the empty string reads as 0. A non-finite
+ *  value is written as `inf`, `-inf` or `nan`, text that read() refuses.
  */
 typedef WrapperT<double>
 	Double;
 
 /*!
- *  \brief Beagle array of the atomic double type.
+ *  \brief Object holding a std::vector of \c double, used for array-valued
+ *    register entries.
  *  \ingroup Adapt
+ *
+ *  A Beagle::ArrayT<double>: its XML text is the values separated by commas,
+ *  each written with 17 significant digits and read strictly, as for
+ *  Beagle::Double.
  */
 typedef ArrayT<double>
 	DoubleArray;
 
 /*!
- *  \brief Evaluate absolute value of a Beagle::Double.
- *  \param inValue Double to evaluate the absolute value.
- *  \return Absolute value of the input.
+ *  \brief Returns the absolute value of a Beagle::Double.
+ *  \param inValue Value whose absolute value is taken.
+ *  \return A new Double holding \c std::fabs of the wrapped value.
  *  \ingroup Adapt
  */
 template <>
@@ -77,12 +93,13 @@ inline Double absolute(const Double& inValue)
 
 
 /*!
- *  \brief  Test whether an double is less than another.
- *  \param  inLeftDouble  Left double compared.
- *  \param  inRightDouble Right double compared.
- *  \return True if left double is less than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Double.
+ *  \brief  Tests whether a Double is less than another Double.
+ *  \param  inLeftDouble  Left operand.
+ *  \param  inRightDouble Right operand.
+ *  \return True if the left value is less than the right one.
+ *
+ *  Uses Beagle::Double::isLess(), that is the built-in comparison of the
+ *  wrapped values.
  */
 inline bool operator<(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -93,12 +110,13 @@ inline bool operator<(const Beagle::Double& inLeftDouble, const Beagle::Double& 
 
 
 /*!
- *  \brief  Test whether an double is less than, or equal to another.
- *  \param  inLeftDouble  Left double compared.
- *  \param  inRightDouble Right double compared.
- *  \return True if left double is less than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Double.
+ *  \brief  Tests whether a Double is less than or equal to another Double.
+ *  \param  inLeftDouble  Left operand.
+ *  \param  inRightDouble Right operand.
+ *  \return True if the left value is less than or equal to the right one.
+ *
+ *  Uses Beagle::Double::isLess() or isEqual(), that is the built-in comparison of the
+ *  wrapped values.
  */
 inline bool operator<=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -109,12 +127,13 @@ inline bool operator<=(const Beagle::Double& inLeftDouble, const Beagle::Double&
 
 
 /*!
- *  \brief  Test whether an double is more than another.
- *  \param  inLeftDouble  Left double compared.
- *  \param  inRightDouble Right double compared.
- *  \return True if left double is more than the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isLess of Beagle::Double.
+ *  \brief  Tests whether a Double is greater than another Double.
+ *  \param  inLeftDouble  Left operand.
+ *  \param  inRightDouble Right operand.
+ *  \return True if the left value is greater than the right one.
+ *
+ *  Uses Beagle::Double::isLess() with the operands swapped, that is the built-in comparison of the
+ *  wrapped values.
  */
 inline bool operator>(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -125,12 +144,13 @@ inline bool operator>(const Beagle::Double& inLeftDouble, const Beagle::Double& 
 
 
 /*!
- *  \brief  Test whether an double is more than, or equal to another.
- *  \param  inLeftDouble  Left double compared.
- *  \param  inRightDouble Right double compared.
- *  \return True if left double is more than, or equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the functions isLess and isEqual of Beagle::Double.
+ *  \brief  Tests whether a Double is greater than or equal to another Double.
+ *  \param  inLeftDouble  Left operand.
+ *  \param  inRightDouble Right operand.
+ *  \return True if the left value is greater than or equal to the right one.
+ *
+ *  Uses Beagle::Double::isLess() with the operands swapped, or isEqual(), that is the built-in comparison of the
+ *  wrapped values.
  */
 inline bool operator>=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -141,12 +161,13 @@ inline bool operator>=(const Beagle::Double& inLeftDouble, const Beagle::Double&
 
 
 /*!
- *  \brief  Test whether an double is equal to another.
- *  \param  inLeftDouble  Left double compared.
- *  \param  inRightDouble Right double compared.
- *  \return True if left double is equal to the right one, false if not.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Double.
+ *  \brief  Tests whether a Double is equal to another Double.
+ *  \param  inLeftDouble  Left operand.
+ *  \param  inRightDouble Right operand.
+ *  \return True if the left value is equal to the right one.
+ *
+ *  Uses Beagle::Double::isEqual(), that is the built-in comparison of the
+ *  wrapped values.
  */
 inline bool operator==(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -157,12 +178,13 @@ inline bool operator==(const Beagle::Double& inLeftDouble, const Beagle::Double&
 
 
 /*!
- *  \brief  Test whether an double is not equal to another.
- *  \param  inLeftDouble  Left double compared.
- *  \param  inRightDouble Right double compared.
- *  \return True if left double is not equal to the right one, false if it is.
- *  \par Note:
- *    The operator is defined relatively to the function isEqual of Beagle::Double.
+ *  \brief  Tests whether a Double is not equal to another Double.
+ *  \param  inLeftDouble  Left operand.
+ *  \param  inRightDouble Right operand.
+ *  \return True if the left value is not equal to the right one.
+ *
+ *  Uses Beagle::Double::the negation of isEqual(), that is the built-in comparison of the
+ *  wrapped values.
  */
 inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -173,10 +195,10 @@ inline bool operator!=(const Beagle::Double& inLeftDouble, const Beagle::Double&
 
 
 /*!
- *  \brief Compare equality of a Double with a double.
- *  \param inLeftDouble Left value to compare.
- *  \param inRightDouble Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Double is equal to a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return True if the wrapped value is equal to \p inRightDouble.
  */
 inline bool operator==(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -187,10 +209,10 @@ inline bool operator==(const Beagle::Double& inLeftDouble, double inRightDouble)
 
 
 /*!
- *  \brief Compare inequality of a Double with a double.
- *  \param inLeftDouble Left value to compare.
- *  \param inRightDouble Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Double is not equal to a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return True if the wrapped value is not equal to \p inRightDouble.
  */
 inline bool operator!=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -201,10 +223,10 @@ inline bool operator!=(const Beagle::Double& inLeftDouble, double inRightDouble)
 
 
 /*!
- *  \brief Test if a Double is < than a double.
- *  \param inLeftDouble Left value to compare.
- *  \param inRightDouble Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Double is less than a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return True if the wrapped value is less than \p inRightDouble.
  */
 inline bool operator<(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -215,10 +237,10 @@ inline bool operator<(const Beagle::Double& inLeftDouble, double inRightDouble)
 
 
 /*!
- *  \brief Test if a Double is <= than a double.
- *  \param inLeftDouble Left value to compare.
- *  \param inRightDouble Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Double is less than or equal to a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return True if the wrapped value is less than or equal to \p inRightDouble.
  */
 inline bool operator<=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -229,10 +251,10 @@ inline bool operator<=(const Beagle::Double& inLeftDouble, double inRightDouble)
 
 
 /*!
- *  \brief Test if a Double is > than a double.
- *  \param inLeftDouble Left value to compare.
- *  \param inRightDouble Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Double is greater than a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return True if the wrapped value is greater than \p inRightDouble.
  */
 inline bool operator>(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -243,10 +265,10 @@ inline bool operator>(const Beagle::Double& inLeftDouble, double inRightDouble)
 
 
 /*!
- *  \brief Test if a Double is >= than a double.
- *  \param inLeftDouble Left value to compare.
- *  \param inRightDouble Right value to compare.
- *  \return Result of the comparison.
+ *  \brief Tests whether a Double is greater than or equal to a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return True if the wrapped value is greater than or equal to \p inRightDouble.
  */
 inline bool operator>=(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -257,10 +279,10 @@ inline bool operator>=(const Beagle::Double& inLeftDouble, double inRightDouble)
 
 
 /*!
- *  \brief Add two Double.
- *  \param inLeftDouble Left value to add.
- *  \param inRightDouble Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds a Double to a Double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the sum of the values.
  */
 inline Beagle::Double operator+(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -271,10 +293,10 @@ inline Beagle::Double operator+(const Beagle::Double& inLeftDouble, const Beagle
 
 
 /*!
- *  \brief Add a Double with a double.
- *  \param inLeftDouble Left value to add.
- *  \param inRightDouble Right value to add.
- *  \return Result of the addition.
+ *  \brief Adds a plain double to a Double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the sum of the values.
  */
 inline Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -285,10 +307,11 @@ inline Beagle::Double operator+(const Beagle::Double& inLeftDouble, double inRig
 
 
 /*!
- *  \brief Add a Double to a Double.
- *  \param inLeftDouble Left value to which the right one is added.
- *  \param inRightDouble Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a Double to a Double, in place.
+ *  \param inLeftDouble Double modified, receives the sum.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -300,10 +323,11 @@ inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, const Beagle::Dou
 
 
 /*!
- *  \brief Add a double to a Double.
- *  \param inLeftDouble Left value to which the right one is added.
- *  \param inRightDouble Value to add.
- *  \return Result of the addition.
+ *  \brief Adds a plain double to a Double, in place.
+ *  \param inLeftDouble Double modified, receives the sum.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -315,10 +339,10 @@ inline Beagle::Double operator+=(Beagle::Double& inLeftDouble, double inRightDou
 
 
 /*!
- *  \brief Subtract two Double.
- *  \param inLeftDouble Left value to subtract.
- *  \param inRightDouble Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a Double from a Double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the difference of the values.
  */
 inline Beagle::Double operator-(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -329,10 +353,10 @@ inline Beagle::Double operator-(const Beagle::Double& inLeftDouble, const Beagle
 
 
 /*!
- *  \brief Subtract a double from a Double.
- *  \param inLeftDouble Left value to subtract.
- *  \param inRightDouble Right value to subtract.
- *  \return Result of the subtract.
+ *  \brief Subtracts a plain double from a Double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the difference of the values.
  */
 inline Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -343,10 +367,11 @@ inline Beagle::Double operator-(const Beagle::Double& inLeftDouble, double inRig
 
 
 /*!
- *  \brief Subtract a Double from a Double.
- *  \param inLeftDouble Left value from which the right double is subtracted.
- *  \param inRightDouble Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a Double from a Double, in place.
+ *  \param inLeftDouble Double modified, receives the difference.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -358,10 +383,11 @@ inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, const Beagle::Dou
 
 
 /*!
- *  \brief Subtract a double from a Double.
- *  \param inLeftDouble Left value from which the right double is subtracted.
- *  \param inRightDouble Value to subtract.
- *  \return Result of the subtraction.
+ *  \brief Subtracts a plain double from a Double, in place.
+ *  \param inLeftDouble Double modified, receives the difference.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -373,10 +399,10 @@ inline Beagle::Double operator-=(Beagle::Double& inLeftDouble, double inRightDou
 
 
 /*!
- *  \brief Multiply two Double.
- *  \param inLeftDouble Left value to multiply.
- *  \param inRightDouble Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Double by a Double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the product of the values.
  */
 inline Beagle::Double operator*(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -387,10 +413,10 @@ inline Beagle::Double operator*(const Beagle::Double& inLeftDouble, const Beagle
 
 
 /*!
- *  \brief Multiply a Double with a double.
- *  \param inLeftDouble Left value to multiply.
- *  \param inRightDouble Right value to multiply.
- *  \return Result of the multiply.
+ *  \brief Multiplies a Double by a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the product of the values.
  */
 inline Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -401,10 +427,11 @@ inline Beagle::Double operator*(const Beagle::Double& inLeftDouble, double inRig
 
 
 /*!
- *  \brief Multiply a Double with a Double.
- *  \param inLeftDouble Left value to which the right double is multiplied.
- *  \param inRightDouble Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Double by a Double, in place.
+ *  \param inLeftDouble Double modified, receives the product.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -416,10 +443,11 @@ inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, const Beagle::Dou
 
 
 /*!
- *  \brief Multiply a Double with a double.
- *  \param inLeftDouble Left value from which the right double is multiplied.
- *  \param inRightDouble Right value to multiply.
- *  \return Result of the multiplication.
+ *  \brief Multiplies a Double by a plain double, in place.
+ *  \param inLeftDouble Double modified, receives the product.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -431,10 +459,10 @@ inline Beagle::Double operator*=(Beagle::Double& inLeftDouble, double inRightDou
 
 
 /*!
- *  \brief Divide two Double.
- *  \param inLeftDouble Left value to divide.
- *  \param inRightDouble Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Double by a Double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the quotient of the values.
  */
 inline Beagle::Double operator/(const Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -445,10 +473,10 @@ inline Beagle::Double operator/(const Beagle::Double& inLeftDouble, const Beagle
 
 
 /*!
- *  \brief Divide a Double with a double.
- *  \param inLeftDouble Left value to divide.
- *  \param inRightDouble Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Double by a plain double.
+ *  \param inLeftDouble Left operand.
+ *  \param inRightDouble Right operand.
+ *  \return A new Double holding the quotient of the values.
  */
 inline Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRightDouble)
 {
@@ -459,10 +487,11 @@ inline Beagle::Double operator/(const Beagle::Double& inLeftDouble, double inRig
 
 
 /*!
- *  \brief Divide a Double with a Double.
- *  \param inLeftDouble Left value to which the right double is divided.
- *  \param inRightDouble Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Double by a Double, in place.
+ *  \param inLeftDouble Double modified, receives the quotient.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Double& inRightDouble)
 {
@@ -474,10 +503,11 @@ inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, const Beagle::Dou
 
 
 /*!
- *  \brief Divide a Double with a double.
- *  \param inLeftDouble Left value from which the right double is divided.
- *  \param inRightDouble Right value to divide.
- *  \return Result of the division.
+ *  \brief Divides a Double by a plain double, in place.
+ *  \param inLeftDouble Double modified, receives the quotient.
+ *  \param inRightDouble Right operand.
+ *  \return A copy of \p inLeftDouble after the operation (returned by value,
+ *    not by reference).
  */
 inline Beagle::Double operator/=(Beagle::Double& inLeftDouble, double inRightDouble)
 {

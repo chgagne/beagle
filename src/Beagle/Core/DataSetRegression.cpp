@@ -28,7 +28,7 @@
 
 /*!
  *  \file   Beagle/Core/DataSetRegression.cpp
- *  \brief  Implementation of the class DataSetRegression.
+ *  \brief  Source code of the class DataSetRegression.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
 
@@ -40,8 +40,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct data set component useful for regression problems.
- *  \param inName Name of the component.
+ *  \brief Constructs an empty regression data set.
+ *  \param inName Name of the component, used as its XML tag and to fetch it
+ *    from the System.
  */
 DataSetRegression::DataSetRegression(const std::string& inName) :
 	Component(inName)
@@ -49,8 +50,19 @@ DataSetRegression::DataSetRegression(const std::string& inName) :
 
 
 /*!
- *  \brief Read data set from a CVS file.
- *  \param ioIS Input stream referring to CVS file.
+ *  \brief Replaces the content of the data set by the samples of a CSV stream.
+ *  \param ioIS Input stream of comma-separated values, read to its end.
+ *
+ *  Each non-empty line is one sample: the values separated by commas, the
+ *  **last** value being the target and all the values before it the inputs, in
+ *  order. A line `0.1,0.2,0.3` gives the inputs (0.1, 0.2) and the target 0.3; a
+ *  line with a single value gives a sample without inputs. Lines may have any
+ *  length and different lines may have different numbers of values.
+ *
+ *  The parsing is minimal: a comma must follow its value immediately (a blank
+ *  before the comma ends the line's inputs), there is no header line, no
+ *  quoting and no error report. A value that does not parse as a double ends the
+ *  line and gives the target 0; the inputs read before it are kept.
  */
 void DataSetRegression::readCSV(std::istream& ioIS)
 {
@@ -76,9 +88,17 @@ void DataSetRegression::readCSV(std::istream& ioIS)
 
 
 /*!
- *  \brief Read data set for regression component.
- *  \param inIter XML iterator to use to read the set.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the data set from its XML element, replacing the current samples.
+ *  \param inIter XML node of the component's element (see the class description
+ *    for the format).
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the node is not an element named as the
+ *    component, if its `size` attribute differs from the number of `<Data>`
+ *    children, if a `<Data>` element has no `target` attribute, or if its content
+ *    is not a string.
+ *
+ *  Children other than `<Data>` elements are ignored. An empty `<Data>` element
+ *  gives a sample with an empty input vector.
  */
 void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -134,12 +154,15 @@ void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System
 
 
 /*!
- *  \brief Write data set for regression into XML streamer.
- *  \param ioStreamer XML streamer.
- *  \param inIndent Indent (or not) XML output.
+ *  \brief Writes the samples inside the component's element.
+ *  \param ioStreamer XML streamer, positioned inside the element opened by
+ *    Beagle::Component::write().
+ *  \param inIndent Not used: the `<Data>` elements are written without indentation.
  *
- *  Targets and inputs are written with 17 significant digits, so that a restarted
- *  run evaluates the same data.
+ *  Writes the `size` attribute, then one `<Data target="...">` element per sample
+ *  with its inputs as content (see the class description). Targets and inputs are
+ *  written with 17 significant digits (`max_digits10`), so that a restarted run
+ *  evaluates the same data.
  */
 void DataSetRegression::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

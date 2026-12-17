@@ -39,8 +39,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Default construct a fitness object.
- *  \param inValid If the fitness is valid or not.
+ *  \brief Constructs a fitness with a given validity.
+ *  \param inValid Whether the fitness starts valid (false by default).
  */
 Fitness::Fitness(bool inValid) :
 	mValid(inValid)
@@ -48,10 +48,12 @@ Fitness::Fitness(bool inValid) :
 
 
 /*!
- *  \brief  Compute distance between two fitnesses.
- *  \param  inRightFitness Right fitness value used to compute distance.
- *  \return Distance between two fitnesses.
- *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief  Returns the distance between two fitnesses in objective space.
+ *  \param  inRightFitness Fitness to measure the distance to.
+ *  \return Distance between the two fitnesses; never returns in this base class.
+ *  \throw  Beagle::InternalException Always, unless a subclass overrides the
+ *    method (Beagle::EMO::FitnessMultiObj does; used by Beagle::EMO::NPGA2Op for
+ *    fitness sharing).
  */
 double Fitness::getDistance(const Fitness& /*inRightFitness*/) const
 {
@@ -63,8 +65,8 @@ double Fitness::getDistance(const Fitness& /*inRightFitness*/) const
 
 
 /*!
- *  \brief Get the name of the member concept.
- *  \return Member concept name, "Fitness".
+ *  \brief Returns the name of the fitness as a member of its individual.
+ *  \return `Fitness`, also its XML tag.
  */
 const std::string& Fitness::getName() const
 {
@@ -76,9 +78,10 @@ const std::string& Fitness::getName() const
 
 
 /*!
- *  \brief  Get number of objectives of the fitness value.
- *  \return Number of objectives of the fitness.
- *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief  Returns the number of objectives of the fitness.
+ *  \return Number of objectives; never returns in this base class.
+ *  \throw  Beagle::InternalException Always, unless a subclass overrides the
+ *    method.
  */
 unsigned int Fitness::getNumberOfObjectives() const
 {
@@ -90,10 +93,11 @@ unsigned int Fitness::getNumberOfObjectives() const
 
 
 /*!
- *  \brief  Get a fitness objective value.
- *  \param  inObjIndex Index of objective to get value.
- *  \return Objective value of the fitness.
- *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief  Returns the value of one objective.
+ *  \param  inObjIndex Index of the objective, from 0.
+ *  \return Value of the objective; never returns in this base class.
+ *  \throw  Beagle::InternalException Always, unless a subclass overrides the
+ *    method.
  */
 double Fitness::getObjective(unsigned int /*inObjIndex*/) const
 {
@@ -105,10 +109,12 @@ double Fitness::getObjective(unsigned int /*inObjIndex*/) const
 
 
 /*!
- *  \brief  Test if an fitness is Pareto dominated by another.
- *  \param  inRightFitness Right fitness value used to compute domination.
- *  \return True if actual fitness is dominated by the right fitness, false if not.
- *  \throw  Beagle::InternalException If the method is not overdefined in a subclass.
+ *  \brief  Tests whether this fitness is Pareto-dominated by another.
+ *  \param  inRightFitness Fitness that may dominate this one.
+ *  \return True if \p inRightFitness dominates this fitness; never returns in
+ *    this base class.
+ *  \throw  Beagle::InternalException Always, unless a subclass overrides the
+ *    method.
  */
 bool Fitness::isDominated(const Fitness& /*inRightFitness*/) const
 {
@@ -120,8 +126,13 @@ bool Fitness::isDominated(const Fitness& /*inRightFitness*/) const
 
 
 /*!
- *  \brief Read the fitness instance.
- *  \param inIter Iterator to XML node to read instance from.
+ *  \brief Reads the validity flag of a `<Fitness>` element.
+ *  \param inIter The `<Fitness>` element.
+ *  \throw Beagle::IOException If \p inIter is not an element named getName(),
+ *    or if its `type` attribute is present and differs from getType().
+ *
+ *  The fitness becomes valid if the `valid` attribute is `yes`, invalid
+ *  otherwise. The value is not read: subclasses override this method.
  */
 void Fitness::read(Beagle::XML::ConstIterator inIter)
 {
@@ -149,9 +160,9 @@ void Fitness::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Read the fitness instance.
- *  \param inIter Iterator to XML node to read component from.
- *  \param ioContext Evolutionary context.
+ *  \brief Reads the fitness from its element; calls read().
+ *  \param inIter The `<Fitness>` element.
+ *  \param ioContext Evolutionary context; not used.
  */
 void Fitness::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -162,9 +173,12 @@ void Fitness::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCo
 
 
 /*!
- *  \brief Write the member instance.
- *  \param ioStreamer XML streamer used to write member into.
+ *  \brief Writes the fitness as a `<Fitness>` element.
+ *  \param ioStreamer XML streamer to write into.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  Writes the `type` and `valid` attributes and, for a valid fitness only, the
+ *  content given by writeContent() (format in the class description).
  */
 void Fitness::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

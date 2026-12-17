@@ -28,8 +28,11 @@
 
 /*!
  *  \file   Beagle/Core/DataSetRegression.hpp
- *  \brief  Definition of the type DataSetRegression.
+ *  \brief  Definition of the class DataSetRegression.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares Beagle::DataSetRegression, a System component holding the samples
+ *  (inputs and target) of a regression problem.
  */
 
 #ifndef Beagle_Core_DataSetRegression_hpp
@@ -47,8 +50,46 @@ namespace Beagle
 
 /*!
  *  \class DataSetRegression Beagle/Core/DataSetRegression.hpp "Beagle/Core/DataSetRegression.hpp"
- *  \brief Component of a data set useful for regression problems.
+ *  \brief System component holding the samples of a regression problem.
  *  \ingroup Core
+ *  \ingroup Sys
+ *
+ *  A DataSetRegression is a std::vector of samples, each a
+ *  `std::pair<double, Beagle::Vector>`: \c first is the target value, \c second
+ *  the input vector. The class adds no access method of its own: an evaluation
+ *  operator fetches the component from the System by name and iterates over it
+ *  as a vector. Being a Beagle::Component, it is written into the `<System>`
+ *  element of each milestone and read back on restart, so a restarted run
+ *  evaluates the same samples.
+ *
+ *  The samples are filled in one of three ways:
+ *  - by the program, before or during the evolver's initialization (the symbreg
+ *    example adds an empty component, and its evaluation operator draws 20
+ *    samples of a quartic polynomial in init() when the set is still empty);
+ *  - from a comma-separated text file, with readCSV();
+ *  - from XML, with readWithSystem(), when a milestone is read.
+ *
+ *  The inputs of different samples are not required to have the same length;
+ *  the class checks nothing about it, and the evaluation operator decides what
+ *  a length mismatch means.
+ *
+ *  \par XML
+ *  The element has the component's name (`DataSetRegression` by default), an
+ *  optional `size` attribute, the number of samples, checked against the number
+ *  of `<Data>` children when present, and one `<Data>` element per sample. Its
+ *  required `target` attribute is the target value and its content the input
+ *  vector, the values separated by `;`. A sample without inputs is an empty
+ *  `<Data>` element.
+ *  \code{.xml}
+ *  <DataSetRegression size="2">
+ *    <Data target="4.0">1.0</Data>
+ *    <Data target="0.5">0.25;0.75</Data>
+ *  </DataSetRegression>
+ *  \endcode
+ *  Values are written with 17 significant digits, enough to read back the same
+ *  doubles.
+ *
+ *  \sa Beagle::DataSetClassification, Beagle::Vector, Beagle::Component
  */
 class DataSetRegression : public Component, public std::vector<std::pair<double, Beagle::Vector>>
 {
@@ -57,9 +98,9 @@ public:
 
 	//! DataSetRegression allocator type.
 	typedef AllocatorT<DataSetRegression, Component::Alloc> Alloc;
-	//!< DataSetRegression handle type.
+	//! DataSetRegression handle type.
 	typedef PointerT<DataSetRegression, Component::Handle> Handle;
-	//!< DataSetRegression bag type.
+	//! DataSetRegression bag type.
 	typedef ContainerT<DataSetRegression, Component::Bag> Bag;
 
 	explicit DataSetRegression(const std::string& inName = std::string("DataSetRegression"));
