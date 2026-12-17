@@ -67,9 +67,9 @@
  *  the defaults of their concepts.
  *
  *  Programs keep the length they receive at initialization: the crossovers
- *  exchange instructions position by position and the mutation replaces
- *  instructions in place, so no operator of the library inserts or deletes
- *  instructions.
+ *  exchange instructions position by position (the one-point crossover also
+ *  exchanges whole programs) and the mutation replaces instructions in place,
+ *  so no operator of the library inserts or deletes instructions.
  */
 
 /*!

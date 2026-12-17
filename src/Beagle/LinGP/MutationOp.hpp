@@ -71,8 +71,10 @@ namespace LinGP
  *  giveReference()). Each instruction is thus replaced with probability \e p,
  *  and a program of \e n instructions has on average \f$p\,n\f$ positions
  *  redrawn; since the draw may return the instruction already there, fewer
- *  actually change. The length of the program never changes. With
- *  \e p = 0 nothing is replaced, with \e p >= 1 every position is redrawn.
+ *  actually change. The length of the program never changes. With \e p >= 1
+ *  every position is redrawn. With \e p = 0 a position is still redrawn when
+ *  the draw is exactly 0, which happens with probability \f$2^{-32}\f$
+ *  (Beagle::Randomizer::rollUniform() divides a 32-bit word by \f$2^{32}\f$).
  *  mutate() returns true if at least one position was redrawn.
  *
  *  \par

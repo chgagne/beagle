@@ -83,7 +83,7 @@ const std::string& LinGP::Program::getType() const
  *  \param ioContext Linear GP context; its individual must hold this program.
  *  \throw Beagle::ObjectException If the program is empty, or if it is not one of
  *    the genotypes of the context's individual.
- *  \throw Beagle::AssertException If the context has no individual.
+ *  \throw Beagle::AssertException If the context has no individual (Debug builds).
  *
  *  Steps:
  *  1. Finds the index of this program in the context's individual, by address.
@@ -98,8 +98,9 @@ const std::string& LinGP::Program::getType() const
  *  The execution count is reset at the start of each call, so the execution
  *  limit (Beagle::LinGP::Context::setExecLimit(), 0 for no limit) bounds the
  *  number of instructions executed by this interpretation, the first one
- *  included; after the call the count holds that number. The program and the
- *  individual are logged at the verbose and debug levels.
+ *  included; after the call the count holds that number. A message is logged at
+ *  the verbose level, and the individual and the first instruction's name at the
+ *  debug level.
  */
 void LinGP::Program::interpret(LinGP::Context& ioContext)
 {

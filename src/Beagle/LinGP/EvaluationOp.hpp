@@ -64,9 +64,11 @@ namespace LinGP
  *  The only addition to Beagle::EvaluationOp is a typed entry point: the
  *  general evaluate() casts the context to Beagle::LinGP::Context and calls the
  *  pure virtual evaluate(Beagle::Individual&, LinGP::Context&), which the user
- *  implements. Beagle::EvaluationOp sets the context's individual before each
- *  call, so the implementation can interpret the individual's programs
- *  directly, for example:
+ *  implements. Beagle::EvaluationOp::operate() sets the context's individual
+ *  to the evaluated one before each call (in a breeder tree, the selection
+ *  breeder sets it to the individual it returns), so the implementation can
+ *  interpret the individual's programs directly, as
+ *  Beagle::LinGP::Program::interpret() requires; for example:
  *  \code
  *  Fitness::Handle MyEvalOp::evaluate(Beagle::Individual& inIndividual, LinGP::Context& ioContext)
  *  {

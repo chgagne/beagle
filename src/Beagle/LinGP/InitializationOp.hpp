@@ -87,9 +87,9 @@ namespace LinGP
  *
  *  \par
  *  In a Debug build, initIndividual() first checks that both parameters have at
- *  least one value and the same number of values, and that each pair of values
- *  satisfies \f$0 < \mathrm{min}_i \le \mathrm{max}_i\f$; it throws a
- *  Beagle::RunTimeException otherwise. A Release build makes none of these
+ *  least one value and the same number of values, that no value is 0, and that
+ *  \f$\mathrm{min}_i \le \mathrm{max}_i\f$ for each pair; it throws a
+ *  Beagle::RunTimeException otherwise. Negative values are not rejected. A Release build makes none of these
  *  checks. Neither build checks that the super set has \e m non-empty
  *  instruction sets.
  *

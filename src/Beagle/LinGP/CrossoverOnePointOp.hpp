@@ -62,12 +62,16 @@ namespace LinGP
  *  own register key; the algorithm, the XML element and the threading are
  *  described there. The parents exchange the instruction handles before a cut
  *  point; when an individual has several programs, the cut is drawn over their
- *  concatenation. It is the default `CrossoverOp` of the LinGP package.
+ *  concatenation (each program counted up to the shorter of the two parents'),
+ *  the programs before the cut program are exchanged whole, and the programs
+ *  after it are left unchanged. It is the default `CrossoverOp` of the LinGP
+ *  package.
  *
  *  \par
- *  Program lengths never change: positions are exchanged one for one, and
- *  only the positions that exist in both parents (up to the shorter program)
- *  take part, so a longer program keeps its tail. With the mutation, which also
+ *  Program lengths never change: within the cut program, positions are
+ *  exchanged one for one, and only the positions that exist in both parents
+ *  (up to the shorter program) take part, so a longer program keeps its tail;
+ *  a program exchanged whole moves to the other individual with its length. With the mutation, which also
  *  replaces in place, a program keeps the length it received at
  *  initialization for the whole run.
  *

@@ -87,8 +87,9 @@ namespace LinGP
  *  Copying a program (copy(), or the vector copy) copies the handles, not the
  *  instructions, so a copy shares even the private instances of the original.
  *  The variation operators of the library keep the length of a program: the
- *  crossovers exchange handles position by position and the mutation replaces
- *  a handle in place.
+ *  crossovers exchange handles position by position (the one-point crossover
+ *  also exchanges whole programs between individuals) and the mutation
+ *  replaces a handle in place.
  *
  *  \par Interpretation
  *  interpret() runs the program with a Beagle::LinGP::Context: it executes the

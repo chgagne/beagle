@@ -100,9 +100,10 @@ class Context;
           (back in I1, index 1)
       (back in I0, index 0)
     \endverbatim
- *  Execution is therefore recursive: every instruction executed adds frames to
- *  the C++ call stack until the interpretation ends, and the stack depth grows
- *  with the number of instructions executed. A long program, or a backward jump
+ *  Execution is therefore recursive: every transfer of control adds frames to
+ *  the C++ call stack, which unwind only when the called instruction returns,
+ *  so the stack depth grows with the length of the chain of transfers (for a
+ *  straight-line program, the number of instructions executed). A long program, or a backward jump
  *  run without an execution limit (limit 0), can exhaust the stack; set a limit
  *  with Beagle::LinGP::Context::setExecLimit() when instructions can jump.
  *

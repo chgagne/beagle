@@ -66,7 +66,7 @@ void LinGP::InstructionSet::registerParams(System& ioSystem)
 /*!
  *  \brief Appends an instruction to the set and to its look-up table.
  *  \param inInstruction Instruction inserted.
- *  \throw Beagle::AssertException If \p inInstruction is NULL.
+ *  \throw Beagle::AssertException If \p inInstruction is NULL (Debug builds).
  *  \throw Beagle::RunTimeException If the set already has an instruction of the
  *    same name.
  */

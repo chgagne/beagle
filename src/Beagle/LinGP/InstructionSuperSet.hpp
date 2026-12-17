@@ -80,8 +80,10 @@ namespace LinGP
  *  \warning The constructor does not name the component: it keeps the default
  *  name of Beagle::Component, `Unnamed component`, and that is the name under
  *  which Beagle::System::addComponent() installs it. The look-ups by the name
- *  `LinGP-InstructionSuperSet` (in the package, the operators and the program
- *  reader) therefore do not find it.
+ *  `LinGP-InstructionSuperSet` therefore do not find it: the package's check
+ *  always adds a new super set, and the initialization operator, the mutation
+ *  operator and Beagle::LinGP::Program::readWithContext() throw a
+ *  Beagle::RunTimeException from Beagle::System::getComponent().
  *
  *  \par XML
  *  write() writes an `InstructionSuperSet` element holding the element of each
@@ -95,6 +97,9 @@ namespace LinGP
  *  the \e k-th set. The class overrides read(), not readWithSystem(), so
  *  Beagle::System::read() does not use it: the system reads a component
  *  through Beagle::Component::readWithSystem(), by the component's name.
+ *  Beagle::System::write() does call write(), and Beagle::System::read() then
+ *  rejects the `InstructionSuperSet` element as an unknown component (a
+ *  Beagle::ObjectException), since no component has that name.
  *
  *  \sa Beagle::LinGP::InstructionSet, Beagle::LinGP::Package
  */
