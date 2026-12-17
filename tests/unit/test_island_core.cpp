@@ -1184,3 +1184,21 @@ TEST_CASE("In synchronous mode TermSendOp initialized before the TransportSendOp
 	}
 	CHECK(lNet.mInbox["b"].empty());
 }
+
+TEST_CASE("TransportSendOp without a selection operator stops at init with a message")
+{
+	// [Island] A TransportSendOp built with a NULL selection operator and no
+	// `select` attribute dereferenced it at the first migration.
+	TestNetwork lNet;
+	TestIsland  lA = makeIsland(lNet, "a");
+	makeIsland(lNet, "b");
+	Beagle::Island::TransportSendOp::Handle lSend = new Beagle::Island::TransportSendOp(Beagle::EC::SelectionOp::Handle(NULL));
+	lSend->addAddress("b");
+	lA.registerOps({lSend});
+	try {
+		lA.initOps({lSend});
+		FAIL("init did not throw");
+	} catch(Beagle::RunTimeException& inException) {
+		CHECK(contains(inException.getMessage(), "selection operator"));
+	}
+}
