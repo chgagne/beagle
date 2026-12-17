@@ -112,6 +112,11 @@ void IntVec::InitializationQROp::initIndividual(Beagle::Individual& outIndividua
 	for(unsigned int j = 0; j < lIntegerVector->size(); ++j) {
 		lMaxValue[j] = j < mMaxInitValue->size() ? (*mMaxInitValue)[j] : mMaxInitValue->back();
 		lMinValue[j] = j < mMinInitValue->size() ? (*mMinInitValue)[j] : mMinInitValue->back();
+		Beagle_AssertM(lMaxValue[j] >= lMinValue[j]);
+		// getIntegerSequence() draws from [min, max); the bounds are inclusive, as in
+		// the non-quasi-random operators, so the upper bound is passed as max+1
+		// (a long: no overflow for INT_MAX). min == max gives min.
+		lMaxValue[j] += 1;
 	}
 	std::vector<long>   lQRValues(mIntVectorSize->getWrappedValue());
 	QuasiRandom::Handle lQRComponent =

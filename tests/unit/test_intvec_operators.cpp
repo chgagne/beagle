@@ -180,3 +180,76 @@ TEST_CASE("IntVec::CrossoverPMXOp is Goldberg and Lingle's PMX")
 		}
 	}
 }
+
+namespace
+{
+
+// Draw 40 individuals of size 5 with the quasi-random initialization, then
+// mutate each one with the quasi-random uniform mutation (every position);
+// count the values seen in [inMin, inMax] and outside.
+void runQR(int inMin, int inMax, std::vector<unsigned int>& outCounts, unsigned int& outOutside)
+{
+	IntVecSystem                        lSystem(5);
+	Beagle::IntVec::InitializationQROp  lInitOp;
+	Beagle::IntVec::MutationUniformQROp lMutOp;
+	lInitOp.registerParams(*lSystem.mSystem);
+	lMutOp.registerParams(*lSystem.mSystem);
+	Beagle::Register& lRegister = lSystem.getRegister();
+	entry<Beagle::IntArray>(lRegister, "intvec.init.minvalue") = Beagle::IntArray(1, inMin);
+	entry<Beagle::IntArray>(lRegister, "intvec.init.maxvalue") = Beagle::IntArray(1, inMax);
+	entry<Beagle::IntArray>(lRegister, "intvec.int.minvalue") = Beagle::IntArray(1, inMin);
+	entry<Beagle::IntArray>(lRegister, "intvec.int.maxvalue") = Beagle::IntArray(1, inMax);
+	entry<Beagle::Double>(lRegister, "intvec.mutunif.intpb").setWrappedValue(1.0);
+	lSystem.init();
+	lInitOp.init(*lSystem.mSystem);
+	lMutOp.init(*lSystem.mSystem);
+
+	outCounts.assign(inMax - inMin + 1, 0);
+	outOutside = 0;
+	auto lCount = [&](const Beagle::Individual& inIndividual) {
+		for(int lValue : values(inIndividual)) {
+			if((lValue < inMin) || (lValue > inMax))
+				++outOutside;
+			else
+				++outCounts[lValue - inMin];
+		}
+	};
+	for(unsigned int lRound = 0; lRound < 40; ++lRound) {
+		Beagle::Individual lIndividual;
+		lInitOp.initIndividual(lIndividual, lSystem.mContext);
+		lCount(lIndividual);
+		lMutOp.mutate(lIndividual, lSystem.mContext);
+		lCount(lIndividual);
+	}
+}
+
+} // namespace
+
+TEST_CASE("IntVec quasi-random initialization and mutation draw from [min, max] inclusive")
+{
+	std::vector<unsigned int> lCounts;
+	unsigned int              lOutside;
+
+	SUBCASE("both bounds are reached")
+	{
+		// 400 draws over {0, 1}: the former operators only gave 0.
+		runQR(0, 1, lCounts, lOutside);
+		CHECK(lOutside == 0);
+		CHECK(lCounts[0] > 100);
+		CHECK(lCounts[1] > 100);
+		runQR(-3, 4, lCounts, lOutside);
+		CHECK(lOutside == 0);
+		for(unsigned int lValue = 0; lValue < lCounts.size(); ++lValue) {
+			CAPTURE(lValue);
+			CHECK(lCounts[lValue] > 10);
+		}
+	}
+
+	SUBCASE("min == max is accepted and gives that value")
+	{
+		// The former operators asserted min < max (Debug builds).
+		runQR(7, 7, lCounts, lOutside);
+		CHECK(lOutside == 0);
+		CHECK(lCounts[0] == 400);
+	}
+}
