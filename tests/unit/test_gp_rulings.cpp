@@ -162,3 +162,61 @@ TEST_CASE("sle-02: STGP::MutationSwapSubtreeConstrainedOp draws the mutated node
 	}
 	CHECK(lNbMutated > 0);
 }
+
+TEST_CASE("sle-03: STGP::CrossoverConstrainedOp limits the depth with the conditions of GP::CrossoverOp")
+{
+	Beagle::System::Handle               lSystem = makeGPSystem(makeBoolSet());
+	Beagle::STGP::CrossoverConstrainedOp lCrossoverOp;
+	initSystem(*lSystem, {&lCrossoverOp}, [](Beagle::Register& ioRegister) {
+		entry<Beagle::UInt>(ioRegister, "gp.tree.maxdepth").getWrappedValue() = 3;
+		entry<Beagle::UInt>(ioRegister, "gp.try").getWrappedValue() = 10;
+	});
+	const Beagle::GP::PrimitiveSet& lSet = firstSet(*lSystem);
+	const Beagle::GP::Node          lNot(lSet.getPrimitiveByName("NOT"), 2);
+	const Beagle::GP::Node          lA(lSet.getPrimitiveByName("A"), 1);
+	const Beagle::GP::Node          lB(lSet.getPrimitiveByName("B"), 1);
+
+	SUBCASE("two parents of depth 2 can give a child of the maximum depth 3")
+	{
+		// Exchanging A with NOT(B), or NOT(A) with B, gives NOT(NOT(B)) or NOT(NOT(A)), of
+		// depth 3. The old bound, min(max - depthUp1, max - depthDown1), rejected both.
+		unsigned int lNbAtMax = 0;
+		for(unsigned int i = 0; i < 100; ++i) {
+			Beagle::GP::Individual::Handle lIndiv1 = new Beagle::GP::Individual;
+			lIndiv1->push_back(makeTree(0, {lNot, lA}));
+			Beagle::GP::Individual::Handle lIndiv2 = new Beagle::GP::Individual;
+			lIndiv2->push_back(makeTree(0, {lNot, lB}));
+			Beagle::GP::Context::Handle lContext1 = makeContext(lSystem, lIndiv1);
+			Beagle::GP::Context::Handle lContext2 = makeContext(lSystem, lIndiv2);
+			lCrossoverOp.mate(*lIndiv1, *lContext1, *lIndiv2, *lContext2);
+			const unsigned int lDepth1 = (*lIndiv1)[0]->getTreeDepth();
+			const unsigned int lDepth2 = (*lIndiv2)[0]->getTreeDepth();
+			CHECK(lDepth1 <= 3);
+			CHECK(lDepth2 <= 3);
+			if((lDepth1 == 3) || (lDepth2 == 3)) ++lNbAtMax;
+		}
+		CHECK(lNbAtMax > 0);
+	}
+
+	SUBCASE("a first parent deeper than the maximum does not make a deeper child")
+	{
+		// NOT(NOT(NOT(A))) has depth 4 > 3. Every exchange that the conditions allow gives
+		// two children of depth 3; max - depthUp1 used to wrap around for the leaf A, which
+		// let NOT(B) replace it (a child of depth 5).
+		for(unsigned int i = 0; i < 100; ++i) {
+			Beagle::GP::Individual::Handle lIndiv1 = new Beagle::GP::Individual;
+			lIndiv1->push_back(makeTree(0, {Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 4), Beagle::GP::Node(lSet.getPrimitiveByName("NOT"), 3), lNot, lA}));
+			Beagle::GP::Individual::Handle lIndiv2 = new Beagle::GP::Individual;
+			lIndiv2->push_back(makeTree(0, {lNot, lB}));
+			Beagle::GP::Context::Handle lContext1 = makeContext(lSystem, lIndiv1);
+			Beagle::GP::Context::Handle lContext2 = makeContext(lSystem, lIndiv2);
+			if(lCrossoverOp.mate(*lIndiv1, *lContext1, *lIndiv2, *lContext2)) {
+				CHECK((*lIndiv1)[0]->getTreeDepth() == 3);
+				CHECK((*lIndiv2)[0]->getTreeDepth() == 3);
+			} else {
+				CHECK((*lIndiv1)[0]->getTreeDepth() == 4);
+				CHECK((*lIndiv2)[0]->getTreeDepth() == 2);
+			}
+		}
+	}
+}
