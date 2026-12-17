@@ -31,6 +31,9 @@
  *  \brief  Definition of the class TerminationOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::TerminationOp, the abstract base class of the termination
+ *  criteria.
  */
 
 #ifndef Beagle_EC_TerminationOp_hpp
@@ -47,13 +50,30 @@ namespace EC
 
 /*!
  *  \class TerminationOp Beagle/EC/TerminationOp.hpp "Beagle/EC/TerminationOp.hpp"
- *  \brief Check for termination criterion reached operator class.
+ *  \brief Abstract base class of the termination criteria.
  *  \ingroup EC
  *  \ingroup Op
- *  \par Note:
- *    The operator contained an handle to an other termination operator handle.
- *    If the handle is non-null, the termination test for the other termination operator is done
- *    and the evolution is stopped if necessary.
+ *
+ *  A termination operator is placed in the bootstrap and main-loop sets, usually
+ *  after the statistics operator. A subclass implements terminate(), the test of
+ *  its criterion; operate() calls it and, when it returns true, clears the
+ *  context's continue flag (Beagle::Context::setContinueFlag()). Several
+ *  termination operators can be put in the same set: the first one that is met
+ *  stops the run. The default concept `TerminationOp` of the EC package is
+ *  Beagle::EC::TermMaxGenOp.
+ *
+ *  \par Threading and life cycle
+ *  The evolver (Beagle::Evolver::evolve()) checks the continue flag after each deme
+ *  has gone through the whole operator set: the operators that follow the
+ *  termination operator in the set still run on that deme, and the run then stops
+ *  without processing the next demes. A criterion that may be met in any deme
+ *  therefore stops the run in the middle of a generation; Beagle::EC::TermMaxGenOp
+ *  waits for the last deme. A subclass that reached a target (rather than a limit)
+ *  also calls Beagle::Context::setTerminationSuccessful(), so that the run ends
+ *  with "End of (successful) evolution". operate() runs in the evolver's thread.
+ *
+ *  \sa Beagle::EC::TermMaxGenOp, Beagle::EC::TermMaxEvalsOp,
+ *      Beagle::EC::TermMaxFitnessOp, Beagle::EC::TermMinFitnessOp
  */
 class TerminationOp : public Beagle::Operator
 {
@@ -72,10 +92,11 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Check if the termination criterion is reached.
-	 *  \param inDeme Actual deme of the evolution.
-	 *  \param ioContext Actual evolution context.
-	 *  \return True if the ending criterion is reached, false if not.
+	 *  \brief Tests the termination criterion.
+	 *  \param inDeme Deme being processed.
+	 *  \param ioContext Evolution context; a subclass may set its termination
+	 *    success flag.
+	 *  \return True if the run must stop, false if not.
 	 */
 	virtual bool terminate(const Beagle::Deme& inDeme, Beagle::Context& ioContext) = 0;
 

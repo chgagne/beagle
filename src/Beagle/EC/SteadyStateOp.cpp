@@ -43,8 +43,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a steady state operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs a steady-state replacement strategy.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SteadyStateOp::SteadyStateOp(std::string inName) :
 	Beagle::ReplacementStrategyOp(inName)
@@ -52,8 +52,10 @@ SteadyStateOp::SteadyStateOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers `ec.elite.keepsize` and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ec.elite.keepsize` (UInt, default 1), or takes the existing entry.
  */
 void SteadyStateOp::registerParams(System& ioSystem)
 {
@@ -73,9 +75,13 @@ void SteadyStateOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the operation on a deme in the given context.
- *  \param ioDeme Reference to the deme on which the operation takes place.
+ *  \brief Breeds one generation of children into the deme, one at a time.
+ *  \param ioDeme Deme whose non-elite individuals are replaced.
  *  \param ioContext Evolutionary context of the operation.
+ *  \throw Beagle::ValidationException If `ec.elite.keepsize` exceeds the deme
+ *    size.
+ *
+ *  See the class description for the steps.
  */
 void SteadyStateOp::operate(Deme& ioDeme, Context& ioContext)
 {

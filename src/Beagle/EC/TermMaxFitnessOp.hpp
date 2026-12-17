@@ -31,6 +31,9 @@
  *  \brief  Definition of the class TermMaxFitnessOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::TermMaxFitnessOp, the termination criterion on a maximum fitness
+ *  value.
  */
 
 #ifndef Beagle_EC_TermMaxFitnessOp_hpp
@@ -48,9 +51,45 @@ namespace EC
 
 /*!
  *  \class TermMaxFitnessOp Beagle/EC/TermMaxFitnessOp.hpp "Beagle/EC/TermMaxFitnessOp.hpp"
- *  \brief Maximum fitness value termination criterion operator class.
+ *  \brief Stops the run when an individual's fitness value is at least a target.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  \par Algorithm
+ *  terminate() goes through the deme being processed and stops at the first
+ *  individual whose fitness is valid and whose value
+ *  (Beagle::EC::FitnessSimple::getValue()) is at least `ec.term.maxfitness`
+ *  (\f$f \geq f^*\f$). It then marks the run successful
+ *  (Beagle::Context::setTerminationSuccessful()) and returns true. Only the current
+ *  deme is tested, so in a multi-deme run each deme is tested when it is
+ *  processed.
+ *
+ *  The comparison is on the raw value, whatever the fitness class: the operator is
+ *  meant for a fitness whose value is maximized (Beagle::EC::FitnessSimple and its subclasses other than Beagle::EC::FitnessSimpleMin);
+ *  use Beagle::EC::TermMinFitnessOp for the other direction. The fitness of each individual
+ *  must be a Beagle::EC::FitnessSimple or a subclass, and must not be NULL: the
+ *  operator is placed after an evaluation operator. Neither condition is checked.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.term.maxfitness` | Float | 1.0 | Target fitness value. |
+ *  The default is the value given to the constructor (1.0), or the XML
+ *  attribute `fitness`.
+ *
+ *  \par XML
+ *  The element has an optional attribute `fitness`, a default target; write()
+ *  always writes it, with the current value of `ec.term.maxfitness`:
+ *  \code{.xml}
+ *  <TermMaxFitnessOp fitness="50"/>
+ *  \endcode
+ *  The attribute is read before the parameters are registered, so it becomes the
+ *  default value of `ec.term.maxfitness`; an entry of the key in the register of
+ *  a configuration file or on the command line, read afterwards, overrides it. If
+ *  the key is already registered when the attribute is read (another
+ *  TermMaxFitnessOp registered it first), the attribute sets its value.
+ *
+ *  \sa Beagle::EC::TerminationOp, Beagle::EC::TermMinFitnessOp
  */
 class TermMaxFitnessOp : public Beagle::EC::TerminationOp
 {
@@ -75,8 +114,8 @@ public:
 
 protected:
 
-	Beagle::Float::Handle mMaxFitness;        //!< Maximum fitness of an individual for an evolution.
-	float                 mMaxFitnessDefault; //!< Default maximum fitness value.
+	Beagle::Float::Handle mMaxFitness;        //!< Target fitness value (`ec.term.maxfitness`).
+	float                 mMaxFitnessDefault; //!< Default target, from the constructor or the attribute `fitness`.
 };
 
 }

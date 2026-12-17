@@ -31,6 +31,8 @@
  *  \brief  Definition of the class SelectRandomOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::SelectRandomOp, the uniform random selection.
  */
 
 #ifndef Beagle_EC_SelectRandomOp_hpp
@@ -50,9 +52,36 @@ namespace EC
 
 /*!
  *  \class SelectRandomOp Beagle/EC/SelectRandomOp.hpp "Beagle/EC/SelectRandomOp.hpp"
- *  \brief Select an individual in a population randomly operator class (uniform distribution).
+ *  \brief Selects individuals uniformly at random, ignoring fitness.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  Each selection draws an index uniformly in the pool, with replacement. There is
+ *  no selection pressure: the operator is used where the pressure comes from
+ *  elsewhere, for example as the parent choice in the breeder tree of a
+ *  \f$(\mu, \lambda)\f$ or \f$(\mu + \lambda)\f$ evolution strategy
+ *  (Beagle::EC::MuCommaLambdaOp, Beagle::EC::MuPlusLambdaOp), where the
+ *  replacement does the selection, in Beagle::EMO::AlgoNSGA2, and as the default
+ *  emigrant selection of Beagle::EC::MigrationRingOp. It is the same as Beagle::EC::SelectTournamentOp with a tournament of
+ *  one participant, without the register parameter.
+ *
+ *  A pool of 0 or 1 individual gives index 0 without drawing a random number; the
+ *  pool should not be empty.
+ *
+ *  \par Register parameters
+ *  Uses only the reproduction probability of Beagle::EC::SelectionOp
+ *  (`ec.repro.prob` by default), when it is a breeder.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <SelectRandomOp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The draws use the system's randomizer, that of the calling thread under OpenMP
+ *  (see Beagle::EC::SelectionOp).
+ *
+ *  \sa Beagle::EC::SelectionOp, Beagle::EC::SelectTournamentOp
  */
 class SelectRandomOp : public Beagle::EC::SelectionOp
 {

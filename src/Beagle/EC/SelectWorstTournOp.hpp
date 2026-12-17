@@ -31,6 +31,8 @@
  *  \brief  Definition of the class SelectWorstTournOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::SelectWorstTournOp, the tournament selection of bad individuals.
  */
 
 #ifndef Beagle_EC_SelectWorstTournOp_hpp
@@ -49,9 +51,41 @@ namespace EC
 
 /*!
  *  \class SelectWorstTournOp Beagle/EC/SelectWorstTournOp.hpp "Beagle/EC/SelectWorstTournOp.hpp"
- *  \brief Selection of worst individual of a tournament operator class.
+ *  \brief Tournament selection that keeps the worst participant.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  The mirror of Beagle::EC::SelectTournamentOp: it selects bad individuals, with a
+ *  pressure set by the tournament size. It is meant to choose the individuals to
+ *  remove or replace, for example the individuals that immigrants replace in a
+ *  migration operator, rather than parents.
+ *
+ *  \par Algorithm
+ *  Each selection draws `ec.sel.worsttournsize` individuals from the pool,
+ *  uniformly and with replacement, and returns the worst of them: a new
+ *  participant replaces the current one only if it is strictly worse
+ *  (Beagle::Individual::isLess()), so ties go to the participant drawn first. In a
+ *  pool of \e n individuals, a unique worst individual is selected with
+ *  probability \f$1 - (1 - 1/n)^k\f$ for a tournament size \e k.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.sel.worsttournsize` | UInt | 2 | Number of participants in each tournament; must be greater than 0. |
+ *  The key is separate from `ec.sel.tournsize`, so that the two tournaments can
+ *  differ. The operator also uses the reproduction probability of
+ *  Beagle::EC::SelectionOp (`ec.repro.prob` by default) when it is a breeder.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <SelectWorstTournOp/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  The tournament size is read at each selection; the draws use the calling
+ *  thread's randomizer (see Beagle::EC::SelectionOp).
+ *
+ *  \sa Beagle::EC::SelectTournamentOp, Beagle::EC::SelectWorstOp
  */
 class SelectWorstTournOp : public Beagle::EC::SelectionOp
 {

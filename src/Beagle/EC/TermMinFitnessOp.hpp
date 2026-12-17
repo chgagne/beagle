@@ -31,6 +31,9 @@
  *  \brief  Definition of the class TermMinFitnessOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::TermMinFitnessOp, the termination criterion on a minimum fitness
+ *  value.
  */
 
 #ifndef Beagle_EC_TermMinFitnessOp_hpp
@@ -48,9 +51,45 @@ namespace EC
 
 /*!
  *  \class TermMinFitnessOp Beagle/EC/TermMinFitnessOp.hpp "Beagle/EC/TermMinFitnessOp.hpp"
- *  \brief Minimum fitness value termination criterion operator class.
+ *  \brief Stops the run when an individual's fitness value is at most a target.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  \par Algorithm
+ *  terminate() goes through the deme being processed and stops at the first
+ *  individual whose fitness is valid and whose value
+ *  (Beagle::EC::FitnessSimple::getValue()) is at most `ec.term.minfitness`
+ *  (\f$f \leq f^*\f$). It then marks the run successful
+ *  (Beagle::Context::setTerminationSuccessful()) and returns true. Only the current
+ *  deme is tested, so in a multi-deme run each deme is tested when it is
+ *  processed.
+ *
+ *  The comparison is on the raw value, whatever the fitness class: the operator is
+ *  meant for a fitness whose value is minimized (Beagle::EC::FitnessSimpleMin);
+ *  use Beagle::EC::TermMaxFitnessOp for the other direction. The fitness of each individual
+ *  must be a Beagle::EC::FitnessSimple or a subclass, and must not be NULL: the
+ *  operator is placed after an evaluation operator. Neither condition is checked.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.term.minfitness` | Float | 0.0 | Target fitness value. |
+ *  The default is the value given to the constructor (0.0), or the XML
+ *  attribute `fitness`.
+ *
+ *  \par XML
+ *  The element has an optional attribute `fitness`, a default target; write()
+ *  always writes it, with the current value of `ec.term.minfitness`:
+ *  \code{.xml}
+ *  <TermMinFitnessOp fitness="0.001"/>
+ *  \endcode
+ *  The attribute is read before the parameters are registered, so it becomes the
+ *  default value of `ec.term.minfitness`; an entry of the key in the register of
+ *  a configuration file or on the command line, read afterwards, overrides it. If
+ *  the key is already registered when the attribute is read (another
+ *  TermMinFitnessOp registered it first), the attribute sets its value.
+ *
+ *  \sa Beagle::EC::TerminationOp, Beagle::EC::TermMaxFitnessOp
  */
 class TermMinFitnessOp : public Beagle::EC::TerminationOp
 {
@@ -75,8 +114,8 @@ public:
 
 protected:
 
-	Beagle::Float::Handle mMinFitness;        //!< Minimum fitness of an individual for an evolution.
-	float                 mMinFitnessDefault; //!< Default minimum fitness value.
+	Beagle::Float::Handle mMinFitness;        //!< Target fitness value (`ec.term.minfitness`).
+	float                 mMinFitnessDefault; //!< Default target, from the constructor or the attribute `fitness`.
 };
 
 }

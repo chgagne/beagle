@@ -40,8 +40,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a termination check operator.
- *  \param inName Name of the termination operator.
+ *  \brief Constructs a termination operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 TerminationOp::TerminationOp(std::string inName) :
 	Beagle::Operator(inName)
@@ -49,9 +49,13 @@ TerminationOp::TerminationOp(std::string inName) :
 
 
 /*!
- *  \brief Apply the characteristic parameters reading operation.
- *  \param ioDeme Actual deme of the evolution.
- *  \param ioContext Context of the evolution.
+ *  \brief Tests the criterion and stops the run if it is met.
+ *  \param ioDeme Deme being processed, passed to terminate().
+ *  \param ioContext Context of the evolution; its continue flag is cleared when
+ *    terminate() returns true.
+ *
+ *  Logs "Termination criterion reached" at the info level when it stops the run.
+ *  See the class description for when the evolver acts on the flag.
  */
 void TerminationOp::operate(Deme& ioDeme, Context& ioContext)
 {

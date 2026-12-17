@@ -30,6 +30,8 @@
  *  \file   Beagle/EC/SelectWorstOp.hpp
  *  \brief  Definition of the class SelectWorstOp.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::EC::SelectWorstOp, the selection of the worst individuals of a pool.
  */
 
 #ifndef Beagle_EC_SelectWorstOp_hpp
@@ -49,9 +51,51 @@ namespace EC
 
 /*!
  *  \class SelectWorstOp Beagle/EC/SelectWorstOp.hpp "Beagle/EC/SelectWorstOp.hpp"
- *  \brief Select worst individual(s) of the population.
+ *  \brief Deterministic selection of the worst individuals of a pool.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  Selects by rank, without randomness, as compared by Beagle::Individual::isLess(),
+ *  that is by fitness. It is meant for selectManyIndividuals(), to take a few
+ *  individuals from a deme: a migration operator (Beagle::EC::MigrationMapOp and
+ *  its subclasses) or the island transport operators can be given
+ *  Beagle::EC::SelectBestOp to choose the emigrants and Beagle::EC::SelectWorstOp
+ *  to choose the individuals that the immigrants replace. As a breeder,
+ *  breed() always returns a copy of the worst individual of the breeding pool.
+ *  As a standard operator in the main-loop set, operate() selects as many
+ *  individuals as the deme holds, so every individual is selected once and the
+ *  deme is unchanged (a warning is logged); under OpenMP, though, each thread
+ *  selects its share of the deme from the whole deme, so the worst individuals are
+ *  selected once per thread.
+ *
+ *  \par Algorithm
+ *  - selectOneIndividual() scans the pool and returns the worst individual; on a
+ *    tie, the first one in the pool.
+ *  - selectManyIndividuals() sorts a copy of the pool (pairs of index and handle)
+ *    in increasing fitness order, worst first, then takes the first \e n of this
+ *    order. When \e n is larger than the pool, it goes through the order again from
+ *    the start, so each individual is selected \f$\lfloor n/P \rfloor\f$ or
+ *    \f$\lceil n/P \rceil\f$ times for a pool of \e P individuals, the worst ones
+ *    the most. The sort (std::partial_sort when \f$n \leq P\f$, std::sort
+ *    otherwise) is not stable: the order of individuals with equal fitness is
+ *    unspecified. When \e n is a multiple of \e P, every individual is selected
+ *    the same number of times, which applies no selection pressure; a warning is
+ *    logged at the basic level.
+ *
+ *  The pool must not be empty. Before Open BEAGLE 4.0, selectManyIndividuals()
+ *  returned the best individuals (the comparison was inverted);
+ *  selecting one at a time was already right.
+ *
+ *  \par Register parameters
+ *  Uses only the reproduction probability of Beagle::EC::SelectionOp
+ *  (`ec.repro.prob` by default), when it is a breeder.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <SelectWorstOp/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::SelectBestOp, Beagle::EC::SelectionOp
  */
 class SelectWorstOp : public Beagle::EC::SelectionOp
 {

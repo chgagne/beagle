@@ -31,6 +31,9 @@
  *  \brief  Definition of the class SelectionOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::SelectionOp, the abstract base class of the selection
+ *  operators.
  */
 
 #ifndef Beagle_EC_SelectionOp_hpp
@@ -49,9 +52,85 @@ namespace EC
 
 /*!
  *  \class SelectionOp Beagle/EC/SelectionOp.hpp "Beagle/EC/SelectionOp.hpp"
- *  \brief Abstract selection operator class.
+ *  \brief Abstract base class of the selection operators.
  *  \ingroup EC
  *  \ingroup Op
+ *
+ *  A selection operator chooses individuals of a pool according to their fitness.
+ *  A subclass implements selectOneIndividual(), which returns the index of one
+ *  selected individual; it may also override selectManyIndividuals(), when
+ *  selecting several individuals at once can be done better than by repeated
+ *  single selections (Beagle::EC::SelectBestOp sorts the pool once, for example).
+ *  SelectionOp provides the rest, so that every selection operator can be used in
+ *  two ways:
+ *  - as a **breeder**, the leaf of a breeder tree: breed() selects one individual of
+ *    the breeding pool and returns a copy of it, which the breeder above (a
+ *    crossover, a mutation, an evaluation operator) then modifies;
+ *  - as a **standard operator** in the main-loop set: operate() selects as many
+ *    individuals as the deme holds, with replacement, and rebuilds the deme from
+ *    them (the generational selection of a canonical genetic algorithm).
+ *
+ *  \par Algorithm
+ *  operate() first calls selectManyIndividuals() with \e N, the deme size, which
+ *  gives a selection table: for each individual \e j of the deme, the number of
+ *  times \f$c_j\f$ it was selected, with \f$\sum_j c_j = N\f$. The deme is then
+ *  rebuilt in place, without allocating a new deme:
+ *  -# **Active copies.** Each individual selected more than once is copied
+ *     (Beagle::Individual::copy(), a deep copy) into slots whose individual was not
+ *     selected, until its count drops to 1. The slots are filled in increasing index
+ *     order, the individuals copied in increasing index order.
+ *  -# **Passive copies.** An individual selected at least once stays in its own
+ *     slot.
+ *
+ *  For example, with a deme of 5 individuals \c a to \c e:
+ *  \verbatim
+ index        0  1  2  3  4
+ before       a  b  c  d  e
+ counts c_j   0  3  1  0  1     (a and d not selected, b three times)
+ after        b  b  c  b  e     (b copied into slots 0 and 3)
+ \endverbatim
+ *  The positions are therefore not random: the copies fill the first free slots.
+ *  The standard crossover operators (Beagle::EC::CrossoverOp) shuffle the
+ *  individuals they pair, so they do not depend on this order; an operator that
+ *  does can be preceded by Beagle::EC::RandomShuffleDemeOp. When a History component
+ *  is in the system, each copy and each kept individual receives a new history
+ *  identifier, traced with the action "selection".
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.repro.prob` | Double | 0.1 | Probability that this breeder, among the breeders of a replacement strategy, reproduces an individual as is. |
+ *  The key is the name given to the constructor (`ec.repro.prob` for every
+ *  selection operator of the library) or by the XML attribute `repropb`. It is
+ *  only used when the operator is a breeder: getBreedingProba() returns it to the
+ *  replacement strategy (Beagle::ReplacementStrategyOp), which draws among its
+ *  child breeders with these probabilities. Used as a standard operator, the
+ *  operator ignores it (operate() says so in the log when it runs at generation
+ *  0).
+ *
+ *  \par XML
+ *  The element has the operator's name and an optional attribute `repropb`, the
+ *  register key of the reproduction probability; write() always writes it:
+ *  \code{.xml}
+ *  <SelectTournamentOp repropb="ec.repro.prob"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  readWithSystem() runs when the evolver's configuration is read, before
+ *  registerParams(), so that the key named by `repropb` is the one registered.
+ *  Under OpenMP (`BEAGLE_OMP_MODE` STATIC or DYNAMIC), operate() splits the \e N
+ *  selections between the threads: each thread makes \f$\lfloor N/T \rfloor\f$
+ *  selections, plus one for the first \f$N \bmod T\f$ threads, with \e T the
+ *  number of threads, each in its own copy of the context and with its own
+ *  randomizer; the counts are summed in a critical section. selectManyIndividuals()
+ *  and selectOneIndividual() are then called concurrently on the same operator,
+ *  and must not modify the operator's state. With STATIC the result is
+ *  reproducible for a given seed and thread count. breed() runs in the calling
+ *  thread.
+ *
+ *  \sa Beagle::EC::SelectTournamentOp, Beagle::EC::SelectRouletteOp,
+ *      Beagle::EC::SelectRandomOp, Beagle::EC::SelectBestOp, Beagle::BreederOp,
+ *      Beagle::ReplacementStrategyOp
  */
 class SelectionOp : public Beagle::BreederOp
 {
@@ -71,10 +150,15 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Select an individual in a pool.
-	 *  \param ioPool Pool in which the individual is choosen.
-	 *  \param ioContext Evolutionary context.
-	 *  \return Index of the choosen individual in the pool.
+	 *  \brief Selects one individual of a pool.
+	 *  \param ioPool Pool the individual is chosen from; the selection operators of
+	 *    the library do not modify it.
+	 *  \param ioContext Evolutionary context; its system's randomizer is used by the
+	 *    stochastic operators.
+	 *  \return Index of the selected individual in \p ioPool.
+	 *
+	 *  Implemented by each selection operator. It may be called concurrently from
+	 *  several threads (see the class description).
 	 */
 	virtual unsigned int selectOneIndividual(Beagle::Individual::Bag& ioPool,
 	                                         Beagle::Context&         ioContext) = 0;

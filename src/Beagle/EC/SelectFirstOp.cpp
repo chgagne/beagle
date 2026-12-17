@@ -40,9 +40,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a selection operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the selection operator.
+ *  \brief Constructs a selection operator of the first individuals.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::SelectionOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SelectFirstOp::SelectFirstOp(std::string inReproProbaName, std::string inName) :
 	Beagle::EC::SelectionOp(inReproProbaName, inName)
@@ -50,9 +51,10 @@ SelectFirstOp::SelectFirstOp(std::string inReproProbaName, std::string inName) :
 
 
 /*!
- *  \brief Select first individual of the population.
- *  \param ioPool Pool of individuals to use for selection.
- *  \param ioContext Evolutionary context.
+ *  \brief Returns the index of the first individual.
+ *  \param ioPool Pool of individuals; not used.
+ *  \param ioContext Evolutionary context; not used.
+ *  \return Always 0.
  */
 unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& /*ioPool*/, Context& /*ioContext*/)
 {
@@ -63,16 +65,15 @@ unsigned int SelectFirstOp::selectOneIndividual(Individual::Bag& /*ioPool*/, Con
 
 
 /*!
- *  \brief Select inN first individuals.
- *  \param inN Number of individuals to select.
- *  \param ioPool Pool from which the individuals are choosen.
- *  \param ioContext Evolutionary context.
- *  \param outSelections Vector of unsigned ints that say how often an individual was selected.
+ *  \brief Selects \p inN individuals in pool order, cyclically.
+ *  \param inN Number of selections to make.
+ *  \param ioPool Pool of individuals; only its size is used, and it must not be
+ *    empty.
+ *  \param ioContext Evolutionary context; not used.
+ *  \param outSelections Selection table written: resized to the pool size, entry
+ *    \e j is the number of times individual \e j was selected.
  *
- *  The output of this method is via outSelection.  It produces a
- *  vector the same size as ioPool, where each index says how many
- *  times an individual was selected.  If this is not the desired
- *  output, consider using the method convertToList().
+ *  See the class description for the counts.
  */
 void SelectFirstOp::selectManyIndividuals(unsigned int     inN,
                                           Individual::Bag& ioPool,

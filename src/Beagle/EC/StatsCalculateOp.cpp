@@ -46,8 +46,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a calculate stats operator.
- *  \param inName Name of the operator.
+ *  \brief Constructs a statistics operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 StatsCalculateOp::StatsCalculateOp(std::string inName) :
 	Beagle::Operator(inName),
@@ -58,10 +58,16 @@ StatsCalculateOp::StatsCalculateOp(std::string inName) :
 
 
 /*!
- *  \brief  Calculate statistics of a given vivarium.
- *  \param  outStats Computed stats of the deme.
- *  \param  ioVivarium Vivarium to evaluate the statistics.
- *  \param  ioContext Context of the evolution.
+ *  \brief Combines the statistics of the demes into those of the vivarium.
+ *  \param outStats Statistics written: cleared, then given the name "vivarium",
+ *    the generation, the total population size, the items `processed` and
+ *    `total-processed`, and one combined measure per measure of the demes.
+ *  \param ioVivarium Vivarium whose demes all have statistics (asserted).
+ *  \param ioContext Context of the evolution; its generation and vivarium
+ *    evaluation counts are read.
+ *
+ *  See the class description for the formulas. With no deme, \p outStats holds
+ *  the generation values and the items only.
  */
 void StatsCalculateOp::calculateStatsVivarium(Stats&    outStats,
                                               Vivarium& ioVivarium,
@@ -133,8 +139,11 @@ void StatsCalculateOp::calculateStatsVivarium(Stats&    outStats,
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the system to use for the initialization.
+ *  \brief Registers `ec.pop.size` (UIntArray, default one deme of 100).
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Takes the existing entry if the key is already registered, which is the usual
+ *  case: Beagle::Evolver registers it first.
  */
 void StatsCalculateOp::registerParams(System& ioSystem)
 {
@@ -159,9 +168,13 @@ void StatsCalculateOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Calculate the statistics of the current deme/generation.
- *  \param ioDeme Actual deme of the evolution.
- *  \param ioContext Context of the evolution.
+ *  \brief Computes and logs the statistics of the deme, and of the vivarium after
+ *    its last deme.
+ *  \param ioDeme Deme being processed; a Stats member is added if it has none.
+ *  \param ioContext Context of the evolution; its vivarium receives a Stats member
+ *    if it has none.
+ *
+ *  See the class description for the steps and for the restart case.
  */
 void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 {

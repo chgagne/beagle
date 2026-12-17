@@ -50,9 +50,12 @@ public:
 	{ }
 
 	/*!
-	 *  \brief Test the ordering of two pointed Objects.
-	 *  \param inLeftPtr Pointer to the left object to compare.
-	 *  \param inRightPtr Pointer to the right object to compare.
+	 *  \brief Tests whether the left individual comes before the right one, best
+	 *    first.
+	 *  \param inLeft Pair of a pool index and a handle to the left individual.
+	 *  \param inRight Pair of a pool index and a handle to the right individual.
+	 *  \return True if the left individual is better than the right one; false if
+	 *    either handle is NULL.
 	 */
 	inline bool operator()(const std::pair<unsigned int, Pointer>& inLeft,
 	                       const std::pair<unsigned int, Pointer>& inRight) const
@@ -68,9 +71,10 @@ public:
 
 
 /*!
- *  \brief Construct a selection best individuals operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the selection operator.
+ *  \brief Constructs a selection operator of the best individuals.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::SelectionOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SelectBestOp::SelectBestOp(std::string inReproProbaName, std::string inName) :
 	Beagle::EC::SelectionOp(inReproProbaName, inName)
@@ -78,16 +82,14 @@ SelectBestOp::SelectBestOp(std::string inReproProbaName, std::string inName) :
 
 
 /*!
- *  \brief Select inN best individuals.
- *  \param inN Number of individuals to select.
- *  \param ioPool Pool from which the individuals are choosen.
- *  \param ioContext Evolutionary context.
- *  \param outSelections Vector of unsigned ints that say how often an individual was selected.
+ *  \brief Selects the \p inN best individuals of a pool.
+ *  \param inN Number of selections to make.
+ *  \param ioPool Pool of individuals; it is not modified and must not be empty.
+ *  \param ioContext Evolutionary context; its logger is used.
+ *  \param outSelections Selection table written: resized to the pool size, entry
+ *    \e j is the number of times individual \e j was selected.
  *
- *  The output of this method is via outSelection.  It produces a
- *  vector the same size as ioPool, where each index says how many
- *  times an individual was selected.  If this is not the desired
- *  output, consider using the method convertToList().
+ *  See the class description for the order and for \p inN larger than the pool.
  */
 void SelectBestOp::selectManyIndividuals(unsigned int               inN,
                                          Individual::Bag&           ioPool,
@@ -152,9 +154,10 @@ void SelectBestOp::selectManyIndividuals(unsigned int               inN,
 
 
 /*!
- *  \brief Select best individual of a pool of individuals.
- *  \param ioPool Pool of individuals to use for selection.
- *  \param ioContext Evolutionary context.
+ *  \brief Returns the best individual of a pool.
+ *  \param ioPool Pool of individuals; it is not modified and must not be empty.
+ *  \param ioContext Evolutionary context; not used.
+ *  \return Index of the best individual of \p ioPool, the first one on a tie.
  */
 unsigned int SelectBestOp::selectOneIndividual(Individual::Bag& ioPool, Context& /*ioContext*/)
 {

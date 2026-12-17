@@ -30,6 +30,8 @@
  *  \file   Beagle/EC/OneCommaLambdaAdaptedOp.hpp
  *  \brief  Definition of the class OneCommaLambdaAdaptedOp.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::EC::OneCommaLambdaAdaptedOp, the (1, lambda) replacement strategy whose lambda adapts to the success rate.
  */
 
 
@@ -48,19 +50,77 @@ namespace EC
 
 /*!
  *  \class OneCommaLambdaAdaptedOp Beagle/EC/OneCommaLambdaAdaptedOp.hpp "Beagle/EC/OneCommaLambdaAdaptedOp.hpp"
- *  \brief One comma lambda with adaptation (1,lambda_adapt) replacement strategy operator class.
+ *  \brief \f$(1, \lambda)\f$ replacement strategy whose number of children
+ *    \f$\lambda\f$ adapts to the success rate.
  *  \ingroup EC
  *  \ingroup Op
  *
- *  A (1,lambda_adapt) operator generates lambda children individuals from a population of one parent
- *  with an adaptation of the number of children generated following the success rate of the
- *  evolution. More specifically, the replacement strategy is a standard (1,lambda) approach where the
- *  lambda value (initially given by parameter 'ec.1cladp.lambdainit') is adapted at the end of each
- *  generation, when the number of children generated that have a fitness value higher than their
- *  parent is different from 1. If there are more than one individual with a fitness higher than the
- *  parent the population size is reduced by a factor (alpha), and conversely if there is no individual
- *  with a fitness value higher than the parent, the value of lambda is increased by the inverse of the
- *  factor (i.e. 1/alpha).
+ *  A replacement strategy (Beagle::ReplacementStrategyOp) for a deme of a single
+ *  individual, the parent. At each generation it breeds \f$\lambda\f$ children
+ *  from the parent and replaces the parent by the best child, even when that child
+ *  is worse than the parent (a comma strategy). It then adapts \f$\lambda\f$ so
+ *  that about one child per generation beats its parent: more children when none
+ *  did, fewer when several did.
+ *
+ *  \par Algorithm
+ *  At each call of operate(), with \f$\alpha\f$ = `ec.1cladp.adaptfactor`:
+ *  -# At generation 1, on the first deme, \f$\lambda\f$ is set to
+ *     `ec.1cladp.lambdainit`, clamped to [`ec.1cladp.minlambda`,
+ *     `ec.1cladp.maxlambda`].
+ *  -# \f$\lambda\f$ children are bred: for each, a child breeder is drawn with the
+ *     probabilities of the replacement strategy (Beagle::ReplacementStrategyOp::buildRoulette())
+ *     and asked for one individual from the deme. Each child must come back with a
+ *     valid fitness, so the breeder trees have an evaluation operator at their
+ *     root; otherwise a Beagle::RunTimeException is thrown.
+ *  -# The best child (the first one on a tie) and the number \e s of children
+ *     strictly better than the parent are recorded.
+ *  -# \f$\lambda\f$ is adapted, then clamped to [`ec.1cladp.minlambda`,
+ *     `ec.1cladp.maxlambda`]:
+ *     - \f$s > 1\f$: \f$\lambda \leftarrow \lfloor \alpha \lambda \rfloor\f$, and at
+ *       least one less than before;
+ *     - \f$s = 0\f$: \f$\lambda \leftarrow \lceil \lambda / \alpha \rceil\f$, and at
+ *       least one more than before;
+ *     - \f$s = 1\f$: unchanged.
+ *  -# The best child replaces the parent.
+ *
+ *  For example, with \f$\alpha = 0.9\f$ and \f$\lambda = 10\f$: no successful
+ *  child gives \f$\lceil 11.1 \rceil = 12\f$, two or more give
+ *  \f$\lfloor 9 \rfloor = 9\f$. The factor is expected in (0, 1); it is not
+ *  checked.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.1cladp.adaptfactor` | Float | 0.9 | Adaptation factor \f$\alpha\f$. |
+ *  | `ec.1cladp.lambda` | UInt | 5 | Current \f$\lambda\f$, updated by the operator at each generation. |
+ *  | `ec.1cladp.lambdainit` | UInt | 5 | \f$\lambda\f$ at generation 1. |
+ *  | `ec.1cladp.minlambda` | UInt | 2 | Smallest \f$\lambda\f$. |
+ *  | `ec.1cladp.maxlambda` | UInt | 200 | Largest \f$\lambda\f$; must be at least `ec.1cladp.minlambda` (checked by init()). |
+ *  The deme size is set by `ec.pop.size`, which must be 1 (asserted in Debug
+ *  builds only).
+ *
+ *  \par XML
+ *  The element holds the breeder trees, one per kind of child, as any replacement
+ *  strategy; for example (tests/data/ec/maxfct-1cladapt.conf):
+ *  \code{.xml}
+ *  <OneCommaLambdaAdaptedOp>
+ *    <MaxFctEvalOp>
+ *      <BitStr-MutationFlipBitOp>
+ *        <SelectRandomOp/>
+ *      </BitStr-MutationFlipBitOp>
+ *    </MaxFctEvalOp>
+ *  </OneCommaLambdaAdaptedOp>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  \f$\lambda\f$ lives in the register (`ec.1cladp.lambda`), so it is written in
+ *  the milestones and restored when a run restarts from one; the reset to
+ *  `ec.1cladp.lambdainit` is done in operate() at generation 1 rather than in
+ *  init() for that reason (before 4.0, a restart reset it). The value is shared
+ *  by all the demes of the vivarium, which adapt it in turn. operate() runs in the
+ *  evolver's thread.
+ *
+ *  \sa Beagle::ReplacementStrategyOp, Beagle::EC::MuCommaLambdaOp
  */
 class OneCommaLambdaAdaptedOp : public Beagle::ReplacementStrategyOp
 {

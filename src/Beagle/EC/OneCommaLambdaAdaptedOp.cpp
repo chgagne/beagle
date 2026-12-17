@@ -42,8 +42,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Build a (1,lambda_adapt) replacement strategy operator.
- *  \param inName Name of the (1,lambda_adapt) operator.
+ *  \brief Constructs a \f$(1, \lambda)\f$ operator with adapted \f$\lambda\f$.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 OneCommaLambdaAdaptedOp::OneCommaLambdaAdaptedOp(std::string inName) :
 	Beagle::ReplacementStrategyOp(inName)
@@ -51,8 +51,11 @@ OneCommaLambdaAdaptedOp::OneCommaLambdaAdaptedOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the five `ec.1cladp.*` parameters and those of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  See the class description for the keys and their defaults; an existing entry
+ *  is taken as is.
  */
 void OneCommaLambdaAdaptedOp::registerParams(System& ioSystem)
 {
@@ -113,9 +116,14 @@ void OneCommaLambdaAdaptedOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the (1,lambda_adapt) replacement strategy operation on a deme.
- *  \param ioDeme Reference to the deme on which the operation takes place.
+ *  \brief Breeds \f$\lambda\f$ children, keeps the best and adapts \f$\lambda\f$.
+ *  \param ioDeme Deme of one individual, the parent; it is replaced by the best
+ *    child.
  *  \param ioContext Evolutionary context of the operation.
+ *  \throw Beagle::RunTimeException If a child has no valid fitness.
+ *
+ *  See the class description for the steps. The adaptation is logged at the
+ *  detailed level.
  */
 void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -214,8 +222,13 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initialize this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Initializes the breeder trees and checks the bounds of \f$\lambda\f$.
+ *  \param ioSystem Evolutionary system.
+ *  \throw Beagle::ValidationException If `ec.1cladp.maxlambda` is smaller than
+ *    `ec.1cladp.minlambda`.
+ *
+ *  Calls Beagle::ReplacementStrategyOp::init(). \f$\lambda\f$ is not reset here;
+ *  see the class description.
  */
 void OneCommaLambdaAdaptedOp::init(System& ioSystem)
 {

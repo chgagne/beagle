@@ -46,8 +46,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a parameters reading operator.
- *  \param inName Name of the read parameter operator.
+ *  \brief Constructs a register reading operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 RegisterReadOp::RegisterReadOp(std::string inName) :
 	Beagle::Operator(inName),
@@ -56,8 +56,13 @@ RegisterReadOp::RegisterReadOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem System to use to initialize the operator.
+ *  \brief Registers the reading interval and the file name.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ec.conf.readinterval` (UInt, default 0) and `ec.conf.reread.file`
+ *  (String, default empty), or takes the existing entries, and declares
+ *  `ec.conf.file` as the legacy name of `ec.conf.reread.file` for configuration
+ *  files.
  */
 void RegisterReadOp::registerParams(Beagle::System& ioSystem)
 {
@@ -102,9 +107,15 @@ void RegisterReadOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Apply operation.
- *  \param ioDeme Current deme (must be 0 to operate).
- *  \param ioContext Current context.
+ *  \brief Rereads the register from the file when the generation calls for it.
+ *  \param ioDeme Deme being processed; not used.
+ *  \param ioContext Evolution context; its generation and deme index decide
+ *    whether the file is read, and its system's register receives the values.
+ *  \throw Beagle::RunTimeException If the file cannot be opened.
+ *  \throw Beagle::IOException If the file is not well-formed XML or a value does
+ *    not parse as its type.
+ *
+ *  See the class description for when the file is read.
  */
 void RegisterReadOp::operate(Deme& /*ioDeme*/, Context& ioContext)
 {

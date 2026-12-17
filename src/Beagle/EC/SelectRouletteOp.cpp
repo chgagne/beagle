@@ -40,9 +40,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a proportionnal roulette selection operator.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the proportionnal roulette selection operator.
+ *  \brief Constructs a roulette selection operator.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::SelectionOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 SelectRouletteOp::SelectRouletteOp(std::string inReproProbaName, std::string inName) :
 	Beagle::EC::SelectionOp(inReproProbaName, inName)
@@ -50,9 +51,17 @@ SelectRouletteOp::SelectRouletteOp(std::string inReproProbaName, std::string inN
 
 
 /*!
- *  \brief Apply roulette selection operation.
- *  \param ioDeme Deme on which roulette selection is applied.
- *  \param ioContext Evolutionary context.
+ *  \brief Selects \p inN individuals of a pool with one roulette wheel.
+ *  \param inN Number of selections to make.
+ *  \param ioPool Pool of individuals; it is not modified.
+ *  \param ioContext Evolutionary context; its system's randomizer and logger are
+ *    used.
+ *  \param outSelections Selection table written: resized to the pool size, entry
+ *    \e j is the number of times individual \e j was selected.
+ *  \throw Beagle::RunTimeException If \p inN is not 0 and the pool is empty.
+ *
+ *  Builds and optimizes the wheel once, then draws \p inN times; see the class
+ *  description.
  */
 void SelectRouletteOp::selectManyIndividuals(unsigned int               inN,
                                              Beagle::Individual::Bag&   ioPool,
@@ -85,12 +94,12 @@ void SelectRouletteOp::selectManyIndividuals(unsigned int               inN,
 
 
 /*!
- *  \brief Select an individual using proportional roulette selection.
- *  \param ioPool Pool of individuals on which roulette selection is applied.
- *  \param ioContext Evolutionary context.
- *  \warning To use roulette selection, every individuals composing the population must have
- *    non-negative fitness value. Roulette selection is valid only with FitnessSimple object
- *    and derived (FitnessSimpleMin, FitnessKoza).
+ *  \brief Selects one individual with a probability proportional to its fitness.
+ *  \param ioPool Pool of individuals; it is not modified. Their fitness values
+ *    must be non-negative and maximized (see the class description).
+ *  \param ioContext Evolutionary context; its system's randomizer is used.
+ *  \return Index of the selected individual in \p ioPool.
+ *  \throw Beagle::RunTimeException If the pool is empty.
  */
 unsigned int SelectRouletteOp::selectOneIndividual(Individual::Bag& ioPool, Context& ioContext)
 {

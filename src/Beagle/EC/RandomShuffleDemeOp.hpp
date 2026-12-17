@@ -31,6 +31,8 @@
  *  \brief  Definition of the class RandomShuffleDemeOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::RandomShuffleDemeOp, the operator that shuffles the order of a deme.
  */
 
 #ifndef Beagle_EC_RandomShuffleDemeOp_hpp
@@ -47,11 +49,23 @@ namespace EC
 
 /*!
  *  \class RandomShuffleDemeOp Beagle/EC/RandomShuffleDemeOp.hpp "Beagle/EC/RandomShuffleDemeOp.hpp"
- *  \brief Random shuffle a deme operator class.
+ *  \brief Shuffles the order of the individuals of the deme.
  *  \ingroup EC
  *  \ingroup Op
  *
- *  Random shuffle order of individuals in the actual deme.
+ *  Puts the individuals of the deme in a random order (Beagle::randomShuffle()
+ *  with the system's randomizer, a uniform permutation); the individuals
+ *  themselves are not changed. It is useful before an operator that depends on
+ *  the positions, for example Beagle::EC::SelectFirstOp, after an operator that
+ *  leaves them in a systematic order (a selection fills the first free slots with
+ *  its copies, see Beagle::EC::SelectionOp).
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <RandomShuffleDemeOp/>
+ *  \endcode
+ *
+ *  \sa Beagle::randomShuffle(), Beagle::EC::SelectFirstOp
  */
 class RandomShuffleDemeOp : public Beagle::Operator
 {
