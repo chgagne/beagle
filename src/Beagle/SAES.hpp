@@ -65,7 +65,7 @@
  *
  *  \par Operators
  *  - Beagle::SAES::InitializationOp draws each value from
- *    \f$N(\mu_i, \sigma_{\mathrm{init},i})\f$ and sets its strategy to
+ *    \f$N(\mu_i, \sigma_{\mathrm{init},i}^2)\f$ and sets its strategy to
  *    \f$\sigma_{\mathrm{init},i}\f$; Beagle::SAES::InitializationQROp does the
  *    same from a quasi-random sequence.
  *  - Beagle::SAES::MutationOp first updates the strategies with the log-normal

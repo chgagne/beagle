@@ -90,8 +90,9 @@ namespace SAES
  *
  *  \par Threading and life cycle
  *  Both run in Beagle::Evolver::initialize(): registerParams() adds the
- *  component before the configuration files are read, init() sizes it after,
- *  so it sees the configured `saes.init.vectorsize`. The component is drawn
+ *  component when the operators register their parameters, before the
+ *  register values of the configuration files and command line are read;
+ *  init() sizes it after, so it sees the configured `saes.init.vectorsize`. The component is drawn
  *  from inside an OpenMP critical section (`Beagle_QuasiRandom`), so concurrent
  *  draws are safe, but when several threads draw, which point goes to which
  *  individual depends on their timing.

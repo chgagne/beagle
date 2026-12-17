@@ -117,7 +117,7 @@ void SAES::MutationQROp::init(System& ioSystem)
  *  \param ioIndividual Individual mutated in place; its genotypes must be
  *    Beagle::SAES::PairVector with at most `saes.init.vectorsize` pairs.
  *  \param ioContext Evolutionary context; its QuasiRandom component is used.
- *  \return Always true: every pair is changed.
+ *  \return Always true.
  *
  *  Takes one point of the component per genotype and applies the rule of
  *  Beagle::SAES::MutationOp with the components listed in the class

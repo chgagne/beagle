@@ -59,9 +59,11 @@ namespace ES
  *  RecombinationOp implements recombine() for Beagle::FltVec::FloatVector
  *  genotypes; the choice of the parents, the reproduction probability and the
  *  two ways of use (breeder or deme operator) come from
- *  Beagle::EC::RecombinationOp. It is the global intermediate recombination of
- *  evolution strategies (Schwefel 1981), with \f$\rho\f$ = `es.recomb.nbind`
- *  parents per child.
+ *  Beagle::EC::RecombinationOp. It is the intermediate recombination
+ *  \f$(\mu/\rho_I)\f$ of evolution strategies (Schwefel 1981), with
+ *  \f$\rho\f$ = `es.recomb.nbind` parents per child, the same \f$\rho\f$
+ *  parents for every component. With `es.recomb.nbind` = 0 the whole pool is
+ *  averaged, which is global intermediate recombination.
  *
  *  \par Algorithm
  *  For \f$\rho\f$ parents \f$x^{(1)}, \dots, x^{(\rho)}\f$, component \e k of

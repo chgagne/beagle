@@ -74,7 +74,8 @@ namespace SAES
  *  \par
  *  init() sizes the shared component from `saes.init.vectorsize`, so every
  *  genotype must have at most that many pairs: a longer one fails an assertion
- *  in Debug builds and reads past the generated values in other builds. Vectors
+ *  in Debug builds and, in other builds, reads past the end of the drawn vector
+ *  (undefined behaviour). Vectors
  *  of the length set by Beagle::SAES::InitializationOp or
  *  Beagle::SAES::InitializationQROp, and recombinations of them, meet this.
  *

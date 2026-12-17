@@ -58,8 +58,10 @@ namespace SAES
  *  The SA-ES counterpart of Beagle::ES::RecombinationOp: the same mean, applied
  *  to both members of every Beagle::SAES::Pair. The choice of the parents, the
  *  probability and the two ways of use come from Beagle::EC::RecombinationOp.
- *  Averaging the strategies as well as the values is the global intermediate
- *  recombination of both object and strategy parameters (Schwefel 1981).
+ *  Averaging the strategies as well as the values is the intermediate
+ *  recombination \f$(\mu/\rho_I)\f$ of both object and strategy parameters
+ *  (Schwefel 1981), with the same \f$\rho\f$ parents for every component;
+ *  with `saes.recomb.nbind` = 0 the whole pool is averaged.
  *
  *  \par Algorithm
  *  For \f$\rho\f$ parents, pair \e k of genotype \e j of the child is

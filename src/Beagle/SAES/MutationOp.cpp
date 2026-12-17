@@ -127,7 +127,7 @@ void SAES::MutationOp::registerParams(System& ioSystem)
  *  \param ioIndividual Individual mutated in place; its genotypes must be
  *    Beagle::SAES::PairVector.
  *  \param ioContext Evolutionary context; its randomizer is used.
- *  \return Always true: every pair is changed.
+ *  \return Always true.
  *
  *  Applies the rule of the class description to each genotype, with \e n the
  *  number of pairs of that genotype.

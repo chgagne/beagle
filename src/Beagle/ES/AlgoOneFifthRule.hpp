@@ -65,8 +65,6 @@ namespace ES
  *  (100+700)-ES, whose 700 children each update the 1/5th rule counters. A
  *  (1+1)-ES needs `ec.pop.size` = 1 and `ec.mulambda.ratio` = 1 in the
  *  configuration, as in the maxfctfloat example's `maxfctfloat-1+1-es.conf`.
- *  The package does not change these defaults because `ec.pop.size` is shared
- *  by the whole program.
  *
  *  \par Algorithm
  *  configure() empties the evolver's two operator sets and fills them as

@@ -59,8 +59,10 @@ namespace ES
  *  Like Beagle::ES::RecombinationOp, but better parents weigh more. The choice
  *  of the parents, the probability and the two ways of use come from
  *  Beagle::EC::RecombinationOp. The weights are the logarithmic rank weights of
- *  CMA-ES (Hansen and Ostermeier, 2001), so this is the weighted recombination
- *  of the mean in that algorithm, without the covariance adaptation.
+ *  CMA-ES (Hansen and Ostermeier, 2001). CMA-ES applies them to the \f$\mu\f$
+ *  best of \f$\lambda\f$ offspring to move its mean; here they apply to
+ *  whichever \f$\rho\f$ parents the operator receives, and there is no
+ *  covariance adaptation.
  *
  *  \par Algorithm
  *  -# Sorts a copy of the \f$\rho\f$ parents by fitness, best first
@@ -88,7 +90,8 @@ namespace ES
  *  the subtree varies them first (a mutation below the recombination), their
  *  fitness is invalid. Beagle::EC::FitnessSimple ranks an invalid fitness
  *  neither above nor below any other, so when every parent is invalid the
- *  weights follow the pool order. Before 4.0.0 the
+ *  weights follow the pool order; with valid and invalid parents mixed, the
+ *  order is unspecified. Before 4.0.0 the
  *  weights were applied in pool order, without sorting.
  *
  *  \par
