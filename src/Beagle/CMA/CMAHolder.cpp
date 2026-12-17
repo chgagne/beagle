@@ -127,8 +127,10 @@ CMA::CMAHolder::CMAHolder() :
  *  \param inIter XML node of the `<CMAHolder>` element.
  *  \param ioSystem Evolutionary system; not used.
  *  \throw Beagle::IOException If the node is not a `<CMAHolder>` element, if a
- *    `<CMAValues>` element has no `index` attribute, or if one of its child
- *    elements is empty.
+ *    `<CMAValues>` element has no `index` attribute, if one of its child
+ *    elements is empty, or if one of the six (`B`, `D`, `PC`, `PS`, `Xmean`,
+ *    `Sigma`) is missing (since 4.0; a missing one kept its previous value, an
+ *    indeterminate sigma for a new entry).
  *
  *  Clears the map, then reads each `<CMAValues>` element into the entry of its
  *  index; see the class description for the format. Children of other names
@@ -146,23 +148,33 @@ void CMA::CMAHolder::readWithSystem(Beagle::XML::ConstIterator inIter, System& /
 			if(lIndexStr.empty()) throw Beagle_IOExceptionNodeM(*lChild, "attribute 'index' expected!");
 			unsigned int    lIndex = str2uint(lIndexStr);
 			CMA::CMAValues& lValues = (*this)[lIndex];
+			unsigned int    lRead = 0;   // One bit per child element read.
 			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 				if(lChild2->getType() != Beagle::XML::eData) continue;
 				if(lChild2->getFirstChild() == NULL)
 					throw Beagle_IOExceptionNodeM(*lChild2, "child expected!");
-				if(lChild2->getValue() == "B")
+				if(lChild2->getValue() == "B") {
 					lValues.mB.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "D")
+					lRead |= 1;
+				} else if(lChild2->getValue() == "D") {
 					lValues.mD.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "PC")
+					lRead |= 2;
+				} else if(lChild2->getValue() == "PC") {
 					lValues.mPC.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "PS")
+					lRead |= 4;
+				} else if(lChild2->getValue() == "PS") {
 					lValues.mPS.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "Xmean")
+					lRead |= 8;
+				} else if(lChild2->getValue() == "Xmean") {
 					lValues.mXmean.read(lChild2->getFirstChild());
-				else if(lChild2->getValue() == "Sigma")
+					lRead |= 16;
+				} else if(lChild2->getValue() == "Sigma") {
 					lValues.mSigma.read(lChild2->getFirstChild());
+					lRead |= 32;
+				}
 			}
+			if(lRead != 63)
+				throw Beagle_IOExceptionNodeM(*lChild, "elements <B>, <D>, <PC>, <PS>, <Xmean> and <Sigma> expected!");
 		}
 	}
 	Beagle_StackTraceEndM();

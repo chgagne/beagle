@@ -465,3 +465,35 @@ TEST_CASE("CMA-ES operate accepts lambda = mu and refuses fewer children than mu
 	CHECK_THROWS_AS(operateWith(Beagle::UIntArray(1, 4), 2.0f, 1), Beagle::ValidationException);
 }
 
+TEST_CASE("CMAHolder read refuses a CMAValues element without one of its six children")
+{
+	// [CMA-1 rev] A CMAValues element without <Sigma> left sigma indeterminate.
+	Beagle::System::Handle  lSystem = new Beagle::System;
+	Beagle::CMA::CMAHolder  lHolder;
+	Beagle::CMA::CMAValues& lValues = lHolder[0];
+	lValues.initialize(2, 0.5);
+	lValues.mXmean.eigen() = Eigen::VectorXd::Zero(2);
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		lHolder.write(lStreamer, false);
+	}
+	const std::string lFull = lOSS.str();
+	{
+		std::istringstream     lISS(lFull);
+		Beagle::XML::Document  lDocument(lISS);
+		Beagle::CMA::CMAHolder lRead;
+		lRead.readWithSystem(lDocument.getFirstDataTag(), *lSystem);
+		CHECK(lRead[0].mSigma.getWrappedValue() == 0.5);
+	}
+	const std::string::size_type lBegin = lFull.find("<Sigma>");
+	const std::string::size_type lEnd = lFull.find("</Sigma>");
+	REQUIRE(lBegin != std::string::npos);
+	REQUIRE(lEnd != std::string::npos);
+	const std::string      lNoSigma = lFull.substr(0, lBegin) + lFull.substr(lEnd + 8);
+	std::istringstream     lISS(lNoSigma);
+	Beagle::XML::Document  lDocument(lISS);
+	Beagle::CMA::CMAHolder lRead;
+	CHECK_THROWS_AS(lRead.readWithSystem(lDocument.getFirstDataTag(), *lSystem), Beagle::IOException);
+}
+
