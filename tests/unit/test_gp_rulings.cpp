@@ -1,0 +1,140 @@
+// Tests of the GP and STGP behaviour changes ruled in Phase 10 (ledger IDs in each
+// test name). Each test pins the corrected behaviour and fails on the 2017 code.
+
+#include "doctest.h"
+
+#include "Beagle/Core.hpp"
+#include "Beagle/GP.hpp"
+#include "Beagle/STGP.hpp"
+
+#include <functional>
+#include <string>
+#include <vector>
+
+namespace
+{
+
+// The value of a register entry, to change it before the components are initialized.
+template <class T>
+T& entry(Beagle::Register& ioRegister, const std::string& inKey)
+{
+	Beagle::Object::Handle lEntry = ioRegister[inKey];
+	REQUIRE(lEntry.getPointer() != nullptr);
+	return Beagle::castObjectT<T&>(*lEntry);
+}
+
+// The boolean primitives AND, OR, NOT, A and B in one set.
+Beagle::GP::PrimitiveSet::Handle makeBoolSet()
+{
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::And);
+	lSet->insert(new Beagle::GP::Or);
+	lSet->insert(new Beagle::GP::Not);
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("A", Beagle::Bool(true)));
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Bool>("B", Beagle::Bool(false)));
+	return lSet;
+}
+
+// A system with the GP package on inSuperSet and the STGP package.
+Beagle::System::Handle makeGPSystem(Beagle::GP::PrimitiveSuperSet::Handle inSuperSet)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::GP::PackageBase(inSuperSet));
+	lSystem->addPackage(new Beagle::STGP::PackageConstrained);
+	return lSystem;
+}
+
+Beagle::System::Handle makeGPSystem(Beagle::GP::PrimitiveSet::Handle inSet)
+{
+	Beagle::GP::PrimitiveSuperSet::Handle lSuperSet = new Beagle::GP::PrimitiveSuperSet;
+	lSuperSet->insert(inSet);
+	return makeGPSystem(lSuperSet);
+}
+
+// Registers the parameters of the system and of the operators, lets inSet change the
+// register (the logger is silent by default), then initializes the system and the
+// operators, in the order of Evolver::initialize.
+void initSystem(Beagle::System& ioSystem, const std::vector<Beagle::Operator*>& inOps,
+                std::function<void(Beagle::Register&)> inSet = nullptr)
+{
+	ioSystem.replaceComponentsByConcepts();
+	ioSystem.registerComponentParams();
+	for(Beagle::Operator* lOp : inOps) lOp->registerParams(ioSystem);
+	Beagle::Register& lRegister = ioSystem.getRegister();
+	entry<Beagle::UInt>(lRegister, "lg.console.level").getWrappedValue() = 0;
+	entry<Beagle::String>(lRegister, "lg.file.name").getWrappedValue() = "";
+	if(inSet) inSet(lRegister);
+	ioSystem.initComponents();
+	for(Beagle::Operator* lOp : inOps) lOp->init(ioSystem);
+}
+
+Beagle::GP::Context::Handle makeContext(Beagle::System::Handle ioSystem, Beagle::GP::Individual::Handle inIndividual)
+{
+	Beagle::GP::Context::Handle lContext = Beagle::castHandleT<Beagle::GP::Context>(
+		ioSystem->getFactory().getConceptAllocator("Context")->allocate());
+	lContext->setSystemHandle(ioSystem);
+	lContext->setIndividualHandle(inIndividual);
+	return lContext;
+}
+
+// A tree of the given primitive set index, from a list of (primitive, subtree size).
+Beagle::GP::Tree::Handle makeTree(unsigned int inSetIndex, const std::vector<Beagle::GP::Node>& inNodes)
+{
+	Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+	lTree->setPrimitiveSetIndex(inSetIndex);
+	for(const Beagle::GP::Node& lNode : inNodes) lTree->push_back(lNode);
+	return lTree;
+}
+
+const Beagle::GP::PrimitiveSet& firstSet(Beagle::System& ioSystem)
+{
+	return *(*Beagle::castHandleT<Beagle::GP::PrimitiveSuperSet>(ioSystem.getComponent("GP-PrimitiveSuperSet")))[0];
+}
+
+// Validates the first tree of inIndividual from its root.
+bool validateFirstTree(Beagle::System::Handle ioSystem, Beagle::GP::Individual::Handle inIndividual)
+{
+	Beagle::GP::Context::Handle lContext = makeContext(ioSystem, inIndividual);
+	lContext->setGenotypeHandle((*inIndividual)[0]);
+	lContext->setGenotypeIndex(0);
+	lContext->emptyCallStack();
+	lContext->pushCallStack(0);
+	return (*inIndividual)[0]->validateSubTree(0, *lContext);
+}
+
+} // namespace
+
+TEST_CASE("gp-01: GP::Module::validate accepts a module node that no other module encloses")
+{
+	Beagle::System::Handle lSystem = makeGPSystem(makeBoolSet());
+	initSystem(*lSystem, {});
+	const Beagle::GP::PrimitiveSet& lSet = firstSet(*lSystem);
+	const Beagle::GP::Node          lA(lSet.getPrimitiveByName("A"), 1);
+	const Beagle::GP::Node          lB(lSet.getPrimitiveByName("B"), 1);
+	const Beagle::GP::Node          lAnd(lSet.getPrimitiveByName("AND"), 3);
+
+	// Module 0 takes no argument, module 1 takes one.
+	Beagle::GP::ModuleVectorComponent::Handle lModules =
+		Beagle::castHandleT<Beagle::GP::ModuleVectorComponent>(lSystem->getComponent("GP-ModuleVector"));
+	REQUIRE(lModules.getPointer() != nullptr);
+	lModules->add(makeTree(0, {lA}));
+	Beagle::GP::Tree::Handle lOneArg = makeTree(0, {lB});
+	lOneArg->setNumberArguments(1);
+	lModules->add(lOneArg);
+	const Beagle::GP::Node lModule0(new Beagle::GP::Module(0, 0), 1);
+
+	// AND(MODULE0, B): the module is not inside another module.
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(makeTree(0, {lAnd, lModule0, lB}));
+	CHECK(validateFirstTree(lSystem, lIndividual));
+
+	// A module at the root.
+	Beagle::GP::Individual::Handle lRootModule = new Beagle::GP::Individual;
+	lRootModule->push_back(makeTree(0, {lModule0}));
+	CHECK(validateFirstTree(lSystem, lRootModule));
+
+	// MODULE1(MODULE0): a module under another module is still rejected.
+	Beagle::GP::Individual::Handle lNested = new Beagle::GP::Individual;
+	lNested->push_back(makeTree(0, {Beagle::GP::Node(new Beagle::GP::Module(1, 1), 2), lModule0}));
+	CHECK_FALSE(validateFirstTree(lSystem, lNested));
+}
