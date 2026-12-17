@@ -37,6 +37,7 @@
 #include <float.h>
 #include <cmath>
 #include <algorithm>
+#include <initializer_list>
 #include <string>
 
 using namespace std;
@@ -165,14 +166,18 @@ bool Beagle::FltVec::CrossoverBlendOp::mate(Beagle::Individual& ioIndiv1,
 			const double lX2_i = (*lFloatVector2)[j];
 			(*lFloatVector1)[j] = ((1.0 - lGamma_i) * lX1_i) + (lGamma_i * lX2_i);
 			(*lFloatVector2)[j] = (lGamma_i * lX1_i) + ((1.0 - lGamma_i) * lX2_i);
-			if(lIncVal != 0.0) {
-				(*lFloatVector1)[j] = lIncVal * round((*lFloatVector1)[j] / lIncVal);
-				(*lFloatVector2)[j] = lIncVal * round((*lFloatVector2)[j] / lIncVal);
+			// Clamp to the bounds, then round to the increment and step back
+			// inside the bounds, as FltVec::MutationGaussianOp does, so that
+			// the values stay on the increment grid.
+			for(double* lValue : {&(*lFloatVector1)[j], &(*lFloatVector2)[j]}) {
+				if(*lValue > lMaxVal) *lValue = lMaxVal;
+				if(*lValue < lMinVal) *lValue = lMinVal;
+				if(std::fabs(lIncVal) > 1e-12) {
+					*lValue = lIncVal * round(*lValue / lIncVal);
+					if(*lValue > lMaxVal) *lValue -= lIncVal;
+					if(*lValue < lMinVal) *lValue += lIncVal;
+				}
 			}
-			if((*lFloatVector1)[j] > lMaxVal) (*lFloatVector1)[j] = lMaxVal;
-			if((*lFloatVector1)[j] < lMinVal) (*lFloatVector1)[j] = lMinVal;
-			if((*lFloatVector2)[j] > lMaxVal) (*lFloatVector2)[j] = lMaxVal;
-			if((*lFloatVector2)[j] < lMinVal) (*lFloatVector2)[j] = lMinVal;
 		}
 	}
 
