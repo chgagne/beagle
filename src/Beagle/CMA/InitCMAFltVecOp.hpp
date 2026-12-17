@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GA/InitCMAFltVecOp.hpp
- *  \brief  Definition of the class GA::InitCMAFltVecOp.
+ *  \file   Beagle/CMA/InitCMAFltVecOp.hpp
+ *  \brief  Definition of the class CMA::InitCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::CMA::InitCMAFltVecOp, the CMA-ES initialization operator,
+ *  which starts each deme from a single float vector.
  */
 
 #ifndef Beagle_CMA_InitCMAFltVecOp_hpp
@@ -53,28 +56,57 @@ namespace CMA
 {
 
 /*!
- *  \class InitCMAFltVecOp beagle/GA/InitCMAFltVecOp.hpp "beagle/GA/InitCMAFltVecOp.hpp"
- *  \brief Real-valued GA genotype uniformly initialization for CMA-ES operator class.
- *  \ingroup GAF
- *  \ingroup GAFV
+ *  \class InitCMAFltVecOp Beagle/CMA/InitCMAFltVecOp.hpp "Beagle/CMA/InitCMAFltVecOp.hpp"
+ *  \brief CMA-ES initialization: each deme starts with one Gaussian float vector, the initial mean.
+ *  \ingroup CMA
+ *  \ingroup Op
  *
- *  This operator does the same thing than the GA::InitFltVecOp except that initialize
- *  only one individual in the population, nowithstanding of the population size given.
- *  This approach is suitable to the CMA-ES algorithm, which start from only one initial
- *  random point.
+ *  CMA-ES starts from one point, the mean of its first search distribution, not
+ *  from a population. This operator is Beagle::FltVec::InitGaussianOp, with the
+ *  same draw, except that operate() replaces each deme by a single individual,
+ *  whatever `ec.pop.size` says. At generation 1,
+ *  Beagle::CMA::MuWCommaLambdaCMAFltVecOp takes that individual as the mean
+ *  \f$m\f$ and samples its \f$\lambda\f$ children around it; from then on the deme
+ *  holds the \f$\mu\f$ = `ec.pop.size` selected children.
+ *
+ *  The vector has `fltvec.init.vectorsize` elements, each drawn from a normal
+ *  distribution of mean `fltvec.initgauss.mean` and standard deviation
+ *  `fltvec.initgauss.stdev`, clamped to [`fltvec.initgauss.minvalue`,
+ *  `fltvec.initgauss.maxvalue`] and rounded to a multiple of `fltvec.float.inc`
+ *  when it is not 0 (see Beagle::FltVec::InitGaussianOp, which registers these
+ *  keys). With a seeds file (`ec.init.seedsfile`), the first individual of the
+ *  file is the starting point instead and is not drawn.
+ *
+ *  Another initialization operator can be used with the CMA replacement
+ *  strategy: the starting mean is then the weighted mean of the initial deme,
+ *  sorted by fitness (the `maxfctfloat-cmaes-non-breeder.conf` example uses
+ *  FltVec-InitUniformOp).
+ *
+ *  \par Register parameters
+ *  None of its own; the keys above are registered by
+ *  Beagle::FltVec::InitGaussianOp and Beagle::EC::InitializationOp
+ *  (`ec.pop.size`, `ec.init.seedsfile`, `ec.repro.prob`).
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <CMA-InitCMAFltVecOp/>
+ *  \endcode
+ *  The legacy name `GA-InitCMAFltVecOp` is also accepted.
+ *
+ *  \sa Beagle::FltVec::InitGaussianOp, Beagle::CMA::MuWCommaLambdaCMAFltVecOp
  */
 class InitCMAFltVecOp : public FltVec::InitGaussianOp
 {
 
 public:
 
-	//! GA::InitCMAFltVecOp allocator type.
+	//! CMA::InitCMAFltVecOp allocator type.
 	typedef AllocatorT<InitCMAFltVecOp, FltVec::InitGaussianOp::Alloc>
 		Alloc;
-	//! GA::InitCMAFltVecOp handle type.
+	//! CMA::InitCMAFltVecOp handle type.
 	typedef PointerT<InitCMAFltVecOp, FltVec::InitGaussianOp::Handle>
 		Handle;
-	//! GA::InitCMAFltVecOp bag type.
+	//! CMA::InitCMAFltVecOp bag type.
 	typedef ContainerT<InitCMAFltVecOp, FltVec::InitGaussianOp::Bag>
 		Bag;
 
@@ -90,4 +122,4 @@ public:
 }
 }
 
-#endif // Beagle_GA_InitCMAFltVecOp_hpp
+#endif // Beagle_CMA_InitCMAFltVecOp_hpp

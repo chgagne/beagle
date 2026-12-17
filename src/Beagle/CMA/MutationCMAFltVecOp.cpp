@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/MutationCMAFltVecOp.cpp
- *  \brief  Source code of class GA::MutationCMAFltVecOp.
+ *  \file   Beagle/CMA/MutationCMAFltVecOp.cpp
+ *  \brief  Source code of class CMA::MutationCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -40,9 +40,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct CMA-ES mutation operator.
- *  \param inMutationPbName CMA-ES mutation probability parameter name used in register.
- *  \param inName Name of the CMA-ES operator.
+ *  \brief Constructs the CMA-ES mutation operator.
+ *  \param inMutationPbName Register key of the mutation probability, passed to
+ *    Beagle::EC::MutationOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 CMA::MutationCMAFltVecOp::MutationCMAFltVecOp(std::string inMutationPbName,
                                               std::string inName) :
@@ -51,8 +52,13 @@ CMA::MutationCMAFltVecOp::MutationCMAFltVecOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the CMA-ES mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the float bounds and the mutation probability.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::MutationOp::registerParams() (mutation probability), then
+ *  registers `fltvec.float.maxvalue` (DoubleArray, DBL_MAX) and
+ *  `fltvec.float.minvalue` (DoubleArray, -DBL_MAX), or takes the existing
+ *  entries.
  */
 void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
 {
@@ -95,10 +101,18 @@ void CMA::MutationCMAFltVecOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply CMA-ES mutation on a real-valued GA individual.
- *  \param ioIndividual Real-valued GA individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Adds a CMA-ES step \f$\sigma B D z\f$ to the float vector of an individual.
+ *  \param ioIndividual Individual to mutate; must hold one
+ *    Beagle::FltVec::FloatVector, which is changed in place.
+ *  \param ioContext Evolutionary context; gives the deme index, the system's
+ *    randomizer, components and logger.
+ *  \return Always true.
+ *  \throw Beagle::RunTimeException If the individual does not hold exactly one
+ *    genotype, if the system has no `CMAHolder` component or it is not a
+ *    Beagle::CMA::CMAHolder, or if the holder has no entry for the deme (no CMA
+ *    replacement strategy has run on it).
+ *
+ *  See the class description for the draw and the bounds.
  */
 bool CMA::MutationCMAFltVecOp::mutate(Individual& ioIndividual, Context& ioContext)
 {

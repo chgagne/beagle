@@ -25,9 +25,12 @@
  */
 
 /*!
- *  \file   beagle/GA/AlgoCMAES.hpp
- *  \brief  Definition of the class GA::AlgoCMAES.
+ *  \file   Beagle/CMA/AlgoCMAES.hpp
+ *  \brief  Definition of the class CMA::AlgoCMAES.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::CMA::AlgoCMAES, the default CMA-ES algorithm, which fills an
+ *  evolver's operator sets.
  */
 
 #ifndef Beagle_CMA_AlgoCMAES_hpp
@@ -48,10 +51,42 @@ namespace CMA
 {
 
 /*!
- *  \class GA::AlgoCMAES beagle/GA/AlgoCMAES.hpp "beagle/GA/AlgoCMAES.hpp"
- *  \brief Algorithm configuring evolver for CMA-ES.
- *  \ingroup GAF
- *  \ingroup GAFV
+ *  \class AlgoCMAES Beagle/CMA/AlgoCMAES.hpp "Beagle/CMA/AlgoCMAES.hpp"
+ *  \brief Default algorithm of the CMA library: builds a CMA-ES evolver.
+ *  \ingroup CMA
+ *  \ingroup Op
+ *
+ *  Beagle::CMA::PackageCMAES makes this class the factory's `Algorithm` concept.
+ *  Beagle::Evolver::initialize() calls configure() before it reads the
+ *  configuration files; configure() replaces the evolver's bootstrap and
+ *  main-loop sets by the following ones:
+ *  \verbatim
+    bootstrap set                      main-loop set
+    <InitializationOp concept>         CMA-MuWCommaLambdaCMAFltVecOp
+    <EvaluationOp concept>               <EvaluationOp concept>        (breeder tree)
+    <StatsCalculateOp concept>             CMA-MutationCMAFltVecOp
+    <TerminationOp concept>                  SelectRandomOp
+    MilestoneWriteOp                   <MigrationOp concept>
+                                       <StatsCalculateOp concept>
+                                       <TerminationOp concept>
+                                       MilestoneWriteOp
+    \endverbatim
+ *  The operators named by concept are the classes the factory associates with
+ *  these concepts when configure() runs; with the CMA package, the
+ *  initialization is Beagle::CMA::InitCMAFltVecOp and the termination operator
+ *  is Beagle::CMA::TermCMAOp. The replacement strategy, the mutation, the
+ *  selection and the milestone writer are fixed by name; the mutation is the
+ *  pseudo-random one even when Beagle::CMA::MutationQRCMAFltVecOp is available.
+ *  The breeder tree draws its parent with SelectRandomOp from a pool that holds
+ *  only the mean individual (see Beagle::CMA::MuWCommaLambdaCMAFltVecOp), so
+ *  each child is a mutated copy of the mean.
+ *
+ *  Only the `TerminationOp` concept stops the evolution: with the CMA package
+ *  that is Beagle::CMA::TermCMAOp alone, without a generation limit. An
+ *  `<Evolver>` element in a configuration file read afterwards replaces these
+ *  sets.
+ *
+ *  \sa Beagle::CMA::PackageCMAES, Beagle::Algorithm, Beagle::Evolver
  */
 class AlgoCMAES : public Algorithm
 {
@@ -73,4 +108,4 @@ public:
 }
 }
 
-#endif // Beagle_GA_AlgoCMAES_hpp
+#endif // Beagle_CMA_AlgoCMAES_hpp

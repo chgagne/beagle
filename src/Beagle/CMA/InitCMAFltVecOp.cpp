@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/InitCMAFltVecOp.cpp
- *  \brief  Source code of class GA::InitCMAFltVecOp.
+ *  \file   Beagle/CMA/InitCMAFltVecOp.cpp
+ *  \brief  Source code of class CMA::InitCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -42,10 +42,13 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a GA float vectors uniformly distributed for CMA-ES initialization operator.
- *  \param inFloatVectorSize Size of the float vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs the CMA-ES initialization operator.
+ *  \param inFloatVectorSize Size of the float vectors, passed to
+ *    Beagle::FltVec::InitGaussianOp: the value of `fltvec.init.vectorsize` if
+ *    this operator registers that key first and no package set its default.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::InitializationOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 CMA::InitCMAFltVecOp::InitCMAFltVecOp(unsigned int inFloatVectorSize,
                                       std::string  inReproProbaName,
@@ -55,9 +58,17 @@ CMA::InitCMAFltVecOp::InitCMAFltVecOp(unsigned int inFloatVectorSize,
 
 
 /*!
- *  \brief Apply the initialization operation on the deme.
- *  \param ioDeme Current deme of individuals to initialize.
- *  \param ioContext Context of the evolution.
+ *  \brief Replaces the deme by one individual, read from the seeds file or drawn.
+ *  \param ioDeme Deme to initialize; its individuals are discarded.
+ *  \param ioContext Evolutionary context; its individual index and handle are
+ *    used during the initialization and restored afterwards.
+ *
+ *  Clears the deme and adds one individual allocated from the `Individual`
+ *  concept. If `ec.init.seedsfile` is not empty, reads the first individual of
+ *  that file into it (Beagle::EC::InitializationOp::readSeeds()); otherwise
+ *  initializes it with initIndividual() (see the class description), marks its
+ *  fitness invalid and, if the system has a History component, records it as
+ *  created by this operator.
  */
 void CMA::InitCMAFltVecOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {

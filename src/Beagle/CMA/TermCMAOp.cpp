@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/TermCMAOp.cpp
- *  \brief  Source code of class GA::TermCMAOp.
+ *  \file   Beagle/CMA/TermCMAOp.cpp
+ *  \brief  Source code of class CMA::TermCMAOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -37,8 +37,8 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a termination operator for CMA-ES.
- *  \param inName Name of the operator.
+ *  \brief Constructs the CMA-ES termination operator.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 CMA::TermCMAOp::TermCMAOp(std::string inName) :
 	EC::TerminationOp(inName)
@@ -46,8 +46,12 @@ CMA::TermCMAOp::TermCMAOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of the operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers `cma.sigma`, `cma.tolval` and `cma.tolcond`.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls the base class registerParams(), then registers
+ *  `cma.sigma` (Double, 0.5), `cma.tolval` (Double, 1e-12) and `cma.tolcond`
+ *  (Double, 1e14), or takes the existing entries.
  */
 void CMA::TermCMAOp::registerParams(System& ioSystem)
 {
@@ -85,10 +89,14 @@ void CMA::TermCMAOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Check if the different CMA-ES termination criterion are reached.
- *  \param ioDeme
- *  \param ioContext Actual evolution context.
- *  \return True if the ending criterion is reached, false if not.
+ *  \brief Tests the CMA-ES termination criteria on the state of the context's deme.
+ *  \param inDeme Deme being processed; not used (the state is in the CMAHolder).
+ *  \param ioContext Evolutionary context; gives the generation, the deme index,
+ *    the system's components and logger.
+ *  \return True if one criterion of the class description holds, false
+ *    otherwise and at generation 0, or when the deme has no state.
+ *  \throw Beagle::RunTimeException If the system has no `CMAHolder` component,
+ *    or if the component of that name is not a Beagle::CMA::CMAHolder.
  */
 bool CMA::TermCMAOp::terminate(const Deme& /*ioDeme*/, Context& ioContext)
 {

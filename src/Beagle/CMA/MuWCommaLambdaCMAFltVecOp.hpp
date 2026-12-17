@@ -25,10 +25,13 @@
  */
 
 /*!
- *  \file   beagle/GA/MuWCommaLambdaCMAFltVecOp.hpp
- *  \brief  Definition of the class MuWCommaLambdaCMAFltVecOp.
+ *  \file   Beagle/CMA/MuWCommaLambdaCMAFltVecOp.hpp
+ *  \brief  Definition of the class CMA::MuWCommaLambdaCMAFltVecOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::CMA::MuWCommaLambdaCMAFltVecOp, the replacement strategy that
+ *  runs the CMA-ES selection and adaptation.
  */
 
 
@@ -57,18 +60,140 @@ namespace CMA
 {
 
 /*!
- *  \class MuWCommaLambdaCMAFltVecOp beagle/GA/MuWCommaLambdaCMAFltVecOp.hpp "beagle/GA/MuWCommaLambdaCMAFltVecOp.hpp"
- *  \brief CMA-ES (Mu_W+Lambda) replacement strategy operator class.
- *  \ingroup GAF
- *  \ingroup GAFV
+ *  \class MuWCommaLambdaCMAFltVecOp Beagle/CMA/MuWCommaLambdaCMAFltVecOp.hpp "Beagle/CMA/MuWCommaLambdaCMAFltVecOp.hpp"
+ *  \brief CMA-ES (\f$\mu_W\f$, \f$\lambda\f$) replacement strategy: samples children around the weighted mean and adapts the distribution.
+ *  \ingroup CMA
+ *  \ingroup Op
  *
- *  CMA-ES (Mu_W,Lambda) replacement strategy class. Apply the CMA-ES algorithm (except mutation)
- *  on a population of GA float vectors. Use in conjunction of the CMA-ES mutation operator
- *  defined in class GA::MutationCMAFltVecOp.
+ *  This operator is the core of the CMA library. It is a
+ *  Beagle::EC::MuCommaLambdaOp whose breeder tree is fed with one individual,
+ *  the mean of the search distribution, instead of the parents, and which, after
+ *  selecting the \f$\mu\f$ best children, updates the strategy state of the deme
+ *  (Beagle::CMA::CMAValues, kept in the Beagle::CMA::CMAHolder component). The
+ *  breeder tree must sample the children from that state, which is what
+ *  Beagle::CMA::MutationCMAFltVecOp and Beagle::CMA::MutationQRCMAFltVecOp do:
+ *  \f$x_k = m + \sigma B D z_k\f$, \f$z_k \sim N(0, I)\f$. Between generations
+ *  the deme holds the \f$\mu\f$ parents, best first.
  *
- *  Reference: Hansen, N. and Ostermeier, A. (2001). Completely Derandomized Self-Adaptation
+ *  \par Algorithm
+ *  At each generation \e g, for each deme, operate() does the following, with
+ *  \f$\mu\f$ = `ec.pop.size` (the deme's entry), \e n = `fltvec.init.vectorsize`
+ *  and \f$\lambda = \lceil r \mu \rceil\f$, \e r = `cma.mulambdaratio`:
+ *  -# Gets the deme's state. At generation 1, or if the deme has no entry yet,
+ *     it is reset: \f$B = I\f$, \f$D = 1\f$, \f$p_c = p_\sigma = 0\f$ and
+ *     \f$\sigma\f$ = `cma.sigma`.
+ *  -# Computes the recombination weights and the variance effective selection
+ *     mass,
+ *     \f[ w_i = \frac{\ln(\mu + 1) - \ln i}{\sum_{j=1}^{\mu} (\ln(\mu + 1) - \ln j)}, \quad i = 1, \ldots, \mu,
+ *         \qquad \mu_{\mathrm{eff}} = \frac{1}{\sum_i w_i^2}. \f]
+ *     For \f$\mu = 1\f$, \f$w_1 = 1\f$ and \f$\mu_{\mathrm{eff}} = 1\f$.
+ *  -# If the operator has a breeder tree (generateChildren()): sorts the deme,
+ *     best first, and computes the mean \f$m = \sum_i w_i x_{i}\f$ of its
+ *     individuals (or takes the individual itself when the deme holds one, as
+ *     after Beagle::CMA::InitCMAFltVecOp), stored in the state's `mXmean`.
+ *     The `ec.elite.keepsize` best individuals of the deme are kept, the others
+ *     discarded, and \f$\lambda\f$ children are bred, each by a breeder branch
+ *     drawn in proportion to its breeding probability, from a pool holding only
+ *     a new individual with the mean. If a child's fitness is missing or
+ *     invalid, operate() returns here (see "Without evaluation in the breeder
+ *     tree" below).
+ *  -# Sorts the deme (the kept individuals and the children), best first, and
+ *     keeps the \f$\mu\f$ best, \f$x_{1:\lambda}, \ldots, x_{\mu:\lambda}\f$.
+ *  -# Updates the state (updateValues()), as in Hansen's tutorial (2004) and
+ *     `cmaes.m`, with the constants
+ *     \f[ c_c = \frac{4}{n + 4}, \quad c_\sigma = \frac{\mu_{\mathrm{eff}} + 2}{n + \mu_{\mathrm{eff}} + 3}, \quad
+ *         d_\sigma = 1 + 2 \max\left(0, \sqrt{\frac{\mu_{\mathrm{eff}} - 1}{n + 1}} - 1\right) + c_\sigma, \f]
+ *     \f[ \mu_{\mathrm{cov}} = \mu_{\mathrm{eff}}, \quad
+ *         c_{\mathrm{cov}} = \frac{1}{\mu_{\mathrm{cov}}} \frac{2}{(n + 1.414)^2}
+ *         + \left(1 - \frac{1}{\mu_{\mathrm{cov}}}\right) \min\left(1, \frac{2 \mu_{\mathrm{eff}} - 1}{(n + 2)^2 + \mu_{\mathrm{eff}}}\right), \quad
+ *         \chi_n = \sqrt{n} \left(1 - \frac{1}{4n} + \frac{1}{21 n^2}\right): \f]
+ *     \f[ m' = \sum_{i=1}^{\mu} w_i x_{i:\lambda}, \qquad \bar{z} = D^{-1} B^T \frac{m' - m}{\sigma}, \f]
+ *     \f[ p_\sigma \leftarrow (1 - c_\sigma) p_\sigma + \sqrt{c_\sigma (2 - c_\sigma) \mu_{\mathrm{eff}}}\, B \bar{z}, \f]
+ *     \f[ h_\sigma = 1 \text{ if } \frac{\| p_\sigma \|}{\sqrt{1 - (1 - c_\sigma)^{2g}}} < \left(1.5 + \frac{1}{n - 0.5}\right) \chi_n, \text{ else } 0, \f]
+ *     \f[ p_c \leftarrow (1 - c_c) p_c + h_\sigma \sqrt{c_c (2 - c_c) \mu_{\mathrm{eff}}}\, \frac{m' - m}{\sigma}, \f]
+ *     \f[ C \leftarrow \left(1 - c_{\mathrm{cov}} + (1 - h_\sigma) \frac{c_{\mathrm{cov}} c_c (2 - c_c)}{\mu_{\mathrm{cov}}}\right) C
+ *         + \frac{c_{\mathrm{cov}}}{\mu_{\mathrm{cov}}} p_c p_c^T
+ *         + c_{\mathrm{cov}} \left(1 - \frac{1}{\mu_{\mathrm{cov}}}\right) \sum_{i=1}^{\mu} w_i y_i y_i^T,
+ *         \quad y_i = \frac{x_{i:\lambda} - m}{\sigma}, \f]
+ *     \f[ \sigma \leftarrow \sigma \exp\left(\frac{c_\sigma}{d_\sigma} \left(\frac{\| p_\sigma \|}{\chi_n} - 1\right)\right), \f]
+ *     with \f$C = B D^2 B^T\f$ before the update and the old \f$\sigma\f$ in
+ *     \f$\bar{z}\f$, \f$p_c\f$ and \f$y_i\f$. \f$C\f$ is made symmetric and
+ *     decomposed again into \f$B\f$ and \f$D\f$ (Beagle::CMA::CMAValues::decompose()).
+ *
+ *  \par
+ *  The new mean \f$m'\f$ is not stored: the next generation computes it again
+ *  from the deme, which holds the same \f$\mu\f$ individuals in the same order.
+ *  The generation number \e g in \f$h_\sigma\f$ counts the updates, since the
+ *  first one happens at generation 1.
+ *
+ *  \par Departures from the reference
+ *  - **Elitism.** Beagle::EC::MuCommaLambdaOp registers `ec.elite.keepsize`
+ *    with a default of 1, and this operator honours it: the best parents
+ *    compete with the children for the \f$\mu\f$ places, and one that survives
+ *    is weighted in \f$m'\f$ and in the covariance update like a child. With
+ *    the default, and in the shipped configurations, the selection is therefore
+ *    not a pure comma selection. Set `ec.elite.keepsize` to 0 for the reference
+ *    behaviour.
+ *  - **Bounds.** The mutation clamps the children to [`fltvec.float.minvalue`,
+ *    `fltvec.float.maxvalue`], and the update uses the clamped vectors.
+ *  - **Population size.** \f$\lambda\f$ follows from \f$\mu\f$ and the ratio,
+ *    not the reverse; see Beagle::CMA::PackageCMAES for the defaults.
+ *  - **Starting mean.** With an initial deme of several individuals, the first
+ *    mean is their weighted mean, ranked by fitness, which requires a deme of
+ *    \f$\mu\f$ individuals (the weights are indexed by rank).
+ *
+ *  \par Without evaluation in the breeder tree
+ *  The usual breeder tree (see the XML example) evaluates each child as it is
+ *  bred. The operator can also be split in two, as in
+ *  `maxfctfloat-cmaes-non-breeder.conf`: a first instance with a breeder tree
+ *  that only selects and mutates, an evaluation operator, then a second
+ *  instance with no breeder tree. The first one breeds and returns at step 3,
+ *  since the children have no valid fitness; the second one skips step 3 and
+ *  does the selection and the update. At generation 1 both instances reset the
+ *  state at step 1, which is harmless since nothing changes it in between.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `cma.sigma` | Double | 0.5 | Initial step size \f$\sigma_0\f$, applied when the state is reset. |
+ *  | `fltvec.float.maxvalue` | DoubleArray | DBL_MAX | Upper bounds of the vector elements, used by the CMA mutation (not by this operator). |
+ *  | `fltvec.float.minvalue` | DoubleArray | -DBL_MAX | Lower bounds, likewise. |
+ *  Beagle::EC::MuCommaLambdaOp registers `ec.elite.keepsize` (UInt, 1) and the
+ *  ratio \f$\lambda / \mu\f$ under the name given to the constructor,
+ *  `cma.mulambdaratio` by default (Float, 7.0; 2.0 when Beagle::CMA::PackageCMAES
+ *  is used); the ratio must be at least 1, and the elitism size at most the
+ *  deme size. The operator also reads `ec.pop.size` and
+ *  `fltvec.init.vectorsize`, which other operators register.
+ *
+ *  \par XML
+ *  The element holds the breeder tree, read the Beagle::ReplacementStrategyOp
+ *  way; the optional attribute `ratio_name` gives the register key of the ratio
+ *  (default `cma.mulambdaratio`):
+ *  \code{.xml}
+ *  <CMA-MuWCommaLambdaCMAFltVecOp>
+ *    <MaxFctFloatEvalOp>
+ *      <CMA-MutationCMAFltVecOp>
+ *        <SelectRandomOp/>
+ *      </CMA-MutationCMAFltVecOp>
+ *    </MaxFctFloatEvalOp>
+ *  </CMA-MuWCommaLambdaCMAFltVecOp>
+ *  \endcode
+ *  The selection operator at the leaf always draws the mean, the only
+ *  individual of its pool.
+ *
+ *  \par Threading and life cycle
+ *  Children are bred one after the other, on the thread that processes the
+ *  deme. The strategy state lives in the CMAHolder component, which milestones
+ *  save; a restart after generation 1 continues with the saved state.
+ *
+ *  \par Reference
+ *  Hansen, N. and Ostermeier, A. (2001). Completely Derandomized Self-Adaptation
  *  in Evolution Strategies. Evolutionary Computation, 9(2), pp. 159-195.
- *  See also: http://www.bionik.tu-berlin.de/user/niko/cmaes_inmatlab.html
+ *  Hansen, N. (2004). The CMA Evolution Strategy: A Tutorial, and the Matlab code
+ *  `cmaes.m` of the same period.
+ *
+ *  \sa Beagle::CMA::MutationCMAFltVecOp, Beagle::CMA::CMAHolder,
+ *      Beagle::CMA::TermCMAOp, Beagle::EC::MuCommaLambdaOp
  */
 class MuWCommaLambdaCMAFltVecOp : public EC::MuCommaLambdaOp
 {
@@ -113,9 +238,9 @@ protected:
 	                                const Vector& inSelectionWeights,
 	                                CMAValues&    ioCMAValues) const;
 
-	Double::Handle      mSigma;       //!< Initial CMA-ES sigma value.
-	DoubleArray::Handle mMaxValue;    //!< Maximum float vector values.
-	DoubleArray::Handle mMinValue;    //!< Minimum float vector values.
+	Double::Handle      mSigma;       //!< Initial step size (`cma.sigma`).
+	DoubleArray::Handle mMaxValue;    //!< Upper bounds (`fltvec.float.maxvalue`); registered, not used here.
+	DoubleArray::Handle mMinValue;    //!< Lower bounds (`fltvec.float.minvalue`); registered, not used here.
 };
 
 }

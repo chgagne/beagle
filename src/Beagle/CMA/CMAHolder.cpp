@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/CMAHolder.cpp
- *  \brief  Source code of class GA::CMAHolder.
+ *  \file   Beagle/CMA/CMAHolder.cpp
+ *  \brief  Source code of the struct CMA::CMAValues and the class CMA::CMAHolder.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -43,11 +43,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Set the CMA-ES start state: B = I, D = 1, p_c = p_s = 0 and sigma.
- *  \param inN Dimensionality of the problem.
- *  \param inSigma Initial sigma.
+ *  \brief Sets the starting state: \f$B = I\f$, \f$D = 1\f$, \f$p_c = p_\sigma = 0\f$ and the step size.
+ *  \param inN Dimension \e n of the problem; the matrices and vectors are resized to it.
+ *  \param inSigma Initial step size \f$\sigma_0\f$ (`cma.sigma`).
  *
- *  The covariance matrix B D^2 B^T is then the identity. Xmean is left as is.
+ *  The covariance matrix \f$B D^2 B^T\f$ is then the identity. `mXmean` is left
+ *  as is: the replacement strategy sets it from the deme.
  */
 void CMA::CMAValues::initialize(unsigned int inN, double inSigma)
 {
@@ -62,19 +63,26 @@ void CMA::CMAValues::initialize(unsigned int inN, double inSigma)
 
 
 /*!
- *  \brief Set B and D from the covariance matrix C = B D^2 B^T.
- *  \param inC Covariance matrix (symmetric; only its lower triangle is read).
- *  \return True if the decomposition succeeded; if not, B and D are left unchanged.
+ *  \brief Sets \f$B\f$ and \f$D\f$ from the covariance matrix \f$C = B D^2 B^T\f$.
+ *  \param inC Covariance matrix, symmetric; only its lower triangle is read.
+ *  \return True if the decomposition succeeded; false if Eigen's solver failed
+ *    (for example on NaN or infinite elements), in which case \f$B\f$ and
+ *    \f$D\f$ are left unchanged.
  *
- *  The columns of B are the unit eigenvectors of C, and D holds the square roots
- *  of the eigenvalues, in decreasing order, the order PACC::Matrix::computeEigens
- *  produced before 4.0 (Eigen's SelfAdjointEigenSolver gives increasing order; it
- *  is reversed here). The CMA-ES computations do not need an order, as column i
- *  of B always goes with D[i], but it keeps the largest axis first in the logs
- *  and milestones, and the i-th Gaussian draw of the mutation on the i-th largest
- *  axis, as in earlier versions. The signs of the eigenvectors may differ from
- *  PACC's; B D z has the same distribution either way. With repeated
- *  eigenvalues, any orthonormal basis of their eigenspace is a valid B.
+ *  Uses Eigen's SelfAdjointEigenSolver. The columns of \f$B\f$ are the unit
+ *  eigenvectors of \f$C\f$, and \f$D\f$ holds the square roots of the
+ *  eigenvalues, in decreasing order, the order PACC::Matrix::computeEigens
+ *  produced before 4.0 (Eigen gives increasing order; it is reversed here). The
+ *  CMA-ES computations do not need an order, as column \e i of \f$B\f$ always
+ *  goes with \f$D_i\f$, but the order keeps the largest axis first in the logs
+ *  and milestones, and the \e i-th Gaussian draw of the mutation on the \e i-th
+ *  largest axis, as in earlier versions. The signs of the eigenvectors may differ
+ *  from PACC's; \f$B D z\f$ has the same distribution either way. With repeated
+ *  eigenvalues, any orthonormal basis of their eigenspace is a valid \f$B\f$.
+ *
+ *  Rounding can leave an eigenvalue of a positive semi-definite \f$C\f$
+ *  slightly negative; it is clamped to 0 before the square root (since 4.0;
+ *  earlier versions gave NaN).
  */
 bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 {
@@ -92,7 +100,7 @@ bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 
 
 /*!
- *  \brief Construct CMA value holder system component, which contain global CMA values.
+ *  \brief Constructs an empty holder, a component named `CMAHolder`.
  */
 CMA::CMAHolder::CMAHolder() :
 	Beagle::Component("CMAHolder")
@@ -100,9 +108,16 @@ CMA::CMAHolder::CMAHolder() :
 
 
 /*!
- *  \brief Read CMA holder system component from XML iterator.
- *  \param inIter Iterator to read CMA holder from.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the holder from a `<CMAHolder>` element, replacing its content.
+ *  \param inIter XML node of the `<CMAHolder>` element.
+ *  \param ioSystem Evolutionary system; not used.
+ *  \throw Beagle::IOException If the node is not a `<CMAHolder>` element, if a
+ *    `<CMAValues>` element has no `index` attribute, or if one of its child
+ *    elements is empty.
+ *
+ *  Clears the map, then reads each `<CMAValues>` element into the entry of its
+ *  index; see the class description for the format. Children of other names
+ *  are ignored.
  */
 void CMA::CMAHolder::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -140,9 +155,12 @@ void CMA::CMAHolder::readWithSystem(Beagle::XML::ConstIterator inIter, System& /
 
 
 /*!
- *  \brief Write CMA system component into XML streamer.
- *  \param ioStreamer XML streamer to write CMA holder into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes one `<CMAValues>` element per deme, in increasing deme index.
+ *  \param ioStreamer XML streamer written to.
+ *  \param inIndent Whether the output is indented.
+ *
+ *  Beagle::Component::write() opens and closes the `<CMAHolder>` element around
+ *  this content; see the class description for the format.
  */
 void CMA::CMAHolder::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {

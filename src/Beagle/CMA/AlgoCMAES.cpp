@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   beagle/GA/src/AlgoCMAES.cpp
- *  \brief  Source code of class GA::AlgoCMAES.
+ *  \file   Beagle/CMA/AlgoCMAES.cpp
+ *  \brief  Source code of class CMA::AlgoCMAES.
  *  \author Christian Gagne
  */
 
@@ -36,7 +36,7 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct CMA-ES evolutionary algorithm.
+ *  \brief Constructs the CMA-ES algorithm, named `CMA-AlgoCMAES`.
  */
 CMA::AlgoCMAES::AlgoCMAES(void) :
 	Algorithm("CMA-AlgoCMAES")
@@ -44,10 +44,16 @@ CMA::AlgoCMAES::AlgoCMAES(void) :
 
 
 /*!
- *  \brief Configure evolver with CMA-ES evolutionary algorithm.
- *  \param ioEvolver Evolver modified by setting the algorithm.
- *  \param ioSystem Evolutionary system.
+ *  \brief Replaces the evolver's operator sets by the CMA-ES operators.
+ *  \param ioEvolver Evolver whose bootstrap and main-loop sets are cleared and
+ *    filled.
+ *  \param ioSystem Evolutionary system; its factory gives the operators.
  *
+ *  Allocates each operator through the factory, either by concept or by name,
+ *  as listed in the class description, and gives each one the name it was
+ *  allocated under. Every operator is a new instance: the evaluation operator of
+ *  the breeder tree is not the one of the bootstrap set. The operators'
+ *  parameters are registered afterwards, by Beagle::Evolver::initialize().
  */
 void CMA::AlgoCMAES::configure(Evolver& ioEvolver, System& ioSystem)
 {
