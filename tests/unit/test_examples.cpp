@@ -90,3 +90,29 @@ TEST_CASE("AntEvalOp refuses an AntSimulator component of another type")
 	lOp.registerParams(*lSystem);
 	CHECK_THROWS_WITH_AS(lOp.init(*lSystem), doctest::Contains("AntSimulator"), Beagle::RunTimeException);
 }
+
+TEST_CASE("KnapsackEvalOp refuses a bit string longer than the object vectors")
+{
+	// [Examples-1] The bits were used as indices into the object vectors with no
+	// length check.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(24));
+	lSystem->addPackage(new Beagle::EMO::PackageMultiObj);
+	KnapsackEvalOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	Beagle::Object::Handle lLevel = lSystem->getRegister()["lg.console.level"];
+	Beagle::castHandleT<Beagle::UInt>(lLevel)->setWrappedValue(0);
+	Beagle::Object::Handle lFile = lSystem->getRegister()["lg.file.name"];
+	Beagle::castHandleT<Beagle::String>(lFile)->setWrappedValue("");
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::BitStr::BitString(24, true));
+	CHECK_NOTHROW(lOp.evaluate(lIndividual, lContext));
+	lIndividual[0] = new Beagle::BitStr::BitString(30, true);
+	CHECK_THROWS_AS(lOp.evaluate(lIndividual, lContext), Beagle::RunTimeException);
+}
+
