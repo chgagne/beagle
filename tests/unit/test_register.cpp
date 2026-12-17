@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <set>
@@ -496,6 +497,43 @@ TEST_CASE("A legacy key on the command line sets the current key (Evolver)")
 	CHECK(lRegister["fltvec.mutgauss.sigma"]->serialize() == "0.375");
 	CHECK(lRegister["cma.tolval"]->serialize() == "0.5");
 	CHECK(lRegister["ec.pop.size"]->serialize() == "12");
+}
+
+// R3-7: a malformed value on the command line stops with an IOException that
+// names the register key (and the legacy key that set it), as for a file.
+TEST_CASE("A malformed register value on the command line names its key")
+{
+	const auto lMessageOf = [](std::function<void()> inParse) {
+		try {
+			inParse();
+		} catch(Beagle::IOException& inException) {
+			return inException.getMessage();
+		}
+		return std::string();
+	};
+	{
+		Beagle::System::Handle lSystem = makeSystemWithAllKeys();
+		Arguments              lArgs({"program", "-OBec.pop.size=abc"});
+		const std::string      lMessage = lMessageOf([&] { SystemAccess::parse(*lSystem, lArgs); });
+		INFO(lMessage);
+		CHECK(lMessage.find("Register entry 'ec.pop.size' on the command line: ") == 0);
+	}
+	{
+		Beagle::System::Handle  lSystem = makeSystemWithAllKeys();
+		Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
+		Arguments               lArgs({"program", "-OBec.pop.size=abc"});
+		const std::string       lMessage = lMessageOf([&] { EvolverAccess::parse(*lEvolver, *lSystem, lArgs); });
+		INFO(lMessage);
+		CHECK(lMessage.find("Register entry 'ec.pop.size' on the command line: ") == 0);
+	}
+	{
+		Beagle::System::Handle  lSystem = makeSystemWithAllKeys();
+		Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
+		Arguments               lArgs({"program", "-OBga.cmaes.tolval=abc"});
+		const std::string       lMessage = lMessageOf([&] { EvolverAccess::parse(*lEvolver, *lSystem, lArgs); });
+		INFO(lMessage);
+		CHECK(lMessage.find("Register entry 'cma.tolval' (set by legacy key 'ga.cmaes.tolval') on the command line: ") == 0);
+	}
 }
 
 TEST_CASE("A legacy key whose current keys are not registered says so")

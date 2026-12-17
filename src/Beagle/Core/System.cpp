@@ -491,7 +491,8 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 					getRegister().readFromFile(lValue, *this);
 				} else if(lName == "system" || lName == "ec.conf.file") {
 					if(lName == "ec.conf.file") {
-						Beagle_LogBasicM(getLogger(), "The register variable 'ec.conf.file' is DEPRECATED, please use 'system' instead.");
+						Beagle_LogBasicM(getLogger(), "The register variable 'ec.conf.file' is DEPRECATED, please use 'system' instead "
+						                              "(the file reread by RegisterReadOp is 'ec.conf.reread.file').");
 					}
 					// read system configuration
 					readFromFile(lValue);
@@ -520,7 +521,15 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 					}
 					for(unsigned int k = 0; k < lKeys.size(); ++k) {
 						Beagle::XML::Node lNode(lValue, Beagle::XML::eString);
-						getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						try {
+							getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						} catch(Beagle::IOException& inException) {
+							// Name the key, as Register::readWithSystem does for a file.
+							std::string lWhere = std::string("Register entry '") + lKeys[k] + "'";
+							if(lKeys[k] != lName) lWhere += std::string(" (set by legacy key '") + lName + "')";
+							inException.setMessage(lWhere + " on the command line: " + inException.getMessage());
+							throw;
+						}
 					}
 				}
 			}

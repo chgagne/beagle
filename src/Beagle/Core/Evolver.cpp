@@ -555,7 +555,15 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 					}
 					for(unsigned int k = 0; k < lKeys.size(); ++k) {
 						Beagle::XML::Node lNode(lValue, Beagle::XML::eString);
-						ioSystem.getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						try {
+							ioSystem.getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						} catch(Beagle::IOException& inException) {
+							// Name the key, as Register::readWithSystem does for a file.
+							std::string lWhere = std::string("Register entry '") + lKeys[k] + "'";
+							if(lKeys[k] != lName) lWhere += std::string(" (set by legacy key '") + lName + "')";
+							inException.setMessage(lWhere + " on the command line: " + inException.getMessage());
+							throw;
+						}
 					}
 				}
 			}
