@@ -28,6 +28,9 @@
  *  \file   Beagle/FltVec/Package.hpp
  *  \brief  Definition of the class FltVec::Package.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::FltVec::Package, which configures a System for float vector
+ *  evolution.
  */
 
 #ifndef Beagle_FltVec_Package_hpp
@@ -47,9 +50,52 @@ namespace FltVec
 {
 
 /*!
- *  \class FltVec::Package Beagle/FltVec/Package.hpp "Beagle/FltVec/Package.hpp"
- *  \brief Package for adding objects related to real-valued.
+ *  \class Package Beagle/FltVec/Package.hpp "Beagle/FltVec/Package.hpp"
+ *  \brief Configures a System for float vector evolution: factory names, concepts, quasi-random component, vector size.
  *  \ingroup FltVecF
+ *
+ *  A program using the FltVec library adds this package to its System before
+ *  initializing the evolver, giving it the vector size:
+ *  \code
+ *  System::Handle lSystem = new System;
+ *  lSystem->addPackage(new FltVec::Package(5));
+ *  \endcode
+ *  Adding it also adds Beagle::EC::Package, on which it depends
+ *  (listDependencies()).
+ *
+ *  \par What configure() does
+ *  - Adds every class of the library to the factory, under its full name
+ *    (`Beagle::FltVec::CrossoverBlendOp`) and its short name
+ *    (`FltVec-CrossoverBlendOp`), the one used in configuration files.
+ *  - Declares the names of Open BEAGLE 4.0.0-alpha2 and earlier
+ *    (`GA-FloatVector`, `GA-InitFltVecOp`, `GA-CrossoverBlendFltVecOp`, ...) as
+ *    legacy aliases, and the old register keys (`ga.init.vectorsize`,
+ *    `ga.mutgauss.sigma`, ...) as legacy keys of the current ones. The legacy
+ *    keys `ga.init.minvalue` and `ga.init.maxvalue` stand for the uniform
+ *    initialization bounds, `fltvec.initunif.minvalue` and
+ *    `fltvec.initunif.maxvalue`.
+ *  - Sets the concepts: `Genotype` is Beagle::FltVec::FloatVector,
+ *    `InitializationOp` is Beagle::FltVec::InitUniformOp, `CrossoverOp` is
+ *    Beagle::FltVec::CrossoverSBXOp and `MutationOp` is
+ *    Beagle::FltVec::MutationGaussianOp. The default algorithms of the EC library
+ *    build their operators from these concepts.
+ *  - Adds a Beagle::QuasiRandom component named `QuasiRandom`, without
+ *    dimension, if the System has none, for the quasi-random operators.
+ *  - Sets the default of `fltvec.init.vectorsize` to the size given to the
+ *    constructor. This default wins over the one the initialization operators
+ *    would register; a configuration file or the command line can still set
+ *    the key.
+ *
+ *  \par
+ *  configure() must run before the evolver registers its parameters, since
+ *  Beagle::Register::setEntryDefaultValue() refuses a key already registered;
+ *  System::addPackage() runs it at once. A package is installed once per name:
+ *  adding a second `FltVec-Package` is ignored, with its size. When several
+ *  representation packages are added, the last one sets the concepts: the ES
+ *  and CMA packages add this one as a dependency, then replace some of its
+ *  concepts.
+ *
+ *  \sa Beagle::PackageAbstract, Beagle::BitStr::Package, Beagle::IntVec::Package
  */
 class Package : public PackageAbstract
 {
@@ -73,7 +119,7 @@ public:
 
 protected:
 
-	unsigned int mInitSize;  //!< Size of vector to use at initialization.
+	unsigned int mInitSize;  //!< Vector size set as the default of `fltvec.init.vectorsize`.
 };
 
 }

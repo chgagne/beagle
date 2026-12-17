@@ -60,10 +60,11 @@ BitStr::InitUniformOp::InitUniformOp(unsigned int inNumberBits,
  *  \brief Registers the string length and the parameters of the base class.
  *  \param ioSystem System whose register receives the parameters.
  *
- *  Calls Beagle::EC::InitializationOp::registerParams(), then registers `bitstr.init.numberbits` (UInt, default the constructor
- *  argument, or the package's default) and `bitstr.init.bitpb` (Float, default
- *  0.5), or takes the existing entries.
- *  From then on the operator's handles are the register's entries.
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `bitstr.init.numberbits` (UInt, default the constructor argument, or the
+ *  package's default) and `bitstr.init.bitpb` (Float, default 0.5), or takes the
+ *  existing entries. From then on the operator's handles are the register's
+ *  entries.
  */
 void BitStr::InitUniformOp::registerParams(System& ioSystem)
 {
@@ -105,9 +106,10 @@ void BitStr::InitUniformOp::registerParams(System& ioSystem)
  *    logger are used.
  *  \throw Beagle::RunTimeException In Debug builds, if `bitstr.init.numberbits` is 0.
  *
- *  The bit string is allocated through the factory's `Genotype` concept. Each bit is 1 if a uniform draw in [0, 1) is smaller than `bitstr.init.bitpb`.
- *  The fitness is not touched here: Beagle::EC::InitializationOp::operate()
- *  invalidates it.
+ *  The bit string is allocated through the factory's `Genotype` concept. Each bit
+ *  is 1 if a uniform draw in [0, 1) is smaller than `bitstr.init.bitpb`. The
+ *  fitness is not touched here: Beagle::EC::InitializationOp::operate() invalidates
+ *  it.
  */
 void BitStr::InitUniformOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

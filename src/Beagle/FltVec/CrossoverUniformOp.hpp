@@ -28,7 +28,8 @@
  *  \file   Beagle/FltVec/CrossoverUniformOp.hpp
  *  \brief  Definition of the class FltVec::CrossoverUniformOp.
  *  \author Christian Gagne
- *  \author Marc Parizeau
+ *  \author Marc Parizeau *
+ *  Declares Beagle::FltVec::CrossoverUniformOp, the uniform crossover of float vectors.
  */
 
 #ifndef Beagle_FltVec_CrossoverUniformOp_hpp
@@ -50,8 +51,40 @@ namespace FltVec
 /*!
  *  \class CrossoverUniformOp Beagle/FltVec/CrossoverUniformOp.hpp
  *    "Beagle/FltVec/CrossoverUniformOp.hpp"
- *  \brief Real-valued uniform crossover operator class.
+ *  \brief Uniform crossover of float vectors: the parents exchange each value independently.
  *  \ingroup FltVecF
+ *  \ingroup Op
+ *
+ *  This class is Beagle::EC::CrossoverUniformOpT for Beagle::FltVec::FloatVector, with the
+ *  FltVec keys and factory name. Pairing, the mating probability, fitness
+ *  invalidation and History come from Beagle::EC::CrossoverOp; it works as a
+ *  deme operator or as a breeder with two parents. The values are only moved
+ *  between the parents, so they stay within the bounds and on the grid that
+ *  they were on (see \ref FltVecF); nothing is checked.
+ *
+ *  \par Algorithm
+ *  For each position of the shorter of the two vectors, a uniform draw decides
+ *  whether the two values are exchanged, with probability
+ *  `fltvec.cxunif.distribprob`; values past the shorter length stay in place.
+ *  Each pair of vectors of two individuals with several vectors is crossed the
+ *  same way. See Beagle::EC::CrossoverUniformOpT.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `fltvec.cxunif.prob` | Double | 0.3 | Mating probability: per individual as a deme operator, branch weight in a breeder tree (see Beagle::EC::CrossoverOp). |
+ *  | `fltvec.cxunif.distribprob` | Double | 0.5 | Probability of exchanging each value. |
+ *  Both keys are constructor arguments; the XML attributes `matingpb` and
+ *  `distrpb` replace them.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <FltVec-CrossoverUniformOp/>
+ *  <FltVec-CrossoverUniformOp matingpb="my.cx.prob" distrpb="my.cx.distrib"/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::CrossoverUniformOpT, Beagle::FltVec::CrossoverBlendOp,
+ *      Beagle::FltVec::CrossoverSBXOp
  */
 class CrossoverUniformOp : public EC::CrossoverUniformOpT<FltVec::FloatVector>
 {
@@ -69,10 +102,10 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct float vector uniform crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inDistribPbName Name of the distribution probability parameter used in the register.
-	 *  \param inName Name of the float vector GA uniform crossover operator.
+	 *  \brief Constructs a uniform crossover of float vectors.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inDistribPbName Register key of the probability of exchanging each value.
+	 *  \param inName Name of the operator, used as its XML tag and in the factory.
 	 */
 	explicit CrossoverUniformOp(std::string inMatingPbName = "fltvec.cxunif.prob",
 	                            std::string inDistribPbName = "fltvec.cxunif.distribprob",

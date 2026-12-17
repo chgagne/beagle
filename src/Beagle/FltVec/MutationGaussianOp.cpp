@@ -44,12 +44,13 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a real-valued GA Gaussian mutation operator.
- *  \param inMutationPbName Gaussian mutation probability parameter name used in register.
- *  \param inMutateFloatPbName Single value Gaussian mutation probability name used in the register.
- *  \param inMutateGaussMuName Gaussian mutation mean value parameter name used in register.
- *  \param inMutateGaussSigmaName Gaussian mutation std deviation parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a Gaussian mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability,
+ *    passed to Beagle::EC::MutationOp.
+ *  \param inMutateFloatPbName Register key of the probability of mutating each value.
+ *  \param inMutateGaussMuName Register key of the means of the noise.
+ *  \param inMutateGaussSigmaName Register key of the standard deviations of the noise.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 FltVec::MutationGaussianOp::MutationGaussianOp(std::string inMutationPbName,
                                                std::string inMutateFloatPbName,
@@ -64,8 +65,14 @@ FltVec::MutationGaussianOp::MutationGaussianOp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the real-valued Gaussian mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the probabilities, the noise parameters, the bounds and the increments.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the individual mutation probability (default 1.0) before calling
+ *  Beagle::EC::MutationOp::registerParams(), so that this default prevails over
+ *  the base class's 0.1, then the value probability, the means, the deviations,
+ *  `fltvec.float.maxvalue`, `fltvec.float.minvalue` and `fltvec.float.inc` (see
+ *  the class description). An entry that already exists is taken as is.
  */
 void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 {
@@ -174,10 +181,15 @@ void FltVec::MutationGaussianOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Gaussian mutate a real-valued GA individual.
- *  \param ioIndividual Real-valued GA individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Adds Gaussian noise to some values of each float vector of an individual.
+ *  \param ioIndividual Individual to mutate; all its genotypes must be float vectors.
+ *  \param ioContext Evolutionary context; the system's randomizer and logger are used.
+ *  \return True if at least one value was mutated.
+ *
+ *  See the class description for the algorithm. Each value costs one uniform
+ *  draw, and each mutated value one Gaussian draw. The per-vector log message
+ *  "has been mutated" is based on the flag for the whole individual, so after a
+ *  first mutated vector, the following vectors are also reported as mutated.
  */
 bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {
@@ -239,9 +251,14 @@ bool FltVec::MutationGaussianOp::mutate(Beagle::Individual& ioIndividual, Contex
 
 
 /*!
- *  \brief Read a Gaussian mutation operator from a XML subtree.
- *  \param inIter XML iterator to use to read mutation operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's register keys from its XML element.
+ *  \param inIter XML node of the operator's element.
+ *  \param ioSystem Evolutionary system (unused).
+ *  \throw Beagle::IOException If the node is not an element named after the operator.
+ *
+ *  The attributes `mutationpb`, `mutfloatpb`, `mutgaussmu` and `mutgausssigma`,
+ *  when present and not empty, replace the keys of the individual probability,
+ *  the value probability, the means and the deviations.
  */
 void FltVec::MutationGaussianOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -264,8 +281,8 @@ void FltVec::MutationGaussianOp::readWithSystem(Beagle::XML::ConstIterator inIte
 
 
 /*!
- *  \brief Write Gaussian mutation operator into XML streamer.
- *  \param ioStreamer XML streamer to write mutation operator into.
+ *  \brief Writes the attributes `mutationpb`, `mutfloatpb`, `mutgaussmu` and `mutgausssigma`.
+ *  \param ioStreamer XML streamer, positioned in the operator's open element.
  *  \param inIndent Whether XML output should be indented.
  */
 void FltVec::MutationGaussianOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool inIndent) const

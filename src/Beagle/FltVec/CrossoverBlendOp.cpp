@@ -26,7 +26,7 @@
 
 /*!
  *  \file   Beagle/FltVec/CrossoverBlendOp.cpp
- *  \brief  Source code of class FltVec::CrossoverBlendFltVec.
+ *  \brief  Source code of class FltVec::CrossoverBlendOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -45,9 +45,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a float vector blend crossover operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a blend crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 Beagle::FltVec::CrossoverBlendOp::CrossoverBlendOp(string inMatingPbName, string inName) :
 	EC::CrossoverOp(inMatingPbName, inName)
@@ -55,8 +55,14 @@ Beagle::FltVec::CrossoverBlendOp::CrossoverBlendOp(string inMatingPbName, string
 
 
 /*!
- *  \brief Register the parameters of the real-valued FltVec blend crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating probability, the bounds, the increments and \f$\alpha\f$.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers the mating probability (default 0.3) before calling
+ *  Beagle::EC::CrossoverOp::registerParams(), so that this default prevails over
+ *  the base class's 0.5, then `fltvec.float.maxvalue`, `fltvec.float.minvalue`,
+ *  `fltvec.float.inc` and `fltvec.cxblend.alpha` (see the class description).
+ *  An entry that already exists is taken as is.
  */
 void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 {
@@ -133,12 +139,16 @@ void Beagle::FltVec::CrossoverBlendOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
- *  \brief Mate two FltVec individuals for real-valued FltVec blend crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Replaces the values of two individuals by blends of them.
+ *  \param ioIndiv1 First individual; its genotypes must be float vectors.
+ *  \param ioContext1 Evolutionary context of the first individual; its system's
+ *    randomizer and logger are used.
+ *  \param ioIndiv2 Second individual; its genotypes must be float vectors.
+ *  \param ioContext2 Evolutionary context of the second individual (unused).
+ *  \return False if either individual has no genotype, true otherwise.
+ *
+ *  See the class description for the algorithm. Positions past the shorter
+ *  vector of a pair, and genotypes past the shorter count, are left unchanged.
  */
 bool Beagle::FltVec::CrossoverBlendOp::mate(Beagle::Individual& ioIndiv1,
                                             Beagle::Context&    ioContext1,

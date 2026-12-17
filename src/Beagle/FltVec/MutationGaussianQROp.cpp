@@ -44,12 +44,14 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a real-valued gaussian derandomized mutation operator.
- *  \param inMutationPbName Gaussian mutation probability parameter name used in register.
- *  \param inMutateFloatPbName Single value gaussian mutation probability name used in the register.
- *  \param inMutateGaussMuName Gaussian mutation mean value parameter name used in register.
- *  \param inMutateGaussSigmaName Gaussian mutation std deviation parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs a quasi-random Gaussian mutation operator.
+ *  \param inMutationPbName Register key of the individual mutation probability.
+ *  \param inMutateFloatPbName Register key of the probability of mutating each value.
+ *  \param inMutateGaussMuName Register key of the means of the noise.
+ *  \param inMutateGaussSigmaName Register key of the standard deviations of the noise.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
+ *
+ *  The arguments are passed to Beagle::FltVec::MutationGaussianOp.
  */
 FltVec::MutationGaussianQROp::MutationGaussianQROp(std::string inMutationPbName,
                                                    std::string inMutateFloatPbName,
@@ -65,8 +67,11 @@ FltVec::MutationGaussianQROp::MutationGaussianQROp(std::string inMutationPbName,
 
 
 /*!
- *  \brief Register the parameters of the derandomized GA float vector mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the parameters of Beagle::FltVec::MutationGaussianOp and adds the quasi-random component.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Adds a Beagle::QuasiRandom component, without dimension, to the System if it
+ *  has none named `QuasiRandom`.
  */
 void FltVec::MutationGaussianQROp::registerParams(System& ioSystem)
 {
@@ -79,8 +84,16 @@ void FltVec::MutationGaussianQROp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the derandomized GA float vector mutation operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Sets up the quasi-random component if it has no dimension yet.
+ *  \param ioSystem System holding the `QuasiRandom` component.
+ *  \throw Beagle::RunTimeException If the component must be set up and
+ *    `fltvec.init.vectorsize` is not registered (no float vector initialization
+ *    operator in the evolver).
+ *
+ *  Calls Beagle::FltVec::MutationGaussianOp::init(); then, if the component's
+ *  dimension is 0, resets it to the dimension `fltvec.init.vectorsize`, with
+ *  bases scrambled by the system's randomizer. A component already set up is
+ *  left as is.
  */
 void FltVec::MutationGaussianQROp::init(System& ioSystem)
 {
@@ -107,10 +120,18 @@ void FltVec::MutationGaussianQROp::init(System& ioSystem)
 
 
 /*!
- *  \brief Gaussian mutate a real-valued individual.
- *  \param ioIndividual Real-valued individual to mutate.
- *  \param ioContext Context of the evolution.
- *  \return True if the individual is effectively mutated, false if not.
+ *  \brief Adds quasi-random Gaussian noise to some values of each float vector of an individual.
+ *  \param ioIndividual Individual to mutate; all its genotypes must be float vectors.
+ *  \param ioContext Evolutionary context; the system's `QuasiRandom` component,
+ *    randomizer and logger are used.
+ *  \return True if at least one value was mutated.
+ *  \throw Beagle::RunTimeException If a vector is longer than the dimension of the
+ *    quasi-random component.
+ *
+ *  See the class description for the algorithm. A vector shorter than the
+ *  dimension uses the first coordinates of the point; Debug builds stop on it
+ *  with an assertion. As in Beagle::FltVec::MutationGaussianOp, after a first
+ *  mutated vector the following ones are logged as mutated.
  */
 bool FltVec::MutationGaussianQROp::mutate(Beagle::Individual& ioIndividual, Context& ioContext)
 {

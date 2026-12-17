@@ -42,10 +42,13 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a float vector Gaussian distributed initialization operator.
- *  \param inFloatVectorSize Size of the float vectors initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs the operator.
+ *  \param inFloatVectorSize Size of the vectors; becomes the default of
+ *    `fltvec.init.vectorsize` if the key is not registered yet and the package
+ *    gave it no default.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::InitializationOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 FltVec::InitGaussianOp::InitGaussianOp(unsigned int inFloatVectorSize,
                                        std::string  inReproProbaName,
@@ -56,8 +59,16 @@ FltVec::InitGaussianOp::InitGaussianOp(unsigned int inFloatVectorSize,
 
 
 /*!
- *  \brief Register the parameters of the GA float vectors Gaussian distributed initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the vector size, the bounds and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `fltvec.init.vectorsize` (UInt, default the constructor argument, or the
+ *  package's default), `fltvec.initgauss.maxvalue` (DoubleArray, `DBL_MAX`),
+ *  `fltvec.initgauss.minvalue` (`-DBL_MAX`), `fltvec.float.inc` (0.0),
+ *  `fltvec.initgauss.mean` (0.0) and `fltvec.initgauss.stdev` (1.0), or takes the
+ *  existing entries. From then on the operator's handles are the register's
+ *  entries.
  */
 void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 {
@@ -157,9 +168,16 @@ void FltVec::InitGaussianOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize real-valued individual with numbers following a Gaussian distribution of given variance.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one random float vector.
+ *  \param outIndividual Individual to initialize; its genotypes are removed and
+ *    replaced by one vector of `fltvec.init.vectorsize` values.
+ *  \param ioContext Evolutionary context; the system's factory, randomizer and
+ *    logger are used.
+ *  \throw Beagle::RunTimeException In Debug builds, if `fltvec.init.vectorsize` is 0.
+ *
+ *  The vector is allocated through the factory's `Genotype` concept. Each value is
+ *  drawn from its position's normal distribution, clamped to the initialization
+ *  bounds and rounded to the increment grid; see the class description.
  */
 void FltVec::InitGaussianOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

@@ -61,9 +61,10 @@ BitStr::InitRampedOp::InitRampedOp(unsigned int inNumberBits,
  *  \brief Registers the string length and the parameters of the base class.
  *  \param ioSystem System whose register receives the parameters.
  *
- *  Calls Beagle::EC::InitializationOp::registerParams(), then registers `bitstr.init.numberbits` (UInt, default the constructor
- *  argument, or the package's default), or takes the existing entry.
- *  From then on the operator's handles are the register's entries.
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers
+ *  `bitstr.init.numberbits` (UInt, default the constructor argument, or the
+ *  package's default), or takes the existing entry. From then on the operator's
+ *  handles are the register's entries.
  */
 void BitStr::InitRampedOp::registerParams(System& ioSystem)
 {
@@ -90,10 +91,10 @@ void BitStr::InitRampedOp::registerParams(System& ioSystem)
  *    logger are used.
  *  \throw Beagle::RunTimeException In Debug builds, if `bitstr.init.numberbits` is 0.
  *
- *  The bit string is allocated through the factory's `Genotype` concept. The number of ones is drawn uniformly in [0, \e n], then their positions by a
- *  random shuffle; see the class description.
- *  The fitness is not touched here: Beagle::EC::InitializationOp::operate()
- *  invalidates it.
+ *  The bit string is allocated through the factory's `Genotype` concept. The number
+ *  of ones is drawn uniformly in [0, \e n], then their positions by a random
+ *  shuffle; see the class description. The fitness is not touched here:
+ *  Beagle::EC::InitializationOp::operate() invalidates it.
  */
 void BitStr::InitRampedOp::initIndividual(Individual& outIndividual, Context& ioContext)
 {

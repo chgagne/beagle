@@ -41,9 +41,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a float vector.
- *  \param inSize Size of the vector.
- *  \param inModel Default values of the floats.
+ *  \brief Constructs a vector of \p inSize values, all equal to \p inModel.
+ *  \param inSize Number of values.
+ *  \param inModel Value of every element.
  */
 FltVec::FloatVector::FloatVector(unsigned int inSize, double inModel) :
 	std::vector<double>(inSize, inModel)
@@ -51,9 +51,9 @@ FltVec::FloatVector::FloatVector(unsigned int inSize, double inModel) :
 
 
 /*!
- *  \brief Copy float vector into current.
- *  \param inOriginal Float vector to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies the values of another float vector into this one.
+ *  \param inOriginal Vector to copy; must be a Beagle::FltVec::FloatVector.
+ *  \param ioSystem Evolutionary system (unused).
  */
 void FltVec::FloatVector::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -65,8 +65,8 @@ void FltVec::FloatVector::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Return size (length) of genotype.
- *  \return Size (length) of genotype.
+ *  \brief Returns the number of values.
+ *  \return Length of the vector.
  */
 unsigned int FltVec::FloatVector::getSize() const
 {
@@ -77,8 +77,8 @@ unsigned int FltVec::FloatVector::getSize() const
 
 
 /*!
- *  \brief Get exact type of the genotype.
- *  \return Exact type of the genotype.
+ *  \brief Returns the type name of the genotype, `FltVec-FloatVector`.
+ *  \return The type name, written in the `type` attribute of the XML element.
  */
 const std::string& FltVec::FloatVector::getType() const
 {
@@ -90,9 +90,10 @@ const std::string& FltVec::FloatVector::getType() const
 
 
 /*!
- *  \brief Swap the gene at inI with the gene at inJ.
- *	\param inI is the index of the first gene to swap.
- *	\param inJ is the index of the second gene to swap.
+ *  \brief Exchanges the values at two positions.
+ *  \param inI Index of the first value; must be smaller than the length (checked
+ *    in Debug builds).
+ *  \param inJ Index of the second value; same condition.
  */
 void FltVec::FloatVector::swap(unsigned int inI, unsigned int inJ)
 {
@@ -105,9 +106,9 @@ void FltVec::FloatVector::swap(unsigned int inI, unsigned int inJ)
 
 
 /*!
- *  \brief  Test if two float vectors are equals.
- *  \param  inRightObj Second float vector used for the comparison.
- *  \return True if float vectors are equal and of same size, false if not.
+ *  \brief Tests whether two float vectors are equal.
+ *  \param inRightObj Vector to compare with; must be a Beagle::FltVec::FloatVector.
+ *  \return True if both vectors have the same length and equal values.
  */
 bool FltVec::FloatVector::isEqual(const Object& inRightObj) const
 {
@@ -122,9 +123,10 @@ bool FltVec::FloatVector::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief  Test the ordering of two float vectors.
- *  \param  inRightObj Second float vector used for the ordering test.
- *  \return True if the actual float vector is before the second and of the same size, false if not.
+ *  \brief Tests whether this float vector comes before another one.
+ *  \param inRightObj Vector to compare with; must be a Beagle::FltVec::FloatVector.
+ *  \return True if both vectors have the same length and this one is
+ *    lexicographically smaller; false for vectors of different lengths.
  */
 bool FltVec::FloatVector::isLess(const Object& inRightObj) const
 {
@@ -139,10 +141,18 @@ bool FltVec::FloatVector::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a float vector from a XML subtree.
- *  \param inIter XML iterator from which the float vector is read.
- *  \param ioContext Evolutionary context.
- *  \throw Beagle::IOException If a reading error occured (generally bad file format)!
+ *  \brief Reads the vector from a `Genotype` XML element.
+ *  \param inIter XML node of the `Genotype` element.
+ *  \param ioContext Evolutionary context (unused).
+ *  \throw Beagle::IOException If the node is not a `Genotype` element, if its
+ *    `type` attribute is present and differs from getType(), or if its content
+ *    is not text.
+ *
+ *  The previous values are discarded. The text is read as a sequence of numbers,
+ *  each followed by one separator character (`;` when written by
+ *  writeContent()); the `size` attribute is not used. An element without
+ *  content gives an empty vector. The numbers are not validated: see the class
+ *  description for what malformed text gives.
  */
 void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -182,11 +192,14 @@ void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Con
 
 
 /*!
- *  \brief Write a float vector into a XML streamer.
- *  \param ioStreamer XML streamer into which the float vector is written.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the `size` attribute and the values of the vector.
+ *  \param ioStreamer XML streamer, positioned in the open `Genotype` element.
+ *  \param inIndent Whether output should be indented (unused: the values are one
+ *    text node).
  *
- *  The values are written with 17 significant digits, so that they read back exactly.
+ *  Called by Beagle::Genotype::write(), which opens the element and writes its
+ *  `type` attribute. The values are separated by `;` and written with 17
+ *  significant digits, so that they read back exactly.
  */
 void FltVec::FloatVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

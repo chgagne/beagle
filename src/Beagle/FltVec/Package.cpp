@@ -36,8 +36,10 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct package with float vector objects.
- *  \param inInitSize Size of vectors generated at initialization.
+ *  \brief Constructs the package.
+ *  \param inInitSize Size of the vectors created by initialization; set as the
+ *    default of `fltvec.init.vectorsize` by configure(). The default 0 leaves the
+ *    size to the configuration.
  */
 FltVec::Package::Package(unsigned int inInitSize) :
 	PackageAbstract("FltVec-Package"),
@@ -46,8 +48,13 @@ FltVec::Package::Package(unsigned int inInitSize) :
 
 
 /*!
- *  \brief Configure system by adding necessary components into it.
- *  \param ioSystem System to configure.
+ *  \brief Adds the library's classes, names, concepts, component and defaults to a System.
+ *  \param ioSystem System to configure; its factory, register and components are changed.
+ *  \throw Beagle::RunTimeException If `fltvec.init.vectorsize` is already
+ *    registered (see Beagle::Register::setEntryDefaultValue()), or if a name is
+ *    already in the factory.
+ *
+ *  See the class description for the list of changes.
  */
 void FltVec::Package::configure(System& ioSystem)
 {
@@ -139,10 +146,8 @@ void FltVec::Package::configure(System& ioSystem)
 
 
 /*!
- *  \brief List packages which current package depends.
- *  \return Bag with the packages instanciation on which current package depends.
- *
- *  FltVec::Package depends on EC::Package.
+ *  \brief Lists the packages this package depends on.
+ *  \return A bag holding a new Beagle::EC::Package.
  */
 PackageAbstract::Bag FltVec::Package::listDependencies(void)
 {

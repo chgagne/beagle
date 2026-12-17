@@ -28,7 +28,8 @@
  *  \file   Beagle/FltVec/CrossoverTwoPointsOp.hpp
  *  \brief  Definition of the class FltVec::CrossoverTwoPointsOp.
  *  \author Christian Gagne
- *  \author Marc Parizeau
+ *  \author Marc Parizeau *
+ *  Declares Beagle::FltVec::CrossoverTwoPointsOp, the two-point crossover of float vectors.
  */
 
 #ifndef Beagle_FltVec_CrossoverTwoPointsOp_hpp
@@ -50,8 +51,38 @@ namespace FltVec
 /*!
  *  \class CrossoverTwoPointsOp Beagle/FltVec/CrossoverTwoPointsOp.hpp
  *    "Beagle/FltVec/CrossoverTwoPointsOp.hpp"
- *  \brief Real-valued two points crossover operator class.
+ *  \brief Two-point crossover of float vectors: the two parents exchange the values between two cut points.
  *  \ingroup FltVecF
+ *  \ingroup Op
+ *
+ *  This class is Beagle::EC::CrossoverTwoPointsOpT for Beagle::FltVec::FloatVector,
+ *  with the FltVec keys and factory name. Pairing, the mating probability, fitness
+ *  invalidation and History come from Beagle::EC::CrossoverOp; it works as a deme
+ *  operator or as a breeder with two parents. The values are only moved between the
+ *  parents, so they stay within the bounds and on the grid that they were on (see
+ *  \ref FltVecF); nothing is checked.
+ *
+ *  \par Algorithm
+ *  Two distinct cut points are drawn in [1, \e n], where \e n is the length of
+ *  the shorter vector, and the values between them are exchanged; with
+ *  \e n < 2 the pair is left unchanged. Details, including individuals with
+ *  several vectors, are in Beagle::EC::CrossoverTwoPointsOpT.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `fltvec.cx2p.prob` | Double | 0.3 | Mating probability: per individual as a deme operator, branch weight in a breeder tree (see Beagle::EC::CrossoverOp). |
+ *  The key is the constructor's first argument; the XML attribute `matingpb`
+ *  replaces it.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <FltVec-CrossoverTwoPointsOp/>
+ *  <FltVec-CrossoverTwoPointsOp matingpb="my.cx.prob"/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::CrossoverTwoPointsOpT, Beagle::FltVec::CrossoverBlendOp,
+ *      Beagle::FltVec::CrossoverSBXOp
  */
 class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<FltVec::FloatVector>
 {
@@ -69,9 +100,9 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct float vector GA two points crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inName Name of the float vector GA two points crossover operator.
+	 *  \brief Constructs a two-point crossover of float vectors.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inName Name of the operator, used as its XML tag and in the factory.
 	 */
 	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "fltvec.cx2p.prob",
 	                              std::string inName = "FltVec-CrossoverTwoPointsOp") :
