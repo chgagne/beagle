@@ -66,9 +66,11 @@ CMA::InitCMAFltVecOp::InitCMAFltVecOp(unsigned int inFloatVectorSize,
  *  Clears the deme and adds one individual allocated from the `Individual`
  *  concept. If `ec.init.seedsfile` is not empty, reads the first individual of
  *  that file into it (Beagle::EC::InitializationOp::readSeeds()); otherwise
- *  initializes it with initIndividual() (see the class description), marks its
- *  fitness invalid and, if the system has a History component, records it as
- *  created by this operator.
+ *  initializes it with initIndividual() (see the class description) and, if it
+ *  has a fitness object, marks that fitness invalid and, when the system has a
+ *  History component, records the individual as created by this operator.
+ *  Unlike Beagle::EC::InitializationOp::operate(), an individual without a
+ *  fitness object is not recorded in the History.
  */
 void CMA::InitCMAFltVecOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioContext)
 {

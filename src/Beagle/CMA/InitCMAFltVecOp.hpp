@@ -67,7 +67,8 @@ namespace CMA
  *  whatever `ec.pop.size` says. At generation 1,
  *  Beagle::CMA::MuWCommaLambdaCMAFltVecOp takes that individual as the mean
  *  \f$m\f$ and samples its \f$\lambda\f$ children around it; from then on the deme
- *  holds the \f$\mu\f$ = `ec.pop.size` selected children.
+ *  holds the \f$\mu\f$ = `ec.pop.size` selected individuals (children, and the
+ *  elite parents that survive, see `ec.elite.keepsize` in that class).
  *
  *  The vector has `fltvec.init.vectorsize` elements, each drawn from a normal
  *  distribution of mean `fltvec.initgauss.mean` and standard deviation

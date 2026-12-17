@@ -56,7 +56,9 @@ namespace CMA
  *  A termination operator (Beagle::EC::TerminationOp) for the main-loop set,
  *  placed after the CMA replacement strategy. It tests the state of the deme in
  *  the Beagle::CMA::CMAHolder component; when one criterion holds, it logs which
- *  one at the info level and the evolution stops at the end of the generation.
+ *  one at the info level and clears the context's continue flag: the operators
+ *  that follow it in the main-loop set still run on this deme, then the
+ *  evolution stops, without processing the next demes of the generation.
  *  It is the `TerminationOp` concept of Beagle::CMA::PackageCMAES, so the
  *  default algorithm (Beagle::CMA::AlgoCMAES) stops on these criteria only.
  *

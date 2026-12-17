@@ -63,8 +63,7 @@ namespace CMA
  *  the next point of the system's Beagle::QuasiRandom component, a scrambled
  *  Halton sequence turned into a standard normal vector by the Box-Muller
  *  method. Successive children then cover the space of \f$z\f$ more evenly than
- *  independent draws, which is the "derandomized" mutation of the
- *  `maxfctfloat-cmaes-qr.conf` example. The step is
+ *  independent draws; the `maxfctfloat-cmaes-qr.conf` example uses it. The step is
  *  \f$x \leftarrow x + B (\sigma D \circ z)\f$, with an element of \f$z\f$ set
  *  to 0 where \f$\sigma D_i\f$ is NaN or negative, followed by the same
  *  clamping.

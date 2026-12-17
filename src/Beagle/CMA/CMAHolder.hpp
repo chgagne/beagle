@@ -112,7 +112,7 @@ struct CMAValues
  *  Its users find it with `getComponent("CMAHolder")` and look up the context's
  *  deme index:
  *  - Beagle::CMA::MuWCommaLambdaCMAFltVecOp creates and initializes the entry of
- *    a deme at generation 1, or when the entry is missing, and updates it at each
+ *    a deme at generation 0 or 1, or when the entry is missing, and updates it at each
  *    generation;
  *  - Beagle::CMA::MutationCMAFltVecOp and Beagle::CMA::MutationQRCMAFltVecOp read
  *    it, and throw if the entry of the deme is missing;
@@ -138,7 +138,8 @@ struct CMAValues
  *  \endcode
  *  Reading clears the map first. A `CMAValues` element without `index` is an
  *  error; within it, the six children may come in any order, unknown children
- *  are ignored and a missing one leaves its member empty (size 0).
+ *  are ignored. A missing `B`, `D`, `PC`, `PS` or `Xmean` leaves its member
+ *  empty (size 0); a missing `Sigma` leaves the step size uninitialized.
  *
  *  \par Threading
  *  The component has no lock. The replacement strategy breeds its children one

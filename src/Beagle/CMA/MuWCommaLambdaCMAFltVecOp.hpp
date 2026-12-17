@@ -79,8 +79,8 @@ namespace CMA
  *  At each generation \e g, for each deme, operate() does the following, with
  *  \f$\mu\f$ = `ec.pop.size` (the deme's entry), \e n = `fltvec.init.vectorsize`
  *  and \f$\lambda = \lceil r \mu \rceil\f$, \e r = `cma.mulambdaratio`:
- *  -# Gets the deme's state. At generation 1, or if the deme has no entry yet,
- *     it is reset: \f$B = I\f$, \f$D = 1\f$, \f$p_c = p_\sigma = 0\f$ and
+ *  -# Gets the deme's state. At generation 0 or 1, or if the deme has no entry
+ *     yet, it is reset: \f$B = I\f$, \f$D = 1\f$, \f$p_c = p_\sigma = 0\f$ and
  *     \f$\sigma\f$ = `cma.sigma`.
  *  -# Computes the recombination weights and the variance effective selection
  *     mass,
