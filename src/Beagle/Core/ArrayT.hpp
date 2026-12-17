@@ -200,7 +200,8 @@ bool Beagle::ArrayT<T>::isLess(const Beagle::Object& inRightObj) const
  *  - an element is a run of letters, digits, '.', '+' and '-' (so `1e-5`, `-3`
  *    and `true` are single elements) and is read as by
  *    Beagle::WrapperT::read: a bool reads 0, 1, false or true, a number must be
- *    entirely valid and in range, and a '-' is refused for an unsigned type;
+ *    entirely valid and in range (`nan`, `inf` and `-inf` are accepted for a
+ *    floating-point type), and a '-' is refused for an unsigned type;
  *  - between two elements, blanks alone or one other character (with blanks around
  *    it) separate them: `1,2`, `1/2`, `1 2` and `1 , 2` all give two elements;
  *  - blanks at both ends and one trailing separator are ignored; two separators in
@@ -277,7 +278,8 @@ void Beagle::ArrayT<T>::read(Beagle::XML::ConstIterator inIter)
  *  The elements are written with `operator<<`, separated by commas, with no
  *  blanks; an empty array writes an empty text. Floating-point elements are written
  *  with std::numeric_limits<T>::max_digits10 significant digits (17 for double, 9
- *  for float), so that they read back exactly. bool elements are written 0 and 1.
+ *  for float), so that they read back exactly, and the non-finite ones as `nan`,
+ *  `inf` and `-inf` (detail::writeFloatingValue()). bool elements are written 0 and 1.
  */
 template <class T>
 void Beagle::ArrayT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
@@ -286,7 +288,10 @@ void Beagle::ArrayT<T>::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent
 	std::ostringstream lOSS;
 	if constexpr(std::is_floating_point<T>::value) lOSS.precision(std::numeric_limits<T>::max_digits10);
 	for(unsigned int i = 0; i < std::vector<T>::size(); ++i) {
-		lOSS << (*this)[i];
+		if constexpr(std::is_floating_point<T>::value)
+			detail::writeFloatingValue(lOSS, (*this)[i]);
+		else
+			lOSS << (*this)[i];
 		if(i != (std::vector<T>::size() - 1)) lOSS << ',';
 	}
 	ioStreamer.insertStringContent(lOSS.str());

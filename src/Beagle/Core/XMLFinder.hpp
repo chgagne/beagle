@@ -38,6 +38,7 @@
 #define Beagle_Core_XMLFinder_hpp
 
 #include <queue>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -103,8 +104,8 @@ namespace XML
  *  - Name and `*` steps compare node values whatever the node type, so `*`
  *    also matches text and comment nodes, and a text node whose content equals
  *    Name matches Name.
- *  - With two '//' in a path, a node reachable along two routes (nested
- *    elements of the same name) is returned once per route.
+ *  - A node reachable along several routes (nested elements of the same name
+ *    with two '//' in a path) is returned once, at its first match.
  *  - The empty path and "/" match nothing.
  *
  *  \sa Beagle::XML::Document, Beagle::XML::ConstIterator
@@ -130,7 +131,9 @@ private:
 	ConstIterator             mRoot;    //!< Root of the searched sub-tree.
 	std::vector<std::string>  mSteps;   //!< Steps of the last path; "" stands for '//'.
 	std::queue<ConstIterator> mMatches; //!< Matches of the last path not returned yet, in the order found.
+	std::set<const Node*>     mFound;   //!< Nodes queued by the search in progress, so that each is queued once.
 
+	void addMatch(ConstIterator inPos);
 	void search(ConstIterator inPos, unsigned int inStep);
 };
 

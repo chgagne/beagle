@@ -71,12 +71,12 @@ HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
 /*!
  *  \brief Reads the entry from an `Entry` element.
  *  \param inIter XML iterator on the element.
- *  \throw Beagle::IOException If the element is not `Entry`, or if `var` or
- *    `generation` is missing.
+ *  \throw Beagle::IOException If the element is not `Entry`, if `var` or
+ *    `generation` is missing, or if a `Parent` child has no `id` or no `var`.
  *
  *  Replaces the parents and operations with the `Parent` and `Operations` children
- *  (an absent `id`, `var`, `action` or `opname` attribute reads as 0 or as an empty
- *  string); other children are ignored. The stored individual is not changed.
+ *  (an absent `action` or `opname` attribute reads as an empty string); other
+ *  children are ignored. The stored individual is not changed.
  */
 void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 {
@@ -104,6 +104,8 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 	for(Beagle::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) {
 			if(lChild->getValue() == "Parent") {
+				if(lChild->getAttribute("id").empty() || lChild->getAttribute("var").empty())
+					throw Beagle_IOExceptionNodeM(*lChild, "attributes 'id' and 'var' of the tag <Parent> expected!");
 				unsigned int lHistoryId = str2uint(lChild->getAttribute("id"));
 				unsigned int lHistoryVar = str2uint(lChild->getAttribute("var"));
 				mParents.push_back(HistoryID(lHistoryId, lHistoryVar));

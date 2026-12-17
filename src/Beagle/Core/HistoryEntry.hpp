@@ -67,8 +67,9 @@ namespace Beagle
  *    order: Beagle::History::trace() appends later operations on the same pair,
  *    such as the evaluation that follows a crossover, without changing the
  *    generation or the parents;
- *  - optionally a copy of the individual, stored when the state was first traced
- *    with a missing or invalid fitness, and completed with the fitness later.
+ *  - optionally a copy of the individual, stored when the state is traced with a
+ *    missing or invalid fitness (the last such trace), and completed with the
+ *    fitness later.
  *
  *  \par XML
  *  \code{.xml}
@@ -79,7 +80,8 @@ namespace Beagle
  *    <Operations action="evaluation" opname="EvalOp"/>
  *  </Entry>
  *  \endcode
- *  `var` and `generation` are required when reading. The copy of the individual
+ *  `var` and `generation` are required when reading, and so are the `id` and
+ *  `var` of each `Parent`. The copy of the individual
  *  is not part of the element; Beagle::History writes it after the traces.
  *
  *  \sa Beagle::History, Beagle::HistoryTrace, Beagle::HistoryID

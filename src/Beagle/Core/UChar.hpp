@@ -526,10 +526,9 @@ inline Beagle::UChar& operator/=(Beagle::UChar& inLeftUChar, const Beagle::UChar
  *  \brief Divides a Beagle::UChar by an `unsigned char` in place.
  *  \param inLeftUChar Wrapper divided by \p inRightUChar; changed in place.
  *  \param inRightUChar Right operand.
- *  \return A copy of \p inLeftUChar after the division, not \p inLeftUChar itself as the
- *    other compound assignments return.
+ *  \return Reference to \p inLeftUChar, after the change.
  */
-inline Beagle::UChar operator/=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
+inline Beagle::UChar& operator/=(Beagle::UChar& inLeftUChar, unsigned char inRightUChar)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUChar.getWrappedValue() /= inRightUChar;

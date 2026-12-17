@@ -538,12 +538,11 @@ inline Beagle::UShort& operator/=(Beagle::UShort& inLeftUShort, const Beagle::US
  *  \brief Divides a Beagle::UShort by an unsigned short, in place.
  *  \param inLeftUShort Wrapper modified.
  *  \param inRightUShort Right operand.
- *  \return A copy of \p inLeftUShort after the change. Unlike the other compound
- *    assignments, this one returns a copy, not a reference.
+ *  \return Reference to \p inLeftUShort, after the change.
  *
  *  Integer division, truncated.
  */
-inline Beagle::UShort operator/=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
+inline Beagle::UShort& operator/=(Beagle::UShort& inLeftUShort, unsigned short inRightUShort)
 {
 	Beagle_StackTraceBeginM();
 	inLeftUShort.getWrappedValue() /= inRightUShort;
