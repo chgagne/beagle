@@ -29,6 +29,8 @@
  *  \brief  Definition of the class BitStr::MutationFlipBitOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::BitStr::MutationFlipBitOp, the bit flip mutation.
  */
 
 #ifndef Beagle_BitStr_MutationFlipBitOp_hpp
@@ -48,8 +50,49 @@ namespace BitStr
 
 /*!
  *  \class MutationFlipBitOp Beagle/BitStr/MutationFlipBitOp.hpp "Beagle/BitStr/MutationFlipBitOp.hpp"
- *  \brief Bit string flip bit mutation operator class.
+ *  \brief Bit flip mutation: inverts each bit of a bit string with a small probability.
  *  \ingroup BitStrF
+ *  \ingroup Op
+ *
+ *  The default `MutationOp` concept of Beagle::BitStr::Package. Like every
+ *  Beagle::EC::MutationOp, it works as a deme operator (each individual of the
+ *  deme is mutated with probability `bitstr.mutflip.indpb`) or as a breeder
+ *  (the individual produced by its child is always mutated, and
+ *  `bitstr.mutflip.indpb` is the weight of this branch of the breeder tree).
+ *  The base class invalidates the fitness of a mutated individual and traces it
+ *  in the History; this class implements mutate().
+ *
+ *  \par Algorithm
+ *  For every bit string of the individual and every bit, a uniform draw \e u in
+ *  [0, 1) is made, and the bit is inverted if \f$u \le p\f$, with \e p =
+ *  `bitstr.mutflip.bitpb`. The number of flipped bits of an \e n-bit string is
+ *  thus binomial with mean \e np; a common choice is \e p = 1/\e n. mutate()
+ *  returns true if at least one bit was flipped. Every bit costs one random
+ *  draw, whatever the outcome.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `bitstr.mutflip.indpb` | Double | 1.0 | Mutation probability: per individual as a deme operator, branch weight in a breeder tree. |
+ *  | `bitstr.mutflip.bitpb` | Float | 0.01 | Probability of inverting each bit; must not be negative (checked at each call). |
+ *  Both keys are constructor arguments; the XML attributes `mutationpb` and
+ *  `mutbitpb` replace them. The default of 1.0 for the individual probability,
+ *  registered before Beagle::EC::MutationOp registers its own default of 0.1,
+ *  is the one that applies.
+ *
+ *  \par XML
+ *  Both attributes are optional and are written back:
+ *  \code{.xml}
+ *  <BitStr-MutationFlipBitOp mutationpb="bitstr.mutflip.indpb" mutbitpb="bitstr.mutflip.bitpb"/>
+ *  \endcode
+ *
+ *  \par Threading and life cycle
+ *  As a deme operator, Beagle::EC::MutationOp::operate() mutates the individuals
+ *  in parallel under OpenMP, each thread with its own context and randomizer;
+ *  the result is reproducible with `BEAGLE_OMP_MODE=STATIC` for a given seed and
+ *  thread count.
+ *
+ *  \sa Beagle::EC::MutationOp, Beagle::BitStr::BitString
  */
 class MutationFlipBitOp : public EC::MutationOp
 {
@@ -79,8 +122,8 @@ public:
 
 protected:
 
-	Float::Handle mBitMutateProba;   //!< Single bit mutation probability.
-	std::string   mBitMutatePbName;  //!< Single bit mutation probability parameter name.
+	Float::Handle mBitMutateProba;   //!< Probability of inverting each bit; NULL before registerParams().
+	std::string   mBitMutatePbName;  //!< Register key of the bit probability (XML attribute `mutbitpb`).
 };
 
 }

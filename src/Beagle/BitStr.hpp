@@ -26,23 +26,59 @@
 
 /*!
  *  \file   Beagle/BitStr.hpp
- *  \brief  File to include to import all the bit string representation classes.
+ *  \brief  File to include to import the bit string library.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Includes Beagle/Core.hpp, Beagle/EC.hpp and every header of the BitStr
+ *  library (target `Beagle::BitStr`), that is every class of the namespace
+ *  Beagle::BitStr.
  */
 
 /*!
  *  \namespace Beagle::BitStr
- *  \brief     Namespace of all the classes of the Open BEAGLE bit string representation framework.
+ *  \brief     Classes of the bit string library: the bit string genotype and its operators.
  *  \ingroup BitStrF
  */
 
 /*!
- *  \defgroup BitStrF Bit String Representation Framework
- *  \brief Specialized framework for bit string representation.
+ *  \defgroup BitStrF Bit string library
+ *  \brief The classic genetic algorithm representation: individuals made of bit strings.
  *
- *  Long description to be done...
+ *  The BitStr library (namespace Beagle::BitStr, header Beagle/BitStr.hpp, CMake
+ *  target `Beagle::BitStr`) supplies the genotype of the classic genetic
+ *  algorithm, Beagle::BitStr::BitString, a string of bits stored as a
+ *  `std::vector<bool>`, and the operators that create and vary it. Everything
+ *  else (selection, replacement strategies, evaluation framework, statistics,
+ *  termination) comes from the EC library, on which it depends.
  *
+ *  \par Operators
+ *  | Class | Factory name | Role |
+ *  |---|---|---|
+ *  | Beagle::BitStr::InitUniformOp | `BitStr-InitUniformOp` | Each bit is 1 with probability `bitstr.init.bitpb`. |
+ *  | Beagle::BitStr::InitRampedOp | `BitStr-InitRampedOp` | The number of ones is drawn uniformly, then their positions. |
+ *  | Beagle::BitStr::CrossoverOnePointOp | `BitStr-CrossoverOnePointOp` | Exchanges the prefixes before one cut point. |
+ *  | Beagle::BitStr::CrossoverTwoPointsOp | `BitStr-CrossoverTwoPointsOp` | Exchanges the section between two cut points. |
+ *  | Beagle::BitStr::CrossoverUniformOp | `BitStr-CrossoverUniformOp` | Exchanges each position independently. |
+ *  | Beagle::BitStr::MutationFlipBitOp | `BitStr-MutationFlipBitOp` | Inverts each bit independently. |
+ *
+ *  \par Using the library
+ *  A program adds a Beagle::BitStr::Package to its System, giving it the string
+ *  length, for example `new BitStr::Package(100)`; the package adds the EC
+ *  package, registers the classes above in the factory, makes the bit string
+ *  the `Genotype` concept and sets the default of `bitstr.init.numberbits`. The
+ *  evaluation operator, written by the user, reads each individual's string,
+ *  directly or decoded into real numbers with Beagle::BitStr::BitString::decode()
+ *  or Beagle::BitStr::BitString::decodeGray(). The onemax, maxfct, zeromin,
+ *  knapsack, ipd and island_maxfct examples use this library.
+ *
+ *  \par Legacy names
+ *  Up to Open BEAGLE 4.0.0-alpha2 these classes were in the GA library, with
+ *  names such as `GA-BitString` and `GA-InitBitStrOp`, and their keys started
+ *  with `ga.`. The package declares the old names and keys as legacy aliases, so
+ *  that configuration files of those versions still load, with a deprecation
+ *  warning. A genotype written with the old type name does not (see
+ *  Beagle::BitStr::BitString).
  */
 
 #ifndef Beagle_BitStr_hpp

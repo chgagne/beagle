@@ -29,6 +29,8 @@
  *  \brief  Definition of the class BitStr::CrossoverOnePointOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::BitStr::CrossoverOnePointOp, the one-point crossover of bit strings.
  */
 
 
@@ -50,8 +52,36 @@ namespace BitStr
 /*!
  *  \class CrossoverOnePointOp Beagle/BitStr/CrossoverOnePointOp.hpp
  *    "Beagle/BitStr/CrossoverOnePointOp.hpp"
- *  \brief Bit string one point crossover operator class.
+ *  \brief One-point crossover of bit strings: the two parents exchange the bits before a cut point.
  *  \ingroup BitStrF
+ *  \ingroup Op
+ *
+ *  This class is Beagle::EC::CrossoverOnePointOpT for Beagle::BitStr::BitString, with the
+ *  BitStr key and factory name. Pairing, the mating probability, fitness
+ *  invalidation and History come from Beagle::EC::CrossoverOp; it works as a
+ *  deme operator or as a breeder with two parents.
+ *
+ *  \par Algorithm
+ *  A cut point \e c is drawn uniformly in [1, \e n - 1], where \e n is the
+ *  length of the shorter string, and the bits 0 to \e c - 1 are exchanged; with
+ *  \e n < 2 the pair is left unchanged. Individuals with several bit strings are
+ *  cut in the concatenation of their strings. Details and an example are in
+ *  Beagle::EC::CrossoverOnePointOpT.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `bitstr.cx1p.prob` | Double | 0.3 | Mating probability: per individual as a deme operator, branch weight in a breeder tree (see Beagle::EC::CrossoverOp). |
+ *  The key is the constructor's first argument; the XML attribute `matingpb`
+ *  replaces it.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <BitStr-CrossoverOnePointOp/>
+ *  <BitStr-CrossoverOnePointOp matingpb="my.cx.prob"/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::CrossoverOnePointOpT, Beagle::BitStr::CrossoverUniformOp
  */
 class CrossoverOnePointOp : public EC::CrossoverOnePointOpT<BitStr::BitString>
 {
@@ -69,9 +99,9 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct bit string one point crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inName Name of the bit string one point crossover operator.
+	 *  \brief Constructs a one-point crossover of bit strings.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inName Name of the operator, used as its XML tag and in the factory.
 	 */
 	explicit CrossoverOnePointOp(std::string inMatingPbName = "bitstr.cx1p.prob",
 	                             std::string inName = "BitStr-CrossoverOnePointOp") :

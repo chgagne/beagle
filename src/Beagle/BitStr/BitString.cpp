@@ -41,9 +41,9 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a bit string genotype.
- *  \param inSize Size of the bit string.
- *  \param inModel Default values of the bits.
+ *  \brief Constructs a bit string of \p inSize bits, all equal to \p inModel.
+ *  \param inSize Number of bits.
+ *  \param inModel Value of every bit.
  */
 BitStr::BitString::BitString(unsigned int inSize, bool inModel) :
 	std::vector<bool>(inSize, inModel)
@@ -51,10 +51,16 @@ BitStr::BitString::BitString(unsigned int inSize, bool inModel) :
 
 
 /*!
- *  \brief Convert a binary bit string to a floating-point vector with keys.
- *  \param inKeys Decoding keys.
- *  \param inBitString Binary bit string to decode.
- *  \param outVector Floating-point number vector resulting from decoding.
+ *  \brief Decodes a binary bit string into real numbers, one per key.
+ *  \param inKeys Decoding keys, in the order of the bits.
+ *  \param inBitString Bits to decode, binary coded; it must hold at least the
+ *    total number of bits of the keys (not checked).
+ *  \param outVector Resized to the number of keys and filled with the decoded values.
+ *  \throw Beagle::RunTimeException In Debug builds, if a key's lower bound is not
+ *    smaller than its upper bound, or if its number of bits is not in [1, 63].
+ *
+ *  Each group of bits is read as an unsigned integer, most significant bit first,
+ *  and mapped linearly onto the key's interval; see the class description.
  */
 void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVector& inKeys,
                                        const std::vector<bool>&                    inBitString,
@@ -109,10 +115,15 @@ void BitStr::BitString::convertBin2Dec(const BitStr::BitString::DecodingKeyVecto
 
 
 /*!
- *  \brief Convert a gray-coded bit string to a binary bit string with keys.
- *  \param inKeys Decoding keys.
- *  \param inGrayBitString Gray-coded bit string to decode.
- *  \param outBinBitString Binary bit string resulting from decoding.
+ *  \brief Converts each group of a Gray-coded bit string to binary.
+ *  \param inKeys Decoding keys; only their numbers of bits are used, to find
+ *    where each group starts.
+ *  \param inGrayBitString Gray-coded bits.
+ *  \param outBinBitString Resized to the length of \p inGrayBitString and filled
+ *    with the binary bits; positions past the keys' total are not written.
+ *
+ *  Within each group, the first binary bit is the first Gray bit, and each next
+ *  binary bit is the exclusive or of the Gray bit and the previous binary bit.
  */
 void BitStr::BitString::convertGray2Bin(const BitStr::BitString::DecodingKeyVector& inKeys,
                                         const std::vector<bool>&                    inGrayBitString,
@@ -136,9 +147,9 @@ void BitStr::BitString::convertGray2Bin(const BitStr::BitString::DecodingKeyVect
 
 
 /*!
- *  \brief Copy bitstring into current.
- *  \param inOriginal Bitstring to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies the bits of another bit string into this one.
+ *  \param inOriginal Bit string to copy; must be a Beagle::BitStr::BitString.
+ *  \param ioSystem Evolutionary system (unused).
  */
 void BitStr::BitString::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -150,9 +161,13 @@ void BitStr::BitString::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief Decode the value of the binary bit string into a vector of floating-point numbers.
- *  \param inKeys Decoding keys used to tranform the bit string.
- *  \param outVector Vector of floating-point number containing the decoded values.
+ *  \brief Decodes the bit string, binary coded, into real numbers.
+ *  \param inKeys Decoding keys, one per number, in the order of the bits.
+ *  \param outVector Resized to the number of keys and filled with the decoded values.
+ *  \throw Beagle::RunTimeException In Debug builds, if the keys' total number of
+ *    bits differs from the string length, or if a key is invalid.
+ *
+ *  See the class description for the decoding and a worked example.
  */
 void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKeys,
                                std::vector<double>&                        outVector) const
@@ -179,9 +194,14 @@ void BitStr::BitString::decode(const BitStr::BitString::DecodingKeyVector& inKey
 
 
 /*!
- *  \brief Decode the value of the gray-coded bit string into a vector of floating-point numbers.
- *  \param inKeys Decoding keys used to tranform the gray-coded bit string.
- *  \param outVector Vector of floating-point number containing the decoded values.
+ *  \brief Decodes the bit string, Gray coded, into real numbers.
+ *  \param inKeys Decoding keys, one per number, in the order of the bits.
+ *  \param outVector Resized to the number of keys and filled with the decoded values.
+ *  \throw Beagle::RunTimeException In Debug builds, if the keys' total number of
+ *    bits differs from the string length, or if a key is invalid.
+ *
+ *  Converts each group from Gray code to binary, then decodes it as decode()
+ *  does; see the class description.
  */
 void BitStr::BitString::decodeGray(const BitStr::BitString::DecodingKeyVector& inKeys,
                                    std::vector<double>&                        outVector) const
@@ -211,8 +231,8 @@ void BitStr::BitString::decodeGray(const BitStr::BitString::DecodingKeyVector& i
 
 
 /*!
- *  \brief Return size (length) of genotype.
- *  \return Size (length) of genotype.
+ *  \brief Returns the number of bits.
+ *  \return Length of the string.
  */
 unsigned int BitStr::BitString::getSize() const
 {
@@ -223,8 +243,8 @@ unsigned int BitStr::BitString::getSize() const
 
 
 /*!
- *  \brief Get exact type of the genotype.
- *  \return Exact type of the genotype.
+ *  \brief Returns the type name of the genotype, `BitStr-BitString`.
+ *  \return The type name, written in the `type` attribute of the XML element.
  */
 const std::string& BitStr::BitString::getType() const
 {
@@ -236,9 +256,10 @@ const std::string& BitStr::BitString::getType() const
 
 
 /*!
- *  \brief Swap the gene at inI with the gene at inJ.
- *	\param inI is the index of the first gene to swap.
- *	\param inJ is the index of the second gene to swap.
+ *  \brief Exchanges the bits at two positions.
+ *  \param inI Index of the first bit; must be smaller than the length (checked in
+ *    Debug builds).
+ *  \param inJ Index of the second bit; same condition.
  */
 void BitStr::BitString::swap(unsigned int inI, unsigned int inJ)
 {
@@ -251,9 +272,9 @@ void BitStr::BitString::swap(unsigned int inI, unsigned int inJ)
 
 
 /*!
- *  \brief  Test if two bit strings are equals.
- *  \param  inRightObj Second bit string used for the comparison.
- *  \return True if bit strings are equal and of same size, false if not.
+ *  \brief Tests whether two bit strings are equal.
+ *  \param inRightObj Bit string to compare with; must be a Beagle::BitStr::BitString.
+ *  \return True if both strings have the same length and the same bits.
  */
 bool BitStr::BitString::isEqual(const Object& inRightObj) const
 {
@@ -266,13 +287,13 @@ bool BitStr::BitString::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief  Test the ordering of two bit strings.
- *  \param  inRightObj Second bit string used for the ordering test.
- *  \return True if the actual bit string is before the second, false if not.
- *  \par Note:
- *    Returns true if the actual bit string is lexicographically less than the right object
- *    in the range [ 0, min(end(),inRightObj.end()) ) when compared element-by-element,
- *    and otherwise returns false.
+ *  \brief Tests whether this bit string comes before another one.
+ *  \param inRightObj Bit string to compare with; must be a Beagle::BitStr::BitString.
+ *  \return True if, over the length of the shorter string, the bits of this one
+ *    are lexicographically smaller (0 before 1).
+ *
+ *  Positions past the shorter length are ignored, so a string and a longer one
+ *  that starts with it are not ordered either way.
  */
 bool BitStr::BitString::isLess(const Object& inRightObj) const
 {
@@ -286,10 +307,16 @@ bool BitStr::BitString::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a bit string from a XML subtree.
- *  \param inIter XML iterator from which the bit string is read.
- *  \param ioContext Evolutionary context.
- *  \throw IOException If a reading error occured (generally bad file format)!
+ *  \brief Reads the bit string from a `Genotype` XML element.
+ *  \param inIter XML node of the `Genotype` element.
+ *  \param ioContext Evolutionary context (unused).
+ *  \throw Beagle::IOException If the node is not a `Genotype` element, if its
+ *    `type` attribute is present and differs from getType(), if its content is
+ *    not text, or if the text holds a character other than 0, 1 and whitespace.
+ *
+ *  The previous bits are discarded; the new length is the number of digits read,
+ *  the `size` attribute is not used. An element without content gives an empty
+ *  string. See the class description for the format.
  */
 void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioContext*/)
 {
@@ -330,9 +357,14 @@ void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Conte
 
 
 /*!
- *  \brief Write a bit string into a XML streamer.
- *  \param ioStreamer XML streamer into which the bit string is written.
- *  \param inIndent Whether XML output should be indented.
+ *  \brief Writes the `size` attribute and the bits of the string.
+ *  \param ioStreamer XML streamer, positioned in the open `Genotype` element.
+ *  \param inIndent Whether XML output should be indented (unused: the bits are
+ *    one text node).
+ *
+ *  Called by Beagle::Genotype::write(), which opens the element and writes its
+ *  `type` attribute. The bits are written as one string of 0 and 1 characters,
+ *  first bit first.
  */
 void BitStr::BitString::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

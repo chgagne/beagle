@@ -29,6 +29,8 @@
  *  \brief  Definition of the class BitStr::CrossoverTwoPointsOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::BitStr::CrossoverTwoPointsOp, the two-point crossover of bit strings.
  */
 
 
@@ -50,8 +52,35 @@ namespace BitStr
 /*!
  *  \class CrossoverTwoPointsOp Beagle/BitStr/CrossoverTwoPointsOp.hpp
  *    "Beagle/BitStr/CrossoverTwoPointsOp.hpp"
- *  \brief Bit string two points crossover operator class.
+ *  \brief Two-point crossover of bit strings: the two parents exchange the bits between two cut points.
  *  \ingroup BitStrF
+ *  \ingroup Op
+ *
+ *  This class is Beagle::EC::CrossoverTwoPointsOpT for Beagle::BitStr::BitString, with the
+ *  BitStr key and factory name. Pairing, the mating probability, fitness
+ *  invalidation and History come from Beagle::EC::CrossoverOp; it works as a
+ *  deme operator or as a breeder with two parents.
+ *
+ *  \par Algorithm
+ *  Two distinct cut points are drawn in [1, \e n], where \e n is the length of
+ *  the shorter string, and the bits between them are exchanged; with \e n < 2
+ *  the pair is left unchanged. Details, including individuals with several bit
+ *  strings, are in Beagle::EC::CrossoverTwoPointsOpT.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `bitstr.cx2p.prob` | Double | 0.3 | Mating probability: per individual as a deme operator, branch weight in a breeder tree (see Beagle::EC::CrossoverOp). |
+ *  The key is the constructor's first argument; the XML attribute `matingpb`
+ *  replaces it.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <BitStr-CrossoverTwoPointsOp/>
+ *  <BitStr-CrossoverTwoPointsOp matingpb="my.cx.prob"/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::CrossoverTwoPointsOpT, Beagle::BitStr::CrossoverUniformOp
  */
 class CrossoverTwoPointsOp : public EC::CrossoverTwoPointsOpT<BitStr::BitString>
 {
@@ -69,9 +98,9 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct bit string two points crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inName Name of the bit string two points crossover operator.
+	 *  \brief Constructs a two-point crossover of bit strings.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inName Name of the operator, used as its XML tag and in the factory.
 	 */
 	explicit CrossoverTwoPointsOp(std::string inMatingPbName = "bitstr.cx2p.prob",
 	                              std::string inName = "BitStr-CrossoverTwoPointsOp") :

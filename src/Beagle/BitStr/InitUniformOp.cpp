@@ -39,10 +39,13 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct a bit string initialization operator.
- *  \param inNumberBits Number of bits of the strings initialized.
- *  \param inReproProbaName Reproduction probability parameter name used in register.
- *  \param inName Name of the operator.
+ *  \brief Constructs the operator.
+ *  \param inNumberBits Length of the strings; becomes the default of
+ *    `bitstr.init.numberbits` if the key is not registered yet and the package
+ *    gave it no default.
+ *  \param inReproProbaName Register key of the reproduction probability, passed to
+ *    Beagle::EC::InitializationOp.
+ *  \param inName Name of the operator, used as its XML tag and in the factory.
  */
 BitStr::InitUniformOp::InitUniformOp(unsigned int inNumberBits,
                                      std::string  inReproProbaName,
@@ -54,8 +57,13 @@ BitStr::InitUniformOp::InitUniformOp(unsigned int inNumberBits,
 
 
 /*!
- *  \brief Register the parameters of the bit string initialization operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the string length and the parameters of the base class.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EC::InitializationOp::registerParams(), then registers `bitstr.init.numberbits` (UInt, default the constructor
+ *  argument, or the package's default) and `bitstr.init.bitpb` (Float, default
+ *  0.5), or takes the existing entries.
+ *  From then on the operator's handles are the register's entries.
  */
 void BitStr::InitUniformOp::registerParams(System& ioSystem)
 {
@@ -90,9 +98,16 @@ void BitStr::InitUniformOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize an individual made of bit strings.
- *  \param outIndividual Individual to initialize.
- *  \param ioContext Evolution context.
+ *  \brief Replaces the genotypes of an individual by one random bit string.
+ *  \param outIndividual Individual to initialize; its genotypes are removed and
+ *    replaced by one bit string of `bitstr.init.numberbits` bits.
+ *  \param ioContext Evolutionary context; the system's factory, randomizer and
+ *    logger are used.
+ *  \throw Beagle::RunTimeException In Debug builds, if `bitstr.init.numberbits` is 0.
+ *
+ *  The bit string is allocated through the factory's `Genotype` concept. Each bit is 1 if a uniform draw in [0, 1) is smaller than `bitstr.init.bitpb`.
+ *  The fitness is not touched here: Beagle::EC::InitializationOp::operate()
+ *  invalidates it.
  */
 void BitStr::InitUniformOp::initIndividual(Beagle::Individual& outIndividual, Context& ioContext)
 {

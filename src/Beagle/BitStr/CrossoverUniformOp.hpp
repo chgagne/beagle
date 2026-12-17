@@ -29,6 +29,8 @@
  *  \brief  Definition of the class BitStr::CrossoverUniformOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::BitStr::CrossoverUniformOp, the uniform crossover of bit strings.
  */
 
 
@@ -49,10 +51,41 @@ namespace BitStr
 
 
 /*!
- *  \class CrossoverUniformOp beagle/BitStr/CrossoverUniformOp.hpp
- *    "beagle/BitStr/CrossoverUniformOp.hpp"
- *  \brief Bit string uniform crossover operator class.
+ *  \class CrossoverUniformOp Beagle/BitStr/CrossoverUniformOp.hpp
+ *    "Beagle/BitStr/CrossoverUniformOp.hpp"
+ *  \brief Uniform crossover of bit strings: the parents exchange each bit independently.
  *  \ingroup BitStrF
+ *  \ingroup Op
+ *
+ *  This class is Beagle::EC::CrossoverUniformOpT for Beagle::BitStr::BitString,
+ *  with the BitStr keys and factory name. Pairing, the mating probability,
+ *  fitness invalidation and History come from Beagle::EC::CrossoverOp; it works
+ *  as a deme operator or as a breeder with two parents. Beagle::BitStr::Package
+ *  makes it the default `CrossoverOp` concept.
+ *
+ *  \par Algorithm
+ *  For each position of the shorter of the two strings, a uniform draw decides
+ *  whether the two bits are exchanged, with probability
+ *  `bitstr.cxunif.distribprob`; bits past the shorter length stay in place.
+ *  Each pair of strings of two individuals with several strings is crossed the
+ *  same way. See Beagle::EC::CrossoverUniformOpT.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `bitstr.cxunif.prob` | Double | 0.3 | Mating probability: per individual as a deme operator, branch weight in a breeder tree (see Beagle::EC::CrossoverOp). |
+ *  | `bitstr.cxunif.distribprob` | Double | 0.5 | Probability of exchanging each bit. |
+ *  Both keys are constructor arguments; the XML attributes `matingpb` and
+ *  `distrpb` replace them.
+ *
+ *  \par XML
+ *  \code{.xml}
+ *  <BitStr-CrossoverUniformOp/>
+ *  <BitStr-CrossoverUniformOp matingpb="my.cx.prob" distrpb="my.cx.distrib"/>
+ *  \endcode
+ *
+ *  \sa Beagle::EC::CrossoverUniformOpT, Beagle::BitStr::CrossoverOnePointOp,
+ *      Beagle::BitStr::CrossoverTwoPointsOp
  */
 class CrossoverUniformOp : public EC::CrossoverUniformOpT<BitStr::BitString>
 {
@@ -70,10 +103,10 @@ public:
 		Bag;
 
 	/*!
-	 *  \brief Construct bit string uniform crossover operator.
-	 *  \param inMatingPbName Name of the mating probability parameter used in the register.
-	 *  \param inDistribPbName Name of the distribution probability parameter used in the register.
-	 *  \param inName Name of the bit string BitStr uniform crossover operator.
+	 *  \brief Constructs a uniform crossover of bit strings.
+	 *  \param inMatingPbName Register key of the mating probability.
+	 *  \param inDistribPbName Register key of the probability of exchanging each bit.
+	 *  \param inName Name of the operator, used as its XML tag and in the factory.
 	 */
 	explicit CrossoverUniformOp(std::string inMatingPbName = "bitstr.cxunif.prob",
 	                            std::string inDistribPbName = "bitstr.cxunif.distribprob",
