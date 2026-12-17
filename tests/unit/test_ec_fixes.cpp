@@ -559,3 +559,20 @@ TEST_CASE("OversizeOp with ratio -1 needs an ec.pop.size entry for the deme")
 	Beagle::Context::Handle lContext = makeContext(lSystem, lVivarium, 1);
 	CHECK(messageOf([&]() { lOp.operate(*(*lVivarium)[1], *lContext); }).find("The parameter ec.pop.size is invalid") == 0);
 }
+
+// ==== onecommaadapt
+
+TEST_CASE("OneCommaLambdaAdaptedOp refuses an adaptation factor outside (0, 1)")
+{
+	// A factor of 0 divided lambda by 0 and converted infinity to unsigned int.
+	Beagle::System::Handle              lSystem = makeQuietSystem();
+	Beagle::EC::OneCommaLambdaAdaptedOp lOp;
+	lOp.registerParams(*lSystem);
+	for(float lFactor : {0.0f, -0.5f, 1.5f}) {
+		INFO(lFactor);
+		entry<Beagle::Float>(*lSystem, "ec.1cladp.adaptfactor")->getWrappedValue() = lFactor;
+		CHECK(messageOf([&]() { lOp.init(*lSystem); }).find("ec.1cladp.adaptfactor") != std::string::npos);
+	}
+	entry<Beagle::Float>(*lSystem, "ec.1cladp.adaptfactor")->getWrappedValue() = 0.9f;
+	CHECK(messageOf([&]() { lOp.init(*lSystem); }) == "");
+}

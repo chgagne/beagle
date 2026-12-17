@@ -222,10 +222,10 @@ void OneCommaLambdaAdaptedOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Initializes the breeder trees and checks the bounds of \f$\lambda\f$.
+ *  \brief Initializes the breeder trees and checks the bounds of \f$\lambda\f$ and the factor.
  *  \param ioSystem Evolutionary system.
  *  \throw Beagle::ValidationException If `ec.1cladp.maxlambda` is smaller than
- *    `ec.1cladp.minlambda`.
+ *    `ec.1cladp.minlambda`, or if `ec.1cladp.adaptfactor` is not in (0, 1).
  *
  *  Calls Beagle::ReplacementStrategyOp::init(). \f$\lambda\f$ is not reset here;
  *  see the class description.
@@ -239,6 +239,10 @@ void OneCommaLambdaAdaptedOp::init(System& ioSystem)
 		mMaxLambda->getWrappedValue() >= mMinLambda->getWrappedValue(),
 		"ec.1cladp.maxlambda",
 		"Maximum lambda value should be higher than minimum lambda value!");
+	Beagle_ValidateParameterM(
+		(mLambdaFactorAdapt->getWrappedValue() > 0.0) && (mLambdaFactorAdapt->getWrappedValue() < 1.0),
+		"ec.1cladp.adaptfactor",
+		"The adaptation factor must be greater than 0 and less than 1.");
 
 	Beagle_StackTraceEndM();
 }
