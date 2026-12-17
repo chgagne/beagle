@@ -25,8 +25,8 @@
  */
 
 /*!
- *  \file   AntMain.cpp
- *  \brief  Implementation of the main routine for the artificial ant problem.
+ *  \file   ant/AntMain.cpp
+ *  \brief  Main routine of the artificial ant example.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
 
@@ -51,11 +51,29 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  \brief Main routine for the artifical ant problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Main routine of the artificial ant example: sets up the GP system and evolves.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line; the `-OB` options are read by
+ *    Beagle::Evolver::initialize() (for example `-OBconf=file`, `-OBhelp`).
+ *  \return 0 on success, 1 if a standard or unknown exception was caught. A
+ *    Beagle::Exception is written to the standard error by
+ *    Beagle::Exception::terminate(), which then aborts the program (SIGABRT).
  *  \ingroup Ant
+ *
+ *  The steps, in order (see the Ant group for why each piece is there):
+ *  -# build the primitive set: IfFoodAhead (`IFA`), Progn with 2 and 3
+ *     arguments (`P2`, `P3`), Move (`M`), TurnLeft (`L`) and TurnRight (`R`);
+ *  -# create the System with Beagle::GP::PackageBase over that set;
+ *  -# add an empty AntSimulator component, which AntEvalOp::init() fills from
+ *     the trail file;
+ *  -# register AntEvalOp as the `EvaluationOp` concept;
+ *  -# initialize the Beagle::Evolver from `beagle.conf` and the command line,
+ *     then evolve a new Beagle::Vivarium;
+ *  -# sort the vivarium's hall-of-fame (`ec.hof.vivasize` individuals, 1 by
+ *     default) and, for each member, evaluate it again with Beagle::EvaluationOp::test()
+ *     on a fresh AntEvalOp that uses the System's simulator, then log the
+ *     individual and the simulator, whose trail now shows the cells the ant
+ *     visited (`x`), the food it ate (`@`) and its final position and direction.
  */
 int main(int argc, char* argv[])
 {

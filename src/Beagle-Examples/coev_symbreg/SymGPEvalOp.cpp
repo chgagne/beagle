@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   SymGPEvalOp.cpp
+ *  \file   coev_symbreg/SymGPEvalOp.cpp
  *  \brief  Implementation of the class SymGPEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
@@ -46,8 +46,7 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the GP individual evaluation operator for the co-evolutionary
- *    symbolic regression problem.
+ *  \brief Constructs the operator, named "SymGPEvalOp".
  */
 SymGPEvalOp::SymGPEvalOp() :
 	CoSymEvalOp("SymGPEvalOp")
@@ -55,9 +54,21 @@ SymGPEvalOp::SymGPEvalOp() :
 
 
 /*!
- *  \brief Make evaluation sets to evaluate fitness on SymGp.
- *  \param ioIndivBag Bag of individuals to use for evaluation.
- *  \param ioContext Evaluationary context.
+ *  \brief Adds the expressions and the last best expression to the exchange, then keeps the new best.
+ *  \param ioIndivBag Expressions to evaluate: the whole deme when called by
+ *    operate(), one offspring when the operator is a breeder.
+ *  \param ioContext Context of the GP population.
+ *
+ *  The steps:
+ *  -# before the first round, copies a random individual of the deme as the
+ *     last best expression;
+ *  -# adds \p ioIndivBag as set 0, without waiting;
+ *  -# adds the last best expression as set 1 and waits until the round is
+ *     evaluated (by this thread or by the training set population's);
+ *  -# copies the individual of the deme with the lowest fitness value as the
+ *     best expression for the next round.
+ *
+ *  The copies are made with the allocator of the `Individual` concept.
  */
 void SymGPEvalOp::makeSets(Individual::Bag& ioIndivBag, Context::Handle ioContext)
 {

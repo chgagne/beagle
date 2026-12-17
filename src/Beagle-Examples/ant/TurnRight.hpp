@@ -25,9 +25,11 @@
  */
 
 /*!
- *  \file   TurnRight.cpp
- *  \brief  Declaration of class TurnRight.
+ *  \file   ant/TurnRight.hpp
+ *  \brief  Definition of the class TurnRight.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares TurnRight, the `R` primitive of the artificial ant example.
  */
 
 #ifndef TurnRight_hpp
@@ -39,8 +41,11 @@
 
 /*!
  *  \class TurnRight TurnRight.hpp "TurnRight.hpp"
- *  \brief Turn the ant 90 degrees clockwize.
+ *  \brief Terminal `R`: turns the ant 90 degrees clockwise.
  *  \ingroup Ant
+ *
+ *  A terminal (no argument) that acts on the AntSimulator passed as the datum.
+ *  It uses one action of the budget and does not move the ant.
  */
 class TurnRight : public Beagle::GP::Primitive
 {
@@ -50,10 +55,10 @@ public:
 	//! TurnRight allocator type.
 	typedef Beagle::AllocatorT<TurnRight, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< TurnRight handle type.
+	//! TurnRight handle type.
 	typedef Beagle::PointerT<TurnRight, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< TurnRight bag type.
+	//! TurnRight bag type.
 	typedef Beagle::ContainerT<TurnRight, Beagle::GP::Primitive::Bag>
 		Bag;
 

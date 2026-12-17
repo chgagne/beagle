@@ -25,9 +25,11 @@
  */
 
 /*!
- *  \file   Progn.cpp
- *  \brief  Declaration of class Progn.
+ *  \file   ant/Progn.hpp
+ *  \brief  Definition of the class Progn.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares Progn, the `P2` and `P3` primitives of the artificial ant example.
  */
 
 #ifndef Progn_hpp
@@ -39,8 +41,15 @@
 
 /*!
  *  \class Progn Progn.hpp "Progn.hpp"
- *  \brief Execute sequentialy the arguments' subtree.
+ *  \brief Primitives `P2` and `P3`: run their arguments one after the other.
  *  \ingroup Ant
+ *
+ *  The sequence of Lisp's PROGN: the only way for an ant program to chain
+ *  several actions. One class serves for any number of arguments; the name is
+ *  `P` followed by that number, so the main routine inserts two instances,
+ *  `Progn(2)` and `Progn(3)`, which are two distinct primitives of the set.
+ *  The arguments are run left to right with the same datum, the AntSimulator,
+ *  and the sequence stops as soon as the action budget is spent.
  */
 class Progn : public Beagle::GP::Primitive
 {
@@ -50,10 +59,10 @@ public:
 	//! Progn allocator type.
 	typedef Beagle::AllocatorT<Progn, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< Progn handle type.
+	//! Progn handle type.
 	typedef Beagle::PointerT<Progn, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< Progn bag type.
+	//! Progn bag type.
 	typedef Beagle::ContainerT<Progn, Beagle::GP::Primitive::Bag>
 		Bag;
 

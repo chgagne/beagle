@@ -27,8 +27,8 @@
  */
 
 /*!
- *  \file   KnapsackMain.cpp
- *  \brief  Implementation of the main routine for the Knapsack problem.
+ *  \file   knapsack/KnapsackMain.cpp
+ *  \brief  Main routine of the multiobjective knapsack example.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -49,11 +49,21 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Main routine for the Knapsack problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Main routine of the knapsack example: sets up a multiobjective bit string GA and evolves.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line; the `-OB` options are read by
+ *    Beagle::Evolver::initialize() (for example `-OBconf=knapsack-npga2.conf`).
+ *  \return 0 on success, 1 if a standard exception was caught. A
+ *    Beagle::Exception is written to the standard error by
+ *    Beagle::Exception::terminate(), which then aborts the program (SIGABRT).
  *  \ingroup Knapsack
+ *
+ *  Creates the System with Beagle::BitStr::Package (strings of 24 bits) and
+ *  Beagle::EMO::PackageMultiObj (multiobjective fitness, Pareto front
+ *  hall-of-fame and statistics, NSGA-II as the default algorithm), registers
+ *  KnapsackEvalOp as the `EvaluationOp` concept, initializes the
+ *  Beagle::Evolver from `beagle.conf` and the command line, and evolves a new
+ *  Beagle::Vivarium.
  */
 int main(int argc, char** argv)
 {

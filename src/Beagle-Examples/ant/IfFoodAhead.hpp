@@ -25,9 +25,11 @@
  */
 
 /*!
- *  \file   IfFoodAhead.cpp
- *  \brief  Declaration of class IfFoodAhead.
+ *  \file   ant/IfFoodAhead.hpp
+ *  \brief  Definition of the class IfFoodAhead.
  *  \author Christian Gagne <cgagne@gmail.com>
+ *
+ *  Declares IfFoodAhead, the `IFA` primitive of the artificial ant example.
  */
 
 #ifndef IfFoodAhead_hpp
@@ -39,8 +41,19 @@
 
 /*!
  *  \class IfFoodAhead IfFoodAhead.hpp "IfFoodAhead.hpp"
- *  \brief If there is food ahead the ant, execute 1st argument's subtree, else execute 2nd.
+ *  \brief Primitive `IFA`: runs its first argument if food is ahead of the ant, its second otherwise.
  *  \ingroup Ant
+ *
+ *  The only conditional of the ant's function set, and the only access the
+ *  programs have to the trail: it calls AntSimulator::senseFood(), which costs
+ *  no action, and runs one of its two subtrees. It shows how a GP primitive
+ *  controls which of its arguments are evaluated: execute() calls
+ *  get1stArgument() or get2ndArgument() (Beagle::GP::Primitive), each of which
+ *  runs one subtree, so the other subtree is not run at all.
+ *
+ *  Like the other ant primitives, it derives directly from
+ *  Beagle::GP::Primitive, gives its name and number of arguments to the
+ *  constructor, and overrides execute() only.
  */
 class IfFoodAhead : public Beagle::GP::Primitive
 {
@@ -50,10 +63,10 @@ public:
 	//! IfFoodAhead allocator type.
 	typedef Beagle::AllocatorT<IfFoodAhead, Beagle::GP::Primitive::Alloc>
 		Alloc;
-	//!< IfFoodAhead handle type.
+	//! IfFoodAhead handle type.
 	typedef Beagle::PointerT<IfFoodAhead, Beagle::GP::Primitive::Handle>
 		Handle;
-	//!< IfFoodAhead bag type.
+	//! IfFoodAhead bag type.
 	typedef Beagle::ContainerT<IfFoodAhead, Beagle::GP::Primitive::Bag>
 		Bag;
 

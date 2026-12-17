@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   CoSymEvalOp.cpp
+ *  \file   coev_symbreg/CoSymEvalOp.cpp
  *  \brief  Implementation of the class CoSymEvalOp.
  *  \author Jiachuan Wang <jiacwang@ecs.umass.edu>
  *  \author Christian Gagne <cgagne@gmail.com>
@@ -46,9 +46,8 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for the co-evolutionary symbolic
- *    regression problem.
- *  \param inName Name of the operator.
+ *  \brief Constructs the operator.
+ *  \param inName Name of the operator, "SymGPEvalOp" or "TrainSetEvalOp" for the derived classes.
  */
 CoSymEvalOp::CoSymEvalOp(std::string inName) :
 	Coev::GPEvaluationOp(inName)
@@ -56,12 +55,17 @@ CoSymEvalOp::CoSymEvalOp(std::string inName) :
 
 
 /*!
- *  \brief Evaluate RMS value fitness of a given pair of training set / symbolic regression
- *    expression.
- *  \param inTrainSet Train set real-valued GA float vector.
- *  \param inExpression GP symbolic regression expression.
- *  \param ioContext GP evolutionary context.
- *  \return Root-mean square error of the GP expression on the train set.
+ *  \brief Computes the RMS error of an expression on a training set.
+ *  \param inTrainSet Training set: the points \f$x_i\f$, each clamped to [-1, 1]
+ *    in a local copy.
+ *  \param inExpression GP expression, run on its first tree.
+ *  \param ioContext Context of the GP population; its individual and current
+ *    tree are set for the run, and its individual is restored afterwards.
+ *  \return \f$\sqrt{\frac{1}{n}\sum_i (y(x_i) - g(x_i))^2}\f$ with
+ *    \f$y(x) = x^4 + x^3 + x^2 + x\f$ and \e n the size of \p inTrainSet.
+ *
+ *  For each point, sets the GP variable `X` with setValue() and runs the
+ *  expression with Beagle::GP::Individual::run().
  */
 double CoSymEvalOp::evaluateRMS(FltVec::FloatVector& inTrainSet,
                                 GP::Individual&      inExpression,
@@ -93,8 +97,18 @@ double CoSymEvalOp::evaluateRMS(FltVec::FloatVector& inTrainSet,
 
 
 /*!
- *  \brief Evaluate fitness with the given evaluation sets.
- *  \param ioSets Sets to evaluate.
+ *  \brief Evaluates one round: the expressions on the best training set, the training sets against the best expression.
+ *  \param ioSets The four sets of the round, with IDs 0 to 3 (see the CoSym
+ *    group); the fitness of their individuals is set.
+ *  \throw Beagle::RunTimeException If a set has an ID other than 0 to 3.
+ *
+ *  Finds each set by its ID, then gives each expression of set 0 a
+ *  Beagle::EC::FitnessSimpleMin holding its RMS error on the training set of
+ *  set 3, and each training set of set 2 a Beagle::EC::FitnessSimple holding
+ *  the RMS error of the expression of set 1 on it. The fitnesses are set with
+ *  assignFitness(), which also counts the evaluations in each population's
+ *  context. Debug builds check that there are four sets, that sets 1 and 3
+ *  hold one individual, and that the training sets have 20 values.
  */
 void CoSymEvalOp::evaluateSets(Beagle::Coev::GPEvaluationOp::EvalSetVector& ioSets)
 {

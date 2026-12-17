@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   KnapsackEvalOp.cpp
+ *  \file   knapsack/KnapsackEvalOp.cpp
  *  \brief  Implementation of the class KnapsackEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -39,13 +39,16 @@
 #include "KnapsackEvalOp.hpp"
 #include <cmath>
 
+//! Number of objects drawn by KnapsackEvalOp::init() when no instance is given.
 #define BEAGLE_KNAPSACK_NBOBJECTS 24
 
 
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for the Knapsack problem.
+ *  \brief Constructs the operator, named "KnapsackEvalOp".
+ *
+ *  The objects are known only after registerParams() and init().
  */
 KnapsackEvalOp::KnapsackEvalOp() :
 	EvaluationOp("KnapsackEvalOp"),
@@ -54,10 +57,13 @@ KnapsackEvalOp::KnapsackEvalOp() :
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the individual.
+ *  \brief Computes the two objectives of an individual.
+ *  \param inIndividual Individual to evaluate; it must hold exactly one
+ *    Beagle::BitStr::BitString (checked in Debug builds only), no longer than
+ *    the object vectors (not checked).
+ *  \param ioContext Evolutionary context; not used.
+ *  \return New Beagle::EMO::FitnessMultiObj: the total value of the objects
+ *    whose bit is set, then the total weight minus the weight of those objects.
  */
 Fitness::Handle KnapsackEvalOp::evaluate(Individual& inIndividual, Context& /*ioContext*/)
 {
@@ -79,8 +85,13 @@ Fitness::Handle KnapsackEvalOp::evaluate(Individual& inIndividual, Context& /*io
 
 
 /*!
- *  \brief Register the knapsack parameters.
- *  \param ioSystem Evolutionary system.
+ *  \brief Registers the object vectors and takes the bit string length entry.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::EvaluationOp::registerParams(), then registers
+ *  `ks.object.values` and `ks.object.weights` (Vector, empty by default) and
+ *  `bitstr.init.numberbits` (UInt, default 0), taking the existing entries
+ *  where they are already registered.
  */
 void KnapsackEvalOp::registerParams(System& ioSystem)
 {
@@ -124,8 +135,17 @@ void KnapsackEvalOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Initialize the knapsack evaluation operator by generating object's value/weight.
- *  \param ioSystem Evolutionary system.
+ *  \brief Completes the problem instance and sets the bit string length.
+ *  \param ioSystem System; its randomizer draws the objects and its logger
+ *    receives them.
+ *  \throw Beagle::RunTimeException If the two vectors have different sizes.
+ *
+ *  If both `ks.object.values` and `ks.object.weights` are empty, fills them
+ *  with 24 values and 24 weights drawn alternately (value, then weight, for
+ *  each object) with Beagle::Randomizer::rollUniform(1, 10). Otherwise uses
+ *  them as given. Then computes the total weight, sets
+ *  `bitstr.init.numberbits` to the number of objects, and logs the totals and
+ *  both vectors at the info level.
  */
 void KnapsackEvalOp::init(System& ioSystem)
 {

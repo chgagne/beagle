@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   IPDEvalOp.cpp
+ *  \file   ipd/IPDEvalOp.cpp
  *  \brief  Implementation of the class IPDEvalOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -41,9 +41,9 @@
 using namespace Beagle;
 
 /*!
- *  \brief Construct the individual evaluation operator for the IPD problem.
+ *  \brief Constructs the operator, named "IPDEvalOp", for one population.
  *  \param inSetID ID of the evaluation sets of the population: 0 for the first population,
- *    1 for the second. The sets are sorted by ID before evaluateSets is called, so ioSets[0]
+ *    1 for the second. The sets are sorted by ID before evaluateSets() is called, so ioSets[0]
  *    is always the set of the first population and ioSets[1] the one of the second.
  */
 IPDEvalOp::IPDEvalOp(unsigned int inSetID) :
@@ -52,18 +52,32 @@ IPDEvalOp::IPDEvalOp(unsigned int inSetID) :
 { }
 
 
+/*!
+ *  \brief Allocates an operator with the allocator's set ID.
+ *  \return New IPDEvalOp.
+ */
 Object* IPDEvalOp::Alloc::allocate() const
 {
 	return new IPDEvalOp(mSetID);
 }
 
 
+/*!
+ *  \brief Allocates a copy of an operator, set ID included.
+ *  \param inOriginal Operator to copy; must be an IPDEvalOp.
+ *  \return New IPDEvalOp, copy of \p inOriginal.
+ */
 Object* IPDEvalOp::Alloc::clone(const Object& inOriginal) const
 {
 	return new IPDEvalOp(castObjectT<const IPDEvalOp&>(inOriginal));
 }
 
 
+/*!
+ *  \brief Copies an operator into another, set ID included.
+ *  \param outCopy Operator written; must be an IPDEvalOp.
+ *  \param inOriginal Operator copied; must be an IPDEvalOp.
+ */
 void IPDEvalOp::Alloc::copy(Object& outCopy, const Object& inOriginal) const
 {
 	castObjectT<IPDEvalOp&>(outCopy) = castObjectT<const IPDEvalOp&>(inOriginal);
@@ -71,8 +85,14 @@ void IPDEvalOp::Alloc::copy(Object& outCopy, const Object& inOriginal) const
 
 
 /*!
- *  \brief Evaluate fitness with the given evaluation sets.
- *  \param ioSets Sets to evaluate.
+ *  \brief Pairs the individuals of the two sets and gives each the score of its first game.
+ *  \param ioSets The two sets of the round, sorted by ID: the first
+ *    population's, then the second's. Their order is shuffled and the fitness
+ *    of their individuals is set.
+ *
+ *  See the class description for the pairing. Each score is set with
+ *  assignFitness(), which also counts the evaluation in the individual's
+ *  population. Debug builds check that there are two non-empty sets.
  */
 void IPDEvalOp::evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets)
 {
@@ -108,9 +128,13 @@ void IPDEvalOp::evaluateSets(Beagle::Coev::EvaluationOp::EvalSetVector& ioSets)
 
 
 /*!
- *  \brief Make evaluation sets to evaluate fitness on IPD.
- *  \param ioIndivBag Bag of individuals to use for evaluation.
- *  \param ioContext Evaluationary context.
+ *  \brief Adds the individuals to the exchange as one set and waits for their evaluation.
+ *  \param ioIndivBag Individuals to evaluate: the whole deme when called by
+ *    operate(), one offspring when the operator is a breeder.
+ *  \param ioContext Context of the population, kept in the set for evaluateSets().
+ *
+ *  The set carries the operator's set ID. The call blocks until the other
+ *  population has added its set and the round has been evaluated.
  */
 void IPDEvalOp::makeSets(Individual::Bag& ioIndivBag, Context::Handle ioContext)
 {
@@ -120,16 +144,20 @@ void IPDEvalOp::makeSets(Individual::Bag& ioIndivBag, Context::Handle ioContext)
 
 
 /*!
- *  \brief Play iterated prisoner's dilemma with two individuals.
+ *  \brief Plays a game of 8 turns between two strategies.
+ *  \param inInd1 First player; must hold one bit string of at least 3 bits.
+ *  \param inInd2 Second player; same requirement.
+ *  \param outScoreInd1 Total payoff of the first player, between 0 and 40.
+ *  \param outScoreInd2 Total payoff of the second player, between 0 and 40.
  *
- *  Play 8 turns. Bit 0 of each strategy is its first move, bit 1 its move after the
- *  other cooperated, bit 2 its move after the other defected (1 = cooperate). Each
- *  turn pays T=5 (defect against a cooperator), R=3 (both cooperate), P=1 (both
- *  defect) or S=0 (cooperate against a defector).
- *  \param inInd1 First individual to play IPD.
- *  \param inInd2 Second individual to play IPD.
- *  \param outScoreInd1 Score of first individual.
- *  \param outScoreInd2 Score of second individual.
+ *  Turn 1 plays bit 0 of each strategy. Each of the 7 next turns plays, for
+ *  each player, bit 1 if the opponent cooperated at the previous turn and bit
+ *  2 if it defected; the two moves of a turn are chosen from the previous turn
+ *  only, so neither player sees the other's current move. Each turn adds
+ *  T = 5 (defect against a cooperator), R = 3 (both cooperate), P = 1 (both
+ *  defect) or S = 0 (cooperate against a defector). For example, tit for tat
+ *  (1-1-0) against always defect (0-0-0) scores 0 + 7 x 1 = 7, and its
+ *  opponent 5 + 7 x 1 = 12.
  */
 void IPDEvalOp::playIPD(const Beagle::Individual& inInd1, const Beagle::Individual& inInd2,
                         unsigned int& outScoreInd1, unsigned int& outScoreInd2) const

@@ -27,8 +27,8 @@
  */
 
 /*!
- *  \file   MaxFctMain.cpp
- *  \brief  Implementation of the main routine for the maximisation problem.
+ *  \file   maxfct/MaxFctMain.cpp
+ *  \brief  Main routine of the function maximization example.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -48,11 +48,19 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Main routine for the function maximisation problem.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Main routine of the function maximization example: sets up a bit string GA and evolves.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line; the `-OB` options are read by
+ *    Beagle::Evolver::initialize() (for example `-OBconf=maxfct-generational.conf`).
+ *  \return 0 on success, 1 if a standard exception was caught. A
+ *    Beagle::Exception is written to the standard error by
+ *    Beagle::Exception::terminate(), which then aborts the program (SIGABRT).
  *  \ingroup MaxFct
+ *
+ *  Creates the System with Beagle::BitStr::Package for strings of 125 bits,
+ *  registers MaxFctEvalOp as the `EvaluationOp` concept, initializes the
+ *  Beagle::Evolver from `beagle.conf` and the command line, and evolves a new
+ *  Beagle::Vivarium. The results are in the log and the milestone.
  */
 int main(int argc, char** argv)
 {

@@ -27,8 +27,8 @@
  */
 
 /*!
- *  \file   MaxFctESMain.cpp
- *  \brief  Implementation of the main routine for the maximisation problem.
+ *  \file   maxfctes/MaxFctESMain.cpp
+ *  \brief  Main routine of the SAES function maximization example.
  *  \author Christian Gagne
  *  \author Marc Parizeau
  */
@@ -47,11 +47,20 @@ using namespace std;
 using namespace Beagle;
 
 /*!
- *  \brief Main routine for the function maximisation problem with ES.
- *  \param argc Number of arguments on the command-line.
- *  \param argv Arguments on the command-line.
- *  \return Return value of the program.
+ *  \brief Main routine of the SAES example: sets up a self-adaptive ES on 5 values and evolves.
+ *  \param argc Number of arguments on the command line.
+ *  \param argv Arguments on the command line; the `-OB` options are read by
+ *    Beagle::Evolver::initialize() (for example `-OBconf=maxfctes-plus.conf`).
+ *  \return 0 on success, 1 if a standard exception was caught. A
+ *    Beagle::Exception is written to the standard error by
+ *    Beagle::Exception::terminate(), which then aborts the program (SIGABRT).
  *  \ingroup MaxFctES
+ *
+ *  Creates the System with Beagle::SAES::Package for vectors of 5 pairs (the
+ *  `SAES-*` operators, the `saes.*` parameters and the default SAES
+ *  algorithm), registers MaxFctESEvalOp as the `EvaluationOp` concept,
+ *  initializes the Beagle::Evolver from `beagle.conf` and the command line, and
+ *  evolves a new Beagle::Vivarium.
  */
 int main(int argc, char** argv)
 {

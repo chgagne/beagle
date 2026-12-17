@@ -25,7 +25,7 @@
  */
 
 /*!
- *  \file   AntSimulator.cpp
+ *  \file   ant/AntSimulator.cpp
  *  \brief  Implementation of class AntSimulator.
  *  \author Christian Gagne <cgagne@gmail.com>
  */
@@ -36,8 +36,12 @@ using namespace Beagle;
 
 
 /*!
- *  \brief Construct an ant simulator.
- *  \param inMaxMoves Maximum number of moves allowed to the ant.
+ *  \brief Constructs an empty simulator, named "AntSimulator".
+ *  \param inMaxMoves Action budget; read() replaces it with the trail's
+ *    `moves-max` attribute.
+ *
+ *  The grid is empty and the start is row 0, column 0, facing east, until a
+ *  trail is read.
  */
 AntSimulator::AntSimulator(unsigned int inMaxMoves) :
 	Component("AntSimulator"),
@@ -55,8 +59,15 @@ AntSimulator::AntSimulator(unsigned int inMaxMoves) :
 
 
 /*!
- *  \brief Move the ant one case in the direction it is oriented.
- *  \return True if the move have been done, false is maximum number of moves reached.
+ *  \brief Moves the ant one cell forward, wrapping around the grid edges.
+ *  \return True if the move was made, false if the action budget was already
+ *    spent (nothing changes then).
+ *  \throw Beagle::RunTimeException If the direction or the reached cell holds an
+ *    unexpected character.
+ *
+ *  Counts one action. On the cell reached, an empty cell `.` becomes `x` and a
+ *  food piece `#` becomes `@` and is counted as eaten; other cells are left as
+ *  they are.
  */
 bool AntSimulator::moveForward()
 {
@@ -120,8 +131,31 @@ bool AntSimulator::moveForward()
 
 
 /*!
- *  \brief Read the ant simulator from a XML iterator.
- *  \param inIter XML iterator pointing to the structure to read the simulator from.
+ *  \brief Reads the simulator from an `<AntSimulator>` element.
+ *  \param inIter Iterator on the element; it must not be empty.
+ *  \throw Beagle::IOException If the tag is not `<AntSimulator>`, `rows` or
+ *    `cols` is missing, a direction is not `north`, `east`, `south` or `west`,
+ *    the text has no content, fewer than rows times cols characters or an
+ *    unknown character, the `S` is not at the start cell, or the pieces eaten
+ *    in the text do not match a nonzero `eaten-ant`.
+ *
+ *  The attributes and the text are described in the class description. The
+ *  text is read character by character, ignoring white space, row after row;
+ *  characters beyond rows times cols are ignored. Each character sets both
+ *  grids:
+ *  | Text | Original trail | Execution trail |
+ *  |---|---|---|
+ *  | `S` | `S` | `S` |
+ *  | `.`, `#` | same | same |
+ *  | `x` | `.` | `x` |
+ *  | `@` | `#` | `@` (counted as eaten) |
+ *  | `^`, `}`, `v`, `{` | `S` on the start cell, `.` elsewhere | `S` on the start cell, `x` elsewhere |
+ *  write() covers the ant's cell with the ant, which hides whether the ant
+ *  stands on a piece it ate. When `eaten-ant` is nonzero and the text shows
+ *  exactly one eaten piece fewer, the ant's cell (if not the start) is taken to
+ *  be that piece: `#` in the original trail and `@` in the execution trail.
+ *  The other attributes are then the state of a run in progress; for a fresh
+ *  trail they are absent and the ant is at the start.
  */
 void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 {
@@ -308,9 +342,11 @@ void AntSimulator::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Read the ant simulator from a XML iterator.
- *  \param inIter XML iterator pointing to the structure to read the simulator from.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the simulator from an `<AntSimulator>` element, as the System does for its components.
+ *  \param inIter Iterator on the element.
+ *  \param ioSystem System reading its components; not used.
+ *
+ *  Calls read().
  */
 void AntSimulator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -319,7 +355,11 @@ void AntSimulator::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*i
 
 
 /*!
- *  \brief Reset the state of the ant simulator.
+ *  \brief Restores the original trail and puts the ant back at its start.
+ *
+ *  The execution trail becomes a copy of the original one, the action and food
+ *  counters become 0, and the ant takes its start position and direction.
+ *  Called by AntEvalOp::evaluate() before each individual.
  */
 void AntSimulator::reset()
 {
@@ -333,8 +373,13 @@ void AntSimulator::reset()
 
 
 /*!
- *  \brief Sense if there is food in the neighbor case in the direction than ant is oriented.
- *  \return True if the sensing have been done, false is maximum number of moves reached.
+ *  \brief Tells whether the cell ahead of the ant holds a food piece not yet eaten.
+ *  \return True if the next cell in the ant's direction (wrapping around the
+ *    grid) is `#` in the execution trail.
+ *  \throw Beagle::RunTimeException If the ant's direction is invalid.
+ *
+ *  Sensing is not an action: it does not use the budget and works even when
+ *  the budget is spent.
  */
 bool AntSimulator::senseFood() const
 {
@@ -380,8 +425,12 @@ bool AntSimulator::senseFood() const
 
 
 /*!
- *  \brief  Turn the ant 90 degrees counter-clockwize.
- *  \return True if the turn move have been done, false is maximum number of moves reached.
+ *  \brief Turns the ant 90 degrees counter-clockwise (north, west, south, east).
+ *  \return True if the turn was made, false if the action budget was already
+ *    spent (nothing changes then).
+ *  \throw Beagle::RunTimeException If the ant's direction is invalid.
+ *
+ *  Counts one action.
  */
 bool AntSimulator::turnLeft()
 {
@@ -413,8 +462,12 @@ bool AntSimulator::turnLeft()
 
 
 /*!
- *  \brief  Turn the ant 90 degrees clockwize.
- *  \return True if the turn move have been done, false is maximum number of moves reached.
+ *  \brief Turns the ant 90 degrees clockwise (north, east, south, west).
+ *  \return True if the turn was made, false if the action budget was already
+ *    spent (nothing changes then).
+ *  \throw Beagle::RunTimeException If the ant's direction is invalid.
+ *
+ *  Counts one action.
  */
 bool AntSimulator::turnRight()
 {
@@ -446,9 +499,15 @@ bool AntSimulator::turnRight()
 
 
 /*!
- *  \brief Write the ant simulator into an XML streamer.
+ *  \brief Writes the simulator as an `<AntSimulator>` element.
  *  \param ioStreamer XML streamer to write into.
- *  \param inIndent Indent content.
+ *  \param inIndent Whether to indent the output.
+ *  \throw Beagle::RunTimeException If the start or current direction is invalid.
+ *
+ *  Writes the attributes listed in the class description (omitting the zero
+ *  ones from `moves-max` to `col-ant`) and the execution trail as one string per
+ *  row. Once the ant has made an action, its cell is written as its direction
+ *  character, hiding what lies under it; read() recovers it.
  */
 void AntSimulator::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
