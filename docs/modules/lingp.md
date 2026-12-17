@@ -9,15 +9,18 @@ nav_order: 10
 The LinGP module provides the parts of a linear GP system: programs that are
 sequences of instructions, instruction sets, memories, and the initialization,
 crossover and mutation operators of programs. It defines no concrete
-instruction and comes with no example; the unit tests only install its
-package, with those of the other modules. Target `Beagle::LinGP`, header `Beagle/LinGP.hpp`,
+instruction: the program defines its own. The example `lingp_symbreg` solves
+the symbolic regression of the `symbreg` example with a register machine of
+three registers and 36 arithmetic instructions. Target `Beagle::LinGP`, header `Beagle/LinGP.hpp`,
 namespace `Beagle::LinGP`.
 
 ## Package
 
 `LinGP::Package` depends on the EC package, adds a
 `LinGP-InstructionSuperSet` component to the system (unless one is already
-there), and sets these concepts:
+there; the program then fetches it with
+`getComponent("LinGP-InstructionSuperSet")` and inserts one instruction set per
+program of an individual), and sets these concepts:
 
 | Concept | Type |
 |---|---|

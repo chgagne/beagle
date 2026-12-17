@@ -249,6 +249,10 @@ if(BEAGLE_BUILD_TESTS)
   set_tests_properties(example_knapsack_size_mismatch PROPERTIES TIMEOUT 60 LABELS example)
 endif()
 
+# lingp_symbreg: the symbreg problem with linear GP on a register machine
+file(GLOB _data CONFIGURE_DEPENDS "${_src}/lingp_symbreg/*.conf" "${_src}/lingp_symbreg/ReadMe.txt")
+beagle_add_example(lingp_symbreg LIBS Beagle::LinGP DATA ${_data})
+
 # maxfct
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/maxfct/*.conf" "${_src}/maxfct/ReadMe.txt")
 beagle_add_example(maxfct LIBS Beagle::BitStr DATA ${_data})
