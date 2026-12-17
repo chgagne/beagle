@@ -30,6 +30,8 @@
  *  \file   Beagle/EC/AlgoSteadyState.hpp
  *  \brief  Definition of the class AlgoSteadyState.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::EC::AlgoSteadyState, the steady-state default algorithm.
  */
 
 #ifndef Beagle_EC_AlgoSteadyState_hpp
@@ -47,8 +49,58 @@ namespace EC
 
 /*!
  *  \class AlgoSteadyState Beagle/EC/AlgoSteadyState.hpp "Beagle/EC/AlgoSteadyState.hpp"
- *  \brief Steady-state algorithm class, rely on SteadyStateOp replacement strategy.
+ *  \brief Algorithm that builds a steady-state evolver around Beagle::EC::SteadyStateOp.
  *  \ingroup EC
+ *  \ingroup Op
+ *
+ *  An algorithm (Beagle::Algorithm) fills an evolver's bootstrap and main-loop
+ *  sets from the factory concepts, so that a program can evolve without a
+ *  configuration file that lists the operators. AlgoSteadyState builds a
+ *  steady-state evolutionary algorithm: offspring are bred one at a time and
+ *  each one replaces an individual of the deme at once, so that later offspring
+ *  can be bred from it within the same generation (see
+ *  Beagle::EC::SteadyStateOp). The only difference with
+ *  Beagle::EC::AlgoGenerational is the replacement strategy.
+ *
+ *  \par Algorithm
+ *  configure() empties the evolver's two operator sets and fills them as follows,
+ *  each operator being a new instance of the class the factory associates with
+ *  the concept named in parentheses:
+ *  \verbatim
+    bootstrap set                     main-loop set
+    -------------                     -------------
+    (InitializationOp)                SteadyStateOp
+    (EvaluationOp)                      (EvaluationOp)
+    (StatsCalculateOp)                    (CrossoverOp)
+    (TerminationOp)                         (SelectionOp)
+    MilestoneWriteOp                        (SelectionOp)
+                                        (EvaluationOp)
+                                          (MutationOp)
+                                            (SelectionOp)
+                                        (SelectionOp)
+                                      (MigrationOp)
+                                      (StatsCalculateOp)
+                                      (TerminationOp)
+                                      MilestoneWriteOp
+    \endverbatim
+ *  Indentation shows the breeder tree of the SteadyStateOp: three branches,
+ *  crossover then evaluation, mutation then evaluation, and reproduction (a
+ *  copy of a selected individual). Beagle::EC::SteadyStateOp picks a branch for each new
+ *  individual with probability proportional to the branch's breeding
+ *  probability: the crossover probability (`ec.cx.prob` for
+ *  Beagle::EC::CrossoverOp, the representation's key for its subclasses), the
+ *  mutation probability (`ec.mut.prob` or the representation's key) and the
+ *  reproduction probability (`ec.repro.prob`).
+ *
+ *  \par Threading and life cycle
+ *  Beagle::Evolver::initialize() calls configure() through
+ *  Beagle::Evolver::configureDefaultAlgorithm() when the factory concept
+ *  `Algorithm` names this class (`AlgoSteadyState`). That happens before any
+ *  configuration file is read: a file with its own `<BootStrapSet>` or
+ *  `<MainLoopSet>` replaces the corresponding set.
+ *
+ *  \sa Beagle::EC::SteadyStateOp, Beagle::EC::AlgoGenerational,
+ *      Beagle::EC::AlgoSequential, Beagle::Evolver
  */
 class AlgoSteadyState : public Beagle::Algorithm
 {

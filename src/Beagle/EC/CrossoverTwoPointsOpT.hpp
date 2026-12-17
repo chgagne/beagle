@@ -31,6 +31,9 @@
  *  \brief  Definition of the template class CrossoverTwoPointsOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares and defines Beagle::EC::CrossoverTwoPointsOpT, the two-point
+ *  crossover for vector-like genotypes.
  */
 
 #ifndef Beagle_EC_CrossoverTwoPointsOpT_hpp
@@ -51,11 +54,58 @@ namespace EC
 /*!
  *  \class CrossoverTwoPointsOpT Beagle/EC/CrossoverTwoPointsOpT.hpp
  *    "Beagle/EC/CrossoverTwoPointsOpT.hpp"
- *  \brief Generic two points crossover operator class.
- *  \param T Representation type used in crossover.
+ *  \brief Two-point crossover of vector-like genotypes: the two parents exchange a segment.
+ *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
+ *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.
  *  \ingroup EC
+ *  \ingroup Op
  *
- *  The genotype type T must fullfil the std::vector template interface.
+ *  The representation libraries derive their two-point crossovers from this
+ *  template (BitStr, IntVec, FltVec, LinGP), giving their own key and name.
+ *  Pairing, fitness invalidation and History come from Beagle::EC::CrossoverOp;
+ *  this class implements mate().
+ *
+ *  \par Algorithm
+ *  Only positions that exist in both parents count: for a genotype of each
+ *  parent, the usable length \e n is the shorter of the two lengths.
+ *  - **One genotype** (\e n >= 2). Two cut points are drawn, \f$c_1\f$
+ *    uniformly in [1, \e n] and \f$c_2\f$ uniformly in [1, \e n - 1]; if
+ *    \f$c_2 \ge c_1\f$, \f$c_2\f$ is incremented, otherwise the two are swapped.
+ *    The result is a pair \f$1 \le c_1 < c_2 \le n\f$, every such pair having
+ *    the same probability \f$2 / (n(n-1))\f$. The elements \f$c_1\f$ to
+ *    \f$c_2 - 1\f$ are exchanged:
+ *    \verbatim
+      c1 = 2, c2 = 5
+      parent 1   a a | a a a | a a        offspring 1   a a | b b b | a a
+      parent 2   b b | b b b | b b   ->   offspring 2   b b | a a a | b b
+      \endverbatim
+ *    The segment is never empty and may run to the end of the usable length; the
+ *    first element is never exchanged. With \e n < 2 nothing is done and mate()
+ *    returns false.
+ *  - **Several genotypes** (the shorter of the two genotype counts is used). One
+ *    genotype is chosen with probability proportional to its usable length (a
+ *    point drawn uniformly in [1, \e N], \e N the sum of the usable lengths,
+ *    falls in it), and the segment is exchanged inside that genotype only, as
+ *    above; the first point is the drawn point's position in the genotype. The
+ *    other genotypes are left unchanged. If the chosen genotype has a usable
+ *    length below 2, mate() returns false.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.cx2p.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
+ *  The key is the constructor argument; the representation subclasses use
+ *  their own (for example `bitstr.cx2p.prob`).
+ *
+ *  \par XML
+ *  As for Beagle::EC::CrossoverOp: the operator's name with an optional
+ *  `matingpb` attribute, and two child breeders in a breeder tree.
+ *
+ *  \par Threading and life cycle
+ *  As for Beagle::EC::CrossoverOp. mate() draws from the first context's
+ *  randomizer only.
+ *
+ *  \sa Beagle::EC::CrossoverOnePointOpT, Beagle::EC::CrossoverUniformOpT
  */
 template <class T>
 class CrossoverTwoPointsOpT : public Beagle::EC::CrossoverOp
@@ -89,9 +139,9 @@ public:
 
 
 /*!
- *  \brief Construct a two points crossover operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a two-point crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 template <class T>
 Beagle::EC::CrossoverTwoPointsOpT<T>::CrossoverTwoPointsOpT(std::string inMatingPbName,
@@ -101,8 +151,12 @@ Beagle::EC::CrossoverTwoPointsOpT<T>::CrossoverTwoPointsOpT(std::string inMating
 
 
 /*!
- *  \brief Register the arameters of the two points crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating probability with a default of 0.3.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Registers the key given to the constructor (Double, default 0.3) before
+ *  calling Beagle::EC::CrossoverOp::registerParams(), so that this default, and
+ *  not the base class's 0.5, is the one kept.
  */
 template <class T>
 void Beagle::EC::CrossoverTwoPointsOpT<T>::registerParams(Beagle::System& ioSystem)
@@ -123,12 +177,16 @@ void Beagle::EC::CrossoverTwoPointsOpT<T>::registerParams(Beagle::System& ioSyst
 
 
 /*!
- *  \brief Mate two individuals for two points crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Exchanges a random segment between two individuals.
+ *  \param ioIndiv1   First individual, modified; its genotypes must be of type T.
+ *  \param ioContext1 Context of the first individual; its randomizer draws the points.
+ *  \param ioIndiv2   Second individual, modified; its genotypes must be of type T.
+ *  \param ioContext2 Context of the second individual (unused).
+ *  \return False if there is no genotype or the genotype to cross has fewer than
+ *    2 usable positions, true otherwise.
+ *
+ *  See the class description for the cut points. They and the genotypes before
+ *  and after are logged at the verbose and debug levels.
  */
 template <class T>
 bool Beagle::EC::CrossoverTwoPointsOpT<T>::mate(Beagle::Individual& ioIndiv1,

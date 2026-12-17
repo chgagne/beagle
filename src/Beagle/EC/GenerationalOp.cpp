@@ -42,8 +42,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Build generational operator.
- *  \param inName Name of the generational operator.
+ *  \brief Constructs a generational replacement strategy with an empty breeder tree.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 GenerationalOp::GenerationalOp(std::string inName) :
 	Beagle::ReplacementStrategyOp(inName)
@@ -51,8 +51,12 @@ GenerationalOp::GenerationalOp(std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the elitism size and the parameters of the breeder tree.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::ReplacementStrategyOp::registerParams(), which registers the
+ *  operators of the tree, then registers `ec.elite.keepsize` (UInt, default 1),
+ *  or takes the existing entry; Beagle::EC::SteadyStateOp uses the same key.
  */
 void GenerationalOp::registerParams(System& ioSystem)
 {
@@ -70,9 +74,13 @@ void GenerationalOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the operation on a deme in the given context.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Replaces the deme by its elite and offspring bred from it.
+ *  \param ioDeme Deme to replace; it is the breeding pool and keeps its size.
+ *  \param ioContext Evolutionary context; its randomizer chooses the branches.
+ *  \throw Beagle::ValidationException If `ec.elite.keepsize` exceeds the deme size.
+ *
+ *  Follows the algorithm of the class description. With a History component,
+ *  each elite copy is traced as "elitism".
  */
 void GenerationalOp::operate(Deme& ioDeme, Context& ioContext)
 {

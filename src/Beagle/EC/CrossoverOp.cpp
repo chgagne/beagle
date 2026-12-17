@@ -47,9 +47,10 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a plain new crossover operator.
- *  \param inMatingPbName Mating probability parameter name used in register.
- *  \param inName Name of the crossover operator.
+ *  \brief Constructs a crossover operator.
+ *  \param inMatingPbName Register key of the mating probability; the XML
+ *    attribute `matingpb` can replace it.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
 	BreederOp(inName),
@@ -58,11 +59,17 @@ CrossoverOp::CrossoverOp(std::string inMatingPbName, std::string inName) :
 
 
 /*!
- *  \brief Apply the crossover operation on a breeding pool, returning a mated individual.
- *  \param inBreedingPool Breeding pool to use for the crossover operation.
- *  \param inChild Node handle associated to child node in the breeder tree.
- *  \param ioContext Evolutionary context of the crossover operation.
- *  \return Mated individual.
+ *  \brief Breeds two parents with the two child breeders, mates them and returns the first.
+ *  \param inBreedingPool Breeding pool passed to the two child breeders.
+ *  \param inChild First child node; it and its next sibling breed the two parents.
+ *  \param ioContext Evolutionary context of the first parent; the second parent is
+ *    bred in a clone of it.
+ *  \return The first offspring. If mate() changed the pair, its fitness is
+ *    invalidated and, with a History component, it is traced with both parents.
+ *    The second offspring is dropped.
+ *
+ *  mate() is called whenever both children return an individual; the mating
+ *  probability is not drawn here (see the class description).
  */
 Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
                                       BreederNode::Handle inChild,
@@ -116,8 +123,9 @@ Individual::Handle CrossoverOp::breed(Individual::Bag&    inBreedingPool,
 
 
 /*!
- *  \return Return selection probability of breeder operator.
- *  \param inChild Child node in the breeder tree.
+ *  \brief Returns the weight of this operator in its parent's choice of branch.
+ *  \param inChild First child node (unused).
+ *  \return The mating probability, read from the register.
  */
 double CrossoverOp::getBreedingProba(BreederNode::Handle)
 {
@@ -130,8 +138,12 @@ double CrossoverOp::getBreedingProba(BreederNode::Handle)
 
 
 /*!
- *  \brief Register the parameters of the operator.
- *  \param ioSystem Reference to the system to use for the initialization.
+ *  \brief Registers the mating probability.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Calls Beagle::BreederOp::registerParams(), then registers the key given to
+ *  the constructor (Double, default 0.5), or takes the existing entry if a
+ *  subclass or another operator registered it first.
  */
 void CrossoverOp::registerParams(System& ioSystem)
 {
@@ -151,9 +163,23 @@ void CrossoverOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the crossover operation on the deme.
- *  \param ioDeme Current deme of individuals to mate.
- *  \param ioContext Context of the evolution.
+ *  \brief Mates random pairs of the deme's individuals in place.
+ *  \param ioDeme Deme whose individuals are mated.
+ *  \param ioContext Evolutionary context; its individual index and handle are
+ *    restored on return.
+ *  \throw Beagle::ValidationException If the mating probability is negative.
+ *
+ *  -# Each individual is chosen with the mating probability \e p: it is chosen if
+ *     a uniform draw in [0, 1) is at most \e p. On average \e p times the deme
+ *     size individuals are chosen.
+ *  -# The chosen indices are shuffled; if their number is odd, the last one after
+ *     the shuffle is dropped.
+ *  -# The indices are taken two by two, and each pair is mated in place by
+ *     mate(). When mate() returns true, both fitnesses are invalidated and, with a
+ *     History component, both individuals are traced with the pair as parents.
+ *
+ *  An individual is mated at most once per call. The pairs are mated in parallel
+ *  under OpenMP (see the class description).
  */
 void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -283,9 +309,13 @@ void CrossoverOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Read a crossover operator from XML tree.
- *  \param inIter XML iterator to use to read crossover operator.
- *  \param ioSystem Evolutionary system.
+ *  \brief Reads the operator's element and its optional `matingpb` attribute.
+ *  \param inIter XML iterator on the operator's element.
+ *  \param ioSystem Evolutionary system (unused).
+ *  \throw Beagle::IOException If the element is not named after the operator.
+ *
+ *  A non-empty `matingpb` replaces the register key of the mating probability.
+ *  The element's children, if any, are read by Beagle::BreederNode.
  */
 void CrossoverOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*ioSystem*/)
 {
@@ -304,9 +334,9 @@ void CrossoverOp::readWithSystem(Beagle::XML::ConstIterator inIter, System& /*io
 
 
 /*!
- *  \brief Write crossover operator content into XML streamer.
- *  \param ioStreamer XML streamer to write crossover operator into.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the `matingpb` attribute, the register key of the mating probability.
+ *  \param ioStreamer XML streamer, positioned inside the operator's element.
+ *  \param inIndent Whether output is indented (unused).
  */
 void CrossoverOp::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

@@ -31,6 +31,8 @@
  *  \brief  Definition of the class DecimateOp.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares Beagle::EC::DecimateOp, which shrinks a deme to its best individuals.
  */
 
 #ifndef Beagle_EC_DecimateOp_hpp
@@ -50,28 +52,51 @@ namespace EC
 
 /*!
  *  \class DecimateOp Beagle/EC/DecimateOp.hpp "Beagle/EC/DecimateOp.hpp"
- *  \brief Population decimation operator class.
+ *  \brief Deme operator that keeps only the best individuals of a deme.
  *  \ingroup EC
  *  \ingroup Op
  *
- *  This operator shrinks the population size (i.e. it "decimates" the
- *  population).  The decimation is done by keeping the \em n best
- *  individuals of the population, where \em n is \f$ratio \times
- *  population size\f$ and \em ratio is the decimation ratio, which is
- *  less than or equal to 1.0.
+ *  DecimateOp is the counterpart of Beagle::EC::OversizeOp: one enlarges a deme
+ *  with new individuals, the other cuts it back to its best ones. Together they
+ *  make a (\f$\mu + \lambda\f$)-style truncation in a sequence of deme
+ *  operators, or a large random start, as in the hill-climbing configurations
+ *  of the symbreg and spambase examples, whose bootstrap set draws 1 + 100
+ *  random individuals (`ec.pop.size` 1, `ec.oversize.ratio` 100), evaluates them
+ *  and keeps the best one:
+ *  \code{.xml}
+ *  <GP-InitHalfOp/>
+ *  <OversizeOp><GP-InitHalfOp/></OversizeOp>
+ *  <SymbRegEvalOp/>
+ *  <DecimateOp/>
+ *  \endcode
  *
- *  The name of the decimation ratio defaults to
- *  "ec.decimation.ratio".
+ *  \par Algorithm
+ *  Let \e n be the deme size, \e r the ratio (`ec.decimation.ratio`) and \e P the
+ *  deme's entry in `ec.pop.size`. The number of individuals kept is
+ *  - \e P if \e r = -1 (the default);
+ *  - otherwise \f$\mu = \lceil r \, n \rceil\f$, replaced by \e P when it
+ *    is within one of it (\f$|P - \mu| \le 1\f$), to absorb rounding.
  *
- *  A special decimation ratio exists: -1.0.  If this ratio is used
- *  then the population will be reduced to the size specified in the
- *  register variable "ec.pop.size".  If the use of this special ratio
- *  would result in an \em increase in the population size then an
- *  exception is thrown.
+ *  \par
+ *  If that number exceeds \e n, the deme is left as it is and a warning is
+ *  logged at the basic level; nothing is thrown. Otherwise the deme is replaced by
+ *  its \f$\mu\f$ best individuals (Beagle::Individual::isLess(), so by fitness,
+ *  which must be valid), in order from best to worst. The individuals are kept,
+ *  not copied. Ties are broken by the heap order, not by position. The deme's
+ *  statistics are not invalidated.
  *
- *  To increase the size of the population, consider
- *  Beagle::OversizeOp.
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.decimation.ratio` | Float | -1 | Fraction of the deme to keep, at most 1 (checked); -1 means "down to `ec.pop.size`". |
+ *  | `ec.pop.size` | UIntArray | 100 | Size of each deme, used as the target \e P. |
+ *  The ratio's key is the constructor argument `inDecimationRatioName`. Other
+ *  negative ratios than -1 are not rejected and give no meaningful size.
  *
+ *  \par XML
+ *  The element has the operator's name and no attribute: `<DecimateOp/>`.
+ *
+ *  \sa Beagle::EC::OversizeOp, Beagle::EC::MuPlusLambdaOp
  */
 class DecimateOp : public Beagle::Operator
 {
@@ -98,9 +123,9 @@ public:
 
 protected:
 
-	Beagle::UIntArray::Handle mPopSize;              //!< Population size for the evolution.
-	Beagle::Float::Handle     mDecimationRatio;      //!< Decimation ratio for the actual population.
-	std::string               mDecimationRatioName;  //!< Decimation ratio parameter name.
+	Beagle::UIntArray::Handle mPopSize;              //!< Size of each deme (`ec.pop.size`).
+	Beagle::Float::Handle     mDecimationRatio;      //!< Fraction of the deme to keep, or -1 (`ec.decimation.ratio`).
+	std::string               mDecimationRatioName;  //!< Register key of the decimation ratio.
 };
 
 }

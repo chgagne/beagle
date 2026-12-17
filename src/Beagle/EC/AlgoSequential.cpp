@@ -39,7 +39,7 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct sequential evolutionary algorithm.
+ *  \brief Constructs the algorithm, named `AlgoSequential`.
  */
 AlgoSequential::AlgoSequential(void) :
 	Algorithm("AlgoSequential")
@@ -47,10 +47,13 @@ AlgoSequential::AlgoSequential(void) :
 
 
 /*!
- *  \brief Configure sequential evolutionary algorithm in evolver.
- *  \param ioEvolver Evolver modified by setting the algorithm.
- *  \param ioSystem Evolutionary system.
+ *  \brief Replaces the operator sets of an evolver by the sequential algorithm.
+ *  \param ioEvolver Evolver whose bootstrap and main-loop sets are cleared and refilled.
+ *  \param ioSystem System whose factory gives the operator classes.
  *
+ *  Builds the two sets shown in the class description. The operators are named
+ *  after their class (the concept's type name), as they would be in a
+ *  configuration file.
  */
 void AlgoSequential::configure(Evolver& ioEvolver, System& ioSystem)
 {

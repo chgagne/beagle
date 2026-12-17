@@ -27,7 +27,7 @@
  */
 
 /*!
- *  \file   Beagle/FitnessSimple.cpp
+ *  \file   Beagle/EC/FitnessSimple.cpp
  *  \brief  Source code of class FitnessSimple.
  *  \author Christian Gagne
  *  \author Marc Parizeau
@@ -44,7 +44,7 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Default construct a simple fitness object.
+ *  \brief Constructs an invalid fitness of value \c -DBL_MAX.
  */
 FitnessSimple::FitnessSimple() :
 	Beagle::Fitness(false),
@@ -53,8 +53,9 @@ FitnessSimple::FitnessSimple() :
 
 
 /*!
- *  \brief Construct a valid simple fitness object.
- *  \param inValue Value of the fitness.
+ *  \brief Constructs a valid fitness.
+ *  \param inValue Value of the fitness; a value that is not finite is replaced by
+ *    \c -DBL_MAX.
  */
 FitnessSimple::FitnessSimple(double inValue) :
 	Beagle::Fitness(true),
@@ -63,9 +64,9 @@ FitnessSimple::FitnessSimple(double inValue) :
 
 
 /*!
- *  \brief Copy fitness into current.
- *  \param inOriginal Fitness to copy.
- *  \param ioSystem Evolutionary system to use for making the copy.
+ *  \brief Copies the value and validity of another fitness.
+ *  \param inOriginal Fitness to copy; must be a FitnessSimple or a subclass.
+ *  \param ioSystem Evolutionary system (unused).
  */
 void FitnessSimple::copy(const Member& inOriginal, System& /*ioSystem*/)
 {
@@ -77,9 +78,10 @@ void FitnessSimple::copy(const Member& inOriginal, System& /*ioSystem*/)
 
 
 /*!
- *  \brief  Get distance between two simple fitness measures.
- *  \param  inRightFitness Right fitness to compare.
- *  \return Absolute difference value between the simple measures.
+ *  \brief  Returns the distance between two fitness values.
+ *  \param  inRightFitness Other fitness; must be a FitnessSimple or a subclass.
+ *  \return Absolute difference of the two values.
+ *  \throw  Beagle::RunTimeException If one of the fitnesses is invalid.
  */
 double FitnessSimple::getDistance(const Fitness& inRightFitness) const
 {
@@ -97,8 +99,8 @@ double FitnessSimple::getDistance(const Fitness& inRightFitness) const
 
 
 /*!
- *  \brief  Get number of objectives of simple fitness measures.
- *  \return 1, a simple fitness is made of a single objective.
+ *  \brief  Returns the number of objectives.
+ *  \return 1: a simple fitness has a single objective.
  */
 unsigned int FitnessSimple::getNumberOfObjectives() const
 {
@@ -109,9 +111,10 @@ unsigned int FitnessSimple::getNumberOfObjectives() const
 
 
 /*!
- *  \brief  Get the objective value of the simple fitness measure.
- *  \param  inObjective Objective index to get value (should be 0).
- *  \return Simple fitness objective value.
+ *  \brief  Returns the value of the single objective.
+ *  \param  inObjIndex Objective index; must be 0.
+ *  \return The fitness value.
+ *  \throw  Beagle::RunTimeException If \p inObjIndex is not 0 or the fitness is invalid.
  */
 double FitnessSimple::getObjective(unsigned int inObjIndex) const
 {
@@ -133,8 +136,8 @@ double FitnessSimple::getObjective(unsigned int inObjIndex) const
 
 
 /*!
- *  \brief Get exact type of the fitness.
- *  \return Exact type of the fitness.
+ *  \brief Returns the type name of the fitness, written in the `type` XML attribute.
+ *  \return `FitnessSimple`.
  */
 const std::string& FitnessSimple::getType() const
 {
@@ -146,9 +149,9 @@ const std::string& FitnessSimple::getType() const
 
 
 /*!
- *  \brief Test order of two simple fitness measure.
- *  \param inRightObj Right measure to compare.
- *  \return True if the actual fitness is less from the right one, false if not.
+ *  \brief Tests whether this fitness is dominated by another, that is worse with one objective.
+ *  \param inRightFitness Other fitness; must be a FitnessSimple or a subclass.
+ *  \return True if both are valid and this value is smaller, false otherwise. Same as isLess().
  */
 bool FitnessSimple::isDominated(const Fitness& inRightFitness) const
 {
@@ -162,9 +165,10 @@ bool FitnessSimple::isDominated(const Fitness& inRightFitness) const
 
 
 /*!
- *  \brief Test equality of two simple fitness measure.
- *  \param inRightObj Right measure to compare.
- *  \return True if the fitness are equal, false if not.
+ *  \brief Tests whether two fitnesses are equal.
+ *  \param inRightObj Other fitness; must be a FitnessSimple or a subclass.
+ *  \return True if both are invalid, or both are valid with equal values; false
+ *    otherwise.
  */
 bool FitnessSimple::isEqual(const Object& inRightObj) const
 {
@@ -178,9 +182,10 @@ bool FitnessSimple::isEqual(const Object& inRightObj) const
 
 
 /*!
- *  \brief Test order of two simple fitness measure.
- *  \param inRightObj Right measure to compare.
- *  \return True if the actual fitness is less from the right one, false if not.
+ *  \brief Tests whether this fitness is worse than another.
+ *  \param inRightObj Other fitness; must be a FitnessSimple or a subclass.
+ *  \return True if both are valid and this value is smaller, false otherwise (in
+ *    particular when one of them is invalid).
  */
 bool FitnessSimple::isLess(const Object& inRightObj) const
 {
@@ -194,8 +199,15 @@ bool FitnessSimple::isLess(const Object& inRightObj) const
 
 
 /*!
- *  \brief Read a simple fitness from a XML subtree.
- *  \param inIter XML iterator to use to read the fitness value.
+ *  \brief Reads a fitness from its `<Fitness>` element.
+ *  \param inIter XML iterator on the `<Fitness>` element.
+ *  \throw Beagle::IOException If the element is not `<Fitness>`, its `type` is
+ *    another fitness type, a valid fitness has no value, or `valid` is neither
+ *    `yes` nor `no`.
+ *
+ *  With `valid="yes"` or no `valid` attribute, reads the value and marks the
+ *  fitness valid; with `valid="no"`, marks it invalid and keeps the current value.
+ *  See the class description for the format.
  */
 void FitnessSimple::read(Beagle::XML::ConstIterator inIter)
 {
@@ -234,8 +246,8 @@ void FitnessSimple::read(Beagle::XML::ConstIterator inIter)
 
 
 /*!
- *  \brief Set the fitness value and validity.
- *  \param inValue New fitness value.
+ *  \brief Sets the value and marks the fitness valid.
+ *  \param inValue New value; a value that is not finite is replaced by \c -DBL_MAX.
  */
 void FitnessSimple::setValue(double inValue)
 {
@@ -250,11 +262,13 @@ void FitnessSimple::setValue(double inValue)
 
 
 /*!
- *  \brief Write a simple fitness into an XML streamer.
- *  \param ioStreamer XML streamer to use to write the fitness value.
- *  \param inIndent Whether output should be indented.
+ *  \brief Writes the fitness value, the content of a valid `<Fitness>` element.
+ *  \param ioStreamer XML streamer, positioned inside the `<Fitness>` element.
+ *  \param inIndent Whether output is indented (unused).
  *
  *  The value is written with 17 significant digits, so that it reads back exactly.
+ *  Beagle::Fitness::write() writes the element and its attributes, and calls this
+ *  method only for a valid fitness.
  */
 void FitnessSimple::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {

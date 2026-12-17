@@ -31,6 +31,9 @@
  *  \brief  Definition of the template class CrossoverOnePointOpT.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Declares and defines Beagle::EC::CrossoverOnePointOpT, the one-point
+ *  crossover for vector-like genotypes.
  */
 
 #ifndef Beagle_EC_CrossoverOnePointOpT_hpp
@@ -50,17 +53,62 @@ namespace EC
 /*!
  *  \class CrossoverOnePointOpT Beagle/EC/CrossoverOnePointOpT.hpp
  *    "Beagle/EC/CrossoverOnePointOpT.hpp"
- *  \brief One point crossover generic operator class.
- *  \param T Representation type used in crossover.
+ *  \brief One-point crossover of vector-like genotypes: the two parents exchange their prefixes.
+ *  \tparam T Genotype type: a Beagle::Genotype subclass with the interface of a
+ *    `std::vector` (`size()`, `operator[]`, `value_type`) and a `Handle` type.
  *  \ingroup EC
+ *  \ingroup Op
  *
- *  The genotype type T must fullfil the std::vector template interface.
+ *  The representation libraries derive their one-point crossovers from this
+ *  template (Beagle::BitStr::CrossoverOnePointOp, Beagle::IntVec::CrossoverOnePointOp,
+ *  Beagle::FltVec::CrossoverOnePointOp), giving their own key and name. Pairing,
+ *  fitness invalidation and History come from Beagle::EC::CrossoverOp; this class
+ *  implements mate().
  *
- *  With several genotypes, the cut point is drawn over the concatenation of
- *  the genotypes (each counted up to the shorter of the two individuals'
- *  lengths): every genotype before the one that holds the cut is exchanged
- *  whole, and that genotype is exchanged before the cut. A cut on a boundary
- *  between two genotypes exchanges the whole genotypes before it.
+ *  \par Algorithm
+ *  Both parents are cut at the same point and exchange everything before it.
+ *  Only positions that exist in both parents count: for a genotype of each
+ *  parent, the usable length \e n is the shorter of the two lengths.
+ *  - **One genotype.** A cut point \e c is drawn uniformly in [1, \e n - 1] and
+ *    the elements 0 to \e c - 1 are exchanged. With \e n < 2 nothing is done and
+ *    mate() returns false. For example, with \e c = 3:
+ *    \verbatim
+      parent 1   a a a | a a a a        offspring 1   b b b | a a a a
+      parent 2   b b b | b b b b   ->   offspring 2   a a a | b b b b
+      \endverbatim
+ *    Elements past the end of the shorter genotype stay in place.
+ *  - **Several genotypes** (the shorter of the two genotype counts is used). The
+ *    genotypes are seen as one sequence, the concatenation of their usable
+ *    lengths, of total length \e N. The cut \e c is drawn uniformly in
+ *    [1, \e N - 1]: every genotype that ends at or before the cut is exchanged
+ *    whole (the two individuals swap their genotype handles), and the genotype
+ *    the cut falls in exchanges its elements before the cut. A cut on the
+ *    boundary between two genotypes exchanges the genotypes before it and
+ *    nothing of the next one. With \e N < 2, mate() returns false.
+ *
+ *  \par
+ *  For example, with two genotypes of usable lengths 4 and 3 (\e N = 7), the
+ *  cut \e c = 5 exchanges the first genotype whole and the first element of the
+ *  second one; \e c = 4 exchanges the first genotype only. Since 4.0 this is a
+ *  true one-point crossover over the concatenation; before, only the genotype
+ *  holding the cut was crossed.
+ *
+ *  \par Register parameters
+ *  | Key | Type | Default | Meaning |
+ *  |---|---|---|---|
+ *  | `ec.cx1p.prob` | Double | 0.3 | Mating probability (see Beagle::EC::CrossoverOp). |
+ *  The key is the constructor argument; the representation subclasses use
+ *  their own (`bitstr.cx1p.prob`, `intvec.cx1p.prob`, `fltvec.cx1p.prob`).
+ *
+ *  \par XML
+ *  As for Beagle::EC::CrossoverOp: the operator's name with an optional
+ *  `matingpb` attribute, and two child breeders in a breeder tree.
+ *
+ *  \par Threading and life cycle
+ *  As for Beagle::EC::CrossoverOp. mate() draws from the first context's
+ *  randomizer only.
+ *
+ *  \sa Beagle::EC::CrossoverTwoPointsOpT, Beagle::EC::CrossoverUniformOpT
  */
 template <class T>
 class CrossoverOnePointOpT : public Beagle::EC::CrossoverOp
@@ -94,9 +142,9 @@ public:
 
 
 /*!
- *  \brief Construct an one point crossover operator.
- *  \param inMatingPbName Mating probability parameter name.
- *  \param inName Name of the operator.
+ *  \brief Constructs a one-point crossover operator.
+ *  \param inMatingPbName Register key of the mating probability.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 template <class T>
 Beagle::EC::CrossoverOnePointOpT<T>::CrossoverOnePointOpT(std::string inMatingPbName,
@@ -106,8 +154,12 @@ Beagle::EC::CrossoverOnePointOpT<T>::CrossoverOnePointOpT(std::string inMatingPb
 
 
 /*!
- *  \brief Register the parameters of the GA one point crossover operator.
- *  \param ioSystem System of the evolution.
+ *  \brief Registers the mating probability with a default of 0.3.
+ *  \param ioSystem System whose register receives the parameter.
+ *
+ *  Registers the key given to the constructor (Double, default 0.3) before
+ *  calling Beagle::EC::CrossoverOp::registerParams(), so that this default, and
+ *  not the base class's 0.5, is the one kept.
  */
 template <class T>
 void Beagle::EC::CrossoverOnePointOpT<T>::registerParams(Beagle::System& ioSystem)
@@ -128,12 +180,16 @@ void Beagle::EC::CrossoverOnePointOpT<T>::registerParams(Beagle::System& ioSyste
 
 
 /*!
- *  \brief Mate two GA individuals for one point crossover.
- *  \param ioIndiv1   First individual to mate.
- *  \param ioContext1 Evolutionary context of the first individual.
- *  \param ioIndiv2   Second individual to mate.
- *  \param ioContext2 Evolutionary context of the second individual.
- *  \return True if the individuals are effectively mated, false if not.
+ *  \brief Exchanges the prefixes of two individuals before one random cut point.
+ *  \param ioIndiv1   First individual, modified; its genotypes must be of type T.
+ *  \param ioContext1 Context of the first individual; its randomizer draws the cut.
+ *  \param ioIndiv2   Second individual, modified; its genotypes must be of type T.
+ *  \param ioContext2 Context of the second individual (unused).
+ *  \return False if there is no genotype or fewer than 2 usable positions, true
+ *    otherwise.
+ *
+ *  See the class description for the cut and what is exchanged. The cut and the
+ *  genotypes before and after are logged at the verbose and debug levels.
  */
 template <class T>
 bool Beagle::EC::CrossoverOnePointOpT<T>::mate(Beagle::Individual& ioIndiv1,

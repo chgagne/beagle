@@ -30,6 +30,8 @@
  *  \file   Beagle/EC/AlgoGenerational.hpp
  *  \brief  Definition of the class AlgoGenerational.
  *  \author Christian Gagne
+ *
+ *  Declares Beagle::EC::AlgoGenerational, the generational default algorithm.
  */
 
 #ifndef Beagle_EC_AlgoGenerational_hpp
@@ -49,8 +51,58 @@ namespace EC
 
 /*!
  *  \class AlgoGenerational Beagle/EC/AlgoGenerational.hpp "Beagle/EC/AlgoGenerational.hpp"
- *  \brief Generational algorithm class, rely on GenerationalOp replacement strategy.
+ *  \brief Algorithm that builds a generational evolver around Beagle::EC::GenerationalOp.
  *  \ingroup EC
+ *  \ingroup Op
+ *
+ *  An algorithm (Beagle::Algorithm) fills an evolver's bootstrap and main-loop
+ *  sets from the factory concepts, so that a program can evolve without a
+ *  configuration file that lists the operators. AlgoGenerational builds a
+ *  generational evolutionary algorithm: at each generation the whole deme is
+ *  replaced by offspring bred from the previous generation, except the
+ *  `ec.elite.keepsize` best individuals, which are copied unchanged (see
+ *  Beagle::EC::GenerationalOp).
+ *
+ *  \par Algorithm
+ *  configure() empties the evolver's two operator sets and fills them as follows,
+ *  each operator being a new instance of the class the factory associates with
+ *  the concept named in parentheses:
+ *  \verbatim
+    bootstrap set                     main-loop set
+    -------------                     -------------
+    (InitializationOp)                GenerationalOp
+    (EvaluationOp)                      (EvaluationOp)
+    (StatsCalculateOp)                    (CrossoverOp)
+    (TerminationOp)                         (SelectionOp)
+    MilestoneWriteOp                        (SelectionOp)
+                                        (EvaluationOp)
+                                          (MutationOp)
+                                            (SelectionOp)
+                                        (SelectionOp)
+                                      (MigrationOp)
+                                      (StatsCalculateOp)
+                                      (TerminationOp)
+                                      MilestoneWriteOp
+    \endverbatim
+ *  Indentation shows the breeder tree of the GenerationalOp: three branches,
+ *  crossover then evaluation, mutation then evaluation, and reproduction (a
+ *  copy of a selected individual). Beagle::EC::GenerationalOp picks a branch for each new
+ *  individual with probability proportional to the branch's breeding
+ *  probability: the crossover probability (`ec.cx.prob` for
+ *  Beagle::EC::CrossoverOp, the representation's key for its subclasses), the
+ *  mutation probability (`ec.mut.prob` or the representation's key) and the
+ *  reproduction probability (`ec.repro.prob`).
+ *
+ *  \par Threading and life cycle
+ *  Beagle::Evolver::initialize() calls configure() through
+ *  Beagle::Evolver::configureDefaultAlgorithm() when the factory concept
+ *  `Algorithm` names this class (`AlgoGenerational`). That happens before any
+ *  configuration file is read: a file with its own `<BootStrapSet>` or
+ *  `<MainLoopSet>` replaces the corresponding set. The operators' parameters are
+ *  registered afterwards, with the evolver's.
+ *
+ *  \sa Beagle::EC::GenerationalOp, Beagle::EC::AlgoSequential,
+ *      Beagle::EC::AlgoSteadyState, Beagle::Evolver
  */
 class AlgoGenerational : public Beagle::Algorithm
 {

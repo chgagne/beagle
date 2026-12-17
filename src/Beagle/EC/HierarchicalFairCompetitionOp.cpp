@@ -43,8 +43,8 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Build generational operator.
- *  \param inName Name of the generational operator.
+ *  \brief Constructs an HFC operator with an empty breeder tree.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 HierarchicalFairCompetitionOp::HierarchicalFairCompetitionOp(std::string inName) :
 	ReplacementStrategyOp(inName)
@@ -52,8 +52,13 @@ HierarchicalFairCompetitionOp::HierarchicalFairCompetitionOp(std::string inName)
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the evolutionary system.
+ *  \brief Registers the HFC parameters and those of the breeder tree.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Calls Beagle::ReplacementStrategyOp::registerParams(), then registers
+ *  `ec.hfc.percentile`, `ec.hfc.interval`, `ec.hfc.size` (unused) and
+ *  `ec.pop.size`, as listed in the class description, or takes the existing
+ *  entries.
  */
 void HierarchicalFairCompetitionOp::registerParams(System& ioSystem)
 {
@@ -121,9 +126,15 @@ void HierarchicalFairCompetitionOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the operation on a deme in the given context.
- *  \param ioDeme Reference to the deme on which the operation takes place.
- *  \param ioContext Evolutionary context of the operation.
+ *  \brief Applies one HFC step to a deme: threshold, immigration, emigration, refill, trim.
+ *  \param ioDeme Deme to process; its individuals must have a valid fitness.
+ *  \param ioContext Evolutionary context; its deme index places the deme on the
+ *    ladder, and the vivarium gives the next deme.
+ *
+ *  Follows the algorithm of the class description. The threshold table is
+ *  emptied at generation 0 and resized to the number of demes minus one. The
+ *  deme's order is not kept: ranking uses heaps, and immigrants and newcomers
+ *  are appended.
  */
 void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -255,11 +266,14 @@ void HierarchicalFairCompetitionOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Generate a new individuals from the HFC breeder tree.
- *  \param inN Number of new individuals generated.
- *  \param ioDeme Evolved deme used to generate new individuals.
- *  \param ioContext Evolutionary context.
- *  \return New generated individuals from breeder tree.
+ *  \brief Breeds new individuals with the breeder tree.
+ *  \param inN Number of individuals to breed.
+ *  \param ioDeme Deme used as the breeding pool; it is not modified.
+ *  \param ioContext Evolutionary context; its randomizer chooses the branches.
+ *  \return The \p inN new individuals, not yet in the deme.
+ *
+ *  Each individual comes from a root branch chosen by a roulette on the
+ *  branches' breeding probabilities.
  */
 Individual::Bag
 HierarchicalFairCompetitionOp::generateIndividuals(unsigned int inN,

@@ -43,9 +43,9 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a plain new decimation operator.
- *  \param inDecimationRatioName Decimation ratio parameter name.
- *  \param inName Name of the decimation operator.
+ *  \brief Constructs a decimation operator.
+ *  \param inDecimationRatioName Register key of the decimation ratio.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 DecimateOp::DecimateOp(std::string inDecimationRatioName, std::string inName) :
 	Operator(inName),
@@ -54,8 +54,11 @@ DecimateOp::DecimateOp(std::string inDecimationRatioName, std::string inName) :
 
 
 /*!
- *  \brief Register the parameters of this operator.
- *  \param ioSystem Reference to the system to use for decimation.
+ *  \brief Registers the population size and the decimation ratio.
+ *  \param ioSystem System whose register receives the parameters.
+ *
+ *  Registers `ec.pop.size` (UIntArray, default 100) and the ratio key given to
+ *  the constructor (Float, default -1), or takes the existing entries.
  */
 void DecimateOp::registerParams(System& ioSystem)
 {
@@ -95,9 +98,15 @@ void DecimateOp::registerParams(System& ioSystem)
 
 
 /*!
- *  \brief Apply the decimation operation on the deme.
- *  \param ioDeme Current deme of individuals to decimate.
- *  \param ioContext Context of the evolution.
+ *  \brief Shrinks the deme to its best individuals.
+ *  \param ioDeme Deme to shrink; its individuals must have a valid fitness.
+ *  \param ioContext Evolutionary context; its deme index selects the entry of
+ *    `ec.pop.size`.
+ *  \throw Beagle::ValidationException If the ratio is greater than 1.
+ *
+ *  Computes the number of individuals to keep and keeps them, as in the class
+ *  description. Leaves the deme unchanged, with a warning, if that number is
+ *  larger than the deme.
  */
 void DecimateOp::operate(Deme& ioDeme, Context& ioContext)
 {

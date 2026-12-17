@@ -43,9 +43,11 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct a new multiple-individual evaluation operator.
- *  \param inIndisPerCaseAndGroup Number of individuals per test cases and group.
- *  \param inName Name of the operator.
+ *  \brief Constructs an operator whose cases are whole groups.
+ *  \param inIndisPerCaseAndGroup Number of individuals per group and per case, so
+ *    that each group is evaluated as a single case. It must be at least 1 before
+ *    operate() runs.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCaseAndGroup,
                                            std::string  inName) :
@@ -56,10 +58,10 @@ EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCaseAndGroup,
 
 
 /*!
- *  \brief Construct a new multiple-individual evaluation operator.
- *  \param inIndisPerCase Number of individuals per test cases.
- *  \param inIndisPerGroup Number of individuals per group.
- *  \param inName Name of the operator.
+ *  \brief Constructs an operator with given case and group sizes.
+ *  \param inIndisPerCase Number of individuals per case.
+ *  \param inIndisPerGroup Number of individuals per group; at least \p inIndisPerCase.
+ *  \param inName Name of the operator, used as its XML tag.
  */
 EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCase,
                                            unsigned int inIndisPerGroup,
@@ -71,8 +73,12 @@ EvaluationMultipleOp::EvaluationMultipleOp(unsigned int inIndisPerCase,
 
 
 /*!
- *  \brief Apply the evaluation operation on a breeding pool, returning a evaluated bred individual.
- *  \return Evaluated bred individual.
+ *  \brief Throws: the operator cannot be used as a breeder.
+ *  \param inBreedingPool Unused.
+ *  \param inChild Unused.
+ *  \param ioContext Unused.
+ *  \return Never returns.
+ *  \throw Beagle::InternalException Always (undefined method).
  */
 Individual::Handle EvaluationMultipleOp::breed(Individual::Bag&,
                                                BreederNode::Handle,
@@ -86,12 +92,19 @@ Individual::Handle EvaluationMultipleOp::breed(Individual::Bag&,
 
 
 /*!
- *  \brief Add individuals to the bag such that the total equals getIndisPerGroup().
- *  \param ioIndividuals Bag of individuals to evaluate.
- *  \param ioContexts Bag of evolutionary context.
- *  \return The number of individuals added to the bag.
+ *  \brief Pads a short group with other individuals of the deme, up to getIndisPerGroup().
+ *  \param ioIndividuals Group to pad; the padding individuals are appended.
+ *  \param ioContexts Contexts of the group, in the same order; the first one gives
+ *    the deme and the randomizer, and a clone of it is appended for each padding
+ *    individual, with that individual's index and handle.
+ *  \return The number of individuals added.
+ *  \throw Beagle::RunTimeException If the deme has fewer individuals outside the
+ *    group than are needed.
  *
- *  The new individuals are chosen from the current deme.
+ *  The padding individuals are drawn uniformly, without replacement, among the
+ *  individuals of the deme that are not already in the group (compared by handle).
+ *  They are the group's last positions, which evaluateIndividuals() ignores when
+ *  it assigns fitnesses.
  */
 unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
                                                 Context::Bag&    ioContexts)
@@ -164,14 +177,16 @@ unsigned int EvaluationMultipleOp::enlargeGroup(Individual::Bag& ioIndividuals,
 
 
 /*!
- *  \brief Evaluate the fitness of the given individual.
- *  \param inIndividual Current individual to evaluate.
- *  \param ioContext Evolutionary context.
- *  \return Handle to the fitness value of the individual.
+ *  \brief Evaluates one individual, in a group padded from its deme.
+ *  \param inIndividual Individual to evaluate; it must be the context's individual.
+ *  \param ioContext Evolutionary context; its individual handle is used, and its
+ *    deme provides the padding.
+ *  \return The individual's fitness, combined over the cases it takes part in.
  *
- *  This method evaluates only a single individual.  For this
- *  operator, it is much better to group individuals into a bag and
- *  pass the bag to evaluate(Individual::Bag& ioIndividuals, Context::Bag& ioContexts).
+ *  Makes a group of one with the context's individual and passes it to
+ *  evaluateIndividuals(), which pads it with getIndisPerGroup() - 1 other
+ *  individuals of the deme. Evaluating a whole deme with operate() makes fewer
+ *  case evaluations per individual.
  */
 Fitness::Handle EvaluationMultipleOp::evaluate([[maybe_unused]] Individual& inIndividual, Context& ioContext)
 {
@@ -200,10 +215,18 @@ Fitness::Handle EvaluationMultipleOp::evaluate([[maybe_unused]] Individual& inIn
 
 
 /*!
- *  \brief Evaluate the fitness of the given bag of individuals.
- *  \param ioIndividuals Bag of individuals to evaluate.
- *  \param ioContexts Bag of evolutionary context.
- *  \return Handle to a bag of fitness values, one for each individual.
+ *  \brief Evaluates a group of individuals through its cases.
+ *  \param ioIndividuals Group to evaluate, of at most getIndisPerGroup()
+ *    individuals; a short group is padded (enlargeGroup()), so the bag grows to
+ *    the group size.
+ *  \param ioContexts Contexts of the group, in the same order; padded likewise.
+ *  \return One fitness per position of the padded group: the combined fitness of
+ *    each original individual, then NULL for each padding individual.
+ *
+ *  Builds the cases at the first call (setupCases()), skips the cases made only
+ *  of padding (pruneIgnorableCases()), calls evaluateCase() for each remaining
+ *  case and combines the fitnesses with combineFitnesses(), as in the class
+ *  description. The fitnesses are returned, not assigned to the individuals.
  */
 Fitness::Bag::Handle EvaluationMultipleOp::evaluateIndividuals(Individual::Bag& ioIndividuals,
                                                                Context::Bag&    ioContexts)
@@ -323,9 +346,16 @@ Fitness::Bag::Handle EvaluationMultipleOp::evaluateIndividuals(Individual::Bag& 
 
 
 /*!
- *  \brief Apply the evaluation process on the invalid individuals of the deme.
- *  \param ioDeme Deme to process.
- *  \param ioContext Context of the evolution.
+ *  \brief Evaluates, group by group, the individuals of the deme whose fitness is missing or invalid.
+ *  \param ioDeme Deme to evaluate; it must not be empty.
+ *  \param ioContext Evolutionary context; its randomizer shuffles the individuals
+ *    and draws the padding, and its evaluation counters are increased.
+ *
+ *  Follows the algorithm of the class description: shuffle, groups taken from
+ *  the end of the list, evaluation by evaluateIndividuals(), and assignment of
+ *  the valid fitnesses. With a History component, each evaluated individual is
+ *  traced. The deme's statistics are prepared first and the hall-of-fame is
+ *  updated with the whole deme at the end.
  */
 void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 {
@@ -432,9 +462,11 @@ void EvaluationMultipleOp::operate(Deme& ioDeme, Context& ioContext)
 
 
 /*!
- *  \brief Removes cases that contain only references to individuals
- *    that are acting a padding.
- *  \param inNumToIgnore Number of individuals that have been added as padding.
+ *  \brief Returns the cases that hold at least one individual that is not padding.
+ *  \param inNumToIgnore Number of padding individuals, which hold the last
+ *    positions of the group.
+ *  \return The cases kept, in their original order: the stored cases themselves
+ *    if \p inNumToIgnore is 0, otherwise a new bag sharing them.
  */
 EvaluationMultipleOp::Case::Bag::Handle
 EvaluationMultipleOp::pruneIgnorableCases(unsigned int inNumToIgnore)
@@ -471,21 +503,16 @@ EvaluationMultipleOp::pruneIgnorableCases(unsigned int inNumToIgnore)
 
 
 /*!
- *  \brief Sets up cases.
- *  \param inSize Number of individuals in a group.
- *  \param ioContext Evolutionary context.
+ *  \brief Builds every case of a group: all combinations of getIndisPerCase() positions.
+ *  \param inSize Number of positions in a group; must equal getIndisPerGroup()
+ *    and be at least getIndisPerCase().
+ *  \param ioContext Evolutionary context, for logging.
  *
- *  A case is a vector of indices into a bag of individuals.  This
- *  method creates cases.  The number of cases is decided by inSize.
- *
- *  For example, if inSize is 4 (set by setIndisPerGroup), then the
- *  indices will range from 0 to 3.  If each case contains just two
- *  individuals (as set by setIndisPerCase) then the cases will be:
- *  (0,1) (0,2) (0,3)
- *  (1,2) (1,3)
- *  (2,3)
- *  Where (x,y) dictates a case when individual x will compete against
- *  indiviudal y.
+ *  A case is a list of positions in a group, in increasing order. The cases are
+ *  built in lexicographic order by setupCaseRecursive() and stored in mCases; the
+ *  example for 4 positions and cases of 2 is in the class description, where
+ *  (x,y) is a case in which the individuals at positions x and y are evaluated
+ *  together.
  */
 void EvaluationMultipleOp::setupCases(unsigned int inSize, [[maybe_unused]] Context& ioContext)
 {
@@ -522,12 +549,14 @@ void EvaluationMultipleOp::setupCases(unsigned int inSize, [[maybe_unused]] Cont
 
 
 /*!
- *  \brief Sets up cases by adding one more individual into a clone of
- *    inCase, and then calling this method for each one of those cases.
- *  \param inSize Number of individuals in a group.
- *  \param inLastIndex The index of the last individual that was
- *    inserted into the case.
- *  \param inCase The case on which to work.
+ *  \brief Completes a partial case in every possible way and stores the complete cases.
+ *  \param inSize Number of positions in a group.
+ *  \param inLastIndex Last position added to \p inCase; only larger positions are
+ *    added next, so that each combination is built once.
+ *  \param inCase Partial case; stored as is in mCases if it is complete.
+ *
+ *  For each position \e p from \p inLastIndex + 1 to \p inSize - 1, clones
+ *  \p inCase, appends \e p and recurses on the clone.
  */
 void EvaluationMultipleOp::setupCaseRecursive(unsigned int inSize,
                                               unsigned int inLastIndex,

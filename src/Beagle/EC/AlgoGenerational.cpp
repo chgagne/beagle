@@ -39,7 +39,7 @@ using namespace Beagle::EC;
 
 
 /*!
- *  \brief Construct generational evolutionary algorithm.
+ *  \brief Constructs the algorithm, named `AlgoGenerational`.
  */
 AlgoGenerational::AlgoGenerational(void) :
 	Algorithm("AlgoGenerational")
@@ -47,10 +47,13 @@ AlgoGenerational::AlgoGenerational(void) :
 
 
 /*!
- *  \brief Configure generational evolutionary algorithm in evolver.
- *  \param ioEvolver Evolver modified by setting the algorithm.
- *  \param ioSystem Evolutionary system.
+ *  \brief Replaces the operator sets of an evolver by those of a generational algorithm.
+ *  \param ioEvolver Evolver whose bootstrap and main-loop sets are cleared and refilled.
+ *  \param ioSystem System whose factory gives the operator classes.
  *
+ *  Builds the sets and the breeder tree shown in the class description. The
+ *  operators are named after their class (the concept's type name), as they
+ *  would be in a configuration file.
  */
 void AlgoGenerational::configure(Evolver& ioEvolver, System& ioSystem)
 {

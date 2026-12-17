@@ -27,25 +27,75 @@
  */
 
 /*!
- *  \file   Beagle/EC/.hpp
- *  \brief  File to include to import generic EC library classes.
+ *  \file   Beagle/EC.hpp
+ *  \brief  File to include to import the generic EC library.
  *  \author Christian Gagne
  *  \author Marc Parizeau
+ *
+ *  Includes Beagle/Core.hpp and every header of the EC library (target
+ *  `Beagle::EC`), that is every class of the namespace Beagle::EC.
  */
 
 /*!
  *  \namespace Beagle::EC
- *  \brief     Classes of the generic EC library.
+ *  \brief     Classes of the generic EC library: representation-independent
+ *             operators, algorithms and fitness types.
  *  \ingroup EC
  */
 
 /*!
  *  \defgroup EC Generic EC library
- *  \brief Open BEAGLE generic evolutionary computation library.
+ *  \brief Representation-independent operators, algorithms and fitness types.
  *
- *  The EC library include set of general representation-independent operators and structures for evolutionary
- *  computation.
+ *  The EC library (namespace Beagle::EC, header Beagle/EC.hpp, CMake target
+ *  `Beagle::EC`) holds everything an evolutionary algorithm needs that does not
+ *  depend on the genotype: selection, the generic parts of variation, replacement
+ *  strategies, evaluation helpers, statistics, termination criteria, migration
+ *  between demes, milestones, and the single-valued fitness types. The
+ *  representation libraries (BitStr, IntVec, FltVec, ES, SAES, CMA, GP, LinGP)
+ *  build on it: they supply the genotype, its initialization and its variation
+ *  operators, often as instances of the templates of this library
+ *  (Beagle::EC::CrossoverOnePointOpT, Beagle::EC::CrossoverTwoPointsOpT,
+ *  Beagle::EC::CrossoverUniformOpT).
  *
+ *  \par Two ways to write an evolutionary loop
+ *  A Beagle::Evolver applies its bootstrap set once (generation 0) and then its
+ *  main-loop set at every generation, deme after deme. Its operators can be
+ *  arranged in two ways:
+ *  - **A sequence of deme operators.** Each operator transforms the whole deme in
+ *    turn: a selection operator replaces the deme by selected copies, a crossover
+ *    operator mates pairs in place, a mutation operator mutates individuals in
+ *    place, an evaluation operator evaluates the individuals whose fitness is
+ *    invalid. This is what Beagle::EC::AlgoSequential builds.
+ *  - **A replacement strategy with a breeder tree.** A
+ *    Beagle::ReplacementStrategyOp (Beagle::EC::GenerationalOp,
+ *    Beagle::EC::SteadyStateOp, Beagle::EC::MuCommaLambdaOp,
+ *    Beagle::EC::MuPlusLambdaOp, Beagle::EC::OneCommaLambdaAdaptedOp,
+ *    Beagle::EC::HierarchicalFairCompetitionOp) produces each new individual by
+ *    calling breed() on one of its child breeder operators, chosen at random in
+ *    proportion to their breeding probabilities. A breeder pulls its parents from
+ *    its own children, down to the selection operators at the leaves, so the
+ *    tree reads from the leaves up: select, vary, evaluate.
+ *    Beagle::EC::AlgoGenerational and Beagle::EC::AlgoSteadyState build such trees.
+ *
+ *  \par
+ *  The variation operators (Beagle::EC::CrossoverOp, Beagle::EC::MutationOp,
+ *  Beagle::EC::RecombinationOp) and the selection operators
+ *  (Beagle::EC::SelectionOp and its subclasses) work in both arrangements: each
+ *  implements operate() for the first and breed() for the second.
+ *
+ *  \par Factory names and default concepts
+ *  Beagle::EC::Package adds every class of the library to the factory, under its
+ *  full name (`Beagle::EC::GenerationalOp`) and its short name (`GenerationalOp`),
+ *  which configuration files use. It also sets the default concepts: `Fitness` is
+ *  Beagle::EC::FitnessSimple, `SelectionOp` is Beagle::EC::SelectTournamentOp,
+ *  `StatsCalculateOp` is Beagle::EC::StatsCalcFitnessSimpleOp, `TerminationOp`
+ *  is Beagle::EC::TermMaxGenOp, `MigrationOp` is Beagle::EC::MigrationRingOp,
+ *  `MigrationBuffer` is Beagle::EC::MigrationBuffer, and `Algorithm`, the
+ *  algorithm an evolver starts from when no configuration file gives one, is
+ *  Beagle::EC::AlgoSequential. A representation package added after it sets the
+ *  concepts that depend on the genotype (initialization, crossover, mutation)
+ *  and may replace some of these.
  */
 
 
