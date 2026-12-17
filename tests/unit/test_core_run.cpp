@@ -152,3 +152,13 @@ TEST_CASE("ReplacementStrategyOp::buildRoulette without a breeder tree throws in
 	Beagle::RouletteT<unsigned int> lRoulette;
 	CHECK_THROWS_AS(lStrategy.buildRouletteForTest(lRoulette, lContext), Beagle::RunTimeException);
 }
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("GP::Primitive::getChildrenNodeIndex on a terminal asserts in Debug builds")
+{
+	Beagle::GP::TokenT<Beagle::Double> lTerminal("x");
+	REQUIRE(lTerminal.getNumberArguments() == 0);
+	Beagle::GP::Context lContext;
+	CHECK_THROWS_AS(lTerminal.getChildrenNodeIndex(0, lContext), Beagle::AssertException);
+}
+#endif

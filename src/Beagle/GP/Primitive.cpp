@@ -129,6 +129,8 @@ const std::type_info* GP::Primitive::getReturnType(GP::Context& /*ioContext*/) c
 unsigned int GP::Primitive::getChildrenNodeIndex(unsigned int inN, GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
+	// Checked first: mNumberArguments - 1 wraps around for a terminal.
+	Beagle_AssertM(mNumberArguments > 0);
 	Beagle_UpperBoundCheckAssertM(inN, mNumberArguments - 1);
 	GP::Tree&    lActualTree = ioContext.getGenotype();
 	unsigned int lNodeIndex = ioContext.getCallStackTop() + 1;
