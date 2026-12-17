@@ -505,6 +505,31 @@ TEST_CASE("IndividualBag::readFromFile reads the individuals of a milestone deme
 }
 
 
+// [Core-3] HashString: the same values as before, computed without an
+// unaligned 16-bit load, and without the get16bits macro leaking out of the header.
+TEST_CASE("HashString values are unchanged and get16bits is not defined")
+{
+	Beagle::HashString lHash;
+	CHECK(lHash("") == 0u);
+	CHECK(lHash("a") == 291415938u);
+	CHECK(lHash("ab") == 1366002500u);
+	CHECK(lHash("abc") == 3535673738u);
+	CHECK(lHash("abcd") == 3671636187u);
+	CHECK(lHash("ec.pop.size") == 1526653117u);
+	CHECK(lHash("Beagle::GP::Add") == 2956126445u);
+	CHECK(lHash("\xc3\xa9t\xc3\xa9") == 454954888u);
+	// Same value at an odd address.
+	const std::string lPadded = "xec.pop.size";
+	CHECK(lHash(std::string(lPadded.data() + 1, lPadded.size() - 1)) == 1526653117u);
+#ifdef get16bits
+	const bool lMacroDefined = true;
+#else
+	const bool lMacroDefined = false;
+#endif
+	CHECK_FALSE(lMacroDefined);
+}
+
+
 // [Core-3] A Parent element without its id or var attribute read as pair (0, 0).
 TEST_CASE("HistoryEntry::read refuses a Parent without id or var")
 {
