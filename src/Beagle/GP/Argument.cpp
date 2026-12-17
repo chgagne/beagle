@@ -197,7 +197,13 @@ void GP::Argument::execute(GP::Datum& outResult, GP::Context& ioContext)
 			} else {
 				Object::Bag::Handle lCurrentCache = mSharedData->mCaches.local().back();
 				mSharedData->mCaches.local().pop_back();
-				forceEvaluation(outResult, ioContext);
+				try {
+					forceEvaluation(outResult, ioContext);
+				} catch(...) {
+					// Put the frame back, so that the invoker's pop stays balanced.
+					mSharedData->mCaches.local().push_back(lCurrentCache);
+					throw;
+				}
 				mSharedData->mCaches.local().push_back(lCurrentCache);
 				(*lCurrentCache)[mIndex] = mSharedData->mTypeAllocator->clone(outResult);
 				Beagle_LogDebugM(
@@ -238,7 +244,13 @@ void GP::Argument::forceEvaluation(GP::Datum& outResult, GP::Context& ioContext)
 	lActualContext->setAllowedExecutionTime(ioContext.getAllowedExecutionTime());
 	lActualContext->setNodesExecutionCount(ioContext.getNodesExecutionCount());
 	lActualContext->getExecutionTimer() = ioContext.getExecutionTimer();
-	getArgument(mIndex, outResult, *lActualContext);
+	try {
+		getArgument(mIndex, outResult, *lActualContext);
+	} catch(...) {
+		// Put the frame back, so that the invoker's pop stays balanced.
+		mSharedData->mEvalContext.local().push_back(lActualContext);
+		throw;
+	}
 	ioContext.getExecutionTimer() = lActualContext->getExecutionTimer();
 	ioContext.setNodesExecutionCount(lActualContext->getNodesExecutionCount());
 	ioContext.setAllowedExecutionTime(lActualContext->getAllowedExecutionTime());

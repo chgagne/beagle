@@ -538,3 +538,108 @@ TEST_CASE("sle-09: LinGP::Program::interpret resets the execution counter and co
 	lProgram->interpret(lContext);
 	CHECK(lSeen.size() == 1);
 }
+
+
+namespace
+{
+
+// A Double argument that shows the depth of its per-thread frame stacks.
+class StackArgument : public Beagle::GP::ArgumentT<Beagle::Double>
+{
+public:
+	explicit StackArgument(unsigned int inEvalMode, unsigned int inIndex = eGenerator) :
+		Beagle::GP::ArgumentT<Beagle::Double>(inEvalMode, inIndex, "ARG")
+	{ }
+	size_t caches() { return mSharedData->mCaches.local().size(); }
+	size_t contexts() { return mSharedData->mEvalContext.local().size(); }
+};
+
+// A terminal whose execution throws.
+class ThrowingLeaf : public Beagle::GP::Primitive
+{
+public:
+	ThrowingLeaf() :
+		Beagle::GP::Primitive(0, "THROW")
+	{ }
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { throw Beagle_RunTimeExceptionM("thrown by THROW"); }
+};
+
+// A call with two arguments, standing in for the invoker of an ADF.
+class TwoArgNode : public Beagle::GP::Primitive
+{
+public:
+	TwoArgNode() :
+		Beagle::GP::Primitive(2, "TWOARGS")
+	{ }
+	virtual void execute(Beagle::GP::Datum&, Beagle::GP::Context&) { }
+};
+
+// A one-argument invoker of a fixed tree whose invocation throws.
+class ThrowingInvoker : public Beagle::GP::Invoker
+{
+public:
+	explicit ThrowingInvoker(Beagle::GP::Tree::Handle inTree) :
+		Beagle::GP::Invoker(0, 1, "TINV", "ARG"),
+		mTree(inTree)
+	{ }
+	virtual Handle                   generateInvoker(unsigned int, std::string, std::string, Beagle::GP::Context&) const { return NULL; }
+	virtual void                     getCandidatesToInvoke(std::vector<unsigned int>&, unsigned int, Beagle::GP::Context&) const { }
+	virtual Beagle::GP::Tree::Handle getInvokedTree(Beagle::GP::Context&) const { return mTree; }
+	virtual void                     invoke(Beagle::GP::Datum&, Beagle::GP::Tree::Handle, Beagle::GP::Context&) { throw Beagle_RunTimeExceptionM("thrown by the invoked tree"); }
+
+private:
+	Beagle::GP::Tree::Handle mTree;
+};
+
+} // namespace
+
+TEST_CASE("gp-19: GP::Argument keeps its frames when the evaluation of an argument throws")
+{
+	for(unsigned int lMode : {Beagle::GP::Argument::eCaching, Beagle::GP::Argument::eJustInTime}) {
+		CAPTURE(lMode);
+		Beagle::System::Handle   lSystem = makeGPSystem(new Beagle::GP::PrimitiveSet);
+		Beagle::GP::Tree::Handle lTree = new Beagle::GP::Tree;
+		lTree->push_back(Beagle::GP::Node(new TwoArgNode, 3));
+		lTree->push_back(Beagle::GP::Node(new ThrowingLeaf, 1));
+		lTree->push_back(Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Double>("B", Beagle::Double(2.5)), 1));
+		Beagle::GP::Context::Handle lContext = new Beagle::GP::Context;
+		lContext->setSystemHandle(lSystem);
+		lContext->setGenotypeHandle(lTree);
+		lContext->pushCallStack(0);
+
+		StackArgument lArg(lMode, 0);
+		lArg.pushExecutionContext(2, *lContext);
+		const size_t lCaches = lArg.caches();
+		REQUIRE(lArg.contexts() == 1);
+		Beagle::Double lResult;
+		CHECK_THROWS_AS(lArg.execute(lResult, *lContext), Beagle::RunTimeException);
+		CHECK(lArg.caches() == lCaches);
+		CHECK(lArg.contexts() == 1);
+		lArg.popExecutionContext();
+		CHECK(lArg.caches() == 0);
+		CHECK(lArg.contexts() == 0);
+	}
+}
+
+TEST_CASE("gp-19: GP::Invoker pops the argument frames when the invoked tree throws")
+{
+	StackArgument*                   lArg = new StackArgument(Beagle::GP::Argument::eCaching);
+	Beagle::GP::PrimitiveSet::Handle lSet = new Beagle::GP::PrimitiveSet;
+	lSet->insert(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(1.0)));
+	lSet->insert(lArg); // the set holds the reference
+	Beagle::System::Handle lSystem = makeGPSystem(lSet);
+	initSystem(*lSystem, {});
+	Beagle::GP::Tree::Handle lCalled = makeTree(0, {Beagle::GP::Node(new Beagle::GP::TokenT<Beagle::Double>("X", Beagle::Double(1.0)), 1)});
+	lCalled->setNumberArguments(1);
+	Beagle::GP::Individual::Handle lIndividual = new Beagle::GP::Individual;
+	lIndividual->push_back(lCalled);
+	Beagle::GP::Context::Handle lContext = makeContext(lSystem, lIndividual);
+	lContext->setGenotypeHandle(lCalled);
+	lContext->setGenotypeIndex(0);
+
+	ThrowingInvoker lInvoker(lCalled);
+	Beagle::Double  lResult;
+	CHECK_THROWS_AS(lInvoker.execute(lResult, *lContext), Beagle::RunTimeException);
+	CHECK(lArg->caches() == 0);
+	CHECK(lArg->contexts() == 0);
+}
