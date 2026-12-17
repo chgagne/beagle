@@ -281,9 +281,9 @@ public:
 
 protected:
 
-	typedef std::map<std::string, Description, std::less<std::string>>    DescriptionMap;
-	typedef std::vector<Operator::Handle>                                 OperatorVector;
-	typedef std::map<std::string, std::pair<Object::Handle, std::string>> DefaultValuesMap;
+	typedef std::map<std::string, Description, std::less<std::string>>    DescriptionMap;   //!< Description of each key, by key.
+	typedef std::vector<Operator::Handle>                                 OperatorVector;   //!< Type of the unused mOperatorUsed.
+	typedef std::map<std::string, std::pair<Object::Handle, std::string>> DefaultValuesMap; //!< Default value object and its text, by key (setEntryDefaultValue()).
 
 	void  addDescription(const std::string& inTag, const Description& inDescription);
 	char* eraseArg(int inN, int& ioArgc, char**& ioArgv) const;
