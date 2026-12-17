@@ -72,7 +72,7 @@ void GP::MutationSwapOp::registerParams(Beagle::System& ioSystem)
 			"0.05",
 			lOSS.str());
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05), lDescription));
 	}
 	Beagle::EC::MutationOp::registerParams(ioSystem);
 	{

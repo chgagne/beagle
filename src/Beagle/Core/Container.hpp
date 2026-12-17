@@ -128,7 +128,7 @@ public:
 	inline const Object::Handle& operator[](unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(size()) - 1);
 		return std::vector<Pointer>::operator[](inN);
 		Beagle_StackTraceEndM();
 	}
@@ -141,7 +141,7 @@ public:
 	inline Object::Handle& operator[](unsigned int inN)
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(size()) - 1);
 		return std::vector<Pointer>::operator[](inN);
 		Beagle_StackTraceEndM();
 	}

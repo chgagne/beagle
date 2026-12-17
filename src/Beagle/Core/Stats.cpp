@@ -191,25 +191,25 @@ void Stats::readWithContext(Beagle::XML::ConstIterator inIter, Context& /*ioCont
 						if(lChild2->getType() == Beagle::XML::eData) {
 							if(lChild2->getValue() == "Avg") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString)
+								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
 									(*this)[lIndexMeasure].mAvg = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Std") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString)
+								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
 									(*this)[lIndexMeasure].mStd = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Max") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString)
+								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
 									(*this)[lIndexMeasure].mMax = str2dbl(lChild3->getValue());
 							} else if(lChild2->getValue() == "Min") {
 								Beagle::XML::ConstIterator lChild3 = lChild2->getFirstChild();
-								if(lChild3->getType() != Beagle::XML::eString)
+								if(!lChild3 || (lChild3->getType() != Beagle::XML::eString))
 									continue;
 								else
 									(*this)[lIndexMeasure].mMin = str2dbl(lChild3->getValue());

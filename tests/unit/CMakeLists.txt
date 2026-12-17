@@ -15,17 +15,31 @@ add_executable(beagle_unit_tests
   test_breeder.cpp
   test_intvec_uniform.cpp
   test_default_algorithm.cpp
+  test_migration.cpp
+  test_ec_operators.cpp
   test_bitstring.cpp
   test_gp_argument.cpp
   test_gp_usage_stats.cpp
+  test_gp_bugs.cpp
+  test_gp_rulings.cpp
   test_roulette.cpp
   test_select_best_worst.cpp
   test_object.cpp
   test_perthread.cpp
   test_seeding.cpp
   test_cmdline.cpp
+  test_core_io.cpp
   test_timer.cpp
-  test_island_core.cpp)
+  test_island_core.cpp
+  test_core_read.cpp
+  test_vectors.cpp
+  test_intvec_operators.cpp
+  test_fltvec_blend.cpp
+  test_emo.cpp
+  test_es.cpp
+  test_precision.cpp
+  test_core_eval_hof.cpp
+  test_wrapper_read.cpp)
 if(BEAGLE_HAVE_OPENMP)
   target_sources(beagle_unit_tests PRIVATE test_openmp.cpp)
 endif()
@@ -127,3 +141,15 @@ if(TARGET onemax)
       -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake")
   set_tests_properties(conf_malformed_mismatched_root PROPERTIES LABELS unit TIMEOUT 60)
 endif()
+
+# The ipd example's game (payoffs and strategy bits), on the example's own
+# IPDEvalOp source.
+set(_ipd "${PROJECT_SOURCE_DIR}/src/Beagle-Examples/ipd")
+add_executable(beagle_ipd_tests main.cpp test_ipd.cpp "${_ipd}/IPDEvalOp.cpp")
+target_include_directories(beagle_ipd_tests PRIVATE
+  "${PROJECT_SOURCE_DIR}/third_party/doctest" "${_ipd}")
+target_link_libraries(beagle_ipd_tests PRIVATE Beagle::Coev Beagle::BitStr)
+beagle_target_warnings(beagle_ipd_tests)
+set_target_properties(beagle_ipd_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME unit_ipd COMMAND beagle_ipd_tests)
+set_tests_properties(unit_ipd PROPERTIES LABELS unit)

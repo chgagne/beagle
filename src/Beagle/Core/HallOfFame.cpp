@@ -193,6 +193,7 @@ void HallOfFame::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioC
 	}
 
 	Individual::Handle lOldIndivHandle = ioContext.getIndividualHandle();
+	unsigned int       lOldIndivIndex = ioContext.getIndividualIndex();
 	clear();
 	const Factory& lFactory = ioContext.getSystem().getFactory();
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
@@ -239,6 +240,7 @@ void HallOfFame::readWithContext(Beagle::XML::ConstIterator inIter, Context& ioC
 		}
 	}
 	ioContext.setIndividualHandle(lOldIndivHandle);
+	ioContext.setIndividualIndex(lOldIndivIndex);
 
 	Beagle_StackTraceEndM();
 }
@@ -430,7 +432,9 @@ bool HallOfFame::updateWithIndividual(unsigned int      inSizeHOF,
 	std::make_heap(mEntries.begin(), mEntries.end(), std::greater<HallOfFame::Entry>());
 
 	bool lHOFModified = false;
-	if(mEntries.empty() || mEntries[0].mIndividual->isLess(inIndividual)) {
+	// While not full, any new individual is accepted; once full, only one
+	// better than the worst entry, which it then replaces.
+	if((mEntries.size() < inSizeHOF) || mEntries[0].mIndividual->isLess(inIndividual)) {
 		bool lIsIdentical = false;
 		for(unsigned int i = 0; i < mEntries.size(); ++i) {
 			if(inIndividual.isIdentical(*mEntries[i].mIndividual)) {

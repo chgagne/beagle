@@ -40,18 +40,20 @@
  *  its actions.
  *
  *  \par Representation
- *  Bit strings made of 3 bits. First bit is the action to take at the first turn
- *  (0=defect, 1=cooperate), the second bit is the action to make knowing that 
- *  the companion has defected at the last turn, and the third bit is the action to
- *  do knowing that the companion has cooperate the last turn.
+ *  Bit strings made of 3 bits, each an action (0=defect, 1=cooperate). The first bit
+ *  is the action at the first turn, the second bit the action to take when the
+ *  companion cooperated at the last turn, and the third bit the action to take when
+ *  the companion defected at the last turn. For example, 1-1-0 is tit for tat.
  *
  *  \par Fitness
- *  For each turn, the individual receives points for its action. Each evaluation is done
- *  on a total of 8 turns (iterations). The points given for each turn are the following:
- *  - 0 points if the player cooperate and the companion defects.
- *  - 1 points if the player defects and the companion defects.
- *  - 3 points if the player defects and the companion cooperate.
- *  - 5 points if the player cooperate and the companion cooperate.
+ *  Each evaluation is a game of 8 turns (iterations); the fitness is the sum of the
+ *  points of the turns. The points of a turn are the standard prisoner's dilemma
+ *  payoffs (T > R > P > S and 2R > T + S, so that mutual cooperation pays more than
+ *  alternating exploitation, while defecting is better in a single turn):
+ *  - T = 5 points (temptation) if the player defects and the companion cooperates.
+ *  - R = 3 points (reward) if both cooperate.
+ *  - P = 1 point (punishment) if both defect.
+ *  - S = 0 points (sucker) if the player cooperates and the companion defects.
  *
  */
 

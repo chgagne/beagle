@@ -293,7 +293,7 @@ void GP::PrimitiveSet::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) c
 	for(unsigned int i = 0; i < size(); ++i) {
 		ioStreamer.openTag("GP-Primitive", inIndent);
 		ioStreamer.insertAttribute("name", (*this)[i]->getName());
-		ioStreamer.insertAttribute("bias", dbl2str(mSelectionBiases[i]));
+		ioStreamer.insertAttribute("bias", dbl2str(mSelectionBiases[i], std::numeric_limits<double>::max_digits10));
 		ioStreamer.closeTag();
 	}
 	ioStreamer.closeTag(); // PrimitiveSet

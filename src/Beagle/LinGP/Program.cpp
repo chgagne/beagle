@@ -76,6 +76,13 @@ const std::string& LinGP::Program::getType() const
 
 /*!
  *  \brief Interpret the linear GP program.
+ *
+ *  The execution index and the execution counter of the context are reset at the
+ *  start (index 0, count 1 for the first instruction), so that the execution limit
+ *  (LinGP::Context::setExecLimit, 0 for no limit) bounds the number of instructions
+ *  executed by this interpretation, the first one included. After the call, the
+ *  execution index is restored and the counter holds the number of instructions
+ *  executed.
  *  \param ioContext GP evolutionary context.
  *  \throw Beagle::ObjectException When Program is empty or not in contextual individual.
  *  \throw Beagle::AssertException When the contextual individual is a NULL pointer.
@@ -108,7 +115,11 @@ void LinGP::Program::interpret(LinGP::Context& ioContext)
 		ioContext.getSystem().getLogger(),
 		std::string("Executing the linear program first instruction '") +
 			(*this)[0]->getName() + "'");
+	unsigned int lOldExecIndex = ioContext.getExecIndex();
+	ioContext.setExecIndex(0);
+	ioContext.setExecCount(1);
 	(*this)[0]->execute(ioContext);
+	ioContext.setExecIndex(lOldExecIndex);
 	ioContext.setGenotypeIndex(lOldProgramIndex);
 	ioContext.setGenotypeHandle(lOldProgramHandle);
 }

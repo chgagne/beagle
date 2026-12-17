@@ -75,7 +75,7 @@ void GP::MutationStandardOp::registerParams(Beagle::System& ioSystem)
 			"0.05",
 			lOSS.str());
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lProbaDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05), lProbaDescription));
 	}
 	Beagle::EC::MutationOp::registerParams(ioSystem);
 	{
@@ -200,6 +200,15 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
 	lNewTree->setPrimitiveSetIndex(lOriginalTree->getPrimitiveSetIndex());
 	lNewTree->setNumberArguments(lOriginalTree->getNumberArguments());
 
+	// Copy start of original tree into new tree, before the mutation is initialized:
+	// the context's call stack holds the indices of the chosen node's ancestors,
+	// which the initialization may read in the context's genotype (as
+	// GP::Module::getCandidatesToInvoke does).
+	Beagle_LogDebugM(
+		ioContext.getSystem().getLogger(),
+		"Copying unchanged part of original tree to new tree");
+	lNewTree->insert(lNewTree->end(), lOriginalTree->begin(), lOriginalTree->begin() + lChosenNode);
+
 	// Replace original tree with new tree
 	lIndividual[lChosenTree] = lNewTree;
 	lContext.setGenotypeHandle(lNewTree);
@@ -215,12 +224,6 @@ bool GP::MutationStandardOp::mutate(Beagle::Individual& ioIndividual, Beagle::Co
 	Beagle_LogDebugM(
 		ioContext.getSystem().getLogger(),
 		*lInitTree);
-
-	// Copy start of original tree into new tree
-	Beagle_LogDebugM(
-		ioContext.getSystem().getLogger(),
-		"Copying unchanged part of original tree to new tree");
-	lNewTree->insert(lNewTree->end(), lOriginalTree->begin(), lOriginalTree->begin() + lChosenNode);
 
 	// Append mutation to new tree
 	Beagle_LogDebugM(

@@ -314,7 +314,7 @@ protected:
 #if defined(BEAGLE_HAVE_STDTR1_UNORDEREDMAP)
 	typedef std::tr1::unordered_map<std::string, double, HashString> ItemMap;
 #elif defined(BEAGLE_HAVE_STD_UNORDEREDMAP)
-	typedef std::unordered_map<std::string, double, HashString> > ItemMap;
+	typedef std::unordered_map<std::string, double, HashString> ItemMap;
 #else // No hash_map found
 	typedef std::map<std::string, double, std::less<std::string>> ItemMap;
 #endif

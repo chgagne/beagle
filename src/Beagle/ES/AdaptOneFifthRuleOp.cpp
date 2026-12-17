@@ -175,8 +175,10 @@ Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreeding
 		}
 		++mMutationsCount->getWrappedValue();
 
-		// Adapt the sigma if the necessary number of observed mutations is reached.
-		if(lSuccessful && (mMutationsCount->getWrappedValue() >= mAdaptationPeriod->getWrappedValue())) {
+		// At the end of each adaptation period, adapt sigma from the success rate of
+		// that period, then start a new period (1/5th success rule: Rechenberg 1973,
+		// Schwefel 1981).
+		if(mMutationsCount->getWrappedValue() >= mAdaptationPeriod->getWrappedValue()) {
 			const double lSuccessRate = double(mSuccessCount->getWrappedValue()) /
 				double(mMutationsCount->getWrappedValue());
 			if(lSuccessRate > 0.2) {
@@ -206,6 +208,8 @@ Individual::Handle ES::AdaptOneFifthRuleOp::breed(Individual::Bag&    inBreeding
 					ioContext.getSystem().getLogger(),
 					"Sigma value unchanged");
 			}
+			mSuccessCount->getWrappedValue() = 0;
+			mMutationsCount->getWrappedValue() = 0;
 		}
 	}
 

@@ -177,7 +177,9 @@ void GP::Module::invoke(GP::Datum& outResult, GP::Tree::Handle ioTree, GP::Conte
 bool GP::Module::validate(GP::Context& ioContext) const
 {
 	Beagle_StackTraceBeginM();
-	for(unsigned int i = 0; i < ioContext.getCallStackSize(); ++i) {
+	// The top of the call stack is the module node being validated: check only its
+	// ancestors for an enclosing module, as getCandidatesToInvoke does when the node is drawn.
+	for(unsigned int i = 0; (i + 1) < ioContext.getCallStackSize(); ++i) {
 		if(ioContext.getGenotype()[ioContext.getCallStackElement(i)].mPrimitive->getName() == getName())
 			return false;
 	}

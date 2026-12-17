@@ -128,13 +128,30 @@ System::System(Factory::Handle inFactory,
 	Beagle_StackTraceEndM();
 }
 
+namespace
+{
+
+// Message for a concept whose type has no allocator in the factory; an empty
+// type name means that no package set the concept.
+std::string noConceptAllocator(const std::string& inConcept, const std::string& inTypeName)
+{
+	if(inTypeName.empty())
+		return std::string("The factory has no type for the concept '") + inConcept +
+			"': add a Beagle::Package to the system before initializing it.";
+	return std::string("The factory has no allocator for the type '") + inTypeName +
+		"' of the concept '" + inConcept + "'.";
+}
+
+}
+
 void System::replaceComponentsByConcepts(void)
 {
 	Beagle_StackTraceBeginM();
 	const std::string& lLoggerName = mFactory->getConceptTypeName("Logger");
 	if(lLoggerName != "LoggerXML") {
 		Logger::Alloc::Handle lLoggerAlloc = castHandleT<Logger::Alloc>(mFactory->getAllocator(lLoggerName));
-		Logger::Handle        lNewLogger = castHandleT<Logger>(lLoggerAlloc->allocate());
+		if(!lLoggerAlloc) throw Beagle_RunTimeExceptionM(noConceptAllocator("Logger", lLoggerName));
+		Logger::Handle lNewLogger = castHandleT<Logger>(lLoggerAlloc->allocate());
 		lNewLogger->copyBuffer(*mLogger);
 		mLogger = lNewLogger;
 		(*this)["Logger"] = mLogger;
@@ -143,7 +160,8 @@ void System::replaceComponentsByConcepts(void)
 	const std::string& lRandomizerName = mFactory->getConceptTypeName("Randomizer");
 	if(lRandomizerName != "Randomizer") {
 		Randomizer::Alloc::Handle lRandomizerAlloc = castHandleT<Randomizer::Alloc>(mFactory->getAllocator(lRandomizerName));
-		Randomizer::Handle        lNewRandomizer = castHandleT<Randomizer>(lRandomizerAlloc->allocate());
+		if(!lRandomizerAlloc) throw Beagle_RunTimeExceptionM(noConceptAllocator("Randomizer", lRandomizerName));
+		Randomizer::Handle lNewRandomizer = castHandleT<Randomizer>(lRandomizerAlloc->allocate());
 		mRandomizer = lNewRandomizer;
 		(*this)["Randomizer"] = mRandomizer;
 	}
@@ -355,7 +373,14 @@ void System::initialize(int inArgc, char** inArgv)
 	// read default configuration file
 	try {
 		readFromFile("beagle.conf");
-	} catch(const Exception&) { }
+	} catch(const Exception& lExcept) {
+		std::ostringstream lOSS;
+		lOSS << "Tried to read System from file 'beagle.conf', got this exception: " << lExcept.what();
+		Beagle_AddToLogBufferM(
+			getLogger(),
+			Beagle::Logger::eBasic,
+			lOSS.str());
+	}
 
 	// parse the command-line
 	parseCommandLine(inArgc, inArgv);
@@ -417,22 +442,8 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 			detail::CommandLineTokenizer lTokenizer(lParsedString);
 			std::string                  lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
-				// process every option; a legacy key sets its current keys
-				std::map<std::string, std::string>::const_iterator lIterRemoved =
-					getRegister().getRemovedKeys().find(lName);
-				if((getRegister().isRegistered(lName) == false) &&
-				   (lIterRemoved != getRegister().getRemovedKeys().end())) {
-					std::cerr << "Parameter '" << lName << "' was removed in Open BEAGLE 4.0: ";
-					std::cerr << lIterRemoved->second << std::endl;
-					showUsage(inArgv[0], std::cerr);
-					exit(-1);
-				}
-				const std::vector<std::string> lKeys = getRegister().resolveKey(lName, *this);
-				if(lKeys.empty()) {
-					std::cerr << "Keyword '" << lName << "' is not a valid command-line option!" << std::endl;
-					showUsage(inArgv[0], std::cerr);
-					exit(-1);
-				}
+				// process every option; a name given without '=' has an empty value
+				lValue.clear();
 				if(lTokenizer.getNextToken(lToken)) {
 					if(lToken != "=") {
 						std::cerr << "Invalid argument format: '" << inArgv[i] << "'" << std::endl;
@@ -480,7 +491,8 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 					getRegister().readFromFile(lValue, *this);
 				} else if(lName == "system" || lName == "ec.conf.file") {
 					if(lName == "ec.conf.file") {
-						Beagle_LogBasicM(getLogger(), "The register variable 'ec.conf.file' is DEPRECATED, please use 'system' instead.");
+						Beagle_LogBasicM(getLogger(), "The register variable 'ec.conf.file' is DEPRECATED, please use 'system' instead "
+						                              "(the file reread by RegisterReadOp is 'ec.conf.reread.file').");
 					}
 					// read system configuration
 					readFromFile(lValue);
@@ -491,10 +503,33 @@ void System::parseCommandLine(int inArgc, char** inArgv)
 					showUsage(inArgv[0], std::cerr);
 					exit(0);
 				} else {
-					// update register value
+					// update register value; a legacy key sets its current keys
+					std::map<std::string, std::string>::const_iterator lIterRemoved =
+						getRegister().getRemovedKeys().find(lName);
+					if((getRegister().isRegistered(lName) == false) &&
+					   (lIterRemoved != getRegister().getRemovedKeys().end())) {
+						std::cerr << "Parameter '" << lName << "' was removed in Open BEAGLE 4.0: ";
+						std::cerr << lIterRemoved->second << std::endl;
+						showUsage(inArgv[0], std::cerr);
+						exit(-1);
+					}
+					const std::vector<std::string> lKeys = getRegister().resolveKey(lName, *this);
+					if(lKeys.empty()) {
+						std::cerr << "Keyword '" << lName << "' is not a valid command-line option!" << std::endl;
+						showUsage(inArgv[0], std::cerr);
+						exit(-1);
+					}
 					for(unsigned int k = 0; k < lKeys.size(); ++k) {
 						Beagle::XML::Node lNode(lValue, Beagle::XML::eString);
-						getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						try {
+							getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						} catch(Beagle::IOException& inException) {
+							// Name the key, as Register::readWithSystem does for a file.
+							std::string lWhere = std::string("Register entry '") + lKeys[k] + "'";
+							if(lKeys[k] != lName) lWhere += std::string(" (set by legacy key '") + lName + "')";
+							inException.setMessage(lWhere + " on the command line: " + inException.getMessage());
+							throw;
+						}
 					}
 				}
 			}

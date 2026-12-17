@@ -121,8 +121,8 @@ const std::string& SAES::PairVector::getType() const
 void SAES::PairVector::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inI), static_cast<long>(size()) - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inJ), static_cast<long>(size()) - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
@@ -164,7 +164,11 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType() != Beagle::XML::eString)) {
+	if(!lChild) {   // An empty genotype is written with no content.
+		clear();
+		return;
+	}
+	if(lChild->getType() != Beagle::XML::eString) {
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the ES vector!");
 	}
 
@@ -172,11 +176,11 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
 	std::istringstream lISS(lChild->getValue());
 	do {
 		char   lC1 = '\0', lC2 = '\0', lC3 = '\0';
-		double lValue = DBL_MAX, lStrategy = DBL_MAX;
+		double lValue = 0.0, lStrategy = 0.0;
+		// The stream state tells whether both numbers were read (a marker value such
+		// as DBL_MAX would reject that value when written and read back).
 		lISS >> lC1 >> lValue >> lC2 >> lStrategy >> lC3;
-		if((lC1 != '(') || (lC2 != ',') || (lC3 != ')'))
-			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector!");
-		if((lValue == DBL_MAX) || (lStrategy == DBL_MAX))
+		if(lISS.fail() || (lC1 != '(') || (lC2 != ',') || (lC3 != ')'))
 			throw Beagle_IOExceptionNodeM(*lChild, "bad format of SA-ES vector!");
 		push_back(Pair(lValue, lStrategy));
 	} while(lISS.get() == int('/'));
@@ -188,12 +192,16 @@ void SAES::PairVector::readWithContext(Beagle::XML::ConstIterator inIter, Contex
  *  \brief Write an SA-ES vector into a XML streamer.
  *  \param ioStreamer XML streamer into which the ES vector is written.
  *  \param inIndent Whether output should be indented.
+ *
+ *  Values and strategies are written with 17 significant digits, so that they
+ *  read back exactly.
  */
 void SAES::PairVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
+	lOSS.precision(std::numeric_limits<double>::max_digits10);
 	for(unsigned int i = 0; i < size(); i++) {
 		lOSS << '(' << (*this)[i].mValue << ',' << (*this)[i].mStrategy << ')';
 		if(i != (size() - 1)) lOSS << '/';

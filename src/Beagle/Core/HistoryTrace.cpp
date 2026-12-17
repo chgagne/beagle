@@ -43,7 +43,9 @@ using namespace Beagle;
  *  \param inModel Initial value of the traces.
  */
 HistoryTrace::HistoryTrace(unsigned int inN, HistoryEntry::Handle inModel) :
-	HistoryEntry::Bag(inN, inModel)
+	HistoryEntry::Bag(inN, inModel),
+	mDemeID(0),
+	mIndividualID(HistoryID::eDummyID)
 { }
 
 
@@ -66,12 +68,13 @@ void HistoryTrace::read(Beagle::XML::ConstIterator inIter)
 		mDemeID = str2uint(lDemeIDText);
 
 	std::string lIndividualIDText = inIter->getAttribute("id");
-	if(lDemeIDText.empty())
+	if(lIndividualIDText.empty())
 		mIndividualID = HistoryID::eDummyID;
 	else
 		mIndividualID = str2uint(lIndividualIDText);
 
 	for(Beagle::XML::ConstIterator lChild(inIter->getFirstChild()); lChild; ++lChild) {
+		if(lChild->getType() != Beagle::XML::eData) continue;
 		HistoryEntry::Handle lHistoryEntry = new HistoryEntry();
 		lHistoryEntry->read(lChild);
 		push_back(lHistoryEntry);

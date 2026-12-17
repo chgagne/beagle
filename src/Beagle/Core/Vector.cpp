@@ -35,6 +35,7 @@
 
 #include "Beagle/Core.hpp"
 
+#include <limits>
 #include <sstream>
 
 using namespace Beagle;
@@ -73,11 +74,16 @@ bool Vector::isEqual(const Object& inRightObj) const
 void Vector::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
+	mVector.resize(0);
+	// An empty vector is written as an empty string, which reads back as no content.
+	if(!inIter) return;
 	if(inIter->getType() != Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*inIter, "expected string to read vector!");
-	mVector.resize(0);
 	std::istringstream lISS(inIter->getValue());
 	while(lISS.good()) {
+		// Nothing left but blanks (empty string, trailing comma): no element.
+		lISS >> std::ws;
+		if(lISS.eof()) break;
 		double lValue;
 		lISS >> lValue;
 		mVector.conservativeResize(mVector.size() + 1);
@@ -108,15 +114,16 @@ std::string Vector::serialize(bool inIndent, unsigned int inIndentWidth) const
  *  \param ioStreamer XML streamer to use.
  *  \param inIndent Whether output should be indented.
  *
- *  The values are separated by ';' and written with 15 significant digits, the
- *  text of PACC::Matrix::serialize() for a one-column matrix (PACC 1.4.1, removed
- *  in 4.0), as earlier versions wrote it.
+ *  The values are separated by ';', the format of PACC::Matrix::serialize() for a
+ *  one-column matrix (PACC 1.4.1, removed in 4.0). They are written with 17
+ *  significant digits (std::numeric_limits<double>::max_digits10), so that they
+ *  read back exactly; PACC and Open BEAGLE up to 4.0.0-alpha2 wrote 15.
  */
 void Vector::write(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	std::ostringstream lContent;
-	lContent.precision(15);
+	lContent.precision(std::numeric_limits<double>::max_digits10);
 	for(Eigen::Index i = 0; i < mVector.size(); ++i) {
 		if(i != 0) lContent << ";";
 		lContent << mVector[i];

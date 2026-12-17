@@ -6,6 +6,9 @@
 # The cases must match the table in tests/CMakeLists.txt. Record with Apple clang; the
 # knapsack-nsga2-gen5-libstdcxx.obm.gz variant was made by restarting the clang gen3
 # milestone with a g++-16 build (see tests/check_legacy_milestone.cmake).
+# Since Phase 10 (ruling 3c) the knapsack-nsga2 continuation is compared with
+# knapsack-nsga2-gen5-libcxx.obm.gz and -libstdcxx.obm.gz, made by restarting the
+# PACC gen3 milestone with a 4.0 Apple clang and g++-16 build (see tests/CMakeLists.txt).
 set -eu
 B=$(cd "$1" && pwd); O=$(mkdir -p "$2" && cd "$2" && pwd)
 run() { # <example> <case> [extra args for the first run]
@@ -22,6 +25,10 @@ run() { # <example> <case> [extra args for the first run]
 }
 run onemax onemax
 run symbreg symbreg
+# symbreg-gen5.obm.gz in tests/data/legacy/ is the 4.0 continuation of the PACC
+# symbreg-gen3 (reading a GP tree no longer draws random numbers, gp-07): restart
+# that file with a 4.0 build as the second command of run() does. The PACC
+# continuation is kept as pacc-symbreg-gen5.obm.gz (read by test_beagle_xml.cpp).
 run knapsack knapsack-nsga2 -OBconf=knapsack-nsga2.conf
 run maxfctfloat maxfctfloat-cmaes -OBconf=maxfctfloat-cmaes.conf
 # The maxfctfloat-cmaes continuation is no longer compared (LOAD_ONLY in

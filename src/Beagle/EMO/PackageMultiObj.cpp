@@ -79,7 +79,7 @@ void EMO::PackageMultiObj::configure(System& ioSystem)
 	lFactory.setConcept("Fitness", "FitnessMultiObj");
 	lFactory.setConcept("HallOfFame", "ParetoFrontHOF");
 	lFactory.setConcept("StatsCalculateOp", "StatsCalcFitnessMultiObjOp");
-	lFactory.setConcept("SelectionOp", "NPGA2Op");
+	lFactory.setConcept("SelectionOp", "SelectTournamentOp");
 
 	Beagle_StackTraceEndM();
 }

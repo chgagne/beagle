@@ -9,9 +9,11 @@
 // SpambaseMain.cpp does, then reads the primitive super set and every individual's tree
 // of the milestone, and checks that each legacy token resolves to FALSE or TRUE.
 //
-// It loads rather than restarts: restarting spambase from that milestone crashes in
-// DataSetClassification::readWithSystem, also with the 4.0-alpha code (see the
-// 4.0.0 ChangeLog); that is not an XML problem.
+// It loads rather than restarts. Restarting spambase from that milestone stopped in
+// DataSetClassification::readWithSystem, also with the 4.0-alpha code, on the empty
+// <Data id="0"/> entries made from the blank lines at the end of spambase.data; an
+// empty <Data/> now reads as an entry without values (R3-1), and the restart works,
+// but that is not an XML matter.
 //
 // Usage: legacy_spambase_load <spambase-gen3.obm.gz>. Exit 0 on success.
 

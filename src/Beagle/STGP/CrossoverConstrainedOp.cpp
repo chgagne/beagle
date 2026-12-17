@@ -53,10 +53,26 @@ STGP::CrossoverConstrainedOp::CrossoverConstrainedOp(std::string inMatingPbName,
 
 
 /*!
+ *  \brief Initialize the constrained GP crossover operator.
+ *  \param ioSystem System of the evolution.
+ *
+ *  Unlike GP::CrossoverOp::init, accepts invokers and arguments in the primitive sets:
+ *  this operator validates each exchange.
+ */
+void STGP::CrossoverConstrainedOp::init(Beagle::System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Beagle::EC::CrossoverOp::init(ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Build a roulette of nodes that can be selected following the constraints penalties.
  *  \param ioRoulette Roulette of nodes that can be selected following the constraints given.
  *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
- *  \param inMaxSubTreeDepth Maximum sub tree depth allowed of the node to be selected.
+ *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
+ *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
  *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
  *  \param inActualIndex Index in actual tree of the node processed.
  *  \param inTree Tree processed.
@@ -66,7 +82,8 @@ STGP::CrossoverConstrainedOp::CrossoverConstrainedOp(std::string inMatingPbName,
 unsigned int STGP::CrossoverConstrainedOp::buildRoulette(
 	RouletteT<std::pair<unsigned int, unsigned int>>& ioRoulette,
 	bool                                              inSelectABranch,
-	unsigned int                                      inMaxSubTreeDepth,
+	unsigned int                                      inMaxDepthDown,
+	unsigned int                                      inMaxDepthUp,
 	unsigned int                                      inMaxSubTreeSize,
 	unsigned int                                      inActualIndex,
 	GP::Tree&                                         inTree,
@@ -82,7 +99,8 @@ unsigned int STGP::CrossoverConstrainedOp::buildRoulette(
 	for(unsigned int i = 0; i < lNbArgs; ++i) {
 		unsigned int lChildDepth = buildRoulette(ioRoulette,
 		                                         inSelectABranch,
-		                                         inMaxSubTreeDepth,
+		                                         inMaxDepthDown,
+		                                         inMaxDepthUp,
 		                                         inMaxSubTreeSize,
 		                                         lChildIndex,
 		                                         inTree,
@@ -94,7 +112,7 @@ unsigned int STGP::CrossoverConstrainedOp::buildRoulette(
 	const unsigned int lMaxDepthUp = ioContext.getCallStackSize();
 	ioContext.popCallStack();
 	if(lGoodArity && (lSubTreeSize <= inMaxSubTreeSize) &&
-	   (lMaxDepthDown <= inMaxSubTreeDepth) && (lMaxDepthUp <= inMaxSubTreeDepth)) {
+	   (lMaxDepthDown <= inMaxDepthDown) && (lMaxDepthUp <= inMaxDepthUp)) {
 		std::pair<unsigned int, unsigned int> lPair(ioContext.getGenotypeIndex(), inActualIndex);
 		ioRoulette.insert(lPair, 1.0);
 	}
@@ -110,7 +128,8 @@ unsigned int STGP::CrossoverConstrainedOp::buildRoulette(
  *  \param ioRoulette Roulette of nodes that can be selected following the constraints given.
  *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
  *  \param inNodeReturnType Desired return type for the nodes to be selected.
- *  \param inMaxSubTreeDepth Maximum sub tree depth allowed of the node to be selected.
+ *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
+ *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
  *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
  *  \param inActualIndex Index in actual tree of the node processed.
  *  \param inTree Tree processed.
@@ -121,7 +140,8 @@ unsigned int STGP::CrossoverConstrainedOp::buildRouletteWithType(
 	RouletteT<std::pair<unsigned int, unsigned int>>& ioRoulette,
 	bool                                              inSelectABranch,
 	const std::type_info*                             inNodeReturnType,
-	unsigned int                                      inMaxSubTreeDepth,
+	unsigned int                                      inMaxDepthDown,
+	unsigned int                                      inMaxDepthUp,
 	unsigned int                                      inMaxSubTreeSize,
 	unsigned int                                      inActualIndex,
 	GP::Tree&                                         inTree,
@@ -141,7 +161,8 @@ unsigned int STGP::CrossoverConstrainedOp::buildRouletteWithType(
 		unsigned int lChildDepth = buildRouletteWithType(ioRoulette,
 		                                                 inSelectABranch,
 		                                                 inNodeReturnType,
-		                                                 inMaxSubTreeDepth,
+		                                                 inMaxDepthDown,
+		                                                 inMaxDepthUp,
 		                                                 inMaxSubTreeSize,
 		                                                 lChildIndex,
 		                                                 inTree,
@@ -153,7 +174,7 @@ unsigned int STGP::CrossoverConstrainedOp::buildRouletteWithType(
 	const unsigned int lMaxDepthUp = ioContext.getCallStackSize();
 	ioContext.popCallStack();
 	if(lGoodArity && lCompatibleTyping && (lSubTreeSize <= inMaxSubTreeSize) &&
-	   (lMaxDepthDown <= inMaxSubTreeDepth) && (lMaxDepthUp <= inMaxSubTreeDepth)) {
+	   (lMaxDepthDown <= inMaxDepthDown) && (lMaxDepthUp <= inMaxDepthUp)) {
 		std::pair<unsigned int, unsigned int> lPair(ioContext.getGenotypeIndex(), inActualIndex);
 		ioRoulette.insert(lPair, 1.0);
 	}
@@ -240,11 +261,16 @@ bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Co
 		const bool lTypeNode2 =
 			(lContext2.getSystem().getRandomizer().rollUniform(0.0, 1.0) < lDistrProba);
 
-		// Compute max depth allowable.
+		// Compute the depth limits of the second node, with the two conditions of GP::CrossoverOp:
+		// depthUp1 + depthDown2 - 1 <= max and depthUp2 + depthDown1 - 1 <= max, where depthUp is
+		// the depth of a node in its tree (the root is at depth 1) and depthDown the depth of the
+		// subtree it roots. A limit is 0, so that no node is selected, when the first tree is
+		// already deeper than the maximum.
 		lTree1.setContextToNode(lChoosenNode1, lContext1);
-		const unsigned int lTmpMaxDepth1 = lMaxTreeDepth - lContext1.getCallStackSize();
-		const unsigned int lTmpMaxDepth2 = lMaxTreeDepth - lTree1.getTreeDepth(lChoosenNode1);
-		const unsigned int lMaxDepthTree2 = minOf(lTmpMaxDepth1, lTmpMaxDepth2);
+		const unsigned int lDepthUp1 = lContext1.getCallStackSize();
+		const unsigned int lDepthDown1 = lTree1.getTreeDepth(lChoosenNode1);
+		const unsigned int lMaxDepthDown2 = (lDepthUp1 <= lMaxTreeDepth) ? (lMaxTreeDepth + 1 - lDepthUp1) : 0;
+		const unsigned int lMaxDepthUp2 = (lDepthDown1 <= lMaxTreeDepth) ? (lMaxTreeDepth + 1 - lDepthDown1) : 0;
 
 		// Select a node in second individual for the crossover.
 		unsigned int lChoosenTree2 = 0;
@@ -257,7 +283,8 @@ bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Co
 		                                                             lTypeNode2,
 		                                                             lDesiredType,
 		                                                             lPrimitiveSetIndex1,
-		                                                             lMaxDepthTree2,
+		                                                             lMaxDepthDown2,
+		                                                             lMaxDepthUp2,
 		                                                             UINT_MAX,
 		                                                             lIndiv2,
 		                                                             lContext2);
@@ -266,7 +293,8 @@ bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Co
 		                                    lChoosenNode2,
 		                                    lTypeNode2,
 		                                    lPrimitiveSetIndex1,
-		                                    lMaxDepthTree2,
+		                                    lMaxDepthDown2,
+		                                    lMaxDepthUp2,
 		                                    UINT_MAX,
 		                                    lIndiv2,
 		                                    lContext2);
@@ -351,7 +379,8 @@ bool STGP::CrossoverConstrainedOp::mate(Beagle::Individual& ioIndiv1, Beagle::Co
  *  \param outSelectNodeIndex Index of the selected node.
  *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
  *  \param inPrimitSetIndex Primitive set index to which the tree must be associated.
- *  \param inMaxSubTreeDepth Maximum sub tree depth allowed of the node to be selected.
+ *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
+ *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
  *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
  *  \param inIndividual Individual to select the node from.
  *  \param ioContext Evolutionary context.
@@ -361,7 +390,8 @@ bool STGP::CrossoverConstrainedOp::selectNodeToMate(unsigned int&   outSelectTre
                                                     unsigned int&   outSelectNodeIndex,
                                                     bool            inSelectABranch,
                                                     unsigned int    inPrimitSetIndex,
-                                                    unsigned int    inMaxSubTreeDepth,
+                                                    unsigned int    inMaxDepthDown,
+                                                    unsigned int    inMaxDepthUp,
                                                     unsigned int    inMaxSubTreeSize,
                                                     GP::Individual& inIndividual,
                                                     GP::Context&    ioContext) const
@@ -377,7 +407,8 @@ bool STGP::CrossoverConstrainedOp::selectNodeToMate(unsigned int&   outSelectTre
 		ioContext.setGenotypeIndex(i);
 		buildRoulette(lRoulette,
 		              inSelectABranch,
-		              inMaxSubTreeDepth,
+		              inMaxDepthDown,
+		              inMaxDepthUp,
 		              inMaxSubTreeSize,
 		              0,
 		              *inIndividual[i],
@@ -404,7 +435,8 @@ bool STGP::CrossoverConstrainedOp::selectNodeToMate(unsigned int&   outSelectTre
  *  \param inSelectABranch True if node to select must be a branch, false if it must a leaf.
  *  \param inNodeReturnType Desired return type for the nodes to be selected.
  *  \param inPrimitSetIndex Primitive set index to which the tree must be associated.
- *  \param inMaxSubTreeDepth Maximum sub tree depth allowed of the node to be selected.
+ *  \param inMaxDepthDown Maximum depth allowed for the subtree rooted at the node to be selected.
+ *  \param inMaxDepthUp Maximum depth allowed for the node to be selected in its tree (root at depth 1).
  *  \param inMaxSubTreeSize Maximum sub tree size allowed of the node to be selected.
  *  \param inIndividual Individual to select the node from.
  *  \param ioContext Evolutionary context.
@@ -415,7 +447,8 @@ bool STGP::CrossoverConstrainedOp::selectNodeToMateWithType(unsigned int&       
                                                             bool                  inSelectABranch,
                                                             const std::type_info* inNodeReturnType,
                                                             unsigned int          inPrimitSetIndex,
-                                                            unsigned int          inMaxSubTreeDepth,
+                                                            unsigned int          inMaxDepthDown,
+                                                            unsigned int          inMaxDepthUp,
                                                             unsigned int          inMaxSubTreeSize,
                                                             GP::Individual&       inIndividual,
                                                             GP::Context&          ioContext) const
@@ -432,7 +465,8 @@ bool STGP::CrossoverConstrainedOp::selectNodeToMateWithType(unsigned int&       
 		buildRouletteWithType(lRoulette,
 		                      inSelectABranch,
 		                      inNodeReturnType,
-		                      inMaxSubTreeDepth,
+		                      inMaxDepthDown,
+		                      inMaxDepthUp,
 		                      inMaxSubTreeSize,
 		                      0,
 		                      *inIndividual[i],

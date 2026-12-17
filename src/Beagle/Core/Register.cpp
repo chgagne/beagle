@@ -68,6 +68,26 @@ bool firstLegacyKeyResolution(const std::string& inLegacyTag)
 }
 
 /*!
+ *  \brief Read a register entry, naming its key in the message of an IOException.
+ *  \param ioEntry Entry read.
+ *  \param inIter XML iterator on the value.
+ *  \param inTag Key of the entry.
+ *  \param inReadTag Key read from the file, if different (a legacy key).
+ */
+void readEntry(Beagle::Object& ioEntry, Beagle::XML::ConstIterator inIter, const std::string& inTag,
+               const std::string& inReadTag)
+{
+	try {
+		ioEntry.read(inIter);
+	} catch(Beagle::IOException& inException) {
+		std::string lWhere = std::string("Register entry '") + inTag + "'";
+		if(inReadTag != inTag) lWhere += std::string(" (set by legacy key '") + inReadTag + "')";
+		inException.setMessage(lWhere + ": " + inException.getMessage());
+		throw;
+	}
+}
+
+/*!
  *  \brief Quote and join keys: 'a', 'a' or 'b', 'a', 'b' or 'c'.
  */
 std::string joinKeys(const std::vector<std::string>& inKeys)
@@ -502,7 +522,7 @@ void Register::read(Beagle::XML::ConstIterator inNode)
 			if(lEntryKey.empty())
 				throw Beagle_IOExceptionNodeM(*lChild, "missing key attribute for this entry!");
 			if(mParameters.find(lEntryKey) != mParameters.end()) {
-				mParameters[lEntryKey]->read(lChild->getFirstChild());
+				readEntry(*mParameters[lEntryKey], lChild->getFirstChild(), lEntryKey, lEntryKey);
 				continue;
 			}
 			// Legacy key: set its registered current keys, with no message (no logger here)
@@ -511,7 +531,7 @@ void Register::read(Beagle::XML::ConstIterator inNode)
 			if(lIterLegacy == mLegacyKeys.end()) continue;
 			for(unsigned int i = 0; i < lIterLegacy->second.size(); ++i) {
 				Map::iterator lIterParam = mParameters.find(lIterLegacy->second[i]);
-				if(lIterParam != mParameters.end()) lIterParam->second->read(lChild->getFirstChild());
+				if(lIterParam != mParameters.end()) readEntry(*lIterParam->second, lChild->getFirstChild(), lIterParam->first, lEntryKey);
 			}
 		}
 	}
@@ -597,7 +617,7 @@ void Register::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSyste
 				continue;
 			}
 			for(unsigned int i = 0; i < lTags.size(); ++i) {
-				mParameters[lTags[i]]->read(lChild->getFirstChild());
+				readEntry(*mParameters[lTags[i]], lChild->getFirstChild(), lTags[i], lEntryKey);
 				Beagle_AddToLogBufferM(
 					ioSystem.getLogger(),
 					Beagle::Logger::eTrace,

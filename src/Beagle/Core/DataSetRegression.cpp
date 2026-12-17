@@ -55,15 +55,10 @@ DataSetRegression::DataSetRegression(const std::string& inName) :
 void DataSetRegression::readCSV(std::istream& ioIS)
 {
 	clear();
-	char lBuf[4096];
-	for(ioIS.getline(lBuf, 4096); ioIS.gcount() < 4096; ioIS.getline(lBuf, 4096)) {
-		std::string lStr(lBuf);
-		if(lStr.empty()) {
-			if(ioIS.good() == false)
-				break;
-			else
-				continue;
-		}
+	// Lines of any length are read.
+	std::string lStr;
+	while(std::getline(ioIS, lStr)) {
+		if(lStr.empty()) continue;
 		resize(size() + 1);
 		Eigen::VectorXd& lValues = back().second.eigen();
 		lValues.resize(0);
@@ -76,13 +71,6 @@ void DataSetRegression::readCSV(std::istream& ioIS)
 			lISS.get();
 		}
 		back().first = lDbl;
-		if(ioIS.good() == false) break;
-	}
-	if(ioIS.gcount() == 4096) {
-		std::ostringstream lOSS;
-		lOSS << "Unable to read data set from given stream, number of characters on one ";
-		lOSS << "line exceed 4096 characters!";
-		throw std::runtime_error(lOSS.str());
 	}
 }
 
@@ -126,6 +114,13 @@ void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System
 			}
 			(*this)[lCount].first = str2dbl(lTargetAttr);
 			Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild();
+			if(!lChild2) {
+				// writeContent writes an entry without values as an empty tag:
+				// read it back as an empty vector.
+				(*this)[lCount].second.eigen().resize(0);
+				++lCount;
+				continue;
+			}
 			if(lChild2->getType() != Beagle::XML::eString) {
 				throw Beagle_IOExceptionNodeM(*lChild2, "expected string content!");
 			}
@@ -142,6 +137,9 @@ void DataSetRegression::readWithSystem(Beagle::XML::ConstIterator inIter, System
  *  \brief Write data set for regression into XML streamer.
  *  \param ioStreamer XML streamer.
  *  \param inIndent Indent (or not) XML output.
+ *
+ *  Targets and inputs are written with 17 significant digits, so that a restarted
+ *  run evaluates the same data.
  */
 void DataSetRegression::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
@@ -149,7 +147,7 @@ void DataSetRegression::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*i
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	for(unsigned int i = 0; i < size(); ++i) {
 		ioStreamer.openTag("Data", false);
-		ioStreamer.insertAttribute("target", dbl2str((*this)[i].first));
+		ioStreamer.insertAttribute("target", dbl2str((*this)[i].first, std::numeric_limits<double>::max_digits10));
 		(*this)[i].second.write(ioStreamer, false);
 		ioStreamer.closeTag();
 	}

@@ -45,7 +45,7 @@ using namespace Beagle;
  *  \param inSize Size of the vector.
  *  \param inModel Default values of the floats.
  */
-FltVec::FloatVector::FloatVector(unsigned int inSize, float inModel) :
+FltVec::FloatVector::FloatVector(unsigned int inSize, double inModel) :
 	std::vector<double>(inSize, inModel)
 { }
 
@@ -97,8 +97,8 @@ const std::string& FltVec::FloatVector::getType() const
 void FltVec::FloatVector::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inI), static_cast<long>(size()) - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inJ), static_cast<long>(size()) - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM()
 }
@@ -159,7 +159,11 @@ void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Con
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType() != Beagle::XML::eString))
+	if(!lChild) {   // An empty genotype is written with no content.
+		clear();
+		return;
+	}
+	if(lChild->getType() != Beagle::XML::eString)
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the float vector!");
 
 	clear();
@@ -181,12 +185,15 @@ void FltVec::FloatVector::readWithContext(Beagle::XML::ConstIterator inIter, Con
  *  \brief Write a float vector into a XML streamer.
  *  \param ioStreamer XML streamer into which the float vector is written.
  *  \param inIndent Whether output should be indented.
+ *
+ *  The values are written with 17 significant digits, so that they read back exactly.
  */
 void FltVec::FloatVector::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
 	Beagle_StackTraceBeginM();
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	std::ostringstream lOSS;
+	lOSS.precision(std::numeric_limits<double>::max_digits10);
 	for(unsigned int i = 0; i < size(); ++i) {
 		lOSS << (*this)[i];
 		if(i != (size() - 1)) lOSS << ';';

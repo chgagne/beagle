@@ -3,7 +3,9 @@
 // tests/data/legacy/maxfctfloat-cmaes-gen3.obm.gz, into Beagle::Matrix and
 // Beagle::Vector (Eigen since 4.0), and check that they equal the file's values to
 // the written precision: each value read is the strtod of the token in the file,
-// and writing the matrix or vector back gives the file's text.
+// and writing the matrix or vector back gives text that reads as the same values.
+// (Up to 4.0.0-alpha2 the text written back was the file's text, 15 significant
+// digits; values are now written with 17, so that they read back exactly.)
 //
 // The continuation of that milestone is no longer compared with a recorded one:
 // the eigen decomposition changed (Eigen's SelfAdjointEigenSolver; decision E1),
@@ -67,7 +69,7 @@ void checkValues(const std::string& inName, XML::ConstIterator inTag,
 	if(!inTag || !inTag->getFirstChild()) return;
 	const std::string& lFileText = inTag->getFirstChild()->getValue();
 	check(inRead == numbers(lFileText), inName + " read equals the file's values");
-	check(inWritten == lFileText, inName + " written back equals the file's text");
+	check(inRead == numbers(inWritten), inName + " written back reads as the same values");
 }
 
 }

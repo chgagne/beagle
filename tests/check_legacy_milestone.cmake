@@ -16,6 +16,9 @@
 # LOAD_ONLY=ON: the continuation is only checked to run to generation 5 (the
 # milestone written says generation="5"), not compared with <CASE>-gen5: used for
 # maxfctfloat-cmaes, whose trajectory changed with the eigen decomposition in 4.0.
+# The comparison passes --rounded to xml-tree-equal.py: 4.0 writes doubles with 17
+# significant digits, so that they read back exactly, and the recordings hold 6, 12
+# or 15; each number must give the recorded text when written with those digits.
 # REL_TOL, when set, is passed to the comparison as --rel-tol: the CMA-ES matrices
 # are computed with sqrt/hypot and products whose last digits differ between
 # platforms (macOS arm64 and Linux x86-64 differ at about 1e-13 relative).
@@ -57,9 +60,9 @@ if(LOAD_ONLY)
 endif()
 
 file(GLOB _expected "${DATA_DIR}/${CASE}-gen5.obm.gz" "${DATA_DIR}/${CASE}-gen5-*.obm.gz")
-set(_tol_args "")
+set(_tol_args --rounded)
 if(DEFINED REL_TOL AND NOT "${REL_TOL}" STREQUAL "")
-  set(_tol_args --rel-tol "${REL_TOL}")
+  list(APPEND _tol_args --rel-tol "${REL_TOL}")
 endif()
 set(_diffs "")
 foreach(_file IN LISTS _expected)

@@ -84,6 +84,7 @@ public:
 	virtual ~CrossoverConstrainedOp()
 	{ }
 
+	virtual void init(Beagle::System& ioSystem);
 	virtual bool mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioContext1,
 	                  Beagle::Individual& ioIndiv2, Beagle::Context& ioContext2);
 
@@ -92,7 +93,8 @@ protected:
 
 	unsigned int buildRoulette(RouletteT<std::pair<unsigned int, unsigned int>>& ioRoulette,
 	                           bool                                              inSelectABranch,
-	                           unsigned int                                      inMaxSubTreeDepth,
+	                           unsigned int                                      inMaxDepthDown,
+	                           unsigned int                                      inMaxDepthUp,
 	                           unsigned int                                      inMaxSubTreeSize,
 	                           unsigned int                                      inActualIndex,
 	                           GP::Tree&                                         inTree,
@@ -102,7 +104,8 @@ protected:
 	                      unsigned int&   outSelectNodeIndex,
 	                      bool            inSelectABranch,
 	                      unsigned int    inPrimitSetIndex,
-	                      unsigned int    inMaxSubTreeDepth,
+	                      unsigned int    inMaxDepthDown,
+	                      unsigned int    inMaxDepthUp,
 	                      unsigned int    inMaxSubTreeSize,
 	                      GP::Individual& inIndividual,
 	                      GP::Context&    ioContext) const;
@@ -111,7 +114,8 @@ protected:
 	unsigned int buildRouletteWithType(RouletteT<std::pair<unsigned int, unsigned int>>& ioRoulette,
 	                                   bool                                              inSelectABranch,
 	                                   const std::type_info*                             inNodeReturnType,
-	                                   unsigned int                                      inMaxSubTreeDepth,
+	                                   unsigned int                                      inMaxDepthDown,
+	                                   unsigned int                                      inMaxDepthUp,
 	                                   unsigned int                                      inMaxSubTreeSize,
 	                                   unsigned int                                      inActualIndex,
 	                                   GP::Tree&                                         inTree,
@@ -122,7 +126,8 @@ protected:
 	                              bool                  inSelectABranch,
 	                              const std::type_info* inNodeReturnType,
 	                              unsigned int          inPrimitSetIndex,
-	                              unsigned int          inMaxSubTreeDepth,
+	                              unsigned int          inMaxDepthDown,
+	                              unsigned int          inMaxDepthUp,
 	                              unsigned int          inMaxSubTreeSize,
 	                              GP::Individual&       inIndividual,
 	                              GP::Context&          ioContext) const;

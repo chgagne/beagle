@@ -5,14 +5,17 @@
     xml-tree-equal.py [--exclude GLOB]... A B
                                    in directory mode, skip files whose relative
                                    name (without .gz) matches GLOB, e.g. ctest.txt
-    xml-tree-equal.py [--rename OLD=NEW]... [--rel-tol R] A B
+    xml-tree-equal.py [--rename OLD=NEW]... [--rel-tol R] [--rounded] A B
                                    on the first side, rename the elements named
                                    OLD, and the name attribute of
                                    <GP-Primitive name="OLD">, to NEW (a GP
                                    primitive renamed between A and B);
                                    with --rel-tol R, numbers in text and in
                                    attribute values are equal when they differ
-                                   by at most R relative (see below)
+                                   by at most R relative (see below);
+                                   with --rounded, a number of A equals a
+                                   number of B written with fewer digits
+                                   (see below)
     xml-tree-equal.py --self-test  run the built-in checks
 
 Two trees are equal when they have the same element names, the same attribute
@@ -36,6 +39,14 @@ separated by commas, semicolons and white space. Separators and non-numeric toke
 must be identical; two numeric tokens are equal when |a - b| <= R * max(|a|, |b|).
 It is meant for floating-point state whose last digits depend on the platform's
 math library (for example the CMA-ES matrices), not for whole-file comparisons.
+
+--rounded: tokens are split as for --rel-tol; a numeric token a of A equals a
+numeric token b of B when a, printed as C++ prints a double with 6, 9, 12 or 15
+significant digits (printf %.Ng), gives exactly the text b. It compares a file
+written with 17 digits (Open BEAGLE 4.0, so that values read back exactly) with
+one written by earlier versions, which used 6 (Double, Float, arrays, float and
+SA-ES vectors), 12 (fitness, statistics, data sets) or 15 (Vector, Matrix): the
+values must be the same to the digits the earlier file holds.
 
 With two directories, files with the same relative name are compared, and a
 file present on one side only is reported as missing or extra. A file name is
@@ -94,6 +105,9 @@ def text_of(s):
 
 # --rel-tol: relative tolerance for numbers (0 = exact comparison).
 REL_TOL = 0.0
+# --rounded: numbers of the first side may be written with more digits.
+ROUNDED = False
+ROUNDED_DIGITS = (6, 9, 12, 15)
 _TOKEN = re.compile(r"[^,;\s]+|[,;\s]+")
 
 
@@ -108,7 +122,7 @@ def same_value(va, vb):
     """Equal strings, or (with --rel-tol) the same tokens with numbers within REL_TOL."""
     if va == vb:
         return True
-    if REL_TOL <= 0.0:
+    if REL_TOL <= 0.0 and not ROUNDED:
         return False
     ta, tb = _TOKEN.findall(va), _TOKEN.findall(vb)
     if len(ta) != len(tb):
@@ -119,7 +133,9 @@ def same_value(va, vb):
         fx, fy = _float(x), _float(y)
         if fx is None or fy is None:
             return False
-        if abs(fx - fy) > REL_TOL * max(abs(fx), abs(fy)):
+        if ROUNDED and any("%.*g" % (n, fx) == y for n in ROUNDED_DIGITS):
+            continue
+        if REL_TOL <= 0.0 or abs(fx - fy) > REL_TOL * max(abs(fx), abs(fy)):
             return False
     return True
 
@@ -324,6 +340,28 @@ def self_test():
         REL_TOL = 0.0
         print("%s --rel-tol compares numbers within the tolerance, separators and words exactly" % ("ok  " if ok else "FAIL"))
         failed += not ok
+    # --rounded: 17-digit numbers equal the same values written with fewer digits.
+    global ROUNDED
+    with tempfile.TemporaryDirectory() as tmp:
+        pa, pb = os.path.join(tmp, "a.xml"), os.path.join(tmp, "b.xml")
+        with open(pa, "w") as f:
+            f.write('<M v="0.10000000000000001"><B>0.82323241396212345;2.5</B><C>3.1689123456789008</C></M>')
+        with open(pb, "w") as f:
+            f.write('<M v="0.1"><B>0.823232413962;2.5</B><C>3.16891</C></M>')
+        ok = bool(compare(pa, pb))
+        ROUNDED = True
+        ok = ok and not compare(pa, pb)
+        with open(pb, "w") as f:
+            f.write('<M v="0.1"><B>0.823232413963;2.5</B><C>3.16891</C></M>')
+        ok = ok and bool(compare(pa, pb))
+        with open(pb, "w") as f:
+            f.write('<M v="0.1"><B>0.823232413962,2.5</B><C>3.16891</C></M>')
+        ok = ok and bool(compare(pa, pb))
+        # Only the first side may hold more digits.
+        ok = ok and bool(compare(pb, pa))
+        ROUNDED = False
+        print("%s --rounded compares 17-digit numbers with the same values written with fewer digits" % ("ok  " if ok else "FAIL"))
+        failed += not ok
     print("self-test: %s" % ("FAILED (%d)" % failed if failed else "passed"))
     return 1 if failed else 0
 
@@ -334,8 +372,12 @@ def main(argv):
         return self_test()
     exclude = []
     rename = {}
-    global REL_TOL
-    while len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
+    global REL_TOL, ROUNDED
+    while args and args[0] == "--rounded" or len(args) >= 2 and args[0] in ("--exclude", "--rename", "--rel-tol"):
+        if args[0] == "--rounded":
+            ROUNDED = True
+            args = args[1:]
+            continue
         if args[0] == "--exclude":
             exclude.append(args[1])
         elif args[0] == "--rel-tol":

@@ -125,8 +125,21 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 			Individual::Alloc::Handle lIndivAlloc = NULL;
 			if(lIndivTypeStr.empty()) {
 				lIndivAlloc = castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+				if(lIndivAlloc == NULL) {
+					std::ostringstream lOSS;
+					lOSS << "Individual object can't be read, ";
+					lOSS << "it appears that its type is not given and that there is not ";
+					lOSS << "valid concept allocator associated to it!";
+					throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+				}
 			} else {
 				lIndivAlloc = castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeStr));
+				if(lIndivAlloc == NULL) {
+					std::ostringstream lOSS;
+					lOSS << "Type '" << lIndivTypeStr << "' associated to individual object ";
+					lOSS << "is not valid!";
+					throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+				}
 			}
 			Individual::Handle lIndividual = castHandleT<Individual>(lIndivAlloc->allocate());
 
@@ -140,7 +153,19 @@ void History::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 			if(lHID == NULL) {
 				throw Beagle_IOExceptionNodeM(*lChild, "individuals in History should have an ID!");
 			}
-			HistoryEntry::Handle lHistoryEntry = (*mTraces[lHID->getID() - mTracesFirst])[lHID->getVar()];
+			// The ID and the variation must name an entry of the traces read above.
+			const unsigned int lID = lHID->getID();
+			const unsigned int lVar = lHID->getVar();
+			if((lID < mTracesFirst) || ((lID - mTracesFirst) >= mTraces.size()) ||
+			   (lVar >= mTraces[lID - mTracesFirst]->size()) ||
+			   ((*mTraces[lID - mTracesFirst])[lVar] == NULL)) {
+				std::ostringstream lOSS;
+				lOSS << "inconsistent history: the individual of ID " << lID << " (variation " << lVar;
+				lOSS << ") has no entry among the " << mTraces.size() << " traces read (first ID ";
+				lOSS << mTracesFirst << ")!";
+				throw Beagle_IOExceptionNodeM(*lChild, lOSS.str());
+			}
+			HistoryEntry::Handle lHistoryEntry = (*mTraces[lID - mTracesFirst])[lVar];
 			lHistoryEntry->setIndividual(lIndividual);
 		}
 	}
@@ -271,7 +296,7 @@ void History::trace(Context&                      ioContext,
 		// will be invalid.  Later, when the individual has been evaluated and has
 		// a valid fitness, we will update its fitness.
 		const Factory& lFactory = ioContext.getSystem().getFactory();
-		if(inIndividual->getFitness()->isValid() == false) {
+		if((inIndividual->getFitness() == NULL) || (inIndividual->getFitness()->isValid() == false)) {
 			std::string               lIndividualType = inIndividual->getType();
 			Individual::Alloc::Handle lIndividualAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndividualType));
@@ -280,7 +305,7 @@ void History::trace(Context&                      ioContext,
 			lHistoryEntry->setIndividual(lCopyIndiv);
 		} else {
 			Individual::Handle lIndividual = (*mTraces[lHistoryId - mTracesFirst])[lHistoryVar]->getIndividual();
-			if(lIndividual != NULL && lIndividual->getFitness()->isValid() == false) {
+			if((lIndividual != NULL) && ((lIndividual->getFitness() == NULL) || (lIndividual->getFitness()->isValid() == false))) {
 				std::string            lFitnessType = inIndividual->getFitness()->getType();
 				Fitness::Alloc::Handle lFitnessAlloc =
 					castHandleT<Fitness::Alloc>(lFactory.getAllocator(lFitnessType));

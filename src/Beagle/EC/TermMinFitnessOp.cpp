@@ -140,9 +140,9 @@ void TermMinFitnessOp::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) c
 	Beagle_StackTraceBeginM();
 	ioStreamer.openTag(getName(), inIndent);
 	if(mMinFitness != NULL)
-		ioStreamer.insertAttribute("fitness", dbl2str(mMinFitness->getWrappedValue()));
+		ioStreamer.insertAttribute("fitness", dbl2str(mMinFitness->getWrappedValue(), std::numeric_limits<float>::max_digits10));
 	else
-		ioStreamer.insertAttribute("fitness", dbl2str(mMinFitnessDefault));
+		ioStreamer.insertAttribute("fitness", dbl2str(mMinFitnessDefault, std::numeric_limits<float>::max_digits10));
 	ioStreamer.closeTag();
 	Beagle_StackTraceEndM();
 }

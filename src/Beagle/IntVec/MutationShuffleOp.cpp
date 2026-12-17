@@ -71,7 +71,7 @@ bool IntVec::MutationShuffleOp::mutate(Beagle::Individual& ioIndividual, Context
 
 	for(unsigned int i = 0; i < ioIndividual.size(); i++) {
 		IntVec::IntegerVector::Handle lIV = castHandleT<IntVec::IntegerVector>(ioIndividual[i]);
-		if(lIV->size() <= 2) continue;
+		if(lIV->size() <= 1) continue;
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			"Shuffle mutating the " << uint2ordinal(i + 1) << " integer vector");
@@ -143,7 +143,7 @@ void IntVec::MutationShuffleOp::registerParams(System& ioSystem)
 			"0.1",
 			"Integer vector shuffle mutation probability for each individual.");
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.1), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{

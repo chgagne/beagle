@@ -28,17 +28,32 @@ if(Python3_Interpreter_FOUND)
   # run to generation 5, and compare the milestone with the recorded
   # <case>-gen5.obm.gz. The milestones are gzip files, so zlib is required.
   # Re-record them with tests/tools/record-legacy.sh (the table below must match).
+  # Since doubles are written with 17 digits (rulings, section 1), the comparison
+  # uses --rounded: a number of the continuation equals the recorded one when it
+  # gives the recorded text with the digits PACC wrote (6, 9, 12 or 15).
+  # symbreg-gen5 is recorded by 4.0 from the PACC symbreg-gen3: reading a GP tree
+  # drew random numbers before ruling 1b (gp-07), so the PACC continuation
+  # (kept as pacc-symbreg-gen5.obm.gz for test_beagle_xml.cpp) followed another
+  # random stream.
   # Only without OpenMP: the milestones hold a single Randomizer, which an OpenMP
   # build (RandomizerMulti, one generator per thread, the others seeded at random)
   # does not read, and continuations under OpenMP are not reproducible.
+  # knapsack-nsga2: since the NSGA-II crowding distance is normalised (Phase 10,
+  # ruling 3c), the continuation no longer matches the PACC-era
+  # knapsack-nsga2-gen5.obm.gz, which stays for the XML reader test
+  # (test_beagle_xml.cpp); it is compared with the -libcxx (Apple clang) and
+  # -libstdcxx (g++) continuations recorded by this version from the same gen3.
   if(BEAGLE_HAVE_LIBZ AND "${_beagle_omp_mode}" STREQUAL "NONE")
     # <case>:<example>[:<relative tolerance for numbers>|LOAD_ONLY]
     # LOAD_ONLY: the continuation is not compared with a recorded one, only run
     # (maxfctfloat-cmaes: the eigen decomposition changed in 4.0, decision E1;
     # legacy_maxfctfloat-cmaes_load below checks the values it reads).
+    # symbreg: fitness is written with 17 digits since Phase 10, and its last
+    # digits depend on the math library (exp, log: macOS arm64 and glibc x86-64
+    # differ at about 2e-16 relative); the trajectory itself is the same.
     set(_legacy_cases
       onemax:onemax
-      symbreg:symbreg
+      symbreg:symbreg:1e-12
       knapsack-nsga2:knapsack
       maxfctfloat-cmaes:maxfctfloat:LOAD_ONLY
       ant:ant)
@@ -118,6 +133,83 @@ if(BEAGLE_HAVE_LIBZ)
   set_tests_properties(legacy_maxfctfloat-cmaes_load PROPERTIES TIMEOUT 120 LABELS legacy)
 endif()
 
+# example_maxfct_deme_restart: three demes of 20 with ring migration (the default
+# algorithm, no beagle.conf), restarted from the milestone written after the first
+# deme of generation 2, when the second deme's migration buffer holds immigrants.
+# The restarted run must end as the uninterrupted one (not checked with OpenMP
+# DYNAMIC). See tests/check_deme_restart.cmake.
+if(TARGET maxfct)
+  if("${_beagle_omp_mode}" STREQUAL "DYNAMIC")
+    set(_deme_restart_compare OFF)
+  else()
+    set(_deme_restart_compare ON)
+  endif()
+  add_test(NAME example_maxfct_deme_restart
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:maxfct>" -DPREFIX=example_maxfct_deme_restart
+            "-DPROGRAM_ARGS=-OBec.pop.size=20/20/20|-OBec.rand.seed=1" -DCOMPARE=${_deme_restart_compare}
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_deme_restart.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfct")
+  set_tests_properties(example_maxfct_deme_restart PROPERTIES TIMEOUT 120 LABELS example)
+endif()
+
+# example_maxfct_1cladapt_restart: maxfct with OneCommaLambdaAdaptedOp
+# (tests/data/ec/maxfct-1cladapt.conf), whose adapted lambda is a register value:
+# generation 3 restarted to 6 must equal the uninterrupted run to 6.
+# tests/check_omp_seeding.cmake (MODE=restart) does the work; it reads gzip milestones.
+if(TARGET maxfct AND BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
+  add_test(NAME example_maxfct_1cladapt_restart
+    COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:maxfct>"
+            -DPREFIX=example_maxfct_1cladapt_restart
+            "-DPROGRAM_ARGS=-OBconf=${CMAKE_CURRENT_SOURCE_DIR}/data/ec/maxfct-1cladapt.conf|-OBec.rand.seed=1"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/maxfct")
+  set_tests_properties(example_maxfct_1cladapt_restart PROPERTIES TIMEOUT 120 LABELS example)
+endif()
+
+# Restart equals uninterrupted run for configurations whose state holds doubles
+# (rulings, section 1): the milestone must write every double with 17 significant
+# digits, and reading a GP tree must not draw random numbers. Each entry is
+# <test>|<example>|<conf>|<seed>|<restart generation>|<last generation>.
+#   example_maxfctfloat_es_restart     1+1-ES, sigma adapted by the 1/5th rule
+#                                      (failed at 6 digits: sigma 3.1689 against 3.16891)
+#   example_maxfctfloat_cmaes_restart  CMA-ES state (B, D, paths, mean, sigma)
+#   example_maxfctes_restart           SA-ES (value, strategy) pairs
+#   example_symbreg_restart            GP with ephemeral constants and the regression data set
+#   example_symbreg_ema_restart        GP with evolutionary module acquisition: the module
+#                                      trees, written before the primitive super set
+#                                      (generations 2 to 4: with 4 OpenMP threads, seed 1
+#                                      reaches fitness 1 at generation 5 and stops, and a
+#                                      restart from that final milestone goes on)
+#   example_spambase_restart           STGP with the classification data set, whose CSV file
+#                                      ends with blank lines kept as entries without values
+if(BEAGLE_HAVE_LIBZ AND NOT "${_beagle_omp_mode}" STREQUAL "DYNAMIC")
+  foreach(_restart
+      "example_maxfctfloat_es_restart|maxfctfloat|maxfctfloat-1+1-es.conf|3|30|60"
+      "example_maxfctfloat_cmaes_restart|maxfctfloat|maxfctfloat-cmaes.conf|1|10|20"
+      "example_maxfctes_restart|maxfctes|maxfctes-plus.conf|1|10|20"
+      "example_symbreg_restart|symbreg|symbreg-generational.conf|1|10|20"
+      "example_symbreg_ema_restart|symbreg|symbreg-ema.conf|1|2|4"
+      "example_spambase_restart|spambase|spambase-generational.conf|1|3|6")
+    string(REPLACE "|" ";" _restart "${_restart}")
+    list(GET _restart 0 _name)
+    list(GET _restart 1 _example)
+    list(GET _restart 2 _conf)
+    list(GET _restart 3 _seed)
+    list(GET _restart 4 _half)
+    list(GET _restart 5 _full)
+    if(TARGET ${_example})
+      add_test(NAME ${_name}
+        COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:${_example}>" -DPREFIX=${_name}
+                "-DPROGRAM_ARGS=-OBconf=${_conf}|-OBec.rand.seed=${_seed}" -DHALF_GEN=${_half} -DFULL_GEN=${_full}
+                -DRUN_TIMEOUT=600
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+        WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/${_example}")
+      # Three runs; a Debug or sanitizer build of the GP examples takes minutes.
+      set_tests_properties(${_name} PROPERTIES TIMEOUT 1800 LABELS example)
+    endif()
+  endforeach()
+endif()
+
 # --- OpenMP seeding ----------------------------------------------------------
 # With BEAGLE_OMP_MODE=STATIC, one ec.rand.seed fixes the random stream of every
 # thread (RandomizerMulti derives the seeds of threads 1 to N-1 from it), and the
@@ -134,6 +226,7 @@ endif()
 #                         (tests/data/omp/onemax-seed7-gen5.digest: the whole
 #                         vivarium, statistics included, and the randomizer state; re-record it with
 #                         an OMP NONE build, see the header of check_omp_seeding.cmake)
+#   omp_zero_threads_onemax  ec.omp.threads=0 stops with a message (it divided by zero)
 if("${_beagle_omp_mode}" STREQUAL "STATIC")
   foreach(_example maxfct spambase)
     if(TARGET ${_example})
@@ -171,6 +264,12 @@ if("${_beagle_omp_mode}" STREQUAL "STATIC")
       WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
     set_tests_properties(omp_onethread_onemax PROPERTIES TIMEOUT 120 LABELS "example"
       ENVIRONMENT "OMP_NUM_THREADS=1")
+    add_test(NAME omp_zero_threads_onemax
+      COMMAND ${CMAKE_COMMAND} -DMODE=zero_threads "-DPROGRAM=$<TARGET_FILE:onemax>"
+              -DPREFIX=omp_zero_threads_onemax "-DPROGRAM_ARGS=-OBec.rand.seed=7"
+              -P "${CMAKE_CURRENT_SOURCE_DIR}/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/onemax")
+    set_tests_properties(omp_zero_threads_onemax PROPERTIES TIMEOUT 60 LABELS "example")
   endif()
 endif()
 

@@ -51,6 +51,14 @@ namespace ES
  *    "Beagle/ES/AdaptOneFifthRuleOp.hpp"
  *  \brief Operator class to adapt mutation sigma according to the 1/5th-rule.
  *  \ingroup ESF
+ *
+ *  Each bred child is compared with its parent; a child with a better fitness is a
+ *  success. After every period of \c es.adapt.period mutations, sigma is divided by
+ *  \c es.adapt.alpha if the success rate of that period is above 1/5, multiplied by it
+ *  if the rate is below 1/5, and left unchanged otherwise; the counters
+ *  \c es.adapt.success and \c es.adapt.count then restart from zero. References:
+ *  I. Rechenberg, Evolutionsstrategie (1973); H.-P. Schwefel, Numerical Optimization
+ *  of Computer Models (1981).
  */
 class AdaptOneFifthRuleOp : public BreederOp
 {

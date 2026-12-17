@@ -70,7 +70,10 @@ namespace Island
  *  In synchronous mode, init() throws if a TransportSendOp of the island,
  *  initialized before this operator (it comes earlier in the main loop),
  *  sends to an island that this operator does not send to: that island
- *  would wait for this one after it stops.
+ *  would wait for this one after it stops. The first call of operate()
+ *  checks again, once every operator of the evolver is initialized, so that
+ *  a TransportSendOp initialized after this operator (this operator in the
+ *  bootstrap set, or later in the main loop) is checked too.
  */
 class TermSendOp : public SendOp
 {
@@ -99,12 +102,16 @@ public:
 
 protected:
 
+	void checkTransportSendTo(Communications& inComms) const;
+
 	//! Flag for send termination-on-success
 	Beagle::Bool::Handle mSendOnSuccess;
 	//! Flag for send termination-on-failure
 	Beagle::Bool::Handle mSendOnFailure;
 	//! Synchronous migration flag (ec.transport.sync)
 	Beagle::Bool::Handle mSync;
+	//! Whether operate() has checked the TransportSendOp islands since init().
+	bool mSendToChecked;
 };
 
 } // End of namespace Beagle::Island

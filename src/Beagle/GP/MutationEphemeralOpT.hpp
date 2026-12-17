@@ -33,6 +33,7 @@
 #ifndef Beagle_GP_MutationEphemeralOpT_hpp
 #define Beagle_GP_MutationEphemeralOpT_hpp
 
+#include <sstream>
 #include <string>
 
 #include "Beagle/config.hpp"
@@ -133,7 +134,7 @@ void Beagle::GP::MutationEphemeralOpT<T>::registerParams(Beagle::System& ioSyste
 			"0.05",
 			lOSS.str());
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(0.05), lDescription));
 	}
 	Beagle::EC::MutationOp::registerParams(ioSystem);
 	{
@@ -213,6 +214,13 @@ bool Beagle::GP::MutationEphemeralOpT<T>::mutate(Beagle::Individual& ioIndividua
 	// Mutate parameter value.
 	GP::Primitive::Handle lSelectedPrimit =
 		(*lSelectedTree)[lPotentialParam[lSelectedParam].second].mPrimitive;
+	if(dynamic_cast<GP::EphemeralT<T>*>(lSelectedPrimit.getPointer()) == NULL) {
+		std::ostringstream lOSS;
+		lOSS << "The primitive named '" << mEphemeralName->getWrappedValue() << "' (parameter '";
+		lOSS << mEphemeralNameParamName << "') is not an ephemeral constant of the type ";
+		lOSS << "mutated by the operator '" << getName() << "'!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
 	typename GP::EphemeralT<T>::Handle lSelectedEphemeral =
 		castHandleT<typename GP::EphemeralT<T>>(lSelectedPrimit);
 	GP::Primitive::Handle lGeneratedPrimit =

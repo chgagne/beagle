@@ -118,9 +118,7 @@ void MigrationBuffer::insertEmigrants(const std::vector<unsigned int>& inEmigran
                                       Context&                         ioContext)
 {
 	Beagle_StackTraceBeginM();
-	const Factory&            lFactory = ioContext.getSystem().getFactory();
-	Individual::Alloc::Handle lIndivAlloc =
-		castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+	const Factory&  lFactory = ioContext.getSystem().getFactory();
 	History::Handle lHistory = castHandleT<History>(ioContext.getSystem().haveComponent("History"));
 	for(unsigned int i = 0; i < inEmigrantIndices.size(); ++i) {
 		Beagle_AssertM(inEmigrantIndices[i] < ioDeme.size());
@@ -256,8 +254,8 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 		// Read emigrants
 		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Emigrants")) {
 			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
-				if((lChild2->getType() != Beagle::XML::eData) || (lChild2->getValue() == "Individual")) {
-					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
+				if((lChild2->getType() != Beagle::XML::eData) || (lChild2->getValue() != "Individual")) {
+					throw Beagle_IOExceptionNodeM(*lChild2, "tag <Individual> expected!");
 				}
 				const std::string&        lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;
@@ -289,8 +287,8 @@ void MigrationBuffer::readWithContext(Beagle::XML::ConstIterator inIter, Context
 		// Read immigrants
 		if((lChild->getType() == Beagle::XML::eData) && (lChild->getValue() == "Immigrants")) {
 			for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
-				if((lChild2->getType() != Beagle::XML::eData) || (lChild2->getValue() == "Individual")) {
-					throw Beagle_IOExceptionNodeM(*inIter, "tag <Individual> expected!");
+				if((lChild2->getType() != Beagle::XML::eData) || (lChild2->getValue() != "Individual")) {
+					throw Beagle_IOExceptionNodeM(*lChild2, "tag <Individual> expected!");
 				}
 				const std::string&        lIndividualType = lChild2->getAttribute("type");
 				Individual::Alloc::Handle lIndividualAlloc = NULL;

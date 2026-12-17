@@ -78,19 +78,23 @@ void SAES::MutationQROp::init(System& ioSystem)
 	SAES::MutationOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
 		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
-	if(lQRComponent->getDimensionality() == 0) {
-		if(ioSystem.getRegister().isRegistered("saes.init.vectorsize")) {
-			UInt::Handle lVectorSize =
-				castHandleT<UInt>(ioSystem.getRegister()["saes.init.vectorsize"]);
-			lQRComponent->reset(lVectorSize->getWrappedValue() + 1, ioSystem.getRandomizer());
-		} else {
-			std::ostringstream lOSS;
-			lOSS << "Could not post-initialize operator '" << getName() << "'. Looking for ";
-			lOSS << "setting up the QuasiRandom component with a dimensionality equal to ";
-			lOSS << "initial vector size parameter ('saes.init.vectorsize') plus one, but this ";
-			lOSS << "parameter is not present in the register.";
-			throw Beagle_RunTimeExceptionM(lOSS.str());
+	// A vector of n pairs needs 2n + 1 N(0,1) components: n for the strategy updates,
+	// one for the global strategy factor and n for the steps. The QuasiRandom component
+	// is shared with SAES::InitializationQROp (n components): enlarge it if too small.
+	if(ioSystem.getRegister().isRegistered("saes.init.vectorsize")) {
+		UInt::Handle lVectorSize =
+			castHandleT<UInt>(ioSystem.getRegister()["saes.init.vectorsize"]);
+		const unsigned int lDimensionality = (2 * lVectorSize->getWrappedValue()) + 1;
+		if(lQRComponent->getDimensionality() < lDimensionality) {
+			lQRComponent->reset(lDimensionality, ioSystem.getRandomizer());
 		}
+	} else if(lQRComponent->getDimensionality() == 0) {
+		std::ostringstream lOSS;
+		lOSS << "Could not post-initialize operator '" << getName() << "'. Looking for ";
+		lOSS << "setting up the QuasiRandom component with a dimensionality equal to ";
+		lOSS << "twice the initial vector size parameter ('saes.init.vectorsize') plus one, but this ";
+		lOSS << "parameter is not present in the register.";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
 	}
 	Beagle_StackTraceEndM();
 }
@@ -117,12 +121,12 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 			"Mutating the " << uint2ordinal(i + 1) << " SA-ES vector");
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);
 
-		Eigen::VectorXd     lQRValues(lVector->size() + 1);
+		Eigen::VectorXd     lQRValues((2 * lVector->size()) + 1);
 		QuasiRandom::Handle lQRComponent =
 			castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 #pragma omp critical(Beagle_QuasiRandom)
 		lQRComponent->getGaussianVector(lQRValues);
-		Beagle_AssertM((lVector->size() + 1) == (unsigned int)lQRValues.size());
+		Beagle_AssertM(((2 * lVector->size()) + 1) <= (unsigned int)lQRValues.size());
 
 		const double lT = 1.0 / std::sqrt(2.0 * std::sqrt(double(lVector->size())));
 		const double lTPrime = 1.0 / std::sqrt(2.0 * lVector->size());
@@ -132,16 +136,17 @@ bool SAES::MutationQROp::mutate(Beagle::Individual& ioIndividual, Context& ioCon
 			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 			const double lMinStrategy = j < mMinStrategy->size() ? (*mMinStrategy)[j] : mMinStrategy->back();
 			const double lNi = lQRValues[j];
+			const double lZi = lQRValues[lVector->size() + 1 + j];    // independent of lNi (Schwefel)
 
 			(*lVector)[j].mStrategy *= std::exp((lTPrime * lN) + (lT * lNi));
 			if((*lVector)[j].mStrategy < lMinStrategy) (*lVector)[j].mStrategy = lMinStrategy;
-			(*lVector)[j].mValue += (*lVector)[j].mStrategy * lNi;
+			(*lVector)[j].mValue += (*lVector)[j].mStrategy * lZi;
 			if((*lVector)[j].mValue > lMaxVal) (*lVector)[j].mValue = lMaxVal;
 			if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;
 
 			Beagle_LogDebugM(
 				ioContext.getSystem().getLogger(),
-				"SA-ES mutating by adding " << (*lVector)[j].mStrategy * lNi << " to the value and multiplying the strategy by " << std::exp((lTPrime * lN) + (lT * lNi)) << " to mutate the pair " << j << " of the ES vector");
+				"SA-ES mutating by adding " << (*lVector)[j].mStrategy * lZi << " to the value and multiplying the strategy by " << std::exp((lTPrime * lN) + (lT * lNi)) << " to mutate the pair " << j << " of the ES vector");
 		}
 
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);

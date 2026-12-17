@@ -67,7 +67,7 @@ void GP::CrossoverOp::registerParams(Beagle::System& ioSystem)
 			"0.8",
 			"Individual crossover probability at each generation.");
 		mMatingProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.8f), lDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.8), lDescription));
 	}
 	Beagle::EC::CrossoverOp::registerParams(ioSystem);
 	{
@@ -110,6 +110,61 @@ void GP::CrossoverOp::registerParams(Beagle::System& ioSystem)
 
 
 /*!
+ *  \brief Initialize the GP crossover operator.
+ *  \param ioSystem System of the evolution.
+ *  \throw Beagle::RunTimeException If a primitive set holds invokers or arguments (see
+ *    checkNoInvokers).
+ */
+void GP::CrossoverOp::init(Beagle::System& ioSystem)
+{
+	Beagle_StackTraceBeginM();
+	Beagle::EC::CrossoverOp::init(ioSystem);
+	checkNoInvokers(ioSystem);
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Stop when a primitive set holds invokers (ADFs, modules) or their arguments.
+ *  \param ioSystem System of the evolution.
+ *  \throw Beagle::RunTimeException If a primitive set holds a GP::Invoker or a GP::Argument.
+ *
+ *  This crossover exchanges subtrees between trees of the same primitive set without
+ *  validating the result, so a subtree holding an ADF call, a module call or an argument
+ *  can land in a tree where it is not valid (an ADF calling its own tree or an earlier one,
+ *  a call whose number of arguments differs from the invoked tree, an argument beyond the
+ *  arguments of the receiving tree), which crashes the evaluation.
+ *  STGP::CrossoverConstrainedOp validates each exchange and must be used instead.
+ */
+void GP::CrossoverOp::checkNoInvokers(Beagle::System& ioSystem) const
+{
+	Beagle_StackTraceBeginM();
+	GP::PrimitiveSuperSet::Handle lSuperSet =
+		castHandleT<GP::PrimitiveSuperSet>(ioSystem.getComponent("GP-PrimitiveSuperSet"));
+	if(lSuperSet == NULL) return;
+	for(unsigned int i = 0; i < lSuperSet->size(); ++i) {
+		const GP::PrimitiveSet& lSet = *(*lSuperSet)[i];
+		std::string             lNames;
+		for(unsigned int j = 0; j < lSet.size(); ++j) {
+			const GP::Primitive* lPrimitive = lSet[j].getPointer();
+			if((dynamic_cast<const GP::Invoker*>(lPrimitive) == NULL) &&
+			   (dynamic_cast<const GP::Argument*>(lPrimitive) == NULL)) continue;
+			if(lNames.empty() == false) lNames += ", ";
+			lNames += std::string("'") + lPrimitive->getName() + "'";
+		}
+		if(lNames.empty() == false) {
+			throw Beagle_RunTimeExceptionM(
+				std::string("The operator '") + getName() + "' (plain GP crossover) cannot be used with " +
+				"invokers (ADFs, modules) or arguments in the primitive sets, but the " + uint2ordinal(i + 1) +
+				" primitive set holds " + lNames + ". It exchanges subtrees without validating them, which " +
+				"breaks the calls between trees. Use 'GP-CrossoverConstrainedOp' (STGP package) instead.");
+		}
+	}
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
  *  \brief Mate two GP individuals for a crossover.
  *  \param ioIndiv1   First individual to mate.
  *  \param ioContext1 Evolutionary context of the first individual.
@@ -124,7 +179,6 @@ bool GP::CrossoverOp::mate(Beagle::Individual& ioIndiv1, Beagle::Context& ioCont
 	// Initial parameters checks
 	Beagle_AssertM(&ioIndiv1 != &ioIndiv2);
 	Beagle_AssertM(ioIndiv1.size() > 0);
-	Beagle_AssertM(ioIndiv1.size() == ioIndiv2.size());
 	Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue() > 0, "gp.try", ">0");
 
 	// Cast method arguments.

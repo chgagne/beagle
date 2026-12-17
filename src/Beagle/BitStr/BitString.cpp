@@ -243,8 +243,8 @@ const std::string& BitStr::BitString::getType() const
 void BitStr::BitString::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inI), static_cast<long>(size()) - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inJ), static_cast<long>(size()) - 1);
 	std::vector<bool>::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
@@ -306,7 +306,11 @@ void BitStr::BitString::readWithContext(Beagle::XML::ConstIterator inIter, Conte
 	}
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType() != Beagle::XML::eString)) {
+	if(!lChild) {   // An empty genotype is written with no content.
+		clear();
+		return;
+	}
+	if(lChild->getType() != Beagle::XML::eString) {
 		throw Beagle_IOExceptionNodeM(*lChild, "expected content for the bit string!");
 	}
 

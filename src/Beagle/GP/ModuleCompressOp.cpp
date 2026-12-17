@@ -450,7 +450,11 @@ void GP::ModuleCompressOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 			for(unsigned int j = 0; j < lCompressedIndiv.size(); ++j) {
 				lNbNodesIndiv += lCompressedIndiv[j]->size();
 			}
-			if(lNbNodesIndiv == 0) continue;
+			// Give the reserved module slot back when the individual is skipped.
+			if(lNbNodesIndiv == 0) {
+				lEmptyModules.push_back(lNewModIndex);
+				continue;
+			}
 			unsigned int lNodeIndex =
 				lGPContext.getSystem().getRandomizer().rollInteger(0, (lNbNodesIndiv - 1));
 			unsigned int lTreeIndex = 0;
@@ -458,7 +462,10 @@ void GP::ModuleCompressOp::operate(Beagle::Deme& ioDeme, Beagle::Context& ioCont
 				lNodeIndex -= lCompressedIndiv[lTreeIndex]->size();
 			}
 			Beagle_AssertM(lTreeIndex < lCompressedIndiv.size());
-			if(lCompressedIndiv[lTreeIndex]->size() < 2) continue;
+			if(lCompressedIndiv[lTreeIndex]->size() < 2) {
+				lEmptyModules.push_back(lNewModIndex);
+				continue;
+			}
 			lGPContext.setGenotypeHandle(lCompressedIndiv[lTreeIndex]);
 			lGPContext.setGenotypeIndex(lTreeIndex);
 			lGPContext.setIndividualHandle(castHandleT<GP::Individual>(ioDeme[lIndivIndex[i]]));

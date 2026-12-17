@@ -35,7 +35,9 @@
 
 #include "Beagle/EC.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <limits>
 #include <sstream>
 
 using namespace std;
@@ -51,7 +53,7 @@ StatsCalculateOp::StatsCalculateOp(std::string inName) :
 	Beagle::Operator(inName),
 	mPopSize(NULL),
 	mNbDemesCalculated(0),
-	mGenerationCalculated(0)
+	mGenerationCalculated(std::numeric_limits<unsigned int>::max())
 { }
 
 
@@ -118,7 +120,8 @@ void StatsCalculateOp::calculateStatsVivarium(Stats&    outStats,
 			double lAverage = lSumXi / lPopSize;
 			double lVariance =
 				lSumXiPow2 - (pow2Of<double>(lAverage * ((double)lPopSize)) / ((double)lPopSize));
-			double lStdError = sqrt(lVariance / (lPopSize - 1));
+			// Rounding can make the one-pass variance slightly negative.
+			double lStdError = sqrt(std::max(lVariance, 0.0) / (lPopSize - 1));
 			outStats[i].mAvg = lAverage;
 			outStats[i].mStd = lStdError;
 			outStats[i].mMax = lMax;
@@ -168,9 +171,14 @@ void StatsCalculateOp::operate(Deme& ioDeme, Context& ioContext)
 		string("Calculating stats for the ") +
 			uint2ordinal(ioContext.getDemeIndex() + 1) + " deme");
 
+	// The first deme of a generation seen by this operator starts the count. It is
+	// the first deme of the vivarium, except in a run restarted from a milestone
+	// written within a generation: the demes before it had their statistics
+	// computed before the milestone was written (they are in the milestone), so
+	// they count, and the vivarium statistics are computed after the last deme.
 	if(ioContext.getGeneration() != mGenerationCalculated) {
 		mGenerationCalculated = ioContext.getGeneration();
-		mNbDemesCalculated = 0;
+		mNbDemesCalculated = ioContext.getDemeIndex();
 	}
 
 	if(ioDeme.getStats() == NULL) {

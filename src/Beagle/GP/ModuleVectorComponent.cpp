@@ -49,12 +49,28 @@ GP::ModuleVectorComponent::ModuleVectorComponent() :
  *  \brief Read module vector from XML subtree with a context.
  *  \param inIter XML iterator to read modules from.
  *  \param ioSystem Evolutionary system.
+ *
+ *  The module trees hold primitives (ARG, MODULE) that the primitive set of a
+ *  configuration adds, and a milestone writes the system components in name order,
+ *  so <GP-ModuleVector> comes before <GP-PrimitiveSuperSet>. When a
+ *  <GP-PrimitiveSuperSet> sibling follows, it is read first, so that the trees resolve
+ *  against the primitive sets of the file; System::read reads it again in its turn,
+ *  which gives the same sets.
  */
 void GP::ModuleVectorComponent::readWithSystem(Beagle::XML::ConstIterator inIter, Beagle::System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	if((inIter->getType() != Beagle::XML::eData) || (inIter->getValue() != "GP-ModuleVector"))
 		throw Beagle_IOExceptionNodeM(*inIter, "tag <GP-ModuleVector> expected!");
+
+	for(Beagle::XML::ConstIterator lSibling = inIter; lSibling; ++lSibling) {
+		if((lSibling->getType() == Beagle::XML::eData) && (lSibling->getValue() == "GP-PrimitiveSuperSet")) {
+			GP::PrimitiveSuperSet::Handle lSuperSet =
+				castHandleT<GP::PrimitiveSuperSet>(ioSystem.getComponent("GP-PrimitiveSuperSet"));
+			if(lSuperSet != NULL) lSuperSet->readWithSystem(lSibling, ioSystem);
+			break;
+		}
+	}
 
 	const Factory&         lFactory = ioSystem.getFactory();
 	Context::Alloc::Handle lContextAlloc =

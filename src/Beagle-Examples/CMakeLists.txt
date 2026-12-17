@@ -25,6 +25,21 @@ set(_src "${CMAKE_CURRENT_SOURCE_DIR}")
 file(GLOB _data CONFIGURE_DEPENDS
   "${_src}/ant/*.conf" "${_src}/ant/*.xml" "${_src}/ant/*.trail" "${_src}/ant/ReadMe.txt")
 beagle_add_example(ant LIBS Beagle::GP DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # A milestone written at generation 3 restarted to 6 equals the uninterrupted
+  # run to 6 (check_omp_seeding.cmake, restart mode, which needs no OpenMP).
+  # With seeds 6 and 9 the ant of the last evaluation stands on the piece it
+  # ate last, which AntSimulator::write covers with the ant: the read used to
+  # stop on the count of eaten pieces.
+  foreach(_seed 6 9)
+    add_test(NAME example_ant_restart_seed${_seed}
+      COMMAND ${CMAKE_COMMAND} -DMODE=restart "-DPROGRAM=$<TARGET_FILE:ant>"
+              -DPREFIX=example_ant_restart_seed${_seed} "-DPROGRAM_ARGS=-OBec.rand.seed=${_seed}"
+              -P "${PROJECT_SOURCE_DIR}/tests/check_omp_seeding.cmake"
+      WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/ant")
+    set_tests_properties(example_ant_restart_seed${_seed} PROPERTIES TIMEOUT 120 LABELS example)
+  endforeach()
+endif()
 
 # coev_symbreg: two populations (GP expressions and float vector training sets)
 # evolved by two std::threads that exchange evaluation sets. The program runs two
@@ -222,6 +237,17 @@ endif()
 # knapsack
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/knapsack/*.conf" "${_src}/knapsack/ReadMe.txt")
 beagle_add_example(knapsack LIBS Beagle::EMO Beagle::BitStr DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # Object values and weights of different sizes stop the program with a
+  # message that names the two parameters by their keys (the message is wrapped
+  # at the spaces, hence the dots). Exception::terminate() aborts.
+  add_test(NAME example_knapsack_size_mismatch
+    COMMAND ${CMAKE_COMMAND} "-DPROGRAM=$<TARGET_FILE:knapsack>" "-DARGUMENT=-OBks.object.values=1/2/3"
+            "-DREGEX='ks\\.object\\.values'.and.'ks\\.object\\.weights'" -DALLOW_ABORT=ON
+            -P "${PROJECT_SOURCE_DIR}/tests/check_exit_message.cmake"
+    WORKING_DIRECTORY "${PROJECT_BINARY_DIR}/bin/knapsack")
+  set_tests_properties(example_knapsack_size_mismatch PROPERTIES TIMEOUT 60 LABELS example)
+endif()
 
 # maxfct
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/maxfct/*.conf" "${_src}/maxfct/ReadMe.txt")
@@ -266,12 +292,46 @@ beagle_add_example(parity LIBS Beagle::STGP
 beagle_add_example(parity-fast LIBS Beagle::STGP
   SOURCES "${_src}/parity/ParityFastEvalOp.cpp" "${_src}/parity/ParityFastMain.cpp"
   DATA ${_data})
+if(BEAGLE_BUILD_TESTS)
+  # parity-ema.conf with the plain GP-MutationStandardOp: the mutation used to
+  # initialize its subtree with an empty tree in the context and the call stack
+  # of the original tree, and the EMA module primitive read past that empty
+  # tree (crash within 3 generations with seed 1). Run from an empty directory,
+  # so that the parity beagle.conf (Koza's settings) is not read first.
+  set(_ema_dir "${PROJECT_BINARY_DIR}/bin/parity/mutation-standard-ema")
+  file(MAKE_DIRECTORY "${_ema_dir}")
+  add_test(NAME gp_mutation_standard_ema_parity
+    COMMAND parity "-OBconf=${PROJECT_SOURCE_DIR}/tests/data/gp/parity-ema-standard.conf"
+            -OBec.term.maxgen=3 -OBec.rand.seed=1
+            -OBms.write.prefix=gp_mutation_standard_ema_parity
+            -OBlg.file.name=gp_mutation_standard_ema_parity.log
+    WORKING_DIRECTORY "${_ema_dir}")
+  set_tests_properties(gp_mutation_standard_ema_parity PROPERTIES TIMEOUT 120 LABELS example)
+endif()
 
 # spambase
 file(GLOB _data CONFIGURE_DEPENDS
   "${_src}/spambase/*.conf" "${_src}/spambase/spambase.data" "${_src}/spambase/ReadMe.txt")
 beagle_add_example(spambase LIBS Beagle::STGP DATA ${_data}
   CONF_ARGS "spambase-hillclimbing:-OBec.term.maxevals=500")
+if(BEAGLE_BUILD_TESTS)
+  # A data file of 50 rows, fewer than the 400 test cases sampled at each
+  # evaluation: the evaluation used to read past the sampled indices. Run from
+  # its own directory, which holds that spambase.data (the program reads it from
+  # the working directory).
+  set(_short_dir "${PROJECT_BINARY_DIR}/bin/spambase/short-data")
+  file(MAKE_DIRECTORY "${_short_dir}")
+  file(STRINGS "${_src}/spambase/spambase.data" _rows LIMIT_COUNT 50)
+  string(REPLACE ";" "\n" _rows "${_rows}")
+  file(WRITE "${_short_dir}/spambase.data" "${_rows}\n")
+  add_test(NAME example_spambase_short_data
+    COMMAND spambase "-OBconf=${_src}/spambase/spambase-generational.conf"
+            -OBec.term.maxgen=2 -OBec.rand.seed=1
+            -OBms.write.prefix=example_spambase_short_data
+            -OBlg.file.name=example_spambase_short_data.log
+    WORKING_DIRECTORY "${_short_dir}")
+  set_tests_properties(example_spambase_short_data PROPERTIES TIMEOUT 120 LABELS example)
+endif()
 
 # symbreg
 file(GLOB _data CONFIGURE_DEPENDS "${_src}/symbreg/*.conf" "${_src}/symbreg/ReadMe.txt")

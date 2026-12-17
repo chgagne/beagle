@@ -79,11 +79,11 @@ bool IndividualBag::readFromFile(std::string inFileName,
 	Beagle::XML::Document lParser(lIFS, inFileName);
 	lIFS.close();
 	Beagle::XML::ConstFinder   lBagFinder(lParser.getFirstDataTag());
-	Beagle::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//IndividualBag") + inBagTag);
+	Beagle::XML::ConstIterator lIndivTag = lBagFinder.find(std::string("//") + inBagTag);
 	if(!lIndivTag) return false;
 
 	Context::Alloc::Handle lContextAlloc =
-		castHandleT<Context::Alloc>(ioSystem.getFactory().getConceptAllocator("Concept"));
+		castHandleT<Context::Alloc>(ioSystem.getFactory().getConceptAllocator("Context"));
 	Context::Handle lContext =
 		castHandleT<Context>(lContextAlloc->allocate());
 	lContext->setSystemHandle(&ioSystem);
@@ -93,7 +93,7 @@ bool IndividualBag::readFromFile(std::string inFileName,
 		std::string("Reading an individual bag from file '") + inFileName +
 			std::string("' that is in-between the XML tags '") + inBagTag + std::string("'"));
 
-	readIndividuals(lIndivTag, *lContext);
+	readIndividuals(lIndivTag->getFirstChild(), *lContext);
 
 	return true;
 	Beagle_StackTraceEndM();
@@ -147,9 +147,22 @@ void IndividualBag::readIndividuals(Beagle::XML::ConstIterator inIter, Context& 
 		if(lIndivTypeName.empty()) {
 			lIndivAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getConceptAllocator("Individual"));
+			if(lIndivAlloc == NULL) {
+				std::ostringstream lOSS;
+				lOSS << "Individual object can't be read, ";
+				lOSS << "it appears that its type is not given and that there is not ";
+				lOSS << "valid concept allocator associated to it!";
+				throw Beagle_IOExceptionNodeM(*lIter, lOSS.str());
+			}
 		} else {
 			lIndivAlloc =
 				castHandleT<Individual::Alloc>(lFactory.getAllocator(lIndivTypeName));
+			if(lIndivAlloc == NULL) {
+				std::ostringstream lOSS;
+				lOSS << "Type '" << lIndivTypeName << "' associated to individual object ";
+				lOSS << "is not valid!";
+				throw Beagle_IOExceptionNodeM(*lIter, lOSS.str());
+			}
 		}
 		Individual::Handle lReadIndiv = castHandleT<Individual>(lIndivAlloc->allocate());
 		const unsigned int lBackIndex = size();

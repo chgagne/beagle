@@ -34,6 +34,7 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 /*!
  *  \brief Construct a IntVec partialy matched crossover operator.
@@ -71,26 +72,53 @@ bool Beagle::IntVec::CrossoverPMXOp::mate(Beagle::Individual& ioIndiv1,
 		IntVec::IntegerVector::Handle lIndividual1 = castHandleT<IntegerVector>(ioIndiv1[i]);
 		IntVec::IntegerVector::Handle lIndividual2 = castHandleT<IntegerVector>(ioIndiv2[i]);
 
-		std::deque<int> lIndividual1Copy(lIndividual1->begin(), lIndividual1->end());
-		std::deque<int> lIndividual2Copy(lIndividual2->begin(), lIndividual2->end());
+		const std::vector<int> lParent1(lIndividual1->begin(), lIndividual1->end());
+		const std::vector<int> lParent2(lIndividual2->begin(), lIndividual2->end());
 
 		unsigned int lSize = minOf<unsigned int>(lIndividual1->size(), lIndividual2->size());
+		if(lSize == 0) continue;
 		unsigned int a = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
 		unsigned int b = ioContext1.getSystem().getRandomizer().rollInteger(0, lSize - 1);
-
 		if(a > b) { std::swap(a, b); }
-		for(unsigned int j = a; j <= b; ++j) {
-			for(unsigned int k = 0; k < lSize; ++k) {
-				if((*lIndividual1)[k] == lIndividual1Copy[j])
-					(*lIndividual1)[k] = lIndividual2Copy[j];
-				else if((*lIndividual1)[k] == lIndividual2Copy[j])
-					(*lIndividual1)[k] = lIndividual1Copy[j];
 
-				if((*lIndividual2)[k] == lIndividual1Copy[j])
-					(*lIndividual2)[k] = lIndividual2Copy[j];
-				else if((*lIndividual2)[k] == lIndividual2Copy[j])
-					(*lIndividual2)[k] = lIndividual1Copy[j];
+		// Goldberg and Lingle's PMX: each child takes the section [a, b] of the other
+		// parent at the same positions. Outside the section, a child keeps its own
+		// parent's value, unless that value is already in the copied section; then
+		// the mapping section value -> own parent's value at the same position is
+		// followed until the value is not in the section. On permutations the chain
+		// is at most b-a+1 steps long; the bound only guards other vectors.
+		for(unsigned int j = a; j <= b; ++j) {
+			(*lIndividual1)[j] = lParent2[j];
+			(*lIndividual2)[j] = lParent1[j];
+		}
+		for(unsigned int k = 0; k < lSize; ++k) {
+			if((k >= a) && (k <= b)) continue;
+			int lValue1 = lParent1[k];
+			int lValue2 = lParent2[k];
+			for(unsigned int lStep = 0; lStep <= (b - a); ++lStep) {
+				bool lFound = false;
+				for(unsigned int j = a; j <= b; ++j) {
+					if(lParent2[j] == lValue1) {
+						lValue1 = lParent1[j];
+						lFound = true;
+						break;
+					}
+				}
+				if(!lFound) break;
 			}
+			for(unsigned int lStep = 0; lStep <= (b - a); ++lStep) {
+				bool lFound = false;
+				for(unsigned int j = a; j <= b; ++j) {
+					if(lParent1[j] == lValue2) {
+						lValue2 = lParent2[j];
+						lFound = true;
+						break;
+					}
+				}
+				if(!lFound) break;
+			}
+			(*lIndividual1)[k] = lValue1;
+			(*lIndividual2)[k] = lValue2;
 		}
 	}
 
@@ -115,7 +143,7 @@ void Beagle::IntVec::CrossoverPMXOp::registerParams(Beagle::System& ioSystem)
 		                                   "Double",
 		                                   "0.3",
 		                                   "Integer vector partialy matched crossover probability of a single individual.");
-		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
+		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM();

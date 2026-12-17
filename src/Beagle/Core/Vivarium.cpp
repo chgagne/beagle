@@ -209,8 +209,7 @@ void Vivarium::readPopulation(Beagle::XML::ConstIterator inIter, Context& ioCont
 		const std::string&  lDemeType = lIter->getAttribute("type");
 		Deme::Alloc::Handle lDemeAlloc = NULL;
 		if(lDemeType.empty()) {
-			Deme::Alloc::Handle lDemeAlloc =
-				castHandleT<Deme::Alloc>(lFactory.getConceptAllocator("Deme"));
+			lDemeAlloc = castHandleT<Deme::Alloc>(lFactory.getConceptAllocator("Deme"));
 			if(lDemeAlloc == NULL) {
 				std::ostringstream lOSS;
 				lOSS << "Deme object can't be read, ";

@@ -124,6 +124,22 @@ bool STGP::MutationStandardConstrainedOp::mutate(Beagle::Individual& ioIndividua
 	lContext.emptyCallStack();
 	lActualTree->setContextToNode(lChoosenNode, lContext);
 	lContext.popCallStack();
+	// The call stack now holds the ancestors of the chosen node: the node is at depth
+	// getCallStackSize()+1. A node deeper than the maximum tree depth (a tree made
+	// deeper by another operator, such as GP-ModuleExpandOp) leaves no room for a new
+	// subtree: the mutation fails, as in GP::MutationStandardOp. Without this check,
+	// the depth below was 0 (initTree asserts; a Release build crashed) or wrapped
+	// around to a huge value (the subtree took the regeneration depth).
+	if(lContext.getCallStackSize() >= lMaxTreeDepth) {
+		lContext.setGenotypeIndex(lOldGenotypeIndex);
+		lContext.setGenotypeHandle(lOldGenotypeHandle);
+		Beagle_LogDebugM(
+			ioContext.getSystem().getLogger(),
+			std::string("Chosen node's depth (") + uint2str(lContext.getCallStackSize() + 1) +
+				std::string(") is greater than the maximum depth allowed for a tree (") +
+				uint2str(lMaxTreeDepth) + std::string("; 'gp.tree.maxdepth'): GP standard mutation attempt failed"));
+		return false;
+	}
 	const unsigned int lMaxSubTreeDepth =
 		minOf<unsigned int>(lMaxTreeDepth - lContext.getCallStackSize(), lMaxRegenerationDepth);
 	lIndividual[lChoosenTree] = lNewTree;

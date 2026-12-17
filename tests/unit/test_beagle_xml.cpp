@@ -666,8 +666,11 @@ TEST_CASE("An ISO-8859-1 declaration after leading white space is honoured")
 #ifdef BEAGLE_HAVE_LIBZ
 TEST_CASE("Milestones written by devel read as the same trees as with PACC")
 {
-	// spambase-gen3 holds GP constants written as <0/> and <1/>.
-	const char* const lFiles[] = {"onemax-gen3", "symbreg-gen5", "knapsack-nsga2-gen5",
+	// spambase-gen3 holds GP constants written as <0/> and <1/>. pacc-symbreg-gen5
+	// is the symbreg continuation recorded with PACC; legacy_symbreg now compares
+	// with symbreg-gen5, recorded by 4.0 since reading a GP tree no longer draws
+	// random numbers (ruling 1b, gp-07).
+	const char* const lFiles[] = {"onemax-gen3", "pacc-symbreg-gen5", "knapsack-nsga2-gen5",
 	                              "maxfctfloat-cmaes-gen3", "ant-gen3", "spambase-gen3"};
 	for(const char* lName : lFiles) {
 		CAPTURE(lName);

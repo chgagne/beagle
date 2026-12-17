@@ -141,7 +141,7 @@ bool EMO::ParetoFrontHOF::updateWithDeme(unsigned int inSizeHOF, const Deme& inD
 	}
 
 	// Return if Pareto front has changed.
-	return (lIndividualsAdded == 0) && (lIndividualsRemoved == 0);
+	return (lIndividualsAdded != 0) || (lIndividualsRemoved != 0);
 
 	Beagle_StackTraceEndM();
 }

@@ -65,23 +65,18 @@ void SelectRouletteOp::selectManyIndividuals(unsigned int               inN,
 		std::string("Selecting ") + uint2str(inN) + " individuals from a pool of " + uint2str(ioPool.size()) +
 			" individuals");
 	outSelections.clear();
-	outSelections.resize(inN, 0);
+	outSelections.resize(ioPool.size(), 0);
 	if(inN == 0) return;
 	if(ioPool.size() == 0) {
 		throw Beagle_RunTimeExceptionM("Pool for selection is empty!");
 	}
 	RouletteT<unsigned int> lRoulette;
-	for(unsigned int i = 0; i < ioContext.getDeme().size(); ++i) {
-		Beagle_NonNullPointerAssertM(ioContext.getDeme()[i]);
-		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioContext.getDeme()[i]->getFitness());
-		lRoulette.insert(i, lFitness->getValue());
-	}
-	lRoulette.optimize();
 	for(unsigned int i = 0; i < ioPool.size(); ++i) {
 		Beagle_NonNullPointerAssertM(ioPool[i]);
 		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioPool[i]->getFitness());
 		lRoulette.insert(i, lFitness->getValue());
 	}
+	lRoulette.optimize();
 	for(unsigned int i = 0; i < inN; ++i) {
 		outSelections[lRoulette.select(ioContext.getSystem().getRandomizer())]++;
 	}
@@ -104,11 +99,6 @@ unsigned int SelectRouletteOp::selectOneIndividual(Individual::Bag& ioPool, Cont
 		throw Beagle_RunTimeExceptionM("Pool for selection is empty!");
 	}
 	RouletteT<unsigned int> lRoulette;
-	for(unsigned int i = 0; i < ioContext.getDeme().size(); ++i) {
-		Beagle_NonNullPointerAssertM(ioContext.getDeme()[i]);
-		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioContext.getDeme()[i]->getFitness());
-		lRoulette.insert(i, lFitness->getValue());
-	}
 	for(unsigned int i = 0; i < ioPool.size(); ++i) {
 		Beagle_NonNullPointerAssertM(ioPool[i]);
 		FitnessSimple::Handle lFitness = castHandleT<FitnessSimple>(ioPool[i]->getFitness());

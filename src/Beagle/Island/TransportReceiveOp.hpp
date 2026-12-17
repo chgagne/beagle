@@ -81,8 +81,9 @@ namespace Island
  *    the replacement operator that is already taken is dropped (not
  *    re-selected), so fewer than n may be replaced. Immigrants without a
  *    slot are discarded.
- *  If \c ec.transport.maxreplace is 0, nothing is replaced; in synchronous
- *  mode the messages are still taken, so that later steps stay paired.
+ *  If \c ec.transport.maxreplace is 0, nothing is replaced, but the messages
+ *  are still taken and discarded: in synchronous mode so that later steps
+ *  stay paired, in asynchronous mode so that they do not pile up.
  *  Synchronous mode requires \c ec.transport.sendinterval equal to
  *  \c ec.transport.recvinterval; init() checks it. Place TransportSendOp
  *  before TransportReceiveOp in the main loop: in a synchronous ring, an

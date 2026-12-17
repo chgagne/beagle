@@ -291,7 +291,7 @@ inline std::string int2str(long inInteger)
 inline long str2int(const std::string& inString)
 {
 	std::istringstream lStringIS(inString);
-	long               lInteger;
+	long               lInteger = 0;
 	lStringIS >> lInteger;
 	return lInteger;
 }
@@ -321,7 +321,7 @@ inline std::string uint2str(unsigned long inInteger)
 inline unsigned long str2uint(const std::string& inString)
 {
 	std::istringstream lStringIS(inString);
-	unsigned long      lInteger;
+	unsigned long      lInteger = 0;
 	lStringIS >> lInteger;
 	return lInteger;
 }
@@ -330,9 +330,14 @@ inline unsigned long str2uint(const std::string& inString)
 /*!
  *  \brief  Convert a double into a string.
  *  \param  inDouble Double to convert into a string.
- *  \param  inPrecision Precision of the conversion.
+ *  \param  inPrecision Precision of the conversion (significant digits).
  *  \return String containing conversion of the double.
  *  \ingroup Utils
+ *
+ *  The default of 12 digits is meant for messages and descriptions. A value that is
+ *  read back (milestones, fitness, data sets) must be written with
+ *  std::numeric_limits<double>::max_digits10 (17) digits, the fewest that give back
+ *  the same double.
  */
 inline std::string dbl2str(double inDouble, unsigned int inPrecision = 12)
 {
@@ -381,7 +386,7 @@ inline double str2dbl(const std::string& inString)
 		return (-1. / lZero);
 	}
 	std::istringstream lStringIS(inString);
-	double             lDouble;
+	double             lDouble = 0.0;
 	lStringIS >> lDouble;
 	return lDouble;
 }

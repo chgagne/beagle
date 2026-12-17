@@ -87,6 +87,7 @@ public:
 	                     float        inRawFitness,
 	                     unsigned int inHits);
 
+	virtual void               copy(const Beagle::Member& inOriginal, Beagle::System& ioSystem);
 	virtual const std::string& getType() const;
 	virtual void               read(Beagle::XML::ConstIterator inIter);
 	virtual void               setFitness(float        inNormalizedFitness,

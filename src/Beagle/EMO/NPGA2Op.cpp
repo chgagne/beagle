@@ -138,13 +138,17 @@ void EMO::NPGA2Op::operate(Deme& ioDeme, Context& ioContext)
 			// Test if participant is dominated or dominate other participants
 			bool            lIsDominated = false;
 			Fitness::Handle lPartFitness = ioDeme[lParticipant]->getFitness();
-			for(unsigned int k = 0; k < lNDParticipants.size(); ++k) {
+			// Index k advances only when nothing is erased, so that the element
+			// moved into position k after an erase is tested too.
+			for(unsigned int k = 0; k < lNDParticipants.size();) {
 				Fitness::Handle lFitnessNDk = ioDeme[lNDParticipants[k]]->getFitness();
 				if(lPartFitness->isDominated(*lFitnessNDk)) {
 					lIsDominated = true;
 				} else if(lFitnessNDk->isDominated(*lPartFitness)) {
 					lNDParticipants.erase(lNDParticipants.begin() + k);
+					continue;
 				}
+				++k;
 			}
 			if(lIsDominated == false) lNDParticipants.push_back(lParticipant);
 		}

@@ -94,20 +94,15 @@ void Coev::EvaluationOp::addSet(EvalSet& inEvalSet, bool inBlocking)
 /*!
  *  \brief Initialize the operator: fetch the Coev::Exchange of the System.
  *  \param ioSystem System of the population.
- *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component.
+ *  \throw Beagle::RunTimeException If the System has no Coev::Exchange component, or if its
+ *    population has more than one deme (see Coev::Exchange::checkOneDeme).
  */
 void Coev::EvaluationOp::init(System& ioSystem)
 {
 	Beagle_StackTraceBeginM();
 	Beagle::EvaluationOp::init(ioSystem);
-	Component::Handle lComponent = ioSystem.haveComponent("Coev-Exchange");
-	mExchange = castHandleT<Exchange>(lComponent);
-	if(mExchange == NULL) {
-		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '") + getName() +
-		                               "' found no Coev::Exchange named 'Coev-Exchange' in its System: "
-		                               "add a Coev::Exchange to the System (System::addComponent) "
-		                               "of every population before initializing the evolver!");
-	}
+	mExchange = Exchange::find(ioSystem, getName());
+	Exchange::checkOneDeme(ioSystem, getName());
 	Beagle_StackTraceEndM();
 }
 

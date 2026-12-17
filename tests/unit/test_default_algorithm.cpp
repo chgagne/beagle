@@ -3,6 +3,7 @@
 
 #include "doctest.h"
 
+#include "Beagle/BitStr.hpp"
 #include "Beagle/Core.hpp"
 #include "Beagle/EC.hpp"
 #include "Beagle/FltVec.hpp"
@@ -31,11 +32,15 @@ public:
 };
 
 // Names of the main-loop operators set by the system's default algorithm.
-std::vector<std::string> mainLoopNames(Beagle::System& ioSystem)
+// A non-empty inAlgorithm replaces the "Algorithm" concept first.
+std::vector<std::string> mainLoopNames(Beagle::System& ioSystem, const std::string& inAlgorithm = "")
 {
 	Beagle::Factory& lFactory = ioSystem.getFactory();
 	lFactory.insertAllocator("NullEvalOp", new NullEvalOp::Alloc);
 	lFactory.setConcept("EvaluationOp", "NullEvalOp");
+	if(!inAlgorithm.empty()) {
+		lFactory.setConcept("Algorithm", inAlgorithm);
+	}
 	Beagle::Algorithm::Handle lAlgo =
 		Beagle::castHandleT<Beagle::Algorithm>(lFactory.getConceptAllocator("Algorithm")->allocate());
 	Beagle::Evolver::Handle lEvolver = new Beagle::Evolver;
@@ -67,5 +72,39 @@ TEST_CASE("The SAES default algorithm breeds with MuCommaLambdaOp")
 	const std::vector<std::string> lNames = mainLoopNames(*lSystem);
 	const std::vector<std::string> lExpected =
 		{"MuCommaLambdaOp", "MigrationRingOp", "StatsCalcFitnessSimpleOp", "TermMaxGenOp", "MilestoneWriteOp"};
+	CHECK(lNames == lExpected);
+}
+
+// AlgoSequential's main loop is selection, crossover, mutation, evaluation,
+// then migration, statistics, termination and milestone. The generational and
+// steady-state algorithms replace the first four with their breeder operator.
+TEST_CASE("The EC sequential algorithm main loop")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(4));
+	const std::vector<std::string> lNames = mainLoopNames(*lSystem, "AlgoSequential");
+	const std::vector<std::string> lExpected =
+		{"SelectTournamentOp", "BitStr-CrossoverUniformOp", "BitStr-MutationFlipBitOp", "NullEvalOp",
+		 "MigrationRingOp", "StatsCalcFitnessSimpleOp", "TermMaxGenOp", "MilestoneWriteOp"};
+	CHECK(lNames == lExpected);
+}
+
+TEST_CASE("The EC generational algorithm breeds with GenerationalOp")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(4));
+	const std::vector<std::string> lNames = mainLoopNames(*lSystem, "AlgoGenerational");
+	const std::vector<std::string> lExpected =
+		{"GenerationalOp", "MigrationRingOp", "StatsCalcFitnessSimpleOp", "TermMaxGenOp", "MilestoneWriteOp"};
+	CHECK(lNames == lExpected);
+}
+
+TEST_CASE("The EC steady-state algorithm breeds with SteadyStateOp")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::BitStr::Package(4));
+	const std::vector<std::string> lNames = mainLoopNames(*lSystem, "AlgoSteadyState");
+	const std::vector<std::string> lExpected =
+		{"SteadyStateOp", "MigrationRingOp", "StatsCalcFitnessSimpleOp", "TermMaxGenOp", "MilestoneWriteOp"};
 	CHECK(lNames == lExpected);
 }

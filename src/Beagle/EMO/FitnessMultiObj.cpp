@@ -266,6 +266,8 @@ void EMO::FitnessMultiObj::read(Beagle::XML::ConstIterator inIter)
  *  \brief Write a multiobjective fitness into an XML streamer.
  *  \param ioStreamer XML streamer to use to write the fitness value.
  *  \param inIndent Whether XML output should be indented.
+ *
+ *  Each objective is written with 17 significant digits, so that it reads back exactly.
  */
 void EMO::FitnessMultiObj::writeContent(Beagle::XML::Streamer& ioStreamer, bool /*inIndent*/) const
 {
@@ -273,7 +275,7 @@ void EMO::FitnessMultiObj::writeContent(Beagle::XML::Streamer& ioStreamer, bool 
 	ioStreamer.insertAttribute("size", uint2str(size()));
 	for(unsigned int i = 0; i < size(); ++i) {
 		ioStreamer.openTag("Obj", false);
-		ioStreamer.insertStringContent(dbl2str((*this)[i]));
+		ioStreamer.insertStringContent(dbl2str((*this)[i], std::numeric_limits<double>::max_digits10));
 		ioStreamer.closeTag();
 	}
 	Beagle_StackTraceEndM();

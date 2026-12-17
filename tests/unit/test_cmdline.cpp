@@ -12,6 +12,7 @@
 #include "Beagle/BitStr.hpp"
 
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -148,4 +149,56 @@ TEST_CASE("Arguments without the -OB prefix are ignored")
 		Run lRun = initializeWith(inEvolver, {"-OBlg.file.name=", "plain", "-x=1"});
 		CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
 	});
+}
+
+TEST_CASE("System parser: -OBregister and -OBsystem read their file")
+{
+	// System::parseCommandLine resolved the name as a register key before
+	// testing for the special names, so register, system (and dump, help,
+	// usage) stopped as unknown keywords (ledger coreA-03).
+	const std::filesystem::path lDir = std::filesystem::temp_directory_path() / "beagle_test_cmdline_special";
+	std::filesystem::create_directories(lDir);
+	const std::string lRegisterFile = (lDir / "register.conf").string();
+	const std::string lSystemFile = (lDir / "system.conf").string();
+	{
+		std::ofstream lOut(lRegisterFile);
+		lOut << "<?xml version=\"1.0\"?>\n<Beagle><Register>"
+		     << "<Entry key=\"lg.console.level\">1</Entry></Register></Beagle>\n";
+	}
+	{
+		std::ofstream lOut(lSystemFile);
+		lOut << "<?xml version=\"1.0\"?>\n<Beagle><System><Register>"
+		     << "<Entry key=\"lg.file.level\">1</Entry></Register></System></Beagle>\n";
+	}
+	Run lRun = initializeWith(false, {"-OBlg.file.name=", "-OBregister=" + lRegisterFile, "-OBsystem=" + lSystemFile});
+	CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 1);
+	CHECK(uintEntry(*lRun.mSystem, "lg.file.level") == 1);
+	std::filesystem::remove_all(lDir);
+}
+
+TEST_CASE("System parser: a name without '=' in a comma list gets an empty value")
+{
+	// The value of the previous option was kept for a name given without '='
+	// (ledger coreA-04, System part).
+	Run lRun = initializeWith(false, {"-OBlg.console.level=1,lg.file.name"});
+	CHECK(uintEntry(*lRun.mSystem, "lg.console.level") == 1);
+	CHECK(stringEntry(*lRun.mSystem, "lg.file.name") == "");
+}
+
+TEST_CASE("System::initialize logs why beagle.conf could not be read")
+{
+	// The exception was swallowed without a word (ledger coreA-13); the message
+	// is the one Evolver::initialize logs.
+	Run lRun = initializeWith(false, {"-OBlg.file.name="});
+	CHECK(lRun.mOutput.find("Tried to read System from file 'beagle.conf', got this exception:") != std::string::npos);
+}
+
+TEST_CASE("System::initialize without Beagle::Package stops with a clear exception")
+{
+	// The factory then has no type for the Logger concept; its allocator was
+	// looked up under the empty name and dereferenced (ledger coreA-12).
+	std::string            lProgram = "test_cmdline";
+	char*                  lArgv[] = {&lProgram[0], nullptr};
+	Beagle::System::Handle lSystem = new Beagle::System;
+	CHECK_THROWS_AS(lSystem->initialize(1, lArgv), Beagle::RunTimeException);
 }

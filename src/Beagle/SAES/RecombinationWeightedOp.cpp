@@ -65,8 +65,13 @@ Individual::Handle SAES::RecombinationWeightedOp::recombine(Individual::Bag& inI
 {
 	Beagle_StackTraceBeginM();
 
+	// The rank weights go from the best parent to the worst: sort a copy of the
+	// pool by fitness, best first (stable, so that equal fitnesses keep their order).
+	Individual::Bag lPool(inIndivPool);
+	std::stable_sort(lPool.begin(), lPool.end(), IsMorePointerPredicate());
+
 	// Compute recombination weights.
-	std::vector<double> lWeights(inIndivPool.size());
+	std::vector<double> lWeights(lPool.size());
 	for(unsigned int i = 0; i < lWeights.size(); ++i) {
 		lWeights[i] = std::log(double(lWeights.size() + 1));
 		lWeights[i] -= std::log(double(i + 1));
@@ -80,8 +85,8 @@ Individual::Handle SAES::RecombinationWeightedOp::recombine(Individual::Bag& inI
 		castHandleT<Genotype::Alloc>(lFactory.getConceptAllocator("Genotype"));
 	Individual::Handle               lChildIndiv = castHandleT<Individual>(lIndivAlloc->allocate());
 	std::vector<std::vector<double>> lCountGenoSum;
-	for(unsigned int i = 0; i < inIndivPool.size(); ++i) {
-		const unsigned int lPoolISize = inIndivPool[i]->size();
+	for(unsigned int i = 0; i < lPool.size(); ++i) {
+		const unsigned int lPoolISize = lPool[i]->size();
 		const unsigned int lChildSize = lChildIndiv->size();
 		if(lPoolISize > lChildSize) {
 			lCountGenoSum.resize(lPoolISize);
@@ -92,10 +97,11 @@ Individual::Handle SAES::RecombinationWeightedOp::recombine(Individual::Bag& inI
 		}
 		for(unsigned int j = 0; j < lPoolISize; ++j) {
 			SAES::PairVector::Handle lChildGenoJ = castHandleT<SAES::PairVector>((*lChildIndiv)[j]);
-			SAES::PairVector::Handle lPoolIGenoJ = castHandleT<SAES::PairVector>((*inIndivPool[i])[j]);
+			SAES::PairVector::Handle lPoolIGenoJ = castHandleT<SAES::PairVector>((*lPool[i])[j]);
 			const unsigned int       lPoolIGenoJSize = lPoolIGenoJ->size();
 			if(lPoolIGenoJSize > lChildGenoJ->size()) {
-				lChildGenoJ->resize(lPoolIGenoJSize, 0.0);
+				// Both sums start at zero (a default Pair has strategy 1.0).
+				lChildGenoJ->resize(lPoolIGenoJSize, SAES::Pair(0.0, 0.0));
 				lCountGenoSum[j].resize(lPoolIGenoJSize, 0);
 			}
 			for(unsigned int k = 0; k < lPoolIGenoJSize; ++k) {

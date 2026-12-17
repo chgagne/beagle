@@ -133,6 +133,29 @@ void Evolver::evolve(Vivarium::Handle ioVivarium, System::Handle ioSystem)
 		}
 		lEvolContext->setDemeIndex(lDemeIndex);
 		lEvolContext->setGeneration(lGeneration);
+		// A milestone written within a generation: the evaluation counts of the
+		// vivarium are kept in the context, not in the milestone (whose vivarium
+		// statistics, invalidated by the first deme's evaluation operator, are written
+		// empty). They are rebuilt from the deme statistics: the count of the
+		// generation is the sum of the counts of the demes already done in it, and the
+		// vivarium total is the sum of the deme totals (each evaluation adds one to
+		// its deme's total and to the vivarium's). The vivarium statistics of the
+		// generation then count every evaluation, as in an uninterrupted run.
+		if(lDemeIndex != 0) {
+			unsigned int lProcessed = 0, lTotal = 0;
+			for(unsigned int i = 0; i < ioVivarium->size(); ++i) {
+				Stats::Handle lDemeStats = (*ioVivarium)[i]->getStats();
+				if((lDemeStats == NULL) || (lDemeStats->isValid() == false)) continue;
+				if(lDemeStats->existItem("total-processed")) {
+					lTotal += (unsigned int)lDemeStats->getItem("total-processed");
+				}
+				if((i < lDemeIndex) && (lDemeStats->getGeneration() == lGeneration) && lDemeStats->existItem("processed")) {
+					lProcessed += (unsigned int)lDemeStats->getItem("processed");
+				}
+			}
+			lEvolContext->setProcessedVivarium(lProcessed);
+			lEvolContext->setTotalProcessedVivarium(lTotal);
+		}
 	}
 
 	while(lEvolContext->getContinueFlag()) {
@@ -424,7 +447,8 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 			detail::CommandLineTokenizer lTokenizer(lParsedString);
 			std::string                  lName, lToken, lValue;
 			while(lTokenizer.getNextToken(lName)) {
-				// process every option
+				// process every option; an option without '=' has an empty value
+				lValue.clear();
 				if(lTokenizer.getNextToken(lToken)) {
 					if(lToken != "=") {
 						std::cerr << "Invalid argument format: '" << inArgv[i] << "'" << std::endl;
@@ -451,7 +475,8 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 						Beagle_AddToLogBufferM(
 							ioSystem.getLogger(),
 							Beagle::Logger::eBasic,
-							"The register variable 'ec.conf.file' is DEPRECATED, please use 'conf' instead.");
+							"The register variable 'ec.conf.file' is DEPRECATED, please use 'conf' instead "
+							"(the file reread by RegisterReadOp is 'ec.conf.reread.file').");
 					}
 					// read evolver configuration
 					readFromFile(lValue, ioSystem);
@@ -530,7 +555,15 @@ void Evolver::parseCommandLine(System& ioSystem, int inArgc, char** inArgv)
 					}
 					for(unsigned int k = 0; k < lKeys.size(); ++k) {
 						Beagle::XML::Node lNode(lValue, Beagle::XML::eString);
-						ioSystem.getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						try {
+							ioSystem.getRegister()[lKeys[k]]->read(Beagle::XML::ConstIterator(&lNode));
+						} catch(Beagle::IOException& inException) {
+							// Name the key, as Register::readWithSystem does for a file.
+							std::string lWhere = std::string("Register entry '") + lKeys[k] + "'";
+							if(lKeys[k] != lName) lWhere += std::string(" (set by legacy key '") + lName + "')";
+							inException.setMessage(lWhere + " on the command line: " + inException.getMessage());
+							throw;
+						}
 					}
 				}
 			}
@@ -588,7 +621,10 @@ void Evolver::readMilestone(const std::string& inFileName, System& ioSystem)
 	// read milestone data
 	Beagle::XML::ConstFinder   lFinderMS(lDocument.getFirstDataTag());
 	Beagle::XML::ConstIterator lPosMS = lFinderMS.find("/Beagle");
-	const std::string&         lGenerationStr = lPosMS->getAttribute("generation");
+	if(!lPosMS) {
+		throw Beagle_IOExceptionMessageM(std::string("Milestone file '") + inFileName + "' has no <Beagle> root element!");
+	}
+	const std::string& lGenerationStr = lPosMS->getAttribute("generation");
 	if(lGenerationStr.empty() == false) {
 		mGeneration = str2int(lGenerationStr);
 	}
@@ -686,7 +722,7 @@ void Evolver::readFromFile(const std::string& inFileName, System& ioSystem)
 		if((lPos = lFinder.findNext())) {
 			Beagle_AddToLogBufferM(ioSystem.getLogger(), Beagle::Logger::eBasic, "WARNING: file contains multiple evolvers");
 			do {
-				read(lPos);
+				readWithSystem(lPos, ioSystem);
 			} while((lPos = lFinder.findNext()));
 		}
 	}
@@ -761,16 +797,22 @@ void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 				mBootStrapSet.clear();
 				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string             lOpName = lChild2->getValue();
-						Operator::Alloc::Handle lOpAlloc =
-							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+						std::string       lOpName = lChild2->getValue();
+						Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator named '" << lOpName << "' is unknown ";
 							lOSS << "to the object factory!";
 							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
 						}
-						Operator::Handle lOp = castHandleT<Operator>(lOpAlloc->allocate());
+						// Checked here: castHandleT does not check the type in a Release build.
+						Object::Handle lObject = lOpAlloc->allocate();
+						if(dynamic_cast<Operator*>(lObject.getPointer()) == NULL) {
+							std::ostringstream lOSS;
+							lOSS << "Object '" << lOpName << "' is not an operator!";
+							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
+						}
+						Operator::Handle lOp = castHandleT<Operator>(lObject);
 						lOp->setName(lOpName);
 						mBootStrapSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
@@ -783,16 +825,22 @@ void Evolver::readWithSystem(Beagle::XML::ConstIterator inIter, System& ioSystem
 				mMainLoopSet.clear();
 				for(Beagle::XML::ConstIterator lChild2 = lChild->getFirstChild(); lChild2; ++lChild2) {
 					if(lChild2->getType() == Beagle::XML::eData) {
-						std::string             lOpName = lChild2->getValue();
-						Operator::Alloc::Handle lOpAlloc =
-							castHandleT<Operator::Alloc>(ioSystem.getFactory().getAllocator(lOpName));
+						std::string       lOpName = lChild2->getValue();
+						Allocator::Handle lOpAlloc = ioSystem.getFactory().getAllocator(lOpName);
 						if(lOpAlloc == NULL) {
 							std::ostringstream lOSS;
 							lOSS << "Operator named '" << lOpName << "' is unknown ";
 							lOSS << "to the object factory!";
 							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
 						}
-						Operator::Handle lOp = castHandleT<Operator>(lOpAlloc->allocate());
+						// Checked here: castHandleT does not check the type in a Release build.
+						Object::Handle lObject = lOpAlloc->allocate();
+						if(dynamic_cast<Operator*>(lObject.getPointer()) == NULL) {
+							std::ostringstream lOSS;
+							lOSS << "Object '" << lOpName << "' is not an operator!";
+							throw Beagle_IOExceptionNodeM(*lChild2, lOSS.str());
+						}
+						Operator::Handle lOp = castHandleT<Operator>(lObject);
 						lOp->setName(lOpName);
 						mMainLoopSet.push_back(lOp);
 						lOp->readWithSystem(lChild2, ioSystem);
@@ -993,9 +1041,15 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 	Beagle_LogDebugM(
 		ioContext.getSystem().getLogger(),
 		"Reading and parsing XML from file '" << *mTestIndi << "'");
-	std::ifstream         lInFile(mTestIndi->getWrappedValue().c_str());
+	std::ifstream lInFile(mTestIndi->getWrappedValue().c_str());
+	if(lInFile.good() == false) {
+		throw Beagle_RunTimeExceptionM(std::string("Could not open file '") + mTestIndi->getWrappedValue() + "'");
+	}
 	Beagle::XML::Document lXML;
 	lXML.parse(lInFile, mTestIndi->getWrappedValue());
+	if(!lXML.getFirstDataTag()) {
+		throw Beagle_IOExceptionMessageM(std::string("File '") + mTestIndi->getWrappedValue() + "' contains no individual!");
+	}
 	Beagle_LogDebugM(
 		ioContext.getSystem().getLogger(),
 		"Reading individual from XML");
@@ -1005,9 +1059,9 @@ void Evolver::testIndividual(Vivarium::Handle /*ioVivarium*/, Context& ioContext
 	// Evaluate individual
 	EvaluationOp::Alloc::Handle lEvalOpAlloc =
 		castHandleT<EvaluationOp::Alloc>(ioContext.getSystem().getFactory().getConceptAllocator("EvaluationOp"));
-	EvaluationOp::Handle lEvalOp = castHandleT<EvaluationOp>(lEvalOpAlloc->allocate());
-	if(lEvalOp == NULL)
+	if(lEvalOpAlloc == NULL)
 		throw Beagle_RunTimeExceptionM("Individual cannot be evaluated because no evaluation operator has been specified.  Consider your call to Evolver's constructor.");
+	EvaluationOp::Handle lEvalOp = castHandleT<EvaluationOp>(lEvalOpAlloc->allocate());
 	lEvalOp->registerParams(ioContext.getSystem());
 	lEvalOp->init(ioContext.getSystem());
 	lEvalOp->test(lIndi, ioContext.getSystemHandle());

@@ -143,7 +143,9 @@ unsigned int GP::InitGrowOp::initTree(GP::Tree&    outTree,
 {
 	Beagle_StackTraceBeginM();
 
-	if(mKozaGrow->getWrappedValue()) {
+	// Koza's minimum depth of 2 cannot hold when the maximum depth is 1 (a mutation
+	// at the deepest allowed node): the tree is then a single leaf.
+	if(mKozaGrow->getWrappedValue() && (inMaxDepth >= 2)) {
 		Beagle_LogVerboseM(
 			ioContext.getSystem().getLogger(),
 			"Setting the minimum depth to 2 (as per 'gp.init.kozagrow')");

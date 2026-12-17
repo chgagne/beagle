@@ -78,6 +78,7 @@ void STGP::MutationShrinkConstrainedOp::registerParams(Beagle::System& ioSystem)
 bool STGP::MutationShrinkConstrainedOp::mutate(Beagle::Individual& ioIndividual, Beagle::Context& ioContext)
 {
 	Beagle_StackTraceBeginM();
+	Beagle_ValidateParameterM(mNumberAttempts->getWrappedValue() > 0, "gp.try", ">0");
 	GP::Individual& lIndividual = castObjectT<GP::Individual&>(ioIndividual);
 	GP::Context&    lContext = castObjectT<GP::Context&>(ioContext);
 	unsigned int    lNumberAttempts = mNumberAttempts->getWrappedValue();

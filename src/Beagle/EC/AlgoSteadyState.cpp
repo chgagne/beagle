@@ -115,6 +115,7 @@ void AlgoSteadyState::configure(Evolver& ioEvolver, System& ioSystem)
 	// Set the mainloop operator set
 	SteadyStateOp::Handle lSSOp = castHandleT<SteadyStateOp>(lSSOpAlloc->allocate());
 	lSSOp->setName(lSSOpName);
+	ioEvolver.getMainLoopSet().push_back(lSSOp);
 
 	// Set crossover branch
 	BreederNode::Handle lCxBranchNode = new BreederNode;

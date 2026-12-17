@@ -33,6 +33,7 @@
 
 #include "Beagle/CMA.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 #include <Eigen/Eigenvalues>
@@ -82,7 +83,9 @@ bool CMA::CMAValues::decompose(const Eigen::MatrixXd& inC)
 	if(lSolver.info() != Eigen::Success) return false;
 	mB.eigen() = lSolver.eigenvectors().rowwise().reverse();
 	mD.eigen() = lSolver.eigenvalues().reverse();
-	for(Eigen::Index i = 0; i < mD.eigen().size(); ++i) mD.eigen()[i] = std::sqrt(mD.eigen()[i]);
+	// Rounding can leave an eigenvalue of a positive semi-definite C slightly
+	// negative: clamp it to 0 instead of taking the square root of it (NaN).
+	for(Eigen::Index i = 0; i < mD.eigen().size(); ++i) mD.eigen()[i] = std::sqrt(std::max(0.0, mD.eigen()[i]));
 	return true;
 	Beagle_StackTraceEndM();
 }

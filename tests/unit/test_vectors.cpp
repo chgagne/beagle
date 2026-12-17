@@ -1,0 +1,227 @@
+// Bit string, integer and real-valued vectors (Open BEAGLE 4.0, Phase 10):
+// an empty genotype reads back as empty, the shuffle sequence mutation reports
+// the mutations it makes, the quasi-random operators size their sequencer to
+// the vector size (or refuse a longer vector), and the FloatVector model value
+// is a double.
+
+#include "doctest.h"
+
+#include "Beagle/BitStr.hpp"
+#include "Beagle/Core.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/FltVec.hpp"
+#include "Beagle/IntVec.hpp"
+#include "Beagle/SAES.hpp"
+
+#include <sstream>
+#include <string>
+#include <vector>
+
+namespace
+{
+
+// The register entry of key inTag, as a T.
+template <class T>
+T& entry(Beagle::Register& ioRegister, const std::string& inTag)
+{
+	Beagle::Object::Handle lEntry = ioRegister[inTag];
+	REQUIRE(lEntry.getPointer() != nullptr);
+	return *Beagle::castHandleT<T>(lEntry);
+}
+
+// Silence the logger and seed the randomizer with 1.
+void quietSeeded(Beagle::System& ioSystem)
+{
+	Beagle::Register& lRegister = ioSystem.getRegister();
+	entry<Beagle::String>(lRegister, "lg.file.name").setWrappedValue("");
+	entry<Beagle::UInt>(lRegister, "lg.console.level").setWrappedValue(0);
+	// ec.rand.seed is a ULong, or a ULongArray in an OpenMP build.
+	Beagle::Object::Handle lSeed = lRegister["ec.rand.seed"];
+	if(Beagle::ULong* lULong = dynamic_cast<Beagle::ULong*>(lSeed.getPointer()))
+		lULong->setWrappedValue(1);
+	else
+		entry<Beagle::ULongArray>(lRegister, "ec.rand.seed") = Beagle::ULongArray(1, 1);
+}
+
+// Write inGenotype, then read it back into outGenotype.
+void roundTrip(const Beagle::Genotype& inGenotype, Beagle::Genotype& outGenotype, Beagle::Context& ioContext)
+{
+	std::ostringstream lOSS;
+	{
+		Beagle::XML::Streamer lStreamer(lOSS);
+		inGenotype.write(lStreamer, false);
+	}
+	std::istringstream    lISS(lOSS.str());
+	Beagle::XML::Document lDocument(lISS);
+	outGenotype.readWithContext(lDocument.getFirstDataTag(), ioContext);
+}
+
+} // namespace
+
+TEST_CASE("An empty bit string, integer, float or SA-ES vector reads back as empty")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::BitStr::BitString lBits(3, true);
+	roundTrip(Beagle::BitStr::BitString(), lBits, lContext);
+	CHECK(lBits.empty());
+
+	Beagle::IntVec::IntegerVector lInts(3, 7);
+	roundTrip(Beagle::IntVec::IntegerVector(), lInts, lContext);
+	CHECK(lInts.empty());
+
+	Beagle::FltVec::FloatVector lFloats(3, 0.5);
+	roundTrip(Beagle::FltVec::FloatVector(), lFloats, lContext);
+	CHECK(lFloats.empty());
+
+	Beagle::SAES::PairVector lPairs(3);
+	roundTrip(Beagle::SAES::PairVector(), lPairs, lContext);
+	CHECK(lPairs.empty());
+
+	// A non-empty vector still reads back.
+	Beagle::FltVec::FloatVector lRead;
+	roundTrip(Beagle::FltVec::FloatVector(2, 0.25), lRead, lContext);
+	CHECK(lRead == std::vector<double>({0.25, 0.25}));
+}
+
+TEST_CASE("FloatVector keeps a double model value")
+{
+	Beagle::FltVec::FloatVector lVector(2, 0.1);
+	CHECK(lVector[0] == 0.1);
+	CHECK(lVector[1] == 0.1);
+}
+
+TEST_CASE("IntVec::MutationShuffleSequenceOp reports the mutations it makes, with the same draws as before")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::IntVec::Package(10));
+	lSystem->registerComponentParams();
+	quietSeeded(*lSystem);
+	lSystem->initComponents();
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::IntVec::MutationShuffleSequenceOp lOp;
+	Beagle::Individual                        lIndividual;
+	Beagle::IntVec::IntegerVector::Handle     lVector = new Beagle::IntVec::IntegerVector(10);
+	for(int i = 0; i < 10; ++i) (*lVector)[i] = i;
+	lIndividual.push_back(lVector);
+
+	unsigned int lChanged = 0;
+	for(unsigned int lRound = 0; lRound < 20; ++lRound) {
+		CAPTURE(lRound);
+		const std::vector<int> lBefore = *lVector;
+		const bool             lMutated = lOp.mutate(lIndividual, lContext);
+		const bool             lDiffers = (lBefore != static_cast<const std::vector<int>&>(*lVector));
+		CHECK(lMutated == lDiffers);
+		if(lDiffers) ++lChanged;
+	}
+	CHECK(lChanged > 0);
+	// The permutation reached with seed 1, recorded before the fix: the draws
+	// and swaps are unchanged.
+	CHECK(static_cast<const std::vector<int>&>(*lVector) == std::vector<int>({8, 7, 5, 4, 2, 3, 6, 0, 9, 1}));
+}
+
+TEST_CASE("IntVec::InitializationQROp sizes the quasi-random sequencer to the vector size")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::IntVec::Package(5));
+	Beagle::IntVec::InitializationQROp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	entry<Beagle::IntArray>(lSystem->getRegister(), "intvec.init.minvalue") = Beagle::IntArray(1, 0);
+	entry<Beagle::IntArray>(lSystem->getRegister(), "intvec.init.maxvalue") = Beagle::IntArray(1, 100);
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::QuasiRandom::Handle lQR =
+		Beagle::castHandleT<Beagle::QuasiRandom>(lSystem->getComponent("QuasiRandom"));
+	CHECK(lQR->getDimensionality() == 5);
+
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	Beagle::Individual lIndividual;
+	lOp.initIndividual(lIndividual, lContext);
+	const Beagle::IntVec::IntegerVector& lVector =
+		Beagle::castObjectT<const Beagle::IntVec::IntegerVector&>(*lIndividual[0]);
+	REQUIRE(lVector.size() == 5);
+	for(int lValue : lVector) {
+		CHECK(lValue >= 0);
+		CHECK(lValue <= 100);
+	}
+}
+
+TEST_CASE("FltVec::MutationGaussianQROp refuses a vector longer than the quasi-random dimensionality")
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::FltVec::Package(2));
+	Beagle::FltVec::InitGaussianOp       lInitOp;
+	Beagle::FltVec::MutationGaussianQROp lOp;
+	lSystem->registerComponentParams();
+	lInitOp.registerParams(*lSystem);
+	lOp.registerParams(*lSystem);
+	quietSeeded(*lSystem);
+	entry<Beagle::Float>(lSystem->getRegister(), "fltvec.mutgauss.floatpb").setWrappedValue(1.0f);
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	CHECK_NOTHROW(lOp.mutate(lIndividual, lContext));
+
+	lIndividual[0] = new Beagle::FltVec::FloatVector(6, 0.0);
+	try {
+		lOp.mutate(lIndividual, lContext);
+		FAIL("mutate did not throw");
+	} catch(Beagle::RunTimeException& inException) {
+		CHECK(inException.getMessage().find("dimensionality") != std::string::npos);
+	}
+}
+
+#ifndef BEAGLE_NDEBUG
+TEST_CASE("Container, HallOfFame and vector swap bounds assertions reject indices of an empty container (Debug)")
+{
+	// size()-1 wrapped to the largest value on an empty container, so the
+	// assertions accepted every index (ledger R2-1).
+	Beagle::Container lContainer;
+	CHECK_THROWS_AS(lContainer[0], Beagle::AssertException);
+	const Beagle::Container& lConstContainer = lContainer;
+	CHECK_THROWS_AS(lConstContainer[0], Beagle::AssertException);
+
+	Beagle::HallOfFame lHallOfFame;
+	CHECK_THROWS_AS(lHallOfFame[0], Beagle::AssertException);
+	const Beagle::HallOfFame& lConstHallOfFame = lHallOfFame;
+	CHECK_THROWS_AS(lConstHallOfFame[0], Beagle::AssertException);
+
+	Beagle::BitStr::BitString lBitString;
+	CHECK_THROWS_AS(lBitString.swap(0, 0), Beagle::AssertException);
+	Beagle::IntVec::IntegerVector lIntegerVector;
+	CHECK_THROWS_AS(lIntegerVector.swap(0, 0), Beagle::AssertException);
+	Beagle::FltVec::FloatVector lFloatVector;
+	CHECK_THROWS_AS(lFloatVector.swap(0, 0), Beagle::AssertException);
+	Beagle::SAES::PairVector lPairVector;
+	CHECK_THROWS_AS(lPairVector.swap(0, 0), Beagle::AssertException);
+}
+#endif // BEAGLE_NDEBUG
+
+TEST_CASE("IntegerVector::readWithContext names the integer vector when the content is not text")
+{
+	// The message said "float vector" (ledger R2-3).
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+
+	std::istringstream            lISS("<Genotype><X/></Genotype>");
+	Beagle::XML::Document         lDocument(lISS);
+	Beagle::IntVec::IntegerVector lInts;
+	try {
+		lInts.readWithContext(lDocument.getFirstDataTag(), lContext);
+		FAIL("no exception");
+	} catch(Beagle::IOException& inException) {
+		CHECK(inException.getMessage().find("integer vector") != std::string::npos);
+	}
+}

@@ -89,7 +89,7 @@ public:
 	inline unsigned int operator[](unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, mCallStack.size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(mCallStack.size()) - 1);
 		return mCallStack[inN];
 		Beagle_StackTraceEndM();
 	}
@@ -177,7 +177,7 @@ public:
 	inline unsigned int getCallStackElement(unsigned int inN) const
 	{
 		Beagle_StackTraceBeginM();
-		Beagle_UpperBoundCheckAssertM(inN, mCallStack.size() - 1);
+		Beagle_UpperBoundCheckAssertM(static_cast<long>(inN), static_cast<long>(mCallStack.size()) - 1);
 		return mCallStack[inN];
 		Beagle_StackTraceEndM();
 	}

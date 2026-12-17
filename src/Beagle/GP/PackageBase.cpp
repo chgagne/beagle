@@ -102,6 +102,7 @@ void GP::PackageBase::configure(Beagle::System& ioSystem)
 	lFactory.insertAllocator("Beagle::GP::Module", new GP::Module::Alloc);
 	lFactory.insertAllocator("Beagle::GP::ModuleExpandOp", new GP::ModuleExpandOp::Alloc);
 	lFactory.insertAllocator("Beagle::GP::ModuleVectorComponent", new GP::ModuleVectorComponent::Alloc);
+	lFactory.insertAllocator("Beagle::GP::MutationEphemeralDoubleOp", new GP::MutationEphemeralDoubleOp::Alloc);
 	lFactory.insertAllocator("Beagle::GP::MutationInsertOp", new GP::MutationInsertOp::Alloc);
 	lFactory.insertAllocator("Beagle::GP::MutationShrinkOp", new GP::MutationShrinkOp::Alloc);
 	lFactory.insertAllocator("Beagle::GP::MutationStandardOp", new GP::MutationStandardOp::Alloc);
@@ -147,6 +148,7 @@ void GP::PackageBase::configure(Beagle::System& ioSystem)
 	lFactory.aliasAllocator("Beagle::GP::Module", "GP-Module");
 	lFactory.aliasAllocator("Beagle::GP::ModuleExpandOp", "GP-ModuleExpandOp");
 	lFactory.aliasAllocator("Beagle::GP::ModuleVectorComponent", "GP-ModuleVectorComponent");
+	lFactory.aliasAllocator("Beagle::GP::MutationEphemeralDoubleOp", "GP-MutationEphemeralDoubleOp");
 	lFactory.aliasAllocator("Beagle::GP::MutationInsertOp", "GP-MutationInsertOp");
 	lFactory.aliasAllocator("Beagle::GP::MutationShrinkOp", "GP-MutationShrinkOp");
 	lFactory.aliasAllocator("Beagle::GP::MutationStandardOp", "GP-MutationStandardOp");

@@ -247,7 +247,8 @@ A few names are commands rather than parameters:
 | `-OBhelp` | Print every parameter with its type, default value and description, then exit. |
 
 `ec.conf.file` and `ms.restart.file`, the names used by 3.x, still work as
-`conf` and `restart`, with a deprecation message. A key that no object
+`conf` and `restart`, with a deprecation message. (The file that
+`RegisterReadOp` rereads during a run is `ec.conf.reread.file`.) A key that no object
 registered stops the program with "Keyword '...' is not a valid command-line
 option!" and the usage.
 

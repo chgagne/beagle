@@ -53,10 +53,13 @@ namespace IntVec
  *	\warning This crossover operation may give unexpected results when not applied
  *	  on an indices permutation genotype.
  *
- *  This crossover operation consists in generating two children by matching pairs
- *	of values in a certain range of the two parents and swaping the values of those
- *	indexes. It has been introduced by Goldberg and Lingel in "Alleles, loci, and
- *	the traveling salesman problem", 1985.
+ *  This crossover operation consists in generating two children by exchanging
+ *	the section [a, b] (two random cut points) of the two parents: each child takes
+ *	the other parent's section at the same positions. Outside the section, a child
+ *	keeps its own parent's values, except those already present in the copied
+ *	section, which are replaced by following the mapping between the two sections.
+ *	On permutations, both children are permutations. It has been introduced by
+ *	Goldberg and Lingle in "Alleles, loci, and the traveling salesman problem", 1985.
  *
  */
 class CrossoverPMXOp : public EC::CrossoverOp

@@ -80,7 +80,7 @@ void Beagle::IntVec::CrossoverCycleOp::registerParams(Beagle::System& ioSystem)
 			"Double",
 			"0.3",
 			"IntVec cycle crossover probability of a single individual.");
-		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
+		mMatingProba = castHandleT<Double>(ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	CrossoverOp::registerParams(ioSystem);
 	Beagle_StackTraceEndM();

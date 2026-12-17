@@ -69,7 +69,7 @@ void SAES::MutationOp::registerParams(System& ioSystem)
 			"1.0",
 			"SA-ES mutation probability for each individual.");
 		mMutationProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0f), lDescription));
+			ioSystem.getRegister().insertEntry(mMutationPbName, new Double(1.0), lDescription));
 	}
 	EC::MutationOp::registerParams(ioSystem);
 	{
@@ -143,16 +143,18 @@ bool SAES::MutationOp::mutate(Beagle::Individual& ioIndividual, Context& ioConte
 			const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 			const double lMinStrategy = j < mMinStrategy->size() ? (*mMinStrategy)[j] : mMinStrategy->back();
 			const double lNi = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
+			// The step uses a draw independent of the one in the strategy update (Schwefel).
+			const double lZi = ioContext.getSystem().getRandomizer().rollGaussian(0.0, 1.0);
 
 			(*lVector)[j].mStrategy *= std::exp((lTPrime * lN) + (lT * lNi));
 			if((*lVector)[j].mStrategy < lMinStrategy) (*lVector)[j].mStrategy = lMinStrategy;
-			(*lVector)[j].mValue += (*lVector)[j].mStrategy * lNi;
+			(*lVector)[j].mValue += (*lVector)[j].mStrategy * lZi;
 			if((*lVector)[j].mValue > lMaxVal) (*lVector)[j].mValue = lMaxVal;
 			if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;
 
 			Beagle_LogDebugM(
 				ioContext.getSystem().getLogger(),
-				"SA-ES mutating by adding " << ((*lVector)[j].mStrategy * lNi) << " to the value and multiplying the strategy by " << std::exp((lTPrime * lN) + (lT * lNi)) << " to mutate the pair " << j << " of the vector");
+				"SA-ES mutating by adding " << ((*lVector)[j].mStrategy * lZi) << " to the value and multiplying the strategy by " << std::exp((lTPrime * lN) + (lT * lNi)) << " to mutate the pair " << j << " of the vector");
 		}
 
 		Beagle_LogDebugM(ioContext.getSystem().getLogger(), *lVector);

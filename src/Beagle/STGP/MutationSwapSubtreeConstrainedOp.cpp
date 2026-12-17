@@ -95,8 +95,13 @@ bool STGP::MutationSwapSubtreeConstrainedOp::mutate(Beagle::Individual& ioIndivi
 	// Mutation loop. Try the given number of attempts to mutation the individual.
 	for(unsigned int lAttempt = 0; lAttempt < mNumberAttempts->getWrappedValue(); lAttempt++) {
 
+		// Calculate the number of nodes in the individual
+		unsigned int lNbNodes = 0;
+		for(unsigned int i = 0; i < lGPIndiv.size(); i++) lNbNodes += lGPIndiv[i]->size();
+		if(lNbNodes == 0) return false;
+
 		// Choose a node of the individual to mutate.
-		unsigned int lNode1 = lContext1.getSystem().getRandomizer().rollInteger(0, lGPIndiv.size() - 1);
+		unsigned int lNode1 = lContext1.getSystem().getRandomizer().rollInteger(0, lNbNodes - 1);
 
 		// Get the tree in which the choosen node is. Change the global node index to the tree's index.
 		unsigned int lChoosenTree = 0;

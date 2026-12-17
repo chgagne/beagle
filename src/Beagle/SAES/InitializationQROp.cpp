@@ -77,8 +77,11 @@ void SAES::InitializationQROp::init(System& ioSystem)
 	SAES::InitializationOp::init(ioSystem);
 	QuasiRandom::Handle lQRComponent =
 		castHandleT<QuasiRandom>(ioSystem.getComponent("QuasiRandom"));
-	if(lQRComponent->getDimensionality() == 0) {
-		lQRComponent->reset(mVectorSize->getWrappedValue() + 1, ioSystem.getRandomizer());
+	// One N(0,1) component per value. The QuasiRandom component is shared with other
+	// operators (SAES::MutationQROp needs 2n + 1 components): enlarge it only if it is
+	// too small; the first n components of a larger vector are used.
+	if(lQRComponent->getDimensionality() < mVectorSize->getWrappedValue()) {
+		lQRComponent->reset(mVectorSize->getWrappedValue(), ioSystem.getRandomizer());
 	}
 	Beagle_StackTraceEndM();
 }
@@ -113,17 +116,18 @@ void SAES::InitializationQROp::initIndividual(Beagle::Individual& outIndividual,
 	lVector->resize(mVectorSize->getWrappedValue());
 	outIndividual.clear();
 	outIndividual.push_back(lVector);
-	Eigen::VectorXd     lQRValues(mVectorSize->getWrappedValue() + 1);
+	Eigen::VectorXd     lQRValues(mVectorSize->getWrappedValue());
 	QuasiRandom::Handle lQRComponent =
 		castHandleT<QuasiRandom>(ioContext.getSystem().getComponent("QuasiRandom"));
 #pragma omp critical(Beagle_QuasiRandom)
-	lQRComponent->getUniformVector(lQRValues);
-	Beagle_AssertM((mVectorSize->getWrappedValue() + 1) == (unsigned int)lQRValues.size());
+	lQRComponent->getGaussianVector(lQRValues);
+	Beagle_AssertM(mVectorSize->getWrappedValue() <= (unsigned int)lQRValues.size());
 	for(unsigned int j = 0; j < lVector->size(); ++j) {
 		const double lMaxVal = j < mMaxValue->size() ? (*mMaxValue)[j] : mMaxValue->back();
 		const double lMinVal = j < mMinValue->size() ? (*mMinValue)[j] : mMinValue->back();
 		const double lMeanVal = j < mMeanInitValue->size() ? (*mMeanInitValue)[j] : mMeanInitValue->back();
 		const double lStrategy = j < mInitStrategyValue->size() ? (*mInitStrategyValue)[j] : mInitStrategyValue->back();
+		// N(mean, strategy) from the quasi-random N(0,1) component, as in InitializationOp.
 		(*lVector)[j].mValue = (lQRValues[j] * lStrategy) + lMeanVal;
 		if((*lVector)[j].mValue > lMaxVal) (*lVector)[j].mValue = lMaxVal;
 		if((*lVector)[j].mValue < lMinVal) (*lVector)[j].mValue = lMinVal;

@@ -163,7 +163,7 @@ void RecombinationOp::registerParams(System& ioSystem)
 			"0.5",
 			"Single individual recombination probability for a generation.");
 		mRecombProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mRecombProbaName, new Double(0.5f), lDescription));
+			ioSystem.getRegister().insertEntry(mRecombProbaName, new Double(0.5), lDescription));
 	}
 
 	Beagle_StackTraceEndM();

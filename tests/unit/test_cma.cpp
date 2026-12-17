@@ -7,6 +7,8 @@
 #include "doctest.h"
 
 #include "Beagle/CMA.hpp"
+#include "Beagle/EC.hpp"
+#include "Beagle/FltVec.hpp"
 
 #include <cmath>
 #include <limits>
@@ -49,6 +51,73 @@ void checkDecomposition(const Beagle::CMA::CMAValues& inValues, const Eigen::Mat
 	}
 }
 
+// MuWCommaLambdaCMAFltVecOp with the breeding replaced by children of known
+// fitness, and the update replaced by a record of the mu_eff and weights it gets.
+class RecordingCMAOp : public Beagle::CMA::MuWCommaLambdaCMAFltVecOp
+{
+public:
+	mutable double                 mMuEff = -1.0;
+	mutable Eigen::Index           mWeightCount = -1;
+	mutable Beagle::CMA::CMAValues mValues;
+
+protected:
+	void generateChildren(Beagle::Deme& ioDeme, Beagle::Context&, unsigned int inNbChildren, unsigned int inN,
+	                      Beagle::CMA::CMAValues&, const Beagle::Vector&) const override
+	{
+		ioDeme.clear();
+		for(unsigned int i = 0; i < inNbChildren; ++i) {
+			Beagle::FltVec::FloatVector::Handle lVector = new Beagle::FltVec::FloatVector(inN, double(i));
+			Beagle::Individual::Handle          lChild = new Beagle::Individual;
+			lChild->push_back(lVector);
+			lChild->setFitness(new Beagle::EC::FitnessSimple(double(i)));
+			ioDeme.push_back(lChild);
+		}
+	}
+	Beagle::CMA::CMAValues& getCMAValues(unsigned int, unsigned int inN, Beagle::Context&) const override
+	{
+		mValues.initialize(inN, 0.5);
+		return mValues;
+	}
+	void updateValues(Beagle::Deme&, Beagle::Context&, unsigned int, double inMuEff, const Beagle::Vector& inWeights,
+	                  Beagle::CMA::CMAValues&) const override
+	{
+		mMuEff = inMuEff;
+		mWeightCount = inWeights.eigen().size();
+	}
+};
+
+// The mu_eff that operate() passes to the update when the deme holds one
+// individual on entry (the default CMA-ES initialization) and ec.pop.size is inMu.
+double muEffFromSingleIndividualDeme(unsigned int inMu, Eigen::Index& outWeightCount)
+{
+	Beagle::System::Handle lSystem = new Beagle::System;
+	RecordingCMAOp         lOp;
+	lOp.registerParams(*lSystem);
+	Beagle::Register& lRegister = lSystem->getRegister();
+	if(!lRegister.isRegistered("ec.pop.size")) {
+		lRegister.insertEntry("ec.pop.size", new Beagle::UIntArray(1, inMu),
+		                      Beagle::Register::Description("Population size", "UIntArray", "1", ""));
+	}
+	Beagle::Object::Handle lPopSize = lRegister["ec.pop.size"];
+	*Beagle::castHandleT<Beagle::UIntArray>(lPopSize) = Beagle::UIntArray(1, inMu);
+	lRegister.insertEntry("fltvec.init.vectorsize", new Beagle::UInt(2),
+	                      Beagle::Register::Description("Vector size", "UInt", "2", ""));
+	lOp.setRootNode(new Beagle::BreederNode);
+
+	Beagle::Deme::Handle       lDeme = new Beagle::Deme;
+	Beagle::Individual::Handle lStart = new Beagle::Individual;
+	lStart->push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	lDeme->push_back(lStart);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeHandle(lDeme);
+	lContext.setDemeIndex(0);
+	lOp.operate(*lDeme, lContext);
+	CHECK(lDeme->size() == inMu);
+	outWeightCount = lOp.mWeightCount;
+	return lOp.mMuEff;
+}
+
 } // namespace
 
 TEST_CASE("CMA-ES start: B = I, D = 1, zero paths, and the decomposition of C = I gives them back")
@@ -89,10 +158,11 @@ TEST_CASE("CMA-ES decomposition with repeated eigenvalues: 2 I + u u^T and a rot
 	CHECK(std::fabs(lValues1.mD.eigen()[0] - 3.0) < 1e-12);
 	for(Eigen::Index i = 1; i < 5; ++i) CHECK(std::fabs(lValues1.mD.eigen()[i] - std::sqrt(2.0)) < 1e-12);
 	// The largest axis is u, up to its sign.
-	// The column is copied first: on the column block, GCC 13 (Release) reports a
-	// false -Wmaybe-uninitialized inside Eigen's SSE dot().
-	const Eigen::VectorXd lB0 = lValues1.mB.eigen().col(0);
-	CHECK(std::fabs(std::fabs(lB0.dot(lU)) - lU.norm()) < 1e-12);
+	// The dot product is a plain loop: GCC 13 (Release) reports a false
+	// -Wmaybe-uninitialized inside Eigen's SSE dot() here.
+	double lDot = 0.0;
+	for(Eigen::Index i = 0; i < 5; ++i) lDot += lValues1.mB.eigen()(i, 0) * lU[i];
+	CHECK(std::fabs(std::fabs(lDot) - lU.norm()) < 1e-12);
 
 	// H diag(1,3,1,3) H with the Householder reflection H = I - 2 v v^T / |v|^2:
 	// eigenvalues 3, 3, 1, 1 in decreasing order.
@@ -142,4 +212,43 @@ TEST_CASE("CMA-ES decomposition of a matrix with a NaN fails and leaves B and D 
 	CHECK_FALSE(lValues.decompose(lC));
 	CHECK(lValues.mB.eigen() == Eigen::MatrixXd::Identity(3, 3));
 	CHECK(lValues.mD.eigen() == Eigen::VectorXd::Ones(3));
+}
+
+TEST_CASE("CMA-ES decomposition clamps a slightly negative eigenvalue to a zero axis length, not NaN")
+{
+	// A covariance matrix updated in floating point can lose its positive
+	// semi-definiteness by rounding: here one eigenvalue is -1e-18.
+	Beagle::CMA::CMAValues lValues;
+	lValues.initialize(2, 1.0);
+	Eigen::MatrixXd lC = Eigen::MatrixXd::Zero(2, 2);
+	lC(0, 0) = 1.0;
+	lC(1, 1) = -1e-18;
+	REQUIRE(lValues.decompose(lC));
+	const Eigen::VectorXd& lD = lValues.mD.eigen();
+	CHECK(lD[0] == 1.0);
+	CHECK_FALSE(std::isnan(lD[1]));
+	CHECK(lD[1] == 0.0);
+}
+
+TEST_CASE("CMA-ES update uses the mu_eff of its weight vector when the deme starts from one individual")
+{
+	// es-emo-07: operate() forced mu_eff to 1 when the deme held one individual
+	// on entry (the default initialization), while the update used the full
+	// vector of mu = ec.pop.size weights. mu_eff = (sum w)^2 / sum w^2 for the
+	// weights log(mu + 1) - log(i + 1) (Hansen and Ostermeier 2001).
+	const unsigned int lMu = 5;
+	double             lSum = 0.0;
+	double             lSumSquares = 0.0;
+	for(unsigned int i = 0; i < lMu; ++i) {
+		const double lW = std::log(double(lMu + 1)) - std::log(double(i + 1));
+		lSum += lW;
+		lSumSquares += lW * lW;
+	}
+	Eigen::Index lWeightCount = 0;
+	CHECK(muEffFromSingleIndividualDeme(lMu, lWeightCount) == doctest::Approx((lSum * lSum) / lSumSquares));
+	CHECK(lWeightCount == Eigen::Index(lMu));
+
+	// ec.pop.size = 1: one weight, mu_eff = 1, as before.
+	CHECK(muEffFromSingleIndividualDeme(1, lWeightCount) == doctest::Approx(1.0));
+	CHECK(lWeightCount == 1);
 }

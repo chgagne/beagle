@@ -37,6 +37,7 @@
 #include <algorithm>
 #include <sstream>
 #include <string>
+#include <vector>
 
 using namespace Beagle;
 
@@ -71,6 +72,77 @@ Coev::Exchange::Exchange(unsigned int inTrigger, std::string inName) :
 	}
 	mRegistered = true;
 	mInitialized = true;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Find the Coev::Exchange of a System.
+ *  \param ioSystem System of a population.
+ *  \param inOperatorName Name of the operator that looks for it (for the messages).
+ *  \return The component named "Coev-Exchange" if there is one, or else the
+ *    only Coev::Exchange component of the System, whatever its name.
+ *  \throw Beagle::RunTimeException If the System has no Coev::Exchange, or
+ *    several and none named "Coev-Exchange".
+ */
+Coev::Exchange::Handle Coev::Exchange::find(System& ioSystem, const std::string& inOperatorName)
+{
+	Beagle_StackTraceBeginM();
+	Component::Handle lDefault = ioSystem.haveComponent("Coev-Exchange");
+	if(dynamic_cast<Exchange*>(lDefault.getPointer()) != NULL) return castHandleT<Exchange>(lDefault);
+	Exchange::Handle         lFound;
+	std::vector<std::string> lNames;
+	for(System::iterator lItr = ioSystem.begin(); lItr != ioSystem.end(); ++lItr) {
+		if(dynamic_cast<Exchange*>(lItr->second.getPointer()) == NULL) continue;
+		lFound = castHandleT<Exchange>(lItr->second);
+		lNames.push_back(lItr->first);
+	}
+	if(lNames.empty()) {
+		throw Beagle_RunTimeExceptionM(std::string("co-evolution operator '") + inOperatorName +
+		                               "' found no Coev::Exchange in its System: "
+		                               "add a Coev::Exchange to the System (System::addComponent) "
+		                               "of every population before initializing the evolver!");
+	}
+	if(lNames.size() > 1) {
+		std::ostringstream lOSS;
+		lOSS << "co-evolution operator '" << inOperatorName << "' found several Coev::Exchange components ";
+		lOSS << "in its System (";
+		for(unsigned int i = 0; i < lNames.size(); ++i) lOSS << (i == 0 ? "'" : ", '") << lNames[i] << "'";
+		lOSS << ") and none named 'Coev-Exchange': add only one Coev::Exchange to the System of a population!";
+		throw Beagle_RunTimeExceptionM(lOSS.str());
+	}
+	return lFound;
+	Beagle_StackTraceEndM();
+}
+
+
+/*!
+ *  \brief Check that the population of a coevolving System has one deme.
+ *
+ *  The co-evolution rendezvous (evaluation trigger and termination round) is per
+ *  generation, but the operators run once per deme: with several demes, a
+ *  population would take part several times per generation and fall out of step
+ *  with the others. Called by the init method of Coev::EvaluationOp and
+ *  Coev::TermBroadcastOp. Nothing is checked if ec.pop.size is not registered.
+ *  \param ioSystem System of the population.
+ *  \param inOperatorName Name of the calling operator, for the message.
+ *  \throw Beagle::RunTimeException If ec.pop.size has more than one entry.
+ */
+void Coev::Exchange::checkOneDeme(System& ioSystem, const std::string& inOperatorName)
+{
+	Beagle_StackTraceBeginM();
+	if(ioSystem.getRegister().isRegistered("ec.pop.size") == false) return;
+	const UIntArray* lPopSize = dynamic_cast<const UIntArray*>(ioSystem.getRegister()["ec.pop.size"].getPointer());
+	if((lPopSize == NULL) || (lPopSize->size() <= 1)) return;
+	std::ostringstream lOSS;
+	lOSS << "co-evolution operator '" << inOperatorName << "': the population of a coevolving System ";
+	lOSS << "must have one deme, but ec.pop.size has " << lPopSize->size() << " entries (";
+	for(unsigned int i = 0; i < lPopSize->size(); ++i) lOSS << (i == 0 ? "" : ", ") << (*lPopSize)[i];
+	lOSS << "). The co-evolution rendezvous ";
+	lOSS << "(evaluation sets and termination) is per generation, and the operators run once per deme: ";
+	lOSS << "with several demes, the population would fall out of step with the others. ";
+	lOSS << "Give ec.pop.size a single value!";
+	throw Beagle_RunTimeExceptionM(lOSS.str());
 	Beagle_StackTraceEndM();
 }
 

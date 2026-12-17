@@ -50,8 +50,8 @@ class Exchange;
  *  \brief Broadcast termination criterion amoung coevolution threads operator class.
  *  \ingroup COEVF
  *
- *  Registers its System with the Coev::Exchange of the System (name
- *  "Coev-Exchange") in method init. At each call of terminate, it waits until
+ *  Registers its System with the Coev::Exchange of the System (see
+ *  Exchange::find()) in method init. At each call of terminate, it waits until
  *  every registered population has checked its termination, and returns true
  *  for all of them if any reached its termination criterion (that is, if the
  *  context's continue flag was already cleared by an earlier termination

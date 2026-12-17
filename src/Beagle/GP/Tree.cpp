@@ -251,7 +251,7 @@ unsigned int GP::Tree::getTreeDepth(unsigned int inNodeIndex) const
 	// Check if there aren't any nodes in the tree
 	if(size() == 0) return 0;
 
-	Beagle_UpperBoundCheckAssertM(inNodeIndex, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inNodeIndex), static_cast<long>(size()) - 1);
 	unsigned int lDepth = 1;
 	unsigned int lChildNodeIndex = inNodeIndex + 1;
 	for(unsigned int i = 0; i < (*this)[inNodeIndex].mPrimitive->getNumberArguments(); i++) {
@@ -285,8 +285,8 @@ const std::string& GP::Tree::getType() const
 void GP::Tree::swap(unsigned int inI, unsigned int inJ)
 {
 	Beagle_StackTraceBeginM();
-	Beagle_UpperBoundCheckAssertM(inI, size() - 1);
-	Beagle_UpperBoundCheckAssertM(inJ, size() - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inI), static_cast<long>(size()) - 1);
+	Beagle_UpperBoundCheckAssertM(static_cast<long>(inJ), static_cast<long>(size()) - 1);
 	std::swap((*this)[inI], (*this)[inJ]);
 	Beagle_StackTraceEndM();
 }
@@ -445,7 +445,8 @@ void GP::Tree::readWithContext(Beagle::XML::ConstIterator inIter, Beagle::Contex
 	if(lSizeText.empty() == false) reserve(str2uint(lSizeText));
 
 	Beagle::XML::ConstIterator lChild = inIter->getFirstChild();
-	if((!lChild) || (lChild->getType() != Beagle::XML::eData))
+	if(!lChild) throw Beagle_IOExceptionNodeM(*inIter, "expected a XML tag for the GP tree!");
+	if(lChild->getType() != Beagle::XML::eData)
 		throw Beagle_IOExceptionNodeM(*lChild, "expected a XML tag for the GP tree!");
 
 	clear();
@@ -512,7 +513,14 @@ unsigned int GP::Tree::readSubTree(Beagle::XML::ConstIterator inIter, GP::Contex
 	for(Beagle::XML::ConstIterator lChild = inIter->getFirstChild(); lChild; ++lChild) {
 		if(lChild->getType() == Beagle::XML::eData) ++lNbArgs;
 	}
+	// A generator primitive (an ephemeral without value, a generic argument or
+	// invoker) draws a value, an index or a callee in giveReference(); the read
+	// below replaces it. The randomizer is put back as it was, so that reading a
+	// tree (a restart from a milestone, a migration) does not move the stream.
+	Beagle::Randomizer&   lRandomizer = ioContext.getSystem().getRandomizer();
+	const Randomizer      lRandomizerBefore = lRandomizer;
 	GP::Primitive::Handle lNewReference = lPrimitive->giveReference(lNbArgs, ioContext);
+	lRandomizer = lRandomizerBefore;
 	if(lNewReference == NULL) {
 		std::ostringstream lOSS;
 		lOSS << "While reading a subtree, a primitive (named '";

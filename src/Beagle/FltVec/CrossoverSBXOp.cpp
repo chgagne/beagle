@@ -67,7 +67,7 @@ void Beagle::FltVec::CrossoverSBXOp::registerParams(Beagle::System& ioSystem)
 			"0.3",
 			"Simulated binary crossover (SBX) probability of a single individual.");
 		mMatingProba = castHandleT<Double>(
-			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3f), lDescription));
+			ioSystem.getRegister().insertEntry(mMatingProbaName, new Double(0.3), lDescription));
 	}
 	EC::CrossoverOp::registerParams(ioSystem);
 	{
