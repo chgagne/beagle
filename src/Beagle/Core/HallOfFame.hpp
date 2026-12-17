@@ -71,12 +71,15 @@ namespace Beagle
  *
  *  \par Algorithm
  *  Entries are compared by the fitness of their individuals
- *  (Beagle::Individual::isLess()). Between updates the entries are kept as a
- *  binary heap whose top, operator[](0), is the worst entry, so that it can be
- *  replaced quickly; their order is otherwise unspecified. Call sort() first to
- *  read them from best to worst. An update with a target size \e n:
+ *  (Beagle::Individual::isLess()). Each update first rearranges the entries
+ *  into a binary heap whose top, operator[](0), is the worst entry, so that it
+ *  can be replaced quickly, and leaves them as such a heap. After readWithContext()
+ *  or copy() they are in the order read or copied (best first for a file written
+ *  by writeContent()). Call sort() first to read them from best to worst. An
+ *  update with a target size \e n:
  *  1. with \e n = 0, empties the hall-of-fame;
- *  2. removes the worst entries while there are more than \e n;
+ *  2. removes the worst entries while there are more than \e n
+ *     (updateWithIndividual() removes them after considering its candidate);
  *  3. takes candidates from best to worst (updateWithDeme(): every individual of
  *     the deme; updateWithIndividual(): the one individual) and adds a copy of each
  *     one that is not identical to an entry (Beagle::Individual::isIdentical(): same
@@ -216,7 +219,7 @@ public:
 
 protected:
 
-	std::vector<HallOfFame::Entry> mEntries;   //!< Entries, kept as a heap with the worst on top (see the class description).
+	std::vector<HallOfFame::Entry> mEntries;   //!< Entries; a heap with the worst on top after each update (see the class description).
 };
 
 }

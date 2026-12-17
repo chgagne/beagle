@@ -96,7 +96,7 @@ inline Float absolute(const Float& inValue)
  *  \return True if the left value is less than the right one.
  *
  *  Computed as `inLeftFloat.isLess(inRightFloat)`:
- *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
+ *  the wrapped values are compared with \c < (Beagle::WrapperT::isLess()).
  */
 inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -113,7 +113,7 @@ inline bool operator<(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
  *  \return True if the left value is less than or equal to the right one.
  *
  *  Computed as `inLeftFloat.isLess(inRightFloat) || inLeftFloat.isEqual(inRightFloat)`:
- *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
+ *  the wrapped values are compared with \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -130,7 +130,7 @@ inline bool operator<=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  *  \return True if the left value is greater than the right one.
  *
  *  Computed as `inRightFloat.isLess(inLeftFloat)`:
- *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
+ *  the wrapped values are compared with \c < (Beagle::WrapperT::isLess()).
  */
 inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -147,7 +147,7 @@ inline bool operator>(const Beagle::Float& inLeftFloat, const Beagle::Float& inR
  *  \return True if the left value is greater than or equal to the right one.
  *
  *  Computed as `inRightFloat.isLess(inLeftFloat) || inLeftFloat.isEqual(inRightFloat)`:
- *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
+ *  the wrapped values are compared with \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
  */
 inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -164,7 +164,7 @@ inline bool operator>=(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  *  \return True if the two values are equal.
  *
  *  Computed as `inLeftFloat.isEqual(inRightFloat)`:
- *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
+ *  the wrapped values are compared with \c == (Beagle::WrapperT::isEqual()).
  */
 inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {
@@ -181,7 +181,7 @@ inline bool operator==(const Beagle::Float& inLeftFloat, const Beagle::Float& in
  *  \return True if the two values are not equal (also when either is NaN).
  *
  *  Computed as `!inLeftFloat.isEqual(inRightFloat)`:
- *  the wrapped values are compared by \c < and \c == (Beagle::WrapperT::isLess() and Beagle::WrapperT::isEqual()).
+ *  the wrapped values are compared with \c == (Beagle::WrapperT::isEqual()).
  */
 inline bool operator!=(const Beagle::Float& inLeftFloat, const Beagle::Float& inRightFloat)
 {

@@ -50,12 +50,14 @@
  *  \endcode
  *  The operators that create or change individuals look the component up with
  *  `haveComponent("History")` and, when it is there, record what they did:
- *  initialization (Beagle::EC::InitializationOp), crossover and mutation
- *  (Beagle::EC::CrossoverOp, Beagle::EC::MutationOp), evaluation
- *  (Beagle::EvaluationOp, Beagle::EC::EvaluationMultipleOp), elitism
+ *  initialization (Beagle::EC::InitializationOp, Beagle::CMA::InitCMAFltVecOp),
+ *  selection (Beagle::EC::SelectionOp), crossover, mutation and recombination
+ *  (Beagle::EC::CrossoverOp, Beagle::EC::MutationOp, Beagle::EC::RecombinationOp),
+ *  evaluation (Beagle::EvaluationOp, Beagle::EC::EvaluationMultipleOp), elitism
  *  (Beagle::EC::GenerationalOp, Beagle::EC::SteadyStateOp,
- *  Beagle::EC::MuCommaLambdaOp), migration (Beagle::EC::MigrationBuffer), and
- *  the two history operators Beagle::EC::HistoryMarkOp and
+ *  Beagle::EC::MuCommaLambdaOp, Beagle::CMA::MuWCommaLambdaCMAFltVecOp),
+ *  migration (Beagle::EC::MigrationBuffer, Beagle::Island::TransportReceiveOp),
+ *  and the two history operators Beagle::EC::HistoryMarkOp and
  *  Beagle::EC::HistoryFlushOp. Without the component these operators skip the
  *  record and nothing is added to the individuals.
  *
@@ -68,17 +70,19 @@
  *  - History::allocateID() gives a new ID (variation 0) to an individual that
  *    has none, and leaves the others unchanged (evaluation);
  *  - History::allocateNewID() always gives a new ID and resets the variation to
- *    0 (elitism, migration, flush: the individual is a new copy whose parent is
- *    the old pair);
+ *    0 (selection, elitism, migration, flush: the individual is a new copy whose
+ *    parent is the old pair);
  *  - History::incrementHistoryVar() adds 1 to the variation, or gives a new ID
- *    to an individual that has none (crossover, mutation, initialization);
+ *    to an individual that has none (crossover, mutation, recombination,
+ *    initialization);
  *  - History::trace() records the operation, see below.
  *
  *  \par
- *  Copying an individual copies its members, so the copies that selection
- *  makes carry the pair of their parent. Two copies of the same individual that
- *  are both changed in one generation therefore reach the same pair: the
- *  variation names a state in the line of one ID, not a unique individual.
+ *  Copying an individual copies its members, so a copy first carries the pair
+ *  of its original. Selection (Beagle::EC::SelectionOp) then gives every
+ *  selected individual, whether copied or kept in place, a new ID whose parent
+ *  is the pair it came from, so that an individual selected twice becomes two
+ *  IDs before crossover and mutation change them.
  *
  *  \par Storage: traces and entries
  *  The component holds a vector of Beagle::HistoryTrace, one per ID, in ID
@@ -87,13 +91,16 @@
  *  variation number. An entry holds the generation, the parents (a list of
  *  `ID.var` pairs), the list of (operator name, action) pairs that produced
  *  this state, and possibly a copy of the individual. After two generations of
- *  a small run, for example:
+ *  a run of two individuals, where selection picks individual 1 twice and the
+ *  two copies are mated, for example:
  *  \verbatim
-    first ID = 0, ID counter = 3
+    first ID = 0, ID counter = 4
     trace ID 0  [0] gen 0  parents -          InitOp/initialization, EvalOp/evaluation
-                [1] gen 1  parents 0.0, 1.0   CxOp/crossover, EvalOp/evaluation
     trace ID 1  [0] gen 0  parents -          InitOp/initialization, EvalOp/evaluation
-    trace ID 2  [0] gen 1  parents 1.0        GenOp/elitism
+    trace ID 2  [0] gen 1  parents 1.0        SelOp/selection
+                [1] gen 1  parents 2.0, 3.0   CxOp/crossover, EvalOp/evaluation
+    trace ID 3  [0] gen 1  parents 1.0        SelOp/selection
+                [1] gen 1  parents 2.0, 3.0   CxOp/crossover, EvalOp/evaluation
     \endverbatim
  *  History::trace() adds a new trace when the individual's ID is the next one
  *  (ID = first ID + number of traces), a new entry when its variation is the
@@ -119,14 +126,21 @@
  *  The component is written in each milestone, inside the `<System>` element,
  *  and read back on a restart:
  *  \code{.xml}
- *  <History idfirst="0" idcounter="3">
+ *  <History idfirst="0" idcounter="4">
  *    <Trace deme="0" id="0">
  *      <Entry var="0" generation="0">
  *        <Operations action="initialization" opname="InitOp"/>
  *        <Operations action="evaluation" opname="EvalOp"/>
  *      </Entry>
+ *    </Trace>
+ *    ...
+ *    <Trace deme="0" id="2">
+ *      <Entry var="0" generation="1">
+ *        <Parent id="1" var="0"/>
+ *        <Operations action="selection" opname="SelOp"/>
+ *      </Entry>
  *      <Entry var="1" generation="1">
- *        <Parent id="0" var="0"/><Parent id="1" var="0"/>
+ *        <Parent id="2" var="0"/><Parent id="3" var="0"/>
  *        <Operations action="crossover" opname="CxOp"/>
  *        <Operations action="evaluation" opname="EvalOp"/>
  *      </Entry>
@@ -138,9 +152,10 @@
  *  The stored copies follow the traces, as `<Individual>` elements identified
  *  by their own `HistoryID` member. The record grows with every generation;
  *  Beagle::EC::HistoryFlushOp, placed after the milestone writer, calls
- *  History::flush() to drop the traces already written and gives the current
- *  individuals new IDs whose parent is their old pair, so that the files of
- *  consecutive milestones link up through the IDs.
+ *  History::flush() to drop the traces already written and gives the
+ *  individuals of the deme it processes new IDs whose parent is their old pair
+ *  (traced as "flush"), so that the files of consecutive milestones link up
+ *  through the IDs.
  *
  *  \par Adding the history to a new operator
  *  An operator that changes an individual reads its current pair (its parent),

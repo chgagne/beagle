@@ -37,27 +37,18 @@
 
 using namespace Beagle;
 
-// The constructors and methods below are documented with \fn, and their
-// definitions are hidden from Doxygen between \cond and \endcond: Doxygen takes
-// the base class HistoryEntry::Bag of Beagle::HistoryTrace for a namespace
-// HistoryEntry, and would otherwise attach these definitions to it.
-
 
 /*!
- *  \fn Beagle::HistoryEntry::HistoryEntry()
  *  \brief Constructs an empty entry: generation 0, variation 0, no parents, no
  *    operation and no individual; read() fills it.
  */
-//! \cond
 HistoryEntry::HistoryEntry() :
 	mGeneration(0),
 	mIndividualVar(0)
 { }
-//! \endcond
 
 
 /*!
- *  \fn Beagle::HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents, const std::string& inOpName, const std::string& inAction)
  *  \brief Constructs an entry for a first operation.
  *  \param inParents History pairs of the parents.
  *  \param inOpName Name of the operator.
@@ -66,7 +57,6 @@ HistoryEntry::HistoryEntry() :
  *  The generation and the variation are 0; Beagle::History::trace() sets them
  *  next.
  */
-//! \cond
 HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
                            const std::string&            inOpName,
                            const std::string&            inAction) :
@@ -76,11 +66,9 @@ HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
 	mGeneration(0),
 	mIndividualVar(0)
 { }
-//! \endcond
 
 
 /*!
- *  \fn void Beagle::HistoryEntry::read(Beagle::XML::ConstIterator inIter)
  *  \brief Reads the entry from an `Entry` element.
  *  \param inIter XML iterator on the element.
  *  \throw Beagle::IOException If the element is not `Entry`, or if `var` or
@@ -90,7 +78,6 @@ HistoryEntry::HistoryEntry(const std::vector<HistoryID>& inParents,
  *  (an absent `id`, `var`, `action` or `opname` attribute reads as 0 or as an empty
  *  string); other children are ignored. The stored individual is not changed.
  */
-//! \cond
 void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 {
 	Beagle_StackTraceBeginM();
@@ -129,18 +116,15 @@ void HistoryEntry::read(Beagle::XML::ConstIterator inIter)
 
 	Beagle_StackTraceEndM();
 }
-//! \endcond
 
 
 /*!
- *  \fn void Beagle::HistoryEntry::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
  *  \brief Writes the entry as an `Entry` element (see the class description).
  *  \param ioStreamer XML streamer written into.
  *  \param inIndent Whether the output is indented.
  *
  *  The stored individual is not written.
  */
-//! \cond
 void HistoryEntry::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 {
 	Beagle_StackTraceBeginM();
@@ -167,4 +151,3 @@ void HistoryEntry::write(Beagle::XML::Streamer& ioStreamer, bool inIndent) const
 
 	Beagle_StackTraceEndM();
 }
-//! \endcond
