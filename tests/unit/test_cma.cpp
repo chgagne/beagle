@@ -497,3 +497,49 @@ TEST_CASE("CMAHolder read refuses a CMAValues element without one of its six chi
 	CHECK_THROWS_AS(lRead.readWithSystem(lDocument.getFirstDataTag(), *lSystem), Beagle::IOException);
 }
 
+TEST_CASE("CMA-ES operators refuse a component named CMAHolder of another type, in every build")
+{
+	// [CMA-1 rev] The NULL checks after getComponent() and castHandleT() were
+	// dead: getComponent() throws when the component is missing, and the cast
+	// is unchecked in Release builds (Debug builds threw BadCastException).
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addComponent(new Beagle::Component("CMAHolder"));
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	Beagle::CMA::TermCMAOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeIndex(0);
+	lContext.setGeneration(3);
+	Beagle::Deme lDeme;
+	CHECK_THROWS_WITH_AS(lOp.terminate(lDeme, lContext), doctest::Contains("CMAHolder"), Beagle::RunTimeException);
+}
+
+TEST_CASE("CMA-ES quasi-random mutation refuses a vector longer than its strategy or the quasi-random dimension")
+{
+	// [CMA-1] Both sizes were checked by Debug asserts only; Release read past D
+	// or the quasi-random point.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	lSystem->addPackage(new Beagle::CMA::PackageCMAES(2));
+	Beagle::CMA::MutationQRCMAFltVecOp lOp;
+	lSystem->registerComponentParams();
+	lOp.registerParams(*lSystem);
+	lSystem->getRegister().insertEntry("fltvec.init.vectorsize", new Beagle::UInt(2),
+	                                   Beagle::Register::Description("Vector size", "UInt", "2", ""));
+	lSystem->initComponents();
+	lOp.init(*lSystem);
+	Beagle::CMA::CMAHolder::Handle lHolder =
+		Beagle::castHandleT<Beagle::CMA::CMAHolder>(lSystem->getComponent("CMAHolder"));
+	(*lHolder)[0].initialize(2, 0.5);
+	Beagle::Context lContext;
+	lContext.setSystemHandle(lSystem);
+	lContext.setDemeIndex(0);
+	Beagle::Individual lIndividual;
+	lIndividual.push_back(new Beagle::FltVec::FloatVector(2, 0.0));
+	CHECK_NOTHROW(lOp.mutate(lIndividual, lContext));
+	lIndividual[0] = new Beagle::FltVec::FloatVector(5, 0.0);
+	CHECK_THROWS_AS(lOp.mutate(lIndividual, lContext), Beagle::RunTimeException);
+	(*lHolder)[0].initialize(5, 0.5);
+	CHECK_THROWS_AS(lOp.mutate(lIndividual, lContext), Beagle::RunTimeException);
+}
