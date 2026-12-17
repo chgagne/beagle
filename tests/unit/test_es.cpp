@@ -448,3 +448,25 @@ TEST_CASE("ES 1/5th rule: a parent without fitness is not compared, and es.adapt
 	Beagle::castHandleT<Beagle::Double>(lAlpha)->getWrappedValue() = 0.0;
 	CHECK_THROWS_AS(lOp.breed(lPool, lChild, lContext), Beagle::ValidationException);
 }
+
+TEST_CASE("SA-ES PairVector read refuses content after the pairs, and accepts white space before a slash")
+{
+	// [ES-SAES] Reading stopped silently at the first character other than '/'
+	// after a pair, ignoring the rest of the content.
+	Beagle::System::Handle lSystem = new Beagle::System;
+	Beagle::Context        lContext;
+	lContext.setSystemHandle(lSystem);
+	auto lRead = [&](const std::string& inXML) {
+		std::istringstream       lISS(inXML);
+		Beagle::XML::Document    lDocument(lISS);
+		Beagle::SAES::PairVector lVector;
+		lVector.readWithContext(lDocument.getFirstDataTag(), lContext);
+		return lVector;
+	};
+	CHECK_THROWS_AS(lRead("<Genotype>(1,2)x(3,4)</Genotype>"), Beagle::IOException);
+	CHECK_THROWS_AS(lRead("<Genotype>(1,2)/(3,4)/</Genotype>"), Beagle::IOException);
+	const Beagle::SAES::PairVector lVector = lRead("<Genotype>(1,2) / (3,4) </Genotype>");
+	REQUIRE(lVector.size() == 2);
+	CHECK(lVector[1].mValue == 3.0);
+	CHECK(lVector[1].mStrategy == 4.0);
+}
